@@ -37,7 +37,7 @@ void UpdateHeroHeldTarget(void)
 {
     Hero *hero = &g_hero;
     int screen = hero->items[0].item_id;
-    char *object;
+    Moby *object;
 
     if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == 0x31) {
         *(int *)&hero->lock_target = 0;
@@ -45,11 +45,11 @@ void UpdateHeroHeldTarget(void)
     }
     object = (char *)hero->lock_target;
     if (object) {
-        if (30.0f < fast_vec_dist(hero->motion.pos, object + 0x10))
+        if (30.0f < fast_vec_dist(hero->motion.pos, object->position))
             *(int *)&hero->lock_target = 0;
         if ((g_pad_pressed_flags & 3) != 3)
             *(int *)&hero->lock_target = 0;
-        if (!(char *)hero->lock_target || (*(unsigned short *)((char *)hero->lock_target + 0x34) & 0x1000))
+        if (!(char *)hero->lock_target || (hero->lock_target->flags & 0x1000))
             return;
         *(int *)&hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
@@ -60,8 +60,8 @@ void UpdateHeroHeldTarget(void)
         return;
     }
     {
-        unsigned char *pad = (unsigned char *)&g_pad_state;
-        if ((*(unsigned int *)(pad + 0x1A0) & 3) == 3 && (*(unsigned int *)(pad + 0x1A4) & 3) != 0) {
+        PadState *pad = (unsigned char *)&g_pad_state;
+        if ((pad->held & 3) == 3 && (pad->pressed & 3) != 0) {
             float radius = 25.0f;
             CameraSystem *camera = g_camera_l00_state;
             float nearAngle = 0.6108652949333191f;

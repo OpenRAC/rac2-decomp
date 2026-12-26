@@ -21,7 +21,7 @@ void particle_burst_update(Moby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(object, 0x4010000, 0) != 0 && state->unk_00 == 0)
+        if (moby_get_hit(object, 0x4010000, 0) != 0 && state->unbreakable == 0)
             moby_set_state(object, 2, -1);
         object->hit_slot = MOBY_NO_HIT;
         break;

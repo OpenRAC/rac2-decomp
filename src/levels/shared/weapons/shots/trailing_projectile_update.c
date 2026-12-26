@@ -35,11 +35,11 @@ void trailing_projectile_update(Moby *object) {
     object->scale = size;
     limit = object->pclass->scale;
     if (limit < size) object->scale = limit;
-    if (!fast_dec_word_timer((int *)&state->unk_18) &&
+    if (!fast_dec_word_timer((int *)&state->frames_left) &&
         !(object->position[0] < 2.0f) && !(1021.0f < object->position[0]) &&
         !(object->position[1] < 2.0f) && !(1021.0f < object->position[1]) &&
         !(object->position[2] < 2.0f) && !(1021.0f < object->position[2])) {
-        if (!fast_dec_word_timer((int *)&state->unk_28)) {
+        if (!fast_dec_word_timer((int *)&state->spawn_delay)) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
             if (coll_test_point(object->position, 16, 1.0f, (void *)state->target)) {

@@ -45,7 +45,7 @@ extern void func_00282CF0_8(char *dst, char *a, char *b);
 
 extern void follow_camera_turn_to_point(Camera *a0, char *a1, float t);
 
-extern float follow_camera_turn_to_direction(char *a0, char *a1, float t);
+extern float follow_camera_turn_to_direction(Camera *a0, char *a1, float t);
 
 /* func_L00_004224D0 is in L00_004224D0-main-g8.c (-G8, -frac2-qcopy). */
 
@@ -168,7 +168,7 @@ int cam_is_step_behind_plane(int camera, int index)
     if (index != 1) {
         result = 0;
     } else {
-        movement_ptr = *(int *)(camera + 112) + 352;
+        movement_ptr = *(int *)(camera + 0x70) + 352;
         func_00282CF0_7(vec, D_L00_001BF220_1);
         result = func_00282DB0_1(vec, (char *)movement_ptr) < 0.0f ? 1 : 0;
     }
@@ -371,13 +371,13 @@ extern float math_fabs(float);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Turns the camera sideways to face a direction. It works out the signed angle between the camera and the target and stores a steering amount. */
-float follow_camera_turn_to_direction(char *object, char *vector, float threshold)
+float follow_camera_turn_to_direction(Camera *object, char *vector, float threshold)
 {
     float temporary[4] __attribute__((aligned(16)));
     float first[4] __attribute__((aligned(16)));
     float second[4] __attribute__((aligned(16)));
     float cross[4] __attribute__((aligned(16)));
-    FollowCameraState *state = *(char **)(object + 0x70);
+    FollowCameraState *state = object->state_buf;
     FollowCameraTurn *output = &state->turn;
     FollowCameraOrbit *direction = &state->orbit;
     CameraFollow *camera = g_camera_move_state;
@@ -512,7 +512,7 @@ void coll_visit_grid_entries(void)
             }
             cell += (int)base;
             for (k = 0; k < *(int *)cell; k++) {
-                GridCellEntry *entry = (GridCellEntry *)((char *)cell + 16) + k;
+                GridCellEntry *entry = (GridCellEntry *)((char *)cell + 0x10) + k;
 
                 if (entry->type == 5) {
                     FastVecLength(g_collision_sphere_table[0] + (entry->index << 7));

@@ -31,7 +31,7 @@ void platform_update(Moby *moby)
     case 0:
         moby->flags |= MOBY_IS_TARGET;
         vars->unk_088 = 9.0f;
-        vars->unk_0DC |= 1;
+        vars->ride.flags |= 1;
         func_3109C8(moby, 1, -1);
         break;
     case 1:
@@ -47,5 +47,5 @@ void platform_update(Moby *moby)
         moby->glow_color = func_31C970(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
     }
     func_2E4340(delta, moby->position, pos);
-    func_317618((u8 *)vars + 0xA0, delta, old, moby->rot);
+    func_317618(&vars->ride, delta, old, moby->rot);
 }

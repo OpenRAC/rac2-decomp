@@ -42,14 +42,14 @@ void UpdateWaveMesh_pal(Moby *object)
 
     switch (object->state) {
     case 0:
-        data->unk_00 = 0.0f;
-        data->unk_04 = 0.25f;
-        data->unk_08 = 0.5f;
-        data->unk_0C = 0.75f;
-        data->unk_20 = 1.0f;
-        data->unk_24 = 1.25f;
-        data->unk_28 = 1.5f;
-        data->unk_2C = 1.75f;
+        data->phase_a = 0.0f;
+        data->phase_b = 0.25f;
+        data->phase_c = 0.5f;
+        data->phase_d = 0.75f;
+        data->scale_a = 1.0f;
+        data->scale_b = 1.25f;
+        data->scale_c = 1.5f;
+        data->scale_d = 1.75f;
         object->state = 1;
         object->update_dist = 255;
         if (g_barrier_vertex_table[0][0] > 1000.0f) {
@@ -61,7 +61,7 @@ void UpdateWaveMesh_pal(Moby *object)
         }
         break;
     case 1:
-        if (coll_point_inside_region(&g_hero.motion, data->unk_18))
+        if (coll_point_inside_region(&g_hero.motion, data->cuboid))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
         g_water_wave_state_id = 1;
@@ -70,17 +70,17 @@ void UpdateWaveMesh_pal(Moby *object)
         g_hero.dive_lockout = 5;
         angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444444820284843f - 3.140000104904175f;
         g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
-        data->unk_10 += ((data->unk_14) * 1.2f);
-        if (data->unk_10 >= 8.0f)
-            data->unk_10 -= 8.0f;
-        wave0 = FastSin(data->unk_00 * 3.141590118408203f) * 0.001f;
-        wave1 = FastSin(data->unk_04 * 3.141590118408203f) * 0.001f;
-        wave2 = FastSin(data->unk_08 * 3.141590118408203f) * 0.001f;
-        wave3 = FastSin(data->unk_0C * 3.141590118408203f) * 0.001f;
-        wave4 = FastSin(data->unk_00 * 3.141590118408203f) * 0.001f;
-        wave5 = FastSin(data->unk_04 * 3.141590118408203f) * 0.001f;
-        wave6 = FastSin(data->unk_08 * 3.141590118408203f) * 0.001f;
-        wave7 = FastSin(data->unk_0C * 3.141590118408203f) * 0.001f;
+        data->offset += ((data->step) * 1.2f);
+        if (data->offset >= 8.0f)
+            data->offset -= 8.0f;
+        wave0 = FastSin(data->phase_a * 3.141590118408203f) * 0.001f;
+        wave1 = FastSin(data->phase_b * 3.141590118408203f) * 0.001f;
+        wave2 = FastSin(data->phase_c * 3.141590118408203f) * 0.001f;
+        wave3 = FastSin(data->phase_d * 3.141590118408203f) * 0.001f;
+        wave4 = FastSin(data->phase_a * 3.141590118408203f) * 0.001f;
+        wave5 = FastSin(data->phase_b * 3.141590118408203f) * 0.001f;
+        wave6 = FastSin(data->phase_c * 3.141590118408203f) * 0.001f;
+        wave7 = FastSin(data->phase_d * 3.141590118408203f) * 0.001f;
         for (i = 0; i < 21; i++) {
             float *vertex = g_barrier_vertex_table[i];
 
@@ -121,19 +121,19 @@ void UpdateWaveMesh_pal(Moby *object)
 
             vertex[2] += wave7;
         }
-        data->unk_00 += 0.01f;
-        data->unk_04 += 0.01f;
-        data->unk_08 += 0.01f;
-        data->unk_0C += 0.01f;
-        data->unk_20 += 0.01f;
-        data->unk_24 += 0.01f;
-        data->unk_28 += 0.01f;
-        data->unk_2C += 0.01f;
-        if (data->unk_00 > 2.0f) data->unk_00 = 0;
-        if (data->unk_04 > 2.0f) data->unk_04 = 0;
-        if (data->unk_08 > 2.0f) data->unk_08 = 0;
-        if (data->unk_0C > 2.0f) data->unk_0C = 0;
-        data->unk_14 = math_random_float_range(g_quad_random_min, g_quad_random_max);
+        data->phase_a += 0.01f;
+        data->phase_b += 0.01f;
+        data->phase_c += 0.01f;
+        data->phase_d += 0.01f;
+        data->scale_a += 0.01f;
+        data->scale_b += 0.01f;
+        data->scale_c += 0.01f;
+        data->scale_d += 0.01f;
+        if (data->phase_a > 2.0f) data->phase_a = 0;
+        if (data->phase_b > 2.0f) data->phase_b = 0;
+        if (data->phase_c > 2.0f) data->phase_c = 0;
+        if (data->phase_d > 2.0f) data->phase_d = 0;
+        data->step = math_random_float_range(g_quad_random_min, g_quad_random_max);
         break;
     case 2:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)

@@ -47,12 +47,12 @@ int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
 
 found:
     *out0 = *(float *)(record + 8) * 0.020000001f;
-    *out1 = *(float *)(record + 12) * 0.020000001f;
-    *out2 = *(float *)(record + 16) * 0.00040000002f;
-    *out3 = *(float *)(record + 20) * 0.00040000002f;
+    *out1 = *(float *)(record + 0xC) * 0.020000001f;
+    *out2 = *(float *)(record + 0x10) * 0.00040000002f;
+    *out3 = *(float *)(record + 0x14) * 0.00040000002f;
     *out6 = *(float *)(record + 4) * 0.00040000002f;
-    *out4 = *(float *)(record + 24);
-    *out5 = *(float *)(record + 28);
+    *out4 = *(float *)(record + 0x18);
+    *out5 = *(float *)(record + 0x1C);
     *out_index = i;
     return 1;
 
@@ -61,7 +61,7 @@ second:
     for (i = 0; i < *(u8 *)((int)((u8 *)owner->pclass) + 12); i++) {
         char *table = (char *)((int)((u8 *)owner->pclass) + 72);
         char *slot = *(char **)(table + i * 4);
-        record = *(u8 **)(slot + 20);
+        record = *(u8 **)(slot + 0x14);
         if (record == 0 || *record != match_id)
             continue;
         if (pick == 0)

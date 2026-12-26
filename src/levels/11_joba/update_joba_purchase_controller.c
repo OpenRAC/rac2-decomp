@@ -137,7 +137,7 @@ void UpdateJobaPurchaseController(Moby *object) {
                 module_call_table_handler(180);
                 help_unlock_entry(8);
             }
-            index = vars->unk_124;
+            index = vars->linked_moby;
             if (index != -1) {
                 VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + index * sizeof(VendorRecord));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
@@ -167,20 +167,20 @@ void UpdateJobaPurchaseController(Moby *object) {
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114 = 0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             yaw_offset = math_random_float_range(-90.0f, 90.0f);
             heading = FastAddRotations(object->rot[2], yaw_offset * 0.017453294f);
             pitch_offset = math_random_float_range(0, 30.0f);
-            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, pitch_offset * 0.017453294f);
-            FastVecAdd(vars->unk_100, vars->unk_100, object->position);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch_offset * 0.017453294f);
+            FastVecAdd(vars->look_target, vars->look_target, object->position);
         }
         if (vars->timer_114) {
             qcopy(destination, g_hero.motion.body_center);
             rate = 0.04f;
-        } else qcopy(destination, vars->unk_100);
+        } else qcopy(destination, vars->look_target);
     }
     if (tracking) {
         qcopy(origin, object->position);
@@ -193,10 +193,10 @@ void UpdateJobaPurchaseController(Moby *object) {
         if (pitch > 0.52359885f) pitch = 0.52359885f;
         else if (pitch < -0.52359885f) pitch = -0.52359885f;
         vars->pitch = pitch;
-        vars->unk_068 = yaw * 0.6f;
-        vars->unk_0E8 = yaw * 0.4f;
+        vars->head_yaw = yaw * 0.6f;
+        vars->neck_yaw = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags) vars->unk_070 = 2.75f;
+    if (g_unlocked_item_flags) vars->talk_distance = 2.75f;
     for (index = 0; index < 2; index++)
         moby_update_eased_node((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
     return;

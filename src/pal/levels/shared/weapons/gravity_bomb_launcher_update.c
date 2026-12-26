@@ -75,12 +75,12 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
     }
     CalculateAimedLaunchVelocity(&config, &position, target, 0, g_gravity_bomb_aim_param_b, g_gravity_bomb_aim_param_a,
                    g_gravity_bomb_launch_time * 0.020000001f, g_gravity_bomb_speed * 0.00040000002f);
-    state->unk_24 = coll_trace_projectile_to_impact_pal(&position, &config, state, state->normal, object, 0, 0,
+    state->will_hit = coll_trace_projectile_to_impact_pal(&position, &config, state, state->normal, object, 0, 0,
                                           g_gravity_bomb_speed * 0.00040000002f);
     switch (object->state) {
     case 0:
         object->state = 1;
-        state->unk_2C = -1;
+        state->rumble = -1;
         state->timer = 0.0f;
     case 1:
         if (g_hero.item_anim_frames >= 18)
@@ -89,7 +89,7 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_gravity_bomb_fire_held = 1;
                 start_equipped_item_animation_pal();
-                state->unk_2C = actuator_play_waves(g_gravity_bomb_rumble_waves);
+                state->rumble = actuator_play_waves(g_gravity_bomb_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
                 gravity_bomb_spawn_projectile_pal((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)object);
@@ -102,9 +102,9 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
                 g_gravity_bomb_fire_held = 0;
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
-                if (state->unk_2C >= 0) {
-                    actuator_end_looping_waves(state->unk_2C);
-                    state->unk_2C = -1;
+                if (state->rumble >= 0) {
+                    actuator_end_looping_waves(state->rumble);
+                    state->rumble = -1;
                 }
             }
             object->state = 1;

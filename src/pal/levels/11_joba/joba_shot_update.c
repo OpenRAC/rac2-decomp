@@ -36,7 +36,7 @@ extern SoundVoices g_sound_state;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(char *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unk_15C)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unk_15C)+0xAA);
+ if(hit && vars->unbreakable)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unbreakable)+0xAA);
  return same;
 }
 extern VecQuad g_identity_l11_matrix;
@@ -62,7 +62,7 @@ void joba_shot_update_pal(Moby *p) {
  case 0: {
   q->info.look_range=FloatToInt(15);q->info.look_height=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
-  q->unk_160=math_random_float_range(-q->unk_160,q->unk_160)*0.017453294f;
+  q->swerve=math_random_float_range(-q->swerve,q->swerve)*0.017453294f;
   p->update_dist=128;q->move.clearance=0;
   speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.004f;limit=0.523598849773407f;
   q->info.weight=3;q->info.aim_height=0;
@@ -102,14 +102,14 @@ void joba_shot_update_pal(Moby *p) {
   FastVecAdd(p->position,g_collision_l11_result.point.f,scratch.v.b);
   reflect_vector(q->move.velocity,q->move.velocity,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,p);
-  if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;(q->unk_16E)++;FastVecScale(q->move.velocity,q->move.velocity,bounce);}
-  if((s16)q->unk_16E>=g_joba_shot_max_bounces) p->state=5;
+  if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;(q->bounces)++;FastVecScale(q->move.velocity,q->move.velocity,bounce);}
+  if((s16)q->bounces>=g_joba_shot_max_bounces) p->state=5;
   break;
  case 4: {
   float f;
-  if(flag_set_first_pending(p)){int duration=g_joba_shot_duration;q->duration=duration;q->unk_154=1/IntToFloat(duration);}
+  if(flag_set_first_pending(p)){int duration=g_joba_shot_duration;q->duration=duration;q->life_step=1/IntToFloat(duration);}
   *(Vec3f *)scratch.v.a=g_joba_shot_fade_color;
-  f=(float)q->duration*q->unk_154;
+  f=(float)q->duration*q->life_step;
   r=FloatToInt((scratch.v.a[0]-255)*f+255);g=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
   {unsigned int color=blue<<16;
   color|=0xFF000000;
@@ -122,20 +122,20 @@ void joba_shot_update_pal(Moby *p) {
  case 5: {
   float f,t;
   if(flag_set_first_pending(p)) {
-   p->unk_BC=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
+   p->command=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
-   q->unk_160=f;moby_set_controller_speed_limits(p,(t+t)*0.0004000000189989805f,t*0.020000001415610313f,0.0016755163669586182f,0.12566372752189636f);
-  } else if(!p->unk_BC) {
+   q->swerve=f;moby_set_controller_speed_limits(p,(t+t)*0.0004000000189989805f,t*0.020000001415610313f,0.0016755163669586182f,0.12566372752189636f);
+  } else if(!p->command) {
    other=arena_get_center_point(p->parent);
    if(p->position[2]<*(float *)(other+8)+g_joba_shot_height_offset) {
     float *height=&p->position[2];
     other=arena_get_center_point(p->parent);
     math_step_value_toward_target(height,&q->move.velocity[2],*(float *)(other+8)+g_joba_shot_height_offset,q->move.accel,q->move.accel,q->move.max_speed);
-   }else p->unk_BC=1;
-  }else if(p->unk_BC==1) {
-   if(p->in_view)moby_turn_toward_target_and_step(p,((char *)q->unk_164)+16,q->unk_160);
+   }else p->command=1;
+  }else if(p->command==1) {
+   if(p->in_view)moby_turn_toward_target_and_step(p,((char *)q->target)+16,q->swerve);
    other=arena_get_center_point(p->parent);p->position[2]=*(float *)(other+8)+g_joba_shot_height_offset;
-   if(p->in_view) {f=vec_distance_squared_xy(p->position,((char *)q->unk_164)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
+   if(p->in_view) {f=vec_distance_squared_xy(p->position,((char *)q->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(p,q->sound)) q->sound=PlayMobySound(2,4,p);
   break;
@@ -143,7 +143,7 @@ void joba_shot_update_pal(Moby *p) {
  case 6:
   if(flag_set_first_pending(p)) {
    SpawnExplosion(p->position,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
-   PlayMobySound(0,0,p);part_init_effect_record(scratch.damage,p,0x810001,q->unk_158);
+   PlayMobySound(0,0,p);part_init_effect_record(scratch.damage,p,0x810001,q->damage);
    scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)p->oclass;
    coll_process_hit(g_joba_shot_hit_damage,p->position,16,p,scratch.damage);
    p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);

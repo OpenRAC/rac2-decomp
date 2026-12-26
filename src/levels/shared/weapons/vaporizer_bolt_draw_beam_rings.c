@@ -55,8 +55,8 @@ void vaporizer_bolt_draw_beam_rings(Moby *object)
     BeamVector vertices[3][20];
     BeamVector temp, side;
     VaporizerBoltVars *vars = object->pvars;
-    char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, vars->unk_1A);
-    BeamRing *rings = (BeamRing *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, vars->unk_1A));
+    char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, vars->weapon_slot);
+    BeamRing *rings = (BeamRing *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, vars->weapon_slot));
     int row, j;
     u32 primary, col, alpha;
     float side_u, fade, phase, u, next, phase2;

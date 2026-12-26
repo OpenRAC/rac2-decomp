@@ -50,14 +50,14 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
             state->info.max_health = 600;
             state->info.health = 600.0f;
         }
-        speech = (u8 *)state + 0x310;
+        speech = state->speech_played;
         state->info.morph = 1;
         divisor = IntToFloat(g_snivelak_divisor);
         step_size = (float)state->info.max_health;
         step_size /= divisor;
         threshold = FloatToInt((state->info.health - 1.0f) / step_size);
-        state->unk_248 = (float)threshold * step_size;
-        arms = (u8 **)&state->unk_238;
+        state->next_health = (float)threshold * step_size;
+        arms = (u8 **)&state->first_light;
         for (i = 1; i >= 0; i--, arms++) {
             child = CreateMoby(0x7e8);
             if (child) {
@@ -80,8 +80,8 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         *(unsigned short *)(((u8 *)state->body) + 0x32) = 500;
         moby->flags |= MOBY_HAS_SHADOW;
         FastMemSet(speech, 0, 48);
-        state->unk_350 = 0;
-        state->unk_354 = -1;
+        state->voice_delay = 0;
+        state->last_voice_line = -1;
         snivelak_copy_position_pair_after_setup(moby);
         moby_set_state(moby, 1, 0);
         anim_play_on_self_or_child(moby, 0, 0, 0.0f);
@@ -93,8 +93,8 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
     if (!moby->behavior || moby->behavior == 5) return;
     damage = moby_get_hit(moby, 0x10000, 0);
     if (!damage) damage = moby_get_hit(state->body, 0x10000, 0);
-    if (!damage) damage = moby_get_hit(state->unk_238, 0x10000, 0);
-    if (!damage) damage = moby_get_hit(state->unk_23C, 0x10000, 0);
+    if (!damage) damage = moby_get_hit(state->first_light, 0x10000, 0);
+    if (!damage) damage = moby_get_hit(state->second_light, 0x10000, 0);
     if (damage) {
         *(float *)(damage + 0x2c) *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
         if (moby->behavior == 3) *(float *)(damage + 0x2c) *= 0.333f;
@@ -106,13 +106,13 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         else gfx_start_color_fade_pal((int)moby, (char *)((u8 *)state + 0x50));
         amount = moby_update_aim_target_strength_pal(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
-        if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->unk_248) {
+        if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {
             divisor = IntToFloat(g_snivelak_divisor);
             step_size = (float)state->info.max_health;
             step_size /= divisor;
             threshold = FloatToInt((state->info.health - 1.0f) / step_size);
-            (state->unk_260)++;
-            state->unk_248 = (float)threshold * step_size;
+            (state->frames)++;
+            state->next_health = (float)threshold * step_size;
             moby_set_state(moby, 9, 3);
             sound = state->sound;
             if (sound != -1) {
@@ -137,7 +137,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
     snivelak_play_voice_cues_pal(moby);
     moby->hit_slot = MOBY_NO_HIT;
     (((u8 *)state->body))[0xa8] = 255;
-    (((u8 *)state->unk_238))[0xa8] = 255;
-    (((u8 *)state->unk_23C))[0xa8] = 255;
+    (((u8 *)state->first_light))[0xa8] = 255;
+    (((u8 *)state->second_light))[0xa8] = 255;
     weapon_select_aim_target(moby, -1, 0, 0, 128.0f, 0.0f);
 }

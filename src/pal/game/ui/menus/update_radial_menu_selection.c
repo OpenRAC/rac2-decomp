@@ -41,8 +41,7 @@ void UpdateRadialMenuSelection_pal(Selector *selector)
     }
     stick_angle = fast_arc_tan(stick_x, stick_y);
     if ((selector->state >> 24) == 0 && g_weapon_wheel_slot_state) {
-        if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS) goto reset_selection;
-        if (stick_magnitude < 0.5f) goto reset_selection;
+        if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS || stick_magnitude < 0.5f) goto reset_selection;
         --selector->state;
         if (selector->state == -1) {
 reset_selection:

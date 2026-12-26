@@ -64,7 +64,7 @@ void sheep_shot_resolve_hit_pal(Moby *moby, void *old_position) {
         fx.kind = 5;
         fx.id = (u16)moby->oclass;
         QueueMobyImpact(g_collision_result.hero, &fx);
-        StartAttachedEffect_pal(g_collision_result.hero, 0x4E, *(int *)(((char *)st->unk_20) + 0xB8));
+        StartAttachedEffect_pal(g_collision_result.hero, 0x4E, *(int *)(((char *)st->owner) + 0xB8));
         sheep_shot_spawn_hit_sparks_pal(pos, 0xA, 1);
     }
     if (g_collision_result.hero == 0) {

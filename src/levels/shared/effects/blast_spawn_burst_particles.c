@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 typedef struct { unsigned int values[6]; } BurstColors;
@@ -27,7 +28,7 @@ extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int,
 
 /* Starts a big burst at the position: it throws out sparks, trails and smoke with random
    speeds and colours, and adds a bright flash of light. */
-void blast_spawn_burst_particles(char *object, Vec4 *position) {
+void blast_spawn_burst_particles(Moby *object, Vec4 *position) {
     Vec4 delta, velocity, random;
     /* Both 24-byte local copies begin on observed 16-byte stack boundaries. */
     BurstColors colorsA __attribute__((aligned(16)));
@@ -40,7 +41,7 @@ void blast_spawn_burst_particles(char *object, Vec4 *position) {
     int colorA, colorB;
     unsigned int *pa, *pb;
     rate = 0.016666668f;
-    base = object + 0xC0;
+    base = object->rot_rows;
     FastVecSub(&delta, &g_camera_l00_position, position);
     distance = FastVecLength(&delta);
     random.q = 0;
@@ -63,7 +64,7 @@ void blast_spawn_burst_particles(char *object, Vec4 *position) {
         yaw = math_random_angle();
         speed = math_random_float_range(13.0f, 20.0f);
         vec_build_spherical_offset(random.f, speed * 0.016666668f, yaw, pitch);
-        matrix_mul_vec3(&random, &random, object + 0xC0);
+        matrix_mul_vec3(&random, &random, object->rot_rows);
         lifetimeA = math_random_int_range(60, 90);
         part_spawn_spinning_debris(position, &random, lifetimeA, 1, 0);
     } while (i >= 0);
@@ -84,7 +85,7 @@ void blast_spawn_burst_particles(char *object, Vec4 *position) {
     } while (j >= 0);
     g_blast_burst_light.x = g_blast_burst_light.z = g_blast_burst_light.y = 40.0f;
     moby_spawn_template_effect(&g_blast_burst_light, position, 0, 0);
-    base2 = object + 0xC0;
+    base2 = object->rot_rows;
     k = 49;
     do {
         k--;

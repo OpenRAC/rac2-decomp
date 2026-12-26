@@ -42,8 +42,8 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     }
     if (!((u8 *)self)[0x95]) {
         if (self == g_hero.lock_moby) {
-            moby_set_state((u8 *)self, 5, 1); qcopy(state->unk_150,self->position);
-        } else if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) < state->unk_178) self->flags |= MOBY_IS_TARGET;
+            moby_set_state((u8 *)self, 5, 1); qcopy(state->home,self->position);
+        } else if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) < state->max_distance) self->flags |= MOBY_IS_TARGET;
         else self->flags &= ~MOBY_IS_TARGET;
     }
     switch (((u8 *)self)[0x20]) {
@@ -53,14 +53,14 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         state->info.health = 1; state->info.aim_height = 1.5f; state->move.arrive_distance = 0.05f;
         state->move.clearance = 0.2f; state->move.radius = 0.825f; state->move.max_step_down = state->move.max_step_up = 0.4f;
         state->move.max_slope = 1.5707964897155762f; state->move.walk_angle = 0.523598849773407f;
-        state->move.flags |= 1; state->move.area_path = state->extent; state->move.body_turns[1] = (char *)state + 0x190;
-        state->unk_174 = 4; state->unk_178 = 12;
-        state->unk_3B6 = path_build_route_nodes(self, state->unk_390, (char *)state + 0x290, 8);
+        state->move.flags |= 1; state->move.area_path = state->extent; state->move.body_turns[1] = &state->joint_turn;
+        state->min_distance = 4; state->max_distance = 12;
+        state->route_length = path_build_route_nodes(self, state->goal_node, state->route_nodes, 8);
         ((u8 *)self)[0x20] = 1; ((u8 *)self)[0x30] = 0x80; self->flags |= MOBY_IS_TARGET;
         break;
     case 1:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43] != math_random_int_below(2)) anim_start_blended_pal(self, math_random_int_below(2), 0, 8);
-        if (state->unk_3C0 < (int)self->state_time) moby_set_state((u8 *)self, 2, -1);
+        if (state->wait_frames < (int)self->state_time) moby_set_state((u8 *)self, 2, -1);
         break;
     case 4:
         if (flag_set_first_pending((u8 *)self)) {
@@ -74,31 +74,31 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 4) anim_start_blended_pal(self, 4, 0, 17);
             moby_set_controller_speed_limits((u8 *)self, 0.0016000001f, g_controller_speed_limit_a * 0.020000001f, 0.0012566373f, 0.12566373f);
-            path_enemy_pick_patrol_point(self, &state->unk_3A0);
+            path_enemy_pick_patrol_point(self, &state->side_x);
         }
-        enemy_follow_path_toward_point_pal(self, (int)&state->unk_3A0);
+        enemy_follow_path_toward_point_pal(self, (int)&state->side_x);
         if (((u32)state->move.result & 0x80) || self->state_time >= 250) moby_set_state((u8 *)self, 1, -1);
         break;
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended_pal(self, 5, 0, 17);
             moby_set_controller_speed_limits((u8 *)self, 0.0056000003f, g_controller_speed_limit_b * 0.020000001f, 0.005026549f, 0.5026549f);
-            path_enemy_pick_patrol_point(self, &state->unk_3A0);
+            path_enemy_pick_patrol_point(self, &state->side_x);
         }
-        enemy_follow_path_toward_point_pal(self, (int)&state->unk_3A0);
+        enemy_follow_path_toward_point_pal(self, (int)&state->side_x);
         if (self->state_time >= 350) moby_set_state((u8 *)self, 1, -1);
         break;
     case 5:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 7) anim_start_blended_pal(self, 7, 0, 8);
-            state->unk_3B4 = 0;
+            state->refresh_delay = 0;
         }
-        slope = FastVecDot(self->rot_rows, state->unk_140);
+        slope = FastVecDot(self->rot_rows, state->push_velocity);
         if (slope < -0.040000003f) { if (((u8 *)self)[0x43] != 10) anim_start_blended_pal(self, 10, 0, 8); }
         else if (slope > 0.040000003f) { if (((u8 *)self)[0x43] != 9) anim_start_blended_pal(self, 9, 0, 8); }
         else if (((u8 *)self)[0x43] != 7) anim_start_blended_pal(self, 7, 0, 8);
         moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
-        pushable_moby_update_pal(self, state->unk_140, 0.7f, 0.5f, 0.1f, state->extent);
+        pushable_moby_update_pal(self, state->push_velocity, 0.7f, 0.5f, 0.1f, state->extent);
         path_enemy_refresh_timer_pal(self);
         if (flag_is_third_pending_set((u8 *)self)) {
             moby_set_state((u8 *)self, 6, -1);
@@ -129,8 +129,8 @@ void UpdatePathFollowerAI_pal(Moby *self) {
             }
             if (g_surface_hit.normal.f[2] >= 0.95f) {
                 self->flags |= MOBY_IS_TARGET; moby_set_state((u8 *)self, 1, 0);
-                qzero(state->move.velocity); qcopy(state->unk_150,self->position);
-                vec_clear_128((VecQuad *)state->unk_140);
+                qzero(state->move.velocity); qcopy(state->home,self->position);
+                vec_clear_128((VecQuad *)state->push_velocity);
             }
         }
         break;
@@ -140,12 +140,12 @@ void UpdatePathFollowerAI_pal(Moby *self) {
         self->glow_color = PulseColor(g_pulse_color_pair[0], g_pulse_color_pair[1], state->phase);
     }
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
-        step = state->unk_3C4;
-        path_count = state->unk_3B6;
-        path_find_route_node_containing_point((Vec4 *)&g_hero.motion, (char *)state + 0x290, path_count, &step);
-        if (state->unk_3C4 < step) {
+        step = state->route_step;
+        path_count = state->route_length;
+        path_find_route_node_containing_point((Vec4 *)&g_hero.motion, state->route_nodes, path_count, &step);
+        if (state->route_step < step) {
             path = g_route_polygons[((L02_PathState *)state)->refs[step].id];
-            if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->unk_3C4 = step;
+            if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->route_step = step;
         }
     }
     ++self->state_time;

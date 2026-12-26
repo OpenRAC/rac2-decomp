@@ -21,7 +21,7 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
-        moby->unk_BC = type;
+        moby->command = type;
         moby->state = 0;
         *(unsigned long long *)&moby->light = owner->light;
         qcopy(moby->position, position);

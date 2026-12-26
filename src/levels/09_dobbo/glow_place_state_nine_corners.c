@@ -41,26 +41,23 @@ void glow_place_state_nine_corners(void) {
     }
     object = g_glow_context.object;
     if (minimum != -1) {
-        if (g_glow_context.count < minimum)
-            goto fail;
-        if (maximum < g_glow_context.count)
-            goto fail;
-        {
-            g_glow_context.dest = g_glow_dest_buffer;
-            qzero_nc(&rotation);
-            rotation.z = g_glow_rotation;
-            euler_rotation_basis(matrix, &rotation);
-            for (i = 0; i < 4; i++) {
-                matrix_mul_vec3(g_glow_context.dest + 0x20 + i * 16, &g_glow_corner_vectors[i], matrix);
-                FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, object + 0x10);
-                FastVecSub(&temp, &g_camera_l09_position, g_glow_context.dest + 0x20 + i * 16);
-                vec_scale_to_length(&temp, &temp, 0.05f);
-                FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, &temp);
+        if (g_glow_context.count >= minimum && maximum >= g_glow_context.count) {
+            {
+                g_glow_context.dest = g_glow_dest_buffer;
+                qzero_nc(&rotation);
+                rotation.z = g_glow_rotation;
+                euler_rotation_basis(matrix, &rotation);
+                for (i = 0; i < 4; i++) {
+                    matrix_mul_vec3(g_glow_context.dest + 0x20 + i * 16, &g_glow_corner_vectors[i], matrix);
+                    FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, object + 0x10);
+                    FastVecSub(&temp, &g_camera_l09_position, g_glow_context.dest + 0x20 + i * 16);
+                    vec_scale_to_length(&temp, &temp, 0.05f);
+                    FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, &temp);
+                }
+                *(int *)(g_glow_context.dest + 0x68) = g_glow_context.values[index];
             }
-            *(int *)(g_glow_context.dest + 0x68) = g_glow_context.values[index];
+            return;
         }
-        return;
-fail:
         g_glow_context.dest = 0;
     }
 }

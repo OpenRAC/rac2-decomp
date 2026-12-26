@@ -23,10 +23,10 @@ void projectile_damage_nearby_on_hit_pal(Moby *moby, HoverbombProjectileVars *di
     unsigned int *targets;
 
     damage.flags = 0x810000;
-    damage.damage = direction->unk_18;
+    damage.damage = direction->damage;
     damage.has_push = 1;
     *(unsigned int *)&damage.source = (unsigned int)moby;
-    *(VecQuad *)damage.push.f = *(VecQuad *)direction->unk_00;
+    *(VecQuad *)damage.push.f = *(VecQuad *)direction->velocity;
     vec_scale_to_length(&damage, &damage, 1.0f);
     damage.push.f[3] = HIT_PUSH_MARK;
     damage.kind = 3;

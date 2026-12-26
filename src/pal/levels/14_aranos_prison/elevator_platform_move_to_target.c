@@ -19,17 +19,17 @@ void elevator_platform_move_to_target_pal(Moby *self) {
     ElevatorPlatformVars *state = self->pvars;
     float target;
     int index;
-    if (state->unk_7C)
+    if (state->goes_up)
         target = *(float *)(((char (*)[0x80])g_platform_projection_table)[state->cuboid_index] + 0x38);
     else
         target = state->original_height;
-    math_step_value_toward_target(&self->position[2], &state->unk_74, target,
+    math_step_value_toward_target(&self->position[2], &state->speed, target,
                  0.0016000001f, 0.0032000002f, 1.0f);
     work.rotation.q = 0;
-    work.rotation.f[2] = state->unk_74;
+    work.rotation.f[2] = state->speed;
     work.argument.q = (VecQuad)work.rotation.q;
-    mat_combine_and_store((char *)state + 0x20, &work.argument, self->rot, self->rot);
-    if (0.01f < math_fabs(state->unk_74)) {
+    mat_combine_and_store(&state->ride, &work.argument, self->rot, self->rot);
+    if (0.01f < math_fabs(state->speed)) {
         VoicePoolRow *entry = VOICE_ROW(state->sound);
         if ((char *)entry->voice.moby != self || entry->voice.state == VOICE_FREE)
             state->sound = PlayMobySound(0, 4, self);

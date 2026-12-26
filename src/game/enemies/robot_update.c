@@ -114,7 +114,7 @@ void robot_update(Moby *self)
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if (vars->target_near == 1 && vars->may_fight != 0 && g_current_game_mode != 2) {
-            if (fast_dec_word_timer((u8 *)vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&vars->start_delay) != 0) {
                 moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
                 if (self->seq == 0) {
                     if (self->next_seq != 1)
@@ -152,7 +152,7 @@ void robot_update(Moby *self)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         self->collision = 0;
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
-            if (fast_dec_word_timer((u8 *)vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&vars->start_delay) != 0) {
                 moby_set_state(self, ROBOT_STARTS_FALL, -1);
                 if (self->next_seq != 0x19)
                     anim_start_blended(self, 0x19, 0, 4);
@@ -494,7 +494,7 @@ void robot_update(Moby *self)
     case ROBOT_ATTACKS: {
         float frame;
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            *(float *)((u8 *)vars + 0x2E8) = 8.0f;
+            vars->blade_speed = 8.0f;
             if (g_hero.damage_source_moby == self) {
                 moby_set_state(self, ROBOT_ENDS_ATTACK, -1);
                 if (self->next_seq != 0x11)

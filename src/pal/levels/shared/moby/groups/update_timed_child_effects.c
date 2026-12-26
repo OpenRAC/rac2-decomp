@@ -28,33 +28,31 @@ void UpdateTimedChildEffects_pal(Moby *obj)
         one = 1.0f;
         if (*(float *)(sub + 8) < one) {
             ApproachValue((float *)(sub + 8), one, g_glow_effect_params * (0.020000001f));
-            goto update;
-        }
-        list = (char **)(sub + 0x10);
-        if (!(*(float *)(sub + 12) < one))
-            goto cleanup;
-        if (*(int *)(sub + 4) == 0) {
-            *(int *)(sub + 4) = 1;
-            spawn_effect_particle_ring_pal(obj);
-        }
-        moby_position_effect_children(obj);
-        ApproachValue((float *)(sub + 12), one, g_glow_approach_rate[0] * (0.020000001f));
-        goto update;
-    cleanup:
-        count = 3;
-        sub += 0x30;
-        do {
-            if (*list) {
-                *(unsigned short *)(*list + 0x34) = *(unsigned short *)(sub - 0x10);
-                moby_set_light_color(*list, *(int *)sub);
+        } else {
+            list = (char **)(sub + 0x10);
+            if (*(float *)(sub + 0xC) < one) {
+                if (*(int *)(sub + 4) == 0) {
+                    *(int *)(sub + 4) = 1;
+                    spawn_effect_particle_ring_pal(obj);
+                }
+                moby_position_effect_children(obj);
+                ApproachValue((float *)(sub + 12), one, g_glow_approach_rate[0] * (0.020000001f));
+            } else {
+                count = 3;
+                sub += 0x30;
+                do {
+                    if (*list) {
+                        *(unsigned short *)(*list + 0x34) = *(unsigned short *)(sub - 0x10);
+                        moby_set_light_color(*list, *(int *)sub);
+                    }
+                    sub += 4;
+                    count--;
+                    list++;
+                } while (count >= 0);
+                DeleteMoby(obj);
+                break;
             }
-            sub += 4;
-            count--;
-            list++;
-        } while (count >= 0);
-        DeleteMoby(obj);
-        break;
-    update:
+        }
         gfx_add_draw_callback_first((void *)DrawEffectQuad, obj);
         break;
     }

@@ -40,7 +40,7 @@ void hoverbike_init_race_course(Moby *obj)
     racer_reset_state(obj, 0);
     data->unk_494 = -1;
     data->unk_498 = 0;
-    data->unk_4A4 = -1;
+    data->steer = -1;
     data->unk_49C = -1;
     data->unk_4A0 = -1;
     data->unk_4B0 = 0;
@@ -57,7 +57,7 @@ void hoverbike_init_race_course(Moby *obj)
         *(int *)(g_race_ruler_slots + j * 8) = 0;
         *(float *)(g_race_ruler_slots + j * 8 + 4) = vals.v[j];
     }
-    indices = (int *)((char *)data + 0x23C);
+    indices = (int *)(data->effects);
 
     if (data->group_260 != -1) {
         GetFirstMobyInGroup(&moby, data->group_260, 0, 0);

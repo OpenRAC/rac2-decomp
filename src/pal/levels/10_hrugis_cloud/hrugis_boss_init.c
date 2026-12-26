@@ -42,7 +42,7 @@ void hrugis_boss_init_pal(Moby *moby) {
     *(s32 *)&vars->list_2C4 = 0;
     *(s32 *)&vars->childpos = 0;
     moby->scale = moby->pclass->scale * 6.4f;
-    vars->unk_2E4 = 0x21C;
+    vars->fire_delay = 0x21C;
     *(s32 *)&vars->unk_2D0 = 0;
     *(s32 *)&vars->unk_2CC = 0;
     moby->parts_left = 0xFF;

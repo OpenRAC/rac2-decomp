@@ -131,9 +131,9 @@ void wake_actors_trigger_update_pal(Moby *obj)
     data = obj->pvars;
     hit = (char *)moby_get_hit((char *)obj, 0x10000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
-        if (data->unk_00 == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
+        if (data->first_group == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
         {
-            list = g_group_l06_id_lists[data->unk_00];
+            list = g_group_l06_id_lists[data->first_group];
             if (list == 0) { part_emit_spark_burst_remove_pal((char *)obj); return; }
             {
                 cursor = list;
@@ -156,8 +156,8 @@ void wake_actors_trigger_update_pal(Moby *obj)
                 } while (*cursor++ >= 0);
             }
         }
-        if (data->unk_04 == 255) goto destroy;
-        list = g_group_l06_id_lists[data->unk_04];
+        if (data->second_group == 255) goto destroy;
+        list = g_group_l06_id_lists[data->second_group];
         if (list == 0) {
  destroy:
             part_emit_spark_burst_remove_pal((char *)obj); return;

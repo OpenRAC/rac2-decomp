@@ -50,7 +50,7 @@ void hero_update_frame_input_pal(void)
         hero_reset_speeds_and_vectors();
         return;
     }
-    snapshot = (char *)&g_hero + 0x2030;
+    snapshot = g_hero.saved_pos;
     qcopy(snapshot, snapshot - 0x1FB0);
     if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
         u8 *hero = snapshot - 0x2030;
@@ -77,8 +77,8 @@ void hero_update_frame_input_pal(void)
     base->stick_magnitude = hero_get_stick_magnitude();
     hero_l18_update_state_machine_pal();
     ((HeroHistory *)base)->heading_history[((HeroHistory *)base)->heading_index] = base->motion.rot[2];
-    *(s32 *)((u8 *)base + 0x23BC) = (*(s32 *)((u8 *)base + 0x23BC) + 1) % 32;
-    if (++*(s32 *)((u8 *)base + 0x23C0) > 32) *(s32 *)((u8 *)base + 0x23C0) = 32;
+    base->yaw_history_index = (base->yaw_history_index + 1) % 32;
+    if (++base->yaw_history_count > 32) base->yaw_history_count = 32;
     index = base->pos_history_index;
     positions = ((u8 *)base->pos_history);
     qcopy_nc(positions + index * 16, (((u8 *)base->motion.pos)));
@@ -114,7 +114,7 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     float start[4], end[4], lower_start[4], lower_end[4];
     float height, reach, angle, dot;
     s32 material;
-    if (cam_get_view_space_vector_length((char *)&g_hero + 0xF0) < 0.002f) return;
+    if (cam_get_view_space_vector_length(g_hero.motion.velocity) < 0.002f) return;
     /* Each block forms its own hero pointer; retail keeps only the %hi part across calls. */
     {
         Hero *hero = &g_hero;
@@ -127,7 +127,7 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(lower_start, 0.0f, 0.0f, height * 0.3f, 1);
-    if (force || vec_length_xy((char *)&g_hero + 0xF0) < 0.01f) {
+    if (force || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(end, &g_hero, reach);
         vec_scale_to_length(lower_end, &g_hero, reach * 1.4f);
     } else {

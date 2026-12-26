@@ -32,9 +32,9 @@ void swing_update_pal(Moby *self) {
  switch ((unsigned char)(s8)self->state) {
  case 0:
   moby_set_state(self,1,-1);
-  vars->unk_5C |= 1;
-  qcopy(vars->unk_70,self->position);
-  vars->unk_70[2] += g_swing_offset;
+  vars->ride.flags |= 1;
+  qcopy(vars->position,self->position);
+  vars->position[2] += g_swing_offset;
   child=CreateMoby(0xF4D);
   if(child) {
    unsigned short flags,link;
@@ -50,7 +50,7 @@ void swing_update_pal(Moby *self) {
   }
   break;
  case 1:
-  if(flag_set_first_pending(self))mat_combine_and_store((char *)vars+0x20,g_identity_l14_matrix,self->rot,self->rot);
+  if(flag_set_first_pending(self))mat_combine_and_store(&vars->ride,g_identity_l14_matrix,self->rot,self->rot);
   if(g_hero.ground_moby==self)lift_clamp_group_riders_wide_pal(self);
   if(flag_is_third_pending_set(self)) {
    moby_set_state(self,2,-1);
@@ -59,25 +59,25 @@ void swing_update_pal(Moby *self) {
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))vars->unk_84=g_swing_start_angle*0.0003490659f;
+  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*0.0003490659f;
   delta=g_swing_angle_speed*6.981318e-06f;
-  velocity=vars->unk_84-delta;
+  velocity=vars->swing_angle-delta;
   max_angle=g_swing_max_angle*0.01745329424738884f;
   position=vars->angle;
   position+=velocity;
-  vars->unk_84=velocity;
+  vars->swing_angle=velocity;
   vars->angle=position;
   if(vars->angle>max_angle) {
    restitution=g_swing_restitution;
    vars->angle=max_angle;
-   vars->unk_84*=restitution;
+   vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
   } else if(vars->angle<0.0f) {
    restitution=g_swing_restitution;
    vars->angle=0.0f;
-   vars->unk_84*=restitution;
+   vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
-   if(vars->unk_84<=g_swing_stop_angle*0.0003490659f)moby_set_state(self,1,-1);
+   if(vars->swing_angle<=g_swing_stop_angle*0.0003490659f)moby_set_state(self,1,-1);
   }
   g_swing_id=-1;
   swing_apply_to_object(self);

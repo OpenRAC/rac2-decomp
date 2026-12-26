@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -13,7 +14,7 @@ extern int FloatToInt(float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Shoots out a burst of 200 yellow sparks from the object that inherit its movement. */
-void part_spawn_yellow_spark_burst(char *moby, char *baseVelocity) {
+void part_spawn_yellow_spark_burst(Moby *moby, char *baseVelocity) {
     float position[4];
     float velocity[4];
     float acceleration[4];
@@ -24,7 +25,7 @@ void part_spawn_yellow_spark_burst(char *moby, char *baseVelocity) {
     float upSpeed;
     int colorStart;
     int colorEnd;
-    char *mobyPos = moby + 0x10;
+    char *mobyPos = moby->position;
 
     for (burst = 0; burst < 20; burst++) {
         *(VecQuad *)position = *(VecQuad *)mobyPos;

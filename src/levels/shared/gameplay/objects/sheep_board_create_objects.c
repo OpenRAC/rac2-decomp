@@ -20,12 +20,12 @@ extern char *g_sheep_board_tiles[24];
 int sheep_board_create_objects(Moby *owner)
 {
     GoalControllerVars *work = (owner->pvars);
-    char **slot = (char **)&work->unk_48;
+    char **slot = (char **)&work->first_part;
     int i = 0, result = 0;
     int j;
     Vec4 *basis;
 
-    (work->unk_68) = math_random_int_below(255);
+    (work->random_seed) = math_random_int_below(255);
     do {
         *slot = CreateMoby(MOBY_CLASS_SYNTHENOID);
         moby_init_child_from_parent(*slot, 0);
@@ -57,7 +57,7 @@ int sheep_board_create_objects(Moby *owner)
         --j;
         ++slot;
     } while (j >= 0);
-    if ((work->unk_48) != 0 && (work->unk_4C) != 0)
+    if ((work->first_part) != 0 && (work->second_part) != 0)
         return 1;
     return 0;
 }

@@ -10,7 +10,7 @@ extern void func_300D78(char *);
    was made. */
 int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float value_b)
 {
-    char *parent = parent_arg;
+    Moby *parent = parent_arg;
     char *target = target_arg;
     Moby *child = func_3224B0(0x12B2);
     char *child_vars;
@@ -18,8 +18,8 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
     if (child != 0) {
         *(int *)&child->parent = (int)parent;
         child->update_dist = 0xFF;
-        *(VecQuad *)child->position = *(VecQuad *)(parent + 0x10);
-        *(VecQuad *)child->rot = *(VecQuad *)(parent + 0xF0);
+        *(VecQuad *)child->position = *(VecQuad *)parent->position;
+        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
         func_300D78(child->rot_rows);
         child_vars = child->pvars;
         *(int *)(child_vars + 0x10) = (int)parent;

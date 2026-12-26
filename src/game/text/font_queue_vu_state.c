@@ -34,7 +34,7 @@ void font_queue_vu_state(void) {
     *(int *)((char *)g_dma_packet_cursor + 0) = 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x11000000;
-    *(int *)((char *)g_dma_packet_cursor + 12) = 0x01000404;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x01000404;
     packet = (char *)g_dma_packet_cursor;
     *(int *)(packet + 0x10) = 0;
     *(int *)(packet + 0x14) = 0;
@@ -42,10 +42,10 @@ void font_queue_vu_state(void) {
     *(int *)(packet + 0x1C) = 0x6C0C43A4;
     write_ptr = (int *)(packet + 0x20);
     multiply_matrix(write_ptr, camera_eye - 0x100, matrix);
-    *(float *)(write_ptr + 14) += g_font_vu_offset;
+    *(float *)(write_ptr + 0xE) += g_font_vu_offset;
     write_ptr = (int *)(packet + 0x60);
     multiply_matrix(write_ptr, camera_eye - 0x80, matrix);
-    *(float *)(write_ptr + 14) += g_font_vu_offset;
+    *(float *)(write_ptr + 0xE) += g_font_vu_offset;
     view_params = g_view_params;
     *(int *)(packet + 0xA0) = 0x8000;
     *(int *)(packet + 0xA4) = 0x303EC000;

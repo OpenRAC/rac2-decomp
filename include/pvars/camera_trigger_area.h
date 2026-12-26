@@ -9,7 +9,7 @@
  */
 typedef struct CameraTriggerAreaVars {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 cuboid;
     /* 0x08 */ u8 pad_08[0x88];
 } CameraTriggerAreaVars;
 

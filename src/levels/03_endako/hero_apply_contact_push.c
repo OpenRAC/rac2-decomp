@@ -89,7 +89,7 @@ s32 hero_l03_apply_contact_push(s32 apply_push) {
     }
     g_hero.damage_source_moby = entry->f20;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.unk_6C4 = entry;
+        g_hero.hurt_moby = entry;
         g_hero.grind_hit = 1;
         return 0;
     }

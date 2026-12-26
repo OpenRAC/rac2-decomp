@@ -24,14 +24,14 @@ void entity_finish_update_pal(Moby *moby)
     float angle;
 
     vars = moby->pvars;
-    fast_dec_word_timer(&vars->unk_344);
-    fast_dec_word_timer((char *)vars + 0x348);
+    fast_dec_word_timer(&vars->call_delay);
+    fast_dec_word_timer(&vars->timer_348);
     frame_count = moby->state_time;
     if (frame_count <= 0xFFFE)
         moby->state_time = frame_count + 1;
-    group_sync_counter(moby, (char *)vars + 0x340);
+    group_sync_counter(moby, &vars->group_glow_time);
     src_pos = moby->position;
-    dst_pos = (char *)vars + 0x2E0;
+    dst_pos = vars->vec_2E0;
     FastVecSub(&delta, src_pos, dst_pos);
     *(VecQuad *)dst_pos = *(VecQuad *)src_pos;
     if (g_cutscene_l07_active_flag != 0)
@@ -39,11 +39,11 @@ void entity_finish_update_pal(Moby *moby)
     if (moby->behavior == 2) {
         angle = FastAddRotations(vars->smoothed_angle, 0.25132746f);
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, &vars->unk_330, 1, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 1, &delta, angle);
     } else {
         angle = FastAddRotations(vars->smoothed_angle, 0.013962637f);
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, &vars->unk_330, 0, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 0, &delta, angle);
     }
-    value_set_and_smooth_pal(moby, (char *)vars + 0x230, 7, 1, 2.5f);
+    value_set_and_smooth_pal(moby, &vars->joint7_turn, 7, 1, 2.5f);
 }

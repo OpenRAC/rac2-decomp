@@ -47,7 +47,7 @@ void decoy_update_pal(Moby *actor) {
         Vec4 scatter;
     } scratch;
     DecoyVars *state = actor->pvars;
-    ++state->unk_3C;
+    ++state->frames;
     switch (((u8 *)actor)[0x20]) {
     case 0:
         actor->state = 1;
@@ -69,7 +69,7 @@ void decoy_update_pal(Moby *actor) {
         multiply_matrix3x3(actor->rot_rows, scratch.rotation, actor->rot_rows);
         qcopy(&scratch.oldPosition, actor->position);
         FastVecAdd(actor->position, actor->position, state->destination);
-        part_steer_effect_direction(state->unk_20, state->destination, 0);
+        part_steer_effect_direction(state->effect_slot, state->destination, 0);
         vec_add_object_direction_scaled(actor->position, state->destination, 0.0044f);
         vec_transform_or_copy(actor->position, actor->position);
         shop_trigger_current_state_effect((int)state->destination, (int)state->destination);
@@ -94,7 +94,7 @@ void decoy_update_pal(Moby *actor) {
         if (hit) {
             type = *(short *)(hit + 0xAA);
             if (type == 0xCB || type == 0x1366 || type == 0x1367) goto accelerate;
-            state->unk_38 = hit;
+            state->parent = hit;
         }
         {
             FastVecScale(&scratch.desired, &g_hero_l00_velocity, 0.0009765625f);
@@ -136,15 +136,15 @@ response_done:
         if (actor->scale < actor->pclass->scale * 0.1f) actor->state = 6;
         break;
     case 6:
-        table_clear_entry_flag(state->unk_20);
-        if (!state->unk_40) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
+        table_clear_entry_flag(state->effect_slot);
+        if (!state->is_listed) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
         DeleteMoby(actor);
         return;
     }
-    if ((u32)(((u8 *)actor)[0x20] - 2) < 3 && state->unk_38) {
+    if ((u32)(((u8 *)actor)[0x20] - 2) < 3 && state->parent) {
         copy_matrix_rotation(scratch.phase.attachment.transform, actor->rot_rows);
         mat_get_euler_angles((float *)scratch.phase.attachment.transform, scratch.phase.attachment.angles.f);
-        if (moby_transform_point_and_rotation_by_parent((int)actor, (int)state->unk_38, actor->position, &scratch.phase.attachment.angles, actor->position, &scratch.phase.attachment.adjusted))
+        if (moby_transform_point_and_rotation_by_parent((int)actor, (int)state->parent, actor->position, &scratch.phase.attachment.angles, actor->position, &scratch.phase.attachment.adjusted))
             euler_rotation_basis(actor->rot_rows, &scratch.phase.attachment.adjusted);
     }
 }

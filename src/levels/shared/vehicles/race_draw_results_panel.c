@@ -133,7 +133,7 @@ int race_draw_results_panel(void)
     int center = (int)((float)g_screen_width * 0.5f);
     float angle = 0.56217057f, tangent;
     unsigned int tint;
-    unsigned char *input;
+    PadState *input;
     int count, shift, reward, time, minutes, x, row;
     void *icon;
     float scale, centerf, py;
@@ -161,11 +161,11 @@ int race_draw_results_panel(void)
     one = 1;
     input = (unsigned char *)&g_pad_state;
     tint = 0x80f0f0f0;
-    if (!(*(int *)(input + 0x1a0) & 0x2000)) tint = count;
+    if (!(input->held & 0x2000)) tint = count;
     icon = image_table_find(g_popup_resource_table+0x8710,0x4a);
     gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
-    if (!(*(int *)(input + 0x1a0) & 0x8000)) tint = count;
+    if (!(input->held & 0x8000)) tint = count;
     icon = image_table_find(g_popup_resource_table+0x8710,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     if (controller->state != 3) {

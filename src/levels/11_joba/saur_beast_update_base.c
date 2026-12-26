@@ -28,7 +28,7 @@ void saur_beast_update_base(Moby *obj) {
   height=coll_probe_ground_height_below(obj->position,0,0.5f);
   d->blocks.move=&d->move.radius;
   obj->position[2]=height;
-  d->unk_2A0=0;
+  d->roar_count=0;
   d->info.look_range=FloatToInt(20.0f);
   d->info.look_height=FloatToInt(12.8f);
   d->reaction.state=26; d->reaction.small_anim=11; d->reaction.big_anim=11; d->reaction.death_anim=13;
@@ -41,12 +41,12 @@ void saur_beast_update_base(Moby *obj) {
   d->move.walk_angle=1.48353004f; d->move.gravity=0.00138888892f;
   moby_set_controller_speed_limits(obj,0.00222222228f,0.0666666701f,0.0011635529808700085f,0.10471977293491364f);
   qcopy(d->home,obj->position);
-  d->unk_120=1.25f; d->unk_12C=d->unk_290; d->unk_130=10;
+  d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(120,700);
-  d->info.weight=3; d->info.unk_09=1; d->unk_2B4=d->info.damage; d->unk_2B8=d->info.unk_15[1]; d->info.aim_height=0.75f;
+  d->info.weight=3; d->info.unk_09=1; d->hit_damage=d->info.damage; d->beam_damage=d->info.attack_damage[1]; d->info.aim_height=0.75f;
   moby_set_state(obj,1,0); anim_play_on_self_and_owner(obj,4,1,0,0);
   obj->anim_speed=math_random_float_range(0.5f,1.25f);
-  if (d->unk_2BC!=-1) moby_set_state(obj,2,-1);
+  if (d->linked_moby!=-1) moby_set_state(obj,2,-1);
  }
  if(obj->in_view && fast_vec_dist(obj->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
  if(obj->behavior!=3) {
@@ -58,21 +58,21 @@ void saur_beast_update_base(Moby *obj) {
  if(hit_result) {
   attacker=(void *)d->info.attacker;
   if(attacker) {int attacker_class=attacker->oclass; if(attacker_class!=0x47 /* moby class 71 */ && attacker_class!=0xdd9 /* moby class 3545 */ && attacker_class!=0xd1b /* moby class 3355 */ && attacker_class!=0xce7 /* moby class 3303 */ && attacker_class!=MOBY_CLASS_JOBIAN_SAUR_BEAST && attacker_class) g_enemy_spawn_enabled=0;}
-  d->unk_2A0=0;
+  d->roar_count=0;
   if(d->light_slot>=0) {gfx_free_point_light(d->light_slot);d->light_slot=-1;}
   if(hit_result==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=0.837758183f;}
-  if((int)d->unk_27C) {
+  if((int)d->target) {
    switch(hit_result) {
    case 1: break;
-   case 2: case 3: anim_start_blended(d->unk_27C,8,0,3);break;
-   case 4: case 5: anim_start_blended(d->unk_27C,9,0,3); *(int *)(*(u8 **)(((u8 *)d->unk_27C)+0x68)+0x26c)=0;break;
+   case 2: case 3: anim_start_blended(d->target,8,0,3);break;
+   case 4: case 5: anim_start_blended(d->target,9,0,3); *(int *)(*(u8 **)(((u8 *)d->target)+0x68)+0x26c)=0;break;
    }
   }
   saur_beast_flag_id_list(obj);
   if(!obj->behavior) {
-   if(d->unk_29C!=-1) {moby_set_state(obj,12,1);anim_play_on_self_and_owner(obj,4,3,0,12);}
-   else {moby_set_state(obj,11,1);d->unk_270=math_random_int_range(580,600);anim_play_on_self_and_owner(obj,6,5,0,10);}
+   if(d->start_path!=-1) {moby_set_state(obj,12,1);anim_play_on_self_and_owner(obj,4,3,0,12);}
+   else {moby_set_state(obj,11,1);d->call_delay=math_random_int_range(580,600);anim_play_on_self_and_owner(obj,6,5,0,10);}
   }
  }
- d->unk_274=hero_check_distance_zones(obj,(u8 *)d+0x278,d->unk_260,d->unk_264,d->pos_override,d->near_distance,0);
+ d->attack_kind=hero_check_distance_zones(obj,&d->zone_target,d->far_zone,d->near_zone,d->pos_override,d->near_distance,0);
 }

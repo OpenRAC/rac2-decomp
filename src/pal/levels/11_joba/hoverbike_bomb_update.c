@@ -29,7 +29,7 @@ void hoverbike_bomb_update_pal(Moby *moby) {
     switch (state) {
     case 0:
         FastVecAdd(vec, moby->position, vars);
-        vars->unk_08 = vars->unk_08 - vars->unk_0C;
+        vars->velocity_z = vars->velocity_z - vars->gravity;
         if (CollLine(moby->position, vec, 2, 0, 0) != 0) {
             qcopy(moby->position, g_aim_position);
             moby->position[2] = moby->position[2] + g_bomb_fall_rate * g_bomb_velocity_scale;

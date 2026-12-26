@@ -121,7 +121,7 @@ void bolt_effect_update_pal(Moby *obj) {
         obj->position[2] < 2.0f || obj->position[2] > 1021.0f ||
         vec_distance_xy(obj->position, &g_bolt_effect_bounds_center) > 255.0f) goto destroy;
     input = 0;
-    if (!obj->unk_BC) {
+    if (!obj->command) {
         frame.collision.flags = 0x70001;
         frame.collision.damage = 3.0f;
         frame.collision.source = obj;
@@ -136,17 +136,17 @@ void bolt_effect_update_pal(Moby *obj) {
         frame.collision.strength = 3;
         frame.collision.source_class = (u16)obj->oclass;
     }
-    if (FastDecTimer(&state->h1C) && !obj->unk_BC) {
-        obj->unk_BC = 1;
+    if (FastDecTimer(&state->h1C) && !obj->command) {
+        obj->command = 1;
         state->h1C = state->h1E / 4;
-    } else if (state->h1C <= 0 && obj->unk_BC) {
+    } else if (state->h1C <= 0 && obj->command) {
 destroy:
         DeleteMoby(obj);
         return;
     }
     if (!CollLine(&frame.old, obj->position, 0, (void *)state->owner, input)) return;
     qcopy(obj->position, &g_bolt_effect_hit_point);
-    if (!obj->unk_BC) {
+    if (!obj->command) {
         int n;
         for (n = 0; n < 5; n++) {
             frame.random.q = 0;

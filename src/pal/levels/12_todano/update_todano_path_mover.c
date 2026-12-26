@@ -46,27 +46,27 @@ void UpdateTodanoPathMover_pal(Moby *self) {
     switch (self->state) {
     case 0:
         self->flags |= MOBY_IS_TARGET;
-        vars->unk_0DC |= 1;
+        vars->ride.flags |= 1;
         self->state = 1;
         g_debris_sound_handle = 0;
         break;
     case 1:
-        pushable_moby_update_pal(self, vars->unk_050, 1.5f, 1.5f, 0.1f, vars->extent);
-        if (vars->unk_0E0 != -1) {
-            qcopy(temp, g_path_waypoint_table[vars->unk_0E0].position);
+        pushable_moby_update_pal(self, vars->push_velocity, 1.5f, 1.5f, 0.1f, vars->extent);
+        if (vars->waypoint != -1) {
+            qcopy(temp, g_path_waypoint_table[vars->waypoint].position);
             if (vec_distance_xy(self->position, temp) < 1.0f) {
                 self->flags &= ~MOBY_IS_TARGET;
-                vars->unk_0F0 = FastVecLength(vars->unk_050);
+                vars->push_speed = FastVecLength(vars->push_velocity);
                 self->state = 2;
             }
         }
         break;
     case 2: {
         f32 angle;
-        FastVecSub(delta, g_path_waypoint_table[vars->unk_0E0].position, self->position);
+        FastVecSub(delta, g_path_waypoint_table[vars->waypoint].position, self->position);
         angle = FastVecLength(delta);
-        math_approach_target_with_braking(angle, 0.008f, 0.008f, 0.080000006f, &vars->unk_0F0);
-        vec_scale_to_length(temp, delta, vars->unk_0F0);
+        math_approach_target_with_braking(angle, 0.008f, 0.008f, 0.080000006f, &vars->push_speed);
+        vec_scale_to_length(temp, delta, vars->push_speed);
         FastVecAdd(self->position, self->position, temp);
         if (angle < 0.001f) moby_set_state(self, 3, -1);
         break;
@@ -104,5 +104,5 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         }
     }
     FastVecSub(temp, self->position, oldpos);
-    mat_combine_and_store((u8 *)vars + 0xa0, temp, oldrot, self->rot);
+    mat_combine_and_store(&vars->ride, temp, oldrot, self->rot);
 }

@@ -87,7 +87,7 @@ s32 hero_l22_apply_hazard_contact_us2(s32 apply_push) {
     }
     g_hero.damage_source_moby = contact->f20;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.unk_6C4 = contact;
+        g_hero.hurt_moby = contact;
         g_hero.grind_hit = 1;
         return 0;
     }

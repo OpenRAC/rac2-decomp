@@ -237,11 +237,11 @@ void hero_update_model_wobble(void)
     if (hero->state.current == HERO_STATE_FREEZE_IN_WATER)
         func_00323270(hero->moby, &hero->rock_phase_a, &hero->rock_phase_b,
                       0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
-    if (*(short *)((char *)(u8 *)hero + 0x6BC) == 0)
+    if (hero->grind_rolls == 0)
         return;
     if (hero->rail_switching != 0)
         return;
-    hero->moby->rot[1] = hero->unk_6B0;
+    hero->moby->rot[1] = hero->grind_roll;
 }
 
 /* func_L00_002A7748 is defined in L00_002A7748.c. */
@@ -357,7 +357,7 @@ void part_spawn_effect_from_record(int id)
     if (id == 0)
         id = (int)g_hero.moby;
     buf = g_effect_l00_record_buffer;
-    func_L00_003116A8_1(id, 9, &buf, ((char *)&g_hero + 0xC50));
+    func_L00_003116A8_1(id, 9, &buf, (g_hero.joint_matrices));
 }
 
 /* func_L00_002AA200 is defined in L00_002AA200-pose.c. */
@@ -640,9 +640,9 @@ float hero_get_recent_float(int count)
         back = 31;
     else
         back = count;
-    if (*(int *)((char *)(u8 *)hero + 0x23C0) < back)
-        back = *(int *)((char *)(u8 *)hero + 0x23C0);
-    start = *(int *)((char *)(u8 *)hero + 0x23BC) - back;
+    if (hero->yaw_history_count < back)
+        back = hero->yaw_history_count;
+    start = hero->yaw_history_index - back;
     ring = &hero->yaw_history[1];
     return *(float *)(ring + ((start + 31) % 32) * 4);
 }

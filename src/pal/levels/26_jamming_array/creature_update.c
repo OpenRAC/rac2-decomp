@@ -53,32 +53,32 @@ void creature_update_pal(Moby *object) {
     if (flying_creature_update_state_pal(object)) { DeleteMoby(object); return; }
     switch (object->behavior) {
     case 0:
-        if (private->unk_224 == 1) {
+        if (private->attack_state == 1) {
             if (object->state == 1) moby_set_state(object, 4, 2);
             else moby_set_state(object, 5, 2);
-        } else if (private->unk_226) {
+        } else if (private->was_hit) {
             moby_set_state(object, 3, 1);
-            private->unk_226 = 0;
-            if (private->unk_220 < 250)
-                private->unk_220 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+            private->was_hit = 0;
+            if (private->idle_delay < 250)
+                private->idle_delay = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
         }
         break;
     case 1:
-        if (private->unk_224 == 1)
+        if (private->attack_state == 1)
             moby_set_state(object, 5, 2);
-        else if (private->unk_220 == 0 && (object->anim_flags & MOBY_ANIM_ENDED))
+        else if (private->idle_delay == 0 && (object->anim_flags & MOBY_ANIM_ENDED))
             moby_set_state(object, 2, 0);
         break;
     case 2:
-        if (private->unk_224 != 1 && object->state != 6) {
+        if (private->attack_state != 1 && object->state != 6) {
             moby_set_state(object, 3, 1);
-            private->unk_220 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            private->idle_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
         }
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(object, &private->reaction.fade.timer);
         if (((flags & 1UL) == 1UL) || private->info.health <= 0.0f) {
-            group_destroy_attached_parts((char *)object, (char *)private + 0x270);
+            group_destroy_attached_parts((char *)object, private->wobble_270);
             SetDeathBits_pal(object, 0, 3);
             seed.q = 0;
             seed.f[2] = 1.0f;
@@ -94,7 +94,7 @@ void creature_update_pal(Moby *object) {
         }
         if (((flags & 2UL) == 2UL) || (unsigned char)*(char *)&private->reaction.phase > 1) {
             moby_set_state(object, 6, 2);
-            private->unk_220 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            private->idle_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
         }
         break;
     }

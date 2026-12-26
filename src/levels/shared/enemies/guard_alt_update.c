@@ -69,7 +69,7 @@ void guard_alt_update(Moby *guard)
     case 0: {
         s32 r;
         r = pvars->target_near;
-        if (r == 1 && fast_dec_word_timer((u8 *)pvars + 0x248) != 0) {
+        if (r == 1 && fast_dec_word_timer(&pvars->start_delay) != 0) {
             if (pvars->on_vehicle == 0 || g_hero.magnet_mode == r) {
                 pvars->has_noticed = r;
                 moby_set_state(guard, 0x17, 2);
@@ -99,7 +99,7 @@ void guard_alt_update(Moby *guard)
                     *(u8 **)(((u8 *)other_moby->pvars) + 0xC) = guard;
                 }
             }
-        } else if (*(s64 *)&pvars->target_in_patrol_area == 1 && fast_dec_word_timer((u8 *)pvars + 0x248) != 0) {
+        } else if (*(s64 *)&pvars->target_in_patrol_area == 1 && fast_dec_word_timer(&pvars->start_delay) != 0) {
             if (pvars->patrol_path != -1) {
                 moby_set_state(guard, 0xE, -1);
                 if (guard->next_seq != 3) {
@@ -172,7 +172,7 @@ void guard_alt_update(Moby *guard)
             }
         } else {
             r = pvars->target_near;
-            if (r == 1 && fast_dec_word_timer((u8 *)pvars + 0x248) != 0) {
+            if (r == 1 && fast_dec_word_timer(&pvars->start_delay) != 0) {
                 pvars->has_noticed = r;
                 if (guard->next_seq != 5) {
                     anim_start_blended(guard, 5, 0, 0xA);
@@ -190,7 +190,7 @@ void guard_alt_update(Moby *guard)
                 pvars->weapon->collision = pvars->weapon->pclass->collision;
                 moby_fuse_linked_objects(guard, guard->position, guard->rot, 0, 0);
             } else {
-                r = guard->unk_BC;
+                r = guard->command;
                 if (r == 1) {
                     pvars->has_noticed = r;
                     if (guard->next_seq != 5) {
@@ -304,8 +304,8 @@ void guard_alt_update(Moby *guard)
         s32 r;
         r = moby_dispatch_action_by_kind(guard, &pvars->reaction);
         if (r & 1) {
-            u8 *attached_moby = pvars->weapon;
-            if (attached_moby != 0 && *(s16 *)(attached_moby + 0xAA) == 0xEA9) {
+            Moby *attached_moby = pvars->weapon;
+            if (attached_moby != 0 && attached_moby->oclass == 0xEA9) {
                 DeleteMoby(attached_moby);
             }
             SetDeathBits(guard, 0, 3);

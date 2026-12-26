@@ -42,7 +42,7 @@ void rivet_bot_init_check_hit_pal(Moby *moby) {
         state->info.weight = 3;
         state->move.ground_material = -1;
         state->slot = -1;
-        if (state->unk_210 == -1) {
+        if (state->path == -1) {
             DeleteMoby(moby);
             return;
         }
@@ -61,5 +61,5 @@ void rivet_bot_init_check_hit_pal(Moby *moby) {
     state->move.braking = g_rivet_bot_rate_b * 0.00040000002f;
     if (moby_apply_damage_to_object_pal(moby, &state->reaction.fade.timer, 0))
         rivet_bot_mark_stream_pal(moby);
-    weapon_select_aim_target(moby, state->unk_214, 0, 0, 16.0f, 0.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0, 0, 16.0f, 0.0f);
 }

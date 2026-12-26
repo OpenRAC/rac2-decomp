@@ -39,13 +39,13 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
         return;
     if (music->queued_secondary_track != -1)
         return;
-    if (state->unk_190 != 0)
+    if (state->action_delay != 0)
         return;
     n = 0;
-    acc = state->unk_194 + amount_delta;
+    acc = state->turn_total + amount_delta;
     count = state->counter + count_delta;
     state->counter = count;
-    state->unk_194 = acc;
+    state->turn_total = acc;
     if (g_joba_boss_group_damage_trigger < acc || g_joba_boss_group_losses_trigger < count) {
         lp = list;
         for (j = 0; j < 4; j++) {
@@ -56,12 +56,12 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
                 lp[n++] = id;
         }
         state->counter = 0;
-        state->unk_194 = 0;
+        state->turn_total = 0;
     }
     if (fast_dec_word_timer(&state->timer_1B0) != 0) {
         state->counter = 0;
         state->timer_1B0 = 250;
-        state->unk_194 = 0;
+        state->turn_total = 0;
     }
     if (g_joba_boss_hero_damage_trigger < level) {
         lp = list;
@@ -87,6 +87,6 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
     }
     if (n != 0) {
         arena_queue_voice_line(object, list[math_random_int_below(n)]);
-        state->unk_190 = (((int)(g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown)) * 5 + 2) / 6);
+        state->action_delay = (((int)(g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown)) * 5 + 2) / 6);
     }
 }

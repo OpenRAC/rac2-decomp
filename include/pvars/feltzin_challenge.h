@@ -9,8 +9,8 @@
  */
 typedef struct FeltzinChallengeVars {
     /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x20 */ s32 path;
+    /* 0x24 */ s32 owner;
     /* 0x28 */ u8 pad_28[0x4];
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ u8 pad_30[0x10];

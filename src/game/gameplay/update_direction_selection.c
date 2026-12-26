@@ -20,7 +20,7 @@ extern float fast_arc_tan(float, float);
 int direction_list_update(char *object)
 {
     float stick_x, stick_y, stick_length, stick_angle;
-    char *pad;
+    PadState *pad;
     int old_selection, i;
     unsigned int buttons;
 
@@ -28,8 +28,8 @@ int direction_list_update(char *object)
         ((UiDirectionList *)object)->wait = 0;
     if (((UiDirectionList *)object)->wait == 0) {
         pad = (char *)&g_pad_state;
-        stick_x = *(float *)(pad + 0x148);
-        stick_y = *(float *)(pad + 0x14C);
+        stick_x = pad->analog_unmasked[2];
+        stick_y = pad->analog_unmasked[3];
         stick_length = square_root(stick_x*stick_x + stick_y*stick_y);
         if (stick_length != 0.0f) {
             stick_x /= stick_length;
@@ -66,7 +66,7 @@ int direction_list_update(char *object)
                 ++i;
             }
         } else {
-            buttons = *(unsigned int *)(pad + 0x1C0);
+            buttons = pad->held_unmasked;
             if (buttons & 0x1000) {
                 ((UiDirectionList *)object)->selected = 3;
                 ((UiDirectionList *)object)->is_chosen = 1;

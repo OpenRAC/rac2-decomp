@@ -41,10 +41,10 @@ void initialize_tfrag_render_data(TfragRenderHeader *hdr, char *textures) {
     int n;
     int k;
 
-    g_tfrag_count = *(int *)((char *)hdr + 4);
+    g_tfrag_count = hdr->x4;
     scale = *(float *)((char *)hdr + 8);
     g_tfrag_scale = scale;
-    g_tfrag_header_word = *(int *)((char *)hdr + 12);
+    g_tfrag_header_word = *(int *)((char *)hdr + 0xC);
     g_tfrag_scale_params[0] = scale * 6.0f;
     g_tfrag_scale_params[1] = scale * 4.0f;
     g_tfrag_scale_params[2] = scale + scale;

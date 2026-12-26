@@ -220,18 +220,18 @@ void slot_machine_roll_result(Moby *moby) {
             vars->mode_5C = 1;
     }
     mode = vars->mode_5C;
-    vars->unk_90 = vars->unk_94 = vars->mode_98 = mode;
+    vars->first_reel = vars->second_reel = vars->mode_98 = mode;
     STUB_printf(g_str_slot_mode, mode);
     if (vars->mode_5C == 0) {
         int thirdRoll;
 
-        vars->unk_90 = math_random_int_range(1, 5);
-        vars->unk_94 = math_random_int_range(1, 5);
+        vars->first_reel = math_random_int_range(1, 5);
+        vars->second_reel = math_random_int_range(1, 5);
         do {
             thirdRoll = math_random_int_range(1, 5);
             vars->mode_98 = thirdRoll;
-        } while (vars->unk_90 == vars->unk_94 &&
-                 vars->unk_90 == thirdRoll);
+        } while (vars->first_reel == vars->second_reel &&
+                 vars->first_reel == thirdRoll);
     }
 }
 
@@ -254,7 +254,7 @@ void trigger_l02_update(Moby *moby) {
     case 1:
         hero_trigger_spawn_effect();
         if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index))
-            g_hero.unk_21A = 5;
+            g_hero.ledge_camera_timer = 5;
         break;
     }
 }
@@ -306,7 +306,7 @@ void effect_l02_spawner_update(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        if (vars->unk_00 != 0)
+        if (vars->unbreakable != 0)
             g_hovering_object_count--;
         break;
     case 1:
@@ -315,7 +315,7 @@ void effect_l02_spawner_update(Moby *moby) {
                 g_effect_spawner_last_frame = g_frame_l02_counter;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
-            if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
+            if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }

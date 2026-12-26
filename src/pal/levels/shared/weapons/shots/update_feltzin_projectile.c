@@ -48,7 +48,7 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
 
     qcopy(&previous, actor->position);
     stub_l05_empty_pal(actor);
-    FastVecAdd(actor->position, actor->position, state->unk_10);
+    FastVecAdd(actor->position, actor->position, state->velocity);
     if (fast_dec_word_timer(state) != 0) {
         DeleteMoby(actor);
         return;
@@ -56,34 +56,34 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
     if (actor->position[0] < 2.0f || actor->position[0] > 1021.0f ||
         actor->position[1] < 2.0f || actor->position[1] > 1021.0f ||
         actor->position[2] < 2.0f || actor->position[2] > 1021.0f) {
-        if (state->unk_38 == 0) {
+        if (state->owner_kind == 0) {
             DeleteMoby(actor);
             return;
         }
     }
-    if (state->unk_38 != 0) {
+    if (state->owner_kind != 0) {
         if (vec_distance_xy(actor->position, g_camera_l05_state + 0x140) < 2.0f) {
             DeleteMoby(actor);
             return;
         }
     }
-    if (state->unk_38 != 0)
+    if (state->owner_kind != 0)
         goto finish;
     impact.source = actor;
     impact.flags = 0x110000;
-    if (state->unk_30 != 0)
+    if (state->kind != 0)
         impact.damage = 3.0f;
     else
         impact.damage = 1.0f;
     impact.has_push = 1;
-    qcopy(impact.push.f, state->unk_10);
+    qcopy(impact.push.f, state->velocity);
     vec_scale_to_length(impact.push.f, impact.push.f, 1.0f);
     impact.kind = 1;
     impact.strength = 1;
     impact.push.f[3] = HIT_PUSH_MARK;
     impact.source_class = (u16)actor->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
-    state->unk_3C += state->unk_40;
+    state->speed += state->acceleration;
     if (CollLine(&previous, actor->position, 0, (void *)state->owner, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
@@ -91,7 +91,7 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
         DeleteMoby(actor);
         return;
     }
-    if (*(s16 *)(((u8 *)(void *)state->owner) + 0xAA) != 0xFBF) {
+    if (state->owner->oclass != 0xFBF) {
         coll_project_point_on_segment(&point, &previous, actor->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
@@ -106,7 +106,6 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
             return;
         }
         goto finish;
-destroy:
         DeleteMoby(actor);
         return;
     }
@@ -117,11 +116,12 @@ destroy:
         for (i = 0; i < count; i++) {
             coll_project_point_on_segment(&closest, &previous, actor->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
-            if (FastVecLength(&delta) < state->unk_3C) {
+            if (FastVecLength(&delta) < state->speed) {
                 snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
                 part_spawn_sprite_pair_burst_pal(&closest, 20, state->color_24, actor);
                 QueueMobyImpact(g_nearby_l05_mobys[i], &impact);
-                goto destroy;
+                DeleteMoby(actor);
+                return;
             }
         }
     }

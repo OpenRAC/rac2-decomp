@@ -57,7 +57,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
                 ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -68,7 +68,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)(second + 0x20);
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -80,7 +80,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(child + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(child + 10) = 20;
+                *(short *)(child + 0xA) = 20;
                 child[9] = brightness + 112;
                 child[8] = math_random_int_below(255);
                 tail->mode = 2;
@@ -95,7 +95,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
                 ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -106,7 +106,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)(second + 0x20);
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -118,7 +118,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(child + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(child + 10) = 20;
+                *(short *)(child + 0xA) = 20;
                 child[9] = brightness + 112;
                 child[8] = math_random_int_below(255);
                 tail->mode = 2;
@@ -128,9 +128,9 @@ void UpdatePairedSparkEmitter(Moby *obj) {
         }
     }
     if ((unsigned char)obj->state == 2) {
-        math_update_wrapped_angle_offset(obj, (char *)ctx + 0xC, ctx, g_exhaust_angle_a,
+        math_update_wrapped_angle_offset(obj, &ctx->bob_phase, ctx, g_exhaust_angle_a,
             g_exhaust_angle_b * 0.00029088825f, ctx->base_height);
-        moby_scale_owner_words_by_angles(obj, (char *)ctx + 4, (char *)ctx + 8,
+        moby_scale_owner_words_by_angles(obj, &ctx->roll_phase, &ctx->pitch_phase,
             g_exhaust_angle_degrees * 0.017453294f, g_exhaust_rate_a * 0.00029088825f,
             g_exhaust_rate_b * 0.00029088825f);
         {
@@ -149,7 +149,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
                 ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -160,7 +160,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)(second + 0x20);
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -173,7 +173,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 ExhaustTail *tail = (ExhaustTail *)(child + 0x20);
                 brightness = FloatToInt(4.0f);
                 child[9] = brightness + 112;
-                *(short *)(child + 10) = 20;
+                *(short *)(child + 0xA) = 20;
                 child[8] = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -187,7 +187,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
                 ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -198,7 +198,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)(second + 0x20);
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 10) = 20;
+                *(short *)(first + 0xA) = 20;
                 first[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -210,7 +210,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(child + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(child + 10) = 20;
+                *(short *)(child + 0xA) = 20;
                 child[9] = brightness + 112;
                 child[8] = math_random_int_below(255);
                 tail->mode = 2;

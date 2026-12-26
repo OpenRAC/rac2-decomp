@@ -19,7 +19,7 @@ typedef struct TargetSeekingProjectileVars {
     /* 0x64 */ u8 pad_64[0x4];
     /* 0x68 */ f32 unk_68;
     /* 0x6C */ u8 pad_6C[0x2];
-    /* 0x6E */ s16 unk_6E;
+    /* 0x6E */ s16 effect_slot;
     /* 0x70 */ f32 unk_70;
     /* 0x74 */ f32 unk_74;
     /* 0x78 */ s8 color_78;

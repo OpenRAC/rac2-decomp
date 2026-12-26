@@ -16,25 +16,25 @@ void linked_l03_door_update(Moby *object)
     u8 *other;
     s32 index;
     s32 state;
-    if (vars->unk_14 != 0)
+    if (vars->starts_open != 0)
         object->collision = 0;
     state = object->state;
     switch (state) {
     case 0:
-        if (vars->unk_14 != 0)
+        if (vars->starts_open != 0)
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        if (vars->unk_08 == -1 || vars->unk_0C == -1)
+        if (vars->first_part == -1 || vars->second_part == -1)
             moby_set_state(object, 2, -1);
         else
             moby_set_state(object, 1, -1);
     case 1:
-        index = vars->unk_08;
+        index = vars->first_part;
         if (index != -1) {
             other = g_moby_record_base + (index << 8);
             if (other != 0 && other[0x20] != 0xFE && other[0x20] != 0xFD)
                 break;
         }
-        index = vars->unk_0C;
+        index = vars->second_part;
         if (index != -1) {
             other = g_moby_record_base + (index << 8);
             if (other != 0 && other[0x20] != 0xFE && other[0x20] != 0xFD)
@@ -43,18 +43,17 @@ void linked_l03_door_update(Moby *object)
         moby_set_state(object, 2, -1);
         break;
     case 3:
-        other = vars->unk_1C;
+        other = vars->other_door;
         if (other == 0)
             break;
-        if (other[0x20] == 0xFE)
-            goto owner_finished;
-        if (other[0x20] != 0xFD)
-            break;
-owner_finished:
-        index = vars->unk_00;
+        if (other[0x20] != 0xFE) {
+            if (other[0x20] != 0xFD)
+                break;
+        }
+        index = vars->first_door;
         if (index != -1)
             moby_set_flag_bit(g_moby_record_base + (index << 8), 1);
-        index = vars->unk_04;
+        index = vars->second_door;
         if (index != -1)
             moby_set_flag_bit(g_moby_record_base + (index << 8), 1);
         if (g_current_map_index[0] == state)
@@ -64,6 +63,6 @@ owner_finished:
         moby_set_state(object, 4, -1);
         break;
     }
-    if (vars->unk_10 != 0 && object->in_view != 0)
+    if (vars->effect_kind != 0 && object->in_view != 0)
         moby_draw_marker_sprite(object);
 }

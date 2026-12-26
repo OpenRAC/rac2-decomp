@@ -53,7 +53,7 @@ void hero_l00_update_frame_2_pal(void) {
     AdvanceHeroAnimation_pal();
     UpdateHeroInputAndHistory_pal();
     hero_process_action_command();
-    hero_find_ledge_grab_pal(&player->motion, player->motion.rot, player->unk_550);
+    hero_find_ledge_grab_pal(&player->motion, player->motion.rot, player->ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_decide_state_pal();

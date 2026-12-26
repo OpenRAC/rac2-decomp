@@ -40,8 +40,8 @@ void joba_path_follower_update_pal(Moby *object) {
         object->behavior = 1;
         object->flags |= 0x2000;
     }
-    if (object->unk_BC == 0) object->collision = 0;
-    else object->collision = *(s32 *)((u8 *)object->pclass + 0x10);
+    if (object->command == 0) object->collision = 0;
+    else object->collision = object->pclass->collision;
     if (hero_is_current_selected_id(object)) {
         if (object->state == 0) {
             {
@@ -190,5 +190,5 @@ void joba_path_follower_update_pal(Moby *object) {
     }
     FastVecSub(delta, position, previous);
     mat_combine_and_store(state + 0x20, delta, rotation, rotation);
-    glow_flicker_update_pal(object, state + 0x74, object->unk_BC);
+    glow_flicker_update_pal(object, state + 0x74, object->command);
 }

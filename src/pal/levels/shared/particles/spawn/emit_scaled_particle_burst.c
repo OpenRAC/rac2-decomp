@@ -40,48 +40,48 @@ void emit_scaled_particle_burst_pal(Moby *obj)
     float angle;
     char *p, *d;
 
-    for (i = 0; i < vars->unk_20; i++) {
+    for (i = 0; i < vars->ring_count; i++) {
         int type, life;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         life = func_332AF8(30, 50);
-        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        scale = func_332B50(0.6f, 1.0f) * vars->unk_14;
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        scale = func_332B50(0.6f, 1.0f) * vars->spread;
         func_332C60(vel, 0.06f, 0.1f);
         func_352B28(pos, vel, (life * 5 + 2) / 6, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0028000001f);
     }
 
-    for (j = 0; j < vars->unk_24; j++) {
+    for (j = 0; j < vars->ring_size; j++) {
         int type, life;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         life = func_332AF8(30, 50);
-        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * vars->unk_14;
-        scale = func_332B50(0.75f, 1.5f) * vars->unk_14;
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * vars->spread;
+        scale = func_332B50(0.75f, 1.5f) * vars->spread;
         func_332C60(vel, 0.5f, 0.8f);
-        func_352B28(pos, vel, (life * 5 + 2) / 6, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, vars->unk_14 * 2100.0f, 0.00584f);
+        func_352B28(pos, vel, (life * 5 + 2) / 6, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, vars->spread * 2100.0f, 0.00584f);
     }
 
     angle = func_306CD0(g_camera_l05_state.pos[0] - obj->position[0], g_camera_l05_state.pos[1] - obj->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)vars->c2c * 3.0f + (float)(vars->unk_3C * 10); k++) {
+    for (k = 0; (float)k < (float)vars->c2c * 3.0f + (float)(vars->is_bright * 10); k++) {
         float scale, a, b;
 
-        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.5f) * vars->unk_14;
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.5f) * vars->spread;
         sign = -sign;
-        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.5f) * vars->unk_14;
-        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.5f) * vars->unk_14;
-        scale = func_332B50(0.020000001f, 0.030000001f) * vars->unk_14;
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.5f) * vars->spread;
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.5f) * vars->spread;
+        scale = func_332B50(0.020000001f, 0.030000001f) * vars->spread;
         a = func_332BB0(0.0f, 1.396263599395752f);
         b = func_332BB0(0.0f, 1.5707964897155762f);
         func_33B330(vel, scale, func_307620(angle, b), a);
-        p = func_347040(pos, sign, vel, vars->unk_3C ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, vars->unk_14 * 31500.001953125f, 0);
+        p = func_347040(pos, sign, vel, vars->is_bright ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, vars->spread * 31500.001953125f, 0);
         colors = g_record_particle_colors;
         if (p) {
             d = p + 0x20;
@@ -89,7 +89,7 @@ void emit_scaled_particle_burst_pal(Moby *obj)
                 int index = func_001163B0() % 2;
                 p[3] = colors.v[index];
             }
-            if (vars->unk_3C)
+            if (vars->is_bright)
                 *(short *)(p + 0xA) = (func_332AF8(120, 150) * 5 + 2) / 6;
             else
                 *(short *)(p + 0xA) = (func_332AF8(90, 120) * 5 + 2) / 6;

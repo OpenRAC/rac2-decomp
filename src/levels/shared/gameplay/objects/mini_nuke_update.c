@@ -78,12 +78,12 @@ void mini_l00_nuke_update(Moby *object) {
     }
     CalculateAimedLaunchVelocity(&config, &position, target, 0, g_nuke_launch_angle, g_nuke_l00_launch_speed,
                    g_nuke_fall_speed * 0.016666668f, g_nuke_move_speed * 0.00027777778f);
-    state->unk_24 = coll_trace_projectile_to_impact(&position, &config, state, state->normal, object, 0, 0,
+    state->has_hit = coll_trace_projectile_to_impact(&position, &config, state, state->normal, object, 0, 0,
                                           g_nuke_move_speed * 0.00027777778f);
     switch (object->state) {
     case 0:
         object->state = 1;
-        state->unk_2C = -1;
+        state->rumble = -1;
         state->timer = 0.0f;
         state->unk_28 = 0;
     case 1:
@@ -93,7 +93,7 @@ void mini_l00_nuke_update(Moby *object) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_nuke_fire_held = 1;
                 start_equipped_item_animation();
-                state->unk_2C = actuator_play_waves(g_mini_nuke_rumble_waves);
+                state->rumble = actuator_play_waves(g_mini_nuke_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
                 mini_nuke_projectile_spawn((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)object);
@@ -106,9 +106,9 @@ void mini_l00_nuke_update(Moby *object) {
                 g_nuke_fire_held = 0;
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
-                if (state->unk_2C >= 0) {
-                    actuator_end_looping_waves(state->unk_2C);
-                    state->unk_2C = -1;
+                if (state->rumble >= 0) {
+                    actuator_end_looping_waves(state->rumble);
+                    state->rumble = -1;
                 }
             }
         }

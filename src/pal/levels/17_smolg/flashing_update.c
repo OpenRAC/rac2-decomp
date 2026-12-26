@@ -57,15 +57,15 @@ void part_burst_update_pal(Moby *obj)
     SmolgPartBurstVars *state = obj->pvars;
     switch (obj->state) {
     case 0:
-        state->timer = state->unk_14;
+        state->timer = state->third_delay;
         obj->update_dist = 255;
         obj->state = 1;
         obj->position[2] -= 3.0f;
         break;
     case 1:
-        state->unk_10 = -1;
+        state->next_group = -1;
         if (fast_dec_word_timer(&state->timer)) {
-            state->timer = state->unk_04;
+            state->timer = state->first_delay;
             obj->state = 2;
         }
         break;
@@ -78,7 +78,7 @@ void part_burst_update_pal(Moby *obj)
         qcopy(&position, obj->position);
         euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
-        velocity.f[0] = state->unk_00 * (g_burst_l17_speed_scale * 3.0f) * 0.020000001f;
+        velocity.f[0] = state->speed * (g_burst_l17_speed_scale * 3.0f) * 0.020000001f;
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);
@@ -92,15 +92,15 @@ void part_burst_update_pal(Moby *obj)
         }
         if (fast_dec_word_timer(&state->timer)) {
             int index;
-            state->timer = state->unk_08;
+            state->timer = state->second_delay;
             obj->state = 1;
-            index = state->unk_10;
+            index = state->next_group;
             if (index != -1) {
                 VoicePoolRow *slot = VOICE_ROW(index);
                 if ((char *)slot->voice.moby == obj && slot->voice.state)
                     snd_stop_voice(index);
             }
-            state->unk_10 = -1;
+            state->next_group = -1;
         }
         break;
     }

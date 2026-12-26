@@ -62,7 +62,7 @@ void barlow_hint_npc_update_pal(Moby *moby) {
     conversation_clear_target_on_talk(moby);
     switch (moby->state) {
     case 0:
-        linked = g_moby_l04_pool + vars->unk_120 * 256;
+        linked = g_moby_l04_pool + vars->linked_moby * 256;
         linked->collision = 0;
         linked->in_view = 0;
         linked->flags |= MOBY_HIDDEN;
@@ -129,21 +129,21 @@ void barlow_hint_npc_update_pal(Moby *moby) {
                 fast_dec_word_timer((int *)&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114 = 0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer((int *)&vars->timer_118)) {
             vars->timer_118 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
             heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
-            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, pitch);
-            FastVecAdd(vars->unk_100, vars->unk_100, moby->position);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch);
+            FastVecAdd(vars->look_target, vars->look_target, moby->position);
         }
         if (vars->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
             blend = 0.3f;
         } else {
-            qcopy(&target, vars->unk_100);
+            qcopy(&target, vars->look_target);
         }
     }
     if (look) {
@@ -161,11 +161,11 @@ void barlow_hint_npc_update_pal(Moby *moby) {
         else if (pitch < -0.174532949924469f)
             pitch = -0.174532949924469f;
         vars->pitch = pitch;
-        vars->unk_068 = yaw * 0.6f;
-        vars->unk_0E8 = yaw * 0.4f;
+        vars->head_yaw = yaw * 0.6f;
+        vars->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
         vars->unk_070 = 2.75f;
     moby_update_eased_node(moby, vars, 0, rate * 1.44f, blend * 1.44f);
-    moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
+    moby_update_eased_node(moby, &vars->head_turn, 1, rate * 1.44f, blend * 1.44f);
 }

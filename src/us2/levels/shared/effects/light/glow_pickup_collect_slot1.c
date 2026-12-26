@@ -24,9 +24,7 @@ void glow_pickup_collect_slot1_us2(Moby *object)
         if (g_current_map_index == 0x14) {
             vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
-            goto check_scale;
-        }
-        if (scale < 60.0f) {
+        } else if (scale < 60.0f) {
             float *class_data = object->pclass;
             float scaled = class_data[9] * 0.02222222276031971f * scale;
 
@@ -40,7 +38,6 @@ void glow_pickup_collect_slot1_us2(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
-    check_scale:
         if (scale < 0.5f) {
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             slot_add_value_clamped(1, 10);

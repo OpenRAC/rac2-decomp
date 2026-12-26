@@ -55,20 +55,20 @@ void trigger_switch_update(Moby *obj) {
             }
         }
         if (flag) {
-            if (obj->unk_BC == 0)
+            if (obj->command == 0)
                 goto update;
         } else {
-            if (obj->unk_BC != 0)
+            if (obj->command != 0)
                 goto update;
         }
         if (obj->state != 0)
             return;
 update:
         if (flag)
-            obj->unk_BC = 1;
+            obj->command = 1;
         else
-            obj->unk_BC = 0;
-        obj->state = obj->unk_BC + 1;
+            obj->command = 0;
+        obj->state = obj->command + 1;
         second_list = (s32 *)((char *)vars + 0x84);
         for (i = 0; i < 29; i++) {
             s32 id = ((s32 *)((char *)vars + 0x10))[i];

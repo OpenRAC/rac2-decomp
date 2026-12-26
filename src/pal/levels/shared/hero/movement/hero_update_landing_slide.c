@@ -54,9 +54,9 @@ void hero_update_landing_slide_pal(void)
             if (dist < p->capsule_radius * 0.05f)
                 ang = p->motion.rot[2];
             v = dist - range;
-            math_spring_float_to_goal(&v, (f32 *)((char *)(u8 *)p + 0x274), 0.0f, 0.0432f, 0.43200004f, 0.056f);
-            p->motion.platform_delta[0] = FastCos(ang) * *(f32 *)((char *)(u8 *)p + 0x274);
-            p->motion.platform_delta[1] = FastSin(ang) * *(f32 *)((char *)(u8 *)p + 0x274);
+            math_spring_float_to_goal(&v, (f32 *)(&p->wall_push_speed), 0.0f, 0.0432f, 0.43200004f, 0.056f);
+            p->motion.platform_delta[0] = FastCos(ang) * p->wall_push_speed;
+            p->motion.platform_delta[1] = FastSin(ang) * p->wall_push_speed;
             p->motion.platform_delta[2] = 0.0f;
         }
     } else {

@@ -44,9 +44,9 @@ void moby_probe_surface_and_move_pal(Moby *self)
     int i;
     float angle, sine;
 
-    if (math_fabs(state->unk_18) < 0.0001f)
+    if (math_fabs(state->step_length) < 0.0001f)
         return;
-    negative = state->unk_18 <= 0.0f;
+    negative = state->step_length <= 0.0f;
     vec_clear_128(total);
     vec_scale_to_length(origin, g_gravity_direction, -g_vehicle_probe_lift);
     count = 0;

@@ -43,35 +43,35 @@ int moby_move_along_path(Moby *moby, int path, int *sound)
     char *node = *route;
     height = 0;
     qcopy(&target, node + point * 16 + 0x10);
-    st->unk_108 = target.f[2];
-    st->unk_0EC = 0;
-    st->unk_0E8 = 0;
+    st->base_z = target.f[2];
+    st->bob_phase = 0;
+    st->bob_speed = 0;
     FastVecSub(&delta, &target, moby->position);
     if (FastVecLength(&delta) < g_path_wait_seconds * (1.0f / 60.0f) * 2.0f) {
         ++st->done;
         done = st->done == *(int *)*route;
     }
     limit = fast_vec_dist(moby->position, *route + *(int *)*route * 16);
-    math_step_value_toward_target(&height, &st->unk_060, limit,
+    math_step_value_toward_target(&height, &st->speed, limit,
         g_path_speed_scale * 0.00027777778450399637f,
         g_path_speed_scale * 0.00027777778450399637f,
         g_path_wait_seconds * (1.0f/60.0f));
-    vec_scale_to_length(&delta, &delta, st->unk_060);
+    vec_scale_to_length(&delta, &delta, st->speed);
     FastVecAdd(moby->position, &delta, moby->position);
     angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
     else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
     yaw = &moby->rot[2];
-    math_approach_target_with_direction_mode(&moby->rot[1], (char *)st + 0x6C, 0, angle,
+    math_approach_target_with_direction_mode(&moby->rot[1], &st->pitch_velocity, 0, angle,
         g_path_turn_rate * 0.000004848137291264255f,
         g_path_turn_rate * 0.000004848137291264255f, 0.20943954586982727f);
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
-    math_approach_target_with_direction_mode(yaw, &st->unk_068, 0, angle,
+    math_approach_target_with_direction_mode(yaw, &st->turn_speed, 0, angle,
         g_path_pitch_rate * 0.000004848137291264255f,
         g_path_pitch_rate * 0.000004848137291264255f,
         g_path_yaw_rate * 0.0002908882452175021f);
-    math_approach_target_with_direction_mode(moby->rot, (char *)st + 0x70, 0,
-        st->unk_068 * st->unk_060 * g_path_speed_factor,
+    math_approach_target_with_direction_mode(moby->rot, &st->roll_velocity, 0,
+        st->turn_speed * st->speed * g_path_speed_factor,
         g_path_roll_rate * 0.000004848137291264255f,
         g_path_roll_rate * 0.000004848137291264255f, 0.20943954586982727f);
     if (!done) {

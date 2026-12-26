@@ -94,7 +94,7 @@ void patch_shrub_gifs(void)
 
     for (indexPtr = &g_shrub_index_list; *indexPtr >= 0; indexPtr++) {
         shrubClass = g_shrub_l04_class_table[*indexPtr];
-        for (i = 0; i < *(short *)((char *)shrubClass + 40); i++) {
+        for (i = 0; i < *(short *)((char *)shrubClass + 0x28); i++) {
             partTable = shrubClass + 16;
             partRecord = *(int **)((char *)partTable + (i << 3));
             partHeader = partRecord + 4;
@@ -158,7 +158,7 @@ void gfx_resident_table_reset(void)
     int index;
 
     g_saved_resident_slot.saved = current;
-    g_dma_packet_cursor_2 = (int *)((char *)current + 16);
+    g_dma_packet_cursor_2 = (int *)((char *)current + 0x10);
     g_vram_cursor = g_vram_frame_base;
     g_gfx_resident_count = 0;
     for (index = 0; index < resident->count; ++index)
@@ -227,10 +227,10 @@ void snd_probe_listener_occlusion_point(void *object)
 
 
 /* Works out how loud a sound should be from its distance to the listener. */
-int snd_compute_voice_volume_from_distance(char *voice, char *position)
+int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 {
     float distance = F391de845_FUN_00282E48(position, F391de845_D_001B5340);
-    float *range = *(float **)(voice + 8);
+    float *range = voice->definition;
 
     return snd_compute_falloff(range, distance, range[0], range[1]);
 }
@@ -362,17 +362,17 @@ int PlayMobySound(int index, int flags, Moby *moby)
     classData = (int)moby->pclass;
     if (classData == 0)
         return -1;
-    definitions = *(int *)(classData + 40);
+    definitions = *(int *)(classData + 0x28);
     if (definitions == 0)
         return -1;
-    classData = *(unsigned char *)(classData + 13);
+    classData = *(unsigned char *)(classData + 0xD);
     if (index >= classData)
         return -1;
     voiceIndex = F29eece9b_FUN_002E5AD0((char *)(definitions + index * 32), flags, moby, 0, 1024);
     if (voiceIndex >= 0) {
         voice = &F29eece9b_D_00188660[voiceIndex * 112];
-        *(int *)(voice + 136) = (int)moby;
-        *(short *)(voice + 126) = (short)index;
+        *(int *)(voice + 0x88) = (int)moby;
+        *(short *)(voice + 0x7E) = (short)index;
     }
     return voiceIndex;
 }

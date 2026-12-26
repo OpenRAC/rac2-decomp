@@ -1,87 +1,70 @@
-#include "names.h"
-/* func_PAL_002FA330, the PAL copy of func_002F93B0: the same C, where rename func_002F9198 becomes func_PAL_002FA118. */
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
+#include "structs/moby.h"
 
 extern void UpdateViewContext(void);
-
 
 
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
+#ifndef RAC2_T_RESIDENT138180_F2144BF3D
+#define RAC2_T_RESIDENT138180_F2144BF3D
+#endif
 
 extern PadState g_pad_state;
 
-extern s32 g_level_idle_frame_counts[];
-
-extern s32 g_idle_frame_counter __attribute__((sda));
-
-extern s32 g_frame_counter;
-
-extern s32 g_current_map_index;
-
-extern s32 g_game_l06_frame_counter;
-
-extern s32 g_idle_counter_check;
-
-extern s32 g_idle_frame_marker;
-
-extern s32 g_idle_counter_reset;
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
-#include "structs/vector.h"
 #include "structs/camera.h"
+#include "structs/vector.h"
 
-typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
-typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
-typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
 
-extern CamList g_scene_playback_state;
-extern CamView g_view_params;
-extern CameraSystem g_active_camera;
 extern void UpdateViewContext(void);
-/* Publishes the slow-down factor and, while the frame rate is below one, asks
-   for the six-frame path. */
 
 
-extern void (*g_movie_end_callback)(int);
+/* The table of contents read into 0x14B540: a base sector, then sector/size pairs, two per
+   entry. The extent of the pairs is not known, so the buffer stays incomplete. */
+typedef struct { int sector; int size; } TocFile;
+typedef struct {
+    int header;
+    int base;
+    TocFile files[0];
+} Toc;
+#define TOC_002F5D40 ((Toc *)D_0014B540)
+
+
+#undef TOC_002F5D40
+
+
+/* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
+   message and ends the movie state. Otherwise it uploads the two movie textures into display
+   slot 2, sets the slot's TEX0 word, waits for the sound streams to idle, then decodes frames into
+   the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
+   chunk's sector and size from the table of contents. Finally it restores the texture, clears
+   the slot and either chains the next scene or returns to the game. */
+typedef unsigned long long U64_5FB8;
+extern void resident_msg_box_init_short_alt(int, int);
 /* func_002F6510: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
-typedef struct { int type; char pad[12]; int locked; int active; } F6510Row;
-typedef struct { char pad[0x80]; int selected; char pad84[0xBC]; F6510Row rows[1]; } F6510State;
-extern F6510State g_purchase_menu_model;
 extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-int GetSelectedShopItemPrice(void);
 
-extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
-extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
 extern WeaponRow g_weapon_table[];
 typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
-typedef struct { unsigned char pad0[0x3C]; char *destination; unsigned char pad1[0x24]; int clear; } State;
-extern State g_shop_message_box;
-typedef struct { VecQuad a, b, c; } Three;
-typedef struct { int words[5]; } Five;
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
-typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
-extern Shop g_vendor_menu_state;
-/* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail
-   schedules the pair as one insn ahead of dst + 0x220. */
-extern Three g_shop_preview_data MACRO_ADDR;
+
+
 /* 0x40-byte block that func_002DE990 saves and restores whole. */
 typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
-extern Five g_shop_close_table;
-extern HeroMenu g_hero_moby_default;
 extern int PlayMobySound(int, int, void *);
-void shop_close_sub_menu_pal(void);
+extern void resident_msg_box_init_short_alt(int, int);
 
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
@@ -181,7 +164,7 @@ void UpdateShopMenuInput_pal(void)
                     {
                         int id = state->rows[state->selected].id;
                         int owned = g_item_ammo_counts[id];
-                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= *(unsigned short *)(record + 0x8E)) goto rejected;
                     }
                     if ((*(int *)&g_player_bolts) < *(unsigned short *)(record + 0x88)) goto rejected;
@@ -204,11 +187,4 @@ finish:
 
 extern void UpdateShopMenuInput_pal(void);
 
-/* One font glyph: its texture cell, its top offset and its advance. */
-typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
-extern Glyph g_font_glyphs_medium[];
-/* Prints up to `limit` characters of `text` from (x, y) at `scale`, in the large font, fading
-   each glyph's left and right edges out with their distance from the screen centre (215 on
-   the second screen layout, 256 elsewhere, three quarters as fast). Characters 0x80..0xa7
-   draw their entry 0x40 later; control characters below 0x20 draw a grey 24-pixel sprite. */

@@ -109,7 +109,7 @@ void trooper_legs_update(Moby *moby)
         break;
     }
     case TROOPER_WAKES:
-        if (FastDecTimer((u8 *)pvars + 0x300) != 0) {
+        if (FastDecTimer(&pvars->wake_delay) != 0) {
             pvars->area = pvars->awake_area;
             if (pvars->entry_path != -1) {
                 enemy_select_path(moby, pvars->entry_path, -1);

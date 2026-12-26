@@ -16,24 +16,24 @@ typedef struct MiniturretVars {
     /* 0x10 */ f32 normal[4];
     /* 0x20 */ s32 timer_20;
     /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ f32 unk_30[4];
+    /* 0x30 */ f32 ground_normal[4];
     /* 0x40 */ s32 timer_40;
     /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
+    /* 0x48 */ s32 slot;
     /* 0x4C */ s16 unk_4C;
-    /* 0x4E */ u8 unk_4E;
-    /* 0x4F */ u8 unk_4F;
-    /* 0x50 */ s32 unk_50;
+    /* 0x4E */ u8 list_slot;
+    /* 0x4F */ u8 effect_slot;
+    /* 0x50 */ s32 recoil_frames;
     /* 0x54 */ u8 pad_54[0x8];
     /* 0x5C */ f32 timer_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
+    /* 0x60 */ s32 shot_delay;
+    /* 0x64 */ s32 shots;
     /* 0x68 */ struct Moby *target;
     /* 0x6C */ s32 counter;
     /* 0x70 */ void *attached;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
+    /* 0x74 */ f32 last_x;
+    /* 0x78 */ f32 last_y;
+    /* 0x7C */ f32 last_z;
 } MiniturretVars;
 
 #endif /* PVARS_MINITURRET_H */

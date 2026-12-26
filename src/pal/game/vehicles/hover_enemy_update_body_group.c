@@ -78,12 +78,11 @@ void hover_enemy_update_body_group_pal(Moby *self)
                 other=g_moby_pool_start+((*list&0x7FFF)<<8);
                 if(other->oclass==0x9B4 && *(int *)((u8 *)((char *)other->pvars) + 0x2A4)==0) {
                     *(int *)((u8 *)((char *)other->pvars) + 0x2A4)=1;
-                    goto done_list;
+                    break;
                 }
             } while(*list++>=0);
         }
     }
-done_list:
     weapon_select_aim_target(self,data->sight_area,0,0,0.0f,0.0f);
     mode=self->state;
     if(mode!=3 && mode!=12 && mode!=13 && mode!=14 && mode!=16 && data->takes_turns && data->aim.moby==g_hero.moby)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 extern unsigned int g_frame_l16_counter MACRO_ADDR;
 extern float math_random_float_range(float, float);
@@ -8,7 +9,7 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
-void EmitSnivelakBoneParticles(u8 *moby)
+void EmitSnivelakBoneParticles(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -31,7 +32,7 @@ void EmitSnivelakBoneParticles(u8 *moby)
         part_spawn_scaling(position, velocity, 0xefff7f4f, 0xff0000, size, lifetime, -lifetime, 1);
     }
     for (bone = 3; bone < 5; bone++) {
-        vec_scale_to_length(velocity, moby + 0xc0, -(math_random_float_range(4.5f, 5.5f) * 0.016666668f));
+        vec_scale_to_length(velocity, moby->rot_rows, -(math_random_float_range(4.5f, 5.5f) * 0.016666668f));
         moby_transform_joint_to_world(moby, bone, position);
         if (g_frame_l16_counter & 1) {
             size = math_random_int_range(18, 22);

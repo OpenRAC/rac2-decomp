@@ -36,15 +36,15 @@ void FollowWaypointPath_pal(Moby *object, float height) {
     int index, next;
     float distance;
     short mode;
-    char *source = state->unk_400;
+    char *source = state->clear_target;
     qcopy(&local.target, source);
     qcopy(&local.raised, source);
     mothership_project_point_onto_surface((char *)&local.raised, 0.0f);
-    qcopy(&local.secondary, state->unk_400);
+    qcopy(&local.secondary, state->clear_target);
     mothership_project_point_onto_surface((char *)&local.secondary, height);
-    mothership_check_clear_path(object, object->position, state->unk_400);
+    mothership_check_clear_path(object, object->position, state->clear_target);
     if (state->mode != 0)
-        mothership_project_point_onto_surface(state->unk_3A0, state->height_offset);
+        mothership_project_point_onto_surface(state->path_goal, state->height_offset);
     if (state->mode == 0) state->mode = 1;
     mode = state->mode;
     state->unk_406 = 0;
@@ -52,67 +52,67 @@ void FollowWaypointPath_pal(Moby *object, float height) {
         switch (mode) {
         case 1:
             mothership_pick_nearest_path_point(object, 1);
-            index = state->unk_396;
-            list = g_path_lists[((SlotState *)state)->slot[state->unk_394]];
+            index = state->path_point;
+            list = g_path_lists[((SlotState *)state)->slot[state->path_slot]];
             point = (char *)(index * 16 + (int)list + 16);
             qcopy(&local.point, point);
             state->mode = 2;
             distance = fast_vec_dist((char *)list + (index * 16 + 16), (char *)&local.raised);
-            if (state->unk_396 == 0) {
-                if (fast_vec_dist((char *)list + 32, (char *)&local.raised) < distance) {
-                    (state->unk_392) = 1;
-                    coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
-                        (float *)((char *)list + (state->unk_396 * 16 + 32)), object->position);
+            if (state->path_point == 0) {
+                if (fast_vec_dist((char *)list + 0x20, (char *)&local.raised) < distance) {
+                    (state->path_step) = 1;
+                    coll_project_point_on_segment(state->path_goal, (float *)&local.point,
+                        (float *)((char *)list + (state->path_point * 16 + 32)), object->position);
                 } else {
-                    *(VecQuad *)state->unk_3A0 = local.point;
-                    (state->unk_392) = -1;
+                    *(VecQuad *)state->path_goal = local.point;
+                    (state->path_step) = -1;
                 }
-            } else if (state->unk_396 == *list - 1) {
+            } else if (state->path_point == *list - 1) {
                 if (fast_vec_dist((char *)list + (*list * 16 - 16), (char *)&local.raised) < distance) {
-                    (state->unk_392) = -1;
-                    coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
-                        (float *)((char *)list + (state->unk_396 * 16)), object->position);
+                    (state->path_step) = -1;
+                    coll_project_point_on_segment(state->path_goal, (float *)&local.point,
+                        (float *)((char *)list + (state->path_point * 16)), object->position);
                 } else {
-                    *(VecQuad *)state->unk_3A0 = local.point;
-                    (state->unk_392) = 1;
+                    *(VecQuad *)state->path_goal = local.point;
+                    (state->path_step) = 1;
                 }
             } else {
-                local.before = fast_vec_dist((char *)list + (state->unk_396 * 16), (char *)&local.raised);
-                local.after = fast_vec_dist((char *)list + (state->unk_396 * 16 + 32), (char *)&local.raised);
-                if (local.before < local.after) (state->unk_392) = -1;
-                else (state->unk_392) = 1;
-                coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
-                    (float *)((char *)list + ((state->unk_392) * 16 + 16)), object->position);
+                local.before = fast_vec_dist((char *)list + (state->path_point * 16), (char *)&local.raised);
+                local.after = fast_vec_dist((char *)list + (state->path_point * 16 + 32), (char *)&local.raised);
+                if (local.before < local.after) (state->path_step) = -1;
+                else (state->path_step) = 1;
+                coll_project_point_on_segment(state->path_goal, (float *)&local.point,
+                    (float *)((char *)list + ((state->path_step) * 16 + 16)), object->position);
             }
-            mothership_project_point_onto_surface(state->unk_3A0, height);
+            mothership_project_point_onto_surface(state->path_goal, height);
             break;
         case 2:
-            if (fast_vec_dist(object->position, state->unk_3A0) < 2.0f) state->mode = 3;
-            else qcopy(&local.target, state->unk_3A0);
+            if (fast_vec_dist(object->position, state->path_goal) < 2.0f) state->mode = 3;
+            else qcopy(&local.target, state->path_goal);
             break;
         case 3:
-            if (fast_vec_dist(object->position, state->unk_3A0) < 2.0f) {
-                next = state->unk_396 + (state->unk_392);
+            if (fast_vec_dist(object->position, state->path_goal) < 2.0f) {
+                next = state->path_point + (state->path_step);
                 if (next < 0) {
-                    PathSlots *slots = (PathSlots *)((char *)state + 0x230);
-                    int slot = slots->id[state->unk_394];
+                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    int slot = slots->id[state->path_slot];
                     SelectMaskedEncounterTarget(object, g_path_end_masks[slot][0], 1, 1);
                 } else {
-                    PathSlots *slots = (PathSlots *)((char *)state + 0x230);
-                    int slot = slots->id[state->unk_394];
+                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    int slot = slots->id[state->path_slot];
                     if (next >= *g_path_lists[slot])
                         SelectMaskedEncounterTarget(object, g_path_end_masks[slot][1], 1, 1);
-                    else state->unk_396 = next;
+                    else state->path_point = next;
                 }
                 {
-                    PathSlots *slots = (PathSlots *)((char *)state + 0x230);
-                    int slot = slots->id[state->unk_394];
-                    char *target = (char *)(state->unk_396 * 16 + (int)g_path_lists[slot] + 16);
-                    qcopy(state->unk_3A0, target);
+                    PathSlots *slots = (PathSlots *)(state->path_ids);
+                    int slot = slots->id[state->path_slot];
+                    char *target = (char *)(state->path_point * 16 + (int)g_path_lists[slot] + 16);
+                    qcopy(state->path_goal, target);
                 }
-                mothership_project_point_onto_surface(state->unk_3A0, height);
+                mothership_project_point_onto_surface(state->path_goal, height);
             }
-            qcopy(&local.target, state->unk_3A0);
+            qcopy(&local.target, state->path_goal);
             break;
         case 4:
             state->mode = 0;
@@ -120,7 +120,7 @@ void FollowWaypointPath_pal(Moby *object, float height) {
         }
     }
     FastVecSub((char *)&local.point, (char *)&local.target, object->position);
-    vec_scale_to_length((char *)&local.point, (char *)&local.point, state->unk_5C8 * 0.020000001f);
+    vec_scale_to_length((char *)&local.point, (char *)&local.point, state->speed_now * 0.020000001f);
     mothership_disable_part_flags(object);
     moby_copy_vector_to_child(object, &local.point);
     mothership_restore_part_flags(object);

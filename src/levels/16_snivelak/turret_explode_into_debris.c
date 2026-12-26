@@ -54,7 +54,7 @@ f32 turret_get_horizontal_speed(Moby *moby) {
 /* the model index the object's data block points at */
 s32 turret_get_model_index(Moby *moby) {
     SnivelakTurretVars *vars = moby->pvars;
-    return vars->unk_060;
+    return vars->target_index;
 }
 
 /* func_L16_00417798 is defined in L16_00417798-g8.c. */
@@ -85,27 +85,27 @@ void rotation_cycle_update(Moby *self) {
     switch (self->state) {
     case 0:
         vars->unk_00 = 0;
-        vars->unk_04 = 0;
+        vars->angle = 0;
         vars->unk_08 = 0;
         vars->unk_0C = 0;
-        vars->unk_10 = 0;
+        vars->frames = 0;
         firstTime = vars->timer_14;
         savedAngle = self->rot[0];
         secondTime = vars->timer_18;
         vars->saved_angle = savedAngle;
-        vars->unk_24 = self->unk_BC;
+        vars->unk_24 = self->command;
         vars->second_rate = secondTime;
         vars->first_rate = firstTime;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (self->unk_BC)
+        if (self->command)
             moby_set_state(self, 4, -1);
         break;
     case 4:
-        if (vars->unk_10 < 180) {
+        if (vars->frames < 180) {
             self->rot[0] = FastAddRotations(self->rot[0], 0.0872664749622345f);
-            vars->unk_10 += 5;
+            vars->frames += 5;
         } else moby_set_state(self, 2, -1);
         break;
     case 2:
@@ -116,11 +116,11 @@ void rotation_cycle_update(Moby *self) {
         gfx_submit_subobject_angle_scale(self);
         break;
     case 5:
-        if (vars->unk_10 > 0) {
+        if (vars->frames > 0) {
             self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
-            vars->unk_10 -= 5;
+            vars->frames -= 5;
         } else {
-            self->unk_BC = *(u8 *)&vars->unk_24;
+            self->command = *(u8 *)&vars->unk_24;
             vars->timer_14 = vars->first_rate;
             vars->timer_18 = vars->second_rate;
             firstTime = vars->saved_angle;

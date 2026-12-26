@@ -34,7 +34,7 @@ void enemy_init_pal(Moby *obj) {
         if (g_current_map_index[0] == 26) {
             if (g_tether_lock_active == 0) return;
             coll_get_ground_distance_below(obj->position, obj, obj->position);
-            vars->unk_338 = 1;
+            vars->on_planet = 1;
             obj->ray_collision = 3;
             obj->flags |= MOBY_OWN_MATRIX;
             vars->reaction.min_height = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
@@ -42,16 +42,16 @@ void enemy_init_pal(Moby *obj) {
             obj->ray_collision = 12;
             vars->reaction.min_height = obj->position[2] - 1.0f;
         }
-        if (vars->unk_210 == -1) {
+        if (vars->aim_target == -1) {
             DeleteMoby(obj);
             return;
         }
-        entry = g_enemy_init_table + vars->unk_210 * 0x30;
+        entry = g_enemy_init_table + vars->aim_target * 0x30;
         if (*(short *)(entry + 0x30)) {
             vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
         } else vars->path = -1;
-        vars->unk_324 = func_002A7878_range(1.0f, 1.332999945f);
-        obj->scale = obj->pclass->scale * vars->unk_324;
+        vars->body_scale = func_002A7878_range(1.0f, 1.332999945f);
+        obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
         vars->reaction.behavior = 3;
@@ -63,8 +63,8 @@ void enemy_init_pal(Moby *obj) {
         vars->reaction.state = 11;
         vars->info.weight = 3;
         vars->info.aim_height = 0.3330000043f;
-        vars->move.clearance = vars->unk_324 * 0.2f;
-        vars->move.radius = vars->unk_324 * 0.3f;
+        vars->move.clearance = vars->body_scale * 0.2f;
+        vars->move.radius = vars->body_scale * 0.3f;
         vars->move.max_step_down = 0.4f;
         vars->move.max_slope = 1.57079649f;
         vars->move.walk_angle = 0.52359885f;
@@ -76,7 +76,7 @@ void enemy_init_pal(Moby *obj) {
         vars->move.run_anim = 6;
         vars->move.max_anim_speed = 3.0f;
         vars->move.anim_base_speed = 0.080000006f;
-        vars->unk_328 = math_random_angle();
+        vars->angle = math_random_angle();
         if (vars->unk_214) {
             obj->collision = 0;
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xefff;
@@ -98,8 +98,8 @@ void enemy_init_pal(Moby *obj) {
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
     if ((unsigned int)(obj->behavior - 3) >= 2)
-        vars->unk_314 = weapon_select_aim_target(obj, vars->unk_210, 16.0f, 0.0f, 0, 0);
-    if (vars->unk_338) gravity_get_up_direction(obj->position, vars->unk_300, 0);
+        vars->sees_target = weapon_select_aim_target(obj, vars->aim_target, 16.0f, 0.0f, 0, 0);
+    if (vars->on_planet) gravity_get_up_direction(obj->position, vars->up, 0);
 }
 
 extern int FastDecTimer(void *);

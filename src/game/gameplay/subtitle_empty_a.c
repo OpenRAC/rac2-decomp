@@ -665,17 +665,17 @@ void hud_finish_element_setup(char *element)
 {
     int callback;
 
-    hud_load_element_from_table(element, *(int *)(element + 32));
-    callback = *(int *)(element + 48);
-    *(int *)(element + 4) = *(int *)(element + 36);
-    *(int *)(element + 20) = *(int *)(element + 52);
-    *(int *)(element + 24) = *(int *)(element + 56);
-    *(int *)(element + 12) = *(int *)(element + 44);
-    *(int *)(element + 8) = *(int *)(element + 40);
-    *(int *)(element + 16) = callback;
+    hud_load_element_from_table(element, *(int *)(element + 0x20));
+    callback = *(int *)(element + 0x30);
+    *(int *)(element + 4) = *(int *)(element + 0x24);
+    *(int *)(element + 0x14) = *(int *)(element + 0x34);
+    *(int *)(element + 0x18) = *(int *)(element + 0x38);
+    *(int *)(element + 0xC) = *(int *)(element + 0x2C);
+    *(int *)(element + 8) = *(int *)(element + 0x28);
+    *(int *)(element + 0x10) = callback;
     if (callback != 0)
         ((void (*)(char *))callback)(element);
-    *(int *)(element + 104) = 0;
+    *(int *)(element + 0x68) = 0;
 }
 
 typedef struct { unsigned char pad00[0x64]; int key; unsigned char pad68[0x28]; } SearchRow;

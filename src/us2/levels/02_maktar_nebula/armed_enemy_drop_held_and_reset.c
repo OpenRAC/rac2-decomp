@@ -20,14 +20,14 @@ void armed_enemy_drop_held_and_reset_us2(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if ((void *)state->child != 0) {
-        *(VecQuad *)vec = *(VecQuad *)(((char *)(void *)state->child) + 0x10);
+        *(VecQuad *)vec = *(VecQuad *)state->child->position;
         armed_enemy_release_held_object(self, (VecQuad *)vec);
     }
-    if (state->unk_291 == 0) {
-        FastMemSet((char *)state + 0x290, 0, 0x40);
-        AttachManipulator(self, 3, (char *)state + 0x290);
-        state->unk_2B0 = state->unk_2B4 = state->unk_2B8 = 0.0001f;
-        state->unk_292 = 1;
+    if (state->joint3_part.attached == 0) {
+        FastMemSet(&state->joint3_part, 0, 0x40);
+        AttachManipulator(self, 3, &state->joint3_part);
+        state->joint3_part.scale[0] = state->joint3_part.scale[1] = state->joint3_part.scale[2] = 0.0001f;
+        state->joint3_part.scale_on = 1;
         vec_random_direction((char *)vec, 0.016666668f, 0.050000004f);
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

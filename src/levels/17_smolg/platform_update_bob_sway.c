@@ -39,14 +39,14 @@ void platform_update_bob_sway(Moby *moby)
     RidePlatformVars *state = moby->pvars;
 
     if (moby->state == 3) {
-        math_update_wrapped_angle_offset(moby, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,
+        math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.000290888245f,
                       state->base_height);
     } else {
-        math_update_wrapped_angle_offset(moby, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,
+        math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.000290888245f, -1.0f);
     }
-    moby_scale_owner_words_by_angles(moby, (char *)state + 0x120, (char *)state + 0x124, g_platform_sway_amplitude,
+    moby_scale_owner_words_by_angles(moby, &state->roll_phase, &state->pitch_phase, g_platform_sway_amplitude,
                   g_platform_sway_period * 0.000290888245f,
                   g_platform_tilt_period * 0.000290888245f);
 }

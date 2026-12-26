@@ -21,13 +21,13 @@ void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
     u32 flags;
 
     vars->info.health = (float)vars->info.max_health;
-    vars->unk_2E2 = one;
+    vars->was_hit = one;
     moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f,
                   0.0016755164f, 0.12566373f);
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 2)
         anim_start_blended_pal(moby, 2, 0, 0);
-    moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     vars->reaction.phase = 0;
     vars->info.morph = one;
     moby->in_view = one;
@@ -57,8 +57,8 @@ void flamethrower_robot_knock_out_pal(Moby *moby) {
     FlamethrowerRobotVars *vars = moby->pvars;
     float direction[3];
 
-    vars->unk_2E2 = 0;
-    *(u32 *)&vars->unk_2D4 = 0;
+    vars->was_hit = 0;
+    *(u32 *)&vars->target = 0;
     if (moby->in_view) {
         SpawnExplosion_pal(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
                       1, 0, 0, 0);

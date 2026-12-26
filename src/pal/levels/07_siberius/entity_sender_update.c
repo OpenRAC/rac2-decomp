@@ -92,11 +92,11 @@ void entity_sender_update_pal(Moby *moby)
                 }
             } else if (!count) moby_set_state(moby,3,-1);
         }
-        ApproachValue(&vars->unk_18,1.0f,0.060000002f);
+        ApproachValue(&vars->fade,1.0f,0.060000002f);
         {
             float delta = g_sender_delta_param;
             delta = turn * delta;
-            vars->unk_1C = FastAddRotations(vars->unk_1C, delta);
+            vars->spin = FastAddRotations(vars->spin, delta);
         }
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
         if (moby->in_view && !math_random_int_below(5)) {
@@ -121,9 +121,9 @@ void entity_sender_update_pal(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
-        ApproachValue(&vars->unk_18,0,0.060000002f);
+        ApproachValue(&vars->fade,0,0.060000002f);
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
-        if (moby->seq==moby->next_seq && vars->unk_18<=0) moby->flags|=MOBY_NO_UPDATE;
+        if (moby->seq==moby->next_seq && vars->fade<=0) moby->flags|=MOBY_NO_UPDATE;
         break;
     }
 }

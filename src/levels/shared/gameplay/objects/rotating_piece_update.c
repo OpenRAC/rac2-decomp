@@ -17,14 +17,14 @@ typedef struct ActorPrefix {
 /* Update for the moby class 2163 rotating piece. On the first frame it remembers its start angle and spawns a linked helper object that copies its flags and position. */
 void rotating_piece_update(Moby *object) {
     RotatingPieceVars *data = object->pvars;
-    u8 *child;
+    Moby *child;
     if (object->state == 0) {
         data->unk_04 = 0;
         object->state = 1;
         object->update_dist = 0x80;
         {
             f32 heading = object->rot[2];
-            int value = data->unk_14;
+            int value = data->step;
             data->unk_08 = 0;
             data->heading = heading;
             data->unk_18 = value;
@@ -32,7 +32,7 @@ void rotating_piece_update(Moby *object) {
         child = CreateMoby(0xAFC /* moby class 2812 */);
         data->child = child;
         if (child) {
-            child[0x30] = object->update_dist;
+            (child->update_dist) = object->update_dist;
             {
                 ActorPrefix *metadata = (void *)data->child;
                 metadata->kind = ((ActorPrefix *)object)->kind;

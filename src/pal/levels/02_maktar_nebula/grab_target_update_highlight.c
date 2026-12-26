@@ -17,13 +17,13 @@ void grab_target_update_highlight_pal(Moby *self) {
     CountdownExplosiveVars *state = self->pvars;
     float v[4];
 
-    if (state->unk_DC == 0) {
+    if (state->is_lit == 0) {
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
             FastVecSub(v, (float *)g_camera_l02_position,
                           (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x30));
             matrix_mul_vec3(v, v, (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x40));
             if (v[0] > 0.0f) {
-                state->unk_DC = 1;
+                state->is_lit = 1;
                 timer_start_countdown(1, 10.0f);
             }
         }

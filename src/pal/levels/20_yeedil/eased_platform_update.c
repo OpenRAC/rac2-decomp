@@ -34,42 +34,42 @@ void eased_platform_update_pal(Moby *moby) {
     qcopy(&old_rot, moby->rot);
     switch (moby->state) {
     case 0:
-        if (state->unk_80 == -1) {
+        if (state->target_cuboid == -1) {
             moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby, 4, -1);
             return;
         }
-        state->unk_88 = 0.0f;
-        state->unk_5C |= 1;
-        qcopy(state->unk_60, moby->position);
-        qcopy(state->unk_70, moby->rot);
+        state->progress = 0.0f;
+        state->ride.flags |= 1;
+        qcopy(state->start_position, moby->position);
+        qcopy(state->start_rotation, moby->rot);
         moby->flags |= MOBY_OWN_MATRIX;
-        if (g_collected_l20_flags_2.collected[state->unk_8C] != 0
-            || (moby->mission != MISSION_NONE && state->unk_92 != 0
+        if (g_collected_l20_flags_2.collected[state->needed_flag] != 0
+            || (moby->mission != MISSION_NONE && state->uses_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (state->unk_98 != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_98) != 0)) {
+            || (state->region != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->region) != 0)) {
             /* Already triggered: snap to the end of the path. */
-            qcopy_nc(moby->position, &g_linked_moby_table[state->unk_80].pos);
-            qcopy_nc(moby->rot, &g_linked_moby_table[state->unk_80].rot);
+            qcopy_nc(moby->position, &g_linked_moby_table[state->target_cuboid].pos);
+            qcopy_nc(moby->rot, &g_linked_moby_table[state->target_cuboid].rot);
             DeleteMoby(moby);
             return;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->unk_BC != 0 || flag_is_third_pending_set(moby) != 0
-            || state->unk_8C == -1
-            || g_group_l20_member_table[(state->unk_8C << 8) + 0x20] == 0xFE
-            || g_group_l20_member_table[(state->unk_8C << 8) + 0x20] == 0xFD
-            || (moby->mission != MISSION_NONE && state->unk_92 != 0
+        if (moby->command != 0 || flag_is_third_pending_set(moby) != 0
+            || state->needed_flag == -1
+            || g_group_l20_member_table[(state->needed_flag << 8) + 0x20] == 0xFE
+            || g_group_l20_member_table[(state->needed_flag << 8) + 0x20] == 0xFD
+            || (moby->mission != MISSION_NONE && state->uses_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (state->unk_98 != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_98) != 0)) {
-            if (state->unk_94 != -1) {
-                g_group_l20_member_table[(state->unk_94 << 8) + 0xBC] = 1;
+            || (state->region != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->region) != 0)) {
+            if (state->switch_moby != -1) {
+                g_group_l20_member_table[(state->switch_moby << 8) + 0xBC] = 1;
             }
-            if (state->unk_93 != 0) {
+            if (state->uses_switch != 0) {
                 moby_mark_table_entry_flagged(moby->mission);
             }
             moby_set_state(moby, 2, -1);
@@ -78,25 +78,25 @@ void eased_platform_update_pal(Moby *moby) {
     case 2: {
         float t, ease;
 
-        state->unk_88 += 1.0f / state->unk_84;
-        if (state->unk_88 > 1.0f) {
-            state->unk_88 = 1.0f;
+        state->progress += 1.0f / state->move_frames;
+        if (state->progress > 1.0f) {
+            state->progress = 1.0f;
         }
-        t = state->unk_88;
+        t = state->progress;
         ease = (1.0f - FastCos(t * 3.1415927f)) * 0.5f;
         vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], 1.0f - ease);
-        FastVecSub(&delta, &g_linked_moby_table[state->unk_80].pos, state->unk_60);
+        FastVecSub(&delta, &g_linked_moby_table[state->target_cuboid].pos, state->start_position);
         FastVecScale(&delta, &delta, ease);
-        FastVecAdd(moby->position, state->unk_60, &delta);
-        if (state->unk_88 >= 1.0f) {
+        FastVecAdd(moby->position, state->start_position, &delta);
+        if (state->progress >= 1.0f) {
             moby_set_state(moby, 3, -1);
         }
         break;
     }
     case 3:
-        if (state->unk_94 == -1
-            || g_group_l20_member_table[(state->unk_94 << 8) + 0xBC] == 0) {
-            if (state->unk_90 != 0) {
+        if (state->switch_moby == -1
+            || g_group_l20_member_table[(state->switch_moby << 8) + 0xBC] == 0) {
+            if (state->uses_flag != 0) {
                 hero_exit_vehicle_mode_pal(0);
             }
             DeleteMoby(moby);
@@ -106,6 +106,6 @@ void eased_platform_update_pal(Moby *moby) {
     }
     if (moby->state < 3) {
         FastVecSub(&delta, moby->position, &old_pos);
-        mat_combine_and_store((char *)state + 0x20, &delta, &old_rot, moby->rot);
+        mat_combine_and_store(&state->ride, &delta, &old_rot, moby->rot);
     }
 }

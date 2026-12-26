@@ -43,7 +43,7 @@ void gfx_set_clear_color_packet(int red, int green, int blue, int alpha)
     *(int *)(g_clear_color_dma_cursor + 0) = 0x30000014;
     *(char **)(g_clear_color_dma_cursor + 4) = g_gfx_clear_packet_a;
     *(int *)(g_clear_color_dma_cursor + 8) = 0;
-    *(int *)(g_clear_color_dma_cursor + 12) = 0x50000014;
+    *(int *)(g_clear_color_dma_cursor + 0xC) = 0x50000014;
     g_clear_color_dma_cursor = g_clear_color_dma_cursor + 16;
 }
 

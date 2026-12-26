@@ -231,7 +231,7 @@ void UpdateChargedProjectile(Moby *moby)
                     particle=part_spawn_short_lived(&frame.random,&frame.velocity,127,moby);
                     /* reorg merges the two decrements into the test's delay slot. */
                     if(particle) {
-                        *(float *)(particle+12)=math_random_float_range(6000,32000)*effect_scale*0.4f;
+                        *(float *)(particle+0xC)=math_random_float_range(6000,32000)*effect_scale*0.4f;
                         --i;
                     } else --i;
                 } while(i>=0);
@@ -239,10 +239,10 @@ void UpdateChargedProjectile(Moby *moby)
                     particle=part_spawn_short_lived(moby->position,g_effect_position_params,127,moby);
                     if(particle) {
                         particle_tail=particle+0x20;
-                        if(i==2 && !math_random_int_below(8)) *(float *)(particle+12)=180000;
-                        else *(float *)(particle+12)=math_random_float_range(80000,120000);
-                        *(short *)(particle+10)=2;
-                        *(float *)(particle+12)*=effect_scale;
+                        if(i==2 && !math_random_int_below(8)) *(float *)(particle+0xC)=180000;
+                        else *(float *)(particle+0xC)=math_random_float_range(80000,120000);
+                        *(short *)(particle+0xA)=2;
+                        *(float *)(particle+0xC)*=effect_scale;
                         fade=IntToFloat(2);
                         color=0x7F7F7F;
                         *(short *)(particle_tail+0x16)=3;

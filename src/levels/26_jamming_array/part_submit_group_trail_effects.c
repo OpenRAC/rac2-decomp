@@ -51,14 +51,14 @@ extern void part_draw_trail_ribbon(void *, int, void *, void *, int, int, int, i
    the words at +0x190 and +0x194 and the float at +0x198) to the resident effect scheduler,
    together with the level's float template D_L26_002967A0 and the two words D_L26_001B0478 and
    D_L26_001B047C. */
-void part_submit_group_trail_effects(u8 *object) {
+void part_submit_group_trail_effects(Moby *object) {
     u16 *groupIds;
     Moby *entity;
     u8 *state;
 
-    for (groupIds = g_trail_group_id_lists[object[0x21]];
-         object[0x21] != 0xFF && object[0x21] <= g_trail_group_count && groupIds != 0 &&
-         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_trail_group_id_lists[object[0x21]]);
+    for (groupIds = g_trail_group_id_lists[(object->group)];
+         (object->group) != 0xFF && (object->group) <= g_trail_group_count && groupIds != 0 &&
+         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_trail_group_id_lists[(object->group)]);
          groupIds++) {
         entity = D_L26_001B1C1C_1[0] + ((*groupIds & 0x7FFF) << 8);
         if (entity == 0)

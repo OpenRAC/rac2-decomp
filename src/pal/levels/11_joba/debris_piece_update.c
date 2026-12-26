@@ -98,7 +98,7 @@ Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
         obj->in_view = 1;
         vars = obj->pvars;
         obj->state = 0;
-        obj->unk_BC = 0;
+        obj->command = 0;
         qcopy(obj->position, position);
         obj->position[2] += math_random_float_range(0.2f, 0.7f);
         obj->position[0] += motion[0] * 3.0f;

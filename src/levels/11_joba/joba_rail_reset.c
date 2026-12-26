@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Puts the object back on its rail: resets the flags, the state block and the
    animation, then places it on the rail point at the current angle. */
@@ -40,9 +41,9 @@ extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 g_orbit_enemy_start_z __attribute__((sda));
 
 /* Puts the Joba rail object back on its rail at angle zero and resets its state. */
-void joba_rail_reset(u8 *moby_bytes) {
+void joba_rail_reset(Moby *moby_bytes) {
     L11Moby *moby = (L11Moby *)moby_bytes;
-    u8 *vars = *(u8 **)(moby_bytes + 0x68);
+    u8 *vars = moby_bytes->pvars;
     f32 *rail_point;
     f32 trig;
     f32 new_y;

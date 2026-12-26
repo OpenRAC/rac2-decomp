@@ -32,10 +32,10 @@ void DrawGadgebotSpawnContainer(Moby *moby){
  ReflectVec view_dir,face_normal,vertex_normal,reflection;
  float (*verts)[4];
  int near=0,i,j,index;float scale,denom;u64 flags;
- scale=*(float *)((u8 *)moby + 0x2c)/ *(float *)((u8 *)moby->pclass + 0x24);
+ scale=moby->scale/ moby->pclass->scale;
  vec_scale_to_length(transform.row[0].f,moby->rot_rows,scale);vec_scale_to_length(transform.row[1].f,moby->rot_rows[1],scale);vec_scale_to_length(transform.row[2].f,moby->rot_rows[2],scale);
- transform.row[3].f[0]=*(float *)((u8 *)moby + 0x10);transform.row[3].f[1]=*(float *)((u8 *)moby + 0x14);transform.row[3].f[2]=*(float *)((u8 *)moby + 0x18);transform.row[3].f[3]=1;
- if(math_fabs(g_hero_l03_state_alias.pos[0]-*(float *)((u8 *)moby + 0x10))<16&&math_fabs(g_hero_l03_state_alias.pos[1]-*(float *)((u8 *)moby + 0x14))<16)near=1;
+ transform.row[3].f[0]=moby->position[0];transform.row[3].f[1]=moby->position[1];transform.row[3].f[2]=moby->position[2];transform.row[3].f[3]=1;
+ if(math_fabs(g_hero_l03_state_alias.pos[0]-moby->position[0])<16&&math_fabs(g_hero_l03_state_alias.pos[1]-moby->position[1])<16)near=1;
  if(near!=0){
  ReflectUV *uv=g_reflect_uvs;
  for(i=0;i<57;i++,uv++){

@@ -17,40 +17,40 @@ void path_measure_start_followers(Moby *moby) {
     s32 i;
     f32 segment_length;
 
-    points = (u8 *)g_path_l09_table[(u32)pvars->unk_318];
-    pvars->unk_38C = 0.0f;
+    points = (u8 *)g_path_l09_table[(u32)pvars->path];
+    pvars->path_distance = 0.0f;
     for (i = 0; i < *(s32 *)points; i++) {
         segment_length = func_002EA630(points + (i * 0x10 + 0x10),
                           points + (((i + 1) % *(s32 *)points) * 0x10 + 0x10));
         *(f32 *)(points + (i * 0x10 + 0x10) + 0xC) = segment_length;
         if (i != *(s32 *)points - 1)
-            pvars->unk_38C = pvars->unk_38C + segment_length;
+            pvars->path_distance = pvars->path_distance + segment_length;
     }
-    points = (u8 *)g_path_l09_table[(u32)pvars->unk_314];
-    pvars->unk_3B0 = 0.0f;
+    points = (u8 *)g_path_l09_table[(u32)pvars->start_path];
+    pvars->goal_distance = 0.0f;
     for (i = 0; i < *(s32 *)points; i++) {
         segment_length = func_002EA630(points + (i * 0x10 + 0x10),
                           points + (((i + 1) % *(s32 *)points) * 0x10 + 0x10));
         *(f32 *)(points + (i * 0x10 + 0x10) + 0xC) = segment_length;
         if (i != *(s32 *)points - 1)
-            pvars->unk_3B0 = pvars->unk_3B0 + segment_length;
+            pvars->goal_distance = pvars->goal_distance + segment_length;
     }
-    if (pvars->unk_430 != 0.0f) {
-        u8 *path = (u8 *)g_path_l09_table[(u32)pvars->unk_318];
+    if (pvars->path_side != 0.0f) {
+        u8 *path = (u8 *)g_path_l09_table[(u32)pvars->path];
         pvars->save = 0;
         pvars->keep = 0.0f;
         func_0033EB48((s32)path, (s32)moby->position, (s32)&pvars->save, (s32)&pvars->keep,
-                      pvars->wrap, pvars->unk_430 * pvars->unk_38C);
-        pvars->unk_32C = 0.0f;
-        pvars->unk_320 = 0;
+                      pvars->wrap, pvars->path_side * pvars->path_distance);
+        pvars->point_fraction = 0.0f;
+        pvars->point_index = 0;
         /* Both followers are placed on the first path, the second one using the other path's
            total length. */
-        func_0033EB48((s32)path, (s32)moby->position, (s32)&pvars->unk_320, (s32)&pvars->unk_32C,
-                      pvars->wrap, pvars->unk_430 * pvars->unk_3B0);
+        func_0033EB48((s32)path, (s32)moby->position, (s32)&pvars->point_index, (s32)&pvars->point_fraction,
+                      pvars->wrap, pvars->path_side * pvars->goal_distance);
     } else {
-        pvars->unk_320 = 0;
+        pvars->point_index = 0;
         pvars->save = 0;
-        pvars->unk_32C = 0.0f;
+        pvars->point_fraction = 0.0f;
         pvars->keep = 0.0f;
     }
 }

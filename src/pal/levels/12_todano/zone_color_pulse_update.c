@@ -39,7 +39,7 @@ void zone_color_pulse_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        linked = g_moby_list_start + (vars->unk_04 << 8);
+        linked = g_moby_list_start + (vars->linked_moby << 8);
         if (linked[0x31] != 0) {
             phase = IntToFloat(g_frame_l12_counter % 50);
             period = IntToFloat(50);
@@ -54,15 +54,15 @@ void zone_color_pulse_update_pal(Moby *moby)
             if (IsPointInCuboid(target + 0x10, vars->cuboid_index)) {
                 *(s32 *)(linked + 0x78) = 0x80A02020;
                 moby_set_state(moby, 2, -1);
-                if (vars->unk_08 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
+                if (vars->linked_moby_2 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
             }
         } else if (second_tracked_object_is_open()) {
             if (IsPointInCuboid(g_second_tracked_object + 0x10, vars->cuboid_index)) {
                 *(s32 *)(linked + 0x78) = 0x80A02020;
                 moby_set_state(moby, 2, -1);
-                if (vars->unk_08 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
+                if (vars->linked_moby_2 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
             }
         }
         break;

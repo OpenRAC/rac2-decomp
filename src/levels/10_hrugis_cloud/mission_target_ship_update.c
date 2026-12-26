@@ -64,15 +64,15 @@ void mission_target_ship_update(Moby *moby) {
     }
     func_0037D7A0(moby, 0, 176.0f);
     if (*(s32 *)(actor + 0x110) == 1) {
-        if (vars->unk_260 != -1) {
+        if (vars->linked_moby != -1) {
             *(s32 *)(actor + 0x11C) = *(s32 *)(actor + 0x110);
-            *(u8 **)(actor + 0x120) = g_moby_pool_base + (vars->unk_260 << 8);
+            *(u8 **)(actor + 0x120) = g_moby_pool_base + (vars->linked_moby << 8);
         }
         if (*(s32 *)(actor + 0x104) != 0)
             hrugis_start_timed_effect(moby);
         if (func_0037D6E0(moby) != 0)
             func_0037D528(moby);
-        func_003087A0(&vars->unk_268);
+        func_003087A0(&vars->sound);
         part_spawn_small_tail_trail(moby);
     }
     record = g_effect_l10_record_table + vars->effect_id * 0x70;

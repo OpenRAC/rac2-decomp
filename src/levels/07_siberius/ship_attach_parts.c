@@ -24,8 +24,8 @@ void ship_attach_parts(Moby *moby)
     func_002A0F48(vars->main_part);
     if ((void *)vars->child != 0) {
         moby_transform_joint_point((char *)moby, 0, (char *)&transform);
-        copy_matrix3x4(((u8 *)(void *)vars->child) + 0xC0, transform.basis);
-        qcopy(((u8 *)(void *)vars->child) + 0x10, transform.translation);
+        copy_matrix3x4(vars->child->rot_rows, transform.basis);
+        qcopy(vars->child->position, transform.translation);
     }
     func_002A0F48((void *)vars->child);
 }

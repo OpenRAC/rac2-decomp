@@ -21,24 +21,24 @@ void RebuildExpiredChannelCurves(Moby *moby)
             continue;
         g_part_channel_counters[channel] = 0;
         g_part_channel_timers[channel] = g_part_channel_reload_values[channel];
-        qcopy(&origin, vars->unk_10);
+        qcopy(&origin, vars->end);
         origin.f[0] += math_random_float_range(-30, 30);
         origin.f[1] += math_random_float_range(-30, 30);
         origin.f[2] += math_random_float_range(-30, 30);
-        qcopy(vars->unk_20, vars->unk_10);
-        qcopy(vars->unk_30, vars->unk_10);
-        qcopy(vars->unk_40, vars->unk_10);
+        qcopy(vars->control_1, vars->end);
+        qcopy(vars->control_2, vars->end);
+        qcopy(vars->control_3, vars->end);
         {
             float positive = 60.0f, negative = -60.0f;
-            vars->unk_20[0] += math_random_float_range(negative, positive);
-            vars->unk_20[1] += math_random_float_range(negative, positive);
-            vars->unk_20[2] += math_random_float_range(negative, positive);
-            vars->unk_30[0] += math_random_float_range(negative, positive);
-            vars->unk_30[1] += math_random_float_range(negative, positive);
-            vars->unk_30[2] += math_random_float_range(negative, positive);
-            vars->unk_40[0] += math_random_float_range(negative, positive);
-            vars->unk_40[1] += math_random_float_range(negative, positive);
-            vars->unk_40[2] += math_random_float_range(negative, positive);
+            vars->control_1[0] += math_random_float_range(negative, positive);
+            vars->control_1[1] += math_random_float_range(negative, positive);
+            vars->control_1[2] += math_random_float_range(negative, positive);
+            vars->control_2[0] += math_random_float_range(negative, positive);
+            vars->control_2[1] += math_random_float_range(negative, positive);
+            vars->control_2[2] += math_random_float_range(negative, positive);
+            vars->control_3[0] += math_random_float_range(negative, positive);
+            vars->control_3[1] += math_random_float_range(negative, positive);
+            vars->control_3[2] += math_random_float_range(negative, positive);
         }
         FastVecSub(&tangent, &origin, vars);
         vec_scale_to_length(&tangent, &tangent, g_gorn_effect_tangent_length);
@@ -81,7 +81,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 3; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->unk_20, &tangent, &tangent, t);
+                math_l00_interpolate_cubic_vector(&point, vars, vars->control_1, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -102,7 +102,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 6; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->unk_30, &tangent, &tangent, t);
+                math_l00_interpolate_cubic_vector(&point, vars, vars->control_2, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }
@@ -123,7 +123,7 @@ void RebuildExpiredChannelCurves(Moby *moby)
             for (i = 8; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9) t = 1.0f;
-                math_l00_interpolate_cubic_vector(&point, vars, vars->unk_40, &tangent, &tangent, t);
+                math_l00_interpolate_cubic_vector(&point, vars, vars->control_3, &tangent, &tangent, t);
                 qcopy(&g_part_channel_points[channel][i], &point);
             }
         }

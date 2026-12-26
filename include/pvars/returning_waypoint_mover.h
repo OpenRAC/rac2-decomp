@@ -9,13 +9,16 @@
  */
 typedef struct ReturningWaypointMoverVars {
     /* 0x00 */ MobyBlocks blocks;
-    /* 0x20 */ u8 pad_20[0x40];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
+    /* 0x20 */ MobyRide ride;
+    /* 0x60 */ s32 goal_cuboid;
+    /* 0x64 */ f32 speed;
     /* 0x68 */ u8 pad_68[0x4];
     /* 0x6C */ s32 sound;
-    /* 0x70 */ u8 pad_70[0x10];
-    /* 0x80 */ f32 unk_80[4];
+    /* 0x70 */ f32 pitch_phase;
+    /* 0x74 */ f32 roll_phase;
+    /* 0x78 */ f32 bob_phase;
+    /* 0x7C */ f32 bob_offset;
+    /* 0x80 */ f32 home[4];
 } ReturningWaypointMoverVars;
 
 typedef char ReturningWaypointMoverVarsSizeCheck[(sizeof(ReturningWaypointMoverVars) == 0x90) ? 1 : -1];

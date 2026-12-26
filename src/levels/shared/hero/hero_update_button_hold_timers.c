@@ -12,7 +12,7 @@ extern void level_set_flag_d_true(void);
 void hero_update_button_hold_timers(void)
 {
     char *hero;
-    char *pad;
+    PadState *pad;
     u64 timer;
 
     FastDecTimer(&g_hero.quick_swap_tap_timer);
@@ -25,12 +25,12 @@ void hero_update_button_hold_timers(void)
     if (g_input_block_flag != 0)
         return;
     pad = (char *)&g_pad_state;
-    if (*(int *)(pad + 0x1A4) & 0x10)
+    if (pad->pressed & 0x10)
         *(short *)(hero + 0x24F8) = 20;
     timer = *(u32 *)(hero + 0x24F8);
     if (timer == 0)
         return;
-    if (*(int *)(pad + 0x1B8) & 0x10) {
+    if (pad->raw_released & 0x10) {
         if (*(short *)(hero + 0x24FA) == 0) {
             *(short *)(hero + 0x24FA) = 20;
             return;

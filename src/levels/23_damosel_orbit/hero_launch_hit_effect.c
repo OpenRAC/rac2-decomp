@@ -51,7 +51,7 @@ void hero_launch_hit_effect(Moby *moby, float strength, int unused1, int mirror)
     ((float *)&v.c)[3] = one;
     if (mirror != 0)
         ((float *)&v.c)[1] = -((float *)&v.c)[1];
-    moby_transform_joint_point(vars->unk_2A0, mirror, (char *)&v.b);
+    moby_transform_joint_point(vars->target_moby, mirror, (char *)&v.b);
     transform_vector((char *)&v.c, (char *)&v.c, (char *)&v.b);
     FastVecSub((char *)&v.d, (char *)&v.a, (char *)&v.c);
     vec_scale_to_length((char *)&v.d, (char *)&v.d, g_mothership_hit_speed * 0.016666668f);

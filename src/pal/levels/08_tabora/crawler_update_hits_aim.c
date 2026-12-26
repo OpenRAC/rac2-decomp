@@ -63,7 +63,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         object->shadow_range = 22;
     }
     moby_store_ground_height(object);
-    if (object->position[2] < state->unk_434 + 0.12f) {
+    if (object->position[2] < state->ground_z + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
             *(s32 *)&state->info.health = 0;
             object->state = 11;
@@ -75,7 +75,7 @@ void crawler_update_hits_aim_pal(Moby *object)
     hit = func_3357E8((Moby *)object, &state->reaction.fade.timer, 0);
     if (hit) {
         if (hit == 5) *(s32 *)state->reaction.spin = 0;
-        state->unk_48C = 200;
+        state->alert_frames = 200;
         crawler_release_sounds((Moby *)object);
     }
     if (object->state < 9 && object->state != 4) {
@@ -99,14 +99,14 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
-        if (state->unk_250 == (int)g_hero.moby) {
-            qcopy(state->unk_210, (VecQuad *)g_hero.motion.pos);
-            qcopy(state->unk_230, (VecQuad *)g_hero.motion.near_ground_point);
+        if (state->hit == (int)g_hero.moby) {
+            qcopy(state->search_center, (VecQuad *)g_hero.motion.pos);
+            qcopy(state->goal, (VecQuad *)g_hero.motion.near_ground_point);
         }
         point_y = point[1];
         point_x = point[0];
-        yaw = fast_arc_tan(state->unk_230[0] - point_x, state->unk_230[1] - point_y);
-        pitch = fast_arc_tan(vec_distance_xy(point, state->unk_230), state->unk_230[2] - point[2]);
+        yaw = fast_arc_tan(state->goal[0] - point_x, state->goal[1] - point_y);
+        pitch = fast_arc_tan(vec_distance_xy(point, state->goal), state->goal[2] - point[2]);
         yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
         pitch = fast_subtract_rotations(-pitch, object->rot[1]) * 0.3333333432674408f;
         {

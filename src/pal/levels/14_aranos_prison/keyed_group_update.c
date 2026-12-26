@@ -48,12 +48,12 @@ void keyed_group_update_pal(Moby *moby)
             if (member->oclass == 0xB19) {
                 unsigned char *member_vars = member->pvars;
 
-                *(unsigned short *)(member_vars + 0x40) = *(u16 *)&vars->unk_40;
+                *(unsigned short *)(member_vars + 0x40) = *(u16 *)&vars->red_a;
                 *(unsigned short *)(member_vars + 0x42) = *(u16 *)&vars->green_bits_42;
-                *(unsigned short *)(member_vars + 0x44) = *(u16 *)&vars->unk_44;
-                *(unsigned short *)(member_vars + 0x46) = *(u16 *)&vars->unk_46;
+                *(unsigned short *)(member_vars + 0x44) = *(u16 *)&vars->blue_a;
+                *(unsigned short *)(member_vars + 0x46) = *(u16 *)&vars->red_b;
                 *(unsigned short *)(member_vars + 0x48) = *(u16 *)&vars->green_bits_48;
-                *(unsigned short *)(member_vars + 0x4A) = *(u16 *)&vars->unk_4A;
+                *(unsigned short *)(member_vars + 0x4A) = *(u16 *)&vars->blue_b;
             }
         }
         moby_store_pos_lookup_links((char *)moby);

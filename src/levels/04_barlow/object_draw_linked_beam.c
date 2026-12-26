@@ -74,8 +74,8 @@ void object_update_age_timer(Moby *moby)
     u16 age;
 
     gfx_update_color_fade(moby, (char *)vars + 0x50);
-    FastDecTimer(&vars->unk_2A0);
-    FastDecTimer((char *)vars + 0x2A2);
+    FastDecTimer(&vars->attack_delay);
+    FastDecTimer(&vars->timer_2A2);
     age = moby->state_time;
     if (age <= 0xFFFE) {
         moby->state_time = age + 1;
@@ -87,10 +87,10 @@ void object_release_linked(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
 
-    if (vars->unk_2AC != 0) {
-        anim_start_blended(vars->unk_2AC, 9, 0, 3);
-        *(int *)(*(char **)(((char *)vars->unk_2AC) + 0x68) + 0x27C) = 0;
-        vars->unk_2AC = 0;
+    if (vars->target_moby != 0) {
+        anim_start_blended(vars->target_moby, 9, 0, 3);
+        *(int *)(*(char **)(((char *)vars->target_moby) + 0x68) + 0x27C) = 0;
+        vars->target_moby = 0;
     }
 }
 
@@ -113,13 +113,13 @@ void proximity_loop_sound_update(Moby *moby)
 {
     ProximityLoopVars *vars = moby->pvars;
 
-    if (func_00342228(&g_hero.motion, vars->unk_00) != 0) {
+    if (func_00342228(&g_hero.motion, vars->cuboid) != 0) {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) {
             vars->sound_id = func_00382FF0(0x17, 4, moby);
         }
     }
-    if (func_0033D168(vars->unk_04, -1) < 7) {
+    if (func_0033D168(vars->sound, -1) < 7) {
         s32 soundId = vars->sound_id;
         if (soundId != -1) {
             VoicePoolRow *sound = VOICE_ROW(soundId);
@@ -149,9 +149,9 @@ void object_set_linked_states(Moby *moby, int stateA, int stateB, int arg3, int 
 {
     BarlowCreatureVars *vars = moby->pvars;
 
-    if (vars->unk_2AC != 0) {
+    if (vars->target_moby != 0) {
         anim_start_blended(moby, stateA, arg3, arg4);
-        anim_start_blended(vars->unk_2AC, stateB, arg3, arg4);
+        anim_start_blended(vars->target_moby, stateB, arg3, arg4);
     } else if (moby->next_seq != stateA) {
         anim_start_blended(moby, stateA, arg3, arg4);
     }

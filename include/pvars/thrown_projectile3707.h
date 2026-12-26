@@ -9,12 +9,12 @@
  */
 typedef struct ThrownProjectile3707Vars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
+    /* 0x10 */ void *owner;
+    /* 0x14 */ f32 health;
+    /* 0x18 */ f32 damage;
     /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
+    /* 0x20 */ f32 spin;
+    /* 0x24 */ f32 split_height;
 } ThrownProjectile3707Vars;
 
 #endif /* PVARS_THROWN_PROJECTILE3707_H */

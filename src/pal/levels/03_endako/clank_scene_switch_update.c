@@ -56,7 +56,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             } else {
                 moby_set_state(obj, 1, -1);
                 {
-                    char *existing = g_moby_record_base + (vars->unk_00 << 8);
+                    char *existing = g_moby_record_base + (vars->linked_moby << 8);
                     *(int *)(existing + 0x98) = 0;
                     *(unsigned short *)(existing + 0x34) = (*(unsigned short *)(existing + 0x34) | 0x41) & ~0x1000;
                 }
@@ -75,7 +75,7 @@ void clank_scene_switch_update_pal(Moby *obj)
                 vars->spawned = clank;
                 if (g_game_flag_table.first) {
                     state_set_flag_one();
-                    part_start_record_effect_by_index_pal(vars->unk_18, vars->unk_1C);
+                    part_start_record_effect_by_index_pal(vars->first_target, vars->second_target);
                 }
             }
             moby_set_group_enabled(vars->group_id_0C, 1);
@@ -88,7 +88,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
                 script_queue_keyed_request(vars->request_key_24, -1);
                 hero_reset_carried_objects(0);
-                DeleteMoby(g_moby_record_base + (vars->unk_00 << 8));
+                DeleteMoby(g_moby_record_base + (vars->linked_moby << 8));
                 moby_mark_table_entry_flagged(obj->mission);
                 hero_reset_position_and_direction_pal(obj->position, obj->rot, 0, 1);
             }
@@ -149,7 +149,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             char *linked;
 
             script_queue_keyed_request(vars->request_key_20, -1);
-            linked = g_moby_record_base + (vars->unk_00 << 8);
+            linked = g_moby_record_base + (vars->linked_moby << 8);
             *(unsigned short *)(linked + 0x34) = (*(unsigned short *)(linked + 0x34) & ~0x41) | 0x1000;
             *(int *)(linked + 0x98) = *(int *)(*(char **)(linked + 0x24) + 0x10);
             *(unsigned short *)(vars->spawned + 0x34) |= 0x41;
@@ -175,9 +175,9 @@ void clank_scene_switch_update_pal(Moby *obj)
         return;
     }
     {
-        vars->unk_30 = FastAddRotations(vars->unk_30, 0.12915438f);
+        vars->phase = FastAddRotations(vars->phase, 0.12915438f);
         state = FastTweenColor(0x808C8C8C, 0x80282828,
-            FastSin(vars->unk_30) * 0.5f + 0.5f);
+            FastSin(vars->phase) * 0.5f + 0.5f);
         obj->glow_color = FastTweenColor(obj->glow_color, state, 0.18f);
     }
 }

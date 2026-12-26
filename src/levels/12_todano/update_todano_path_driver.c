@@ -137,9 +137,9 @@ void UpdateTodanoPathDriver(Moby *self)
     case 3:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         if (fast_dec_word_timer(&state->timer)) {
-            matrix_mul_vec3(launch_start,g_driver_sight_start_local,(u8 *)self+0xC0);
+            matrix_mul_vec3(launch_start,g_driver_sight_start_local,self->rot_rows);
             FastVecAdd(launch_start,launch_start,self->position);
-            matrix_mul_vec3(launch_end,g_driver_sight_end_local,(u8 *)self+0xC0);
+            matrix_mul_vec3(launch_end,g_driver_sight_end_local,self->rot_rows);
             FastVecAdd(launch_end,launch_end,self->position);
             launch_end[2] += 2.0f;
             launch_end[2] = coll_probe_ground_height_below(0.5f,launch_end,0);

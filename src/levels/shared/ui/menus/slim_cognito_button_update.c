@@ -47,11 +47,11 @@ void slim_cognito_button_update(Moby *moby) {
  int link_index;
  switch(moby->state) {
  case 0:
-  if (vars->unk_00) {moby_set_state(moby,3,-1);break;}
+  if (vars->is_pressed) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
   {u8 *base=g_moby_record_base[0]; Moby *child;
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
-  child=base+(vars->unk_08<<8);
+  child=base+(vars->linked_moby<<8);
   child->collision=0; child->flags=(child->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;}
   break;
  case 1:
@@ -74,14 +74,14 @@ void slim_cognito_button_update(Moby *moby) {
    vec_scale_to_length(vec,moby->rot_rows,3.0f);FastVecAdd(vec,vec,moby->position);
    angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(vec,0,angle);
   }
-  camera_record=*(u8 **)(((u8 *)g_hero_l03_state_alias.current)+0x70);camera_block=camera_record+0x1c0;
+  camera_record=g_hero_l03_state_alias.current->state_buf;camera_block=camera_record+0x1c0;
   *(int *)(camera_block+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
-  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->unk_10,0,0.00096962746f,0.00096962746f,0.05817765f);
-  *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->unk_10;
+  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,0.00096962746f,0.00096962746f,0.05817765f);
+  *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-vars->camera_turn;
   delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
-  other=g_moby_record_base[0]+(vars->unk_08<<8);
+  other=g_moby_record_base[0]+(vars->linked_moby<<8);
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
    moby_set_state(moby,1,-1);hero_start_loader_state(0);request_begin_slot(5,1,moby,0,0);
@@ -91,7 +91,7 @@ void slim_cognito_button_update(Moby *moby) {
   {unsigned timer=moby->state_time,old=timer++;
   moby->state_time=timer;
   if(old>20 && !g_hero_l03_mode[0]) {
-   moby_start_drop(g_moby_record_base[0]+(vars->unk_08<<8),1);request_begin_slot(5,1,moby,0,0);
+   moby_start_drop(g_moby_record_base[0]+(vars->linked_moby<<8),1);request_begin_slot(5,1,moby,0,0);
   }}break;
  case 3:
   if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}

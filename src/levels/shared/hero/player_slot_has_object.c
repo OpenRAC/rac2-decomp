@@ -33,7 +33,7 @@ s32 space_ship_is_aligned_with_target(Moby *moby) {
     SpaceShipVars *pvars = moby->pvars;
     f32 angle_error;
     if (pvars->flt < g_space_ship_threshold) return 1;
-    angle_error = math_fabs(pvars->unk_414 - pvars->unk_410);
+    angle_error = math_fabs(pvars->hero_center_distance - pvars->center_distance);
     if (g_hero.air_frames < 0xB) return 0;
     if (pvars->range < g_space_ship_threshold) {
         if (angle_error < g_ship_align_turn_threshold) return 1;
@@ -168,26 +168,26 @@ void sway_update_decaying(Moby *moby) {
     f32 wave, amplitude, offset_x, offset_y, decay_rate, phase;
 
     if (pvars->amplitude == 0.0f) {
-        if (pvars->unk_0C0 == 0.0f)
+        if (pvars->turn_speed == 0.0f)
             return;
-        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars->unk_000;
-        pvars->unk_0C0 = 0.0f;
+        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars->up;
+        pvars->turn_speed = 0.0f;
         return;
     }
     wave = FastSin(pvars->phase);
     amplitude = pvars->amplitude;
-    offset_x = FastCos(pvars->unk_0B0);
+    offset_x = FastCos(pvars->angle);
     amplitude = amplitude * wave;
     offset_x = offset_x * amplitude;
     offset[0] = offset_x;
-    offset_y = FastSin(pvars->unk_0B0);
+    offset_y = FastSin(pvars->angle);
     offset_y = offset_y * amplitude;
     offset[1] = offset_y;
     offset[2] = 0.0f;
     matrix_mul_vec3(offset, offset, moby->rot_rows);
     offset[3] = 0.0f;
     FastVecAdd(moby->rot_rows[2], offset, pvars);
-    phase = FastAddRotations(pvars->phase, pvars->unk_0C0);
+    phase = FastAddRotations(pvars->phase, pvars->turn_speed);
     decay_rate = g_sway_amplitude_decay_rate;
     pvars->phase = phase;
     ApproachValue(&pvars->amplitude, 0.0f, decay_rate * (1.0f / 60.0f));
@@ -244,7 +244,7 @@ void moby_toggle_linked_by_distance(Moby *moby) {
 
     gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
     distance = FastVecDot(moby->rot_rows[2], view_dir);
-    blend = IntToFloat(pvars->unk_014) * 0.071428575f;
+    blend = IntToFloat(pvars->piece_count) * 0.071428575f;
     if (g_hero_l22_mode_state == 4)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);
     else

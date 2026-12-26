@@ -13,8 +13,8 @@ typedef struct LinkedObjectTiltVars {
     /* 0x08 */ f32 previous_tilt;
     /* 0x0C */ s32 moby_index;
     /* 0x10 */ s32 linked_on;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x14 */ s32 first_end;
+    /* 0x18 */ s32 second_end;
     /* 0x1C */ u8 pad_1C[0x4];
 } LinkedObjectTiltVars;
 

@@ -1,15 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct WeaponSelectAimAssistTargetVars {
+typedef struct WeaponSelectVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ void *unk_10;
-} WeaponSelectAimAssistTargetVars;
+} WeaponSelectVars;
 
 extern int g_hero_l04_lock_flag_a;
 extern int g_hero_l04_lock_flag_b __attribute__((sda));
@@ -26,14 +24,14 @@ extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVec
 extern void vec_build_spherical_offset(void *,float,float,float);
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
-char *weapon_select_aim_assist_target_us2(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
+char *weapon_select_aim_assist_target_us2(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
-    WeaponSelectAimAssistTargetVars *ctx=obj->pvars;
+    WeaponSelectVars *vars=moby->pvars;
     char *selected;
     Moby *candidate;
     char *definition,*hit;
-    Vec4 *pos; int n,index,accepted,visible,tries,i;
+    Vec4 *pos; int disabled_count,index,accepted,visible,tries,i;
     float best=g_aim_l04_assist_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
@@ -43,17 +41,16 @@ char *weapon_select_aim_assist_target_us2(Moby *obj,Vec4 *origin,float *yaw,floa
         qcopy(start,&g_spark_origin_quad);
         return 0;
     }
-    n=0; index=0;
-    while((candidate=g_moby_list[index])!=0) {
-        if(candidate->state==MOBY_FREE) goto next;
-        if(candidate->state==MOBY_DELETED) goto next;
-        if(candidate->oclass==0xE7D || candidate->oclass==0xEB0) goto next;
+    disabled_count=0; index=0;
+    for (; (candidate=g_moby_list[index])!=0; ++index) {
+        if(candidate->state==MOBY_FREE) continue;
+        if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
         definition=moby_get_private_value_0(candidate);
-        if(!definition || *(unsigned char *)(definition+0xE)==3) goto next;
+        if(!definition || *(unsigned char *)(definition+0xE)==3) continue;
         FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
-        if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) goto next;
+        if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) continue;
         accepted=0;
         heading=fast_arc_tan(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
@@ -79,7 +76,7 @@ char *weapon_select_aim_assist_target_us2(Moby *obj,Vec4 *origin,float *yaw,floa
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l04_assist_max_distance) goto next;
+        if((distance>best && candidate!=vars->unk_10) || distance>g_aim_l04_assist_max_distance) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -92,15 +89,15 @@ char *weapon_select_aim_assist_target_us2(Moby *obj,Vec4 *origin,float *yaw,floa
         if(angle<g_aim_assist_angle_limit*0.017453294f) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
-            while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
+            while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
                 Collision *col;
                 if(++tries>6) break;
                 col=&g_probe_hit;
                 hit=col->hit;
                 if(hit) {
-                    if(*(short *)(hit+0xAA)==0xE7D || *(short *)(hit+0xAA)==0xEB0) {
-                        frame.disabled[n++]=hit; *(int *)(hit+0x98)=0;
-                        if(n>127) break;
+                    if(*(short *)(hit+0xAA)==MOBY_CLASS_SHEEP || *(short *)(hit+0xAA)==MOBY_CLASS_DARK_SHEEP) {
+                        frame.disabled[disabled_count++]=hit; *(int *)(hit+0x98)=0;
+                        if(disabled_count>127) break;
                         qcopy(&frame.ray,&col->point);
                         continue;
                     }
@@ -108,11 +105,9 @@ char *weapon_select_aim_assist_target_us2(Moby *obj,Vec4 *origin,float *yaw,floa
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
         }
-next:
-        ++index;
     }
-    for(i=0;i<n;++i) { char *m=frame.disabled[i]; *(int *)(m+0x98)=*(int *)(*(char **)(m+0x24)+0x10); }
+    for(i=0;i<disabled_count;++i) { char *m=frame.disabled[i]; *(int *)(m+0x98)=*(int *)(*(char **)(m+0x24)+0x10); }
     return selected;
 }

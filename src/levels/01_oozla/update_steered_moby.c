@@ -92,7 +92,7 @@ void UpdateSteeredMoby(Moby *object)
     qcopy(previous, object->position);
     switch (object->state) {
     case 0:
-        state->unk_44 = state->unk_18;
+        state->turn = state->lean;
         object->state = 1;
         if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         break;
@@ -106,14 +106,14 @@ void UpdateSteeredMoby(Moby *object)
                 float start[4], angles[4], finish[4], shift[4], offset[4], hit[4], normal[4], force[4], adjustment[4], edge[4];
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
-                state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.00029088825f));
+                state->lean = state->turn = FastAddRotations(state->turn,g_hover_turn_rate_scale*(horizontal*0.00029088825f));
                 maximum = (&g_action_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.016666668f;
                 state->speed += (vertical*maximum-state->speed)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 object->anim_speed = speed+speed+horizontal;
                 vec_scale_to_length(velocity,g_debris_velocity_vector,state->speed);
                 matrix_mul_vec3(velocity,velocity,object->rot_rows);
-                velocity[2] += state->unk_54;
+                velocity[2] += state->fall_speed;
                 FastVecAdd(position,object->position,velocity);
                 qcopy(object->position, position);
                 moby_move_with_collision(object);
@@ -173,7 +173,7 @@ void UpdateSteeredMoby(Moby *object)
                             g_hover_max_step_speed*0.016666668f < FastVecLength(edge)
                             ? g_hover_max_step_speed*0.016666668f : FastVecLength(edge));
                         FastVecAdd(object->position,object->position,edge);
-                        state->unk_54 = 0.0f;
+                        state->fall_speed = 0.0f;
                     }
                 } else {
                     qcopy(object->position, previous);

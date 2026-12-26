@@ -37,26 +37,26 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
         slot = (char *)(pool + i * 0xA0);
         if (*(int *)(slot + 0x8C) == 0) {
             *(char **)(slot + 0x8C) = self;
-            (data->unk_1C)++;
+            (data->frames)++;
             qcopy(slot + 0x20, position);
-            *(float *)(slot + 64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 72) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 100) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 104) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 108) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(slot + 76) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 80) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 84) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 112) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 116) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 120) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(slot + 88) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 92) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 96) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(slot + 124) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(slot + 128) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(slot + 132) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(slot + 0x40) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x44) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x48) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x6C) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(slot + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x70) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x74) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x78) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(slot + 0x58) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(slot + 0x5C) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(slot + 0x60) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(slot + 0x7C) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(slot + 0x80) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(slot + 0x84) = math_random_float_range(1.25f, 4.75f);
             vec_clear_128(slot);
             vec_clear_128(slot + 0x10);
             *(int *)(slot + 0x94) = count;
@@ -204,7 +204,7 @@ void spark_update_targeted_pal(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --data->unk_1C;
+            --data->frames;
         }
     }
 }

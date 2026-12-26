@@ -28,14 +28,14 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     float dx, dy;
 
     gfx_init_large_quad_packet(pkt);
-    *(int *)(pkt + 80) = 0;
-    *(float *)(pkt + 92) = 1.0f;
-    *(float *)(pkt + 96) = 1.0f;
-    *(float *)(pkt + 104) = 1.0f;
-    *(float *)(pkt + 108) = 1.0f;
-    *(int *)(pkt + 84) = 0;
-    *(int *)(pkt + 88) = 0;
-    *(int *)(pkt + 100) = 0;
+    *(int *)(pkt + 0x50) = 0;
+    *(float *)(pkt + 0x5C) = 1.0f;
+    *(float *)(pkt + 0x60) = 1.0f;
+    *(float *)(pkt + 0x68) = 1.0f;
+    *(float *)(pkt + 0x6C) = 1.0f;
+    *(int *)(pkt + 0x54) = 0;
+    *(int *)(pkt + 0x58) = 0;
+    *(int *)(pkt + 0x64) = 0;
     r = func_0027C878_1(11);
     *(long long *)(pkt + 112) = 0;
     *(long long *)(pkt + 120) = r;
@@ -43,10 +43,10 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     *(long long *)(pkt + 136) = 0x8000000048LL;
     dx = g_active_camera.pos[0] - *(float *)pos;
     dy = g_active_camera.pos[1] - *(float *)(pos + 4);
-    *(int *)(pkt + 76) = color + first;
-    *(int *)(pkt + 72) = color + first;
-    *(int *)(pkt + 68) = color + first;
-    *(int *)(pkt + 64) = color + first;
+    *(int *)(pkt + 0x4C) = color + first;
+    *(int *)(pkt + 0x48) = color + first;
+    *(int *)(pkt + 0x44) = color + first;
+    *(int *)(pkt + 0x40) = color + first;
     quat[3] = 0;
     quat[2] = fast_arc_tan(dx, dy);
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
@@ -64,10 +64,10 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     FastVecScale(pkt + 32, pkt + 32, scale);
     FastVecScale(pkt + 48, pkt + 48, scale);
     draw_world_quad(pkt, m, 0);
-    *(int *)(pkt + 76) = color + second;
-    *(int *)(pkt + 72) = color + second;
-    *(int *)(pkt + 68) = color + second;
-    *(int *)(pkt + 64) = color + second;
+    *(int *)(pkt + 0x4C) = color + second;
+    *(int *)(pkt + 0x48) = color + second;
+    *(int *)(pkt + 0x44) = color + second;
+    *(int *)(pkt + 0x40) = color + second;
     FastVecScale(pkt, pkt, 0.5f);
     FastVecScale(pkt + 16, pkt + 16, 0.5f);
     FastVecScale(pkt + 32, pkt + 32, 0.5f);

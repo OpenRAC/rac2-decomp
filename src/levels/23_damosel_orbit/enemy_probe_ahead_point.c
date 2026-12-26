@@ -63,7 +63,7 @@ int enemy_probe_ahead_point(Moby *moby) {
     FastVecScale(&loc[4], hit_normal, distance); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
-    follow_point = (VecQuad *)vars->unk_2D0;
+    follow_point = (VecQuad *)vars->follow_point;
     FastVecAdd(follow_point, moby->position, &loc[6]);
     clamped_point = &loc[7];
     FastVecSub(clamped_point, follow_point, g_hero.motion.gravity_point);
@@ -71,7 +71,7 @@ int enemy_probe_ahead_point(Moby *moby) {
     FastVecAdd(clamped_point, clamped_point, g_hero.motion.gravity_point);
     qcopy(follow_point, clamped_point);
     value = g_enemy_timer_base;
-    vars->unk_26C = 1;
+    vars->has_side = 1;
     vars->timer_26E = (unsigned short)g_enemy_timer_base + math_random_int_range(-value / 2, value / 2);
     vec_scale_to_length(hit_normal, hit_normal, 10.0f);
     FastVecAdd(hit_normal, hit_normal, hit_info);

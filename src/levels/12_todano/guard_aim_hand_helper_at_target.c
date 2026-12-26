@@ -23,7 +23,7 @@ void guard_aim_hand_helper_at_target(Moby *moby)
     u8 *hand;
     f32 hand_pos[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
-    if (!(vec_distance_xy(moby->position, ((u8 *)(void *)vars->aim.moby)+0x10) < g_guard_near_distance)) near=0;
+    if (!(vec_distance_xy(moby->position, vars->aim.moby->position) < g_guard_near_distance)) near=0;
     if (*(void **)&vars->head_turn.manip.quat[2] == 0) return;
     if (!FastDecTimer((u16 *)&vars->head_turn.manip.joint_id)) return;
     side = (moby->state_time / g_guard_attack_sequence_value) & 1;

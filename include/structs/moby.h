@@ -103,7 +103,7 @@ typedef struct Moby {
     /* 0xB4 */ s16 bolts; /* how many bolts it drops; a spawner shares its own with what it spawns */
     /* 0xB6 */ s16 full_bolts; /* how many it was placed with (rac1-decomp's meaning, assumed) */
     /* 0xB8 */ struct Moby *parent; /* (assumed) */
-    /* 0xBC */ u8 unk_BC; /* its use depends on the class */
+    /* 0xBC */ u8 command; /* others tell the moby something with it (rac1-decomp); most classes use it as their own step or flag */
     /* 0xBD */ u8 shadow_light;
     /* 0xBE */ u8 pending_flags; /* flag_set_second_pending */
     /* 0xBF */ u8 unk_BF;
@@ -116,7 +116,7 @@ typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
 
 /* Moby.state from here on: the moby is not there. */
 #define MOBY_GONE 0x80
-#define MOBY_DELETED 0xFD /* never used again (rac1-decomp's meaning, assumed) */
+#define MOBY_DELETED 0xFD /* placed by the level: its slot is never used again (DeleteMoby) */
 #define MOBY_FREE 0xFE /* CreateMoby may use the slot again */
 
 #define MOBY_NO_HIT 0xFF /* Moby.hit_slot when nothing hit it */

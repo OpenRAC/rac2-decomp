@@ -18,11 +18,11 @@ void moby_init_first_frame_pal(char *object)
 
     vars->timer_08 = 53;
     vars->timer_10 = 42;
-    vars->unk_00 = 0;
+    vars->cooldown = 0;
     vars->unk_0C = -1;
-    vars->unk_14 = 0;
+    vars->is_charging = 0;
     o->state = 1;
-    vars->unk_18 = -1;
+    vars->rumble = -1;
 
     o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
 }

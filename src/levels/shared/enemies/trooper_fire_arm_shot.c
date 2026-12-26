@@ -31,33 +31,32 @@ void trooper_fire_arm_shot(Moby *obj)
         return;
     side = (obj->state_time / g_trooper_anim_period) & 1;
     shift = side ? 5 : 4;
-    if (!((state->torso->parts_left >> shift) & 1))
-        goto invalid;
-    if (!enemy_check_line_of_sight(obj, 1, 0, state->shoots_up != 0))
-        return;
-    part = ((Parts9708 *)state)->parts[side];
-    if (!part || *(short *)(part + 0xAA) != 0xD66 /* moby class 3430 */)
-        return;
-    if (*(u8 *)(part + 0x20) == 0xFE)
-        return;
-    if (*(u8 *)(part + 0x20) == 0xFD)
-        return;
-    {
-        state->shot_timer = g_trooper_anim_period;
-        moby_transform_joint_to_world(((Parts9708 *)state)->parts[side], 0, pos);
-        FastVecSub(dir, state->aim.position, pos);
-        vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
-        if (!close && !state->shoots_up) {
-            if (dir[2] > 0.033333335f)
-                dir[2] = 0.033333335f;
-            else if (dir[2] < -0.033333335f)
-                dir[2] = -0.033333335f;
+    if ((state->torso->parts_left >> shift) & 1) {
+        if (!enemy_check_line_of_sight(obj, 1, 0, state->shoots_up != 0))
+            return;
+        part = ((Parts9708 *)state)->parts[side];
+        if (!part || *(short *)(part + 0xAA) != 0xD66 /* moby class 3430 */)
+            return;
+        if (*(u8 *)(part + 0x20) == 0xFE)
+            return;
+        if (*(u8 *)(part + 0x20) == 0xFD)
+            return;
+        {
+            state->shot_timer = g_trooper_anim_period;
+            moby_transform_joint_to_world(((Parts9708 *)state)->parts[side], 0, pos);
+            FastVecSub(dir, state->aim.position, pos);
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
+            if (!close && !state->shoots_up) {
+                if (dir[2] > 0.033333335f)
+                    dir[2] = 0.033333335f;
+                else if (dir[2] < -0.033333335f)
+                    dir[2] = -0.033333335f;
+            }
+            vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
+            PlayMobySound(1, 0, state->torso);
+            moby_spawn_aimed_effect(obj, (float)state->info.damage, dir, pos);
         }
-        vec_scale_to_length(dir, dir, g_trooper_arm_shot_speed * 0.016666668f);
-        PlayMobySound(1, 0, state->torso);
-        moby_spawn_aimed_effect(obj, (float)state->info.damage, dir, pos);
+        return;
     }
-    return;
-invalid:
     state->shot_timer = g_trooper_anim_period;
 }

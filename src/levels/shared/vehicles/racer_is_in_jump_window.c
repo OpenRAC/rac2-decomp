@@ -36,7 +36,6 @@ int racer_is_in_jump_window(int anim_id, int anim_frame, float limit)
         if ((unsigned)(anim_frame - 35) < 13) {
             if (limit < 534.0f) {
                 result = 1;
-                goto end;
             }
         }
     }

@@ -47,8 +47,8 @@ void homing_l16_projectile_update(Moby *object)
     L16Hit blast;
     HomingProjectileVars *state=object->pvars;
     float savedW,speed,angle;
-    state->unk_24 += 1;
-    if (state->unk_24>240) {
+    state->frames += 1;
+    if (state->frames>240) {
         coll_sweep_from_object(object,0.6f,object->position,0x10001,state->speed,0.0f,0,1,0);
         moby_set_state(object,1,-1);
     }
@@ -56,8 +56,8 @@ void homing_l16_projectile_update(Moby *object)
     case 0: {
         qcopy(backward,object->rot_rows[2]);
         FastVecScale(backward,backward,-1.0f);
-        savedW=state->unk_0C;
-        state->unk_0C=0.0f;
+        savedW=state->velocity_w;
+        state->velocity_w=0.0f;
         speed=FastVecLength(state);
         vec_scale_to_length(start,object->rot_rows[2],0.1f);
         vec_scale_to_length(finish,object->rot_rows[2],-3.0f);
@@ -78,7 +78,7 @@ void homing_l16_projectile_update(Moby *object)
         multiply_quaternions(rotated,quaternion,state);
         multiply_quaternions(state,rotated,inverse);
         vec_scale_to_length(state,state,speed);
-        state->unk_0C=savedW;
+        state->velocity_w=savedW;
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);

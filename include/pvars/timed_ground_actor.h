@@ -9,8 +9,8 @@
  */
 typedef struct TimedGroundActorVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
+    /* 0x10 */ f32 up[4];
+    /* 0x20 */ f32 goal_up[4];
     /* 0x30 */ f32 destination[4];
     /* 0x40 */ f32 normal[4];
     /* 0x50 */ f32 stick_y;
@@ -19,11 +19,11 @@ typedef struct TimedGroundActorVars {
     /* 0x5C */ u8 pad_5C[0x4];
     /* 0x60 */ s32 timer;
     /* 0x64 */ f32 radius_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
+    /* 0x68 */ s32 keeps_alive;
+    /* 0x6C */ s32 first_light;
+    /* 0x70 */ s32 second_light;
+    /* 0x74 */ s32 third_light;
+    /* 0x78 */ s32 has_hit;
     /* 0x7C */ f32 charge;
 } TimedGroundActorVars;
 

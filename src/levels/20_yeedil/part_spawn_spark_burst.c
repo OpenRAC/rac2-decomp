@@ -47,12 +47,12 @@ void part_l20_spawn_spark_burst(float *origin)
         if (smoke != 0) {
             smoke_ext = smoke + 32;
             *(unsigned char *)(smoke + 3) = 0x44;
-            *(short *)(smoke + 10) = 0x5A;
+            *(short *)(smoke + 0xA) = 0x5A;
             *(unsigned char *)(smoke + 9) = FloatToInt(4.0f) + 0x40;
             *(float *)(smoke_ext + 0x1C) = IntToFloat(5);
             *(int *)(smoke_ext + 4) = 3;
             *(unsigned char *)(smoke_ext + 0xA) = 0x30;
-            *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(smoke + 10);
+            *(unsigned char *)(smoke_ext + 0xB) = *(unsigned char *)(smoke + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

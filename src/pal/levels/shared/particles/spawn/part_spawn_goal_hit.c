@@ -27,13 +27,13 @@ void part_spawn_goal_hit_pal(Moby *object, void *position)
     unsigned int *table = g_goal_hit_particle_table;
     void *data = object->pvars;
     int state = (unsigned char)(((int)(math_random_int_range(g_goal_hit_state_min, g_goal_hit_state_max)) * 5 + 2) / 6);
-    unsigned int *entry = table + object->unk_BC * 2;
+    unsigned int *entry = table + object->command * 2;
     int random = (unsigned char)math_random_int_below(255);
     (((int)(part_spawn_hero_relative(position, data, entry[0], state, random, 0, g_goal_hit_float_a)) * 5 + 2) / 6);
     vec_random_direction(buffer, g_goal_hit_speed_min * 0.020000001f, g_goal_hit_speed_max * 0.020000001f);
     {
         int state2 = (unsigned char)(((int)(math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max)) * 5 + 2) / 6);
-        unsigned int *entry2 = (unsigned int *)((char *)table + ((object->unk_BC << 3) | 4));
+        unsigned int *entry2 = (unsigned int *)((char *)table + ((object->command << 3) | 4));
         int random2 = (unsigned char)math_random_int_below(255);
         part_spawn_hero_relative(position, buffer, entry2[0], state2, random2, 0, g_goal_hit_float_b);
     }

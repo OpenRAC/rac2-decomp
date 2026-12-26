@@ -29,20 +29,20 @@ s32 path_follow_points_pal(Moby *moby)
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     SnivelakAimingAndDebrisVars *state = moby->pvars;
-    u8 *path = g_path_l16_table[state->unk_294];
+    u8 *path = g_path_l16_table[state->path];
 
-    if (state->unk_2A4 >= *(s32 *)path)
+    if (state->path_point >= *(s32 *)path)
         return 1;
-    qcopy(point, path + 16 + state->unk_2A4 * 16);
+    qcopy(point, path + 16 + state->path_point * 16);
     FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.24000001f);
     hero_set_control_motion_and_step(moby, step);
-    if (state->unk_2AC != 0) {
+    if (state->third_part_lost != 0) {
         if (fast_vec_dist(moby->position, point) < 0.5f)
-            (state->unk_2A4)++;
+            (state->path_point)++;
     } else {
         if (vec_distance_xy(moby->position, point) < 0.5f)
-            (state->unk_2A4)++;
+            (state->path_point)++;
     }
     return 0;
 }

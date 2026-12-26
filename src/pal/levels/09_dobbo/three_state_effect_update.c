@@ -31,7 +31,7 @@ void three_state_effect_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0)) {
-            if (vars->unk_00 == 0)
+            if (vars->is_stopped == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

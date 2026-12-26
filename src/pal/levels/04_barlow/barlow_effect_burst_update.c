@@ -69,10 +69,10 @@ void barlow_effect_burst_update_pal(Moby *moby)
                       1, 0x810001);
         SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
-        if (vars->unk_04 != 0) {
-            for (light_ids = g_light_id_lists[vars->unk_04];
+        if (vars->light_list != 0) {
+            for (light_ids = g_light_id_lists[vars->light_list];
                  light_ids != 0 &&
-                 ((light_ids != 0 && (s16)light_ids[-1] >= 0) || light_ids == g_light_id_lists[vars->unk_04]);
+                 ((light_ids != 0 && (s16)light_ids[-1] >= 0) || light_ids == g_light_id_lists[vars->light_list]);
                  light_ids++) {
                 light = g_light_record_table + ((*light_ids & 0x7FFF) << 5);
                 if (light == 0)

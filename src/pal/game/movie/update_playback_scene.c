@@ -298,7 +298,7 @@ int update_playback_scene_pal(void)
                                     if(color<0) color=0;
                                     p->glow_color=color | (color<<8) | (color<<16);
                                     if((&g_scene_playback_state)->frame>((420-offset)*5+2)/6) {
-                                        object->unk_BC=(int)(((&g_scene_playback_state)->frame-((420.0f-offset)*5.0f+2.0f)*0.16666667f)*1.44f);
+                                        object->command=(int)(((&g_scene_playback_state)->frame-((420.0f-offset)*5.0f+2.0f)*0.16666667f)*1.44f);
                                         object->uid=0;
                                         gfx_register_world_draw_callback(part_draw_glow_quads,object);
                                     }

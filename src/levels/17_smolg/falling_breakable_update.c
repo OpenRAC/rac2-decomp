@@ -23,14 +23,14 @@ void falling_breakable_update(Moby *moby) {
     old_position.q = *(VecQuad *)moby->position;
     switch (moby->state) {
     case 0:
-        if (vars->unk_90 != -1) {
+        if (vars->respawn_group != -1) {
             ground = func_0031CD58(moby->position, 0, 0.5f);
-            vars->unk_9C = g_aim_hit_result;
+            vars->hit_moby = g_aim_hit_result;
             if (ground < moby->position[2]) {
-                vars->unk_98 += g_falling_breakable_rate * 0.00027777778f;
-                moby->position[2] -= vars->unk_98;
+                vars->fall_speed += g_falling_breakable_rate * 0.00027777778f;
+                moby->position[2] -= vars->fall_speed;
             } else {
-                vars->unk_98 = 0;
+                vars->fall_speed = 0;
                 moby->position[2] = ground;
             }
         }
@@ -44,16 +44,16 @@ void falling_breakable_update(Moby *moby) {
             moby->collision = moby->pclass->collision;
             func_0031ACD8(moby, 0, 0);
             moby->state = 2;
-            if (vars->unk_90 != -1) vars->unk_94 = 600;
+            if (vars->respawn_group != -1) vars->respawn_delay = 600;
         }
         break;
     case 2:
-        if (vars->unk_90 != -1 && func_002EEAF8(&vars->unk_94)) {
+        if (vars->respawn_group != -1 && func_002EEAF8(&vars->respawn_delay)) {
             func_00310EC8(moby);
             return;
         }
         break;
     }
     func_002EEEE8(&delta, moby->position, &old_position);
-    func_00323370((char *)vars + 0x50, &delta, moby->rot, moby->rot);
+    func_00323370(&vars->ride, &delta, moby->rot, moby->rot);
 }

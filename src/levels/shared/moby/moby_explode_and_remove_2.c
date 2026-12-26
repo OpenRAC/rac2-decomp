@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -16,15 +17,15 @@ extern void DeleteMoby(void *);
    area hit, offset 1.0 up. func_0032C700 returns a pointer; a void prototype puts the
    stack constant 1 ahead of the 20.0f. */
 /* Blows the object up: sprays particles, pushes the hero away, then removes the object. */
-void moby_l06_explode_and_remove(char *object)
+void moby_l06_explode_and_remove(Moby *object)
 {
     Vec4 position, offset, impulse;
-    char *origin = object + 0x10;
+    char *origin = object->position;
     SetDeathBits(object, 0, 3);
     PlayMobySound(1, 0, object);
     offset.q = 0;
     offset.f[2] = 1.0f;
-    matrix_mul_vec3(&position, &offset, object + 0xC0);
+    matrix_mul_vec3(&position, &offset, object->rot_rows);
     FastVecAdd(&position, &position, origin);
     SpawnExplosion(origin, 0, 0, 0, 0, 10, 20, 0, 0.333f, 20.0f, 1, 0, 0, 0);
     FastVecSub(&impulse, origin, g_hero.motion.pos);

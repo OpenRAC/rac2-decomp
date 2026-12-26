@@ -18,7 +18,7 @@ extern void L04_UpdatePath(float, float, u8 *, u8 *, u8 *, u8 *) __asm__("func_0
 /* Picks a route and the nearest point on it for a racing hoverbike, then points its steering at that spot. */
 void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 snap_to_point)
 {
-    u8 *rider_vars = *(u8 **)((u8 *)bike->target + 0x68);
+    u8 *rider_vars = bike->target->pvars;
     s32 point_index = -1;
     f32 target_dist;
     f32 point_dist;
@@ -27,9 +27,9 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
 
     if ((s32)ref_L04_00400D48_00 == 0x28 || g_current_map_index == 4) {
         if (*(s32 *)(rider_vars + 0x314) == -1) {
-            bike->route = g_route_path_table[bike->unk_054];
+            bike->route = g_route_path_table[bike->path];
         } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
-            bike->route = g_route_path_table[bike->unk_06C];
+            bike->route = g_route_path_table[bike->path_2];
             if (bike->anim_id == 1 && bike->anim_frame >= 3) {
                 point_index = 0x82;
             }
@@ -43,7 +43,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     }
     point_dist = IntToFloat(point_index);
     point_dist = point_dist * *(f32 *)(bike->route + 0x1C);
-    if (bike->unk_244 != 0) {
+    if (bike->near_hero != 0) {
         target_dist = point_dist + 15.0f;
     } else {
         target_dist = point_dist + 5.0f;
@@ -51,8 +51,8 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     bike->target_distance = target_dist;
     route = bike->route;
     route_length = *(f32 *)(route + 0x1C);
-    L04_UpdatePath(target_dist, route_length, route, &bike->old_index, (u8 *)bike + 0x118, bike->unk_0F0);
-    bike->unk_1C0 = 0;
+    L04_UpdatePath(target_dist, route_length, route, &bike->old_index, &bike->route_node, bike->route_target);
+    bike->route_frames = 0;
     *(f32 *)(rider_vars + 0x63C) = 1.0f;
     *(s32 *)(rider_vars + 0x4C4) = 0;
 }

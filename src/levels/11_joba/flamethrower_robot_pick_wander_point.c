@@ -20,10 +20,10 @@ void flamethrower_robot_pick_wander_point(Moby *object, VecQuad *point)
         dy = object->position[1] - *(float *)((char *)point + 4);
         angle = fast_arc_tan(dx, dy) + math_random_float_range(-0.78539825f, 0.78539825f);
         scale = 15.0f;
-        qcopy(state->unk_2A0, point);
-        state->unk_2A0[0] += FastCos(angle) * scale;
-        state->unk_2A0[1] += FastSin(angle) * scale;
-        state->unk_2A0[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
+        qcopy(state->flame_goal, point);
+        state->flame_goal[0] += FastCos(angle) * scale;
+        state->flame_goal[1] += FastSin(angle) * scale;
+        state->flame_goal[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
     } else {
         float angle, k;
         dx = object->position[0] - *(float *)point;
@@ -32,9 +32,9 @@ void flamethrower_robot_pick_wander_point(Moby *object, VecQuad *point)
         angle += math_random_float_range(-0.78539825f, 0.78539825f);
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
-        qcopy(state->unk_2A0, point);
-        state->unk_2A0[0] = state->unk_2A0[0] + k * FastCos(angle);
+        qcopy(state->flame_goal, point);
+        state->flame_goal[0] = state->flame_goal[0] + k * FastCos(angle);
         k *= FastSin(angle);
-        state->unk_2A0[1] += k;
+        state->flame_goal[1] += k;
     }
 }

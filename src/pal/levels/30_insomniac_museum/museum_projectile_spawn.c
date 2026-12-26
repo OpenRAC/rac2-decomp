@@ -24,14 +24,14 @@ char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, 
         projectile->update_dist = 0xFF;
         projectile->draw_dist = 0xFF;
         projectile->in_view = 1;
-        projectile->unk_BC = type;
+        projectile->command = type;
         projectile->state = 0;
         *(unsigned long long *)&projectile->light = owner->light;
         qcopy(projectile->position, position);
         vars = projectile->pvars;
         qcopy(vars, velocity);
         vars->owner = owner;
-        vars->unk_14 = scale;
+        vars->damage = scale;
         vars->unk_20 = 0.15f;
         projectile->flags |= 0x208;
         projectile->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707964897155762f);
@@ -43,7 +43,7 @@ char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, 
         projectile->alpha = 0x80;
         projectile->scale = g_projectile_spawn_scale;
         projectile->flags |= MOBY_OWN_MATRIX;
-        vars->unk_24 = 0;
+        vars->frames = 0;
         size = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_a, size * 0.3f, size, 0, 10, g_particle_spawn_template, 0.0f, 0);
         part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_b, size * 0.04f, size * 0.4f, 1, -10, g_particle_spawn_template, 0.0f, 0);

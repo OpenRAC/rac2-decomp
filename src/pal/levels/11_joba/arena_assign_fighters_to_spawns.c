@@ -119,8 +119,8 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 void arena_assign_fighters_to_spawns_pal(Moby *object) {
     JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
-    u8 *rec = (u8 *)&entry->records[state->unk_1F2];
+        ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+    u8 *rec = (u8 *)&entry->records[state->wave];
     u8 *buf[16];
     u16 *p;
     u8 *e;

@@ -49,7 +49,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
             i--;
         }
         value = 0.0333333333f;
-        if (value < FastVecLength(speed_vec) || value < FastVecLength(state->unk_2F0))
+        if (value < FastVecLength(speed_vec) || value < FastVecLength(state->last_step))
             part_spawn_water_splash_effects(object, 3, 10, 1);
     }
 }

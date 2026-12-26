@@ -24,12 +24,12 @@ void linked_pair_watcher_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (pair->unk_04 > 0 && pair->unk_08 > 0) {
-            linked_moby = g_moby_array_base + (pair->unk_04 << 8);
+        if (pair->first_moby > 0 && pair->second_moby > 0) {
+            linked_moby = g_moby_array_base + (pair->first_moby << 8);
             if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) {
                 moby_set_state(moby, 2, -1);
             } else {
-                linked_moby = g_moby_array_base + (pair->unk_08 << 8);
+                linked_moby = g_moby_array_base + (pair->second_moby << 8);
                 if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) moby_set_state(moby, 2, -1);
             }
         }

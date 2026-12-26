@@ -51,20 +51,20 @@ void destructible_smoke_burst_update(Moby *object)
         object->collision=0;
         object->in_view=0;
         object->flags|=MOBY_HIDDEN;
-        state->unk_08=100;
+        state->burst_delay=100;
         moby_set_state((unsigned char *)object,3,-1);
         break;
     case 3:
-        if(state->unk_08>80) {
+        if(state->burst_delay>80) {
             FastVecScale(velocity,velocity,0.5f);
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,4,1,1.0f,5.0f,1.0f);
         }
-        if(fast_dec_word_timer((int *)&state->unk_08)!=0) {
+        if(fast_dec_word_timer((int *)&state->burst_delay)!=0) {
             FastVecScale(velocity,velocity,0.3333333433f);
             ((float *)velocity)[2]*=0.3333333433f;
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
-            state->unk_08=math_random_int_range(30,80);
+            state->burst_delay=math_random_int_range(30,80);
         }
         break;
     }

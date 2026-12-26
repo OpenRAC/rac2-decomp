@@ -47,16 +47,16 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
                 FastVecScale(&angles,target+0xE0,*(float *)(other_vars + 0x10));
                 FastVecAdd(pts,&angles,target+0x10);
             }
-            FastVecSub(vars->unk_20,pts,&pts[1]);
-            vec_scale_to_length(vars->unk_20,vars->unk_20,1.0f);
+            FastVecSub(vars->goal_up,pts,&pts[1]);
+            vec_scale_to_length(vars->goal_up,vars->goal_up,1.0f);
             invert_rotation_matrix(matrix,moby->rot_rows);
-            matrix_mul_vec3(vars->unk_20,vars->unk_20,matrix);
+            matrix_mul_vec3(vars->goal_up,vars->goal_up,matrix);
         } else if ((unsigned int)g_pad_state.held&PAD_SQUARE) {
-            vec_clear_128(vars->unk_20); vars->unk_20[0]=1.0f;
+            vec_clear_128(vars->goal_up); vars->goal_up[0]=1.0f;
         } else if (func_001163B0()%111==0 && !((unsigned int)g_pad_state.held&PAD_SQUARE)) {
             float randomAngle, elevation;
             matrix[0].q=0; matrix[0].f[2]=1.0f;
-            qcopy(work,vars->unk_10);
+            qcopy(work,vars->up);
             FastVecCross(&work[1],work,matrix);
             vec_scale_to_length(&work[1],&work[1],1.0f);
             FastVecCross(&work[2],&work[1],work);
@@ -64,18 +64,18 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
             mat_get_euler_angles(work,&angles);
             randomAngle=FastAddRotations(angles.f[2],math_random_signed_float_range(0.78539824f,1.5707965f));
             elevation = math_random_float_range(0.0f,0.4f);
-            vec_build_spherical_offset(vars->unk_20,1.0f,randomAngle,elevation);
+            vec_build_spherical_offset(vars->goal_up,1.0f,randomAngle,elevation);
         }
     }
     if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l)&(PAD_CROSS | PAD_SQUARE))
-        mat_build_rotation_toward_vector(vars->unk_10,vars->unk_10,vars->unk_20,0,0.25f);
-    else mat_build_rotation_toward_vector(vars->unk_10,vars->unk_10,vars->unk_20,0,0.125f);
+        mat_build_rotation_toward_vector(vars->up,vars->up,vars->goal_up,0,0.25f);
+    else mat_build_rotation_toward_vector(vars->up,vars->up,vars->goal_up,0,0.125f);
     angles.q=0;angles.f[2]=1.0f;
-    qcopy(matrix,vars->unk_10);
+    qcopy(matrix,vars->up);
     FastVecCross(&matrix[1],matrix,&angles);
     vec_scale_to_length(&matrix[1],&matrix[1],1.0f);
     FastVecCross(&matrix[2],&matrix[1],matrix);
-    effect=slot_get_by_index(vars->unk_6C);
+    effect=slot_get_by_index(vars->first_light);
     mat_transform_via_copy(effect+0x10,matrix);
     *(unsigned char *)(effect + 3)=1;
     *(float *)(effect + 0x30)=-7.83249f;
@@ -87,8 +87,8 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
     if ((unsigned int)g_pad_state.held&PAD_SQUARE) {
         fade_a=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_a)+1.0f)*0.5f)*0.5f;
         fade_b=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_b)+1.0f)*0.5f)*0.5f;
-        effect=slot_get_by_index(vars->unk_70);
-        other_vars=slot_get_by_index(vars->unk_74);
+        effect=slot_get_by_index(vars->second_light);
+        other_vars=slot_get_by_index(vars->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
         *(float *)(effect + 0x20)=fade_a; *(float *)(other_vars + 0x20)=fade_b;
         g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,0.36651918292045593f);
@@ -122,16 +122,16 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
         FastVecAdd(&work[2],work,&work[1]);
         FastVecScale(&work[2],&work[2],0.5f);
         CalculateAimedLaunchVelocity_us2(vars,&work[2],0,1.75f,vars->charge,0.10000001f,0.00083333335f,moby);
-        vars->unk_78=coll_trace_projectile_to_impact(&work[2],vars,vars->destination,vars->normal,moby,0,0,0.00083333335f);
+        vars->has_hit=coll_trace_projectile_to_impact(&work[2],vars,vars->destination,vars->normal,moby,0,0,0.00083333335f);
         charge=vars->charge+0.065f;
         charge = charge < 6.0f ? charge : 6.0f;
         vars->charge=charge;
         part_spawn_flash_puffs(&work[2],g_default_effect_vector,charge);
         slot=VOICE_ROW(g_vehicle_gun_sound_voice);
         if ((int)slot->voice.moby!=(int)moby || !slot->voice.state) g_vehicle_gun_sound_voice=PlayMobySound(4,4,moby);
-        vec_scale_to_length(vars->unk_20,vars,1.0f);
+        vec_scale_to_length(vars->goal_up,vars,1.0f);
         invert_rotation_matrix(&work[3],moby->rot_rows);
-        matrix_mul_vec3(vars->unk_20,vars->unk_20,&work[3]);
+        matrix_mul_vec3(vars->goal_up,vars->goal_up,&work[3]);
     }
 
     if (g_pad_state.released&PAD_CROSS) {
@@ -145,7 +145,7 @@ void vehicle_update_gun_aiming_us2(Moby *moby)
         moby_transform_joint_to_world(moby,1,&work[1]);
         FastVecAdd(&work[2],work,&work[1]);
         FastVecScale(&work[2],&work[2],0.5f);
-        vars->unk_78=0;vars->charge=1.75f;
+        vars->has_hit=0;vars->charge=1.75f;
         part_spawn_spark_burst_2(&work[2],vars);
         projectile_create(moby,work,&work[1],vars);
     }

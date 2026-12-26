@@ -125,7 +125,7 @@ void WalkPathUpdate(Moby *moby) {
         }
     } else if (ship->state == 4) {
         if (path_clear) { ship->avoiding = 0; avoid_active = 0; }
-    } else if (ship->target == ((char *)&g_hero + 0x80) && ship->target_hit) {
+    } else if (ship->target == (&g_hero.motion) && ship->target_hit) {
         ship->avoiding = 0; avoid_active = 0;
     } else if (!ship->state && path_clear) {
         ship->avoiding = 0; avoid_active = 0;
@@ -183,7 +183,7 @@ void WalkPathUpdate(Moby *moby) {
     case 2:
         if (func_002F3C40(moby->position, ship->waypoint) < 2.0f) {
             ship->state = 3;
-            goto finish;
+            break;
         }
         qcopy(target, ship->waypoint);
         break;
@@ -212,7 +212,6 @@ void WalkPathUpdate(Moby *moby) {
         break;
     }
     }
-finish:
     func_0032FEB8(moby, target);
     func_002F3AB0(point, target, moby->position);
     ship->angle = func_0032A758(moby, point, 0);

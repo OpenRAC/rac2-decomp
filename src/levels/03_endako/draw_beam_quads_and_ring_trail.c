@@ -249,7 +249,7 @@ void endako_exploding_barrier_update(Moby *obj)
         }
         rows = g_subtitle_history;
         rows[60].key = 0xFFFF;
-        if (state->unk_00)
+        if (state->is_exploded)
             ScatterObjectPieces(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);
         else

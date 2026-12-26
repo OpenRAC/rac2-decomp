@@ -139,7 +139,7 @@ void follow_camera_setup_pal(CameraOwner *owner)
     orientation->i28 = 0;
     orientation->i2C = 0;
     orientation->i30 = 0;
-    rotation = (RotationState *)((char *)owner->state + 0x1C0);
+    rotation = (RotationState *)(&owner->state->rotation);
     rotation->i0 = 0;
     rotation->f14 = g_cam_rotation_param;
     rotation->i8 = 0;
@@ -150,14 +150,14 @@ void follow_camera_setup_pal(CameraOwner *owner)
     rotation->i1C = 0;
     rotation->i20 = 0;
     rotation->i24 = 0;
-    plane = (PlaneState *)((char *)owner->state + 0x240);
+    plane = (PlaneState *)(&owner->state->plane);
     plane->i0 = 0;
     plane->i10 = 0;
     plane->h4 = 0;
     plane->h6 = 0;
     plane->f8 = movement->f2C;
     plane->fC = g_camera_default_plane_param;
-    tracker = (TrackerState *)((char *)owner->state + 0x1F0);
+    tracker = (TrackerState *)(&owner->state->tracker);
     tracker->f30 = 0.0f;
     tracker->h3A = 0;
     tracker->h36 = 0;

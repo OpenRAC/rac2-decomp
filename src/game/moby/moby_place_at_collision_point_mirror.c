@@ -18,7 +18,7 @@ int moby_place_at_collision_point_mirror(Moby *self, void *previous_pos)
         if (current_object != 0 && (*(short *)(current_object + 0xAA) == MOBY_CLASS_THERMANATOR || current_object == (char *)g_hero.moby))
             return 0;
         qcopy(self->position, g_coll_line_hit_position);
-        qcopy(state->unk_20, self->position);
+        qcopy(state->wave_position, self->position);
         return 1;
     }
     return 0;

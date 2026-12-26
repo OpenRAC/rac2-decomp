@@ -35,10 +35,10 @@ void part_l00_spawn_spark_shower_pal(char *unused, char *origin)
         if (spark != 0) {
             char *spark_data = spark + 32;
 
-            *(short *)(spark + 10) = 100;
+            *(short *)(spark + 0xA) = 100;
             *(int *)(spark_data + 4) = 2;
-            *(char *)(spark_data + 10) = 127;
-            *(char *)(spark_data + 11) = *(unsigned char *)(spark + 10);
+            *(char *)(spark_data + 0xA) = 127;
+            *(char *)(spark_data + 0xB) = *(unsigned char *)(spark + 0xA);
         }
     } while (i >= 0);
 }

@@ -30,7 +30,7 @@ void triggered_l20_burst_update_2_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && rec->unk_00 == 0)
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && rec->unbreakable == 0)
             moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         return;

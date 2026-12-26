@@ -22,13 +22,13 @@ extern char *yeedil_boss_place_group_member_pal(char *,void *);
 char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
     Vec4 pos;
     YeedilBossVars *state=moby->pvars;
-    char *points=g_path_point_tables[state->unk_234];
+    char *points=g_path_point_tables[state->area_path];
     int i,best=-1;
     float angle,limit=3.1415927f;
     for(i=0;i<6;i++) {
         char *point=points+0x10+i*0x10;
-        if (state->unk_182C==0 && i!=0 && i!=3) continue;
-        if (state->unk_182C==1 && (i==0 || i==3)) continue;
+        if (state->stage==0 && i!=0 && i!=3) continue;
+        if (state->stage==1 && (i==0 || i==3)) continue;
         if (vec_distance_xy(point,g_hero.motion.pos)>3.0f && vec_distance_xy(point,moby->position)>6.0f) {
             angle=fast_arc_tan(*(float *)point-g_hero_l20_extra_state.pos[0],*(float *)(point+4)-g_hero_l20_extra_state.pos[1]);
             angle=FastDiffRots(g_hero_l20_extra_state.rot[2],angle);
@@ -42,6 +42,6 @@ char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
     if(best==-1) return 0;
     qcopy(&pos,points+best*0x10+0x10);
     pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f);
-    if(g_yeedil_force_minion_spawn || (state->unk_182C!=0 && math_random_int_below(2))) return moby_activate_linked_child_pal(moby,&pos);
+    if(g_yeedil_force_minion_spawn || (state->stage!=0 && math_random_int_below(2))) return moby_activate_linked_child_pal(moby,&pos);
     return yeedil_boss_place_group_member_pal(moby,&pos);
 }

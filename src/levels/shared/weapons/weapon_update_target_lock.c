@@ -39,9 +39,9 @@ void weapon_update_target_lock(Moby *object)
     if((void *)context->target_14) {
         descriptor=(unsigned char *)moby_get_private_value_0((void *)context->target_14);
         if(descriptor) {
-            FastVecScale(&projection,((unsigned char *)(void *)context->target_14)+0xE0,*(float *)((char *)(descriptor) + 0x10));
-            FastVecAdd(&point,((unsigned char *)(void *)context->target_14)+0x10,&projection);
-        } else point.q=*(VecQuad *)(((unsigned char *)(void *)context->target_14)+0x10);
+            FastVecScale(&projection,context->target_14->rot_rows[2],*(float *)((char *)(descriptor) + 0x10));
+            FastVecAdd(&point,context->target_14->position,&projection);
+        } else point.q=*(VecQuad *)context->target_14->position;
         distance=fast_vec_dist(&g_camera_l00_position,&point);
         aperture=math_fabs(0.9f-distance*0.006666667f*0.65f);
         hud_add_moby_marker(object,0xFF0FFF0F,&point,0x26,-1,4,aperture,0.0f,90.0f);

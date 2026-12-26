@@ -384,83 +384,83 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         if(found) break;
     }
     grab_moby=0;
-    if(!found) goto fail;
-    if(ledgeHit.moby) {
-        grabbable=0;
-        model_info=func_003148A0(ledgeHit.moby);
-        collision_info=func_00316D00(ledgeHit.moby);
-        if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
-        else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
-        if(!grabbable) return 0;
-        grab_moby=ledgeHit.moby;
-    }
-    if(out) *(void **)(out+0x38)=ledgeHit.moby;
-    qcopy(top_point,ledgeHit.position);
-    func_002E34A0(to_hit,top_point,position);
-    if(1.5f<func_002C9280(to_hit)) return 0;
-    func_002E3738(above_top,(char *)&ledgeHero+0x20,0.005f);
-    func_002E3470(above_top,above_top,top_point);
-    func_002E3738(behind_point,(char *)&ledgeHero,-1.0f);
-    func_002E3470(behind_point,behind_point,above_top);
-    if(func_002D3C80(behind_point,above_top,2,ledgeHero.moby,0)) {
-        if(!ledgeHit.moby || ledgeHit.moby!=grab_moby) return 0;
-    }
-    if(out) {
-        func_002E3738(probe_point,(char *)&ledgeHero+0x20,0.6f);
-        func_002E3470(probe_point,probe_point,top_point);
-        if(func_002D4CE0(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
-        else *(int *)((u8 *)out + 0x34)&=~1;
-    }
-    height=func_002C9280(to_hit);
-    if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-    *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end + 0)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
-    func_002E3918(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
-    found_wall=0;
-    func_002E3470(wall_ray_end,wall_ray_end,top_point);
-    func_002E34A0(probe_point,position,wall_ray_end);
-    func_002C92D8(probe_point,probe_point,0.0f);
-    func_002E3470(probe_point,probe_point,wall_ray_end);
-    func_002E3738(ray_rise,(char *)&ledgeHero+0x20,-down*0.2f);
-    for(j=0;j<5;j++) {
-        if(func_002D3C80(probe_point,wall_ray_end,2,0,0)) {
-            func_002E3738(wall_normal,ledgeHit.normal,1.0f);
-            found_wall=1;
-            func_002C92D8(wall_normal,wall_normal,0.0f);
-            break;
+    if (found) {
+        if(ledgeHit.moby) {
+            grabbable=0;
+            model_info=func_003148A0(ledgeHit.moby);
+            collision_info=func_00316D00(ledgeHit.moby);
+            if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
+            else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
+            if(!grabbable) return 0;
+            grab_moby=ledgeHit.moby;
         }
-        func_002E3470(probe_point,probe_point,ray_rise);
-        func_002E3470(wall_ray_end,wall_ray_end,ray_rise);
-    }
-    if(!found_wall) return 0;
-    length=func_002E3560((char *)&ledgeHero,wall_normal);
-    if(!(length<func_002E3A48(1.134464144706726f))) return 0;
-    step=0.03f;
-    max=2.4f;
-    qcopy(edge_point,top_point);
-    func_002E3738(half_gap,(char *)&ledgeHero+0x2c0,-0.05f);
-    func_002E3738(end_offset,wall_normal,step);
-    func_002E3470(start_offset,end_offset,half_gap);
-    func_002E34A0(end_offset,end_offset,half_gap);
-    func_002E3470(edge_ray_end,edge_point,end_offset);
-    func_002E3470(edge_ray_start,edge_point,start_offset);
-    for(travelled=0.0f;travelled<max;travelled+=step) {
-        if(!func_002D3C80(edge_ray_start,edge_ray_end,4,ledgeHero.moby,0)) {
-            if(out) {
-                qcopy(out+0x10,edge_point);
-                func_002E3738(hang_offset,wall_normal,0.5f);
-                func_002E3738(out,(char *)&ledgeHero+0x2c0,-hang_drop);
-                func_002E3470(out,hang_offset,out);
-                func_002E3470(out,out+0x10,out);
-                *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
-                *(int *)((u8 *)out + 0x28)=1;
+        if(out) *(void **)(out+0x38)=ledgeHit.moby;
+        qcopy(top_point,ledgeHit.position);
+        func_002E34A0(to_hit,top_point,position);
+        if(1.5f<func_002C9280(to_hit)) return 0;
+        func_002E3738(above_top,(char *)&ledgeHero+0x20,0.005f);
+        func_002E3470(above_top,above_top,top_point);
+        func_002E3738(behind_point,(char *)&ledgeHero,-1.0f);
+        func_002E3470(behind_point,behind_point,above_top);
+        if(func_002D3C80(behind_point,above_top,2,ledgeHero.moby,0)) {
+            if(!ledgeHit.moby || ledgeHit.moby!=grab_moby) return 0;
+        }
+        if(out) {
+            func_002E3738(probe_point,(char *)&ledgeHero+0x20,0.6f);
+            func_002E3470(probe_point,probe_point,top_point);
+            if(func_002D4CE0(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+            else *(int *)((u8 *)out + 0x34)&=~1;
+        }
+        height=func_002C9280(to_hit);
+        if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
+        *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end + 0)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
+        func_002E3918(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
+        found_wall=0;
+        func_002E3470(wall_ray_end,wall_ray_end,top_point);
+        func_002E34A0(probe_point,position,wall_ray_end);
+        func_002C92D8(probe_point,probe_point,0.0f);
+        func_002E3470(probe_point,probe_point,wall_ray_end);
+        func_002E3738(ray_rise,(char *)&ledgeHero+0x20,-down*0.2f);
+        for(j=0;j<5;j++) {
+            if(func_002D3C80(probe_point,wall_ray_end,2,0,0)) {
+                func_002E3738(wall_normal,ledgeHit.normal,1.0f);
+                found_wall=1;
+                func_002C92D8(wall_normal,wall_normal,0.0f);
+                break;
             }
-            return 1;
+            func_002E3470(probe_point,probe_point,ray_rise);
+            func_002E3470(wall_ray_end,wall_ray_end,ray_rise);
         }
-        qcopy(edge_point,ledgeHit.position);
-        func_002E3470(edge_ray_start,edge_point,start_offset);
+        if(!found_wall) return 0;
+        length=func_002E3560((char *)&ledgeHero,wall_normal);
+        if(!(length<func_002E3A48(1.134464144706726f))) return 0;
+        step=0.03f;
+        max=2.4f;
+        qcopy(edge_point,top_point);
+        func_002E3738(half_gap,(char *)&ledgeHero+0x2c0,-0.05f);
+        func_002E3738(end_offset,wall_normal,step);
+        func_002E3470(start_offset,end_offset,half_gap);
+        func_002E34A0(end_offset,end_offset,half_gap);
         func_002E3470(edge_ray_end,edge_point,end_offset);
+        func_002E3470(edge_ray_start,edge_point,start_offset);
+        for(travelled=0.0f;travelled<max;travelled+=step) {
+            if(!func_002D3C80(edge_ray_start,edge_ray_end,4,ledgeHero.moby,0)) {
+                if(out) {
+                    qcopy(out+0x10,edge_point);
+                    func_002E3738(hang_offset,wall_normal,0.5f);
+                    func_002E3738(out,(char *)&ledgeHero+0x2c0,-hang_drop);
+                    func_002E3470(out,hang_offset,out);
+                    func_002E3470(out,out+0x10,out);
+                    *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
+                    *(int *)((u8 *)out + 0x28)=1;
+                }
+                return 1;
+            }
+            qcopy(edge_point,ledgeHit.position);
+            func_002E3470(edge_ray_start,edge_point,start_offset);
+            func_002E3470(edge_ray_end,edge_point,end_offset);
+        }
     }
-fail:
     return 0;
 }
 
@@ -1137,28 +1137,27 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
     char *hit_moby;
     int hit_class;
 
-    if (CollLine(from, to, 0x10, moby, 0) == 0)
-        goto fail;
-    hit = (char *)&g_collision_l01_hit;
-    hit_moby = *(char **)(hit + 0x18);
-    if (hit_moby != 0) {
-        hit_class = *(short *)(hit_moby + 0xAA);
-        if (hit_class == 0x881 || hit_class == 0)
-            return 0;
-        saved_height = *(float *)(moby + 0x18);
-    } else {
-        saved_height = *(float *)(moby + 0x18);
+    if (CollLine(from, to, 0x10, moby, 0) != 0) {
+        hit = (char *)&g_collision_l01_hit;
+        hit_moby = *(char **)(hit + 0x18);
+        if (hit_moby != 0) {
+            hit_class = *(short *)(hit_moby + 0xAA);
+            if (hit_class == 0x881 || hit_class == 0)
+                return 0;
+            saved_height = *(float *)(moby + 0x18);
+        } else {
+            saved_height = *(float *)(moby + 0x18);
+        }
+        qcopy(&normal, hit + 0x40);
+        normal_ptr = hit + 0x40;
+        vec_scale_to_length(normal.f, normal.f, 1.0f);
+        FastVecSub(&to_hit, to, hit + 0x20);
+        pushback = math_fabs(FastVecDot(to_hit.f, normal.f));
+        vec_scale_to_length(normal.f, (float *)normal_ptr, pushback);
+        FastVecAdd(moby + 0x10, moby + 0x10, &normal);
+        *(float *)(moby + 0x18) = saved_height;
+        return 1;
     }
-    qcopy(&normal, hit + 0x40);
-    normal_ptr = hit + 0x40;
-    vec_scale_to_length(normal.f, normal.f, 1.0f);
-    FastVecSub(&to_hit, to, hit + 0x20);
-    pushback = math_fabs(FastVecDot(to_hit.f, normal.f));
-    vec_scale_to_length(normal.f, (float *)normal_ptr, pushback);
-    FastVecAdd(moby + 0x10, moby + 0x10, &normal);
-    *(float *)(moby + 0x18) = saved_height;
-    return 1;
-fail:
     return 0;
 }
 

@@ -62,8 +62,8 @@ u8 *keyed_object_create(Moby *hero, VecQuad *position) {
         g_keyed_object_command_init[0] = 0;
         g_charged_shot_active = 0;
         g_charged_shot_screen_effect = 0;
-        payload->unk_10 = 0;
-        payload->unk_2C = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->is_other_slot = 0;
+        payload->light = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_flag_a != 0) {
         obj->flags = obj->flags | MOBY_OWN_MATRIX;

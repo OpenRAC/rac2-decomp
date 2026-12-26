@@ -123,10 +123,8 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
             far_bits = (far_bits << 8) | is_vector_outside_clip(far_clip);
             near_bits = (near_bits << 8) | is_vector_outside_clip(near_clip);
         }
-        if ((near_bits & 0x01010101) == 0x01010101) goto next_entity;
-        if ((near_bits & 0x02020202) == 0x02020202) goto next_entity;
-        if ((near_bits & 0x04040404) == 0x04040404) goto next_entity;
-        if ((near_bits & 0x08080808) == 0x08080808) goto next_entity;
+        if ((near_bits & 0x01010101) == 0x01010101 || (near_bits & 0x02020202) == 0x02020202) goto next_entity;
+        if ((near_bits & 0x04040404) == 0x04040404 || (near_bits & 0x08080808) == 0x08080808) goto next_entity;
         if ((near_bits & 0x20202020) == 0x20202020) goto next_entity;
 
         twice=blend+blend;

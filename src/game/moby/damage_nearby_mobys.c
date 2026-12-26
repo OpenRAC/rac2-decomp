@@ -47,7 +47,7 @@ void DamageNearbyMobys(Moby *self)
 
     if (state->spider_bot_state < ref_L00_00327B40_00 - 20)
         return;
-    radius = state->unk_24 < ref_L00_00327B40_01 ? state->unk_24 : ref_L00_00327B40_01;
+    radius = state->body_radius < ref_L00_00327B40_01 ? state->body_radius : ref_L00_00327B40_01;
     count = coll_process_hit(self->position, 0, self, 0, radius);
     if (count > 0) {
         list = g_nearby_mobys;

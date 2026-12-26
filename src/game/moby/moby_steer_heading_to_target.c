@@ -39,8 +39,8 @@ void moby_steer_heading_to_target(Moby *moby)
     heading[1] = pvars->stick_x;
     heading[2] = 0.0f;
     heading[3] = 0.0f;
-    pvars->unk_34 = 0;
-    pvars->unk_38 = pvars->unk_38 * 0.7f;
+    pvars->can_move = 0;
+    pvars->turn_step = pvars->turn_step * 0.7f;
     if (FastVecLength(heading) != 0.0f) {
         up = moby->rot_rows[2];
         basis = moby->rot_rows;
@@ -56,9 +56,9 @@ void moby_steer_heading_to_target(Moby *moby)
         if (FastVecLength(turn_axis) == 0.0f)
             qcopy(turn_axis, basis);
         cosine = FastVecDot(basis, heading);
-        pvars->unk_38 = 1.0f - cosine;
+        pvars->turn_step = 1.0f - cosine;
         if (cosine > 0.75f)
-            pvars->unk_34 = 1;
+            pvars->can_move = 1;
         cosine = 1.5707964f - FastArcSin(cosine);
         cosine = cosine * 0.1f;
         FastVecScale(turn_quat, turn_axis, FastSin(cosine));

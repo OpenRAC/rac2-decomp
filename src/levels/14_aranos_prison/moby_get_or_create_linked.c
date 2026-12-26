@@ -38,17 +38,14 @@ s8 *moby_get_or_create_linked(Moby *self) {
 
     vars = (self->pvars);
     existing = ((s8 *)vars->existing);
-    if (existing == 0) {
-        goto create;
+    if (existing != 0) {
+        state = (*(u8 *)((s8 *)(existing) + (0x20)));
+        if (state != 0xFE) {
+            if (state != 0xFD) {
+                return existing;
+            }
+        }
     }
-    state = (*(u8 *)((s8 *)(existing) + (0x20)));
-    if (state == 0xFE) {
-        goto create;
-    }
-    if (state != 0xFD) {
-        return existing;
-    }
-create:
     created = ref_L14_00425C08_00(0x1142 /* moby class 4418 */);
     ((s8 *)vars->existing) = created;
     if (created != 0) {

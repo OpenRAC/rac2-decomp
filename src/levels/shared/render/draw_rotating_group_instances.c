@@ -36,7 +36,7 @@ extern void draw_world_quad(void *, void *, int);
 
 /* Draws alternating rotated packet pairs for the visible members of the object group. */
 /* Draws alternating rotated packet pairs for the visible members of the object group. */
-void DrawRotatingGroupInstances(u8 *object)
+void DrawRotatingGroupInstances(Moby *object)
 {
     float matrices[32][16], rotation[16], localRotation[12], sphere[4];
     L16DrawPacket packets[2];
@@ -53,9 +53,9 @@ void DrawRotatingGroupInstances(u8 *object)
     projected[2] = (phase + phase) * 3.1415927f - 3.1415927f;
     *(VecQuad *)angles = *(VecQuad *)projected;
     euler_to_matrix(rotation, angles);
-    list = g_group_l16_id_lists[object[0x21]];
-    while (object[0x21] != 255 && object[0x21] <= g_group_id_limit && list &&
-            ((list && (s16)list[-1] >= 0) || list == g_group_l16_id_lists[object[0x21]])) {
+    list = g_group_l16_id_lists[(object->group)];
+    while ((object->group) != 255 && (object->group) <= g_group_id_limit && list &&
+            ((list && (s16)list[-1] >= 0) || list == g_group_l16_id_lists[(object->group)])) {
         other = g_moby_instance_table[0] + ((*list & 0x7FFF) << 8);
         if (!other)
             break;

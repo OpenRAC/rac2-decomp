@@ -40,7 +40,7 @@ int grulch_update_pulled_in(Moby *object) {
         target = g_grulch_target_hero + 0x10;
         object->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, object->position);
-        delta[2] -= data->unk_330;
+        delta[2] -= data->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -57,24 +57,23 @@ int grulch_update_pulled_in(Moby *object) {
         }
         decay = IntToFloat(g_grulch_pull_decay);
         minimum = g_grulch_pull_minimum;
-        object->scale -= data->unk_340 / decay;
+        object->scale -= data->full_scale / decay;
         if (object->scale < minimum)
             object->scale = minimum;
-        ratio = object->scale / data->unk_340;
+        ratio = object->scale / data->full_scale;
         if (ratio > 1.0f)
             ratio = 1.0f;
         scale = g_grulch_pull_min_scale + (data->info.aim_height - g_grulch_pull_min_scale) * ratio;
         {
             u8 *hero = g_grulch_target_hero;
-            data->unk_330 = scale;
+            data->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else
                 result = 0;
-            goto done;
+            return result;
         }
     }
     result = 1;
-done:
     return result;
 }

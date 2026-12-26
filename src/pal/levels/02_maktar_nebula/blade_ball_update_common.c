@@ -50,17 +50,17 @@ void blade_ball_update_common_pal(Moby *object)
         state->slot = -1;
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(4.0f);
-        state->unk_190 = math_random_float_range(-state->unk_190, state->unk_190) * 0.017453294f;
+        state->swerve = math_random_float_range(-state->swerve, state->swerve) * 0.017453294f;
         object->update_dist = 0x80;
         state->closest = 1;
-        state->unk_198 *= 0.020000001f;
+        state->speed *= 0.020000001f;
         moby_set_controller_speed_limits(object, 0.040000003f, 2.0000002f, 0.0016755164f, 0.12566373f);
-        get_moby_color(object, (s32 *)&state->unk_1A0, (s32 *)&state->unk_1A4, (s32 *)&state->unk_1A8);
+        get_moby_color(object, (s32 *)&state->color, (s32 *)&state->color_2, (s32 *)&state->unk_1A8);
         state->move.radius = 0.75f;
         state->move.max_step_up = 0.75f;
         *(s32 *)&state->move.clearance = 0;
         *(s32 *)&state->info.aim_height = 0;
-        state->unk_1B8 = 0;
+        state->was_hit = 0;
         state->move.max_step_down = 0.5f;
         state->move.max_slope = 1.1344641f;
         state->move.walk_angle = 0.52359885f;
@@ -109,7 +109,7 @@ void blade_ball_update_common_pal(Moby *object)
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);
         state->angle_174 = FastAddRotations(state->angle_174, random[1]);
         state->angle_178 = FastAddRotations(state->angle_178, random[2]);
-        gfx_start_color_fade_pal((s32)object, &state->unk_050);
+        gfx_start_color_fade_pal((s32)object, &state->flash);
         moby_set_state(object, 13, 4);
     }
     if (object->state >= 2 && state->info.morph == 2)

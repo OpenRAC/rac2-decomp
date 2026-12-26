@@ -62,7 +62,7 @@ c0:
     initialize_path_moby_group_pal(((Moby *)s1)->group);
     goto done;
 c1:
-    if (state->unk_64 != -1 && coll_point_inside_region(g_hero_l06_position, state->unk_64) != 0) {
+    if (state->stop_region != -1 && coll_point_inside_region(g_hero_l06_position, state->stop_region) != 0) {
         FOR_EACH_ID(id_ptr) {
             member = D_L06_001B281C_abs[0] + ((*id_ptr & 0x7FFF) << 8);
             if (member == 0)
@@ -78,13 +78,13 @@ c1:
         state->sound = PlayMobySound(0, 4, s1);
     if (((Moby *)s1)->in_view == 0)
         goto done;
-    if (fast_dec_word_timer(&state->unk_44)) {
+    if (fast_dec_word_timer(&state->delay)) {
         if (((Moby *)s1)->flags & 0x10) {
             ((Moby *)s1)->flags &= 0xFFEF;
-            state->unk_44 = state->unk_48;
+            state->delay = state->delay_length;
         } else {
             ((Moby *)s1)->flags |= 0x10;
-            state->unk_44 = 4;
+            state->delay = 4;
         }
     }
     if (moby_get_hit(s1, 0x4010000, 0)) {
@@ -95,8 +95,8 @@ c1:
         SpawnExplosion_pal(((Moby *)s1)->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
         moby_set_state(s1, 2, -1);
         *(int *)&state->next_speed = 0;
-        *(int *)&state->unk_14 = 0;
-        state->unk_58 = 0x96;
+        *(int *)&state->speed = 0;
+        state->restart_delay = 0x96;
         ((Moby *)s1)->collision = 0;
     }
     ((Moby *)s1)->hit_slot = 0xFF;
@@ -104,7 +104,7 @@ c1:
     euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
     goto done;
 c4:
-    if (coll_point_inside_region(g_hero_l06_position, state->unk_64) == 0) {
+    if (coll_point_inside_region(g_hero_l06_position, state->stop_region) == 0) {
         FOR_EACH_ID(id_ptr_b) {
             member_b = D_L06_001B281C_abs[0] + ((*id_ptr_b & 0x7FFF) << 8);
             if (member_b == 0)
@@ -125,7 +125,7 @@ c2:
         moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
     }
-    if (fast_dec_word_timer(&state->unk_58)) {
+    if (fast_dec_word_timer(&state->restart_delay)) {
         ((Moby *)s1)->in_view = 0;
         ((Moby *)s1)->flags |= 1;
         moby_set_state(s1, 3, -1);

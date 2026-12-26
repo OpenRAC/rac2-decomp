@@ -35,7 +35,7 @@ void hit_l12_burst_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
+        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
             moby_set_state(self, 2, -1);
             PlayMobySound(0, 0, (s32)self);
         }
@@ -77,7 +77,7 @@ void zone_color_pulse_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        rec = g_moby_list_start + (vars->unk_04 << 8);
+        rec = g_moby_list_start + (vars->linked_moby << 8);
         if (rec[0x31] != 0) {
             phase = IntToFloat(g_frame_l12_counter % 60);
             period = IntToFloat(60);
@@ -92,15 +92,15 @@ void zone_color_pulse_update(Moby *self)
             if (IsPointInCuboid(obj + 0x10, vars->cuboid_index)) {
                 *(s32 *)(rec + 0x78) = 0x80A02020;
                 moby_set_state(self, 2, -1);
-                if (vars->unk_08 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
+                if (vars->linked_moby_2 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
             }
         } else if (second_tracked_object_is_open()) {
             if (IsPointInCuboid(g_second_tracked_object + 0x10, vars->cuboid_index)) {
                 *(s32 *)(rec + 0x78) = 0x80A02020;
                 moby_set_state(self, 2, -1);
-                if (vars->unk_08 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
+                if (vars->linked_moby_2 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
             }
         }
         break;
@@ -153,7 +153,7 @@ void timed_explosion_debris_update(Moby *self)
             if (obj != 0) {
                 qcopy(obj->position, vec);
                 obj->scale = obj->pclass->scale *
-                                       (self->scale / *(f32 *)(((u8 *)self->pclass) + 0x24));
+                                       (self->scale / self->pclass->scale);
                 mem_copy_aligned(obj->rot_rows, self->rot_rows, 0x18);
                 part_explode_object_into_pieces(obj, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);

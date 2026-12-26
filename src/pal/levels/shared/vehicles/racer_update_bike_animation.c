@@ -67,7 +67,7 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
  float v[4] __attribute__((aligned(16)));
  float mat[16] __attribute__((aligned(16)));
  float a,b,c,target,scale,d,angle,period=0.6f; Object1006 *obj;
- if(!*(unsigned char *)((u8 *)moby + 0xbc)) return;
+ if(!moby->command) return;
  a=*(float *)((u8 *)s + 0x30c)+*(float *)((u8 *)s + 0x27c);
  if(a<0.10000001f) a=0.10000001f;
  b=*(float *)((u8 *)s + 0x308)*11.459153f;
@@ -77,7 +77,7 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
  d=1.0f-(1.0f-d)*(1.0f-d);
  if(c>1.0f) c=1.0f;
  if(*(float *)((u8 *)s + 0x4c8)!=0.0f) {
-  if(math_fabs(*(float *)((u8 *)moby + 0xf0)-*(float *)((u8 *)s + 0x4c8))<0.003f) *(float *)((u8 *)s + 0x4c8)=0;
+  if(math_fabs(moby->rot[0]-*(float *)((u8 *)s + 0x4c8))<0.003f) *(float *)((u8 *)s + 0x4c8)=0;
   scale=5.0f;
   target=*(float *)((u8 *)s + 0x4c8);
  } else {
@@ -86,7 +86,7 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
   if(target>1.0f) target=1.0f;
   if(target<-1.0f) target=-1.0f;
   target*=-0.52359885f;
-  if(*(unsigned char *)((u8 *)moby + 0x20)!=3 && g_hero.stick_magnitude<0.2f) target=0;
+  if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
  math_approach_with_velocity(moby->rot,target,s+0x300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
  obj=(Object1006 *)(g_moby_l04_pool+(*(int *)((u8 *)s + 0x1dc)<<8));
@@ -109,15 +109,15 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
    obj->animSpeed=*(float *)((u8 *)s + 0x30c)*3.0f/period;
    if(*(float *)((u8 *)s + 0x30c)>0.40000004f) obj->animSpeed*=3.0f;
   }
-  if(*(unsigned char *)((u8 *)moby + 0xbc)==5) {
+  if(moby->command==5) {
    *(float *)((u8 *)s + 0x428)=g_stick_axis_scaled*-0.5f;
-   *(float *)((u8 *)s + 0x424)=math_fabs(*(float *)((u8 *)moby + 0xf0))*-0.6f-*(float *)((u8 *)moby + 0xf4);
+   *(float *)((u8 *)s + 0x424)=math_fabs(moby->rot[0])*-0.6f-moby->rot[1];
   } else { *(float *)((u8 *)s + 0x424)=*(float *)((u8 *)s + 0x428)=0; }
   if(*(void **)((u8 *)s + 0x3b0) && g_race_time_ticks>=101) {
    FastVecSub(v,(char *)*(void **)((u8 *)s + 0x3b0)+0x10,moby->position);
    if(func_L00_002EE290(v)<9.0f) {
     angle=fast_arc_tan(v[0],v[1]);
-    angle=fast_subtract_rotations(*(float *)((u8 *)moby + 0xf8),angle);
+    angle=fast_subtract_rotations(moby->rot[2],angle);
     if(math_fabs(angle)<1.5707964f) {
      if(*(int *)((u8 *)s + 0x3b4)<180) { *(int *)((u8 *)s + 0x424)=0; *(float *)((u8 *)s + 0x428)=-angle; }
      (*(int *)((u8 *)s + 0x3b4))++;
@@ -138,10 +138,10 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
    moby_copy_joint_transform_to_object(obj,g_race_bike_child_moby,1,0);
    moby_transform_joint_point(obj,1,mat);
    FastVecScale(v,mat+8,-0.03f);
-   FastVecAdd((char *)g_race_bike_child_moby+0x10,(char *)g_race_bike_child_moby+0x10,v);
-   qcopy_nc((char *)g_race_bike_child_moby+0xc0,mat);
-   qcopy_nc((char *)g_race_bike_child_moby+0xd0,mat+4);
-   qcopy_nc((char *)g_race_bike_child_moby+0xe0,mat+8);
+   FastVecAdd(&g_race_bike_child_moby->pos,&g_race_bike_child_moby->pos,v);
+   qcopy_nc(&g_race_bike_child_moby->axis0,mat);
+   qcopy_nc(&g_race_bike_child_moby->axis1,mat+4);
+   qcopy_nc(&g_race_bike_child_moby->axis2,mat+8);
    func_PAL_002A0F68(g_race_bike_child_moby);func_002A0F48(g_race_bike_child_moby);
   }
  }

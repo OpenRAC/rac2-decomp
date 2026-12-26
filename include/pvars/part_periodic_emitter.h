@@ -8,7 +8,7 @@
  * Its update: part_update_periodic_emitter.
  */
 typedef struct PartPeriodicEmitterVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 delay;
 } PartPeriodicEmitterVars;
 
 #endif /* PVARS_PART_PERIODIC_EMITTER_H */

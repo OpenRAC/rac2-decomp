@@ -32,24 +32,24 @@ void lightning_beam_machine_update_pal(Moby *self)
     state = self->pvars;
     if (self->state != 0) {
         qcopy(&v, self->position);
-        v.f[3] = state->unk_624;
+        v.f[3] = state->radius;
         if (fast_bsphere_check(&v, 52.0f) < 0)
             return;
     }
-    if (state->unk_628 == 0)
+    if (state->is_silent == 0)
         return;
     one = 1;
     switch (self->state) {
     case 0:
         lightning_beam_build_pal(self);
-        state->timer = (*(s32 *)&state->unk_00C * 5 + 2) / 6;
+        state->timer = (*(s32 *)&state->off_frames * 5 + 2) / 6;
         self->state = 2;
-        state->unk_624 = 2.5f;
+        state->radius = 2.5f;
         state->unk_008 = one;
         state->unk_00A = one;
         break;
     case 1:
-        if (g_lightning_beam_countdown != 0 && state->unk_012 == 0) {
+        if (g_lightning_beam_countdown != 0 && state->fade_frames == 0) {
             g_lightning_beam_countdown = g_lightning_beam_countdown - 1;
             lightning_beam_build_pal(self);
         }
@@ -57,24 +57,24 @@ void lightning_beam_machine_update_pal(Moby *self)
     case 2:
         if (FastDecTimer(&state->timer) != 0) {
             self->state = 3;
-            state->timer = ((int)(*(s16 *)&state->unk_004) * 5 + 2) / 6;
+            state->timer = ((int)(*(s16 *)&state->on_frames) * 5 + 2) / 6;
             lightning_beam_build_pal(self);
         }
         break;
     case 3:
         if (FastDecTimer(&state->timer) != 0) {
-            if (state->unk_006 != 0)
+            if (state->starts_on != 0)
                 self->state = 2;
             state->timer = 4;
-        } else if (state->unk_012 == 0) {
+        } else if (state->fade_frames == 0) {
             lightning_beam_build_pal(self);
         }
         break;
     }
-    if (state->unk_012 != 0) {
+    if (state->fade_frames != 0) {
         if (g_lightning_beam_machine_flag == 0)
             streak_effect_update(self);
-        if (g_streak_fade_end < state->unk_012 && g_lightning_beam_machine_blocked == 0)
+        if (g_streak_fade_end < state->fade_frames && g_lightning_beam_machine_blocked == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, self);
     }
 }

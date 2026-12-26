@@ -17,5 +17,5 @@ void snivelak_drop_falling_shot(Moby *owner)
     speed = math_random_float_range(5.0f, 10.0f);
     acceleration[2] = -(speed * (1.0f / 60.0f));
     part_spawn_spinning_fragment(owner, point, acceleration, 1,
-                      1.0f / 180.0f, (float)state->info.unk_15[1]);
+                      1.0f / 180.0f, (float)state->info.attack_damage[1]);
 }

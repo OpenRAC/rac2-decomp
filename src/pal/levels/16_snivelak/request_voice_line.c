@@ -56,7 +56,7 @@ void RequestVoiceLine_pal(Moby *moby, s32 idx)
 
     state = moby->pvars;
     if (voice->secondary.handle == 0) {
-        if (voice->queued_secondary_track == -1 && idx != state->unk_354) {
+        if (voice->queued_secondary_track == -1 && idx != state->last_voice_line) {
             if (idx < 20) {
                 s32 entry = *(s32 *)((u8 *)state + (idx << 2) + 0x280);
                 voice->queued_volume = 0;
@@ -68,8 +68,8 @@ void RequestVoiceLine_pal(Moby *moby, s32 idx)
             }
             STUB_printf(g_snivelak_anim_params);
             *(u8 *)((u8 *)state + idx + 0x310) = 1;
-            state->unk_350 = 0x2EE;
-            state->unk_354 = idx;
+            state->voice_delay = 0x2EE;
+            state->last_voice_line = idx;
         }
     }
 }
@@ -93,7 +93,7 @@ void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
     count = end - start + 1;
     index = math_random_int_below(count);
     for (i = 0; i < count; i++) {
-        u8 *played_flags = (u8 *)state + 0x310;
+        u8 *played_flags = state->speech_played;
 
         if (played_flags[start + index] == 0) {
             RequestVoiceLine_pal(moby, start + index);
@@ -125,11 +125,11 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
     u8 *beam_table;
 
     state = moby->pvars;
-    if (state->unk_1BC != 0) {
+    if (state->was_hit != 0) {
         s32 effect_id = state->effect_id;
         s32 effect_arg = state->effect_arg;
 
-        state->unk_1BC = 0;
+        state->was_hit = 0;
         part_start_record_effect_by_index_pal(effect_id, effect_arg);
         offset = state->slot << 7;
         beam_table = g_beam_definition_table[0];
@@ -142,9 +142,9 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (state->unk_190 << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (state->unk_198 << 7) + 0x30,
-                  g_beam_definition_table[0] + (state->unk_198 << 7) + 0x70);
+    moby_set_flag_bit(g_moby_instance_table[0] + (state->linked_moby << 8), 1);
+    level_capture_checkpoint_state(g_beam_definition_table[0] + (state->checkpoint_index << 7) + 0x30,
+                  g_beam_definition_table[0] + (state->checkpoint_index << 7) + 0x70);
     snd_play_unplayed_voice_line_pal(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
@@ -161,7 +161,7 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (state->unk_190 << 8), 0.0f);
     part_start_record_effect_by_index_pal(state->unk_188, state->unk_18C);
-    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
     if (state->unk_1F0 != 0)
         DeleteMoby((void *)state->unk_1F0);

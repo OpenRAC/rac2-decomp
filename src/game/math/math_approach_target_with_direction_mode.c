@@ -47,15 +47,12 @@ f32 math_approach_target_with_direction_mode(f32 *value, f32 *velocity, s32 mode
     if (mode != 2) {
         goto abc;
     }
-    if (target > 0.0f && *value < 0.0f) {
-        goto aa0;
+    if (!(target > 0.0f) || !(*value < 0.0f)) {
+        direction = 0;
+        if (!(target < 0.0f) || !(*value > 0.0f)) {
+            goto abc;
+        }
     }
-    direction = 0;
-    if (target < 0.0f && *value > 0.0f) {
-        goto aa0;
-    }
-    goto abc;
-aa0:
     direction = 1;
     if (target < 0.0f) {
         direction = -1;

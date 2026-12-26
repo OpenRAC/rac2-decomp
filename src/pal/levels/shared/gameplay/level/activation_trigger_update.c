@@ -53,11 +53,11 @@ void activation_trigger_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (vars->unk_00 == -1)
+        if (vars->cuboid == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
-        if (vars->unk_08 == -1)
+        if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
         if (moby->mission != MISSION_NONE) {
             if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
@@ -70,22 +70,22 @@ void activation_trigger_update_pal(Moby *moby)
         break;
     case 1:
         active = 0;
-        if (moby->unk_BC ||
-            (vars->unk_00 != -1 && coll_point_inside_region(&g_hero.motion, vars->unk_00) &&
-             (vars->unk_18 || g_hero.grounded_frames)))
+        if (moby->command ||
+            (vars->cuboid != -1 && coll_point_inside_region(&g_hero.motion, vars->cuboid) &&
+             (vars->works_in_air || g_hero.grounded_frames)))
             active = 1;
         if (active) {
             int ready;
 
             moby->update_dist = 255;
             FadeToBlack(17);
-            if (vars->unk_0C != -1) {
-                char *spawn_entry = g_activation_trigger_cuboid_table + (vars->unk_0C << 7);
+            if (vars->target_cuboid != -1) {
+                char *spawn_entry = g_activation_trigger_cuboid_table + (vars->target_cuboid << 7);
 
                 hero_reset_position_and_direction_pal(spawn_entry + 0x30, spawn_entry + 0x70, 0xffffffff, 1);
             }
-            if (vars->unk_08 != -1)
-                load_scene_chunk_pal(vars->unk_08, 0);
+            if (vars->scene != -1)
+                load_scene_chunk_pal(vars->scene, 0);
             ready = 1;
             if (g_current_map_index == 8 && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {

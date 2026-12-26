@@ -204,8 +204,8 @@ void lock_l20_on_tether_update(Moby *self)
                             if (moby_get_private_value_0(candidate) != 0) {
                                 FastVecSub(point_a, candidate->position, tether);
                                 if (g_hero_l20_lock_flag_a != 0) {
-                                    up_amount = FastVecDot(point_a, ((char *)g_hero.moby) + 0xE0);
-                                    FastVecScale(point_b, ((char *)g_hero.moby) + 0xE0, up_amount);
+                                    up_amount = FastVecDot(point_a, g_hero.moby->rot_rows[2]);
+                                    FastVecScale(point_b, g_hero.moby->rot_rows[2], up_amount);
                                     FastVecSub(scratch, point_a, point_b);
                                     dist = FastVecLength(scratch);
                                 } else {
@@ -219,10 +219,10 @@ void lock_l20_on_tether_update(Moby *self)
                                         side_angle = 0.0f;
                                         if (g_hero_l20_lock_flag_a != 0) {
                                             FastVecSub(point_b, candidate->position, g_hero.motion.pos);
-                                            hero_up_amount = FastVecDot(point_b, ((char *)g_hero.moby) + 0xE0);
-                                            FastVecScale(scratch, ((char *)g_hero.moby) + 0xE0, hero_up_amount);
+                                            hero_up_amount = FastVecDot(point_b, g_hero.moby->rot_rows[2]);
+                                            FastVecScale(scratch, g_hero.moby->rot_rows[2], hero_up_amount);
                                             FastVecSub(point_b, point_b, scratch);
-                                            side_dot = FastVecDot(point_b, ((char *)g_hero.moby) + 0xC0);
+                                            side_dot = FastVecDot(point_b, g_hero.moby->rot_rows);
                                             planar_length = FastVecLength(point_b);
                                             if (planar_length == 0.0f)
                                                 continue;
@@ -277,7 +277,7 @@ void lock_l20_on_tether_update(Moby *self)
         pvars_a = moby_get_private_value_0(tether->lockA);
         target_a = tether->lockA;
         qcopy(point_a, target_a->position);
-        FastVecScale(point_b, (char *)target_a + 0xE0, pvars_a[4]);
+        FastVecScale(point_b, target_a->rot_rows[2], pvars_a[4]);
         FastVecAdd(point_a, point_a, point_b);
         chain_length = fast_vec_dist(tether, point_a);
         reach = chain_length * 0.05f;
@@ -286,7 +286,7 @@ void lock_l20_on_tether_update(Moby *self)
         pvars_b = moby_get_private_value_0(tether->lockB);
         target_b = tether->lockB;
         qcopy(point_b, target_b->position);
-        FastVecScale(scratch, (char *)target_b + 0xE0, pvars_b[4]);
+        FastVecScale(scratch, target_b->rot_rows[2], pvars_b[4]);
         FastVecAdd(point_b, point_b, scratch);
         reach = (fast_vec_dist(point_a, point_b) + chain_length) * 0.05f;
     }
@@ -419,9 +419,9 @@ void lock_l20_on_tether_update(Moby *self)
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
             FastVecSub(scratch, &g_tether_l20_node_positions[0][i], g_camera_l20_position);
             if (g_hero_l20_lock_flag_a != 0) {
-                float cpj = FastVecDot(scratch, ((char *)g_hero.moby) + 0xE0);
+                float cpj = FastVecDot(scratch, g_hero.moby->rot_rows[2]);
                 {
-                    char *ax = ((char *)g_hero.moby) + 0xE0;
+                    char *ax = g_hero.moby->rot_rows[2];
                     FastVecScale(pull, ax, cpj);
                     FastVecSub(scratch, scratch, pull);
                 }
@@ -476,8 +476,8 @@ void lock_l20_on_tether_update(Moby *self)
         up_part = hit_scratch.q;
         FastVecSub(pull, tether->lockA->position, g_camera_l20_position);
         if (g_hero_l20_lock_flag_a != 0) {
-            up_amount_a = FastVecDot(pull, ((char *)g_hero.moby) + 0xE0);
-            FastVecScale(up_part, ((char *)g_hero.moby) + 0xE0, up_amount_a);
+            up_amount_a = FastVecDot(pull, g_hero.moby->rot_rows[2]);
+            FastVecScale(up_part, g_hero.moby->rot_rows[2], up_amount_a);
             FastVecSub(pull, pull, up_part);
         } else {
             *(int *)&pull[2] = 0;
@@ -503,8 +503,8 @@ void lock_l20_on_tether_update(Moby *self)
     if (tether->lockB != 0 && (tether->u.q & 0xFFFF0000FFFF0000UL) == 0) {
         FastVecSub(pull, tether->lockB->position, g_camera_l20_position);
         if (g_hero_l20_lock_flag_a != 0) {
-            up_amount_b = FastVecDot(pull, ((char *)g_hero.moby) + 0xE0);
-            FastVecScale(hit_scratch.q, ((char *)g_hero.moby) + 0xE0, up_amount_b);
+            up_amount_b = FastVecDot(pull, g_hero.moby->rot_rows[2]);
+            FastVecScale(hit_scratch.q, g_hero.moby->rot_rows[2], up_amount_b);
             FastVecSub(pull, pull, hit_scratch.q);
         } else {
             *(int *)&pull[2] = 0;
@@ -545,7 +545,7 @@ void lock_l20_on_tether_update(Moby *self)
             spark_angle_b = math_random_float_range(-1.0471977f, 0.17453295f);
             FastVecScale(pull, aim_dir, spark_length);
             math_apply_axis_rotation_to_quat(pull, pull, g_hero.basis[1], spark_angle_b);
-            math_apply_axis_rotation_to_quat(pull, pull, ((char *)&g_hero + 0x740) + 0x10, spark_angle_a);
+            math_apply_axis_rotation_to_quat(pull, pull, g_hero.basis[2], spark_angle_a);
             qcopy(g_tether_l20_hit_nodes[k].v, hit_scratch.q);
             kink_sign = 1.0f;
             FastVecAdd(&g_tether_l20_hit_nodes[k].v[1], hit_scratch.q, pull);
@@ -588,7 +588,7 @@ void lock_l20_on_tether_update(Moby *self)
         spark_angle_b = math_random_float_range(-0.52359885f, 1.0471977f);
         FastVecScale(pull, aim_dir, g_tether_l20_vec_scale);
         math_apply_axis_rotation_to_quat(pull, pull, g_hero.basis[1], spark_angle_b);
-        math_apply_axis_rotation_to_quat(pull, pull, ((char *)&g_hero + 0x740) + 0x10, spark_angle_a);
+        math_apply_axis_rotation_to_quat(pull, pull, g_hero.basis[2], spark_angle_a);
         spin = math_random_int_range(1, 8);
         if (math_random_int_below(2) != 0)
             spin = -spin;

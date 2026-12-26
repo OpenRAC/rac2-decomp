@@ -71,7 +71,7 @@ void effect_group_update_pal(Moby *obj)
     case 2:
         water_advance_controller_state(&context);
         if (math_fabs(obj->position[2] - vars->unk_2C) <= 2 && vars->unk_18 != -1)
-            math_step_value_toward_target(&obj->position[2], (char *)vars + 0x30, vars->unk_2C, 0.0024f, 0.0024f, 0.120000005f);
+            math_step_value_toward_target(&obj->position[2], &vars->rise_velocity, vars->unk_2C, 0.0024f, 0.0024f, 0.120000005f);
         break;
     }
     water_update_ripple_patches(&context);

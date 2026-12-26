@@ -70,12 +70,12 @@ void thrown_shot_update(Moby *self)
     case 0:
         self->state = 1;
         vars->sound = -1;
-        vars->unk_24 = -1;
+        vars->start_pitch = -1;
     case 1:
         qcopy(prev_pos, self->position);
-        part_steer_effect_direction(vars->unk_44, vars, 0);
+        part_steer_effect_direction(vars->effect_slot, vars, 0);
         FastVecAdd(self->position, self->position, vars);
-        snd_set_voice_pitch_bend(vars->sound, vars->unk_24 + math_random_int_range(-200, 200));
+        snd_set_voice_pitch_bend(vars->sound, vars->start_pitch + math_random_int_range(-200, 200));
         hit_count = coll_process_hit(self->position, 0, self, 0, 0.45f);
         for (i = 0; i < hit_count; i++) {
             hit_object = ((Candidate *)g_area_hit_targets)[i].item;
@@ -167,7 +167,7 @@ void thrown_shot_update(Moby *self)
                 FastVecAdd(self->position, scratch.v, ((char *)vars->hit_object) + 0x10);
             }
         }
-        if (!vars->unk_1C) {
+        if (!vars->frames) {
             spark_destroy_moby_free_slot(self);
             if (!vars->hit_object) {
                 part_spawn_hit_sparks(self->position, 10, 1);
@@ -179,9 +179,9 @@ void thrown_shot_update(Moby *self)
     if (self->state != 4) {
         if (!snd_is_voice_playing_for_owner(self, vars->sound))
             vars->sound = PlayMobySound(0, 4, self);
-        if (vars->unk_24 == -1) {
+        if (vars->start_pitch == -1) {
             VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
-            vars->unk_24 = sound_entry->voice.pitch_bend;
+            vars->start_pitch = sound_entry->voice.pitch_bend;
         }
     } else if (vars->sound != -1) {
         VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
@@ -191,8 +191,8 @@ void thrown_shot_update(Moby *self)
     }
     spark_update_targeted(self);
     glow_ring_update_entries(self);
-    if (!save_is_record_value(vars->unk_40, vars->unk_3C)) {
-        table_clear_entry_flag(vars->unk_44);
+    if (!save_is_record_value(vars->weapon_class, vars->weapon_slot)) {
+        table_clear_entry_flag(vars->effect_slot);
         DeleteMoby(self);
     } else {
         ref_L00_003CA730_00((void *)part_spawn_spark_burst, self);

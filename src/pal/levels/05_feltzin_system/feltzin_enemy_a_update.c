@@ -46,7 +46,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
             return;
         feltzin_enemy_init_position_pal(object);
         vec_clear_128(buf);
-        if (state->unk_264 != 0)
+        if (state->is_leaving != 0)
             level_append_object(object, 0, 0, 0);
         return;
     }
@@ -60,9 +60,9 @@ void feltzin_enemy_a_update_pal(Moby *object)
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
         if (motion->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                motion->target = g_feltzin_target_mobys + state->target * 256;
                 if (fast_vec_dist(motion->target + 0x10, object->position) < 10.0f) {
                     near_sound_rec = VOICE_ROW(state->sound_270);
                     if ((char *)((VoicePoolRow *)near_sound_rec)->voice.moby != object ||
@@ -77,7 +77,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
                 feltzin_enemy_fire_burst_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            fast_dec_word_timer(&state->unk_268);
+            fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_a_pal(object);
         }
     }
@@ -112,7 +112,7 @@ void feltzin_enemy_init_position_pal(char *obj)
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
-    state->unk_268 = 0;
+    state->delay = 0;
     ((Moby *)obj)->scale = 0.02f;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
@@ -135,11 +135,11 @@ void feltzin_enemy_fire_burst_shot_pal(char *object)
         return;
     if (*(int *)(effect_rec + 0x120) == 0)
         return;
-    if (state->unk_268 != 0)
+    if (state->delay != 0)
         return;
     if (((Moby *)object)->state == 1)
         func_379FA0(object, 0x60800000, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
-    state->unk_268 = 0x11;
+    state->delay = 0x11;
 }
 
 extern char *feltzin_helper_create(char *a0, int a1);
@@ -171,7 +171,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
             return;
         feltzin_enemy_init_with_helpers_pal(object);
         vec_clear_128(buf);
-        if (state->unk_264 != 0) {
+        if (state->is_leaving != 0) {
             char *base;
             int *p;
             int i;
@@ -191,11 +191,11 @@ void feltzin_enemy_b_update_pal(Moby *object)
     motion = (Target05 *)moby_get_motion_data(object);
     if (motion->mode == 0)
         return;
-    if (state->unk_26C == 0 && state->unk_270 == 0) {
-        state->unk_26C = (int)feltzin_helper_create(object, 0);
-        state->unk_270 = (int)feltzin_helper_create(object, 1);
-        *(float *)(state->unk_26C + 0x2C) = object->scale;
-        *(float *)(state->unk_270 + 0x2C) = object->scale;
+    if (state->left_engine == 0 && state->right_engine == 0) {
+        state->left_engine = (int)feltzin_helper_create(object, 0);
+        state->right_engine = (int)feltzin_helper_create(object, 1);
+        *(float *)(state->left_engine + 0x2C) = object->scale;
+        *(float *)(state->right_engine + 0x2C) = object->scale;
     }
     {
         int one = 1;
@@ -204,15 +204,15 @@ void feltzin_enemy_b_update_pal(Moby *object)
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
         if (motion->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                motion->target = g_feltzin_target_mobys + state->target * 256;
             }
             if (motion->x108 != 0 && motion->x104 != 0)
                 feltzin_enemy_fire_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            fast_dec_word_timer(&state->unk_268);
+            fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_b_pal(object);
         }
     }

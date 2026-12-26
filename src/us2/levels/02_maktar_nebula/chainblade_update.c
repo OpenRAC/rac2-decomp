@@ -80,7 +80,7 @@ void chainblade_update_us2(Moby *self)
 
     g_chainblade_angle_step=0.7853981633974483f;
     chainblade_handle_hits(self);
-    qcopy(target, (((ChainbladeVars *)state)->unk_30C)+0x10);
+    qcopy(target, (((ChainbladeVars *)state)->target)+0x10);
     distance=vec_distance_xy(self->position,target);
     yaw=fast_arc_tan(target[0]-self->position[0],target[1]-self->position[1]);
     frame=moby_get_anim_value(self);
@@ -115,10 +115,10 @@ void chainblade_update_us2(Moby *self)
         if (self->state_time>120) {
             if (self->seq!=9) {
                 if (self->next_seq!=9) anim_start_blended(self,9,0,10);
-                self->behavior=2; qcopy(((ChainbladeVars *)state)->unk_2D0, self->position);
-                qcopy(((ChainbladeVars *)state)->unk_2C0, g_chainblade_alt_waypoint);
+                self->behavior=2; qcopy(((ChainbladeVars *)state)->anchor, self->position);
+                qcopy(((ChainbladeVars *)state)->waypoint, g_chainblade_alt_waypoint);
             } else {
-                chainblade_step_follow_point(self); *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->unk_2D0;
+                chainblade_step_follow_point(self); *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->anchor;
                 chainblade_steer_toward(self,(Quadword *)position,
                     fast_arc_tan(target[0]-self->position[0],target[1]-self->position[1]),0.0f);
             }
@@ -128,24 +128,24 @@ void chainblade_update_us2(Moby *self)
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
-            qcopy(((ChainbladeVars *)state)->unk_2D0, self->position);
+            qcopy(((ChainbladeVars *)state)->anchor, self->position);
             value=math_random_float_range(20.0f,40.0f);
             scale=0.017453294f;
             value*=scale;
             if (math_random_int_below(2)) value=-value;
-            (((ChainbladeVars *)state)->unk_308)=value; qcopy(((ChainbladeVars *)state)->unk_2C0, g_chainblade_start_waypoint);
+            (((ChainbladeVars *)state)->orbit_angle)=value; qcopy(((ChainbladeVars *)state)->waypoint, g_chainblade_start_waypoint);
             chainblade_clear_phase_flag(self); brawler_advance_damage_stage(((char *)((ChainbladeVars *)state)->boss));
             arena_set_current_boss((char *)self->parent,((char *)((ChainbladeVars *)state)->boss));
         }
-        chainblade_step_follow_point(self); *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->unk_2D0;
+        chainblade_step_follow_point(self); *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->anchor;
         chainblade_steer_toward(self,(Quadword *)position,
             fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]),0.0f);
-        if (fast_vec_dist(self->position,((ChainbladeVars *)state)->unk_2C0)<0.5f) SET_MODE(4,1);
+        if (fast_vec_dist(self->position,((ChainbladeVars *)state)->waypoint)<0.5f) SET_MODE(4,1);
         break;
     case 4:
         if (flag_set_first_pending((u8 *)self) && self->next_seq) anim_start_blended(self,0,0,15);
         moby_step_at_own_position(self);
-        if (((ChainbladeVars *)state)->unk_318) SET_MODE(2,1);
+        if (((ChainbladeVars *)state)->was_hit) SET_MODE(2,1);
         break;
     case 6:
         if (flag_set_first_pending((u8 *)self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
@@ -162,16 +162,16 @@ void chainblade_update_us2(Moby *self)
     case 7:
         if (flag_set_first_pending((u8 *)self)) {
             if (self->next_seq!=2) anim_start_blended(self,2,0,10);
-            chainblade_reset_trail(self); self->unk_BC=0;
+            chainblade_reset_trail(self); self->command=0;
         }
         if (self->seq==2 && frame>19.0f && frame<23.0f) {
             chainblade_start_swing_hit(self,0); chainblade_record_trail_sample(self,0);
-        } else if (self->unk_BC==0 && self->seq==2 && frame>23.0f) {
-            chainblade_reset_trail(self); self->unk_BC=1;
+        } else if (self->command==0 && self->seq==2 && frame>23.0f) {
+            chainblade_reset_trail(self); self->command=1;
         } else if (self->seq==2 && frame>32.0f && frame<36.0f) {
             chainblade_start_swing_hit(self,1); chainblade_record_trail_sample(self,1);
-        } else if (self->unk_BC==1 && self->seq==2 && frame>36.0f) {
-            chainblade_reset_trail(self); self->unk_BC=2;
+        } else if (self->command==1 && self->seq==2 && frame>36.0f) {
+            chainblade_reset_trail(self); self->command=2;
         }
         if (self->anim_flags&2) {
             if (chainblade_should_take_off(self) || chainblade_is_helper_ready(self)) SET_MODE(19,1); else SET_MODE(6,1);
@@ -193,7 +193,7 @@ void chainblade_update_us2(Moby *self)
     case 9:
         if (flag_set_first_pending((u8 *)self)) {
             *(int *)&self->anim_speed=0; self->state_time=0;
-            moby_set_anim_type_three(self,0,-1); self->collision=*(int *)((char *)self->pclass+0x10);
+            moby_set_anim_type_three(self,0,-1); self->collision=self->pclass->collision;
         }
         if (self->state_time>60) {
             int story_active = g_chainblade_story_active;
@@ -209,7 +209,7 @@ void chainblade_update_us2(Moby *self)
         break;
     case 10:
         if (self->behavior==2) {
-            *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->unk_2C0;
+            *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->waypoint;
             chainblade_steer_toward(self,(Quadword *)position,yaw,0.0f);
         } else moby_step_at_own_position_factor((u8 *)self,self->rot[2]);
         if (self->anim_flags&2) { SET_MODE((*(short *)(state+0x324)),(*(short *)(state+0x326))); *(int *)&self->anim_speed=0; }
@@ -217,18 +217,18 @@ void chainblade_update_us2(Moby *self)
     case 11:
         if (flag_set_first_pending((u8 *)self)) {
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
-            (((ChainbladeVars *)state)->unk_31C)=0; qcopy(((ChainbladeVars *)state)->unk_2D0, self->position);
+            (((ChainbladeVars *)state)->throw_delay)=0; qcopy(((ChainbladeVars *)state)->anchor, self->position);
             value=math_random_float_range(20.0f,40.0f);
             scale=0.017453294f;
             value*=scale;
             if (math_random_int_below(2)) value=-value;
-            (((ChainbladeVars *)state)->unk_308)=value;
+            (((ChainbladeVars *)state)->orbit_angle)=value;
         }
         chainblade_pick_wander_goal(self); chainblade_step_follow_point(self);
-        *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->unk_2D0;
+        *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->anchor;
         chainblade_steer_toward(self,(Quadword *)position,yaw,0.0f);
         if (!math_random_int_below(400)) chainblade_pick_idle_anim(self,0);
-        if (distance<40.0f && distance>5.0f && FastDecTimer((short *)&((ChainbladeVars *)state)->unk_31C)) {
+        if (distance<40.0f && distance>5.0f && FastDecTimer((short *)&((ChainbladeVars *)state)->throw_delay)) {
             if (math_random_int_below(2)) {
                 SET_MODE(12,2);
                 if (!math_random_int_below(6)) chainblade_pick_idle_anim(self,0);
@@ -241,8 +241,8 @@ void chainblade_update_us2(Moby *self)
         if (chainblade_is_helper_ready(self)) SET_MODE(3,2);
         break;
     case 12:
-        if (flag_set_first_pending((u8 *)self)) (((ChainbladeVars *)state)->unk_328)=0;
-        if (!(((ChainbladeVars *)state)->unk_328)) {
+        if (flag_set_first_pending((u8 *)self)) (((ChainbladeVars *)state)->chain_thrown)=0;
+        if (!(((ChainbladeVars *)state)->chain_thrown)) {
             result=chainblade_move_to_throw_position(self);
             switch (result) {
             case 0: chainblade_end_chain_throw(self); SET_MODE(11,-1); break;
@@ -254,36 +254,36 @@ void chainblade_update_us2(Moby *self)
             *(Quadword *)position=*(Quadword *)self->position;
             chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
         }
-        if (!(((ChainbladeVars *)state)->unk_328) && self->seq==10 && frame>19.0f) {
-            vec_clear_128((Quadword *)((ChainbladeVars *)state)->move.velocity); chainblade_start_chain_throw(self,0); (((ChainbladeVars *)state)->unk_328)=1;
+        if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==10 && frame>19.0f) {
+            vec_clear_128((Quadword *)((ChainbladeVars *)state)->move.velocity); chainblade_start_chain_throw(self,0); (((ChainbladeVars *)state)->chain_thrown)=1;
         }
-        if (((ChainbladeVars *)state)->unk_328) {
+        if (((ChainbladeVars *)state)->chain_thrown) {
             result=chainblade_update_chain_throw(self,0);
             switch (result) {
             case 1: SET_MODE(14,2); break;
-            case 2: chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0; break;
+            case 2: chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; break;
             }
         }
-        if ((((ChainbladeVars *)state)->unk_328)==1 && self->seq==10 && frame>27.0f) SET_MODE(13,2);
+        if ((((ChainbladeVars *)state)->chain_thrown)==1 && self->seq==10 && frame>27.0f) SET_MODE(13,2);
         break;
     case 13:
         if (flag_set_first_pending((u8 *)self) && self->next_seq!=11) anim_start_blended(self,11,0,7);
         *(Quadword *)position=*(Quadword *)self->position;
         chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
-        if ((((ChainbladeVars *)state)->unk_328) && chainblade_update_chain_throw(self,0)==2) {
-            SET_MODE(14,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0;
+        if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,0)==2) {
+            SET_MODE(14,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0;
         }
         break;
     case 14:
         if (flag_set_first_pending((u8 *)self) && self->next_seq!=12) anim_start_blended(self,12,0,7);
-        if ((((ChainbladeVars *)state)->unk_328) && chainblade_update_chain_throw(self,0)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0; }
+        if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,0)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         *(Quadword *)position=*(Quadword *)self->position;
         chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
-        if (!(((ChainbladeVars *)state)->unk_328) && self->seq==12 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
+        if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==12 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
         break;
     case 15:
-        if (flag_set_first_pending((u8 *)self)) (((ChainbladeVars *)state)->unk_328)=0;
-        if (!(((ChainbladeVars *)state)->unk_328)) {
+        if (flag_set_first_pending((u8 *)self)) (((ChainbladeVars *)state)->chain_thrown)=0;
+        if (!(((ChainbladeVars *)state)->chain_thrown)) {
             result=chainblade_move_to_throw_position(self);
             switch (result) {
             case 0: chainblade_end_chain_throw(self); SET_MODE(11,-1); break;
@@ -295,36 +295,36 @@ void chainblade_update_us2(Moby *self)
             *(Quadword *)position=*(Quadword *)self->position;
             chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
         }
-        if (!(((ChainbladeVars *)state)->unk_328) && self->seq==13 && frame>19.0f) {
-            vec_clear_128((Quadword *)((ChainbladeVars *)state)->move.velocity); chainblade_start_chain_throw(self,1); (((ChainbladeVars *)state)->unk_328)=1;
+        if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==13 && frame>19.0f) {
+            vec_clear_128((Quadword *)((ChainbladeVars *)state)->move.velocity); chainblade_start_chain_throw(self,1); (((ChainbladeVars *)state)->chain_thrown)=1;
         }
-        if (((ChainbladeVars *)state)->unk_328) {
+        if (((ChainbladeVars *)state)->chain_thrown) {
             result=chainblade_update_chain_throw(self,1);
             switch (result) {
             case 1: SET_MODE(17,2); break;
-            case 2: chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0; break;
+            case 2: chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; break;
             }
         }
-        if ((((ChainbladeVars *)state)->unk_328)==1 && self->seq==13 && frame>27.0f) SET_MODE(16,2);
+        if ((((ChainbladeVars *)state)->chain_thrown)==1 && self->seq==13 && frame>27.0f) SET_MODE(16,2);
         break;
     case 16:
         if (flag_set_first_pending((u8 *)self) && self->next_seq!=14) anim_start_blended(self,14,0,7);
         *(Quadword *)position=*(Quadword *)self->position;
         chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
-        if ((((ChainbladeVars *)state)->unk_328) && chainblade_update_chain_throw(self,1)==2) { SET_MODE(17,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0; }
+        if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,1)==2) { SET_MODE(17,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         break;
     case 17:
         if (flag_set_first_pending((u8 *)self) && self->next_seq!=15) anim_start_blended(self,15,0,7);
-        if ((((ChainbladeVars *)state)->unk_328) && chainblade_update_chain_throw(self,1)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->unk_328)=0; }
+        if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,1)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         *(Quadword *)position=*(Quadword *)self->position;
         chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
-        if (!(((ChainbladeVars *)state)->unk_328) && self->seq==15 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
+        if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==15 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
         break;
     case 18:
-        *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->unk_2D0;
+        *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->anchor;
         chainblade_steer_toward(self,(Quadword *)position,self->rot[2],0.0f);
         events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
-        if ((events&1)==1) { SET_MODE(20,2); (((ChainbladeVars *)state)->unk_32C)=1; break; }
+        if ((events&1)==1) { SET_MODE(20,2); (((ChainbladeVars *)state)->is_blocked)=1; break; }
         animFlags=events&2;
         goto mode_eleven;
     case 19:
@@ -350,7 +350,7 @@ void chainblade_update_us2(Moby *self)
             chainblade_steer_toward(self,(Quadword *)position,yaw,0.0f);
         }
         if (self->seq==18 && ((((ChainbladeVars *)state)->move.ground_frames)!=0 || self->position[2]<g_chainblade_landing_point[2]+0.2f)) {
-            if (((ChainbladeVars *)state)->unk_32C) { anim_start_blended(self,4,0,3); (((ChainbladeVars *)state)->reaction.phase)=0; SET_MODE(8,3); }
+            if (((ChainbladeVars *)state)->is_blocked) { anim_start_blended(self,4,0,3); (((ChainbladeVars *)state)->reaction.phase)=0; SET_MODE(8,3); }
             else SET_MODE(6,1);
             if (self->seq==18 && frame>8.0f && frame<10.0f) {
                 EFFECT->amount=0.2f; EFFECT->kind=25; EFFECT->detail=0;

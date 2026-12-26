@@ -14,9 +14,9 @@ void lava_gun_draw_shot(Moby *moby)
 
     VU1_addGSregister(0x47, 0x53001);
     DrawPositionRingTrail(moby, 0x7F7F7F7F, 0x4B, 0.05f);
-    if (vars->unk_50 != 0.0f) {
-        lava_gun_draw_glow_sprite(moby, vars->unk_10, 0x7F10307F, 0.25f);
-        lava_gun_draw_glow_sprite(moby, vars->unk_10, 0x3F08183F, 0.5f);
+    if (vars->stream_speed != 0.0f) {
+        lava_gun_draw_glow_sprite(moby, vars->nozzle, 0x7F10307F, 0.25f);
+        lava_gun_draw_glow_sprite(moby, vars->nozzle, 0x3F08183F, 0.5f);
     }
     DrawEffectSlots(moby);
     VU1_addGSregister(0x47, 0x5360B);

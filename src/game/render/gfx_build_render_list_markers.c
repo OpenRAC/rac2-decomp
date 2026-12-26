@@ -25,7 +25,7 @@ void gfx_build_render_list_markers(void)
     *(int *)(oldHead + 0) = 0x20000000;
     *(char **)(g_render_list_head + 4) = g_render_list_tail;
     *(int *)(g_render_list_head + 8) = 0;
-    *(int *)(g_render_list_head + 12) = 0;
+    *(int *)(g_render_list_head + 0xC) = 0;
     func_002F00A8();
     chainSize = func_002F0218(g_vram_cursor);
     gfx_append_vu1_preset_a();
@@ -39,10 +39,10 @@ void gfx_build_render_list_markers(void)
     *(int *)(g_render_list_tail + 0) = 0x20000000;
     *(char **)(g_render_list_tail + 4) = g_render_list_head + 16;
     *(int *)(g_render_list_tail + 8) = 0;
-    *(int *)(g_render_list_tail + 12) = 0;
+    *(int *)(g_render_list_tail + 0xC) = 0;
     g_render_list_tail = g_render_list_tail + 16;
     *(int *)(oldTail + 0) = 0x20000000;
     *(char **)(oldTail + 4) = g_render_list_tail;
     *(int *)(oldTail + 8) = 0;
-    *(int *)(oldTail + 12) = 0;
+    *(int *)(oldTail + 0xC) = 0;
 }

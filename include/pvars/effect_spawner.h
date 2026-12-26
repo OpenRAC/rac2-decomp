@@ -8,11 +8,11 @@
  * Its update: effect_l17_spawner_update.
  */
 typedef struct EffectSpawnerVars {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
-    /* 0x08 */ u32 unk_08;
-    /* 0x0C */ u32 unk_0C;
-    /* 0x10 */ f32 unk_10;
+    /* 0x00 */ u32 red;
+    /* 0x04 */ u32 green;
+    /* 0x08 */ u32 blue;
+    /* 0x0C */ u32 alpha;
+    /* 0x10 */ f32 scale;
     /* 0x14 */ u8 pad_14[0x7C];
 } EffectSpawnerVars;
 

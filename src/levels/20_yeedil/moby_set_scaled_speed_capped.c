@@ -135,13 +135,13 @@ void group_activate_waiting_members(int group, float amount) {
     float amountCopy = amount;
 
     if (groupByte == 0xFF) {
-        goto end;
+        return;
     }
     if (g_group_count < group) {
-        goto end;
+        return;
     }
     if (idList == 0) {
-        goto end;
+        return;
     }
     for (;;) {
         Moby *member = (char *)g_group_l20_member_table + ((*(u16 *)idList & 0x7FFF) << 8);
@@ -151,11 +151,11 @@ void group_activate_waiting_members(int group, float amount) {
         }
         if (member->state == 1) {
             u16 flags = member->flags;
-            char *parentRec = member->pclass;
+            MobyClass *parentRec = member->pclass;
 
             flags = (u16)((flags & 0xFFBE) | 0x1000);
             member->flags = flags;
-            member->collision = *(int *)(parentRec + 0x10);
+            member->collision = parentRec->collision;
             func_0032F5B0(member, 2, -1);
             if (0.0f < amountCopy) {
                 char *memberVars = member->pvars;
@@ -164,12 +164,7 @@ void group_activate_waiting_members(int group, float amount) {
             }
         }
         idList += 2;
-        if ((group & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count < group) {
-            goto end;
-        }
+        if ((group & 0xFF) == 0xFF || g_group_count < group) goto end;
         if (idList == 0) {
             return;
         }
@@ -232,7 +227,7 @@ void electric_orb_update(Moby *moby) {
         alphaPart = mixedColour & 0xFF000000;
         state->alpha_bits = alphaPart;
         state->rgb = rgbPart;
-        *(f32 *)&state->unk_14 = IntToFloat(alphaPart >> 24) * 0.00390625f;
+        *(f32 *)&state->intensity = IntToFloat(alphaPart >> 24) * 0.00390625f;
         gfx_add_draw_callback_first(electric_orb_draw, moby);
     }
 }
@@ -278,8 +273,8 @@ void collectable_update(Moby *moby) {
     if (state->cuboid_index != -1 && IsPointInCuboid(&hero->motion, state->cuboid_index) == 0) {
         return;
     }
-    if (state->unk_24 != -1) {
-        moby->unk_BC = *(u8 *)&state->unk_24;
+    if (state->linked_group != -1) {
+        moby->command = *(u8 *)&state->linked_group;
     }
     nextState = state->next_state;
     if (nextState == 0xFF) {

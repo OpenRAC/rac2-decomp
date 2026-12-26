@@ -19,7 +19,7 @@ typedef struct HelpVoiceVars {
     /* 0x24 */ s32 cuboid_index_24;
     /* 0x28 */ s32 area_28;
     /* 0x2C */ s32 exclude;
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 grapple_count;
     /* 0x34 */ u8 pad_34[0xC];
     /* 0x40 */ s32 area_40;
     /* 0x44 */ u8 pad_44[0x8];
@@ -31,11 +31,11 @@ typedef struct HelpVoiceVars {
     /* 0x64 */ s32 cuboid_index_64;
     /* 0x68 */ u8 pad_68[0x4];
     /* 0x6C */ s32 cuboid_index_6C;
-    /* 0x70 */ s32 unk_70;
+    /* 0x70 */ s32 reset_cuboid;
     /* 0x74 */ s32 unk_74;
     /* 0x78 */ s32 cuboid_index_78;
     /* 0x7C */ s32 cuboid_index_7C;
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 condition_list;
     /* 0x84 */ u8 pad_84[0xC];
 } HelpVoiceVars;
 

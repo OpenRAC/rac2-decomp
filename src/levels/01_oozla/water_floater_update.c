@@ -39,7 +39,7 @@ void water_floater_update(Moby *moby)
         if (level_get_water_height() > 0.0f) {
             vars->tilt_phase = math_random_angle();
             vars->turn_phase = math_random_angle();
-            vars->unk_28 = 0.02f;
+            vars->height_offset = 0.02f;
             qcopy(vars, moby->position);
             moby_set_state(moby, 1, -1);
         }
@@ -52,9 +52,9 @@ void water_floater_update(Moby *moby)
         moby_scale_owner_words_by_angles(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
                       g_water_floater_angle_a * 0.00029088825f,
                       g_water_floater_angle_b * 0.00029088825f);
-        math_step_damped_spring(moby->position, (float *)((u8 *)vars + 0x10), vars->unk_00,
+        math_step_damped_spring(moby->position, (float *)(vars->velocity), vars->goal_x,
                           g_water_floater_speed * 0.00027777778f, g_water_floater_limit, 3.0f);
-        math_step_damped_spring(&moby->position[1], (float *)((u8 *)vars + 0x14), vars->unk_04,
+        math_step_damped_spring(&moby->position[1], (float *)(&vars->velocity[1]), vars->goal_y,
                           g_water_floater_speed * 0.00027777778f, g_water_floater_limit, 3.0f);
         hero_distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (hero_distance < g_water_floater_push_radius &&
@@ -64,7 +64,7 @@ void water_floater_update(Moby *moby)
             vec_scale_to_length(push_vec, push_vec, (g_water_floater_push_radius - hero_distance) * 0.08f);
             FastVecAdd(moby->position, moby->position, push_vec);
         }
-        delta = water_height + vars->unk_28 - moby->position[2];
+        delta = water_height + vars->height_offset - moby->position[2];
         if (delta > 0.050000004f)
             delta = 0.050000004f;
         else if (delta < -0.050000004f)

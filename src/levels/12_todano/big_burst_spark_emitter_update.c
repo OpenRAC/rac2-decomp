@@ -30,26 +30,26 @@ void big_burst_spark_emitter_update(Moby *self) {
         *(s16 *)((u8 *)self + 0x7c) = 0;
         vec_local_offset_to_world(self, vec, D_L12_001B1FF0_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
         SpawnExplosion(vec, 0, 25, 20, 20, 20, 45, 0, 1, 1, 1, 0, self->scale*7.0f, 20.0f);
-        st->unk_00 = 20;
+        st->delay = 20;
         moby_set_state(self, 1, -1);
         break;
     case 1:
         if (fast_dec_word_timer(st)) {
             vec_local_offset_to_world(self, vec, D_L12_001B1FF0_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
             SpawnExplosion(vec, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, self->scale*3.5f, 20.0f);
-            st->unk_04 = 120;
+            st->burst_delay = 120;
             moby_set_state(self, 2, -1);
         }
         break;
     case 2:
-        if (fast_dec_word_timer((s32 *)&st->unk_04) || st->unk_04 >= 91) {
+        if (fast_dec_word_timer((s32 *)&st->burst_delay) || st->burst_delay >= 91) {
             *(VecQuad *)vec = 0;
             vec[1] = -0.0166666675f;
             vec[2] = 0.0500000045f;
             matrix_mul_vec3(vec, vec, self->rot_rows);
             part_l00_spawn_spark_burst(self, &D_L12_001B1FF0_gp, vec, 0.0f, 0.0333333351f, math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
             part_l00_spawn_spark_burst(self, &D_L12_001B1FF0_gp, vec, 0.0f, 0.0333333351f, math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
-            st->unk_04 = math_random_int_range(45, 90);
+            st->burst_delay = math_random_int_range(45, 90);
         }
         break;
     }

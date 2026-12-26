@@ -64,7 +64,7 @@ void homing_l04_shot_update(Moby *moby)
     probe.flags = 0x30000;
     probe.damage = 13;
     probe.has_push = 1;
-    *(VecQuad *)probe.push.f = *(VecQuad *)vars->unk_00;
+    *(VecQuad *)probe.push.f = *(VecQuad *)vars->velocity;
     vec_set_length_xy(&probe, &probe, 1);
     probe.push.f[2] = 1;
     probe.push.f[3] = HIT_PUSH_MARK;
@@ -105,8 +105,8 @@ void homing_l04_shot_update(Moby *moby)
     FastVecSub(delta, prev_pos, moby->position);
     vec_scale_to_length((char *)delta, (char *)delta, scale);
     qcopy(spark_dir, moby->position);
-    { unsigned char *head = (void *)vars->target;
-      if (head) qcopy(head + 0x10, spark_dir); }
+    { Moby *head = (void *)vars->target;
+      if (head) qcopy(head->position, spark_dir); }
     for (trail_index = 0; trail_index < 16; trail_index++) {
         particle = ((unsigned char **)((u8 *)vars + 0x20))[trail_index];
         if (particle) {

@@ -75,9 +75,9 @@ void ship_update_attached_parts_pal(Moby *moby)
    vars->attachment=attachment;
   }
  } else if((attachment->flags^1)&1) {
-  if(vars->unk_16C8!=0.0f) {
-   ApproachValue(&vars->unk_16C4,vars->unk_16C8,0.040000003f);
-   if(vars->unk_16C4>=vars->unk_16C8) {
+  if(vars->tilt_goal!=0.0f) {
+   ApproachValue(&vars->tilt,vars->tilt_goal,0.040000003f);
+   if(vars->tilt>=vars->tilt_goal) {
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
      sound_slot=VOICE_ROW(sound_id);
@@ -90,7 +90,7 @@ void ship_update_attached_parts_pal(Moby *moby)
   }
   side_index=moby->oclass!=0x11d9;
   qcopy(attachment->position,&g_ship_attach_offsets_right[side_index]);
-  attachment->position[2]+=vars->unk_16C4;
+  attachment->position[2]+=vars->tilt;
   transform_vector(attachment->position,attachment->position,matrix);
   *(VecQuad *)old_position=0;
   old_position[2]=1.5707964f;

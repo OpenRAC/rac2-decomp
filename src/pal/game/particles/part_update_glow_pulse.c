@@ -17,7 +17,7 @@ void part_update_glow_pulse_pal(char *p)
         q[1] = q[1] + q[3] * 0.008400001f;
     else {
         q[1] = q[1] + q[3] * 0.0016800001f;
-        *(float *)(p + 12) = *(float *)(p + 12) + 6552.0005f;
+        *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
     }
 
     if (q[1] <= 0.0244f || Fc10c1216_FUN_00282978(p + 10) != 0) {
@@ -29,7 +29,7 @@ void part_update_glow_pulse_pal(char *p)
         q[3] = -q[3];
         q[1] = q[1] + q[3] * 0.008400001f;
     }
-    *(float *)(p + 12) = *(float *)(p + 12) + 6552.0005f;
+    *(float *)(p + 0xC) = *(float *)(p + 0xC) + 6552.0005f;
     *(int *)(p + 4) = (*(int *)(p + 4) & 0xffffff) | (Fc10c1216_FUN_00283CF0(q[1] * 255.0f) << 24);
     q[2] = q[2] + 0.0024f;
     if (q[2] > 1.0f)

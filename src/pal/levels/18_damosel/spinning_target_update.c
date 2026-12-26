@@ -44,12 +44,12 @@ void spinning_target_update_pal(Moby *obj) {
         }
         hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               state->unk_64 * 0.0003490659f);
+                                               state->spin_speed * 0.0003490659f);
         damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
         if (damage > 0.0f) {
-            state->unk_57 = 0xFF;
-            state->unk_58 = 0x40;
-            state->unk_59 = 0;
+            state->fade.color[0] = 0xFF;
+            state->fade.color[1] = 0x40;
+            state->fade.color[2] = 0;
             gfx_start_color_fade_pal(obj, hit_flash);
             state->info.health = state->info.health - damage;
         }

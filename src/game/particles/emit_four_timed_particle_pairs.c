@@ -25,14 +25,14 @@ extern unsigned char *g_particle_texture_table[];
    pointer, changes the bytes. */
 static __inline__ float *PairAngle(NanotechBallVars *vars, int offset)
 {
-    float *angles = (f32 *)((u8 *)vars + 0x60);
+    float *angles = (f32 *)(vars->angles);
 
     return (float *)((char *)angles + offset);
 }
 
 static __inline__ short *PairTimer(NanotechBallVars *vars, int offset)
 {
-    short *timers = (s16 *)((u8 *)vars + 0x58);
+    short *timers = (s16 *)(vars->timers);
 
     return (short *)((char *)timers + offset);
 }
@@ -49,7 +49,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
     int count;
     int active = 0;
     NanotechBallVars *vars = moby->pvars;
-    short *timer = (s16 *)((u8 *)vars + 0x58);
+    short *timer = (s16 *)(vars->timers);
     int float_offset = 0;
     int timer_offset = 0;
     float base_z;

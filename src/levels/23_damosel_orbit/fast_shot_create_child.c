@@ -36,7 +36,7 @@ u8 *fast_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, 
         obj->update_dist = 0xFF;
         obj->draw_dist = 0xFF;
         obj->in_view = 1;
-        obj->unk_BC = hit_state;
+        obj->command = hit_state;
         obj->state = 0;
         obj->light = (s64)parent->light;
         qcopy(obj->position, position);
@@ -44,7 +44,7 @@ u8 *fast_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, 
         qcopy(payload, direction);
         payload->parent = parent;
         payload->radius = radius;
-        payload->unk_20 = 0.15f;
+        payload->size = 0.15f;
         obj->flags |= 0x208;
         obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
@@ -55,7 +55,7 @@ u8 *fast_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, 
         obj->alpha = 0x80;
         obj->scale = g_fast_shot_child_param;
         obj->flags |= MOBY_OWN_MATRIX;
-        payload->unk_24 = 0;
+        payload->frames = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
         trail = g_fast_shot_trail_id;
         payload->counter = 0;

@@ -14,16 +14,16 @@ void smasher_robot_pick_wander_point(Moby *object, VecQuad *point)
 {
     SmasherRobotVars *state = object->pvars;
     float dx, dy;
-    if (state->unk_4D2 != 0) {
+    if (state->can_turn != 0) {
         float angle, scale;
         dx = object->position[0] - *(float *)point;
         dy = object->position[1] - *(float *)((char *)point + 4);
         angle = fast_arc_tan(dx, dy) + math_random_float_range(-0.78539825f, 0.78539825f);
         scale = 15.0f;
-        qcopy(state->unk_470, point);
-        state->unk_470[0] += FastCos(angle) * scale;
-        state->unk_470[1] += FastSin(angle) * scale;
-        state->unk_470[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
+        qcopy(state->goal, point);
+        state->goal[0] += FastCos(angle) * scale;
+        state->goal[1] += FastSin(angle) * scale;
+        state->goal[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
     } else {
         float angle, k;
         dx = object->position[0] - *(float *)point;
@@ -32,9 +32,9 @@ void smasher_robot_pick_wander_point(Moby *object, VecQuad *point)
         angle += math_random_float_range(-0.78539825f, 0.78539825f);
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
-        qcopy(state->unk_470, point);
-        state->unk_470[0] = state->unk_470[0] + k * FastCos(angle);
+        qcopy(state->goal, point);
+        state->goal[0] = state->goal[0] + k * FastCos(angle);
         k *= FastSin(angle);
-        state->unk_470[1] += k;
+        state->goal[1] += k;
     }
 }

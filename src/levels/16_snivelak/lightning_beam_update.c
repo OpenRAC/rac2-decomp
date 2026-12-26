@@ -26,17 +26,17 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
    then marks the slot index empty. Does nothing when there is no owner. */
 static __inline__ void clear_link(SnivelakLightningBeamVars *pvars)
 {
-    int owner = *((int *)pvars->unk_668);
+    int owner = *((int *)pvars->voice_owner);
     int voice;
     VoicePoolRow *voice_record;
     if (owner != 0) {
-        voice = *((int *)pvars->unk_664);
+        voice = *((int *)pvars->sound);
         if (voice != -1) {
             voice_record = VOICE_ROW(voice);
             if ((int)voice_record->voice.moby == owner && voice_record->voice.state)
                 snd_stop_voice(voice);
         }
-        *(s32 *)pvars->unk_664 = -1;
+        *(s32 *)pvars->sound = -1;
     }
 }
 
@@ -50,15 +50,15 @@ void lightning_l16_beam_update(Moby *moby)
     VoicePoolRow *voice_record;
     if (moby->state != 0) {
         if (moby->state == 1) {
-            target = g_moby_instance_table + pvars->unk_628 * 256;
-            if (target == 0 || *(unsigned char *)(target + 32) == 254 || *(unsigned char *)(target + 32) == 253) {
+            target = g_moby_instance_table + pvars->linked_moby * 256;
+            if (target == 0 || *(unsigned char *)(target + 0x20) == 254 || *(unsigned char *)(target + 0x20) == 253) {
                 if (IsPointInCuboid((&g_hero.motion), pvars->cuboid_index)) {
                     clear_link(pvars);
                     moby->state = 2;
                     goto active;
                 }
             }
-        } else if (moby_count_group_not_in_state(pvars->unk_62C, -1)) {
+        } else if (moby_count_group_not_in_state(pvars->watched_group, -1)) {
             goto active;
         }
         clear_link(pvars);
@@ -70,12 +70,12 @@ active:
     switch (moby->state) {
     case 0:
         start_vendor_beam_pulse(moby);
-        pvars->timer = pvars->unk_00C;
+        pvars->timer = pvars->off_frames;
         moby->state = 1;
         pvars->unk_624 = 2.5f;
         pvars->unk_008 = 1;
         pvars->unk_00A = 1;
-        *(s32 *)pvars->unk_664 = -1;
+        *(s32 *)pvars->sound = -1;
         break;
     case 1:
         break;
@@ -86,26 +86,26 @@ active:
         }
         break;
     case 3:
-        if (*((int *)pvars->unk_668) == 0 ||
-            (voice = *((int *)pvars->unk_664), voice_record = VOICE_ROW(voice),
-             (int)voice_record->voice.moby != *((int *)pvars->unk_668)) ||
+        if (*((int *)pvars->voice_owner) == 0 ||
+            (voice = *((int *)pvars->sound), voice_record = VOICE_ROW(voice),
+             (int)voice_record->voice.moby != *((int *)pvars->voice_owner)) ||
             voice_record->voice.state == VOICE_FREE) {
-            *(s32 *)pvars->unk_664 = snd_play_from_class_bank(0, 4, moby, 4347);
-            *(s32 *)pvars->unk_668 = moby;
+            *(s32 *)pvars->sound = snd_play_from_class_bank(0, 4, moby, 4347);
+            *(s32 *)pvars->voice_owner = moby;
         }
         if (FastDecTimer(&pvars->timer)) {
-            if (pvars->unk_006)
+            if (pvars->starts_on)
                 moby->state = 2;
             pvars->timer = 0;
-        } else if (pvars->unk_012 == 0) {
+        } else if (pvars->on_frames == 0) {
             start_vendor_beam_pulse(moby);
         }
         break;
     }
-    if (pvars->unk_012) {
+    if (pvars->on_frames) {
         if (g_beam_done_flag == 0)
             streak_effect_update(moby);
-        if (g_beam_age_limit < pvars->unk_012 && g_beam_blocked_flag == 0)
+        if (g_beam_age_limit < pvars->on_frames && g_beam_blocked_flag == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, moby);
     }
 }

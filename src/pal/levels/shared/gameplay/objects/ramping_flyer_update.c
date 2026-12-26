@@ -33,7 +33,7 @@ void ramping_flyer_update_pal(u8 *moby) {
     f32 x, y, z, angle, scale, control_speed;
 
     obj->scale = *(f32 *)(class_data + 0x24)
-        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->unk_18);
+        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->ramp);
     slot = (u8 *)vars->target;
     if (slot == 0 || slot->state == 0xFE || slot->state == 0xFD) {
         DeleteMoby(obj);
@@ -52,10 +52,10 @@ void ramping_flyer_update_pal(u8 *moby) {
     buf = (u8 *)(offset + 4);
     FastVecAdd(buf, (u8 *)offset, g_camera_l22_position);
     qcopy(dst, buf);
-    obj->rot[2] = fast_arc_tan(vars->unk_00 - obj->position[0],
-                                         vars->unk_04 - obj->position[1]);
+    obj->rot[2] = fast_arc_tan(vars->goal_x - obj->position[0],
+                                         vars->goal_y - obj->position[1]);
     dist = vec_distance_xy(dst, vars);
-    angle = -fast_arc_tan(dist, vars->unk_08 - obj->position[2]);
+    angle = -fast_arc_tan(dist, vars->goal_z - obj->position[2]);
     scale = g_flyer_scale;
     obj->rot[1] = angle;
     obj->rot[0] = FastAddRotations(obj->rot[0], scale * 0.0003490659f);

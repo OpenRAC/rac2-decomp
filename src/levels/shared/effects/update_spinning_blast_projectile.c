@@ -38,30 +38,30 @@ void UpdateSpinningBlastProjectile(Moby *object)
 {
     ProjectileWorkspace local;
     SpinningBlastProjectileVars *state = object->pvars;
-    if (!object->unk_BC) {
-        (state->unk_24)++;
-        if (state->unk_24 > 240 && !object->unk_BC) {
-            coll_sweep_from_object(object, 0.6f, object->position, 0x10003, state->unk_14, 0.0f, 0, 1, 0);
+    if (!object->command) {
+        (state->frames)++;
+        if (state->frames > 240 && !object->command) {
+            coll_sweep_from_object(object, 0.6f, object->position, 0x10003, state->damage, 0.0f, 0, 1, 0);
             func_L12_0031E1D0(object, 1, -1);
         }
         switch (object->state) {
         case 0:
             FastVecAdd(&local.next, object->position, state);
-            make_hit_descriptor((char *)&local.move, (int)object, 3, state->unk_14, (Quad16 *)state);
+            make_hit_descriptor((char *)&local.move, (int)object, 3, state->damage, (Quad16 *)state);
             local.move.id = (u16)object->oclass;
             if (CollLine(object->position, &local.next, 0, object, &local.move) != 0 || coll_test_point(object->position, 0, object, 0.3f) != 0) {
                 if (*(char **)g_hit_l12_result != 0) {
-                    if (*(char **)g_hit_l12_result != state->unk_10) {
+                    if (*(char **)g_hit_l12_result != state->owner) {
                         qcopy(&local.direction, state);
                         FastVecScale(&local.direction, &local.direction, 1.5f);
                         ((float *)&local.direction)[2] = 1.0f;
                         ((float *)&local.direction)[3] = HIT_PUSH_MARK;
-                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
+                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->damage, &local.direction);
                         local.area.kind = 1;
                         local.area.id = (u16)object->oclass;
                         local.area.enabled = 0;
                         coll_process_hit(object->position, 0, object, &local.area, 0.6f);
-                        if (!object->unk_BC)
+                        if (!object->command)
                             func_L12_0031E1D0(object, 1, -1);
                         return;
                     }
@@ -70,17 +70,17 @@ void UpdateSpinningBlastProjectile(Moby *object)
                     FastVecScale(&local.direction, &local.direction, 3.0f);
                     ((float *)&local.direction)[2] = 1.0f;
                     ((float *)&local.direction)[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
+                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->damage, &local.direction);
                     local.area.kind = 1;
                     local.area.id = (u16)object->oclass;
                     local.area.enabled = 0;
                     coll_process_hit(object->position, 0, object, &local.area, 0.6f);
-                    if (!object->unk_BC)
+                    if (!object->command)
                         func_L12_0031E1D0(object, 1, -1);
                     return;
                 }
             }
-            if (!object->unk_BC)
+            if (!object->command)
                 qcopy(object->position, &local.next);
             FastVecScale(&local.direction, state, -0.5f);
             vec_clear_128(&local.area);

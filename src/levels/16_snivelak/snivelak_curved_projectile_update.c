@@ -38,8 +38,8 @@ void snivelak_curved_projectile_update(Moby *self) {
         qcopy(self->position, vars);
         i = 0;
         current = vars;
-        next = (char *)vars + 16;
-        weight = (f32 *)((char *)vars + 0x40);
+        next = vars->next_point;
+        weight = (f32 *)(&vars->weight);
         rate = (f32 *)((char *)vars + 0x50);
         w = weight;
         for (; i < 3; current += 16, weight++, next += 16, rate++, w++, i++) {
@@ -56,7 +56,7 @@ void snivelak_curved_projectile_update(Moby *self) {
         if (moby_get_hit(self, 0x10000, 0)) {
             SpawnExplosion(self->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 1.0f, 20.0f);
             DeleteMoby(self);
-        } else if (vars->unk_48 >= 1.0f || (vars->unk_44 >= 0.5f && coll_test_point(self->position, 0, self, 0.5f)))
+        } else if (vars->target_progress >= 1.0f || (vars->progress >= 0.5f && coll_test_point(self->position, 0, self, 0.5f)))
             moby_set_state(self, 1, -1);
         break;
     case 1:

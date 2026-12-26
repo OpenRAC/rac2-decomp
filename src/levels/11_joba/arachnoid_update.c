@@ -177,7 +177,7 @@ void joba_enemy_reset(Moby *moby) {
 /* Clears one pair of the enemy's counters and sets the other pair to 1. */
 void joba_enemy_set_counters_one(Moby *moby) {
     s32 i = 1;
-    u16 *counters = (u16 *)&((ArachnoidVars *)moby->pvars)->unk_278;
+    u16 *counters = (u16 *)&((ArachnoidVars *)moby->pvars)->hits_left;
     do {
         counters[-2] = 0;
         counters[0] = 1;
@@ -192,7 +192,7 @@ void joba_enemy_set_counters_two(u8 *moby_arg) {
     s32 i = 1;
     Moby *moby = moby_arg;
     ArachnoidVars *vars = moby->pvars;
-    u16 *counters = (u16 *)&vars->unk_278;
+    u16 *counters = (u16 *)&vars->hits_left;
     do {
         counters[-2] = 0;
         counters[0] = 2;
@@ -209,7 +209,7 @@ void joba_enemy_clear_counters(u8 *moby_arg) {
     s32 i = 1;
     Moby *moby = moby_arg;
     ArachnoidVars *vars = moby->pvars;
-    u16 *counters = (u16 *)&vars->unk_278;
+    u16 *counters = (u16 *)&vars->hits_left;
     s32 sound_index;
     do {
         counters[-2] = 0;
@@ -263,7 +263,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     f32 front_offset[4], side_offset[4];
     Moby *moby = moby_arg;
     SwingingLinkedVars *vars = moby->pvars;
-    u8 *linked = g_moby_l11_table[0] + vars->unk_00 * 256;
+    u8 *linked = g_moby_l11_table[0] + vars->linked_moby * 256;
     u8 *pos;
 
     switch (moby->state) {
@@ -281,44 +281,44 @@ void swinging_linked_moby_update(u8 *moby_arg) {
         }
         break;
     case 2:
-        math_step_value_toward_target(moby->rot, &vars->unk_04, -1.5707964897155762f, 0.0005332950968295336f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0005332950968295336f,
                       174.53294372558594f, 290.8882751464844f);
         if (moby->rot[0] <= -1.5707964897155762f) {
-            vars->unk_04 = 0;
+            vars->velocity = 0;
             moby_set_state(moby, 3, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 3:
-        math_step_value_toward_target(moby->rot, &vars->unk_04, -1.3089970350265503f, 0.01745329424738884f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -1.3089970350265503f, 0.01745329424738884f,
                       0.0004363323678262532f, 0.872664749622345f);
         if (moby->rot[0] >= -1.3089970350265503f) {
-            vars->unk_04 = 0;
+            vars->velocity = 0;
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(moby->rot, &vars->unk_04, -1.5707964897155762f, 0.0004363323678262532f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0004363323678262532f,
                       0.174532949924469f, 2.9088826179504395f);
         if (moby->rot[0] <= -1.5707964897155762f) {
-            vars->unk_04 = 0;
+            vars->velocity = 0;
             moby_set_state(moby, 5, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 5:
-        math_step_value_toward_target(moby->rot, &vars->unk_04, -1.483530044555664f, 0.01745329424738884f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -1.483530044555664f, 0.01745329424738884f,
                       0.0004363323678262532f, 0.872664749622345f);
         if (moby->rot[0] >= -1.483530044555664f) {
-            vars->unk_04 = 0;
+            vars->velocity = 0;
             moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(moby->rot, &vars->unk_04, -1.5707964897155762f, 0.0004363323678262532f,
+        math_step_value_toward_target(moby->rot, &vars->velocity, -1.5707964897155762f, 0.0004363323678262532f,
                       0.174532949924469f, 2.9088826179504395f);
         if (moby->rot[0] <= -1.5707964897155762f) {
-            vars->unk_04 = 0;
+            vars->velocity = 0;
             moby_set_state(moby, 7, -1);
             PlayMobySound(1, 0, moby);
         }

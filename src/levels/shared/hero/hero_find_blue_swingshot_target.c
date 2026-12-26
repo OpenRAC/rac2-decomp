@@ -21,7 +21,7 @@ extern int CollLine(void *, void *, int, void *, int);
 int hero_find_blue_swingshot_target(void)
 {
     Moby *node;
-    unsigned char *best;
+    Moby *best;
     float score, closest;
     float first[4], second[4];
     int blocked;
@@ -56,7 +56,7 @@ int hero_find_blue_swingshot_target(void)
         g_hero.pull_target = best;
         qcopy(first, (&g_hero.motion));
         first[2] += 0.5f;
-        qcopy(second, best + 0x10);
+        qcopy(second, best->position);
         if (!CollLine(first, second, 2, 0, 0)) g_hero.pull_target_in_sight = 1;
     }
     return g_hero.pull_target_in_sight;

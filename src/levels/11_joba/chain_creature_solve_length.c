@@ -39,14 +39,14 @@ void chain_creature_solve_length(Moby *object)
     float distance;
     int pass, forward = 1, i;
     int npass, nforward;
-    qcopy(state->unk_100, object->position);
+    qcopy(state->points, object->position);
     pass = 0;
     do {
         if (forward) {
             nforward = forward ^ 1;
             npass = pass + 1;
-            current = (float *)state->unk_100;
-            previous = (float *)((u8 *)state + 0x1D0);
+            current = (float *)state->points;
+            previous = (float *)(state->segments[1]);
             for (i = 0; i < 12; i++) {
                 float length;
                 if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
@@ -57,7 +57,7 @@ void chain_creature_solve_length(Moby *object)
                 FastVecSub(delta, next, current);
                 previous += 4;
                 distance = FastVecLength(delta);
-                length = ((float *)((u8 *)state + 0x2F0))[i];
+                length = ((float *)(state->lengths))[i];
                 FastVecScale(delta, delta, length / (distance + length) - 0.5f);
                 FastVecSub(current, current, delta);
                 FastVecAdd(next, next, delta);
@@ -66,8 +66,8 @@ void chain_creature_solve_length(Moby *object)
         } else {
             npass = pass + 1;
             nforward = 1;
-            current = (float *)((u8 *)state + 0x1C0);
-            previous = (float *)((u8 *)state + 0x290);
+            current = (float *)(state->segments);
+            previous = (float *)(state->segments[13]);
             for (i = 11; i >= 0; i--) {
                 float length;
                 if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
@@ -78,7 +78,7 @@ void chain_creature_solve_length(Moby *object)
                 FastVecSub(delta, next, current);
                 previous -= 4;
                 distance = FastVecLength(delta);
-                length = ((float *)((u8 *)state + 0x2F0))[i];
+                length = ((float *)(state->lengths))[i];
                 FastVecScale(delta, delta, length / (distance + length) - 0.5f);
                 FastVecSub(current, current, delta);
                 FastVecAdd(next, next, delta);
@@ -86,7 +86,7 @@ void chain_creature_solve_length(Moby *object)
             }
         }
         forward = nforward;
-        qcopy(state->unk_100, object->position);
+        qcopy(state->points, object->position);
         pass = npass;
     } while (pass < 4);
 }

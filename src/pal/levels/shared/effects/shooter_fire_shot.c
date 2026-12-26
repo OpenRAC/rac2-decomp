@@ -48,7 +48,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     }
     moby_transform_joint_to_world(moby, side + 2, pos);
     mask = 1;
-    if (!moby->unk_BC)
+    if (!moby->command)
         mask = 0x10000;
     if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)vars->info.damage, g_shot_hit_height)) {
         hit.source = moby;
@@ -66,7 +66,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     } else {
         speed *= 0.020000001f;
         vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
-        if (!moby->unk_BC) {
+        if (!moby->command) {
             float t = vec_distance_xy(pos, vars->aim.position) / speed;
             hit.push.f[2] = (vars->aim.position[2] - pos[2]) / t;
         }

@@ -9,8 +9,8 @@
  */
 typedef struct HoverbikeBombVars {
     /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x08 */ f32 velocity_z;
+    /* 0x0C */ f32 gravity;
 } HoverbikeBombVars;
 
 #endif /* PVARS_HOVERBIKE_BOMB_H */

@@ -81,12 +81,12 @@ int group_enemy_init_update_pal(Moby *self)
             self->collision=0; data->info.aim_height=2.5f;
             data->hit_box=CreateMoby(0xAB7);
             if(!(char *)data->hit_box) return 1;
-            *(unsigned char *)((char *)data->hit_box + 0x30)=self->update_dist;
-            *(unsigned short *)((char *)data->hit_box + 0x32)=(unsigned short)self->draw_dist;
-            *(unsigned char *)((char *)data->hit_box + 0x31)=1;
-            *(long long *)((char *)data->hit_box+0x38)=(long long)self->light;
-            *(unsigned short *)((char *)data->hit_box + 0x34)|=0x41;
-            qcopy_nc((char *)data->hit_box+0x10,self->position);
+            data->hit_box->update_dist=self->update_dist;
+            data->hit_box->draw_dist=(unsigned short)self->draw_dist;
+            data->hit_box->in_view=1;
+            data->hit_box->light=(long long)self->light;
+            data->hit_box->flags|=0x41;
+            qcopy_nc(data->hit_box->position,self->position);
             func_002A0F48((char *)data->hit_box);
         }
         if(data->drop_point!=-1) {
@@ -117,7 +117,7 @@ int group_enemy_init_update_pal(Moby *self)
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; goto done1; }
                 }
-                if ((short)*list++<0) goto done1;
+                if ((short)*list++<0) break;
             }
             done1:;
         }
@@ -136,7 +136,7 @@ int group_enemy_init_update_pal(Moby *self)
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; goto done2; }
                 }
-                if ((short)*list++<0) goto done2;
+                if ((short)*list++<0) break;
             }
             done2:;
         }

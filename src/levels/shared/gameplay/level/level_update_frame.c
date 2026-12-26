@@ -61,7 +61,7 @@ void level_update_frame(void) {
     AdvanceHeroAnimation();
     ref_L03_002AD540_01();
     ref_L03_002AD540_02();
-    ref_L03_002AD540_03(&resident->motion, resident->motion.rot, resident->unk_550);
+    ref_L03_002AD540_03(&resident->motion, resident->motion.rot, resident->ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
     if (g_hero_l03_mode == 2 || g_hero_l03_mode == 6) {

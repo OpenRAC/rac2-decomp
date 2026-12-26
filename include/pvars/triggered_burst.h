@@ -8,9 +8,9 @@
  * Its update: triggered_l20_burst_update.
  */
 typedef struct TriggeredBurstVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u32 unk_08;
+    /* 0x00 */ s32 is_loop;
+    /* 0x04 */ s32 start_delay;
+    /* 0x08 */ u32 burst_delay;
     /* 0x0C */ u8 pad_0C[0x4];
 } TriggeredBurstVars;
 

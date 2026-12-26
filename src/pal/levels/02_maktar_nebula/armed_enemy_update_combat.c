@@ -81,9 +81,9 @@ void armed_enemy_update_combat_pal(Moby *self) {
         if (flag_set_second_pending((u8 *)self)) {
             owner = self->parent; point = arena_get_camera_point(owner);
             if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8);
-            self->unk_BC = 0; armed_enemy_pick_point_near_target(self, (float *)point); self->state_time = 10000;
+            self->command = 0; armed_enemy_pick_point_near_target(self, (float *)point); self->state_time = 10000;
         }
-        if ((u8)(s8)self->unk_BC == 1 && self->state_time > 250) {
+        if ((u8)(s8)self->command == 1 && self->state_time > 250) {
             switch (math_random_int_below(2)) {
             case 0: if ((u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 8); break;
             case 1: if (self->next_seq) anim_start_blended_pal(self, 0, 0, 8); break;
@@ -91,9 +91,9 @@ void armed_enemy_update_combat_pal(Moby *self) {
             self->state_time = math_random_int_below(83);
         }
         if (state->unk_2F6) moby_start_anim_fast_pal(self);
-        point = state->unk_2D0;
-        if (!self->unk_BC) {
-            if (vec_distance_xy(self->position, point) < 0.5f) { self->unk_BC = 1; break; }
+        point = state->goal;
+        if (!self->command) {
+            if (vec_distance_xy(self->position, point) < 0.5f) { self->command = 1; break; }
         }
         moby_step_controller_pal(self, point, heading);
         break;
@@ -104,7 +104,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
         if (!AimAtGroupEntityInConeL02_pal(self)) {
             switch ((u8)(s8)self->seq) {
             case 2: moby_l01_turn_toward_target_pal(self, (char *)&target); break;
-            case 3: moby_turn_toward_target_and_step_pal(self, target.f, state->unk_2E8); break;
+            case 3: moby_turn_toward_target_and_step_pal(self, target.f, state->turn_direction); break;
             }
         }
         break;
@@ -122,11 +122,11 @@ void armed_enemy_update_combat_pal(Moby *self) {
     case 7:
         flags = moby_dispatch_action_by_kind(self, &state->reaction.fade.timer);
         if (state->info.health <= 1 && (void *)state->child) {
-            scratch.q = *(VecQuad *)(((char *)(void *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.q);
+            scratch.q = *(VecQuad *)state->child->position; armed_enemy_release_held_object_pal(self, &scratch.q);
         }
-        if (state->info.health <= 0 && !state->unk_291) {
-            FastMemSet((char *)state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)((char *)state + 0x290));
-            state->unk_2B8 = 0.0001f; state->unk_2B4 = 0.0001f; state->unk_2B0 = 0.0001f; state->unk_292 = 1;
+        if (state->info.health <= 0 && !state->joint3_part.attached) {
+            FastMemSet(&state->joint3_part, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(&state->joint3_part));
+            state->joint3_part.scale[2] = 0.0001f; state->joint3_part.scale[1] = 0.0001f; state->joint3_part.scale[0] = 0.0001f; state->joint3_part.scale_on = 1;
             vec_random_direction(scratch.f, 0.020000001416f, 0.060000002384f);
             part_spawn_masked_debris_pal(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
@@ -139,11 +139,11 @@ void armed_enemy_update_combat_pal(Moby *self) {
     switch ((u8)(s8)self->state) {
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
-            self->unk_BC = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->move.area_path = -1;
+            self->command = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->move.area_path = -1;
         }
-        if (!self->unk_BC && (int)self->state_time > (int)state->delay) {
-            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8); self->unk_BC = 1;
-        } else if ((u8)(s8)self->unk_BC == 1) {
+        if (!self->command && (int)self->state_time > (int)state->delay) {
+            if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8); self->command = 1;
+        } else if ((u8)(s8)self->command == 1) {
             owner = self->parent;
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
                 moby_set_state((u8 *)self, 4, 2); state->move.area_path = cam_hook_return_minus_one(self->parent);

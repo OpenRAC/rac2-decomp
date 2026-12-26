@@ -47,7 +47,7 @@ void falling_chunk_update_pal(Moby *self)
     case 0:
         self->state=1;
         self->flags|=8;
-        state->unk_40=0;
+        state->age=0;
         state->lock_mode=0;
         *(s32 *)&state->player=0;
         if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
@@ -57,9 +57,9 @@ void falling_chunk_update_pal(Moby *self)
     case 1:
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
-        state->unk_00[2]-=0.0044f;
-        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
-        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
+        state->velocity[2]-=0.0044f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->pitch_speed);
+        self->rot[2]=FastAddRotations(self->rot[2], state->yaw_speed);
         coll_get_ground_height_at_position(self->position, hit);
         vec_clear_128(zero);
         for (i=7;i>=0;i--) {
@@ -80,7 +80,7 @@ void falling_chunk_update_pal(Moby *self)
                     part_spawn_ground_impact_effect(velocity);
                     self->position[2]-=1;
                     SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
-                    if (!state->unk_44) part_emit_spark_burst_pal(self);
+                    if (!state->has_burst) part_emit_spark_burst_pal(self);
                 }
                 self->state=3;
                 state->timer=67;
@@ -90,9 +90,9 @@ void falling_chunk_update_pal(Moby *self)
     case 2:
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
-        state->unk_00[2]-=0.0044f;
-        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
-        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
+        state->velocity[2]-=0.0044f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->pitch_speed);
+        self->rot[2]=FastAddRotations(self->rot[2], state->yaw_speed);
         hero_check_under_falling_object_pal(self);
         if (state->lock_mode==1) {
             PlayMobySound(0, 0, self);
@@ -103,7 +103,7 @@ void falling_chunk_update_pal(Moby *self)
             part_spawn_ground_impact_effect(position);
             self->position[2]-=1;
             SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
-            if (!state->unk_44) part_emit_spark_burst_pal(self);
+            if (!state->has_burst) part_emit_spark_burst_pal(self);
         }
         break;
     case 3: {
@@ -111,12 +111,12 @@ void falling_chunk_update_pal(Moby *self)
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
         FastVecScale(state, state, 0.8f);
-        state->unk_00[2]-=0.00352f;
-        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
-        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
+        state->velocity[2]-=0.00352f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->pitch_speed);
+        self->rot[2]=FastAddRotations(self->rot[2], state->yaw_speed);
         fast_vec_dist(old, self->position);
-        state->unk_14*=0.8f;
-        state->unk_18*=0.8f;
+        state->pitch_speed*=0.8f;
+        state->yaw_speed*=0.8f;
         if ((unsigned char)(s8)self->alpha >= 3)
             (s8)self->alpha -= 2;
         else
@@ -138,7 +138,7 @@ void falling_chunk_update_pal(Moby *self)
         break;
     }
     case 4:
-        if (!state->unk_40) {
+        if (!state->age) {
             DeleteMoby(self);
             return;
         }

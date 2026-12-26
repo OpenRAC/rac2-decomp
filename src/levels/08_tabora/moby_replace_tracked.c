@@ -13,8 +13,8 @@ void moby_replace_tracked(Moby *object)
     Moby *source;
     Moby *replacement;
     float scale, numerator, denominator, ratio;
-    if (state->unk_2C != -1) {
-        source = g_moby_array + state->unk_2C * 256;
+    if (state->linked_moby != -1) {
+        source = g_moby_array + state->linked_moby * 256;
         replacement = CreateMoby(0x131d /* moby class 4893 */);
         scale = replacement->scale;
         replacement->draw_dist = (unsigned short)source->draw_dist;
@@ -29,8 +29,8 @@ void moby_replace_tracked(Moby *object)
         *(VecQuad *)replacement->rot = *(VecQuad *)source->rot;
         *(VecQuad *)replacement->position = *(VecQuad *)source->position;
         func_002A0F48(replacement);
-        if (state->unk_2C != -1)
-            DeleteMoby(g_moby_array + state->unk_2C * 256);
-        state->unk_2C = -1;
+        if (state->linked_moby != -1)
+            DeleteMoby(g_moby_array + state->linked_moby * 256);
+        state->linked_moby = -1;
     }
 }

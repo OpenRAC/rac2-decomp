@@ -88,12 +88,12 @@ void moby_randomize_reach_and_angles(Moby *moby_arg)
     value = math_random_angle();
     moby->rot[2] = value;
     value = math_random_float_range(zero, 0.5f) * degrees_to_radians;
-    pvars->unk_00 = value;
+    pvars->spin_x = value;
     value = math_random_float_range(zero, one) * degrees_to_radians;
-    pvars->unk_04 = value;
+    pvars->spin_y = value;
     value = math_random_float_range(zero, 2.0f) * degrees_to_radians;
-    pvars->unk_08 = value;
-    pvars->unk_0C = one;
+    pvars->spin_z = value;
+    pvars->life = one;
 }
 
 /* Spawns the object's effect once its guards clear, then runs the timer and marks the run.
@@ -109,7 +109,7 @@ void moby_spawn_effect_once(Moby *moby)
         return;
     if (*(int *)(motion + 0x120) == 0)
         return;
-    if (pvars->unk_1B8 != 0)
+    if (pvars->fire_delay != 0)
         return;
     if (moby->state == 1) {
         if (g_current_map_index == 0xF)
@@ -119,7 +119,7 @@ void moby_spawn_effect_once(Moby *moby)
     }
     if (math_random_int_below(3) == 0)
         snd_play_from_class_bank(0, 0, moby, 0x957);
-    pvars->unk_1B8 = 0x14;
+    pvars->fire_delay = 0x14;
 }
 
 extern void space_apply_hit_record(char *, char *);
@@ -207,7 +207,7 @@ void homing_l05_projectile_update(Moby *moby)
     qcopy(previous_position, moby->position);
     FastVecAdd(moby->position, moby->position, pvars);
     speed = FastVecLength(pvars);
-    if (pvars->unk_24)
+    if (pvars->is_fast)
         speed *= 0.986f;
     else
         speed *= 0.982f;
@@ -215,7 +215,7 @@ void homing_l05_projectile_update(Moby *moby)
     moby->rot[2] = FastAddRotations(moby->rot[2], 0.05f);
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.03f);
 
-    if (fast_dec_word_timer((char *)pvars + 0x18)) {
+    if (fast_dec_word_timer(&pvars->life)) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(moby->position, 0, 0);
@@ -243,7 +243,7 @@ void homing_l05_projectile_update(Moby *moby)
 
         hit.source = moby;
         hit.flags = 0x810000;
-        if (pvars->unk_24)
+        if (pvars->is_fast)
             hit.damage = g_homing_hit_value_b;
         else
             hit.damage = g_homing_hit_value_a;
@@ -254,23 +254,23 @@ void homing_l05_projectile_update(Moby *moby)
         hit.push.f[3] = HIT_PUSH_MARK;
         hit.strength = 2;
         hit.source_class = (u16)moby->oclass;
-        if (pvars->unk_24)
+        if (pvars->is_fast)
             speed = g_homing_speed_alt;
         else
             speed = g_homing_speed_normal;
-        coll_process_hit(moby->position, speed, 1, pvars->unk_20, &hit);
+        coll_process_hit(moby->position, speed, 1, pvars->owner, &hit);
     }
 
     if (GetCollHitMaterial() != 6) {
         hit_point_found = 0;
-        if (coll_test_point(moby->position, 1.0f, 16, pvars->unk_20)) {
+        if (coll_test_point(moby->position, 1.0f, 16, pvars->owner)) {
             hit_point_found = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit_point_found || CollLine(previous_position, moby->position, 16, pvars->unk_20, 0)) {
+        if (hit_point_found || CollLine(previous_position, moby->position, 16, pvars->owner, 0)) {
             qcopy(moby->position, g_projectile_target_pos);
             SubmitFlightStateHitRecord(moby, pvars, moby->position);
-            if (pvars->unk_24)
+            if (pvars->is_fast)
                 part_spawn_shockwave_burst(moby->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
             space_explosion_allocate_slot(moby->position, 0, 0);
             DeleteMoby(moby);

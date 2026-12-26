@@ -25,7 +25,7 @@ extern float math_random_float_range(float, float);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
 /* Creates a homing shot and sets its start place, speed and target. */
-char *homing_l00_shot_spawn(char *position, char *source, char *target)
+char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
 {
     Vec4 scratch_a,scratch_b,scratch_c,scratch_d;
     Moby *object = CreateMoby(0xCBB /* moby class 3259 */);
@@ -52,33 +52,33 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
             FastVecScale((char *)&scratch_d,g_camera_l00_position+0x230,20.0f);
             FastVecAdd(&scratch_d,g_camera_l00_position,&scratch_d);
             if(CollLine(g_camera_l00_position,&scratch_d,0,g_hero.moby,0)) qcopy(&scratch_d,g_hero_l00_position);
-            FastVecSub(state->unk_20,&scratch_d,object->position);
-            vec_scale_to_length(state->unk_20,state->unk_20,speed);
+            FastVecSub(state->velocity,&scratch_d,object->position);
+            vec_scale_to_length(state->velocity,state->velocity,speed);
         } else {
             if (g_hero.item_near_wall==1) {
-                vec_scale_to_length(state->unk_20,source+0xD0,-speed);
+                vec_scale_to_length(state->velocity,source->rot_rows[1],-speed);
                 qcopy(object->position,position);
             } else {
                 if(target) {
-                    qcopy(&scratch_a,target+0x10);
+                    qcopy(&scratch_a,target->position);
                     info=moby_get_private_value_0(target);
                     if(info) {
-                        gravity_get_up_direction(target+0x10,&scratch_b,1);
+                        gravity_get_up_direction(target->position,&scratch_b,1);
                         FastVecScale((char *)&scratch_b,(char *)&scratch_b,*(float *)(info+0x10));
                         FastVecAdd(&scratch_a,&scratch_a,&scratch_b);
                     }
-                    FastVecSub(state->unk_20,&scratch_a,position);
-                    vec_scale_to_length(state->unk_20,state->unk_20,speed);
-                } else vec_scale_to_length(state->unk_20,source+0xC0,speed);
+                    FastVecSub(state->velocity,&scratch_a,position);
+                    vec_scale_to_length(state->velocity,state->velocity,speed);
+                } else vec_scale_to_length(state->velocity,source->rot_rows,speed);
                 qcopy(object->position,position);
             }
         }
-        state->unk_20[3]=speed;
-        vec_add_transformed_or_copy(state->unk_20,state->unk_20,position);
+        state->velocity[3]=speed;
+        vec_add_transformed_or_copy(state->velocity,state->velocity,position);
         moby_pulse_axis_scale(object);
         state->timer=FloatToInt(20.0f);
         { float duration = IntToFloat(state->timer);
-            state->unk_3C=1.0f/duration; }
+            state->life_step=1.0f/duration; }
         object->scale=object->pclass->scale*6.0f;
         object->state=0;
         state->target=target;
@@ -87,17 +87,17 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
             if(info) *(unsigned short *)(info+0x1E)|=0x80;
         }
         state->speed=0.0f;
-        state->unk_40=1.0f;
+        state->alpha=1.0f;
         speed=state->speed;
-        state->unk_44=math_random_float_range(speed,0.069813177f);
-        state->unk_48=math_random_float_range(speed,0.13962635f);
-        state->unk_4C=math_random_float_range(speed,0.2792527f);
+        state->roll_speed=math_random_float_range(speed,0.069813177f);
+        state->pitch_speed=math_random_float_range(speed,0.13962635f);
+        state->yaw_speed=math_random_float_range(speed,0.2792527f);
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
-        state->unk_04=math_random_angle();
-        state->unk_08=math_random_angle();
-        state->unk_0C=math_random_angle();
+        state->angle=math_random_angle();
+        state->angle_2=math_random_angle();
+        state->angle_3=math_random_angle();
         func_002A0F48(object);
     }
     return object;

@@ -13,7 +13,7 @@ typedef struct GroupedObjectVars {
     /* 0x14 */ u8 pad_14[0x4];
     /* 0x18 */ s32 group_index;
     /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 unk_28;
+    /* 0x28 */ f32 splash_height;
     /* 0x2C */ u8 pad_2C[0x4];
 } GroupedObjectVars;
 

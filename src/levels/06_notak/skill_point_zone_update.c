@@ -43,7 +43,7 @@ void skill_point_zone_update(Moby *obj)
     switch (obj->state) {
     case 0:
         obj->update_dist=255; obj->state=1;
-        vars->unk_10=0; vars->unk_2C=0;
+        vars->line_kind=0; vars->hero_cranked=0;
         break;
     case 1:
         if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index_00) && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !g_skill_point_zone_flag) {
@@ -58,7 +58,7 @@ void skill_point_zone_update(Moby *obj)
                 if (!((slot_index&1) ? (slot_bits>>4)&7 : slot_bits&7)) {
                     if(g_hero.item_anim_item_id==0x27) {
                         unsigned short slot;
-                        vars->unk_30=1;
+                        vars->has_spoken=1;
                         slot=(unsigned short)obj->uid;
                         if(slot&1) {
                             if(((g_moby_nibble_table[L06LevelSda][(short)slot>>1]>>4)&7)!=7) g_moby_nibble_table[L06LevelSda][(short)slot>>1]+=16;
@@ -66,7 +66,7 @@ void skill_point_zone_update(Moby *obj)
                             if((g_moby_nibble_table[L06LevelSda][(short)slot>>1]&7)!=7) g_moby_nibble_table[L06LevelSda][(short)slot>>1]+=1;
                         }
                     }
-                    if(!*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !vars->unk_30) {
+                    if(!*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !vars->has_spoken) {
                         if(g_subtitle_history[55].count) {
                             now=L06FrameSda;
                             if(now-g_subtitle_history[55].timestamp>1080 || !g_subtitle_history[55].timestamp) subtitle_request_voice_line(0x9e0,0x37);
@@ -83,23 +83,23 @@ void skill_point_zone_update(Moby *obj)
             }
         }
         if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_08)) {
-            if(g_hero.state.current==HERO_STATE_CRANK) vars->unk_2C=1;
-            if(vars->unk_2C && g_hero.state.current!=HERO_STATE_CRANK) {
+            if(g_hero.state.current==HERO_STATE_CRANK) vars->hero_cranked=1;
+            if(vars->hero_cranked && g_hero.state.current!=HERO_STATE_CRANK) {
                 for(other=g_moby_l06_list_head;other;other=other->next) {
-                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)(other->pvars + 0)!=1.0f && vars->unk_2C) {
-                        vars->unk_2C=0;
-                        (vars->unk_10)++;
-                        if(vars->unk_10==3 || vars->unk_10==6) subtitle_request_voice_line(0x9e2,0x39);
+                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)(other->pvars + 0)!=1.0f && vars->hero_cranked) {
+                        vars->hero_cranked=0;
+                        (vars->line_kind)++;
+                        if(vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line(0x9e2,0x39);
                     }
                 }
             }
         }
         if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04)) {
-            (vars->unk_14)++;
-            if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04) && vars->unk_14>240 && !g_subtitle_history[50].count) subtitle_request_voice_line(0x9db,0x32);
+            (vars->frames_inside)++;
+            if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04) && vars->frames_inside>240 && !g_subtitle_history[50].count) subtitle_request_voice_line(0x9db,0x32);
         } else {
             if(g_hero.state.control_mode==HERO_MODE_SWIM) g_subtitle_history[50].count=65535;
-            else vars->unk_14=0;
+            else vars->frames_inside=0;
         }
         if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_18)) g_skill_point_zone_entered=1;
         if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_1C) && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && g_skill_point_zone_entered) {

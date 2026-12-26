@@ -71,7 +71,7 @@ void gorn_ship_fire_double_shot_pal(char *object) {
     if (*(int *)(motion + 0x120) == 0) {
         return;
     }
-    if (vars->unk_450 != 0) {
+    if (vars->fire_delay != 0) {
         return;
     }
     PlayMobySound(2, 0, moby);
@@ -79,7 +79,7 @@ void gorn_ship_fire_double_shot_pal(char *object) {
                      vars->shot_index * 2 + 4, 0);
     SpawnSpaceProjectile(moby, 0x600000CF, 1, 1.0f, 0, 2.0f, 1.5f, 1.5f, 0x1E,
                      vars->shot_index * 2 + 5, 0);
-    vars->unk_450 = (((int)(math_random_int_range(0x14, 0x3C)) * 5 + 2) / 6);
+    vars->fire_delay = (((int)(math_random_int_range(0x14, 0x3C)) * 5 + 2) / 6);
     burst_index = vars->shot_index + 1;
     vars->shot_index = burst_index;
     if (burst_index >= 3) {

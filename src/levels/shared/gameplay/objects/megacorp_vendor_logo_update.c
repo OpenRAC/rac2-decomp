@@ -26,15 +26,15 @@ void megacorp_vendor_logo_update(Moby *moby)
     case 0:
         moby->state = 1;
         moby->metal_dist = 0x20;
-        moby_vars->unk_40 = math_random_angle();
+        moby_vars->angle = math_random_angle();
         AttachManipulator(moby, 1, moby_vars);
         break;
     case 1: {
         float spin_step = g_vendor_logo_spin_speed * 0.000290888245f;
 
         moby->rot[2] = FastAddRotations(moby->rot[2], spin_step);
-        moby_vars->unk_40 = FastAddRotations(moby_vars->unk_40, spin_step * -2.0f);
-        build_axis_rotation_quaternion((char *)moby_vars + 0x10, 2, moby_vars->unk_40);
+        moby_vars->angle = FastAddRotations(moby_vars->angle, spin_step * -2.0f);
+        build_axis_rotation_quaternion(moby_vars->joint.quat, 2, moby_vars->angle);
         break;
     }
     }
@@ -298,7 +298,7 @@ void flashing_ring_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->position[2] = moby->position[2] + 1.0f;
-        moby_vars->unk_14 = moby->rot[0];
+        moby_vars->base_pitch = moby->rot[0];
         moby->state = 1;
         if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xC);
@@ -310,14 +310,14 @@ void flashing_ring_update(Moby *moby)
             if (moby->next_seq != 0)
                 anim_start_immediate(moby, 0, 0);
         }
-        if (moby->unk_BC == 0)
+        if (moby->command == 0)
             break;
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 1, 0);
-        if (moby_vars->unk_00 != 0) {
+        if (moby_vars->is_active != 0) {
             moby_vars->timer_10 = 10;
             moby->state = 2;
-            moby_vars->timer_0C = moby_vars->unk_04;
+            moby_vars->timer_0C = moby_vars->delay;
         } else {
             moby->state = 2;
             moby->glow_color = g_flashing_ring_color_b;
@@ -325,7 +325,7 @@ void flashing_ring_update(Moby *moby)
         }
         break;
     case 2:
-        if (moby_vars->unk_00 != 0) {
+        if (moby_vars->is_active != 0) {
             if (fast_dec_word_timer(&moby_vars->timer_10) != 0) {
                 if (moby->glow_color == g_flashing_ring_color_a)
                     moby->glow_color = g_flashing_ring_color_b;
@@ -334,13 +334,13 @@ void flashing_ring_update(Moby *moby)
                 moby_vars->timer_10 = 10;
             }
             if (fast_dec_word_timer(&moby_vars->timer_0C) != 0)
-                moby->unk_BC = 0;
+                moby->command = 0;
         }
         if ((moby->anim_flags & 2) != 0) {
             if (moby->next_seq == 1)
                 anim_start_immediate(moby, 2, 0);
         }
-        if (moby->unk_BC != 0)
+        if (moby->command != 0)
             break;
         if ((moby->anim_flags & 2) != 0) {
             moby->flags |= 0x1000;
@@ -391,18 +391,18 @@ void spiderbot_glove_update(Moby *moby) {
         if (hero->items[0].state == HERO_ITEM_RELEASED)
             g_spiderbot_glove_target = 0;
         moby_transform_joint_to_world(moby, 0, pos);
-        moby_vars->unk_2C = 0;
+        moby_vars->is_shown = 0;
         sweep = sweep_storage;
         height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
         CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f);
     }
-    moby_vars->unk_24 = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.003055555745959282f);
+    moby_vars->has_hit = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.003055555745959282f);
     result = weapon_get_group(aux);
     if (g_hero_l01_control_mode || g_hero_aux_mode != -2)
-        moby_vars->unk_2C = 1;
-    if (g_hero_input_lock_alt && moby_vars->unk_08 < 462.42999267578125f)
-        moby_vars->unk_2C = 1;
-    if (result || !moby_vars->unk_24 || !moby_vars->unk_28)
+        moby_vars->is_shown = 1;
+    if (g_hero_input_lock_alt && moby_vars->hero_distance < 462.42999267578125f)
+        moby_vars->is_shown = 1;
+    if (result || !moby_vars->has_hit || !moby_vars->is_valid)
         goto blocked;
     {
         Hero *hero = &g_hero;
@@ -421,7 +421,7 @@ void spiderbot_glove_update(Moby *moby) {
     if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
-    moby_vars->unk_2C = 1;
+    moby_vars->is_shown = 1;
 timer:
     {
         Hero *hero = &g_hero;
@@ -437,14 +437,14 @@ timer:
     case 0:
         g_spiderbot_glove_target = moby;
         moby->state = 1;
-        moby_vars->unk_28 = 1;
-        moby_vars->unk_24 = 0;
+        moby_vars->is_valid = 1;
+        moby_vars->has_hit = 0;
         /* falls through */
     case 1: {
         Hero *hero = &g_hero;
 
         if ((g_pad_held_flags & hero->items[0].button_mask) && !hero->item_use_locked &&
-            !moby_vars->unk_2C && ready) {
+            !moby_vars->is_shown && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 hero->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
@@ -452,7 +452,7 @@ timer:
                 start_equipped_item_animation();
                 moby->state = 2;
                 moby_vars->timer = 12;
-                moby_vars->unk_28 = 0;
+                moby_vars->is_valid = 0;
             } else
                 PlayMobySound(0, 0, moby);
         }

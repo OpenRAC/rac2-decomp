@@ -32,16 +32,16 @@ void surface_grid_update_us2(Moby *object)
     RiseFallMobyVars *state=object->pvars;
     float center, ceiling, blend;
     int index;
-    if (state->unk_98==-1) {
-        if (FindSurfaceGridCell(object,(&g_hero.motion),(int *)&state->unk_90,(int *)&state->unk_94)) {
-            state->unk_98=0;
+    if (state->press_frames==-1) {
+        if (FindSurfaceGridCell(object,(&g_hero.motion),(int *)&state->cell_x,(int *)&state->cell_y)) {
+            state->press_frames=0;
             moby_set_state((u8 *)object,5,-1);
         }
     }
-    if (state->unk_98>=0) {
-        center=state->unk_70+state->unk_04;
-        ceiling=center+state->unk_34+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-state->unk_34-1.0f<=g_active_camera.position[2])
+    if (state->press_frames>=0) {
+        center=state->base_z+state->speed;
+        ceiling=center+state->height_scale+1.0f;
+        if (g_active_camera.position[2]<=ceiling && center-state->height_scale-1.0f<=g_active_camera.position[2])
             g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
         { Hero *player = &g_hero;
         if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
@@ -63,14 +63,14 @@ void surface_grid_update_us2(Moby *object)
             else ref_00302DA0_01(0x39,1);
         }
         }
-        if (g_hero.state.current==HERO_STATE_RIDE && state->unk_98>5)
+        if (g_hero.state.current==HERO_STATE_RIDE && state->press_frames>5)
             ref_00302DA0_03();
-        blend=(float)state->unk_98*0.05f;
+        blend=(float)state->press_frames*0.05f;
         if (blend>1.0f) blend=1.0f;
-        index=state->surface*64+state->unk_94*8+state->unk_90;
+        index=state->surface*64+state->cell_y*8+state->cell_x;
         g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
-            g_surface_grid_height_points[index].z-(float)state->unk_98*0.016666668f,blend);
-        ++state->unk_98;
+            g_surface_grid_height_points[index].z-(float)state->press_frames*0.016666668f,blend);
+        ++state->press_frames;
     }
 }
 

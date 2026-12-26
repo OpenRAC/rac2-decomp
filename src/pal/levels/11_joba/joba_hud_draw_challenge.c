@@ -309,11 +309,11 @@ void joba_hud_draw_challenge_pal(Moby *moby)
             do { DRAWBUF(text_draw_window_large, &r90); } while (0);
         }
         DRAW(text_draw_window_medium, &rB0, ((char *)GetLocalizedString(0xE88)));
-        if (moby->unk_BC != 0) {
+        if (moby->command != 0) {
             s32 ofs = 0x8710; f32 half = 0.5f;
             LABEL( one, one);
             SUM();
-            if (moby->unk_BC < 2) {
+            if (moby->command < 2) {
                 sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_c[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
                 DRAWBUF(text_draw_window_large, &r50);
             } else {

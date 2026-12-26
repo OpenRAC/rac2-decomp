@@ -124,7 +124,7 @@ void goal_l01_controller_update_pal(Moby *object)
                     moby_queue_hit(g_collision_result.object,(int)object,0x10000,position,g_default_vector,1.0f);
                     {
                         ControllerOwnerState *state=*(ControllerOwnerState **)(g_goal_object_list+0x68);
-                        state->scores[object->unk_BC]+=10;
+                        state->scores[object->command]+=10;
                     }
                     DeleteMoby(object);
                     break;
@@ -158,7 +158,7 @@ destroy:
             FastVecSub(&workspace.local,vector,&g_camera_l00_position.position);
             matrix_mul_vec3(&workspace.local,&workspace.local,&workspace.inverse);
             if (math_fabs(workspace.local.y-0.5f)<0.02f) {
-                for (index=0,goal=(char *)owner+0x8;index<2;index++) {
+                for (index=0,goal=&owner->goals[0].z;index<2;index++) {
                     if (math_fabs((workspace.local.z-*(float *)goal)-0.045f)<0.05f) {
                         part_spawn_goal_score_pal(object,object->position);
                         D_L00_001AEDD0_gp[index]=200;

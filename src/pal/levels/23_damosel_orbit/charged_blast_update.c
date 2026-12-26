@@ -52,8 +52,8 @@ void charged_blast_update_pal(Moby *moby) {
     char **slot = &g_shot_default_slot;
     int hit;
     float radius, scale, length, turn;
-    if (*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) slot=&g_shot_hero_slot;
-    switch (*(unsigned char *)((u8 *)moby + 0x20)) {
+    if (((int)moby->parent)==(int)g_hero.moby) slot=&g_shot_hero_slot;
+    switch (moby->state) {
     case 0: {
         float charge, intensity, size;
         int r, g, b, count;
@@ -88,9 +88,9 @@ void charged_blast_update_pal(Moby *moby) {
             } else g_screen_effect.color |= 0xFF000000;
             if(*(short *)((u8 *)vars + 0x2C)!=-1) {
                 Effect *effects=g_light_effect_table; char *lights,*light;
-                effects[*(short *)((u8 *)vars + 0x2C)].position[0]=*(float *)((u8 *)moby + 0x10);
-                effects[*(short *)((u8 *)vars + 0x2C)].position[1]=*(float *)((u8 *)moby + 0x14);
-                effects[*(short *)((u8 *)vars + 0x2C)].position[2]=*(float *)((u8 *)moby + 0x18);
+                effects[*(short *)((u8 *)vars + 0x2C)].position[0]=moby->position[0];
+                effects[*(short *)((u8 *)vars + 0x2C)].position[1]=moby->position[1];
+                effects[*(short *)((u8 *)vars + 0x2C)].position[2]=moby->position[2];
                 count=*(int *)((u8 *)vars + 0x10); if(count>50)count=50; if(count<0)count=0;
                 effects[*(short *)((u8 *)vars + 0x2C)].radius=IntToFloat(count)*0.14f;
                 intensity=IntToFloat(*(int *)((u8 *)vars + 0x10))*0.039473683f; if(intensity>1.0f)intensity=1.0f;
@@ -111,8 +111,8 @@ void charged_blast_update_pal(Moby *moby) {
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
             if(!g_hero_special_mode) {
                 *(float *)((u8 *)vars + 0)=FastCos(g_hero.motion.rot[2])*0.8000001f;
-                *(float *)((u8 *)vars + 4)=FastSin(g_hero.motion.rot[2])*0.8000001f;*(float *)((u8 *)vars + 8)=0.0f;*(unsigned char *)((u8 *)moby + 0x20)=1;
-            } else {FastVecScale(vars,moby->rot_rows,2.0f);*(unsigned char *)((u8 *)moby + 0x20)=1;}
+                *(float *)((u8 *)vars + 4)=FastSin(g_hero.motion.rot[2])*0.8000001f;*(float *)((u8 *)vars + 8)=0.0f;moby->state=1;
+            } else {FastVecScale(vars,moby->rot_rows,2.0f);moby->state=1;}
             *(int *)((u8 *)vars + 0x14)=0;
         }
     } break;
@@ -149,14 +149,14 @@ void charged_blast_update_pal(Moby *moby) {
             if(effects[*(short *)((u8 *)vars + 0x2C)].radius<0.0001f) {gfx_free_point_light(*(short *)((u8 *)vars + 0x2C));*(short *)((u8 *)vars + 0x2C)=-1;}
         }
         if(*(int *)((u8 *)vars + 0x14)>42 || g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK) {
-            if(*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
+            if(((int)moby->parent)==(int)g_hero.moby) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
             else if(g_shot_alt_voice!=-1){snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=-1;}
             DeleteMoby(*slot);*slot=0;return;
         }
         add_vectors(&frame.ground,moby->position,vars);
         if(!*(short *)((u8 *)vars + 0x40) && gravity_get_center_distance(moby->position)-g_arena_surface_offset<1.3f) arena_push_point_out(moby->position,1.3f);
-        if(*(float *)((u8 *)moby + 0x10)<2.0f || *(float *)((u8 *)moby + 0x10)>1021.0f || *(float *)((u8 *)moby + 0x14)<2.0f || *(float *)((u8 *)moby + 0x14)>1021.0f || *(float *)((u8 *)moby + 0x18)<2.0f || *(float *)((u8 *)moby + 0x18)>1021.0f) {
-            if(*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
+        if(moby->position[0]<2.0f || moby->position[0]>1021.0f || moby->position[1]<2.0f || moby->position[1]>1021.0f || moby->position[2]<2.0f || moby->position[2]>1021.0f) {
+            if(((int)moby->parent)==(int)g_hero.moby) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
             else if(g_shot_alt_voice!=-1){snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=-1;}
             DeleteMoby(*slot);*slot=0;return;
         }

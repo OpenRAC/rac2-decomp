@@ -335,7 +335,7 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
     }
     for (i = 0; i < count; i++) {
         if (i != *index
-            && vec_distance_xy(point, (char *)&nodes[i] + 0x10) <= *(float *)((char *)&nodes[i] + 0x1C)) {
+            && vec_distance_xy(point, &nodes[i].unused[2]) <= *(float *)((char *)&nodes[i] + 0x1C)) {
             char *entry;
             int n;
             entry = g_route_polygons[nodes[i].path];
@@ -493,7 +493,7 @@ extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Moves the object toward its target, speeding up and slowing down smoothly, and keeps it at the right height. */
-void moby_l02_steer_toward_target(char *object, char *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
+void moby_l02_steer_toward_target(Moby *object, char *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
@@ -506,7 +506,7 @@ void moby_l02_steer_toward_target(char *object, char *data, void *target, TI128 
         vec_clear_128(&desired.q);
     } else {
         float gap;
-        distance = fast_vec_dist(object + 0x10, target);
+        distance = fast_vec_dist(object->position, target);
         *(float *)(data + 0xCC) = distance;
         gap = *(float *)(data + 0x34);
         if (distance <= gap) {
@@ -528,7 +528,7 @@ void moby_l02_steer_toward_target(char *object, char *data, void *target, TI128 
     FastVecAdd(data + 0xA0, data + 0xA0, &change);
     *(float *)(data + 0xB0) = vec_get_horizontal_offset_length(object, data + 0xA0, transform);
     if (!(*(unsigned int *)(data + 0x38) & 4)) {
-        height = gravity_get_center_distance(object + 0x10);
+        height = gravity_get_center_distance(object->position);
         if (*(float *)(data + 0x90) < height) {
             moby_mix_on_inner_data((u8 *)object, (float *)(data + 0xA0), (float *)(data + 0xA0), *(float *)(data + 0x2C));
             if (*(short *)(data + 0xC0) == 0)
@@ -559,18 +559,18 @@ extern char g_scratch_vec;
 /* Casts a line through the moby along the direction at its position, from just above to just
    below it, and stores in the controller the ground height, two words of the hit and the surface
    normal, or zeros on a miss. */
-void coll_probe_ground_ahead(char *moby, char *controller) {
+void coll_probe_ground_ahead(Moby *moby, char *controller) {
     float up_direction[4];
     float line_start[4];
     float line_end[4];
     char *hit_position;
     char *hit_info;
 
-    gravity_get_up_direction(moby + 0x10, (char *)up_direction, 1);
+    gravity_get_up_direction(moby->position, (char *)up_direction, 1);
     vec_scale_to_length(line_start, up_direction, *(float *)(controller + 8) + 0.1f);
     vec_scale_to_length(line_end, up_direction, -*(float *)(controller + 0xC) - 0.1f);
-    FastVecAdd((char *)line_start, (char *)line_start, moby + 0x10);
-    FastVecAdd((char *)line_end, (char *)line_end, moby + 0x10);
+    FastVecAdd((char *)line_start, (char *)line_start, moby->position);
+    FastVecAdd((char *)line_end, (char *)line_end, moby->position);
     if (CollLine((char *)line_start, (char *)line_end, 0, moby, 0)) {
         hit_position = &g_scratch_vec;
         *(float *)(controller + 0x90) = gravity_get_center_distance(hit_position);
@@ -589,10 +589,10 @@ void coll_probe_ground_ahead(char *moby, char *controller) {
 extern int coll_update_controller(char *arg0, char *arg1, void *arg2);
 
 /* Works out the offset from the object to a point and aims at it. */
-int moby_aim_at_target_offset(char *object, char *target) {
+int moby_aim_at_target_offset(Moby *object, char *target) {
     int offset[4];
 
-    FastVecSub((float *)offset, (const float *)target, (const float *)(object + 0x10));
+    FastVecSub((float *)offset, (const float *)target, (const float *)(object->position));
     return coll_update_controller(object, target, offset);
 }
 
@@ -757,7 +757,7 @@ void blinking_lamp_update(Moby *moby) {
 
     if (moby->oclass != 0x9B0 /* moby class 2480 */)
         return;
-    if (FastDecTimer((char *)vars + 0x74) != 0) {
+    if (FastDecTimer(&vars->timer) != 0) {
         vars->timer = 0x32;
         vars->unk_8C = (vars->unk_8C == 0);
     }
@@ -766,14 +766,14 @@ void blinking_lamp_update(Moby *moby) {
 }
 
 
-extern void lamp_draw_group_glows_a(unsigned char *arg0);
-extern void scenery_ship_draw_group_glows(unsigned char *arg0);
-extern void lamp_draw_group_glows_b(unsigned char *arg0);
-extern void lamp_draw_group_glows_c(unsigned char *arg0);
-extern void part_draw_group_glows_a(unsigned char *arg0);
-extern void part_draw_group_glows_b(unsigned char *arg0);
-extern void part_draw_group_glows_double(unsigned char *arg0);
-extern void part_draw_group_glows_c(unsigned char *arg0);
+extern void lamp_draw_group_glows_a(Moby *arg0);
+extern void scenery_ship_draw_group_glows(Moby *arg0);
+extern void lamp_draw_group_glows_b(Moby *arg0);
+extern void lamp_draw_group_glows_c(Moby *arg0);
+extern void part_draw_group_glows_a(Moby *arg0);
+extern void part_draw_group_glows_b(Moby *arg0);
+extern void part_draw_group_glows_double(Moby *arg0);
+extern void part_draw_group_glows_c(Moby *arg0);
 
 /* Draws the glow effects of every kind of lamp in the controller's group. */
 void lamp_draw_all_glows(void *controller) {
@@ -797,19 +797,19 @@ extern int level_is_resident_flag_clear(void);
 /* Walks the object's group id list: every entity of kind 0x9B0 in state 1 that passes the
    visibility test gets its phase at +0x1C advanced (while the flag word is clear) and one effect
    call. */
-void lamp_draw_group_glows_a(unsigned char *controller) {
+void lamp_draw_group_glows_a(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -836,19 +836,19 @@ void lamp_draw_group_glows_a(unsigned char *controller) {
 /* Walk the object's group list: every entity of kind 0x9B7 in state 1 that is in view gets one
    effect call. While the resident flag word is clear, its object's phase (+0x1C) first steps
    down by 0.1, and up by 8 once it reaches -8. */
-void scenery_ship_draw_group_glows(unsigned char *controller) {
+void scenery_ship_draw_group_glows(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
     int animate;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -873,19 +873,19 @@ void scenery_ship_draw_group_glows(unsigned char *controller) {
 }
 
 /* The same walk as func_L02_0038DC68, for the entities of kind 0xB15. */
-void lamp_draw_group_glows_b(unsigned char *controller) {
+void lamp_draw_group_glows_b(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
     int animate;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -911,19 +911,19 @@ void lamp_draw_group_glows_b(unsigned char *controller) {
 
 /* Like func_L02_0038DA60 for kind 0x134B: one effect call, with the scale 2.1000001f
    (0x40066667, one above 2.1f). */
-void lamp_draw_group_glows_c(unsigned char *controller) {
+void lamp_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -950,17 +950,17 @@ void lamp_draw_group_glows_c(unsigned char *controller) {
 /* Walk the object's group list: every entity of kind 0x127D in state 1 that is in view has its
    object's phase (+0x1C) stepped down by 0.1 (and up by 8 once it reaches -8), and gets one
    effect call. */
-void part_draw_group_glows_a(unsigned char *controller) {
+void part_draw_group_glows_a(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -984,17 +984,17 @@ void part_draw_group_glows_a(unsigned char *controller) {
 
 /* The same walk as func_L02_0038E250, for the entities of kind 0x128B (the effect's second
    scale is 3 times the object's +0x78 instead of 4 times). */
-void part_draw_group_glows_b(unsigned char *controller) {
+void part_draw_group_glows_b(Moby *controller) {
     float bounds[4];
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -1018,7 +1018,7 @@ void part_draw_group_glows_b(unsigned char *controller) {
 
 /* Like func_L02_0038DA60 for kind 0x1290, without the flag word: the phase always advances
    and two effect calls follow, the second one at +0xC0 with both scales times 1.5. */
-void part_draw_group_glows_double(unsigned char *controller) {
+void part_draw_group_glows_double(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
@@ -1026,11 +1026,11 @@ void part_draw_group_glows_double(unsigned char *controller) {
     float scaleA;
     float scaleB;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -1057,19 +1057,19 @@ void part_draw_group_glows_double(unsigned char *controller) {
 
 /* Like func_L02_0038DA60 for kind 0x1340: one effect call whose first scale is the +0x78
    field itself and the second is seven times it. */
-void part_draw_group_glows_c(unsigned char *controller) {
+void part_draw_group_glows_c(Moby *controller) {
     unsigned short *idPtr;
     Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
 
-    if (controller[0x21] == 0xFF)
+    if ((controller->group) == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-    while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+    idPtr = (unsigned short *)g_entity_group_lists[(controller->group)];
+    while ((controller->group) != 0xFF && (controller->group) <= g_group_max_index && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[(controller->group)])) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
@@ -1142,7 +1142,7 @@ void nanotech_crate_init(Moby *moby) {
 
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
     vars = moby->pvars;
-    moby->collision = *(unsigned int *)((unsigned int)((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     moby->state = 1;
     vars->unk_100 = 0;
     classId = moby->oclass;

@@ -88,7 +88,7 @@ void hero_update_collection_progress_us2(void)
         return;
     count = 4;
     {
-        int *p = ((int *)&g_hero.unk_2530);
+        int *p = ((int *)&g_hero.level_experience);
         math_sum_table_entries_under_limit(p, p - 1, &count);
     }
     for (j = 0; j < 10; j++)

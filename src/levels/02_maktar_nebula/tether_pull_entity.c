@@ -30,7 +30,7 @@ extern float ApproachValue(float *, float, float);
    state+0x10, and the velocity added to the position. */
 void tether_pull_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    char *target = g_moby_l02_pool[0] + (state->unk_00 << 8);
+    char *target = g_moby_l02_pool[0] + (state->linked_moby << 8);
     float pos[4];
     float vec[4];
     float diff[4];
@@ -55,12 +55,12 @@ void tether_pull_entity(Moby *actor) {
     goal = vec;
     FastVecSub(diff, target + 0x10, goal);
     distance = FastVecLength(diff);
-    speed = FastVecLength(state->unk_10);
+    speed = FastVecLength(state->velocity);
     distance = distance * 0.00027777778f;
     speed = speed / g_tether_pull_damping;
     vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * distance));
-    vec_scale_to_length(damp, state->unk_10, -speed);
-    FastVecAdd(state->unk_10, state->unk_10, spring);
-    FastVecAdd(state->unk_10, state->unk_10, damp);
-    FastVecAdd(target + 0x10, target + 0x10, state->unk_10);
+    vec_scale_to_length(damp, state->velocity, -speed);
+    FastVecAdd(state->velocity, state->velocity, spring);
+    FastVecAdd(state->velocity, state->velocity, damp);
+    FastVecAdd(target + 0x10, target + 0x10, state->velocity);
 }

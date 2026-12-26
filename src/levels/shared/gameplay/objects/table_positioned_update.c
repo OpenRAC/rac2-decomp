@@ -18,8 +18,8 @@ void table_positioned_update(Moby *object)
         return;
     object->update_dist = 0x80;
     vars->unk_0C = -1.0f;
-    vars->unk_08 = *(s32 *)(g_moby_group_entries + (vars->unk_00 << 8) + 0x68);
-    entry = g_positioned_entry_table[vars->unk_04];
+    vars->entry_data = *(s32 *)(g_moby_group_entries + (vars->linked_moby << 8) + 0x68);
+    entry = g_positioned_entry_table[vars->entry_index];
     vars->unk_18 = entry;
     vars->unk_14 = 0;
     *(VecQuad *)object->position = *(VecQuad *)(entry + 0x10);

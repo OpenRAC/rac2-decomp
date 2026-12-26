@@ -54,7 +54,7 @@ Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int m
             moby->scale *= math_random_float_range(0.5f, 0.75f);
         }
         vars->full_scale = moby->scale;
-        moby->unk_BC = mode | (flag << 1); /* rac1-decomp calls it a command to the moby (assumed) */
+        moby->command = mode | (flag << 1); /* rac1-decomp calls it a command to the moby (assumed) */
         func_002A0F48(moby);
     }
     return moby;

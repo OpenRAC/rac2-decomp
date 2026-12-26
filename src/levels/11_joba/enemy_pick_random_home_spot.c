@@ -16,16 +16,16 @@ void enemy_pick_random_home_spot(Moby *moby, VecQuad *target)
 {
     JobaEnemy3Vars *vars = moby->pvars;
     float f12, f13;
-    if (vars->unk_286 != 0) {
+    if (vars->was_hit != 0) {
         float sum, scale;
         f12 = moby->position[0] - *(float *)target;
         f13 = moby->position[1] - *(float *)((char *)target + 4);
         sum = fast_arc_tan(f12, f13) + math_random_float_range(-0.78539825f, 0.78539825f);
         scale = 15.0f;
-        qcopy(vars->unk_250, target);
-        vars->unk_250[0] += FastCos(sum) * scale;
-        vars->unk_250[1] += FastSin(sum) * scale;
-        vars->unk_250[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
+        qcopy(vars->home, target);
+        vars->home[0] += FastCos(sum) * scale;
+        vars->home[1] += FastSin(sum) * scale;
+        vars->home[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
     } else {
         float sum, k;
         f12 = moby->position[0] - *(float *)target;
@@ -34,9 +34,9 @@ void enemy_pick_random_home_spot(Moby *moby, VecQuad *target)
         sum += math_random_float_range(-0.78539825f, 0.78539825f);
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
-        qcopy(vars->unk_250, target);
-        vars->unk_250[0] = vars->unk_250[0] + k * FastCos(sum);
+        qcopy(vars->home, target);
+        vars->home[0] = vars->home[0] + k * FastCos(sum);
         k *= FastSin(sum);
-        vars->unk_250[1] += k;
+        vars->home[1] += k;
     }
 }

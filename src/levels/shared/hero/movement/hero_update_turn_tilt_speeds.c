@@ -43,40 +43,40 @@ void hero_update_turn_tilt_speeds(void) {
     f32 probe_value;
 
     hero = &g_hero;
-    if ((*(u8 *)((char *)hero + (0x22B4))) == 0) {
-        (*(f32 *)((char *)hero + (0x258))) = 0.8f;
-        (*(f32 *)((char *)hero + (0x25C))) = 0.7f;
-        (*(f32 *)((char *)hero + (0x260))) = 0.45f;
+    if ((hero->vehicle_mode) == 0) {
+        (hero->capsule_top_target) = 0.8f;
+        (hero->capsule_bottom_target) = 0.7f;
+        (hero->capsule_radius_target) = 0.45f;
     }
-    state_b = (*(s32 *)((char *)hero + (0x229C)));
+    state_b = (hero->state.control_mode);
     if (state_b == 4) {
         hero_a = &g_hero;
-        if ((*(s16 *)((char *)hero_a + (0x4AC))) < (*(s32 *)((char *)hero_a + (0x1B8))) && (*(u8 *)((char *)hero_a + (0x49E))) == 0) {
-            (*(f32 *)((char *)hero_a + (0x25C))) = (*(f32 *)((char *)hero_a + (0x4B8)));
+        if ((hero_a->takeoff_frame) < (hero_a->state_timer) && (hero_a->past_jump_apex) == 0) {
+            (hero_a->capsule_bottom_target) = (hero_a->jump_capsule_bottom);
         }
     } else {
-        state_a = (*(s32 *)((char *)hero + (0x2294)));
+        state_a = (hero->state.current);
         if (state_a == 6) {
-            (*(f32 *)((char *)hero + (0x25C))) = 0.5f;
+            (hero->capsule_bottom_target) = 0.5f;
         } else if (state_a == 4) {
-            (*(f32 *)((char *)hero + (0x258))) = 0.35000002f;
+            (hero->capsule_top_target) = 0.35000002f;
         } else if ((u32)(state_b - 0x11) < 2U) {
             (*(s32 *)((char *)hero + (0x25C))) = 0;
             (*(s32 *)((char *)hero + (0x258))) = 0;
         } else {
-            if ((*(u8 *)((char *)hero + (0x1492))) != 0 && (*(s32 *)((char *)hero + (0x340))) != 0) {
-                (*(f32 *)((char *)hero + (0x258))) = 0.8f;
-                (*(f32 *)((char *)hero + (0x25C))) = 0.9f;
+            if ((hero->on_ice_ground) != 0 && (hero->grounded_frames) != 0) {
+                (hero->capsule_top_target) = 0.8f;
+                (hero->capsule_bottom_target) = 0.9f;
             } else {
                 hero = &g_hero;
-                if ((*(s32 *)((char *)hero + (0x2294))) == 0x7C) {
-                    (*(f32 *)((char *)hero + (0x260))) = 0.8f;
+                if ((hero->state.current) == 0x7C) {
+                    (hero->capsule_radius_target) = 0.8f;
                 }
             }
         }
     }
     hero_b = &g_hero;
-    if ((*(u8 *)((char *)hero_b + (0x287))) == 0 || (*(s32 *)((char *)hero_b + (0x22A4))) == 0x12 || (*(s32 *)((char *)hero_b + (0x22B0))) == 0x12 || ((*(u8 *)((char *)hero_b + (0x22B4))) == 0 && (*(f32 *)((char *)hero_b + (0x254))) < 0.53f) || (*(s32 *)((char *)hero_b + (0x229C))) == 0x11 || (*(u8 *)((char *)hero_b + (0x1494))) != 0 || ((probe_value = ref_L04_002D9780_00(hero_b->wall_contact_point, &hero_b->motion, hero, state_b)), ((*(f32 *)((char *)hero_b + (0x264))) * 0.5f) < probe_value)) {
+    if ((hero_b->wall_hit) == 0 || (hero_b->state.prev_control_mode) == 0x12 || (hero_b->state.prev2_control_mode) == 0x12 || ((hero_b->vehicle_mode) == 0 && (hero_b->capsule_bottom) < 0.53f) || (hero_b->state.control_mode) == 0x11 || (hero_b->in_water) != 0 || ((probe_value = ref_L04_002D9780_00(hero_b->wall_contact_point, &hero_b->motion, hero, state_b)), ((hero_b->capsule_radius) * 0.5f) < probe_value)) {
         cam_block = &g_hero.capsule_top;
         hero_base = cam_block - 0x250;
         ref_L04_002D9780_01(cam_block, (*(f32 *)((char *)(hero_base) + (0x258))), 0.02f);

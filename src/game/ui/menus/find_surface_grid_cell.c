@@ -17,15 +17,15 @@ int FindSurfaceGridCell(Moby *obj, Vec4 *point, int *column, int *row)
         return 0;
     if (!IsPointInCuboid(point, rec->cuboid))
         return 0;
-    top = rec->unk_70 + rec->unk_04;
-    if (top + rec->unk_34 < point->f[2])
+    top = rec->base_z + rec->speed;
+    if (top + rec->height_scale < point->f[2])
         return 0;
-    if (point->f[2] < top - rec->unk_34 - 1.2f)
+    if (point->f[2] < top - rec->height_scale - 1.2f)
         return 0;
     {
         int k;
-        float *x = (float *)&rec->unk_50;
-        float *y = (float *)&rec->unk_60;
+        float *x = (float *)&rec->left_x;
+        float *y = (float *)&rec->left_y;
         for (k = 0; k < 4; k++) {
             qcopy_nc(&corners[k], point);
             corners[k].f[0] = x[k];

@@ -55,7 +55,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
     int active;
 
     moby_reset_matching_effects(obj);
-    switch ((*((u8 *)((u8 *)obj) + 0x20))) {
+    switch ((*(&obj->state))) {
     case 0:
         if (g_mover_trigger_flag)
             goto remove_object;
@@ -75,13 +75,13 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
     case 2:
         g_door_trigger_flags[1] = 1;
         if (g_game_l18_mode_state == 2) {
-            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+            (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             hero_reset_position_and_direction(g_waypoint_table + state->cuboid_index * 128 + 0x30,
                               g_waypoint_table + state->cuboid_index * 128 + 0x70, 0, 1);
-            (*((u8 *)((u8 *)obj) + 0x31)) = 1;
+            (*(&obj->in_view)) = 1;
             obj->flags &= 0xFFFE;
             g_door_trigger_flags[1] = 0;
             moby_set_state(obj, 3, -1);
@@ -125,13 +125,13 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
-                moby_mark_table_entry_flagged((*((u8 *)((u8 *)obj) + 0xB0)));
+                moby_mark_table_entry_flagged((*(&obj->mission)));
             }
         }
         break;
     case 6:
         if (g_game_l18_mode_state == 2) {
-            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+            (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
         {
@@ -142,18 +142,18 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
                 g_door_trigger_flags[1] = 1;
                 if (!game_is_either_mode_two()) {
                     g_door_trigger_flags[1] = 0;
-                    (*((u8 *)((u8 *)obj) + 0x31)) = 1;
+                    (*(&obj->in_view)) = 1;
                     obj->flags &= 0xFFFE;
                     if (!g_mover_trigger_flag) {
                         g_player_bolts -= (&g_weapon_l18_table[g_purchase_level_index])->price;
                         module_call_table_handler(180);
-                        if (state->unk_124 != -1)
-                            (*((u8 *)(g_moby_l18_table + state->unk_124 * 256) + 0xBC)) = 1;
+                        if (state->linked_moby != -1)
+                            (*((u8 *)(g_moby_l18_table + state->linked_moby * 256) + 0xBC)) = 1;
                         help_unlock_entry(55);
                         moby_handle_request_slot_state(55);
                     }
                     moby_set_state(obj, 7, -1);
-                    (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+                    (*(&obj->in_view)) = 0;
                     obj->flags |= 1;
                 }
             }
@@ -166,7 +166,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         if (elapsed >= 41) {
             value_set_entry_by_index_us2(0x1231, -1);
             subtitle_request_voice_line_us2(0xA11, 0x68);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 16);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             MemcardSave(0, -1);
         remove_object:
             DeleteMoby(obj);
@@ -175,43 +175,43 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         break;
     }
     }
-    if ((*((u8 *)((u8 *)obj) + 0x20))) {
-        if (!(*((u8 *)((u8 *)obj) + 0x43)) && FastDecTimer(&state->timer_11E)) {
+    if ((*(&obj->state))) {
+        if (!(*(&obj->next_seq)) && FastDecTimer(&state->timer_11E)) {
             state->timer_11E = FloatToInt(math_random_float_range(1200, 2400));
-            if ((*((u8 *)((u8 *)obj) + 0x43)) != 1)
+            if ((*(&obj->next_seq)) != 1)
                 anim_start_blended(obj, 1, 0, 10);
-        } else if (((*((u8 *)((u8 *)obj) + 0x60)) & 2) && (*((u8 *)((u8 *)obj) + 0x43))) {
+        } else if (((*(&obj->anim_flags)) & 2) && (*(&obj->next_seq))) {
             anim_start_blended(obj, 0, 0, 10);
         }
     }
     speed = 0.02f;
     active = 0;
-    if (!(*((u8 *)((u8 *)obj) + 0x43))) {
+    if (!(*(&obj->next_seq))) {
         active = 1;
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],
                           fast_arc_tan(((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->x - obj->position[0],
                                         ((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->y - obj->position[1])) < 1.5707965f) {
-            if (FastVecLength((char *)&g_hero + 0x110) > 0.01f)
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 state->timer_114 = 120;
             else
                 fast_dec_word_timer(&state->timer_114);
         } else if (state->timer_114) {
             state->timer_114 = 0;
-            qcopy_nc(state->unk_100, ((char *)&g_hero + 0x80) + 0x60);
+            qcopy_nc(state->label_position, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&state->timer_118)) {
             state->timer_118 = FloatToInt(math_random_float_range(180, 300));
             random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90, 90) * 0.017453294f);
             pitch = math_random_float_range(0, 30);
-            vec_build_spherical_offset(state->unk_100, 6, random_yaw, pitch * 0.017453294f);
-            FastVecAdd(state->unk_100, state->unk_100, obj->position);
+            vec_build_spherical_offset(state->label_position, 6, random_yaw, pitch * 0.017453294f);
+            FastVecAdd(state->label_position, state->label_position, obj->position);
         }
         if (state->timer_114) {
-            qcopy_nc(target, ((char *)&g_hero + 0x80) + 0x60);
+            qcopy_nc(target, g_hero.motion.body_center);
             speed = 0.04f;
         } else {
-            qcopy_nc(target, state->unk_100);
+            qcopy_nc(target, state->label_position);
         }
     }
     if (active) {
@@ -229,11 +229,11 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
         state->pitch = pitch;
-        state->unk_068 = yaw * 0.6f;
-        state->unk_0E8 = yaw * 0.4f;
+        state->head_yaw = yaw * 0.6f;
+        state->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
         state->unk_070 = 2.75f;
     moby_update_eased_node(obj, state, 0, speed, blend);
-    moby_update_eased_node(obj, (u8 *)state + 0x80, 1, speed, blend);
+    moby_update_eased_node(obj, &state->head_turn, 1, speed, blend);
 }

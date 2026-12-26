@@ -19,15 +19,15 @@ void joba_effect_prepare_offsets_pal(Moby *p)
     JobaBeamShotVars *q = p->pvars;
     float v[4];
 
-    vec_scale_to_length((char *)v, q->unk_40, 1.0f);
+    vec_scale_to_length((char *)v, q->direction, 1.0f);
     math_build_axis_angle_quat(v, v, q->angle);
-    FastVecScale(q->unk_10, q, q->unk_60);
-    vec_rotate_by_quaternion(q->unk_10, q->unk_10, v);
-    q->unk_20[0] = -q->unk_10[0];
-    q->unk_20[1] = -q->unk_10[1];
-    q->unk_20[2] = -q->unk_10[2];
-    FastVecAdd(q->unk_10, p->position, q->unk_10);
-    FastVecAdd(q->unk_20, p->position, q->unk_20);
+    FastVecScale(q->beam_start, q, q->progress);
+    vec_rotate_by_quaternion(q->beam_start, q->beam_start, v);
+    q->beam_end[0] = -q->beam_start[0];
+    q->beam_end[1] = -q->beam_start[1];
+    q->beam_end[2] = -q->beam_start[2];
+    FastVecAdd(q->beam_start, p->position, q->beam_start);
+    FastVecAdd(q->beam_end, p->position, q->beam_end);
     q->angle = fast_subtract_rotations(q->angle,
                                          g_effect_offset_angle * 0.0003490659f);
     gfx_add_draw_callback_first(joba_effect_update_particles, p);

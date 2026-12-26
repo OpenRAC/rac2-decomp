@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -14,7 +15,7 @@ extern float g_particle_params_third[] SDATA(D_L05_001AFC80);
 /* For each of two points in the object's frame, either side of it in Y, makes three copies of the
    point and passes each to func_L00_0033C0D0 with a random speed. */
 /* Leaves exhaust trail marks at two points on either side of the object. */
-void space_draw_exhaust_trails(char *moby)
+void space_draw_exhaust_trails(Moby *moby)
 {
     float offset_a[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -32,9 +33,9 @@ void space_draw_exhaust_trails(char *moby)
     *(VecQuad *)velocity = 0;
     offset_a[2] = 0.045f;
     offset_a[3] = 1.0f;
-    matrix_mul_vec3(point, offset_a, moby + 0xC0);
+    matrix_mul_vec3(point, offset_a, moby->rot_rows);
     speed_scale = 0.4f;
-    FastVecAdd(point, point, moby + 0x10);
+    FastVecAdd(point, point, moby->position);
     point[3] = 0;
     qcopy(point_1, point);
     qcopy(point_2, point);
@@ -55,8 +56,8 @@ void space_draw_exhaust_trails(char *moby)
     offset_b[1] = y;
     offset_b[2] = 0.045f;
     offset_b[3] = 1.0f;
-    matrix_mul_vec3(point, offset_b, moby + 0xC0);
-    FastVecAdd(point, point, moby + 0x10);
+    matrix_mul_vec3(point, offset_b, moby->rot_rows);
+    FastVecAdd(point, point, moby->position);
     point[3] = 0;
     qcopy(point_1, point);
     qcopy(point_2, point);

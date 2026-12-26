@@ -35,7 +35,7 @@ void part_emit_robot_laser_pal(Moby *object)
 {
     float position[4], velocity[4];
     JobaArenaVars *state = object->pvars;
-    float *p = (float *)((char *)state + 0xB0);
+    float *p = (float *)(state->row_x);
     int i, j;
     float angle, radius, scale;
     int color, kind;
@@ -53,14 +53,14 @@ void part_emit_robot_laser_pal(Moby *object)
     for (i = 0; i < g_robot_laser_particle_count; i++) {
         qzero_nc(velocity);
         velocity[2] = math_random_float_range(g_robot_laser_param_table[0], g_robot_laser_param_table[1]) * (0.020000001f);
-        matrix_mul_vec3(velocity, velocity, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0xC0);
+        matrix_mul_vec3(velocity, velocity, g_moby_l11_table[0] + (state->linked_moby << 8) + 0xC0);
         angle = math_random_angle();
         radius = math_random_float_range(g_robot_laser_radius_min, g_robot_laser_radius_max[0]);
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0;
-        matrix_mul_vec3(position, position, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0xC0);
-        FastVecAdd(position, position, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0x10);
+        matrix_mul_vec3(position, position, g_moby_l11_table[0] + (state->linked_moby << 8) + 0xC0);
+        FastVecAdd(position, position, g_moby_l11_table[0] + (state->linked_moby << 8) + 0x10);
         FastVecAdd(position, position, g_robot_laser_offset);
         color = (((int)(math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1])) * 5 + 2) / 6);
         scale = math_random_float_range(g_robot_laser_scale_min, g_robot_laser_param_table[3]);

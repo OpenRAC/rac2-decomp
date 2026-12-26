@@ -51,15 +51,15 @@ void meteor_gun_update(Moby *self)
         (self->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     if ((int)g_hero.lock_target)
-        *(int *)&g_hero.unk_BF8 = (int)g_hero.lock_target;
+        *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
 
     switch (self->state) {
     case 0:
         self->state = 1;
         vars->unk_0C = 0;
-        vars->unk_00 = 0;
-        vars->unk_04 = AcquireEntitySlot(self, 0, tmp);
-        *(int *)&vars->buffer = level_get_slot_body(self->oclass, vars->unk_04);
+        vars->charge = 0;
+        vars->shot_slot = AcquireEntitySlot(self, 0, tmp);
+        *(int *)&vars->buffer = level_get_slot_body(self->oclass, vars->shot_slot);
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 23 &&
@@ -69,7 +69,7 @@ void meteor_gun_update(Moby *self)
             v[1] = -1.0f;
             matrix_mul_vec3(v, v, self->rot_rows);
             moby_transform_joint_to_world(self, 0, g_meteor_gun_muzzle);
-            shot = projectile_spawn_small(self, vars->unk_04, g_meteor_gun_muzzle, v);
+            shot = projectile_spawn_small(self, vars->shot_slot, g_meteor_gun_muzzle, v);
             PlayMobySound(0, 0, self);
             if (self->next_seq != 2)
                 anim_start_blended(self, 2, 0, 0);
@@ -79,7 +79,7 @@ void meteor_gun_update(Moby *self)
             {
                 int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
                 Entry *entry = (Entry *)&g_weapon_l00_table[selected].is_weapon;
-                *(float *)&vars->unk_00 = 1.0f / entry->rate;
+                *(float *)&vars->charge = 1.0f / entry->rate;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) &&
                    !get_ammo(-1) && !g_hero.item_use_locked) {

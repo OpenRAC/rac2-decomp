@@ -57,23 +57,23 @@ typedef struct {
 void part_update_slot_triggered_record(Moby *self)
 {
     LiftSceneVars *vars = self->pvars;
-    int *cuboid_id = (int *)((char *)vars + 0x20);
+    int *cuboid_id = (int *)(vars->cuboids);
     int i;
 
     for (i = 0; i < 4; i++, cuboid_id++) {
         if (*cuboid_id != -1 && IsPointInCuboid(&g_hero.motion, *cuboid_id) != 0) {
-            if (vars->unk_14 == 0) {
-                vars->unk_14 = cam_alloc_override_slot(5);
+            if (vars->searchlight == 0) {
+                vars->searchlight = cam_alloc_override_slot(5);
             }
-            (((EffectPair *)vars->unk_14))->x = g_searchlight_effect_x;
-            (((EffectPair *)vars->unk_14))->y = g_searchlight_effect_y;
+            (((EffectPair *)vars->searchlight))->x = g_searchlight_effect_x;
+            (((EffectPair *)vars->searchlight))->y = g_searchlight_effect_y;
             return;
         }
     }
 
-    if (vars->unk_14 != 0) {
-        cam_end_override(vars->unk_14);
-        vars->unk_14 = 0;
+    if (vars->searchlight != 0) {
+        cam_end_override(vars->searchlight);
+        vars->searchlight = 0;
     }
 }
 
@@ -313,10 +313,10 @@ void moby_activate_group_entities(Moby *self)
     unsigned short *id_entry;
     unsigned char *entity;
 
-    if (vars != 0 && vars->unk_38 != -1) {
-        for (id_entry = g_group_entity_lists[vars->unk_38];
-             (vars->unk_38 & 0xFF) != 0xFF && vars->unk_38 <= g_group_link_limit &&
-             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_38]);
+    if (vars != 0 && vars->group_list != -1) {
+        for (id_entry = g_group_entity_lists[vars->group_list];
+             (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
+             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_list]);
              id_entry++) {
             entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)

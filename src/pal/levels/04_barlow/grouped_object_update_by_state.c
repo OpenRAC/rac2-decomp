@@ -49,7 +49,7 @@ void grouped_object_update_by_state_pal(Moby *moby)
             switch ((unsigned char)(s8)moby->state) {
             case 0:
                 water_init_object_pal(args);
-                water_add_splash_entry(moby, state->unk_28);
+                water_add_splash_entry(moby, state->splash_height);
                 /* Fall through. */
             case 1:
                 water_update_controller_pal(args);

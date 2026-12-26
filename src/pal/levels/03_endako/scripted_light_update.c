@@ -44,26 +44,27 @@ void scripted_light_update_pal(Moby *moby) {
             }
             if (g_endako_state.field30 == 7) {
                 u8 *target = g_endako_state.field190;
-                if (g_endako_state.field34 < 0x376) goto other;
-                if (g_endako_state.field34 >= 0x3B3) goto other;
-                old_count = state->ticks;
-                new_count = old_count + 1;
-                state->ticks = new_count;
-                rounded = (new_count > -1) ? new_count : old_count + 4;
-                rounded = (rounded >> 2) << 2;
-                phase = new_count - rounded;
-                if (phase < 3) {
-                    red = 0;
-                    green = 0;
-                    blue = 0;
-                } else {
-                    red = 0xB0;
-                    green = 0xB0;
-                    blue = 0xF0;
+                if (g_endako_state.field34 >= 0x376) {
+                    if (g_endako_state.field34 < 0x3B3) {
+                        old_count = state->ticks;
+                        new_count = old_count + 1;
+                        state->ticks = new_count;
+                        rounded = (new_count > -1) ? new_count : old_count + 4;
+                        rounded = (rounded >> 2) << 2;
+                        phase = new_count - rounded;
+                        if (phase < 3) {
+                            red = 0;
+                            green = 0;
+                            blue = 0;
+                        } else {
+                            red = 0xB0;
+                            green = 0xB0;
+                            blue = 0xF0;
+                        }
+                        set_moby_color(target, red, green, blue);
+                        return;
+                    }
                 }
-                set_moby_color(target, red, green, blue);
-                return;
-            other:
                 if (g_endako_state.field34 < 0x395) {
                     state->color = moby_pack_handle(target);
                 } else {

@@ -426,7 +426,7 @@ extern void transform_vector(void *, void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 
 /* Starts a new trail in the first free one of the 140 trail slots and ties it to the owner. */
-void racer_start_trail(u8 *owner, f32 *pos, f32 *to, f32 *from)
+void racer_start_trail(Moby *owner, f32 *pos, f32 *to, f32 *from)
 {
     f32 start_offset[4] __attribute__((aligned(16)));
     f32 owner_matrix[16] __attribute__((aligned(16)));
@@ -439,7 +439,7 @@ void racer_start_trail(u8 *owner, f32 *pos, f32 *to, f32 *from)
             trail->active = 1;
             FastVecAdd(start_offset, from, pos);
             FastVecAdd(trail->start, start_offset, to);
-            matrix_from_basis_rows(owner_matrix, owner + 0xC0);
+            matrix_from_basis_rows(owner_matrix, owner->rot_rows);
             transform_vector(trail->dir, pos, owner_matrix);
             qcopy(trail->origin, pos);
             trail->to = to;

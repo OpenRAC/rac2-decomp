@@ -31,17 +31,17 @@ char *part_spawn_shockwave_ring_pal(char *parent, char *position, char *child_po
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         set_moby_color(moby, r, g, b);
-        child_vars->unk_18 = moby->scale * scale;
+        child_vars->full_size = moby->scale * scale;
         *(s32 *)&moby->scale = 0;
         child_vars->parent = parent;
         qcopy(moby->position, position);
         qcopy(child_vars, child_pos);
         qcopy(moby->rot, spin_vec);
-        child_vars->unk_14 = index;
-        child_vars->timer = *(u16 *)&child_vars->unk_14 - 3;
-        moby->scale = IntToFloat(index - (short)(*(u16 *)&child_vars->unk_14 - 3))
-                * child_vars->unk_18 / IntToFloat(child_vars->unk_14);
-        child_vars->unk_1E = a;
+        child_vars->duration = index;
+        child_vars->timer = *(u16 *)&child_vars->duration - 3;
+        moby->scale = IntToFloat(index - (short)(*(u16 *)&child_vars->duration - 3))
+                * child_vars->full_size / IntToFloat(child_vars->duration);
+        child_vars->full_alpha = a;
         func_002A0F48(moby);
     }
     return moby;

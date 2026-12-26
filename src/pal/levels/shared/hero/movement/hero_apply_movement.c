@@ -43,12 +43,13 @@ void hero_apply_movement_pal(void)
         if (g_hero.collision_off_frames==0 && vec_length_xy(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
             vec_set_length_xy(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
     } else {
-        if (g_hero.state.control_mode==HERO_MODE_GRAPPLE) goto moved;
-        if (g_hero.state.control_mode==HERO_MODE_GRAPPLE_SWING) goto moved;
-        if (g_hero.collision_off_frames==0 && FastVecLength(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
-            vec_scale_to_length(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
+        if (g_hero.state.control_mode != HERO_MODE_GRAPPLE) {
+            if (g_hero.state.control_mode != HERO_MODE_GRAPPLE_SWING) {
+                if (g_hero.collision_off_frames==0 && FastVecLength(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
+                    vec_scale_to_length(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
+            }
+        }
     }
-moved:
     FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.motion.velocity);
     FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.move_impulse);
     vec_clear_128((VecQuad *)g_hero.move_impulse);

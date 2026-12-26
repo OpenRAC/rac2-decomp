@@ -53,7 +53,7 @@ remove_initial:
 initial_path:
         distance=state->distance;
         if(distance>0.0f) {
-            step=distance/ state->unk_54;
+            step=distance/ state->frames;
             vec_scale_to_length(delta,moby->rot_rows,step);
             FastVecAdd(position,moby->position,delta);
             for(t=step;t<state->distance;t+=step) {
@@ -103,8 +103,8 @@ initial_path:
         DeleteMoby(moby);
     }
     }
-    if(moby->unk_BC) {
+    if(moby->command) {
         if(moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
-        moby->unk_BC=0;
+        moby->command=0;
     } else if((moby->anim_flags&MOBY_ANIM_ENDED) && moby->next_seq!=0) anim_start_blended_pal(moby,0,0,60);
 }

@@ -111,10 +111,10 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(bend_direction, moby->rot_rows[1], -g_sheepinator_segment_length);
     if ((void *)state->owner != 0 && (target_info = moby_get_private_value_0((void *)state->owner)) != 0) {
-        FastVecScale(scratch_a, ((char *)(void *)state->owner) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, ((char *)(void *)state->owner) + 0x10, scratch_a);
+        FastVecScale(scratch_a, state->owner->rot_rows[2], *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, state->owner->position, scratch_a);
     } else {
-        float x = state->unk_48, y = state->unk_4C;
+        float x = state->aim_x, y = state->aim_y;
         vec_build_spherical_offset(beam_end, g_sheepinator_beam_range, x, y);
         FastVecAdd(beam_end, beam_end, state);
     }
@@ -150,7 +150,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
             *(int *)(disabled[q] + 0x98) = *(int *)(*(char **)(disabled[q] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(scratch_a, state, ((char *)(void *)state->owner) + 0x10);
+        FastVecSub(scratch_a, state, state->owner->position);
         projection = FastVecDot(g_hero.moby->rot_rows[2], scratch_a);
         FastVecScale(axis_a, g_hero.moby->rot_rows[2], projection);
         FastVecSub(axis_b, scratch_a, axis_a);
@@ -168,7 +168,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         t = IntToFloat(i) * g_sheepinator_beam_step_scale;
         blend = t * -0.49999997f + 0.9f;
         if (g_sheepinator_beam_min_segments < i && (void *)state->owner != 0) {
-            FastVecSub(scratch_a, ((char *)(void *)state->owner) + 0x10, &g_sheepinator_beam_points[i]);
+            FastVecSub(scratch_a, state->owner->position, &g_sheepinator_beam_points[i]);
             vec_scale_to_length(scratch_a, scratch_a, g_sheepinator_segment_length);
             lerp_vector(bend_direction, bend_direction, scratch_a, 0.2f);
         }

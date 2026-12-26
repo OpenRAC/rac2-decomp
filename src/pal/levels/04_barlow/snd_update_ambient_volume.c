@@ -30,7 +30,7 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
     float outer, distance, time, edge;
     int volume, flags;
     VoicePoolRow *slot;
-    scale[2] = scale[1] = scale[0] = *(float *)(moby+12);
+    scale[2] = scale[1] = scale[0] = *(float *)(moby+0xC);
     FastVecSub(pos,g_camera_l04_position,moby+0x40);
     pos[3] = 0;
     matrix_mul_vec3(delta,pos,moby+0x50);

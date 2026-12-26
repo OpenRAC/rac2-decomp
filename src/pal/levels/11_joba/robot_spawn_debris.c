@@ -30,13 +30,13 @@ char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, 
         qcopy(vars, velocity);
         vars->life_scale = scale;
         vars->owner = robot;
-        vars->unk_18 = math_random_angle();
-        vars->unk_1C = math_random_float_range(0.25132746f, 0.75398237f);
+        vars->angle = math_random_angle();
+        vars->spin_speed = math_random_float_range(0.25132746f, 0.75398237f);
         vars->unk_20 = 0.15f;
         debris->alpha = 0x80;
         debris->flags |= 0x100;
         debris->scale = math_random_float_range(0.005f, 0.00625f);
-        vars->unk_24 = 0;
+        vars->frames = 0;
         debris->flags |= 0x200;
         size = math_random_float_range(2.0f, 4.0f);
         debris->flags |= 0x41;

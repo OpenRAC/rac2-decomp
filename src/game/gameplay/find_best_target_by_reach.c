@@ -22,18 +22,15 @@ void *FindBestTargetByReach(VecQuad *from, float facing_angle, float max_distanc
 
     while (moby) {
         target_info = (void *)moby_get_private_value_0((void *)moby);
-        if (target_info == 0)
-            goto next;
-        if (*(float *)target_info == 0.0f)
-            goto next;
-        score = moby_measure_target_reach(origin_ptr, (char *)moby, facing_angle, max_distance, max_angle, max_elevation, &out_of_range);
-        if (out_of_range)
-            goto next;
-        if (score < best_score) {
-            best_score = score;
-            best_moby = (int)moby;
+        if (target_info != 0 && *(float *)target_info != 0.0f) {
+            score = moby_measure_target_reach(origin_ptr, (char *)moby, facing_angle, max_distance, max_angle, max_elevation, &out_of_range);
+            if (!out_of_range) {
+                if (score < best_score) {
+                    best_score = score;
+                    best_moby = (int)moby;
+                }
+            }
         }
-    next:
         moby = g_target_moby_list[++index];
     }
     return best_moby;

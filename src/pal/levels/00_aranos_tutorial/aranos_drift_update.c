@@ -94,10 +94,10 @@ void random_turner_update_pal(Moby *obj) {
     float limit;
     ctx = obj->pvars;
     if (obj->state == 0) {
-        ctx->unk_08 = math_random_signed_float_range(5.0f, 15.0f);
+        ctx->turn_limit = math_random_signed_float_range(5.0f, 15.0f);
         obj->state = 1;
         ctx->timer = math_random_int_range(0x3C, 0x78);
-        limit = ctx->unk_08 * 0.017453294f;
+        limit = ctx->turn_limit * 0.017453294f;
         if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
@@ -105,13 +105,13 @@ void random_turner_update_pal(Moby *obj) {
         }
     }
     if (obj->state != 1) return;
-    limit = ctx->unk_08 * 0.017453294f;
+    limit = ctx->turn_limit * 0.017453294f;
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0010471977f, 0.0010471977f, 0.0052359886f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
         obj->state = 0;
-    } else if (obj->rot[0] == ctx->unk_08 * 0.017453294f) {
+    } else if (obj->rot[0] == ctx->turn_limit * 0.017453294f) {
         obj->state = 0;
     }
 }

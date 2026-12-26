@@ -31,10 +31,10 @@ int pickup_start_fly_to_target_pal(Moby *obj, char *obj2, float x, float y)
         F213135aa_FUN_002833F0((char *)&m0, s1 + 16);
         F213135aa_FUN_00282F20(s3, (char *)&m2, 0.16000001f);
     }
-    *(float *)(s1 + 100) = f22;
-    *(float *)(s1 + 76) = x;
-    *(float *)(s1 + 72) = y;
-    *(char **)(s1 + 96) = obj2;
+    *(float *)(s1 + 0x64) = f22;
+    *(float *)(s1 + 0x4C) = x;
+    *(float *)(s1 + 0x48) = y;
+    *(char **)(s1 + 0x60) = obj2;
     F213135aa_FUN_00282CF0((char *)&m1, obj2 + 16, obj->position);
     s1 = s1 + 48;
     F213135aa_FUN_00282DD8((char *)&m0, s3, (char *)&m1);

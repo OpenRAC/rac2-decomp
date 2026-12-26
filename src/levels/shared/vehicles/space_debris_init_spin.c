@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -11,10 +12,10 @@ extern char g_effect_records[];
    owner, starts it at the owner and fills it with eighteen drawn values. */
 /* Takes a free debris slot and fills it with random spin and size values so a piece of debris
    tumbles away from the owner. */
-void space_debris_init_spin(char *owner, char *vel, int life)
+void space_debris_init_spin(Moby *owner, char *vel, int life)
 {
     char *base = g_effect_records;
-    char *origin = owner + 0x10;
+    char *origin = owner->position;
     char *slot;
     int i;
 

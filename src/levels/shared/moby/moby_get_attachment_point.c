@@ -145,22 +145,22 @@ void gfx_init_quad_packet(char *quadPacket)
 {
     *(long long *)(quadPacket + 112) = 0;
     *(float *)(quadPacket + 8) = -1.0f;
-    *(float *)(quadPacket + 24) = 1.0f;
-    *(float *)(quadPacket + 40) = -1.0f;
-    *(float *)(quadPacket + 56) = 1.0f;
+    *(float *)(quadPacket + 0x18) = 1.0f;
+    *(float *)(quadPacket + 0x28) = -1.0f;
+    *(float *)(quadPacket + 0x38) = 1.0f;
     *(float *)(quadPacket + 4) = -1.0f;
-    *(float *)(quadPacket + 36) = 1.0f;
-    *(float *)(quadPacket + 52) = 1.0f;
+    *(float *)(quadPacket + 0x24) = 1.0f;
+    *(float *)(quadPacket + 0x34) = 1.0f;
     *(int *)(quadPacket + 0) = 0;
-    *(int *)(quadPacket + 16) = 0;
-    *(int *)(quadPacket + 32) = 0;
-    *(int *)(quadPacket + 48) = 0;
-    *(float *)(quadPacket + 12) = 1.0f;
-    *(float *)(quadPacket + 28) = 1.0f;
-    *(float *)(quadPacket + 44) = 1.0f;
+    *(int *)(quadPacket + 0x10) = 0;
+    *(int *)(quadPacket + 0x20) = 0;
+    *(int *)(quadPacket + 0x30) = 0;
+    *(float *)(quadPacket + 0xC) = 1.0f;
+    *(float *)(quadPacket + 0x1C) = 1.0f;
+    *(float *)(quadPacket + 0x2C) = 1.0f;
     *(long long *)(quadPacket + 128) = 0x0000FF9000000260LL;
-    *(float *)(quadPacket + 20) = -1.0f;
-    *(float *)(quadPacket + 60) = 1.0f;
+    *(float *)(quadPacket + 0x14) = -1.0f;
+    *(float *)(quadPacket + 0x3C) = 1.0f;
 }
 
 typedef struct {
@@ -223,9 +223,9 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(float *)(work + 0xC8) = *(float *)(position + 8);
     *(float *)(work + 0xCC) = 1.0f;
     func_2EE178((char *)work, (char *)work, alpha);
-    func_2EE178((char *)work + 16, (char *)work + 16, alpha);
-    func_2EE178((char *)work + 32, (char *)work + 32, alpha);
-    func_2EE178((char *)work + 48, (char *)work + 48, alpha);
+    func_2EE178((char *)work + 0x10, (char *)work + 0x10, alpha);
+    func_2EE178((char *)work + 0x20, (char *)work + 0x20, alpha);
+    func_2EE178((char *)work + 0x30, (char *)work + 0x30, alpha);
     func_2EAC30((char *)work, (char *)work + 0x90, 0);
 }
 
@@ -249,13 +249,13 @@ void collectible_pickup_update(Moby *object) {
 
     if (!IsPointInCuboid(&g_hero.motion, state->cuboid_index))
         return;
-    g_hero.unk_22C6 = object->mission;
-    if (state->unk_08)
+    g_hero.last_area_mission = object->mission;
+    if (state->is_taken)
         return;
     if ((g_moby_group_flags[object->mission + g_current_map_index * 16] >>
          (object->bolt_source * 2)) & 3)
         return;
-    state->unk_08 = 1;
+    state->is_taken = 1;
     result = level_get_difficulty_scaled(object->mission);
     index = (object->mission & 15) + g_current_map_index * 16;
     shift = (object->bolt_source & 3) * 2;
@@ -606,12 +606,12 @@ void part_l00_spawn_impact_spark_burst(float *origin)
         if (particle != 0) {
             extra = particle + 32;
             *(unsigned char *)(particle + 3) = 0x44;
-            *(short *)(particle + 10) = 0x5A;
+            *(short *)(particle + 0xA) = 0x5A;
             *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x40;
             *(float *)(extra + 0x1C) = IntToFloat(5);
             *(int *)(extra + 4) = 3;
             *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

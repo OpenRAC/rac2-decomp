@@ -26,25 +26,24 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
     SpawnHeader *header;
 
     moby = CreateMoby(0xB5A);
-    if (moby == 0)
-        goto end;
-    qcopy(moby->position, position);
-    header = (SpawnHeader *)moby;
-    header->rate = 0.014999999664723873f;
-    header->kind = 0xFF;
-    header->flags = 0xFF;
-    header->mode = 0;
-    vars = moby->pvars;
-    qcopy(vars, velocity);
-    qcopy(vars->unk_10, target);
-    vars->unk_70 = 0xE1;
-    vars->count_min = count_min;
-    vars->count_max = count_max;
-    vars->interval = interval;
-    vars->unk_68 = unk_param;
-    vars->damage = damage;
-    vars->approach_rate = approach_rate;
-    func_002A0F48(moby);
-end:
+    if (moby != 0) {
+        qcopy(moby->position, position);
+        header = (SpawnHeader *)moby;
+        header->rate = 0.014999999664723873f;
+        header->kind = 0xFF;
+        header->flags = 0xFF;
+        header->mode = 0;
+        vars = moby->pvars;
+        qcopy(vars, velocity);
+        qcopy(vars->trail_points, target);
+        vars->life = 0xE1;
+        vars->count_min = count_min;
+        vars->count_max = count_max;
+        vars->interval = interval;
+        vars->unk_68 = unk_param;
+        vars->damage = damage;
+        vars->approach_rate = approach_rate;
+        func_002A0F48(moby);
+    }
     return moby;
 }

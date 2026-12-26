@@ -14,8 +14,8 @@ typedef struct FlyingShotVars {
     /* 0x10 */ struct Moby *parent;
     /* 0x14 */ f32 radius;
     /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x20 */ f32 size;
+    /* 0x24 */ s32 frames;
     /* 0x28 */ u8 pad_28[0x8];
     /* 0x30 */ f32 vel_30;
     /* 0x34 */ f32 vel_34;

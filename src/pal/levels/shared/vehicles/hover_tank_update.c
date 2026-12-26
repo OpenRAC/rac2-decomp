@@ -36,12 +36,12 @@ void hover_tank_update_pal(Moby *object)
     if (!moby_is_in_selected_zone(position)) return;
     state=(object->pvars);
     enemy_step_animation(object);
-    qcopy(position,state->unk_330);
+    qcopy(position,state->last_position);
     switch ((object->behavior)) {
     case 0: STUB_printf(g_str_hover_tank_debug,(object->uid),(object->oclass)); break;
     case 1:
         if ((state->aim.found)==1 || flag_is_third_pending_set(object)) {
-            (state->unk_354)=(state->unk_378);
+            (state->state_flag)=(state->default_state_flag);
             moby_set_state(object,2,2);
         }
         break;
@@ -53,7 +53,7 @@ void hover_tank_update_pal(Moby *object)
         break;
     case 2: case 5: break;
     case 4:
-        if ((state->aim.found)!=1 && !(state->unk_369)) {
+        if ((state->aim.found)!=1 && !(state->alert_level)) {
             if ((object->next_seq)) anim_start_blended_pal(object,0,0,0);
             moby_set_controller_speed_limits(object,g_hover_tank_limit_turn_a*0.00040000002f,g_hover_tank_limit_turn_b*0.020000001f,g_hover_tank_limit_turn_c*6.981318e-06f,g_hover_tank_limit_turn_d*0.0003490659f);
             moby_set_state(object,3,3);
@@ -65,11 +65,11 @@ void hover_tank_update_pal(Moby *object)
     case 1: break;
     case 2:
         ready = 1;
-        if ((state->unk_36C)!=-1) ready = path_advance_index_and_move(object,(state->unk_36C)) != 0;
+        if ((state->path)!=-1) ready = path_advance_index_and_move(object,(state->path)) != 0;
         if (ready) {
             moby_set_controller_speed_limits(object,g_hover_tank_limit_turn_a*0.00040000002f,g_hover_tank_limit_turn_b*0.020000001f,g_hover_tank_limit_turn_c*6.981318e-06f,g_hover_tank_limit_turn_d*0.0003490659f);
             path_start_moby_on_entry(object,(state->path_index),-1);
-            (state->unk_380)=1;
+            (state->is_destroyed)=1;
             moby_set_state(object,3,3);
         } break;
     case 3:
@@ -87,13 +87,13 @@ void hover_tank_update_pal(Moby *object)
             if((state->info.health)<=0) moby_set_state(object,6,-1);
             else {
                 (state->unk_37C)=0;
-                if((state->unk_380)) {
-                    (state->unk_369)=0;
-                    (state->unk_354)=(state->unk_378);
+                if((state->is_destroyed)) {
+                    (state->alert_level)=0;
+                    (state->state_flag)=(state->default_state_flag);
                     moby_set_state(object,4,4);
                 } else {
                     if((object->next_seq)) anim_start_blended_pal(object,0,0,0);
-                    (state->unk_354)=(state->unk_378);
+                    (state->state_flag)=(state->default_state_flag);
                     moby_set_state(object,2,2);
                 }
             }

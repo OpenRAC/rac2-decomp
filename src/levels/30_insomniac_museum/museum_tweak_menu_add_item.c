@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 extern unsigned char g_tweak_item_types[] __attribute__((sda));
 extern void *g_tweak_item_ptrs[];
 extern char *g_tweak_item_labels[];
@@ -9,8 +10,8 @@ extern int g_tweak_item_ranges[][2];
    The byte table lies in the GP window (GP + 0x4D40 in USA v1.01). Declared sda, its address
    is one macro instruction instead of a high/low pair, which gives retail's setup order and
    registers. */
-void MuseumTweakMenuAddItem(char *menu, void *value, char *label, int type, int low, int high) {
-    int *vars = *(int **)(menu + 0x68);
+void MuseumTweakMenuAddItem(Moby *menu, void *value, char *label, int type, int low, int high) {
+    int *vars = menu->pvars;
     int i;
     for (i = 0; i < 32; i++) {
         if (g_tweak_item_ptrs[i] == 0) {

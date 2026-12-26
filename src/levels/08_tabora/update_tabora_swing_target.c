@@ -16,7 +16,7 @@ extern char *g_moby_array[] MACRO_ADDR;
 void UpdateTaboraSwingTarget(Moby *obj)
 {
     DesertDuneMonsterVars *vars = obj->pvars;
-    char *target = vars->unk_180;
+    char *target = vars->wander_point;
     float lo, hi, r;
     float c;
     char *anchor;
@@ -24,22 +24,22 @@ void UpdateTaboraSwingTarget(Moby *obj)
     if (coll_test_point_against_shapes(target, vars->plane_list_index_1D8, vars->corner_box_index,
                           vars->face_box_index_1DC, -1) != 0)
         return;
-    if ((func_001163B0() & 1) || vars->unk_164 == 2 || vars->unk_1B6 != 0) {
+    if ((func_001163B0() & 1) || vars->mood == 2 || vars->claim_frames != 0) {
         if (vars->handle_1E8 == -1 || (func_001163B0() & 1)) {
-            qcopy(vars->unk_180, vars->unk_170);
+            qcopy(vars->wander_point, vars->spawn_position);
         } else {
             lo = -3.1415927f;
             hi = 3.1415927f;
             r = 3.0f;
-            vars->unk_180[0] = FastCos(math_random_float_range(lo, hi)) * r;
+            vars->wander_point[0] = FastCos(math_random_float_range(lo, hi)) * r;
             c = FastSin(math_random_float_range(lo, hi));
             anchor = g_moby_array[0] + (vars->handle_1E8 << 8) + 0x10;
-            vars->unk_180[1] = c * r;
-            vars->unk_180[2] = 0.0f;
-            FastVecAdd(vars->unk_180, vars->unk_180, anchor);
+            vars->wander_point[1] = c * r;
+            vars->wander_point[2] = 0.0f;
+            FastVecAdd(vars->wander_point, vars->wander_point, anchor);
         }
     } else {
         qcopy(target, g_hero.motion.pos);
     }
-    vars->unk_180[2] += 6.5f;
+    vars->wander_point[2] += 6.5f;
 }

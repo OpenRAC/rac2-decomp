@@ -9,9 +9,9 @@
  */
 typedef struct MegaturretGloveVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x10 */ f32 aim_point[4];
+    /* 0x20 */ s32 trace_delay;
+    /* 0x24 */ s32 has_hit;
 } MegaturretGloveVars;
 
 #endif /* PVARS_MEGATURRET_GLOVE_H */

@@ -30,31 +30,31 @@ extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
 extern void moby_mark_flag_and_append_to_list(int);
 
-/* Updates a portal: opens it, lets the hero enter it and travel to the next place. */
-void portal_update_pal(Moby *obj) {
-    PortalVars *vars = obj->pvars;
-    float local_pos[4];
+/* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it (USA v2.00). */
+void portal_update_pal(Moby *moby) {
+    PortalVars *vars = moby->pvars;
+    float position[4];
     int dest;
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0: {
         int zone;
-        if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 1);
-        moby_set_state(obj, 1, -1);
-        obj->update_dist = 255;
-        if (g_current_map_index[0] == 26) obj->draw_dist = 255;
-        qcopy(vars->unk_20, obj->position);
-        qcopy(vars->unk_30, obj->rot);
+        if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 1);
+        moby_set_state(moby, 1, -1);
+        moby->update_dist = 255;
+        if (g_current_map_index[0] == 26) moby->draw_dist = 255;
+        qcopy(vars->start_position, moby->position);
+        qcopy(vars->start_rotation, moby->rot);
         zone = g_current_map_index[0] << 4;
-        vars->unk_1E = g_moby_group_flags[obj->mission + zone] >> 7;
-        if (g_moby_group_flags[obj->mission + zone] & 0x80) {
-            if (vars->unk_04) moby_set_flag_bit(g_moby_l02_pool + (vars->unk_04 << 8), 1);
+        vars->is_done = g_moby_group_flags[moby->mission + zone] >> 7;
+        if (g_moby_group_flags[moby->mission + zone] & 0x80) {
+            if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
-            part_start_record_effect_by_index_pal(vars->unk_14, vars->unk_10);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+            part_start_record_effect_by_index_pal(vars->first_record, vars->second_record);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed_pal(4);
@@ -62,10 +62,10 @@ void portal_update_pal(Moby *obj) {
         }
     }
     case 1:
-        if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
-            FastVecSub(local_pos, (&g_hero.motion), obj->position);
-            vec_transform_by_object_or_given(obj, local_pos, local_pos, 0);
-            if (local_pos[2] < -0.6f) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
+            FastVecSub(position, (&g_hero.motion), moby->position);
+            vec_transform_by_object_or_given(moby, position, position, 0);
+            if (position[2] < -0.6f) {
                 int map_index;
                 map_index = g_current_map_index[0];
                 g_hero.jump_lock_timer = 2;
@@ -73,26 +73,26 @@ void portal_update_pal(Moby *obj) {
                 if (map_index == 26) {
                     TryClaimNotice(8, 0x1303, 1);
                 } else {
-                    TryClaimNotice(8, g_moby_group_flags[obj->mission + (map_index << 4)] & 0x80 ? 0x131F : 0x1302, 1);
+                    TryClaimNotice(8, g_moby_group_flags[moby->mission + (map_index << 4)] & 0x80 ? 0x131F : 0x1302, 1);
                     dest = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest, 1);
                     if (dest == 26) g_game_flag_table[1] = 1;
                 }
             }
         }
-        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
+        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + moby->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(g_message_queue, 0xa7)) {
                 req_push_queue(g_message_queue, 4);
                 req_push_queue(g_message_queue, 0xa8);
                 req_launch_queued(g_message_queue);
-                game_set_stored_value_pair(moby_call_helper_two_one, obj);
+                game_set_stored_value_pair(moby_call_helper_two_one, moby);
                 g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);
-                moby_set_state(obj, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;

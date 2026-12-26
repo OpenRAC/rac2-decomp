@@ -24,27 +24,27 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
     RangedEnemyVars *state = object->pvars;
     float phase;
     if (object->in_view) {
-        state->unk_38C = FastAddRotations(state->unk_38C, g_glow_pulse_rate_b * 0.0003490659f);
-        phase = FastSin(state->unk_38C) * 4.0f + 4.0f;
+        state->glow_phase = FastAddRotations(state->glow_phase, g_glow_pulse_rate_b * 0.0003490659f);
+        phase = FastSin(state->glow_phase) * 4.0f + 4.0f;
         if (phase > 1.0f)
             phase = 1.0f;
         else if (phase < 0.0f)
             phase = 0.0f;
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
-        if (state->unk_370) {
+        if (state->attached_moby) {
             state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * 0.0003490659f);
-            *(int *)(((char *)state->unk_370) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
+            *(int *)(((char *)state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }
     FastDecTimer(&state->timer_386);
-    FastDecTimer(&state->unk_374);
-    FastDecTimer((char *)state + 0x376);
+    FastDecTimer(&state->call_delay);
+    FastDecTimer(&state->timer_376);
     FastDecTimer(&state->timer_378);
     if (object->state_time < 65535)
         ++object->state_time;
     if (g_arena_state_words[0] != 2 || g_hero.state.current == HERO_STATE_STAND_STILL)
         state->timer_386 = 0;
-    moby_update_eased_node(object, (char *)state + 0x210, 1, 0.0432f, 0.43200004f);
-    moby_update_eased_node(object, (char *)state + 0x290, 2, 0.0432f, 0.43200004f);
-    value_set_and_smooth_pal(object, (float *)((char *)state + 0x290), 2.5f, 2, 1);
+    moby_update_eased_node(object, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(object, &state->joint2_turn, 2, 0.0432f, 0.43200004f);
+    value_set_and_smooth_pal(object, (float *)(&state->joint2_turn), 2.5f, 2, 1);
 }

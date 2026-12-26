@@ -13,9 +13,9 @@ typedef struct TwoTriggerPlatformVars {
     /* 0x050 */ u8 pad_050[0x4C];
     /* 0x09C */ f32 phase;
     /* 0x0A0 */ u8 pad_0A0[0xC];
-    /* 0x0AC */ s32 unk_0AC;
+    /* 0x0AC */ s32 needs_hero;
     /* 0x0B0 */ u8 pad_0B0[0x1C];
-    /* 0x0CC */ s32 unk_0CC;
+    /* 0x0CC */ s32 cuboid;
     /* 0x0D0 */ u8 pad_0D0[0x30];
 } TwoTriggerPlatformVars;
 

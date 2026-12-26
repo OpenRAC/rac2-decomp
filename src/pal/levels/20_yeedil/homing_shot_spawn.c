@@ -38,20 +38,20 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
         dst = homing_shot->position;
         qcopy(dst, position);
         homing_shot->scale =
-            *(float *)((u32)((u8 *)homing_shot->pclass) + 0x24) * g_homing_shot_speed_scale;
+            homing_shot->pclass->scale * g_homing_shot_speed_scale;
         state = homing_shot->pvars;
         qcopy(state, direction);
         state->power = speed;
-        state->unk_24 = math_random_angle();
+        state->angle = math_random_angle();
         state->speed = math_random_float_range(0.062831864f, 0.12566373f);
-        *(int *)&state->unk_30 = 0;
+        *(int *)&state->homing = 0;
         r = IntToFloat(travel_frames);
-        state->unk_34 = 1.0f / ((r * 5.0f + 2.0f) * 0.16666667f);
+        state->homing_step = 1.0f / ((r * 5.0f + 2.0f) * 0.16666667f);
         FastVecScale(&buf, direction, (float)(travel_frames >> 1));
         FastVecAdd(&buf, &buf, position);
-        FastVecSub(state->unk_10, target_pos, &buf);
+        FastVecSub(state->direction, target_pos, &buf);
         r = FastVecLength(state);
-        vec_scale_to_length(state->unk_10, state->unk_10, r);
+        vec_scale_to_length(state->direction, state->direction, r);
         part_l11_spawn_spark_ring_pal(dst, g_homing_shot_spark_count);
         snd_play_from_class_bank(0, 0, homing_shot, 0x12F7);
     }

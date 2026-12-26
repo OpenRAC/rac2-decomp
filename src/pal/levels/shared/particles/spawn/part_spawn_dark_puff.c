@@ -61,9 +61,9 @@ unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, CollidingTrail
         particle[8] = math_random_int_below(255);
         particle[2] = *g_accelerated_puff_byte;
         *(short *)(particle + 0xA) = lifetime;
-        *(float *)motion = velocity->unk_00;
-        *(float *)(motion + 4) = velocity->unk_04;
-        *(float *)(motion + 8) = velocity->unk_08;
+        *(float *)motion = velocity->velocity_x;
+        *(float *)(motion + 4) = velocity->velocity_y;
+        *(float *)(motion + 8) = velocity->velocity_z;
         force = (float *)(particle + 0x30);
         force[0] = acceleration[0];
         force[1] = acceleration[1];

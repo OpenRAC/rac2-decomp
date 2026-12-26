@@ -51,10 +51,10 @@ void enemy_update_move_by_type(Moby *object)
         }
         if (object->state == 14) {
             float *rotation;
-            if (object->unk_BC == 0) return;
+            if (object->command == 0) return;
             FastVecSub(local, state->point, object->position);
             rotation = &object->rot[2];
-            vec_scale_to_length(local, local, state->unk_274 * 0.016666668f);
+            vec_scale_to_length(local, local, state->walk_speed * 0.016666668f);
             heading = fast_arc_tan(state->point[0] - object->position[0],
                                     state->point[1] - object->position[1]);
             math_approach_target_with_direction_mode(rotation, (float *)&state->move.turn_velocity, 0, heading, state->move.turn_accel,
@@ -63,7 +63,7 @@ void enemy_update_move_by_type(Moby *object)
             return;
         }
         if (object->state == 9) return;
-        if (state->unk_290 != 0) moby_step_at_own_position_factor((unsigned char *)object, state->unk_264);
+        if (state->is_running != 0) moby_step_at_own_position_factor((unsigned char *)object, state->step_speed);
         else moby_step_at_own_position(object);
         return;
     case 5: {
@@ -77,12 +77,12 @@ void enemy_update_move_by_type(Moby *object)
             if (state->move.velocity[2] > 0.003333333647f) state->move.velocity[2] = 0.003333333647f;
             return;
         }
-        if (state->unk_290 != 0) moby_step_at_own_position_factor((unsigned char *)object, state->unk_264);
+        if (state->is_running != 0) moby_step_at_own_position_factor((unsigned char *)object, state->step_speed);
         else moby_step_at_own_position(object);
         return;
     }
     case 4:
-        moby_turn_toward_target_and_step(object, state->point, state->unk_24C);
+        moby_turn_toward_target_and_step(object, state->point, state->turn_speed);
         if (object->position[2] >= state->move.ground_height && state->move.velocity[2] > 0.003333333647f)
             state->move.velocity[2] = 0.003333333647f;
         if ((unsigned int)(object->state - 11) > 1) return;
@@ -96,17 +96,17 @@ void enemy_update_move_by_type(Moby *object)
         if (object->state == 2) return;
         scale = state->move.radius;
         local[0] = *(VecQuad *)state->move.velocity;
-        if (state->unk_2A6 == 0) {
+        if (state->can_hop == 0) {
             state->move.flags |= 2;
-            state->move.radius = (scale * object->scale) / state->unk_268;
+            state->move.radius = (scale * object->scale) / state->full_scale;
         } else {
-            state->move.radius = (scale * object->scale) / state->unk_268;
+            state->move.radius = (scale * object->scale) / state->full_scale;
         }
         velocity = ((char *)state->move.velocity);
         hero_set_control_motion_and_step(object, velocity);
         state->move.radius = scale;
         if (func_L00_002EE290(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
-            (state->unk_294)++;
+            (state->bite_count)++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);
             reflect_vector(velocity, local, &g_normalize_scratch_vec);

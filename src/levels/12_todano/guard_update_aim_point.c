@@ -41,7 +41,7 @@ void guard_update_aim_point(Moby *moby) {
             vars->aim.position[2] += 0.4f;
         }
     } else {
-        qcopy(vars->aim.position, ((u8 *)(void *)vars->aim.moby) + 0x10);
+        qcopy(vars->aim.position, vars->aim.moby->position);
         vars->aim.position[2] += 0.8f;
     }
 }

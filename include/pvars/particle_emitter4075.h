@@ -8,8 +8,8 @@
  * Its update: particle_l06_emitter_update.
  */
 typedef struct ParticleEmitter4075Vars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 burst_delay;
+    /* 0x04 */ s32 spark_delay;
     /* 0x08 */ s32 voice_index;
     /* 0x0C */ u8 pad_0C[0x4];
 } ParticleEmitter4075Vars;

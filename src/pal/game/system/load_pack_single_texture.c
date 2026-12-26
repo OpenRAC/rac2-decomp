@@ -54,7 +54,7 @@ void LoadPackSingleTexture_pal(int index)
     width = *(int *)(hdr + 8) >> 6;
     if (width < 1)
         width = 1;
-    func_00126288(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 12));
+    func_00126288(packet, g_vram_image_address[0] >> 8, width, 27, 0, 0, *(short *)(hdr + 8), *(short *)(hdr + 0xC));
     FlushCache(0);
     sceGsExecLoadImage(packet, base + 0x430);
     gfx_wait_paths_idle(0, 0);

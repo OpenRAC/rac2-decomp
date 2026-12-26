@@ -35,5 +35,5 @@ void trooper_count_closer_mates(Moby *object) {
         if (e != object && e[0x20] != 6 && vec_distance_xy(e + 0x10, g_hero.motion.pos) < limit)
             count++;
     }
-    state->unk_27C = count < 2;
+    state->keeps_distance = count < 2;
 }

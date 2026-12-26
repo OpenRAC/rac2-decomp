@@ -8,12 +8,12 @@
  * Its update: spinning_marker_update, targetable_marker_update.
  */
 typedef struct SpinningMarkerVars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 has_started;
     /* 0x04 */ f32 unk_04;
     /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 height;
     /* 0x10 */ u8 pad_10[0x10];
-    /* 0x20 */ f32 unk_20;
+    /* 0x20 */ f32 angle;
     /* 0x24 */ u8 pad_24[0xC];
 } SpinningMarkerVars;
 

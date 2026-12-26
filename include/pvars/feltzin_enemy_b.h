@@ -12,11 +12,11 @@ typedef struct FeltzinEnemyBVars {
     /* 0x020 */ u8 pad_020[0x160];
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ s32 unk_270;
+    /* 0x260 */ s32 target;
+    /* 0x264 */ s32 is_leaving;
+    /* 0x268 */ s32 delay;
+    /* 0x26C */ s32 left_engine;
+    /* 0x270 */ s32 right_engine;
     /* 0x274 */ s32 sound;
     /* 0x278 */ u8 pad_278[0x8];
 } FeltzinEnemyBVars;

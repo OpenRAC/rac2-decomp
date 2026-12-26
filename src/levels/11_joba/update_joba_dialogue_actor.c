@@ -152,21 +152,21 @@ void UpdateJobaDialogueActor(Moby *moby) {
                 fast_dec_word_timer(&data->timer_114);
         } else if (data->timer_114) {
             data->timer_114 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             heading = FastAddRotations(moby->rot[2],
                 math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             angle = math_random_float_range(0.0f, 30.0f);
-            vec_build_spherical_offset(data->unk_100, 6.0f, heading, angle * 0.01745329424738884f);
-            FastVecAdd(data->unk_100, data->unk_100, moby->position);
+            vec_build_spherical_offset(data->look_target, 6.0f, heading, angle * 0.01745329424738884f);
+            FastVecAdd(data->look_target, data->look_target, moby->position);
         }
         if (data->timer_114) {
             qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
         } else {
-            qcopy(target, data->unk_100);
+            qcopy(target, data->look_target);
         }
     }
 

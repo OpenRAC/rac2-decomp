@@ -78,10 +78,9 @@ void effect_l07_spawner_update(Moby *moby_arg)
         if (moby_get_hit(moby, 0x04010000, 0) == 0) {
             goto done;
         }
-        if (vars->is_blocked != 0) {
-            goto done;
+        if (vars->is_blocked == 0) {
+            moby_set_state(moby, BREAKABLE_BREAKS, -1);
         }
-        moby_set_state(moby, BREAKABLE_BREAKS, -1);
 done:
         moby->hit_slot = MOBY_NO_HIT;
         break;

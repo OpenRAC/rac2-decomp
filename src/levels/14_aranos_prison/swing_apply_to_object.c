@@ -26,7 +26,7 @@ void swing_apply_to_object(char *object) {
     world.q = (VecQuad)initial.q;
     matrix_mul_vec3(&world, &world, matrix);
     FastVecAdd(&world, &world, object);
-    FastVecSub(&delta, vars->unk_70, &world);
+    FastVecSub(&delta, vars->position, &world);
     FastVecAdd(object, object, &delta);
-    mat_combine_and_store((char *)vars + 0x20, &delta, &rotation, angles);
+    mat_combine_and_store(&vars->ride, &delta, &rotation, angles);
 }

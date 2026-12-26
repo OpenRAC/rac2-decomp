@@ -648,16 +648,16 @@ void MoveCtl_Init(char *settings)
 {
     *(int *)(settings + 0) = 640;
     *(float *)(settings + 8) = 0.5f;
-    *(int *)(settings + 20) = 0;
+    *(int *)(settings + 0x14) = 0;
     *(float *)(settings + 4) = 1.0f;
-    *(float *)(settings + 12) = 0.5f;
-    *(int *)(settings + 16) = 0;
-    *(float *)(settings + 36) = 2.7f;
-    *(int *)(settings + 24) = 0;
-    *(float *)(settings + 32) = 0.3f;
-    *(float *)(settings + 28) = 0.3f;
-    *(float *)(settings + 40) = 1.57f;
-    *(float *)(settings + 44) = 0.1f;
+    *(float *)(settings + 0xC) = 0.5f;
+    *(int *)(settings + 0x10) = 0;
+    *(float *)(settings + 0x24) = 2.7f;
+    *(int *)(settings + 0x18) = 0;
+    *(float *)(settings + 0x20) = 0.3f;
+    *(float *)(settings + 0x1C) = 0.3f;
+    *(float *)(settings + 0x28) = 1.57f;
+    *(float *)(settings + 0x2C) = 0.1f;
 }
 
 /* func_L04_0033CC00 is defined in L04_002CC748-movement.c. */
@@ -802,7 +802,7 @@ typedef struct {
 /* Builds the record of kind 0x1A that follows TARGET for DURATION frames, with COLOR
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
    D_L04_001B9680 when JOINT is not -1. */
-JointFollowParticle *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value)
+JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 duration, u32 joint, f32 value)
 {
     JointFollowParticle *p = part_alloc(0x1A);
 
@@ -815,7 +815,7 @@ JointFollowParticle *SpawnJointFollowParticle(void *target, s32 color, u32 durat
         f->duration = duration;
         f->timer = duration;
         if ((s16)joint == -1) {
-            qcopy(p->position, (u8 *)target + 0x10);
+            qcopy(p->position, target->position);
         } else {
             f32 pos[4], dir[4];
 
@@ -1209,8 +1209,8 @@ void water_link_neighbor_patches(unsigned char *cells, int count)
 
 
 /* Sets the 6-bit tag (bits 24-29) of every word in the state block's sub-array. */
-void water_set_tag_bits(u8 *object, u32 value) {
-    u8 *state = *(u8 **)(object + 0x98);
+void water_set_tag_bits(Moby *object, u32 value) {
+    u8 *state = ((u8 *)object->collision);
     u32 tag;
     u8 *base;
     u32 *p;
@@ -1285,7 +1285,7 @@ void water_update_controller(char *self) {
     if (*(int *)((u8 *)state + 0x20) != -1) {
         char *p = g_route_path_table[*(int *)((u8 *)state + 0x20)];
         if (point_in_path_xy(&g_hero.motion, p + 0x10, *(int *)((u8 *)p + 0)))
-            *(float *)((u8 *)((Hero *)&g_hero) + 0x330) = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
+            ((Hero *)&g_hero)->water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
     }
     half = (*(float *)((u8 *)state + 0) - *(float *)((u8 *)state + 4)) * 0.5f;
     *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18) =
@@ -1392,37 +1392,36 @@ void falling_l04_debris_update(Moby *obj) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer >= 0x122)
-                goto finish;
-            reread = &g_probe_hit;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_debris_l04_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            obj->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
+                reread = &g_probe_hit;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_debris_l04_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    obj->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, ctx, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_probe_hit;
-            if (collision->count <= 0)
-                goto finish;
-            obj->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, ctx, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                obj->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);

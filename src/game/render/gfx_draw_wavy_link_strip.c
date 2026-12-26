@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* -g is the file's reason to exist: its line labels give the second division below the two nops
    retail has in front of it, so the first division must stay on one line with its multiply. */
@@ -24,7 +25,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
    with its width perpendicular to the view from ref_0030F408_00. */
-void gfx_draw_wavy_link_strip(char *m)
+void gfx_draw_wavy_link_strip(Moby *m)
 {
     WavyLinkStrip strip;
     float start[4] __attribute__((aligned(16)));
@@ -40,7 +41,7 @@ void gfx_draw_wavy_link_strip(char *m)
     float distance, progress, step, phase, factor, timewave;
     float thickness = 0.05f;
     if (!m) return;
-    data = *(char **)(m + 0x68);
+    data = m->pvars;
     if (!data) return;
     strip.tag[1] = GetEffectTextureDescriptor(15);
     strip.color[0] = strip.color[1] = strip.color[2] = strip.color[3] = 0x80808080;

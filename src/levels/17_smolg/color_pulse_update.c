@@ -60,15 +60,15 @@ extern f32 math_fabs(f32);
 /* Converts the point into the moby's local frame (using the rows at moby+0xC0) and returns 1 if
    it is within limit_x of the moby along local x and within limit_y along local y, else 0.
    Height is ignored. */
-s32 coll_is_point_inside_bounds(u8 *moby, TI128 *point, f32 limit_y, f32 limit_x) {
+s32 coll_is_point_inside_bounds(Moby *moby, TI128 *point, f32 limit_y, f32 limit_x) {
     Vec4 point_copy[1];
     Vec4 to_local[4];
     Vec4 local_offset[1];
     Vec4 offset[1];
 
     point_copy[0].q = *point;
-    matrix_from_basis_rows(to_local, moby + 0xC0);
-    FastVecSub(&offset[0].q, &point_copy[0].q, moby + 0x10);
+    matrix_from_basis_rows(to_local, moby->rot_rows);
+    FastVecSub(&offset[0].q, &point_copy[0].q, moby->position);
     local_offset[0].q = offset[0].q;
     transform_vector(&local_offset[0].q, &local_offset[0].q, to_local);
     if (math_fabs(local_offset[0].f.x) < limit_x) {
@@ -93,7 +93,7 @@ void fan_l17_update(Moby *moby)
     TI128 here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
-    vars->unk_08 = g_fan_var_value;
+    vars->full_speed = g_fan_var_value;
     switch (moby->state) {
     case 0:
         moby->position[2] = moby->position[2] - 0.05f;
@@ -115,7 +115,7 @@ void fan_l17_update(Moby *moby)
             break;
         }
         moby->state = 3;
-        vars->unk_0C = 0;
+        vars->speed = 0;
         /* fall through */
     case 3:
         if (g_hero.grounded_frames != 0) {
@@ -124,12 +124,12 @@ void fan_l17_update(Moby *moby)
         }
         here = *(TI128 *)&g_hero.motion;
         if (coll_is_point_inside_bounds(moby, &here, 60.0f, 2.5f)) {
-            ApproachValue(&vars->unk_0C, vars->unk_08 * (1.0f / 60.0f), vars->unk_08 * 0.0011111112544313073f);
+            ApproachValue(&vars->speed, vars->full_speed * (1.0f / 60.0f), vars->full_speed * 0.0011111112544313073f);
         } else {
-            ApproachValue(&vars->unk_0C, 0.0f, vars->unk_08 * 0.0005555556272156537f);
+            ApproachValue(&vars->speed, 0.0f, vars->full_speed * 0.0005555556272156537f);
         }
-        dir[0] = FastCos(moby->rot[2]) * vars->unk_0C;
-        dir[1] = FastSin(moby->rot[2]) * vars->unk_0C;
+        dir[0] = FastCos(moby->rot[2]) * vars->speed;
+        dir[1] = FastSin(moby->rot[2]) * vars->speed;
         dir[2] = 0;
         add_vectors(&here, g_hero.motion.platform_delta, dir);
         break;
@@ -189,7 +189,7 @@ void grulch_update_animation(Moby *moby) {
     GrulchVars *vars = (s32)moby->pvars;
 
     func_320B58(moby, (s32)vars + 0x50);
-    func_2EEAF8((int)&vars->unk_3FC);
+    func_2EEAF8((int)&vars->bark_delay);
     func_2EEB28((s32)vars + 0x402);
     if (moby->state_time < 0xFFFF) {
         moby->state_time = moby->state_time + 1;
@@ -216,29 +216,29 @@ int ClaimNearestObjectSlot(Moby *object)
 
     if (object->group == MOBY_NO_GROUP)
         return 1;
-    other = *((int *)state->unk_720);
+    other = *((int *)state->group_leader);
     if (other == -1 || (target = base + (other << 8)) == 0
         || *(u8 *)(target + 0x20) == 0xFE || *(u8 *)(target + 0x20) == 0xFD) {
-        *(s32 *)state->unk_720 = index;
-        *(s32 *)state->unk_748 = 1;
+        *(s32 *)state->group_leader = index;
+        *(s32 *)state->group_state = 1;
         nearest = state->nearest;
         *nearest = fast_vec_dist(object->position, state->aim.position);
         return 0;
     }
-    if (*((int *)state->unk_748) == 1) {
+    if (*((int *)state->group_state) == 1) {
         if (index == other) {
-            *(s32 *)state->unk_748 = 2;
+            *(s32 *)state->group_state = 2;
             return 1;
         }
         distance = fast_vec_dist(object->position, state->aim.position);
         best = state->nearest;
         if (distance < *best) {
-            *(s32 *)state->unk_720 = index;
+            *(s32 *)state->group_leader = index;
             *best = distance;
             return 0;
         }
     }
-    if (*((int *)state->unk_748) == 2 && *((int *)state->unk_720) == index)
+    if (*((int *)state->group_state) == 2 && *((int *)state->group_leader) == index)
         return 1;
     return 0;
 }
@@ -247,11 +247,11 @@ int ClaimNearestObjectSlot(Moby *object)
 void grulch_release_slot(Moby *moby)
 {
     SnapperVars *vars = (s32)moby->pvars;
-    s32 *slot = vars->unk_720;
+    s32 *slot = vars->group_leader;
 
     if (*slot == ((s32)moby - g_moby_l17_pool) >> 8) {
         *slot = -1;
-        *(s32 *)((s32)vars->unk_748) = 0;
+        *(s32 *)((s32)vars->group_state) = 0;
     }
 }
 
@@ -318,64 +318,65 @@ void UpdateProximityPickup(Moby *moby)
     float size,ang,speed,scale;
     float vel[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
-    if(moby->state!=0) goto inactive;
-    id=(u16)moby->uid;
-    if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
-    {
-        bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
-        if(id&1) bits=(bits>>4)&7; else bits=bits&7;
-        if(bits) goto remove_self;
-        position=moby->position;
+    if (moby->state == 0) {
+        id=(u16)moby->uid;
+        if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
         {
-            moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
-            pass=1;
-            do {
-                size=math_random_float_range(2.0f,5.0f);
-                sign=math_random_int_below(2); if(sign==0)--sign;
-                ang=math_random_angle();
-                speed=math_random_float_range(0.3490659f,1.5358899f);
-                scale=math_random_float_range(0.05f,0.1f);
-                vec_build_spherical_offset(vel,scale,ang,speed);
-                qcopy(pos,position);
-                pos[0]+=math_random_signed_float_range(0.0f,0.15f);
-                pos[1]+=math_random_signed_float_range(0.0f,0.15f);
-                pos[2]+=math_random_signed_float_range(0.0f,0.15f);
-                part_spawn_ground_effect(pos,3,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
-                part_spawn_ground_effect(pos,3,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
-            } while(--pass>=0);
-            if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
-                unsigned short pickupId;
-                unsigned char *counter;
-                g_grulch_reachable_flag=1;
-                pickupId=(u16)moby->uid;
-                if(pickupId&1) {
-                    counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
-                    if(((*counter>>4)&7)!=7)*counter+=16;
-                } else {
-                    counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
-                    if((*counter&7)!=7)++*counter;
+            bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
+            if(id&1) bits=(bits>>4)&7; else bits=bits&7;
+            if (!bits) {
+                position=moby->position;
+                {
+                    moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
+                    pass=1;
+                    do {
+                        size=math_random_float_range(2.0f,5.0f);
+                        sign=math_random_int_below(2); if(sign==0)--sign;
+                        ang=math_random_angle();
+                        speed=math_random_float_range(0.3490659f,1.5358899f);
+                        scale=math_random_float_range(0.05f,0.1f);
+                        vec_build_spherical_offset(vel,scale,ang,speed);
+                        qcopy(pos,position);
+                        pos[0]+=math_random_signed_float_range(0.0f,0.15f);
+                        pos[1]+=math_random_signed_float_range(0.0f,0.15f);
+                        pos[2]+=math_random_signed_float_range(0.0f,0.15f);
+                        part_spawn_ground_effect(pos,3,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
+                        part_spawn_ground_effect(pos,3,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
+                    } while(--pass>=0);
+                    if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
+                        unsigned short pickupId;
+                        unsigned char *counter;
+                        g_grulch_reachable_flag=1;
+                        pickupId=(u16)moby->uid;
+                        if(pickupId&1) {
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            if(((*counter>>4)&7)!=7)*counter+=16;
+                        } else {
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            if((*counter&7)!=7)++*counter;
+                        }
+                        if(vars->target_index!=-1) {
+                            ((unsigned short *)moby)[0x1a]|=1;
+                            moby->in_view=0;
+                            moby_set_flag_bit(&entity_base_ptr[vars->target_index],1);
+                            moby_set_state(moby,1,-1);
+                        } else goto remove_self;
+                    }
+                    return;
                 }
-                if(vars->unk_00!=-1) {
-                    ((unsigned short *)moby)[0x1a]|=1;
-                    moby->in_view=0;
-                    moby_set_flag_bit(&entity_base_ptr[vars->unk_00],1);
-                    moby_set_state(moby,1,-1);
-                } else goto remove_self;
             }
-            return;
+        }
+remove_self:
+        DeleteMoby(moby);
+        return;
+    }
+    if(vars->target_index!=-1) {
+        int state;
+        state=entity_base_gp[vars->target_index].state;
+        if (state != 0xfe) {
+            if(state!=0xfd)return;
         }
     }
-remove_self:
-    DeleteMoby(moby);
-    return;
-inactive:
-    if(vars->unk_00!=-1) {
-        int state;
-        state=entity_base_gp[vars->unk_00].state;
-        if(state==0xfe)goto dead;
-        if(state!=0xfd)goto done;
-    }
-dead:
     {
         value_set_entry_by_index(0x1292,0x78);
         count=g_game_flag_table[0x86]?1:2;
@@ -383,7 +384,6 @@ dead:
         if(count>0)subtitle_request_voice_line(0xa0f,0x66);else subtitle_request_voice_line(0xa10,0x67);
         DeleteMoby(moby);
     }
-done:;
 }
 
 /* func_L17_0041F180 is defined in L17_collision.c. */

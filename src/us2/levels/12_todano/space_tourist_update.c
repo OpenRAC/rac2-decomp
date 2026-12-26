@@ -56,31 +56,31 @@ void space_l12_tourist_update_us2(Moby *moby) {
     PathTarget *target;
     s32 hit;
     todano_creature_update(moby);
-    if (moby->behavior==1) goto states;
-    if (moby->behavior==3) {
-        hit=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
-        if (hit&1) {
-            g_tourist_hit_count++;
-            if (g_tourist_hit_count==50) subtitle_request_voice_line_us2(0xA2D,0x84);
-            else if (g_tourist_hit_count==100) subtitle_request_voice_line_us2(0xA2E,0x85);
-            else if (g_tourist_hit_count==150) subtitle_request_voice_line_us2(0xA2F,0x86);
-            else if (g_tourist_hit_count==200) subtitle_request_voice_line_us2(0xA30,0x87);
-            moby_set_state(moby,1,0);
-            ANIM(((u8 *)moby),4,20);
-            g_tourist_wait_counter++;
-            part_spawn_explosion_with_sparks(moby,moby->position,-1,1.0f,0.0f);
-            SetDeathBits_us2(moby,0,3);
-            (*(s16 *)&vars->reaction.flags)=0;
-            (vars->info.health)=(vars->info.max_health);
-            { ((s32)moby->collision)=0; (moby->flags)=((moby->flags)|0x41)&0xEFFF; };
-        } else if (hit&2) moby_set_state(moby,4,1);
+    if (moby->behavior != 1) {
+        if (moby->behavior==3) {
+            hit=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
+            if (hit&1) {
+                g_tourist_hit_count++;
+                if (g_tourist_hit_count==50) subtitle_request_voice_line_us2(0xA2D,0x84);
+                else if (g_tourist_hit_count==100) subtitle_request_voice_line_us2(0xA2E,0x85);
+                else if (g_tourist_hit_count==150) subtitle_request_voice_line_us2(0xA2F,0x86);
+                else if (g_tourist_hit_count==200) subtitle_request_voice_line_us2(0xA30,0x87);
+                moby_set_state(moby,1,0);
+                ANIM(((u8 *)moby),4,20);
+                g_tourist_wait_counter++;
+                part_spawn_explosion_with_sparks(moby,moby->position,-1,1.0f,0.0f);
+                SetDeathBits_us2(moby,0,3);
+                (*(s16 *)&vars->reaction.flags)=0;
+                (vars->info.health)=(vars->info.max_health);
+                { ((s32)moby->collision)=0; (moby->flags)=((moby->flags)|0x41)&0xEFFF; };
+            } else if (hit&2) moby_set_state(moby,4,1);
+        }
     }
-states:
     switch(moby->state) {
     case 2:
         g_tourist_wait_counter=0;
-        (vars->unk_7B8)=0;
-        FastVecSub(v,vars->unk_740,moby->position);
+        (vars->is_scared)=0;
+        FastVecSub(v,vars->goal,moby->position);
         speed=0.10000000894069672f;
         if (FastVecLength(v)>speed) { vec_scale_to_length(v,v,speed); goto add; }
         moby_set_state(moby,3,-1);
@@ -88,26 +88,26 @@ states:
         goto add;
     case 3: {
         WaypointPath *path=(WaypointPath *)((u8 *)vars+0x518);
-        matrix_mul_vec3(v,vars->unk_770,&g_path_waypoint_table[path->points[(vars->unk_794)]]);
-        FastVecAdd(v,v,g_path_waypoint_table[path->points[(vars->unk_794)]].position);
-        ComputeRegionRouteHeading(moby->position,v,&angle,(u8 *)vars+0x110,(vars->unk_790),0.0f,(vars->target_node),(u8 *)vars+0x79C,(u8 *)vars+0x7A0);
-        if ((vars->unk_540) && (vars->unk_540)==(vars->unk_794)-1) {
+        matrix_mul_vec3(v,vars->seat_offset,&g_path_waypoint_table[path->points[(vars->path_point)]]);
+        FastVecAdd(v,v,g_path_waypoint_table[path->points[(vars->path_point)]].position);
+        ComputeRegionRouteHeading(moby->position,v,&angle,vars->route_nodes,(vars->route_end),0.0f,(vars->target_node),&vars->route_node,&vars->route_next);
+        if ((vars->current_point) && (vars->current_point)==(vars->path_point)-1) {
             speed=0.05000000447034836f;
-            if (!(vars->unk_7B8)) {
-                (vars->unk_7B8)=squirrel_alert_for_object((vars->group_id),moby);
-                if ((vars->unk_7B8)) { moby_set_state(moby,7,2); ANIM(((u8 *)moby),5,10); }
+            if (!(vars->is_scared)) {
+                (vars->is_scared)=squirrel_alert_for_object((vars->group_id),moby);
+                if ((vars->is_scared)) { moby_set_state(moby,7,2); ANIM(((u8 *)moby),5,10); }
             }
         } else speed=(vars->speed);
-        if (!fast_dec_word_timer(&vars->unk_7B0)) angle=FastAddRotations(angle,(vars->unk_7B4));
-        if (!(vars->unk_7B0) && (vars->move.blocked_frames)>60) {
-            (vars->unk_7B0)=60;
-            (vars->unk_7B4)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
+        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle=FastAddRotations(angle,(vars->sidestep_angle));
+        if (!(vars->sidestep_frames) && (vars->move.blocked_frames)>60) {
+            (vars->sidestep_frames)=60;
+            (vars->sidestep_angle)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
         }
         if (moby_move_to_target_temp_limits(moby,v,1,angle,speed,-1.0f)&0x80) {
             moby_set_state(moby,4,-1);
             ANIM(((u8 *)moby),1,20);
-            if ((vars->unk_540) && (vars->unk_540)==(vars->unk_794)) (vars->unk_7A8)=math_random_int_range(80,180);
-            else (vars->unk_7A8)=math_random_int_range(10,160);
+            if ((vars->current_point) && (vars->current_point)==(vars->path_point)) (vars->stay_frames)=math_random_int_range(80,180);
+            else (vars->stay_frames)=math_random_int_range(10,160);
         }
         if ((moby->position[2])<50.0f) moby_set_state(moby,1,0);
         if ((vars->move.blocked_frames)>200) {
@@ -118,62 +118,62 @@ states:
             (vars->info.health)=(vars->info.max_health);
             { ((s32)moby->collision)=0; (moby->flags)=((moby->flags)|0x41)&0xEFFF; };
         } else if ((vars->target_node)>=0.5f && (vars->move.target_distance)<4.0f) (vars->target_node)=0.4f;
-        if ((vars->unk_794)!=(vars->unk_798) && (vars->unk_7A8)>20) (vars->unk_7A8)=20;
+        if ((vars->path_point)!=(vars->last_point) && (vars->stay_frames)>20) (vars->stay_frames)=20;
         break;
     }
     case 5:
-        ComputeRegionRouteHeading(moby->position,vars->unk_740,&angle2,(u8 *)vars+0x110,(vars->unk_790),0.0f,(vars->target_node),(u8 *)vars+0x79C,(u8 *)vars+0x7A0);
-        if (!fast_dec_word_timer(&vars->unk_7B0)) angle2=FastAddRotations(angle2,(vars->unk_7B4));
-        moby_move_to_target_temp_limits(moby,vars->unk_740,1,angle2,(vars->speed),-1.0f);
+        ComputeRegionRouteHeading(moby->position,vars->goal,&angle2,vars->route_nodes,(vars->route_end),0.0f,(vars->target_node),&vars->route_node,&vars->route_next);
+        if (!fast_dec_word_timer(&vars->sidestep_frames)) angle2=FastAddRotations(angle2,(vars->sidestep_angle));
+        moby_move_to_target_temp_limits(moby,vars->goal,1,angle2,(vars->speed),-1.0f);
         if ((moby->position[2])<50.0f) moby_set_state(moby,1,0);
-        if (!(vars->unk_7B0) && (vars->move.blocked_frames)>60) {
-            (vars->unk_7B0)=60;
-            (vars->unk_7B4)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
+        if (!(vars->sidestep_frames) && (vars->move.blocked_frames)>60) {
+            (vars->sidestep_frames)=60;
+            (vars->sidestep_angle)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
         }
         if (IsPointInCuboid(moby->position,(vars->cuboid_index))) { moby_set_state(moby,6,-1); ANIM(((u8 *)moby),3,20); }
         break;
     case 4: {
-        if ((vars->unk_794)!=(vars->unk_798) && fast_dec_word_timer(&vars->unk_7A8)) {
-            if ((vars->unk_798)>=6) {
+        if ((vars->path_point)!=(vars->last_point) && fast_dec_word_timer(&vars->stay_frames)) {
+            if ((vars->last_point)>=6) {
                 if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
                     g_item_enabled_flags[ITEM_WRENCH]=1;
                     snd_play_from_global_bank(1,0,0);
                     value_set_entry_by_index_us2(0x1233,-1);
                     g_tourist_active_flag=1;
                 }
-                gate_compute_sight_points((PathTarget *)(g_moby_list_start+((vars->unk_514)<<8)),vars->unk_740,vars->unk_750);
+                gate_compute_sight_points((PathTarget *)(g_moby_list_start+((vars->route_target)<<8)),vars->goal,vars->route_position);
                 moby_set_state(moby,5,-1);
                 ANIM(((u8 *)moby),4,20);
             } else {
-                (vars->unk_794)=(vars->unk_798);
+                (vars->path_point)=(vars->last_point);
                 moby_set_state(moby,3,-1);
                 ANIM(((u8 *)moby),4,20);
                 (vars->target_node)=math_random_float_range(0.5f,0.7f);
             }
             break;
         }
-        if ((moby->state_time)<2 || fast_dec_word_timer(&vars->unk_7BC)) {
-            if ((u32)((vars->unk_794)-1)<4 && ((moby->state_time)<2 || math_random_int_below(2))) {
-                qcopy(&vars->unk_780,g_path_waypoint_table[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->unk_794)-1)<<2))+0x530))].position);
+        if ((moby->state_time)<2 || fast_dec_word_timer(&vars->idle_frames)) {
+            if ((u32)((vars->path_point)-1)<4 && ((moby->state_time)<2 || math_random_int_below(2))) {
+                qcopy(&vars->look_x,g_path_waypoint_table[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->path_point)-1)<<2))+0x530))].position);
             } else {
-                target=(PathTarget *)(((vars->unk_548)<<8)+g_moby_list_start);
-                if ((target->flags^1)&1) { qcopy(&vars->unk_780,target->position); (vars->unk_788)+=0.5f; }
+                target=(PathTarget *)(((vars->goal_index)<<8)+g_moby_list_start);
+                if ((target->flags^1)&1) { qcopy(&vars->look_x,target->position); (vars->look_z)+=0.5f; }
                 else {
                     f32 randomYaw=math_random_angle();
-                    (vars->unk_780)=FastCos(randomYaw);
-                    (vars->unk_784)=FastSin(randomYaw);
-                    (*(s32 *)&vars->unk_788)=0;
-                    (vars->unk_788)+=math_random_float_range((vars->unk_788),0.5f);
-                    FastVecAdd(&vars->unk_780,&vars->unk_780,moby->position);
+                    (vars->look_x)=FastCos(randomYaw);
+                    (vars->look_y)=FastSin(randomYaw);
+                    (*(s32 *)&vars->look_z)=0;
+                    (vars->look_z)+=math_random_float_range((vars->look_z),0.5f);
+                    FastVecAdd(&vars->look_x,&vars->look_x,moby->position);
                 }
             }
-            (vars->unk_7BC)=math_random_int_range(60,120);
+            (vars->idle_frames)=math_random_int_range(60,120);
         }
-        FastVecSub(v,&vars->unk_780,moby->position);
+        FastVecSub(v,&vars->look_x,moby->position);
         yaw=fast_arc_tan(v[0],v[1]);
         pitch=-fast_arc_tan(vec_length_xy(v),v[2]);
         moby_step_at_own_position_factor(moby,yaw);
-        (vars->unk_6A4)=(vars->unk_724)=pitch*0.5f;
+        (vars->joint0_turn.goal[1])=(vars->joint1_turn.goal[1])=pitch*0.5f;
         break;
     }
     case 8:
@@ -183,7 +183,7 @@ states:
             moby_set_state(moby,1,0);
         }
     case 6:
-        FastVecSub(v,vars->unk_750,moby->position);
+        FastVecSub(v,vars->route_position,moby->position);
         speed=0.10000000894069672f;
         if (FastVecLength(v)>speed) {
             vec_scale_to_length(v,v,speed);

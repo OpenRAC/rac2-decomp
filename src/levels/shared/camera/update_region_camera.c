@@ -98,7 +98,7 @@ void UpdateRegionCamera(char *obj)
             }
         }
     } else {
-        follow = moby->unk_BC != 0;
+        follow = moby->command != 0;
     }
     if (follow) {
         UpdatePlayerRelativeCameraPosition(obj);

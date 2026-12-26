@@ -152,10 +152,10 @@ void museum_projectile_tester_update_us2(Moby *obj) {
     switch ((unsigned char)(s8)obj->state) {
     case 0:
         color = g_beam_l30_quad_color;
-        st->unk_10 = color & 0xff;
-        st->unk_14 = (int)(color & 0xff00) >> 8;
-        st->unk_18 = (color >> 16) & 0xff;
-        st->unk_1C = (unsigned int)color >> 24;
+        st->red = color & 0xff;
+        st->green = (int)(color & 0xff00) >> 8;
+        st->blue = (color >> 16) & 0xff;
+        st->alpha = (unsigned int)color >> 24;
         g_beam_l30_spin_degrees = 5.0f;
         moby_set_state(obj,1,-1);
         break;
@@ -187,16 +187,16 @@ void museum_projectile_tester_update_us2(Moby *obj) {
             MuseumTweakMenuAddItem((void *)st->child, g_beam_packet_texture_b, g_str_museum_tweak_label_k, 0, 0, 60);
         }
         ForceClaimNotice(1,0,1);
-        if (!(void *)st->child || *(short *)(((char *)(void *)st->child)+0xaa) != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
+        if (!(void *)st->child || st->child->oclass != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     case 3:
         if (flag_set_first_pending(obj)) {
             st->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)st->child, &st->unk_10, g_str_museum_tweak_label_l, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->unk_14, g_str_museum_tweak_label_m, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->unk_18, g_str_museum_tweak_label_n, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->unk_1C, g_str_museum_tweak_label_o, 0, 0, 255);
+            MuseumTweakMenuAddItem((void *)st->child, &st->red, g_str_museum_tweak_label_l, 0, 0, 255);
+            MuseumTweakMenuAddItem((void *)st->child, &st->green, g_str_museum_tweak_label_m, 0, 0, 255);
+            MuseumTweakMenuAddItem((void *)st->child, &st->blue, g_str_museum_tweak_label_n, 0, 0, 255);
+            MuseumTweakMenuAddItem((void *)st->child, &st->alpha, g_str_museum_tweak_label_o, 0, 0, 255);
             MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_b, g_str_museum_tweak_label_p, 0, 0, 255);
             MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_a, g_str_museum_tweak_label_q, 0, 0, 255);
             MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_c, g_str_museum_tweak_label_r, 0, 0, 255);
@@ -217,16 +217,16 @@ void museum_projectile_tester_update_us2(Moby *obj) {
             MuseumTweakMenuAddItem((void *)st->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
         }
         ForceClaimNotice(1,0,1);
-        if (!(void *)st->child || *(short *)(((char *)(void *)st->child)+0xaa) != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
+        if (!(void *)st->child || st->child->oclass != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     }
     {
         unsigned int packed;
-        packed = st->unk_1C << 24;
-        packed |= st->unk_18 << 16;
-        packed |= st->unk_14 << 8;
-        packed |= st->unk_1C;
+        packed = st->alpha << 24;
+        packed |= st->blue << 16;
+        packed |= st->green << 8;
+        packed |= st->alpha;
         g_beam_l30_quad_color = packed;
     }
     if (math_is_value_within_step_us2(obj,1.0f)) {
@@ -235,7 +235,7 @@ void museum_projectile_tester_update_us2(Moby *obj) {
         velocity[1] = FastSin(obj->rot[2]);
         velocity[2] = 0;
         vec_scale_to_length(velocity,velocity,0.583333373f);
-        if (st->unk_00) {
+        if (st->is_menu_open) {
             museum_projectile_spawn(obj,velocity,matrix+12,1,0.0f);
             DeleteMoby(obj);
         } else museum_projectile_spawn(obj,velocity,matrix+12,0,0.0f);

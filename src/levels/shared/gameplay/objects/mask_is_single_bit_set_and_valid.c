@@ -103,7 +103,7 @@ void anim_start_slot(Moby *moby, int slot) {
     if ((int)animState->pclass != -1) return;
     if (slot == vars->slot) return;
     bit = 1 << slot;
-    { u8 *entry = (u8 *)vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
+    { u8 *entry = (u8 *)vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
     *(int *)&animState->next = 0;
     vars->slot = slot;
     vars->unk_4E4 = 1800;
@@ -188,21 +188,21 @@ extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, 
 /* Per-frame update for moby class 1427: rescales the object, fades it in with a timer, places an effect on it and removes it when the timer ends. */
 void fading_scaled_moby_update(u8 *moby) {
     Moby *obj = moby;
-    u8 *sub = obj->pclass;
+    MobyClass *sub = obj->pclass;
     FadingScaledVars *ctl = obj->pvars;
     u8 *resident;
     f32 v;
     int n;
 
-    v = obj->scale / *(f32 *)(sub + 0x24) * 0.5f;
-    v += ctl->unk_00;
+    v = obj->scale / sub->scale * 0.5f;
+    v += ctl->scroll;
     obj->scale = v + v;
-    obj->scale = obj->scale * *(f32 *)(sub + 0x24);
+    obj->scale = obj->scale * sub->scale;
     n = ctl->timer;
     if (n < 0x28) obj->alpha = n * 127 / 40;
     resident = g_hero;
     coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, 0x30000, v,
-                  (f32)FloatToInt(ctl->unk_0C), 1.0f, 0, 1, 0);
+                  (f32)FloatToInt(ctl->alpha), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(&ctl->timer))
         DeleteMoby(obj);
 }
@@ -227,9 +227,9 @@ void spark_lane_update(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)((u8 *)ctl + 0x10);
-            rate = (float *)((u8 *)ctl + 0x30);
-            offset = (float *)((u8 *)ctl + 0x20);
+            radius = (float *)(ctl->radii);
+            rate = (float *)(ctl->rates);
+            offset = (float *)(ctl->offsets);
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * (1.0f / 60.0f);
@@ -242,7 +242,7 @@ void spark_lane_update(Moby *obj)
         SubtitleHistory *history;
 
         if (fast_vec_dist(g_hero + 0x80, obj->position) < 3.0f)
-            g_hero_action_float_param[0] = ctl->unk_00;
+            g_hero_action_float_param[0] = ctl->lane_speed;
         player = g_hero;
         if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
             PlayMobySound(0, 0, (char *)obj);
@@ -283,9 +283,9 @@ void spark_lane_update(Moby *obj)
     }
     if (obj->in_view) {
         float f;
-        ctl->unk_04 = FastAddRotations(ctl->unk_04,
+        ctl->phase = FastAddRotations(ctl->phase,
                                             g_spark_angle_scale[0] * 0.0002908882452175021f);
-        f = FastSin(ctl->unk_04);
+        f = FastSin(ctl->phase);
         f = f * f;
         f = f * f;
         obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], f * f);

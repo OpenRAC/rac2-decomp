@@ -83,22 +83,22 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
     float force;
     switch (moby->state) {
     case 0:
-        ctx->unk_18=-1;
+        ctx->light=-1;
         moby->state=1;
-        ctx->unk_1C=math_random_angle();
+        ctx->angle=math_random_angle();
         break;
     case 1:
         qcopy(old,moby->position);
         FastVecAdd(moby->position,(int *)ctx,moby->position);
         vec_transform_or_copy(moby->position,moby->position);
         shop_trigger_current_state_effect(ctx,ctx);
-        part_steer_effect_direction(ctx->unk_30,(int *)ctx,0);
+        part_steer_effect_direction(ctx->effect_slot,(int *)ctx,0);
         vec_add_object_direction_scaled(moby->position,ctx,0.0012f);
         shot_handle_impact(moby,old);
         if (moby->position[0]<2.0f || moby->position[0]>1021.0f ||
             moby->position[1]<2.0f || moby->position[1]>1021.0f ||
             moby->position[2]<2.0f || moby->position[2]>1021.0f) {
-            table_clear_entry_flag(ctx->unk_30);
+            table_clear_entry_flag(ctx->effect_slot);
             DeleteMoby(moby);
             return;
         }
@@ -121,38 +121,38 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,moby,force,0x810000,delta);
                     *(VecQuad *)(hit)=*(VecQuad *)(delta);
-                    *(float *)(hit+12)=HIT_PUSH_MARK;
-                    hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
-                    *(unsigned short *)(hit+26)=(u16)target->oclass;
+                    *(float *)(hit+0xC)=HIT_PUSH_MARK;
+                    hit[25]=3; *(int *)(hit+0x20)=1; hit[24]=5;
+                    *(unsigned short *)(hit+0x1A)=(u16)target->oclass;
                     QueueMobyImpact(target,hit);
-                    StartAttachedEffect_pal(target,78,*(int *)(((char *)ctx->unk_34)+184));
+                    StartAttachedEffect_pal(target,78,*(int *)(((char *)ctx->target)+184));
                 }
                 objects++;
             } while(--count);
         }
-        if (ctx->unk_18!=-1) gfx_free_point_light(ctx->unk_18);
-        ctx->unk_18=-1;
+        if (ctx->light!=-1) gfx_free_point_light(ctx->light);
+        ctx->light=-1;
         /* Fall through to the shared teardown. */
     case 3:
-        table_clear_entry_flag(ctx->unk_30);
+        table_clear_entry_flag(ctx->effect_slot);
         DeleteMoby(moby);
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);
     *(VecQuad *)(delta)=*(VecQuad *)moby->position;
     part_spawn_spark_trail_between_points_pal(moby,delta,old);
-    FastVecAdd((char *)delta,moby->position,ctx->unk_20);
-    FastVecAdd(hit,(char *)old,ctx->unk_20);
+    FastVecAdd((char *)delta,moby->position,ctx->velocity);
+    FastVecAdd(hit,(char *)old,ctx->velocity);
     part_spawn_spark_trail_between_points_pal(moby,delta,hit);
-    if (ctx->unk_18==-1)
-        ctx->unk_18=part_l00_alloc_effect_slot_2(moby->position,5.0f,0.0f,1.0f,0.8f,0.25f);
+    if (ctx->light==-1)
+        ctx->light=part_l00_alloc_effect_slot_2(moby->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
-        light=g_light_table+32*ctx->unk_18;
+        light=g_light_table+32*ctx->light;
         qcopy(light+16,moby->position);
-        *(float *)(light+24)+=1.0f;
-        *(float *)(light+28)=5.0f;
+        *(float *)(light+0x18)+=1.0f;
+        *(float *)(light+0x1C)=5.0f;
         *(float *)light=1.0f; *(float *)(light+4)=0.8f;
-        *(float *)(light+8)=0.25f; *(int *)(light+12)=0;
+        *(float *)(light+8)=0.25f; *(int *)(light+0xC)=0;
     }
 }
 

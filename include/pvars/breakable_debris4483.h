@@ -8,7 +8,7 @@
  * Its update: breakable_l06_debris_update.
  */
 typedef struct BreakableDebris4483Vars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ u8 pad_04[0xC];
 } BreakableDebris4483Vars;
 

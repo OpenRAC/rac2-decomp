@@ -18,9 +18,9 @@ void hero_update_model_wobble_pal(void)
     if (base->state.current == HERO_STATE_FREEZE_IN_WATER)
         moby_scale_owner_words_by_angles(base->moby, &base->rock_phase_a, &base->rock_phase_b,
                       0.174532949924469f, 0.031415932f, 0.04188791f);
-    if (*(short *)((char *)(u8 *)base + 0x6BC) == 0)
+    if (base->grind_rolls == 0)
         return;
     if (base->rail_switching != 0)
         return;
-    base->moby->rot[1] = base->unk_6B0;
+    base->moby->rot[1] = base->grind_roll;
 }

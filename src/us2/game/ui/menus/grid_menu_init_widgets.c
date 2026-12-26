@@ -299,7 +299,7 @@ common:
             value = (short)g_weapon_table[g_item_slot_to_record[index]].vendor_text;
             break;
         }
-        goto none;
+        return 0;
     case 1:
         if (g_item_owned_flags[ITEM_COMMANDO_SUIT] != 0) {
             value = (short)g_weapon_table[g_item_slot_to_record[ITEM_COMMANDO_SUIT]].vendor_text;

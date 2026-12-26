@@ -65,7 +65,7 @@ void todano_build_trail_slice_meshes(void)
             srcRow = (char *)&g_trail_slice_source;
             rowOffset = 0x20;
             i = 3;
-            scale = obj->scale / *(float *)((int)((u8 *)obj->pclass) + 0x24);
+            scale = obj->scale / obj->pclass->scale;
             for (; i >= 0; i--) {
                 matrix_mul_vec3((char *)(g_trail_slice_state.mesh + rowOffset), srcRow, objRot);
                 FastVecScale((char *)(g_trail_slice_state.mesh + rowOffset),
@@ -110,17 +110,17 @@ void homing_follower_update(Moby *object) {
 
     switch (object->state) {
     case 0:
-        state->unk_05C |= 4;
+        state->ride.flags |= 4;
         object->parts_left = 3;
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (state->unk_0E0 == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (state->unk_0E0 << 8)) == 0) {
-            vec_scale_to_length(state->unk_030, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
+        if (state->parent_index == -1 ||
+            moby_is_state_two(g_homing_follower_check_moby_base + (state->parent_index << 8)) == 0) {
+            vec_scale_to_length(state->ride.step, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
             object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->unk_0E0 << 8), object->position,
+            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->parent_index << 8), object->position,
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);
@@ -133,7 +133,7 @@ void homing_follower_update(Moby *object) {
             push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;
             push[1] = FastSin(object->rot[2]) * sideSpeed * 0.1f;
             push[2] = 0.0f;
-            mat_combine_and_store((char *)state + 0x20, push, object->rot, object->rot);
+            mat_combine_and_store(&state->ride, push, object->rot, object->rot);
             object->anim_speed = sideSpeed * 59.999996f;
         }
         spinCount = 6;

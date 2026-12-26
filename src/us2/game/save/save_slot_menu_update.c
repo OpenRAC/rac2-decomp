@@ -45,7 +45,7 @@ int save_slot_menu_update_us2(SaveMenu *menu)
     int old_cursor;
     int buttons;
 
-    if (*(SaveMenu **)((s32)g_menu_system.current + 0xE8) != menu)
+    if (g_menu_system.current->focus != menu)
         return 0;
     if (g_ui != 0)
         popup_set_row_us2(&g_ui->popup, menu->cursor);
@@ -98,7 +98,7 @@ int save_slot_menu_update_us2(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
         else {
-            int value = *(int *)((s32)g_menu_system.current + 0xE0);
+            int value = ((int)g_menu_system.current->back);
             int status;
             if (value != 0)
                 g_menu_system.next = value;

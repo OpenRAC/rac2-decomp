@@ -23,7 +23,7 @@ void weapon_sync_anim_to_hero(Moby *target)
             unsigned char flag;
             target->seq = state;
             target->next_seq = state;
-            target->anim_time = *(float *)((char *)globals->moby + 0x44);
+            target->anim_time = globals->moby->anim_time;
             target->frame = ((unsigned char *)globals->moby)[0x40];
             flag = ((unsigned char *)globals->moby)[0x41];
             target->next_frame = flag;

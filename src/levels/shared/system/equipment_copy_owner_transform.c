@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* Copies the quad at +0x10 and the three quads at +0xC0 of a into b with the approved
    qcopy helper, then, when the word at +4 of b's state is set, hands b's +0xD0 vector (as
    both arguments) and -1.0f to func_00282D30. */
@@ -9,14 +10,14 @@
 extern void FastVecScale(char *, char *, float);
 
 /* Copies the owner's position and turn onto a part object, and flips one axis if the part is the mirrored one. */
-void equipment_copy_owner_transform(char *owner, char *part)
+void equipment_copy_owner_transform(char *owner, Moby *part)
 {
-    char *part_vars = *(char **)(part + 0x68);
+    char *part_vars = part->pvars;
     int i;
 
-    qcopy(part + 0x10, owner + 0x10);
+    qcopy(part->position, owner + 0x10);
     for (i = 0; i < 3; i++)
-        qcopy(part + 0xC0 + i * 16, owner + 0xC0 + i * 16);
+        qcopy((char *)part + 0xC0 + i * 16, owner + 0xC0 + i * 16);
     if (*(int *)(part_vars + 4) != 0)
-        FastVecScale(part + 0xD0, part + 0xD0, -1.0f);
+        FastVecScale(part->rot_rows[1], part->rot_rows[1], -1.0f);
 }

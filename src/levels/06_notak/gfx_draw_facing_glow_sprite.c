@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 
@@ -19,12 +20,12 @@ extern NotakVec g_hero_l06_position;
 extern char g_glow_sprite_corners __attribute__((sda));
 
 /* Draws a small glowing sprite that always faces the camera at the object's position. */
-void gfx_l06_draw_facing_glow_sprite(char *obj) {
+void gfx_l06_draw_facing_glow_sprite(Moby *obj) {
     WorldQuad packet;
     NotakVec matrix[4], corner, up, dir;
     u32 color;
     int i;
-    qcopy(matrix[3], obj + 0x10);
+    qcopy(matrix[3], obj->position);
     matrix[3][3] = 1.0f;
     color = 0x307F4040;
     packet.tex0 = GetEffectTextureDescriptor(8);

@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
 typedef struct {
-    int primary,secondary,key,secondary_key,reserved10;
+    int primary,secondary,key,secondaryKey,reserved10;
     u8 *children[3];
-    float orbit_a,orbit_b,rate_a,rate_b;
+    float orbitA,orbitB,rateA,rateB;
     int reserved30;
     float timer;
     int handle;
@@ -43,23 +42,23 @@ extern float g_teleporter_orbit_speed __attribute__((sda));
 extern float g_teleporter_orbit_accel __attribute__((sda));
 extern float g_teleporter_orbit_rate_limit __attribute__((sda));
 
-/* Run the control's activation, orbit and captured-moby transition states. */
-void teleporter_l02_update_us2(Moby *moby)
+/* Run the control's activation, orbit and captured-object transition states. */
+void teleporter_l02_update_us2(Moby *object)
 {
-    OrbitState *state=moby->pvars;
+    OrbitState *state=object->pvars;
     u8 **slot;
     int left,answer;
     Vec4 position;
-    switch(moby->state) {
+    switch(object->state) {
     case 0:
-        moby->update_dist=0xFF;moby->state=1;
-        SpawnOrbitingChildren(moby);
-        teleporter_update_orbiting_children(moby);
+        object->update_dist=0xFF;object->state=1;
+        SpawnOrbitingChildren(object);
+        teleporter_update_orbiting_children(object);
         break;
     case 1:
         if(state->key>=0 && !(g_moby_group_flags[state->key+g_current_map_index*16]&0x80)) {
-            moby->collision=0;
-            moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+            object->collision=0;
+            object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             slot=state->children;left=2;
             do {
                 *(u16 *)(*slot+0x34)|=0x41;
@@ -69,8 +68,8 @@ void teleporter_l02_update_us2(Moby *moby)
             } while(--left>=0);
             break;
         }
-        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
-        moby->collision=moby->pclass->collision;
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        object->collision=object->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;
@@ -78,56 +77,56 @@ void teleporter_l02_update_us2(Moby *moby)
             *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);
             slot++;
         } while(--left>=0);
-        if(state->primary!=-1 && g_hero.ground_moby==moby) {
-            if(g_hero.air_frames) goto propagate;
-            hud_show_message_for_state_us2(moby);
+        if(state->primary!=-1 && g_hero.ground_moby==object) {
+            if(g_hero.air_frames) break;
+            hud_show_message_for_state_us2(object);
             if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
-                PlayMobySound(0,0,(char *)moby);
-                moby->state=2;state->rate_a=0;state->rate_b=0;
-                hero_start_target_state((VecQuad *)moby->position,0,moby->rot[2]);
-                coll_sweep_from_object(moby,1.5f,moby->position,0x10000,20.0f,1.0f,0,1,0);
+                PlayMobySound(0,0,(char *)object);
+                object->state=2;state->rateA=0;state->rateB=0;
+                hero_start_target_state((VecQuad *)object->position,0,object->rot[2]);
+                coll_sweep_from_object(object,1.5f,object->position,0x10000,20.0f,1.0f,0,1,0);
             }
         }
         break;
     case 2:
-        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
-        moby->collision=moby->pclass->collision;
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        object->collision=object->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
             *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
         } while(--left>=0);
         answer=hero_get_target_state_kind();
-        if(state->orbit_a<1.0f) {
-            math_step_value_toward_target(&state->orbit_a,&state->rate_a,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
-        } else if(state->orbit_b<1.0f) {
-            math_step_value_toward_target(&state->orbit_b,&state->rate_b,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
-        } else if(g_teleporter_state!=11 || !(state->orbit_a>0.25f)) {
-            if(answer==2) {hero_l00_set_move_state_us2(HERO_STATE_STAND_STILL,1);state->timer=1.95f;moby->state=3;}
-            else if(answer==0) moby->state=4;
+        if(state->orbitA<1.0f) {
+            math_step_value_toward_target(&state->orbitA,&state->rateA,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+        } else if(state->orbitB<1.0f) {
+            math_step_value_toward_target(&state->orbitB,&state->rateB,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+        } else if(g_teleporter_state!=11 || !(state->orbitA>0.25f)) {
+            if(answer==2) {hero_l00_set_move_state_us2(HERO_STATE_STAND_STILL,1);state->timer=1.95f;object->state=3;}
+            else if(answer==0) object->state=4;
         }
-        teleporter_update_orbiting_children(moby);
+        teleporter_update_orbiting_children(object);
         break;
     case 3: {
         u8 *data;
         Moby *actor;
-        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
-        moby->collision=moby->pclass->collision;
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        object->collision=object->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
             *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
         } while(--left>=0);
         if(state->timer!=0.0f) {
-            gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,moby);
+            gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
             ApproachValue(&state->timer,0,0.06666667f);
             break;
         }
             g_hero.hide_hero=1;
-            if(state->handle>=0) {moby_set_state(moby,5,-1);break;}
+            if(state->handle>=0) {moby_set_state(object,5,-1);break;}
             {
                 actor=g_moby_l02_pool+state->primary*0x100;
-                if(state->secondary!=-1 && (g_moby_group_flags[state->secondary_key+g_current_map_index*16]&0x80)) actor=g_moby_l02_pool+state->secondary*0x100;
+                if(state->secondary!=-1 && (g_moby_group_flags[state->secondaryKey+g_current_map_index*16]&0x80)) actor=g_moby_l02_pool+state->secondary*0x100;
                 data=actor->pvars;
                 qcopy(&position,actor->position);position.f[2]+=0.2f;
                 hero_reset_position_and_direction(&position,actor->rot,0,1);
@@ -135,70 +134,70 @@ void teleporter_l02_update_us2(Moby *moby)
                 *(float *)(data+0x34)=0;*(float *)(data+0x28)=0;*(float *)(data+0x2C)=0;
                 *(float *)(data+0x20)=1;*(float *)(data+0x24)=1;
                 PlayMobySound(1,0,(char *)actor);
-                moby->state=1;state->orbit_a=0;state->orbit_b=0;state->rate_a=0;state->rate_b=0;state->timer=1.95f;
-                teleporter_update_orbiting_children(moby);
+                object->state=1;state->orbitA=0;state->orbitB=0;state->rateA=0;state->rateB=0;state->timer=1.95f;
+                teleporter_update_orbiting_children(object);
             }
         break;
     }
     case 4:
-        flag_set_first_pending(moby);
-        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
-        moby->collision=moby->pclass->collision;
+        flag_set_first_pending(object);
+        object->flags=(object->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        object->collision=object->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
             *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
         } while(--left>=0);
         if(state->timer<1.95f) {
-            gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,moby);
+            gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
             ApproachValue(&state->timer,1.95f,0.06666667f);
         } else {
-            if(state->orbit_b>0.0f) {
-                math_step_value_toward_target(&state->orbit_b,&state->rate_a,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
-            } else if(state->orbit_a>0.0f) {
-                math_step_value_toward_target(&state->orbit_a,&state->rate_b,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
-            } else moby->state=1;
+            if(state->orbitB>0.0f) {
+                math_step_value_toward_target(&state->orbitB,&state->rateA,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+            } else if(state->orbitA>0.0f) {
+                math_step_value_toward_target(&state->orbitA,&state->rateB,0.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
+            } else object->state=1;
         }
-        teleporter_update_orbiting_children(moby);
+        teleporter_update_orbiting_children(object);
         break;
     case 6:
-        if(flag_set_first_pending(moby)) {
-            state->orbit_b=1;state->orbit_a=1;teleporter_update_orbiting_children(moby);state->opacity=0;
+        if(flag_set_first_pending(object)) {
+            state->orbitB=1;state->orbitA=1;teleporter_update_orbiting_children(object);state->opacity=0;
         }
         state->opacity+=0.02f;g_hero.hide_hero=1;
         if(state->opacity>=1.2f) {
-            hero_start_loader_state(0);moby->state=4;
-            state->rate_a=0;state->rate_b=0;state->timer=0;state->orbit_a=1;state->orbit_b=1;
-            PlayMobySound(1,0,(char *)moby);
+            hero_start_loader_state(0);object->state=4;
+            state->rateA=0;state->rateB=0;state->timer=0;state->orbitA=1;state->orbitB=1;
+            PlayMobySound(1,0,(char *)object);
         }
-        gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,moby);
+        gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,object);
         break;
     case 5: {
-        u8 *actor;
-        if(flag_set_first_pending(moby)) state->opacity=1;
+        Moby *actor;
+        if(flag_set_first_pending(object)) state->opacity=1;
         state->opacity-=0.02f;g_hero.hide_hero=1;
         if(state->opacity<=-0.2f) {
             actor=g_moby_l02_pool+state->primary*0x100;
-            actor[0x20]=6;moby->state=1;state->timer=1.95f;
-            state->orbit_a=0;state->orbit_b=0;state->rate_a=0;state->rate_b=0;
+            actor->state=6;object->state=1;state->timer=1.95f;
+            state->orbitA=0;state->orbitB=0;state->rateA=0;state->rateB=0;
             if(state->variant>=0) load_scene_chunk(state->handle,state->variant);
             else load_scene_chunk(state->handle,0);
-            qcopy(&position,actor+0x10);position.f[2]+=0.2f;
-            hero_reset_position_and_direction(&position,actor+0xF0,0x6F,1);
-            teleporter_update_orbiting_children(moby);
-            moby_set_state(moby,1,-1);
+            qcopy(&position,actor->position);position.f[2]+=0.2f;
+            hero_reset_position_and_direction(&position,actor->rot,0x6F,1);
+            teleporter_update_orbiting_children(object);
+            moby_set_state(object,1,-1);
         }
-        gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,moby);
+        gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,object);
         break;
     }
     }
-propagate: {
+{
     u8 **child=state->children;
     int count=2;
     do {
         if(*child) {
             int flags=*(u16 *)(*child+0x34);
-            int inherited=moby->flags&0x80;
+            int inherited=object->flags&0x80;
             flags &= 0xFF7F;
             *(u16 *)(*child+0x34)=flags+inherited;
         }

@@ -239,7 +239,7 @@ void quick_select_screen_add_item(UiQuickSelectScreen *self, MenuEntry *table, i
     int item = table[self->column + self->row * columns].value;
 
     if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
-        int next = *(int *)((char *)self + 0x7CC) == 7 ? 0 : *(int *)((char *)self + 0x7CC) + 1;
+        int next = self->next_slot == 7 ? 0 : self->next_slot + 1;
         int i;
         for (i = 0; i < 8; i++) if ((*g_radial_menu_pages[0])[i].item == item) break;
         if (i < 8) {
@@ -256,9 +256,9 @@ void quick_select_screen_add_item(UiQuickSelectScreen *self, MenuEntry *table, i
         snd_play_from_global_bank(4, 0, 0);
     } else snd_play_from_global_bank(5, 0, 0);
     {
-        int n = *(int *)((char *)self + 0x7CC) + 1;
+        int n = self->next_slot + 1;
         int limit = 7;
-        *(int *)((char *)self + 0x7CC) = n > limit ? 0 : n;
+        self->next_slot = n > limit ? 0 : n;
     }
 }
 

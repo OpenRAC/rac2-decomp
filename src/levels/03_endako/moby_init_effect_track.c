@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -35,17 +36,17 @@ extern Vec4f g_effect_track_vectors[];
 
 /* Seeds the actor's effect: the state, the aim, the effect track and then the
    four corners of the level's table. */
-void moby_init_effect_track(char *moby)
+void moby_init_effect_track(Moby *moby)
 {
     Body b;
     f32 one = 1.0f;
-    VecQuad *aim = (VecQuad *)(moby + 0x10);
+    VecQuad *aim = (VecQuad *)(moby->position);
     Vec4f *p;
     int i;
 
     part_init_effect_record(&b.st, moby, 0x10000, 2.0f);
     coll_sweep_from_object(moby, aim, 0x10000, 1.25f, 100.0f, one, 0, 1, 0);
-    copy_matrix_rotation(b.v, moby + 0xC0);
+    copy_matrix_rotation(b.v, moby->rot_rows);
     qcopy(&b.q80, aim);
     *(f32 *)((u8 *)&b.q80 + 12) = one;
     transform_vector(&b.q30, g_effect_track_vectors, b.v);

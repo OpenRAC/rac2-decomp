@@ -18,7 +18,7 @@ extern int g_group_count __attribute__((sda));
 char *yeedil_boss_find_group_target(Moby *object)
 {
     YeedilBossVars *state = object->pvars;
-    char *candidate = g_group_l20_member_table + (state->unk_238 << 8);
+    char *candidate = g_group_l20_member_table + (state->child_index << 8);
     char *best;
     unsigned short *p;
     char *e;
@@ -29,9 +29,9 @@ char *yeedil_boss_find_group_target(Moby *object)
     }
     best = 0;
     closest = 200.0f;
-    for (p = g_group_l20_id_lists[state->unk_218];
-         (state->unk_218 & 0xFF) != 0xFF && state->unk_218 <= g_group_count && p != 0 &&
-         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l20_id_lists[state->unk_218]);
+    for (p = g_group_l20_id_lists[state->wave_group];
+         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_group_count && p != 0 &&
+         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l20_id_lists[state->wave_group]);
          p++) {
         e = g_group_l20_member_table + ((*p & 0x7FFF) << 8);
         if (e == 0)

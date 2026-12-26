@@ -33,7 +33,7 @@ int yeti_init_stats_pal(Moby *moby)
         moby->in_view = 0;
         moby->collision = 0;
         vars->unk_268 = 0;
-        vars->unk_270 = math_random_signed_float_range(5.0f, 25.0f)*0.0174532942474f;
+        vars->turn_speed = math_random_signed_float_range(5.0f, 25.0f)*0.0174532942474f;
         qcopy(vars->range, moby->position);
         vars->reaction.state = 25;
         vars->reaction.behavior = 3;
@@ -66,8 +66,8 @@ int yeti_init_stats_pal(Moby *moby)
     }
     if (moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0)) group_mark_entities(moby);
     if (g_frame_l19_counter >= 6) {
-        vars->unk_278 = weapon_select_aim_target(moby, vars->unk_228, vars->unk_22C, 10.0f, vars->range, 0);
-        vars->unk_27C = weapon_select_aim_target(moby, vars->unk_220, vars->unk_224, 10.0f, vars->range, 0);
+        vars->sees_target = weapon_select_aim_target(moby, vars->aim_target_2, vars->far_range, 10.0f, vars->range, 0);
+        vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target, vars->near_range, 10.0f, vars->range, 0);
     }
     return 0;
 }

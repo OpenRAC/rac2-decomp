@@ -123,18 +123,18 @@ void collectable_pickup_update(Moby *moby)
     switch ((u8)moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        if (!g_map_visited_flags[vars->unk_00]) moby_set_state(moby, 1, -1);
+        if (!g_map_visited_flags[vars->visited_flag]) moby_set_state(moby, 1, -1);
         else DeleteMoby(moby);
         break;
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-            moby_mark_flag_and_append_to_list(vars->unk_00);
+            moby_mark_flag_and_append_to_list(vars->visited_flag);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 180;
         }
-        if (vars->unk_00 == 24 && g_progress_flag) {
+        if (vars->visited_flag == 24 && g_progress_flag) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
@@ -155,12 +155,12 @@ void collectable_pickup_update(Moby *moby)
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) (vars->unk_04)++;
+        if ((g_game_l06_frame_counter ^ 1) & 1) (vars->frames)++;
         if (fast_dec_word_timer((int *)&vars->timer)) {
-            ApproachValue(&vars->unk_0C, 0, 0.05000000447034836f);
-            if (vars->unk_0C <= 0) DeleteMoby(moby);
+            ApproachValue(&vars->alpha, 0, 0.05000000447034836f);
+            if (vars->alpha <= 0) DeleteMoby(moby);
         } else {
-            ApproachValue(&vars->unk_0C, 1, 0.05000000447034836f);
+            ApproachValue(&vars->alpha, 1, 0.05000000447034836f);
         }
         break;
     }

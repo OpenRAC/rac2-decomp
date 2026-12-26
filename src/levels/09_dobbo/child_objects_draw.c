@@ -18,8 +18,8 @@ extern void *track_find_farthest_entry(int index, int *table);
    sub-object's 0x42C word, func_L09_003FD128 for flag 2. */
 void child_objects_draw(unsigned char *moby)
 {
-    unsigned char *moby_bytes = moby;
-    unsigned char *vars = *(unsigned char **)(moby_bytes + 0x68);
+    Moby *moby_bytes = moby;
+    unsigned char *vars = moby_bytes->pvars;
     int clear_value = -1;
     int i;
     Vec4 sphere;
@@ -33,7 +33,7 @@ void child_objects_draw(unsigned char *moby)
         int none_id = -1;
         int *table_slot = table;
         do {
-            Moby *child = (char *)track_find_farthest_entry(moby_bytes[0x21], table);
+            Moby *child = (char *)track_find_farthest_entry((moby_bytes->group), table);
             unsigned char *child_vars;
             *table_slot = child->uid;
             table_slot++;

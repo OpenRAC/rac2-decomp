@@ -56,9 +56,9 @@ void water_update_pal(Moby *object)
     if (state == 0)
         return;
     count = 1;
-    if (state->unk_18 != -1)
-        count = g_water_spawn_counts[state->unk_18];
-    count += state->unk_10;
+    if (state->slot_index != -1)
+        count = g_water_spawn_counts[state->slot_index];
+    count += state->extra_splashes;
     block.kind = 7;
     block.count = count;
     block.small1 = &g_water_small_spawn_value_a;
@@ -75,7 +75,7 @@ void water_update_pal(Moby *object)
     switch (object->state) {
     case 0:
         water_init_object_pal(&block);
-        water_add_splash_entry(object, state->unk_28);
+        water_add_splash_entry(object, state->depth);
     case 1:
         water_update_controller_pal(&block);
         break;

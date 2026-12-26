@@ -9,8 +9,8 @@
  */
 typedef struct SheepShotVars {
     /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ void *unk_20;
+    /* 0x1C */ s32 effect_slot;
+    /* 0x20 */ void *owner;
 } SheepShotVars;
 
 #endif /* PVARS_SHEEP_SHOT_H */

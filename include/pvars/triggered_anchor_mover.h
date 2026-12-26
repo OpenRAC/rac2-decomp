@@ -13,7 +13,7 @@ typedef struct TriggeredAnchorMoverVars {
     /* 0x050 */ u8 pad_050[0x58];
     /* 0x0A8 */ f32 angle;
     /* 0x0AC */ u8 pad_0AC[0x14];
-    /* 0x0C0 */ f32 unk_0C0;
+    /* 0x0C0 */ f32 height_offset;
     /* 0x0C4 */ u8 pad_0C4[0x3C];
 } TriggeredAnchorMoverVars;
 

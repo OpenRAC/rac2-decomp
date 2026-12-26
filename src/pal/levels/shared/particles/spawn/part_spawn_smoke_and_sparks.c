@@ -57,12 +57,12 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
         if (particle != 0) {
             q = particle + 32;
             *(unsigned char *)(particle + 3) = 0x44;
-            *(short *)(particle + 10) = 0x4B;
+            *(short *)(particle + 0xA) = 0x4B;
             *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x40;
             *(float *)(q + 0x1C) = IntToFloat(4);
             *(int *)(q + 4) = 3;
             *(unsigned char *)(q + 0xA) = 0x30;
-            *(unsigned char *)(q + 0xB) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(q + 0xB) = *(unsigned char *)(particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         pitch = math_random_float_range(0.0f, 1.396263599395752f);

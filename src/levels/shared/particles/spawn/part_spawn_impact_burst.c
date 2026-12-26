@@ -126,7 +126,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
         }
     }
     vars[0] = 0;
-    flagged_moby->unk_BC = 0;
+    flagged_moby->command = 0;
     snd_play_from_class_bank(sound_index, sound_value, sound_moby, sound_kind);
     {
         /* The colour of the splash, a light blue. */

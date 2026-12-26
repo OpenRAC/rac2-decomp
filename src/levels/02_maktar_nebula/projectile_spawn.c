@@ -33,19 +33,19 @@ u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
         frameTime = g_projectile_l02_speed * 0.016666668f;
         vars = spawned->pvars;
         vars->speed = speed;
-        vec_scale_to_length(vars->unk_40, direction, frameTime);
+        vec_scale_to_length(vars->velocity, direction, frameTime);
         *(VecQuad *)spawned->position = *(VecQuad *)position;
-        *(VecQuad *)spawned->rot_rows = *(VecQuad *)vars->unk_40;
+        *(VecQuad *)spawned->rot_rows = *(VecQuad *)vars->velocity;
         FastVecCross(spawned->rot_rows[1], spawned->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spawned->rot_rows[1], spawned->rot_rows[1], -1.0f);
         FastVecCross(spawned->rot_rows[2], spawned->rot_rows[1], spawned->rot_rows);
         frameTime = g_projectile_l02_speed * 0.016666668f;
         steps = FloatToInt(g_projectile_range / frameTime);
         vars->timer = steps;
-        vars->unk_5C = 1.0f / IntToFloat(steps);
+        vars->step = 1.0f / IntToFloat(steps);
         *(int *)&vars->owner = owner;
         spawned->state = 0;
-        vars->unk_60 = g_projectile_start_value;
+        vars->progress = g_projectile_start_value;
         moby_rebuild_frame_from_transform(spawned);
         PlayMobySound(1, 0, spawned);
     }

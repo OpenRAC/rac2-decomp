@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -76,7 +77,7 @@ static __inline__ float EffectTime(u8 *effect)
 }
 
 /* Assemble four animated strips in the object's coordinate frame. */
-void DrawAnimatedEffectQuads(u8 *object)
+void DrawAnimatedEffectQuads(Moby *object)
 {
     EffectPacket packet[4];
     Vec4 frame[4];
@@ -86,8 +87,8 @@ void DrawAnimatedEffectQuads(u8 *object)
     Hero *resident;
     float alpha,spread,shrink,time;
     int k;
-    copy_matrix_rotation(frame,object+0xC0);
-    qcopy(&frame[3],object+0x10);
+    copy_matrix_rotation(frame,object->rot_rows);
+    qcopy(&frame[3],object->position);
     for(k=0;k<4;k++) {
         packet[k].texture=GetEffectTextureDescriptor(g_teleporter_effect_texture_id);
         packet[k].setup=0xFF9000000260ULL;
@@ -99,7 +100,7 @@ void DrawAnimatedEffectQuads(u8 *object)
     if(alpha>1.0f) alpha=1.0f;
     else if(alpha<0.0f) alpha=0.0f;
     if(EffectTime(effect)<1.15f) {
-        FastVecSub(g_hero.motion.platform_delta,object+0x10,g_hero.motion.pos);
+        FastVecSub(g_hero.motion.platform_delta,object->position,g_hero.motion.pos);
         resident=&g_hero;
         resident->motion.platform_delta[2]=0;
         vec_clamp_length(g_hero.motion.platform_delta,0.016666668f);
@@ -115,9 +116,9 @@ void DrawAnimatedEffectQuads(u8 *object)
         if(time<0.65f) {
             float scale=time*1.538461566f;
             resident->scale_sequence_step=1;
-            *(float *)((char *)(u8 *)resident + 0x2024)=scale;
-            *(float *)((char *)(u8 *)resident + 0x2020)=scale;
-            *(float *)((char *)(u8 *)resident + 0x2028)=2.0f-scale;
+            resident->body_scale[1]=scale;
+            resident->body_scale[0]=scale;
+            resident->body_scale[2]=2.0f-scale;
         } else resident->scale_sequence_step=0;
     }
     {

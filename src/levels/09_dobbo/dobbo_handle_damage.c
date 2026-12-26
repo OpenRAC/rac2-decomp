@@ -76,5 +76,5 @@ void dobbo_handle_damage(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
     }
     ref_L09_003F0378_07(moby, (s32)vars70);
-    ref_L09_003F0378_08(moby, vars->unk_8C, 0, 0, 0.0f, 0.0f);
+    ref_L09_003F0378_08(moby, vars->color, 0, 0, 0.0f, 0.0f);
 }

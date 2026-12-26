@@ -46,31 +46,31 @@ void sway_path_update_pal(Moby *moby) {
         if (!vars->info.max_health) { vars->info.max_health=40; vars->info.health=40.0f; }
         moby_set_state(moby,1,-1);
         vars->sound=-1;
-        route=g_route_polygons[vars->unk_100];
+        route=g_route_polygons[vars->path_2];
         vars->path=route;
         inv=fast_vec_dist(route+0x10,route+0x20);
         inv=1.0f/inv;
-        vars->unk_15C=inv*0.6f;
-        vars->unk_154=inv*0.002f;
+        vars->braking=inv*0.6f;
+        vars->max_speed=inv*0.002f;
         vars->acceleration=inv*0.004f;
         vars->unk_160=inv;
-        vars->unk_150=0;
-        qcopy(vars->unk_120,((char *)vars->path)+0x10);
+        vars->path_speed=0;
+        qcopy(vars->path_position,((char *)vars->path)+0x10);
         moby->collision=0;
         moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         break; }
     case 1:
         if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) {
             if (!group_find_entity_in_state(vars->group)) {DeleteMoby(moby);return;}
-            math_step_value_toward_target(&vars->unk_14C,&vars->unk_150,(float)*((int *)vars->path)-1.0f,vars->unk_15C,vars->acceleration,vars->unk_15C);
-            vars->unk_14C=0; moby_set_state(moby,2,-1);
+            math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->braking,vars->acceleration,vars->braking);
+            vars->path_amount=0; moby_set_state(moby,2,-1);
             moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             moby->collision=moby->pclass->collision;
         }
         break;
     case 2:
-        x=*(float *)&vars->unk_150*5e+01f;
-        x+=vars->unk_14C;
+        x=*(float *)&vars->path_speed*5e+01f;
+        x+=vars->path_amount;
         { float limit=(float)(*((int *)vars->path)-2); if(limit<x)x=limit; }
         y=x+1.0f;
         {
@@ -90,10 +90,10 @@ void sway_path_update_pal(Moby *moby) {
             t=*(float *)(path+0x14);
             t=fast_arc_tan(z,t-*(float *)(lo+0x14));
         }
-        t=1.0f-FastDiffRots(t,vars->unk_130[2]); if(t<0.1f)t=0.1f;
-        math_step_value_toward_target(&vars->unk_14C,&vars->unk_150,(float)*((int *)vars->path)-1.0f,vars->unk_154,vars->acceleration,t*vars->unk_15C);
-        path_sample_position(vars->path,0,vars->unk_120,vars->unk_130,0,vars->unk_14C);
-        if(vars->unk_14C>=(float)*((int *)vars->path)-1.0f)moby_set_state(moby,3,-1);
+        t=1.0f-FastDiffRots(t,vars->path_rotation[2]); if(t<0.1f)t=0.1f;
+        math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->max_speed,vars->acceleration,t*vars->braking);
+        path_sample_position(vars->path,0,vars->path_position,vars->path_rotation,0,vars->path_amount);
+        if(vars->path_amount>=(float)*((int *)vars->path)-1.0f)moby_set_state(moby,3,-1);
         break;
     case 3:
         if(vars->group!=-1 && fast_dec_word_timer(&vars->timer)) {
@@ -103,8 +103,8 @@ void sway_path_update_pal(Moby *moby) {
         }
         break;
     case 4:
-        ApproachValue(&vars->unk_11C,0.20000002f,0.002f);
-        vars->unk_120[2]+=vars->unk_11C;
+        ApproachValue(&vars->rise,0.20000002f,0.002f);
+        vars->path_position[2]+=vars->rise;
         if(!moby->in_view){DeleteMoby(moby);return;}
     }
     moby->scale=moby->pclass->scale*1.5f;

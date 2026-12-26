@@ -12,9 +12,9 @@ typedef struct HrugisBeamVars {
     /* 0x020 */ u8 pad_020[0x160];
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
-    /* 0x260 */ s32 unk_260;
+    /* 0x260 */ s32 linked_moby;
     /* 0x264 */ u8 pad_264[0x4];
-    /* 0x268 */ s32 unk_268;
+    /* 0x268 */ s32 is_leaving;
     /* 0x26C */ s32 joint_index;
     /* 0x270 */ u8 pad_270[0xC];
     /* 0x27C */ f32 angle;

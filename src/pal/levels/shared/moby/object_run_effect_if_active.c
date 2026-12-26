@@ -12,10 +12,10 @@ void object_run_effect_if_active_pal(Moby *moby)
     int *vars = moby->pvars;
     if (vars[9] != 0) {
         if (vars[11] == 0) {
-            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 16, 0);
+            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 0x10, 0);
         } else {
             Blob8 blob_copy = g_object_effect_blob;
-            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 16, &blob_copy);
+            part_draw_spinning_billboard_pair(vars, 1.0f, (char *)vars + 0x10, &blob_copy);
         }
     }
 }

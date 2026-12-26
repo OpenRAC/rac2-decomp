@@ -144,7 +144,7 @@ void hero_steer_reference_point_pal(void)
     delta[2] = 0.0f;
     ((State9598 *)&g_hero)->f400 = FastVecDot(delta, desired);
     t = FastVecLength(desired);
-    if (t > 0.0f) *(float *)((char *)&g_hero + 0x400) /= t * 0.11800001f;
+    if (t > 0.0f) g_hero.run_blend /= t * 0.11800001f;
     ref_L00_002B9598_0(0);
     if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
         FastVecScale((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));

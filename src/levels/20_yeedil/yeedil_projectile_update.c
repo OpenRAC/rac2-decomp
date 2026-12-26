@@ -79,13 +79,13 @@ void yeedil_projectile_update(Moby *moby)
         }
         qcopy(moby->position, g_collision_contact.pushed.f);
     }
-    if (collided) state->unk_08 = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.016666668f;
-    else state->unk_08 -= state->unk_10;
+    if (collided) state->velocity_z = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.016666668f;
+    else state->velocity_z -= state->gravity;
     rate = vec_length_xy(state);
     ApproachValue(&rate, g_yeedil_projectile_spin_rate * 0.016666668f, 0.0013888889f);
     vec_set_length_xy(rate, state, state);
     *(VecQuad *)rotation = 0;
-    rotation[2] = state->unk_14;
+    rotation[2] = state->spin;
     *(VecQuad *)angles = *(VecQuad *)rotation;
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);

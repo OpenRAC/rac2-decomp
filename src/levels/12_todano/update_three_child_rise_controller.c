@@ -38,7 +38,7 @@ void UpdateThreeChildRiseController(Moby *self)
         s32 packed;
 
         self->state = 1;
-        vars->unk_10 = self->position[2];
+        vars->start_z = self->position[2];
         id = (u16)self->uid;
         if (g_object_flags.flags[(s16)id])
             goto Destroy0;
@@ -83,7 +83,7 @@ Destroy0:
             if (child_ids[i] != -1)
                 *(f32 *)((child_ids[i] << 8) + (u32)base + 0x18) += vars->unk_0C;
         }
-        if (vars->unk_10 + 8.0f < self->position[2])
+        if (vars->start_z + 8.0f < self->position[2])
             self->state = 5;
         break;
     }

@@ -59,11 +59,11 @@ extern u32 g_arena_challenge_table __attribute__((sda));
 /* Tells whether the current wave is finished: all fighters of the wave were used and none are left alive. */
 s32 arena_l11_is_wave_complete(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_1F0;
-    s32 cls = state->unk_1F2;
+    s32 index = state->challenge;
+    s32 cls = state->wave;
     JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[index];
     JobaClassRecordView *rec = &entry->records[cls];
-    u32 *counters = (u32 *)&state->unk_100;
+    u32 *counters = (u32 *)&state->count_1;
     s32 same = 1;
     s32 i;
     s32 result;
@@ -71,10 +71,10 @@ s32 arena_l11_is_wave_complete(Moby *obj) {
         same &= (counters[i] == (u32)rec->half[i]);
     }
     if (rec->flag14 != 0) {
-        same &= (u32)state->unk_118;
+        same &= (u32)state->count_7;
     }
     if (rec->flag15 != 0) {
-        same &= (u32)state->unk_11C;
+        same &= (u32)state->count_8;
     }
     result = 0;
     if (state->active == 0) {
@@ -109,9 +109,9 @@ extern float vec_distance_xy(void *, void *);
 /* Picks the next fighter that will lead the current squad. */
 void arena_choose_next_squad_member(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
-    JobaClassRecordView *rec = &entry->records[state->unk_1F2];
-    u8 *slot = *(u8 **)((u8 *)state + (state->unk_18C << 2) + 0x120);
+    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+    JobaClassRecordView *rec = &entry->records[state->wave];
+    u8 *slot = *(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120);
     s32 ok = 0;
     u16 *listStart;
     u8 **slots;
@@ -119,9 +119,9 @@ void arena_choose_next_squad_member(Moby *obj) {
     u8 *member;
 
     if (slot != 0) {
-        if (moby_has_free_child_slot_state2(slot) == 0 && state->unk_18C < *((u8 *)rec + 0x16) - 1) {
+        if (moby_has_free_child_slot_state2(slot) == 0 && state->spawn_slot < *((u8 *)rec + 0x16) - 1) {
             ok = 1;
-            state->unk_18C = state->unk_18C + 1;
+            state->spawn_slot = state->spawn_slot + 1;
         }
     } else {
         ok = 1;
@@ -140,13 +140,13 @@ void arena_choose_next_squad_member(Moby *obj) {
                 break;
             if (arena_is_entity_far_in_direction(member)) {
                 if (moby_has_free_child_slot_state2(member)) {
-                    slots = (u8 **)((u8 *)state + 0x120);
+                    slots = (u8 **)(state->enemy_counts);
                     *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
                     break;
                 }
             }
         }
-        slots = (u8 **)((u8 *)state + 0x120);
+        slots = (u8 **)(state->enemy_counts);
         if (*(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) == 0) {
             for (cursor = (u16 *)g_group_id_lists[GROUP(0xC4)];
                  (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_tribe_group_limit && cursor != 0 &&
@@ -157,7 +157,7 @@ void arena_choose_next_squad_member(Moby *obj) {
                     break;
                 if (moby_has_free_child_slot_state2(member)) {
                     if (vec_distance_xy(member + 0x10, g_hero.motion.pos) > 30.0f) {
-                        slots = (u8 **)((u8 *)state + 0x120);
+                        slots = (u8 **)(state->enemy_counts);
                         *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
                         return;
                     }
@@ -234,43 +234,43 @@ void arena_update_intro_script(Moby *obj) {
 /* Turns the script's angle around the actor, hands the result to the level's helpers
    and counts the class the script's identifier names. */
 /* Places a fighter in the arena, turns it toward the middle and starts it. It also counts the fighter as used. */
-s32 arena_place_and_start_fighter(Moby *object, u8 *fighter) {
+s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
     JobaArenaVars *state = object->pvars;
     f32 turnStep = g_arena_fighter_turn_step;
     f32 value;
 
-    value = FastAddRotations(state->unk_19C, turnStep);
-    state->unk_19C = value;
+    value = FastAddRotations(state->turn_phase, turnStep);
+    state->turn_phase = value;
     value = FastCos(value);
-    *(f32 *)(fighter + 0x10) = g_arena_fighter_velocity_scale * value;
-    value = FastSin(state->unk_19C);
-    *(f32 *)(fighter + 0x14) = g_arena_fighter_velocity_scale * value;
-    FastVecAdd(fighter + 0x10, fighter + 0x10, arena_get_center_point(object));
-    *(f32 *)(fighter + 0x18) = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
-    *(f32 *)(fighter + 0xF4) = -1.570796489715576171875f;
-    *(s32 *)(fighter + 0xF0) = 0;
-    *(f32 *)(fighter + 0xF8) = state->unk_19C;
-    euler_rotation_basis(fighter + 0xC0, fighter + 0xF0);
-    switch (*(s16 *)(fighter + 0xAA)) {
+    fighter->position[0] = g_arena_fighter_velocity_scale * value;
+    value = FastSin(state->turn_phase);
+    fighter->position[1] = g_arena_fighter_velocity_scale * value;
+    FastVecAdd(fighter->position, fighter->position, arena_get_center_point(object));
+    fighter->position[2] = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);
+    fighter->rot[1] = -1.570796489715576171875f;
+    *(s32 *)((char *)fighter + 0xF0) = 0;
+    fighter->rot[2] = state->turn_phase;
+    euler_rotation_basis(fighter->rot_rows, fighter->rot);
+    switch (fighter->oclass) {
     case 0xD98 /* Joba security robot */:
         security_robot_init(fighter, 0, 1);
-        state->unk_100 += 1;
+        state->count_1 += 1;
         break;
     case 0xDCF /* Joba smasher robot */:
         smasher_robot_init(fighter, 0, 1);
-        state->unk_104 += 1;
+        state->count_2 += 1;
         break;
     case 0xDF4 /* moby class 3572 */:
         flamethrower_robot_init(fighter, 0, 1);
-        state->unk_108 += 1;
+        state->count_3 += 1;
         break;
     case 0xDF7 /* moby class 3575 */:
         drone_init_state(fighter, 0, 1);
-        state->unk_10C += 1;
+        state->count_4 += 1;
         break;
     case 0xD37 /* moby class 3383 */:
         enemy_init_state(fighter, 0, 1);
-        state->unk_114 += 1;
+        state->count_6 += 1;
         break;
     }
     return 1;
@@ -350,8 +350,8 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 void arena_assign_fighters_to_spawns(Moby *object) {
     JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
-    u8 *rec = (u8 *)&entry->records[state->unk_1F2];
+        ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+    u8 *rec = (u8 *)&entry->records[state->wave];
     u8 *buf[16];
     u16 *p;
     u8 *e;
@@ -387,22 +387,22 @@ void arena_update_camera_guide(Moby *obj) {
     JobaArenaVars *s = obj->pvars;
 
     if (obj->state == 8 || obj->state == 9) {
-        if (((f32 *)s->unk_170) == 0) {
-            ((f32 *)s->unk_170) = cam_alloc_override_slot(5);
+        if (((f32 *)s->camera_guide) == 0) {
+            ((f32 *)s->camera_guide) = cam_alloc_override_slot(5);
         } else if ((void *)s->target != 0) {
-            if (s->unk_184 == 0) {
-                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_a_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_a_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_a_z);
+            if (s->watched_enemy == 0) {
+                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
                 return;
             }
-            if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == 0xD4A /* moby class 3402 */)
-                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_c_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_c_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_c_z);
-            if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == 0xD4B /* moby class 3403 */)
-                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_e_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_e_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_e_z);
-            else if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == MOBY_CLASS_ARACHNOID)
-                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_d_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_d_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_d_z);
+            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4A /* moby class 3402 */)
+                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_c_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_c_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_c_z);
+            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4B /* moby class 3403 */)
+                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_e_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_e_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_e_z);
+            else if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == MOBY_CLASS_ARACHNOID)
+                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_d_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_d_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_d_z);
         } else if (obj->state == 9) {
             Hero *player = &g_hero;
-            (((f32 *)s->unk_170)[0] = g_arena_camera_guide_b_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_b_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_b_z);
+            (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);
             if (player->motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 500)
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
@@ -410,11 +410,11 @@ void arena_update_camera_guide(Moby *obj) {
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.008726647f, 0.0f);
             }
         } else {
-            (((f32 *)s->unk_170)[0] = g_arena_camera_guide_a_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_a_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_a_z);
+            (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
         }
     } else {
-        cam_end_override(((f32 *)s->unk_170));
-        ((f32 *)s->unk_170) = 0;
+        cam_end_override(((f32 *)s->camera_guide));
+        ((f32 *)s->camera_guide) = 0;
     }
 }
 

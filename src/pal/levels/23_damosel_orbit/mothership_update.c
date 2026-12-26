@@ -410,7 +410,7 @@ void mothership_update_pal(L23Moby *moby) {
             game->state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();
             release_moby_animation_slot(game->moby, (&game->vehicle_hp));
-            game->unk_187C = 0;
+            game->giant_clank_high_jump = 0;
             hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
         }
     }

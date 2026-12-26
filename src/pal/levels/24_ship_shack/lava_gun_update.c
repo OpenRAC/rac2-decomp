@@ -148,7 +148,7 @@ void lava_l24_gun_update_pal(Moby *moby)
     emit_vec[2]+=0.02f;
     vec_scale_to_length(emit_vec,emit_vec,vars->unk_50*0.05f);
     if (g_hero.lock_target) {
-        g_hero.unk_BF8=g_hero.lock_target;
+        g_hero.aim_target=g_hero.lock_target;
         vec_compute_object_to_target(g_hero.lock_target,vars,emit_vec,vars->unk_50*0.05f);
         if (g_hero_locked_flag) { FastVecScale(&direction,moby->rot_rows[2],0.02f); FastVecAdd(emit_vec,emit_vec,&direction); }
         else emit_vec[2]+=0.02f;

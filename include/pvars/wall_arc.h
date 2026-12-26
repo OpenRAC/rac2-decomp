@@ -8,9 +8,9 @@
  * Its update: wall_arc_effect_update.
  */
 typedef struct WallArcVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 unbreakable;
+    /* 0x04 */ s32 is_quiet;
+    /* 0x08 */ s32 has_light;
     /* 0x0C */ u8 pad_0C[0x4];
 } WallArcVars;
 

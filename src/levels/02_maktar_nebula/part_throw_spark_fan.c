@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* func_L02_0042E680 is a unit of its own: it needs the opt-in quadword-copy profile and its
@@ -18,7 +19,7 @@ extern int g_spark_fan_colors_a[2] __attribute__((sda));
 extern int g_spark_fan_colors_b[2] __attribute__((sda));
 
 /* Throws a fan of thirty sparks out in front of the object, each with its own speed, size and colour. */
-void part_throw_spark_fan(u8 *moby, float lo, float hi) {
+void part_throw_spark_fan(Moby *moby, float lo, float hi) {
     float offset[4];
     float origin[4];
     float upSpread[4];
@@ -36,12 +37,12 @@ void part_throw_spark_fan(u8 *moby, float lo, float hi) {
     offset[1] = 0.0f;
     offset[2] = 4.0f;
     offset[3] = 1.0f;
-    FastVecAdd(origin, offset, moby + 0x10);
+    FastVecAdd(origin, offset, moby->position);
     i = 29;
     do {
-        vec_scale_to_length(sideSpread, moby + 0xC0, math_random_float_range(-0.8f, 0.8f));
-        vec_scale_to_length(upSpread, moby + 0xE0, math_random_float_range(0.25f, 1.0f));
-        FastVecAdd(velocity, moby + 0xD0, sideSpread);
+        vec_scale_to_length(sideSpread, moby->rot_rows, math_random_float_range(-0.8f, 0.8f));
+        vec_scale_to_length(upSpread, moby->rot_rows[2], math_random_float_range(0.25f, 1.0f));
+        FastVecAdd(velocity, moby->rot_rows[1], sideSpread);
         FastVecAdd(velocity, velocity, upSpread);
         vec_scale_to_length(velocity, velocity, math_random_float_range(lo, hi));
         scale = math_random_float_range(0.5f, 1.5f);

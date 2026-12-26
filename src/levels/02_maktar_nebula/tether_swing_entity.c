@@ -40,7 +40,7 @@ extern float FastVecDot(void *, void *);
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *entity = g_moby_l02_pool[0] + (state->unk_00 << 8);
+    Moby *entity = g_moby_l02_pool[0] + (state->linked_moby << 8);
     float tilt;
     float heading;
     float wantedVel[4];
@@ -60,7 +60,7 @@ int tether_swing_entity(Moby *actor) {
                       fast_arc_tan(hero->motion.pos[0] - actor->position[0],
                                     hero->motion.pos[1] - actor->position[1])) < 1.5707964f)
         heading = FastAddRotations(heading, 3.1415927f);
-    point = ((char *)state->unk_10);
+    point = ((char *)state->velocity);
     vec_build_spherical_offset(wantedVel, state->radius, heading, tilt * 0.01745329424738884f);
     entityPos = entity->position;
     FastVecSub(velDelta, wantedVel, point);

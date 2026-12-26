@@ -90,7 +90,7 @@ void vehicle_settle_on_ground(Moby *object)
        is the order of the six spill slots at 0x158..0x16C. */
     {
         Moby *moby = vehicle;
-        char *vars = pvars;
+        TimedGroundActorVars *vars = pvars;
         float (*hits)[4] = points;
         int grounded = hit;
 
@@ -125,7 +125,7 @@ void vehicle_settle_on_ground(Moby *object)
         FastVecAdd(a, moby->position, a);
         if (!grounded) {
             moby->state = 4;
-            vec_scale_to_length(vars, moby->rot_rows, *(float *)(vars + 0x58));
+            vec_scale_to_length(vars, moby->rot_rows, vars->radius_58);
         }
     }
 }

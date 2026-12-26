@@ -6,7 +6,7 @@ extern void func_002A0F48(void *);
 
 
 /* Creates an object of class 0x10E3 that copies the position and orientation of the given object. */
-char *CreateTransformClone(char *source, float scale_factor)
+char *CreateTransformClone(Moby *source, float scale_factor)
 {
     Moby *new_obj = CreateMoby(0x10E3);
 
@@ -23,10 +23,10 @@ char *CreateTransformClone(char *source, float scale_factor)
         new_obj->state = 0;
         *(char **)vars = source;
         dst = (VecQuad *)new_obj->position;
-        src = (VecQuad *)(source + 0x10);
+        src = (VecQuad *)(source->position);
         qcopy(dst, src);
         {
-            src = (VecQuad *)(source + 0xC0);
+            src = (VecQuad *)(source->rot_rows);
             i = 0;
             dst = (VecQuad *)new_obj->rot_rows;
             do {

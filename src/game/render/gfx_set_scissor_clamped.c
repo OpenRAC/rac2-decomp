@@ -30,13 +30,13 @@ void gfx_set_scissor_clamped(int x0, int x1, int y0, int y1)
     *(unsigned int *)(g_dma_packet_cursor + 0) = 0x10000002;
     *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 12) = 0x50000002;
-    *(unsigned int *)(g_dma_packet_cursor + 16) = 0x8001;
-    *(unsigned int *)(g_dma_packet_cursor + 20) = 0x10000000;
-    *(unsigned int *)(g_dma_packet_cursor + 24) = 0xE;
-    *(unsigned int *)(g_dma_packet_cursor + 28) = 0;
-    *(unsigned long *)(g_dma_packet_cursor + 32) = scissor;
-    *(unsigned int *)(g_dma_packet_cursor + 40) = 0x40;
-    *(unsigned int *)(g_dma_packet_cursor + 44) = 0;
+    *(unsigned int *)(g_dma_packet_cursor + 0xC) = 0x50000002;
+    *(unsigned int *)(g_dma_packet_cursor + 0x10) = 0x8001;
+    *(unsigned int *)(g_dma_packet_cursor + 0x14) = 0x10000000;
+    *(unsigned int *)(g_dma_packet_cursor + 0x18) = 0xE;
+    *(unsigned int *)(g_dma_packet_cursor + 0x1C) = 0;
+    *(unsigned long *)(g_dma_packet_cursor + 0x20) = scissor;
+    *(unsigned int *)(g_dma_packet_cursor + 0x28) = 0x40;
+    *(unsigned int *)(g_dma_packet_cursor + 0x2C) = 0;
     g_dma_packet_cursor += 0x30;
 }

@@ -256,7 +256,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
             /* Read through an int-pointer view, as in func_L06_003F3800;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
-                int id = ((int *)((unsigned char *)vars + 0x90))[i];
+                int id = ((int *)(vars->targets))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
                     distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);
@@ -317,7 +317,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00272222236f);
         *(VecQuad *)position = *(VecQuad *)moby->position;
         shot = SpawnChildMoby(moby, position);
-        shot->scale = *(float *)((unsigned char *)shot->pclass + 0x24);
+        shot->scale = shot->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);

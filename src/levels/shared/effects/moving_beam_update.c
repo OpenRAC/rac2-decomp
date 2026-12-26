@@ -20,7 +20,7 @@ void moving_beam_update(Moby *moby)
     float previous[4], midpoint[4];
     MovingBeamVars *state = moby->pvars;
     char *position;
-    if (!save_is_record_value(MOBY_CLASS_PULSE_RIFLE, state->unk_1A)) {
+    if (!save_is_record_value(MOBY_CLASS_PULSE_RIFLE, state->weapon_slot)) {
         DeleteMoby(moby);
         return;
     }
@@ -29,26 +29,26 @@ void moving_beam_update(Moby *moby)
         beam_l00_effect_update(moby);
         return;
     }
-    if (state->unk_12 == 1) {
-        *(VecQuad *)previous = *(VecQuad *)state->unk_30;
+    if (state->owner_is_hero == 1) {
+        *(VecQuad *)previous = *(VecQuad *)state->position;
         position = moby->position;
     } else {
         *(VecQuad *)previous = *(VecQuad *)moby->position;
         position = moby->position;
     }
     FastVecAdd(position, position, state);
-    if (state->unk_12 == 1)
-        FastVecAdd(state->unk_30, state->unk_30, state->unk_20);
+    if (state->owner_is_hero == 1)
+        FastVecAdd(state->position, state->position, state->velocity);
     if (moby->state == 0)
         moby->state = 1;
     else
-        beam_spawn_particle(previous, state->unk_1A);
+        beam_spawn_particle(previous, state->weapon_slot);
     lerp_vector(midpoint, previous, position, 0.5f);
-    beam_spawn_particle(midpoint, state->unk_1A);
+    beam_spawn_particle(midpoint, state->weapon_slot);
     if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
         moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
         moby->position[2] < 2.0f || moby->position[2] > 1021.0f ||
-        beam_test_segment_hit(moby, previous) || FastDecTimer((char *)state + 0x10))
+        beam_test_segment_hit(moby, previous) || FastDecTimer(&state->timer))
         moby->state = 2;
     else
         beam_l00_effect_update(moby);

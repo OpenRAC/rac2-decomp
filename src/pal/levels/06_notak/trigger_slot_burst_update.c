@@ -36,8 +36,8 @@ void trigger_slot_burst_update_pal(Moby *object)
             if ((u8 *)active->voice.moby != object || !active->voice.state)
                 state->sound = PlayMobySound(1, 4, (char *)object);
         }
-        object->rot[2] = FastAddRotations(object->rot[2], state->unk_04 * 0.0003490659f);
-        if (moby_get_hit(object, 0x4010000, 0) && state->unk_00 == 0) {
+        object->rot[2] = FastAddRotations(object->rot[2], state->spin_speed * 0.0003490659f);
+        if (moby_get_hit(object, 0x4010000, 0) && state->unbreakable == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
             slot = state->sound;
@@ -51,7 +51,7 @@ void trigger_slot_burst_update_pal(Moby *object)
         object->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        if (moby_count_group_not_in_state(state->unk_08, -1) == 1)
+        if (moby_count_group_not_in_state(state->watched_group, -1) == 1)
             part_spawn_scaled_bolts_pal(object, 15, 0.0f);
         offset.q = 0;
         offset.f[0] = -0.14000002f;

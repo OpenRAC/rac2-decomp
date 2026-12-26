@@ -8,7 +8,7 @@
  * Its update: UpdateProximityPickup.
  */
 typedef struct ProximityPickupVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 target_index;
     /* 0x04 */ u8 pad_04[0xC];
 } ProximityPickupVars;
 

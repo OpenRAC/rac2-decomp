@@ -47,7 +47,6 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
             transform_vector(work.joint.offset, attached->offset, work.joint.matrix);
             FastVecAdd(place, work.joint.matrix[3], work.joint.offset);
             position = place;
-            goto to_camera;
         } else {
             f32 *place = particle->position;
 
@@ -55,22 +54,22 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
             matrix_mul_vec3(work.v[0], attached->offset, moby->rot_rows);
             FastVecAdd(place, place, work.v[0]);
             position = place;
-        }
-        if (attached->spins_with_view) {
-            FastVecSub(work.v[1], position, g_camera_l00_position->to_view[0]);
-            particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->follow.hero_delta_up) * 6.0f);
-        }
-        if (attached->fades_by_facing) {
-            /* BUG: work.v[1] is only set when spins_with_view is on too. */
-            FastVecSub(work.v[2], position, moby_position);
-            vec_scale_to_length(work.v[1], work.v[1], 1.0f);
-            vec_scale_to_length(work.v[2], work.v[2], 1.0f);
-            facing = -FastVecDot(work.v[1], work.v[2]);
-            if (facing < 0.0f) {
-                particle->color &= 0x05000000 | PARTICLE_RGB;
-            } else {
-                particle->color = (particle->color & PARTICLE_RGB) |
-                    (FloatToInt(IntToFloat(((u8 *)&particle->color)[3]) * facing) << 24);
+            if (attached->spins_with_view) {
+                FastVecSub(work.v[1], position, g_camera_l00_position->to_view[0]);
+                particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->follow.hero_delta_up) * 6.0f);
+            }
+            if (attached->fades_by_facing) {
+                /* BUG: work.v[1] is only set when spins_with_view is on too. */
+                FastVecSub(work.v[2], position, moby_position);
+                vec_scale_to_length(work.v[1], work.v[1], 1.0f);
+                vec_scale_to_length(work.v[2], work.v[2], 1.0f);
+                facing = -FastVecDot(work.v[1], work.v[2]);
+                if (facing < 0.0f) {
+                    particle->color &= 0x05000000 | PARTICLE_RGB;
+                } else {
+                    particle->color = (particle->color & PARTICLE_RGB) |
+                        (FloatToInt(IntToFloat(((u8 *)&particle->color)[3]) * facing) << 24);
+                }
             }
         }
     } else {
@@ -79,7 +78,6 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
         qcopy(place, attached->offset);
         position = place;
     }
-to_camera:
     FastVecSub(work.v[0], g_camera_l00_position->to_view[0], position);
     vec_scale_to_length(work.v[0], work.v[0], attached->to_camera);
     FastVecAdd(position, position, work.v[0]);

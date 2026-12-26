@@ -90,9 +90,9 @@ void hero_update_landing_slide(void)
             if (dist < hero->capsule_radius * 0.05f)
                 ang = hero->motion.rot[2];
             overshoot = dist - range;
-            math_spring_float_to_goal(&overshoot, (f32 *)((char *)(u8 *)hero + 0x274), 0.0f, 0.03f, 0.3f, 0.046666667f);
-            hero->motion.platform_delta[0] = FastCos(ang) * *(f32 *)((char *)(u8 *)hero + 0x274);
-            hero->motion.platform_delta[1] = FastSin(ang) * *(f32 *)((char *)(u8 *)hero + 0x274);
+            math_spring_float_to_goal(&overshoot, (f32 *)(&hero->wall_push_speed), 0.0f, 0.03f, 0.3f, 0.046666667f);
+            hero->motion.platform_delta[0] = FastCos(ang) * hero->wall_push_speed;
+            hero->motion.platform_delta[1] = FastSin(ang) * hero->wall_push_speed;
             hero->motion.platform_delta[2] = 0.0f;
         }
     } else {
@@ -232,7 +232,7 @@ void hero_update_height_offset(void)
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER) {
         f32 x = g_hero.water_surface_z;
         if (g_hero.state.control_mode == 22)
-            x = g_hero.unk_9B0;
+            x = g_hero.swim_surface_z;
         math_spring_float_to_goal(&g_hero.surface_z,
                 &g_hero.surface_z_vel,
                 x, 0.027f, 0.3f, 0.0f);

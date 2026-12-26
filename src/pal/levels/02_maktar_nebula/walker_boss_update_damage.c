@@ -60,20 +60,20 @@ void walker_boss_update_damage_pal(Moby *self) {
         initial->radius = 11.0f;
         initial->ready = 0;
         initial->enabled = 0;
-        entry = (char *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + D_L02_001B359C_1[0]);
+        entry = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + D_L02_001B359C_1[0]);
         *(unsigned short *)(entry + 0x34) |= 6;
-        state->unk_286 = 50;
-        get_moby_color(self, &state->unk_270, &state->unk_274, &state->unk_278);
-        FastMemSet((char *)state + 0x170, 0, 0x40);
-        FastMemSet((char *)state + 0x1B0, 0, 0x40);
+        state->delay = 50;
+        get_moby_color(self, &state->color, &state->color_2, &state->color_3);
+        FastMemSet(&state->part_170, 0, 0x40);
+        FastMemSet(&state->part_1B0, 0, 0x40);
         brawler_switch_off_actor(self);
-        *(char **)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool[0] + 0xB8) = self;
-        state->unk_250 = 0x40FF00EA;
-        state->unk_258 = 0x40FF00EA;
+        *(char **)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool[0] + 0xB8) = self;
+        state->glow_color = 0x40FF00EA;
+        state->glow_color_3 = 0x40FF00EA;
         *(int *)&state->hit_source = 0;
-        state->unk_280 = 0;
-        state->unk_254 = 0x40FF00EA;
-        state->unk_282 = 0;
+        state->is_hurt = 0;
+        state->glow_color_2 = 0x40FF00EA;
+        state->phase = 0;
         return;
     }
     damage = moby_get_hit(self, 0x10000, 0);
@@ -88,34 +88,34 @@ void walker_boss_update_damage_pal(Moby *self) {
             self->state != 11) {
             state->info.health -= amount;
             { int at = state->info.hit_kind * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(amount * 32.0f); }
-            if (state->unk_140 == 0)
-                gfx_start_color_fade_pal((int)self, &state->unk_140);
+            if (state->flash == 0)
+                gfx_start_color_fade_pal((int)self, &state->flash);
             if (amount > 3.0f && self->state == 6 && self->seq == 7) {
-                state->unk_28A = self->state;
-                attacker = (char *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + D_L02_001B359C_1[0]);
+                state->previous_state = self->state;
+                attacker = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + D_L02_001B359C_1[0]);
                 state->unk_28C =
                     *(unsigned char *)(attacker + 0x43) != 255 ? *(unsigned char *)(attacker + 0x43)
                                                                : *(unsigned char *)(attacker + 0x42);
-                state->unk_28E = self->unk_BC;
+                state->previous_behavior = self->command;
                 moby_set_state(self, 9, -1);
-                state->unk_24C = 0.27925274f;
+                state->turn_limit = 0.27925274f;
             }
             if (state->info.health <= 0.0f) {
-                state->unk_24C = 0.5585055f;
+                state->turn_limit = 0.5585055f;
                 moby_set_state(self, 10, -1);
             }
         }
     }
     self->hit_slot = MOBY_NO_HIT;
-    *(unsigned char *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
-    owner = (char *)(g_moby_l02_pool[0] + (((BrawlerLegsVars *)self->pvars)->unk_244 << 8));
-    if (owner && (char *)((BrawlerLegsVars *)self->pvars)->unk_260)
-        moby_copy_joint_transform_to_object(owner, (char *)((BrawlerLegsVars *)self->pvars)->unk_260, 4, 0);
-    state->unk_284 = weapon_select_aim_target(self, state->unk_268, 0, 0, 100.0f, 100.0f);
+    *(unsigned char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
+    owner = (char *)(g_moby_l02_pool[0] + (((BrawlerLegsVars *)self->pvars)->body << 8));
+    if (owner && (char *)((BrawlerLegsVars *)self->pvars)->top)
+        moby_copy_joint_transform_to_object(owner, (char *)((BrawlerLegsVars *)self->pvars)->top, 4, 0);
+    state->sees_target = weapon_select_aim_target(self, state->aim_target, 0, 0, 100.0f, 100.0f);
     part = (void *)state->aim.moby;
     *(void **)&state->body_part = part;
     if (self->state != 3)
-        qcopy(state->unk_230, part + 0x10);
+        qcopy(state->target_position, part + 0x10);
     if (state->info.morph == 2) {
         source = state->hit_source;
         if (source && source->state != MOBY_FREE && source->state != MOBY_DELETED &&

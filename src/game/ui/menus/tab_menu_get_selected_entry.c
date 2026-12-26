@@ -34,21 +34,15 @@ char *tab_screen_get_selected_entry(UiTabScreen *self) {
 
     tab = (self->tab);
     if (tab == 0) {
-        goto block_2;
+        index = (self->selected[0]);
+        table = ((s32)self->tab_rows[0]);
+        return table + (index * 0x14);
     }
-    goto block_5;
-block_2:
-    index = (self->selected[0]);
-    table = ((s32)self->tab_rows[0]);
-block_4:
-    return table + (index * 0x14);
-block_5:
     if (tab != 1) {
         base = (s32)self + (tab * 4);
         return ((s32)self->tab_rows[2]) + ((*(s32 *)((s8 *)(base) + (0x1B8))) * 0x14);
     }
     table = ((s32)self->tab_rows[1]);
     return table + (((self->selected[1])) * 0x14);
-block_7:
     return ((s32)self->tab_rows[2]) + ((self->selected[tab]) * 0x14);
 }

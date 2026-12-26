@@ -44,9 +44,9 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
         }
         if (parent) {
             obj->scale =
-                *(float *)((char *)obj->pclass + 0x24) *
+                obj->pclass->scale *
                 (parent->scale /
-                 *(float *)(((u8 *)parent->pclass) + 0x24));
+                 parent->pclass->scale);
         }
         func_002A10E8(obj);
         obj->flags = (obj->flags | 0x100) & ~0x20;

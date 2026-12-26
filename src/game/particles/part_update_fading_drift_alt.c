@@ -926,20 +926,20 @@ int menu_entry_button_update(MenuList *list)
     MenuTextItem *item;
 
     if (g_menu_system.current->focus != &list->screen) {
-        goto fallback;
+        return menu_list_update(list);
     }
     if ((g_pad_state.pressed & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
         return 0;
     }
     old_choice = g_small_data_value;
     if (g_frontend_done_flag) {
-        goto fallback;
+        return menu_list_update(list);
     }
     /* KEPT: `&list->items[selected]` loads the two fields the other way round. */
     item = (MenuTextItem *)(list->selected * (int)sizeof(MenuTextItem) + (int)list->items);
     action = item->action;
     if (action != LIST_OPENS_PAGE) {
-        goto fallback;
+        return menu_list_update(list);
     }
     if (list == &g_menu_widget_a) {
         g_frontend_done_flag = 1;
@@ -968,7 +968,6 @@ int menu_entry_button_update(MenuList *list)
         }
         return 0;
     }
-fallback:
     return menu_list_update(list);
 }
 

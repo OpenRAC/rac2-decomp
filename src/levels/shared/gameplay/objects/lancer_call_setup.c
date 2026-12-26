@@ -115,11 +115,11 @@ void hero_refresh_linked_object(char *camera)
 
     g_cam_rotation_param = rotation_param;
     FastVecAdd(movement, velocity, extra_movement);
-    yaw_step = *(float *)(velocity + 12);
+    yaw_step = *(float *)(velocity + 0xC);
     if (g_hero_locked_flag != 0) {
         yaw_step = 0.0f;
     }
-    *(float *)(movement + 12) = FastAddRotations(yaw_step, *(float *)(extra_movement + 12));
+    *(float *)(movement + 0xC) = FastAddRotations(yaw_step, *(float *)(extra_movement + 0xC));
     TranslateObjectAndView(self, (float *)movement);
     cam_follow_update(self);
     cam_follow_update_collision(self);

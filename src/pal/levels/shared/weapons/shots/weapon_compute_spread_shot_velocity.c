@@ -51,8 +51,8 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
         }
     }
 
-    if (g_hero.unk_BF8 != 0)
-        vec_compute_object_to_target(g_hero.unk_BF8, flag, out, factor);
+    if (g_hero.aim_target != 0)
+        vec_compute_object_to_target(g_hero.aim_target, flag, out, factor);
 
     factor = IntToFloat(mode);
     denom = IntToFloat(g_spread_shot_count - 1);

@@ -29,41 +29,41 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
 
     if (g_endako_boss_forced_behaviour >= 0) {
         behaviour = g_endako_boss_forced_behaviour;
-    } else if (state->unk_30A != 0) {
-        state->unk_30A--;
+    } else if (state->attack_skips_2 != 0) {
+        state->attack_skips_2--;
         behaviour = 1;
-    } else if (state->unk_309 != 0) {
-        state->unk_309--;
+    } else if (state->attack_skips != 0) {
+        state->attack_skips--;
         behaviour = 0;
-    } else if (state->unk_30B != 0) {
-        state->unk_30B--;
+    } else if (state->attack_skips_3 != 0) {
+        state->attack_skips_3--;
         behaviour = 2;
     } else {
-        behaviour = math_random_int_below(state->unk_308 + 1);
+        behaviour = math_random_int_below(state->attack_choices + 1);
     }
 
     switch (behaviour) {
     case 0:
         moby_set_state(entity, 7, 3);
-        if (state->unk_308 >= 2) {
-            state->unk_2F8 = 0.6981318f;
-            state->unk_2FC = -0.6981318f;
+        if (state->attack_choices >= 2) {
+            state->left_speed = 0.6981318f;
+            state->right_speed = -0.6981318f;
         } else if (math_random_int_below(2) != 0) {
-            state->unk_2F8 = 0.6981318f;
+            state->left_speed = 0.6981318f;
         } else {
-            state->unk_2FC = -0.6981318f;
+            state->right_speed = -0.6981318f;
         }
-        state->unk_30B = 1;
+        state->attack_skips_3 = 1;
         break;
     case 1:
         state->timer_2E4 = 250;
         moby_set_state(entity, 9, 4);
-        state->unk_309 = math_random_int_below(2) + 1;
+        state->attack_skips = math_random_int_below(2) + 1;
         break;
     case 2:
         state->timer_2E4 = (((int)(g_endako_boss_initial_timer) * 5 + 2) / 6);
         moby_set_state(entity, 12, 5);
-        state->unk_309 = 1;
+        state->attack_skips = 1;
         break;
     }
 }

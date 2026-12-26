@@ -427,7 +427,7 @@ extern char *part_spawn_scaling(void *, void *, u32, s32, s32, s32, s32, s32);
    A1, and hands v0 and v1 twice to func_002BAE50 with colour words and a pick of func_002A7820:
    first with one of two sets chosen by bit 0 of D_L02_001B30C8, then with a third set. */
 /* Draws two bursts of sparks around the object. */
-void part_spawn_spark_bursts(char *moby, char *offsetVec) {
+void part_spawn_spark_bursts(Moby *moby, char *offsetVec) {
     float worldPos[4];
     float sparkVelocity[4];
     float tempVec[4];
@@ -437,9 +437,9 @@ void part_spawn_spark_bursts(char *moby, char *offsetVec) {
     float speed;
 
     for (i = 1; i >= 0; i--) {
-        matrix_mul_vec3(worldPos, vecPtr, moby + 0xC0);
+        matrix_mul_vec3(worldPos, vecPtr, moby->rot_rows);
         vecPtr += 0x10;
-        FastVecAdd(worldPos, worldPos, moby + 0x10);
+        FastVecAdd(worldPos, worldPos, moby->position);
         *(VecQuad *)tempVec = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
         tempVec[2] = -(speed * 0.016666668f);
@@ -646,7 +646,7 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
         state->unk_EC = 0;
         state->unk_E8 = 0;
     }
-    if (fast_dec_word_timer((char *)state + 0x100) != 0) {
+    if (fast_dec_word_timer(&state->timer) != 0) {
         state->unk_EC = 0;
         state->timer = 300;
         state->unk_E8 = 0;

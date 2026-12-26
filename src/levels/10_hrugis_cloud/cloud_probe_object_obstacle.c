@@ -20,9 +20,9 @@ void cloud_probe_object_obstacle(Moby *object)
         if(!g_cloud_boss_actor)return;
         direction.bits=(*(VecQuad *)((char *)(g_cloud_boss_actor)+0xC0));
         vec_scale_to_length(&direction,&direction,0.26666668f);
-        (*(VecQuad *)((CloudObjectVars *)work)->unk_00)=direction.bits;
+        (*(VecQuad *)((CloudObjectVars *)work)->direction)=direction.bits;
     }else {
-        (*(VecQuad *)((CloudObjectVars *)work)->unk_00)=g_probe_hit_vector.bits;
+        (*(VecQuad *)((CloudObjectVars *)work)->direction)=g_probe_hit_vector.bits;
         vec_scale_to_length(work,work,0.033333335f);
     }
 }

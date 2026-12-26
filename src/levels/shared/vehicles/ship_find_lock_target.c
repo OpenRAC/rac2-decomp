@@ -42,19 +42,19 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
 
     gfx_convert_float_pair_bias_coords(position, &source_x, &source_y, 0);
     cursor = g_target_l05_list;
-    while ((object = *cursor) != 0) {
+    for (; (object = *cursor) != 0; cursor++) {
         if (!object->in_view)
-            goto next;
+            continue;
         parameters = (u8 *)moby_get_private_value_0(object);
         if (!parameters || *(float *)parameters <= 0.0f)
-            goto next;
+            continue;
         kind = target_class(object);
         if (kind != 5 && kind != 15)
-            goto next;
+            continue;
         if (excluded) {
             for (n = 0; excluded[n] && object != excluded[n]; n++) {}
             if (excluded[n])
-                goto next;
+                continue;
         }
         gfx_convert_float_pair_bias_coords(object->position, &target_x, &target_y, 0);
         dx = IntToFloat(subtract_integer_with_clamp(target_x - source_x));
@@ -64,7 +64,7 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
             i = 0;
 scan1:
             if (g_lock_target_rules[i].object_class == -1)
-                goto scan1_done;
+                break;
             if (object->oclass == g_lock_target_rules[i].object_class) {
                 range = g_lock_target_rules[i].screen_range;
                 break;
@@ -72,9 +72,8 @@ scan1:
             i++;
             goto scan1;
         } while (0);
-scan1_done:
         if (!(dx < D_L05_001B1B1C_gp + (float)range) || !(dy < D_L05_001B1B1C_gp + (float)range))
-            goto next;
+            continue;
         distance = D_L05_001B1B18_gp;
         do {
             j = 0;
@@ -91,13 +90,11 @@ scan2:
         } while (0);
 scan2_done:
         if (level_id != 20 && distance < fast_vec_dist(g_camera_l05_position, object->position))
-            goto next;
+            continue;
         if (current && current == object && g_feltzin_mission_index[0] % 3 != 0)
             return object;
         if (!CollLine(g_camera_l05_position, object->position, 16, object, 0))
             return object;
-next:
-        cursor++;
     }
     return 0;
 }

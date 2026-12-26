@@ -330,7 +330,7 @@ have:
         data->f20 = data->f20 * 0.27999997f;
         data->f18 = data->f18 + 0.6981318f;
         if (data->f20 < 0.16800001f) {
-            g_hero.unk_B1C = 1;
+            g_hero.pull_hook_landed = 1;
             self->state = 0x12;
         }
         break;

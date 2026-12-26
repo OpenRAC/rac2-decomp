@@ -34,8 +34,8 @@ void joint_pair_advance_counter_pal(Moby *moby) {
     u16 counter;
 
     gfx_update_color_fade_pal(moby, (u8 *)vars + 0x50);
-    moby_update_eased_node(moby, (u8 *)vars + 0x6C0, 1, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, (u8 *)vars + 0x640, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.0432f, 0.43200004f);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;

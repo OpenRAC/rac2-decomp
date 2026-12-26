@@ -176,11 +176,11 @@ void map_layout_markers(int map_index,int track_hero)
     if (!(g_map_overlay_state.entries[0].flags&4)) {
         do {
         visible_entry=&g_map_overlay_state.entries[visible_index];
-        (*(int *)((u8 *)visible_entry+0x24))=0;
-        (*(short *)((u8 *)visible_entry+4))&=~0x10;
-        if ((*(short *)((u8 *)visible_entry+2))==-1) (*(int *)((u8 *)visible_entry+0x24))=1;
-        else (*(int *)((u8 *)visible_entry+0x24))=g_menu_active_entries[(*(short *)((u8 *)visible_entry+2))].enabled==1;
-        if (((*(short *)((u8 *)visible_entry+4))&0x1000) && ((g_map_marker_table[(*(short *)visible_entry)].flags^1)&1)) (*(int *)((u8 *)visible_entry+0x24))=0;
+        (visible_entry->visible)=0;
+        (visible_entry->flags)&=~0x10;
+        if ((visible_entry->parent)==-1) (visible_entry->visible)=1;
+        else (visible_entry->visible)=g_menu_active_entries[(visible_entry->parent)].enabled==1;
+        if (((visible_entry->flags)&0x1000) && ((g_map_marker_table[(*(short *)visible_entry)].flags^1)&1)) (*(int *)((u8 *)visible_entry+0x24))=0;
         if (g_map_overlay_state.entries[visible_index].state) g_map_overlay_state.entries[visible_index].flags|=0x10;
         visible_index++;
         } while (!(g_map_overlay_state.entries[visible_index].flags&4));

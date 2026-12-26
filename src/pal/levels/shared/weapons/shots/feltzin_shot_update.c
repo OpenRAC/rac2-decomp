@@ -79,7 +79,7 @@ void feltzin_shot_update_pal(Moby *obj)
             obj->scale=obj->pclass->scale*0.75f;
     } else {
         obj->scale+=0.05f;
-        if (obj->scale>*(float *)(((u8 *)obj->pclass)+0x24))
+        if (obj->scale>obj->pclass->scale)
             obj->scale=obj->pclass->scale;
     }
     if (fast_dec_word_timer(&data->timer)) goto destroy;

@@ -1,30 +1,42 @@
-/* func_PAL_002CCAC8 (2,100 bytes, 28 places): PAL copy of func_002CBC58.
- * Draws the pause-menu panels. -G8 sibling of 002CC7B8.c.
+#include "names.h"
+/* func_002CBC58 (2,100 bytes, 28 places): draws the pause-menu panels. -G8 sibling of 002C7748.c.
+ * The crop arithmetic follows the renderer in RAC1's src/game/pause.c.
+ * Retail keeps `panels` zero from the entry and selects the page's list with movn. gcse's constant
+ * propagation would fold that entry zero into a conditional move formed by the jump pass after
+ * cse1 (movz, 2092 bytes), so the selection has to stay a branch until gcse is over:
+ *   panels = page->panels; panels = (T)((char *)panels + none);
+ * `none` is a set-once zero (allowed by owner ruling, 9 November 2026). The arm is two insns for
+ * the first jump pass; cprop turns the add into a no-op, the jump pass before cse2 (the only one
+ * that deletes dead sets, jump.c after_regscan) leaves one insn and forms the cmov there.
+ * The g_pause_page_third arm is empty: its test leaves retail's dead load of D_001AB910.
+ * The bounds loop reads the page after the D_001AA450[j] test through a loop-local `st`, which
+ * gives retail's beqz slot and preheader order.
  */
 #include "common.h"
 #include "structs/menu.h"
+#include "structs/pad.h"
 
-typedef struct PanelCCAC8 PanelCCAC8;
-struct PanelCCAC8 {
+typedef struct PanelCBC58 PanelCBC58;
+struct PanelCBC58 {
     int unused;
-    int (*draw)(PanelCCAC8 *);
+    int (*draw)(PanelCBC58 *);
     int pad8[2];
     int flags, pad14;
     int x, y, width, height;
 };
-typedef struct { int x, y, width, height; } RectCCAC8;
-typedef struct { RectCCAC8 bounds[14]; char padE0[12]; PanelCCAC8 *panels[14]; } PageCCAC8;
+typedef struct { int x, y, width, height; } RectCBC58;
+typedef struct { RectCBC58 bounds[14]; char padE0[12]; PanelCBC58 *panels[14]; } PauseMenuPage;
 typedef struct {
     int mode, active;
     char pad8[12];
-    PageCCAC8 *page;
+    PauseMenuPage *page;
     char pad18[8];
     void *buffer;
     char pad24[0x144];
     int field168, field16C;
     char pad170[0x50];
     float fade, step, target;
-} StateCCAC8;
+} PauseMenuState;
 extern MenuSystem g_menu_system;
 extern int g_screen_height, g_vram_display_address;
 extern int g_pause_debug_flag_a __attribute__((sda));
@@ -35,10 +47,9 @@ extern int g_pause_debug_flag_b __attribute__((sda));
 extern int g_pause_second_pass_flag __attribute__((sda));
 extern long g_quad_texture __attribute__((sda));
 extern char g_pause_page_main[], g_pause_page_sixth[], g_pause_page_fifth[], g_pause_page_fourth[], g_pause_page_third[];
-extern PanelCCAC8 g_pause_panel_special;
+extern PanelCBC58 g_pause_panel_special;
 extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
-typedef struct { char pad[0x1A0]; int flags; char pad1A4[0x20]; int pressed; } PadCCAC8;
-extern PadCCAC8 g_pad_combo_state;
+extern PadState g_pad_combo_state;
 extern void (*g_gif_paging_callback)(void) __attribute__((nosda));
 extern void gfx_append_draw_list_buffer_tag(int);
 extern void gfx_upload_image_to_gs_packets(void *, int, int);
@@ -49,8 +60,8 @@ extern void hud_update_record_handlers_pal(void), level_run_callbacks_and_draw_p
 extern void VU1_addGSregister(int, long);
 extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
 extern void STUB_printf(void *);
-extern int menu_set_clip_rect(PanelCCAC8 *), menu_faded_picture_draw(PanelCCAC8 *);
-extern int menu_list_draw_pal(PanelCCAC8 *), menu_picture_draw_pal(PanelCCAC8 *);
+extern int menu_set_clip_rect(PanelCBC58 *), menu_faded_picture_draw(PanelCBC58 *);
+extern int menu_list_draw_pal(PanelCBC58 *), menu_picture_draw_pal(PanelCBC58 *);
 extern void gfx_setup_screen_copy_draw_state(int,int,int,float);
 extern void gfx_draw_screen_rect_with_depth(int,int,int,int,long,int,int);
 extern void gfx_refresh_engine_and_view_pal(void);
@@ -60,9 +71,10 @@ extern int tex_run_upload_and_setup(void);
 extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern int FloatToInt(float);
 
+/* Draws all the panels of the pause menu and fades the screen. */
 void menu_draw_pause_panels_pal(int mode)
 {
-    PanelCCAC8 **panels = 0;
+    PanelCBC58 **panels = 0;
     int none = 0;
     MenuSystem *state = &g_menu_system;
     int pass, i, j, x, y, w, h, lw, lh, result;
@@ -84,9 +96,9 @@ void menu_draw_pause_panels_pal(int mode)
         }
         if (page == g_pause_page_fifth && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); menu_draw_mission_screen_pal(); DoGifPaging();
-        } else if ((PageCCAC8 *)g_menu_system.current == (void *)g_pause_page_fourth && !g_pause_menu_busy_flag) {
+        } else if ((PauseMenuPage *)g_menu_system.current == (void *)g_pause_page_fourth && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); menu_draw_list_screen_pal(); DoGifPaging(); return;
-        } else if ((PageCCAC8 *)g_menu_system.current == (void *)g_pause_page_third && !g_pause_menu_busy_flag) {
+        } else if ((PauseMenuPage *)g_menu_system.current == (void *)g_pause_page_third && !g_pause_menu_busy_flag) {
             ;
         }
     }
@@ -94,35 +106,35 @@ void menu_draw_pause_panels_pal(int mode)
     if (g_menu_system.redraws) {
         DrawMobysSetup(); mem_fill_scratch_area(); mem_save_scratch_area();
     }
-    if ((PageCCAC8 *)g_menu_system.current) {
-        panels = ((PageCCAC8 *)g_menu_system.current)->panels;
-        panels = (PanelCCAC8 **)((char *)panels + none);
+    if ((PauseMenuPage *)g_menu_system.current) {
+        panels = ((PauseMenuPage *)g_menu_system.current)->panels;
+        panels = (PanelCBC58 **)((char *)panels + none);
     }
-    if ((g_pad_combo_state.flags&15)==15 && (g_pad_combo_state.pressed&15))
+    if ((g_pad_combo_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_combo_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_a);
     for (j=0;j<14;j++) {
-        StateCCAC8 *pause_state = &g_menu_system;
+        PauseMenuState *st = (PauseMenuState *)&g_menu_system;
         if (g_pause_panel_enabled_flags[j]) {
-            PageCCAC8 *cur_page = pause_state->page;
+            PauseMenuPage *pg = st->page;
             if (panels && panels[j]) {
-                panels[j]->x = cur_page->bounds[j].x - cur_page->bounds[j].width/2;
-                panels[j]->y = pause_state->page->bounds[j].y - pause_state->page->bounds[j].height/2;
-                panels[j]->width = pause_state->page->bounds[j].width;
-                panels[j]->height = pause_state->page->bounds[j].height;
+                panels[j]->x = pg->bounds[j].x - pg->bounds[j].width/2;
+                panels[j]->y = st->page->bounds[j].y - st->page->bounds[j].height/2;
+                panels[j]->width = st->page->bounds[j].width;
+                panels[j]->height = st->page->bounds[j].height;
                 if (panels[j] == &g_pause_panel_special) panels[j]->height=256;
             }
         }
     }
-    if ((g_pad_combo_state.flags&15)==15 && (g_pad_combo_state.pressed&15))
+    if ((g_pad_combo_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_combo_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_b);
     for (pass=0;pass<2;pass++) {
         for (i=0;i<14;i++) {
-            PanelCCAC8 *panel;
-            if (!panels || !(panel=panels[i]) || (panel->flags&4) || !g_pause_panel_enabled_flags[i] || !panel->draw) continue;
-            if (!pass && !(panel->flags&2)) continue;
-            if (pass==1 && (panel->flags&2)) continue;
-            if (panel->flags&1) { panel->draw(panel); continue; }
-            x=panel->x; y=panel->y; w=panel->width; h=panel->height;
+            PanelCBC58 *p;
+            if (!panels || !(p=panels[i]) || (p->flags&4) || !g_pause_panel_enabled_flags[i] || !p->draw) continue;
+            if (!pass && !(p->flags&2)) continue;
+            if (pass==1 && (p->flags&2)) continue;
+            if (p->flags&1) { p->draw(p); continue; }
+            x=p->x; y=p->y; w=p->width; h=p->height;
             lw=7; while ((1<<lw)<w) lw++;
             lh=7; while ((1<<lh)<h) lh++;
             while (lw+lh>=18) lh--;

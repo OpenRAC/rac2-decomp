@@ -17,14 +17,14 @@ void part_update_fade_in_out_pal(char *particle)
     if (fast_dec_word_timer(state)) {
         part_kill(particle);
     } else {
-        *(float *)(state + 12) = FastAddRotations(*(float *)(state + 12), *(float *)(state + 8));
-        particle[8] = FloatToInt(*(float *)(state + 12) * 40.7436637878418f) - 128;
-        if (*(int *)(particle + 32) > ((g_particle_fade_lifetime * 5 + 2) / 6) * 3 / 4)
-            alpha = *(int *)(state + 16) * (((g_particle_fade_lifetime * 5 + 2) / 6) - *(int *)(particle + 32)) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
-        else if (*(int *)(particle + 32) < ((g_particle_fade_lifetime * 5 + 2) / 6) / 4)
-            alpha = *(int *)(state + 16) * *(int *)(particle + 32) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
+        *(float *)(state + 0xC) = FastAddRotations(*(float *)(state + 0xC), *(float *)(state + 8));
+        particle[8] = FloatToInt(*(float *)(state + 0xC) * 40.7436637878418f) - 128;
+        if (*(int *)(particle + 0x20) > ((g_particle_fade_lifetime * 5 + 2) / 6) * 3 / 4)
+            alpha = *(int *)(state + 0x10) * (((g_particle_fade_lifetime * 5 + 2) / 6) - *(int *)(particle + 0x20)) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
+        else if (*(int *)(particle + 0x20) < ((g_particle_fade_lifetime * 5 + 2) / 6) / 4)
+            alpha = *(int *)(state + 0x10) * *(int *)(particle + 0x20) / (((g_particle_fade_lifetime * 5 + 2) / 6) / 4);
         else
-            alpha = *(int *)(state + 16);
+            alpha = *(int *)(state + 0x10);
         shifted = (unsigned int)alpha << 24;
         switch ((unsigned char)particle[3]) {
         case 72:

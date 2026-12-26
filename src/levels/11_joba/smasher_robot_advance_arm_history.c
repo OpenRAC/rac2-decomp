@@ -12,14 +12,14 @@ void smasher_robot_advance_arm_history(Moby *object)
     char *target_pos;
 
     state->unk_4B8 = 0;
-    state->unk_4B4 = (state->unk_4B4 + 1) % 4;
-    if (state->unk_4B0 < 4)
-        state->unk_4B0 = state->unk_4B0 + 1;
-    mat_build_rotation_from_angles(((state->unk_4B4 << 4) + 0x370) + (char *)state, object->rot);
+    state->trail_index = (state->trail_index + 1) % 4;
+    if (state->trail_count < 4)
+        state->trail_count = state->trail_count + 1;
+    mat_build_rotation_from_angles(((state->trail_index << 4) + 0x370) + (char *)state, object->rot);
     target_record = state->target_record;
     if (target_record != 0) {
         target_pos = target_record + 0x10;
-        target_slot = (char *)((state->unk_4B4 << 4) + (u32)state + 0x270);
+        target_slot = (char *)((state->trail_index << 4) + (u32)state + 0x270);
         qcopy(target_slot, target_pos);
     }
 }

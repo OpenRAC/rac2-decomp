@@ -17,8 +17,8 @@ void platform_respawn_timed(Moby *self)
     *(int *)&state->phase = 0;
     self->glow_color = PulseColor(g_platform_pulse_colors, g_platform_pulse_color_end, state->phase);
     moby_set_state(self, 1, -1);
-    qcopy(self->position, state->unk_A0);
-    qcopy(state->unk_60, state->unk_A0);
+    qcopy(self->position, state->target_position);
+    qcopy(state->position, state->target_position);
     qzero_nc((char *)state + 0x50);
     self->in_view = 1;
     self->flags = (self->flags & ~MOBY_HIDDEN) | MOBY_IS_TARGET;

@@ -68,7 +68,7 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
         fx.kind = 5;
         fx.id = (u16)arg->oclass;
         QueueMobyImpact(g_collision_result.hero, &fx);
-        StartAttachedEffect(g_collision_result.hero, 0x4E, *(int *)(((char *)st->unk_20) + 0xB8));
+        StartAttachedEffect(g_collision_result.hero, 0x4E, *(int *)(((char *)st->owner) + 0xB8));
         sheep_shot_spawn_hit_sparks(pos, 0xA, 1);
     }
     if (g_collision_result.hero == 0) {

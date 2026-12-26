@@ -57,7 +57,7 @@ void carried_marker_update_pal(Moby *moby) {
                 return;
             }
         }
-        if (FLD((char *)g_hero.ship_moby, s16, 0xAA) == MOBY_CLASS_GLIDER) {
+        if ((g_hero.ship_moby->oclass) == MOBY_CLASS_GLIDER) {
             FLD(g_carried_marker_cam_slot, float, 0) = g_carried_marker_override_x;
             FLD(g_carried_marker_cam_slot, float, 0xC) = -1.0f;
             FLD(g_carried_marker_cam_slot, float, 8) = -1.0f;
@@ -146,7 +146,7 @@ void warp_trigger_update_pal(Moby *moby)
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     moby_mark_table_entry_flagged(id);
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {
                 MemcardSave(0, -1);

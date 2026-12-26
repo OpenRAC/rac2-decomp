@@ -17,12 +17,12 @@ void *moby_spawn_linked_helper(Moby *parent, void *position, u32 param, f32 size
         spawned->in_view = 1;
         spawned->state = 0;
         vars->parent = (u32)parent;
-        spawned->scale = *(f32 *)((u32)((u8 *)spawned->pclass) + 0x24) * size_scale;
+        spawned->scale = spawned->pclass->scale * size_scale;
         qcopy(spawned->position, position);
         if (parent != 0) {
-            vars->unk_54 = parent->oclass;
+            vars->parent_class = parent->oclass;
         }
-        vars->unk_58 = extra_value;
+        vars->damage_scale = extra_value;
         vars->joint_index = param;
         func_002A0F48(spawned);
     }

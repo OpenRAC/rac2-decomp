@@ -61,15 +61,15 @@ void tabora_chase_enemy_update_us2(Moby *object)
             if(*(int *)((u8 *)state + 0x400)!=-1) ready=moby_l08_is_linked_running(*(int *)((u8 *)state + 0x400))!=0;
             else {STUB_printf(g_str_debug_object_ids,object->oclass,object->uid); *(u8 *)((u8 *)state + 0x40D)=0;}
             break;
-        case 2: trigger=object->unk_BC;goto trigger_test;
+        case 2: trigger=object->command;goto trigger_test;
         case 3: ready=moby_l08_is_linked_gone_2(*(int *)((u8 *)state + 0x468))!=0;break;
         case 4: ready=moby_l08_is_linked_gone(*(int *)((u8 *)state + 0x400))!=0;break;
         case 5: trigger=moby_l08_is_linked_running_or_gone(*(int *)((u8 *)state + 0x404));
         trigger_test: ready=trigger!=0;break;
         }
-        if(object->unk_BC&2) ready=1;
+        if(object->command&2) ready=1;
         if(ready) {
-            *(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428); object->collision=*(int *)((u8 *)(u8 *)object->pclass + 0x10);
+            *(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428); object->collision=object->pclass->collision;
             object->update_dist=*(u8 *)((u8 *)state + 0x408); qzero_nc(state+0x1C0);
             *(int *)((u8 *)state + 0x440)=math_random_int_range(0,180); moby_set_state(object,3,-1);
         }
@@ -121,7 +121,7 @@ void tabora_chase_enemy_update_us2(Moby *object)
             } else {
                 if(object->position[2]<=*(float *)((u8 *)state + 0x434)+1.5f+0.1f && *(float *)((u8 *)state + 0xD8)<0) {
                     ground->flags|=0x1000;
-                    ground->collision=*(int *)((u8 *)((u8 *)ground->pclass) + 0x10);ground->in_view=1;ground->flags&=0xFFFE;
+                    ground->collision=ground->pclass->collision;ground->in_view=1;ground->flags&=0xFFFE;
                     *(int *)((u8 *)state + 0x440)=math_random_int_range(180,360);crawler_choose_goal(object);
                     if(object->next_seq!=15) anim_start_blended(object,15,0,5);
                     moby_set_state(object,5,-1);

@@ -43,13 +43,13 @@ void spark_burst_on_hit_update(char *moby_in)
 
     switch (moby->state) {
     case 0:
-        if (vars->unk_04 != 0)
+        if (vars->hit_moby != 0)
             moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (vars->unk_00 == 0)
+            if (vars->has_exploded == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;
@@ -92,11 +92,11 @@ void parent_linked_sound_update(char *moby_in)
 
     switch (moby->state) {
     case 0:
-        vars->unk_08 = moby->position[2];
+        vars->base_z = moby->position[2];
         saved_value = *(long long *)(*(char **)((char * *)&g_hero.moby) + 0x38);
         moby->state = 1;
         *(long long *)&moby->light = saved_value;
-        *(int *)&vars->unk_10 = 0;
+        *(int *)&vars->last_amount = 0;
         break;
     case 1:
         parent_index = vars->parent_index;
@@ -106,9 +106,9 @@ void parent_linked_sound_update(char *moby_in)
         if (parent_moby == 0)
             break;
         parent_vars = *(char **)(parent_moby + 0x68);
-        moby->position[2] = *(float *)(parent_vars + 0) * vars->unk_04
-                               + vars->unk_08;
-        if (*(float *)(parent_vars + 0) != vars->unk_10) {
+        moby->position[2] = *(float *)(parent_vars + 0) * vars->height_scale
+                               + vars->base_z;
+        if (*(float *)(parent_vars + 0) != vars->last_amount) {
             if (*(float *)(parent_vars + 0) == 1.0f || *(float *)(parent_vars + 0) == 0.0f) {
                 if (snd_is_voice_playing_for_owner(moby, vars->sound_handle) != 0) {
                     sound_handle = vars->sound_handle;
@@ -139,7 +139,7 @@ void parent_linked_sound_update(char *moby_in)
                 vars->sound_handle = -1;
             }
         }
-        vars->unk_10 = *(float *)(parent_vars + 0);
+        vars->last_amount = *(float *)(parent_vars + 0);
         break;
     }
 }
@@ -199,7 +199,7 @@ state_init:
     InitializePathMobyGroup(s1->group);
     goto done;
 state_armed:
-    if (vars->unk_64 != -1 && coll_point_inside_region(g_hero_l06_position, vars->unk_64) != 0) {
+    if (vars->stop_region != -1 && coll_point_inside_region(g_hero_l06_position, vars->stop_region) != 0) {
         FOR_EACH_ID(member_id) {
             member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
             if (member == 0)
@@ -215,13 +215,13 @@ state_armed:
         vars->sound = PlayMobySound(0, 4, s1);
     if (s1->in_view == 0)
         goto done;
-    if (fast_dec_word_timer(&vars->unk_44)) {
+    if (fast_dec_word_timer(&vars->delay)) {
         if (s1->flags & MOBY_GLOWS) {
             s1->flags &= ~MOBY_GLOWS;
-            vars->unk_44 = vars->unk_48;
+            vars->delay = vars->delay_length;
         } else {
             s1->flags |= MOBY_GLOWS;
-            vars->unk_44 = 5;
+            vars->delay = 5;
         }
     }
     if (moby_get_hit(s1, 0x4010000, 0)) {
@@ -232,8 +232,8 @@ state_armed:
         SpawnExplosion(s1->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
         moby_set_state(s1, 2, -1);
         *(int *)&vars->next_speed = 0;
-        *(int *)&vars->unk_14 = 0;
-        vars->unk_58 = 0xB4;
+        *(int *)&vars->speed = 0;
+        vars->restart_delay = 0xB4;
         s1->collision = 0;
     }
     s1->hit_slot = MOBY_NO_HIT;
@@ -241,7 +241,7 @@ state_armed:
     euler_rotation_basis(s1->rot_rows, s1->rot);
     goto done;
 state_wait_exit:
-    if (coll_point_inside_region(g_hero_l06_position, vars->unk_64) == 0) {
+    if (coll_point_inside_region(g_hero_l06_position, vars->stop_region) == 0) {
         FOR_EACH_ID(member_id2) {
             member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
             if (member2 == 0)
@@ -262,7 +262,7 @@ state_broken:
         moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);
     }
-    if (fast_dec_word_timer(&vars->unk_58)) {
+    if (fast_dec_word_timer(&vars->restart_delay)) {
         s1->in_view = 0;
         s1->flags |= MOBY_HIDDEN;
         moby_set_state(s1, 3, -1);

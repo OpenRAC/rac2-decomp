@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Incomplete sda arrays at -G0: the status table's address is rebuilt on each pass. */
 extern float g_beam_phases[] __attribute__((sda));
@@ -14,8 +15,8 @@ extern void gfx_append_vectors_to_packet(int, int, u64, int, u64);
 
 /* The spawner's per-frame draw callback: each live slot past state 1 scrolls its phase
    (wrapping at -8) and has its two 0x140-byte strips drawn. */
-void beam_slots_draw(char *spawner) {
-    char *vars = *(char **)(spawner + 0x68);
+void beam_slots_draw(Moby *spawner) {
+    char *vars = spawner->pvars;
     int i;
 
     VU1_addGSregister(0x47, 0x51001);

@@ -296,17 +296,18 @@ int PickNextMap(void)
     limit = 4;
     do {
         offset = index + delta;
-        if (offset < 0) goto update;
-        if (offset >= 0x1C) goto update;
-        {
-            entry = g_map_select_list_entries[offset];
-            if (entry != 0) {
-                id = entry + flag;
-                if (map_find_cache_slot_by_id(id) == notfound && map_is_entry_available(id) != 0)
-                    return id;
+        if (offset >= 0) {
+            if (offset < 0x1C) {
+                {
+                    entry = g_map_select_list_entries[offset];
+                    if (entry != 0) {
+                        id = entry + flag;
+                        if (map_find_cache_slot_by_id(id) == notfound && map_is_entry_available(id) != 0)
+                            return id;
+                    }
+                }
             }
         }
-update:
         delta = ((int)delta > 0) ? -(int)delta : (one - delta);
     } while (delta != limit);
     return -1;

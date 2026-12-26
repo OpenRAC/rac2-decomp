@@ -17,7 +17,7 @@ typedef struct MaktarNebulaSwingPlatformVars {
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x24 */ s32 value_24;
     /* 0x28 */ f32 *unk_28;
     /* 0x2C */ s32 sound;
     /* 0x30 */ f32 unk_30[4];

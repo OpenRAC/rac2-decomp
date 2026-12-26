@@ -15,11 +15,11 @@ int level_is_special_mode_active(void)
 {
     int is_active = 0;
     int mode;
-    if (level_run_mode_update_three() != 0) goto out;
-    if (g_hero.state.current != HERO_STATE_RIDE) goto out;
-    mode = g_current_map_index;
-    if (mode != 4 && mode != 11) goto out;
-    is_active = 1;
-out:
+    if (level_run_mode_update_three() == 0 && g_hero.state.current == HERO_STATE_RIDE) {
+        mode = g_current_map_index;
+        if (mode == 4 || mode == 11) {
+            is_active = 1;
+        }
+    }
     return is_active;
 }

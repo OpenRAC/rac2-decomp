@@ -102,7 +102,7 @@ void hero_set_linked_objects_anim_pal(void)
     if (s1 == 0)
         return;
 
-    if (*(unsigned char *)((char *)s0 + 67) != 1)
+    if (*(unsigned char *)((char *)s0 + 0x43) != 1)
         return;
 
     if (hero_pick_linked_anim_pair(0, buf, buf + 1) == 0)

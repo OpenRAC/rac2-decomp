@@ -37,7 +37,7 @@ void breakable_l08_update_pal(Moby *moby) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        moby->rot[2]=FastAddRotations(moby->rot[2],vars->unk_64*0.0003490659f);
+        moby->rot[2]=FastAddRotations(moby->rot[2],vars->turn_speed*0.0003490659f);
         hit=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
         if(hit>0.0f) {
             vars->unk_57=255;
@@ -54,7 +54,7 @@ void breakable_l08_update_pal(Moby *moby) {
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
-        set_moby_color(moby,vars->unk_54,vars->unk_55,vars->unk_56);
+        set_moby_color(moby,vars->color,vars->color_2,vars->color_3);
         if(moby_count_group_not_in_state(moby->group,-1)==1) {
             id=*(int *)((g_current_map_index << 2)+(char *)g_breakable_effect_ids)*35-1;
             part_spawn_bolt_pickups_pal(moby,id,id,3,-1,math_random_int_range(1,3),0.0f);

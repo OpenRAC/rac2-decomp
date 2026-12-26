@@ -31,7 +31,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
     float origin[4] __attribute__((aligned(16)));
     int kind;
     AimTarget *aim;
-    char *best;
+    Moby *best;
     Moby *mob;
     float best_distance;
     int best_kind;
@@ -134,7 +134,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
                 qcopy(aim->position, g_hero.motion.near_ground_point);
             } else {
                 float *info;
-                qcopy(aim->position, best + 0x10);
+                qcopy(aim->position, best->position);
                 info = moby_get_private_value_0(best);
                 if (info != 0) {
                     if (g_ground_check_inhibit != 0)

@@ -140,7 +140,7 @@ void yeedil_boss_update(Moby *self) {
                     (self->flags) = ((self->flags) | 0x41) & 0xEFFF;
                 } else {
                     (self->flags) = ((self->flags) & 0xFFBE) | 0x1000;
-                    ((s32)self->collision) = (*(s32 *)((char *)(((char *)self->pclass)) + 0x10));
+                    ((s32)self->collision) = (self->pclass->collision);
                 }
             }
             if (g_level_mode[0] == 2) {
@@ -204,7 +204,7 @@ void yeedil_boss_update(Moby *self) {
                 FastVecAdd(vecs, vecs, self->position);
                 electric_orb_set_position_mode(((char *)pvars->linked_moby), (char *)vecs, 0);
             }
-            StepAngleTowardTarget((float *)&pvars->unk_1804, 0, 0.0f, 0.10471977f);
+            StepAngleTowardTarget((float *)&pvars->grab_turn, 0, 0.0f, 0.10471977f);
             if (UpdateBouncingMoby(self) != 0) {
                 if (g_hero.state.current != HERO_STATE_SURFACE_HURT && (fast_dec_word_timer(&pvars->choice) == 1 || g_yeedil_boss_debug_flag != 0)) {
                     if ((pvars->timer_1810) > 0) {
@@ -251,7 +251,7 @@ void yeedil_boss_update(Moby *self) {
                 matrix_mul_vec3(vecs, vecs, self->rot_rows);
                 FastVecAdd(vecs, vecs, self->position);
                 (pvars->prey) = yeedil_boss_spawn_lobbed_object(target, (*(s16 *)((char *)(target) + 0xAA)), (char *)vecs);
-                (pvars->unk_183C) = (*(s16 *)((char *)(target) + 0xAA));
+                (pvars->target_class) = (*(s16 *)((char *)(target) + 0xAA));
                 moby_run_type_update(target);
                 (self->anim_speed) = g_yeedil_boss_anim_value;
             } else if (math_is_value_within_step((u8 *)self, 50.0f) != 0) {
@@ -267,12 +267,12 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 2) {
                     anim_start_blended(self, 2, 0, 0x14);
                 }
-                moby_set_motion_limits_range(self, (pvars->unk_1838) * 0.5f);
+                moby_set_motion_limits_range(self, (pvars->attack_angle) * 0.5f);
             }
             hero_pos = (char *)(&g_hero.motion);
             moby_chase_target_update(self, hero_pos, fast_arc_tan(g_hero.motion.pos[0] - (self->position[0]), g_hero.motion.pos[1] - (self->position[1])));
-            if ((pvars->move.target_distance) < (pvars->unk_1838) && FastDiffRots((self->rot[2]), fast_arc_tan(g_hero.motion.pos[0] - (self->position[0]), g_hero.motion.pos[1] - (self->position[1]))) < 0.087266475f) {
-                moby_set_state(self, (pvars->unk_1834), -1);
+            if ((pvars->move.target_distance) < (pvars->attack_angle) && FastDiffRots((self->rot[2]), fast_arc_tan(g_hero.motion.pos[0] - (self->position[0]), g_hero.motion.pos[1] - (self->position[1]))) < 0.087266475f) {
+                moby_set_state(self, (pvars->next_state), -1);
             }
             break;
         case 7: {
@@ -281,10 +281,10 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
-                (pvars->unk_180C) = 0;
+                (pvars->state_delay) = 0;
             }
             moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - (self->position[0]), g_hero.motion.pos[1] - (self->position[1])));
-            (pvars->unk_1808) = g_frame_l20_counter[0];
+            (pvars->last_frame) = g_frame_l20_counter[0];
             matrix_mul_vec3(vecs, g_yeedil_boss_local_vec, self->rot_rows);
             FastVecAdd(vecs, vecs, self->position);
             for (puff = 1; puff >= 0; puff -= 1) {
@@ -293,11 +293,11 @@ void yeedil_boss_update(Moby *self) {
                 vecs[2] -= 0.5f;
                 part_spawn_growing_puff((char *)&vecs[4], g_effect_color_table, 0x60309030, 0x107090, 0x2D, math_random_float_range(2.0f, 3.0f) * 210000.0f);
             }
-            if ((self->seq) == (self->next_seq) && fast_dec_word_timer(&pvars->unk_180C) != 0) {
-                (pvars->unk_180C) = g_yeedil_boss_state_value;
+            if ((self->seq) == (self->next_seq) && fast_dec_word_timer(&pvars->state_delay) != 0) {
+                (pvars->state_delay) = g_yeedil_boss_state_value;
                 yeedil_boss_compute_shot_launch(self, (char *)&vecs[4], (char *)&vecs[8], &vecs[12]);
                 vecs[6] += 1.5f;
-                yeedil_enemy_spawn_shot(self, (char *)&vecs[4], 0x78, (f32)(pvars->info.unk_15[0]), math_random_int_below(2), (int)&pvars->unk_1808);
+                yeedil_enemy_spawn_shot(self, (char *)&vecs[4], 0x78, (f32)(pvars->info.attack_damage[0]), math_random_int_below(2), (int)&pvars->last_frame);
             }
             if (g_yeedil_boss_frame_limit < (s32)(self->state_time)) {
                 moby_set_state(self, 1, -1);
@@ -309,14 +309,14 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
-                (pvars->unk_1840) = math_random_int_range(0xA, 0xF);
+                (pvars->blink_delay) = math_random_int_range(0xA, 0xF);
             }
             enemy_compute_aim_turn_angle(self, (float *)(&g_hero.motion));
             if ((self->seq) == (self->next_seq) && ((self->state_time) % 60U) == 0x1E) {
                 yeedil_boss_launch_damage_shot(self);
-                fast_dec_word_timer(&pvars->unk_1840);
+                fast_dec_word_timer(&pvars->blink_delay);
             }
-            if ((pvars->unk_1840) == 0) {
+            if ((pvars->blink_delay) == 0) {
                 moby_set_state(self, 1, -1);
             }
             break;
@@ -325,13 +325,13 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
-                (pvars->unk_1840) = math_random_int_range(0x1E, 0x32);
+                (pvars->blink_delay) = math_random_int_range(0x1E, 0x32);
             }
             if ((self->seq) == (self->next_seq) && (g_frame_l20_counter[0] & 7) == (((s32)self >> 8) & 7)) {
                 enemy_fire_projectile_along_aim(self);
-                fast_dec_word_timer(&pvars->unk_1840);
+                fast_dec_word_timer(&pvars->blink_delay);
             }
-            if ((pvars->unk_1840) == 0) {
+            if ((pvars->blink_delay) == 0) {
                 moby_set_state(self, 1, -1);
             }
             break;
@@ -340,13 +340,13 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
-                (pvars->unk_1840) = math_random_int_range(0xA, 0x14);
+                (pvars->blink_delay) = math_random_int_range(0xA, 0x14);
             }
             if ((self->seq) == (self->next_seq) && (g_frame_l20_counter[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
                 yeedil_boss_fire_lobbed_projectile(self);
-                fast_dec_word_timer(&pvars->unk_1840);
+                fast_dec_word_timer(&pvars->blink_delay);
             }
-            if ((pvars->unk_1840) == 0) {
+            if ((pvars->blink_delay) == 0) {
                 moby_set_state(self, 1, -1);
             }
             break;
@@ -355,16 +355,16 @@ void yeedil_boss_update(Moby *self) {
                 if ((self->next_seq) != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
-                (pvars->unk_1840) = math_random_int_range(4, 5);
+                (pvars->blink_delay) = math_random_int_range(4, 5);
             }
             if ((self->seq) == (self->next_seq) && (g_frame_l20_counter[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
                 if (yeedil_boss_launch_group_shot(self) != 0) {
-                    fast_dec_word_timer(&pvars->unk_1840);
+                    fast_dec_word_timer(&pvars->blink_delay);
                 } else {
-                    (pvars->unk_1840) = 0;
+                    (pvars->blink_delay) = 0;
                 }
             }
-            if ((pvars->unk_1840) == 0) {
+            if ((pvars->blink_delay) == 0) {
                 moby_set_state(self, 1, -1);
             }
             break;
@@ -382,7 +382,7 @@ void yeedil_boss_update(Moby *self) {
             break;
         case 13:
             anim_done = flag_set_first_pending(self);
-            side_offset = ((char *)&pvars->unk_17D0);
+            side_offset = ((char *)&pvars->aim_offset_x);
             if (anim_done != 0) {
                 if ((self->next_seq) != 2) {
                     anim_start_blended(self, 2, 0, 0x14);
@@ -415,12 +415,12 @@ void yeedil_boss_update(Moby *self) {
             }
             { float cuboid = coll_probe_ground_height_below(self->position, 0, 0.5f); ApproachValue((f32 *)&self->position[2], cuboid, 0.16666667f); }
             if ((self->anim_flags) & 2) {
-                if ((self->unk_BC) != 0) {
+                if ((self->command) != 0) {
                     moby_set_state(self, 1, 0);
                 } else {
                     moby_set_state(self, 0x10, -1);
                 }
-                (self->unk_BC) = 0;
+                (self->command) = 0;
             }
             break;
         case 16: {
@@ -430,7 +430,7 @@ void yeedil_boss_update(Moby *self) {
                     anim_start_blended(self, 7, 0, 0x14);
                 }
                 moby_set_motion_limits_range(self, 1.0f);
-                (pvars->unk_1830) = 0;
+                (pvars->hit_count) = 0;
             }
             if ((self->anim_flags) & 2) {
                 switch ((self->seq)) {
@@ -445,7 +445,7 @@ void yeedil_boss_update(Moby *self) {
                     }
                     break;
                 case 9:
-                    (pvars->unk_1830) = (pvars->unk_1830) + 1;
+                    (pvars->hit_count) = (pvars->hit_count) + 1;
                     break;
                 }
             }
@@ -472,11 +472,11 @@ void yeedil_boss_update(Moby *self) {
                 ((Blk200 *)g_hero_l20_extra_state)->f[0x180 / 4] = 0.05f;
             }
             if ((self->seq) == 9 && math_is_value_within_step((u8 *)self, 30.0f) != 0) {
-                if ((pvars->unk_1830) >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
+                if ((pvars->hit_count) >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
                     yeedil_boss_explode_death(self);
                     moby_set_state(self, 3, -1);
                 }
-                ((Blk200 *)g_hero_l20_extra_state)->f[0x180 / 4] = (f32)((pvars->unk_1830) + 1) * 0.05f;
+                ((Blk200 *)g_hero_l20_extra_state)->f[0x180 / 4] = (f32)((pvars->hit_count) + 1) * 0.05f;
                 ((Blk200 *)g_hero_l20_extra_state)->i[0x16C / 4] = 0;
                 ((Blk200 *)g_hero_l20_extra_state)->i[0x188 / 4] = 0x2D;
             }
@@ -573,7 +573,7 @@ void yeedil_boss_update(Moby *self) {
             } else {
                 char *cuboid;
                 level_clear_first_table_entry();
-                cuboid = g_linked_moby_table[0] + ((pvars->unk_248) << 7);
+                cuboid = g_linked_moby_table[0] + ((pvars->cuboid) << 7);
                 level_capture_checkpoint_state(cuboid + 0x30, cuboid + 0x70);
                 g_yeedil_boss_words[0] = 0;
                 hero_record_play_counters();
@@ -581,13 +581,13 @@ void yeedil_boss_update(Moby *self) {
             break;
         case 24:
             anim_done_b = flag_set_first_pending(self);
-            side_offset_copy = ((char *)&pvars->unk_17D0);
+            side_offset_copy = ((char *)&pvars->aim_offset_x);
             if (anim_done_b != 0) {
                 f32 radius = math_random_float_range(5.0f, 15.0f);
                 f32 angle = math_random_angle();
                 char *target;
                 f32 offset_y;
-                (pvars->unk_17D0) = FastCos(angle) * radius;
+                (pvars->aim_offset_x) = FastCos(angle) * radius;
                 offset_y = FastSin(angle) * radius;
                 target = g_linked_moby_table[0] + ((pvars->path_index) << 7);
                 (pvars->unk_17D8) = 0;

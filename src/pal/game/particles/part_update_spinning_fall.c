@@ -12,12 +12,12 @@ extern float g_falling_spin_param __attribute__((sda));
 void part_update_spinning_fall_pal(Moby *self)
 {
     char *state = &self->state;
-    if (FastDecTimer((short *)((char *)self + 10)))
-        *(float *)(state + 8) -= *(float *)(state + 24);
+    if (FastDecTimer((short *)((char *)self + 0xA)))
+        *(float *)(state + 8) -= *(float *)(state + 0x18);
     FastVecAdd(self->position, self->position, state);
-    ((char *)self)[8] = (unsigned char)((char *)self)[8] + *(unsigned char *)(state + 20);
+    ((char *)self)[8] = (unsigned char)((char *)self)[8] + *(unsigned char *)(state + 0x14);
     if ((unsigned char)((char *)self)[2] == g_part_tex_spinning_fall_table[0][0])
         self->bsphere[3] += g_falling_spin_param * 4200.0005f;
-    if (self->position[2] < *(float *)(state + 16))
+    if (self->position[2] < *(float *)(state + 0x10))
         part_kill(self);
 }

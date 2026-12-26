@@ -38,8 +38,7 @@ int MemcardSave(int request, int level) {
   card_state->save_requests = pending;
   if (pending == 0) goto done;
   if (request == 0) g_save_menu_flags |= 0x200;
-  if (card_state->state >= CARD_FORMAT) goto done;
-  if (card_state->job >= 0) goto done;
+  if (card_state->state >= CARD_FORMAT || card_state->job >= 0) goto done;
   card_state->level_index = g_current_map_index;
   was_unlocked = 0;
   if (level >= 0) {

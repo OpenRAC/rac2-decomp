@@ -120,10 +120,10 @@ void smasher_robot_deactivate_pal(Moby *object) {
     char **slot;
     int i;
 
-    if (state->unk_4CA == 1)
+    if (state->alert_kind == 1)
         arena_add_waiting_fighter((int)object->parent, 0xDCF);
-    state->unk_4CA = 0;
-    state->unk_490 = 0;
+    state->alert_kind = 0;
+    state->target_moby = 0;
     if (object->in_view != 0) {
         SpawnExplosion_pal(object->position, 0, 0x1E, 5, 5, 5, 0x2D, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);
@@ -132,7 +132,7 @@ void smasher_robot_deactivate_pal(Moby *object) {
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)((char *)state + 0x4A0);
+    slot = (char **)(state->child_parts);
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) |= 1;

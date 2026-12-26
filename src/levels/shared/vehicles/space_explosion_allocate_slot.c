@@ -60,8 +60,8 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
         state = object->pvars;
         object->update_dist = 255;
         object->state = 0;
-        state->unk_08 = value;
-        state->unk_00 = i;
+        state->is_done = value;
+        state->slot = i;
         qcopy(object->position, position);
         g_spawned_effect_mobys[i] = (char *)object;
         g_spawned_effect_times[i] = g_feltzin_mission_index;

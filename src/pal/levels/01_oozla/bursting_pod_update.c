@@ -154,7 +154,7 @@ void bursting_pod_update_pal(Moby *moby)
             }
             break;
         case 2:
-            switch (moby->unk_BC) {
+            switch (moby->command) {
             case 0:
                 if (state->sound_index == -1 && !math_random_int_below(89))
                     state->sound_index = PlayMobySound(0, 0, moby);
@@ -177,7 +177,7 @@ void bursting_pod_update_pal(Moby *moby)
                     part_l01_spawn_burst_pal(moby);
                     if (moby->next_seq != 11)
                         anim_start_blended_pal(moby, 11, 0, 15);
-                    moby->unk_BC = 1;
+                    moby->command = 1;
                 }
                 moby->hit_slot = MOBY_NO_HIT;
                 break;
@@ -213,7 +213,8 @@ void bursting_pod_update_pal(Moby *moby)
                     }
                 } else
                     goto delete_cleanup;
-                goto delete_current;
+                DeleteMoby(moby);
+                return;
             }
             /* Falls through to the sound trigger used by mode zero. */
         case 0:
@@ -258,7 +259,6 @@ persist_low:
 delete_cleanup:
                 level_record_moby_collected(moby);
             }
-delete_current:
             DeleteMoby(moby);
             return;
         }

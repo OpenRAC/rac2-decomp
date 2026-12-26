@@ -205,7 +205,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
             g_hero.weapon_cooldown = 0x21;
         }
         if (g_hero.lock_target != 0)
-            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+            *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
         if (g_hero.item_mode != 0) {
             if ((g_pad_state.held & PAD_R1) && scope->zoom > 0.17453295f) {
                 SoundSlot *s = VOICE_ROW(scope->sound);
@@ -276,7 +276,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
     }
     case 2:
         if (g_hero.lock_target != 0)
-            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+            *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
         if (FastDecTimer(&scope->fire_timer) != 0 || scope->zoomed != 0) {
             int h = scope->sound;
             if (h != -1) {

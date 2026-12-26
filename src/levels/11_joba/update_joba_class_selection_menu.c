@@ -53,37 +53,37 @@ void UpdateJobaClassSelectionMenu(Moby *object)
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l11_set_move_state(HERO_STATE_STAND_STILL,1);
     if (state->timer_1EA==0) {
-        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_1E8<12) {
-            for (i=state->unk_1E8+1;i<13;i++) {
+        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<12) {
+            for (i=state->selected_challenge+1;i<13;i++) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
                     MenuRecord *choice = (MenuRecord *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
-                state->unk_1E8=i;
+                state->selected_challenge=i;
                 state->timer_1EA=15;
                 state->unk_1F8=15;
                 snd_play_from_global_bank(3,0,0);
                 break;
             }
-        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->unk_1E8>0) {
+        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->selected_challenge>0) {
             found=0;
-            if (state->unk_1E8==1) {
-                state->unk_1E8=0;
+            if (state->selected_challenge==1) {
+                state->selected_challenge=0;
                 found=1;
-            } else for (i=state->unk_1E8-1;i>=0;i--) {
+            } else for (i=state->selected_challenge-1;i>=0;i--) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
                     MenuRecord *choice = (MenuRecord *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
-                state->unk_1E8=i;
+                state->selected_challenge=i;
                 found=1;
                 break;
             }
-            if (!found) state->unk_1E8=0;
+            if (!found) state->selected_challenge=0;
             state->timer_1EA=15;
             state->unk_1F6=15;
             snd_play_from_global_bank(3,0,0);
@@ -91,10 +91,10 @@ void UpdateJobaClassSelectionMenu(Moby *object)
     } else FastDecTimer((short *)&state->timer_1EA);
     input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
-        if (state->unk_1E8==0) {
-            state->unk_1F0=(unsigned short)state->unk_1E8;
-            state->unk_1F2=0;
-            g_game_flag_table[0x49]=*(u8 *)&state->unk_1E8;
+        if (state->selected_challenge==0) {
+            state->challenge=(unsigned short)state->selected_challenge;
+            state->wave=0;
+            g_game_flag_table[0x49]=*(u8 *)&state->selected_challenge;
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -102,13 +102,13 @@ void UpdateJobaClassSelectionMenu(Moby *object)
             input->field1c4=0;
             goto clear_buttons;
         } else {
-            if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->unk_1E8][2])]) return;
-            if (state->unk_1E8>=11 && !flag_is_byte_set()) return;
-            if (state->unk_1E8==8 && !g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->selected_challenge][2])]) return;
+            if (state->selected_challenge>=11 && !flag_is_byte_set()) return;
+            if (state->selected_challenge==8 && !g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
         }
-        state->unk_1F0=(unsigned short)state->unk_1E8;
-        state->unk_1F2=0;
-        g_game_flag_table[0x49]=*(u8 *)&state->unk_1E8;
+        state->challenge=(unsigned short)state->selected_challenge;
+        state->wave=0;
+        g_game_flag_table[0x49]=*(u8 *)&state->selected_challenge;
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);
@@ -130,7 +130,7 @@ clear_buttons:
     } else if (g_hud_flag_triple[0] &&
                PadPressedWithin(1,60,0) && PadPressedWithin(2,60,0) &&
                PadPressedWithin(4,60,0) && PadPressedWithin(8,60,0)) {
-        state->unk_1F0=(unsigned short)state->unk_1E8;
+        state->challenge=(unsigned short)state->selected_challenge;
         moby_set_state(object,5,-1);
         return;
     }

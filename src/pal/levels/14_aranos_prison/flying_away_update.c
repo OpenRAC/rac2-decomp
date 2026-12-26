@@ -30,13 +30,13 @@ void flying_away_update_pal(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
-        if (vars->unk_00 != -1) {
+        if (vars->link != -1) {
             moby_forward_transform_to_handler(moby, 0);
         }
         break;
     case 1:
         if (flag_is_third_pending_set(moby) != 0) {
-            if (vars->unk_00 != -1) {
+            if (vars->link != -1) {
                 moby_forward_transform_to_handler(moby, 1);
             }
             moby_set_state(moby, 2, -1);
@@ -44,11 +44,11 @@ void flying_away_update_pal(Moby *moby) {
                 float s = g_flying_away_speed * 0.020000001f;
 
                 vars->speed = s;
-                if (vars->unk_08 != 0) {
+                if (vars->is_leaving != 0) {
                     vars->speed = -s;
                 }
             }
-            vars->unk_10 = 0;
+            vars->climb_speed = 0;
         }
         break;
     case 2:
@@ -67,8 +67,8 @@ void flying_away_update_pal(Moby *moby) {
                 float old = vars->speed;
                 float m;
 
-                vars->unk_10 = vars->unk_10 + old;
-                if (vars->unk_08 != 0) {
+                vars->climb_speed = vars->climb_speed + old;
+                if (vars->is_leaving != 0) {
                     m = old - g_flying_away_rate * 0.00040000002f;
                 } else {
                     m = old + g_flying_away_rate * 0.00040000002f;
@@ -80,14 +80,14 @@ void flying_away_update_pal(Moby *moby) {
                     moby->rot[0] = FastAddRotations(moby->rot[0], x);
                 }
             }
-            if (math_fabs(vars->unk_10) > 4.0f) {
+            if (math_fabs(vars->climb_speed) > 4.0f) {
                 DeleteMoby(moby);
                 return;
             }
         }
         break;
     }
-    if (moby->in_view != 0 && vars->unk_04 != -1) {
+    if (moby->in_view != 0 && vars->group_list != -1) {
         gfx_add_draw_callback_first(gfx_draw_flipbook_billboard, moby);
     }
 }

@@ -49,7 +49,7 @@ void swing_platform_init_group(Moby *actor) {
 
             *(VecQuad *)(entityVars + 0x30) = *(VecQuad *)entity->position;
             *(float *)(entityVars + 0x3C) = actor->rot[2];
-            *(char **)(entityVars + 0x28) = (char *)state + 0x24;
+            *(char **)(entityVars + 0x28) = &state->value_24;
             if (*(int *)entityVars != 0) {
                 if (first == 0) {
                     *(int *)entityVars = 2;

@@ -13,8 +13,8 @@ typedef struct SheepinatorVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ struct Moby *owner;
     /* 0x14 */ u8 pad_14[0x34];
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
+    /* 0x48 */ f32 aim_x;
+    /* 0x4C */ f32 aim_y;
 } SheepinatorVars;
 
 #endif /* PVARS_SHEEPINATOR_H */

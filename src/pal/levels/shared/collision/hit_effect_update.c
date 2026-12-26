@@ -36,8 +36,8 @@ void hit_effect_update_pal(Moby *moby)
     }
     if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq)
         anim_start_blended_pal(moby, 0, 0, 0);
-    if (moby->unk_BC) {
-        moby->unk_BC = 0;
+    if (moby->command) {
+        moby->command = 0;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
         vec_build_spherical_offset(direction, 1.2f, moby->rot[2], -moby->rot[1]);
         moby_transform_joint_to_world(moby, 0, position);

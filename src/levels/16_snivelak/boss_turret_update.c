@@ -25,13 +25,13 @@ void boss_turret_update(Moby *arg)
     SnivelakAimingAndDebrisVars *state;
     u8 *hero;
     state = arg->pvars;
-    fast_dec_word_timer(&state->unk_258);
+    fast_dec_word_timer(&state->call_delay);
     if (arg->state_time < 0xFFFF) ++arg->state_time;
     snivelak_sync_child(arg);
-    if (!state->unk_211) AttachManipulator(arg, 7, (u8 *)state + 0x210);
-    build_axis_rotation_quaternion((u8 *)state + 0x220, 2, state->unk_26C);
-    state->unk_26C = fast_subtract_rotations(state->unk_26C, 0.41597017645835876f);
-    if (state->unk_2AC) {
+    if (!state->joint7_part.attached) AttachManipulator(arg, 7, &state->joint7_part);
+    build_axis_rotation_quaternion(state->joint7_part.quat, 2, state->part_heading);
+    state->part_heading = fast_subtract_rotations(state->part_heading, 0.41597017645835876f);
+    if (state->third_part_lost) {
         make_hit_descriptor(query, arg, 1, arg->rot_rows[2], 10.0f);
         *(u16 *)(query + 0x1A) = (u16)arg->oclass;
         *(VecQuad *)pos = *(VecQuad *)arg->position;

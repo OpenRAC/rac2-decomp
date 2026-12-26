@@ -68,9 +68,9 @@ extern unsigned char D_19B278[];
 extern int F9a90bcc4_FUN_002A77E0(int count);
 
 /* Finds which way gravity pulls at an object's position and stores that direction. */
-void gravity_get_dir_at_object(u8 *object, float *direction, u64 mode)
+void gravity_get_dir_at_object(Moby *object, float *direction, u64 mode)
 {
-    gravity_get_up_direction(object + 0x10, direction, mode);
+    gravity_get_up_direction(object->position, direction, mode);
     return;
 }
 
@@ -91,8 +91,8 @@ void gravity_offset_position(void *position, float *result, float *base, float d
 }
 
 /* Same as the position version, but starts from an object's own position. */
-void gravity_offset_object_position(char *object, float *result, float *base, float distance) {
-    gravity_offset_position(object + 0x10, result, base, distance);
+void gravity_offset_object_position(Moby *object, float *result, float *base, float distance) {
+    gravity_offset_position(object->position, result, base, distance);
 }
 
 /* func_002B0178 is defined in 002B0178.c. */
@@ -132,7 +132,7 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
     float dot;
 
     vec_scale_to_length(seed, direction, 1.0f);
-    func_00282DD8_2(axis, seed, (char *)rotation + 32);
+    func_00282DD8_2(axis, seed, (char *)rotation + 0x20);
     func_00282D30_12(axis, axis, 0.5f);
     dot = func_00282DF0_1(axis);
     axis[3] = -square_root(1.0f - dot * dot);
@@ -345,7 +345,7 @@ int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
     u8 *entry;
 
     matches = 0;
-    count = *(u8 *)((int)((u8 *)owner->pclass) + 12);
+    count = owner->pclass->seq_count;
     if (count != 0) {
         int *slot = (int *)((int)((u8 *)owner->pclass) + 72);
         u8 *info;
@@ -366,21 +366,21 @@ int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
 
 found:
     *outA = *(float *)(entry + 8) * 0.016666668f;
-    *outB = *(float *)(entry + 12) * 0.016666668f;
-    *outC = *(float *)(entry + 16) * 0.00027777778f;
-    *outD = *(float *)(entry + 20) * 0.00027777778f;
+    *outB = *(float *)(entry + 0xC) * 0.016666668f;
+    *outC = *(float *)(entry + 0x10) * 0.00027777778f;
+    *outD = *(float *)(entry + 0x14) * 0.00027777778f;
     *outG = *(float *)(entry + 4) * 0.00027777778f;
-    *outE = *(float *)(entry + 24);
-    *outF = *(float *)(entry + 28);
+    *outE = *(float *)(entry + 0x18);
+    *outF = *(float *)(entry + 0x1C);
     *outIndex = i;
     return 1;
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(matches);
-    for (i = 0; i < *(u8 *)((int)((u8 *)owner->pclass) + 12); i++) {
+    for (i = 0; i < owner->pclass->seq_count; i++) {
         char *table = (char *)((int)((u8 *)owner->pclass) + 72);
         char *slotEntry = *(char **)(table + i * 4);
-        entry = *(u8 **)(slotEntry + 20);
+        entry = *(u8 **)(slotEntry + 0x14);
         if (entry == 0 || *entry != kind)
             continue;
         if (pick == 0)

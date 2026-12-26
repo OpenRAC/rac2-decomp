@@ -9,7 +9,7 @@
  */
 typedef struct ScrollingStreamVars {
     /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 target_index;
     /* 0x20 */ f32 span;
 } ScrollingStreamVars;
 

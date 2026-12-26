@@ -11,12 +11,12 @@ typedef struct PopTargetVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
     /* 0x50 */ u8 pad_50[0x10];
-    /* 0x60 */ f32 unk_60[4];
+    /* 0x60 */ f32 last_position[4];
     /* 0x70 */ u8 pad_70[0x30];
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ void *unk_A4;
+    /* 0xA0 */ s32 wall_path;
+    /* 0xA4 */ void *target_moby;
     /* 0xA8 */ u8 pad_A8[0x4];
-    /* 0xAC */ s32 unk_AC;
+    /* 0xAC */ s32 has_popped;
     /* 0xB0 */ u8 pad_B0[0x10];
 } PopTargetVars;
 

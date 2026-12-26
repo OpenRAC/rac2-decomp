@@ -30,16 +30,16 @@ void SpawnConfiguredImpactEffects(Moby *object, void *point)
     if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
         gravity_get_up_direction(position, normal, 1);
         SpawnExplosionEffects(object, normal, position, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
-        *(int *)(query + 20) = 0x810000;
-        *(int *)(query + 32) = 1;
-        *(char **)(query + 16) = object;
-        *(float *)(query + 28) = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
-        *(VecQuad *)query = *(VecQuad *)state->unk_00;
+        *(int *)(query + 0x14) = 0x810000;
+        *(int *)(query + 0x20) = 1;
+        *(char **)(query + 0x10) = object;
+        *(float *)(query + 0x1C) = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
+        *(VecQuad *)query = *(VecQuad *)state->beam_start;
         vec_scale_to_length(query, query, 1.0f);
-        *(float *)(query + 12) = HIT_PUSH_MARK;
+        *(float *)(query + 0xC) = HIT_PUSH_MARK;
         query[24] = 3;
         query[25] = 2;
-        *(unsigned short *)(query + 26) = (u16)object->oclass;
+        *(unsigned short *)(query + 0x1A) = (u16)object->oclass;
         coll_process_hit(position, 1, 2.0f, g_hero.moby, query);
     } else {
         int negative;

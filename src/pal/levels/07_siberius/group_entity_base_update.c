@@ -55,8 +55,8 @@ void group_entity_base_update_pal(Moby *moby)
         vars->move.max_speed = speed_limit;
         vars->move.flags |= 0x15;
         *(s32 *)&vars->info.aim_height = 0;
-        qcopy(vars->unk_220, moby->position);
-        if (vars->unk_218)
+        qcopy(vars->goal_offset, moby->position);
+        if (vars->was_hit)
             moby_set_state(moby, 1, 0);
         else {
             moby->collision = 0;
@@ -77,7 +77,7 @@ void group_entity_base_update_pal(Moby *moby)
         entity_set_group_alert_a(moby);
         entity_handle_death_or_respawn_pal(moby);
     }
-    weapon_select_aim_target(moby, vars->unk_214, 0, 0, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, vars->aim_target, 0, 0, 0.0f, 0.0f);
     if ((s32)vars->platform && moby->state != 8)
         entity_follow_platform(moby);
 }

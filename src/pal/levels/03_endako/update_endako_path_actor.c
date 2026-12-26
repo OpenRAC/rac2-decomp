@@ -49,22 +49,22 @@ void UpdateEndakoPathActor_pal(Moby *moby)
     case 0:
         if (flag_set_second_pending(moby))
             state->timer = ((s32)(math_random_int_range(20, 60)) * 5 + 2) / 6;
-        if ((state->aim.found == 1 || state->unk_336 != 0) && FastDecTimer(&state->timer)) {
+        if ((state->aim.found == 1 || state->was_hit != 0) && FastDecTimer(&state->timer)) {
             moby_set_state(moby, 3, 2);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 17);
-            state->unk_336 = 0;
+            state->was_hit = 0;
         }
         break;
     case 1:
         if (flag_set_second_pending(moby))
-            state->unk_330 = ((s32)(math_random_int_range(120, 150)) * 5 + 2) / 6;
-        if (state->aim.found == 1 || state->unk_336) {
+            state->look_delay = ((s32)(math_random_int_range(120, 150)) * 5 + 2) / 6;
+        if (state->aim.found == 1 || state->was_hit) {
             moby_set_state(moby, 5, 2);
             if (moby->next_seq != 4)
                 anim_start_blended_pal(moby, 4, 0, 17);
-            state->unk_336 = 0;
-        } else if (!state->unk_330) {
+            state->was_hit = 0;
+        } else if (!state->look_delay) {
             if (vec_distance_xy(moby->position, g_hero.motion.pos) > 24.0f) {
                 moby_set_state(moby, 1, 0);
                 if (moby->next_seq != 0)
@@ -78,8 +78,8 @@ void UpdateEndakoPathActor_pal(Moby *moby)
         break;
     case 2:
         if (flag_set_second_pending(moby))
-            state->unk_34C = ((s32)(math_random_int_range(400, 500)) * 5 + 2) / 6;
-        if (state->aim.found != 1 && moby->state == 5 && !state->unk_34C) {
+            state->attack_delay = ((s32)(math_random_int_range(400, 500)) * 5 + 2) / 6;
+        if (state->aim.found != 1 && moby->state == 5 && !state->attack_delay) {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq != 2)
                 anim_start_blended_pal(moby, 2, 0, 17);
@@ -149,8 +149,8 @@ void UpdateEndakoPathActor_pal(Moby *moby)
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            state->unk_33C = 4.0f;
-            state->unk_348 = math_random_float_range(3.5f, 4.5f) * 0.020000001f;
+            state->throw_distance = 4.0f;
+            state->throw_speed = math_random_float_range(3.5f, 4.5f) * 0.020000001f;
             state->unk_356 = 0;
             state->unk_354 = 0;
         }
@@ -164,17 +164,17 @@ void UpdateEndakoPathActor_pal(Moby *moby)
         }
         rivet_bot_move_along_path_pal(moby);
         {
-            float first = fast_arc_tan(state->unk_33C, g_rivet_bot_helper_arg);
+            float first = fast_arc_tan(state->throw_distance, g_rivet_bot_helper_arg);
             float second = g_rivet_bot_second_value;
             float value;
 
-            state->unk_280 = first;
-            value = fast_arc_tan(state->unk_33C, second);
-            state->unk_308 = value;
-            state->unk_288 = -value;
-            state->unk_300 = -state->unk_280;
+            state->joint0_turn.goal[0] = first;
+            value = fast_arc_tan(state->throw_distance, second);
+            state->joint1_turn.goal[2] = value;
+            state->joint0_turn.goal[2] = -value;
+            state->joint1_turn.goal[0] = -state->joint0_turn.goal[0];
         }
-        ApproachValue(&state->unk_33C, 16.0f, state->unk_348);
+        ApproachValue(&state->throw_distance, 16.0f, state->throw_speed);
         hit = 0;
         if (math_is_value_within_step_pal(moby, 1.0f)) {
             hit = 1;
@@ -187,7 +187,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
             float *target = target_position;
             float spread = math_random_signed_float_range(0, 0.5f);
 
-            moby_compute_local_point(moby, target, state->unk_33C, spread, 0);
+            moby_compute_local_point(moby, target, state->throw_distance, spread, 0);
             FastVecSub(direction, target_position, spawn_position);
             vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.020000001f);
             coll_sweep_from_object(moby, spawn_position, 1, 0, 1, 0, 0.6660000085830688f, (float)state->info.damage, 1.0f);
@@ -203,7 +203,7 @@ void UpdateEndakoPathActor_pal(Moby *moby)
             state->unk_356 = 0;
             state->unk_354 = 0;
         }
-        if (state->unk_33C >= 12.0f) {
+        if (state->throw_distance >= 12.0f) {
             moby_set_state(moby, 6, -1);
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 17);

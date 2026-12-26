@@ -43,34 +43,34 @@ void leader_steer(Moby *moby, int turn, int tilt)
 
     if (turn) {
         if (moby->state == 2)
-            math_update_wrapped_angle_offset(moby, (u8 *)vars + 0xC8, (u8 *)vars + 0xCC, g_leader_roll_blend,
+            math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_leader_roll_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
         else
-            math_update_wrapped_angle_offset(moby, (u8 *)vars + 0xC8, (u8 *)vars + 0xCC, g_leader_yaw_blend,
+            math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_leader_yaw_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
     }
     if (tilt) {
         if (moby->state == 2)
-            moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0xD0, (u8 *)vars + 0xD4, g_leader_roll_scale,
+            moby_scale_owner_words_by_angles(moby, &vars->roll_phase, &vars->pitch_phase, g_leader_roll_scale,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
         else
-            moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0xD0, (u8 *)vars + 0xD4, g_leader_pitch_blend,
+            moby_scale_owner_words_by_angles(moby, &vars->roll_phase, &vars->pitch_phase, g_leader_pitch_blend,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
     } else {
         ApproachValue(moby->rot, 0.0f, 0.052359886f);
         ApproachValue(&moby->rot[1], 0.0f, 0.052359886f);
     }
-    math_step_value_toward_target(moby->position, vars->unk_80, vars->target[0],
+    math_step_value_toward_target(moby->position, vars->velocity, vars->target[0],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(&moby->position[1], &vars->unk_80[1], vars->target[1],
+    math_step_value_toward_target(&moby->position[1], &vars->velocity[1], vars->target[1],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(&moby->position[2], &vars->unk_80[2], vars->target[2],
+    math_step_value_toward_target(&moby->position[2], &vars->velocity[2], vars->target[2],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
@@ -78,13 +78,13 @@ void leader_steer(Moby *moby, int turn, int tilt)
         u8 *heading = &moby->rot[2];
         float angle = fast_arc_tan(vars->target[0] - moby->position[0],
                                     vars->target[1] - moby->position[1]);
-        math_approach_target_with_direction_mode(heading, (u8 *)vars + 0xD8, angle,
+        math_approach_target_with_direction_mode(heading, &vars->turn_velocity, angle,
                       g_leader_roll_limit * 0.0000048481374f,
                       g_leader_roll_rate * 0.0000048481374f,
                       g_leader_sway_limit * 0.00029088824f, 0);
     }
     {
-        int *ids = (int *)((u8 *)vars + 0x90);
+        int *ids = (int *)(vars->ids);
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {

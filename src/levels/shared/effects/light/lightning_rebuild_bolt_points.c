@@ -110,7 +110,7 @@ void lightning_rebuild_bolt_points(Moby *object)
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_lightning_point_count - 1 || !(i & 1))) {
             make_hit_descriptor(effect, object, 1, 10.0f, g_identity_l11_matrix);
-            *(unsigned short *)(effect + 26) = (u16)object->oclass;
+            *(unsigned short *)(effect + 0x1A) = (u16)object->oclass;
             CollLine(&path->points[i - 2], &path->points[i], 16, object, effect);
         }
     }

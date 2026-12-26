@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -18,17 +19,17 @@ extern void vec_scale_to_length(void *, void *, f32);
    object's own fields or copies the object's second vector, and hands the
    result to the transform and the closing helper. */
 /* Works out the vector from a point on the object to a target, scaled by a factor. */
-void vec_compute_object_to_target(char *object, char *target, char *result, f32 scale)
+void vec_compute_object_to_target(Moby *object, char *target, char *result, f32 scale)
 {
     char buf[32];
     float *record;
 
     record = moby_get_private_value_0(object);
     if (record != 0) {
-        FastVecScale(buf + 0x10, object + 0xE0, *(f32 *)((char *)record + 0x10));
-        FastVecAdd(buf, object + 0x10, buf + 0x10);
+        FastVecScale(buf + 0x10, object->rot_rows[2], *(f32 *)((char *)record + 0x10));
+        FastVecAdd(buf, object->position, buf + 0x10);
     } else {
-        *(VecQuad *)buf = *(VecQuad *)(object + 0x10);
+        *(VecQuad *)buf = *(VecQuad *)object->position;
     }
     FastVecSub(result, buf, target);
     vec_scale_to_length(result, result, scale);

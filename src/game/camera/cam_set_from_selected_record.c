@@ -17,14 +17,14 @@ int cam_set_from_selected_record(void)
     float rotation[16];
     char *rec = g_camera_record_table.records + (g_camera_record_table.index << 5);
     char *angles = rec + 0x10;
-    int result = *(unsigned char *)(rec + 12);
+    int result = *(unsigned char *)(rec + 0xC);
     float *out;
-    ref_L00_002E6A60_01 = *(float *)(angles + 12);
+    ref_L00_002E6A60_01 = *(float *)(angles + 0xC);
     UpdateViewContext();
     out = (float *)&g_record_camera_pose.position;
     qcopy(out, rec);
     func_00129178(rotation);
-    pad_vib_routine_f(rotation, rotation, *(float *)(rec + 16));
+    pad_vib_routine_f(rotation, rotation, *(float *)(rec + 0x10));
     pad_vib_routine_g(rotation, rotation, *(float *)(angles + 4));
     pad_vib_routine_e(rotation, rotation, *(float *)(angles + 8));
 

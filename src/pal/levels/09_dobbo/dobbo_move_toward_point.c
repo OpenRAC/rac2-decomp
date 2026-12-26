@@ -17,7 +17,7 @@ int dobbo_move_toward_point_pal(Moby *moby, char *target, s32 use_speed) {
     if (use_speed == 0) {
         result = moby_l01_turn_toward_target(moby, target);
     } else {
-        result = moby_turn_toward_target_and_step(moby, (float *)target, vars->unk_33C);
+        result = moby_turn_toward_target_and_step(moby, (float *)target, vars->turn_speed);
     }
     return result;
 }
@@ -31,8 +31,8 @@ extern s32 moby_count_group_not_in_state(s32 moby, s32 target);
 void dobbo_tick_timers_effects_pal(Moby *moby) {
     WanderingVars *vars = moby->pvars;
     u16 ticks;
-    FastDecTimer(&vars->unk_330);
-    FastDecTimer(&vars->unk_332);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->idle_frames);
     ticks = moby->state_time;
     if (ticks < 0xFFFF) {
         moby->state_time = ticks + 1;

@@ -148,7 +148,7 @@ void UpdateBeamLink(Moby *moby)
             Moby *partner = state->partner;
             if (partner && partner->oclass == 0xD09 && partner->state != 254 && partner->state != 253) {
                 hit = 0;
-                if (moby->unk_BC == 1 && owner->pvars) {
+                if (moby->command == 1 && owner->pvars) {
                     qcopy(&ray_start, moby->position);
                     qcopy(&ray_end, partner->position);
                     vec_add_random_offset(&ray_start, 0.1f);
@@ -175,7 +175,7 @@ void UpdateBeamLink(Moby *moby)
         if (moby->alpha > g_beam_alpha_max)
             moby->alpha = g_beam_alpha_max;
     }
-    if (moby->unk_BC == 1) {
+    if (moby->command == 1) {
         Moby *partner = state->partner;
         if (partner && partner->state != 254 && partner->state != 253) {
             FastVecSub(basis[0].f, partner->position, moby->position);

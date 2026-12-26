@@ -45,7 +45,7 @@ extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
 void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
-    s32 *index_ptr = (s32 *)((u8 *)((MuckdwellerVars *)moby->pvars) + 0x3C4);
+    s32 *index_ptr = (s32 *)(((MuckdwellerVars *)moby->pvars)->ids);
     VecQuad point;
     int count = 3;
     f32 distance;
@@ -257,12 +257,12 @@ void muckdweller_init(Moby *obj) {
     vars->reaction.death_land_time = 10;
     vars->info.unk_09 = 1;
     vars->info.aim_height = 0.5f;
-    *(VecQuad *)vars->unk_3A0 = *(VecQuad *)obj->position;
+    *(VecQuad *)vars->home = *(VecQuad *)obj->position;
     vars->timer_3D8 = 0;
-    if (vars->unk_3C0 != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[vars->unk_3C0]);
+    if (vars->chase_path != -1) {
+        path_l01_compute_segment_lengths(g_path_l01_table[vars->chase_path]);
     }
-    idx = vars->unk_3BC;
+    idx = vars->start_path;
     if (idx != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[idx]);
     }
@@ -277,47 +277,47 @@ void muckdweller_init(Moby *obj) {
     vars->move.max_slope = 0.8726646900177002f;
     vars->move.walk_angle = 0.523598849773407f;
     vars->move.gravity = 0.0055555556900799274f;
-    vars->move.area_path = vars->unk_3BC;
+    vars->move.area_path = vars->start_path;
     vars->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
     vars->move.weave_min_frames = 120;
     vars->move.weave_max_frames = 180;
     moby_set_controller_speed_limits(obj, 0.002222222276031971f, 0.06666667014360428f, 0.0021331803873181343f, 0.19198624789714813f);
-    vars->unk_0F0 = obj->scale;
-    vars->unk_0E0 = vars->info.aim_height;
+    vars->scale = obj->scale;
+    vars->aim_height = vars->info.aim_height;
     vars->unk_0C0 = g_muckdweller_init_data;
     *(s32 *)&obj->rot[1] = 0;
     *(s32 *)obj->rot = 0;
     qzero_nc(vars->move.ground_normal);
     vars->move.ground_normal[2] = 1.0f;
     if (obj->group != 255) {
-        *(s32 *)vars->unk_3FC = 0;
-        *(s32 *)vars->unk_400 = -1;
+        *(s32 *)vars->group_stage = 0;
+        *(s32 *)vars->target_uid = -1;
     }
     if (!vars->unk_3D0) {
         if (vars->unk_3D1) {
-            if (vars->unk_414 != -1) vars->unk_3F8 = vars->unk_414;
-            else if ((idx = vars->unk_418) != -1) vars->unk_3F8 = idx;
-            else vars->unk_3F8 = vars->unk_41C;
+            if (vars->path_a != -1) vars->aim_target = vars->path_a;
+            else if ((idx = vars->path_b) != -1) vars->aim_target = idx;
+            else vars->aim_target = vars->path_c;
             if (vars->unk_3D2) {
                 moby_set_state(obj, 0, 1);
             } else {
                 moby_set_state(obj, 1, 3);
             }
         } else {
-            if (vars->unk_418 != -1) vars->unk_3F8 = vars->unk_418;
-            else if ((idx = vars->unk_414) != -1) vars->unk_3F8 = idx;
-            else vars->unk_3F8 = vars->unk_41C;
+            if (vars->path_b != -1) vars->aim_target = vars->path_b;
+            else if ((idx = vars->path_a) != -1) vars->aim_target = idx;
+            else vars->aim_target = vars->path_c;
             moby_set_state(obj, 1, 3);
         }
-        if (vars->unk_408 != -1) {
+        if (vars->linked_moby != -1) {
             if (obj->next_seq != 7) anim_start_blended(obj, 7, 0, math_random_int_range(2, 10));
         } else if (obj->next_seq != 0) {
             anim_start_blended(obj, 0, 0, math_random_int_range(2, 10));
         }
     } else {
-        if (vars->unk_414 != -1) vars->unk_3F8 = vars->unk_414;
-        else if ((idx = vars->unk_418) != -1) vars->unk_3F8 = idx;
-        else vars->unk_3F8 = vars->unk_41C;
+        if (vars->path_a != -1) vars->aim_target = vars->path_a;
+        else if ((idx = vars->path_b) != -1) vars->aim_target = idx;
+        else vars->aim_target = vars->path_c;
         obj->collision = 0;
         obj->in_view = 0;
         obj->flags |= 1;

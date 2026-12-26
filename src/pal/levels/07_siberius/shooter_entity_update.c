@@ -68,27 +68,27 @@ void shooter_entity_update_pal(Moby *moby)
     float angle;
     int hit_flags;
 
-    if (g_frame_l07_counter[0] >= 2 && g_cutscene_l07_active_flag != vars->unk_320) return;
+    if (g_frame_l07_counter[0] >= 2 && g_cutscene_l07_active_flag != vars->needed_cutscene) return;
     shooter_entity_base_update_b_pal(moby);
     switch (moby->behavior) {
     case 0:
-        if (vars->unk_2DC == 1) moby_set_state(moby, 5, 2);
-        else if (vars->unk_2D0) {
+        if (vars->mood == 1) moby_set_state(moby, 5, 2);
+        else if (vars->was_hit) {
             moby_set_state(moby, 2, 1);
-            vars->unk_2D0 = 0;
-            if (vars->unk_2D4 < 250) vars->unk_2D4 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+            vars->was_hit = 0;
+            if (vars->call_delay < 250) vars->call_delay = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
         }
         break;
     case 1:
-        if (vars->unk_2DC == 1) moby_set_state(moby, 5, 2);
-        else if (vars->unk_2D4 == 0) moby_set_state(moby, 1, 0);
+        if (vars->mood == 1) moby_set_state(moby, 5, 2);
+        else if (vars->call_delay == 0) moby_set_state(moby, 1, 0);
         break;
     case 2:
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003000000026077032f);
         follow_camera_set_height(g_shooter_cam_height, 0.003000000026077032f);
-        if (vars->unk_2DC != 1) {
+        if (vars->mood != 1) {
             moby_set_state(moby, 2, 1);
-            vars->unk_2D4 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+            vars->call_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
         }
         break;
     case 3:
@@ -99,10 +99,10 @@ void shooter_entity_update_pal(Moby *moby)
             return;
         }
         if (hit_flags & 2) {
-            if (vars->unk_2DC == 1) moby_set_state(moby, 5, 2);
+            if (vars->mood == 1) moby_set_state(moby, 5, 2);
             else {
                 moby_set_state(moby, 2, 1);
-                vars->unk_2D4 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->call_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
             }
         }
     }
@@ -157,24 +157,24 @@ void shooter_entity_update_pal(Moby *moby)
             if (moby->next_seq != 7) anim_start_blended_pal(moby, 7, 0, 12);
             angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                   g_hero.motion.pos[1] - moby->position[1]);
-            vars->unk_324 = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * 0.01745329424738884f);
+            vars->idle_heading = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * 0.01745329424738884f);
         }
         moby_move_to_target_temp_limits_pal(moby, g_default_hit_direction, vars->move.flags | 0x10,
-                         vars->unk_324, -1.0f, -1.0f);
+                         vars->idle_heading, -1.0f, -1.0f);
         moby_start_effect_from_entry(moby,
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                           vars->aim.position[1] - moby->position[1]));
         if (vars->move.blocked_frames >= 26 || moby->state_time >= 101) moby_set_state(moby, 3, -1);
         break;
     case 7:
-        if (!moby_count_group_not_in_state(vars->unk_2B8, -1) ||
+        if (!moby_count_group_not_in_state(vars->watched_group, -1) ||
             vars->info.health < (float)vars->info.max_health)
             moby_set_state(moby, 8, -1);
         break;
     case 8:
         if (flag_set_first_pending(moby) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 2);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (vars->cuboid_index == -1 || vars->unk_2C4 == -1) moby_set_state(moby, 3, 2);
+            if (vars->cuboid_index == -1 || vars->mount_index == -1) moby_set_state(moby, 3, 2);
             else moby_set_state(moby, 9, -1);
         }
         break;
@@ -192,8 +192,8 @@ void shooter_entity_update_pal(Moby *moby)
             FastVecSub(target_pos, moby->position, g_shooter_mount_table[0] + (vars->cuboid_index << 7) + 0x30);
             matrix_mul_vec3(target_pos, target_pos, g_shooter_mount_table[0] + (vars->cuboid_index << 7) + 0x40);
             target_pos[0] = math_random_float_range(0.0f, 1.0f);
-            matrix_mul_vec3(target_pos, target_pos, g_shooter_mount_table[0] + (vars->unk_2C4 << 7));
-            FastVecAdd(target_pos, target_pos, g_shooter_mount_table[0] + (vars->unk_2C4 << 7) + 0x30);
+            matrix_mul_vec3(target_pos, target_pos, g_shooter_mount_table[0] + (vars->mount_index << 7));
+            FastVecAdd(target_pos, target_pos, g_shooter_mount_table[0] + (vars->mount_index << 7) + 0x30);
             moby_aim_move_record_at_target(moby, target_pos, 0.120000005f, 0.008f);
             moby_set_state(moby, 10, -1);
         }

@@ -54,7 +54,7 @@ void notak_enemy_update_pal(Moby *moby)
             raise_kernel_trap();
         }
         moby->update_dist = 0x40;
-        qcopy(((NotakWanderingCreatureVars *)v)->unk_2E0, moby->position);
+        qcopy(((NotakWanderingCreatureVars *)v)->velocity_step, moby->position);
         F(0x324) = 1.0f;
         B(0x48) = FloatToInt(15.0f);
         B(0x4A) = FloatToInt(4.8f);

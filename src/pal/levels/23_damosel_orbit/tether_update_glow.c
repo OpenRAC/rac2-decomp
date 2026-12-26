@@ -11,9 +11,9 @@ extern float fast_subtract_rotations(float, float);
 void tether_update_glow_pal(Moby *moby) {
     DamoselEnemy2Vars *vars = moby->pvars;
 
-    if (vars->unk_371 == 0)
-        AttachManipulator((s32)vars->unk_2A0, 2, (char *)vars + 0x370);
-    build_axis_rotation_quaternion((char *)vars + 0x380, 2, vars->unk_3B0);
-    vars->unk_3B0 = fast_subtract_rotations(vars->unk_3B0,
+    if (vars->joint2_part.attached == 0)
+        AttachManipulator((s32)vars->target_moby, 2, &vars->joint2_part);
+    build_axis_rotation_quaternion(vars->joint2_part.quat, 2, vars->spin);
+    vars->spin = fast_subtract_rotations(vars->spin,
                                             g_tether_glow_angle_degrees * 0.0003490659f);
 }

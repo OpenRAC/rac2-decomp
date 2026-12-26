@@ -16,7 +16,7 @@ extern char g_default_vector[] __attribute__((sda));
 void EmitParticleTrailLayers_pal(Moby *moby)
 {
     float point[3], offset[3], step[3], jitter[3];
-    float *state = (float *)((u8 *)((LancerVars *)moby->pvars) + 0x14);
+    float *state = (float *)(((LancerVars *)moby->pvars)->values_14);
     float size = 0.175f;
     int i;
     point[0] = state[0];

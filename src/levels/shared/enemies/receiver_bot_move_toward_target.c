@@ -107,7 +107,7 @@ restore:
         if (helper_index2 != -1) {
             Moby *helper = ((helper_index2 << 8) + g_moby_l18_table_base);
             if (helper->oclass == 0x114D /* moby class 4429 */ && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
-                helper->collision = *(int *)((int)((u8 *)helper->pclass)+0x10);
+                helper->collision = helper->pclass->collision;
         } }
     }
 }

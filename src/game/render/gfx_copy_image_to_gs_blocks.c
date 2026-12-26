@@ -98,9 +98,9 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
         *(int *)((char *)D_L02_001B3D08_3 + 0) = 0x10000006;
         *(int *)((char *)D_L02_001B3D08_3 + 4) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_3 + 12) = 0x50000006;
+        *(int *)((char *)D_L02_001B3D08_3 + 0xC) = 0x50000006;
         {
-            int *next = (int *)((char *)D_L02_001B3D08_3 + 16);
+            int *next = (int *)((char *)D_L02_001B3D08_3 + 0x10);
             D_L02_001B3D08_5 = next;
             g_gfx_gs_image_packet_build(next, (short)((vram_addr + vram_offset) >> 8), 1, 1, 0, 0, 64, 64);
         }
@@ -110,12 +110,12 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
             int *p = D_L02_001B3D08_3;
             int off = data + data_offset;
             data_offset += 12288;
-            D_L02_001B3D08_5 = (int *)((char *)p + 96);
-            *(int *)((char *)p + 96) = 0x30000300;
+            D_L02_001B3D08_5 = (int *)((char *)p + 0x60);
+            *(int *)((char *)p + 0x60) = 0x30000300;
             *(int *)((char *)D_L02_001B3D08_3 + 4) = off;
             *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_3 + 12) = 0x50000300;
-            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_3 + 16);
+            *(int *)((char *)D_L02_001B3D08_3 + 0xC) = 0x50000300;
+            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_3 + 0x10);
         }
     }
 }
@@ -155,7 +155,7 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
             *(int *)((char *)D_L02_001B3D08_5 + 0) = 0x10000006;
             *(int *)((char *)D_L02_001B3D08_5 + 4) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 12) = 0x50000006;
+            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = 0x50000006;
             next = D_L02_001B3D08_5 + 4;
             D_L02_001B3D08_5 = next;
             remaining -= block;
@@ -165,11 +165,11 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
             source = data + offset;
             offset += block;
             D_L02_001B3D08_5 = cursor + 24;
-            *(int *)((char *)cursor + 96) = dma_tag;
+            *(int *)((char *)cursor + 0x60) = dma_tag;
             *(int *)((char *)D_L02_001B3D08_5 + 4) = source;
             *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 12) = vif_tag;
-            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_5 + 16);
+            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = vif_tag;
+            D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_5 + 0x10);
         } while (remaining > 0);
     }
     {

@@ -35,11 +35,11 @@ void spinning_marker_update(Moby *object)
     int i;
     switch (object->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
-        state->unk_00=1.0f;
-        state->unk_20=math_random_angle();
+        state->has_started=1.0f;
+        state->angle=math_random_angle();
         state->unk_08=0.5f;
         state->unk_04=0.0f;
-        state->unk_00=1.0f;
+        state->has_started=1.0f;
         for(i=3;i>=0;i--) ((float *)state)[i+4]=1.0f;
         object->update_dist=0xff;
         moby_set_state((unsigned char *)object,1,-1);
@@ -69,11 +69,11 @@ active:
         }
     }
 common:
-    if (state->unk_00!=0.0f) {
+    if (state->has_started!=0.0f) {
         scale_vector(&local.position,object,0.0009765625f);
-        state->unk_20=FastAddRotations(state->unk_20,g_marker_spin_speed*0.0002908882452f);
-        state->unk_0C+=(g_marker_l16_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
-        if (state->unk_0C>1.0f) state->unk_0C-=1.0f;
+        state->angle=FastAddRotations(state->angle,g_marker_spin_speed*0.0002908882452f);
+        state->height+=(g_marker_l16_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
+        if (state->height>1.0f) state->height-=1.0f;
         for(i=1;i<=2;i++) {
             value=((float *)state)[i]+g_marker_drift_rate*0.016666668f;
             ((float *)state)[i]=value;

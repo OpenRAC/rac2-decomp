@@ -114,14 +114,14 @@ void sandfly_update_pal(Moby *actor) {
     }
     case 1:
         ready = 0;
-        switch (vars->unk_18B) {
+        switch (vars->attack_step) {
         case 0:
             if (!math_random_int_below(7)) {
                 /* Result 2 is false; normalize this with the other nonzero triggers. */
                 condition = SelectNearestListedMoby(actor, (char *)vars + 0x100,
                     (float)vars->plane_list_index, 0.0f,
                     vars->face_box_index_190, vars->edge_box_index_198,
-                    vars->unk_194, -1) ^ 2;
+                    vars->zone, -1) ^ 2;
                 goto normalize;
             }
             break;
@@ -129,10 +129,10 @@ void sandfly_update_pal(Moby *actor) {
             if (vars->moby_index_180 != -1) ready = moby_l08_is_linked_running_2(vars->moby_index_180) != 0;
             else {
                 STUB_printf(g_str_sandfly_debug, actor->oclass, actor->uid);
-                vars->unk_18B = 0;
+                vars->attack_step = 0;
             }
             break;
-        case 2: condition = actor->unk_BC; goto normalize;
+        case 2: condition = actor->command; goto normalize;
         case 3: ready = moby_l08_is_linked_gone_4(vars->moby_index_1AC) != 0; break;
         case 4: ready = moby_l08_is_linked_gone_3(vars->moby_index_180) != 0; break;
         case 5:
@@ -141,9 +141,9 @@ normalize:
             ready = condition != 0;
             break;
         }
-        if (actor->unk_BC & 2) ready = 1;
+        if (actor->command & 2) ready = 1;
         if (ready) {
-            actor->update_dist = vars->unk_188;
+            actor->update_dist = vars->update_distance;
             qzero(vars->movement);
             vars->timer = math_random_int_range(0, 180);
             moby_set_state(actor, 3, -1);
@@ -160,15 +160,15 @@ normalize:
     case 2:
         z = (actor->position[2]);
         switch ((actor->behavior)) {
-        case 0: z = (vars->unk_1B4); break;
-        case 1: z = (vars->unk_1B0) - 1.7f; break;
+        case 0: z = (vars->ground_z); break;
+        case 1: z = (vars->lowest_z) - 1.7f; break;
         }
         if (flag_set_first_pending(actor)) PlayMobySound(4, 0, actor);
         math_step_value_toward_target(&actor->position[2], z, &vars->movement[2],
                        0.010000001f, 0.006f, 0.6f);
         if (moby_get_anim_value(actor) < 12.0f) {
             qcopy(local, actor->position);
-            local[2] = (vars->unk_1B0);
+            local[2] = (vars->lowest_z);
             part_spawn_dust_burst(actor, local, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
         }
         if (math_fabs((actor->position[2]) - z) < 0.2f) {
@@ -208,8 +208,8 @@ normalize:
         }
         (actor->position[2]) -= 0.75f;
         (vars->movement[2]) -= 0.00392f;
-        if ((actor->position[2]) < (vars->unk_1B0))
-            (actor->position[2]) = (vars->unk_1B0);
+        if ((actor->position[2]) < (vars->lowest_z))
+            (actor->position[2]) = (vars->lowest_z);
         break;
     case 5: {
         float angle = (vars->angle);
@@ -218,14 +218,14 @@ normalize:
             if (angle > 0.0f) angle = math_random_float_range(0.2f, 0.5f) * -1.5707963705062866f;
             else angle = math_random_float_range(0.2f, 0.5f) * 1.5707963705062866f;
         }
-        (vars->unk_160) = FastCos(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
-        (vars->unk_164) = FastSin(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
+        (vars->offset_x) = FastCos(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
+        (vars->offset_y) = FastSin(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
         (vars->unk_168) = 0;
-        FastVecAdd(&vars->unk_160, &vars->unk_160, actor->position);
+        FastVecAdd(&vars->offset_x, &vars->offset_x, actor->position);
         phase = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
         sandfly_pick_flight_target(actor);
         if (sandfly_move_toward_target(actor, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
-                              (vars->unk_150[3]) + 1.7f + 1.0f + FastSin(phase), -2.0f))
+                              (vars->goal[3]) + 1.7f + 1.0f + FastSin(phase), -2.0f))
             angle *= 1.025f;
         (vars->angle) = angle;
         if ((vars->timer) == 0) {
@@ -246,7 +246,7 @@ normalize:
             break;
         case 1:
             sandfly_move_toward_target(actor, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f,
-                              (vars->unk_150[3]) + 1.7f, 1.0f);
+                              (vars->goal[3]) + 1.7f, 1.0f);
             if ((vars->timer) == 0) {
                 sandfly_pick_random_target(actor);
                 (vars->timer) = ((s32)(math_random_int_range(0, 0)) * 5 + 2) / 6;
@@ -256,21 +256,21 @@ normalize:
             }
             break;
         case 2:
-            qcopy(&vars->unk_160, vars->unk_150);
+            qcopy(&vars->offset_x, vars->goal);
             if (sandfly_move_toward_target(actor, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f,
-                                  (vars->unk_150[3]) + 1.7f, 1.0f) & 8) {
+                                  (vars->goal[3]) + 1.7f, 1.0f) & 8) {
                 if ((actor->next_seq) != 2) anim_start_blended(actor, 2, 0, 10);
                 moby_set_state(actor, 2, 1);
             }
             break;
         }
         if (SelectNearestListedMoby(actor, (char *)vars + 0x100, (float)(actor->draw_dist), 0.0f,
-                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->unk_1A0), -1) != 2) {
+                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->fly_zone), -1) != 2) {
             if (!math_random_int_below(9)) {
-                (vars->unk_1BA) = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+                (vars->life) = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
                 moby_set_state(actor, 7, 0);
             }
-        } else if ((actor->state) == 6 && (vars->unk_18A) == 0) {
+        } else if ((actor->state) == 6 && (vars->has_landed) == 0) {
             moby_set_state(actor, 6, 2);
         }
         break;
@@ -286,7 +286,7 @@ normalize:
             break;
         case 1:
             if (sandfly_move_toward_target(actor, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f,
-                                  (vars->unk_150[3]) + 1.7f, 1.0f) & 8)
+                                  (vars->goal[3]) + 1.7f, 1.0f) & 8)
                 (vars->timer) = 0;
             if ((vars->timer) == 0) {
                 sandfly_pick_random_target(actor);
@@ -298,26 +298,26 @@ normalize:
             break;
         }
         if (SelectNearestListedMoby(actor, (char *)vars + 0x100, (float)(actor->draw_dist), (float)(vars->plane_list_index),
-                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->unk_1A0), -1) == 2 ||
+                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->fly_zone), -1) == 2 ||
             g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
             g_hero.secondaryState == 0x12) {
-            (vars->unk_144) = 2;
-            if ((vars->unk_1BA) == 0) moby_set_state(actor, 6, 0);
-        } else if (*(int *)vars->unk_1CC < 3 && (vars->unk_1BC) == 0 &&
-                    vec_distance_xy(actor->position, vars->unk_120) < 12.0f) {
+            (vars->attack_kind) = 2;
+            if ((vars->life) == 0) moby_set_state(actor, 6, 0);
+        } else if (*(int *)vars->group_count < 3 && (vars->attack_delay) == 0 &&
+                    vec_distance_xy(actor->position, vars->home) < 12.0f) {
             (vars->unk_18C) = 1;
-            qcopy(&vars->unk_160, vars->unk_120);
+            qcopy(&vars->offset_x, vars->home);
             moby_set_state(actor, 8, 0);
-            ++*(int *)vars->unk_1CC;
+            ++*(int *)vars->group_count;
         }
         break;
     case 8: {
-        qcopy(&vars->unk_160, vars->unk_120);
+        qcopy(&vars->offset_x, vars->home);
         switch ((actor->behavior)) {
         case 0:
             sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.4f, 0.5f);
-            if (vec_distance_xy(actor->position, vars->unk_120) < 1.5f &&
-                math_fabs((actor->position[2]) - (vars->unk_120[2])) < 1.1f) {
+            if (vec_distance_xy(actor->position, vars->home) < 1.5f &&
+                math_fabs((actor->position[2]) - (vars->home[2])) < 1.1f) {
                 if ((actor->next_seq) != 4) anim_start_blended(actor, 4, 0, 3);
                 moby_set_state(actor, 8, 1);
             }
@@ -334,7 +334,7 @@ normalize:
                 }
                 if ((actor->anim_flags) & 2) {
                     (vars->timer) = 100;
-                    (vars->unk_1BC) = ((s32)(math_random_int_range(180, 260)) * 5 + 2) / 6;
+                    (vars->attack_delay) = ((s32)(math_random_int_range(180, 260)) * 5 + 2) / 6;
                     if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
                     moby_set_state(actor, 8, 3);
                 }
@@ -343,35 +343,35 @@ normalize:
         case 3:
             sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.3f, 0.5f);
             if (FastDecTimer((s16 *)&vars->timer)) {
-                if (vec_distance_xy(actor->position, vars->unk_120) < 1.5f &&
-                    math_fabs((actor->position[2]) - (vars->unk_120[2])) < 1.1f) {
+                if (vec_distance_xy(actor->position, vars->home) < 1.5f &&
+                    math_fabs((actor->position[2]) - (vars->home[2])) < 1.1f) {
                     if ((actor->next_seq) != 4) anim_start_blended(actor, 4, 0, 3);
                     moby_set_state(actor, 8, 1);
                 } else {
-                    qcopy(&vars->unk_160, vars->unk_120);
+                    qcopy(&vars->offset_x, vars->home);
                     moby_set_state(actor, 8, 0);
                 }
             }
             break;
         }
         if (SelectNearestListedMoby(actor, (char *)vars + 0x100, (float)(actor->draw_dist), (float)(vars->plane_list_index),
-                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->unk_1A0), -1) == 2 ||
+                             (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->fly_zone), -1) == 2 ||
             g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
             g_hero.secondaryState == 0x12) {
             snd_stop_queued(actor);
-            if ((vars->unk_1BA) != 0) {
+            if ((vars->life) != 0) {
                 (vars->timer) = 0;
                 if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
                 moby_set_state(actor, 6, 0);
             } else {
-                FastVecSub(&vars->unk_160, actor->position, &vars->unk_160);
-                FastVecAdd(&vars->unk_160, &vars->unk_160, actor->position);
-                vec_scale_to_length(&vars->unk_160, &vars->unk_160, 5.0f);
+                FastVecSub(&vars->offset_x, actor->position, &vars->offset_x);
+                FastVecAdd(&vars->offset_x, &vars->offset_x, actor->position);
+                vec_scale_to_length(&vars->offset_x, &vars->offset_x, 5.0f);
                 sandfly_pick_flight_target(actor);
                 sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.3f, 0.5f);
                 (vars->timer) = 0;
                 if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
-                (vars->unk_1BC) = ((s32)(math_random_int_range(180, 260)) * 5 + 2) / 6;
+                (vars->attack_delay) = ((s32)(math_random_int_range(180, 260)) * 5 + 2) / 6;
                 moby_set_state(actor, 7, 0);
             }
         }
@@ -379,15 +379,15 @@ normalize:
     }
     case 9: {
         int result;
-        ++(*(u16 *)&vars->unk_1BE);
+        ++(*(u16 *)&vars->stuck_frames);
         if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
         result = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
         if (result & 1) {
             moby_set_state(actor, 10, -1);
-        } else if ((result & 2) || (vars->unk_1BE) > 300) {
+        } else if ((result & 2) || (vars->stuck_frames) > 300) {
             (vars->reaction.phase) = 2;
             if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
-            (vars->unk_1BE) = 0;
+            (vars->stuck_frames) = 0;
             qzero(vars->movement);
             if ((vars->info.health) <= 0.0f) moby_set_state(actor, 10, -1);
             else moby_set_state(actor, 7, 0);

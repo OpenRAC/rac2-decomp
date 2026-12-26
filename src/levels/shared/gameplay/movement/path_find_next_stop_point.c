@@ -39,7 +39,7 @@ s32 path_find_next_stop_point(Moby *moby, s32 start_index) {
     s32 last_index;
     f32 *flag_ptr;
 
-    path = (s8 *)tables[((PathEnemyVars *)moby->pvars)->unk_110];
+    path = (s8 *)tables[((PathEnemyVars *)moby->pvars)->zone];
     count = *(s32 *)path;
     last_index = count - 1;
     flag_ptr = (f32 *)(byte_offset + (s32)path);

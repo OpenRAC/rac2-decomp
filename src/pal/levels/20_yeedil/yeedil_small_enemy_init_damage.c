@@ -93,16 +93,16 @@ void yeedil_small_enemy_init_damage_pal(Moby *moby) {
         if (st->info.health <= 0.0f) {
             moby->rot[1] = 0.0f;
             moby->rot[0] = 0.0f;
-            matrix_mul_vec3(&offset_before, st->unk_230, moby->rot_rows);
+            matrix_mul_vec3(&offset_before, st->eye_offset, moby->rot_rows);
             euler_rotation_basis(moby->rot_rows, moby->rot);
-            matrix_mul_vec3(&offset_after, st->unk_230, moby->rot_rows);
+            matrix_mul_vec3(&offset_after, st->eye_offset, moby->rot_rows);
             FastVecSub(&offset_after, &offset_after, &offset_before);
             FastVecSub(moby->position, moby->position, &offset_after);
         }
     } else {
         moby_apply_damage_to_object_pal(moby, &st->reaction.fade.timer, 0);
     }
-    weapon_select_aim_target(moby, st->unk_270, 0, 0, 64.0f, 0.0f);
+    weapon_select_aim_target(moby, st->aim_target, 0, 0, 64.0f, 0.0f);
 
     if (st->aim.found == 0) {
         Hero *hero = &g_hero;

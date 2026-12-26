@@ -242,7 +242,7 @@ destroy:
                 moby_set_state(moby, moby->state, 6);
             flag_set_first_pending(moby);
         }
-        if (state->takes_turns && FastDecTimer((u8 *)state + 0x29C) && state->hit_kind != ROBOT_GUARD_HIT_REACTS) {
+        if (state->takes_turns && FastDecTimer(&state->attack_turn_timer) && state->hit_kind != ROBOT_GUARD_HIT_REACTS) {
             moby_init_state_byte(moby);
             break;
         }
@@ -477,7 +477,7 @@ destroy:
                           0.10471977293491364f, 0.10471977293491364f);
             state->move.max_speed = g_robot_guard_state_value * 0.25f;
         }
-        if (FastDecTimer((u8 *)state + 0x262) || (distance < 4.0f && state->state_timer < 20)) {
+        if (FastDecTimer(&state->state_timer) || (distance < 4.0f && state->state_timer < 20)) {
             float turn = g_robot_guard_turn_speed * 0.00027777778450399637f;
             float speed = g_robot_guard_move_speed * 0.01666666753590107f;
             state->move.max_speed = g_robot_guard_state_value;

@@ -53,5 +53,5 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
         FastVecScale(step, step, fraction);
         FastVecAdd((f32 *)(moby_ref + 0x10), step, (f32 *)(path_ref + (index * 16 + 0x10)));
     }
-    vars->unk_0C0 = *(f32 *)(moby_ref + 0x18) - *(f32 *)(old_ref + 8);
+    vars->height_offset = *(f32 *)(moby_ref + 0x18) - *(f32 *)(old_ref + 8);
 }

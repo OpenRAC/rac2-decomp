@@ -8,7 +8,7 @@
  * Its update: hk22_update.
  */
 typedef struct Hk22Vars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 cooldown_left;
 } Hk22Vars;
 
 #endif /* PVARS_HK22_H */

@@ -38,8 +38,8 @@ void charge_boots_pickup_update(Moby *arg)
     switch (state) {
     case 0:
         arg->update_dist = 255;
-        if (g_action_flag != 0 && object->unk_44 != 0) {
-            func_0029F338_4((char *)object->unk_44);
+        if (g_action_flag != 0 && object->message != 0) {
+            func_0029F338_4((char *)object->message);
             func_0029F338_4(arg);
             return;
         } else {
@@ -54,12 +54,12 @@ void charge_boots_pickup_update(Moby *arg)
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (object->unk_44 != 0) {
-                    func_0029F338_4((char *)object->unk_44);
+                if (object->message != 0) {
+                    func_0029F338_4((char *)object->message);
                     func_0029F338_4(arg);
                     return;
                 }
-                object->unk_40 = 120;
+                object->message_frames = 120;
             }
         }
         break;
@@ -89,15 +89,15 @@ typedef struct __attribute__((packed)) { unsigned char b[8]; } Blob8;
 extern Blob8 g_object_effect_blob __attribute__((nosda));
 
 /* Passes the object to a shared effect routine when it has been set up, with an extra value when a second field is set. */
-void object_run_effect_if_active(char *arg)
+void object_run_effect_if_active(Moby *arg)
 {
-    int *o = *(int **)(arg + 104);
+    int *o = arg->pvars;
     if (o[9] != 0) {
         if (o[11] == 0) {
-            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 16, 0);
+            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 0x10, 0);
         } else {
             Blob8 tmp = g_object_effect_blob;
-            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 16, &tmp);
+            part_draw_spinning_billboard_pair(o, 1.0f, (char *)o + 0x10, &tmp);
         }
     }
 }
@@ -247,13 +247,13 @@ void moby_init_first_frame(char *object)
 
     q->timer_08 = 64;
     q->timer_10 = 50;
-    q->unk_00 = 0;
+    q->cooldown = 0;
     q->unk_0C = -1;
-    q->unk_14 = 0;
+    q->is_charging = 0;
     o->state = 1;
-    q->unk_18 = -1;
+    q->rumble = -1;
 
-    o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
+    o->scale = o->pclass->scale * 0.8f;
 }
 
 

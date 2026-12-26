@@ -44,7 +44,7 @@ void ship_build_trail_slices_pal(void)
             vertex = (char *)g_ship_trail_mesh + 0x20;
             constants = (char *)&g_ship_trail_constants;
             i = 3;
-            scale = obj->scale / *(float *)((int)((u8 *)obj->pclass) + 0x24);
+            scale = obj->scale / obj->pclass->scale;
             for (; i >= 0; i--) {
                 matrix_mul_vec3(vertex, constants, matrix);
                 FastVecScale(vertex, vertex, scale);

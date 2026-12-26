@@ -38,7 +38,7 @@ void keyframes_update(UiKeyframes *anim, int advance)
  blend=math_eval_cubic_hermite((anim->time-anim->key_times[loIdx])/(anim->key_times[hiIdx]-anim->key_times[loIdx]),0.0f,anim->ease_out[0],anim->ease_out[3],1.0f);
  if((int)anim->target) {
   char *target=anim->setter;char *vt=*(char **)target;
-  ((void (*)(void *,int,void *,void *,float))*(void **)(vt+20))(target+*(short *)(vt+16),(int)anim->target,anim->keys[loIdx],anim->keys[hiIdx],blend);
+  ((void (*)(void *,int,void *,void *,float))*(void **)(vt+0x14))(target+*(short *)(vt+0x10),(int)anim->target,anim->keys[loIdx],anim->keys[hiIdx],blend);
  }
  if(!anim->running) {
   switch(anim->loop) {

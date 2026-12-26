@@ -39,7 +39,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
         self->update_dist = 255;
         if (!state_get_stored_pointer_value()) return;
         flying_object_restore_state_pal(self);
-        if (state->unk_264)
+        if (state->is_leaving)
             level_append_object((int)self, (int)ref_L10_00418D88_00, 0, 0);
         break;
     case ROBOT_STANDS:
@@ -56,13 +56,13 @@ void flying_l10_enemy_update_pal(Moby *self) {
         }
         if (motion->f110) {
             moby_check_player_in_view_and_range(self, 0, 176.0f);
-            if (state->unk_260 != -1) {
+            if (state->linked_moby != -1) {
                 motion->f11C = 1;
-                motion->f120 = g_moby_base_table + (state->unk_260 << 8);
+                motion->f120 = g_moby_base_table + (state->linked_moby << 8);
             }
             if (motion->f108 && motion->f104) lightning_object_update_state_pal(self);
             if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
-            fast_dec_word_timer(&state->unk_268);
+            fast_dec_word_timer(&state->delay);
             part_l10_spawn_tail_trail_marks_pal(self);
         }
         break;
@@ -93,7 +93,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
         }
         if (motion->f104) lightning_object_update_state_pal(self);
         if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
-        fast_dec_word_timer(&state->unk_268);
+        fast_dec_word_timer(&state->delay);
         part_l10_spawn_tail_trail_marks_pal(self);
         break;
     }

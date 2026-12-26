@@ -49,7 +49,7 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
         yeedil_boss_update_camera(moby);
         yeedil_boss_spawn_minions_edge(moby);
     }
-    moby_update_eased_node(moby, (char *)vars + 0x250, 0, 0.015f, 0.3f);
+    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.015f, 0.3f);
     if (vars->timer_1810 > 0) {
         if (fast_dec_word_timer(&vars->timer_1810) != 0) {
             yeedil_boss_spawn_minion_at_point(moby);
@@ -70,26 +70,24 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
         }
     }
 copy:
-    dst = ((char *)vars->unk_17E0);
+    dst = ((char *)vars->home);
     src = moby->position;
     qcopy(dst, src);
     tilt = vars->tilt;
-    if (tilt == 0.0f && vars->unk_1804 == 0.0f) {
-        goto done;
+    if (tilt != 0.0f || vars->grab_turn != 0.0f) {
+        moby->rot[0] = tilt;
+        moby->rot[1] = vars->grab_turn;
+        matrix_mul_vec3(&before, g_local_to_world_vec, moby->rot_rows);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        matrix_mul_vec3(&after, g_local_to_world_vec, moby->rot_rows);
+        FastVecSub(&delta, &after, &before);
+        FastVecSub(src, src, &delta);
     }
-    moby->rot[0] = tilt;
-    moby->rot[1] = vars->unk_1804;
-    matrix_mul_vec3(&before, g_local_to_world_vec, moby->rot_rows);
-    euler_rotation_basis(moby->rot_rows, moby->rot);
-    matrix_mul_vec3(&after, g_local_to_world_vec, moby->rot_rows);
-    FastVecSub(&delta, &after, &before);
-    FastVecSub(src, src, &delta);
-done:
     moby_update_ground_check(moby);
     frames = moby->state_time;
     moby->shadow_light = 2;
     if (frames <= 0xFFFE) {
         moby->state_time = frames + 1;
     }
-    value_set_and_smooth(moby, (float *)((char *)vars + 0x250), g_yeedil_smoothed_value, 0, 1);
+    value_set_and_smooth(moby, (float *)(&vars->joint0_turn), g_yeedil_smoothed_value, 0, 1);
 }

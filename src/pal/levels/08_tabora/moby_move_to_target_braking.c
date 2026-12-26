@@ -26,7 +26,7 @@ int moby_move_to_target_braking_pal(Moby *moby,float accel,float speed,float tur
     *(VecQuad *)old=*(VecQuad *)moby->position;
     speed *= 0.020000001f;
     accel *= 0.00040000002f;
-    FastVecSub(dir,vars->unk_180,moby->position);
+    FastVecSub(dir,vars->wander_point,moby->position);
     distance=FastVecLength(dir);
     velocity=FastVecLength(vars->movement);
     if (distance < velocity*(velocity/accel)) {velocity-=accel; braking=1;}
@@ -35,17 +35,17 @@ int moby_move_to_target_braking_pal(Moby *moby,float accel,float speed,float tur
     FastVecScale(vars->movement,vars->movement,blend);
     FastVecScale(dir,dir,1.0f-blend);
     FastVecAdd(vars->movement,vars->movement,dir);
-    FastVecAdd(vars->movement,vars->movement,vars->unk_1A0);
+    FastVecAdd(vars->movement,vars->movement,vars->push);
     moby->position[2]+=2.0f;
-    timer=IntToFloat(vars->unk_1BE);
+    timer=IntToFloat(vars->burrow_frames);
     { float divisor=IntToFloat(100); timer *= 6.0f; limit=timer/divisor; }
     if(limit>6.0f)limit=6.0f;
     moby_move_and_collide(moby,vars->movement,0,0.0f,limit,0.0f);
     moby->position[2]-=2.0f;
-    FastVecSub(vars->movement,vars->movement,vars->unk_1A0);
-    vars->speed_208=math_turn_angle_toward_target(vars->speed_208,turn,0.0008377582f,(char *)vars+0x1C0,0.0025132746f,0.04188791f);
-    moby->rot[1]=math_turn_angle_toward_target(moby->rot[1],angle,0.0006981318f,(char *)vars+0x220,0.0025132746f,0.04188791f);
-    FastVecScale(vars->unk_1A0,vars->unk_1A0,0.95f);
+    FastVecSub(vars->movement,vars->movement,vars->push);
+    vars->speed_208=math_turn_angle_toward_target(vars->speed_208,turn,0.0008377582f,&vars->turn_velocity,0.0025132746f,0.04188791f);
+    moby->rot[1]=math_turn_angle_toward_target(moby->rot[1],angle,0.0006981318f,&vars->pitch_velocity,0.0025132746f,0.04188791f);
+    FastVecScale(vars->push,vars->push,0.95f);
     FastVecSub(dir,moby->position,old);
     clamp_vector_length(dir,dir,0.16000001f);
     FastVecAdd(moby->position,old,dir);

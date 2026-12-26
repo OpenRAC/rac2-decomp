@@ -18,19 +18,19 @@ void math_l00_interpolate_cubic_vector(float *out, GornArmedEnemyVars *start, fl
     ratio_squared = ratio * ratio;
     ratio_cubed = ratio_squared * ratio;
 
-    cubic_coef = (next[0] - end[0]) - (previous[0] - start->unk_00[0]);
-    quad_coef = (previous[0] - start->unk_00[0]) - cubic_coef;
+    cubic_coef = (next[0] - end[0]) - (previous[0] - start->start[0]);
+    quad_coef = (previous[0] - start->start[0]) - cubic_coef;
     linear_coef = end[0] - previous[0];
-    out[0] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->unk_00[0];
+    out[0] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->start[0];
 
-    cubic_coef = (next[1] - end[1]) - (previous[1] - start->unk_00[1]);
-    quad_coef = (previous[1] - start->unk_00[1]) - cubic_coef;
+    cubic_coef = (next[1] - end[1]) - (previous[1] - start->start[1]);
+    quad_coef = (previous[1] - start->start[1]) - cubic_coef;
     linear_coef = end[1] - previous[1];
-    out[1] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->unk_00[1];
+    out[1] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->start[1];
 
-    cubic_coef = (next[2] - end[2]) - (previous[2] - start->unk_00[2]);
-    quad_coef = (previous[2] - start->unk_00[2]) - cubic_coef;
+    cubic_coef = (next[2] - end[2]) - (previous[2] - start->start[2]);
+    quad_coef = (previous[2] - start->start[2]) - cubic_coef;
     linear_coef = end[2] - previous[2];
-    out[2] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->unk_00[2];
+    out[2] = cubic_coef * ratio_cubed + quad_coef * ratio_squared + linear_coef * ratio + start->start[2];
     out[3] = 0.0f;
 }

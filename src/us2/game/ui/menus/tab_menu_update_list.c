@@ -65,5 +65,5 @@ int tab_screen_update_us2(char *self, int buttons)
     tab_screen_update_list(self, buttons);
     tab_screen_position_cursor(self);
     ref_L00_003418C0_00(self);
-    return ((UiTabScreen *)self)->selected[*(int *)(self + 796)];
+    return ((UiTabScreen *)self)->selected[*(int *)(self + 0x31C)];
 }

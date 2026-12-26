@@ -28,7 +28,7 @@ extern s32 func_001163B0(void);
 extern s32 FloatToInt(f32);
 extern u8 *part_spawn_trail(void *, void *, void *, u32, u32, s32, s32, s32, s32);
 
-extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);
+extern void muckdweller_mark_nearby_objects(Moby *, void *, void *);
 extern void moby_follow_attached(void *, void *);
 extern void muckdweller_clear_marked_objects(void **, s32 *);
 extern s32 moby_l01_turn_toward_target(void *, void *);
@@ -79,8 +79,8 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(obj->position, ((u8 *)(void *)state->aim.moby) + 0x10);
-    height = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) - obj->position[2];
+    distance = vec_distance_xy(obj->position, state->aim.moby->position);
+    height = state->aim.moby->position[2] - obj->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
@@ -93,7 +93,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, tmp);
 
-    if (*(s16 *)(((u8 *)(void *)state->aim.moby) + 0xAA) == 0xB1A) {
+    if (state->aim.moby->oclass == 0xB1A) {
         coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }
@@ -188,7 +188,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
 
 /* Marks the records of type 0xA26 the object finds and collects them in a1. */
 /* Finds nearby objects of one kind, marks them and remembers up to 16 of them. */
-void muckdweller_mark_nearby_objects(u8 *obj, void *records_out, void *count_out) {
+void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_out) {
     s32 i;
     s32 found_count;
     u32 **out = records_out;
@@ -196,7 +196,7 @@ void muckdweller_mark_nearby_objects(u8 *obj, void *records_out, void *count_out
 
     memset(out, 0, 4);
     *count = 0;
-    found_count = coll_process_hit(3.0f, obj + 0x10, 1, obj, 0);
+    found_count = coll_process_hit(3.0f, obj->position, 1, obj, 0);
     if (found_count <= 0)
         return;
     for (i = 0; i < found_count; i++) {
@@ -232,7 +232,7 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
     MuckdwellerVars *state = obj->pvars;
     Moby *target;
     u8 *path;
-    s32 index = state->unk_410;
+    s32 index = state->group_index;
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
@@ -270,7 +270,7 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
             Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                state->unk_410 = (AttachObject *)other - g_moby_l01_table;
+                state->group_index = (AttachObject *)other - g_moby_l01_table;
         }
     }
 }
@@ -300,12 +300,12 @@ void muckdweller_tick_timers(Moby *moby)
     FastDecTimer(&vars->timer_3D8);
     fast_dec_word_timer(&vars->timer_404);
     FastDecTimer(&vars->timer_3D6);
-    value = vars->unk_3DA;
+    value = vars->idle_frames;
     if (value != 0) {
         vars->timer_3D6 = 0x168;
-        vars->unk_3DA = 0;
+        vars->idle_frames = 0;
     }
-    value_set_and_smooth(moby, (u8 *)vars + 0x300, 1, 1, 1.8f);
+    value_set_and_smooth(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }
 
 /* func_L01_003E8ED8 is in L01_003E8ED8-g8.c. */
@@ -365,7 +365,7 @@ void pose_ease_update(Moby *m)
         moby_set_state(m, 1, -1);
         break;
     case 1:
-        if (m->unk_BC) {
+        if (m->command) {
             p->sound = PlayMobySound(0, 4, m);
             moby_set_state(m, 2, -1);
         }
@@ -421,11 +421,11 @@ void collectible_marker_update(Moby *obj) {
     u16 id;
     u32 color;
     if (!state) return;
-    state->unk_04 = FastAddRotations(state->unk_04, 0.10471977293491364f);
+    state->glow_phase = FastAddRotations(state->glow_phase, 0.10471977293491364f);
     if (obj->state == 0) {
         moby_transform_joint_to_world(obj, 0, pos);
         dist = vec_distance_xy(g_hero.motion.pos, pos);
-        state->unk_08 = 0;
+        state->is_started = 0;
         if (g_hero.ground_moby == obj && g_hero.grounded_frames && dist < 0.5f) {
             u16 objectId;
             objectId = (u16)obj->uid;
@@ -445,19 +445,19 @@ void collectible_marker_update(Moby *obj) {
             if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
                 obj->state = 1;
-                obj->unk_BC = 1;
+                obj->command = 1;
                 if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((FastSin(state->unk_04) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(state->glow_phase) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;
         obj->glow_color = (shade << 16) | color | shade;
     } else {
-        if (!state->unk_08) {
+        if (!state->is_started) {
             snd_play_from_class_bank(0, 0, obj, 0x8A1);
-            state->unk_08 = 1;
+            state->is_started = 1;
         }
         obj->glow_color = 0x80208010;
     }
@@ -538,13 +538,13 @@ s32 cam_get_path_status(ObjectView *camera, u8 *other)
         result = 0;
     } else {
         if (cam_is_hero_in_trigger(camera) != 0) {
-            goto one;
+            result = 1;
+            return result;
         }
-        goto zero;
-    one:
+        result = 0;
+        return result;
         result = 1;
         return result;
-    zero:
         result = 0;
         return result;
     }

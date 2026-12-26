@@ -164,7 +164,7 @@ void moby_trigger_linked_groups(Moby *moby)
     if (vars->f284 != -1) {
         moby_set_byte_on_group(vars->f280, 1);
     }
-    moby->unk_BC = 1;
+    moby->command = 1;
 }
 
 /* func_L01_003BDBB0 */
@@ -266,8 +266,8 @@ void firefly_update_timers_and_color(Moby *moby)
     unsigned int target;
     int color;
 
-    if (moby->unk_BC != 0) {
-        moby->unk_BC = 0;
+    if (moby->command != 0) {
+        moby->command = 0;
         if (vars->timer238 < 200) {
             vars->timer238 = math_random_int_range(300, 360);
         }

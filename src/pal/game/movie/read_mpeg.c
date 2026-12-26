@@ -1,6 +1,5 @@
 #include "names.h"
-/* func_PAL_00351230, the PAL copy of func_0034F048: the same C, where rename func_002B9000 becomes func_PAL_002B9BB8; rename sceMpegDemuxPssRing becomes func_0012EB28. */
-/* func_PAL_00351230, RAC1's read_mpeg. In its own unit because it is in the boot and the 27 levels,
+/* func_0034F048, RAC1's read_mpeg_pal. In its own unit because it is in the boot and the 27 levels,
  * and func_0034F3D8 and func_0034F7A8 (defined in 0034CEA0.c) are only in the boot's catalogue. */
 #include "common.h"
 #include "structs/voice.h"
@@ -37,32 +36,32 @@ extern int snd_Pump(void);
 extern int mpeg_is_audio_buffer_full(void);
 extern int mpeg_vobuf_is_empty(char *);
 
-/* Plays the movie stream: reads data, feeds the decoder, and stops early if the player presses the skip buttons. Returns 1 if skipped (PAL). */
-int read_mpeg_pal(char *video_dec, char *read_buf, int *file_info) {
-    int pad_released = 0;
+/* Plays the movie stream: reads data, feeds the decoder, and stops early if the player presses the skip buttons. Returns 1 if skipped. */
+int read_mpeg_pal(char *vd, char *rb, int *file) {
+    int armed = 0;
     int aborted = 0;
     int started = 0;
-    int bytes_left = *file_info;
-    int bytes_to_read;
-    int count;
-    int bytes_read;
-    int bytes_avail;
+    int left = *file;
+    int toread;
+    int n;
+    int got;
+    int avail;
     int used;
     u8 *put;
     s32 get;
 
     FlushCache(0);
-    bytes_to_read = bytes_left;
+    toread = left;
     FlushCache(2);
     sceGsSyncV(0);
 
-    while (bytes_left >= 5 && videoDecGetState(video_dec) != 3) {
+    while (left >= 5 && videoDecGetState(vd) != 3) {
         int hit = 0;
 
         pad_poll_ports_pal();
-        if (g_pad_state.held == 0) pad_released = 1;
-        if (pad_released && (count = g_loader_state_word[0]) != 3) {
-            if (count == 2 && g_pad_state.held != 0 &&
+        if (g_pad_state.held == 0) armed = 1;
+        if (armed && (n = g_loader_state_word[0]) != 3) {
+            if (n == 2 && g_pad_state.held != 0 &&
                 g_pad_state.pressed == 0) {
                 hit = 1;
             } else if (((g_player_stats[2] & 0xffff0000) || g_loader_state_word[0] != 0 ||
@@ -78,21 +77,21 @@ int read_mpeg_pal(char *video_dec, char *read_buf, int *file_info) {
             aborted = 1;
             mpeg_dec_set_state_running(g_movie_player_state[0] + 0xD9048);
         }
-        count = readBufBeginPut((u8 *)read_buf, &put);
-        if (bytes_to_read > 0 && count > 0xFFFF) {
-            bytes_read = mpeg_read_disc_sectors(file_info, put, 0x10000, 0);
-            readBufEndPut(read_buf, bytes_read);
-            bytes_to_read -= bytes_read;
+        n = readBufBeginPut((u8 *)rb, &put);
+        if (toread > 0 && n > 0xFFFF) {
+            got = mpeg_read_disc_sectors(file, put, 0x10000, 0);
+            readBufEndPut(rb, got);
+            toread -= got;
         }
         proceedAudio();
         mpeg_start_decoder_dma();
-        bytes_avail = readBufBeginGet((u8 *)read_buf, &get);
-        if (bytes_avail > 0) {
-            int size = *(int *)(read_buf + 0x50008);
+        avail = readBufBeginGet((u8 *)rb, &get);
+        if (avail > 0) {
+            int size = *(int *)(rb + 0x50008);
 
-            used = sceMpegDemuxPssRing(video_dec, get, bytes_avail, read_buf, size);
-            readBufEndGet((u8 *)read_buf, used);
-            bytes_left -= used;
+            used = sceMpegDemuxPssRing(vd, get, avail, rb, size);
+            readBufEndGet((u8 *)rb, used);
+            left -= used;
         }
         proceedAudio();
         if (!started && voBufIsFull(g_movie_player_state[0] + 0xD9168) && mpeg_is_audio_buffer_full()) {
@@ -104,11 +103,11 @@ int read_mpeg_pal(char *video_dec, char *read_buf, int *file_info) {
 
     snd_SetMasterVolume(5, 0);
     snd_Pump();
-    while (!mpeg_dec_send_packet(video_dec)) {
+    while (!mpeg_dec_send_packet(vd)) {
         proceedAudio();
         mpeg_start_decoder_dma();
     }
-    while (!mpeg_is_decoder_drained(video_dec) && videoDecGetState(video_dec) != 3 && !mpeg_vobuf_is_empty(g_movie_player_state[0] + 0xD9168)) {
+    while (!mpeg_is_decoder_drained(vd) && videoDecGetState(vd) != 3 && !mpeg_vobuf_is_empty(g_movie_player_state[0] + 0xD9168)) {
         mpeg_start_decoder_dma();
     }
     mpeg_clear_flag();

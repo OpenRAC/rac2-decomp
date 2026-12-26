@@ -23,12 +23,12 @@ void linked_pair_watcher_update(Moby *obj) {
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (child->unk_04 > 0 && child->unk_08 > 0) {
-            table = g_moby_array_base + (child->unk_04 << 8);
+        if (child->first_moby > 0 && child->second_moby > 0) {
+            table = g_moby_array_base + (child->first_moby << 8);
             if (table == 0 || (value = *(unsigned char *)(table + 0x20)) == 0xFE || value == 0xFD) {
                 moby_set_state(obj, 2, -1);
             } else {
-                table = g_moby_array_base + (child->unk_08 << 8);
+                table = g_moby_array_base + (child->second_moby << 8);
                 if (table == 0 || (value = *(unsigned char *)(table + 0x20)) == 0xFE || value == 0xFD) moby_set_state(obj, 2, -1);
             }
         }

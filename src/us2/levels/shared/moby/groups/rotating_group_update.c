@@ -91,7 +91,7 @@ void rotating_group_update_us2(Moby *object)
         amount=moby_get_linked_float(g_moby_instance_table+(state->table_index<<8));
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
-            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(*(float *)((u8 *)object + 0x2C)/ *(float *)((u8 *)object->pclass + 0x24)));
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
             FastVecAdd(object->position,state->origin,point);
             if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
         }
@@ -147,7 +147,7 @@ void rotating_group_update_us2(Moby *object)
             state->counter=0;
             state->timer=180;
             state->flags=0;
-            *(int *)((u8 *)object + 0x98)=0;
+            object->collision=0;
             object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             count=moby_count_group_not_in_state(object->group,-1)-1;
             if (count!=0) {

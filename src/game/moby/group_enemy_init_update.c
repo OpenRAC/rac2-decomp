@@ -116,7 +116,7 @@ int group_enemy_init_update(Moby *self)
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done1; }
                 }
-                if ((short)*list++<0) goto done1;
+                if ((short)*list++<0) break;
             }
             done1:;
         }
@@ -135,7 +135,7 @@ int group_enemy_init_update(Moby *self)
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done2; }
                 }
-                if ((short)*list++<0) goto done2;
+                if ((short)*list++<0) break;
             }
             done2:;
         }

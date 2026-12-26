@@ -87,28 +87,22 @@ void mpeg_copy_picture_to_screen(struct Rac1Cpr8Input *input, struct Rac1Cpr8Out
     view = (struct Rac1Cpr8InputView *)input;
     dstAddr = output->unk0 & 0x0FFFFFFF;
     srcBase = input->unkD8 & 0x0FFFFFFF;
-    if (view->unk174 == 3) {
-        goto block_3;
+    if (view->unk174 != 3) {
+        chromaSize = view->unkE0;
+        chromaSizeUsed = chromaSize;
+        if (chromaSize != 0) {
+            goto block_8;
+        }
+    } else {
+        chromaSizeUsed = view->unkE0;
     }
-    chromaSize = view->unkE0;
-    chromaSizeUsed = chromaSize;
-    if (chromaSize != 0) {
-        goto block_8;
-    }
-    goto block_4;
-block_3:
-    chromaSizeUsed = view->unkE0;
-block_4:
     dstStep = output->unk10 * 0x180;
     qwCount = dstStep >> 4;
-    if (chromaSizeUsed == 0) {
-        goto block_6;
+    if (chromaSizeUsed != 0) {
+        srcStep = (chromaSizeUsed >> 4) * 0x180;
+    } else {
+        srcStep = dstStep;
     }
-    srcStep = (chromaSizeUsed >> 4) * 0x180;
-    goto block_7;
-block_6:
-    srcStep = dstStep;
-block_7:
     passCount = 1;
     goto block_9;
 block_8:
@@ -126,11 +120,9 @@ block_9:
             D9_MADR = dstAddr;
             D9_QWC = qwCount;
             D9_CHCR = 0x101;
-            if (intrState1 == 0) {
-                goto block_15;
+            if (intrState1 != 0) {
+                func_0011F628();
             }
-            func_0011F628();
-        block_15:
             while (D9_CHCR & 0x100) {
             }
             intrState2 = DIntr();
@@ -138,11 +130,9 @@ block_9:
             D8_MADR = srcAddr;
             D8_QWC = qwCount;
             D8_CHCR = 0x100;
-            if (intrState2 == 0) {
-                goto block_19;
+            if (intrState2 != 0) {
+                func_0011F628();
             }
-            func_0011F628();
-        block_19:
             while (D8_CHCR & 0x100) {
             }
             while (D8_QWC != 0) {

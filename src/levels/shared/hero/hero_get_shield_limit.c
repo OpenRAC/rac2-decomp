@@ -5,7 +5,8 @@ extern E g_slot_value_table[];
 /* Returns the limit of the active slot of kind 6, or 0. */
 int hero_get_shield_limit(void) {
     int slot = slot_find_active_in_chain(6);
-    if (slot < 0) goto z;
-    return g_slot_value_table[slot].limit;
-z:  return 0;
+    if (slot >= 0) {
+        return g_slot_value_table[slot].limit;
+    }
+return 0;
 }

@@ -55,30 +55,27 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         return 0;
     index = 0;
     node = g_target_moby_list[0];
-    while (node) {
+    for (; node; node = g_target_moby_list[++index]) {
         if (!((unsigned char *)node)[0x31])
-            goto next;
+            continue;
         special = moby_is_in_special_class_range(node);
         if (special && !allowSpecial)
-            goto next;
+            continue;
         info = (float *)moby_get_private_value_0(node);
-        if (!info)
-            goto next;
-        if (*info <= 0.0f && !special)
-            goto next;
+        if (!info || (*info <= 0.0f && !special)) continue;
         if (!(node && node->pclass && node->pclass->type == MOBY_TYPE_CREATURE) && !special)
-            goto next;
+            continue;
         if (exclude) {
             for (k = 0; exclude[k] && node != exclude[k]; k++)
                 ;
             if (exclude[k])
-                goto next;
+                continue;
         }
         if (types) {
             for (j = 0; types[j] != -1 && node->oclass != types[j]; j++)
                 ;
             if (types[j] != -1)
-                goto next;
+                continue;
         }
         *(VecQuad *)pos = *(VecQuad *)node->position;
         if (g_ground_check_inhibit || g_hero.magnet_mode) {
@@ -90,7 +87,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         FastVecSub(delta, pos, origin);
         dist = FastVecLength(delta);
         if (range < dist || dist < 0.1f)
-            goto next;
+            continue;
         zero = 0.0f;
         fraction = cubic_hermite_scalar(-2.0f, zero, 1.0f, zero, dist / range);
         horizontal = zero;
@@ -103,14 +100,14 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 if (zero < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
                 if (limit <= horizontal)
-                    goto next;
+                    continue;
                 temp = fast_arc_tan(vec_length_xy(delta), delta[2]);
                 elevation = FastDiffRots(temp, fast_arc_tan(vec_length_xy(direction), direction[2]));
                 limit = vertical;
                 if (zero < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
                 if (limit <= elevation)
-                    goto next;
+                    continue;
             } else {
                 gravity_get_up_direction(origin, axis, 1);
                 FastVecScale(projection, axis, FastVecDot(axis, delta));
@@ -120,19 +117,19 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 FastVecSub(other, direction, component);
                 dot = FastVecDot(other, side);
                 if (dot < zero)
-                    goto next;
+                    continue;
                 lenSide = FastVecLength(side);
                 if (lenSide == zero)
-                    goto next;
+                    continue;
                 lenOther = FastVecLength(other);
                 if (lenOther == zero)
-                    goto next;
+                    continue;
                 horizontal = 1.57079637f - FastArcSin(dot / (lenSide * lenOther));
                 limit = angle;
                 if (zero < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
                 if (limit <= horizontal)
-                    goto next;
+                    continue;
                 FastVecScale(combined, side, lenOther / lenSide);
                 FastVecAdd(combined, combined, component);
                 lenCombined = FastVecLength(combined);
@@ -142,7 +139,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 if (zero < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
                 if (limit <= elevation)
-                    goto next;
+                    continue;
             }
         }
         score = horizontal * 3.0f + elevation * 0.2f * dist + dist * 0.1f;
@@ -156,16 +153,13 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             if (g_current_map_index == 11) {
                 Moby *target = g_collision_hit.target;
                 if (!target)
-                    goto next;
+                    continue;
                 if (target->oclass == MOBY_CLASS_TURRET)
                     goto found;
             }
             {
                 Moby *target = g_collision_hit.target;
-                if (!target)
-                    goto next;
-                if (!game_is_id_in_list(target->oclass))
-                    goto next;
+                if (!target || !game_is_id_in_list(target->oclass)) continue;
             }
         found:
             bestScore = score;
@@ -173,8 +167,6 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         }
         if (out && *count < capacity)
             out[(*count)++] = node;
-    next:
-        node = g_target_moby_list[++index];
     }
     if (out) {
         if (best) {

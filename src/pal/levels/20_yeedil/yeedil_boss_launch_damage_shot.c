@@ -27,5 +27,5 @@ char *yeedil_boss_launch_damage_shot_pal(Moby *moby) {
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, (float *)&aim_angle);
     vec_scale_to_length((char *)&velocity, (char *)&velocity, g_yeedil_shot_speed * 0.020000001f);
     return homing_l20_shot_spawn_pal(moby, (char *)&position, (char *)&velocity, state->aim.position, (g_yeedil_shot_homing_param * 5 + 2) / 6,
-                                 (float)state->info.unk_15[0], (s32)state->unk_210);
+                                 (float)state->info.attack_damage[0], (s32)state->wall_path);
 }

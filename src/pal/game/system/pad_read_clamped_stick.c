@@ -1,45 +1,53 @@
-#include "names.h"
-/* func_PAL_00331948, the PAL copy of func_0032FDD0: the same C, where the first
- * read is negated only while the byte at D_PAL_001A7ACC is clear. */
+#include "include_asm.h"
 #include "common.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void vec_clear_128(f32 *v);
-extern f32 FastVecLength(f32 *v);
-extern f32 g_stick_length;
-extern u8 g_pal_enable_flag;
+/* func_US2_00330BE8, the USA v2.00 copy of func_0032FDD0: the same C, where the
+   first axis is negated only while the byte g_pal_enable_flag is clear, as in
+   func_US2_00327AB0. */
 
-/* Reads the left stick into the vehicle state, clamped to -1..1, and stores its length. */
-void pad_read_clamped_stick_pal(Moby *object) {
-    Hero *hero;
-    Hero *hero2;
-    TimedGroundActorVars *vars;
-    f32 vec[2];
+extern unsigned char g_pal_enable_flag MACRO_ADDR;
+extern void vec_clear_128(float *stick);
+extern float FastVecLength(float *stick);
+extern float g_stick_length MACRO_ADDR;
 
-    vars = object->pvars;
+/* Reads the pad stick, negates and clamps it to the unit range and stores its length (v2.00 copy). */
+void pad_read_clamped_stick_pal(Moby *moby)
+{
+    float stick[2];
+    TimedGroundActorVars *vars = moby->pvars;
+    float stick_x, stick_y, clamped_y;
+
     if (g_pal_enable_flag != 0) {
-        hero = &g_hero;
-        (vars->stick_x) = (*(f32 *)((char *)hero + (0x1FB0)));
+        Hero *hero = &g_hero;
+        vars->stick_x = hero->stick_x;
     } else {
-        hero = &g_hero;
-        (vars->stick_x) = -(*(f32 *)((char *)hero + (0x1FB0)));
+        Hero *hero = &g_hero;
+        vars->stick_x = -hero->stick_x;
     }
-    hero2 = &g_hero;
-    (vars->stick_y) = -(*(f32 *)((char *)hero2 + (0x1FB4)));
-    if ((vars->stick_x) > 1.0f) {
-        (vars->stick_x) = 1.0f;
-    } else if ((vars->stick_x) < -1.0f) {
-        (vars->stick_x) = -1.0f;
+    {
+        Hero *hero = &g_hero;
+        stick_x = vars->stick_x;
+        stick_y = -hero->stick_y;
     }
-    if ((vars->stick_y) > 1.0f) {
-        (vars->stick_y) = 1.0f;
-    } else if ((vars->stick_y) < -1.0f) {
-        (vars->stick_y) = -1.0f;
+    vars->stick_y = stick_y;
+
+    if (stick_x > 1.0f) {
+        vars->stick_x = 1.0f;
+    } else if (stick_x < -1.0f) {
+        vars->stick_x = -1.0f;
     }
-    vec_clear_128(vec);
-    vec[0] = (vars->stick_y);
-    vec[1] = (vars->stick_x);
-    g_stick_length = FastVecLength(vec);
+
+    clamped_y = vars->stick_y;
+    if (clamped_y > 1.0f) {
+        vars->stick_y = 1.0f;
+    } else if (clamped_y < -1.0f) {
+        vars->stick_y = -1.0f;
+    }
+    vec_clear_128(stick);
+    stick[0] = vars->stick_y;
+    stick[1] = vars->stick_x;
+    g_stick_length = FastVecLength(stick);
 }

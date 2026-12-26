@@ -38,9 +38,9 @@ void hero_fire_effect_from_facing_us2(char *position, char *owner) {
     }
     hero = &g_hero;
     target = 0;
-    if (hero->unk_BF8 != 0) {
-        vec_compute_object_to_target(hero->unk_BF8, position, velocity, 0, angle);
-        target = hero->unk_BF8;
+    if (hero->aim_target != 0) {
+        vec_compute_object_to_target(hero->aim_target, position, velocity, 0, angle);
+        target = hero->aim_target;
     }
     effect_spawn_owned_moby_us2(position, velocity, owner, target, 5);
 }

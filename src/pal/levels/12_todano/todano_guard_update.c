@@ -225,7 +225,7 @@ void todano_guard_update_pal(Moby *moby)
             list[helper_count++] = vars->f2F0[0];
         if (vars->f2F0[1] != 0)
             list[helper_count++] = vars->f2F0[1];
-        moby_fuse_linked_objects(moby, moby->position, (char *)moby + 0xF0, list, helper_count);
+        moby_fuse_linked_objects(moby, moby->position, moby->rot, list, helper_count);
     }
 
     if (vars->f4A0 != 0) {

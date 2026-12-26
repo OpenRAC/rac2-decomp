@@ -52,7 +52,7 @@ void turret_enemy_update_b_pal(Moby *object)
         turn_rate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         if (math_random_int_below(2) != 0)
             turn_rate = -turn_rate;
-        state->unk_2C8 = turn_rate;
+        state->turn_direction = turn_rate;
         if (math_random_int_below(2) == 1)
             object->flags |= MOBY_MIRRORED;
         state->info.look_range = FloatToInt(15.0f);
@@ -80,13 +80,13 @@ void turret_enemy_update_b_pal(Moby *object)
     } else {
         object->flags &= ~MOBY_HAS_SHADOW;
     }
-    aim = &state->unk_290;
-    moby_transform_joint_to_world(object, 1, (char *)state + 0x270);
-    moby_transform_joint_to_world(object, 2, (char *)state + 0x280);
+    aim = &state->glow_size;
+    moby_transform_joint_to_world(object, 1, state->joint1_pos);
+    moby_transform_joint_to_world(object, 2, state->joint2_pos);
     moby_transform_joint_point(object, 3, matrix);
     vec_clear_128(aim);
     state->unk_298 = 0;
-    state->unk_290 = 0.25f;
+    state->glow_size = 0.25f;
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (object->state >= 3) {
@@ -105,9 +105,9 @@ void turret_enemy_update_b_pal(Moby *object)
         }
         if (state->active != 0) {
             char *pos;
-            matrix_from_basis_rows(state->unk_230, object->rot_rows);
+            matrix_from_basis_rows(state->rot_rows, object->rot_rows);
             pos = object->position;
-            gravity_get_up_direction(pos, (char *)state + 0x260, 0);
+            gravity_get_up_direction(pos, state->up, 0);
             if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
                 *(s32 *)&state->info.health = 0;
                 moby_set_state(object, 0xC, 4);
@@ -115,7 +115,7 @@ void turret_enemy_update_b_pal(Moby *object)
         }
         if (object->state >= 2 && state->info.morph == 2)
             flamethrower_robot_deactivate_pal(object);
-        state->unk_2D0 = weapon_select_aim_target(object, state->unk_2CC, 0, 0, 100.0f, 100.0f);
-        *(s32 *)&state->unk_2C4 = (s32)state->aim.moby;
+        state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, 100.0f, 100.0f);
+        *(s32 *)&state->target = (s32)state->aim.moby;
     }
 }

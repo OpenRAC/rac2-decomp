@@ -9,9 +9,10 @@
  */
 typedef struct SwingshotNodeVars {
     /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x8];
-    /* 0x3C */ s32 unk_3C;
+    /* 0x30 */ s32 needed_mission;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ f32 turn_velocity;
+    /* 0x3C */ s32 linked_moby;
 } SwingshotNodeVars;
 
 typedef char SwingshotNodeVarsSizeCheck[(sizeof(SwingshotNodeVars) == 0x40) ? 1 : -1];

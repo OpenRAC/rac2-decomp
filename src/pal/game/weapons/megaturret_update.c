@@ -166,7 +166,7 @@ void megaturret_update_pal(Moby *self)
                     ((float *)row)[2] = relative.z;
                 }
             }
-            self->collision = *(int *)(((char *)self->pclass) + 0x10);
+            self->collision = self->pclass->collision;
         } else {
             FastVecScale(child, child, 1.1f);
         }
@@ -187,11 +187,10 @@ void megaturret_update_pal(Moby *self)
         Moby *attached = child->attachment;
 
         if (attached) {
-            if (attached->state == 254)
-                goto detached;
-            if (attached->state != 253)
-                break;
-        detached:
+            if (attached->state != 254) {
+                if (attached->state != 253)
+                    break;
+            }
             self->collision = 0;
             child->flight_effect = part_alloc_effect_slot(self, 0, 1.0f, 1.0f, 1.0f);
             self->state = 1;

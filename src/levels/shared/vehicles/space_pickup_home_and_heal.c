@@ -37,11 +37,9 @@ void space_pickup_home_and_heal(Moby *object)
         scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->unk_40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->velocity,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
-            goto check_scale;
-        }
-        if (scale < 60.0f) {
+        } else if (scale < 60.0f) {
             float *p = object->pclass;
             float v = p[9] * 0.02222222276031971f * scale;
 
@@ -52,10 +50,9 @@ void space_pickup_home_and_heal(Moby *object)
                 if (v < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->unk_40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->velocity,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
-    check_scale:
         if (scale < 0.5f) {
             int slot = func_L05_0037AAC8(6);
             int add = g_slot_value_table[slot].limit;

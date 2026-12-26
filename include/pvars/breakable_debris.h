@@ -11,7 +11,7 @@ typedef struct BreakableDebrisVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
     /* 0x50 */ f32 distance;
-    /* 0x54 */ f32 unk_54;
+    /* 0x54 */ f32 frames;
     /* 0x58 */ u8 pad_58[0x8];
 } BreakableDebrisVars;
 

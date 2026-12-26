@@ -49,11 +49,11 @@ void chain_creature_draw_ribbon(Moby *obj) {
     unsigned char *flags;
     unsigned int color;
     if (obj->state<2) return;
-    next=1; prev=0; flags=(unsigned char *)((char *)vars+0x380);
+    next=1; prev=0; flags=(unsigned char *)(vars->joints_on);
     while(next<13) { int j=next-1; if(!flags[j]) break; next++; }
     while (next<12) {
-        qcopy(end,((char *)vars->unk_100)+next*16);
-        qcopy(start,((char *)vars->unk_100)+prev*16);
+        qcopy(end,((char *)vars->points)+next*16);
+        qcopy(start,((char *)vars->points)+prev*16);
         following=next+1;
         FastVecSub(inset,start,end);
         vec_scale_to_length(inset,inset,g_chain_creature_ribbon_inset);
@@ -69,7 +69,7 @@ void chain_creature_draw_ribbon(Moby *obj) {
         color=(g_chain_creature_ribbon_color & 0xFFFFFF) | ((int)(math_random_float_range(g_chain_creature_ribbon_alpha_min,g_chain_creature_ribbon_alpha_max[0])*(int)(g_chain_creature_ribbon_color>>24))<<24);
         quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=color;
         uv0=quad.uv[0]; uv1=&quad.uv[0][1];
-        for(i=0;i<4;i++) { uv0[i*2]=g_chain_creature_ribbon_uv_u[i*2]+*(f32 *)((u8 *)vars + 0x35C); uv1[i*2]=g_chain_creature_ribbon_uv_v[i*2]; }
+        for(i=0;i<4;i++) { uv0[i*2]=g_chain_creature_ribbon_uv_u[i*2]+vars->texture_shift; uv1[i*2]=g_chain_creature_ribbon_uv_v[i*2]; }
         FastVecSub(&corner,end,a); quad.pos[0]=corner;
         FastVecAdd(&corner,end,a); quad.pos[1]=corner;
         FastVecSub(&corner,start,b); quad.pos[2]=corner;
@@ -87,7 +87,7 @@ void chain_creature_draw_ribbon(Moby *obj) {
         prev=next; next=following;
         while(next<13) { int j=next-1; if(!flags[j]) break; next++; }
     }
-    *(f32 *)((u8 *)vars + 0x35C)+=g_chain_creature_ribbon_scroll_speed;
-    if (*(f32 *)((u8 *)vars + 0x35C)>1) *(f32 *)((u8 *)vars + 0x35C)-=2;
-    if (*(f32 *)((u8 *)vars + 0x35C)<-1) *(f32 *)((u8 *)vars + 0x35C)+=2;
+    vars->texture_shift+=g_chain_creature_ribbon_scroll_speed;
+    if (vars->texture_shift>1) vars->texture_shift-=2;
+    if (vars->texture_shift<-1) vars->texture_shift+=2;
 }

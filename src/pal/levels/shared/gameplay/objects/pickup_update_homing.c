@@ -36,9 +36,7 @@ void pickup_update_homing_pal(Moby *object)
         if (g_current_map_index == 0x14) {
             vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
-            goto check_scale;
-        }
-        if (scale < 6e+01f) {
+        } else if (scale < 6e+01f) {
             float *p = object->pclass;
             float v = p[9] * 0.02222222276031971f * scale;
 
@@ -52,7 +50,6 @@ void pickup_update_homing_pal(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
-    check_scale:
         if (scale < 0.5f) {
             int slot = table_find_last_used_entry(6);
             int add = g_slot_value_table[slot].limit;

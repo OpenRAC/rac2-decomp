@@ -62,7 +62,7 @@ void requirement_trigger_update(Moby *moby)
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (trigger->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->unk_BC == 0)
+        if (trigger->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
             break;
         trigger->on = 1;
         moby_set_state(moby, 2, -1);
@@ -171,7 +171,7 @@ void requirement_trigger_update(Moby *moby)
                 char *linked_pos = g_path_waypoint_table + (trigger->link << 7);
                 level_capture_checkpoint_state(linked_pos + 0x30, linked_pos + 0x70);
             } else
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
         }
         if (trigger->tail.low != -1)
             data_set_small_value_and_refresh(trigger->tail.low, 1);

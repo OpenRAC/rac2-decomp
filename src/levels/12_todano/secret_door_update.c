@@ -27,34 +27,34 @@ void secret_door_update(Moby *self)
 
     switch (state) {
     case 0:
-        qcopy(vars->unk_10, self->position);
+        qcopy(vars->closed_position, self->position);
         moby_set_state(self, 1, -1);
         self->update_dist = 0x7F;
         break;
     case 1:
-        if (vec_distance_xy(self->position, g_moby_list_start + (vars->unk_00 << 8) + 0x10) < 5.0f) {
-            vars->unk_2C = state;
-            vars->unk_20 = 0x3C;
-        } else if ((IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && vars->unk_2C != 0) ||
-                   (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->unk_2C != 0)) {
-            vars->unk_20 = 0x3C;
+        if (vec_distance_xy(self->position, g_moby_list_start + (vars->linked_moby << 8) + 0x10) < 5.0f) {
+            vars->closes_behind = state;
+            vars->open_delay = 0x3C;
+        } else if ((IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && vars->closes_behind != 0) ||
+                   (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->closes_behind != 0)) {
+            vars->open_delay = 0x3C;
         }
-        if (fast_dec_word_timer(&vars->unk_20))
-            math_step_value_toward_target(&vars->unk_24, &vars->unk_28, 0.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
+        if (fast_dec_word_timer(&vars->open_delay))
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
         else
-            math_step_value_toward_target(&vars->unk_24, &vars->unk_28, 1.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
-        if (vars->unk_28 != 0.0f) {
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
+        if (vars->open_speed != 0.0f) {
             *(VecQuad *)vec = 0;
             vec[0] = 1.0f;
             vec[2] = 3.0f;
             matrix_mul_vec3(vec, vec, self->rot_rows);
-            FastVecScale(vars->unk_24, vec, vec);
-            FastVecAdd(self->position, vars->unk_10, vec);
-            if (vars->unk_30 % 120 == 0)
+            FastVecScale(vars->open_amount, vec, vec);
+            FastVecAdd(self->position, vars->closed_position, vec);
+            if (vars->frames % 120 == 0)
                 PlayMobySound(0, 0, (s32)self);
-            vars->unk_30++;
+            vars->frames++;
         } else {
-            vars->unk_30 = 0;
+            vars->frames = 0;
         }
         break;
     }

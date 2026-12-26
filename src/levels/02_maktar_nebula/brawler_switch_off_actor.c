@@ -88,17 +88,17 @@ void brawler_switch_off_actor(Moby *arg0) {
     arg0->in_view = 0;
     arg0->collision = 0;
     ((Entity *)arg0)->flags = (((Entity *)arg0)->flags & 0xEFFF) | 3;
-    ((Entity *)(g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100))->flags |= 1;
-    *(unsigned char *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100) + 0x31) = 0;
-    *(int *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100) + 0x98) = 0;
-    if ((char *)((BrawlerLegsVars *)arg0->pvars)->unk_260 != 0)
-        DeleteMoby((char *)((BrawlerLegsVars *)arg0->pvars)->unk_260);
-    if (state->unk_171 != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100), (char *)state + 0x170);
-    if (state->unk_1B1 != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100), (char *)state + 0x1B0);
-    if (state->unk_1F1 != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->unk_244 * 0x100), (char *)state + 0x1F0);
+    ((Entity *)(g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100))->flags |= 1;
+    *(unsigned char *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x31) = 0;
+    *(int *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x98) = 0;
+    if ((char *)((BrawlerLegsVars *)arg0->pvars)->top != 0)
+        DeleteMoby((char *)((BrawlerLegsVars *)arg0->pvars)->top);
+    if (state->part_170.attached != 0)
+        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_170);
+    if (state->part_1B0.attached != 0)
+        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_1B0);
+    if (state->part_1F0.attached != 0)
+        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_1F0);
 }
 
 /* Stores the entity this actor is watching. */
@@ -112,21 +112,21 @@ void brawler_set_watched_entity(Moby *actor, int watched) {
 void brawler_advance_damage_stage(Moby *actor) {
     BrawlerLegsVars *state = actor->pvars;
 
-    if (state->unk_280 != 0)
+    if (state->is_hurt != 0)
         return;
-    (state->unk_282)++;
+    (state->phase)++;
     while (state->info.health <
-           (float)state->info.max_health * (3.0f - (float)state->unk_282) * 0.33333334f)
-        (state->unk_282)++;
-    state->unk_280 = 1;
+           (float)state->info.max_health * (3.0f - (float)state->phase) * 0.33333334f)
+        (state->phase)++;
+    state->is_hurt = 1;
 }
 
 /* Clears the flag that stops the damage stage from advancing again. */
 void brawler_clear_damage_stage_latch(Moby *actor) {
     BrawlerLegsVars *state = actor->pvars;
 
-    if (state->unk_280 != 0)
-        state->unk_280 = 0;
+    if (state->is_hurt != 0)
+        state->is_hurt = 0;
 }
 
 extern void moby_set_state();
@@ -150,7 +150,7 @@ int brawler_is_health_below_stage(Moby *actor) {
         goto done;
     if (state->info.health <
         (float)state->info.max_health *
-            (3.0f - (float)state->unk_282) * 0.33333334f)
+            (3.0f - (float)state->phase) * 0.33333334f)
         result = 1;
 done:
     return result;
@@ -305,7 +305,7 @@ prize_bolts:
     part_spawn_bolt_pickups(actor, 0xF, 0x41, 3, -1, 4, 0.0f);
     goto done;
 prize_state_five:
-    state->unk_A4 = 1;
+    state->has_started = 1;
     g_hovering_object_count--;
     moby_set_state(actor, 5, -1);
     goto done;
@@ -475,7 +475,7 @@ void path_update_hero_heading(Moby *actor) {
     hero_vars = *(char **)(hero + 0x70);
     cam_vars = hero_vars + 0x1C0;
     dir = (float *)(hero_vars + 0x160);
-    path = g_route_polygons[state->unk_000];
+    path = g_route_polygons[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;
@@ -519,7 +519,7 @@ extern int vec_find_nearest_point_index(void *, char *);
    point is then copied to a local vector that goes to func_L02_00348420 with the entry. */
 int path_is_hero_near_point(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
-    char *entry = g_route_polygons[state->unk_000];
+    char *entry = g_route_polygons[state->path];
     VecQuad buf;
     int i;
 
@@ -667,7 +667,7 @@ void actor_update_hit_timer(Moby *actor) {
 
     if (actor->state_time < 0xFFFF)
         (actor->state_time)++;
-    value_set_and_smooth(actor, (char *)state + 0x220, 2.5f, 7, 1);
+    value_set_and_smooth(actor, &state->joint7_turn, 2.5f, 7, 1);
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
@@ -687,21 +687,21 @@ void actor_update_loop_effect(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
     if (actor->state < 4) {
-        *(s32 *)&state->unk_4B0 = 0;
+        *(s32 *)&state->aim_moby = 0;
         goto done;
     }
 
     if (state->unk_4EA == 1) {
         state->unk_4E8 =
-            weapon_select_aim_target(actor, state->unk_4E4, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&state->unk_4B0 = (s32)state->aim.moby;
+            weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
+        *(s32 *)&state->aim_moby = (s32)state->aim.moby;
     } else {
         if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == 0)
             goto done;
         state->unk_4EA = 1;
         state->unk_4E8 =
-            weapon_select_aim_target(actor, state->unk_4E4, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&state->unk_4B0 = (s32)state->aim.moby;
+            weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
+        *(s32 *)&state->aim_moby = (s32)state->aim.moby;
     }
     return;
 
@@ -779,7 +779,7 @@ void actor_tear_down(Moby *actor) {
     if (state->unk_4EA == 1)
         func_3FC1B0((int)actor->parent, 0xB22);
     state->unk_4EA = 0;
-    *(s32 *)&state->unk_4B0 = 0;
+    *(s32 *)&state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
     if (actor->in_view != 0) {
@@ -790,7 +790,7 @@ void actor_tear_down(Moby *actor) {
         func_32B068(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {
-        char **slot = (char **)((char *)state + 0x4C0);
+        char **slot = (char **)(&state->target_4C0);
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
@@ -817,7 +817,7 @@ void actor_tear_down(Moby *actor) {
 void actor_save_state_and_switch(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
-    state->unk_4EC = actor->state;
+    state->next_state = actor->state;
     state->sub_state = actor->behavior;
     moby_set_state(actor, 6, 4);
 }
@@ -832,7 +832,7 @@ extern u8 g_actor_match_key;
    index of every 0x20-byte record of the table whose byte at +0x1A equals the current key. */
 void actor_collect_matching_indices(Moby *actor) {
     CameraPointActorVars *state = actor->pvars;
-    s16 *tbl = (s16 *)((char *)state + 0x40);
+    s16 *tbl = (s16 *)(state->ids);
     u8 key = g_actor_match_key;
     char *end = g_actor_entry_table_end;
     int i = 0;
@@ -840,10 +840,10 @@ void actor_collect_matching_indices(Moby *actor) {
 
     for (p = g_actor_entry_table; p < end; p += 0x20, i++) {
         if (*(u8 *)(p + 0x1A) == key) {
-            s16 *q = tbl + state->unk_080;
+            s16 *q = tbl + state->frames;
 
             *q = i;
-            if (++state->unk_080 >= 0x20)
+            if (++state->frames >= 0x20)
                 break;
         }
     }

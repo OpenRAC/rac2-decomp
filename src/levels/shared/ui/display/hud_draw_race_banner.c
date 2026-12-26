@@ -45,7 +45,7 @@ void hud_draw_race_banner(Moby *controller)
     int sprite,banner_sprite;
     float angle, sine, sign, left_x, inner_x;
     int one, top, off;
-    if (controller->unk_BC==3 || controller->unk_BC==4 || controller->unk_BC==1 || controller->unk_BC==2) frame=150-*(int *)(vars+0x394);
+    if (controller->command==3 || controller->command==4 || controller->command==1 || controller->command==2) frame=150-*(int *)(vars+0x394);
     else frame=g_race_time_ticks+150;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {

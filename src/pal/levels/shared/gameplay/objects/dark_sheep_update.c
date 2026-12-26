@@ -52,7 +52,7 @@ void dark_sheep_update_pal(Moby *object)
         qcopy(object->rot,offset);
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby_pal(object);
-    (state->unk_78)++;
+    (state->frames)++;
     angle=fast_arc_tan(object->position[0]-g_hero.pos[0],object->position[1]-g_hero.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
@@ -80,16 +80,16 @@ void dark_sheep_update_pal(Moby *object)
             anim_start_blended_pal(object,5,0,1);
             object->anim_speed=1.7f;
         }
-        if (fast_dec_word_timer(&state->unk_70)) {
+        if (fast_dec_word_timer(&state->idle_delay)) {
             if (g_hero_effect_inhibit) return;
             if (!g_ground_check_inhibit) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
-                    state->unk_70=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
+                    state->idle_delay=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
                     anim_start_blended_pal(object,2,0,8);
                 } else {
                     moby_set_state(object,6,-1);
-                    state->unk_70=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;
+                    state->idle_delay=((s32)(math_random_int_range(180,360)) * 5 + 2) / 6;
                     anim_start_blended_pal(object,3,0,8);
                 }
             }
@@ -98,16 +98,16 @@ void dark_sheep_update_pal(Moby *object)
     case 8:
         target=(char *)state->target;
         choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-        MobySpringTurn(choice,object,(char *)state+0x58,0.00031415932f,0.00062831864f,0.020943955f);
+        MobySpringTurn(choice,object,&state->turn_velocity,0.00031415932f,0.00062831864f,0.020943955f);
         vec_scale_to_length(offset,object->rot_rows,0.050000004f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,0.52359885f,0)) moby_explode_and_hurt_nearby_pal(object);
         break;
     case 6:
         if (object->anim_flags&2) anim_start_blended_pal(object,3,0,8);
-        if (fast_dec_word_timer(&state->unk_70)) {
+        if (fast_dec_word_timer(&state->idle_delay)) {
             moby_set_state(object,1,-1);
-            state->unk_70=((s32)(math_random_int_range(120,600)) * 5 + 2) / 6;
+            state->idle_delay=((s32)(math_random_int_range(120,600)) * 5 + 2) / 6;
             anim_start_blended_pal(object,math_random_int_below(2),0,8);
         }
         break;
@@ -117,15 +117,15 @@ void dark_sheep_update_pal(Moby *object)
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,5,0,1);
         }
-        if (fast_dec_word_timer(&state->unk_70)) {
+        if (fast_dec_word_timer(&state->idle_delay)) {
             moby_set_state(object,1,-1);
-            state->unk_70=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
+            state->idle_delay=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
         }
-        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f),object,(char *)state+0x58,0.00020943955f,0.00062831864f,0.015707966f);
+        MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*0.01745329424738884f),object,&state->turn_velocity,0.00020943955f,0.00062831864f,0.015707966f);
         vec_scale_to_length(offset,object->rot_rows,0.0050000004f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,0.52359885f,0)) {
-            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f),object,(char *)state+0x58,6.9813184e-05f,0.00062831864f,0.015707966f);
+            MobySpringTurn(FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*0.01745329424738884f),object,&state->turn_velocity,6.9813184e-05f,0.00062831864f,0.015707966f);
         }
         break;
     case 2:
@@ -135,14 +135,14 @@ void dark_sheep_update_pal(Moby *object)
         target=(char *)state->target;
         if (target) {
             choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-            MobySpringTurn(choice,object,(char *)state+0x58,0.00031415932f,0.00062831864f,0.020943955f);
+            MobySpringTurn(choice,object,&state->turn_velocity,0.00031415932f,0.00062831864f,0.020943955f);
             vec_scale_to_length(offset,object->rot_rows,0.050000004f);
             FastVecAdd(end,position,offset);
         }
         if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,0.52359885f,0)) {
             moby_explode_and_hurt_nearby_pal(object);
         } else if (FastDiffRots(angle,object->rot[2])>0.52359885f) {
-            MobySpringTurn(angle,object,(char *)state+0x58,0.0005585055f,0.00062831864f,0.015707966f);
+            MobySpringTurn(angle,object,&state->turn_velocity,0.0005585055f,0.00062831864f,0.015707966f);
         }
         break;
     case 4:

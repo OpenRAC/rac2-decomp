@@ -38,28 +38,28 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
         float pitch;
         float angle;
 
-        moby_transform_joint_point((char *)moby, 1, vars->unk_340);
+        moby_transform_joint_point((char *)moby, 1, vars->axis_x);
         done = 1;
         target_point = ((unsigned char *)vars->point);
-        FastVecSub(vec, (float *)target_point, vars->unk_370);
+        FastVecSub(vec, (float *)target_point, vars->aim_target);
         yaw = fast_arc_tan(vec[0], vec[1]);
         pitch = -fast_arc_tan(vec_length_xy(vec), vec[2]);
         angle = fast_subtract_rotations(yaw, moby->rot[2]);
-        vars->angle_278 = angle;
+        vars->joint0_turn.goal[2] = angle;
         vars->angle_3DC = angle;
         angle = fast_subtract_rotations(pitch, moby->rot[1]);
-        vars->angle_274 = angle;
+        vars->joint0_turn.goal[1] = angle;
         vars->angle_3E0 = angle;
-        qcopy(vars->unk_330, target_point);
-        hit_point = vars->unk_330;
+        qcopy(vars->last_target, target_point);
+        hit_point = vars->last_target;
         if (register_overlay != 0) {
             qcopy(vec + 4, hit_point);
-            vec[7] = vars->unk_434 * 1.4f;
+            vec[7] = vars->hit_radius * 1.4f;
             if (fast_bsphere_check(vec + 4, (float)moby->draw_dist) != -1) {
                 gfx_add_draw_callback_third(target_marker_draw, moby);
             }
         }
-        count = coll_process_hit(hit_point, 0, 0, 0, vars->unk_434 * 0.9f);
+        count = coll_process_hit(hit_point, 0, 0, 0, vars->hit_radius * 0.9f);
         if (count > 0) {
             for (i = 0; i < count; i++) {
                 if (g_impact_l09_moby_table[i] != 0) {
@@ -68,13 +68,13 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
                         *(short *)(g_impact_l09_moby_table[i] + 0xAA) == MOBY_CLASS_DARK_SHEEP) {
                         hit = g_impact_l09_moby_table[i];
                         vars->target = hit;
-                        vars->unk_44C = *(short *)(hit + 0xAA);
+                        vars->target_class = *(short *)(hit + 0xAA);
                     }
                 }
             }
         }
         if (register_overlay != 0) {
-            vars->unk_42C |= 2;
+            vars->drone_flags |= 2;
         }
     }
     return done;

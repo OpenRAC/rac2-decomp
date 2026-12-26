@@ -53,7 +53,7 @@ void drone_setup_and_hits_pal(Moby *object) {
     if (object->state >= 3 &&
         state->info.morph == 2)
         drone_kill_with_effects_pal(object);
-    state->unk_2D8 = weapon_select_aim_target(object, state->unk_2E8,
+    state->sees_target = weapon_select_aim_target(object, state->aim_target,
                                          0, 0, 255.0f, 255.0f);
     if (object->in_view != 0) {
         if (fast_vec_dist(object->position, g_camera_l11_position) < 48.0f) {

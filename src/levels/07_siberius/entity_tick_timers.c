@@ -36,8 +36,8 @@ void entity_tick_timers(Moby *moby)
     SiberiusGroupEntityVars *vars = moby->pvars;
     unsigned short counter;
 
-    FastDecTimer((char *)vars + 0x240);
-    FastDecTimer((char *)vars + 0x242);
+    FastDecTimer(&vars->timer_240);
+    FastDecTimer(&vars->timer_242);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
@@ -114,7 +114,7 @@ void entity_follow_platform(Moby *moby)
 
     moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, moby->position, moby->rot, moby->position, moby->rot);
     if (moby->state == 9)
-        moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, vars->unk_230, scratch, vars->unk_230, scratch);
+        moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
 }
 
 /* func_L07_003E61B8 is in the sibling file L07_00389EB8-g8.c: its body
@@ -184,15 +184,15 @@ void RideMobyBelow(Moby *moby)
                 state->platform = g_collision_l07_result.object;
                 FastVecSub(localOffset, pos, ((char *)state->platform) + 0x10);
                 vec_transform_by_object_or_given(state->platform, localOffset, localOffset, 0);
-                state->unk_33C = localOffset[2] - 1.0f;
+                state->floor_height = localOffset[2] - 1.0f;
                 moby_get_attachment_rotation_angles(moby, state->platform, pos, moby->rot,
-                             state->unk_310, state->unk_320);
+                             state->platform_position, state->platform_rotation);
             }
             state->move.flags |= 0x100;
         }
     } else {
         if (moby->state == 9 || moby->state == 11) {
-            coll_apply_push_to_object(moby, platform, state->unk_310, state->unk_320, moby->position, moby->rot);
+            coll_apply_push_to_object(moby, platform, state->platform_position, state->platform_rotation, moby->position, moby->rot);
         } else {
             moby_transform_point_and_rotation_by_parent(moby, (int)platform, moby->position, moby->rot, moby->position, moby->rot);
         }
@@ -204,7 +204,7 @@ void RideMobyBelow(Moby *moby)
         if (moby->behavior == 3) {
             FastVecSub(rayStart, moby->position, ((char *)state->platform) + 0x10);
             vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
-            rayStart[2] = state->unk_33C;
+            rayStart[2] = state->floor_height;
             matrix_mul_vec3((VecQuad *)rayStart, (VecQuad *)rayStart, ((char *)state->platform) + 0xC0);
             state->reaction.min_height = rayStart[2] + *(float *)(((char *)state->platform) + 0x18);
         }
@@ -244,7 +244,7 @@ void entity_spawn_death_effects(Moby *moby)
     vars = moby->pvars;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
-    group_destroy_attached_parts(moby, &vars->unk_330);
+    group_destroy_attached_parts(moby, &vars->first_blade);
     SetDeathBits(moby, 0, 3);
     burst_pos[0] = 0;
     ((float *)burst_pos)[2] = 0.75f;
@@ -292,14 +292,14 @@ void entity_tick_timers_ride_platform(Moby *moby)
     SiberiusShooterEntityVars *vars = moby->pvars;
     unsigned short counter;
 
-    fast_dec_word_timer(&vars->unk_2D4);
-    fast_dec_word_timer((char *)vars + 0x2D8);
+    fast_dec_word_timer(&vars->call_delay);
+    fast_dec_word_timer(&vars->timer_2D8);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
     if (g_cutscene_l07_active_flag != 0)
         entity_ride_platform_snap_height(moby);
-    value_set_and_smooth(moby, (char *)vars + 0x230, 5, 1, 2.5f);
+    value_set_and_smooth(moby, &vars->joint5_turn, 5, 1, 2.5f);
 }
 
 /* Twin of func_L07_003E6F40. */
@@ -398,7 +398,7 @@ void timed_trigger_slots_update(Moby *moby)
 
 /* Attaches this object to a parent object at a given offset and stores its starting position
    and facing. */
-void moby_attach_to_parent(Moby *moby, char *parent, VecQuad *offset_pos, VecQuad *second_vec)
+void moby_attach_to_parent(Moby *moby, Moby *parent, VecQuad *offset_pos, VecQuad *second_vec)
 {
     VecQuad offsets[2];
     VecQuad *second = &offsets[1];
@@ -412,7 +412,7 @@ void moby_attach_to_parent(Moby *moby, char *parent, VecQuad *offset_pos, VecQua
     moby->flags = (flags & 0xFFBE) | 0x1000;
 
     vars = moby->pvars;
-    moby->collision = *(int *)((int)((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     moby_set_state((unsigned char *)moby, 2, -1);
 
     moby->update_dist = 0xFF;
@@ -420,7 +420,7 @@ void moby_attach_to_parent(Moby *moby, char *parent, VecQuad *offset_pos, VecQua
 
     vars->parent = (int)parent;
 
-    matrix_mul_vec3((VecQuad *)moby->position, offsets, parent + 0xC0);
+    matrix_mul_vec3((VecQuad *)moby->position, offsets, parent->rot_rows);
     FastVecAdd((VecQuad *)moby->position, (VecQuad *)moby->position,
                   (char *)(vars->parent + 0x10));
 

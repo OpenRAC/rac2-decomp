@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
@@ -14,8 +15,8 @@ extern void anim_start_blended(void *, int, int, int);
 /* Sets the animations of the two linked hero objects to match the hero's new animation. */
 void hero_sync_linked_object_anims(int seq, int frame, float f12)
 {
-    char *upper_obj;
-    char *lower_obj;
+    Moby *upper_obj;
+    Moby *lower_obj;
     int anim_a;
     int anim_b;
     int flag;
@@ -32,7 +33,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
         return;
 
     if (hero_pick_linked_anim_pair(seq, &anim_a, &anim_b) != 0 && seq != 0) {
-        if ((unsigned char)upper_obj[0x43] != anim_a) {
+        if ((unsigned char)(upper_obj->next_seq) != anim_a) {
             rate = (int)speed;
             anim_start_blended(upper_obj, anim_a, frame, rate);
             anim_start_blended(lower_obj, anim_b, frame, rate);
@@ -44,7 +45,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
     {
 
         if (g_hero.state.control_mode == HERO_MODE_IDLE) {
-            if (FindSlotTableKey((unsigned char)upper_obj[0x43], &seq) != 0 && seq == 0)
+            if (FindSlotTableKey((unsigned char)(upper_obj->next_seq), &seq) != 0 && seq == 0)
                 flag = 0;
         }
         if (flag == 0)
@@ -56,8 +57,8 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
                 rate = 0x13;
         }
     }
-    if ((unsigned char)upper_obj[0x43] != 1)
+    if ((unsigned char)(upper_obj->next_seq) != 1)
         anim_start_blended(upper_obj, 1, 0, rate);
-    if ((unsigned char)lower_obj[0x43] != 1)
+    if ((unsigned char)(lower_obj->next_seq) != 1)
         anim_start_blended(lower_obj, 1, 0, rate);
 }

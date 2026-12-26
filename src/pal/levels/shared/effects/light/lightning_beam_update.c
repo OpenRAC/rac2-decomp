@@ -110,10 +110,10 @@ void lightning_l00_beam_update_pal(Moby *moby)
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
     vec_scale_to_length(pull_dir, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
     if ((void *)beam_state->owner != 0 && (target_info = moby_get_private_value_0((void *)beam_state->owner)) != 0) {
-        FastVecScale(work_vec, ((char *)(void *)beam_state->owner) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, ((char *)(void *)beam_state->owner) + 0x10, work_vec);
+        FastVecScale(work_vec, beam_state->owner->rot_rows[2], *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, beam_state->owner->position, work_vec);
     } else {
-        float x = beam_state->unk_48, y = beam_state->unk_4C;
+        float x = beam_state->aim_x, y = beam_state->aim_y;
         vec_build_spherical_offset(beam_end, g_aim_target_range, x, y);
         FastVecAdd(beam_end, beam_end, beam_state);
     }
@@ -149,7 +149,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
             *(int *)(disabled[q] + 0x98) = *(int *)(*(char **)(disabled[q] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(work_vec, beam_state, ((char *)(void *)beam_state->owner) + 0x10);
+        FastVecSub(work_vec, beam_state, beam_state->owner->position);
         f = FastVecDot(g_hero.moby->rot_rows[2], work_vec);
         FastVecScale(tmp_a, g_hero.moby->rot_rows[2], f);
         FastVecSub(tmp_b, work_vec, tmp_a);
@@ -167,7 +167,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
         t = IntToFloat(i) * g_lightning_beam_step;
         w = t * -0.49999997f + 0.9f;
         if (g_lightning_beam_segment_limit < i && (void *)beam_state->owner != 0) {
-            FastVecSub(work_vec, ((char *)(void *)beam_state->owner) + 0x10, &g_lightning_beam_points[i]);
+            FastVecSub(work_vec, beam_state->owner->position, &g_lightning_beam_points[i]);
             vec_scale_to_length(work_vec, work_vec, g_lightning_l00_segment_length_2);
             lerp_vector(pull_dir, pull_dir, work_vec, 0.2f);
         }

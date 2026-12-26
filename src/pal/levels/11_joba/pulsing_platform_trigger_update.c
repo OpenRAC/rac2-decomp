@@ -37,7 +37,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
     u8 *base = g_moby_l11_table;
     Moby *self = moby;
     PulsingPlatformTriggerVars *vars = self->pvars;
-    u8 *target = base + vars->unk_08*256;
+    u8 *target = base + vars->target_index*256;
     u8 *sound_slot;
     s16 *member_id;
     s16 *group_list;
@@ -45,29 +45,29 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
     switch (self->state) {
     case 0:
         self->state = 1;
-        vars->unk_0C = 3.1415927410125732f;
-        vars->unk_10 = 0;
+        vars->wave_phase = 3.1415927410125732f;
+        vars->phase = 0;
         g_pulsing_platform_trigger_counter = 0;
-        qcopy(vars->unk_20,self->position);
-        vars->unk_1C = 0;
+        qcopy(vars->home,self->position);
+        vars->was_triggered = 0;
         /* fall through */
     case 1:
-        if (vars->unk_00 && *(u8 *)(target+0x20) == 2 &&
-            g_pulsing_platform_trigger_counter == FloatToInt(vars->unk_04*15.0f)) {
+        if (vars->has_target && *(u8 *)(target+0x20) == 2 &&
+            g_pulsing_platform_trigger_counter == FloatToInt(vars->start_delay*15.0f)) {
             self->state = 2;
-            vars->unk_0C = 3.1415927410125732f;
-            vars->unk_10 = 0;
+            vars->wave_phase = 3.1415927410125732f;
+            vars->phase = 0;
         }
         break;
     case 2: {
         s32 sound_handle;
-        *(f32 *)&vars->unk_10 += 0.062831864f;
-        vars->unk_0C = FastAddRotations(vars->unk_0C,0.062831864f);
+        *(f32 *)&vars->phase += 0.062831864f;
+        vars->wave_phase = FastAddRotations(vars->wave_phase,0.062831864f);
         sound_handle = vars->handle;
         sound_slot = g_sound_l11_slot_table + sound_handle * 0x70;
         if (*(u8 **)(sound_slot+0x88) != self || !*(u8 *)(sound_slot+0x74))
             vars->handle = PlayMobySound(0,4,self);
-        if (*(f32 *)&vars->unk_10 >= 6.2831854820251465f) {
+        if (*(f32 *)&vars->phase >= 6.2831854820251465f) {
             if (*(u8 *)(target+0x20) != 2) {
                 self->state = 1;
                 if (vars->handle != -1) {
@@ -77,21 +77,21 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
                 }
                 vars->handle = -1;
             }
-            vars->unk_10 = 0;
-            vars->unk_0C = 3.1415927410125732f;
-            qcopy(self->position,vars->unk_20);
+            vars->phase = 0;
+            vars->wave_phase = 3.1415927410125732f;
+            qcopy(self->position,vars->home);
         } else {
-            vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(vars->unk_0C)+1.0f)*2.2f);
-            FastVecAdd(self->position,offset,vars->unk_20);
+            vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(vars->wave_phase)+1.0f)*2.2f);
+            FastVecAdd(self->position,offset,vars->home);
         }
         break;
     }
     }
-    if (vars->unk_04 == 1337.0f) {
+    if (vars->start_delay == 1337.0f) {
         if (*(u8 *)(target+0x20) == 2) {
-            if (vars->unk_1C == 0) {
-                vars->unk_1C = 1;
-                if (vars->unk_14 == 255 || (group_list = g_group_id_lists[vars->unk_14]) == 0) {
+            if (vars->was_triggered == 0) {
+                vars->was_triggered = 1;
+                if (vars->first_group == 255 || (group_list = g_group_id_lists[vars->first_group]) == 0) {
                     self->state = 4;
                     return;
                 }
@@ -105,7 +105,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
                         else if (member_class == MOBY_CLASS_JOBIAN_SAUR_BEAST) member->behavior = 1;
                     }
                 } while (*member_id++ >= 0);
-                if (vars->unk_18 == 255 || (group_list = g_group_id_lists[vars->unk_18]) == 0) {
+                if (vars->second_group == 255 || (group_list = g_group_id_lists[vars->second_group]) == 0) {
                     self->state = 4;
                     return;
                 }
@@ -157,7 +157,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
-        if (fast_dec_word_timer((u8 *)state + 0x8) != 0) {
+        if (fast_dec_word_timer(&state->timer_08) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line_pal(0xA00, 0x57);
                 state->timer_08 = 0x15E;
@@ -169,7 +169,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
     }
     if (g_inventory_have_flags[0xB]) {
         if (g_arena_flag_word == 0) {
-            if (fast_dec_word_timer((u8 *)state + 0x10) != 0) {
+            if (fast_dec_word_timer(&state->timer_10) != 0) {
                 subtitle_request_voice_line_pal(0xA3D, 0x94);
             }
         }

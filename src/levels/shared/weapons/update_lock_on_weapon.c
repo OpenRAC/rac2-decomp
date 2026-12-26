@@ -141,14 +141,14 @@ void UpdateLockOnWeapon(Moby *moby)
         g_hero.weapon_cooldown = 0x28;
     }
     if ((s32)g_hero.lock_target != 0)
-        *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
     vars->unknown20 = 0;
     if (g_hero.item_near_wall != 0) {
         FastVecScale(&aim_dir, &moby->forward, -1.0f);
     } else {
         qcopy(&aim_dir, g_hero.facing);
     }
-    FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+    FastVecScale(&origin, &g_hero.moby->up, 0.75f);
     FastVecAdd(&origin, g_hero.motion.pos, &origin);
     candidate_count = 0;
     FastMemZero16(candidates, 0x80);
@@ -184,7 +184,7 @@ void UpdateLockOnWeapon(Moby *moby)
     if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
         ((u32)g_pad_state.held &g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x17 && can_fire != 0) {
         if ((s32)g_hero.lock_target != 0)
-            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+            *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
         if (get_ammo(-1)) {
             Vec start, side_offset, muzzle, offset;
             int hit_count;
@@ -239,8 +239,8 @@ void UpdateLockOnWeapon(Moby *moby)
             if (info != 0)
                 target_height = info[4];
         fire:
-            if (g_hero.unk_BF8 != 0)
-                shot = SpawnAimedProjectile(moby, muzzle, g_hero.unk_BF8, g_default_vector, target_height, 2.0f, 5.0f, 0.6f);
+            if (g_hero.aim_target != 0)
+                shot = SpawnAimedProjectile(moby, muzzle, g_hero.aim_target, g_default_vector, target_height, 2.0f, 5.0f, 0.6f);
             else
                 shot = SpawnAimedProjectile(moby, muzzle, target, g_default_vector, target_height, 2.0f, 5.0f, 0.6f);
             if (shot != 0)
@@ -312,7 +312,7 @@ void UpdateLockOnWeapon(Moby *moby)
             FastVecAdd(light_pos, &moby->position, offset);
         }
         FastVecAdd(light_pos, light_pos, light_dir);
-        FastVecScale(offset, ((char *)g_hero.moby) + 0xE0, 0.3f);
+        FastVecScale(offset, &g_hero.moby->up, 0.3f);
         FastVecAdd(light_pos, light_pos, offset);
         if (vars->light_slot == -1) {
             vars->light_slot = part_l00_alloc_effect_slot_2(light_pos, 8.0f, 0.0f, red, green, blue);

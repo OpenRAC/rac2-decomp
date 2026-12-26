@@ -15,7 +15,7 @@ typedef struct RotatingPieceVars {
     /* 0x08 */ s32 unk_08;
     /* 0x0C */ u8 pad_0C[0x4];
     /* 0x10 */ f32 heading;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 step;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ struct Moby *child;
 } RotatingPieceVars;

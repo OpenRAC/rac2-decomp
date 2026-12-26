@@ -20,10 +20,10 @@ void protopet_update(char *moby)
             mobyAlias->collision = 0;
             mobyAlias->flags = (mobyAlias->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         } else {
-            char *classInfo = mobyAlias->pclass;
+            MobyClass *classInfo = mobyAlias->pclass;
 
             mobyAlias->flags = (mobyAlias->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
-            mobyAlias->collision = *(int *)(classInfo + 0x10);
+            mobyAlias->collision = classInfo->collision;
         }
     }
     stateId = mobyAlias->state;

@@ -145,7 +145,7 @@ void giant_clank_pad_update(Moby *obj)
             g_game_flag_table[0x87] = 1;
             g_game_flag_table[0x9F] = 1;
         }
-        data_set_small_value_and_refresh(vars->unk_00, 1);
+        data_set_small_value_and_refresh(vars->arena, 1);
         break;
     }
     case 5:

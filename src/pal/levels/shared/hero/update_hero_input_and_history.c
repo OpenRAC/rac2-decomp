@@ -48,7 +48,7 @@ void UpdateHeroInputAndHistory_pal(void)
     HeroFrame *p;
     int bits;
 
-    qcopy(((char *)&g_hero + 0x2030), ((char *)&g_hero + 0x2030) - 0x1fb0);
+    qcopy((g_hero.saved_pos), ((char *)&g_hero + 0x2030) - 0x1fb0);
     if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
         if (((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer <= 0)
             ((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer = 1;

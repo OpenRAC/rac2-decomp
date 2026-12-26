@@ -44,10 +44,10 @@ void ribbon_init_emitters_pal(Moby *moby)
         vec_random_direction(emitter + 0x70, g_ribbon_emitter_angle_a_deg * 0.0003490659f, g_ribbon_emitter_angle_b_deg * 0.0003490659f);
         vec_random_direction(emitter + 0x80, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
-        qcopy(vars, vars->unk_140);
-        qcopy(vars->unk_0A0, vars->unk_140);
+        qcopy(vars, vars->position);
+        qcopy(vars->unk_0A0, vars->position);
         matrix_mul_vec3(offset, g_emitter_offset_vectors + math_random_int_below(6) * 16, moby->rot_rows);
         FastVecAdd(offset, moby->position, offset);
-        qcopy(vars->unk_010, offset);
+        qcopy(vars->points, offset);
     }
 }

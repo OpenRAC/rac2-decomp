@@ -43,12 +43,12 @@ void gfx_finish_wave_grid_packet(void)
         g_water_packet_headers[0] = gif_packet + 16;
         {
             u8 *gif_data = gif_packet + 16;
-            *(u64 *)(gif_packet + 16) = 0x1000000000008001ULL;
+            *(u64 *)(gif_packet + 0x10) = 0x1000000000008001ULL;
             *(u64 *)(gif_data + 8) = 14;
-            *(u64 *)(gif_data + 16) = (u64)*(s32 *)(render_settings + 0x230) |
+            *(u64 *)(gif_data + 0x10) = (u64)*(s32 *)(render_settings + 0x230) |
                 ((u64)*(s32 *)(render_settings + 0x234) << 8) |
                 ((u64)*(s32 *)(render_settings + 0x238) << 16);
-            *(u64 *)(gif_data + 24) = 0x3D;
+            *(u64 *)(gif_data + 0x18) = 0x3D;
             D_L01_001B2CC8_gp = gif_packet + 48;
         }
     }

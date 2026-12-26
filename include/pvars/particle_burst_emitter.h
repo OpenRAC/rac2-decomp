@@ -8,8 +8,8 @@
  * Its update: particle_burst_emitter_update.
  */
 typedef struct ParticleBurstEmitterVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 burst_delay;
+    /* 0x04 */ s32 spark_delay;
     /* 0x08 */ u8 pad_08[0x8];
 } ParticleBurstEmitterVars;
 

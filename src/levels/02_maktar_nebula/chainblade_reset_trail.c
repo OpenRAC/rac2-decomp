@@ -67,14 +67,14 @@ int chainblade_should_land(Moby *self) {
         return 0;
     }
     if (timer < 0x385) {
-        delta = 0x384 - state->unk_32A;
+        delta = 0x384 - state->throw_frames;
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;
             }
         }
     }
-    state->unk_32A = 0;
+    state->throw_frames = 0;
     state->timer = 0;
     return 1;
 }

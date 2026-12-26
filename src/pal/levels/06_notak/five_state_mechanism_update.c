@@ -37,7 +37,7 @@ c0:
     state->unk_00 = 0x4E2;
     goto done;
 c1:
-    if (moby->unk_BC == 0)
+    if (moby->command == 0)
         goto done;
     moby->state = 2;
     if (moby->next_seq != 1)
@@ -68,7 +68,7 @@ c4:
         goto tail;
     anim_start_blended_pal(moby, 0, 0, 0);
 tail:
-    moby->collision = *(int *)((int)((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     state->unk_00 = 0x4E2;
     moby_set_byte_on_group(moby->group, 0);
     goto done;
@@ -88,7 +88,7 @@ int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
     if (glow_mode == 0) {
         result = func_36C158();
     } else {
-        result = func_36C1B0(state->unk_31C);
+        result = func_36C1B0(state->group_side);
     }
     return result;
 }

@@ -24,7 +24,7 @@ void firefly_update_collision_and_light(Moby *moby)
     float effect_position[4] __attribute__((aligned(16)));
     float *object_position;
     int contact, active;
-    weapon_select_aim_target(moby, vars->unk_29C, 0, 0, vars->range, 0.0f);
+    weapon_select_aim_target(moby, vars->aim_target, 0, 0, vars->range, 0.0f);
     moby_update_floor_and_ceiling_heights(moby);
     moby->scale = moby->pclass->scale * 1.25f;
     contact = moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);
@@ -32,10 +32,10 @@ void firefly_update_collision_and_light(Moby *moby)
         if (vars->info.health <= 0.0f) vars->reaction.area_path = -1;
         moby_release_attack_slot(moby);
         moby_trigger_linked_groups(moby);
-        effect = vars->unk_290;
+        effect = vars->spark_effect;
         if (effect && effect + 0x20 && effect[0] == 0x57) {
             *(int *)(effect + 0x20) = 0;
-            vars->unk_290 = 0;
+            vars->spark_effect = 0;
         }
     }
     object_position = moby->position;
@@ -44,41 +44,41 @@ void firefly_update_collision_and_light(Moby *moby)
     sphere[3] = 4.0f;
     if ((active || fast_bsphere_check(sphere, (float)moby->draw_dist) != -1)
         && (unsigned int)(moby->state - 2) < 7) {
-        if (vars->unk_202 == -1) {
+        if (vars->glow_slot == -1) {
             qcopy(effect_position, object_position);
             effect_position[2] += 1.0f;
-            vars->unk_204 = 0.01f;
-            vars->unk_202 = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.01f, 0.008999999612569809f, 0.003000000026077032f);
+            vars->glow_level = 0.01f;
+            vars->glow_slot = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.01f, 0.008999999612569809f, 0.003000000026077032f);
         } else {
-            vars->unk_204 += 0.01f;
-            if (vars->unk_204 > 1.0f) vars->unk_204 = 1.0f;
-            entry = g_dynamic_light_table + vars->unk_202 * 32;
-            *(float *)(entry + 0) = vars->unk_204;
-            *(float *)(entry + 4) = vars->unk_204 * 0.9f;
-            *(float *)(entry + 8) = vars->unk_204 * 0.3f;
+            vars->glow_level += 0.01f;
+            if (vars->glow_level > 1.0f) vars->glow_level = 1.0f;
+            entry = g_dynamic_light_table + vars->glow_slot * 32;
+            *(float *)(entry + 0) = vars->glow_level;
+            *(float *)(entry + 4) = vars->glow_level * 0.9f;
+            *(float *)(entry + 8) = vars->glow_level * 0.3f;
             *(float *)(entry + 0x10) = moby->position[0];
             *(float *)(entry + 0x14) = moby->position[1];
             *(float *)(entry + 0x18) = moby->position[2] + 1.0f;
         }
-        if (vars->unk_290 == 0)
-            vars->unk_290 = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);
+        if (vars->spark_effect == 0)
+            vars->spark_effect = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);
     } else {
-        effect = vars->unk_290;
+        effect = vars->spark_effect;
         if (effect && effect[0] == 0x57 && effect + 0x20) {
             *(int *)(effect + 0x20) = 0;
-            vars->unk_290 = 0;
+            vars->spark_effect = 0;
         }
-        if (vars->unk_202 != -1) moby_free_glow_light(moby);
+        if (vars->glow_slot != -1) moby_free_glow_light(moby);
     }
     if (moby->state >= 6 && fast_dec_word_timer((int *)&vars->timer_258)) {
-        if (vars->unk_24C > 0.5f) vars->unk_24C = math_random_float_range(0.0f, 0.4f);
-        else vars->unk_24C = math_random_float_range(0.6f, 1.0f);
+        if (vars->bob_height > 0.5f) vars->bob_height = math_random_float_range(0.0f, 0.4f);
+        else vars->bob_height = math_random_float_range(0.6f, 1.0f);
         vars->timer_258 = math_random_int_range(45, 150);
     }
-    if (moby->state == 8) vars->unk_28C = 1.0f;
+    if (moby->state == 8) vars->fall_speed = 1.0f;
     else if (moby->state >= 6 && fast_dec_word_timer((int *)&vars->timer_25C)) {
-        if (vars->unk_28C > -1.75f) vars->unk_28C = math_random_float_range(0.5f, 1.1f);
-        else vars->unk_28C = math_random_float_range(1.6500000953674316f, 5.0f);
+        if (vars->fall_speed > -1.75f) vars->fall_speed = math_random_float_range(0.5f, 1.1f);
+        else vars->fall_speed = math_random_float_range(1.6500000953674316f, 5.0f);
         vars->timer_25C = math_random_int_range(110, 60);
     }
 }

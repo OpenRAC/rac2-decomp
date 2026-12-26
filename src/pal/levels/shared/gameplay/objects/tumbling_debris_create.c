@@ -24,8 +24,8 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
     if(object) {
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;
-        *(VecQuad *)object->position=*position; *(VecQuad *)state->unk_00=*velocity;
-        state->unk_20=((s32)(math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max))*5+2)/6;
+        *(VecQuad *)object->position=*position; *(VecQuad *)state->velocity=*velocity;
+        state->trail_delay=((s32)(math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max))*5+2)/6;
         object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
@@ -35,10 +35,10 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
         math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],rotation);
         duration=((s32)(g_tumbling_debris_duration)*5+2)/6;
         state->range=mode;
-        state->unk_22=lifetime+duration;
+        state->life=lifetime+duration;
         if(mode!=0) object->scale*=g_tumbling_debris_scale_alt;
         else object->scale*=g_tumbling_debris_scale_default;
-        state->unk_28=part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
+        state->effect_slot=part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
         func_002A0F48(object);
     }
     return object;

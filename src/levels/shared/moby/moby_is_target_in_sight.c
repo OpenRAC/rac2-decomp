@@ -12,16 +12,16 @@ extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
 
 /* Tests whether the target is close enough and inside this object's sight angle. */
-s32 moby_is_target_in_sight(Moby *self, char *target) {
+s32 moby_is_target_in_sight(Moby *self, Moby *target) {
     f32 range = g_sight_range_near;
     f32 arc = g_sight_arc_near;
     f32 distance, angle;
     s16 kind = self->oclass;
-    if (kind == 0xED4 /* moby class 3796 */) goto special_range;
-    if (kind < 0xED5) goto test_target;
-    if (kind == MOBY_CLASS_RECEIVER_BOT) goto alternate_range;
-    goto test_target;
-special_range:
+    if (kind != 0xED4) {
+        if (kind < 0xED5) goto test_target;
+        if (kind == MOBY_CLASS_RECEIVER_BOT) goto alternate_range;
+        goto test_target;
+    }
     range = g_sight_range_mid;
     arc = g_sight_arc_mid;
     goto test_target;
@@ -29,9 +29,9 @@ alternate_range:
     range = g_sight_range_far;
     arc = g_sight_arc_far;
 test_target:
-    distance = vec_distance_xy(self->position, target + 0x10);
-    angle = fast_arc_tan(*(f32 *)(target + 0x10) - self->position[0],
-                         *(f32 *)(target + 0x14) - self->position[1]);
+    distance = vec_distance_xy(self->position, target->position);
+    angle = fast_arc_tan(target->position[0] - self->position[0],
+                         target->position[1] - self->position[1]);
     angle = FastDiffRots(self->rot[2], angle);
     return distance < range && angle < arc;
 }

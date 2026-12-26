@@ -43,10 +43,10 @@ void hrugis_play_carried_flash(Moby *moby) {
 
     vars = moby->pvars;
     target = (s8 *)ref_L10_004176C0_00();
-    if (target != NULL && *(s32 *)(target + 0x120) != 0 && vars->unk_2E4 == 0) {
+    if (target != NULL && *(s32 *)(target + 0x120) != 0 && vars->fire_delay == 0) {
         ref_L10_004176C0_01(0, 0, moby, 0xF86 /* moby class 3974 */);
         ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C0);
         ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C4);
-        vars->unk_2E4 = ref_L10_004176C0_03(0x32, 0x78);
+        vars->fire_delay = ref_L10_004176C0_03(0x32, 0x78);
     }
 }

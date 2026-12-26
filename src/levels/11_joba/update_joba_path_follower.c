@@ -40,8 +40,8 @@ void UpdateJobaPathFollower(Moby *object) {
         object->behavior = 1;
         object->flags |= 0x2000;
     }
-    if (object->unk_BC == 0) object->collision = 0;
-    else object->collision = *(s32 *)((u8 *)object->pclass + 0x10);
+    if (object->command == 0) object->collision = 0;
+    else object->collision = object->pclass->collision;
     if (hero_is_current_selected_id(object)) {
         if (object->state == 0) {
             {
@@ -49,13 +49,13 @@ void UpdateJobaPathFollower(Moby *object) {
                 if ((u8 *)record->voice.moby != object || record->voice.state == VOICE_FREE)
                     state->slot = PlayMobySound(0, 4, object);
             }
-            state->unk_68 = cam_alloc_override_slot(5);
-            *(f32 *)(state->unk_68) = 10.0f;
-            *(s16 *)(state->unk_68 + 0x1A) = 1;
-            *(s32 *)(state->unk_68 + 0x3C) = 1;
+            state->camera = cam_alloc_override_slot(5);
+            *(f32 *)(state->camera) = 10.0f;
+            *(s16 *)(state->camera + 0x1A) = 1;
+            *(s32 *)(state->camera + 0x3C) = 1;
             (*(u8 **)((u8 *)state + 0x68))[0x18] = 1;
             {
-                u8 *record = state->unk_68 + 0x20;
+                u8 *record = state->camera + 0x20;
                 *(VecQuad *)(record) = *(VecQuad *)object->rot_rows;
                 vec_scale_to_length(record, record, -1.0f);
             }
@@ -63,10 +63,10 @@ void UpdateJobaPathFollower(Moby *object) {
             object->state = 1;
             if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
                 u8 *path;
-                cam_end_override(state->unk_68);
-                path = g_path_l11_table[state->unk_60];
+                cam_end_override(state->camera);
+                path = g_path_l11_table[state->path];
                 object->state = 6;
-                state->unk_64 = *(s32 *)path - 1;
+                state->point = *(s32 *)path - 1;
             }
         }
     } else if (object->state == 0) {
@@ -79,11 +79,11 @@ void UpdateJobaPathFollower(Moby *object) {
     }
     if (object->state == 1) {
         u8 *path;
-        path = g_path_l11_table[state->unk_60];
-        if (state->unk_64 >= *(s32 *)path) {
+        path = g_path_l11_table[state->path];
+        if (state->point >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
-                cam_end_override(state->unk_68);
+                cam_end_override(state->camera);
                 moby_set_byte_on_group(object->group, 0);
             }
             slot = state->slot;
@@ -93,64 +93,64 @@ void UpdateJobaPathFollower(Moby *object) {
             }
             state->slot = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->unk_64 * 16);
+            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
             FastVecSub(step, point, (((u8 *)object->position)));
             vec_scale_to_length(step, step, 0.033333335f);
             FastVecAdd((((u8 *)object->position)), (((u8 *)object->position)), step);
-            if (vec_distance_xy((((u8 *)object->position)), point) < 0.05f) ++state->unk_64;
+            if (vec_distance_xy((((u8 *)object->position)), point) < 0.05f) ++state->point;
         }
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index)) {
             moby_set_byte_on_group(object->group, 0);
             *(VecQuad *)object->position = *(VecQuad *)(path + 0x10);
             object->state = 0;
-            state->unk_64 = 0;
+            state->point = 0;
             slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
             state->slot = -1;
-            cam_end_override(state->unk_68);
+            cam_end_override(state->camera);
         }
     }
     position = ((u8 *)object->position);
     if (object->state == 2) {
         u8 *path;
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index)) {
-            path = g_path_l11_table[state->unk_60];
+            path = g_path_l11_table[state->path];
             moby_set_byte_on_group(object->group, 0);
             *(VecQuad *)(position) = *(VecQuad *)(path + 0x10);
             object->state = 0;
-            state->unk_64 = 0;
+            state->point = 0;
             slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
             state->slot = -1;
-            cam_end_override(state->unk_68);
+            cam_end_override(state->camera);
         }
     }
     if (object->state == 3) {
         u8 *path;
-        path = g_path_l11_table[state->unk_60];
-        if (state->unk_64 < 0) {
+        path = g_path_l11_table[state->path];
+        if (state->point < 0) {
             object->state = 0;
-            state->unk_64 = 0;
+            state->point = 0;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->unk_64 * 16);
+            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.06666667f);
             FastVecAdd(position, position, step);
-            if (vec_distance_xy(position, point) < 0.05f) --state->unk_64;
+            if (vec_distance_xy(position, point) < 0.05f) --state->point;
         }
     }
     if (object->state == 5) {
         u8 *path;
-        path = g_path_l11_table[state->unk_60];
-        if (state->unk_64 < 0) {
+        path = g_path_l11_table[state->path];
+        if (state->point < 0) {
             object->state = 0;
-            state->unk_64 = 0;
+            state->point = 0;
             slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
@@ -158,20 +158,20 @@ void UpdateJobaPathFollower(Moby *object) {
             }
             state->slot = -1;
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->unk_64 * 16);
+            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.06666667f);
             FastVecAdd(position, position, step);
-            if (fast_vec_dist(position, point) < 0.05f) --state->unk_64;
+            if (fast_vec_dist(position, point) < 0.05f) --state->point;
         }
     }
     if (object->state == 6) {
         u8 *path;
-        path = g_path_l11_table[state->unk_60];
-        if (state->unk_64 >= *(s32 *)path) {
+        path = g_path_l11_table[state->path];
+        if (state->point >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
-                state->unk_64 = 0;
+                state->point = 0;
                 moby_set_byte_on_group(object->group, 0);
                 slot = state->slot;
                 if (slot != -1) {
@@ -181,14 +181,14 @@ void UpdateJobaPathFollower(Moby *object) {
                 state->slot = -1;
             }
         } else {
-            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->unk_64 * 16);
+            *(VecQuad *)(point) = *(VecQuad *)(path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.06666667f);
             FastVecAdd(position, position, step);
-            if (fast_vec_dist(position, point) < 0.05f) ++state->unk_64;
+            if (fast_vec_dist(position, point) < 0.05f) ++state->point;
         }
     }
     FastVecSub(delta, position, previous);
     mat_combine_and_store((u8 *)state + 0x20, delta, rotation, rotation);
-    glow_flicker_update(object, (u8 *)state + 0x74, object->unk_BC);
+    glow_flicker_update(object, (u8 *)state + 0x74, object->command);
 }

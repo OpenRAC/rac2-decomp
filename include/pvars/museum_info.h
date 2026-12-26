@@ -8,10 +8,10 @@
  * Its update: museum_info_stand_update.
  */
 typedef struct MuseumInfoVars {
-    /* 0x000 */ s32 unk_000;
-    /* 0x004 */ s32 unk_004;
-    /* 0x008 */ s32 unk_008;
-    /* 0x00C */ s32 unk_00C;
+    /* 0x000 */ s32 entry;
+    /* 0x004 */ s32 is_open;
+    /* 0x008 */ s32 page;
+    /* 0x00C */ s32 camera;
     /* 0x010 */ u8 pad_010[0x190];
 } MuseumInfoVars;
 

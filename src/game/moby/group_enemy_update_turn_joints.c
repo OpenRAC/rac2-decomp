@@ -30,7 +30,7 @@ void group_enemy_update_turn_joints(Moby *object)
     }
     gfx_update_color_fade(object, &data->fade);
     FastDecTimer(&data->alert_timer);
-    FastDecTimer(&data->unk_272);
+    FastDecTimer(&data->action_delay);
     FastDecTimer(&data->info.hit_timer);
     moby_update_eased_node(object, &data->left_turn, 7, 0.03f, 0.3f);
     moby_update_eased_node(object, &data->right_turn, 8, 0.03f, 0.3f);

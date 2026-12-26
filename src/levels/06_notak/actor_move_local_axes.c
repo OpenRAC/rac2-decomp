@@ -21,7 +21,7 @@ int actor_move_local_axes(Moby *moby, char *unused, char *mat, char *inv,
     float accel = 0.0f, speed, value, dist, limit;
     float yAccel, ySpeed, yValue, yDist;
     int done = 0;
-    FastVecSub((char *)delta, vars->unk_220, moby->position);
+    FastVecSub((char *)delta, vars->goal, moby->position);
     transform_vector(delta, delta, inv);
     transform_vector(vel, vars->movement, inv);
     if (delta[0] > 0.0f) {
@@ -63,7 +63,7 @@ int actor_move_local_axes(Moby *moby, char *unused, char *mat, char *inv,
     vars->movement[2] += (delta[2] - vars->movement[2]) * verticalBlend;
     delta[2] = 0;
     moby_move_and_collide(moby, vars->movement, 0, delta[2], 1.5f, delta[2]);
-    MobySpringTurn(moby, yaw, (char *)vars + 0x25C, 0.0005817764904350042f, 0.0017453294713050127f, 0.03490659222006798f);
+    MobySpringTurn(moby, yaw, &vars->turn_velocity, 0.0005817764904350042f, 0.0017453294713050127f, 0.03490659222006798f);
     return done == 2;
 }
 

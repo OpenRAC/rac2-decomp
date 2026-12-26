@@ -18,11 +18,11 @@ void seeker_spawn_impact_sparks_pal(void *unused, void *position)
         p=part_spawn_spinning_spark_pal(position, sign ? -n : n, g_default_vector, 0.04f, 1.0f, 0x7f204080, 0.9f, 50000.0f, 1);
         q=p+32;
         if(p) {
-            *(short *)(p+10)=8;
+            *(short *)(p+0xA)=8;
             p[9]=FloatToInt(4.0f)+64;
             *(int *)(q+4)=2;
             q[10]=127;
-            q[11]=*(unsigned char *)(p+10);
+            q[11]=*(unsigned char *)(p+0xA);
         }
     }
     { int n=16;
@@ -33,11 +33,11 @@ void seeker_spawn_impact_sparks_pal(void *unused, void *position)
         q=p+32;
         if(p) {
             p[9]=FloatToInt(4.0f)+64;
-            *(short *)(p+10)=2;
+            *(short *)(p+0xA)=2;
             p[8]=math_random_int_below(255);
             *(int *)(q+4)=2;
             q[10]=127;
-            q[11]=*(unsigned char *)(p+10);
+            q[11]=*(unsigned char *)(p+0xA);
         }
     }
     }
@@ -75,9 +75,9 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     }
     hero = &g_hero;
     target = 0;
-    if (hero->unk_BF8 != 0) {
-        vec_compute_object_to_target(hero->unk_BF8, position, velocity, 0, angle);
-        target = hero->unk_BF8;
+    if (hero->aim_target != 0) {
+        vec_compute_object_to_target(hero->aim_target, position, velocity, 0, angle);
+        target = hero->aim_target;
     }
     return effect_spawn_owned_moby_pal(position, velocity, moby, target);
 }

@@ -367,56 +367,53 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
             i = 0;
             if (!(g_map_overlay_state.icons[1].flags & 4))
                 do {
-                    if (g_map_overlay_state.icons[i].active == 0 || g_map_overlay_state.icons[i].texture_id == 0 ||
-                        (g_map_overlay_state.icons[i].flags & 3)) {
-                        goto next_outer_icon;
-                    }
-                    j = i + 1;
-                    for (; !(g_map_overlay_state.icons[j].flags & 4); j++) {
-                        inner_offset = j * sizeof(MapIcon);
-                        pan_x = icon_bounds[j].x1 - icon_bounds[i].x0;
-                        if (pan_x <= 0)
-                            continue;
-                        map_extent = icon_bounds[i].x1 - icon_bounds[j].x0;
-                        if (map_extent <= 0)
-                            continue;
-                        pan_y = icon_bounds[j].y1 - icon_bounds[i].y0;
-                        if (pan_y <= 0)
-                            continue;
-                        oy1 = icon_bounds[i].y1 - icon_bounds[j].y0;
-                        if (oy1 <= 0)
-                            continue;
-                        icon = (MapIcon *)(inner_offset + (s32)g_map_overlay_state.icons);
-                        if (icon->active == 0 || icon->texture_id == 0 || (icon->flags & 3)) {
-                            continue;
+                    if (g_map_overlay_state.icons[i].active != 0 && g_map_overlay_state.icons[i].texture_id != 0 && !(g_map_overlay_state.icons[i].flags & 3)) {
+                        j = i + 1;
+                        for (; !(g_map_overlay_state.icons[j].flags & 4); j++) {
+                            inner_offset = j * sizeof(MapIcon);
+                            pan_x = icon_bounds[j].x1 - icon_bounds[i].x0;
+                            if (pan_x <= 0)
+                                continue;
+                            map_extent = icon_bounds[i].x1 - icon_bounds[j].x0;
+                            if (map_extent <= 0)
+                                continue;
+                            pan_y = icon_bounds[j].y1 - icon_bounds[i].y0;
+                            if (pan_y <= 0)
+                                continue;
+                            oy1 = icon_bounds[i].y1 - icon_bounds[j].y0;
+                            if (oy1 <= 0)
+                                continue;
+                            icon = (MapIcon *)(inner_offset + (s32)g_map_overlay_state.icons);
+                            if (icon->active == 0 || icon->texture_id == 0 || (icon->flags & 3)) {
+                                continue;
+                            }
+                            ax = 0;
+                            ay = 0;
+                            bx = 0;
+                            by = 0;
+                            if (pan_x <= map_extent && pan_x <= pan_y && pan_x <= oy1) {
+                                ax = pan_x >> 1;
+                                bx = ax - pan_x;
+                            } else if (map_extent <= pan_y && map_extent <= oy1) {
+                                bx = map_extent >> 1;
+                                ax = bx - map_extent;
+                            } else if (pan_y <= oy1) {
+                                ay = pan_y >> 1;
+                                by = ay - pan_y;
+                            } else {
+                                by = oy1 >> 1;
+                                ay = by - oy1;
+                            }
+                            icon_bounds[i].x0 += ax;
+                            icon_bounds[i].x1 += ax;
+                            icon_bounds[i].y0 += ay;
+                            icon_bounds[i].y1 += ay;
+                            icon_bounds[j].x0 += bx;
+                            icon_bounds[j].x1 += bx;
+                            icon_bounds[j].y0 += by;
+                            icon_bounds[j].y1 += by;
                         }
-                        ax = 0;
-                        ay = 0;
-                        bx = 0;
-                        by = 0;
-                        if (pan_x <= map_extent && pan_x <= pan_y && pan_x <= oy1) {
-                            ax = pan_x >> 1;
-                            bx = ax - pan_x;
-                        } else if (map_extent <= pan_y && map_extent <= oy1) {
-                            bx = map_extent >> 1;
-                            ax = bx - map_extent;
-                        } else if (pan_y <= oy1) {
-                            ay = pan_y >> 1;
-                            by = ay - pan_y;
-                        } else {
-                            by = oy1 >> 1;
-                            ay = by - oy1;
-                        }
-                        icon_bounds[i].x0 += ax;
-                        icon_bounds[i].x1 += ax;
-                        icon_bounds[i].y0 += ay;
-                        icon_bounds[i].y1 += ay;
-                        icon_bounds[j].x0 += bx;
-                        icon_bounds[j].x1 += bx;
-                        icon_bounds[j].y0 += by;
-                        icon_bounds[j].y1 += by;
                     }
-                next_outer_icon:
                     i++;
                 } while (!(g_map_overlay_state.icons[i + 1].flags & 4));
         }
@@ -498,7 +495,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                                         }
                                         if (colors[k * 2] == g_map_overlay_state.icons[i].frame_index) {
                                             tint = g_map_tint_table[k * 2];
-                                            goto tint_done;
+                                            break;
                                         }
                                     }
                                 tint_done:

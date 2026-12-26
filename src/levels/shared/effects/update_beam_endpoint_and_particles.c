@@ -40,12 +40,12 @@ void UpdateBeamEndpointAndParticles(Moby *object)
     gravity_get_up_direction(object->position,&query.normal,1);
     qcopy(&query.start,object->position);
     if(object->state==0) {
-        FastVecAdd(object->position,object->position,state->unk_40);
+        FastVecAdd(object->position,object->position,state->velocity);
         query.impact.source=object;
         query.impact.flags=0x10000;
         query.impact.damage=state->speed;
         query.impact.has_push=1;
-        qcopy(&query.impact.push,state->unk_40);
+        qcopy(&query.impact.push,state->velocity);
         vec_scale_to_length(&query.impact.push,&query.impact.push,1.0f);
         query.impact.push.f[3]=HIT_PUSH_MARK;
         query.impact.kind=1;
@@ -58,7 +58,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             SpawnSparkRingBurst(object,&g_collision_l02_result.position);
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
-            impact.source_class=*(u16 *)(((u8 *)(void *)state->owner)+0xAA);
+            impact.source_class=state->owner->oclass;
             coll_process_hit(&g_collision_l02_result.position,16,object,&impact,0.8f);
             DeleteMoby(object);
             return;
@@ -85,7 +85,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
         return;
     }
     if(state->timer<16) {
-        state->unk_60=IntToFloat(state->timer)/IntToFloat(15);
+        state->progress=IntToFloat(state->timer)/IntToFloat(15);
         if(func_001163B0()%3==0) {
             int sign;
             float size;

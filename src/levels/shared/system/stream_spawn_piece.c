@@ -148,7 +148,7 @@ void moby_register_callback(char *object)
     PartL16SpawnExplosionBurstVars *timers = *(char **)(context + 0x68);
 
     if (FastDecTimer(timers) == 0) {
-        FastDecTimer(&timers->unk_04);
+        FastDecTimer(&timers->delay);
         ref_L05_0042E4E8_01(&ref_L05_0042E4E8_00, context);
     } else {
         DeleteMoby(context);

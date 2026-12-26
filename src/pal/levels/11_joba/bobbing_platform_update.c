@@ -22,32 +22,32 @@ void bobbing_l11_platform_update_pal(Moby *object) {
     case 0:
         PlayMobySound(0, 0, (char *)object);
         object->state = 2;
-        vars->unk_0C = 3.1415927f;
-        vars->unk_10 = 0;
-        *(VecQuad *)vars->unk_20 = *(VecQuad *)object->position;
+        vars->phase = 3.1415927f;
+        vars->pause_phase = 0;
+        *(VecQuad *)vars->position = *(VecQuad *)object->position;
         /* Continue the first half of the oscillation immediately. */
     case 2:
-        vars->unk_10 += 0.059341207f;
-        vars->unk_0C = FastAddRotations(vars->unk_0C, 0.059341207f);
-        if (vars->unk_10 >= 3.1415927f) {
+        vars->pause_phase += 0.059341207f;
+        vars->phase = FastAddRotations(vars->phase, 0.059341207f);
+        if (vars->pause_phase >= 3.1415927f) {
             object->state = 4;
         } else {
-            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->unk_0C) + 1.0f);
-            FastVecAdd(object->position, movement, vars->unk_20);
+            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->phase) + 1.0f);
+            FastVecAdd(object->position, movement, vars->position);
         }
         break;
     case 4:
-        vars->unk_10 += 0.031415932f;
-        vars->unk_0C = FastAddRotations(vars->unk_0C, 0.031415932f);
-        if (vars->unk_10 >= 6.2831855f) {
+        vars->pause_phase += 0.031415932f;
+        vars->phase = FastAddRotations(vars->phase, 0.031415932f);
+        if (vars->pause_phase >= 6.2831855f) {
             PlayMobySound(0, 0, (char *)object);
             object->state = 2;
-            vars->unk_0C = 3.1415927f;
-            vars->unk_10 = 0;
-            *(VecQuad *)object->position = *(VecQuad *)vars->unk_20;
+            vars->phase = 3.1415927f;
+            vars->pause_phase = 0;
+            *(VecQuad *)object->position = *(VecQuad *)vars->position;
         } else {
-            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->unk_0C) + 1.0f);
-            FastVecAdd(object->position, movement, vars->unk_20);
+            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->phase) + 1.0f);
+            FastVecAdd(object->position, movement, vars->position);
         }
         break;
     }

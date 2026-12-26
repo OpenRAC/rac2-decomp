@@ -71,7 +71,7 @@ void WalkPathUpdate_pal(Moby *obj) {
         }
     } else if (st->state == 4) {
         if (hit) { st->avoiding = 0; active = 0; }
-    } else if (st->target == ((char *)&g_hero + 0x80) && st->target_hit) {
+    } else if (st->target == (&g_hero.motion) && st->target_hit) {
         st->avoiding = 0; active = 0;
     } else if (!st->state && hit) {
         st->avoiding = 0; active = 0;
@@ -129,7 +129,7 @@ void WalkPathUpdate_pal(Moby *obj) {
     case 2:
         if (func_002F3C40(obj->position, st->waypoint) < 2.0f) {
             st->state = 3;
-            goto finish;
+            break;
         }
         qcopy(target, st->waypoint);
         break;
@@ -158,7 +158,6 @@ void WalkPathUpdate_pal(Moby *obj) {
         break;
     }
     }
-finish:
     func_0032FEB8(obj, target);
     func_002F3AB0(point, target, obj->position);
     st->angle = func_0032A758(obj, point, 0);

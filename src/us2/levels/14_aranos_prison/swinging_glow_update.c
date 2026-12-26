@@ -31,18 +31,18 @@ void swinging_glow_update_us2(Moby *moby) {
 
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        if (vars->unk_00 >= 0) {
-            vars->unk_10 = g_moby_l14_pool + (vars->unk_00 << 8);
+        if (vars->linked_moby >= 0) {
+            vars->pivot_moby = g_moby_l14_pool + (vars->linked_moby << 8);
             moby->glow_color = 0x80404040;
             moby->flags |= MOBY_GLOWS;
-            vars->unk_14 = 0;
+            vars->glow_frames = 0;
         } else {
-            *(int *)&vars->unk_10 = 0;
+            *(int *)&vars->pivot_moby = 0;
         }
-        if (vars->unk_08) {
-            *(f32 *)&vars->unk_1C = moby->rot[1];
+        if (vars->swings_back) {
+            *(f32 *)&vars->glow_percent = moby->rot[1];
         } else {
-            *(f32 *)&vars->unk_1C = moby->rot[2];
+            *(f32 *)&vars->glow_percent = moby->rot[2];
         }
         moby_set_state(moby, 1, -1);
         break;
@@ -58,39 +58,39 @@ void swinging_glow_update_us2(Moby *moby) {
         }
         break;
     case 2:
-        if (vars->unk_08) {
+        if (vars->swings_back) {
             fade = (int)((float)vars->glow * (moby->rot[1] + 3.1415927f) * 0.31830987f);
         } else {
             fade = (int)((float)vars->glow * (3.1415927f - moby->rot[2]) * 0.31830987f);
         }
         moby->glow_color = (long long)(int)(0x80000000 | (fade << 16) | (fade << 8)) | vars->glow;
-        if ((moby->rot[2] >= 3.1415927f && !vars->unk_08) ||
-            (moby->rot[1] <= -3.1415927f && vars->unk_08)) {
+        if ((moby->rot[2] >= 3.1415927f && !vars->swings_back) ||
+            (moby->rot[1] <= -3.1415927f && vars->swings_back)) {
             moby_set_state(moby, 3, -1);
             break;
         }
-        if (vars->unk_08) {
+        if (vars->swings_back) {
             moby->rot[1] -= vars->unk_04;
         } else {
             moby->rot[2] += vars->unk_04;
         }
-        if (vars->unk_10) {
+        if (vars->pivot_moby) {
             qcopy(pivot, g_identity_l14_matrix);
             pivot[2] -= 0.5f;
-            moby_rotate_about_point(vars->unk_10, pivot, vars->unk_04, 0.0f, 0.0f);
-            euler_rotation_basis(((char *)vars->unk_10) + 0xC0, ((char *)vars->unk_10) + 0xF0);
+            moby_rotate_about_point(vars->pivot_moby, pivot, vars->unk_04, 0.0f, 0.0f);
+            euler_rotation_basis(((char *)vars->pivot_moby) + 0xC0, ((char *)vars->pivot_moby) + 0xF0);
         }
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
             moby->rot[2] = 3.1415927f;
-            if (vars->unk_10) {
-                moby_set_flag_bit(vars->unk_10, 1);
+            if (vars->pivot_moby) {
+                moby_set_flag_bit(vars->pivot_moby, 1);
             }
         }
         moby->glow_color = vars->glow | 0x80000000;
         break;
     }
-    ++vars->unk_14;
-    vars->glow = (int)(FastSin((float)(vars->unk_14 % 150) * 0.041887905f) * 48.0f) + 80;
+    ++vars->glow_frames;
+    vars->glow = (int)(FastSin((float)(vars->glow_frames % 150) * 0.041887905f) * 48.0f) + 80;
 }

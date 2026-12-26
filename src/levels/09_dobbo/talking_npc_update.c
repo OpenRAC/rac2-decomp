@@ -73,7 +73,7 @@ static inline void updateJoint(char *moby, TalkingNpcVars *joint, int index, flo
 void talking_npc_update(Moby *obj) {
     float target[4], pos[4], delta[4];
     TalkingNpcVars *data = obj->pvars;
-    char *player;
+    HeroMotion *player;
     float speed, yaw, pitch, randomYaw;
     int active;
     u64 status;
@@ -230,27 +230,27 @@ void talking_npc_update(Moby *obj) {
         active = 1;
         if (vec_distance_xy(obj->position, player) < 8.0f
             && FastDiffRots(obj->rot[2], yawToHero(obj)) < 1.57079649f) {
-            if (FastVecLength(player + 0x90) > 0.01f) {
+            if (FastVecLength(player->displacement) > 0.01f) {
                 data->timer_110 = 120;
             } else {
                 FastDecTimer(&data->timer_110);
             }
         } else if (data->timer_110) {
             data->timer_110 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (FastDecTimer(&data->timer_112)) {
             data->timer_112 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             randomYaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
-            vec_build_spherical_offset(data->unk_100, 6.0f, randomYaw, pitch);
-            FastVecAdd(data->unk_100, data->unk_100, obj->position);
+            vec_build_spherical_offset(data->look_target, 6.0f, randomYaw, pitch);
+            FastVecAdd(data->look_target, data->look_target, obj->position);
         }
         if (data->timer_110) {
             qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
         } else {
-            qcopy(target, data->unk_100);
+            qcopy(target, data->look_target);
         }
     }
     if (active) {
@@ -270,12 +270,12 @@ void talking_npc_update(Moby *obj) {
             pitch = -0.52359885f;
         }
         data->pitch = pitch;
-        data->unk_068 = yaw * 0.6f;
-        data->unk_0E8 = yaw * 0.4f;
+        data->head_yaw = yaw * 0.6f;
+        data->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags) {
         data->unk_070 = 2.75f;
     }
     updateJoint(obj, data, 0, speed, 0.3f);
-    updateJoint(obj, (char *)data + 0x80, 1, speed, 0.3f);
+    updateJoint(obj, &data->head_turn, 1, speed, 0.3f);
 }

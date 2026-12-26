@@ -34,9 +34,9 @@ void swing_update(Moby *self) {
  switch ((unsigned char)(s8)self->state) {
  case 0:
   moby_set_state(self,1,-1);
-  vars->unk_5C |= 1;
-  qcopy(vars->unk_70,self->position);
-  vars->unk_70[2] += g_swing_offset;
+  vars->ride.flags |= 1;
+  qcopy(vars->position,self->position);
+  vars->position[2] += g_swing_offset;
   child=CreateMoby(0xF4D /* moby class 3917 */);
   if(child) {
    unsigned short flags,link;
@@ -52,7 +52,7 @@ void swing_update(Moby *self) {
   }
   break;
  case 1:
-  if(flag_set_first_pending(self))mat_combine_and_store((char *)vars+0x20,g_identity_l14_matrix,self->rot,self->rot);
+  if(flag_set_first_pending(self))mat_combine_and_store(&vars->ride,g_identity_l14_matrix,self->rot,self->rot);
   if(g_hero.ground_moby==self)lift_clamp_group_riders_wide(self);
   if(flag_is_third_pending_set(self)) {
    moby_set_state(self,2,-1);
@@ -61,25 +61,25 @@ void swing_update(Moby *self) {
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))vars->unk_84=g_swing_start_angle*0.0002908882452175021f;
+  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*0.0002908882452175021f;
   acceleration=g_swing_angle_speed*4.848137450608192e-06f;
-  velocity=vars->unk_84-acceleration;
+  velocity=vars->swing_angle-acceleration;
   max_angle=g_swing_max_angle*0.01745329424738884f;
   angle=vars->angle;
   angle+=velocity;
-  vars->unk_84=velocity;
+  vars->swing_angle=velocity;
   vars->angle=angle;
   if(vars->angle>max_angle) {
    restitution=g_swing_restitution;
    vars->angle=max_angle;
-   vars->unk_84*=restitution;
+   vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
   } else if(vars->angle<0.0f) {
    restitution=g_swing_restitution;
    vars->angle=0.0f;
-   vars->unk_84*=restitution;
+   vars->swing_angle*=restitution;
    PlayMobySound(0,0,self);
-   if(vars->unk_84<=g_swing_stop_angle*0.0002908882452175021f)moby_set_state(self,1,-1);
+   if(vars->swing_angle<=g_swing_stop_angle*0.0002908882452175021f)moby_set_state(self,1,-1);
   }
   g_swing_id=-1;
   swing_apply_to_object(self);

@@ -38,7 +38,7 @@ void arena_end_frame(Moby *obj) {
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
-    func_300150(&state->unk_190);
+    func_300150(&state->action_delay);
     func_2F8AD0(g_moby_l11_script_data_2, obj);
     func_31F338();
 }
@@ -50,19 +50,19 @@ extern void func_32C9E0();
 void arena_reset_state(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
-    s32 *word_ptr = (s32 *)((u8 *)state + 0x134);
-    state->unk_1F0 = -1;
-    state->unk_1E8 = 0;
-    state->unk_1F2 = -1;
+    s32 *word_ptr = (s32 *)(state->kill_counts);
+    state->challenge = -1;
+    state->selected_challenge = 0;
+    state->wave = -1;
     for (i = 5; i >= 0; i--) {
         *word_ptr = 0;
         word_ptr--;
     }
-    state->unk_18C = 0;
+    state->spawn_slot = 0;
     state->target = 0;
     func_32C9E0(obj, 1, -1);
     state->previous = 1.0f;
-    state->unk_170 = 0;
+    state->camera_guide = 0;
 }
 
 /* func_L11_00440238 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
@@ -82,7 +82,7 @@ extern void rotor_reset_group(u8 *);
 /* Wakes up the boss of the asked kind and counts it. */
 u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_0C0;
+    s32 index = state->crowd_list;
     u16 *cursor;
     Moby *record;
     u8 *list;
@@ -105,11 +105,11 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
             switch (id) {
             case 0xD4A /* moby class 3402 */:
                 rotor_reset_group(record);
-                state->unk_118 += 1;
+                state->count_7 += 1;
                 return record;
             case MOBY_CLASS_ARACHNOID:
                 joba_rail_reset(record);
-                state->unk_11C += 1;
+                state->count_8 += 1;
                 return record;
             }
         }
@@ -187,39 +187,39 @@ extern void moby_attach_child_first_free_slot(u8 *, u8 *);
 s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
 {
     JobaArenaVars *state = obj->pvars;
-    u8 *slots = (u8 *)state + 0x120;
+    u8 *slots = state->enemy_counts;
 
-    if (*(u8 **)(slots + (state->unk_18C << 2)) != 0 &&
-        moby_has_free_child_slot_state2(*(u8 **)(slots + state->unk_18C * 4)) != 0) {
+    if (*(u8 **)(slots + (state->spawn_slot << 2)) != 0 &&
+        moby_has_free_child_slot_state2(*(u8 **)(slots + state->spawn_slot * 4)) != 0) {
         switch (other->oclass) {
         case 0xD98 /* Joba security robot */:
-            state->unk_100 += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_1 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         case 0xDCF /* Joba smasher robot */:
-            state->unk_104 += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_2 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         case 0xDF4 /* moby class 3572 */:
-            state->unk_108 += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_3 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         case 0xDF7 /* moby class 3575 */:
-            state->unk_10C += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_4 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         case 0xDF9 /* Joba fighter */:
-            if (moby_has_any_child_slot_used(*(u8 **)(slots + (state->unk_18C << 2))) != 0)
+            if (moby_has_any_child_slot_used(*(u8 **)(slots + (state->spawn_slot << 2))) != 0)
                 return 0;
-            state->unk_110 += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_5 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         case 0xD37 /* moby class 3383 */:
-            state->unk_114 += 1;
-            (*(f32 *)(*(u8 **)((u8 *)other + 0x68) + 0x20)) = 1.0f;
+            state->count_6 += 1;
+            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
         }
-        moby_attach_child_first_free_slot(*(u8 **)((u8 *)state + (state->unk_18C << 2) + 0x120), other);
+        moby_attach_child_first_free_slot(*(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120), other);
         return 1;
     }
     return 0;
@@ -237,7 +237,7 @@ extern void func_4172E8(s32);
 void arena_refresh_squad_slots(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
-    for (i = 0; i <= state->unk_18C; i++) {
+    for (i = 0; i <= state->spawn_slot; i++) {
         s32 *slot = (s32 *)((u8 *)state + 0x120 + i * 4);
         if (slot[0] == 0) {
             continue;
@@ -257,7 +257,7 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
     s32 accepted = 1;
-    for (i = 0; i <= state->unk_18C; i++) {
+    for (i = 0; i <= state->spawn_slot; i++) {
         s32 *slot = (s32 *)((u8 *)state + 0x120 + i * 4);
         if (slot[0] == 0) {
             continue;
@@ -270,10 +270,10 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
     }
     if (accepted != 0) {
         s32 j;
-        for (j = 0; j <= state->unk_18C; j++) {
+        for (j = 0; j <= state->spawn_slot; j++) {
             *(s32 *)((u8 *)state + 0x120 + j * 4) = 0;
         }
-        state->unk_18C = 0;
+        state->spawn_slot = 0;
     }
 }
 
@@ -308,7 +308,7 @@ extern u8 *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
 /* Calls the matching handler for every fighter in the arena group. */
 void arena_run_member_handlers(Moby *obj)
 {
-    s32 index = ((JobaArenaVars *)obj->pvars)->unk_0C0;
+    s32 index = ((JobaArenaVars *)obj->pvars)->crowd_list;
     u16 *cursor;
     u8 *list;
     u8 *entry;
@@ -364,14 +364,14 @@ extern JobaFlagBlockView g_camera_l11_state;
 /* Remembers which boss is in charge of the arena music and its health bar. */
 void arena_set_boss_owner(Moby *object, s32 value) {
     JobaArenaVars *state = object->pvars;
-    if (g_camera_l11_state.field284 == (s32)state->unk_184) {
+    if (g_camera_l11_state.field284 == (s32)state->watched_enemy) {
         g_camera_l11_state.field284 = 0;
     }
     if (value != 0 && g_camera_l11_state.field284 == 0) {
         g_camera_l11_state.field284 = value;
         g_camera_l11_state.field288 = 0;
     }
-    *(s32 *)&state->unk_184 = value;
+    *(s32 *)&state->watched_enemy = value;
 }
 
 /* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
@@ -380,14 +380,14 @@ extern u8 *g_arena_camera_table __attribute__((sda));
 /* Returns the position of the arena's center point. */
 u8 *arena_get_center_point(Moby *object) {
     JobaArenaVars *state = object->pvars;
-    return g_arena_camera_table + (state->unk_168 << 7) + 0x30;
+    return g_arena_camera_table + (state->center_cuboid << 7) + 0x30;
 }
 
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
 /* Tells whether a point is inside the arena's floor shape. */
 s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
     JobaArenaVars *state = object->pvars;
-    s32 index = *(s32 *)((u8 *)state + 0x164);
+    s32 index = state->current_door;
     JobaPolygonHeaderView *header;
     s32 result;
     if (index == -1) {
@@ -905,5 +905,5 @@ extern int coll_point_inside_record_volume(void *, int);
 /* Tells whether a point is inside the arena's inner zone. */
 int arena_is_point_in_inner_zone(Moby *object, u8 *point) {
     JobaArenaVars *state = object->pvars;
-    return coll_point_inside_record_volume(point, *(s32 *)((u8 *)state + 0x1C4));
+    return coll_point_inside_record_volume(point, state->arena_volume_id);
 }

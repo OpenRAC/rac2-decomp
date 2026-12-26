@@ -32,16 +32,15 @@ void two_step_hero_trigger_update_us2(Moby *entity) {
         state->unk_0C = 0;
         entity->state = 1;
     }
-    if (g_two_step_trigger_flag != 0)
-        goto after;
-    if (g_map_overlay_flag[0] != 0) {
-        if (FastDecTimer((s16 *)&state->timer) != 0)
-            subtitle_request_voice_line_us2(0xA27, 0x7E);
+    if (g_two_step_trigger_flag == 0) {
+        if (g_map_overlay_flag[0] != 0) {
+            if (FastDecTimer((s16 *)&state->timer) != 0)
+                subtitle_request_voice_line_us2(0xA27, 0x7E);
+        }
     }
-after:
     mode = entity->state;
     if (mode != 1)
-        goto end;
+        return;
     substate = state->substate;
     switch (substate) {
     case 0: {
@@ -67,7 +66,6 @@ after:
         break;
     }
     }
-end:
     return;
 }
 

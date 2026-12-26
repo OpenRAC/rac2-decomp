@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 
@@ -39,11 +40,11 @@ void UpdateHeroAutoAimAngles(void)
     float distance, angle, score, priority, bestScore, bestPriority;
     float yaw, pitch;
 
-    if (g_hero.unk_BF8)
+    if (g_hero.aim_target)
         special = (int)g_hero.lock_target == 0;
     mode = g_hero.state.control_mode;
     if (mode != 1 && mode != 4 && mode != 2 && mode != 7 && mode != 0) {
-        g_hero.unk_BF8 = 0;
+        g_hero.aim_target = 0;
         g_hero.look_target = 0;
         return;
     }
@@ -90,19 +91,20 @@ void UpdateHeroAutoAimAngles(void)
         }
         if (g_hero.look_target) {
             hero_build_relative_point(0, 0, 1.2f, a, 1);
-            qcopy(b, ((char *)g_hero.look_target) + 0x10);
+            qcopy(b, g_hero.look_target->position);
             hero_apply_mode_transform_reversed(b, b, 0.5f);
             if (CollLine(a, b, 2, 0, 0))
                 g_hero.look_target = 0;
         }
     }
     if (g_hero.look_target || special) {
-        char *target, *targetInfo;
+        char *targetInfo;
+        Moby *target;
 
         target = g_hero.look_target;
         if (special)
-            target = g_hero.unk_BF8;
-        qcopy(a, target + 0x10);
+            target = g_hero.aim_target;
+        qcopy(a, target->position);
         targetInfo = moby_get_private_value_0(target);
         if (targetInfo) {
             if (special)
@@ -146,5 +148,5 @@ void UpdateHeroAutoAimAngles(void)
             g_hero_item_attach_records.yaw1c8 = g_hero_item_attach_records.yaw278 * 0.55f;
         }
     }
-    g_hero.unk_BF8 = 0;
+    g_hero.aim_target = 0;
 }

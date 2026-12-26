@@ -68,7 +68,7 @@ void SpawnHealthDrainSparks_pal(char *object)
 
                     index = func_001163B0() % 2;
                     particle[3] = palette.color[index];
-                    *(u16 *)(particle + 10) = 29;
+                    *(u16 *)(particle + 0xA) = 29;
                     particle[9] = FloatToInt(4.0f) + 64;
                     *(float *)(properties + 0x1C) = IntToFloat(4);
                     *(int *)(properties + 4) = 3;

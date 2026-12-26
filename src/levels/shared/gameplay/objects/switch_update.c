@@ -42,12 +42,12 @@ set:
         is_on = 0;
     }
 done:
-    if ((is_on && !object->unk_BC) ||
-        (!is_on && object->unk_BC) ||
+    if ((is_on && !object->command) ||
+        (!is_on && object->command) ||
         !object->state) {
-        if (is_on) object->unk_BC = 1;
-        else object->unk_BC = 0;
-        object->state = object->unk_BC + 1;
+        if (is_on) object->command = 1;
+        else object->command = 0;
+        object->state = object->command + 1;
         second_list = (s32 *)(state + 0x44);
         for (j = 0; j < 13; j++) {
             if (((s32 *)(state + 0x10))[j] != -1)

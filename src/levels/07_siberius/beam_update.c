@@ -82,23 +82,23 @@ void beam_update(Moby *moby)
             if ((u16)frame_count == 1) {
                 break;
             }
-            ApproachValue(&vars->unk_24, 1.0f, g_beam_fade_in_rate * (1.0f / 60.0f));
-            if (1.0f <= vars->unk_24) {
+            ApproachValue(&vars->strength, 1.0f, g_beam_fade_in_rate * (1.0f / 60.0f));
+            if (1.0f <= vars->strength) {
                 moby_set_state(beam_moby, 1, -1);
             }
         }
         break;
     case 1:
-        ApproachValue(&vars->unk_24, 0.0f, g_beam_fade_out_rate * (1.0f / 60.0f));
-        if (vars->unk_24 <= 0.0f) {
+        ApproachValue(&vars->strength, 0.0f, g_beam_fade_out_rate * (1.0f / 60.0f));
+        if (vars->strength <= 0.0f) {
             DeleteMoby(beam_moby);
             return;
         }
         break;
     }
-    vars->unk_28 = FastAddRotations(vars->unk_28, g_beam_spin_rate * 0.00029088825f);
+    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * 0.00029088825f);
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
-    if (0.333f < vars->unk_24) {
+    if (0.333f < vars->strength) {
         beam_get_end_points(beam_moby, start_point, end_point);
         coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
     }
@@ -260,9 +260,9 @@ void moby_steer_aim_yaw(Moby *moby)
     if (g_aim_yaw_init_flag == 0) {
         aim_angle = func_2E5318(aim_angle, pi);
     }
-    func_3144F0(&aim_angle, &vars->unk_1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    func_3144F0(&aim_angle, &vars->aim_turn, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
     *(f32 *)(record + 0x1C) = 1.0f;
-    *(f32 *)(record + 0x14) = -vars->unk_1A8;
+    *(f32 *)(record + 0x14) = -vars->aim_turn;
 }
 
 extern u32 g_frame_l07_counter MACRO_ADDR;

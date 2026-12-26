@@ -113,7 +113,7 @@ void vehicle_update_ridden(Moby *obj)
     float (*particles)[2];
     Hero *hero;
 
-    if ((*(unsigned char *)(((char *)obj) + 0x20)) >= 2)
+    if ((obj->state) >= 2)
     gravity_get_dir_at_object(obj, g_vehicle_gravity_direction, 1);
     else
     moby_get_facing_direction(obj->position, g_vehicle_gravity_direction);
@@ -139,9 +139,9 @@ void vehicle_update_ridden(Moby *obj)
         g_vehicle_probe_skip[0] = 0;
     }
     ForceClaimNotice(6, 0, 1);
-    switch ((*(unsigned char *)(((char *)obj) + 0x20))) {
+    switch ((obj->state)) {
     case 0:
-        (*(unsigned char *)(((char *)obj) + 0x20)) = 1;
+        (obj->state) = 1;
         vars->unk_58 = 0;
         obj->scale = 0.00025f;
         obj->collision = 0;
@@ -161,7 +161,7 @@ void vehicle_update_ridden(Moby *obj)
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             cam_call_helper();
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 7;
+            (obj->state) = 7;
             object_set_root_data_active();
             vars->ridden_vehicle = 0;
             break;
@@ -184,17 +184,17 @@ void vehicle_update_ridden(Moby *obj)
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 2;
+            (obj->state) = 2;
             anim_start_blended(obj, 1, 0, 10);
             obj->anim_speed = 0;
         }
         break;
     case 2:
-        (*(unsigned char *)(((char *)obj) + 0x20)) = 3;
+        (obj->state) = 3;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             cam_call_helper();
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+            (obj->state) = 9;
             vars->ridden_vehicle = 0;
         }
         break;
@@ -205,16 +205,16 @@ void vehicle_update_ridden(Moby *obj)
         moby_push_nearby_away(obj);
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_hud_timer_b)) {
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+            (obj->state) = 9;
             vars->ridden_vehicle = 10;
         }
         if (g_pad_held_flags & 32) {
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+            (obj->state) = 9;
             vars->ridden_vehicle = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             cam_call_helper();
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+            (obj->state) = 9;
             vars->ridden_vehicle = 0;
         }
         break;
@@ -242,19 +242,19 @@ void vehicle_update_ridden(Moby *obj)
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
-                (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+                (obj->state) = 9;
                 vars->ridden_vehicle = 10;
             } else {
-                (*(unsigned char *)(((char *)obj) + 0x20)) = 2;
+                (obj->state) = 2;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 9;
+            (obj->state) = 9;
             vars->ridden_vehicle = 10;
         }
         break;
     case 9:
-        (*(unsigned char *)(((char *)obj) + 0x20)) = 5;
+        (obj->state) = 5;
         object_set_root_data_active();
         /* fall through */
     case 5:
@@ -262,7 +262,7 @@ void vehicle_update_ridden(Moby *obj)
             PlayMobySound(1, 0, obj);
             vec_scale_to_length(&scratch.rotation, obj->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(obj, obj->position, &scratch.rotation, obj->position[2]);
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 6;
+            (obj->state) = 6;
             obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
                 cam_call_helper();
@@ -275,12 +275,12 @@ void vehicle_update_ridden(Moby *obj)
     case 6:
         QueueRadialMobyImpacts(obj);
         *(float *)&vars->unk_64 += g_ridden_vehicle_rate * 0.016666668f;
-        if (fast_dec_word_timer((char *)vars + 0x60) && !vars->unk_68)
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 8;
+        if (fast_dec_word_timer(&vars->ridden_vehicle) && !vars->unk_68)
+            (obj->state) = 8;
         break;
     case 7:
         if (fast_dec_word_timer(&vars->ridden_vehicle))
-            (*(unsigned char *)(((char *)obj) + 0x20)) = 8;
+            (obj->state) = 8;
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -296,7 +296,7 @@ void vehicle_update_ridden(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    if ((*(unsigned char *)(((char *)obj) + 0x20)) >= 2 && g_turret_target_moby[0]) {
+    if ((obj->state) >= 2 && g_turret_target_moby[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, obj->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
         moby_transform_point_and_rotation_by_parent(obj, g_turret_target_moby[0], obj->position,
@@ -304,7 +304,7 @@ void vehicle_update_ridden(Moby *obj)
                      &scratch.workspace.attachment.adjusted);
         euler_rotation_basis(obj->rot_rows, &scratch.workspace.attachment.adjusted);
     }
-    if ((unsigned int)((*(unsigned char *)(((char *)obj) + 0x20)) - 2) < 2)
+    if ((unsigned int)((obj->state) - 2) < 2)
         vehicle_update_gun_aiming(obj);
     gfx_register_final_draw_callback(part_draw_ring_effect_and_trail, obj);
     part_queue_ground_shadow(obj, g_ridden_vehicle_probe_radius);

@@ -59,7 +59,7 @@ void yeedil_small_enemy_update_us2(Moby *moby) {
     case 0:
         break;
     case 1:
-        if (flag_set_second_pending(moby)) vars->unk_284 = math_random_int_below(2);
+        if (flag_set_second_pending(moby)) vars->turns_left = math_random_int_below(2);
         break;
     case 2:
         hit = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
@@ -76,16 +76,16 @@ void yeedil_small_enemy_update_us2(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 20);
             vars->move.max_speed = g_yeedil_small_speed_a * 0.0166666675f;
-            vars->unk_288 = 1.0471977f;
+            vars->turn_speed = 1.0471977f;
         }
         distance = vec_distance_xy(moby->position, g_hero.motion.pos);
-        if (distance < g_yeedil_small_near_distance) vars->unk_288 = 2.0943954f;
-        else if (g_yeedil_small_far_distance < distance) vars->unk_288 = 1.0471977f;
+        if (distance < g_yeedil_small_near_distance) vars->turn_speed = 2.0943954f;
+        else if (g_yeedil_small_far_distance < distance) vars->turn_speed = 1.0471977f;
         if (vars->move.blocked_frames == 60) {
             vars->move.blocked_frames = 0;
-            vars->unk_284 = (vars->unk_284 + 1) & 1;
+            vars->turns_left = (vars->turns_left + 1) & 1;
         }
-        moby_turn_toward_target_and_step(moby, g_hero.motion.pos, vars->unk_284 ? vars->unk_288 : - vars->unk_288);
+        moby_turn_toward_target_and_step(moby, g_hero.motion.pos, vars->turns_left ? vars->turn_speed : - vars->turn_speed);
         if ((g_frame_l20_counter & 15) == (((int)moby >> 8) & 15) && yeedil_small_enemy_can_attack(moby)) {
             vars->unk_280 = 1;
             moby_set_state(moby, 3, -1);
@@ -134,19 +134,19 @@ void yeedil_small_enemy_update_us2(Moby *moby) {
         break;
     }
     case 7:
-        moby->pvars = vars->unk_210;
+        moby->pvars = vars->push_velocity;
         cam_moby_update(moby);
         moby->pvars = vars;
         coll_sweep_from_object(moby, moby->position, 0x04000000, 0, 0.5f, 5.0f, 1.0f, 1, 0);
         qzero_nc(&v);
-        v.f[2] = vars->unk_288 * 0.0166666675f;
+        v.f[2] = vars->turn_speed * 0.0166666675f;
         euler_rotation_basis(matrix, &v);
-        matrix_mul_vec3(vars->unk_210, vars->unk_210, matrix);
-        length = vec_length_xy(vars->unk_210);
+        matrix_mul_vec3(vars->push_velocity, vars->push_velocity, matrix);
+        length = vec_length_xy(vars->push_velocity);
         if (length < 0.0500000045f) {
             ApproachValue(&length, 0.0f, 0.0027777778f);
             if (length <= 0.0f) moby_set_state(moby, 1, 1);
-            else vec_set_length_xy(vars->unk_210, vars->unk_210, length);
+            else vec_set_length_xy(vars->push_velocity, vars->push_velocity, length);
         }
         if (moby->position[2] < vars->reaction.min_height) {
             moby->collision = 0;
@@ -161,7 +161,7 @@ void yeedil_small_enemy_update_us2(Moby *moby) {
             moby->ray_collision = 2;
             moby->collision = flags;
             moby->flags = *(u16 *)(data + 0x44) | 0x1000;
-            matrix_mul_vec3(&v, vars->unk_230, moby->rot_rows);
+            matrix_mul_vec3(&v, vars->eye_offset, moby->rot_rows);
             FastVecAdd(moby->position, &v, moby->position);
             moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             qzero(moby->rot);

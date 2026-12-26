@@ -67,7 +67,7 @@ int Camera_ResolveBlockedView(int arg)
         if (p->gravity_mode || steep) {
             pos = (&p->motion);
             hit = func_002D4CE0(p->capsule_radius, pos, 0x324, (int)p->moby);
-            if (!p->unk_1E6)
+            if (!p->triangles_off_timer)
                 hit |= func_002D71E0(p->capsule_radius, pos);
         } else {
             float h = p->capsule_top - p->capsule_bottom;
@@ -76,7 +76,7 @@ int Camera_ResolveBlockedView(int arg)
                 h = 0.05f;
             pos = (&p->motion);
             hit = func_002D59D0(p->capsule_radius, h, pos, 0x324, (int)p->moby);
-            if (!p->unk_1E6)
+            if (!p->triangles_off_timer)
                 hit |= func_002D71E0(p->capsule_radius, pos);
         }
         if (!hit)

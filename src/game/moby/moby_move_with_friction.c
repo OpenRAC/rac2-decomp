@@ -20,21 +20,21 @@ void moby_move_with_friction(Moby *object)
     float vector[4];
     SpiderBotVars *data = object->pvars;
     float speed = data->speed;
-    if (speed != 0.0f && data->unk_34) {
+    if (speed != 0.0f && data->can_move) {
         float magnitude;
         float step;
-        data->unk_18 += speed * (1.0f / 120.0f);
-        magnitude = math_fabs(data->unk_18);
+        data->step_length += speed * (1.0f / 120.0f);
+        magnitude = math_fabs(data->step_length);
         step = g_move_friction_step;
         if (step * (1.0f / 60.0f) < magnitude)
-            data->unk_18 = step * data->speed * (1.0f / 60.0f);
+            data->step_length = step * data->speed * (1.0f / 60.0f);
     } else {
-        data->unk_18 *= 0.85f;
+        data->step_length *= 0.85f;
     }
-    object->anim_speed = data->unk_18 * 25.0f;
-    if (data->unk_34 == 0)
-        object->anim_speed += data->unk_38 * 2.0f;
-    vec_scale_to_length(vector, object->rot_rows, data->unk_18);
+    object->anim_speed = data->step_length * 25.0f;
+    if (data->can_move == 0)
+        object->anim_speed += data->turn_step * 2.0f;
+    vec_scale_to_length(vector, object->rot_rows, data->step_length);
     FastVecAdd(object->position, object->position, vector);
     BuildEightDirectionOffsets(object);
     moby_probe_surface_and_move(object);

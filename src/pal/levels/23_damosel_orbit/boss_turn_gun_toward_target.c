@@ -28,31 +28,31 @@ void boss_turn_gun_toward_target_pal(Moby *boss) {
     float turn_speed;
 
     moby_transform_joint_point(boss, 0x22, (char *)joint_matrix);
-    if (state->unk_604 != 0) {
-        if (state->unk_431 == 0)
-            AttachManipulator(boss, 0x22, (char *)state + 0x430);
-        build_axis_rotation_quaternion((char *)state + 0x440, 2, state->unk_570);
-        state->unk_570 = fast_subtract_rotations(state->unk_570, g_gun_turn_speed_degrees * 0.0003490659f);
-    } else if (state->unk_60C != -1) {
-        FastVecSub((char *)target_dir, state->unk_3F0, state->unk_3E0);
+    if (state->was_active != 0) {
+        if (state->joint22_part.attached == 0)
+            AttachManipulator(boss, 0x22, &state->joint22_part);
+        build_axis_rotation_quaternion(state->joint22_part.quat, 2, state->gun_turn);
+        state->gun_turn = fast_subtract_rotations(state->gun_turn, g_gun_turn_speed_degrees * 0.0003490659f);
+    } else if (state->hatch_index != -1) {
+        FastVecSub((char *)target_dir, state->aim_end, state->aim_start);
         vec_scale_to_length((char *)target_dir, (char *)target_dir, 10.0f);
         FastVecAdd((char *)target_point, (char *)target_dir, boss->position);
         mothership_project_point_onto_surface((char *)target_point, 0.0f);
-        FastVecSub((char *)target_dir, (char *)target_point, state->unk_3E0);
+        FastVecSub((char *)target_dir, (char *)target_point, state->aim_start);
         vec_scale_to_length((char *)target_dir, (char *)target_dir, 1.0f);
-        moby_transform_joint_point(boss, state->unk_60C + 1, (char *)target_matrix);
+        moby_transform_joint_point(boss, state->hatch_index + 1, (char *)target_matrix);
         *(VecQuad *)gun_axis = *(VecQuad *)(target_matrix + 4);
         if (FastVecDot((char *)gun_axis, (char *)target_dir) < 0.95f) {
             FastVecCross((char *)turn_axis, (char *)gun_axis, (char *)target_dir);
-            vec_scale_to_length((char *)state_axis, state->unk_410, 1.0f);
+            vec_scale_to_length((char *)state_axis, state->up, 1.0f);
             if (0.0f < FastVecDot((char *)turn_axis, (char *)state_axis))
                 turn_speed = g_gun_turn_speed_degrees;
             else
                 turn_speed = -g_gun_turn_speed_degrees;
-            if (state->unk_431 == 0)
-                AttachManipulator(boss, 0x22, (char *)state + 0x430);
-            build_axis_rotation_quaternion((char *)state + 0x440, 2, state->unk_570);
-            state->unk_570 = fast_subtract_rotations(state->unk_570, -(turn_speed * 0.0003490659f));
+            if (state->joint22_part.attached == 0)
+                AttachManipulator(boss, 0x22, &state->joint22_part);
+            build_axis_rotation_quaternion(state->joint22_part.quat, 2, state->gun_turn);
+            state->gun_turn = fast_subtract_rotations(state->gun_turn, -(turn_speed * 0.0003490659f));
         }
     }
 }

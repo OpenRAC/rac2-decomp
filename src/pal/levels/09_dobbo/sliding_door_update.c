@@ -38,7 +38,7 @@ void sliding_l09_door_update_pal(Moby *obj) {
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (obj->unk_BC) moby_set_state(obj,2,-1);
+        if (obj->command) moby_set_state(obj,2,-1);
         else {
             obj->collision = 0;
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
@@ -84,7 +84,7 @@ void sliding_l09_door_update_pal(Moby *obj) {
             math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+next4,0.2f,speed4,accel4,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[data->unk_14] <= 0.2f) {
-            obj->unk_BC = 0;
+            obj->command = 0;
             obj->collision = 0;
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             moby_set_state(obj,1,-1);

@@ -133,7 +133,7 @@ void megarocket_cannon_update(Moby *moby)
     matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, &moby->right);
     FastVecAdd(&nozzle, &nozzle, &moby->position);
     if (g_hero.lock_target != 0)
-        *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (*(u16 *)(((char *)g_hero.moby) + 0x34) & 1)) {
         unsigned int color;
@@ -149,7 +149,7 @@ void megarocket_cannon_update(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, 1.25f, color, 0, 0x27, 0.0f, -1, 90.0f, 4);
         qcopy(&direction, g_hero.facing);
-        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
@@ -159,7 +159,7 @@ void megarocket_cannon_update(Moby *moby)
             } else {
             qcopy(&direction, g_hero.facing);
             }
-        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     }
     fast_dec_float_timer(&vars->cooldown);
@@ -185,7 +185,7 @@ void megarocket_cannon_update(Moby *moby)
             FastVecScale(&aim, &candidate->up, vars->lockHeight);
             FastVecAdd(&aim, &candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
-            g_hero.unk_BF8 = (char *)candidate;
+            g_hero.aim_target = (char *)candidate;
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {

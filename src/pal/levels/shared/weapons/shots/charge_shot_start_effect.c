@@ -18,7 +18,7 @@ void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
     s32 count_minus_one;
     if (mode == 0) {
         ref_L00_00410430_01(5, 0, moby);
-        result = ref_L00_00410430_02(moby, param, state->unk_00, ref_L00_00410430_04 - 0x70E0, state->unk_08, 2.0f, 5.0f, 0.6f);
+        result = ref_L00_00410430_02(moby, param, state->slot, ref_L00_00410430_04 - 0x70E0, state->turn_rate, 2.0f, 5.0f, 0.6f);
         if (result != 0) {
             ref_L00_00410430_00(-1, 1);
             ref_L00_00410430_05 = 1;

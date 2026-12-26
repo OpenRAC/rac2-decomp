@@ -61,7 +61,7 @@ int hero_try_grab_object_us2(int apply)
     }
     g_hero.damage_source_moby = SI(0x20);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        *(int *)&g_hero.unk_6C4 = (int)slot;
+        *(int *)&g_hero.hurt_moby = (int)slot;
         g_hero.grind_hit = 1;
         return 0;
     }

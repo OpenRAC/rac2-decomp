@@ -59,12 +59,12 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->slot = -1;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        vars->unk_1D0 =
-            math_random_float_range(-vars->unk_1D0, vars->unk_1D0) *
+        vars->sway =
+            math_random_float_range(-vars->sway, vars->sway) *
             0.01745329424738884f;
         moby->update_dist = 0x80;
         vars->unk_1D4 = 1;
-        vars->unk_1D8 *= 0.020000001f;
+        vars->speed *= 0.020000001f;
         moby_set_controller_speed_limits(moby, 0.040000003f, 2.0000002f,
                       0.0016755164f, 0.12566373f);
         vars->move.flags |= 4;
@@ -75,7 +75,7 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->move.max_slope = 1.134464144706726f;
         vars->move.walk_angle = 0.523598849773407f;
         vars->move.gravity = 0.004f;
-        get_moby_color(moby, &vars->unk_1F0, &vars->unk_1F4, &vars->unk_1F8);
+        get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
         *(s32 *)&vars->info.aim_height = 0;
         vars->unk_1EC = 0;
@@ -147,16 +147,16 @@ void drone_launcher_update_state_pal(Moby *moby)
             }
             FastVecAdd(vars->move.velocity, vars->move.velocity, push);
             vec_random_direction(jitter, 0.0025132746f, 0.010053098f);
-            vars->unk_1B0[0] = FastAddRotations(vars->unk_1B0[0], jitter[0]);
-            vars->unk_1B0[1] = FastAddRotations(vars->unk_1B0[1], jitter[1]);
-            vars->unk_1B0[2] = FastAddRotations(vars->unk_1B0[2], jitter[2]);
-            gfx_start_color_fade_pal(moby, &vars->unk_050);
+            vars->spin[0] = FastAddRotations(vars->spin[0], jitter[0]);
+            vars->spin[1] = FastAddRotations(vars->spin[1], jitter[1]);
+            vars->spin[2] = FastAddRotations(vars->spin[2], jitter[2]);
+            gfx_start_color_fade_pal(moby, &vars->flash);
             moby_set_state(moby, 0xD, 4);
         }
     }
     if (vars->mode != 0) {
-        matrix_from_basis_rows((char *)vars + 0x170, moby->rot_rows);
-        gravity_get_up_direction(moby->position, (char *)vars + 0x1A0, 0);
+        matrix_from_basis_rows(vars->inverse_rot, moby->rot_rows);
+        gravity_get_up_direction(moby->position, vars->up, 0);
         if (arena_is_point_in_inner_zone(moby->parent, (u8 *)moby->position) == 0) {
             vars->info.health = 0;
             moby_set_state(moby, 0xE, 4);

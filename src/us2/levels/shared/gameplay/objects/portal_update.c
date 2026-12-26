@@ -43,18 +43,18 @@ void portal_update_us2(Moby *moby) {
         moby_set_state(moby, 1, -1);
         moby->update_dist = 255;
         if (g_current_map_index[0] == 26) moby->draw_dist = 255;
-        qcopy(vars->unk_20, moby->position);
-        qcopy(vars->unk_30, moby->rot);
+        qcopy(vars->start_position, moby->position);
+        qcopy(vars->start_rotation, moby->rot);
         zone = g_current_map_index[0] << 4;
-        vars->unk_1E = g_moby_group_flags[moby->mission + zone] >> 7;
+        vars->is_done = g_moby_group_flags[moby->mission + zone] >> 7;
         if (g_moby_group_flags[moby->mission + zone] & 0x80) {
-            if (vars->unk_04) moby_set_flag_bit(g_moby_l02_pool + (vars->unk_04 << 8), 1);
+            if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
-            part_start_record_effect_by_index(vars->unk_14, vars->unk_10);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+            part_start_record_effect_by_index(vars->first_record, vars->second_record);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed_us2(4);
@@ -77,7 +77,7 @@ void portal_update_us2(Moby *moby) {
                     dest = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest, 1);
                     if (dest == 26) g_game_flag_table[1] = 1;
                 }

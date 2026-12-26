@@ -50,7 +50,7 @@ typedef struct RobotVars {
     /* 0x268 */ f32 near_range;
     /* 0x26C */ f32 far_range;
     /* 0x270 */ s16 alert_timer; /* frames until it is calm again */
-    /* 0x272 */ s16 unk_272; /* a timer that nothing here reads */
+    /* 0x272 */ s16 action_delay; /* a timer that nothing here reads */
     /* 0x274 */ s16 unk_274;
     /* 0x276 */ s16 alarmed; /* another robot of its group was hit */
     /* 0x278 */ s32 unk_278;
@@ -111,7 +111,7 @@ typedef struct HoveringRobotVars {
     /* 0x268 */ f32 near_range;
     /* 0x26C */ f32 far_range;
     /* 0x270 */ s16 alert_timer;
-    /* 0x272 */ s16 unk_272;
+    /* 0x272 */ s16 action_delay;
     /* 0x274 */ s16 unk_274;
     /* 0x276 */ s16 alarmed;
     /* 0x278 */ s32 unk_278;

@@ -30,13 +30,13 @@ void object_life_timer_update_pal(Moby *obj)
         obj->draw_dist = 0xFF;
         obj->flags &= ~MOBY_NO_BOUNDS;
         obj->scale = obj->pclass->scale * g_object_life_timer_scale;
-        state->unk_190 = 1;
+        state->turn_side = 1;
         obj->collision = 0;
         obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(obj, 1, -1);
     }
     zero = 0.0f;
-    weapon_select_aim_target(obj, state->unk_080, 0, zero, zero, 0);
+    weapon_select_aim_target(obj, state->aim_target, 0, zero, zero, 0);
     if ((s32)state->aim.moby == 0)
         *(s32 *)&state->aim.moby = g_pHeroMoby[0];
     step = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x10000, 0));

@@ -61,46 +61,46 @@ void AmmoPickupUpdate(Moby *moby)
     float shift[4] __attribute__((aligned(16)));
     float up[4] __attribute__((aligned(16)));
     char matrix[48] __attribute__((aligned(16)));
-    switch(*(u8 *)((u8 *)moby + 0x20)) {
+    switch(moby->state) {
     case 0:
-        *(u8 *)((u8 *)moby + 0x20)=1;
+        moby->state=1;
         for(j=0;j<56;j++) {
             resource=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[j]].is_weapon;
-            if(resource->moby_class==*(s16 *)((u8 *)moby + 0xaa))vars->unk_68=j;
+            if(resource->moby_class==moby->oclass)vars->item=j;
         }
         break;
     case 1:
         if(vars->unk_5C==3 && (g_frame_l00_counter[0]&15)==(((int)moby>>8)&15)) {
-            qzero(vars);vec_store_helper(vars->unk_10);vars->unk_5C=0;
+            qzero(vars);vec_store_helper(vars->rotation);vars->unk_5C=0;
         }
         qcopy(work,vars);
         cam_moby_update(moby);
         changed=0;
-        if(fast_vec_dist(work,vars)>vars->unk_48*2.0f)changed=1;
+        if(fast_vec_dist(work,vars)>vars->wake_distance*2.0f)changed=1;
         can_pick_up=1;
         if(vars->unk_5C||changed) {
             if(fast_dec_word_timer(&vars->timer)) {
-                if(math_fabs(*(float *)((u8 *)moby + 0x18)-g_hero.motion.pos[2])>g_hero.reach_height)can_pick_up=0;
+                if(math_fabs(moby->position[2]-g_hero.motion.pos[2])>g_hero.reach_height)can_pick_up=0;
                 else if(vec_distance_xy(moby->position,g_hero.motion.pos)>g_hero.reach_distance)can_pick_up=0;
             }
         } else {
             can_pick_up=0;
-            if(math_fabs(*(float *)((u8 *)moby + 0x18)-g_hero.motion.pos[2])<g_hero.reach_height &&
+            if(math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height &&
                vec_distance_xy(moby->position,g_hero.motion.pos)<g_hero.reach_distance)vars->timer=3;
         }
-        if(g_item_ammo_counts[vars->unk_68] >=
-           g_weapon_l00_table[g_item_slot_to_record[vars->unk_68]].max_ammo)can_pick_up=0;
+        if(g_item_ammo_counts[vars->item] >=
+           g_weapon_l00_table[g_item_slot_to_record[vars->item]].max_ammo)can_pick_up=0;
         if(g_hero_locked_flag[0]) {
-            if(gravity_get_center_distance(moby->position)<vars->unk_78-2.0f)goto force_pickup;
-        } else if(*(float *)((u8 *)moby + 0x18)<vars->unk_78-2.0f)goto force_pickup;
+            if(gravity_get_center_distance(moby->position)<vars->ground_z-2.0f)goto force_pickup;
+        } else if(moby->position[2]<vars->ground_z-2.0f)goto force_pickup;
         if(!g_hero.quick_drops)goto check_enabled;
 force_pickup:
         can_pick_up=1;
 check_enabled:
         if(!g_hero.health.hp)can_pick_up=0;
         if(can_pick_up) {
-            i=vars->unk_68;old_count=g_item_ammo_counts[i];
-            weapon_add_ammo(i,vars->unk_60);
+            i=vars->item;old_count=g_item_ammo_counts[i];
+            weapon_add_ammo(i,vars->amount);
             if(old_count<g_item_ammo_counts[i]) {
                 delta=g_item_ammo_counts[i]-old_count;
                 if(delta==1) {
@@ -113,7 +113,7 @@ check_enabled:
                 part_reset_effects(sound,delta,-1);
             }
             moby_set_state(moby,2,-1);
-            vars->unk_74=0.13333334f;
+            vars->pull_speed=0.13333334f;
             vec_clear_128(vars);
             if(subtract_integer_with_clamp(g_frame_l00_counter[0]-g_sound_last_frame[0])>10) {
                 PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_frame_l00_counter[0];
@@ -125,16 +125,16 @@ check_enabled:
         matrix_mul_vec3(work,work,g_hero.inv_rot_matrix);
         target_speed=8.0f;
         if(work[2]>0.0f)target_speed=0.0f;
-        ApproachValue(&vars->unk_74,target_speed,0.0066666668f);
-        vec_scale_to_length(push,&g_hero.rot_matrix[8],vars->unk_74);
+        ApproachValue(&vars->pull_speed,target_speed,0.0066666668f);
+        vec_scale_to_length(push,&g_hero.rot_matrix[8],vars->pull_speed);
         FastVecAdd(moby->position,moby->position,push);
         FastVecAdd(moby->position,moby->position,g_hero.motion.platform_carry);
         speed=FastVecLength(vars);
         ApproachValue(&speed,1.0666667f,0.0066666668f);
         FastVecSub(to_target,g_hero.motion.body_center,moby->position);
         time_left=FastVecLength(to_target)/speed;
-        if(time_left<30.0f)ApproachValue(&moby->scale,0.0f,*(float *)((u8 *)moby->pclass + 0x24)*0.033333335f);
-        if(*(float *)((u8 *)moby + 0x2c)==0.0f) {DeleteMoby(moby);return;}
+        if(time_left<30.0f)ApproachValue(&moby->scale,0.0f,moby->pclass->scale*0.033333335f);
+        if(moby->scale==0.0f) {DeleteMoby(moby);return;}
         if(time_left<=1.0f) {DeleteMoby(moby);return;}
         vec_scale_to_length(vars,to_target,speed);
         FastVecAdd(moby->position,moby->position,vars);
@@ -149,10 +149,10 @@ check_enabled:
         FastVecSub(moby->position,moby->position,shift);
         break;
     }
-    if(*(u8 *)((u8 *)moby + 0x20)==1 && spheres_intersect(moby,g_hero.moby)) {
-        *(u8 *)((u8 *)moby + 0x23)=*(u8 *)((u8 *)moby + 0x23)>36?*(u8 *)((u8 *)moby + 0x23)-4:36;
+    if(moby->state==1 && spheres_intersect(moby,g_hero.moby)) {
+        moby->alpha=moby->alpha>36?moby->alpha-4:36;
     } else {
-        *(u8 *)((u8 *)moby + 0x23)=*(u8 *)((u8 *)moby + 0x23)<124?*(u8 *)((u8 *)moby + 0x23)+4:128;
+        moby->alpha=moby->alpha<124?moby->alpha+4:128;
     }
     if((s8)moby->alpha>=0)moby->flags|=0x2000;
     else moby->flags&=0xdfff;

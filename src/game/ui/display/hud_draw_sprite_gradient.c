@@ -18,7 +18,7 @@ void hud_draw_sprite_gradient(int texture, int x, int y, int width, int height, 
     *(int *)g_dma_packet_cursor = 0x10000008;
     *(int *)(g_dma_packet_cursor + 4) = 0;
     *(int *)(g_dma_packet_cursor + 8) = 0;
-    *(int *)(g_dma_packet_cursor + 12) = 0x50000008;
+    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000008;
     old_cursor = g_dma_packet_cursor;
     g_dma_packet_cursor = old_cursor + 16;
     qcopy(g_dma_packet_cursor, g_hud_gradient_packet);
@@ -27,17 +27,17 @@ void hud_draw_sprite_gradient(int texture, int x, int y, int width, int height, 
     texture_word = GetFrameTexture(texture);
     *(u64 *)packet = texture_word;
     *(u64 *)(packet+8) = 0x15c;
-    *(s64 *)(packet+16) = colors[0];
-    *(u64 *)(packet+24) = 0;
-    *(s64 *)(packet+32) = ((x<<4)+g_screen_offset_x-8) | ((s64)((y<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
-    *(s64 *)(packet+40) = colors[1];
-    *(s64 *)(packet+48) = tex_width<<4;
-    *(s64 *)(packet+56) = (((x+width)<<4)+g_screen_offset_x-8) | ((s64)((y<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
-    *(s64 *)(packet+64) = colors[2];
-    *(s64 *)(packet+72) = tex_height<<20;
-    *(s64 *)(packet+80) = ((x<<4)+g_screen_offset_x-8) | ((s64)(((y+height)<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
-    *(s64 *)(packet+88) = colors[3];
-    *(s64 *)(packet+96) = (tex_height<<20)+(tex_width<<4);
-    *(s64 *)(packet+104) = (((x+width)<<4)+g_screen_offset_x-8) | ((s64)(((y+height)<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
+    *(s64 *)(packet+0x10) = colors[0];
+    *(u64 *)(packet+0x18) = 0;
+    *(s64 *)(packet+0x20) = ((x<<4)+g_screen_offset_x-8) | ((s64)((y<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
+    *(s64 *)(packet+0x28) = colors[1];
+    *(s64 *)(packet+0x30) = tex_width<<4;
+    *(s64 *)(packet+0x38) = (((x+width)<<4)+g_screen_offset_x-8) | ((s64)((y<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
+    *(s64 *)(packet+0x40) = colors[2];
+    *(s64 *)(packet+0x48) = tex_height<<20;
+    *(s64 *)(packet+0x50) = ((x<<4)+g_screen_offset_x-8) | ((s64)(((y+height)<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
+    *(s64 *)(packet+0x58) = colors[3];
+    *(s64 *)(packet+0x60) = (tex_height<<20)+(tex_width<<4);
+    *(s64 *)(packet+0x68) = (((x+width)<<4)+g_screen_offset_x-8) | ((s64)(((y+height)<<4)+g_screen_offset_y-8)<<16) | ((s64)g_hud_sprite_color_word<<32);
     g_dma_packet_cursor += 0x70;
 }

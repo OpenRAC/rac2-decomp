@@ -110,23 +110,23 @@ void expanding_effect_update(Moby *object)
     ExpandingEffectVars *state = object->pvars;
 
     if (!object->state) {
-        g_expanding_effect_scales[state->unk_3C] = 0.01f;
-        g_expanding_effect_alphas[state->unk_3C] = 0x80;
+        g_expanding_effect_scales[state->slot] = 0.01f;
+        g_expanding_effect_alphas[state->slot] = 0x80;
         object->state = 1;
         if (fast_vec_dist(object->position, g_camera_l05_position) > 200.0f)
-            state->unk_40 = 4.0f;
+            state->size = 4.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 100.0f)
-            state->unk_40 = 2.0f;
+            state->size = 2.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 25.0f)
-            state->unk_40 = 1.0f;
+            state->size = 1.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 0.0f)
-            state->unk_40 = 0.5f;
+            state->size = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer(&state->unk_04);
+        FastDecTimer(&state->delay);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
-        g_blast_slot_used[state->unk_3C] = 0;
+        g_blast_slot_used[state->slot] = 0;
         g_limited_blast_count -= 1.0f;
         DeleteMoby(object);
     }
@@ -228,9 +228,9 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;
         moby->in_view = 1;
-        vars->unk_00 = kind;
-        qcopy(vars->unk_10, moby->position);
-        vars->unk_10[3] = moby->rot[2];
+        vars->flag_index = kind;
+        qcopy(vars->base_position, moby->position);
+        vars->base_position[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
@@ -244,9 +244,9 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         x *= 0.00029088825f;
         y *= 0.00029088825f;
         z *= 0.00029088825f;
-        vars->unk_60 = z;
-        vars->unk_68 = x;
-        vars->unk_64 = y;
+        vars->spin_z = z;
+        vars->spin_x = x;
+        vars->spin_y = y;
         moby->state = 1;
         moby_init_randomized_vars(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);

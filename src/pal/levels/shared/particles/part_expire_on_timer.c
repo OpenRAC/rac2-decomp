@@ -9,7 +9,7 @@ void part_expire_on_timer_pal(void *particle)
 {
   int expired;
 
-  expired = FastDecTimer((short *)((char *)particle + 10));
+  expired = FastDecTimer((short *)((char *)particle + 0xA));
   if (expired != 0) {
     part_kill(particle);
   }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* func_002EE988 is a unit of its own: it needs the opt-in quadword-copy profile and its
@@ -21,7 +22,7 @@ extern char *g_follower_tuning_table __attribute__((sda));
 extern int g_moby_motion_state_words[];
 
 /* Keeps the follower's push vector inside its allowed range and stops it from going into walls or the ground. */
-void follower_clamp_push_vector(char *owner)
+void follower_clamp_push_vector(Moby *owner)
 {
     float offset[4];
     float pushDir[4];
@@ -46,7 +47,7 @@ void follower_clamp_push_vector(char *owner)
         func_00282F20_10((VecQuad *)offset, (char *)offset, dist - (dist - *(float *)table));
         func_00282CC0_26(pos, (VecQuad *)offset, table + 0x30);
     }
-    if (CollLine(owner + 0x10, pos, 2, owner, 0)) {
+    if (CollLine(owner->position, pos, 2, owner, 0)) {
         VecQuad *pd = (VecQuad *)oldPos;
         VecQuad *pe;
         *pd = g_coll_hit_position;

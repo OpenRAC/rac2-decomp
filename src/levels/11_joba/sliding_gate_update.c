@@ -46,9 +46,9 @@ void sliding_l11_gate_update(Moby *self) {
         qcopy(state, self->position);
         state->child_1C = CreateMoby(0x1172 /* moby class 4466 */);
         if ((void *)state->child_1C == 0) return;
-        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)(void *)state->child_1C) + 0x30) = self->update_dist;
-        *(short *)(((char *)(void *)state->child_1C) + 0x32) = 0;
+        state->child_1C->flags |= 0x41;
+        state->child_1C->update_dist = self->update_dist;
+        state->child_1C->draw_dist = 0;
         moby_transform_joint_to_world(self, 0, (char *)position);
         matrix_mul_vec3(transformed, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(position, transformed, position);
@@ -59,7 +59,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)(void *)state->child_1C) + 0xC0);
+            VecQuad *out = (VecQuad *)(state->child_1C->rot_rows);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -68,9 +68,9 @@ void sliding_l11_gate_update(Moby *self) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)(void *)state->child_1C) + 0xC0);
+        mat_normalize_columns(state->child_1C->rot_rows);
         func_002A10E8((void *)state->child_1C);
-        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 6;
+        state->child_1C->flags |= 6;
         break;
     case 1:
         if (flag_set_first_pending(self)) state->timer_22 = g_l11_gate_slide_frame_count;
@@ -134,17 +134,17 @@ void sliding_l11_gate_update(Moby *self) {
             func_002A0F48(child);
         }
         {
-        char *childMatrix = (void *)state->child_1C;
+        Moby *childMatrix = (void *)state->child_1C;
         source = (VecQuad *)self->rot_rows;
-        destination = (VecQuad *)(childMatrix + 0xC0);
+        destination = (VecQuad *)(childMatrix->rot_rows);
         for (i = 0; i < 3; i++) {
             *destination = *source;
             source++;
             destination++;
         }
-        mat_normalize_columns(childMatrix + 0xC0);
+        mat_normalize_columns(childMatrix->rot_rows);
         }
         func_002A10E8((void *)state->child_1C);
-        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 6;
+        state->child_1C->flags |= 6;
     }
 }

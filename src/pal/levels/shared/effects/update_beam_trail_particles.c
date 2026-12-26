@@ -35,8 +35,8 @@ void UpdateBeamTrailParticles_pal(Moby *object)
         if (g_current_map_index == 25 ||
             (!coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 4)) &&
              !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 8)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 12)) &&
-             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 16)))) {
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 0xC)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 0x10)))) {
             char *p;
             float *life;
             int i;
@@ -93,13 +93,13 @@ void UpdateBeamTrailParticles_pal(Moby *object)
             effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1, g_effect_direction_vec, 0x0A786E64, 1.045f, 210000.0f, 0);
             if (effect) {
                 effect[3] = sprite_kind;
-                *(short *)(effect + 10) = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
+                *(short *)(effect + 0xA) = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
             }
             effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1, g_effect_direction_vec, 0x0AADA196, 1.045f, 210000.0f, 0);
             if (effect) {
                 effect[3] = sprite_kind;
                 detail = effect + 0x20;
-                *(short *)(effect + 10) = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
+                *(short *)(effect + 0xA) = (math_random_int_range(40, 70) * 5 + 2) / life_divisor;
                 effect[9] = FloatToInt(4.0f) + 0x40;
                 *(float *)(detail + 0x1C) = 20.0f;
                 *(int *)(detail + 4) = 3;

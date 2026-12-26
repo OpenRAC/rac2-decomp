@@ -41,7 +41,7 @@ Moby *space_pickup_spawn(Moby *object)
             }
         }
         moby_init_private_vars(moby);
-        moby->scale = *(float *)(((char *)moby->pclass) + 0x24);
+        moby->scale = moby->pclass->scale;
         return moby;
     }
     return 0;

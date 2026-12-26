@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -13,7 +14,7 @@ extern float math_random_float_range(float, float);
 extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, s32);
 
 /* Spawns three trail marks at the object's tail: copies the aimed vector three times, shrinks each and releases it with a random sideways drift. */
-void tail_trail_spawn_marks_a(char *obj)
+void tail_trail_spawn_marks_a(Moby *obj)
 {
     Vec4 dir, drift, tail, mark1, mark2, mark3;
     float k;
@@ -22,8 +23,8 @@ void tail_trail_spawn_marks_a(char *obj)
     dir.f[0] = -0.31f;
     dir.f[3] = 1.0f;
     drift.q = 0;
-    matrix_mul_vec3(&tail, &dir, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     k = 0.4f;
     tail.i[3] = 0;
     qcopy(&mark1, &tail);

@@ -196,9 +196,9 @@ void EmitLayeredSparks(Moby *moby)
     int firstStyle;
     int firstKind, firstAlpha, secondKind, secondAlpha;
     float size;
-    if (!moby->unk_BC)
+    if (!moby->command)
         return;
-    fast_dec_byte_timer(&moby->unk_BC);
+    fast_dec_byte_timer(&moby->command);
     firstStyle = 8;
     firstKind = 2;
     firstAlpha = 127;
@@ -216,11 +216,11 @@ void EmitLayeredSparks(Moby *moby)
         if (particle) {
             char *sub;
             sub = particle + 0x20;
-            *(short *)(particle + 10) = firstStyle;
+            *(short *)(particle + 0xA) = firstStyle;
             *(unsigned char *)(particle + 9) = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(int *)(sub + 4) = firstKind;
-            *(unsigned char *)(sub + 10) = firstAlpha;
-            *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(sub + 0xA) = firstAlpha;
+            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
         }
     }
     rotation = 16;
@@ -235,12 +235,12 @@ void EmitLayeredSparks(Moby *moby)
             int brightness;
             sub = particle + 0x20;
             brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(short *)(particle + 10) = style;
+            *(short *)(particle + 0xA) = style;
             *(unsigned char *)(particle + 9) = brightness;
             *(unsigned char *)(particle + 8) = math_random_int_below(255);
             *(int *)(sub + 4) = secondKind;
-            *(unsigned char *)(sub + 10) = secondAlpha;
-            *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(sub + 0xA) = secondAlpha;
+            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
         }
         rotation = -rotation;
         style <<= 1;
@@ -259,7 +259,7 @@ void weapon_spawn_muzzle_effect(Moby *moby)
 
     vars = (int)moby->pvars;
     func_0029FCC0_1(moby, 0, origin);
-    effect = projectile_spawn_targeted(moby, origin, vars->target, g_default_vector, vars->unk_18, 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, origin, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         *(int *)&effect->parent = moby;
     }
@@ -275,7 +275,7 @@ void weapon_spawn_muzzle_effect(Moby *moby)
 void EmitParticleTrailLayers(Moby *moby)
 {
     float point[4], offset[4], step[4], jitter[4];
-    float *state = (float *)((u8 *)((LancerVars *)moby->pvars) + 0x14);
+    float *state = (float *)(((LancerVars *)moby->pvars)->values_14);
     float size = 0.175f;
     int i;
     point[0] = state[0];
@@ -348,9 +348,9 @@ void beam_clear_particle_pool(char *index)
 	cursor = slot_table;
 	slot_end = cursor + 288;
 	do {
-		*(short *)(cursor + 80) = 0;
-		*(int *)(cursor + 84) = 0;
-		*(int *)(cursor + 88) = 0;
+		*(short *)(cursor + 0x50) = 0;
+		*(int *)(cursor + 0x54) = 0;
+		*(int *)(cursor + 0x58) = 0;
 		cursor = cursor + 96;
 	} while (cursor < slot_end);
 }
@@ -373,12 +373,12 @@ extern void ref_L00_002E6EF8_00(void (*)(char *), char *);
 /* Updates the beam effect each frame, and removes it once nothing is left to show. */
 void beam_l00_effect_update(char *moby)
 {
-    char *this_moby = moby;
+    Moby *this_moby = moby;
     int first = beam_update_particles(moby);
     int second = trail_update_slot(moby);
 
     if (first == 0 && second == 0) {
-        if (*(unsigned char *)(this_moby + 0x20) == 2)
+        if (this_moby->state == 2)
             func_310440(this_moby);
     } else {
         ref_L00_002E6EF8_00(beam_effect_draw, this_moby);
@@ -395,9 +395,9 @@ extern void func_3A91A0(char *);
 /* Draws the beam effect, or removes it if its particle pool is gone. */
 void beam_effect_draw(char *moby)
 {
-    char *this_moby = moby;
+    Moby *this_moby = moby;
 
-    if (func_32A060(MOBY_CLASS_PULSE_RIFLE, *(short *)(*(char **)(this_moby + 0x68) + 0x1A)) == 0)
+    if (func_32A060(MOBY_CLASS_PULSE_RIFLE, *(short *)(this_moby->pvars + 0x1A)) == 0)
         func_310440(this_moby);
     else {
         func_3A8940(this_moby);

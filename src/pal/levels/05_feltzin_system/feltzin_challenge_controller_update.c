@@ -159,7 +159,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
             subtitle_request_voice_line_pal(0xA17,110);
             g_feltzin_init_flag_b = one;
         }
-        if (fast_dec_word_timer((char *)state+0x54)) g_feltzin_challenge_state.pending = 0;
+        if (fast_dec_word_timer(&state->fourth)) g_feltzin_challenge_state.pending = 0;
         else g_feltzin_challenge_state.pending = one;
         hero_set_state_value_c(0);
         if (g_feltzin_menu_mode != -2 && g_feltzin_mission_index >= 3) {

@@ -24,9 +24,9 @@ char *yeedil_boss_place_group_member(Moby *moby, VecQuad *position) {
     char *found = 0;
     Vec4 buf;
 
-    for (rec = g_group_l20_id_lists[state->unk_218];
-         (state->unk_218 & 0xFF) != 0xFF && state->unk_218 <= g_group_count && rec != 0 &&
-         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_group_l20_id_lists[state->unk_218]);
+    for (rec = g_group_l20_id_lists[state->wave_group];
+         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_group_count && rec != 0 &&
+         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_group_l20_id_lists[state->wave_group]);
          rec++) {
         char *e = g_group_l20_member_table + ((*rec & 0x7FFF) << 8);
 

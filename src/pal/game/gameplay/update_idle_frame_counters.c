@@ -30,12 +30,11 @@ void game_update_idle_frame_counters_pal(void)
 {
     PadInputView *pad = (PadInputView *)&g_pad_state;
 
-    if (pad->i1A0 != 0) goto mismatch;
-    if (pad->f108 != 0.0f) goto mismatch;
-    if (pad->f10C != 0.0f) goto mismatch;
-    if (pad->f100 != 0.0f) goto mismatch;
-    if (pad->f104 == 0.0f) goto match;
-mismatch:
+    if (pad->i1A0 == 0 && pad->f108 == 0.0f) {
+        if (pad->f10C == 0.0f && pad->f100 == 0.0f) {
+            if (pad->f104 == 0.0f) goto match;
+        }
+    }
     g_idle_frame_counter = 0;
     goto gated;
 match:

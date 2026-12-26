@@ -44,14 +44,14 @@ void seeker_gun_update_pal(Moby *moby)
         hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
-        if (cooldown->unk_00 > 0.0f && get_ammo(-1))
+        if (cooldown->charge > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
     }
     if (g_hero.lock_target)
-        g_hero.unk_BF8 = g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
@@ -75,7 +75,7 @@ void seeker_gun_update_pal(Moby *moby)
         }
         {
             WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-            cooldown->unk_00 = 1.0f / entry->fireRate;
+            cooldown->charge = 1.0f / entry->fireRate;
         }
     }
 }

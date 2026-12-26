@@ -32,11 +32,11 @@ void hero_refresh_linked_object_pal(char *object)
 
     g_cam_rotation_param = value;
     FastVecAdd(local, hero, parameters);
-    first = *(float *)(hero + 12);
+    first = *(float *)(hero + 0xC);
     if (g_hero_locked_flag != 0) {
         first = 0.0f;
     }
-    *(float *)(local + 12) = FastAddRotations(first, *(float *)(parameters + 12));
+    *(float *)(local + 0xC) = FastAddRotations(first, *(float *)(parameters + 0xC));
     TranslateObjectAndView_pal(self, (float *)local);
     cam_follow_update_pal(self);
     cam_follow_update_collision(self);

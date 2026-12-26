@@ -43,7 +43,7 @@ int UpdateBouncingMoby(Moby *moby) {
     ApproachValue(&self->anim_speed, 1.0f, 0.033333335f);
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget(&vars->unk_1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
+        StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
     }
     value = vars->move.velocity[2];
     hero = &g_hero;

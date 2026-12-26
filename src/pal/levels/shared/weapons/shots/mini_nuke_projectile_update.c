@@ -56,7 +56,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         FastVecAdd(object->position, object->position, state);
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect((int)state, (int)state);
-        part_steer_effect_direction(state->unk_34, state, 0);
+        part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_nuke_move_speed * 0.00040000002f);
         work.excluded[0] = 0;
         work.excluded[1] = 0xA5A;
@@ -106,7 +106,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
         PlayMobySound(0, 0, (char *)object);
         spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)state->timer);
         *(int *)(spawn + 0xB8) = state->shooter;
-        table_clear_entry_flag(state->unk_34);
+        table_clear_entry_flag(state->effect_slot);
         DeleteMoby(object);
         return;
     }
@@ -116,7 +116,7 @@ void mini_nuke_projectile_update_pal(Moby *object) {
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||
         object->position[2] < 2.0f || object->position[2] > 1021.0f) {
-        table_clear_entry_flag(state->unk_34);
+        table_clear_entry_flag(state->effect_slot);
         DeleteMoby(object);
     }
 }

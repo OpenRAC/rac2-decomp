@@ -33,7 +33,7 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
             part = (char *)func_00325040(0xD0E);
             if (part == 0) {
                 result = 0;
-                goto out;
+                return result;
             }
             func_0033E708(part, moby);
             *(u16 *)(part + 0x7C) = 0x3FF;
@@ -46,7 +46,7 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
                 part = (char *)func_00325040(0xD66);
                 if (part == 0) {
                     result = 0;
-                    goto out;
+                    return result;
                 }
                 func_0033E708(part, moby);
                 *(u32 *)part_slot = (u32)part;
@@ -57,11 +57,11 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
     }
     work = (char *)func_00338198(moby);
     if ((char *)state->child_254 != 0) {
-        func_00326528(moby, 0, (char *)state->child_254 + 0x10);
-        *(f32 *)((char *)state->child_254 + 0xF8) = func_00303270(moby->rot[2], state->unk_288);
+        func_00326528(moby, 0, state->child_254->position);
+        state->child_254->rot[2] = func_00303270(moby->rot[2], state->gun_turn);
         func_00327AD0((char *)state->child_254);
         func_003381E0((char *)state->child_254, work);
-        if (*(u8 *)((char *)state->child_254 + 0x43) != moby->next_seq) {
+        if (state->child_254->next_seq != moby->next_seq) {
             func_0032F2D0((char *)state->child_254, moby->next_seq, moby->next_frame, 0x8);
         }
     }
@@ -77,7 +77,6 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
         part_ptr += 4;
     }
     result = 1;
-out:
     return result;
 }
 

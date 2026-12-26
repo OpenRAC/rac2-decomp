@@ -42,9 +42,9 @@ void sliding_l02_platform_update(Moby *moby) {
         qcopy(vars, moby->position);
         vars->child = CreateMoby(0x1172 /* moby class 4466 */);
         if ((void *)vars->child == 0) return;
-        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)(void *)vars->child) + 0x30) = moby->update_dist;
-        *(short *)(((char *)(void *)vars->child) + 0x32) = 0;
+        vars->child->flags |= 0x41;
+        vars->child->update_dist = moby->update_dist;
+        vars->child->draw_dist = 0;
         moby_transform_joint_to_world(moby, 0, (char *)joint_pos);
         matrix_mul_vec3(rotated_offset, g_sliding_platform_local_offset, moby->rot_rows);
         FastVecAdd(joint_pos, rotated_offset, joint_pos);
@@ -55,7 +55,7 @@ void sliding_l02_platform_update(Moby *moby) {
         }
         {
             VecQuad *row = (VecQuad *)moby->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)(void *)vars->child) + 0xC0);
+            VecQuad *out = (VecQuad *)(vars->child->rot_rows);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -64,9 +64,9 @@ void sliding_l02_platform_update(Moby *moby) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)(void *)vars->child) + 0xC0);
+        mat_normalize_columns(vars->child->rot_rows);
         func_002A10E8((void *)vars->child);
-        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 6;
+        vars->child->flags |= 6;
         break;
     case 1:
         if (flag_set_first_pending(moby)) vars->timer_22 = 19;
@@ -130,17 +130,17 @@ void sliding_l02_platform_update(Moby *moby) {
             func_002A0F48(child);
         }
         {
-        char *childMatrix = (void *)vars->child;
+        Moby *childMatrix = (void *)vars->child;
         source_row = (VecQuad *)moby->rot_rows;
-        dest_row = (VecQuad *)(childMatrix + 0xC0);
+        dest_row = (VecQuad *)(childMatrix->rot_rows);
         for (i = 0; i < 3; i++) {
             *dest_row = *source_row;
             source_row++;
             dest_row++;
         }
-        mat_normalize_columns(childMatrix + 0xC0);
+        mat_normalize_columns(childMatrix->rot_rows);
         }
         func_002A10E8((void *)vars->child);
-        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 6;
+        vars->child->flags |= 6;
     }
 }

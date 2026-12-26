@@ -589,7 +589,7 @@ void glider_update(u8 *self) {
         self[0x31] = 1;
         entry = g_collision_box_table[0];
         *(u16 *)(self + 0x34) &= 0xFFFE;
-        entry += vars->unk_08 * 0x80;
+        entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
         value_set_entry_by_index(0x122B, -1);
@@ -631,8 +631,8 @@ void thrown_l08_object_update(char *object)
     } else {
         qcopy_nc(object + 0x10, position);
     }
-    state->unk_00[2] -= state->unk_10;
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), state->unk_14);
+    state->velocity[2] -= state->gravity;
+    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), state->spin);
     mount = state->mount;
     if (!mount || *(short *)(mount + 0xAA) != 0x326 /* moby class 806 */ ||
         (unsigned char)mount[0x20] == 0xFE || (unsigned char)mount[0x20] == 0xFD ||

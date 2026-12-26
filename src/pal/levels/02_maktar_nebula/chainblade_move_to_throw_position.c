@@ -27,7 +27,7 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
     float sine;
     float cosine;
     *(VecQuad *)position = *(VecQuad *)self->position;
-    distance = fast_vec_dist(position, ((char *)state->unk_30C) + 0x10);
+    distance = fast_vec_dist(position, ((char *)state->target) + 0x10);
     sine = FastCos(angle);
     cosine = FastSin(angle);
     height = g_chainblade_ground_height + distance * sine / cosine;
@@ -36,18 +36,18 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
         return 0;
     if (pos[2] < g_chainblade_ground_height + 0.5f) {
         float scale = 4.7f / (pos[2] - g_chainblade_ground_height + 4.2f);
-        FastVecSub(delta, self->position, ((char *)state->unk_30C) + 0x10);
+        FastVecSub(delta, self->position, ((char *)state->target) + 0x10);
         delta[2] = 0.0f;
         FastVecScale(delta, delta, scale);
         FastVecAdd(&position, &position, delta);
         math_step_value_toward_target(self->position, state->move.velocity, pos[0], 0.036000002f, 0.036000002f, 3.0000002f);
         math_step_value_toward_target(&self->position[1], &state->move.velocity[1], pos[1], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
+        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->target) + 0x10) - self->position[0],
+                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
     } else {
         math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], pos[2], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
+        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->target) + 0x10) - self->position[0],
+                         *(float *)(((char *)state->target) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
     }
     if (fast_vec_dist(self->position, &position) < 0.0001f) {
         *(s32 *)&state->move.velocity[2] = 0;

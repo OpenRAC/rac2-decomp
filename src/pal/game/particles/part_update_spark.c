@@ -29,24 +29,24 @@ void part_update_spark_pal(char *p) {
  float random[4] __attribute__((aligned(16)));
  int life;
  if (FastDecTimer(p+10)) { part_kill(p); return; }
-  f=IntToFloat(*(short *)(p+10));
- denom=IntToFloat(*(short *)(q+24));
- f=f* *(float *)(q+28); f=f/denom;
- *(float *)(p+12)=f;
- *(int *)(p+4)=color_tween(*(int *)(q+20),*(int *)(q+16),IntToFloat(*(short *)(p+10))/IntToFloat(*(short *)(q+24)));
+  f=IntToFloat(*(short *)(p+0xA));
+ denom=IntToFloat(*(short *)(q+0x18));
+ f=f* *(float *)(q+0x1C); f=f/denom;
+ *(float *)(p+0xC)=f;
+ *(int *)(p+4)=color_tween(*(int *)(q+0x14),*(int *)(q+0x10),IntToFloat(*(short *)(p+0xA))/IntToFloat(*(short *)(q+0x18)));
  FastVecAdd(p+16,p+16,q);
  pos=p+16;
  if (g_ground_check_inhibit) {
   gravity_get_up_direction(pos,accel,0);
-  FastVecScale(accel,accel,*(float *)(q+12));
+  FastVecScale(accel,accel,*(float *)(q+0xC));
   FastVecAdd(q,q,accel);
- } else *(float *)(q+8)-=*(float *)(q+12);
+ } else *(float *)(q+8)-=*(float *)(q+0xC);
  qcopy(saved,pos);
- if (*(float *)(p+28)!=0.0f) {
-  if (*(float *)(p+28)==2.0f) vec_transform_or_copy(pos,pos);
-  *(float *)(p+28)=2.0f;
+ if (*(float *)(p+0x1C)!=0.0f) {
+  if (*(float *)(p+0x1C)==2.0f) vec_transform_or_copy(pos,pos);
+  *(float *)(p+0x1C)=2.0f;
  }
- if (*(short *)(q+26) && (g_game_time&1)) {
+ if (*(short *)(q+0x1A) && (g_game_time&1)) {
   *(VecQuad *)random=0;
   random[0]=math_random_float_range(-1.0f,1.0f);
   random[1]=math_random_float_range(-1.0f,1.0f);
@@ -59,6 +59,6 @@ void part_update_spark_pal(char *p) {
   FastVecAdd(vel,vel,q);
   FastVecScale(vel,vel,math_random_float_range(0.75f,0.95f));
   life=((s32)(math_random_int_range(15,30)) * 5 + 2) / 6;
-  part_spawn_spark_pal(pos,vel,*(int *)(p+4),*(int *)(q+20),*(float *)(p+12),life,0,(unsigned char)p[2],(unsigned char)p[3],FloatToInt(*(float *)(p+28)));
+  part_spawn_spark_pal(pos,vel,*(int *)(p+4),*(int *)(q+0x14),*(float *)(p+0xC),life,0,(unsigned char)p[2],(unsigned char)p[3],FloatToInt(*(float *)(p+0x1C)));
  } else FastVecScale(q,q,0.96f);
 }

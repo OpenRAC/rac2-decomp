@@ -53,11 +53,11 @@ void hero_pull_and_hurt_on_contact(Moby *moby) {
         (moby->state) = 1;
     }
     hero = &g_hero.motion;
-    if (ref_L16_003D6D00_02(hero, vars->unk_00) != 0) {
+    if (ref_L16_003D6D00_02(hero, vars->cuboid) != 0) {
         hero_base = hero - 0x80;
         if ((*(s32 *)((s8 *)(hero_base) + (0x229C))) != 0xF) {
             hero_pos = hero + 0x270;
-            ref_L16_003D6D00_03(hero_pos, g_snivelak_cuboid_table + (vars->unk_00 << 7) + 0x30, hero);
+            ref_L16_003D6D00_03(hero_pos, g_snivelak_cuboid_table + (vars->cuboid << 7) + 0x30, hero);
             ref_L16_003D6D00_04(hero_pos, hero_pos, 1.0f);
             (*(f32 *)((s8 *)(hero_base) + (0x2FC))) = 2.0f;
             (*(s16 *)((s8 *)(hero_base) + (0x218))) = 5;

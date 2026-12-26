@@ -27,19 +27,19 @@ void particle_burst_emitter_update_pal(Moby *p) {
     if (p->state == 0) {
         p->update_dist = 0x80;
         p->state = 1;
-        vars->unk_04 = 17;
-        vars->unk_00 = 0;
+        vars->spark_delay = 17;
+        vars->burst_delay = 0;
     }
     if (p->state == 1) {
         if (fast_dec_word_timer(vars)) {
             p->state = 2;
-            vars->unk_00 = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
+            vars->burst_delay = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
         }
     }
     if (p->state == 2) {
-        if (fast_dec_word_timer((int *)&vars->unk_04)) {
+        if (fast_dec_word_timer((int *)&vars->spark_delay)) {
             p->state = 1;
-            vars->unk_04 = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
+            vars->spark_delay = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
         } else {
             v[0] = FastCos(p->rot[2] - 1.570796489715576171875f)
                    * 0.50000006f;

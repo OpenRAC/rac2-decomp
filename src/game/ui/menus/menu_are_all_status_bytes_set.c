@@ -10,11 +10,10 @@ extern unsigned char g_inventory_have_flags[] __attribute__((sda));
 int menu_are_all_status_bytes_set(void)
 {
     if (g_menu_status_bytes[0] == 0)
-        goto no;
-    if (g_inventory_have_flags[5] == 0)
-        goto no;
-    if (g_inventory_have_flags[12] != 0)
-        return 1;
-no:
+        return 0;
+    if (g_inventory_have_flags[5] != 0) {
+        if (g_inventory_have_flags[12] != 0)
+            return 1;
+    }
     return 0;
 }

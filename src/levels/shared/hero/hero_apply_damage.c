@@ -25,9 +25,9 @@ void hero_apply_damage(float amount)
         remaining = g_spawn_entry_table[slot].value;
         remaining -= FloatToInt(amount);
         if (remaining <= 0) g_spawn_entry_table[slot].value = 0;
-        else { g_spawn_entry_table[slot].value = remaining; goto finished; }
+        else { g_spawn_entry_table[slot].value = remaining; return; }
         amount = IntToFloat(-remaining);
-        if (amount == 0.0f) goto finished;
+        if (amount == 0.0f) return;
     }
     state = g_feltzin_challenge_state;
     {
@@ -40,6 +40,5 @@ void hero_apply_damage(float amount)
             else hero_record_play_counters();
         }
     }
-finished:
     return;
 }

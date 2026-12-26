@@ -46,20 +46,20 @@ void debris_l04_piece_update_pal(Moby *moby)
     DebrisPiece2Vars *vars = moby->pvars;
     float speed, dot;
     float radius;
-    vars->unk_32 += 1;
+    vars->bounces += 1;
     switch (moby->state) {
     case 1:
         if (FastDecTimer(&vars->timer)) {
-            moby->state = (vars->unk_34 & 1) ? 3 : 2;
+            moby->state = (vars->flags & 1) ? 3 : 2;
             vars->timer = FloatToInt(8.666667f);
             return;
         }
-        if (vars->unk_34 & 4) gfx_add_draw_callback_third(racer_draw_trail_pal, moby);
+        if (vars->flags & 4) gfx_add_draw_callback_third(racer_draw_trail_pal, moby);
         break;
     case 2:
-        matrix_mul_vec3(old_point, vars->unk_20, moby->rot_rows);
+        matrix_mul_vec3(old_point, vars->probe_offset, moby->rot_rows);
         FastVecAdd(old_point, old_point, moby->position);
-        if (vars->unk_34 & 2) part_l00_spawn_explosion_burst_pal(moby, old_point, 0.3f, 10.0f, -1);
+        if (vars->flags & 2) part_l00_spawn_explosion_burst_pal(moby, old_point, 0.3f, 10.0f, -1);
         else SpawnExplosion_pal(moby->position, 0.5f, 0.0f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0);
         goto destroy;
     case 3:
@@ -73,15 +73,15 @@ void debris_l04_piece_update_pal(Moby *moby)
         break;
     }
     euler_rotation_basis(rot, vars->angles);
-    matrix_mul_vec3(old_point, vars->unk_20, moby->rot_rows);
+    matrix_mul_vec3(old_point, vars->probe_offset, moby->rot_rows);
     multiply_matrix3x3(moby->rot_rows, rot, moby->rot_rows);
-    matrix_mul_vec3(point, vars->unk_20, moby->rot_rows);
+    matrix_mul_vec3(point, vars->probe_offset, moby->rot_rows);
     FastVecSub(delta, point, old_point);
     FastVecSub(moby->position, moby->position, delta);
     FastVecAdd(moby->position, moby->position, vars);
-    vars->unk_08 -= vars->unk_38;
-    radius = vars->unk_20[3];
-    matrix_mul_vec3(probe, vars->unk_20, moby->rot_rows);
+    vars->velocity_z -= vars->gravity;
+    radius = vars->probe_offset[3];
+    matrix_mul_vec3(probe, vars->probe_offset, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
         vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
@@ -97,7 +97,7 @@ void debris_l04_piece_update_pal(Moby *moby)
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);
             mat_get_euler_angles(matrix, vars->angles);
-            if ((short)vars->unk_32 >= 13) vars->timer = 0;
+            if ((short)vars->bounces >= 13) vars->timer = 0;
         }
     }
 }

@@ -32,7 +32,7 @@ void tutorial_probe_points_update(void) {
     int which;
     int i;
     int n;
-    char *found;
+    Moby *found;
     char *out;
 
     if (g_current_map_index[0] != 0)
@@ -66,10 +66,10 @@ void tutorial_probe_points_update(void) {
             char *matrix;
 
             out = g_tutorial_probe_out_b;
-            matrix = found + 0xC0;
+            matrix = found->rot_rows;
             for (n = 0; n < 4; n++) {
                 matrix_mul_vec3(out, g_tutorial_probe_points + n * 16, matrix);
-                FastVecAdd(out, out, found + 0x10);
+                FastVecAdd(out, out, found->position);
                 FastVecSub(temp, g_camera_l00_position, out);
                 vec_scale_to_length(temp, temp, 0.15f);
                 FastVecAdd(out, out, temp);

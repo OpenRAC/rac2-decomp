@@ -40,7 +40,7 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         obj->update_dist = 0xFF;
         obj->draw_dist = 0xFF;
         obj->in_view = 1;
-        obj->unk_BC = hit_state;
+        obj->command = hit_state;
         obj->state = 0;
         obj->light = (s64)parent->light;
         qcopy(obj->position, position);
@@ -48,7 +48,7 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         qcopy(payload, direction);
         payload->parent = parent;
         payload->radius = radius;
-        payload->unk_20 = 0.15f;
+        payload->size = 0.15f;
         obj->flags |= 0x208;
         obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
@@ -59,7 +59,7 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         obj->alpha = 0x80;
         obj->scale = g_flying_shot_child_scale;
         obj->flags |= MOBY_OWN_MATRIX;
-        payload->unk_24 = 0;
+        payload->frames = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_a, 0, 10, g_zero_l23_vec, particleRandom * 0.3f, particleRandom, 0.0f, 0);
         part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_b, 1, -10, g_zero_l23_vec, particleRandom * 0.04f, particleRandom * 0.4f, 0.0f, 0);

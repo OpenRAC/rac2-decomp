@@ -65,21 +65,21 @@ void trigger_hint_update_pal(Moby *self)
 
     if (self->state == 0) {
         self->update_dist = 0xFF;
-        state->unk_0C = 0;
+        state->delay = 0;
         self->state = 1;
     }
     if (self->state != 1)
         return;
-    h = state->unk_0E;
+    h = state->phase;
     switch (h) {
     case 0:
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
-            state->unk_0E = 1;
+            state->phase = 1;
         break;
     case 1:
         hero = &g_hero;
         if (hero->state.current == HERO_STATE_GRIND_HURT) {
-            state->unk_0E = 0;
+            state->phase = 0;
         } else if (IsPointInCuboid(&hero->motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
             g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
@@ -94,10 +94,10 @@ void trigger_hint_update_pal(Moby *self)
     if (*(u16 *)(timers + 0x1BC) != 0 && !((((int)(g_frame_counter[0]) * 5 + 2) / 6) - *(u32 *)(timers + 0x1C0) > 0x57E40))
         return;
     counters = g_game_flag_table;
-    if (counters[0x7E] < 2 && state->unk_0C == 0) {
+    if (counters[0x7E] < 2 && state->delay == 0) {
         if (g_hint_index >= 0)
             subtitle_request_voice_line_pal(0x9E3, 0x3A);
         counters[0x7E] = counters[0x7E] + 1;
-        state->unk_0C = 1;
+        state->delay = 1;
     }
 }

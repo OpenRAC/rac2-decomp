@@ -78,9 +78,9 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
         *(int *)g_gif_dma_packet_ptr = 0x10000006;
         *(int *)((char *)g_gif_dma_packet_ptr + 4) = 0;
         *(int *)((char *)g_gif_dma_packet_ptr + 8) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 12) = 0x50000006;
-        work = (char *)g_gif_dma_packet_ptr + 16;
-        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 112);
+        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = 0x50000006;
+        work = (char *)g_gif_dma_packet_ptr + 0x10;
+        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 0x70);
     } else {
         work = buf;
     }
@@ -92,8 +92,8 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
         *(int *)g_gif_dma_packet_ptr = 0x30000000 | quadCount;
         *(int *)((char *)g_gif_dma_packet_ptr + 4) = source;
         *(int *)((char *)g_gif_dma_packet_ptr + 8) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 12) = 0x50000000 | quadCount;
-        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 16);
+        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = 0x50000000 | quadCount;
+        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 0x10);
     } else {
         FlushCache(0);
         sceGsExecLoadImage(work, source);
@@ -109,9 +109,9 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
     *(int *)((char *)D_L05_001B2C88_5 + 0) = 0x10000003;
     *(int *)((char *)D_L05_001B2C88_5 + 4) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 8) = 0;
-    *(int *)((char *)D_L05_001B2C88_5 + 12) = 0x50000003;
+    *(int *)((char *)D_L05_001B2C88_5 + 0xC) = 0x50000003;
     packet = (long long *)D_L05_001B2C88_5;
-    D_L05_001B2C88_5 = (int *)((char *)packet + 16);
+    D_L05_001B2C88_5 = (int *)((char *)packet + 0x10);
     packet[2] = 0x4400000000008001LL;
     packet[3] = 17424;
     packet[4] = 65;
@@ -134,7 +134,7 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
              | ((long long)((y1 << 4) + HI_D4 - 16) << 16)
              | 0xFFFFF000000000LL;
     }
-    D_L05_001B2C88_5 = (int *)((char *)D_L05_001B2C88_5 + 48);
+    D_L05_001B2C88_5 = (int *)((char *)D_L05_001B2C88_5 + 0x30);
 }
 
 /* shared native body of family 5e27257c03e3aebd */
@@ -146,9 +146,9 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
     *(int *)((char *)D_L03_001B3188_1 + 0) = 0x10000003;
     *(int *)((char *)D_L03_001B3188_1 + 4) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 8) = 0;
-    *(int *)((char *)D_L03_001B3188_1 + 12) = 0x50000003;
+    *(int *)((char *)D_L03_001B3188_1 + 0xC) = 0x50000003;
     packet = (long long *)D_L03_001B3188_1;
-    D_L03_001B3188_1 = (int *)((char *)packet + 16);
+    D_L03_001B3188_1 = (int *)((char *)packet + 0x10);
     packet[2] = 0x4400000000008001LL;
     packet[3] = 17424;
     packet[4] = 70;
@@ -171,7 +171,7 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
              | ((long long)((y1 << 4) + HI_D4 - 16) << 16)
              | 0xFFFFF000000000LL;
     }
-    D_L03_001B3188_1 = (int *)((char *)D_L03_001B3188_1 + 48);
+    D_L03_001B3188_1 = (int *)((char *)D_L03_001B3188_1 + 0x30);
 }
 
 /* shared native body of family 9b94f3cd1f5fac83 */
@@ -183,7 +183,7 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
     *(int *)g_gfx_l02_packet_cursor = 0x10000003;
     *(int *)((char *)g_gfx_l02_packet_cursor + 4) = 0;
     *(int *)((char *)g_gfx_l02_packet_cursor + 8) = 0;
-    *(int *)((char *)g_gfx_l02_packet_cursor + 12) = 0x50000003;
+    *(int *)((char *)g_gfx_l02_packet_cursor + 0xC) = 0x50000003;
     packet = g_gfx_l02_packet_cursor;
     g_gfx_l02_packet_cursor = packet + 4;
     *(long long *)(packet + 4) = 0x4400000000008001LL;
@@ -205,7 +205,7 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
                                | ((long long)((y1 << 4) + g_screen_offset_y - 16) << 16)
                                | ((long long)depth << 32);
     }
-    g_gfx_l02_packet_cursor = (int *)((char *)g_gfx_l02_packet_cursor + 48);
+    g_gfx_l02_packet_cursor = (int *)((char *)g_gfx_l02_packet_cursor + 0x30);
 }
 
 

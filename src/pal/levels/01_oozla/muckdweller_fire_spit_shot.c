@@ -30,8 +30,8 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(moby->position, ((u8 *)(void *)state->aim.moby) + 0x10);
-    height = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) - moby->position[2];
+    distance = vec_distance_xy(moby->position, state->aim.moby->position);
+    height = state->aim.moby->position[2] - moby->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), moby->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
@@ -44,7 +44,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     vec_scale_to_length(offset, moby->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, offset);
 
-    if (*(s16 *)(((u8 *)(void *)state->aim.moby) + 0xAA) == 0xB1A) {
+    if (state->aim.moby->oclass == 0xB1A) {
         coll_sweep_from_object(moby, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }

@@ -2,6 +2,7 @@
 #define STRUCTS_HERO_H
 
 #include "common.h"
+#include "structs/moby_trail.h"
 #include "enums/ground_type.h"
 #include "enums/hero_state.h"
 
@@ -75,28 +76,25 @@ typedef struct HeroHealth {
 } HeroHealth;
 
 typedef struct HeroItemSlot {
-    /* 0x00 */ struct Moby *moby;
-    /* 0x04 */ struct Moby *moby2; /* a second one, for the other hand */
-    /* 0x08 */ u8 pad_08[4];
-    /* 0x0C */ struct Moby *glow_moby; /* items[3]: the glow of the pack (RAC1's meaning) */
-    /* 0x10 */ u32 button_mask; /* the button that uses it */
-    /* 0x14 */ s32 respawn_frame; /* no new item in the hand before this frame */
-    /* 0x18 */ s16 timer; /* a slot change waits until it is 0 */
-    /* 0x1A */ u8 thrown; /* the wrench is in the air */
-    /* 0x1B */ u8 released_frames;
-    /* 0x1C */ u8 switch_lock; /* not 0: no other item */
-    /* 0x1D */ u8 timer_reload;
-    /* 0x1E */ u8 pad_1E[2];
-    /* 0x20 */ s32 ready_frames; /* frames in HERO_ITEM_READY */
-    /* 0x24 */ s32 state; /* enum HeroItemState */
-    /* 0x28 */ s32 item_id;
-    /* 0x2C */ f32 glow_phase;
-    /* 0x30 */ f32 dust_size; /* items[6]: dust at the hero's feet */
-    /* 0x34 */ f32 dust_size_range;
-    /* 0x38 */ s32 dust_frames;
-    /* 0x3C */ s16 dust_count;
-    /* 0x3E */ s16 dust_flags;
-    /* 0x40 */ f32 lock_dir[4]; /* items[6]: toward what the weapons lock on to */
+    /* 0x00 */ f32 joint_pos[4]; /* the joint of the hero that carries it */
+    /* 0x10 */ f32 joint_rot[4];
+    /* 0x20 */ struct Moby *moby;
+    /* 0x24 */ struct Moby *moby2; /* a second one, for the other hand or foot */
+    /* 0x28 */ struct Moby *moby3; /* a third one: only the pack and the slots 1 and 4 */
+    /* 0x2C */ struct Moby *glow_moby; /* items[3]: the glow of the pack (RAC1's meaning) */
+    /* 0x30 */ u32 button_mask; /* the button that uses it */
+    /* 0x34 */ s32 respawn_frame; /* no new item in the hand before this frame */
+    /* 0x38 */ u8 out_of_ammo; /* 255: the weapon in the hand has no shots left */
+    /* 0x39 */ s8 timer; /* a slot change waits until it is 0 (assumed) */
+    /* 0x3A */ u8 thrown; /* the wrench is in the air */
+    /* 0x3B */ u8 released_frames;
+    /* 0x3C */ u8 switch_lock; /* not 0: no other item */
+    /* 0x3D */ u8 timer_reload;
+    /* 0x3E */ u8 pad_3E[2];
+    /* 0x40 */ s32 ready_frames; /* frames in HERO_ITEM_READY */
+    /* 0x44 */ s32 state; /* enum HeroItemState */
+    /* 0x48 */ s32 item_id;
+    /* 0x4C */ f32 glow_phase;
 } HeroItemSlot;
 
 /* A joint that is eased toward a turn and a place of its own. */
@@ -139,9 +137,9 @@ typedef struct Hero {
     /* 0x01DC */ s16 invulnerable_frames; /* no hit counts until it is 0 */
     /* 0x01DE */ s16 grab_lockout; /* no swingshot target and no grab until it is 0 */
     /* 0x01E0 */ s16 move_lock_timer; /* the stick does not start a move until it is 0 */
-    /* 0x01E2 */ s16 unk_1E2;
+    /* 0x01E2 */ s16 attack_record_frames; /* frames since the last swing: after 170 attack_record starts again */
     /* 0x01E4 */ s16 long_jump_lockout; /* no PACK_LONG_JUMP until it is 0 */
-    /* 0x01E6 */ s16 unk_1E6;
+    /* 0x01E6 */ s16 triangles_off_timer; /* no collision with the level's triangles while it runs (assumed) */
     /* 0x01E8 */ s32 not_locked_on_frames; /* frames since locked_on was last set */
     /* 0x01EC */ s16 item_release_timer; /* stands still at least this long after an item */
     /* 0x01EE */ s16 jump_buffer_lockout; /* an earlier press of Cross does not jump until it is 0 */
@@ -166,13 +164,13 @@ typedef struct Hero {
     /* 0x0214 */ s16 carried_timer; /* a moving platform carries the hero */
     /* 0x0216 */ s16 path_push_timer; /* runs after the hero was pushed back inside a path */
     /* 0x0218 */ s16 ground_tilt_timer; /* the hero tilts with the ground while it runs */
-    /* 0x021A */ s16 unk_21A;
+    /* 0x021A */ s16 ledge_camera_timer; /* HERO_CAMERA_LEDGE stays while it runs (assumed) */
     /* 0x021C */ s16 glow_quads_timer; /* the hero's glow is drawn while it runs */
-    /* 0x021E */ s16 unk_21E; /* a timer */
-    /* 0x0220 */ s16 unk_220;
-    /* 0x0222 */ s16 unk_222; /* a timer */
+    /* 0x021E */ s16 death_hold_timer; /* the pose of death is held while it runs, so that a boss can finish a line */
+    /* 0x0220 */ s16 locked_on_frames; /* 0 when not locked on */
+    /* 0x0222 */ s16 gadget_hold_timer; /* a lock or a gadget holds the hero; nothing reads it */
     /* 0x0224 */ s16 charge_hit_timer; /* hits the enemies nearby while it runs */
-    /* 0x0226 */ s16 unk_226; /* a timer */
+    /* 0x0226 */ s16 grapple_pull_timer; /* the Swingshot pulls the hero; nothing reads it */
     /* 0x0228 */ s16 right_reach_frames; /* the arm goes back when it has reached out for 120 frames (assumed) */
     /* 0x022A */ s16 left_reach_frames;
     /* 0x022C */ u8 pad_022C[0x4];
@@ -187,7 +185,7 @@ typedef struct Hero {
     /* 0x0268 */ f32 capsule_radius_velocity;
     /* 0x026C */ struct Moby *coll_hit_moby; /* what the hero was last pushed out of */
     /* 0x0270 */ struct Moby *moby_ahead; /* what a probe ahead of the hero hit */
-    /* 0x0274 */ u8 pad_0274[0x4];
+    /* 0x0274 */ f32 wall_push_speed; /* while wall_push_timer runs */
     /* 0x0278 */ f32 wall_probe_distance; /* to the wall ahead, 4 when there is none */
     /* 0x027C */ u8 pad_027C[0x4];
     /* 0x0280 */ f32 wall_normal_pitch; /* slope of that wall */
@@ -198,7 +196,7 @@ typedef struct Hero {
     /* 0x0288 */ f32 edge_drop_depth; /* how deep it goes down behind the edge */
     /* 0x028C */ f32 edge_probe_offset; /* distance to the edge */
     /* 0x0290 */ s32 edge_ahead; /* an edge is just ahead */
-    /* 0x0294 */ struct Moby *unk_294;
+    /* 0x0294 */ struct Moby *wall_moby; /* what a probe ahead hit in the air */
     /* 0x0298 */ u8 pad_0298[0x8];
     /* 0x02A0 */ f32 ground_normal[4];
     /* 0x02B0 */ f32 water_surface_normal[4];
@@ -229,14 +227,14 @@ typedef struct Hero {
     /* 0x03A0 */ struct Moby *platform_moby; /* what carries the hero */
     /* 0x03A4 */ u8 pad_03A4[0x4C];
     /* 0x03F0 */ f32 run_start_dir[4]; /* rot_matrix's first row when RUN began */
-    /* 0x0400 */ u8 pad_0400[0x4];
+    /* 0x0400 */ f32 run_blend; /* how far the first steps are blended in (assumed) */
     /* 0x0404 */ f32 ice_ground_pitch;
     /* 0x0408 */ f32 run_yaw; /* the yaw the run goes along */
     /* 0x040C */ u8 run_turning; /* starts to run from standing: goes along move_yaw until they face it */
     /* 0x040D */ u8 pad_040D[0x1];
     /* 0x040E */ u8 run_start_blending; /* the first steps still blend in */
     /* 0x040F */ u8 run_quick_turn; /* turns faster after a fresh push of the stick */
-    /* 0x0410 */ s32 unk_410; /* zeroed when RUN begins */
+    /* 0x0410 */ s32 run_dir_held; /* run_start_dir follows the stick at once (assumed) */
     /* 0x0414 */ u8 pad_0414[0x1C];
     /* 0x0430 */ s32 velocity_keys_start_frame; /* state_timer at which velocity_keys begin */
     /* 0x0434 */ s32 velocity_keys_end_frame;
@@ -298,7 +296,7 @@ typedef struct Hero {
     /* 0x052E */ u8 can_chain_high_jump;
     /* 0x052F */ u8 can_double_jump;
     /* 0x0530 */ u8 pad_0530[0x20];
-    /* 0x0550 */ f32 unk_550[4];
+    /* 0x0550 */ f32 ledge_pull_pos[4]; /* where the hero is drawn to before they hang */
     /* 0x0560 */ f32 ledge_hang_pos[4];
     /* 0x0570 */ u8 pad_0570[0x4];
     /* 0x0574 */ f32 ledge_normal_yaw;
@@ -308,15 +306,16 @@ typedef struct Hero {
     /* 0x0584 */ u8 pad_0584[0x4];
     /* 0x0588 */ struct Moby *ledge_moby; /* what the ledge is on, 0: the level */
     /* 0x058C */ u8 pad_058C[0x8];
-    /* 0x0594 */ s32 unk_594;
-    /* 0x0598 */ u8 pad_0598[0xC];
+    /* 0x0594 */ s32 jump_blocks_grab; /* only zeroed */
+    /* 0x0598 */ u8 pad_0598[0x8];
+    /* 0x05A0 */ f32 levitator_gauge_angle;
     /* 0x05A4 */ s32 unk_5A4;
     /* 0x05A8 */ s32 unk_5A8;
     /* 0x05AC */ u8 pad_05AC[0x4];
     /* 0x05B0 */ f32 levitator_power; /* 50 when LEVITATOR begins; it runs down */
     /* 0x05B4 */ f32 levitator_power_vel;
     /* 0x05B8 */ f32 levitator_next_power; /* not 0: what levitator_power begins with */
-    /* 0x05BC */ s16 unk_5BC;
+    /* 0x05BC */ s16 levitator_start_frames; /* only set, to 7 */
     /* 0x05BE */ s16 levitator_low_frames; /* (assumed) */
     /* 0x05C0 */ struct Moby *lock_moby; /* what the held lock weapon has caught */
     /* 0x05C4 */ f32 lock_moby_yaw;
@@ -330,7 +329,7 @@ typedef struct Hero {
     /* 0x0630 */ void *rail_spline;
     /* 0x0634 */ s32 rail_segment;
     /* 0x0638 */ f32 rail_seg_frac; /* distance from the start of rail_segment */
-    /* 0x063C */ u8 pad_063C[0x4];
+    /* 0x063C */ s32 grind_rail;
     /* 0x0640 */ s32 rail_off_frames; /* frames off the rail, 0 on it */
     /* 0x0644 */ f32 grind_speed;
     /* 0x0648 */ s32 grind_direction; /* 1: forwards along the path */
@@ -354,19 +353,20 @@ typedef struct Hero {
     /* 0x068E */ s16 grind_hit; /* the hero was hurt on a rail */
     /* 0x0690 */ s32 rail_jump_queued;
     /* 0x0694 */ s32 rail_gap_jump;
-    /* 0x0698 */ u8 pad_0698[0x4];
+    /* 0x0698 */ f32 rail_jump_gravity; /* jump_gravity of a jump from a rail */
     /* 0x069C */ f32 grind_recoil_speed;
     /* 0x06A0 */ f32 rail_lean;
     /* 0x06A4 */ f32 grind_lean_vel;
     /* 0x06A8 */ struct Moby *grind_look_moby; /* the side of the rail is chosen to face it */
     /* 0x06AC */ f32 rail_pull_speed; /* speed toward the rail */
-    /* 0x06B0 */ f32 unk_6B0;
+    /* 0x06B0 */ f32 grind_roll; /* only zeroed */
     /* 0x06B4 */ s32 unk_6B4;
-    /* 0x06B8 */ u8 pad_06B8[0x6];
+    /* 0x06B8 */ u8 pad_06B8[0x4];
+    /* 0x06BC */ s16 grind_rolls; /* the hero turns to grind_roll (assumed) */
     /* 0x06BE */ s16 unk_6BE;
     /* 0x06C0 */ u8 pad_06C0[0x4];
-    /* 0x06C4 */ struct Moby *unk_6C4;
-    /* 0x06C8 */ s32 unk_6C8; /* counts frames on a rail */
+    /* 0x06C4 */ struct Moby *hurt_moby; /* what hurt the hero last; its scale is the damage on a rail (assumed) */
+    /* 0x06C8 */ s32 rail_drop_frames; /* frames too high above a rail */
     /* 0x06CC */ u8 pad_06CC[0x4];
     /* 0x06D0 */ f32 grab_rail_point[4]; /* the nearest rail to hang from */
     /* 0x06E0 */ void *zipline_spline;
@@ -384,16 +384,16 @@ typedef struct Hero {
     /* 0x0730 */ f32 basis[3][4]; /* rotation rows */
     /* 0x0760 */ f32 facing[4];
     /* 0x0770 */ f32 held_pose_rot[4]; /* the angles of the pose that the held items go by */
-    /* 0x0780 */ s32 unk_780;
-    /* 0x0784 */ s32 unk_784;
-    /* 0x0788 */ u8 pad_0788[0x4];
-    /* 0x078C */ s32 unk_78C;
+    /* 0x0780 */ s32 stick_sway_step; /* for the hint after the stick goes to one side and to the other */
+    /* 0x0784 */ s32 stick_sway_left;
+    /* 0x0788 */ s32 stick_sway_hold_frames;
+    /* 0x078C */ s32 stick_sway_frames;
     /* 0x0790 */ f32 surface_bob; /* height above the resting height in the water */
     /* 0x0794 */ f32 surface_bob_vel;
     /* 0x0798 */ s32 surface_still_timer; /* no paddling yet while it runs */
     /* 0x079C */ f32 surface_z; /* the water surface, followed with a spring */
     /* 0x07A0 */ f32 surface_z_vel;
-    /* 0x07A4 */ u8 pad_07A4[0x4];
+    /* 0x07A4 */ struct Moby *freeze_moby; /* the ice around the hero */
     /* 0x07A8 */ f32 bob_phase; /* an angle: up and down */
     /* 0x07AC */ f32 bob_offset;
     /* 0x07B0 */ f32 rock_phase_a;
@@ -402,10 +402,14 @@ typedef struct Hero {
     /* 0x07C0 */ f32 slip_lean;
     /* 0x07C4 */ f32 slip_lean_vel;
     /* 0x07C8 */ u8 pad_07C8[0x1E8];
-    /* 0x09B0 */ f32 unk_9B0;
-    /* 0x09B4 */ u8 pad_09B4[0x6C];
+    /* 0x09B0 */ f32 swim_surface_z; /* surface_z goes to it in control mode 22 */
+    /* 0x09B4 */ u8 pad_09B4[0x3C];
+    /* 0x09F0 */ f32 swim_stick[4]; /* the left stick, smoothed */
+    /* 0x0A00 */ f32 swim_pos_vel[4];
+    /* 0x0A10 */ u8 pad_0A10[0x10];
     /* 0x0A20 */ s32 swim_enter_frames;
-    /* 0x0A24 */ u8 pad_0A24[0x8];
+    /* 0x0A24 */ f32 swim_roll_vel;
+    /* 0x0A28 */ f32 swim_pitch_vel;
     /* 0x0A2C */ f32 swim_yaw_rate;
     /* 0x0A30 */ s32 puff_timer;
     /* 0x0A34 */ s32 swim_enter_timer;
@@ -421,7 +425,8 @@ typedef struct Hero {
     /* 0x0A4C */ u16 swim_hard_press_frames;
     /* 0x0A4E */ u16 jump_button_frames; /* frames that Cross was held under water */
     /* 0x0A50 */ s32 swim_cross_tap_count; /* taps of Cross in a row */
-    /* 0x0A54 */ u8 pad_0A54[0xC];
+    /* 0x0A54 */ s32 swim_last_tap_frame; /* when Cross was pressed last */
+    /* 0x0A58 */ u8 pad_0A58[0x8];
     /* 0x0A60 */ f32 move_impulse[4]; /* a step for this frame only */
     /* 0x0A70 */ f32 impulse_speed; /* a push: move_impulse is made from these three */
     /* 0x0A74 */ f32 impulse_pitch;
@@ -433,7 +438,8 @@ typedef struct Hero {
     /* 0x0A8C */ f32 fixed_pivot_rot_y;
     /* 0x0A90 */ f32 pivot_rot_x_target;
     /* 0x0A94 */ f32 fatal_fall_tumble_target_y;
-    /* 0x0A98 */ u8 pad_0A98[0x8];
+    /* 0x0A98 */ f32 glide_sink_vel;
+    /* 0x0A9C */ u8 pad_0A9C[0x4];
     /* 0x0AA0 */ f32 grapple_pull_speed;
     /* 0x0AA4 */ struct Moby *grapple_target; /* a Swingshot target that pulls */
     /* 0x0AA8 */ s32 grapple_target_in_sight;
@@ -467,7 +473,7 @@ typedef struct Hero {
     /* 0x0B10 */ struct Moby *pull_target; /* a blue Swingshot target: the hero pulls at it */
     /* 0x0B14 */ s32 pull_target_in_sight;
     /* 0x0B18 */ u8 pad_0B18[0x4];
-    /* 0x0B1C */ s32 unk_B1C; /* zeroed when the pull begins */
+    /* 0x0B1C */ s32 pull_hook_landed; /* zeroed when the pull begins */
     /* 0x0B20 */ u8 pad_0B20[0x20];
     /* 0x0B40 */ f32 slide_yaw; /* along the path that carries the hero */
     /* 0x0B44 */ f32 slide_pitch;
@@ -483,14 +489,14 @@ typedef struct Hero {
     /* 0x0B90 */ f32 last_wrench_tip[4];
     /* 0x0BA0 */ u8 pad_0BA0[0x20];
     /* 0x0BC0 */ f32 melee_target_dir[4];
-    /* 0x0BD0 */ f32 unk_BD0[4];
+    /* 0x0BD0 */ f32 pushback_dir[4]; /* the hero faces the other way */
     /* 0x0BE0 */ struct Moby *throw_target;
     /* 0x0BE4 */ struct Moby *melee_target;
     /* 0x0BE8 */ s32 heading_locked;
     /* 0x0BEC */ f32 attack_target_yaw;
     /* 0x0BF0 */ f32 pushback_yaw; /* the way they are thrown back */
     /* 0x0BF4 */ f32 speed_scale; /* factor on the speed of an attack */
-    /* 0x0BF8 */ struct Moby *unk_BF8; /* a moby that the melee attacks read */
+    /* 0x0BF8 */ struct Moby *aim_target; /* what the held weapon points at */
     /* 0x0BFC */ s16 attack_record; /* row of the attack table */
     /* 0x0BFE */ s16 wrench_hit_latch; /* a swing has hit something and played its sound */
     /* 0x0C00 */ f32 slam_descending; /* 1.0 when WRENCH_SLAM comes down */
@@ -512,7 +518,8 @@ typedef struct Hero {
     /* 0x0C40 */ s32 anim_loop_frame; /* -1: off */
     /* 0x0C44 */ s32 queued_anim_frame;
     /* 0x0C48 */ s32 queued_frame_request; /* not 0: goes to queued_anim_frame next */
-    /* 0x0C4C */ u8 pad_0C4C[0x244];
+    /* 0x0C4C */ u8 pad_0C4C[0x4];
+    /* 0x0C50 */ f32 joint_matrices[9][4][4]; /* where the joints that carry items are; row 3 is the place */
     /* 0x0E90 */ void *hand_anim_slot[2]; /* hold the item in slot 0, one for each hand */
     /* 0x0E98 */ void *held_item_anim_blend[2]; /* animation of using the item, one for each hand */
     /* 0x0EA0 */ void *condition_anim_slot; /* animation of being tired, short of air or hurt */
@@ -532,17 +539,28 @@ typedef struct Hero {
     /* 0x11A0 */ s32 idle_look_timer; /* frames to the next look */
     /* 0x11A4 */ f32 idle_look_ease_rate;
     /* 0x11A8 */ f32 idle_look_damping;
-    /* 0x11AC */ u8 pad_11AC[0x74];
-    /* 0x1220 */ HeroItemSlot items[7]; /* what the hero holds and wears; [0] is in the hand */
+    /* 0x11AC */ u8 pad_11AC[0x44];
+    /* 0x11F0 */ s32 idle_joint_timers[4]; /* frames to the next turn of each (RAC1's meaning) */
+    /* 0x1200 */ HeroItemSlot items[7]; /* what the hero holds and wears; [0] is in the hand */
+    /* 0x1430 */ f32 dust_size; /* dust at the hero's feet */
+    /* 0x1434 */ f32 dust_size_range;
+    /* 0x1438 */ s32 dust_frames;
+    /* 0x143C */ s16 dust_count;
+    /* 0x143E */ s16 dust_flags;
+    /* 0x1440 */ f32 lock_dir[4]; /* toward what the weapons lock on to */
     /* 0x1450 */ struct Moby *lock_target; /* what the weapons lock on to while locked_on is set */
     /* 0x1454 */ s16 locked_on;
     /* 0x1456 */ u8 lock_no_strafe; /* (assumed) */
     /* 0x1457 */ u8 strafe_anim_state;
     /* 0x1458 */ f32 lock_yaw;
-    /* 0x145C */ u8 pad_145C[0x24];
-    /* 0x1480 */ struct Moby *unk_1480;
-    /* 0x1484 */ f32 unk_1484;
-    /* 0x1488 */ f32 unk_1488;
+    /* 0x145C */ f32 saved_yaw_rate;
+    /* 0x1460 */ u8 pad_1460[0xC];
+    /* 0x146C */ s16 strafe_lean_timer;
+    /* 0x146E */ s16 strafe_turn_timer;
+    /* 0x1470 */ u8 pad_1470[0x10];
+    /* 0x1480 */ struct Moby *reticle_target; /* as lock_target, but stays while the picture fades out */
+    /* 0x1484 */ f32 reticle_fade;
+    /* 0x1488 */ f32 reticle_spin;
     /* 0x148C */ u8 pad_148C[0x4];
     /* 0x1490 */ s16 ground_type; /* enum GroundType */
     /* 0x1492 */ u8 on_ice_ground; /* this and the next ones follow from ground_type, every frame */
@@ -558,11 +576,27 @@ typedef struct Hero {
     /* 0x149C */ u8 on_ice_water;
     /* 0x149D */ u8 ground_sound_class; /* what the steps sound like */
     /* 0x149E */ u8 on_no_ledge_ground;
-    /* 0x149F */ u8 pad_149F[0x59];
-    /* 0x14F8 */ f32 unk_14F8;
-    /* 0x14FC */ u8 pad_14FC[0x4];
+    /* 0x149F */ u8 pad_149F[0x1];
+    /* 0x14A0 */ f32 view_offset[4]; /* from the hero to the item they look through */
+    /* 0x14B0 */ f32 view_start_quat[4]; /* the turn of the view when item_mode begins */
+    /* 0x14C0 */ f32 view_quat[4];
+    /* 0x14D0 */ f32 view_pos[4]; /* above the hero's feet by view_height */
+    /* 0x14E0 */ f32 view_dir[4];
+    /* 0x14F0 */ f32 view_pitch_rate;
+    /* 0x14F4 */ f32 view_yaw_rate;
+    /* 0x14F8 */ f32 item_mode_blend; /* 1: seen from the item, 0: the usual view (assumed) */
+    /* 0x14FC */ f32 item_mode_blend_vel;
     /* 0x1500 */ s32 item_mode; /* not 0: the hero looks through a weapon or uses it without a wrench swing (assumed) */
-    /* 0x1504 */ u8 pad_1504[0x32C];
+    /* 0x1504 */ f32 held_offset_vel;
+    /* 0x1508 */ f32 held_offset;
+    /* 0x150C */ f32 held_offset_goal; /* the held item is drawn back when something is near (assumed) */
+    /* 0x1510 */ f32 held_bob_phase;
+    /* 0x1514 */ f32 held_bob_speed;
+    /* 0x1518 */ u8 pad_1518[0x4];
+    /* 0x151C */ f32 view_height; /* 1.5, or 0.75 when the hero crouches */
+    /* 0x1520 */ f32 view_height_vel;
+    /* 0x1524 */ u8 pad_1524[0xC];
+    /* 0x1530 */ f32 item_history[16][3][4]; /* rotations of the item in the hand, in the last frames */
     /* 0x1830 */ struct Moby *ship_moby; /* the ship or bike the hero drives */
     /* 0x1834 */ s16 ship_class; /* its class */
     /* 0x1836 */ u8 ship_ammo;
@@ -574,18 +608,20 @@ typedef struct Hero {
     /* 0x1848 */ s32 ship_hp_percent;
     /* 0x184C */ u8 pad_184C[0x8];
     /* 0x1854 */ struct Moby *fidget_moby; /* the prop of an idle move */
-    /* 0x1858 */ u8 pad_1858[0xC];
+    /* 0x1858 */ u8 pad_1858[0x8];
+    /* 0x1860 */ struct Moby *clank_pack_moby; /* Clank's own pack, when the player is Clank (RAC1's meaning) */
     /* 0x1864 */ struct Moby *antenna_moby;
     /* 0x1868 */ f32 glow_phase; /* of the hero's colour pulse */
     /* 0x186C */ f32 antenna_glow_size;
     /* 0x1870 */ s32 vehicle_hp;
     /* 0x1874 */ s32 vehicle_hud_time;
-    /* 0x1878 */ u8 pad_1878[0x4];
-    /* 0x187C */ s32 unk_187C;
+    /* 0x1878 */ s16 vehicle_hud_element; /* the HUD element with the health of giant Clank, -1: none */
+    /* 0x187A */ s16 vehicle_triangle_cooldown; /* no Triangle attack until it is 0 */
+    /* 0x187C */ s32 giant_clank_high_jump; /* only zeroed */
     /* 0x1880 */ s32 unk_1880;
     /* 0x1884 */ s32 unk_1884;
-    /* 0x1888 */ void *unk_1888;
-    /* 0x188C */ void *unk_188C;
+    /* 0x1888 */ void *giant_clank_weapon; /* its shots left are at 0xC */
+    /* 0x188C */ void *giant_clank_aim; /* where the last homing shot goes */
     /* 0x1890 */ u8 pad_1890[0x10];
     /* 0x18A0 */ f32 target_pose[4]; /* where APPROACH_TARGET_POSE walks to; [3] is the yaw to stand with */
     /* 0x18B0 */ s32 target_pose_quick;
@@ -595,7 +631,9 @@ typedef struct Hero {
     /* 0x18D0 */ struct Moby *beam_target; /* what the beam weapon aims at */
     /* 0x18D4 */ s32 beam_hit;
     /* 0x18D8 */ s32 beam_timer;
-    /* 0x18DC */ u8 pad_18DC[0x2A4];
+    /* 0x18DC */ u8 pad_18DC[0x4];
+    /* 0x18E0 */ MobyTrail trail; /* copies that follow the hero */
+    /* 0x1A30 */ MobyTrail wrench_trail; /* behind the thrown wrench */
     /* 0x1B80 */ HeroEase item_eases[3];
     /* 0x1D90 */ f32 pos_history[32][4]; /* ring, by pos_history_index */
     /* 0x1F90 */ u8 pad_1F90[0x20];
@@ -603,15 +641,19 @@ typedef struct Hero {
     /* 0x1FB4 */ f32 stick_y;
     /* 0x1FB8 */ u8 pad_1FB8[0x28];
     /* 0x1FE0 */ f32 glow_pos[4][4];
-    /* 0x2020 */ u8 pad_2020[0x60];
+    /* 0x2020 */ f32 body_scale[3]; /* of the hero's own moby */
+    /* 0x202C */ u8 pad_202C[0x4];
+    /* 0x2030 */ f32 saved_pos[4]; /* where the hero stands still, they are held here */
+    /* 0x2040 */ u8 pad_2040[0x40];
     /* 0x2080 */ f32 draw_queue_vec[8][4]; /* quads that glow, drawn at the end of the frame */
     /* 0x2100 */ s32 draw_queue_color[8];
     /* 0x2120 */ f32 draw_queue_size[8];
     /* 0x2140 */ f32 draw_queue_fade[8];
     /* 0x2160 */ s16 draw_queue_count;
     /* 0x2162 */ s16 glow_draw_queued;
-    /* 0x2164 */ u8 pad_2164[0x11C];
-    /* 0x2280 */ void *unk_2280;
+    /* 0x2164 */ u8 pad_2164[0x9C];
+    /* 0x2200 */ f32 visibomb_fins[2][16]; /* the manipulators that turn the fins of the missile */
+    /* 0x2280 */ void *visibomb_missile;
     /* 0x2284 */ u8 pad_2284[0xC];
     /* 0x2290 */ struct Moby *moby; /* the hero's own moby */
     /* 0x2294 */ HeroState state;
@@ -627,29 +669,37 @@ typedef struct Hero {
     /* 0x22BD */ u8 tilt_disabled; /* the hero neither tilts nor moves by themselves */
     /* 0x22BE */ u8 hide_wrench; /* hides the item in hand when it is the wrench */
     /* 0x22BF */ u8 hide_item; /* hides the item in hand */
-    /* 0x22C0 */ u8 unk_22C0;
+    /* 0x22C0 */ u8 death_anim_held; /* the pose of death is held (death_hold_timer) */
     /* 0x22C1 */ u8 fall_fade_pending; /* the screen is black and the level starts again */
     /* 0x22C2 */ u8 quick_drops; /* bolts fly to the hero at once */
     /* 0x22C3 */ u8 gravity_mode; /* enum HeroGravityMode */
     /* 0x22C4 */ u8 unk_22C4;
-    /* 0x22C5 */ u8 unk_22C5;
-    /* 0x22C6 */ u8 unk_22C6;
+    /* 0x22C5 */ u8 short_beam_count; /* beams of less than 30 frames in a row */
+    /* 0x22C6 */ u8 last_area_mission; /* mission of the last pickup area, 15: none */
     /* 0x22C7 */ u8 pad_22C7[0x1];
     /* 0x22C8 */ s32 pending_item[7]; /* per slot: item to switch to */
     /* 0x22E4 */ s32 selected_item[7]; /* per slot: item after a switch */
     /* 0x2300 */ s32 saved_item[7]; /* per slot: item kept while another is forced in */
     /* 0x231C */ s32 restore_item[7]; /* per slot: 1 puts saved_item back */
     /* 0x2338 */ f32 yaw_history[32]; /* ring of the last yaws */
-    /* 0x23B8 */ u8 pad_23B8[0xC];
+    /* 0x23B8 */ u8 pad_23B8[0x4];
+    /* 0x23BC */ s32 yaw_history_index;
+    /* 0x23C0 */ s32 yaw_history_count;
     /* 0x23C4 */ s32 pos_history_index;
     /* 0x23C8 */ s32 pos_history_count;
-    /* 0x23CC */ u8 pad_23CC[0x60];
+    /* 0x23CC */ s32 item_history_index;
+    /* 0x23D0 */ s32 item_history_count;
+    /* 0x23D4 */ s32 item_history_delay; /* how many of the last rows count */
+    /* 0x23D8 */ s8 cheat_moves[16]; /* ring of the last moves, to find the cheat codes in (RAC1's meaning) */
+    /* 0x23E8 */ s32 cheat_moves_index;
+    /* 0x23EC */ s16 delayed_sounds[32]; /* eight of four halfwords */
     /* 0x242C */ s32 sound_slots[9]; /* voices of the hero's own sounds, -1: none */
     /* 0x2450 */ struct Moby *sound_slot_mobys[9]; /* what the sound plays on, 0: the hero */
-    /* 0x2474 */ u8 pad_2474[0x1C];
+    /* 0x2474 */ u8 pad_2474[0x18];
+    /* 0x248C */ s32 fidget_index; /* row of the idle moves */
     /* 0x2490 */ struct Moby *look_target; /* what the hero looks at */
     /* 0x2494 */ struct Moby *linked_moby; /* its animation follows the hero's */
-    /* 0x2498 */ u8 pad_2498[0x4];
+    /* 0x2498 */ s16 *linked_anims; /* pairs of the hero's animation and its own one, ends with -1 */
     /* 0x249C */ struct Moby *damage_source_moby;
     /* 0x24A0 */ s32 camera_id; /* the camera this state asks for; 0: the follow camera */
     /* 0x24A4 */ f32 reach_distance; /* how far bolts come to the hero */
@@ -676,7 +726,7 @@ typedef struct Hero {
     /* 0x24F0 */ u8 vent_updraft;
     /* 0x24F1 */ u8 pad_24F1[0x1];
     /* 0x24F2 */ s16 condition_anim;
-    /* 0x24F4 */ s16 unk_24F4;
+    /* 0x24F4 */ s16 condition_item; /* the icon that shows while condition_anim_timer runs */
     /* 0x24F6 */ s16 item_selector_timer;
     /* 0x24F8 */ s16 quick_swap_tap_timer;
     /* 0x24FA */ s16 quick_swap_tap_window;
@@ -692,10 +742,10 @@ typedef struct Hero {
     /* 0x2522 */ s16 antenna_flash_kind;
     /* 0x2524 */ s32 antenna_glow_color;
     /* 0x2528 */ u8 pad_2528[0x4];
-    /* 0x252C */ s32 unk_252C;
-    /* 0x2530 */ s32 unk_2530;
+    /* 0x252C */ s32 next_level_experience; /* and at which the next begins */
+    /* 0x2530 */ s32 level_experience; /* experience at which this level of health began */
     /* 0x2534 */ s32 weapon_cooldown; /* no shot until it is 0 */
-    /* 0x2538 */ s32 unk_2538;
+    /* 0x2538 */ s32 item_change_pending;
     /* 0x253C */ u8 pad_253C[0x4];
 } Hero;
 

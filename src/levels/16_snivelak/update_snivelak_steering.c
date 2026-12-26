@@ -80,12 +80,12 @@ void UpdateSnivelakSteering(Moby *object)
         target = 0.0f;
     }
     {
-        float oldMagnitude = math_fabs(state->unk_080);
+        float oldMagnitude = math_fabs(state->turn_speed);
         newMagnitude = math_fabs(target);
         if (newMagnitude < oldMagnitude)
-            ApproachValue(&state->unk_080, target, deceleration);
+            ApproachValue(&state->turn_speed, target, deceleration);
         else
-            ApproachValue(&state->unk_080, target, acceleration);
+            ApproachValue(&state->turn_speed, target, acceleration);
     }
     {
         float inputY = g_steering_angle_settings.filteredY;
@@ -112,24 +112,24 @@ void UpdateSnivelakSteering(Moby *object)
         else
             ApproachValue(&state->speed, target, acceleration);
     }
-    if (state->unk_080 != 0.0f)
-        object->rot[2] = FastAddRotations(object->rot[2], state->unk_080);
+    if (state->turn_speed != 0.0f)
+        object->rot[2] = FastAddRotations(object->rot[2], state->turn_speed);
     if (state->speed != 0.0f) {
         local.limits.high = g_steering_limit_high_deg*0.017453294f;
         local.limits.low = g_steering_angle_settings.minAngle*0.017453294f;
         local.work.bounds = local.limits;
-        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->unk_090, deceleration);
-        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->unk_090, deceleration);
-        state->unk_090 = FastAddRotations(state->unk_090, state->speed);
-        if (state->unk_090>local.work.bounds.high) {
-            state->unk_090 = local.work.bounds.high;
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->turn_offset, deceleration);
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->turn_offset, deceleration);
+        state->turn_offset = FastAddRotations(state->turn_offset, state->speed);
+        if (state->turn_offset>local.work.bounds.high) {
+            state->turn_offset = local.work.bounds.high;
             state->speed = 0.0f;
-        } else if (state->unk_090<local.work.bounds.low) {
-            state->unk_090 = local.work.bounds.low;
+        } else if (state->turn_offset<local.work.bounds.low) {
+            state->turn_offset = local.work.bounds.low;
             state->speed = 0.0f;
         }
     }
-    if (math_fabs(state->unk_080)>0.0f || math_fabs(state->speed)>0.0f) {
+    if (math_fabs(state->turn_speed)>0.0f || math_fabs(state->speed)>0.0f) {
         int handle = state->handle;
         VoicePoolRow *sound = VOICE_ROW(handle);
         if (((char *)sound->voice.moby) != object || (sound->voice.state) == VOICE_FREE)
@@ -144,5 +144,5 @@ void UpdateSnivelakSteering(Moby *object)
         state->handle = -1;
     }
     FastVecSub(&local.work.delta, object->position, &local.position);
-    mat_combine_and_store((char *)state + 0x20, &local.work.delta, &local.angles, object->rot);
+    mat_combine_and_store(&state->ride, &local.work.delta, &local.angles, object->rot);
 }

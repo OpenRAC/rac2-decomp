@@ -21,36 +21,36 @@ void sliding_l18_platform_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         qcopy_nc(vars, moby->position);
-        vec_scale_to_length(vars->unk_10, moby->rot_rows, g_platform_move_distance / g_platform_move_frames);
+        vec_scale_to_length(vars->step, moby->rot_rows, g_platform_move_distance / g_platform_move_frames);
         moby_set_state(moby, 1, -1);
-        vars->unk_20 = 0;
+        vars->frames = 0;
         break;
     case 1: {
-        if (vars->unk_20 >= 2) {
-            FastVecSub(moby->position, moby->position, vars->unk_10);
-            FastVecAdd(g_moby_l18_table[0] + (vars->unk_24 << 8) + 0x10,
-                         g_moby_l18_table[0] + (vars->unk_24 << 8) + 0x10,
-                         vars->unk_10);
-            --vars->unk_20;
-        } else if (vars->unk_20 > 0) {
+        if (vars->frames >= 2) {
+            FastVecSub(moby->position, moby->position, vars->step);
+            FastVecAdd(g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,
+                         g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,
+                         vars->step);
+            --vars->frames;
+        } else if (vars->frames > 0) {
             qcopy_nc(moby->position, vars);
-            qcopy_nc((u8 *)((vars->unk_24 << 8) +
+            qcopy_nc((u8 *)((vars->linked_moby << 8) +
                            (int)g_moby_l18_table[0] + 0x10), vars);
-            --vars->unk_20;
+            --vars->frames;
         }
         break;
     }
     case 2:
         if (flag_set_first_pending(moby))
             snd_play_from_class_bank(0, 0, moby, 0x1152);
-        if (vars->unk_20 < g_platform_move_frames) {
-            FastVecAdd(moby->position, moby->position, vars->unk_10);
-            FastVecSub(g_moby_l18_table[0] + (vars->unk_24 << 8) + 0x10,
-                         g_moby_l18_table[0] + (vars->unk_24 << 8) + 0x10,
-                         vars->unk_10);
-            ++vars->unk_20;
+        if (vars->frames < g_platform_move_frames) {
+            FastVecAdd(moby->position, moby->position, vars->step);
+            FastVecSub(g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,
+                         g_moby_l18_table[0] + (vars->linked_moby << 8) + 0x10,
+                         vars->step);
+            ++vars->frames;
         }
-        if (vars->unk_28)
+        if (vars->is_moving)
             part_spawn_trail_particles(moby);
         if (g_platform_wait_frames < moby->state_time)
             moby_set_state(moby, 1, -1);

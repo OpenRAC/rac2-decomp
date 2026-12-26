@@ -38,5 +38,5 @@ int tab_screen_update_pal(char *self, int input)
     tab_screen_update_list_pal(self, input);
     tab_screen_update_cursor_pal(self);
     ref_L00_003418C0_00(self);
-    return ((UiTabScreen *)self)->selected[*(int *)(self + 796)];
+    return ((UiTabScreen *)self)->selected[*(int *)(self + 0x31C)];
 }

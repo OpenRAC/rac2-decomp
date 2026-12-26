@@ -26,14 +26,14 @@ void RestoreMenuDisplayState(void)
 {
     MenuSystem *pause_state = &g_menu_system;
     VecQuad *dst;
-    VecQuad *src = (VecQuad *)((char *)pause_state + 0x50);
+    VecQuad *src = (VecQuad *)(&pause_state->saved_camera_pos);
     int mode;
 
     g_menu_system.state = 0;
     gfx_select_packet_buffer_setup();
     dst = (VecQuad *)g_camera_eye_state;
     qcopy(dst, src);
-    src = (VecQuad *)((char *)pause_state + 0x60);
+    src = (VecQuad *)(&pause_state->saved_camera_rot);
     qcopy(dst + 1, src);
     *(float *)g_fov_tangent = pause_state->saved_fov;
     select_moby_context(0);

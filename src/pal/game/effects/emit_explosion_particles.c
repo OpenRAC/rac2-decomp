@@ -57,8 +57,8 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
     int i, sign;
     {
         float angle, size;
-        angle = g_explosion_angle_scale * state->unk_14 * 210000.0f;
-        size = g_explosion_size_scale * state->unk_14 * 210000.0f;
+        angle = g_explosion_angle_scale * state->spread * 210000.0f;
+        size = g_explosion_size_scale * state->spread * 210000.0f;
         {
             particle = part_spawn_gravity_fade(object->position, attachment, (g_explosion_particle_kind * 5 + 2) / 6, 0x388EF7, 0, 100, 0, angle, size, 0.0f, 0);
             if (particle) particle[2] = g_part_tex_flash_puffs_table[0];
@@ -82,84 +82,84 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
     }
     {
         int i;
-        for (i = 0; i < state->unk_20; i++) {
+        for (i = 0; i < state->smoke_count; i++) {
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
             facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
-            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            size = math_random_float_range(0.6f, 1.0f) * state->unk_14;
-            speed = math_random_float_range(9.0f, 12.0f) * state->unk_14;
+            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            size = math_random_float_range(0.6f, 1.0f) * state->spread;
+            speed = math_random_float_range(9.0f, 12.0f) * state->spread;
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
             velocity.x = FastCos(angle) * 0.020000001f * speed;
             velocity.y = FastSin(angle) * 0.020000001f * speed;
             velocity.z = 0.0f;
-            speed = math_random_float_range(0.0f, 12.0f) * state->unk_14;
+            speed = math_random_float_range(0.0f, 12.0f) * state->spread;
             velocity.z = speed * 0.020000001f;
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x407FFF, spin, 127, 127, size * 210000.0f, state->unk_14 * 2100.0f, 0.00584f, 1);
-            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x20FF, -(spin * 2), 48, 48, size * 1260000.0f, state->unk_14 * 4200.0f, 0.00584f, 0);
+            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x407FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
+            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x20FF, -(spin * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
             if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->a[0];
         }
     }
     {
         int i;
-        for (i = 0; i < state->unk_24; i++) {
+        for (i = 0; i < state->spark_count; i++) {
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
             facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
-            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            size = math_random_float_range(0.75f, 1.5f) * state->unk_14;
-            speed = math_random_float_range(9.0f, 12.0f) * state->unk_14;
+            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            size = math_random_float_range(0.75f, 1.5f) * state->spread;
+            speed = math_random_float_range(9.0f, 12.0f) * state->spread;
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
             velocity.x = FastCos(angle) * 0.020000001f * speed;
             velocity.y = FastSin(angle) * 0.020000001f * speed;
             velocity.z = 0.0f;
-            speed = math_random_float_range(0.0f, 12.0f) * state->unk_14;
+            speed = math_random_float_range(0.0f, 12.0f) * state->spread;
             velocity.z = speed * 0.020000001f;
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x8FFF, spin, 127, 127, size * 210000.0f, state->unk_14 * 2100.0f, 0.00584f, 5);
+            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x8FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 5);
         }
     }
     {
         int i;
-        for (i = 0; i < state->unk_28; i++) {
+        for (i = 0; i < state->flash_count; i++) {
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
             facing = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
-            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->unk_14;
-            size = math_random_float_range(0.6f, 1.0f) * state->unk_14;
-            speed = math_random_float_range(9.0f, 12.0f) * state->unk_14;
+            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
+            size = math_random_float_range(0.6f, 1.0f) * state->spread;
+            speed = math_random_float_range(9.0f, 12.0f) * state->spread;
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
             velocity.x = FastCos(angle) * 0.020000001f * speed;
             velocity.y = FastSin(angle) * 0.020000001f * speed;
             velocity.z = 0.0f;
-            speed = math_random_float_range(0.0f, 12.0f) * state->unk_14;
+            speed = math_random_float_range(0.0f, 12.0f) * state->spread;
             velocity.z = speed * 0.020000001f;
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x3064FF, spin, 127, 127, size * 210000.0f, state->unk_14 * 2100.0f, 0.00584f, 3);
+            particle = part_spawn_fading_drift(&pos, &velocity, (life * 5 + 2) / 6, 0x3064FF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 3);
         }
     }
     {
         int i;
-        for (i = 0; i < state->unk_30; i++) {
+        for (i = 0; i < state->ring_count; i++) {
             float speed, angle, turn;
             int life;
-            speed = math_random_float_range(15.0f, 20.0f) * state->unk_14;
+            speed = math_random_float_range(15.0f, 20.0f) * state->spread;
             FastVecScale(&pos, object->rot_rows, speed * 0.020000001f);
             angle = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
             turn = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
@@ -172,31 +172,31 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             part_spawn_trail_2(object->position, &velocity, (life * 5 + 2) / 6, 0.00584f);
         }
     }
-    if (state->unk_34) {
+    if (state->has_sound) {
         *(VecQuad *)&velocity = 0;
-        velocity.z = state->unk_14 * 0.16000001f;
+        velocity.z = state->spread * 0.16000001f;
         *(VecQuad *)&pos = *(VecQuad *)&velocity;
         FastVecAdd(&pos, &pos, attachment);
-        part_spawn_shockwave_ring(object, object->position, &pos, (16 * 5 + 2) / 6, 255, 0, 0, 40, state->unk_14 * 3.5f);
+        part_spawn_shockwave_ring(object, object->position, &pos, (16 * 5 + 2) / 6, 255, 0, 0, 40, state->spread * 3.5f);
     }
-    SpawnExplosionEffects(object, g_default_effect_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * state->unk_14, 0, 0, -1, 0, 0x810001);
+    SpawnExplosionEffects(object, g_default_effect_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * state->spread, 0, 0, -1, 0, 0x810001);
     {
         float angle;
         sign = 1;
         angle = fast_arc_tan(g_active_camera.x - object->position[0], g_active_camera.y - object->position[1]);
-        for (i = 0; i < state->unk_2C; i++) {
+        for (i = 0; i < state->debris_count; i++) {
             float size, turn, height;
             char *particle;
             sign = -sign;
-            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->unk_14;
-            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->unk_14;
-            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->unk_14;
-            size = math_random_float_range(0.020000001f, 0.040000003f) * state->unk_14;
+            pos.x = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
+            pos.y = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
+            pos.z = object->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
+            size = math_random_float_range(0.020000001f, 0.040000003f) * state->spread;
             turn = math_random_signed_float_range(0.0f, 1.396263599395752f);
             height = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.5707964897155762f));
             vec_build_spherical_offset(&velocity, size, height, turn);
             FastVecAdd(&velocity, &velocity, attachment);
-            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.0099999904632568f, state->unk_14 * 315000.0f, sign, &velocity, 0x7F60A0FF, 0);
+            particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.0099999904632568f, state->spread * 315000.0f, sign, &velocity, 0x7F60A0FF, 0);
             if (particle) {
                 EffectParticleData *data = (EffectParticleData *)(particle + 0x20);
                 *(short *)(particle + 0xA) = (math_random_int_range(40, 70) * 5 + 2) / 6;

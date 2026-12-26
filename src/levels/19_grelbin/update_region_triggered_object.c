@@ -23,7 +23,8 @@ extern struct {
 /* Waits for the player to come near, then marks the object as used in the level's saved data and moves to its finished state. */
 void UpdateRegionTriggeredObject(Moby *moby)
 {
-    char *class_info_a, *class_info_b;
+    MobyClass *class_info_b;
+    MobyClass *class_info_a;
     int vars = (int)moby->pvars;
 
     if (vars == 0) {
@@ -56,8 +57,8 @@ void UpdateRegionTriggeredObject(Moby *moby)
             }
             moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             class_info_a = moby->pclass;
-            moby->collision = *(int *)(class_info_a + 0x10);
-            moby->collision = *(int *)(class_info_a + 0x10);
+            moby->collision = class_info_a->collision;
+            moby->collision = class_info_a->collision;
             moby_set_state(moby, 2, -1);
         }
         {
@@ -72,8 +73,8 @@ void UpdateRegionTriggeredObject(Moby *moby)
         }
         moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
         class_info_b = moby->pclass;
-        moby->collision = *(int *)(class_info_b + 0x10);
-        moby->collision = *(int *)(class_info_b + 0x10);
+        moby->collision = class_info_b->collision;
+        moby->collision = class_info_b->collision;
         moby_set_state(moby, 2, -1);
         break;
     }

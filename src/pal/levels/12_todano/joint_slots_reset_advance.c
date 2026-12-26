@@ -34,12 +34,12 @@ void joint_slots_reset_advance_pal(Moby *moby) {
     u16 counter;
 
     gfx_update_color_fade_pal(moby, (u8 *)vars + 0x50);
-    FastDecTimer(&vars->unk_360);
-    FastDecTimer(&vars->unk_362);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->idle_frames);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
-    moby_update_eased_node(moby, (u8 *)vars + 0x240, 1, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, (u8 *)vars + 0x2C0, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.0432f, 0.43200004f);
 }
 

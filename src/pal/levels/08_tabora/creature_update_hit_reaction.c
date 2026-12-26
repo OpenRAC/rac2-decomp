@@ -38,7 +38,7 @@ void creature_update_hit_reaction_pal(Moby *moby) {
         float vec[4];
 
         FastVecSub(vec, moby->position, g_hero.motion.pos);
-        vec_scale_to_length(vars->unk_1A0, vec, 0.20000002f);
+        vec_scale_to_length(vars->push, vec, 0.20000002f);
     } else {
         if (result == 4) {
             vars->reaction.no_motion = 0;

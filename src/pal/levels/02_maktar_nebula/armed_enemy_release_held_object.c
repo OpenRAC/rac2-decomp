@@ -25,7 +25,7 @@ void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
     if (self->in_view != 0 && (void *)state->child != 0) {
         vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
         FastVecAdd(vec, vec, g_zero_l02_vector);
-        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
+        part_spawn_flying_fragment_pal(self, 0x9D8, state->child->position, state->child->rot,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
     DeleteMoby((void *)state->child);

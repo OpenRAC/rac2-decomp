@@ -69,7 +69,7 @@ void gfx_render_object_preview_to_texture(void)
         moby->flags |= 1;
         tex_upload_object_textures(scene, -1);
         moby->flags &= ~1;
-        view_matrix = (char *)&g_active_camera + 0x370;
+        view_matrix = g_active_camera.matrix;
         FastMemCopy(saved_matrix, view_matrix, 0x40);
         do { view_position = view_matrix - 0x230; } while (0);
         qcopy(&saved_position, view_position);

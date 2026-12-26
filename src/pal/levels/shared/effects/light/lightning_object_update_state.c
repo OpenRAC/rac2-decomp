@@ -20,7 +20,7 @@ void lightning_object_update_state_pal(void *moby)
         return;
     if (*(int *)((char *)motion + 0x120) == 0)
         return;
-    if (vars->unk_268 != 0)
+    if (vars->delay != 0)
         return;
     if (self->state == 2) {
         SpawnSpaceProjectile(0.9f, 13.0f, 4.5f, self, 0x60000080, 0, 1, 1.0f, 0, -1, 0);
@@ -32,5 +32,5 @@ void lightning_object_update_state_pal(void *moby)
     }
     if (math_random_int_below(3) == 0)
         PlayMobySound(0, 0, self);
-    vars->unk_268 = 0x15;
+    vars->delay = 0x15;
 }

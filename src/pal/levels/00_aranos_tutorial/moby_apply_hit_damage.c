@@ -23,22 +23,22 @@ void moby_apply_hit_damage_pal(Moby *moby)
 
     fast_dec_word_timer((int *)&vars->timer_28);
     fast_dec_word_timer((int *)&vars->timer_2C);
-    if (hit_effect != 0 && (*(int *)(hit_effect + 0x20) != vars->unk_34 ||
+    if (hit_effect != 0 && (*(int *)(hit_effect + 0x20) != vars->last_attacker ||
                      vars->timer_28 == 0)) {
-        vars->unk_34 = *(int *)(hit_effect + 0x20);
+        vars->last_attacker = *(int *)(hit_effect + 0x20);
         vars->timer_28 = 25;
         if (vars->timer_2C == 0) {
-            if (*(unsigned short *)(hit_effect + 0x28) == 0x101 && vars->unk_30 == 0) {
+            if (*(unsigned short *)(hit_effect + 0x28) == 0x101 && vars->is_shocked == 0) {
                 vars->timer_2C = 83;
-                vars->unk_30 = 1;
+                vars->is_shocked = 1;
             } else {
-                vars->unk_30 = 0;
+                vars->is_shocked = 0;
             }
         }
         PlayMobySound(0, 0, moby);
-        vars->unk_24 -= *(float *)(hit_effect + 0x2C);
+        vars->hits_left -= *(float *)(hit_effect + 0x2C);
         gfx_start_color_fade_pal(moby, vars);
-        if (vars->unk_24 < 0.0f) {
+        if (vars->hits_left < 0.0f) {
             vec_add_random_offset(blast_dir, 0.6f);
             SpawnExplosionEffects_pal(moby, blast_dir, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
@@ -85,7 +85,7 @@ void moby_spring_away_from_player_pal(Moby *moby)
     int ground_mode;
     float along_len, side_len, step, ground_dist, fall_speed;
 
-    if (vars->unk_44 == 0 && hero_flag == 0)
+    if (vars->is_dying == 0 && hero_flag == 0)
         return;
     moby_get_facing_direction(moby->position, facing);
     ground_dist = 0.0f;
@@ -111,12 +111,12 @@ void moby_spring_away_from_player_pal(Moby *moby)
         FastVecScale(ground_along, facing, projection);
         ground_dist = FastVecLength(ground_along);
     }
-    if (vars->unk_44 == 0) {
+    if (vars->is_dying == 0) {
         if (!(side_len < 1.0f))
             return;
         if (!(along_len < 1.3f))
             return;
-        vars->unk_44 = 1;
+        vars->is_dying = 1;
     }
     qcopy(push, side);
     goal = side_len - 1.4f;
@@ -126,7 +126,7 @@ void moby_spring_away_from_player_pal(Moby *moby)
         goal = 0.0f;
     math_spring_float_to_goal(&goal, 0.0f, &vars->side_distance, 0.0288000014f, 0.432000041f, 0.080000006f);
     if (goal == 0.0f && vars->side_distance == 0.0f && ground_dist < 0.02f)
-        vars->unk_44 = 0;
+        vars->is_dying = 0;
     if (side_len < vars->side_distance)
         vars->side_distance = side_len;
     if (vars->side_distance < side_len)

@@ -66,10 +66,10 @@ void space_enemy_aim_and_fire(Moby *obj)
             return;
         moby_init_state_and_position(obj);
         vec_clear_128(tmp);
-        if (state->unk_264)
+        if (state->can_fire)
             level_append_object(obj, blast_hook_empty, 0, 0);
-        AttachManipulator(obj, 2, (char *)state + 0x270);
-        AttachManipulator(obj, 3, (char *)state + 0x2b0);
+        AttachManipulator(obj, 2, &state->joint2_part);
+        AttachManipulator(obj, 3, &state->joint3_part);
         return;
     }
     sub = moby_get_motion_data(obj);
@@ -81,9 +81,9 @@ void space_enemy_aim_and_fire(Moby *obj)
     moby_check_player_in_view_and_range(obj, 1, 32.0f);
     mode = sub->mode;
     if (mode == one) {
-        if (state->unk_260 != -1) {
+        if (state->target_index != -1) {
             sub->targetMode = mode;
-            sub->target = g_feltzin_target_mobys + (state->unk_260 << 8);
+            sub->target = g_feltzin_target_mobys + (state->target_index << 8);
             if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
                 VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
@@ -92,17 +92,17 @@ void space_enemy_aim_and_fire(Moby *obj)
                     state->sound_2F4 = snd_play_from_class_bank(14, 0, obj, 0xfbf);
             }
         }
-        vec_clear_128(state->unk_280);
-        vec_clear_128(state->unk_2C0);
+        vec_clear_128(state->joint2_part.quat);
+        vec_clear_128(state->joint3_part.quat);
         if (follower_get_state(obj) == 8) {
-            state->unk_280[1] = FastSin(0.78539824f);
-            state->unk_280[3] = FastCos(0.78539824f);
-            state->unk_2C0[1] = FastSin(0.78539824f);
-            state->unk_2C0[3] = FastCos(0.78539824f);
+            state->joint2_part.quat[1] = FastSin(0.78539824f);
+            state->joint2_part.quat[3] = FastCos(0.78539824f);
+            state->joint3_part.quat[1] = FastSin(0.78539824f);
+            state->joint3_part.quat[3] = FastCos(0.78539824f);
             if (sub->f108)
                 moby_spawn_effect_after_guards(obj);
         } else {
-            state->unk_2C0[3] = state->unk_280[3] = 1.0f;
+            state->joint3_part.quat[3] = state->joint2_part.quat[3] = 1.0f;
             if (sub->f108 && sub->f104)
                 moby_spawn_effect_after_guards(obj);
         }

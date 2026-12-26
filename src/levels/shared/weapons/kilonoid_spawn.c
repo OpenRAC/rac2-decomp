@@ -17,7 +17,7 @@ extern int weapon_spend_ammo(int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Spawn the owner's companion moby into the first free one of four slots. */
-char *kilonoid_spawn(char *owner, VecQuad *position)
+char *kilonoid_spawn(Moby *owner, VecQuad *position)
 {
     Moby *moby;
     char *state;
@@ -45,9 +45,9 @@ char *kilonoid_spawn(char *owner, VecQuad *position)
         state = moby->pvars;
         *(char **)(state + 0x34) = owner;
         moby->update_dist = 0xFF;
-        *(short *)((u8 *)moby + 0x32) = 0x7F;
+        moby->draw_dist = 0x7F;
         moby->in_view = 1;
-        *(long long *)&moby->light = *(long long *)(owner + 0x38);
+        *(long long *)&moby->light = owner->light;
         src = g_hero.moby->rot_rows;
         dst = moby->rot_rows; /* the moby's 3x4 rotation matrix takes the hero's */
         for (j = 0; j < 3; j++) {

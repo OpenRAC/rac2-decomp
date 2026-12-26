@@ -17,17 +17,17 @@ void creature_tick_timers_pal(Moby *moby) {
     u16 counter;
 
     vars = moby->pvars;
-    ref_L26_003DC048_01(&vars->unk_220);
-    ref_L26_003DC048_01((s8 *)vars + 0x222);
-    ref_L26_003DC048_02(moby, (s8 *)vars + 0x278);
+    ref_L26_003DC048_01(&vars->idle_delay);
+    ref_L26_003DC048_01(&vars->timer_222);
+    ref_L26_003DC048_02(moby, &vars->timer_278);
     if (moby->behavior == 2) {
         angle = ref_L26_003DC048_03(vars->angle, 0.25132746f);
         vars->angle = angle;
-        ref_L26_003DC048_04(moby, (s8 *)vars + 0x270, 1, ref_L26_003DC048_00, angle);
+        ref_L26_003DC048_04(moby, vars->wobble_270, 1, ref_L26_003DC048_00, angle);
     } else {
         angle = ref_L26_003DC048_03(vars->angle, 0.013962637f);
         vars->angle = angle;
-        ref_L26_003DC048_04(moby, (s8 *)vars + 0x270, 0, ref_L26_003DC048_00, angle);
+        ref_L26_003DC048_04(moby, vars->wobble_270, 0, ref_L26_003DC048_00, angle);
     }
     counter = moby->state_time;
     if (counter <= 0xFFFE) {

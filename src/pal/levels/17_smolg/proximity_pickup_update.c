@@ -58,64 +58,65 @@ void proximity_pickup_update_pal(Moby *moby)
     float size,ang,speed,scale;
     float vel[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
-    if(moby->state!=0) goto inactive;
-    id=(u16)moby->uid;
-    if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
-    {
-        bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
-        if(id&1) bits=(bits>>4)&7; else bits=bits&7;
-        if(bits) goto remove_self;
-        position=moby->position;
+    if (moby->state == 0) {
+        id=(u16)moby->uid;
+        if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
         {
-            moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
-            pass=1;
-            do {
-                size=math_random_float_range(2.0f,5.0f);
-                sign=math_random_int_below(2); if(sign==0)--sign;
-                ang=math_random_angle();
-                speed=math_random_float_range(0.3490659f,1.5358899f);
-                scale=math_random_float_range(0.05f,0.1f);
-                vec_build_spherical_offset(vel,scale,ang,speed);
-                qcopy(pos,position);
-                pos[0]+=math_random_signed_float_range(0.0f,0.15f);
-                pos[1]+=math_random_signed_float_range(0.0f,0.15f);
-                pos[2]+=math_random_signed_float_range(0.0f,0.15f);
-                part_spawn_ground_effect(pos,2,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
-                part_spawn_ground_effect(pos,2,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
-            } while(--pass>=0);
-            if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
-                unsigned short pickupId;
-                unsigned char *counter;
-                g_grulch_reachable_flag=1;
-                pickupId=(u16)moby->uid;
-                if(pickupId&1) {
-                    counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
-                    if(((*counter>>4)&7)!=7)*counter+=16;
-                } else {
-                    counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
-                    if((*counter&7)!=7)++*counter;
+            bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
+            if(id&1) bits=(bits>>4)&7; else bits=bits&7;
+            if (!bits) {
+                position=moby->position;
+                {
+                    moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
+                    pass=1;
+                    do {
+                        size=math_random_float_range(2.0f,5.0f);
+                        sign=math_random_int_below(2); if(sign==0)--sign;
+                        ang=math_random_angle();
+                        speed=math_random_float_range(0.3490659f,1.5358899f);
+                        scale=math_random_float_range(0.05f,0.1f);
+                        vec_build_spherical_offset(vel,scale,ang,speed);
+                        qcopy(pos,position);
+                        pos[0]+=math_random_signed_float_range(0.0f,0.15f);
+                        pos[1]+=math_random_signed_float_range(0.0f,0.15f);
+                        pos[2]+=math_random_signed_float_range(0.0f,0.15f);
+                        part_spawn_ground_effect(pos,2,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
+                        part_spawn_ground_effect(pos,2,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
+                    } while(--pass>=0);
+                    if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
+                        unsigned short pickupId;
+                        unsigned char *counter;
+                        g_grulch_reachable_flag=1;
+                        pickupId=(u16)moby->uid;
+                        if(pickupId&1) {
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            if(((*counter>>4)&7)!=7)*counter+=16;
+                        } else {
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            if((*counter&7)!=7)++*counter;
+                        }
+                        if(*(int *)vars!=-1) {
+                            ((unsigned short *)moby)[0x1a]|=1;
+                            moby->in_view=0;
+                            moby_set_flag_bit(&entity_base_ptr[*vars],1);
+                            moby_set_state(moby,1,-1);
+                        } else goto remove_self;
+                    }
+                    return;
                 }
-                if(*(int *)vars!=-1) {
-                    ((unsigned short *)moby)[0x1a]|=1;
-                    moby->in_view=0;
-                    moby_set_flag_bit(&entity_base_ptr[*vars],1);
-                    moby_set_state(moby,1,-1);
-                } else goto remove_self;
             }
-            return;
         }
-    }
 remove_self:
-    DeleteMoby(moby);
-    return;
-inactive:
+        DeleteMoby(moby);
+        return;
+    }
     if(*(int *)vars!=-1) {
         int state;
         state=entity_base_gp[*vars].state;
-        if(state==0xfe)goto dead;
-        if(state!=0xfd)goto done;
+        if (state != 0xfe) {
+            if(state!=0xfd)return;
+        }
     }
-dead:
     {
         value_set_entry_by_index_pal(0x1292,0x64);
         count=g_game_flag_table[0x86]?1:2;
@@ -123,7 +124,6 @@ dead:
         if(count>0)subtitle_request_voice_line_pal(0xa0f,0x66);else subtitle_request_voice_line_pal(0xa10,0x67);
         DeleteMoby(moby);
     }
-done:;
 }
 
 /* func_L17_0041F180 is defined in L17_collision.c. */

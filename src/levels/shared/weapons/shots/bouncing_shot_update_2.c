@@ -121,33 +121,32 @@ void bouncing_l04_shot_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 ProjectileCollision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer > 0x121)
-                    goto finish;
-                reread = &g_bouncing_shot_coll_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_bouncing_shot_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &reread->point);
-                reflect_vector(&frame.velocity, ctx, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
+                    reread = &g_bouncing_shot_coll_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_bouncing_shot_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                        obj->command = 1;
+                        qcopy(obj->position, &reread->point);
+                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    obj->command = 1;
+                    qcopy(obj->position, &collision->point);
+                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }

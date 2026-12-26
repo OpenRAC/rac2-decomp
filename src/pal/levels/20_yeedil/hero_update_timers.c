@@ -75,13 +75,13 @@ void hero_l20_update_timers_pal(void) {
     FastDecTimer(&g_hero.item_hold_up_timer);
     FastDecTimer(&g_hero.ground_tilt_timer);
     FastDecTimer(&g_hero.levitator_timer);
-    FastDecTimer(&g_hero.unk_21A);
+    FastDecTimer(&g_hero.ledge_camera_timer);
     FastDecTimer(&g_hero.glow_quads_timer);
     FastDecTimer(&g_hero.grab_lockout);
-    FastDecTimer(&g_hero.unk_1E6);
-    FastDecTimer(&g_hero.unk_222);
+    FastDecTimer(&g_hero.triangles_off_timer);
+    FastDecTimer(&g_hero.gadget_hold_timer);
     FastDecTimer(&g_hero.charge_hit_timer);
-    FastDecTimer(&g_hero.unk_226);
+    FastDecTimer(&g_hero.grapple_pull_timer);
 
     if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
     if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
@@ -95,7 +95,7 @@ void hero_l20_update_timers_pal(void) {
         g_hero.stick_idle_frames = 0;
         (g_hero.stick_held_frames)++;
     }
-    if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, (char *)&g_hero+0x2030);
+    if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else (g_hero.not_locked_on_frames)++;
     if (g_hero.health.hp && !D_L20_001A8F00_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
@@ -119,7 +119,7 @@ void hero_l20_update_timers_pal(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(moby = g_moby_target_lists[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && *(short *)((unsigned char *)moby->pclass + 0x46) == 22)) {
+            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
                 if ((g_frame_l20_counter&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     pos = ((unsigned char *)moby->position);
@@ -134,7 +134,7 @@ void hero_l20_update_timers_pal(void) {
     }
     for (i = 0;i<4;i++) fast_dec_word_timer(g_hero_l20_timer_records+i*0x70);
     g_hero.current_path_dist = 9999.0f;
-    if (g_hero.air_frames && cam_get_view_space_height((char *)&g_hero+0xF0)<0) {
+    if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
         if (g_hero.pos_history_count != 32) goto history_done;
         vec_clear_128(sum);
         count = 8;

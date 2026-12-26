@@ -49,7 +49,7 @@ void enemy_face_hero_sway(Moby *object)
         frame.direction[2] = 0.0f;
         FastVecAdd(frame.direction, frame.direction, state->aim.position);
         FastVecSub(frame.point, frame.direction, frame.point);
-        state->unk_298 = fast_subtract_rotations(
+        state->joint0_turn.goal[2] = fast_subtract_rotations(
             fast_arc_tan(frame.point[0], frame.point[1]), object->rot[2]);
         moby_transform_joint_to_world(object, 1, frame.point);
         FastVecSub(frame.point, frame.direction, frame.point);
@@ -57,7 +57,7 @@ void enemy_face_hero_sway(Moby *object)
                               object->rot[1]);
         if (angle > 0.349065899848938f) angle = 0.349065899848938f;
         else if (angle < -0.349065899848938f) angle = -0.349065899848938f;
-        state->angle = angle;
+        state->joint1_turn.goal[1] = angle;
     }
     if (object->state == 4) {
         if ((*(u64 *)((u8 *)state + 0x368) & 0xFFFF00FFULL) == 0) {
@@ -70,13 +70,13 @@ void enemy_face_hero_sway(Moby *object)
             vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * 0.016666668f);
             projectile_l09_spawn(frame.point, object, frame.direction, 1, 1,
                               (float)state->info.damage, distance, 1.0f, 1.0f);
-            state->unk_369++;
-            *(u8 *)((u8 *)state + 0x368) = g_enemy_sway_byte;
-            if (g_enemy_sway_threshold < state->unk_369) {
-                state->unk_369 = 0;
-                state->unk_36A = g_enemy_sway_value_a;
+            state->alert_level++;
+            state->timer_368 = g_enemy_sway_byte;
+            if (g_enemy_sway_threshold < state->alert_level) {
+                state->alert_level = 0;
+                state->alert_delay = g_enemy_sway_value_a;
                 if (vec_distance_xy(object->position, state->aim.position) < g_enemy_sway_distance)
-                    state->unk_36A = g_enemy_sway_value_b;
+                    state->alert_delay = g_enemy_sway_value_b;
                 if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
             }
         }
@@ -86,11 +86,11 @@ void enemy_face_hero_sway(Moby *object)
     } else if (object->state < 3) {
         if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
-        state->angle = FastSin(math_wrap_angle_to_pi(
+        state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(D_L09_001B2388_gp) * 0.016666668f)) * 0.2617994248867035f;
-        state->unk_298 = FastSin(math_wrap_angle_to_pi(
+        state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
     }
-    moby_update_eased_node(object, (u8 *)state + 0x230, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
-    moby_update_eased_node(object, (u8 *)state + 0x2B0, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
+    moby_update_eased_node(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
+    moby_update_eased_node(object, &state->joint1_turn, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
 }

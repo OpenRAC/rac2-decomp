@@ -106,13 +106,13 @@ void gfx_draw_beam_from_bone_point(Moby *moby, s32 bone_index) {
 
 
 /* Draws a glowing beam from the object towards a given offset, but only when it is long enough to see. */
-void gfx_draw_beam_from_offset(u8 *moby, void *local_offset) {
+void gfx_draw_beam_from_offset(Moby *moby, void *local_offset) {
     u8 buf[0x30];
     u8 *dir;
-    u8 *base_pos = moby + 0xC0;
+    u8 *base_pos = moby->rot_rows;
     float distance;
     matrix_mul_vec3(buf, local_offset, base_pos);
-    func_003088F0(buf, moby + 0x10, buf);
+    func_003088F0(buf, moby->position, buf);
     dir = buf + 0x10;
     func_00308920(dir, g_beam_target_vec, buf);
     func_00308BD8(dir, dir, 1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* Manual C reconstruction from verified R5900 retail.
@@ -13,13 +14,13 @@ extern void FastVecAdd(void *,void *,void *);
 
 /* Place the output on the selected side of the fixed horizontal axis. */
 /* Finds a point 6.5 units to one side of the object, across a fixed line on the ground, depending on which side the object is on. */
-void find_point_across_line(unsigned char *object,Vec4 *output)
+void find_point_across_line(Moby *object,Vec4 *output)
 {
     Vec4 origin,axis,difference,direction;
     origin.q=0;axis.q=0;
     origin.f[0]=604.7000122070312f;origin.f[1]=812.5f;origin.f[2]=327.95001220703125f;
     axis.f[0]=0.8644319772720337f;axis.f[1]=0.5027499794960022f;
-    FastVecSub(&difference,object+0x10,&origin);
+    FastVecSub(&difference,object->position,&origin);
     difference.f[2]=0;
     vec_scale_to_length(&direction,&difference,1.0f);
     FastVecDot(&axis,&direction);
@@ -27,5 +28,5 @@ void find_point_across_line(unsigned char *object,Vec4 *output)
     FastVecCross(&difference,&direction,&axis);
     if(difference.f[2]>0.0f)FastVecScale(output,output,6.5f);
     else FastVecScale(output,output,-6.5f);
-    FastVecAdd(output,output,object+0x10);
+    FastVecAdd(output,output,object->position);
 }

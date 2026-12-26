@@ -103,7 +103,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
         break;
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
-        if (hit && !vars->unk_00) {
+        if (hit && !vars->unbreakable) {
             *(VecQuad *)a = 0;
             a[1] = a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;

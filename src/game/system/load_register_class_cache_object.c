@@ -111,12 +111,11 @@ void load_release_class_cache_slot(int *entry, int doRelease)
     if (doRelease != 0) {
         if (entry[1] >= 0) {
             g_load_slots.slot[entry[1]] = entry[0];
-            if (entry[1] != g_class_cache_slot)
-                goto out;
-            g_class_cache_slot = entry[1] ^ 1;
+            if (entry[1] == g_class_cache_slot) {
+                g_class_cache_slot = entry[1] ^ 1;
+            }
         }
     }
-out:
     *entry = -1;
 }
 

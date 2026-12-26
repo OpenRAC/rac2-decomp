@@ -35,12 +35,12 @@ void platform_init(char *moby_arg) {
     rotation[1] = 0;
     *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0002908882452175021f;
     rotation[0] = rotation[1];
-    euler_rotation_basis((char *)vars->unk_80, (char *)rotation);
+    euler_rotation_basis((char *)vars->local_rotation, (char *)rotation);
     seconds = 180.0f / g_platform_rotation_speed_degrees;
     moby->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = (int)(seconds * 60.0f);
     moby_find_nearby_record(moby);
     moby_update_attached_transforms(moby, (char *)vars + 0x30);
-    vars->unk_BC = 0;
+    vars->is_silent = 0;
     vars->voice_index = -1;
 }

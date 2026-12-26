@@ -88,7 +88,7 @@ void TurretUpdate(Moby *moby) {
     moby_transform_joint_to_world(moby, 3, &seat);
     seat.f[2] += 0.4f;
     if (moby->state >= 4) {
-        if (FastDecTimer(&vars->mount_delay) != 0 && moby->unk_BC == 1 &&
+        if (FastDecTimer(&vars->mount_delay) != 0 && moby->command == 1 &&
             g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.current != HERO_STATE_DYING && g_hero_l11_action_block_flag == 0) {
             qcopy_nc((TurretVec *)g_hero.motion.pos, &seat);
             qcopy_nc((TurretVec *)g_hero.motion.rot, moby->rot);
@@ -100,7 +100,7 @@ void TurretUpdate(Moby *moby) {
             if (g_pad_state.pressed & 0x10) {
                 cam_set_mode_state(0);
                 hero_l11_set_move_state(HERO_STATE_IDLE, 1);
-                moby->unk_BC = 2;
+                moby->command = 2;
                 moby->state = 4;
                 moby->anim_speed = 1.0f;
                 anim_start_blended(moby, 0, 0, 1);
@@ -115,15 +115,15 @@ void TurretUpdate(Moby *moby) {
                 moby->state = 5;
                 moby->anim_speed = 2.0f;
             }
-        } else if (moby->unk_BC == 2) {
+        } else if (moby->command == 2) {
             if (fast_vec_dist(&seat, g_hero.moby->position) > 1.2f || g_hero.ground_moby != moby) {
-                moby->unk_BC = 0;
+                moby->command = 0;
                 vars->mount_delay = 60;
             }
         } else if (g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT &&
                    g_hero.state.current != HERO_STATE_DYING && g_hero.ground_moby == moby &&
                    fast_vec_dist(&seat, g_hero.moby->position) < 1.2f && vars->mount_delay == 0 && D_L11_001A8FB4_block[0] == 0) {
-            moby->unk_BC = 1;
+            moby->command = 1;
             hero_l11_set_move_state(HERO_STATE_RIDE, 1);
         }
     }

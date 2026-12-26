@@ -55,6 +55,6 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     effect=part_spawn_trail_2_pal(point,g_particle_template,lifetime,amount);
     if(effect!=0) {
         *(int *)(effect+4)=g_sparkle_l16_color;
-        *(int *)(effect+12)=g_sparkle_field_b[0];
+        *(int *)(effect+0xC)=g_sparkle_field_b[0];
     }
 }

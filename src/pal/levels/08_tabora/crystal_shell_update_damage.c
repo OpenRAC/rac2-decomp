@@ -80,10 +80,10 @@ void crystal_shell_update_damage_pal(Moby *o) {
         spawn=CreateMoby(0x8C4);
         if(spawn) {
             (((Moby *)spawn)->alpha)=80;(((Moby *)spawn)->flags)|=0x800;
-            (((Moby *)spawn)->scale)=(*(float *)((char *)(((char *)((Moby *)spawn)->pclass))+0x24))*0.65f;
+            (((Moby *)spawn)->scale)=((((Moby *)spawn)->pclass)->scale)*0.65f;
             (((Moby *)spawn)->update_dist)=255;((u16)((Moby *)spawn)->draw_dist)=255;
             (((Moby *)spawn)->in_view)=1;(((Moby *)spawn)->state)=0;
-            (((Moby *)spawn)->unk_BC)=0;
+            (((Moby *)spawn)->command)=0;
             qcopy(((Moby *)spawn)->position,o->position);
             func_002A0F48(spawn);hero_copy_field_to_moby(spawn);
             (*(char * *)((char *)((((Moby *)spawn)->pvars))+4))=o;

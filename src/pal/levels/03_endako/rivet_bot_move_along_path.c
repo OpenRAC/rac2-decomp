@@ -32,7 +32,7 @@ extern u8 g_status_flag_b[0x40] __attribute__((sda));
  * advances the path blend nearby, and maintains its movement sound. */
 void rivet_bot_move_along_path_pal(Moby *moby) {
     EndakoPathActorVars *state = moby->pvars;
-    u8 *entry = (u8 *)g_path_l03_entry_table[state->unk_210];
+    u8 *entry = (u8 *)g_path_l03_entry_table[state->path];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
     float side;
@@ -47,7 +47,7 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     distance = FastVecDot(delta, across);
     if (distance > state->distance) distance = state->distance;
     else if (distance < -state->distance) distance = -state->distance;
-    lerp_vector(point, entry + 0x10, entry + 0x20, state->unk_340);
+    lerp_vector(point, entry + 0x10, entry + 0x20, state->path_distance);
     vec_scale_to_length(scaled, across, distance);
     FastVecAdd(point, point, scaled);
     FastVecSub(delta, state->aim.position, point);
@@ -55,7 +55,7 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     side = FastVecDot(delta, along);
     if (vec_distance_xy(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
-        ApproachValue(&state->unk_340, target, 0.020000001f);
+        ApproachValue(&state->path_distance, target, 0.020000001f);
     }
     if (fast_vec_dist(moby->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;

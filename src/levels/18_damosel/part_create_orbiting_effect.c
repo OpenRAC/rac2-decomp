@@ -153,16 +153,15 @@ void two_step_hero_trigger_update(Moby *moby) {
         vars->unk_0C = 0;
         moby->state = 1;
     }
-    if (g_two_step_trigger_flag != 0)
-        goto after;
-    if (g_map_overlay_flag[0] != 0) {
-        if (FastDecTimer((s16 *)&vars->timer) != 0)
-            subtitle_request_voice_line(0xA27, 0x7E);
+    if (g_two_step_trigger_flag == 0) {
+        if (g_map_overlay_flag[0] != 0) {
+            if (FastDecTimer((s16 *)&vars->timer) != 0)
+                subtitle_request_voice_line(0xA27, 0x7E);
+        }
     }
-after:
     state_byte = moby->state;
     if (state_byte != 1)
-        goto end;
+        return;
     step = vars->substate;
     switch (step) {
     case 0: {
@@ -188,7 +187,6 @@ after:
         break;
     }
     }
-end:
     return;
 }
 

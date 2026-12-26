@@ -124,7 +124,7 @@ int target_seeker_update_pal(Moby *obj)
     sound_id = -1;
     Fdb046c5d_FUN_00282F20(1.0f, seeker_pos, seeker_pos);
     Fdb046c5d_FUN_00282DD8(buf, seeker_pos, p);
-    Fdb046c5d_FUN_00274A88(obj, (char *)p + 16, buf);
+    Fdb046c5d_FUN_00274A88(obj, (char *)p + 0x10, buf);
     Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
     r = Fdb046c5d_FUN_00274BA8(p, seeker_pos, out, p->unk_38, p->unk_3C);
     if (r == 0) {
@@ -136,7 +136,7 @@ int target_seeker_update_pal(Moby *obj)
             sound_id = Fdb046c5d_FUN_002E5CF8(p->unk_5E, 0, obj);
     }
     if (sound_id != -1)
-        Fdb046c5d_FUN_002E5F00(sound_id, (char *)p + 32);
+        Fdb046c5d_FUN_002E5F00(sound_id, (char *)p + 0x20);
     return 0;
 }
 

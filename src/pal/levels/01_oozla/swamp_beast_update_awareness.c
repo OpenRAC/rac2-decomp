@@ -47,9 +47,9 @@ void swamp_beast_update_awareness_pal(Moby *moby)
     }
     saved[0] = *(VecQuad *)state->aim.position;
     saved[1] = *(VecQuad *)&state->aim.moby;
-    if (weapon_select_aim_target(moby,state->unk_398,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
+    if (weapon_select_aim_target(moby,state->aim_target,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
-        if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(moby->position,target+0x10) < state->unk_39C) {
+        if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(moby->position,target+0x10) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
             *(VecQuad *)&state->aim.moby = saved[1];
             target = (u8 *)state->aim.moby;
@@ -78,15 +78,15 @@ void swamp_beast_update_awareness_pal(Moby *moby)
     if (moby->in_view) {
         Moby *goal = (u8 *)state->aim.moby;
         angle = fast_arc_tan(goal->position[0]-moby->position[0],goal->position[1]-moby->position[1]);
-        state->unk_2B8 = fast_subtract_rotations(angle,moby->rot[2]);
-        moby_update_eased_node(moby,(u8 *)state+0x250,4,0.0432f,0.43200004f);
+        state->joint6_turn.goal[2] = fast_subtract_rotations(angle,moby->rot[2]);
+        moby_update_eased_node(moby,&state->joint6_turn,4,0.0432f,0.43200004f);
         if (moby->position[2] <= level_get_water_height_pal()+0.3f && (moby->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles_pal(moby);
     }
-    if (moby->group != MOBY_NO_GROUP && *(int *)state->unk_368 != g_oozla_intro_stage) {
-        if (*(int *)state->unk_36C == -1 || *(int *)state->unk_368 < g_oozla_intro_stage-10) {
-            *(int *)state->unk_36C = -1;
-            *(int *)state->unk_370 = -1;
+    if (moby->group != MOBY_NO_GROUP && *(int *)state->group_stage != g_oozla_intro_stage) {
+        if (*(int *)state->next_stage == -1 || *(int *)state->group_stage < g_oozla_intro_stage-10) {
+            *(int *)state->next_stage = -1;
+            *(int *)state->group_leader = -1;
             best = 100000.0f;
             GetFirstMobyInGroup(&iterator,moby->group,0,0);
             while (iterator) {
@@ -94,13 +94,13 @@ void swamp_beast_update_awareness_pal(Moby *moby)
                     distance = vec_distance_xy(iterator->position,(&g_hero.motion));
                     if (distance < best && iterator->behavior == 3 && iterator->state < 3) {
                         best = distance;
-                        *(int *)state->unk_370 = *(int *)state->unk_36C;
-                        *(int *)state->unk_36C = iterator->uid;
+                        *(int *)state->group_leader = *(int *)state->next_stage;
+                        *(int *)state->next_stage = iterator->uid;
                     }
                 }
                 GetNextMobyInGroup(&iterator,iterator,0,0);
             }
-            *(int *)state->unk_368 = g_oozla_intro_stage;
+            *(int *)state->group_stage = g_oozla_intro_stage;
         }
     }
 }

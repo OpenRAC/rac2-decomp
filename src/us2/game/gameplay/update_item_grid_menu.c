@@ -93,18 +93,18 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
     __builtin_memcpy(pos2A0, g_shop_item_pos_c, 8);
     if (old != selection)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
-    color = widget_get_colors((char *)menu + 0xE4);
+    color = widget_get_colors(&menu->cursor);
     *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
 
     widget_set_position((char *)menu + 0x0, pos0[0] + ((float *)menu->position)[0], pos0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x4C, pos4C[0] + ((float *)menu->position)[0], pos4C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x130, pos130[0] + ((float *)menu->position)[0], pos130[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x98, pos98[0] + ((float *)menu->position)[0], pos98[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0xE4,
+    widget_set_position(&menu->inner, pos4C[0] + ((float *)menu->position)[0], pos4C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->border, pos130[0] + ((float *)menu->position)[0], pos130[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->frame, pos98[0] + ((float *)menu->position)[0], pos98[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->cursor,
                   cursor[0] + ((float *)menu->position)[0] + (float)menu->column * 53.5f,
                   cursor[1] + ((float *)menu->position)[1] + (float)menu->row * 47.0f, 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x17C, pos17C[0] + ((float *)menu->position)[0], pos17C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x210, pos210[0] + ((float *)menu->position)[0], pos210[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->panel, pos17C[0] + ((float *)menu->position)[0], pos17C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->name_label, pos210[0] + ((float *)menu->position)[0], pos210[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
 
     g_selected_item_material = -1;
     if (selection >= 0) {
@@ -148,7 +148,7 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
         }
     }
 
-    widget_set_position((char *)menu + 0x268, pos258[0] + ((float *)menu->position)[0], pos258[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
-    widget_set_position((char *)menu + 0x2C0, pos2A0[0] + ((float *)menu->position)[0], pos2A0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->ammo_label, pos258[0] + ((float *)menu->position)[0], pos258[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position(&menu->description_label, pos2A0[0] + ((float *)menu->position)[0], pos2A0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     return result;
 }

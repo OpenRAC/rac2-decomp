@@ -39,15 +39,15 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
         object->state = 0;
         state = object->pvars;
         qcopy(state, first);
-        qcopy(state->unk_10, second);
+        qcopy(state->trail_points, second);
         state->approach_rate = z;
         state->count_min = a;
         state->count_max = b;
         state->interval = c;
-        state->unk_78 = c;
+        state->start_interval = c;
         state->unk_68 = y;
         state->damage = x;
-        state->unk_70 = 0xE1;
+        state->life = 0xE1;
         func_002A0F48(object);
     }
     return object;

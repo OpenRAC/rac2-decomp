@@ -42,7 +42,7 @@ void part_add_trail_entry(Moby *obj, void *other)
         if (g_part_trail_entry_table[i].owner == 0) {
             Slot *e = &g_part_trail_entry_table[i];
 
-            vars->unk_64 += 1;
+            vars->shots += 1;
             e->owner = obj;
             e->f20 = 120.0f;
             qcopy(&e->b, other);

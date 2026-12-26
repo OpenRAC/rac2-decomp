@@ -38,15 +38,15 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     switch(moby->state) {
     case 0:
         moby->update_dist=255;
-        vars->unk_7C=vars->unk_78;
-        vars->unk_5C|=1;
-        qcopy_nc(vars->unk_90,moby->position);
-        qcopy_nc(vars->unk_80,vars->unk_90);
-        vars->unk_80[2]=vars->unk_90[2]-vars->unk_68;
-        vars->unk_60=vars->unk_74;
+        vars->uses=vars->uses_left;
+        vars->ride.flags|=1;
+        qcopy_nc(vars->upper_position,moby->position);
+        qcopy_nc(vars->lower_position,vars->upper_position);
+        vars->lower_position[2]=vars->upper_position[2]-vars->travel;
+        vars->delay_left=vars->delay;
         moby->state=1;
         vars->sound_id=-1;
-        vars->unk_64=0;
+        vars->speed=0;
         break;
     case 1:
         sound_id=vars->sound_id;
@@ -55,32 +55,32 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         }
         vars->sound_id=-1;
         if(hero_is_current_selected_id(moby)) {
-            if(moby->position[2]==vars->unk_90[2]) {
+            if(moby->position[2]==vars->upper_position[2]) {
                 if(vars->unk_B4) {
-                    vars->unk_B8=cam_alloc_override_slot(5);
-                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 0)=1.0f;
-                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 4)=4.5f;
-                    vars->unk_BC=1;
+                    vars->camera=cam_alloc_override_slot(5);
+                    *(float *)((u8 *)((u8 *)vars->camera) + 0)=1.0f;
+                    *(float *)((u8 *)((u8 *)vars->camera) + 4)=4.5f;
+                    vars->has_camera=1;
                 }
                 moby_set_state(moby,2,-1);
             } else {
                 if(vars->unk_B4) {
-                    vars->unk_B8=cam_alloc_override_slot(5);
-                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 0)=1.0f;
-                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 4)=4.5f;
-                    vars->unk_BC=1;
+                    vars->camera=cam_alloc_override_slot(5);
+                    *(float *)((u8 *)((u8 *)vars->camera) + 0)=1.0f;
+                    *(float *)((u8 *)((u8 *)vars->camera) + 4)=4.5f;
+                    vars->has_camera=1;
                 }
                 moby_set_state(moby,3,-1);
             }
         }
         {
-            if(moby->position[2]-g_hero.motion.pos[2]>vars->unk_68*0.5f && moby->position[2]==vars->unk_90[2]) moby_set_state(moby,2,-1);
-            else if(moby->position[2]-g_hero.motion.pos[2]<-vars->unk_68*0.5f && moby->position[2]==vars->unk_80[2] && g_hero.state.current!=HERO_STATE_LEVITATOR) moby_set_state(moby,3,-1);
+            if(moby->position[2]-g_hero.motion.pos[2]>vars->travel*0.5f && moby->position[2]==vars->upper_position[2]) moby_set_state(moby,2,-1);
+            else if(moby->position[2]-g_hero.motion.pos[2]<-vars->travel*0.5f && moby->position[2]==vars->lower_position[2] && g_hero.state.current!=HERO_STATE_LEVITATOR) moby_set_state(moby,3,-1);
         }
         break;
     case 2:
-        if(moby->position[2]<=vars->unk_80[2]) {
-            if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
+        if(moby->position[2]<=vars->lower_position[2]) {
+            if(vars->has_camera) { cam_end_override(vars->camera); vars->has_camera=0; }
             sound_id=vars->sound_id;
             if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
             vars->sound_id=-1;
@@ -88,7 +88,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
             (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
-            math_step_value_toward_target(&moby->position[2],&vars->unk_64,vars->unk_80[2],0.00194444449f,0.00166666671f,0.100000009f);
+            math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],0.00194444449f,0.00166666671f,0.100000009f);
         } else {
             sound_id=vars->sound_id;
             if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
@@ -96,13 +96,13 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         }
         break;
     case 3:
-        math_step_value_toward_target(&moby->position[2],&vars->unk_64,vars->unk_90[2],0.00194444449f,0.00166666671f,0.100000009f);
-        if(moby->position[2]>=vars->unk_90[2]) {
-            if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
+        math_step_value_toward_target(&moby->position[2],&vars->speed,vars->upper_position[2],0.00194444449f,0.00166666671f,0.100000009f);
+        if(moby->position[2]>=vars->upper_position[2]) {
+            if(vars->has_camera) { cam_end_override(vars->camera); vars->has_camera=0; }
             sound_id=vars->sound_id;
             if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
             vars->sound_id=-1;
-            if(!hero_is_current_selected_id(moby)) { vars->unk_60=vars->unk_74; --vars->unk_78; moby->state=1; }
+            if(!hero_is_current_selected_id(moby)) { vars->delay_left=vars->delay; --vars->uses_left; moby->state=1; }
         } else {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
         }
@@ -120,5 +120,5 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     color=(intensity<<8)|0x7F000000;
     moby->glow_color=(intensity<<16)|color|intensity;
     FastVecSub(movement,moby->position,old_position);
-    mat_combine_and_store((u8 *)vars+0x20,movement,old_rotation,moby->rot);
+    mat_combine_and_store(&vars->ride,movement,old_rotation,moby->rot);
 }

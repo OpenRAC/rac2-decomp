@@ -35,7 +35,7 @@ void SubmitBufferedDmaChain(void)
         *(int *)(g_dma_packet_cursor + 0) = 0x70000000;
         *(int *)(g_dma_packet_cursor + 4) = 0;
         *(int *)(g_dma_packet_cursor + 8) = 0;
-        *(int *)(g_dma_packet_cursor + 12) = 0;
+        *(int *)(g_dma_packet_cursor + 0xC) = 0;
         packet = (char *)sceDmaGetChan(1);
         *(int *)packet |= 0xC0;
         FlushCache(0);

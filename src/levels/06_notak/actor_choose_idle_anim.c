@@ -105,9 +105,9 @@ void actor_choose_idle_anim(Moby *moby)
 {
     PatrolShooterVars *vars = moby->pvars;
 
-    if (vars->unk_5A0 == 1) {
-        if (vars->unk_23C == -1) {
-            if (func_32D238((char *)vars + 0x25C)) {
+    if (vars->is_firing == 1) {
+        if (vars->path == -1) {
+            if (func_32D238(&vars->alert_timer)) {
                 func_35A550(moby, 7, 2);
                 if (moby->next_seq != 0x13) {
                     func_35A270(moby, 0x13, 0, 20);
@@ -123,8 +123,8 @@ void actor_choose_idle_anim(Moby *moby)
             vars->info.look_range = func_32E728(20.0f);
             vars->info.look_height = func_32E728(24.0f);
         }
-    } else if (vars->unk_492 != 0 && func_32D238((char *)vars + 0x25C)) {
-        vars->unk_492 = 0;
+    } else if (vars->is_alert != 0 && func_32D238(&vars->alert_timer)) {
+        vars->is_alert = 0;
         func_35A550(moby, 7, 2);
         if (!func_35A620(2)) {
             if (moby->next_seq != 0x11) {
@@ -139,7 +139,7 @@ void actor_choose_idle_anim(Moby *moby)
             vars->info.look_range = func_32E728(20.0f);
             vars->info.look_height = func_32E728(24.0f);
         }
-    } else if (vars->unk_492 == 0 && func_32D238((char *)vars + 0x25C)) {
+    } else if (vars->is_alert == 0 && func_32D238(&vars->alert_timer)) {
         func_35A550(moby, 9, 2);
         if (moby->next_seq != 0x12) {
             func_35A270(moby, 0x12, 0, 20);
@@ -177,17 +177,17 @@ void actor_aim_head_at_hero(Moby *moby)
 
     func_32D5F8((char *)to_hero, g_gate_trigger_vec, moby->position);
     func_365030(moby, (char *)to_hero, (char *)to_hero, 0);
-    vars->unk_2C0 = func_32DC80(to_hero[0], to_hero[1]);
-    if (vars->unk_2C0 > 0.78539825f) {
-        vars->unk_2C0 = 0.78539825f;
-    } else if (vars->unk_2C0 < -0.78539825f) {
-        vars->unk_2C0 = -0.78539825f;
+    vars->joint0_turn.goal[0] = func_32DC80(to_hero[0], to_hero[1]);
+    if (vars->joint0_turn.goal[0] > 0.78539825f) {
+        vars->joint0_turn.goal[0] = 0.78539825f;
+    } else if (vars->joint0_turn.goal[0] < -0.78539825f) {
+        vars->joint0_turn.goal[0] = -0.78539825f;
     }
-    vars->unk_2C8 = -func_32DC80(func_32D740((char *)to_hero), to_hero[2]);
-    if (vars->unk_2C8 > 0.52359885f) {
-        vars->unk_2C8 = 0.52359885f;
-    } else if (vars->unk_2C8 < -0.52359885f) {
-        vars->unk_2C8 = -0.52359885f;
+    vars->joint0_turn.goal[2] = -func_32DC80(func_32D740((char *)to_hero), to_hero[2]);
+    if (vars->joint0_turn.goal[2] > 0.52359885f) {
+        vars->joint0_turn.goal[2] = 0.52359885f;
+    } else if (vars->joint0_turn.goal[2] < -0.52359885f) {
+        vars->joint0_turn.goal[2] = -0.52359885f;
     }
 }
 
@@ -296,7 +296,7 @@ void actor_init_and_check_hits(Moby *moby)
     if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(((PatrolShooterVars *)v)->unk_460, moby->position);
+        qcopy(((PatrolShooterVars *)v)->home, moby->position);
         F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;
@@ -393,37 +393,37 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
         int path_count = vars->node_count;
 
         desired_yaw = 0.0f;
-        ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, (char *)vars + 0x260, path_count, (char *)vars + 0x488,
-                          (char *)vars + 0x48C, turn_rate, 0.5f);
+        ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
+                          &vars->route_next, turn_rate, 0.5f);
         math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, 0.0037815470714122057f,
                       0.0037815470714122057f, 0.29670602083206177f, &vars->brake, 0);
         if (FastDiffRots(moby->rot[2], desired_yaw) < 1.3089970350265503f) {
-            math_step_value_toward_target(&d, &vars->unk_470, distance, accel_step, accel_step, speed_scale * 0.01666666753590107f);
+            math_step_value_toward_target(&d, &vars->step_speed, distance, accel_step, accel_step, speed_scale * 0.01666666753590107f);
         } else {
-            vars->unk_470 = 0.0f;
+            vars->step_speed = 0.0f;
         }
     } else {
         math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, 0.0037815470714122057f,
                       0.0037815470714122057f, 0.29670602083206177f, &vars->brake, 0);
-        ApproachValue(&vars->unk_470, 0.0f, accel_step);
-        if (vars->unk_470 == 0.0f) {
+        ApproachValue(&vars->step_speed, 0.0f, accel_step);
+        if (vars->step_speed == 0.0f) {
             if (FastDiffRots(moby->rot[2], default_yaw) < 0.0872664749622345f) {
                 vars->brake = 0.0f;
                 changed = 1;
             }
         }
     }
-    vec_scale_to_length(step, moby->rot_rows, vars->unk_470);
+    vec_scale_to_length(step, moby->rot_rows, vars->step_speed);
     FastVecAdd(next_pos, step, moby->position);
     if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0, 0.8999999761581421f, 1.0f, 0.5f,
                      0.7853982448577881f) == 0) {
-        vars->unk_5A8 = vars->unk_5A8 + 1;
+        vars->shots_fired = vars->shots_fired + 1;
     }
     /* The counter at +0x5A8 wraps at 0x14, and the actor then reports the change. */
-    if (vars->unk_5A8 < 0x14) {
+    if (vars->shots_fired < 0x14) {
         goto done;
     }
-    vars->unk_5A8 = 0;
+    vars->shots_fired = 0;
     changed = 1;
 done:
     return changed;
@@ -482,16 +482,16 @@ void actor_tick_timers_spawn_dust(Moby *moby)
     int count;
     unsigned char *first, *particle;
     gfx_update_color_fade(moby, (char *)vars + 0x50);
-    if (moby->unk_BC) {
-        moby->unk_BC = 0;
+    if (moby->command) {
+        moby->command = 0;
         if (vars->timer < 300)
             vars->timer = math_random_int_range(480, 600);
     }
-    if (fast_dec_word_timer(&vars->unk_24C) && vars->unk_204 != 2)
+    if (fast_dec_word_timer(&vars->attack_delay) && vars->aim_kind != 2)
         fast_dec_word_timer(&vars->timer);
-    fast_dec_word_timer((char *)vars + 0x240);
+    fast_dec_word_timer(&vars->timer_240);
     if (moby->state_time < 65534) ++moby->state_time;
-    if (fast_dec_word_timer((char *)vars + 0x250)) vars->unk_290 = vars->unk_298;
+    if (fast_dec_word_timer(&vars->slow_timer)) vars->speed = vars->normal_speed;
     velocity[0] = 0;
     velocity[2] = -0.05f;
     velocity[3] = 1;
@@ -563,7 +563,7 @@ state_init:
     vars->unk_00 = 0x5DC;
     goto done;
 state_wait_trigger:
-    if (obj->unk_BC == 0)
+    if (obj->command == 0)
         goto done;
     obj->state = 2;
     if (obj->next_seq != 1)
@@ -594,7 +594,7 @@ state_last_anim:
         goto restore;
     func_35A270(obj, 0, 0, 0);
 restore:
-    obj->collision = *(int *)((int)((u8 *)obj->pclass) + 0x10);
+    obj->collision = obj->pclass->collision;
     vars->unk_00 = 0x5DC;
     func_35B810(obj->group, 0);
     goto done;
@@ -617,7 +617,7 @@ int actor_set_glow_effect(Moby *moby, int unused, int mode)
     if (mode == 0) {
         result = func_36C158();
     } else {
-        result = func_36C1B0(vars->unk_31C);
+        result = func_36C1B0(vars->group_side);
     }
     return result;
 }
@@ -628,12 +628,12 @@ void actor_tick_timers_effects(Moby *moby)
     NotakWanderingCreatureVars *vars = moby->pvars;
     unsigned int age;
 
-    func_32D268(&vars->unk_310);
-    func_32D268(&vars->unk_312);
+    func_32D268(&vars->call_delay);
+    func_32D268(&vars->idle_frames);
     age = moby->state_time;
     if (age <= 0xFFFE)
         moby->state_time = age + 1;
-    func_366160(moby, (char *)vars + 0x260, 2.5f, 0, 1);
+    func_366160(moby, &vars->joint0_turn, 2.5f, 0, 1);
 }
 
 /* func_L06_00444168 and func_L06_00444300 live in L06_0041DED8-g8.c (func_L06_00444300 reaches
@@ -788,9 +788,9 @@ void wake_actors_trigger_update(Moby *moby)
     vars = moby->pvars;
     hit_moby = (char *)func_35CBA0((char *)moby, 0x10000, 0);
     if (hit_moby && *(short *)(*(char **)(hit_moby + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
-        if (vars->unk_00 == 255) { func_458138((char *)moby); return; }
+        if (vars->first_group == 255) { func_458138((char *)moby); return; }
         {
-            id_list = g_group_l06_id_lists[vars->unk_00];
+            id_list = g_group_l06_id_lists[vars->first_group];
             if (id_list == 0) { func_458138((char *)moby); return; }
             {
                 id_cursor = id_list;
@@ -813,8 +813,8 @@ void wake_actors_trigger_update(Moby *moby)
                 } while (*id_cursor++ >= 0);
             }
         }
-        if (vars->unk_04 == 255) goto destroy;
-        id_list = g_group_l06_id_lists[vars->unk_04];
+        if (vars->second_group == 255) goto destroy;
+        id_list = g_group_l06_id_lists[vars->second_group];
         if (id_list == 0) {
  destroy:
             func_458138((char *)moby); return;

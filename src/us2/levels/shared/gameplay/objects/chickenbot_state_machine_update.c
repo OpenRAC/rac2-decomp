@@ -62,7 +62,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
             vars->move.arrive_distance = 0.5f;
             vars->timer = math_random_int_range(0, 30);
         }
-        if (vars->unk_314 == 1) {
+        if (vars->sees_target == 1) {
             if (FastDecTimer(&vars->timer)) {
                 if (math_random_int_below(3))
                     moby_set_state(moby, 9, 2);
@@ -88,7 +88,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
             vars->move.anim_base_speed = 0.06666667f;
             vars->move.arrive_distance = 0.05f;
         }
-        if (vars->unk_314 == 1) {
+        if (vars->sees_target == 1) {
             moby_set_state(moby, 9, 2);
         } else if (vars->unk_310 == 0)
             moby_set_state(moby, 1, 0);
@@ -102,7 +102,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
             vars->move.arrive_distance = 0.05f;
             vars->timer = math_random_int_range(0, 30);
         }
-        if (vars->unk_314 != 1 && FastDecTimer(&vars->timer)) {
+        if (vars->sees_target != 1 && FastDecTimer(&vars->timer)) {
             moby_set_state(moby, 3, 1);
             vars->unk_310 = math_random_int_range(580, 600);
         }
@@ -113,7 +113,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
         if (flags & 1)
             moby_l02_explode_and_remove(moby);
         else if (flags & 2) {
-            if (vars->unk_314 == 1)
+            if (vars->sees_target == 1)
                 moby_set_state(moby, 9, 2);
             else {
                 moby_set_state(moby, 3, 1);
@@ -136,7 +136,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 if (moby->anim_flags & 2)
                     anim_start_blended(moby, 0, 0, 20);
             } else if (!vars->unk_312 &&
-                       (!vars->unk_338 || FastVecDot(vars->unk_300, g_hero.gravity_dir) > 0.8f))
+                       (!vars->on_planet || FastVecDot(vars->up, g_hero.gravity_dir) > 0.8f))
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -268,7 +268,7 @@ void chickenbot_state_machine_update_us2(Moby *moby)
         part_spawn_two_puffs(moby);
         coll_sweep_from_object(moby, 0.6f, (float *)moby->position, 0x4000000, 1, 1, 0, 1, 0);
         if (vars->move.ground_height >= moby->position[2]) {
-            if (vars->unk_314 == 1)
+            if (vars->sees_target == 1)
                 moby_set_state(moby, 8, 2);
             else
                 moby_set_state(moby, 2, 0);

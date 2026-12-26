@@ -14,11 +14,11 @@ typedef struct YetiVars {
     /* 0x140 */ HitReaction reaction;
     /* 0x1F0 */ AimTarget aim;
     /* 0x210 */ f32 range[4];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ f32 unk_224;
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ f32 unk_22C;
-    /* 0x230 */ s32 unk_230;
+    /* 0x220 */ s32 aim_target;
+    /* 0x224 */ f32 near_range;
+    /* 0x228 */ s32 aim_target_2;
+    /* 0x22C */ f32 far_range;
+    /* 0x230 */ s32 hit_delay;
     /* 0x234 */ u8 pad_234[0xC];
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ u8 pad_244[0xC];
@@ -27,12 +27,12 @@ typedef struct YetiVars {
     /* 0x264 */ s32 unk_264;
     /* 0x268 */ s32 unk_268;
     /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ f32 unk_270;
+    /* 0x270 */ f32 turn_speed;
     /* 0x274 */ s32 unk_274;
-    /* 0x278 */ s32 unk_278;
-    /* 0x27C */ s32 unk_27C;
-    /* 0x280 */ f32 unk_280[4];
-    /* 0x290 */ f32 unk_290[4];
+    /* 0x278 */ s32 sees_target;
+    /* 0x27C */ s32 sees_target_2;
+    /* 0x280 */ f32 look_goal[4];
+    /* 0x290 */ f32 walk_goal[4];
     /* 0x2A0 */ u8 pad_2A0[0x80];
 } YetiVars;
 

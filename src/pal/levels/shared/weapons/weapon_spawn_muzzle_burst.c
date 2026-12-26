@@ -50,8 +50,8 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
     matrix_mul_vec3(&local,&local,object->rot_rows);
     FastVecAdd(&position,object->position,&local);
     angle=0.0f;
-    object->unk_BC=5;
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,0.3490659f);
+    object->command=5;
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],0.3490659f);
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {
         BurstParticle *p;
@@ -78,7 +78,7 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
             vec_rotate_by_quaternion(&start,&saved,&matrix);
         }
     }
-    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,g_muzzle_burst_rotation_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,g_hero.basis[1],g_muzzle_burst_rotation_degrees*0.017453294f);
     angle=0.0f;
     qcopy(&start,&saved);
     qzero_nc(&offset);

@@ -161,7 +161,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
             subtitle_request_voice_line_us2(0xA17,110);
             g_feltzin_init_flag_b = on;
         }
-        if (fast_dec_word_timer((char *)vars+0x54)) g_feltzin_challenge_state.pending = 0;
+        if (fast_dec_word_timer(&vars->fourth)) g_feltzin_challenge_state.pending = 0;
         else g_feltzin_challenge_state.pending = on;
         hero_set_state_value_c(0);
         if (g_feltzin_menu_mode != -2 && g_feltzin_mission_index >= 3) {

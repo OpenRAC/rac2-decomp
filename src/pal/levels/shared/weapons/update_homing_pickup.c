@@ -29,7 +29,7 @@ void UpdateHomingPickup_pal(Moby *object)
         distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
         if (g_current_map_index[0] == 0x14) {
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->unk_40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (distance < 6e+01f) {
             float *class_data = object->pclass;
@@ -42,7 +42,7 @@ void UpdateHomingPickup_pal(Moby *object)
                 if (new_scale < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->unk_40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
                          0.008f, 0.0024f, 0.6f);
         }
         if (distance < 0.5f) {

@@ -17,13 +17,13 @@ void enemy_reset_to_idle_pal(Moby *obj)
 {
     JobaEnemy3Vars *state = obj->pvars;
 
-    if (state->unk_282 == 1) {
+    if (state->is_dying == 1) {
         arena_add_waiting_fighter(obj->parent, 0xD37);
-        state->unk_270 = 0;
+        state->target = 0;
     } else {
-        state->unk_270 = 0;
+        state->target = 0;
     }
-    state->unk_282 = 0;
+    state->is_dying = 0;
     if (obj->in_view) {
         SpawnExplosion(obj->position, 0, 0, 0x1E, 5, 0, 0x32, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, obj, 0xDF7);

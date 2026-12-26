@@ -11,11 +11,12 @@ typedef struct CameraPointActorVars {
     /* 0x000 */ u8 pad_000[0x1C];
     /* 0x01C */ s32 request_key;
     /* 0x020 */ s32 request;
-    /* 0x024 */ u8 pad_024[0x5C];
-    /* 0x080 */ s32 unk_080;
-    /* 0x084 */ u32 unk_084;
-    /* 0x088 */ f32 unk_088;
-    /* 0x08C */ f32 unk_08C;
+    /* 0x024 */ u8 pad_024[0x1C];
+    /* 0x040 */ s16 ids[32];
+    /* 0x080 */ s32 frames;
+    /* 0x084 */ u32 skipped_points;
+    /* 0x088 */ f32 turn;
+    /* 0x08C */ f32 turn_limit;
     /* 0x090 */ s32 timer;
     /* 0x094 */ u8 pad_094[0x4];
     /* 0x098 */ f32 unk_098;

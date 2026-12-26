@@ -32,28 +32,28 @@ extern void sprite_set_frame(void *, float);
 /* Updates the eight item rows, their colors and the current menu selection. */
 int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
 {
-    Pair pos_0, pos_e4, pos_130, pos_4c, pos_828, pos_930, pos_8d8, pos_988, pos_9e0, cursor_pos;
+    Pair main_offset, third_offset, fourth_offset, second_offset, pos_first, pos_second, pos_third, pos_fourth, pos_fifth, cursor_pos;
     MenuColor first_color, second_color, text_color;
     int i;
     char *child;
-    memset(&pos_0,0,8);
-    memset(&pos_e4,0,8);
-    memset(&pos_130,0,8);
-    memset(&pos_4c,0,8);
-    pos_828 = g_radial_menu_pos_first[0];
-    pos_930 = g_radial_menu_pos_second[0];
-    pos_8d8 = g_radial_menu_pos_third[0];
-    pos_988 = g_radial_menu_pos_fourth[0];
-    pos_9e0 = g_radial_menu_pos_fifth[0];
-    widget_set_position((char *)self + 0x0, pos_0.x + ((Pair *)self->position)->x, pos_0.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->inner, pos_4c.x + ((Pair *)self->position)->x, pos_4c.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->frame, pos_e4.x + ((Pair *)self->position)->x, pos_e4.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->border, pos_130.x + ((Pair *)self->position)->x, pos_130.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->title, pos_828.x + ((Pair *)self->position)->x, pos_828.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->left_hint, pos_8d8.x + ((Pair *)self->position)->x, pos_8d8.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->right_hint, pos_930.x + ((Pair *)self->position)->x, pos_930.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->first_arrow, pos_988.x + ((Pair *)self->position)->x, pos_988.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->second_arrow, pos_9e0.x + ((Pair *)self->position)->x, pos_9e0.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    memset(&main_offset,0,8);
+    memset(&third_offset,0,8);
+    memset(&fourth_offset,0,8);
+    memset(&second_offset,0,8);
+    pos_first = g_radial_menu_pos_first[0];
+    pos_second = g_radial_menu_pos_second[0];
+    pos_third = g_radial_menu_pos_third[0];
+    pos_fourth = g_radial_menu_pos_fourth[0];
+    pos_fifth = g_radial_menu_pos_fifth[0];
+    widget_set_position((char *)self + 0x0, main_offset.x + ((Pair *)self->position)->x, main_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->inner, second_offset.x + ((Pair *)self->position)->x, second_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->frame, third_offset.x + ((Pair *)self->position)->x, third_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->border, fourth_offset.x + ((Pair *)self->position)->x, fourth_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->title, pos_first.x + ((Pair *)self->position)->x, pos_first.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->left_hint, pos_third.x + ((Pair *)self->position)->x, pos_third.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->right_hint, pos_second.x + ((Pair *)self->position)->x, pos_second.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->first_arrow, pos_fourth.x + ((Pair *)self->position)->x, pos_fourth.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->second_arrow, pos_fifth.x + ((Pair *)self->position)->x, pos_fifth.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
     cursor_pos=g_radial_menu_cursor_pos[0];
     widget_set_position(&self->ring_back, cursor_pos.x + ((Pair *)self->position)->x, cursor_pos.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->ring_frame, cursor_pos.x + ((Pair *)self->position)->x, cursor_pos.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
@@ -100,16 +100,16 @@ int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
         }
     }
     if (buttons&4) {
-        int selection,lower;
+        int selected,lower;
         snd_play_from_global_bank(3,0,0);
         lower=-1;
-        selection=self->next_slot-1;
-        self->next_slot=selection>lower?selection:7;
+        selected=self->next_slot-1;
+        self->next_slot=selected>lower?selected:7;
     } else if (buttons&8) {
-        int selection;
+        int selected;
         snd_play_from_global_bank(3,0,0);
-        selection=self->next_slot+1;
-        self->next_slot=selection>7?0:selection;
+        selected=self->next_slot+1;
+        self->next_slot=selected>7?0:selected;
     } else {
         switch (self->selected) {
         case 0: quick_select_screen_move_weapon(self,buttons); break;
@@ -118,8 +118,8 @@ int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)
     }
     if (g_pad_state.buttons&12) math_ping_pong_blend_values(0,0,1,0,1);
     {
-        int *color=widget_get_colors(&self->ring_cursor);
-        *color=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,0,0);
+        int *p=widget_get_colors(&self->ring_cursor);
+        *p=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,0,0);
     }
     sprite_set_frame(&self->ring_cursor,(float)self->next_slot);
     return 0;

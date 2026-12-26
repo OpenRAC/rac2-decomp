@@ -281,11 +281,11 @@ int first_person_page_update(void)
         default:
             g_menu_toggle_option = 0;
             g_hero.item_mode = 0;
-            g_hero.unk_14F8 = 0;
+            g_hero.item_mode_blend = 0;
             break;
         case 0:
             g_menu_toggle_option = 1;
-            vec_scale_to_length(((float *)((char *)&g_hero + 0x14E0)), ((char *)&g_hero + 0x14E0) - 0x14E0, 1.0f);
+            vec_scale_to_length(((float *)(g_hero.view_dir)), ((char *)&g_hero + 0x14E0) - 0x14E0, 1.0f);
             break;
         }
     }

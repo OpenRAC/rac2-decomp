@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 typedef struct { float data[12]; } InitBlock;
@@ -19,7 +20,7 @@ extern float coll_probe_ground_height_below(void *,int,float);
 void trooper_legs_init(Moby *moby) {
     TrooperVars *vars=moby->pvars;
     Moby *torso;
-    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; u8 *parameters; u8 stage; float acceleration; int animation=9; float slow=0.004166666883975267f;
+    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; BreakableParts *parameters; u8 stage; float acceleration; int animation=9; float slow=0.004166666883975267f;
     moby->scale*=g_trooper_legs_scale;
     vars->reaction.state=14;
     vars->reaction.behavior=animation;
@@ -88,11 +89,11 @@ void trooper_legs_init(Moby *moby) {
             }
         }
         parameters=&torso_vars->parts;
-        for(j=0;j<10;j++)parameters[j]=g_trooper_param_defaults[j];
+        for(j=0;j<10;j++)(*(u8 *)((char *)parameters + j))=g_trooper_param_defaults[j];
         switch(func_001163B0()%3) {
-        case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
-        case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
-        case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
+        case 0:(parameters->thresholds[4])=FloatToInt((2.0f/ vars->info.max_health)*255.0f);(parameters->thresholds[8])=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 1:(parameters->thresholds[5])=FloatToInt((2.0f/ vars->info.max_health)*255.0f);(parameters->thresholds[9])=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 2:(parameters->thresholds[7])=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
         }
         part_spawn_damage_debris(vars->torso,&torso_vars->parts,&torso_vars->info);{ Moby *partner=vars->torso;partner->parts_left&=0xFCFF; }
     }

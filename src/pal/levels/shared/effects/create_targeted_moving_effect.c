@@ -91,7 +91,7 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, char *target, floa
         object->rot[2] = ref_L00_003E2180_15();
         *(float *)(state + 4) = ref_L00_003E2180_15();
         *(float *)(state + 8) = ref_L00_003E2180_15();
-        *(float *)(state + 12) = ref_L00_003E2180_15();
+        *(float *)(state + 0xC) = ref_L00_003E2180_15();
         *(int *)(state + 0x14) = ((LancerVars *)parent->pvars)->owner_index;
         *(int *)(state + 0x18) = parent->oclass;
         valid = ref_L00_003E2180_16(*(int *)(state + 0x18), *(int *)(state + 0x14));

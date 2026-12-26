@@ -30,8 +30,8 @@ void siberius_turret_update_pal(u8 *moby)
     fuse_tick_explode_pal(moby);
     switch (((Moby *)moby)->state) {
     case 0:
-        vars->unk_58 = ((Moby *)moby)->position[2];
-        vars->unk_60 = ((Moby *)moby)->rot[2];
+        vars->start_z = ((Moby *)moby)->position[2];
+        vars->start_yaw = ((Moby *)moby)->rot[2];
         ((Moby *)moby)->collision = 0;
         ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
@@ -39,7 +39,7 @@ void siberius_turret_update_pal(u8 *moby)
     case 2:
         if (flag_set_first_pending(moby)) {
             ((Moby *)moby)->flags = (((Moby *)moby)->flags & 0xFFBE) | 0x1000;
-            ((Moby *)moby)->collision = *(s32 *)((u8 *)((Moby *)moby)->pclass + 0x10);
+            ((Moby *)moby)->collision = (((Moby *)moby)->pclass)->collision;
             if (((Moby *)moby)->next_seq) anim_start_blended_pal(moby, 0, 0, 1);
         }
         if (((Moby *)moby)->anim_flags & 2) {

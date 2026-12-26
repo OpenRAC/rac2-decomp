@@ -41,19 +41,19 @@ void rising_l13_platform_update_pal(Moby *moby) {
     RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        vars->unk_08 = moby->position[2];
-        vars->unk_04 = moby->position[2] - 6.0f;
+        vars->base_z = moby->position[2];
+        vars->goal_z = moby->position[2] - 6.0f;
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
+        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
         if (state_value == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = state_value;
         }
     }
     if (moby->state == 2) {
-        math_step_value_toward_target(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
+        math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
                       0.0024f, 0.0024f, 0.24000001f);
     }
 }
@@ -66,19 +66,19 @@ void rising_platform_sound_update_pal(Moby *moby) {
     RisingPlatformSoundVars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        vars->unk_08 = moby->position[2];
-        vars->unk_04 = moby->position[2] - 6.0f;
+        vars->base_z = moby->position[2];
+        vars->goal_z = moby->position[2] - 6.0f;
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
+        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
         if (state_value == 2) {
             moby->state = state_value;
             STUB_printf(g_str_rising_platform_sound);
         }
     }
     if (moby->state == 2) {
-        math_step_value_toward_target(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
+        math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
                     0.0024f, 0.0024f, 0.24000001f);
     }
 }

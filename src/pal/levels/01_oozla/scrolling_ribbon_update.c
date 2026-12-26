@@ -30,37 +30,37 @@ void scrolling_ribbon_update_pal(Moby *moby)
     float blend = 0.0f;
     switch (moby->state) {
     case 0:
-        vars->unk_90 = -1;
-        vars->unk_5C |= 4;
-        vars->unk_70 = 0.0f;
+        vars->light = -1;
+        vars->ride.flags |= 4;
+        vars->blend = 0.0f;
         vars->timer = 0;
         vars->unk_74 = 0.0f;
         moby->collision = 0;
-        qcopy(vars->unk_80, moby->position);
-        vars->unk_98 = fast_vec_dist(g_swamp_patrol_positions[vars->unk_94].position);
+        qcopy(vars->last_position, moby->position);
+        vars->goal_distance = fast_vec_dist(g_swamp_patrol_positions[vars->goal_index].position);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->unk_BC) {
+        if (moby->command) {
             moby->collision = moby->pclass->collision;
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        vars->unk_70 += 1.0f / vars->unk_60;
-        if (vars->unk_70 > 1.0f) vars->unk_70 = 1.0f;
-        else if (vars->unk_70 < 0.0f) vars->unk_70 = 0.0f;
-        blend = (1.0f - FastCos(vars->unk_70 * 3.1415927f)) * 0.5f;
-        if (vars->unk_94 == -1) {
+        vars->blend += 1.0f / vars->fade_frames;
+        if (vars->blend > 1.0f) vars->blend = 1.0f;
+        else if (vars->blend < 0.0f) vars->blend = 0.0f;
+        blend = (1.0f - FastCos(vars->blend * 3.1415927f)) * 0.5f;
+        if (vars->goal_index == -1) {
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
-            FastVecSub(moby->position, vars->unk_80, vec);
+            FastVecSub(moby->position, vars->last_position, vec);
         } else {
-            FastVecSub(vec, g_swamp_patrol_positions[vars->unk_94].position, vars->unk_80);
-            vec_scale_to_length(vec, vec, vars->unk_98 * blend);
-            FastVecAdd(moby->position, vars->unk_80, vec);
+            FastVecSub(vec, g_swamp_patrol_positions[vars->goal_index].position, vars->last_position);
+            vec_scale_to_length(vec, vec, vars->goal_distance * blend);
+            FastVecAdd(moby->position, vars->last_position, vec);
         }
-        if (vars->unk_70 >= 1.0f) {
-            vars->timer = vars->unk_64;
+        if (vars->blend >= 1.0f) {
+            vars->timer = vars->start_timer;
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -69,44 +69,44 @@ void scrolling_ribbon_update_pal(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby, 4, -1);
         break;
     case 4:
-        vars->unk_70 -= 1.0f / vars->unk_60;
-        if (vars->unk_70 > 1.0f) vars->unk_70 = 1.0f;
-        else if (vars->unk_70 < 0.0f) vars->unk_70 = 0.0f;
-        blend = (1.0f - FastCos(vars->unk_70 * 3.1415927f)) * 0.5f;
-        if (vars->unk_94 == -1) {
+        vars->blend -= 1.0f / vars->fade_frames;
+        if (vars->blend > 1.0f) vars->blend = 1.0f;
+        else if (vars->blend < 0.0f) vars->blend = 0.0f;
+        blend = (1.0f - FastCos(vars->blend * 3.1415927f)) * 0.5f;
+        if (vars->goal_index == -1) {
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
-            FastVecSub(moby->position, vars->unk_80, vec);
+            FastVecSub(moby->position, vars->last_position, vec);
         } else {
-            FastVecSub(vec, g_swamp_patrol_positions[vars->unk_94].position, vars->unk_80);
-            vec_scale_to_length(vec, vec, vars->unk_98 * blend);
-            FastVecAdd(moby->position, vars->unk_80, vec);
+            FastVecSub(vec, g_swamp_patrol_positions[vars->goal_index].position, vars->last_position);
+            vec_scale_to_length(vec, vec, vars->goal_distance * blend);
+            FastVecAdd(moby->position, vars->last_position, vec);
         }
-        if (vars->unk_70 <= 0.0f) {
+        if (vars->blend <= 0.0f) {
             moby->collision = 0;
             moby_set_byte_on_group(moby->group, 0);
             moby_set_state(moby, 1, -1);
         }
         break;
     }
-    moby->unk_BC = 0;
+    moby->command = 0;
     if ((unsigned int)(moby->state - 2) < 3) {
         gfx_add_draw_callback_first(DrawFiveLayerScrollingRibbons, moby);
-        vec_scale_to_length(vec, moby->rot_rows, vars->unk_68 * ((float)vars->unk_7C * 0.020000001f));
-        mat_combine_and_store((char *)vars + 0x20, vec, moby->rot, moby->rot);
+        vec_scale_to_length(vec, moby->rot_rows, vars->speed * ((float)vars->frames * 0.020000001f));
+        mat_combine_and_store(&vars->ride, vec, moby->rot, moby->rot);
     }
     qcopy(vec, moby->position);
     vec[3] = 10.0f;
     if (moby->state >= 2 && (moby->in_view || fast_bsphere_check(vec, 255.0f) != -1)) {
-        if (vars->unk_90 == -1) {
-            vars->unk_90 = part_l00_alloc_effect_slot_2(vars->unk_80, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
+        if (vars->light == -1) {
+            vars->light = part_l00_alloc_effect_slot_2(vars->last_position, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
         } else {
-            char *light = g_dynamic_light_table + vars->unk_90 * 32;
+            char *light = g_dynamic_light_table + vars->light * 32;
             *(float *)(light + 0) = blend * 0.8f;
             *(float *)(light + 4) = blend * 0.9f;
             *(float *)(light + 8) = blend * 1.1f;
         }
-    } else if (vars->unk_90 != -1) {
-        gfx_free_point_light(vars->unk_90);
-        vars->unk_90 = -1;
+    } else if (vars->light != -1) {
+        gfx_free_point_light(vars->light);
+        vars->light = -1;
     }
 }

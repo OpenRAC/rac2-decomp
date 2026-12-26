@@ -82,7 +82,7 @@ void floor_button_update_pal(Moby *moby)
             if (!count && !(vars->byMission && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80)))
                 goto waiting;
         }
-        moby->unk_BC = 2;
+        moby->command = 2;
         moby->glow_color = 0x80208020;
         moby->state = 2;
         ClearPathTags(vars);
@@ -126,7 +126,7 @@ waiting:
                 *counter = value + 1;
         }
         moby->state = 2;
-        moby->unk_BC = 1;
+        moby->command = 1;
         moby->glow_color = 0x80208020;
         PlayMobySound(0, 0, moby);
         ClearPathTags(vars);

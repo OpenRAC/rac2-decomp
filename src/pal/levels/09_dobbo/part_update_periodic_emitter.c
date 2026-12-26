@@ -89,7 +89,7 @@ void part_update_periodic_emitter_pal(Moby *moby) {
     PartPeriodicEmitterVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
-        vars->unk_00 = (((int)(func_316A68(0, 0xF0)) * 5 + 2) / 6);
+        vars->delay = (((int)(func_316A68(0, 0xF0)) * 5 + 2) / 6);
         func_316958(moby, 1, -1);
         break;
     case 1:
@@ -104,7 +104,7 @@ void part_update_periodic_emitter_pal(Moby *moby) {
                 b.f[2] = 2.0f;
                 func_2E8450(moby, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.040000003f, 0.7f, 15.0f, 1.0f);
             }
-            vars->unk_00 = (((int)(func_316A68(0x78, 0xF0)) * 5 + 2) / 6);
+            vars->delay = (((int)(func_316A68(0x78, 0xF0)) * 5 + 2) / 6);
         }
         break;
     }

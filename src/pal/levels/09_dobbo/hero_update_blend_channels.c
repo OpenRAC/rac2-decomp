@@ -50,20 +50,12 @@ void hero_l09_update_blend_channels_pal(void) {
         }
     }
 
-    if (g_hero[0x287] == 0)
-        goto slow;
-    if (*(int *)(g_hero + 0x22A4) == 0x12)
-        goto slow;
-    if (*(int *)(g_hero + 0x22B0) == 0x12)
-        goto slow;
+    if (g_hero[0x287] == 0 || *(int *)(g_hero + 0x22A4) == 0x12 || *(int *)(g_hero + 0x22B0) == 0x12) goto slow;
     if (g_hero[0x22B4] == 0) {
         if (*(float *)(g_hero + 0x254) < 0.53f)
             goto slow;
     }
-    if (*(int *)(g_hero + 0x229C) == 0x11)
-        goto slow;
-    if (g_hero[0x1494] != 0)
-        goto slow;
+    if (*(int *)(g_hero + 0x229C) == 0x11 || g_hero[0x1494] != 0) goto slow;
 
     distance = vec_distance_xy(g_hero + 0x240, g_hero + 0x80);
     if (distance > *(float *)(g_hero + 0x264) * 0.5f)

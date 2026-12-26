@@ -34,7 +34,7 @@ extern int request_begin_slot(int,int,int,int,int);
 void gorn_finish_challenge_stage_pal(Moby *self, int stage)
 {
     GornControllerVars *state = self->pvars;
-    Moby *owner = g_moby_base + (state->unk_20 << 8);
+    Moby *owner = g_moby_base + (state->linked_moby << 8);
     GornData *data = owner->pvars;
     int voice_id = data->id;
     if (voice_id != -1) {

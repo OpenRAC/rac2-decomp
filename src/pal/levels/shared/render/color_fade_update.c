@@ -55,10 +55,10 @@ void color_l00_fade_update_pal(Moby *obj)
             DeleteMoby(obj);
             return;
         }
-        vars->unk_08 = vars->unk_08 * 0.017453294f;
-        vars->unk_04 = vars->unk_04 * 0.0003490659f;
-        vars->target_14 = vars->unk_22 << 16 | vars->unk_21 << 8 | vars->unk_20;
-        vars->target_18 = vars->unk_25 << 16 | vars->unk_24 << 8 | vars->unk_23;
+        vars->angle_limit = vars->angle_limit * 0.017453294f;
+        vars->angle_speed = vars->angle_speed * 0.0003490659f;
+        vars->target_14 = vars->blue_a << 16 | vars->green_a << 8 | vars->red_a;
+        vars->target_18 = vars->blue_b << 16 | vars->green_b << 8 | vars->red_b;
         if (vars->stamp != 0) {
             stamp = *(unsigned char *)&vars->stamp;
             obj->update_dist = stamp;
@@ -66,21 +66,21 @@ void color_l00_fade_update_pal(Moby *obj)
             stamp = 0xFF;
             obj->update_dist = stamp;
         }
-        if (vars->unk_1C != 0) {
+        if (vars->is_active != 0) {
             obj->state = 1;
             return;
         }
-        word_a = vars->unk_29 << 24 | vars->unk_28 << 16;
-        word_a |= vars->unk_27 << 8;
-        word_a |= vars->unk_26;
+        word_a = vars->glow_alpha_a << 24 | vars->glow_blue_a << 16;
+        word_a |= vars->glow_green_a << 8;
+        word_a |= vars->glow_red_a;
         vars->color_a = word_a;
-        word_b = vars->unk_2D << 24 | vars->unk_2C << 16;
-        word_b |= vars->unk_2B << 8;
-        word_b |= vars->unk_2A;
+        word_b = vars->glow_alpha_b << 24 | vars->glow_blue_b << 16;
+        word_b |= vars->glow_green_b << 8;
+        word_b |= vars->glow_red_b;
         vars->color_b = word_b;
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
-            vars->unk_6C = 1;
+            vars->is_started = 1;
         ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
         obj->state = 2;
         return;
@@ -89,12 +89,12 @@ void color_l00_fade_update_pal(Moby *obj)
             if (IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) == 0)
                 return;
         }
-        angle = FastAddRotations(vars->angle, vars->unk_04);
+        angle = FastAddRotations(vars->angle, vars->angle_speed);
         prev_color = vars->red;
         vars->angle = angle;
-        if (vars->unk_08 != 0.0f) {
+        if (vars->angle_limit != 0.0f) {
             target = vars->target_14;
-            if (angle > vars->unk_08)
+            if (angle > vars->angle_limit)
                 target = vars->target_18;
             vars->red = FastTweenColor(prev_color, target, 0.120000005f);
         } else {

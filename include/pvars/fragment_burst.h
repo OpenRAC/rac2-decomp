@@ -8,7 +8,7 @@
  * Its update: fragment_burst_update.
  */
 typedef struct FragmentBurstVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 has_burst;
     /* 0x04 */ u8 pad_04[0xC];
 } FragmentBurstVars;
 

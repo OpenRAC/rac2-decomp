@@ -26,7 +26,7 @@ void feltzin_enemy_init_position_fast_pal(Moby *obj)
     *(int *)(func_379CA0(obj) + 0x148) = 5;
     func_37AEC0(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    state->unk_268 = 0;
+    state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;
     radius = func_332B50(0.0f, *(float *)table);

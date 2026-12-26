@@ -14,13 +14,13 @@ void hover_update_follow_counters_pal(char *moby_in)
     if (moby->state_time < 0x7FFD)
         moby->state_time = moby->state_time + 1;
     if (moby->in_view == 0)
-        vars->unk_1BC = *(u16 *)&vars->unk_1BC + 1;
+        vars->chase_frames = *(u16 *)&vars->chase_frames + 1;
     else
-        vars->unk_1BC = 0;
-    FastDecTimer((short *)&vars->unk_1B0);
+        vars->chase_frames = 0;
+    FastDecTimer((short *)&vars->idle_delay);
     if (moby->state >= 3) {
-        if (vars->unk_1BE < 0x64)
-            vars->unk_1BE = *(u16 *)&vars->unk_1BE + 1;
+        if (vars->burrow_frames < 0x64)
+            vars->burrow_frames = *(u16 *)&vars->burrow_frames + 1;
     }
     if (moby->state >= 2) {
         moby->height_min = vars->height - moby->position[2];

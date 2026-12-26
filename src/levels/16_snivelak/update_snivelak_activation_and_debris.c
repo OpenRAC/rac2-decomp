@@ -47,34 +47,34 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
     float velocity[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     DispatchFlags flags;
-    u8 *child;
+    Moby *child;
     int i;
     small_enemy_part_update(moby);
     switch (moby->behavior) {
     case 0:
         state->timer = math_random_int_below(30);
-        if (state->unk_240 == 1 && FastDecTimer((short *)&state->timer)) {
+        if (state->sees_target == 1 && FastDecTimer((short *)&state->timer)) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, 2);
             break;
         }
-        if (state->unk_244) {
+        if (state->was_hit) {
             moby_set_state(moby, 2, 1);
-            state->unk_244 = 0;
-            if (state->unk_238 < 300)
-                state->unk_238 = math_random_int_range(480, 600);
+            state->was_hit = 0;
+            if (state->call_delay < 300)
+                state->call_delay = math_random_int_range(480, 600);
         }
         break;
     case 1:
-        if (state->unk_354 != 1 && state->unk_240 != 1)
+        if (state->sees_target_2 != 1 && state->sees_target != 1)
             break;
         moby_set_state(moby, 3, 2);
         break;
     case 2:
-        if (state->unk_240 == 1) break;
-        if (state->unk_354 == 1) break;
+        if (state->sees_target == 1) break;
+        if (state->sees_target_2 == 1) break;
         moby_set_state(moby, 2, 1);
-        state->unk_238 = math_random_int_range(580, 600);
+        state->call_delay = math_random_int_range(580, 600);
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)&state->reaction.fade.timer);
@@ -86,11 +86,11 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
                 FastVecAdd(velocity, velocity, g_particle_template);
                 child = cam_moby_create(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
-                *(void (**)(void *))(child + 0x64) = moby_fade_out_update;
+                child->update = moby_fade_out_update;
             }
             child = CreateMoby(0x10ce);
             moby_init_child_from_parent(child, moby);
-            *(float *)(child + 0x18) = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+            child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             hero_copy_field_to_moby(child);
             part_l13_spawn_flash(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
             g_camera_l16_state.lifetime = 90;
@@ -112,12 +112,12 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             return;
         }
         if ((flags & 2UL) == 2UL) {
-            if (state->unk_240 == 1 || state->unk_354 == 1) {
+            if (state->sees_target == 1 || state->sees_target_2 == 1) {
                 if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
-                state->unk_238 = math_random_int_range(580, 600);
+                state->call_delay = math_random_int_range(580, 600);
             }
         }
         break;
@@ -134,16 +134,16 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             vec_scale_to_length(aim, aim, 0.416666687f);
             snivelak_spawn_spark_projectile(moby, aim, velocity, 0, 2.0f);
         }
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, -1);

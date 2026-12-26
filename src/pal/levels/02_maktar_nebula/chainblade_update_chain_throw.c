@@ -65,7 +65,7 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     travel -= 5.3f;
     outbound = travel * 0.7142857f;
     inbound = travel * 0.5555555f;
-    for (i = 0, slots = (char **)&state->unk_2A0, trajectory_offset = 0; i < 5; i++, slots++, trajectory_offset += sizeof(float)) {
+    for (i = 0, slots = (char **)&state->links, trajectory_offset = 0; i < 5; i++, slots++, trajectory_offset += sizeof(float)) {
         if (*slots) {
             moby_copy_joint_transform_to_object(self, *slots, joint, joint != 1 ? 0 : 6);
             time = (float)state->elapsed;
@@ -84,7 +84,7 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
             func_002A10E8(*slots);
             if ((void *)state->child) chainblade_free_effect_trail((void *)state->child);
             vec_scale_to_length(offset, rotation + 8, g_chainblade_chain_offset_b);
-            FastVecAdd(origin, ((char *)state->unk_2A0) + 0x10, offset);
+            FastVecAdd(origin, ((char *)state->links) + 0x10, offset);
             qcopy(end, ((char *)state->unk_2B0) + 0x10);
             vec_scale_to_length(offset, rotation + 4, g_chainblade_chain_offset_a);
             FastVecAdd(origin, origin, offset);
@@ -97,10 +97,10 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     elapsed = state->elapsed;
     if (elapsed > FloatToInt(outbound) + 6) return 1;
     elapsed = state->elapsed;
-    if (elapsed > FloatToInt(outbound) + 1 && state->unk_320 == 0) {
+    if (elapsed > FloatToInt(outbound) + 1 && state->has_hit == 0) {
         SpawnExplosion_pal(impact, 0.5f, 20.0f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0);
-        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->info.unk_15[0], 1.0f);
-        state->unk_320 = 1;
+        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->info.attack_damage[0], 1.0f);
+        state->has_hit = 1;
     }
     return 0;
 }

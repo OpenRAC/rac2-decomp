@@ -17,7 +17,7 @@ void aim_get_target_heading_distances(Moby *object, float *target, float *distan
     float offset[4] __attribute__((aligned(16)));
     void *from;
 
-    if (state->unk_258 == 1)
+    if (state->has_aim == 1)
         qcopy(target, state->aim.position);
     else
         qcopy(target, g_hero.motion.pos);

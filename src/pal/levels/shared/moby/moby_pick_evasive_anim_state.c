@@ -54,9 +54,9 @@ void moby_pick_evasive_anim_state_pal(u8 *moby) {
     HoveringObjectVars *effect = self->pvars;
     int state;
 
-    if (FastDecTimer(&effect->unk_48) == 0)
+    if (FastDecTimer(&effect->turn_delay) == 0)
         return;
-    if (effect->unk_44 != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
+    if (effect->is_idle != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
         if (self->seq != 1)
             state = 1;
         else
@@ -67,5 +67,5 @@ void moby_pick_evasive_anim_state_pal(u8 *moby) {
         if (self->next_seq != 0)
             anim_start_blended_pal(self, 0, 0, 0x19);
     }
-    effect->unk_48 = (((int)(FloatToInt(math_random_float_range(135.0f, 225.0f))) * 5 + 2) / 6);
+    effect->turn_delay = (((int)(FloatToInt(math_random_float_range(135.0f, 225.0f))) * 5 + 2) / 6);
 }

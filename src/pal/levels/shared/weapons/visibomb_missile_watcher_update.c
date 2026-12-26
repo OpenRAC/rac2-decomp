@@ -38,32 +38,32 @@ void visibomb_missile_watcher_update_pal(Moby *object)
     }
     if (target == 0 || target->oclass != 0xAC) {
 reset:
-        state->unk_140 = 0;
+        state->frames = 0;
         return;
     }
     pos = target->position;
     none = -1;
-    state->unk_140 = state->unk_140 + 1;
+    state->frames = state->frames + 1;
     e = state;
     do {
         if (*(int *)e != none && target->position[2] > *(float *)(e + 4) &&
             target->position[2] < *(float *)(e + 8)) {
             char *t = g_object_pointer_table[*(int *)e];
             if (point_in_path_xy(pos, t + 0x10, *(int *)t) != 0) {
-                state->unk_140 = 0;
+                state->frames = 0;
                 break;
             }
         }
         if (IsPointInCuboid(pos, *(int *)(e + 0xC)) != 0) {
-            state->unk_140 = 0;
+            state->frames = 0;
             break;
         }
         e += 0x10;
-    } while ((int)e < (int)&state->unk_140);
-    if (state->unk_140 > 0) {
+    } while ((int)e < (int)&state->frames);
+    if (state->frames > 0) {
         if (g_visibomb_watcher_flag != 0)
             ref_L00_003A0C00_00(g_visibomb_script_data, object);
-        if (state->unk_140 >= 0x4C)
+        if (state->frames >= 0x4C)
             tether_release(target, target->pvars);
     }
 }

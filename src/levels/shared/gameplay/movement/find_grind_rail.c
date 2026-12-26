@@ -17,20 +17,17 @@ void FindGrindRail(void)
 
     if (g_hero_option_flag != 0) {
         hero = &g_hero;
-        *(s32 *)((char *)(u8 *)hero + 0x63C) = 0;
+        hero->grind_rail = 0;
         if (hero->rail_grab_lockout == 0) {
             mode_value = hero->state.control_mode;
-            if (mode_value == 2 || mode_value == 0 || mode_value == 1 || mode_value == 6)
-                goto call;
-            mode_value = hero->state.current;
-            if (mode_value == 1)
-                goto call;
-            if ((unsigned)(mode_value - 0x28) < 2 && (hero->rail_off_frames != 0 || hero->rail_gap_jump != 0))
-                goto call;
-            if (hero->state.control_mode == HERO_MODE_JUMP && (hero->past_jump_apex != 0 || hero->rail_catch_grace != 0))
-                goto call;
-            return;
-call:
+            if (!(mode_value == 2 || mode_value == 0 || mode_value == 1 || mode_value == 6)) {
+                mode_value = hero->state.current;
+                if (!(mode_value == 1 || ((unsigned)(mode_value - 0x28) < 2 && (hero->rail_off_frames != 0 || hero->rail_gap_jump != 0)))) {
+                    if (hero->state.control_mode != HERO_MODE_JUMP || (hero->past_jump_apex == 0 && hero->rail_catch_grace == 0)) {
+                        return;
+                    }
+                }
+            }
             *(VecQuad *)probe.position = *(VecQuad *)&g_hero.motion;
             if (nearest_rail_point(probe.position, &probe.rail, probe.contact, &probe.segment, &probe.parameter, &probe.kind, 0, 0, 0) != 0) {
                 hero_base = ((char *)&g_hero + 0x80) - 0x80;
@@ -44,7 +41,7 @@ call:
                     hero_refreshed->rail_segment = probe.segment;
                     hero_refreshed->rail_seg_frac = probe.parameter;
                     hero_refreshed->rail_spline_loops = probe.kind;
-                    *(s32 *)((char *)(u8 *)hero_refreshed + 0x63C) = 1;
+                    hero_refreshed->grind_rail = 1;
                 }
             }
         }

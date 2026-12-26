@@ -13,15 +13,16 @@ typedef struct OrbitingMobyVars {
     /* 0x050 */ f32 unk_050[4];
     /* 0x060 */ f32 unk_060[4];
     /* 0x070 */ f32 unk_070[4];
-    /* 0x080 */ u8 pad_080[0x100];
+    /* 0x080 */ f32 trail_pos[8][4];
+    /* 0x100 */ f32 trail_rot[8][4];
     /* 0x180 */ f32 unk_180;
     /* 0x184 */ f32 unk_184;
     /* 0x188 */ f32 unk_188;
     /* 0x18C */ s32 timer;
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ s32 unk_194;
+    /* 0x190 */ s32 count;
+    /* 0x194 */ s32 trail_index;
     /* 0x198 */ f32 phase;
-    /* 0x19C */ s32 unk_19C;
+    /* 0x19C */ s32 last_frame;
     /* 0x1A0 */ u8 pad_1A0[0x10];
 } OrbitingMobyVars;
 

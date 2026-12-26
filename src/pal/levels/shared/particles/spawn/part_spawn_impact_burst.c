@@ -123,7 +123,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         }
     }
     pg[0] = 0;
-    pd->unk_BC = 0;
+    pd->command = 0;
     snd_play_from_class_bank(kind, z1, pe, z2);
     {
     short cr = 0x60;

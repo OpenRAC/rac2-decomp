@@ -32,10 +32,10 @@ int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
         if (flag) {
             Hero *g = &g_hero;
 
-            if (g->vehicle_hud_time < state->unk_324) {
-                g->vehicle_hud_time = g->vehicle_hud_time + state->unk_320;
-                if (state->unk_324 < g->vehicle_hud_time)
-                    g->vehicle_hud_time = state->unk_324;
+            if (g->vehicle_hud_time < state->hud_time_max) {
+                g->vehicle_hud_time = g->vehicle_hud_time + state->hud_time_step;
+                if (state->hud_time_max < g->vehicle_hud_time)
+                    g->vehicle_hud_time = state->hud_time_max;
                 result = 1;
                 g_pickup_message_kind = 0;
             }
@@ -43,7 +43,7 @@ int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
             float lim = (float)state->info.max_health;
 
             if (state->info.health < lim) {
-                state->info.health = state->info.health + (float)state->unk_322;
+                state->info.health = state->info.health + (float)state->health_step;
                 if (lim < state->info.health)
                     state->info.health = lim;
                 result = 1;
@@ -51,28 +51,28 @@ int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
         }
         break;
     case 1: {
-        int lim = state->unk_32A;
+        int lim = state->ammo_max;
         if (*(int *)(entry + 8) < lim) {
             if (flag) {
-                int step = state->unk_328;
+                int step = state->ammo_step;
                 g_pickup_message_kind = 1;
                 if (lim < *(int *)(entry + 8) + step)
                     g_pickup_message_amount = lim - *(int *)(entry + 8);
                 else
                     D_L22_001B2ACC_2 = step;
             }
-            *(int *)(entry + 8) = *(int *)(entry + 8) + state->unk_328;
-            if (state->unk_32A < *(int *)(entry + 8))
-                *(int *)(entry + 8) = state->unk_32A;
+            *(int *)(entry + 8) = *(int *)(entry + 8) + state->ammo_step;
+            if (state->ammo_max < *(int *)(entry + 8))
+                *(int *)(entry + 8) = state->ammo_max;
             result = 1;
         }
         break;
     }
     case 2:
-        if (*(int *)(entry + 12) < state->unk_32E) {
-            *(int *)(entry + 12) = *(int *)(entry + 12) + state->unk_32C;
-            if (state->unk_32E < *(int *)(entry + 12))
-                *(int *)(entry + 12) = state->unk_32E;
+        if (*(int *)(entry + 0xC) < state->second_ammo_max) {
+            *(int *)(entry + 0xC) = *(int *)(entry + 0xC) + state->second_ammo_step;
+            if (state->second_ammo_max < *(int *)(entry + 0xC))
+                *(int *)(entry + 0xC) = state->second_ammo_max;
             result = 1;
             if (flag)
                 D_L22_001B2AC8_2 = 2;

@@ -30,8 +30,8 @@ void chainblade_handle_hits_pal(Moby *self) {
         state->move.run_anim = 1;
         state->timer = 0;
         *(int *)&state->boss = 0;
-        state->unk_318 = 0;
-        state->unk_31A = 0;
+        state->was_hit = 0;
+        state->phase = 0;
         *(s32 *)&state->child = 0;
         state->reaction.drag = 0.006f;
         state->reaction.height = 5.0f;
@@ -58,7 +58,7 @@ void chainblade_handle_hits_pal(Moby *self) {
         damage = moby_get_hit(self, 0x10000, 0);
         if (damage) {
             if (self->state < 5 ||
-                (self->state == 10 && state->unk_324 < 5))
+                (self->state == 10 && state->previous_state < 5))
                 *(int *)(damage + 0x2C) = 0;
             {
                 char *source = *(char **)(damage + 0x20);
@@ -96,6 +96,6 @@ void chainblade_handle_hits_pal(Moby *self) {
             chainblade_reset_to_idle(self);
         }
     }
-    state->unk_322 = weapon_select_aim_target(self, state->unk_314, 0, 0, 100.0f, 100.0f);
-    *(s32 *)&state->unk_30C = (s32)state->aim.moby;
+    state->sees_target = weapon_select_aim_target(self, state->aim_target, 0, 0, 100.0f, 100.0f);
+    *(s32 *)&state->target = (s32)state->aim.moby;
 }

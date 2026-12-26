@@ -263,8 +263,7 @@ int race_update_player_progress_pal(RaceObject *object,RaceState *state)
         if (!loop_vars->finished) {
             int other_lap=loop_vars->lap, player_lap=g_current_lap;
             if (player_lap>=other_lap) {
-                if (!(time<=other_time)) goto skip_rank;
-                if (other_lap!=player_lap) goto skip_rank;
+                if (!(time<=other_time) || other_lap!=player_lap) goto skip_rank;
             }
         }
         state->unk_320++;

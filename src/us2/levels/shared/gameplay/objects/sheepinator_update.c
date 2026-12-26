@@ -121,7 +121,7 @@ void sheepinator_update_us2(Moby *gun)
         if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
-            ((*(unsigned short *)((char *)((char *)g_hero.moby) + 0x34)) & 1)) {
+            ((g_hero.moby->flags) & 1)) {
             copy_matrix3x4(work.aim.matrix, g_camera_l00_state);
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
@@ -243,11 +243,11 @@ have_target:
             }
         }
         if (g_sheepinator_l00_light >= 0) {
-            if (D_L00_001B2A08_sda) goto sound_cleanup;
-            gfx_free_point_light(g_sheepinator_l00_light);
-            g_sheepinator_l00_light = -1;
+            if (!D_L00_001B2A08_sda) {
+                gfx_free_point_light(g_sheepinator_l00_light);
+                g_sheepinator_l00_light = -1;
+            }
         }
-sound_cleanup:
         if (g_sheepinator_l00_sound >= 0) {
             int sound = g_sheepinator_l00_sound;
             if (sound != -1) {

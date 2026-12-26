@@ -88,7 +88,7 @@ void spider_bot_update(Moby *object)
     switch ((unsigned char)(char)object->state) {
     case 0: {
         object->state = 1;
-        *(s32 *)&data->unk_18 = 0;
+        *(s32 *)&data->step_length = 0;
         object->scale = 0.00025f;
         g_spider_bot_timer = 1800;
         object->collision = 0;
@@ -229,14 +229,14 @@ void spider_bot_update(Moby *object)
                 ref_L00_003DD6A8_11();
                 data->spider_bot_state = 0;
             } else data->spider_bot_state = g_spider_bot_state_value;
-            *(s32 *)&data->unk_24 = 0;
+            *(s32 *)&data->body_radius = 0;
         }
         break;
     }
     case 6: {
         ref_L00_003DD6A8_32(object);
-        data->unk_24 += g_spider_bot_timer_rate * (1.0f / 60.0f);
-        if (ref_L00_003DD6A8_27(&data->spider_bot_state) && !data->unk_28) object->state = 8;
+        data->body_radius += g_spider_bot_timer_rate * (1.0f / 60.0f);
+        if (ref_L00_003DD6A8_27(&data->spider_bot_state) && !data->is_silent) object->state = 8;
         break;
     }
     case 7: {

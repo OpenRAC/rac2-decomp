@@ -37,19 +37,19 @@ void hero_update_camera_block(void) {
     Hero *hero = &g_hero;
     char *camera_block;
     float target_height;
-    if (*(float *)((char *)(u8 *)hero + 0x151C) == 0.0f) *(float *)((char *)(u8 *)hero + 0x151C) = 1.5f;
+    if (hero->view_height == 0.0f) hero->view_height = 1.5f;
     target_height = 1.5f;
     if (hero->state.current == HERO_STATE_CROUCH) target_height = 0.75f;
-    func_0031DB00((char *)(u8 *)hero + 0x151C, (char *)(u8 *)hero + 0x1520, target_height, 0.004444444552063942f, 0.004444444552063942f, 0.5333333611488342f);
-    func_L00_002EE3D0((char *)(u8 *)hero + 0x14D0, &hero->rot_matrix[8], *(float *)((char *)(u8 *)hero + 0x151C));
-    func_L00_002EE108((char *)(u8 *)hero + 0x14D0, (char *)(u8 *)hero + 0x14D0, &hero->motion);
+    func_0031DB00(&hero->view_height, &hero->view_height_vel, target_height, 0.004444444552063942f, 0.004444444552063942f, 0.5333333611488342f);
+    func_L00_002EE3D0(hero->view_pos, &hero->rot_matrix[8], hero->view_height);
+    func_L00_002EE108(hero->view_pos, hero->view_pos, &hero->motion);
     if (hero->state.control_mode == HERO_MODE_QUICKSAND || hero->state.current == HERO_STATE_QUICKSAND_JUMP) {
         float min_height = hero->sink_surface_z + 0.75f;
-        if (*(float *)((char *)(u8 *)hero + 0x14D8) < min_height) *(float *)((char *)(u8 *)hero + 0x14D8) = min_height;
+        if (hero->view_pos[2] < min_height) hero->view_pos[2] = min_height;
     }
     camera_block = g_camera_l00_position;
-    qcopy(camera_block, ((char *)&g_hero + 0x14D0));
-    qcopy(camera_block + 0x230, ((char *)&g_hero + 0x14D0) + 0x10);
+    qcopy(camera_block, (g_hero.view_pos));
+    qcopy(camera_block + 0x230, g_hero.view_dir);
     func_L00_002EE220(camera_block + 0x240, camera_block + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
     func_L00_002EE3D0(camera_block + 0x240, camera_block + 0x240, 1.0f);
     func_L00_002EE220(camera_block + 0x250, camera_block + 0x240, camera_block + 0x230);

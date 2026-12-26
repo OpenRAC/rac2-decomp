@@ -51,10 +51,10 @@ void oozla_launcher_update_pal(Moby *moby)
         if (moby->state == 0) moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->unk_BC) {
+        if (moby->command) {
             g_moby_l01_table[*(int *)(data + 4) * 256 + 0xbc] = 1;
             *(int *)(data + 0x28) = 0;
-            moby->unk_BC = 0;
+            moby->command = 0;
             *(int *)(data + 0x3c) = 0;
             *(int *)(data + 0x2c) = (*(int *)(data + 0x24) * 5 + 2) / 6;
             moby_set_state(moby, 2, -1);

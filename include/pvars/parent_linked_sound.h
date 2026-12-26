@@ -9,10 +9,10 @@
  */
 typedef struct ParentLinkedSoundVars {
     /* 0x00 */ s32 parent_index;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
+    /* 0x04 */ f32 height_scale;
+    /* 0x08 */ f32 base_z;
     /* 0x0C */ s32 sound_handle;
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 last_amount;
     /* 0x14 */ u8 pad_14[0xC];
 } ParentLinkedSoundVars;
 

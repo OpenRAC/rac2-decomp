@@ -87,7 +87,7 @@ void shooting_enemy_update_pal(Moby *moby)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         mode0 = vars->aim.found;
         if (mode0 == 1 && vars->is_alert != 0) {
-            if (fast_dec_word_timer((u8 *)vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&vars->alert_delay) != 0) {
                 moby_set_state(moby, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
                 if (moby->next_seq != mode0)
                     anim_start_blended(moby, 1, 0, 3);

@@ -37,7 +37,7 @@ void yeedil_boss_compute_shot_launch(Moby *moby, char *out_position, char *out_v
     scratch.f.y = random_value;
     transform.adjustment.v = 0;
     throw_base.v = scratch.v;
-    transform.adjustment.f.z = state->unk_298 * 0.5f;
+    transform.adjustment.f.z = state->joint0_turn.rot[2] * 0.5f;
     transform.angles = transform.adjustment.v;
     euler_rotation_basis(transform.basis, &transform.angles);
     multiply_matrix3x3(transform.basis, transform.basis, moby->rot_rows);

@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "structs/vector.h"
 
@@ -15,7 +16,7 @@ extern float math_random_float_range(float, float);
 extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, s32);
 
 /* Spawns three jittered particles at each of four transformed exhaust points. */
-void part_l15_spawn_exhaust(char *obj)
+void part_l15_spawn_exhaust(Moby *obj)
 {
     Vec4 dir, drift, tail, mark1, mark2, mark3, dir2, dir3, dir4;
     float k;
@@ -26,8 +27,8 @@ void part_l15_spawn_exhaust(char *obj)
     dir.f[2] = 4.6f;
     dir.f[3] = 1.0f;
     drift.q = 0;
-    matrix_mul_vec3(&tail, &dir, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     k = 0.4f;
     tail.i[3] = 0;
     qcopy(&mark1, &tail);
@@ -47,8 +48,8 @@ void part_l15_spawn_exhaust(char *obj)
     dir2.f[0] = -15.0f;
     dir2.f[2] = 2.0f;
     dir2.f[3] = 1.0f;
-    matrix_mul_vec3(&tail, &dir2, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir2, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
@@ -68,8 +69,8 @@ void part_l15_spawn_exhaust(char *obj)
     dir3.f[1] = 3.4f;
     dir3.f[2] = 1.05f;
     dir3.f[3] = 1.0f;
-    matrix_mul_vec3(&tail, &dir3, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir3, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
@@ -89,8 +90,8 @@ void part_l15_spawn_exhaust(char *obj)
     dir4.f[1] = -3.4f;
     dir4.f[2] = 1.05f;
     dir4.f[3] = 1.0f;
-    matrix_mul_vec3(&tail, &dir4, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir4, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);

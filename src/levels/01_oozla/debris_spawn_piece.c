@@ -29,7 +29,7 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
     char *vars;
     float angle, magnitude;
     if(piece) {
-        float scale=parent->scale / *(float *)((char *)parent->pclass+0x24);
+        float scale=parent->scale / parent->pclass->scale;
         vars=piece->pvars;
         ((L01DebrisHeader *)piece)->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
         ((L01DebrisHeader *)piece)->flags=1;
@@ -57,7 +57,7 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
         else *(int *)(vars+0x30)=life;
         *(int *)(vars+0x34)=mode;
         if(FastVecLength(velocity)==0.0f) {
-            if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+12)==0.0f) angle=math_random_angle();
+            if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) angle=math_random_angle();
             else {
                 euler_rotation_basis(matrix,rotation);
                 matrix_mul_vec3(direction,dimensions,matrix);
@@ -74,8 +74,8 @@ char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation
             temp[2]=math_random_float_range(0.013089971616864204f,0.03199770674109459f);
             qcopy(vars+0x10,temp);
         } else qcopy(vars+0x10,spin);
-        if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+12)==0.0f) {
-            qcopy(temp,((char *)piece->pclass)+0x30);
+        if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) {
+            qcopy(temp,piece->pclass->bsphere);
             magnitude=piece->scale;
             magnitude*=0.0009765625f;
             FastVecScale(temp,temp,magnitude);

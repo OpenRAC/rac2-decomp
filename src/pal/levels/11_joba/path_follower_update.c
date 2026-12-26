@@ -20,35 +20,35 @@ void path_l11_follower_update_pal(u8 *object) {
     f32 t;
     switch (moby->state) {
     case 0:
-        if (vars->unk_00 == -1) {
+        if (vars->path == -1) {
             moby->flags |= MOBY_NO_UPDATE;
             break;
         }
         moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
-        qcopy(moby->position, g_path_l11_table[vars->unk_00] + 0x10);
-        vars->acceleration = 0.0016000001f / (vars->unk_04 * vars->unk_04);
-        vars->unk_1C = (s32)(vars->unk_08 * 5e+01f);
+        qcopy(moby->position, g_path_l11_table[vars->path] + 0x10);
+        vars->acceleration = 0.0016000001f / (vars->speed_scale * vars->speed_scale);
+        vars->wait_frames = (s32)(vars->wait_time * 5e+01f);
         break;
     case 1:
-        if (fast_dec_word_timer(&vars->unk_1C)) {
+        if (fast_dec_word_timer(&vars->wait_frames)) {
             moby_set_state(moby, 2, -1);
-            vars->unk_14 = (vars->unk_14 + 1) & 1;
+            vars->goal_end = (vars->goal_end + 1) & 1;
         }
         break;
     case 2:
-        path = g_path_l11_table[vars->unk_00];
-        math_step_value_toward_target(&vars->unk_18, (u8 *)vars + 0xC, (f32)vars->unk_14, vars->acceleration, vars->acceleration, 1.0f);
-        i = FloatToInt(vars->unk_18 * (f32)(*(s32 *)path - 1));
-        t = vars->unk_18 * (f32)(*(s32 *)path - 1) - (f32)i;
+        path = g_path_l11_table[vars->path];
+        math_step_value_toward_target(&vars->amount, &vars->velocity, (f32)vars->goal_end, vars->acceleration, vars->acceleration, 1.0f);
+        i = FloatToInt(vars->amount * (f32)(*(s32 *)path - 1));
+        t = vars->amount * (f32)(*(s32 *)path - 1) - (f32)i;
         if (i > *(s32 *)path - 2) {
             i = *(s32 *)path - 2;
             t = 1.0f;
         }
         lerp_vector(moby->position, path + 0x10 + i * 16, path + 0x20 + i * 16, t);
-        if (vars->unk_14 ? vars->unk_18 >= (f32)vars->unk_14 : vars->unk_18 <= (f32)vars->unk_14) {
+        if (vars->goal_end ? vars->amount >= (f32)vars->goal_end : vars->amount <= (f32)vars->goal_end) {
             moby_set_state(moby, 1, -1);
-            vars->unk_1C = (s32)(vars->unk_08 * 5e+01f);
+            vars->wait_frames = (s32)(vars->wait_time * 5e+01f);
         }
         break;
     }

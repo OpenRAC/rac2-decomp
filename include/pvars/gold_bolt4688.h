@@ -13,12 +13,13 @@ typedef struct GoldBolt4688Vars {
     /* 0x08 */ s32 owner_c;
     /* 0x0C */ u8 pad_0C[0x4];
     /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x20 */ f32 phases[4];
     /* 0x30 */ f32 unk_30;
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ f32 unk_38;
     /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x10];
+    /* 0x40 */ s32 timers[3];
+    /* 0x4C */ s32 effect;
     /* 0x50 */ f32 unk_50;
     /* 0x54 */ f32 unk_54;
     /* 0x58 */ f32 unk_58;

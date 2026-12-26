@@ -13,12 +13,12 @@ typedef struct GornPathMoverVars {
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
     /* 0x260 */ u8 pad_260[0x4];
-    /* 0x264 */ s32 unk_264;
+    /* 0x264 */ s32 is_dying;
     /* 0x268 */ s32 path;
-    /* 0x26C */ s32 unk_26C;
+    /* 0x26C */ s32 point_index;
     /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 unk_274;
-    /* 0x278 */ f32 unk_278;
+    /* 0x274 */ s32 fire_delay;
+    /* 0x278 */ f32 target_distance;
     /* 0x27C */ u8 pad_27C[0x4];
 } GornPathMoverVars;
 

@@ -28,11 +28,11 @@ void attached_effect_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         vars->unk_05C |= 1;
-        func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        func_32C010(moby, &vars->sway, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_32C328(moby, (char *)vars + 0x60, 0);
+        func_32C328(moby, &vars->sway, 0);
         break;
     }
 }

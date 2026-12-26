@@ -108,12 +108,11 @@ void game_update_idle_frame_counters(void)
 {
     PadInputView *pad = (PadInputView *)&g_pad_state;
 
-    if (pad->i1A0 != 0) goto mismatch;
-    if (pad->f108 != 0.0f) goto mismatch;
-    if (pad->f10C != 0.0f) goto mismatch;
-    if (pad->f100 != 0.0f) goto mismatch;
-    if (pad->f104 == 0.0f) goto match;
-mismatch:
+    if (pad->i1A0 == 0 && pad->f108 == 0.0f) {
+        if (pad->f10C == 0.0f && pad->f100 == 0.0f) {
+            if (pad->f104 == 0.0f) goto match;
+        }
+    }
     g_idle_frame_counter = 0;
     goto gated;
 match:
@@ -305,16 +304,15 @@ void mpeg_resume_after_movie(void)
     gfx_reset_packet_buffer();
     if (g_movie_end_callback != 0 && g_movie_state_flags[0] == 0) {
         if (g_requested_game_mode == 2)
-            goto done;
+            return;
         if (g_requested_game_mode == 1)
-            goto done;
+            return;
         {
             g_movie_end_callback(g_cutscene_end_callback_arg);
             *(void (*volatile *)(int))&g_movie_end_callback = 0;
             *(volatile int *)&ref_L00_002F5EF8_01 = 0;
         }
     }
-done:
     ;
 }
 
@@ -533,17 +531,16 @@ void BuildShopChannelList(void)
             int offset = g_item_slot_to_record[key] * 224;
             if (*(int *)((u8 *)g_weapon_table + (offset) * 1) != 0) {
                 for (channel = 0; channel < 3; channel++) {
-                    if (shop_row_field_matches_value(g_current_map_index, key, channel) != 0)
-                        goto mark_available;
-                    switch (channel) {
-                    case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
-                    case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
-                    case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
-                    default: available = 0; break;
+                    if (shop_row_field_matches_value(g_current_map_index, key, channel) == 0) {
+                        switch (channel) {
+                        case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
+                        case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
+                        case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
+                        default: available = 0; break;
+                        }
+                        if (!available) continue;
+                        if (!flag_is_byte_set()) continue;
                     }
-                    if (!available) continue;
-                    if (!flag_is_byte_set()) continue;
-mark_available:
                     g_movie_channel_flags[key] |= 1 << channel;
                 }
             }
@@ -695,7 +692,7 @@ void UpdateShopMenuInput(void)
 {
     ShopInput_93 *state = &F93State;
     int cost;
-    char *record;
+    WeaponRow *record;
     if (state->busy) return;
     {
         Input_93 *input = (Input_93 *)&g_pad_state;
@@ -772,9 +769,9 @@ void UpdateShopMenuInput(void)
                         int id = state->rows[state->selected].id;
                         int owned = g_item_ammo_counts[id];
                         record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
-                        if (owned >= *(unsigned short *)(record + 0x8E)) goto rejected;
+                        if (owned >= record->max_ammo) goto rejected;
                     }
-                    if ((*(int *)&g_player_bolts) < *(unsigned short *)(record + 0x88)) goto rejected;
+                    if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
                 }
 activate:
                 {

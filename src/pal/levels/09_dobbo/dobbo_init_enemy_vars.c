@@ -175,11 +175,11 @@ void dobbo_fire_shots_at_hero_pal(Moby *moby) {
     float aim_vec[4];
 
     {
-        if (vars->unk_42B != 0 && vec_distance_xy(vars->point, ((char *)(void *)vars->aim.moby) + 0x10) < 3.0f) {
-            vars->unk_412 = 500;
-            if (vars->unk_426 == 0 && vars->unk_428 == 0) {
-                moby_transform_joint_point(moby, vars->unk_429 + 4, matrix);
-                if (vars->unk_441 && vec_distance_xy(vars->aim.position, vars->point) < 3.0f) {
+        if (vars->has_noticed != 0 && vec_distance_xy(vars->point, vars->aim.moby->position) < 3.0f) {
+            vars->life = 500;
+            if (vars->attack_delay == 0 && vars->shot_delay == 0) {
+                moby_transform_joint_point(moby, vars->gun_side + 4, matrix);
+                if (vars->is_diving && vec_distance_xy(vars->aim.position, vars->point) < 3.0f) {
                     FastVecSub(aim_vec, vars->aim.position, matrix + 12);
                 } else {
                     FastVecSub(aim_vec, vars->point, matrix + 12);
@@ -188,17 +188,17 @@ void dobbo_fire_shots_at_hero_pal(Moby *moby) {
                 projectile_l09_spawn(matrix + 12, moby, aim_vec, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
                 if (vars->timer_42A % g_dobbo_shot_interval == 0)
                     PlayMobySound(g_dobbo_shot_sound, 0, moby);
-                vars->unk_429 ^= 1;
+                vars->gun_side ^= 1;
                 vars->timer_42A += 1;
-                vars->unk_428 = (g_dobbo_shot_cooldown * 5 + 2) / 6;
+                vars->shot_delay = (g_dobbo_shot_cooldown * 5 + 2) / 6;
                 if (g_dobbo_burst_count < vars->timer_42A) {
                     vars->timer_42A = 0;
-                    vars->unk_426 = (g_dobbo_shot_delay * 5 + 2) / 6;
+                    vars->attack_delay = (g_dobbo_shot_delay * 5 + 2) / 6;
                 }
             }
-        } else if (vars->unk_428 == 0) {
+        } else if (vars->shot_delay == 0) {
             if (fast_dec_byte_timer(&vars->timer_42A) == 0)
-                vars->unk_428 = (g_dobbo_shot_cooldown * 5 + 2) / 6;
+                vars->shot_delay = (g_dobbo_shot_cooldown * 5 + 2) / 6;
         }
     }
 }

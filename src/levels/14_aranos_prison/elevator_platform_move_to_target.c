@@ -20,17 +20,17 @@ void elevator_platform_move_to_target(Moby *self) {
     ElevatorPlatformVars *vars = self->pvars;
     float target;
     int sound_slot;
-    if (vars->unk_7C)
+    if (vars->goes_up)
         target = *(float *)(((char (*)[0x80])g_platform_projection_table)[vars->cuboid_index] + 0x38);
     else
         target = vars->original_height;
-    math_step_value_toward_target(&self->position[2], &vars->unk_74, target,
+    math_step_value_toward_target(&self->position[2], &vars->speed, target,
                  0.0011111111f, 0.0022222222f, 1.0f);
     scratch.rotation.q = 0;
-    scratch.rotation.f[2] = vars->unk_74;
+    scratch.rotation.f[2] = vars->speed;
     scratch.argument.q = (VecQuad)scratch.rotation.q;
-    mat_combine_and_store((char *)vars + 0x20, &scratch.argument, self->rot, self->rot);
-    if (0.01f < math_fabs(vars->unk_74)) {
+    mat_combine_and_store(&vars->ride, &scratch.argument, self->rot, self->rot);
+    if (0.01f < math_fabs(vars->speed)) {
         VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
         if ((char *)sound_entry->voice.moby != self || sound_entry->voice.state == VOICE_FREE)
             vars->sound = PlayMobySound(0, 4, self);

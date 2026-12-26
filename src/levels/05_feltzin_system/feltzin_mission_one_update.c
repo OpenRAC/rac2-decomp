@@ -117,7 +117,7 @@ void feltzin_mission_one_update(Moby *actor)
             } while (--remaining != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (fast_dec_word_timer((char *)vars + 0x58) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             *(int *)((char *)vars + 0x58) = 25;
             g_feltzin_challenge_data++;
             feltzin_mission_clamp_save_counts();
@@ -129,7 +129,7 @@ void feltzin_mission_one_update(Moby *actor)
             hero_set_state_value_c(1);
             moby_mark_flag_and_append_to_list(6);
         }
-    } else if (fast_dec_word_timer((char *)vars + 0x58) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer) != 0) {
         UpdateFeltzinMissionReward(actor, 0);
     }
 }

@@ -26,34 +26,34 @@ void secret_door_update_pal(Moby *moby)
 
     switch (state) {
     case 0:
-        qcopy(vars->unk_10, moby->position);
+        qcopy(vars->closed_position, moby->position);
         moby_set_state(moby, 1, -1);
         moby->update_dist = 0x7F;
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_moby_list_start + (vars->unk_00 << 8) + 0x10) < 5.0f) {
-            vars->unk_2C = state;
-            vars->unk_20 = 0x32;
-        } else if ((IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && vars->unk_2C != 0) ||
-                   (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->unk_2C != 0)) {
-            vars->unk_20 = 0x32;
+        if (vec_distance_xy(moby->position, g_moby_list_start + (vars->linked_moby << 8) + 0x10) < 5.0f) {
+            vars->closes_behind = state;
+            vars->open_delay = 0x32;
+        } else if ((IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && vars->closes_behind != 0) ||
+                   (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->closes_behind != 0)) {
+            vars->open_delay = 0x32;
         }
-        if (fast_dec_word_timer(&vars->unk_20))
-            math_step_value_toward_target(&vars->unk_24, &vars->unk_28, 0.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
+        if (fast_dec_word_timer(&vars->open_delay))
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 0.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
         else
-            math_step_value_toward_target(&vars->unk_24, &vars->unk_28, 1.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
-        if (vars->unk_28 != 0.0f) {
+            math_step_value_toward_target(&vars->open_amount, &vars->open_speed, 1.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
+        if (vars->open_speed != 0.0f) {
             *(VecQuad *)open_offset = 0;
             open_offset[0] = 1.0f;
             open_offset[2] = 3.0f;
             matrix_mul_vec3(open_offset, open_offset, moby->rot_rows);
-            FastVecScale(vars->unk_24, open_offset, open_offset);
-            FastVecAdd(moby->position, vars->unk_10, open_offset);
-            if (vars->unk_30 % 120 == 0)
+            FastVecScale(vars->open_amount, open_offset, open_offset);
+            FastVecAdd(moby->position, vars->closed_position, open_offset);
+            if (vars->frames % 120 == 0)
                 PlayMobySound(0, 0, (s32)moby);
-            vars->unk_30++;
+            vars->frames++;
         } else {
-            vars->unk_30 = 0;
+            vars->frames = 0;
         }
         break;
     }

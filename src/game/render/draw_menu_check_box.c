@@ -154,7 +154,7 @@ int save_slot_list_draw(char *menu)
     for (i = 0; i < 4; i++) {
         record = &g_save_slot_rows[i];
         context = (SaveData *)((char *)g_save_slot_rows - 0x30);
-        if (context->mode >= 3 || context->selected >= 0 || *(int *)(((char *)&g_menu_system) + 0x164) <= 10 || context->head[2] != 2) {
+        if (context->mode >= 3 || context->selected >= 0 || g_menu_system.card_idle_frames <= 10 || context->head[2] != 2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;
@@ -284,7 +284,7 @@ int mission_list_update(PageMenu *menu)
     int previous, count, old, next, mapped;
 
     previous = ((PageMap *)g_map_overlay_state)->page;
-    if (*(PageMenu **)((s32)g_menu_system.current + 0xE8) != menu) {
+    if (g_menu_system.current->focus != menu) {
         if (((PageMap *)g_map_overlay_state)->page < 28)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;

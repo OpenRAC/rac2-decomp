@@ -31,7 +31,7 @@ void miniturret_fire_shot_pal(Moby *moby)
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
     moby_get_facing_direction(moby->position, up_dir);
     if (vars->timer_5C == 0.0f) {
-        if (vars->unk_50 != 0) {
+        if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
                 target_info = moby_get_private_value_0((void *)vars->target);
                 target = (void *)vars->target;
@@ -49,7 +49,7 @@ void miniturret_fire_shot_pal(Moby *moby)
                 PlayMobySound(0, 0, moby);
                 vars->timer_40 = ((s32)(g_miniturret_shot_param) * 5 + 2) / 6;
                 vars->unk_44 = 5;
-                if (--vars->unk_60 <= 0)
+                if (--vars->shot_delay <= 0)
                     moby->state = 8;
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
                 vars->timer_5C = 1.0f / *(float *)(weapon_def + 0x54);

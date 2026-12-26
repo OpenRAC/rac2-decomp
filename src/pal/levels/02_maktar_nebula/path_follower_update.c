@@ -23,7 +23,7 @@ void path_l02_follower_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        if (state->unk_000 == -1) {
+        if (state->path == -1) {
             DeleteMoby(moby);
             return;
         }

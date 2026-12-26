@@ -27,7 +27,7 @@ void pulsing_glow_update(char *obj) {
     switch (FLD(obj, u8, 0x20)) {
     case 0:
         FLD(obj, u8, 0x30) = 0xFF;
-        vars->unk_04 = 0.03490658849477768f;
+        vars->phase_step = 0.03490658849477768f;
         vars->sum = 0;
         FLD(obj, u8, 0x20) = 1;
         return;
@@ -36,7 +36,7 @@ void pulsing_glow_update(char *obj) {
     default:
         return;
     }
-    sum = vars->sum + vars->unk_04;
+    sum = vars->sum + vars->phase_step;
     vars->sum = sum;
     if (sum >= 6.2831855f) {
         vars->sum = sum - 6.2831855f;

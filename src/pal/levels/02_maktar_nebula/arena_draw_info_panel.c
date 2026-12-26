@@ -77,7 +77,7 @@ void arena_draw_info_panel_pal(Moby *moby) {
     r3 = scaled_coord(g_text_l02_window_coord_b, s, half, one);
     FontSetWindow(buf1, r1, r2, g_font_l02_window_param_a, g_font_l02_window_param_b, g_font_l02_window_flags_a, r3,
                   g_font_l02_window_param_c, 3);
-    if (state->unk_118 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0xE6B);
         text_draw_window_large(buf1, g_text_l02_window_large_param, text, func_001157AC(text));
     } else {
@@ -153,7 +153,7 @@ void menu_select_next_usable_pal(Moby *moby) {
         hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(0x40, 0x32, 0) != 0) {
         moby_set_state(moby, 7, -1);
-        for (i = state->unk_118 + 1; i < 0xE; i++) {
+        for (i = state->selected_challenge + 1; i < 0xE; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
                 continue;
             if (i >= 0xC && flag_is_byte_set() == 0)
@@ -168,8 +168,8 @@ void menu_select_next_usable_pal(Moby *moby) {
                 if (r->f4 == 0)
                     continue;
             }
-            state->unk_118 = i;
-            g_game_flag_table[0x3C] = *(u8 *)&state->unk_118;
+            state->selected_challenge = i;
+            g_game_flag_table[0x3C] = *(u8 *)&state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {

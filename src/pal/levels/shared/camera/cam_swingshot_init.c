@@ -88,7 +88,7 @@ void cam_swingshot_init_pal(unsigned char *object)
         *(void **)(tracking+8)=(void *)hero->swing_target_moby;
     } else {
         unsigned char *direction=data->follow.dir;
-        FastVecSub(direction,(unsigned char *)hero->grapple_target+0x10,translation);
+        FastVecSub(direction,hero->grapple_target->position,translation);
         *(int *)(part+0x38)=0;
         *(int *)(part+0x3C)=0;
         vec_scale_to_length(direction,direction,1.0f);

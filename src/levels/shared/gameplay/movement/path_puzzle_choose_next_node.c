@@ -10,12 +10,12 @@ void path_puzzle_choose_next_node(Moby *moby) {
  float v[4];
  TimedPathPuzzleVars *vars=moby->pvars;
  int count=0, i, j, best;
- u8 *list=(u8 *)&vars->unk_40;
+ u8 *list=(u8 *)&vars->choices;
  float x,y,angle,score;
  for(j=0;j<8;j++) { if(list[j]==255)break; count++; }
  switch(count) {
- case 0: vars->selected=*(u16 *)&vars->unk_50; break;
- case 1: vars->selected=vars->unk_40;break;
+ case 0: vars->selected=*(u16 *)&vars->start_index; break;
+ case 1: vars->selected=vars->choices;break;
  default: {
  matrix_mul_vec3(v,g_puzzle_node_directions[vars->selected],moby->rot_rows);
  score=-10.0f;
@@ -26,7 +26,7 @@ void path_puzzle_choose_next_node(Moby *moby) {
  for(i=0;i<count;i++) {
  if(*((u8 *)vars+i+0x40)==vars->selected)continue;
  if(*((u8 *)vars+i+0x40)==255)break;
- {u8 *base=(u8 *)&vars->unk_40; u8 *entry=base+i; float delta;
+ {u8 *base=(u8 *)&vars->choices; u8 *entry=base+i; float delta;
  matrix_mul_vec3(v,g_puzzle_node_directions[*entry],moby->rot_rows);
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  y=FastVecDot(v,g_path_puzzle_stick_axes[1]);

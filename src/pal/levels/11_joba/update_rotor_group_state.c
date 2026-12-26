@@ -114,7 +114,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
         if (obj->state_time>8) {
             FastVecSub(direction,(float *)g_camera_l11_position,(float *)obj->position);
             vec_scale_to_length((char *)direction,(char *)direction,0.6f);
-            qcopy(pos,state->unk_100);
+            qcopy(pos,state->points);
             part_spawn_blast_burst_pal(obj,(char *)pos);
             vec_random_direction(random,0.040000003f,0.080000006f);
             FastVecAdd((char *)velocity,(char *)direction,(char *)random);
@@ -123,7 +123,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
             for (i=0;i<10;i++) {
                 if (!((ChildSlots *)state)->flags[i]) {
                     if (count>=4) {
-                        qcopy(pos,((char *)state->unk_100)+i*16);
+                        qcopy(pos,((char *)state->points)+i*16);
                         vec_random_direction(random,0.20000002f,0.40000004f);
                         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
                         part_spawn_masked_debris_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),3,velocity,3,6,3,6,255);
@@ -131,7 +131,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
                         drone_kill_with_effects_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))));
                     } else {
                         char *records=(char *)g_moby_l11_table;
-                        (state->unk_378)--;
+                        (state->links_hit)--;
                         count++;
                         part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)obj->pvars)->children[i]<<8)+0x10);
                         rotor_aim_at_entry_pal(obj,i,0);

@@ -17,11 +17,11 @@ void hero_update_model_tilt_pal(void)
 
     if (o->state.current == HERO_STATE_FREEZE_IN_WATER)
         math_update_wrapped_angle_offset(o->moby, &o->bob_phase, &o->bob_offset, 0.3f, 0.13962635f, -1.0f);
-    if (*(short *)((char *)(u8 *)o + 0x6BC) == 0)
+    if (o->grind_rolls == 0)
         return;
     if (o->rail_switching != 0)
         return;
-    o->moby->rot[1] = o->unk_6B0;
+    o->moby->rot[1] = o->grind_roll;
     *(VecQuad *)v = 0;
     v[2] = 2.0f;
     euler_to_matrix(m, o->moby->rot);

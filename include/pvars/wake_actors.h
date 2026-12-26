@@ -8,8 +8,8 @@
  * Its update: wake_actors_trigger_update.
  */
 typedef struct WakeActorsVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 first_group;
+    /* 0x04 */ s32 second_group;
     /* 0x08 */ u8 pad_08[0x8];
 } WakeActorsVars;
 

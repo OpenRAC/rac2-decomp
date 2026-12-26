@@ -24,8 +24,8 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
     char *state;
     float scale, angle, radial;
     if (object) {
-    scale = source->scale / *(float *)((char *)source->pclass + 0x24);
-    object->scale = *(float *)((char *)object->pclass + 0x24) * scale;
+    scale = source->scale / source->pclass->scale;
+    object->scale = object->pclass->scale * scale;
     object->in_view = 1;
     object->flags |= 0x100;
     state = object->pvars;
@@ -56,7 +56,7 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
         qcopy(state + 0x10, &temporary);
     } else qcopy(state + 0x10, spin);
     if (FastVecLength(bounds) == 0.0f && ((float *)bounds)[3] == 0.0f) {
-        qcopy(&temporary, (char *)object->pclass + 0x30);
+        qcopy(&temporary, object->pclass->bsphere);
         {
             float boundsScale = object->scale * 0.0009765625f;
             FastVecScale(&temporary, &temporary, boundsScale);

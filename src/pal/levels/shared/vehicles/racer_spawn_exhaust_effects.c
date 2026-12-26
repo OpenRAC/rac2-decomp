@@ -41,7 +41,7 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
         Moby *object = self;
 
         vars = object->pvars;
-        if (object->unk_BC == 3 || object->unk_BC == 4) g_exhaust_fade_timer = 0;
+        if (object->command == 3 || object->command == 4) g_exhaust_fade_timer = 0;
         strength = *(float *)(vars + 0x27c) * 8.333333f;
         if (strength > 1.0f) strength = 1.0f;
         else if (strength < 0.0f) strength = 0.0f;

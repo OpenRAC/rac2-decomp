@@ -118,11 +118,11 @@ void UpdateJobaCombatActor(Moby *actor)
             actor->anim_speed = math_random_float_range(0.5f, 1.25f);
             moby_set_controller_speed_limits(actor, 0.00222222228f, 0.0666666701f, 0.00116355298f, 0.104719773f);
             if (actor->next_seq != secondaryState) anim_start_blended(actor, 2, 0, 10);
-            actor->unk_BC = 0;
+            actor->command = 0;
             fighter_pick_goal_near_target(actor, arena_get_center_point(actor->parent));
             actor->state_time = 10000;
         }
-        if (actor->unk_BC == 1 && actor->state_time >= 301) {
+        if (actor->command == 1 && actor->state_time >= 301) {
             if (actor->next_seq) anim_start_blended(actor, 0, 0, 10);
             actor->state_time = math_random_int_below(100);
         }
@@ -130,8 +130,8 @@ void UpdateJobaCombatActor(Moby *actor)
             actor->anim_speed = 1.0f;
             moby_set_state(actor, 5, 3);
         }
-        if (actor->unk_BC == 0 && vec_distance_xy(actor->position, data->goal) < 0.5f)
-            actor->unk_BC = 1;
+        if (actor->command == 0 && vec_distance_xy(actor->position, data->goal) < 0.5f)
+            actor->command = 1;
         else moby_l01_turn_toward_target(actor, data->goal);
         break;
     case 3:
@@ -147,14 +147,14 @@ void UpdateJobaCombatActor(Moby *actor)
     switch (actor->state) {
     case 3:
         if (flag_set_first_pending(actor)) {
-            actor->unk_BC = 0;
+            actor->command = 0;
             if (actor->next_seq != 0) anim_start_blended(actor, 0, 0, 0);
             actor->state_time = 0;
         }
-        if (actor->unk_BC == 0 && data->idleDelay < actor->state_time) {
+        if (actor->command == 0 && data->idleDelay < actor->state_time) {
             if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 10);
-            actor->unk_BC = 1;
-        } else if (actor->unk_BC == 1) {
+            actor->command = 1;
+        } else if (actor->command == 1) {
             if (arena_is_point_in_polygon(actor->parent, actor->position))
                 moby_set_state(actor, 4, 2);
             moby_l01_turn_toward_target(actor, arena_get_center_point(actor->parent));

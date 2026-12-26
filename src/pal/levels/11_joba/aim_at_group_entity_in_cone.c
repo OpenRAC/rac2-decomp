@@ -33,7 +33,7 @@ extern int moby_get_busy_flag(void *);
 /* Turns the object toward a nearby group entity inside its aiming cone; returns 1 when it did. */
 s32 AimAtGroupEntityInCone_pal(Moby *obj)
 {
-    AimState *state = *(AimState **)((u8 *)obj + 0x68);
+    AimState *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *p;

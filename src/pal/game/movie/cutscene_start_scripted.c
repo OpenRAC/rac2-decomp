@@ -46,7 +46,7 @@ void cutscene_start_scripted_pal(unsigned int id) {
  if (id < 0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_request_flag_table) |= 1 << (id & 31);
  index = cutscene_map_id_to_index(id);
  if (index < 0) return;
- FastMemSet(((char *)&g_hero + 0x1200),0,0x230);
+ FastMemSet((g_hero.items),0,0x230);
  FastMemSet(&g_scene_playback_state,0,0x1D0);
  FastMemSet(g_cutscene_scratch_d,0,0x40);
  FastMemSet(g_cutscene_scratch_a,0,0x40);

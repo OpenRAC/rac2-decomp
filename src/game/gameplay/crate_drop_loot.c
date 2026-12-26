@@ -30,19 +30,17 @@ void crate_drop_loot(Moby *self)
         if (self->oclass != MOBY_CLASS_NANOTECH_CRATE && self->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             {
                 int kind = data->unk_0CB;
-                if (kind == 4)
-                    goto kind4;
-                if (kind < 5)
-                    goto none;
-                if (kind == 8)
-                    goto kind8;
-                if (kind == 9)
-                    goto kind9;
-                goto none;
-            kind8:
-                item = 14;
-                goto selected;
-            kind4:
+                if (kind != 4) {
+                    if (kind < 5)
+                        goto none;
+                    if (kind != 8) {
+                        if (kind == 9)
+                            goto kind9;
+                        goto none;
+                    }
+                    item = 14;
+                    goto selected;
+                }
                 item = 15;
                 goto selected;
             kind9:

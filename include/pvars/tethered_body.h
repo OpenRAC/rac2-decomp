@@ -10,13 +10,10 @@
 typedef struct TetheredBodyVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x34];
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x50];
-    /* 0xDC */ s32 unk_DC;
+    /* 0x50 */ MobyPush push;
+    /* 0xA0 */ MobyRide ride;
     /* 0xE0 */ s32 extent;
-    /* 0xE4 */ f32 unk_E4;
+    /* 0xE4 */ f32 start_yaw;
     /* 0xE8 */ u8 pad_E8[0x8];
 } TetheredBodyVars;
 

@@ -35,7 +35,7 @@ u8 *blast_projectile_spawn_pal(Moby *owner, VecQuad *velocity, VecQuad *position
         state = obj->pvars;
         qcopy(state, velocity);
         state->speed = speed;
-        state->unk_20 = 0.15f;
+        state->size = 0.15f;
         state->owner = owner;
         obj->flags |= 0x208;
         qcopy(obj->rot, owner->rot);
@@ -43,7 +43,7 @@ u8 *blast_projectile_spawn_pal(Moby *owner, VecQuad *velocity, VecQuad *position
         obj->alpha = 128;
         obj->scale = g_blast_projectile_scale;
         obj->flags |= MOBY_OWN_MATRIX;
-        state->unk_24 = 0;
+        state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(pos, 12, g_blast_ground_effect_type_a, 0, 10, g_zero_l12_vec, scale * 0.3f, scale, 0.0f, 0);
         part_spawn_ground_effect(pos, 12, g_blast_ground_effect_type_b, 1, -10, g_zero_l12_vec, scale * 0.04f, scale * 0.4f, 0.0f, 0);

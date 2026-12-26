@@ -1,8 +1,32 @@
 #include "names.h"
-/* func_US2_0034BDB0, the USA v2.00 copy of func_0034B070: the same C, where the
- * object's fields sit 0x10 and 0x20 further along. */
+/* SPDX-License-Identifier: MIT
+ * MIT License
+ *
+ * Copyright (c) 2026 RC2 decomp contributions
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "common.h"
 #include "structs/ui_us2.h"
+
+/* func_PAL_0034D238, the PAL copy of func_0034B070: the same C, where the members after +0x100 move
+ * and the spilled pointers take their stack slots in a different declaration order. */
 
 extern void *object_init_type_pointer();
 extern void *sprite_construct();
@@ -14,31 +38,30 @@ extern char *meter_construct();
 
 extern s8 g_meter_vtable_a[];
 extern s8 g_meter_vtable_b[];
-/* Constructs all of the HUD's sub widgets (labels, icons, fades, meters), clears the effect tables and returns
-   the HUD. (USA v2.00) */
+/* Builds the empty HUD object: starts every text, sprite, meter and animation part so the HUD can be filled in later (PAL: same as hud_construct_us2, with a different layout after +0x100). */
 s32 hud_construct_us2(UiHud *hud) {
-    UiMorph *effect_1214;
-    UiMorph *effect_133c;
-    s32 vtable_slot_a;
-    UiKeyframes *words_e2c;
-    s32 vtable_slot_b;
-    UiMorph *effect_fd0;
-    UiKeyframes *words_146c;
-    UiKeyframes *words_10f8;
-    UiKeyframes *words_eb4;
-    UiKeyframes *words_14f4;
-    UiMorph *effect_1180;
-    UiMorph *effect_12a8;
-    UiMorph *effect_13d0;
-    UiMorph *effect_f3c;
-    UiMorph *effect_1064;
-    s32 label_ptr;
-    s32 icon_ptr;
-    s32 label_count;
-    s32 icon_count;
+    UiMorph *part_1214;
+    UiMorph *part_133c;
+    s32 part_1464;
+    UiKeyframes *part_e2c;
+    s32 part_1468;
+    UiMorph *part_fd0;
+    UiKeyframes *part_146c;
+    UiKeyframes *part_10f8;
+    UiKeyframes *part_eb4;
+    UiKeyframes *part_14f4;
+    UiMorph *part_1180;
+    UiMorph *part_12a8;
+    UiMorph *part_13d0;
+    UiMorph *part_f3c;
+    UiMorph *part_1064;
+    s32 text_ptr;
+    s32 sprite_ptr;
+    s32 text_count;
+    s32 sprite_count;
 
-    label_count = 7;
-    label_ptr = (int)hud->ring_slots;
+    text_count = 7;
+    text_ptr = (int)hud->ring_slots;
     sprite_construct(&hud->ammo_panel);
     sprite_construct(&hud->ammo_frame);
     sprite_construct(&hud->ammo_bar);
@@ -51,54 +74,54 @@ s32 hud_construct_us2(UiHud *hud) {
     sprite_construct(&hud->ring_back);
     sprite_construct(&hud->ring_frame);
     do {
-        label_count -= 1;
-        sprite_construct(label_ptr);
-        label_ptr += 0x4C;
-    } while (label_count != -1);
-    icon_ptr = (int)hud->ring_icons;
+        text_count -= 1;
+        sprite_construct(text_ptr);
+        text_ptr += 0x4C;
+    } while (text_count != -1);
+    sprite_ptr = (int)hud->ring_icons;
     sprite_construct(&hud->ring_cursor);
-    icon_count = 7;
-    words_e2c = &hud->ring_icon_fade;
-    words_eb4 = &hud->ring_show;
-    effect_f3c = &hud->ammo_panel_morph;
-    effect_fd0 = &hud->ammo_frame_morph;
-    effect_1064 = &hud->ammo_label_morph;
-    words_10f8 = &hud->ammo_bar_fade;
-    effect_1180 = &hud->weapon_icon_morph;
-    effect_1214 = &hud->bolt_panel_morph;
-    effect_12a8 = &hud->bolt_frame_morph;
-    effect_133c = &hud->bolt_label_morph;
-    effect_13d0 = &hud->bolt_icon_morph;
-    vtable_slot_a = (int)&hud->float_setter;
-    vtable_slot_b = (int)&hud->color_setter;
-    words_146c = &hud->low_ammo_color;
-    words_14f4 = &hud->low_ammo_scale;
+    sprite_count = 7;
+    part_e2c = &hud->ring_icon_fade;
+    part_eb4 = &hud->ring_show;
+    part_f3c = &hud->ammo_panel_morph;
+    part_fd0 = &hud->ammo_frame_morph;
+    part_1064 = &hud->ammo_label_morph;
+    part_10f8 = &hud->ammo_bar_fade;
+    part_1180 = &hud->weapon_icon_morph;
+    part_1214 = &hud->bolt_panel_morph;
+    part_12a8 = &hud->bolt_frame_morph;
+    part_133c = &hud->bolt_label_morph;
+    part_13d0 = &hud->bolt_icon_morph;
+    part_1464 = (int)&hud->float_setter;
+    part_1468 = (int)&hud->color_setter;
+    part_146c = &hud->low_ammo_color;
+    part_14f4 = &hud->low_ammo_scale;
     do {
-        icon_count -= 1;
-        icon_construct(icon_ptr);
-        icon_ptr += 0x3C;
-    } while (icon_count != -1);
+        sprite_count -= 1;
+        icon_construct(sprite_ptr);
+        sprite_ptr += 0x3C;
+    } while (sprite_count != -1);
     meter_construct(&hud->meter);
     keyframes_construct(&hud->ring_slot_fade);
     keyframes_construct(&hud->ring_slot_scale);
     keyframes_construct(&hud->ring_frame_fade);
     keyframes_construct(&hud->ring_frame_scale);
-    keyframes_construct(words_e2c);
-    keyframes_construct(words_eb4);
-    morph_construct(effect_f3c);
-    morph_construct(effect_fd0);
-    morph_construct(effect_1064);
-    keyframes_construct(words_10f8);
-    morph_construct(effect_1180);
-    morph_construct(effect_1214);
-    morph_construct(effect_12a8);
-    morph_construct(effect_133c);
-    morph_construct(effect_13d0);
-    object_init_type_pointer(vtable_slot_a);
+    keyframes_construct(part_e2c);
+    keyframes_construct(part_eb4);
+    morph_construct(part_f3c);
+    morph_construct(part_fd0);
+    morph_construct(part_1064);
+    keyframes_construct(part_10f8);
+    morph_construct(part_1180);
+    morph_construct(part_1214);
+    morph_construct(part_12a8);
+    morph_construct(part_133c);
+    morph_construct(part_13d0);
+    object_init_type_pointer(part_1464);
     ((s32)hud->float_setter) = ((s32)g_meter_vtable_a);
-    object_init_type_pointer(vtable_slot_b);
+    object_init_type_pointer(part_1468);
     ((s32)hud->color_setter) = ((s32)g_meter_vtable_b);
-    keyframes_construct(words_146c);
-    keyframes_construct(words_14f4);
+    keyframes_construct(part_146c);
+    keyframes_construct(part_14f4);
     return hud;
 }

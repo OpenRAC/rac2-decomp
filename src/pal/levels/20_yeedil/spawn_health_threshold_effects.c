@@ -42,7 +42,7 @@ void SpawnHealthThresholdEffects_pal(Moby *self) {
             if ((unsigned int)(i - 4) < 2) continue;
             if (i == 7) continue;
             bit = 1 << i;
-            if ((*(unsigned short *)(((char *)(void *)state->child_254) + 0x7C) & bit) == 0) continue;
+            if ((state->child_254->parts_left & bit) == 0) continue;
             if (threshold >= *(unsigned char *)((char *)state + i + 0x270)) continue;
             angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f, *(float *)(global + 0x158));
             speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
@@ -51,11 +51,11 @@ void SpawnHealthThresholdEffects_pal(Moby *self) {
             buf[2] = 0.0f;
             buf[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
             effect = cam_moby_create_pal((void *)state->child_254, 1,
-                *(short *)(((char *)(void *)state->child_254) + 0xAA), i,
-                ((char *)(void *)state->child_254) + 0x10, ((char *)(void *)state->child_254) + 0xF0,
+                state->child_254->oclass, i,
+                state->child_254->position, state->child_254->rot,
                 buf, 90.0f, 15.0f, 255);
             if (effect) *(void (**)(unsigned char *))(effect + 0x64) = callback;
-            *(unsigned short *)(((char *)(void *)state->child_254) + 0x7C) &= ~bit;
+            state->child_254->parts_left &= ~bit;
             snd_play_from_global_bank(7, 0, 0);
         }
     }

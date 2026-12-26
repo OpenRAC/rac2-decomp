@@ -72,11 +72,11 @@ void gorn_path_marker_course_update_pal(Moby *self)
         if (effect) DeleteMoby(effect);
         entry_init_all_registered(); effect = 0;
         hero_set_state_value_b(1);
-        g_gorn_challenge_vars.route = state->unk_30;
+        g_gorn_challenge_vars.route = state->path;
         hero_set_state_value_a(0);
         list = level_get_object_list(); n = level_get_saved_value();
         for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag_pal(list[i], 1);
-        path = g_path_l15_table[state->unk_30];
+        path = g_path_l15_table[state->path];
         while ((!first || !next) && index != path->point_count) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A);
@@ -117,7 +117,7 @@ void gorn_path_marker_course_update_pal(Moby *self)
     if (waiting) return;
     count = g_gorn_course_timer + 1;
     if (count < 2) return;
-    hero = g_moby_base + (state->unk_20 << 8);
+    hero = g_moby_base + (state->linked_moby << 8);
     qcopy(&camera, &g_camera_l15_position);
     FastVecSub(&from_camera, &camera, first + 0x10);
     vec_scale_to_length(&from_camera, &from_camera, 1);
@@ -126,7 +126,7 @@ void gorn_path_marker_course_update_pal(Moby *self)
     hero_dot = FastVecDot(first + 0xC0, &from_hero);
     camera_dot = FastVecDot(first + 0xC0, &from_camera);
     if ((hero_dot != oldHero && hero_dot > 0) || (camera_dot != oldCamera && camera_dot > 0)) {
-        path = g_path_l15_table[state->unk_30];
+        path = g_path_l15_table[state->path];
         if (fast_vec_dist(&camera, first + 0x10) <= 1.25f || fast_vec_dist(hero + 0x10, first + 0x10) <= 1.25f) {
             snd_play_from_class_bank(15, 0, self, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); misses++; }

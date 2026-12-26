@@ -101,7 +101,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
             }
             {
                 short *entries;
-                if (data[1] == 255 || (entries = g_group_id_lists[data[1]]) == 0) goto done;
+                if (data[1] == 255 || (entries = g_group_id_lists[data[1]]) == 0) return;
                 list = entries;
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);

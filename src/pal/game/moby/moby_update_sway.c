@@ -62,12 +62,11 @@ void moby_update_sway_pal(char *self, Sway *sway, float *target)
     qcopy_nc(old_position, self + 0x10);
     qcopy(old_rotation, self + 0xF0);
     memset(push, 0, 16);
-    if (target != 0)
-        goto target_delta;
-    if (g_hero.ground_moby == self && g_hero.grounded_frames >= 2)
-        goto player_delta;
-    goto decay;
-target_delta:
+    if (target == 0) {
+        if (g_hero.ground_moby == self && g_hero.grounded_frames >= 2)
+            goto player_delta;
+        goto decay;
+    }
     FastVecSub(delta, target, self + 0x10);
     goto active;
 player_delta:

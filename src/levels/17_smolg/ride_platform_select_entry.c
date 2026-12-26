@@ -25,9 +25,9 @@ void ride_platform_select_entry(Moby *self) {
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
             (func_003221C8(&g_hero.motion, data->triggers[i]) || data->current == i)) {
-            moby->collision = *(int *)(((char *)moby->pclass) + 0x10);
+            moby->collision = moby->pclass->collision;
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)(((char *)moby->pclass) + 0x10);
+            moby->collision = moby->pclass->collision;
             if (data->targets[i] != -1) {
                 target = g_path_l17_table[data->targets[i]];
                 qcopy(self->position, target + 0x10);
@@ -39,7 +39,7 @@ void ride_platform_select_entry(Moby *self) {
                     self->rot[2] = func_002EF590(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
                 }
             }
-            moby->unk_BC = i;
+            moby->command = i;
             moby->state = 2;
             moby->draw_dist = 0x80;
             data->cooldown = g_platform_move_speed * 0.0166666675f;

@@ -10,7 +10,7 @@ extern int list_is_key_missing(int);
 
 /* Finds the lane point closest to a position and copies it to the output. */
 void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {
-    char *slots = (void *)((u8 *)((SpaceShipVars *)obj->pvars) + 0x2A0);
+    char *slots = (void *)(((SpaceShipVars *)obj->pvars)->lane_ids);
     float best = 30000.0f;
     int i;
 

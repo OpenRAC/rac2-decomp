@@ -104,7 +104,7 @@ void miniturret_glove_update_pal(Moby *object) {
         multiply_matrix3x3(object->rot_rows, matrix, object->rot_rows);
         qcopy(&old_position, object->position);
         FastVecAdd(object->position, object->position, state);
-        part_steer_effect_direction((signed char)state->unk_4F, state, 0);
+        part_steer_effect_direction((signed char)state->effect_slot, state, 0);
         vec_add_object_direction_scaled(g_miniturret_move_speed * 0.00040000002f, object->position, state);
         vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
@@ -133,9 +133,9 @@ void miniturret_glove_update_pal(Moby *object) {
                 qzero_nc(state);
                 state->attached = hit;
                 if (hit) {
-                    state->unk_74 = *(float *)(hit + 0x10);
-                    state->unk_78 = *(float *)(hit + 0x14);
-                    state->unk_7C = *(float *)(hit + 0x18);
+                    state->last_x = *(float *)(hit + 0x10);
+                    state->last_y = *(float *)(hit + 0x14);
+                    state->last_z = *(float *)(hit + 0x18);
                 }
                 response = weapon_get_group(query.surface);
                 if (response == 2) {
@@ -150,9 +150,9 @@ void miniturret_glove_update_pal(Moby *object) {
                 } else if (response == 1) {
                     object->state = 8;
                 } else {
-                    state->unk_4E = slot_list_add(&g_miniturret_projectile_pool, object);
+                    state->list_slot = slot_list_add(&g_miniturret_projectile_pool, object);
                     projectile_cleanup_table();
-                    if (g_miniturret_projectile_pool.row1[(signed char)state->unk_4E]) {
+                    if (g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
                         object->state = 2;
                         PlayMobySound(1, 0, object);
                         anim_start_blended_with_flags(object, 1, 0, 0, 0);
@@ -160,7 +160,7 @@ void miniturret_glove_update_pal(Moby *object) {
                         object->state = 6;
                     }
                 }
-                table_clear_entry_flag((signed char)state->unk_4F);
+                table_clear_entry_flag((signed char)state->effect_slot);
                 { unsigned char *owner = g_miniturret_l03_owner_table[0];
                 g_miniturret_l03_owner_table_2[state->counter] = owner;
                 if (owner) {
@@ -173,7 +173,7 @@ void miniturret_glove_update_pal(Moby *object) {
                     ((Vec3f *)entry)->y = relative.v.y;
                     ((Vec3f *)entry)->z = relative.v.z; }
                 } }
-                object->collision = *(int *)((unsigned char *)object->pclass + 0x10);
+                object->collision = object->pclass->collision;
             } else {
                 FastVecScale(state, state, 1.1f);
             }
@@ -199,7 +199,7 @@ check_attached:
                     break;
             }
             object->collision = 0;
-            state->unk_4F = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
+            state->effect_slot = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
             object->state = 1;
             state->attached = 0;
         }
@@ -212,11 +212,11 @@ check_attached:
         }
         break;
     case 6:
-        if (g_miniturret_projectile_pool.row1[(signed char)state->unk_4E]) {
+        if (g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
             object->state = 2;
             PlayMobySound(1, 0, object);
             anim_start_blended_with_flags(object, 1, 0, 0, 0);
-            state->unk_48 = slot_alloc_for_object(object, 0);
+            state->slot = slot_alloc_for_object(object, 0);
         }
         break;
     case 7:
@@ -230,11 +230,11 @@ check_attached:
         object->flags |= 0x41;
         break;
     case 9:
-        if (!state->unk_64) {
-            if (state->unk_48 != -1)
-                slot_free(state->unk_48);
-            if ((signed char)state->unk_4E != -1)
-                slot_list_remove(&g_miniturret_projectile_pool, (signed char)state->unk_4E);
+        if (!state->shots) {
+            if (state->slot != -1)
+                slot_free(state->slot);
+            if ((signed char)state->list_slot != -1)
+                slot_list_remove(&g_miniturret_projectile_pool, (signed char)state->list_slot);
             DeleteMoby(object);
             return;
         }
@@ -259,17 +259,17 @@ check_attached:
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {
         projectile_check_hit_break(object);
-        if (!g_miniturret_projectile_pool.row1[(signed char)state->unk_4E]) {
+        if (!g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
             anim_start_blended_with_flags(object, 1, 9, 0, 0);
             object->state = 5;
             object->anim_speed = -1.0f;
-            slot_free(state->unk_48);
-            state->unk_48 = -1;
+            slot_free(state->slot);
+            state->slot = -1;
             state->unk_4C = 1;
-            state->unk_50 = 0;
+            state->recoil_frames = 0;
             state->unk_44 = 0;
             *(int *)&state->target = 0;
-            qcopy(state->unk_30, state->normal);
+            qcopy(state->ground_normal, state->normal);
             qcopy(&state->timer_20, state->normal);
         }
     }

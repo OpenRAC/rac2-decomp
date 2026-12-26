@@ -26,30 +26,30 @@ void linked_moby_group_update(Moby *obj)
     Moby *target=0;
     Moby *other;
     SmolgLinkedMobyVars *vars=obj->pvars;
-    Link *links=(Link *)((u8 *)vars+0x18),*link;
-    if(vars->unk_10!=-1) target=g_moby_l17_pool+vars->unk_10*256;
-    if(obj->mission!=MISSION_NONE && (g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) goto dispatch;
-    if(obj->state!=0) {
-        int j;
-        for(j=0;j<5;j++) {
-            if(links[j].index!=-1) {
-                other=g_moby_l17_pool+links[j].index*256;
-                if(other && other->oclass==links[j].uid && other->state!=MOBY_FREE && other->state!=MOBY_DELETED) {
-                    if(links[j].state==-1 || other->state!=links[j].state) count++;
+    Link *links=(Link *)(vars->links),*link;
+    if(vars->linked_moby!=-1) target=g_moby_l17_pool+vars->linked_moby*256;
+    if (obj->mission == MISSION_NONE || !(g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) {
+        if(obj->state!=0) {
+            int j;
+            for(j=0;j<5;j++) {
+                if(links[j].index!=-1) {
+                    other=g_moby_l17_pool+links[j].index*256;
+                    if(other && other->oclass==links[j].uid && other->state!=MOBY_FREE && other->state!=MOBY_DELETED) {
+                        if(links[j].state==-1 || other->state!=links[j].state) count++;
+                    }
                 }
             }
         }
     }
-dispatch:
     switch(obj->state) {
     case 0:
         if(target) {
-            vars->unk_14=target->oclass;
-            vars->unk_44=IntToFloat(target->alpha);
-            if(vars->unk_08&0x10) qcopy_nc(obj->position,target->position);
-            else if(vars->unk_08&0x40) qcopy_nc(target->position,obj->position);
-            if(vars->unk_08&0x20) qcopy_nc(obj->rot,target->rot);
-            else if(vars->unk_08&0x80) qcopy_nc(target->rot,obj->rot);
+            vars->target_class=target->oclass;
+            vars->start_alpha=IntToFloat(target->alpha);
+            if(vars->link_flags&0x10) qcopy_nc(obj->position,target->position);
+            else if(vars->link_flags&0x40) qcopy_nc(target->position,obj->position);
+            if(vars->link_flags&0x20) qcopy_nc(obj->rot,target->rot);
+            else if(vars->link_flags&0x80) qcopy_nc(target->rot,obj->rot);
         } else STUB_printf(g_str_linked_group_debug_a);
         for(i=0,link=links;i<5;i++,link++) {
             if(link->index!=-1) {
@@ -57,31 +57,31 @@ dispatch:
                 STUB_printf(g_str_linked_group_debug_b,((u8 *)obj-g_moby_l17_pool)>>8,i,link->index,(int)link->uid);
             } else STUB_printf(g_str_linked_group_debug_c,((u8 *)obj-g_moby_l17_pool)>>8,i);
         }
-        obj->scale=(vars->unk_00<vars->unk_04?vars->unk_04:vars->unk_00)*obj->pclass->scale;
+        obj->scale=(vars->width<vars->height?vars->height:vars->width)*obj->pclass->scale;
         obj->state=1;
         break;
     case 1:
         if(!count) {
-            if(target && vars->unk_16!=-1) target->state=(u8)vars->unk_16;
-            vars->timer=vars->unk_0C;
+            if(target && vars->new_state!=-1) target->state=(u8)vars->new_state;
+            vars->timer=vars->duration;
             obj->state=2;
         }
         coll_hit_mobys_inside_box_copy(obj,vars);
         break;
     case 2:
-        if(target && !(vars->unk_08&2)) {
+        if(target && !(vars->link_flags&2)) {
             float timer=IntToFloat(vars->timer);
-            float total=IntToFloat(vars->unk_0C);
-            target->alpha=FloatToInt((vars->unk_44*timer)/total);
+            float total=IntToFloat(vars->duration);
+            target->alpha=FloatToInt((vars->start_alpha*timer)/total);
         }
-        if(!(vars->unk_08&4)) {
-            if(target && vars->unk_17!=-1 && target->state==vars->unk_17) obj->state=3;
+        if(!(vars->link_flags&4)) {
+            if(target && vars->watched_state!=-1 && target->state==vars->watched_state) obj->state=3;
         }
-        if(!(vars->unk_08&8) && fast_dec_word_timer(&vars->timer)) obj->state=3;
+        if(!(vars->link_flags&8) && fast_dec_word_timer(&vars->timer)) obj->state=3;
         coll_hit_mobys_inside_box_copy(obj,vars);
         break;
     case 3:
-        if(target && !(vars->unk_08&1)) DeleteMoby(target);
+        if(target && !(vars->link_flags&1)) DeleteMoby(target);
         DeleteMoby(obj);
         break;
     case 4:

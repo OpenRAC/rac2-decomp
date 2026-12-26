@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* Copies the object's quad at +0x10 into v and runs it through func_00282CC0 with t
    (func_00282F20 of +0xE0 and the $gp float) and func_00282CF0 with +0xC0, copies +0xF0
    into w, then passes v and w to func_00335438, or to func_00335370 and func_003353C8
@@ -17,17 +18,17 @@ extern void cam_set_state_rotation(u8 *);
 extern void SetCamera5Pose(u8 *, u8 *, s32, s32, s32);
 
 /* Works out a point in front of the object and a second point, then draws a line or beam between them. */
-void gfx_draw_vehicle_beam(u8 *object)
+void gfx_draw_vehicle_beam(Moby *object)
 {
     VecQuad start[1];
     VecQuad end[1];
     VecQuad offset[1];
 
-    qcopy(start, object + 0x10);
-    vec_scale_to_length((u8 *)offset, object + 0xE0, g_vehicle_beam_offset_length);
+    qcopy(start, object->position);
+    vec_scale_to_length((u8 *)offset, object->rot_rows[2], g_vehicle_beam_offset_length);
     FastVecAdd((u8 *)start, (u8 *)start, (u8 *)offset);
-    FastVecSub((u8 *)start, (u8 *)start, object + 0xC0);
-    qcopy(end, object + 0xF0);
+    FastVecSub((u8 *)start, (u8 *)start, object->rot_rows);
+    qcopy(end, object->rot);
     if (*(s16 *)(g_vehicle_beam_object + 0x86) != 5) {
         SetCamera5Pose((u8 *)start, (u8 *)end, 0, 0, 0);
     } else {

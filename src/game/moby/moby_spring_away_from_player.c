@@ -41,7 +41,7 @@ void moby_spring_away_from_player(Moby *obj)
     int mode;
     float height_along, side_distance, step, ground_gap, new_speed;
 
-    if (vars->unk_44 == 0 && flag == 0)
+    if (vars->is_dying == 0 && flag == 0)
         return;
     moby_get_facing_direction(obj->position, up);
     ground_gap = 0.0f;
@@ -67,12 +67,12 @@ void moby_spring_away_from_player(Moby *obj)
         FastVecScale(ground_along, up, projection);
         ground_gap = FastVecLength(ground_along);
     }
-    if (vars->unk_44 == 0) {
+    if (vars->is_dying == 0) {
         if (!(side_distance < 1.0f))
             return;
         if (!(height_along < 1.3f))
             return;
-        vars->unk_44 = 1;
+        vars->is_dying = 1;
     }
     qcopy(push, side_offset);
     push_amount = side_distance - 1.4f;
@@ -83,7 +83,7 @@ void moby_spring_away_from_player(Moby *obj)
     step = 0.02f;
     math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, step, 0.3f, 0.06666667f);
     if (push_amount == 0.0f && vars->side_distance == 0.0f && ground_gap < step)
-        vars->unk_44 = 0;
+        vars->is_dying = 0;
     if (side_distance < vars->side_distance)
         vars->side_distance = side_distance;
     if (vars->side_distance < side_distance)

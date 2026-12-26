@@ -28,23 +28,23 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
     float rig_scale;
 
     *(s32 *)&state->info.health = 0;
-    if (state->unk_366 == 1)
+    if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
-    state->unk_366 = 0;
+    state->alert_kind = 0;
     *(s32 *)&state->partner = 0;
     if (state->child != 0) {
         vector = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item_pal(object, &vector);
     }
-    if (state->unk_2B1 == 0) {
-        rig = (char *)state + 0x2B0;
+    if (state->part_2B0.attached == 0) {
+        rig = &state->part_2B0;
         FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
         rig_scale = 1.0e-4f;
-        state->unk_2B2 = 1;
-        state->unit_2D8 = rig_scale;
-        state->unit_2D4 = rig_scale;
-        state->unit_2D0 = rig_scale;
+        state->part_2B0.scale_on = 1;
+        state->part_2B0.scale[2] = rig_scale;
+        state->part_2B0.scale[1] = rig_scale;
+        state->part_2B0.scale[0] = rig_scale;
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

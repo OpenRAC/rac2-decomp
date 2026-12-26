@@ -29,17 +29,17 @@ void homing_follower_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        vars->unk_05C |= 4;
+        vars->ride.flags |= 4;
         moby->parts_left = 3;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->unk_0E0 == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (vars->unk_0E0 << 8)) == 0) {
-            vec_scale_to_length(vars->unk_030, moby->rot_rows[1], -(g_homing_follower_free_speed * 0.020000001f));
+        if (vars->parent_index == -1 ||
+            moby_is_state_two(g_homing_follower_check_moby_base + (vars->parent_index << 8)) == 0) {
+            vec_scale_to_length(vars->ride.step, moby->rot_rows[1], -(g_homing_follower_free_speed * 0.020000001f));
             moby->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(moby, g_homing_follower_parent_moby_base + (vars->unk_0E0 << 8), moby->position,
+            moby_transform_point_and_rotation_by_parent(moby, g_homing_follower_parent_moby_base + (vars->parent_index << 8), moby->position,
                           moby->rot, to_target, forward);
             to_target[2] = 0.0f;
             FastVecSub(side_vel, to_target, moby->position);
@@ -52,7 +52,7 @@ void homing_follower_update_pal(Moby *moby) {
             side_vel[0] = FastCos(moby->rot[2]) * dot * 0.1f;
             side_vel[1] = FastSin(moby->rot[2]) * dot * 0.1f;
             side_vel[2] = 0.0f;
-            mat_combine_and_store((char *)vars + 0x20, side_vel, moby->rot, moby->rot);
+            mat_combine_and_store(&vars->ride, side_vel, moby->rot, moby->rot);
             moby->anim_speed = dot * 49.999996f;
         }
         i = 6;

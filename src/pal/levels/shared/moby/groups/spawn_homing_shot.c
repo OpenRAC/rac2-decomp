@@ -66,7 +66,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         probe.flags = 0x30000;
         probe.damage = 13.0f;
         probe.has_push = 1;
-        *(VecQuad *)probe.push.f = *(VecQuad *)vars->unk_00;
+        *(VecQuad *)probe.push.f = *(VecQuad *)vars->velocity;
         vec_set_length_xy(&probe, &probe, 1.0f);
         probe.push.f[2] = 1;
         probe.push.f[3] = HIT_PUSH_MARK;

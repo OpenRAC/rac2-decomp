@@ -8,11 +8,11 @@
  * Its update: rotating_effect_update.
  */
 typedef struct RotatingEffectVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ void *unk_08;
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ s32 unk_10;
+    /* 0x00 */ s32 frames;
+    /* 0x04 */ void *first_child;
+    /* 0x08 */ void *second_child;
+    /* 0x0C */ void *third_child;
+    /* 0x10 */ s32 trigger_index;
     /* 0x14 */ u8 pad_14[0x10];
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ f32 unk_28;

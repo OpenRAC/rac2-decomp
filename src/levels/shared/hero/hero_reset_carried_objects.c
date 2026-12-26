@@ -44,9 +44,9 @@ void hero_reset_carried_objects(void) {
     if (hero->vehicle_mode == HERO_AS_CLANK) {
         hero->health.vehicle_mode_hp = hero->health.hp;
         hero->health.hp = hero->health.saved_hp;
-        if (*(char * *)((char *)(u8 *)hero + 0x1860) != 0) {
-            DeleteMoby(*(char * *)((char *)(u8 *)hero + 0x1860));
-            *(char * *)((char *)(u8 *)hero + 0x1860) = 0;
+        if (hero->clank_pack_moby != 0) {
+            DeleteMoby(hero->clank_pack_moby);
+            hero->clank_pack_moby = 0;
         }
         if (hero->antenna_moby != 0) {
             DeleteMoby(hero->antenna_moby);

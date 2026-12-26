@@ -35,7 +35,7 @@ void destructible_burst_update_pal(Moby *moby) {
             else moby->glow_color = 0x7F4C6C01;
             state->timer = 2;
         }
-        if (moby_get_hit(moby, 0x04010000, 0) && state->unk_00 == 0)
+        if (moby_get_hit(moby, 0x04010000, 0) && state->unbreakable == 0)
             moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;

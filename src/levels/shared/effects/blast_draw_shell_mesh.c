@@ -55,13 +55,13 @@ void blast_draw_shell_mesh(char *moby_arg)
     quad.gs[3] |= (unsigned long)g_blast_shell_gs_flag_e << 32;
     quad.gs[2] = 0xFF9000000260UL;
     quad.gs[0] = 0;
-    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = g_blast_shell_color + (*(int *)(vars+28) << 24);
+    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = g_blast_shell_color + (*(int *)(vars+0x1C) << 24);
     vec_clear_128(matrix[0]);
     vec_clear_128(matrix[1]);
     vec_clear_128(matrix[2]);
     matrix[0][0] = 1.0f;
     matrix[1][1] = 1.0f;
-    matrix[2][2] = *(float *)(vars+16)*0.865f;
+    matrix[2][2] = *(float *)(vars+0x10)*0.865f;
     index=0;
     do {
         int i;
@@ -74,7 +74,7 @@ void blast_draw_shell_mesh(char *moby_arg)
             if (g_blast_shell_vertices[vertex_index][2] == -0.001052f)
                 quad.colors[i] = g_blast_shell_color;
             else
-                quad.colors[i] = g_blast_shell_color | (*(int *)(vars+28)<<24);
+                quad.colors[i] = g_blast_shell_color | (*(int *)(vars+0x1C)<<24);
         }
         matrix_mul_vec3(quad.vertices[0],quad.vertices[0],matrix);
         matrix_mul_vec3(quad.vertices[1],quad.vertices[1],matrix);

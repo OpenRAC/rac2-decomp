@@ -27,24 +27,24 @@ void part_update_joint_following_glow_pal(char *p)
         part_kill(p);
         return;
     }
-    *(short *)(q + 12) = (*(unsigned short *)(q + 12) + 1) & 15;
-    if (*(float *)(p + 12) < 159600.0f) {
-        *(float *)(p + 12) += 4788.0f;
-        if (*(float *)(p + 12) > 159600.0f)
-            *(float *)(p + 12) = 159600.0f;
-    } else if (*(float *)(p + 12) > 159600.0f) {
-        *(float *)(p + 12) -= 19152.0f;
-        if (*(float *)(p + 12) < 159600.0f)
-            *(float *)(p + 12) = 159600.0f;
+    *(short *)(q + 0xC) = (*(unsigned short *)(q + 0xC) + 1) & 15;
+    if (*(float *)(p + 0xC) < 159600.0f) {
+        *(float *)(p + 0xC) += 4788.0f;
+        if (*(float *)(p + 0xC) > 159600.0f)
+            *(float *)(p + 0xC) = 159600.0f;
+    } else if (*(float *)(p + 0xC) > 159600.0f) {
+        *(float *)(p + 0xC) -= 19152.0f;
+        if (*(float *)(p + 0xC) < 159600.0f)
+            *(float *)(p + 0xC) = 159600.0f;
     }
     *(float *)(q + 8) += 0.0012f;
     p[8] = FloatToInt(*(float *)(q + 8) * 255.0f);
-    p[2] = g_part_tex_following_glow_table[*(short *)(q + 12)];
-    if (*(float *)(p + 12) <= 159600.0f || *(float *)(q + 16) > 0.0f)
-        *(float *)(q + 4) += *(float *)(q + 16);
+    p[2] = g_part_tex_following_glow_table[*(short *)(q + 0xC)];
+    if (*(float *)(p + 0xC) <= 159600.0f || *(float *)(q + 0x10) > 0.0f)
+        *(float *)(q + 4) += *(float *)(q + 0x10);
     {
         float x;
-        if (*(float *)(p + 12) <= 159600.0f) {
+        if (*(float *)(p + 0xC) <= 159600.0f) {
             x = *(float *)(q + 4);
             f = 0.3f;
         } else {
@@ -57,15 +57,15 @@ void part_update_joint_following_glow_pal(char *p)
                 return;
             }
         } else {
-            *(float *)(q + 16) = -*(float *)(q + 16);
-            *(float *)(q + 4) = x + *(float *)(q + 16);
+            *(float *)(q + 0x10) = -*(float *)(q + 0x10);
+            *(float *)(q + 4) = x + *(float *)(q + 0x10);
         }
     }
     *(int *)(p + 4) = (*(int *)(p + 4) & 0xffffff) +
         (FloatToInt(*(float *)(q + 4) * 256.0f) << 24);
-    *(float *)(q + 20) += (1.0f - *(float *)(q + 20)) * 0.21000001f;
-    moby_transform_joint_to_world(*(void **)q, *(short *)(q + 14), a);
+    *(float *)(q + 0x14) += (1.0f - *(float *)(q + 0x14)) * 0.21000001f;
+    moby_transform_joint_to_world(*(void **)q, *(short *)(q + 0xE), a);
     FastVecSub(b, g_camera_eye_state, a);
-    vec_scale_to_length(b, b, *(float *)(q + 20));
+    vec_scale_to_length(b, b, *(float *)(q + 0x14));
     FastVecAdd(p + 16, (char *)a, (char *)b);
 }

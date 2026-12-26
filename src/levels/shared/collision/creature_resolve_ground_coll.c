@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_probe_ground(char *, char *);
 extern float fast_vec_dist(void *, void *);
 extern float math_facing_angle_from_vector(char *, float *, const void *);
@@ -10,14 +11,14 @@ extern char g_creature_ground_ref_pos[] MACRO_ADDR;
    bits in the flags at state+0x94 when a height limit (1, 2) or the facing angle test (4) fails,
    any of which puts the creature back at old_position, and bit 0x80 when the target is within
    reach. */
-void creature_resolve_ground_coll(char *moby, char *state, char *target_position,
+void creature_resolve_ground_coll(Moby *moby, char *state, char *target_position,
                        char *old_position, char *snap_to_ground)
 {
     int rejected = 0;
     char *position;
     float height;
     moby_probe_ground(moby, state);
-    height = fast_vec_dist(moby + 0x10, g_creature_ground_ref_pos);
+    height = fast_vec_dist(moby->position, g_creature_ground_ref_pos);
     if (height < *(float *)(state + 0x90) - *(float *)(state + 8)) {
         *(int *)(state + 0x94) |= 2;
         rejected = 1;
@@ -34,7 +35,7 @@ void creature_resolve_ground_coll(char *moby, char *state, char *target_position
             rejected = 1;
         }
     }
-    position = moby + 0x10;
+    position = moby->position;
     if (rejected) {
         qcopy(position, old_position);
         moby_probe_ground(moby, state);

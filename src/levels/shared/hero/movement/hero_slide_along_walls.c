@@ -39,7 +39,7 @@ void hero_slide_along_walls(int force) {
         hero_build_relative_point(start, zero, zero, reach, 1);
         hero_build_relative_point(extended_start, zero, zero, reach * 0.3f, 1);
     }
-    if (force != 0 || vec_length_xy((char *)&g_hero + 0xF0) < 0.01f) {
+    if (force != 0 || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(end, &g_hero, scale);
         vec_scale_to_length(extended_end, &g_hero, scale * 1.4f);
     } else {

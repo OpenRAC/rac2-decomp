@@ -144,7 +144,7 @@ void pair_game_spawn_background_particles(Moby *object)
     PairGameVars *state = object->pvars;
     int saved = func_001163B0();
     int i = 0;
-    func_001163A0(state->unk_68);
+    func_001163A0(state->delay);
     while (i < g_background_particle_count) {
         float speed, blend;
         int color;

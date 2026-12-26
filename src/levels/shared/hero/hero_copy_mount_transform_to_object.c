@@ -7,10 +7,10 @@ extern void func_002A0F48(char *);
 /* The second argument is supplied by the caller but never read: the body reloads the source. */
 /* Copies the position and rotation from the hero's mount object onto this object. */
 void hero_copy_mount_transform_to_object(Moby *obj, VecQuad *unused) {
-    char *source = g_hero.moby;
+    Moby *source = g_hero.moby;
 
-    *(VecQuad *)obj->position = *(VecQuad *)(source + 0x10);
-    *(VecQuad *)obj->rot = *(VecQuad *)(source + 0xF0);
+    *(VecQuad *)obj->position = *(VecQuad *)source->position;
+    *(VecQuad *)obj->rot = *(VecQuad *)source->rot;
     func_002A0F48(obj);
 }
 

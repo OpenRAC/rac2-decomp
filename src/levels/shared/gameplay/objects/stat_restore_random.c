@@ -25,22 +25,22 @@ void stat_restore_random(Moby *obj)
     do {
         if (choice == 0) {
             if (vars->info.health < (f32)(limitCopy / 3)) {
-                vars->info.health = vars->info.health + (f32)vars->unk_322;
+                vars->info.health = vars->info.health + (f32)vars->health_step;
                 return;
             }
         } else if (choice == 1) {
-            if (stats[2] < vars->unk_32A) {
-                stats[2] = stats[2] + vars->unk_32A / 2;
-                if (stats[2] > vars->unk_32A) {
-                    stats[2] = vars->unk_32A;
+            if (stats[2] < vars->ammo_max) {
+                stats[2] = stats[2] + vars->ammo_max / 2;
+                if (stats[2] > vars->ammo_max) {
+                    stats[2] = vars->ammo_max;
                 }
                 return;
             }
         } else if (choice == 2) {
-            if (stats[3] < vars->unk_32E) {
-                stats[3] = stats[3] + vars->unk_32E / 2;
-                if (stats[3] > vars->unk_32E) {
-                    stats[3] = vars->unk_32E;
+            if (stats[3] < vars->second_ammo_max) {
+                stats[3] = stats[3] + vars->second_ammo_max / 2;
+                if (stats[3] > vars->second_ammo_max) {
+                    stats[3] = vars->second_ammo_max;
                 }
                 return;
             }

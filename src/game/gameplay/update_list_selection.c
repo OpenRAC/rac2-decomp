@@ -111,7 +111,7 @@ void item_list_draw(UiItemList *object)
         *(unsigned int *)(colours + 0) = (*(unsigned int *)(colours + 0) & 0xFFFFFF) | ((unsigned int)top_alpha << 24);
         *(unsigned int *)(colours + 4) = (*(unsigned int *)(colours + 4) & 0xFFFFFF) | ((unsigned int)top_alpha << 24);
         *(unsigned int *)(colours + 8) = (*(unsigned int *)(colours + 8) & 0xFFFFFF) | ((unsigned int)bottom_alpha << 24);
-        *(unsigned int *)(colours + 12) = (*(unsigned int *)(colours + 12) & 0xFFFFFF) | ((unsigned int)bottom_alpha << 24);
+        *(unsigned int *)(colours + 0xC) = (*(unsigned int *)(colours + 0xC) & 0xFFFFFF) | ((unsigned int)bottom_alpha << 24);
         if (g_menu_list_initialized == 0) {
             clip.y0 = 63;
             clip.y1 = 340;

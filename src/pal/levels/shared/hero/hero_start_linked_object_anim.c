@@ -14,7 +14,7 @@ void hero_start_linked_object_anim_pal(int anim_key, int blend_arg, float speed)
 
     if ((int)base->linked_moby == 0)
         return;
-    if (*(int *)((char *)(u8 *)base + 0x2498) == 0)
+    if (((int)base->linked_anims) == 0)
         return;
     if (hero_lookup_anim_by_key(anim_key, &anim_id) != 0) {
         anim_start_blended(base->linked_moby, anim_id, blend_arg, (int)speed);

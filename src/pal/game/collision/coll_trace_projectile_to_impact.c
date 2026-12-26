@@ -65,9 +65,9 @@ int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *dest
         }
     }
     if (count) {
-        FastVecScale(normal, (float *)((char *)&g_trace_collision_hit + 0x40), 0.0009765625f);
+        FastVecScale(normal, (float *)(&g_trace_collision_hit.normal), 0.0009765625f);
         vec_scale_to_length(normal, normal, 1.0f);
-        if (object_out) *(int *)object_out->bsphere = *(int *)((char *)&g_trace_collision_hit + 0x18);
+        if (object_out) *(int *)object_out->bsphere = g_trace_collision_hit.moby;
         result = 1;
         FastVecSub(previous, destination, g_trace_camera_eye_state);
         FastVecScale(previous, previous, 0.94f);

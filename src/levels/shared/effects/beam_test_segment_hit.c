@@ -21,20 +21,20 @@ int beam_test_segment_hit(Moby *object, void *target)
 {
     char local[64];
     MovingBeamVars *state = object->pvars;
-    *(char **)(local + 16) = object;
-    *(int *)(local + 20) = 0x10000;
-    *(int *)(local + 32) = 1;
-    *(float *)(local + 28) = (&g_weapon_l00_table[g_beam_weapon_index[0]])->damage;
-    *(VecQuad *)local = *(VecQuad *)state->unk_00;
+    *(char **)(local + 0x10) = object;
+    *(int *)(local + 0x14) = 0x10000;
+    *(int *)(local + 0x20) = 1;
+    *(float *)(local + 0x1C) = (&g_weapon_l00_table[g_beam_weapon_index[0]])->damage;
+    *(VecQuad *)local = *(VecQuad *)state->beam_start;
     vec_scale_to_length(local, local, 1.0f);
-    *(unsigned short *)(local + 26) = (u16)object->oclass;
-    *(float *)(local + 12) = HIT_PUSH_MARK;
-    *(unsigned char *)(local + 24) = 1;
-    *(unsigned char *)(local + 25) = 1;
-    if (state->unk_12 == 1)
-        *(VecQuad *)(local + 48) = *(VecQuad *)state->unk_30;
+    *(unsigned short *)(local + 0x1A) = (u16)object->oclass;
+    *(float *)(local + 0xC) = HIT_PUSH_MARK;
+    *(unsigned char *)(local + 0x18) = 1;
+    *(unsigned char *)(local + 0x19) = 1;
+    if (state->owner_is_hero == 1)
+        *(VecQuad *)(local + 0x30) = *(VecQuad *)state->position;
     else
-        *(VecQuad *)(local + 48) = *(VecQuad *)object->position;
+        *(VecQuad *)(local + 0x30) = *(VecQuad *)object->position;
     if (CollLine(target, local + 48, 0, g_hero.moby, local) != 0) {
         SpawnConfiguredImpactEffects(object, g_collision_result.point.f);
         if ((void *)g_collision_result.moby != 0)

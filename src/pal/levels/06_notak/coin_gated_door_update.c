@@ -38,7 +38,7 @@ void coin_gated_door_update_pal(Moby *obj)
     case 0:
         if(g_door_destroy_flag) goto destroy;
         func_35C8F8(obj);
-        if(state->unk_124) func_35A550(obj,6,-1);
+        if(state->is_open) func_35A550(obj,6,-1);
         else if(g_object_state_flags_c&0x400) func_35A550(obj,2,-1);
         else func_35A550(obj,1,-1);
         break;
@@ -120,9 +120,10 @@ void coin_gated_door_update_pal(Moby *obj)
             }
             func_34BC10(150);
         }
-        if(state->unk_120!=-1) *(unsigned char *)(g_moby_l06_table + ((state->unk_120<<8)+0xbc))=1;
+        if(state->linked_moby!=-1) *(unsigned char *)(g_moby_l06_table + ((state->linked_moby<<8)+0xbc))=1;
         func_34B958(0,-1);
-        goto destroy;
+        func_350388(obj);
+        return;
     case 6:
         if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
         else {obj->in_view=1;obj->flags&=0xfffe;}
@@ -130,8 +131,8 @@ void coin_gated_door_update_pal(Moby *obj)
         break;
     }
     if(obj->state) {
-        if(obj->next_seq==2 && func_32D268(&state->unk_11E)) {
-            state->unk_11E=func_32E728((func_35A6B8(1200,2400)*5.0f+2.0f)*0.16666667f);
+        if(obj->next_seq==2 && func_32D268(&state->idle_delay)) {
+            state->idle_delay=func_32E728((func_35A6B8(1200,2400)*5.0f+2.0f)*0.16666667f);
             if(obj->next_seq!=3) anim_start_blended_pal(obj,3,0,(func_35A660(10,20)*5+2)/6);
         } else if(obj->anim_flags&2) {
             if(obj->next_seq!=2) anim_start_blended_pal(obj,2,0,(func_35A660(10,20)*5+2)/6);
@@ -144,17 +145,17 @@ void coin_gated_door_update_pal(Moby *obj)
     if(obj->next_seq==2) {
         active=1;
         if(func_32D7C0(obj->position,((char *)&g_hero.motion))<8.0f && func_32E6B8(obj->rot[2],func_32DC80(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707964897155762f) {
-            if(func_32D710(((char *)&g_hero.motion)+0x90)>0.01f) state->unk_114=100;
-            else func_32D238(&state->unk_114);
-        } else if(state->unk_114) {state->unk_114=0;qcopy(state->unk_100,g_hero.motion.body_center);}
-        if(func_32D238(&state->unk_118)) {
-            state->unk_118=func_32E728((func_35A6B8(180,300)*5.0f+2.0f)*0.16666667f);
+            if(func_32D710(g_hero.motion.displacement)>0.01f) state->look_frames=100;
+            else func_32D238(&state->look_frames);
+        } else if(state->look_frames) {state->look_frames=0;qcopy(state->look_target,g_hero.motion.body_center);}
+        if(func_32D238(&state->look_delay)) {
+            state->look_delay=func_32E728((func_35A6B8(180,300)*5.0f+2.0f)*0.16666667f);
             angle=func_32E5D0(obj->rot[2],func_35A6B8(-90,90)*0.01745329424738884f);
-            func_364090(state->unk_100,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
-            func_32D5C8(state->unk_100,state->unk_100,obj->position);
+            func_364090(state->look_target,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
+            func_32D5C8(state->look_target,state->look_target,obj->position);
         }
-        if(state->unk_114) {qcopy(target,g_hero.motion.body_center);speed=0.04f;limit=0.3f;}
-        else qcopy(target,state->unk_100);
+        if(state->look_frames) {qcopy(target,g_hero.motion.body_center);speed=0.04f;limit=0.3f;}
+        else qcopy(target,state->look_target);
     }
     if(active) {
         qcopy(origin,obj->position);origin[2]+=2;
@@ -165,8 +166,8 @@ void coin_gated_door_update_pal(Moby *obj)
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
-        state->pitch=pitch;state->unk_068=yaw*0.6f;state->unk_0E8=yaw*0.4f;
+        state->pitch=pitch;state->head_yaw=yaw*0.6f;state->head_turn.goal[2]=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) state->unk_070=2.75f;
-    joint_step(obj,state,0,speed*1.44f,limit*1.44f);joint_step(obj,(char *)state+0x80,1,speed*1.44f,limit*1.44f);
+    if(g_unlocked_item_flags) state->talk_distance=2.75f;
+    joint_step(obj,state,0,speed*1.44f,limit*1.44f);joint_step(obj,&state->head_turn,1,speed*1.44f,limit*1.44f);
 }

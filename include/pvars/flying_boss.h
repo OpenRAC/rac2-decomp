@@ -10,18 +10,15 @@
 typedef struct FlyingBossVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x7];
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xA];
-    /* 0x64 */ f32 unk_64;
+    /* 0x50 */ ColorFade fade;
+    /* 0x60 */ u8 pad_60[0x4];
+    /* 0x64 */ f32 roll_speed;
     /* 0x68 */ s32 timer;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
+    /* 0x6C */ f32 rise_speed;
+    /* 0x70 */ f32 exit_z;
+    /* 0x74 */ s32 linked_moby;
+    /* 0x78 */ f32 ground_height;
+    /* 0x7C */ f32 floor_height;
     /* 0x80 */ s32 sound;
     /* 0x84 */ u8 pad_84[0xC];
 } FlyingBossVars;

@@ -29,14 +29,14 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
         projectile->state = 1;
         projectile->flags |= 0x100;
         projectile->scale =
-            *(float *)(((char *)projectile->pclass) + 0x24) * g_yeedil_projectile_radius;
+            projectile->pclass->scale * g_yeedil_projectile_radius;
         state = projectile->pvars;
         qcopy(state, direction);
-        state->unk_14 = speed * 0.019867549f;
+        state->spin = speed * 0.019867549f;
         state->lifetime = lifetime;
         state->unk_1C = extra_value;
         state->timer = 0x32;
-        state->unk_10 = math_random_float_range(10.0f, 20.0f) * 0.00040000002f;
+        state->gravity = math_random_float_range(10.0f, 20.0f) * 0.00040000002f;
     }
     return projectile;
 }
@@ -59,7 +59,7 @@ void turret_turn_toward_target_pal(Moby *moby) {
     float r;
 
     r = fast_arc_tan(a, b);
-    math_approach_target_with_direction_mode(p, (char *)state + 0x1A4, 0, r, c, c, d);
+    math_approach_target_with_direction_mode(p, &state->turn_velocity, 0, r, c, c, d);
     d = d * 4.0f;
     ApproachValue(moby->rot, state->yaw, d);
     state->yaw = 0.0f;

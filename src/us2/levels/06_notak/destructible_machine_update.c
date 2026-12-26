@@ -51,10 +51,10 @@ void destructible_machine_update_us2(Moby *obj)
         break;
     case 1:
         if (moby_get_hit((char *)obj, 0x4010000, 0) &&
-            !moby_count_group_not_in_state(d->unk_064, -1) &&
-            !moby_count_group_not_in_state(d->unk_068, -1) &&
-            !moby_count_group_not_in_state(d->unk_06C, -1) &&
-            !moby_count_group_not_in_state(d->unk_060, -1))
+            !moby_count_group_not_in_state(d->second_group, -1) &&
+            !moby_count_group_not_in_state(d->third_group, -1) &&
+            !moby_count_group_not_in_state(d->fourth_group, -1) &&
+            !moby_count_group_not_in_state(d->first_group, -1))
             moby_set_state((char *)obj, 3, -1);
         obj->hit_slot = MOBY_NO_HIT;
         break;

@@ -9,10 +9,11 @@
  */
 typedef struct SlimCognito2Vars {
     /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
+    /* 0x08 */ f32 goal_z;
     /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 pad_14[0x1C];
+    /* 0x10 */ f32 velocity;
+    /* 0x14 */ s32 timer;
+    /* 0x18 */ u8 pad_18[0x18];
 } SlimCognito2Vars;
 
 typedef char SlimCognito2VarsSizeCheck[(sizeof(SlimCognito2Vars) == 0x30) ? 1 : -1];

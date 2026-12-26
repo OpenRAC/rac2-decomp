@@ -102,7 +102,7 @@ play:
             break;
         }
         valid = 0;
-        goto update;
+        break;
     case 5:
         state->fade.color[0] = 255;
         state->flags |= 2;
@@ -123,53 +123,51 @@ play:
         state->spin[1] = 0.418879092f;
         break;
     }
-update:
     gfx_start_color_fade(object, state);
     if (reaction == 1)
-        goto done;
-    if (!valid)
-        goto done;
-    if (g_ground_check_inhibit) {
-        length = vec_get_vertical_offset(object, vector, 0);
-        if (length < 1.0f)
-            length = 1.0f;
-        gravity_get_up_direction(object->position, forward, 0);
-        vec_scale_to_length(backward, vector, -1.0f);
-        vec_pack_to_word(backward, &state->yaw);
-        {
-            float dot = FastVecDot(forward, vector);
-            vec_scale_to_length(projected, forward, dot);
+        return 0;
+    if (valid) {
+        if (g_ground_check_inhibit) {
+            length = vec_get_vertical_offset(object, vector, 0);
+            if (length < 1.0f)
+                length = 1.0f;
+            gravity_get_up_direction(object->position, forward, 0);
+            vec_scale_to_length(backward, vector, -1.0f);
+            vec_pack_to_word(backward, &state->yaw);
+            {
+                float dot = FastVecDot(forward, vector);
+                vec_scale_to_length(projected, forward, dot);
+            }
+            FastVecSub(vector, vector, projected);
+            if (FastVecLength(vector) < 1.0f)
+                vec_scale_to_length(vector, vector, 1.0f);
+            FastVecScale(state->velocity, vector, horizontal);
+            vec_scale_to_length(projected, forward, -vertical * length);
+            FastVecAdd(state->velocity, state->velocity, projected);
+        } else {
+            moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
+            if (vec_length_xy(vector) < 1.0f)
+                vec_set_length_xy(vector, vector, 1.0f);
+            if (vector[2] < 1.0f)
+                vector[2] = 1.0f;
+            state->velocity[0] = vector[0] * horizontal;
+            state->velocity[1] = vector[1] * horizontal;
+            state->velocity[2] = vector[2] * vertical;
+            state->yaw = FastAddRotations(fast_arc_tan(vector[0], vector[1]), 3.14159f);
         }
-        FastVecSub(vector, vector, projected);
-        if (FastVecLength(vector) < 1.0f)
-            vec_scale_to_length(vector, vector, 1.0f);
-        FastVecScale(state->velocity, vector, horizontal);
-        vec_scale_to_length(projected, forward, -vertical * length);
-        FastVecAdd(state->velocity, state->velocity, projected);
-    } else {
-        moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
-        if (vec_length_xy(vector) < 1.0f)
-            vec_set_length_xy(vector, vector, 1.0f);
-        if (vector[2] < 1.0f)
-            vector[2] = 1.0f;
-        state->velocity[0] = vector[0] * horizontal;
-        state->velocity[1] = vector[1] * horizontal;
-        state->velocity[2] = vector[2] * vertical;
-        state->yaw = FastAddRotations(fast_arc_tan(vector[0], vector[1]), 3.14159f);
+        if (state->no_motion && reaction < 4) {
+            state->gravity_now = 0.0f;
+            state->fall_gravity_now = 0.0f;
+            state->top_anim_time = -1.0f;
+            state->land_anim_time = -1.0f;
+        } else {
+            state->top_anim_time = a;
+            state->land_anim_time = b;
+            state->gravity_now = duration;
+            state->fall_gravity_now = delay;
+            state->drag = scale;
+        }
+        return 1;
     }
-    if (state->no_motion && reaction < 4) {
-        state->gravity_now = 0.0f;
-        state->fall_gravity_now = 0.0f;
-        state->top_anim_time = -1.0f;
-        state->land_anim_time = -1.0f;
-    } else {
-        state->top_anim_time = a;
-        state->land_anim_time = b;
-        state->gravity_now = duration;
-        state->fall_gravity_now = delay;
-        state->drag = scale;
-    }
-    return 1;
-done:
     return 0;
 }

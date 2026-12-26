@@ -42,5 +42,5 @@ void joint_query_pose_effect(Moby *moby) {
     ref_L07_003F8BB0_00(3, 0, moby);
     ref_L07_003F8BB0_01(moby, 0, &joint_pos);
     ref_L07_003F8BB0_02(moby, &joint_dir);
-    ref_L07_003F8BB0_03(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.unk_15[0]);
+    ref_L07_003F8BB0_03(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.attack_damage[0]);
 }

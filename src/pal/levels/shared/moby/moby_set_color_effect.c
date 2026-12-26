@@ -28,29 +28,29 @@ void moby_set_color_effect_pal(Moby *a0, s32 mode)
     DamoselGroupTriggerVars *state = a0->pvars;
 
     if (g_color_effect_freed_flag == 0) {
-        if ((float *)state->unk_080 == 0) {
-            state->unk_080 = cam_alloc_override_slot_pal(5);
+        if ((float *)state->color == 0) {
+            state->color = cam_alloc_override_slot_pal(5);
         } else {
             switch (mode) {
             case 1:
-                ((float *)state->unk_080)[0] = g_color_b_r;
-                ((float *)state->unk_080)[1] = g_color_b_g;
-                ((float *)state->unk_080)[2] = g_color_b_b;
+                ((float *)state->color)[0] = g_color_b_r;
+                ((float *)state->color)[1] = g_color_b_g;
+                ((float *)state->color)[2] = g_color_b_b;
                 break;
             case 2:
-                ((float *)state->unk_080)[0] = g_color_c_r;
-                ((float *)state->unk_080)[1] = g_color_c_g;
-                ((float *)state->unk_080)[2] = g_color_c_b;
+                ((float *)state->color)[0] = g_color_c_r;
+                ((float *)state->color)[1] = g_color_c_g;
+                ((float *)state->color)[2] = g_color_c_b;
                 break;
             default:
-                ((float *)state->unk_080)[0] = g_color_a_r;
-                ((float *)state->unk_080)[1] = g_color_a_g;
-                ((float *)state->unk_080)[2] = g_color_a_b;
+                ((float *)state->color)[0] = g_color_a_r;
+                ((float *)state->color)[1] = g_color_a_g;
+                ((float *)state->color)[2] = g_color_a_b;
                 break;
             }
         }
     } else {
-        cam_end_override((void *)state->unk_080);
-        *(int *)&state->unk_080 = 0;
+        cam_end_override((void *)state->color);
+        *(int *)&state->color = 0;
     }
 }

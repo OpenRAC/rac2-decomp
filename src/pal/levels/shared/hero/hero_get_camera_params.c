@@ -37,19 +37,19 @@ void hero_update_camera_block_pal(void) {
     Hero *player = &g_hero;
     char *camera;
     float target;
-    if (*(float *)((char *)(u8 *)player + 0x151C) == 0.0f) *(float *)((char *)(u8 *)player + 0x151C) = 1.5f;
+    if (player->view_height == 0.0f) player->view_height = 1.5f;
     target = 1.5f;
     if (player->state.current == HERO_STATE_CROUCH) target = 0.75f;
-    math_step_value_toward_target((char *)(u8 *)player + 0x151C, (char *)(u8 *)player + 0x1520, target, 0.0064000003f, 0.0064000003f, 0.64000005f);
-    vec_scale_to_length((char *)(u8 *)player + 0x14D0, &player->rot_matrix[8], *(float *)((char *)(u8 *)player + 0x151C));
-    FastVecAdd((char *)(u8 *)player + 0x14D0, (char *)(u8 *)player + 0x14D0, player->motion.pos);
+    math_step_value_toward_target(&player->view_height, &player->view_height_vel, target, 0.0064000003f, 0.0064000003f, 0.64000005f);
+    vec_scale_to_length(player->view_pos, &player->rot_matrix[8], player->view_height);
+    FastVecAdd(player->view_pos, player->view_pos, player->motion.pos);
     if (player->state.control_mode == HERO_MODE_QUICKSAND || player->state.current == HERO_STATE_QUICKSAND_JUMP) {
         float height = player->sink_surface_z + 0.75f;
-        if (*(float *)((char *)(u8 *)player + 0x14D8) < height) *(float *)((char *)(u8 *)player + 0x14D8) = height;
+        if (player->view_pos[2] < height) player->view_pos[2] = height;
     }
     camera = g_camera_l00_position;
-    qcopy(camera, ((char *)&g_hero + 0x14D0));
-    qcopy(camera + 0x230, ((char *)&g_hero + 0x14D0) + 0x10);
+    qcopy(camera, (g_hero.view_pos));
+    qcopy(camera + 0x230, g_hero.view_dir);
     FastVecCross(camera + 0x240, camera + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
     vec_scale_to_length(camera + 0x240, camera + 0x240, 1.0f);
     FastVecCross(camera + 0x250, camera + 0x240, camera + 0x230);

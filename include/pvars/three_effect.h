@@ -8,7 +8,7 @@
  * Its update: three_state_effect_update.
  */
 typedef struct ThreeEffectVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 is_stopped;
     /* 0x04 */ u8 pad_04[0xC];
 } ThreeEffectVars;
 

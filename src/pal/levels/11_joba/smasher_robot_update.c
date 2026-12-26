@@ -62,13 +62,13 @@ void smasher_robot_update_pal(Moby *object)
     int result, i;
     float *rotation;
     if (object->state == 1) return;
-    if (state->unk_4D2 && !g_enemy_ai_frozen &&
+    if (state->can_turn && !g_enemy_ai_frozen &&
         object->state != 11 && object->state != 10) return;
     smasher_robot_update_aim_and_init_pal(object);
     if (object->state == 1) return;
-    if (state->unk_4D2 && !g_enemy_ai_frozen) return;
-    if (state->unk_4CA == 0) {
-        state->unk_490 = 0;
+    if (state->can_turn && !g_enemy_ai_frozen) return;
+    if (state->alert_kind == 0) {
+        state->target_moby = 0;
         if (object->behavior == 4) {
             moby_set_state(object, 4, 2);
             if (math_random_int_below(2)) {
@@ -76,12 +76,12 @@ void smasher_robot_update_pal(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
         }
     }
-    if ((void *)state->unk_490) *(VecQuad *)target = *(VecQuad *)(((char *)(void *)state->unk_490) + 0x10);
+    if ((void *)state->target_moby) *(VecQuad *)target = *(VecQuad *)(((char *)(void *)state->target_moby) + 0x10);
     else *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
-    if (state->unk_4D2) {
+    if (state->can_turn) {
         FastVecSub(direction, target, object->position);
         position = object->position;
-        difference = vec_get_heading_angle(object, direction, state->unk_230);
+        difference = vec_get_heading_angle(object, direction, state->last_target);
         angle = 0.0f;
     } else {
         position = object->position;
@@ -92,12 +92,12 @@ void smasher_robot_update_pal(Moby *object)
     if (object->behavior == 2) {
         if (flag_set_second_pending(object)) {
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
-            object->unk_BC = 0;
+            object->command = 0;
             moby_set_controller_speed_limits(object, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
             smasher_robot_pick_wander_point(object, arena_get_center_point((int)object->parent));
             object->state_time = 10000;
         }
-        if (object->unk_BC == 1 && object->state_time > 250) {
+        if (object->command == 1 && object->state_time > 250) {
             switch (math_random_int_below(5)) {
             case 0: if (object->next_seq != 2) anim_start_blended_pal(object,2,0,8); break;
             case 1: if (object->next_seq != 3) anim_start_blended_pal(object,3,0,8); break;
@@ -107,29 +107,29 @@ void smasher_robot_update_pal(Moby *object)
             }
             object->state_time = math_random_int_below(83);
         }
-        if (state->unk_4CA) {
+        if (state->alert_kind) {
             moby_set_state(object,5,4);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object,1,0,8);
             } else if (object->next_seq != 5) anim_start_blended_pal(object,5,0,8);
         }
         if (difference > 2.792527198791504f) smasher_robot_start_turn_around(object);
-        waypoint = ((char *)state->unk_470);
-        if (object->unk_BC == 0 && vec_distance_xy(position, waypoint) < 0.5f) object->unk_BC = 1;
-        else if (state->unk_4D2) moby_aim_at_target_offset_pal(object,waypoint);
+        waypoint = ((char *)state->goal);
+        if (object->command == 0 && vec_distance_xy(position, waypoint) < 0.5f) object->command = 1;
+        else if (state->can_turn) moby_aim_at_target_offset_pal(object,waypoint);
         else moby_l01_turn_toward_target_pal(object,waypoint);
     }
     switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
-            object->unk_BC = 0;
+            object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object,2,0,0);
             object->state_time = 0;
         }
-        if (object->unk_BC == 0 && state->unk_4D0 < object->state_time) {
+        if (object->command == 0 && state->wait_frames < object->state_time) {
             if (object->next_seq != 10) anim_start_blended_pal(object,10,0,8);
-            object->unk_BC = 1;
-        } else if (object->unk_BC == 1) {
+            object->command = 1;
+        } else if (object->command == 1) {
             if (arena_is_point_in_polygon((int)object->parent,position)) moby_set_state(object,4,2);
             moby_l01_turn_toward_target_pal(object,arena_get_center_point((int)object->parent));
         }
@@ -143,7 +143,7 @@ void smasher_robot_update_pal(Moby *object)
             moby_set_controller_speed_limits(object,0.0064000003f,0.16000001f,0.010053098f,1.0053098f);
         }
         moby_step_at_own_position_factor_pal(object,angle);
-        if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,state->unk_4CC,state->sub_state);
+        if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,state->last_state,state->sub_state);
         break;
     case 7:
         if (flag_set_first_pending(object)) {
@@ -159,12 +159,12 @@ void smasher_robot_update_pal(Moby *object)
         if (distance<2.8f && difference<0.3839724659919739f) {
             moby_set_state(object,8,-1);
             if (object->next_seq!=11) anim_start_blended_pal(object,11,4,2);
-            state->unk_4B0=0;
+            state->trail_count=0;
         } else if (distance>2.8f) {
-            if (state->unk_4D2) moby_aim_at_target_offset_pal(object,target);
+            if (state->can_turn) moby_aim_at_target_offset_pal(object,target);
             else if (!enemy_aim_at_group_entity_in_cone_b_pal(object)) moby_turn_toward_target_and_step_pal(object,target,state->speed);
         } else {
-            if (state->unk_4D2) {
+            if (state->can_turn) {
                 FastVecSub(direction,target,position);
                 coll_update_controller_pal(object,position,direction);
             } else moby_step_controller_pal(object,position,angle);
@@ -173,7 +173,7 @@ void smasher_robot_update_pal(Moby *object)
         break;
     case 8:
         if (object->anim_flags&MOBY_ANIM_ENDED) {
-            state->unk_4AC=8.0f;
+            state->turn_degrees=8.0f;
             if (g_hero.damage_source_moby==object) {
                 moby_set_state(object,9,-1);
                 if (object->next_seq!=12) anim_start_blended_pal(object,12,0,6);
@@ -190,9 +190,9 @@ void smasher_robot_update_pal(Moby *object)
         if (object->seq==11 && 17.0f<=frame && frame<=25.0f) {
             gfx_add_draw_callback_first(joba_submit_scene_effect_params,object);
             smasher_robot_advance_arm_history(object);
-            state->unk_4AC=25.0f;
+            state->turn_degrees=25.0f;
         }
-        if (state->unk_4D2) coll_check_move_to_point_pal(object,target);
+        if (state->can_turn) coll_check_move_to_point_pal(object,target);
         else moby_step_controller_pal(object,position,angle);
         break;
     case 9:
@@ -202,7 +202,7 @@ void smasher_robot_update_pal(Moby *object)
         result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
         if (object->seq==15) {
             if (!math_random_int_below(30) || (result&1)) {
-                if (moby_get_anim_value(object)<15.0f && state->unk_4D2 && !math_random_int_below(2)) moby_set_state(object,11,-1);
+                if (moby_get_anim_value(object)<15.0f && state->can_turn && !math_random_int_below(2)) moby_set_state(object,11,-1);
                 else {moby_set_anim_type_three_pal(object,0,-1); smasher_robot_deactivate_pal(object);}
             }
         } else if (result&2) moby_set_state(object,7,4);
@@ -214,8 +214,8 @@ void smasher_robot_update_pal(Moby *object)
             scale=math_random_float_range(3.0f,5.0f);
             vec_scale_to_length(state->move.velocity,state->move.velocity,scale*0.020000001f);
             if (object->next_seq!=17) anim_start_blended_pal(object,17,0,25);
-            state->unk_4D2=0;
-            rotation = state->unk_480;
+            state->can_turn=0;
+            rotation = state->turn_center;
             for (i = 0; i < 3; i++) {
                 rotation[i] = math_random_float_range(240.0f,720.0f)*0.0003490659f;
                 qcopy((char *)matrix + i * 16, (char *)object + 0xC0 + i * 16);
@@ -225,12 +225,12 @@ void smasher_robot_update_pal(Moby *object)
         }
         state->move.velocity[2]-=state->move.gravity;
         hero_set_control_motion_and_step(object,state->move.velocity);
-        FastVecScale(state->unk_480,state->unk_480,0.98f);
+        FastVecScale(state->turn_center,state->turn_center,0.98f);
         scale=object->scale*0.0009765625f;
         collision_flags=6;
         get_moby_joint_matrices(object,1,&collision_flags,matrix);
         FastVecScale(direction,matrix+12,scale);
-        moby_rotate_about_point(object,direction,state->unk_480[0],state->unk_480[1],state->unk_480[2]);
+        moby_rotate_about_point(object,direction,state->turn_center[0],state->turn_center[1],state->turn_center[2]);
         euler_rotation_basis(object->rot_rows,object->rot);
         if (object->position[2]<*(float *)(arena_get_center_point((int)object->parent)+8)+5.0f ||
             !math_random_int_below(450) || object->state_time>300) {

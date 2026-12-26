@@ -41,7 +41,7 @@ void flying_vehicle_update(Moby *moby)
  int angle;
  qcopy(oldpos, moby->position);
  qcopy(oldrot, moby->rot);
- entry = (char *)&g_moby_l04_pool[vars->unk_180];
+ entry = (char *)&g_moby_l04_pool[vars->pilot];
  switch (moby->state) {
  case 0: {
   vars->blocks.move = ((char *)&vars->move.radius);
@@ -52,58 +52,58 @@ void flying_vehicle_update(Moby *moby)
   vars->move.max_step_down = 100.0f;
   vars->move.max_slope = 1.6580629348754883f;
   vars->move.walk_angle = 6.283185958862305f;
-  vars->move.accel = (vars->unk_188 + vars->unk_188) * 0.00027777778450399637f;
-  vars->move.max_speed = vars->unk_188 * (1.0f / 60.0f);
+  vars->move.accel = (vars->extra_accel + vars->extra_accel) * 0.00027777778450399637f;
+  vars->move.max_speed = vars->extra_accel * (1.0f / 60.0f);
   vars->move.turn_braking = 0.0001939255016623065f;
   vars->sound = -1;
   *(int *)&vars->move.gravity = 0;
   *(int *)&vars->move.turn_accel = 0;
   *(int *)&vars->move.max_turn_speed = 0;
-  moby->rot[2] = fast_arc_tan(*(float *)(g_route_path_table[vars->unk_184] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->unk_184] + 0x24) - moby->position[1]);
+  moby->rot[2] = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]);
   vars->angle_1A8 = math_random_angle();
   vars->angle_1AC = math_random_angle();
   vars->angle_1C0 = math_random_angle();
-  qcopy(vars->unk_1B0, moby->position);
-  if (vars->unk_180 != -1) moby_set_state(moby, 3, -1);
+  qcopy(vars->start_position, moby->position);
+  if (vars->pilot != -1) moby_set_state(moby, 3, -1);
   else moby_set_state(moby, 1, -1);
   break;
  }
  case 2:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->unk_184] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->unk_184] + 0x24) - moby->position[1]); moby_step_controller(moby, moby->position, heading);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]); moby_step_controller(moby, moby->position, heading);}
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (func_00342228(&g_hero.motion, vars->cuboid_index_194)) moby_set_state(moby, 5, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->unk_184] + 0x10) - moby->position[0], *(float *)(g_route_path_table[vars->unk_184] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, (char *)vars + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x10) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, &vars->turn_velocity);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (func_00342228(&g_hero.motion, vars->cuboid_index_190)) moby_set_state(moby, 6, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->unk_184] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->unk_184] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, (char *)vars + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, &vars->turn_velocity);}
   break;
  case 6:
   qcopy(temp, entry + 0x10);
   if (func_0030EFA8(entry + 0x10, &g_hero.motion) < 2.0f && g_hero.ground_moby != moby) break;
-  qcopy(moby->position, vars->unk_1B0);
-  moby_l01_turn_toward_target(moby, g_route_path_table[vars->unk_184] + 0x20);
-  qcopy(vars->unk_1B0, moby->position);
-  if (func_0030EFA8(moby->position, g_route_path_table[vars->unk_184] + 0x20) <= 0.5f) {
+  qcopy(moby->position, vars->start_position);
+  moby_l01_turn_toward_target(moby, g_route_path_table[vars->path] + 0x20);
+  qcopy(vars->start_position, moby->position);
+  if (func_0030EFA8(moby->position, g_route_path_table[vars->path] + 0x20) <= 0.5f) {
    moby_set_state(moby, 4, -1);
-   path_set_follower_nodes(moby, g_route_path_table[vars->unk_184], 0, 1);
+   path_set_follower_nodes(moby, g_route_path_table[vars->path], 0, 1);
   }
   break;
  case 5:
   qcopy(temp, entry + 0x10);
   if (func_0030EFA8(entry + 0x10, &g_hero.motion) < 2.0f && g_hero.ground_moby != moby) break;
-  qcopy(moby->position, vars->unk_1B0);
-  moby_l01_turn_toward_target(moby, g_route_path_table[vars->unk_184] + 0x10);
-  qcopy(vars->unk_1B0, moby->position);
-  if (func_0030EFA8(moby->position, g_route_path_table[vars->unk_184] + 0x10) <= 0.5f) {
+  qcopy(moby->position, vars->start_position);
+  moby_l01_turn_toward_target(moby, g_route_path_table[vars->path] + 0x10);
+  qcopy(vars->start_position, moby->position);
+  if (func_0030EFA8(moby->position, g_route_path_table[vars->path] + 0x10) <= 0.5f) {
    moby_set_state(moby, 3, -1);
    PlayMobySound(1, 0, moby);
    moby_set_flag_bit(entry, 0);
-   path_set_follower_nodes(moby, g_route_path_table[vars->unk_184], 1, 0);
+   path_set_follower_nodes(moby, g_route_path_table[vars->path], 1, 0);
   }
   break;
  }
@@ -113,7 +113,7 @@ void flying_vehicle_update(Moby *moby)
   if ((char *)sound->voice.moby != moby || !sound->voice.state) vars->sound = PlayMobySound(0, 4, moby);
  }
  FastVecSub(delta, moby->position, oldpos);
- mat_combine_and_store((char *)vars + 0x140, delta, oldrot, moby->rot);
+ mat_combine_and_store(&vars->ride, delta, oldrot, moby->rot);
  qcopy(entry + 0x10, moby->position);
  vec_scale_to_length(temp, moby->rot_rows, 2.2f);
  FastVecAdd(entry + 0x10, moby->position, temp);

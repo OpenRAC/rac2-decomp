@@ -156,81 +156,79 @@ int ProcessHeroEquippedItemInput_pal(void)
     if (((HeroActionState *)&g_hero)->state < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
         if (PadPressedWithin(mask, 8, &scratch.input_age)) {
             object = g_hero.items[0].moby;
-            if (!object) goto clear_action;
-            if (!moby_is_class_71((unsigned char *)object) || object->state)
-                goto clear_action;
-            if ((g_pad_state.held & PAD_R1) ||
-                ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)) {
-                if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)
-                    hero_setup_attached_object_transform_pal();
-                else
-                    hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
-            } else {
-                hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
+            if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
+                if ((g_pad_state.held & PAD_R1) ||
+                    ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)) {
+                    if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)
+                        hero_setup_attached_object_transform_pal();
+                    else
+                        hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
+                } else {
+                    hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
+                }
             }
-            goto clear_action;
         }
         goto clear_action;
     }
-    if (g_hero.state.current == HERO_STATE_JUMP || g_hero.state.current == HERO_STATE_RUN_JUMP || g_hero.state.current == HERO_STATE_JUMP_137 ||
+    if (!(g_hero.state.current == HERO_STATE_JUMP || g_hero.state.current == HERO_STATE_RUN_JUMP || g_hero.state.current == HERO_STATE_JUMP_137 ||
         g_hero.state.current == HERO_STATE_PACK_GLIDE || g_hero.state.current == HERO_STATE_FALL ||
-        (g_hero.state.current == HERO_STATE_DOUBLE_JUMP && g_hero.anim_frame > 32.0f))
-        goto buffered_attack;
-    if ((g_hero.state.current == HERO_STATE_HIGH_JUMP && g_hero.high_jump_dir != 3 && g_hero.anim_frame > 18.0f) ||
-        (g_hero.state.current == HERO_STATE_HIGH_JUMP && g_hero.high_jump_dir == 3 && g_hero.anim_frame > 20.0f))
-        goto buffered_attack;
-    if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL || g_hero.state.current == HERO_STATE_WALL_JUMP)
-        goto buffered_attack;
-    goto ranged_attack;
-
-buffered_attack:
-    if (g_hero.state_timer < 9) goto ranged_attack;
-    buffered_window = 12;
-    if (g_hero.state.current == HERO_STATE_HIGH_JUMP || g_hero.state.current == HERO_STATE_DOUBLE_JUMP)
-        buffered_window = 15;
-    if (!PadPressedWithin(mask, buffered_window, 0)) goto clear_action;
-    if ((!g_hero.past_jump_apex && g_hero.ground_distance > 0.1f) ||
-        (g_hero.past_jump_apex && g_hero.ground_distance > 0.57f) ||
-        (g_hero.state.current == HERO_STATE_PACK_GLIDE && g_hero.ground_distance > 0.57f)) {
-        if (g_hero.grab_rail_found || g_hero.unk_594) goto clear_action;
-        hero_l00_set_move_state_pal(HERO_STATE_WRENCH_SLAM, 1);
-    } else {
-        hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
+        (g_hero.state.current == HERO_STATE_DOUBLE_JUMP && g_hero.anim_frame > 32.0f))) {
+        if (!((g_hero.state.current == HERO_STATE_HIGH_JUMP && g_hero.high_jump_dir != 3 && g_hero.anim_frame > 18.0f) ||
+            (g_hero.state.current == HERO_STATE_HIGH_JUMP && g_hero.high_jump_dir == 3 && g_hero.anim_frame > 20.0f))) {
+            if (g_hero.state.current != HERO_STATE_GRAPPLE_SWING_FALL && g_hero.state.current != HERO_STATE_WALL_JUMP) {
+                goto ranged_attack;
+            }
+        }
     }
-    goto clear_action;
-
+    if (g_hero.state_timer >= 9) {
+        buffered_window = 12;
+        if (g_hero.state.current == HERO_STATE_HIGH_JUMP || g_hero.state.current == HERO_STATE_DOUBLE_JUMP)
+            buffered_window = 15;
+        if (!PadPressedWithin(mask, buffered_window, 0)) goto clear_action;
+        if ((!g_hero.past_jump_apex && g_hero.ground_distance > 0.1f) ||
+            (g_hero.past_jump_apex && g_hero.ground_distance > 0.57f) ||
+            (g_hero.state.current == HERO_STATE_PACK_GLIDE && g_hero.ground_distance > 0.57f)) {
+            if (!g_hero.grab_rail_found && !g_hero.jump_blocks_grab) {
+                hero_l00_set_move_state_pal(HERO_STATE_WRENCH_SLAM, 1);
+            }
+        } else {
+            hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
+        }
+        goto clear_action;
+    }
 ranged_attack:
     if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
         range = &g_hero_l00_action_table[g_hero.attack_record];
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 26) {
-            if (g_hero.items[0].thrown) goto check_attack_delay;
-            if (g_hero.anim_changing) goto clear_action;
-            if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
-                PadPressedWithin(mask, 12, 0)) {
-                hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
-                break;
+            if (!g_hero.items[0].thrown) {
+                if (g_hero.anim_changing) goto clear_action;
+                if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
+                    PadPressedWithin(mask, 12, 0)) {
+                    hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
+                    break;
+                }
             }
         }
-check_attack_delay:
         if (!g_hero.anim_changing) {
             if (!g_hero.items[0].thrown) {
                 float frame = g_hero.anim_frame;
-                if (!((float)range->trigger_frame <= frame)) goto clear_action;
-                difference = (FloatToInt(frame) - range->first_frame) * 2;
-                action = difference > 0 ? difference : 1;
-                action = action < 13 ? action : 12;
-                if (PadPressedWithin(mask, action, 0)) {
-                    if (g_pad_state.held & PAD_R1) {
-                        hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
-                        goto clear_action;
+                if ((float)range->trigger_frame <= frame) {
+                    difference = (FloatToInt(frame) - range->first_frame) * 2;
+                    action = difference > 0 ? difference : 1;
+                    action = action < 13 ? action : 12;
+                    if (PadPressedWithin(mask, action, 0)) {
+                        if (g_pad_state.held & PAD_R1) {
+                            hero_l00_set_move_state_pal(HERO_STATE_WRENCH_THROW, 1);
+                        } else {
+                            hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
+                        }
                     }
-                    hero_l00_set_move_state_pal(HERO_STATE_WRENCH_COMBO, 1);
                 }
             }
         }
     }
 clear_action:
-    g_hero.unk_594 = 0;
+    g_hero.jump_blocks_grab = 0;
     break;
 
     }

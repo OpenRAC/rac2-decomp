@@ -122,11 +122,11 @@ void extermibot_beam_update(Moby *moby) {
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
  ExtermibotVars *vars=moby->pvars;
  u8 *stuck_moby;float progress;
- moby_transform_joint_to_world((void *)vars->child_7C8,0,start_point);moby_transform_joint_to_world((void *)vars->child_7C8,1,end_point);vars->unk_7E0=0;
- switch(vars->unk_806) {
+ moby_transform_joint_to_world((void *)vars->child_7C8,0,start_point);moby_transform_joint_to_world((void *)vars->child_7C8,1,end_point);vars->cable_progress=0;
+ switch(vars->cable_phase) {
  /* Idle: the beam stays folded and its sound is stopped. */
  case 0:
-  qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
+  qcopy(vars->cable_start,start_point);qcopy(vars->cable_end,end_point);qcopy(vars->cable_target,end_point);qcopy(vars->cable_origin,start_point);
   if(vars->voice_slot!=-1) {
    VoicePoolRow *entry = VOICE_ROW(vars->voice_slot);
    if((u8 *)entry->voice.moby==moby && entry->voice.state)snd_stop_voice(vars->voice_slot);
@@ -134,11 +134,11 @@ void extermibot_beam_update(Moby *moby) {
   vars->voice_slot=-1;break;
  /* Charging. */
  case 1:
-  qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
+  qcopy(vars->cable_start,start_point);qcopy(vars->cable_end,end_point);qcopy(vars->cable_target,end_point);qcopy(vars->cable_origin,start_point);
   coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
-  if(vars->unk_804>=6) {
-   u8 *target=vars->unk_760;
-   u8 *amplitudes_b=(u8 *)vars+0x6a0,*amplitudes_a=(u8 *)vars+0x690,*angle_speeds_b=(u8 *)vars+0x680,*angle_speeds_a=(u8 *)vars+0x670;
+  if(vars->cable_frames>=6) {
+   u8 *target=vars->cable_goal;
+   u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
    int i;
    for(i=1;i>=0;i--) {
     vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
@@ -146,42 +146,42 @@ void extermibot_beam_update(Moby *moby) {
     vec_random_direction(amplitudes_a,2,5);vec_random_direction(amplitudes_b,2,5);
     angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
    }
-   vars->unk_804=0;vars->unk_806=2;
+   vars->cable_frames=0;vars->cable_phase=2;
    if(!snd_is_voice_playing_for_owner(moby,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,moby);
-   if((void *)vars->target_7BC)qcopy(target,((u8 *)(void *)vars->target_7BC)+0x10);else qcopy(target,vars->aim.position);
-  } else vars->unk_7E0=IntToFloat(vars->unk_804)/IntToFloat(5);
+   if((void *)vars->target_7BC)qcopy(target,vars->target_7BC->position);else qcopy(target,vars->aim.position);
+  } else vars->cable_progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
   break;
  /* Shooting out toward the target point until it hits something or runs out of time. */
  case 2:
-  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
+  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
   coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
-  if(vars->unk_804<6) {
-   progress=IntToFloat(vars->unk_804)/IntToFloat(5);
-   vars->unk_620[0]=start_point[0]+(vars->unk_760[0]-start_point[0])*progress;
-   vars->unk_620[1]=start_point[1]+(vars->unk_760[1]-start_point[1])*progress;
-   vars->unk_620[2]=start_point[2]+(vars->unk_760[2]-start_point[2])*progress;
-   qcopy(vars->unk_6C0,vars->unk_620);
-   FastVecSub(delta,vars->unk_620,vars->unk_610);vec_scale_to_length(delta,delta,1.0f/30.0f);
+  if(vars->cable_frames<6) {
+   progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
+   vars->cable_end[0]=start_point[0]+(vars->cable_goal[0]-start_point[0])*progress;
+   vars->cable_end[1]=start_point[1]+(vars->cable_goal[1]-start_point[1])*progress;
+   vars->cable_end[2]=start_point[2]+(vars->cable_goal[2]-start_point[2])*progress;
+   qcopy(vars->cable_origin,vars->cable_end);
+   FastVecSub(delta,vars->cable_end,vars->cable_start);vec_scale_to_length(delta,delta,1.0f/30.0f);
    make_hit_descriptor(&hit,moby,0x210001,delta,(float)vars->info.damage);
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
-   if(CollLine(vars->unk_610,vars->unk_620,0,moby,&hit)) {
-    part_spawn_large_spark_smoke(vars->unk_620,15);qcopy(vars->unk_760,vars->unk_620);vars->unk_804=0;
+   if(CollLine(vars->cable_start,vars->cable_end,0,moby,&hit)) {
+    part_spawn_large_spark_smoke(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
     if(g_hero_ground_hit.object) {
      float *point=g_hero_ground_hit.position;
      u8 *attached;
-     vars->unk_806=3;attached=g_hero_ground_hit.object;vars->attached=attached;
-     qcopy(vars->unk_620,point);qcopy(vars->unk_770,attached+0x10);
-    } else vars->unk_806=4;
+     vars->cable_phase=3;attached=g_hero_ground_hit.object;vars->attached=attached;
+     qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached+0x10);
+    } else vars->cable_phase=4;
    }
-  } else {vars->unk_806=4;part_spawn_large_spark_smoke(vars->unk_620,10);}
+  } else {vars->cable_phase=4;part_spawn_large_spark_smoke(vars->cable_end,10);}
   break;
  /* Stuck to what it hit, following it. */
  case 3:
-  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
-  if(vars->unk_804<51 && (stuck_moby=vars->attached) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
-   FastVecSub(delta,stuck_moby+0x10,vars->unk_770);FastVecAdd(vars->unk_620,vars->unk_620,delta);
-   qcopy(vars->unk_6C0,vars->unk_620);qcopy(vars->unk_770,((u8 *)vars->attached)+0x10);
-   if((g_frame_l18_counter&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->unk_620,1);
+  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
+  if(vars->cable_frames<51 && (stuck_moby=vars->attached) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
+   FastVecSub(delta,stuck_moby+0x10,vars->attached_position);FastVecAdd(vars->cable_end,vars->cable_end,delta);
+   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,((u8 *)vars->attached)+0x10);
+   if((g_frame_l18_counter&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->cable_end,1);
   } else {
    DamoselBeamState *state=(DamoselBeamState *)vars;
    state->attached=0;state->mode=4;state->timer=0;
@@ -189,18 +189,18 @@ void extermibot_beam_update(Moby *moby) {
   break;
  /* Pulling back. */
  case 4:
-  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
-  if(vars->unk_804<5) {
-   progress=IntToFloat(vars->unk_804)/IntToFloat(5);
-   vars->unk_620[0]=vars->unk_760[0]+(start_point[0]-vars->unk_760[0])*progress;
-   vars->unk_620[1]=vars->unk_760[1]+(start_point[1]-vars->unk_760[1])*progress;
-   vars->unk_620[2]=vars->unk_760[2]+(start_point[2]-vars->unk_760[2])*progress;
-   vars->unk_6C0[0]=vars->unk_760[0]+(end_point[0]-vars->unk_760[0])*progress;
-   vars->unk_6C0[1]=vars->unk_760[1]+(end_point[1]-vars->unk_760[1])*progress;
-   vars->unk_6C0[2]=vars->unk_760[2]+(end_point[2]-vars->unk_760[2])*progress;
+  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
+  if(vars->cable_frames<5) {
+   progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
+   vars->cable_end[0]=vars->cable_goal[0]+(start_point[0]-vars->cable_goal[0])*progress;
+   vars->cable_end[1]=vars->cable_goal[1]+(start_point[1]-vars->cable_goal[1])*progress;
+   vars->cable_end[2]=vars->cable_goal[2]+(start_point[2]-vars->cable_goal[2])*progress;
+   vars->cable_origin[0]=vars->cable_goal[0]+(end_point[0]-vars->cable_goal[0])*progress;
+   vars->cable_origin[1]=vars->cable_goal[1]+(end_point[1]-vars->cable_goal[1])*progress;
+   vars->cable_origin[2]=vars->cable_goal[2]+(end_point[2]-vars->cable_goal[2])*progress;
   } else {
-   vars->unk_804=0;vars->unk_806=0;
-   { u8 *amplitudes_b=(u8 *)vars+0x6a0,*amplitudes_a=(u8 *)vars+0x690,*angle_speeds_b=(u8 *)vars+0x680,*angle_speeds_a=(u8 *)vars+0x670;
+   vars->cable_frames=0;vars->cable_phase=0;
+   { u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
    int i;
    for(i=1;i>=0;i--) {
     vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
@@ -462,12 +462,12 @@ void spinning_target_update(Moby *obj) {
         }
         hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               state->unk_64 * 0.000290888245f);
+                                               state->spin_speed * 0.000290888245f);
         hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));
         if (hit_damage > 0.0f) {
-            state->unk_57 = 0xFF;
-            state->unk_58 = 0x40;
-            state->unk_59 = 0;
+            state->fade.color[0] = 0xFF;
+            state->fade.color[1] = 0x40;
+            state->fade.color[2] = 0;
             gfx_start_color_fade(obj, hit_flash);
             state->info.health = state->info.health - hit_damage;
         }
@@ -557,28 +557,28 @@ void destructible_object_update(Moby *object)
             state->voice_index = -1;
         }
         hit = moby_get_hit(object, 0x10000, 0);
-        if (!hit) goto intact;
-        owner = *(char **)(hit + 0x20);
-        excluded = 0;
-        if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
-        if (excluded) break;
-        zero = 0.0f;
-        damage = moby_update_aim_target_strength(object, hit);
-        object->hit_slot = MOBY_NO_HIT;
-        state->info.health -= damage;
-        if (state->info.health <= zero) {
-            SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
-                         4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
-            PlayMobySound(0, 0, object);
-            FastVecSub(direction, object->position, g_hero.motion.pos);
-            vec_transform_and_set_height(object, direction, direction, 0, zero);
-            vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
-            part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            SetDeathBits(object, 0, 3);
-            DeleteMoby(object);
+        if (hit) {
+            owner = *(char **)(hit + 0x20);
+            excluded = 0;
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
+            if (excluded) break;
+            zero = 0.0f;
+            damage = moby_update_aim_target_strength(object, hit);
+            object->hit_slot = MOBY_NO_HIT;
+            state->info.health -= damage;
+            if (state->info.health <= zero) {
+                SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
+                             4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+                PlayMobySound(0, 0, object);
+                FastVecSub(direction, object->position, g_hero.motion.pos);
+                vec_transform_and_set_height(object, direction, direction, 0, zero);
+                vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
+                part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+                SetDeathBits(object, 0, 3);
+                DeleteMoby(object);
+            }
+            break;
         }
-        break;
-intact:
         cam_mode_noop(object);
         break;
     }

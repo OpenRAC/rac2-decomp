@@ -89,7 +89,7 @@ void glider_update_pal(Moby *self) {
         self->in_view = 1;
         box_entry = g_collision_box_table[0];
         self->flags &= ~MOBY_HIDDEN;
-        box_entry += state->unk_08 * 0x80;
+        box_entry += state->cuboid * 0x80;
         hero_reset_position_and_direction_pal(box_entry + 0x30, box_entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
         value_set_entry_by_index_pal(0x122B, -1);

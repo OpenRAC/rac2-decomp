@@ -59,15 +59,15 @@ void mission_target_ship_update_pal(Moby *moby) {
     }
     moby_check_player_in_view_and_range(moby, 0, 176.0f);
     if (*(s32 *)(motion + 0x110) == 1) {
-        if (vars->unk_260 != -1) {
+        if (vars->linked_moby != -1) {
             *(s32 *)(motion + 0x11C) = *(s32 *)(motion + 0x110);
-            *(u8 **)(motion + 0x120) = g_moby_pool_base + (vars->unk_260 << 8);
+            *(u8 **)(motion + 0x120) = g_moby_pool_base + (vars->linked_moby << 8);
         }
         if (*(s32 *)(motion + 0x104) != 0)
             hrugis_start_timed_effect_pal(moby);
         if (moby_can_take_next_step(moby) != 0)
             follower_start_wander_pal(moby);
-        fast_dec_word_timer(&vars->unk_268);
+        fast_dec_word_timer(&vars->sound);
         part_spawn_small_tail_trail_pal(moby);
     }
     sound = g_effect_l10_record_table + vars->effect_id * 0x70;

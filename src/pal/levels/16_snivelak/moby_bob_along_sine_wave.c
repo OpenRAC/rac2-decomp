@@ -71,7 +71,7 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
     if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
         bob_height = 25.0f;
     bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(&self->position[2], &state->unk_268, state->initial_height + bob_height,
+    math_step_value_toward_target(&self->position[2], &state->rise_speed, state->initial_height + bob_height,
                   0.012f, 0.004f, 0.20000002f);
     snivelak_emit_fire_burst_pal(self);
 }

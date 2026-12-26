@@ -88,7 +88,7 @@ void hero_l00_update_frame_2_us2(void) {
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
-    hero_find_ledge_grab(&p->motion, p->motion.rot, p->unk_550);
+    hero_find_ledge_grab(&p->motion, p->motion.rot, p->ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_update_move_decider_us2();

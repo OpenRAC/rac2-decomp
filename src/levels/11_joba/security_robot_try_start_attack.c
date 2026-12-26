@@ -35,7 +35,7 @@ int security_robot_try_start_attack(Moby *object)
         *(VecQuad *)targetPos = *(VecQuad *)&g_hero.motion;
     if (state->active != 0) {
         FastVecSub(offset, targetPos, object->position);
-        angleToTarget = vec_get_heading_angle(object, offset, state->unk_2F0);
+        angleToTarget = vec_get_heading_angle(object, offset, state->last_target);
     } else {
         angleToTarget = FastDiffRots(fast_arc_tan(targetPos[0] - object->position[0], targetPos[1] - object->position[1]),
                             object->rot[2]);

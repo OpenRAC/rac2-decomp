@@ -138,12 +138,12 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
 {
     float offset[4];
     float position[4];
-    float speed = vars->speed_138 + vars->unk_13C;
+    float speed = vars->speed_138 + vars->effect_speed;
     float steer_term, speed_factor, steer_blend, target_roll, rate_scale;
     if (speed < 0.083333336f) speed = 0.083333336f;
-    steer_term = vars->unk_130 * 13.750985f;
+    steer_term = vars->turn_speed * 13.750985f;
     speed_factor = speed * 2.7088037f;
-    steer_blend = vars->unk_130 * 28.647884f;
+    steer_blend = vars->turn_speed * 28.647884f;
     steer_term = steer_term * math_fabs(steer_term);
     steer_blend = 1.0f - (1.0f - steer_blend) * (1.0f - steer_blend);
     if (speed_factor > 1.0f) speed_factor = 1.0f;
@@ -158,34 +158,34 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
         if (target_roll < -1.0f) target_roll = -1.0f;
         target_roll *= -0.52359885f;
     }
-    math_approach_with_velocity(moby->rot, (unsigned char *)vars + 0x128, target_roll, rate_scale * 0.035f, 0.45f, rate_scale * 0.027634384f, 0);
+    math_approach_with_velocity(moby->rot, &vars->roll_velocity, target_roll, rate_scale * 0.035f, 0.45f, rate_scale * 0.027634384f, 0);
     if ((unsigned char *)vars->child) {
         Moby *child = (unsigned char *)vars->child;
         if ((child->anim_flags & 2) && child->seq) anim_start_blended(child, 0, 0, 3);
-        *(short *)((unsigned char *)vars->child + 0x32) = 30;
+        vars->child->draw_dist = 30;
         ((unsigned char *)vars->child)[0x31] = 1;
-        *(VecQuad *)((unsigned char *)vars->child + 0x10) = *(VecQuad *)moby->position;
-        *(VecQuad *)((unsigned char *)vars->child + 0xf0) = *(VecQuad *)moby->rot;
+        *(VecQuad *)vars->child->position = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->child->rot = *(VecQuad *)moby->rot;
         ((unsigned char *)vars->child)[0x30] = 0;
         func_002A05A8((void *)vars->child);
         func_002A0F48((void *)vars->child);
-        *(unsigned short *)((unsigned char *)vars->child + 0x34) |= 6;
+        vars->child->flags |= 6;
     } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
         if (vec_apply_scaled_value(moby, 20.0f) != -1) {
             gfx_add_draw_callback_third(bike_animate_boost_flame_streak, moby);
-            part_spawn_object_following_effect(vars->unk_200, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
-            part_spawn_object_following_effect(vars->unk_210, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
-            part_spawn_object_following_effect(vars->unk_220, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->left_trail, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->right_trail, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->middle_trail, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
         }
     }
-    if (vars->unk_244) {
-        FastVecSub(offset, (unsigned char *)vars->target + 0x10, moby->position);
+    if (vars->near_hero) {
+        FastVecSub(offset, vars->target->position, moby->position);
         if (func_L00_002EE290(offset) < 100.0f) {
             *(VecQuad *)(offset) = *(VecQuad *)moby->position;
             offset[2] -= 0.25f;
             *(VecQuad *)(position) = *(VecQuad *)moby->position;
-            EmitTrailEffects(moby, position, vars->unk_0D0, vars->speed_138 + vars->unk_13C);
+            EmitTrailEffects(moby, position, vars->velocity, vars->speed_138 + vars->effect_speed);
         }
     }
 }
@@ -233,20 +233,20 @@ void debris_l04_piece_update(Moby *moby)
     DebrisPiece2Vars *vars = moby->pvars;
     float speed, dot;
     float radius;
-    vars->unk_32 += 1;
+    vars->bounces += 1;
     switch (moby->state) {
     case 1:
         if (FastDecTimer(&vars->timer)) {
-            moby->state = (vars->unk_34 & 1) ? 3 : 2;
+            moby->state = (vars->flags & 1) ? 3 : 2;
             vars->timer = FloatToInt(10.0f);
             return;
         }
-        if (vars->unk_34 & 4) gfx_add_draw_callback_third(racer_draw_trail, moby);
+        if (vars->flags & 4) gfx_add_draw_callback_third(racer_draw_trail, moby);
         break;
     case 2:
-        matrix_mul_vec3(oldpoint, vars->unk_20, moby->rot_rows);
+        matrix_mul_vec3(oldpoint, vars->probe_offset, moby->rot_rows);
         FastVecAdd(oldpoint, oldpoint, moby->position);
-        if (vars->unk_34 & 2) part_l00_spawn_explosion_burst(moby, oldpoint, 0.3f, 10.0f, -1);
+        if (vars->flags & 2) part_l00_spawn_explosion_burst(moby, oldpoint, 0.3f, 10.0f, -1);
         else SpawnExplosion(moby->position, 0.5f, 0.0f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0);
         goto destroy;
     case 3:
@@ -260,15 +260,15 @@ void debris_l04_piece_update(Moby *moby)
         break;
     }
     euler_rotation_basis(rot, vars->angles);
-    matrix_mul_vec3(oldpoint, vars->unk_20, moby->rot_rows);
+    matrix_mul_vec3(oldpoint, vars->probe_offset, moby->rot_rows);
     multiply_matrix3x3(moby->rot_rows, rot, moby->rot_rows);
-    matrix_mul_vec3(point, vars->unk_20, moby->rot_rows);
+    matrix_mul_vec3(point, vars->probe_offset, moby->rot_rows);
     FastVecSub(delta, point, oldpoint);
     FastVecSub(moby->position, moby->position, delta);
     FastVecAdd(moby->position, moby->position, vars);
-    vars->unk_08 -= vars->unk_38;
-    radius = vars->unk_20[3];
-    matrix_mul_vec3(probe, vars->unk_20, moby->rot_rows);
+    vars->velocity_z -= vars->gravity;
+    radius = vars->probe_offset[3];
+    matrix_mul_vec3(probe, vars->probe_offset, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
         vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
@@ -284,7 +284,7 @@ void debris_l04_piece_update(Moby *moby)
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);
             mat_get_euler_angles(matrix, vars->angles);
-            if ((short)vars->unk_32 >= 16) vars->timer = 0;
+            if ((short)vars->bounces >= 16) vars->timer = 0;
         }
     }
 }
@@ -358,10 +358,10 @@ void racer_reset_state(Moby *moby, int keep)
     unsigned char *linked_racer;
     qzero((unsigned char *)vars + 0x2b0);
     vars->unk_2B8 = 1.0f;
-    qzero((unsigned char *)vars + 0x290);
-    qzero((unsigned char *)vars + 0x2a0);
+    qzero(vars->vec_290);
+    qzero(vars->vec_2A0);
     qzero((unsigned char *)vars + 0x2c0);
-    qzero((unsigned char *)vars + 0x6c0);
+    qzero(vars->vec_6C0);
     *(VecQuad *)moby->position = *(VecQuad *)&g_hero.motion;
     vars->unk_76C = 0;
     vars->unk_718 = 0;
@@ -370,7 +370,7 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_34C = 0;
     vars->unk_354 = 0;
     vars->unk_358 = 0;
-    vars->unk_278 = 0;
+    vars->start_delay = 0;
     vars->unk_27C = 0;
     vars->unk_300 = 0;
     vars->unk_304 = 0;
@@ -379,24 +379,24 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_280 = 0;
     vars->unk_288 = 0;
     vars->unk_750 = 0;
-    vars->unk_738 = 0;
-    vars->unk_724 = 0;
+    vars->drift_frames = 0;
+    vars->has_crashed = 0;
     vars->unk_28C = 90.0f;
     racer_release_sound_handles((int)moby, vars);
-    linked_racer = (unsigned char *)g_moby_l04_pool + (vars->unk_1DC << 8);
+    linked_racer = (unsigned char *)g_moby_l04_pool + (vars->linked_moby << 8);
     vars->unk_3A8 = 10;
     vars->unk_328 = -1;
     vars->sound = -1;
     vars->unk_334 = -1;
     vars->unk_3BC = -1;
-    vars->unk_714 = -1;
+    vars->crash_effect = -1;
     vars->unk_324 = 0;
     vars->unk_32C = 0;
     vars->unk_33C = 0;
     vars->unk_338 = 0;
     *(s32 *)&vars->angle = 0;
     vars->unk_390 = 0;
-    *(s32 *)&vars->unk_4C4 = 0;
+    *(s32 *)&vars->bomb = 0;
     vars->unk_3B0 = 0;
     vars->unk_3AC = 0;
     vars->unk_3B4 = 0;
@@ -409,14 +409,14 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_34A = -1;
     vars->unk_36C = 0;
     /* This cleared vector has no scalar consumers in the surrounding resets. */
-    qzero_nc((unsigned char *)vars + 0x2f0);
+    qzero_nc(vars->vec_2F0);
     vars->unk_64C = 0;
     vars->unk_70C = 0;
     if (!keep) {
         vars->unk_3A4 = 0;
         vars->anim_id = -1;
         vars->unk_3B8 = 0;
-        *(s32 *)&vars->unk_310 = 0;
+        *(s32 *)&vars->race_distance = 0;
         vars->anim_frame = 0;
     }
     for (other_moby = g_racer_moby_list; other_moby; other_moby = *(unsigned char **)(other_moby + 0x28)) {
@@ -443,12 +443,12 @@ extern void func_40E248(char *a0, char *a1);
 void racer_release_link_state(char *moby, char *vars)
 {
     char *moby_copy = moby;
-    char *vars_copy = vars;
+    HoverbikeRacerVars *vars_copy = vars;
 
     func_40E248(moby_copy, vars_copy);
     *(int *)(moby_copy + 0x48) = 0;
-    if (*(int *)(vars_copy + 0x1DC) != -1) {
-        *(int *)((*(int *)(vars_copy + 0x1DC) << 8) + (int)g_moby_l04_pool + 0x48) = 0;
+    if (vars_copy->linked_moby != -1) {
+        *(int *)((vars_copy->linked_moby << 8) + (int)g_moby_l04_pool + 0x48) = 0;
     }
 }
 
@@ -537,7 +537,7 @@ void racer_draw_glow_effects(Moby *moby)
         DrawPulsingGlowSphere(moby, -1);
     } else if (vars->unk_768 != 0) {
         DrawPulsingGlowSphere(moby, vars->alpha);
-    } else if (moby->unk_BC != 6) {
+    } else if (moby->command != 6) {
         racer_emit_exhaust_particles(moby);
     }
 }
@@ -817,7 +817,7 @@ void racer_update_boost(Moby *moby)
                 else goto next;
                 boost_moby->flags |= MOBY_GLOWS;
                 boost_moby->glow_color = color;
-                if (!fast_dec_byte_timer(&boost_moby->unk_BC)) goto next;
+                if (!fast_dec_byte_timer(&boost_moby->command)) goto next;
                 FastVecSub(delta, boost_moby->position, g_hero.motion.pos);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
@@ -835,7 +835,7 @@ void racer_update_boost(Moby *moby)
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
                 vars->unk_650 = *data;
-                boost_moby->unk_BC = 60;
+                boost_moby->command = 60;
                 if (vars->unk_4C4) {
                     Moby *child = vars->unk_4C4;
                     unsigned char *childState = child->pvars;

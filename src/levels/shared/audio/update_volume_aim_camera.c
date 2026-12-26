@@ -43,7 +43,7 @@ void UpdateVolumeAimCamera(Camera *camera)
     char *params = *(char **)(g_camera_def_table + camera->def_index*32 + 0x1C);
     char *camera_position;
     FollowCameraState *state;
-    char *reset;
+    FollowCameraView *reset;
     FollowCameraOrbit *tail;
     FollowCameraTarget *follow;
     char *snap;
@@ -101,7 +101,7 @@ run:
         qcopy(camera_position, position);
         tail->distance = *(float *)(params + 0x38);
         tail->height = *(float *)(params + 0x3C);
-        *(float *)(reset + 0x28) = *(float *)(params + 0x44);
+        reset->yaw_offset = *(float *)(params + 0x44);
         follow->look_height = *(float *)(params + 0x40);
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir),  - tail->height);
         func_00282CC0_4(state->target.origin, (char *)(&g_hero.motion), gravity_offset);
@@ -115,16 +115,16 @@ run:
         qcopy(state, camera_position);
         qcopy(state->collision.eye, camera_position);
         *(int *)(snap + 0x30) = 0;
-        *(int *)(reset + 0x14) = 0;
-        *(float *)(reset + 4) = follow->look_height;
+        *(int *)((char *)reset + 0x14) = 0;
+        reset->look_height = follow->look_height;
         {
-            float zero = *(float *)(reset + 0x14);
+            float zero = reset->tilt;
             float distance = tail->height;
-            *(float *)(reset + 8) = distance;
-            *(short *)(reset + 2) = 0;
-            *(float *)(reset + 0x18) = zero;
-            *(float *)(reset + 0x10) = zero;
-            *(float *)(reset + 0xC) = zero;
+            reset->height = distance;
+            reset->pitch_down = 0;
+            reset->tilt_vel = zero;
+            reset->height_vel = zero;
+            reset->look_height_vel = zero;
         }
     }
     ++*(int *)(params + 0x20);

@@ -8,7 +8,7 @@
  * Its update: spark_pod_update.
  */
 typedef struct SparkPodVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ u8 pad_04[0xC];
 } SparkPodVars;
 

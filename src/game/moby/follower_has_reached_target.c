@@ -86,10 +86,10 @@ int follower_has_reached_target(int *owner)
         threshold = 8.0f;
 
     if (vars != 0) {
-        if (func_00282E48_4((char *)owner + 16, (char *)vars + 96) < threshold)
+        if (func_00282E48_4((char *)owner + 0x10, (char *)vars + 0x60) < threshold)
             result = follower_get_state(owner) != 8;
 
-        result = func_00282948_1((char *)vars + 304) != 0 ? 1 : result;
+        result = func_00282948_1((char *)vars + 0x130) != 0 ? 1 : result;
     }
 
     return result;

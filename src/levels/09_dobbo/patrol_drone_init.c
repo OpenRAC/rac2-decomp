@@ -25,26 +25,26 @@ void patrol_drone_init(Moby *moby) {
  vars->reaction.height=-0.25f; vars->reaction.bounce=0.4f;
 
  vars->reaction.small_top_time=7; vars->reaction.small_land_time=12; vars->reaction.big_top_time=3; vars->reaction.big_land_time=5;
- vars->reaction.death_top_time=10; vars->reaction.death_land_time=17; vars->reaction.no_motion=1; vars->unk_441=0;
- if (vars->unk_3D6==1) {
+ vars->reaction.death_top_time=10; vars->reaction.death_land_time=17; vars->reaction.no_motion=1; vars->is_diving=0;
+ if (vars->turn_kind==1) {
   moby->collision=0; moby->update_dist=255;
   moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
   moby_set_state(moby,5,-1);
   vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(6.0f);
-  vars->unk_424=track_count_entries(moby);
+  vars->entry_count=track_count_entries(moby);
  } else {
-  if (vars->unk_314==-1 || !*(int *)g_path_l09_table[vars->unk_314] || vars->unk_318==-1 || !*(int *)g_path_l09_table[vars->unk_318]) {DeleteMoby(moby);return;}
+  if (vars->start_path==-1 || !*(int *)g_path_l09_table[vars->start_path] || vars->path==-1 || !*(int *)g_path_l09_table[vars->path]) {DeleteMoby(moby);return;}
   vars->info.weight=3;
-  qcopy_nc(moby->position,g_path_l09_table[vars->unk_314]+0x10);
-  qcopy_nc(vars->point,g_path_l09_table[vars->unk_318]+0x10);
+  qcopy_nc(moby->position,g_path_l09_table[vars->start_path]+0x10);
+  qcopy_nc(vars->point,g_path_l09_table[vars->path]+0x10);
   path_measure_start_followers(moby);
-  vars->unk_328=1; vars->unk_43C=-1.0f;
-  vars->unk_380=vars->unk_3B4=vars->unk_3B8=
-  vars->unk_3BC=vars->unk_3A0=vars->unk_3A4=vars->unk_3A8=0.0f;
-  vars->unk_42C=0;
-  vars->unk_3CC=vars->unk_3C8=vars->unk_3C4=vars->unk_3C0=vars->unk_384=0.0f;
-  vars->unk_3D0=moby->rot[2]; vars->unk_3D4=0; *(s32 *)&vars->target=0;
-  vars->unk_3E8=vars->unk_3E4=vars->unk_3D8=0.0f;
+  vars->is_new=1; vars->start_distance=-1.0f;
+  vars->wobble=vars->wobble_y=vars->wobble_z=
+  vars->spring_speed=vars->velocity_x=vars->velocity_y=vars->velocity_z=0.0f;
+  vars->drone_flags=0;
+  vars->roll_speed=vars->roll_offset=vars->pitch_speed=vars->pitch_offset=vars->wobble_time=0.0f;
+  vars->yaw_goal=moby->rot[2]; vars->turn_delay=0; *(s32 *)&vars->target=0;
+  vars->spring_z=vars->spring_y=vars->yaw_speed=0.0f;
   moby_set_state(moby,1,-1);
   {VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
    if ((unsigned char *)sound_entry->voice.moby!=moby || !sound_entry->voice.state) vars->sound=PlayMobySound(g_patrol_drone_sound_primary,4,moby);

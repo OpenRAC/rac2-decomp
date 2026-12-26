@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 /* The target reticle needs -g for the nop pair before its div.s, and retail's macro-form
@@ -51,7 +52,7 @@ void DrawTargetReticle(void)
     float position[4];
     unsigned int colors[4];
     unsigned int uv[4];
-    char *obj;
+    Moby *obj;
     char *info;
     float *pos;
     float health;
@@ -72,34 +73,34 @@ void DrawTargetReticle(void)
     long x;
     long y;
 
-    if (!g_hero.lock_target && g_hero.unk_1484 == 0.0f) {
+    if (!g_hero.lock_target && g_hero.reticle_fade == 0.0f) {
         return;
     }
-    if (g_hero.lock_target != g_hero.unk_1480) {
-        ApproachValue(&g_hero.unk_1484, 0.0f, g_target_fade_speed * (1.0f / 60.0f));
-        if (g_hero.unk_1484 <= 0.0f) {
-            g_hero.unk_1480 = g_hero.lock_target;
+    if (g_hero.lock_target != g_hero.reticle_target) {
+        ApproachValue(&g_hero.reticle_fade, 0.0f, g_target_fade_speed * (1.0f / 60.0f));
+        if (g_hero.reticle_fade <= 0.0f) {
+            g_hero.reticle_target = g_hero.lock_target;
         }
-    } else if (g_hero.lock_target && g_hero.unk_1484 < 1.0f) {
-        ApproachValue(&g_hero.unk_1484, 1.0f, g_target_fade_speed * (1.0f / 60.0f));
-        g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0002908882452175021f);
+    } else if (g_hero.lock_target && g_hero.reticle_fade < 1.0f) {
+        ApproachValue(&g_hero.reticle_fade, 1.0f, g_target_fade_speed * (1.0f / 60.0f));
+        g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0002908882452175021f);
     }
-    g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0002908882452175021f);
-    obj = g_hero.unk_1480;
-    if (!obj || g_hero.unk_1484 == 0.0f) {
+    g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0002908882452175021f);
+    obj = g_hero.reticle_target;
+    if (!obj || g_hero.reticle_fade == 0.0f) {
         return;
     }
     health = 0.0f;
     maxHealth = health;
     info = moby_get_private_value_0(obj);
     if (info) {
-        vec_scale_to_length(position, obj + 0xE0, *(float *)(info + 0x10));
-        FastVecAdd(position, position, obj + 0x10);
+        vec_scale_to_length(position, obj->rot_rows[2], *(float *)(info + 0x10));
+        FastVecAdd(position, position, obj->position);
         maxHealth = *(short *)(info + 4);
         health = *(float *)info;
         pos = position;
     } else {
-        qcopy(position, obj + 0x10);
+        qcopy(position, obj->position);
         pos = position;
     }
     gfx_project_world_point_to_screen(screen, pos);
@@ -109,7 +110,7 @@ void DrawTargetReticle(void)
     if (radius > 2.0f) {
         radius = 2.0f;
     }
-    scale = fast_arc_tan(fast_vec_dist(g_camera_eye_state, obj + 0x10), radius) * g_target_scale_factor;
+    scale = fast_arc_tan(fast_vec_dist(g_camera_eye_state, obj->position), radius) * g_target_scale_factor;
     if (scale > g_target_scale_max) {
         scale = g_target_scale_max;
     } else if (scale < g_target_scale_min) {
@@ -118,10 +119,10 @@ void DrawTargetReticle(void)
     for (i = 0; i < 3; i++) {
         switch (i) {
         case 0:
-            angle = g_hero.unk_1488;
+            angle = g_hero.reticle_spin;
             break;
         case 1:
-            angle = -g_hero.unk_1488;
+            angle = -g_hero.reticle_spin;
             break;
         case 2:
         default:
@@ -129,8 +130,8 @@ void DrawTargetReticle(void)
             break;
         }
         texture = GetEffectTextureDescriptor(i + 0x33);
-        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero.unk_1484);
-        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.unk_1484) + 1.0f) * scale;
+        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero.reticle_fade);
+        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.reticle_fade) + 1.0f) * scale;
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, angle, 64, 64, texture, 0xFFFFF3, color,
                       0, 0, 0.0f, 0.0f);
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, 1.57079637f), 64, 64,
@@ -146,7 +147,7 @@ void DrawTargetReticle(void)
         uv[2] = g_target_uv_table[2];
         uv[3] = g_target_uv_table[3];
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.unk_1484);
+            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.reticle_fade);
         x = FloatToInt(screen[0]);
         y = FloatToInt(screen[1]);
         bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, maxHealth);
@@ -155,7 +156,7 @@ void DrawTargetReticle(void)
         height = FloatToInt(scale * (float)g_target_height);
         DrawTexturedArc(x, y, width, height, colors, uv, g_target_arc_param, 16, bar, edge);
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.unk_1484);
+            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.reticle_fade);
         edge = bar - (bar + bar) * (health / maxHealth);
         width2 = FloatToInt(scale * (float)g_target_width);
         height2 = FloatToInt(scale * (float)g_target_height);

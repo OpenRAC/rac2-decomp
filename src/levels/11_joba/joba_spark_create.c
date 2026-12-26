@@ -27,19 +27,19 @@ u8 *joba_spark_create(u8 *position, int owner, u8 *direction, float speed) {
         frameTime = g_spark_frame_time_scale * 0.016666668f;
         vars = moby->pvars;
         vars->speed = speed;
-        vec_scale_to_length(vars->unk_40, direction, frameTime);
+        vec_scale_to_length(vars->direction, direction, frameTime);
         *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)moby->rot_rows = *(VecQuad *)vars->unk_40;
+        *(VecQuad *)moby->rot_rows = *(VecQuad *)vars->direction;
         FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         frameTime = g_spark_frame_time_scale * 0.016666668f;
         frameCount = FloatToInt(g_spark_duration / frameTime);
         vars->timer = frameCount;
-        vars->unk_5C = 1.0f / IntToFloat(frameCount);
+        vars->step = 1.0f / IntToFloat(frameCount);
         *(int *)&vars->owner = owner;
         moby->state = 0;
-        vars->unk_60 = g_spark_create_speed;
+        vars->progress = g_spark_create_speed;
         moby_rebuild_frame_from_transform(moby);
     }
     return moby;

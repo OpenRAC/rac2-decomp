@@ -19,8 +19,8 @@ void chainblade_steer_toward_pal(Moby *self, VecQuad *goal, float heading, float
     math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.036000002f, 0.036000002f, 1.8000001f);
     math_approach_target_with_direction_mode(&self->rot[2], &state->move.turn_velocity, heading, 0.005026549f, 0.005026549f,
                 0.26529008f, 0);
-    math_approach_target_with_direction_mode(&self->rot[1], (char *)state + 0x2F0, tilt, state->move.turn_accel,
+    math_approach_target_with_direction_mode(&self->rot[1], &state->pitch_velocity, tilt, state->move.turn_accel,
                 state->move.turn_braking, state->move.max_turn_speed, 0);
-    math_update_wrapped_angle_offset(self, &state->random_angle, &state->unk_304, 0.5f, 0.10471977f, -1.0f);
+    math_update_wrapped_angle_offset(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.10471977f, -1.0f);
 }
 

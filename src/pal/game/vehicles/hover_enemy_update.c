@@ -90,7 +90,7 @@ void hover_enemy_update_pal(Moby *obj)
             moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         mode0 = pv->aim.found;
         if (mode0 == 1 && pv->is_alert != 0) {
-            if (fast_dec_word_timer((u8 *)pv + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&pv->alert_delay) != 0) {
                 moby_set_state(obj, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
                 if (obj->next_seq != mode0)
                     anim_start_blended_pal(obj, 1, 0, 3);

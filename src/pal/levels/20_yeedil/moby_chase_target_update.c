@@ -37,18 +37,20 @@ void enemy_choose_next_state_pal(Moby *moby) {
     int last_state = state->previous_mode;
     int choice;
 
-    if (last_state == 2) goto other;
-    if (last_state >= 3) goto other;
-    if (last_state != 1) goto other;
-    choice = yeedil_boss_find_group_target(moby);
-    *(s32 *)&state->prey = choice;
-    if (choice == 0) {
-        moby_set_state(moby, 0xC, 4);
-    } else {
-        moby_set_state(moby, 4, 2);
+    if (last_state != 2) {
+        if (last_state < 3) {
+            if (last_state == 1) {
+                choice = yeedil_boss_find_group_target(moby);
+                *(s32 *)&state->prey = choice;
+                if (choice == 0) {
+                    moby_set_state(moby, 0xC, 4);
+                } else {
+                    moby_set_state(moby, 4, 2);
+                }
+                goto done;
+            }
+        }
     }
-    goto done;
-other:
     choice = math_random_int_below(2) + 2;
     state->choice = choice;
     state->timer_1810 = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;

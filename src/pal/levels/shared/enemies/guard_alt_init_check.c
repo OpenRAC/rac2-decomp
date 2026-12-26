@@ -38,10 +38,10 @@ int guard_alt_init_check_pal(Moby *moby) {
         if (vars->area_path!=-1) vars->reaction.area_path=vars->area_path;
         if (!vars->info.max_health) { vars->info.max_health=1; vars->info.health=1.0f; }
         vars->weapon=CreateMoby(0xea9);
-        if ((char *)vars->weapon && *(short *)((char *)vars->weapon + 0xaa)==0xea9) {
+        if ((char *)vars->weapon && vars->weapon->oclass==0xea9) {
             moby_init_child_from_parent((char *)vars->weapon,moby);
-            *(unsigned short *)((char *)vars->weapon + 0x32)=(unsigned short)moby->draw_dist;
-            *(unsigned short *)((char *)vars->weapon + 0x34)|=0x100;
+            vars->weapon->draw_dist=(unsigned short)moby->draw_dist;
+            vars->weapon->flags|=0x100;
         }
         vars->move.arrive_distance=0.5f;
         vars->move.clearance=0.2f; vars->move.radius=0.825f; vars->move.max_step_down=vars->move.max_step_up=0.4f;
@@ -67,17 +67,17 @@ int guard_alt_init_check_pal(Moby *moby) {
         if (vars->plays_rps) { moby_set_state(moby,9,0); if (moby->next_seq!=18) anim_start_blended_pal(moby,18,0,0); }
         if (vars->starts_absent) {
             moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
-            *(unsigned short *)((char *)vars->weapon + 0x34)|=0x41; *(unsigned short *)((char *)vars->weapon + 0x34)&=0xefff;
-            *(int *)((char *)vars->weapon + 0x98)=0; moby_set_state(moby,1,8);
+            vars->weapon->flags|=0x41; vars->weapon->flags&=0xefff;
+            vars->weapon->collision=0; moby_set_state(moby,1,8);
         }
         vars->info.unk_09=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }
     if (moby->in_view && fast_vec_dist(moby->position,g_camera_l13_position)<24.0f) { moby_update_ground_check(moby); moby->shadow_range=22; }
-    if ((char *)vars->weapon && *(short *)((char *)vars->weapon + 0xaa)==0xea9) {
-        moby_transform_joint_point(moby,0,mat); copy_matrix3x4((char *)vars->weapon+0xc0,mat); qcopy((char *)vars->weapon+0x10,mat+0x30);
+    if ((char *)vars->weapon && vars->weapon->oclass==0xea9) {
+        moby_transform_joint_point(moby,0,mat); copy_matrix3x4(vars->weapon->rot_rows,mat); qcopy(vars->weapon->position,mat+0x30);
     }
     if (vars->info.morph==2) {
-        if ((char *)vars->weapon && *(short *)((char *)vars->weapon + 0xaa)==0xea9) DeleteMoby((char *)vars->weapon);
+        if ((char *)vars->weapon && vars->weapon->oclass==0xea9) DeleteMoby((char *)vars->weapon);
         DeleteMoby(moby); return 1;
     }
     if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) guard_alt_alert_nearby((u8 *)moby);
@@ -86,7 +86,7 @@ int guard_alt_init_check_pal(Moby *moby) {
     vars->target_near=weapon_select_aim_target(moby,vars->near_area,vars->near_range,0.0f,0,0);
     vars->target_far=weapon_select_aim_target(moby,vars->far_area,vars->far_range,0.0f,0,0);
     if (moby->position[2]<89.0f || (vars->on_vehicle && moby->position[2]<98.0f)) {
-        if ((char *)vars->weapon && *(short *)((char *)vars->weapon + 0xaa)==0xea9) DeleteMoby((char *)vars->weapon);
+        if ((char *)vars->weapon && vars->weapon->oclass==0xea9) DeleteMoby((char *)vars->weapon);
         vars->info.health=0; SetDeathBits_pal(moby,0,3); return 1;
     }
     return 0;

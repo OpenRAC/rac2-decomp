@@ -127,14 +127,14 @@ void gfx_draw_splash_screen_frame(int arg)
 {
     char *state = g_loader_memory;
     int *data;
-    fast_decompress(arg, *(void **)(state + 20));
+    fast_decompress(arg, *(void **)(state + 0x14));
     FlushCache(0);
     gfx_reset_packet_buffer();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
     gfx_append_draw_list_buffer_tag(0);
-    data = *(int **)(state + 20);
+    data = *(int **)(state + 0x14);
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
     gfx_write_clear_color_packets();
     PutDrawBufferSmall();
@@ -1060,7 +1060,7 @@ int target_seeker_update(Moby *obj)
     effectHandle = -1;
     Fdb046c5d_FUN_00282F20(1.0f, scratch, scratch);
     Fdb046c5d_FUN_00282DD8(buf, scratch, vars);
-    Fdb046c5d_FUN_00274A88(obj, (char *)vars + 16, buf);
+    Fdb046c5d_FUN_00274A88(obj, (char *)vars + 0x10, buf);
     Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
     result = Fdb046c5d_FUN_00274BA8(vars, scratch, out, vars->unk_38, vars->unk_3C);
     if (result == 0) {
@@ -1072,7 +1072,7 @@ int target_seeker_update(Moby *obj)
             effectHandle = Fdb046c5d_FUN_002E5CF8(vars->unk_5E, 0, obj);
     }
     if (effectHandle != -1)
-        Fdb046c5d_FUN_002E5F00(effectHandle, (char *)vars + 32);
+        Fdb046c5d_FUN_002E5F00(effectHandle, (char *)vars + 0x20);
     return 0;
 }
 

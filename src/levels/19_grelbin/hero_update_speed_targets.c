@@ -43,20 +43,14 @@ void hero_l19_update_speed_targets(void) {
         }
     }
 
-    if (g_hero.wall_hit == 0)
-        goto slow;
-    if (g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE)
-        goto slow;
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE) goto slow;
     if (g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE)
         goto slow;
     if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         if (g_hero.capsule_bottom < 0.53f)
             goto slow;
     }
-    if (g_hero.state.control_mode == HERO_MODE_SWIM)
-        goto slow;
-    if (g_hero.in_water != 0)
-        goto slow;
+    if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
     distance = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
     if (distance > g_hero.capsule_radius * 0.5f)

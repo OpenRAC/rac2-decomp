@@ -33,7 +33,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
 
     impact.flags = 0x810000;
     impact.source = object;
-    if (state->unk_24)
+    if (state->is_large)
         impact.damage = g_impact_spark_scale_b;
     else
         impact.damage = g_impact_spark_scale_a;
@@ -44,7 +44,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
-    coll_process_hit(position, state->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
+    coll_process_hit(position, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, (char *)state->target, &impact);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;

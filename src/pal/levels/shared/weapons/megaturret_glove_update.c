@@ -33,8 +33,8 @@ void megaturret_glove_update_pal(Moby *owner)
     radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.3f, 0.0044f);
     allowed = 1;
-    (context->unk_24) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
-        context->unk_10, owner, 0, 0, 0.0044f);
+    (context->has_hit) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
+        context->aim_point, owner, 0, 0, 0.0044f);
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
@@ -46,30 +46,30 @@ void megaturret_glove_update_pal(Moby *owner)
     switch ((owner->state)) {
     case 0:
         (owner->state) = 1;
-        (context->unk_24) = 0;
+        (context->has_hit) = 0;
         /* Fall through. */
     case 1:
         if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
                 (owner->state) = 2;
-                (context->unk_20) = 17;
+                (context->trace_delay) = 17;
             } else {
                 PlayMobySound(2, 0, owner);
             }
         }
         break;
     case 2:
-        if (fast_dec_word_timer(&context->unk_20)) {
+        if (fast_dec_word_timer(&context->trace_delay)) {
             PlayMobySound(0, 0, owner);
             megaturret_spawn_shot_pal(owner, &origin, targetVector);
             cancel_hero_item_animation_pal();
             (owner->state) = 3;
-            (context->unk_20) = 8;
+            (context->trace_delay) = 8;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(&context->unk_20))
+        if (fast_dec_word_timer(&context->trace_delay))
             (owner->state) = 1;
         break;
     }

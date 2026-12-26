@@ -35,11 +35,11 @@ void targetable_marker_update(Moby *moby)
     int i;
     switch (moby->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
-        vars->unk_00=1.0f;
-        vars->unk_20=math_random_angle();
+        vars->has_started=1.0f;
+        vars->angle=math_random_angle();
         vars->unk_08=0.5f;
         vars->unk_04=0.0f;
-        vars->unk_00=1.0f;
+        vars->has_started=1.0f;
         for(i=3;i>=0;i--) ((float *)vars)[i+4]=1.0f;
         moby->update_dist=0xff;
         moby_set_state((unsigned char *)moby,1,-1);
@@ -69,11 +69,11 @@ active:
         }
     }
 common:
-    if (vars->unk_00!=0.0f) {
+    if (vars->has_started!=0.0f) {
         scale_vector(&work.position,moby,0.0009765625f);
-        vars->unk_20=FastAddRotations(vars->unk_20,g_marker_rotation_speed*0.0002908882452f);
-        vars->unk_0C+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
-        if (vars->unk_0C>1.0f) vars->unk_0C-=1.0f;
+        vars->angle=FastAddRotations(vars->angle,g_marker_rotation_speed*0.0002908882452f);
+        vars->height+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
+        if (vars->height>1.0f) vars->height-=1.0f;
         for(i=1;i<=2;i++) {
             value=((float *)vars)[i]+g_marker_value_speed*0.016666668f;
             ((float *)vars)[i]=value;

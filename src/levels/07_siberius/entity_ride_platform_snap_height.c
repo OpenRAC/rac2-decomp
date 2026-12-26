@@ -48,15 +48,15 @@ void entity_ride_platform_snap_height(Moby *moby)
                 vars->platform = g_collision_l07_result.object;
                 FastVecSub(local_offset, pos, ((char *)vars->platform) + 0x10);
                 vec_transform_by_object_or_given(vars->platform, local_offset, local_offset, 0);
-                vars->unk_318 = local_offset[2] - 1.0f;
-                moby_get_attachment_rotation_angles(moby, vars->platform, pos, moby->rot, vars->unk_2F0, vars->unk_300);
+                vars->floor_height = local_offset[2] - 1.0f;
+                moby_get_attachment_rotation_angles(moby, vars->platform, pos, moby->rot, vars->platform_position, vars->platform_rotation);
             }
             vars->move.flags |= 0x100;
         }
     } else {
-        *(VecQuad *)vars->unk_2E0 = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->home = *(VecQuad *)moby->position;
         if (moby->state == 7 || moby->state == 11)
-            coll_apply_push_to_object(moby, platform, vars->unk_2F0, vars->unk_300, moby->position, moby->rot);
+            coll_apply_push_to_object(moby, platform, vars->platform_position, vars->platform_rotation, moby->position, moby->rot);
         else
             moby_transform_point_and_rotation_by_parent(moby, platform, moby->position, moby->rot, moby->position, moby->rot);
         euler_rotation_basis(moby->rot_rows, moby->rot);
@@ -65,7 +65,7 @@ void entity_ride_platform_snap_height(Moby *moby)
         if (moby->behavior == 3) {
             FastVecSub(probe_start, moby->position, ((char *)vars->platform) + 0x10);
             vec_transform_by_object_or_given(vars->platform, probe_start, probe_start, 0);
-            probe_start[2] = vars->unk_318;
+            probe_start[2] = vars->floor_height;
             matrix_mul_vec3(probe_start, probe_start, ((char *)vars->platform) + 0xC0);
             vars->reaction.min_height = probe_start[2] + *(float *)(((char *)vars->platform) + 0x18);
             if (moby->position[2] < vars->reaction.min_height)

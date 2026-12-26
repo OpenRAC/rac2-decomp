@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -50,7 +51,7 @@ struct Fr {
 };
 
 /* Works out a sideways direction for the lightning arcs from two points on a small circle. */
-void vec_compute_arc_side_direction(s8 *moby, s8 *center, s8 *out_direction, f32 radius) {
+void vec_compute_arc_side_direction(Moby *moby, s8 *center, s8 *out_direction, f32 radius) {
     struct Fr frame;
     s32 remaining;
     f32 angle;
@@ -71,7 +72,7 @@ void vec_compute_arc_side_direction(s8 *moby, s8 *center, s8 *out_direction, f32
         entry->x4 = side_value;
         depth_value = ref_L00_003E9930_03(angle);
         entry->x8 = -depth_value * radius;
-        ref_L00_003E9930_04(entry, entry, moby + 0xC0);
+        ref_L00_003E9930_04(entry, entry, moby->rot_rows);
         ref_L00_003E9930_05(entry, entry, center);
         entry += 1;
         remaining -= 1;

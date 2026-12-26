@@ -61,13 +61,13 @@ void grab_target_update_highlight(Moby *self) {
     CountdownExplosiveVars *state = self->pvars;
     float offset[4];
 
-    if (state->unk_DC == 0) {
+    if (state->is_lit == 0) {
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
             FastVecSub(offset, (float *)g_camera_l02_position,
                           (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x30));
             matrix_mul_vec3(offset, offset, (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x40));
             if (offset[0] > 0.0f) {
-                state->unk_DC = 1;
+                state->is_lit = 1;
                 timer_start_countdown(1, 10.0f);
             }
         }
@@ -135,12 +135,12 @@ void armed_enemy_find_partner(Moby *self) {
     }
     if (state->unk_2F6 == 1) {
         state->unk_2FA =
-            weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         *(int *)&state->partner = (s32)state->aim.moby;
     } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
         state->unk_2F6 = 1;
         state->unk_2FA =
-            weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
+            weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         *(int *)&state->partner = (s32)state->aim.moby;
     } else if (state->unk_2F6 == 2 && state->partner != 0) {
         char *partnerState;

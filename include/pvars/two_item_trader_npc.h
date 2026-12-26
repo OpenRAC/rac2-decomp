@@ -11,7 +11,7 @@ typedef struct TwoItemTraderNpcVars {
     /* 0x00 */ u8 pad_00[0x70];
     /* 0x70 */ f32 unk_70;
     /* 0x74 */ u8 pad_74[0xC];
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 linked_moby;
     /* 0x84 */ u8 pad_84[0xC];
 } TwoItemTraderNpcVars;
 

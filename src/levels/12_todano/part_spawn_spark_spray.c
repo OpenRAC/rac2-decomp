@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
 /* The qualified Notak particle family preserves these five GPR/four FP banks. */
@@ -14,7 +15,7 @@ struct SparkPayloadPrefix {
 };
 
 /* Spawns a small spray of sparks below the object, going up or down. */
-void part_l12_spawn_spark_spray(unsigned char *object,int positive)
+void part_l12_spawn_spark_spray(Moby *object,int positive)
 {
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
@@ -27,7 +28,7 @@ void part_l12_spawn_spark_spray(unsigned char *object,int positive)
     rotation=math_random_int_below(16);
     if(math_random_int_below(2))
         rotation=-rotation;
-    qcopy(position,object+0x10);
+    qcopy(position,object->position);
     position[2]-=0.25f;
     first=SpawnSpinningSparkParticle(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080u,0);
     if(first) {

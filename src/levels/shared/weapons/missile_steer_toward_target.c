@@ -23,15 +23,15 @@ float missile_steer_toward_target(Moby *object,void *target,void *up)
     float distance,ratio,dot,length,angle,step,fraction=0.0f;
     FastVecSub(difference,target,object->position);
     distance=FastVecLength(difference);
-    if(distance==0.0f) goto done;
-    if(distance<1.5f) { mat_build_rotation_toward_vector(state,state,difference,0,0.5f); goto done; }
-    state->unk_12=(unsigned short)state->unk_12+1;
-    if(state->unk_12>30) state->unk_12=30;
-    ratio=IntToFloat(state->unk_12)/IntToFloat(30);
+    if(distance==0.0f) return fraction;
+    if(distance<1.5f) { mat_build_rotation_toward_vector(state,state,difference,0,0.5f); return fraction; }
+    state->frames=(unsigned short)state->frames+1;
+    if(state->frames>30) state->frames=30;
+    ratio=IntToFloat(state->frames)/IntToFloat(30);
     FastVecCross(axis,difference,state);
     dot=FastVecDot(state,difference);
     length=FastVecLength(state)*FastVecLength(difference);
-    if(length==0.0f) goto done;
+    if(length==0.0f) return fraction;
     angle=1.57079637f-FastArcSin(dot/length);
     if(math_fabs(angle)>2.879793644f) {
         FastVecCross(fallback,state,up); FastVecCross(axis,fallback,state);
@@ -42,6 +42,5 @@ float missile_steer_toward_target(Moby *object,void *target,void *up)
     if(fraction>1.0f) fraction=1.0f;
     FastVecScale(axis,axis,FastSin(step)); axis[3]=FastCos(step);
     vec_rotate_by_quaternion(state,state,axis);
-done:
     return fraction;
 }

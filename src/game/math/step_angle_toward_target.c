@@ -353,7 +353,7 @@ void math_build_axis_angle_quat(void *quaternion, int axis, float angle)
     float sine = func_00283198_7(half_angle);
 
     func_00282D30_18(quaternion, axis, sine);
-    *(float *)((char *)quaternion + 12) = func_00283180_8(half_angle);
+    *(float *)((char *)quaternion + 0xC) = func_00283180_8(half_angle);
 }
 
 
@@ -369,7 +369,7 @@ void mat_get_euler_angles(float *source, float *angles)
     *(VecQuad *)(work + 0) = *(VecQuad *)(source + 0);
     *(VecQuad *)(work + 4) = *(VecQuad *)(source + 4);
     *(VecQuad *)(work + 8) = *(VecQuad *)(source + 8);
-    *(VecQuad *)(work + 12) = *(VecQuad *)(source + 12);
+    *(VecQuad *)(work + 0xC) = *(VecQuad *)(source + 0xC);
     func_00282C88_3((char *)(work + 12));
     work[15] = 1.0f;
     angle_z = func_00283248_6(work[0], work[1]);
@@ -670,7 +670,7 @@ char *moby_get_private_value_2(Moby *moby) {
 /* Computes how far a point riding on a platform moby moves with it, using the movement record in
    the platform's private data, and writes the displacement to delta. Returns 0 and a zero
    displacement if there is no record. */
-int moby_transform_point_by_attachment(char *unused, char *platform, char *point, char *delta)
+int moby_transform_point_by_attachment(char *unused, Moby *platform, char *point, char *delta)
 {
     V4_F904cc63b delta_rotation[4];
     V4_F904cc63b moved[1];
@@ -686,19 +686,19 @@ int moby_transform_point_by_attachment(char *unused, char *platform, char *point
     }
     F904cc63b_FUN_00283410(delta_rotation, motion);
     F904cc63b_FUN_00282CC0(moved, (V4_F904cc63b *)point, motion + 16);
-    F904cc63b_FUN_00282CF0(moved, moved, platform + 16);
-    if (*(int *)(motion + 60) & 2)
+    F904cc63b_FUN_00282CF0(moved, moved, platform->position);
+    if (*(int *)(motion + 0x3C) & 2)
     {
         F904cc63b_FUN_00283410(previous_rotation, motion + 32);
         F904cc63b_FUN_00283698(previous_inverse, previous_rotation);
         F904cc63b_FUN_00283098(moved, moved, previous_inverse);
-        F904cc63b_FUN_00283098(moved, moved, (V4_F904cc63b *)(platform + 192));
+        F904cc63b_FUN_00283098(moved, moved, (V4_F904cc63b *)(platform->rot_rows));
     }
     else
     {
         F904cc63b_FUN_00283098(moved, moved, delta_rotation);
     }
-    F904cc63b_FUN_00282CC0(moved, moved, platform + 16);
+    F904cc63b_FUN_00282CC0(moved, moved, platform->position);
     F904cc63b_FUN_00282CF0((V4_F904cc63b *)delta, moved, point);
     return 1;
 }
@@ -706,7 +706,7 @@ int moby_transform_point_by_attachment(char *unused, char *platform, char *point
 
 /* Converts a world position and rotation angles into the local frame of a platform moby that has
    a movement record. Returns 0 without writing anything if it has none. */
-int moby_get_attachment_rotation_angles(char *unused, char *platform, char *world_position, char *world_angles, char *local_position, char *local_angles)
+int moby_get_attachment_rotation_angles(char *unused, Moby *platform, char *world_position, char *world_angles, char *local_position, char *local_angles)
 {
     char inverse[64];
     char offset[16];
@@ -716,13 +716,13 @@ int moby_get_attachment_rotation_angles(char *unused, char *platform, char *worl
     motion = F0e7bb6a8_FUN_002AD0B0(platform);
     if (motion == 0)
         return 0;
-    if (*(int *)(motion + 60) & 0x40) {
-        F0e7bb6a8_FUN_00283410(inverse, platform + 240);
+    if (*(int *)(motion + 0x3C) & 0x40) {
+        F0e7bb6a8_FUN_00283410(inverse, platform->rot);
         F0e7bb6a8_FUN_00283698(inverse, inverse);
     } else {
-        F0e7bb6a8_FUN_00283698(inverse, platform + 192);
+        F0e7bb6a8_FUN_00283698(inverse, platform->rot_rows);
     }
-    F0e7bb6a8_FUN_00282CF0(offset, world_position, platform + 16);
+    F0e7bb6a8_FUN_00282CF0(offset, world_position, platform->position);
     F0e7bb6a8_FUN_002830C0(local_position, offset, inverse);
     F0e7bb6a8_FUN_00283410(rotation, world_angles);
     F0e7bb6a8_FUN_00283788(rotation, inverse, rotation);
@@ -1045,24 +1045,24 @@ float moby_measure_target_reach(char *origin, char *target, int *out_of_range,
 
 
 /* Rotates the offset (x, y, z) by the object's matrix and adds the result to out. */
-void vec_add_transformed_point(float x, float y, float z, char *object, char *out)
+void vec_add_transformed_point(float x, float y, float z, Moby *object, char *out)
 {
     float offset[3];
     offset[0] = x;
     offset[1] = y;
     offset[2] = z;
-    F10bf3d29_FUN_00283098((char *)offset, (char *)offset, object + 0xC0);
+    F10bf3d29_FUN_00283098((char *)offset, (char *)offset, object->rot_rows);
     F904cc63b_FUN_00282CC0((V4_F904cc63b *)out, (V4_F904cc63b *)out, (char *)offset);
 }
 
 /* Transforms a vector by the given matrix, or, when there is none, by the inverse of the
    object's rotation so that it ends up in the object's local axes. */
-void vec_transform_by_object_or_given(char *object, char *out, char *vector, char *matrix)
+void vec_transform_by_object_or_given(Moby *object, char *out, char *vector, char *matrix)
 {
     char inverse[64];
 
     if (matrix == 0) {
-        F10bf3d29_FUN_00283698(inverse, object + 192);
+        F10bf3d29_FUN_00283698(inverse, object->rot_rows);
         F10bf3d29_FUN_00283098(out, vector, inverse);
     } else {
         F10bf3d29_FUN_00283098(out, vector, matrix);
@@ -1075,18 +1075,18 @@ extern void matrix_mul_vec3(char *, char *, char *);
 
 /* Takes a vector into local axes, resizes it to the given length and rotates it back by the
    object's matrix. */
-void vec_transform_and_scale(char *object, char *out, char *vector, char *matrix, float length)
+void vec_transform_and_scale(Moby *object, char *out, char *vector, char *matrix, float length)
 {
     vec_transform_by_object_or_given(object, out, vector, matrix);
     vec_set_length_xy(out, out, length);
-    matrix_mul_vec3(out, out, object + 0xC0);
+    matrix_mul_vec3(out, out, object->rot_rows);
 }
 
 /* Takes a vector into local axes, replaces its local z with the given value and rotates it back
    by the object's matrix. */
-void vec_transform_and_set_height(char *object, char *out, char *vector, char *matrix, float z)
+void vec_transform_and_set_height(Moby *object, char *out, char *vector, char *matrix, float z)
 {
     vec_transform_by_object_or_given(object, out, vector, matrix);
     *(float *)(out + 8) = z;
-    matrix_mul_vec3(out, out, object + 0xC0);
+    matrix_mul_vec3(out, out, object->rot_rows);
 }

@@ -43,20 +43,20 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
         state->unk_02 = 50;
         state->unk_08 = scale + scale;
         state->unk_0C = scale * 4.0f;
-        state->unk_20 = c20;
-        state->unk_24 = c24;
+        state->ring_count = c20;
+        state->ring_size = c24;
         state->unk_28 = c28;
         state->c2c = c2c;
         state->unk_30 = c30;
         state->unk_34 = c34;
         state->mode = mode;
         state->unk_38 = c38;
-        state->unk_14 = scale;
+        state->spread = scale;
         state->unk_18 = 0;
         qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            state->unk_04 = 8;
+            state->delay = 8;
             state->unk_10 = 0.125f;
             if (fast_vec_dist(pos, g_camera_l05_position) < 48.0f && shake) {
                 char *mgr = g_camera_l05_position - 0x140;
@@ -74,7 +74,7 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
                     state->unk_18 = 0;
             }
         } else {
-            state->unk_04 = 0;
+            state->delay = 0;
             state->unk_18 = 0;
         }
         part_spawn_large_explosion_pal(moby, up);

@@ -9,9 +9,9 @@ extern void cam_set_value_target(f32, f32, f32, f32, s32, s32);
 
 /* clears object byte then calls the measured four-float helper when the field is nonnegative */
 /* Ends a camera override: clears its active flag and eases the camera blend back to normal. */
-void cam_end_override(u8 *object) {
- object[0x1d]=0;
- if (*(f32 *)(object+0x10)>=0.0f)
+void cam_end_override(Moby *object) {
+ (*(u8 *)((char *)object + 0x1d))=0;
+ if (object->position[0]>=0.0f)
   cam_set_value_target(1.1243411302566528f,0.005f,0.2f,0.0f,0,3);
 }
 

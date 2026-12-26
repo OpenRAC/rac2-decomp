@@ -21,16 +21,16 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
     int count;
     unsigned char *first, *particle;
     gfx_update_color_fade_pal(obj, (char *)data + 0x50);
-    if (obj->unk_BC) {
-        obj->unk_BC = 0;
+    if (obj->command) {
+        obj->command = 0;
         if (data->timer < 250)
             data->timer = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
     }
-    if (fast_dec_word_timer(&data->unk_24C) && data->unk_204 != 2)
+    if (fast_dec_word_timer(&data->attack_delay) && data->aim_kind != 2)
         fast_dec_word_timer(&data->timer);
-    fast_dec_word_timer((char *)data + 0x240);
+    fast_dec_word_timer(&data->timer_240);
     if (obj->state_time < 65534) ++obj->state_time;
-    if (fast_dec_word_timer((char *)data + 0x250)) data->unk_290 = data->unk_298;
+    if (fast_dec_word_timer(&data->slow_timer)) data->speed = data->normal_speed;
     velocity[0] = 0;
     velocity[2] = -0.05f;
     velocity[3] = 1;

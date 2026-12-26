@@ -131,12 +131,12 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         FastVecAdd(temp,temp,g_slot_pane_matrices[index][3]);
         effect=part_spawn_short_lived_pal(temp,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+10)=3;
-            *(f32 *)(effect+12)=120000.0f;
+            *(s16 *)(effect+0xA)=3;
+            *(f32 *)(effect+0xC)=120000.0f;
             data=effect+32;
-            *(f32 *)(data+16)=1.0f/IntToFloat(3);
-            *(s32 *)(data+24)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+22)=1;
+            *(f32 *)(data+0x10)=1.0f/IntToFloat(3);
+            *(s32 *)(data+0x18)=0x7F7F7F;
+            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=1;
         }
     }
     math_random_float_range(0.01f,0.05f);
@@ -145,12 +145,12 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     if(!math_random_int_below(3)){
         effect=part_spawn_short_lived_pal(end,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+10)=3;
-            *(f32 *)(effect+12)=120000.0f;
+            *(s16 *)(effect+0xA)=3;
+            *(f32 *)(effect+0xC)=120000.0f;
             data=effect+32;
-            *(f32 *)(data+16)=1.0f/IntToFloat(3);
-            *(s32 *)(data+24)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+22)=2;
+            *(f32 *)(data+0x10)=1.0f/IntToFloat(3);
+            *(s32 *)(data+0x18)=0x7F7F7F;
+            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=2;
         }
     }
     if(g_beam_light_masks[index]){
@@ -161,8 +161,8 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
             light=g_beam_start_light_ids[index];
             if(light>=0){
                 start_light=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(start_light+16)=*(VecQuad *)(temp);
-                *(f32 *)(start_light+28)=g_beam_light_radius;
+                *(VecQuad *)(start_light+0x10)=*(VecQuad *)(temp);
+                *(f32 *)(start_light+0x1C)=g_beam_light_radius;
             }
         }
         if(g_beam_light_masks[index]&2){
@@ -171,8 +171,8 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
             light=g_beam_end_light_ids[index];
             if(light>=0){
                 end_light=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(end_light+16)=*(VecQuad *)(end);
-                *(f32 *)(end_light+28)=g_beam_light_radius;
+                *(VecQuad *)(end_light+0x10)=*(VecQuad *)(end);
+                *(f32 *)(end_light+0x1C)=g_beam_light_radius;
             }
         }
     }

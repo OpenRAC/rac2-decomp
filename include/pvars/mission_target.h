@@ -12,9 +12,9 @@ typedef struct MissionTargetVars {
     /* 0x020 */ u8 pad_020[0x160];
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
-    /* 0x260 */ s32 unk_260;
+    /* 0x260 */ s32 linked_moby;
     /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
+    /* 0x268 */ s32 sound;
     /* 0x26C */ s32 effect_id;
 } MissionTargetVars;
 

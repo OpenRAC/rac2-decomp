@@ -32,9 +32,9 @@ void hero_reset_for_restart(void)
     if (hero->vehicle_mode == HERO_AS_CLANK) {
         hero->health.vehicle_mode_hp = hero->health.hp;
         hero->health.hp = hero->health.saved_hp;
-        if (*(s32 *)((char *)(u8 *)hero + 0x1860) != 0) {
-            DeleteMoby(*(s32 *)((char *)(u8 *)hero + 0x1860));
-            *(s32 *)((char *)(u8 *)hero + 0x1860) = 0;
+        if (((s32)hero->clank_pack_moby) != 0) {
+            DeleteMoby(((s32)hero->clank_pack_moby));
+            hero->clank_pack_moby = 0;
         }
         if ((s32)hero->antenna_moby != 0) {
             DeleteMoby((s32)hero->antenna_moby);
@@ -43,9 +43,9 @@ void hero_reset_for_restart(void)
     }
     hero2 = &g_hero;
     if (hero2->vehicle_mode == HERO_AS_GIANT_CLANK) {
-        if (*(short *)((char *)(u8 *)hero2 + 0x1878) != -1) {
-            set_animation_parameter(*(short *)((char *)(u8 *)hero2 + 0x1878), 0);
-            *(short *)((char *)(u8 *)hero2 + 0x1878) = -1;
+        if (hero2->vehicle_hud_element != -1) {
+            set_animation_parameter(hero2->vehicle_hud_element, 0);
+            hero2->vehicle_hud_element = -1;
         }
     }
     attachment_reset_all();

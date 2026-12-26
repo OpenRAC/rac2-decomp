@@ -30,10 +30,10 @@ void flyer_tick_timers_pal(Moby *object)
 {
     PathWalkerVars *data = object->pvars;
     gfx_update_color_fade_pal(object, (char *)data + 0x50);
-    FastDecTimer(&data->unk_270);
-    if (FastDecTimer(&data->unk_272)) {
-        math_update_wrapped_angle_offset(object, 0.1f, 0.10471977f, (char *)data + 0x27C, -1.0f, (char *)data + 0x280);
-        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.031415932f, object, (char *)data + 0x284, 0.031415932f, (char *)data + 0x288);
+    FastDecTimer(&data->call_delay);
+    if (FastDecTimer(&data->idle_frames)) {
+        math_update_wrapped_angle_offset(object, 0.1f, 0.10471977f, &data->bob_phase, -1.0f, &data->bob_offset);
+        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.031415932f, object, &data->roll_phase, 0.031415932f, &data->pitch_phase);
     }
     if (object->state_time <= 65534)
         (object->state_time)++;

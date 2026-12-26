@@ -25,14 +25,14 @@ void falling_breakable_update_pal(Moby *self) {
     oldpos.q = *(VecQuad *)self->position;
     switch (self->state) {
     case 0:
-        if (data->unk_90 != -1) {
+        if (data->respawn_group != -1) {
             ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
-            data->unk_9C = g_aim_hit_result;
+            data->hit_moby = g_aim_hit_result;
             if (ground < self->position[2]) {
-                data->unk_98 += g_falling_breakable_rate * 0.00040000002f;
-                self->position[2] -= data->unk_98;
+                data->fall_speed += g_falling_breakable_rate * 0.00040000002f;
+                self->position[2] -= data->fall_speed;
             } else {
-                data->unk_98 = 0;
+                data->fall_speed = 0;
                 self->position[2] = ground;
             }
         }
@@ -46,16 +46,16 @@ void falling_breakable_update_pal(Moby *self) {
             self->collision = self->pclass->collision;
             anim_start_immediate(self, 0, 0);
             self->state = 2;
-            if (data->unk_90 != -1) data->unk_94 = 500;
+            if (data->respawn_group != -1) data->respawn_delay = 500;
         }
         break;
     case 2:
-        if (data->unk_90 != -1 && fast_dec_word_timer(&data->unk_94)) {
+        if (data->respawn_group != -1 && fast_dec_word_timer(&data->respawn_delay)) {
             DeleteMoby(self);
             return;
         }
         break;
     }
     FastVecSub(&delta, self->position, &oldpos);
-    mat_combine_and_store((char *)data + 0x50, &delta, self->rot, self->rot);
+    mat_combine_and_store(&data->ride, &delta, self->rot, self->rot);
 }

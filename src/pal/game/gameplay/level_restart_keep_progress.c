@@ -5,7 +5,7 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 
-typedef union RecordDE990 {
+typedef union WeaponRecord {
     VecQuad data[14];
     struct {
         char pad0[4];
@@ -15,11 +15,11 @@ typedef union RecordDE990 {
         char pad70[0x1e];
         unsigned short cost;
     } f;
-} RecordDE990;
-typedef struct StateDE990 {
+} WeaponRecord;
+typedef struct PlayerProgressState {
     int f0[4];
     short f10;
-    unsigned char f12;
+    unsigned char keep_progress_restart_count;
     unsigned char f13;
     int f14;
     int f18, f1c;
@@ -28,8 +28,8 @@ typedef struct StateDE990 {
     char f28[0x12];
     unsigned char f3a, f3b;
     int f3c;
-} StateDE990;
-extern StateDE990 g_player_bolts MACRO_ADDR;
+} PlayerProgressState;
+extern PlayerProgressState g_player_bolts MACRO_ADDR;
 extern int g_equipment_bits MACRO_ADDR;
 extern int D_001A7AF0_gp SDATA(D_001A7AF0);
 extern unsigned char g_subtitle_history[];
@@ -53,7 +53,7 @@ extern void mem_copy_aligned(void *, void *, int);
 extern void FastMemSet(void *, int, int);
 extern void save_load_game_data_reset_menu(void);
 extern int menu_seek_chain_entry(int, int);
-extern int help_copy_record_at_depth(RecordDE990 *, int, int);
+extern int help_copy_record_at_depth(WeaponRecord *, int, int);
 extern void save_build_packet(char *);
 
 /* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
@@ -63,37 +63,37 @@ void level_restart_keep_progress_pal(int selected)
         int flags[56];
         int words[56];
         int slots[56];
-        RecordDE990 records[56];
+        WeaponRecord records[56];
     } saved;
-    int saved_enabled[32];
-    unsigned char saved_movie_seen[56];
-    int saved_unlocked[12];
-    StateDE990 saved_state;
-    unsigned char saved_progress[112];
-    RecordDE990 first, second;
-    int saved_equipment_bits, had_card, i, j, k;
+    int saved32[32];
+    unsigned char saved56[56];
+    int saved12[12];
+    PlayerProgressState savedState;
+    unsigned char savedBlock[112];
+    WeaponRecord first, second;
+    int resident, hadCard, i, j, k;
     unsigned char control;
-    StateDE990 *game_state;
+    PlayerProgressState *gameState;
     unsigned char *card, *block, *slots;
     int *words;
     unsigned char *state;
     Hero *hud;
     card = g_subtitle_history;
-    g_player_bolts.f12++;
+    g_player_bolts.keep_progress_restart_count++;
     g_player_bolts.f3a = 1;
     g_player_bolts.f3b = 0;
-    saved_equipment_bits = g_equipment_bits;
-    had_card = *(unsigned short *)(card + 0x84);
-    game_state = &g_player_bolts;
-    saved_state = *game_state;
+    resident = g_equipment_bits;
+    hadCard = *(unsigned short *)(card + 0x84);
+    gameState = &g_player_bolts;
+    savedState = *gameState;
     for (j = 0; j < 56; j++) {
         saved.flags[j] = g_item_owned_flags[j];
         saved.words[j] = g_help_entry_state[j];
-        *(saved.records + j) = *(RecordDE990 *)&g_weapon_table[j].is_weapon;
+        *(saved.records + j) = *(WeaponRecord *)&g_weapon_table[j].is_weapon;
         saved.slots[j] = g_item_slot_to_record[j];
     }
-    for (i = 0; i < 32; i++) saved_enabled[i] = g_item_enabled_flags[i];
-    for (i = 0; i < 12; i++) saved_unlocked[i] = g_unlocked_item_flags[i];
+    for (i = 0; i < 32; i++) saved32[i] = g_item_enabled_flags[i];
+    for (i = 0; i < 12; i++) saved12[i] = g_unlocked_item_flags[i];
     saved.flags[51] = 0;
     saved.flags[36] = 0;
     saved.flags[20] = 0;
@@ -109,18 +109,18 @@ void level_restart_keep_progress_pal(int selected)
     saved.flags[4] = 0;
     saved.flags[19] = 0;
     saved.flags[8] = 0;
-    mem_copy_aligned(saved_progress, g_level_progress_flags, 112);
+    mem_copy_aligned(savedBlock, g_level_progress_flags, 112);
     block = g_game_flag_table;
     control = block[0x90];
-    for (i = 0; i < 56; i++) saved_movie_seen[i] = g_movie_seen_flags[i];
+    for (i = 0; i < 56; i++) saved56[i] = g_movie_seen_flags[i];
     save_load_game_data_reset_menu();
-    mem_copy_aligned(g_level_progress_flags, saved_progress, 112);
+    mem_copy_aligned(g_level_progress_flags, savedBlock, 112);
     block = g_game_flag_table;
     block[0x90] = control;
     FastMemSet(g_movie_channel_flags, 0, 56);
-    for (i = 0; i < 56; i++) g_movie_seen_flags[i] = saved_movie_seen[i];
+    for (i = 0; i < 56; i++) g_movie_seen_flags[i] = saved56[i];
     { int m; for (m = 7; m >= 0; m--) g_weapon_menu_slots[m] = 0; }
-    g_player_bolts = saved_state;
+    g_player_bolts = savedState;
     g_weapon_menu_slots[0] = 30;
     g_weapon_menu_slots[1] = 42;
     g_player_bolts.f22 = 0;
@@ -129,7 +129,7 @@ void level_restart_keep_progress_pal(int selected)
     g_player_bolts.f1c = 0;
     g_subtitles_option[0] = 0;
     g_subtitles_option[1] = 0;
-    if (had_card) {
+    if (hadCard) {
         card = g_subtitle_history;
         if (*(unsigned short *)(card + 0x84) == 0)
             *(unsigned short *)(card + 0x84) = 1;
@@ -137,12 +137,12 @@ void level_restart_keep_progress_pal(int selected)
     for (k = 0; k < 56; k++) {
         g_item_owned_flags[k] = saved.flags[k];
         g_help_entry_state[k] = saved.words[k];
-        *(RecordDE990 *)&g_weapon_table[k].is_weapon = *(saved.records + k);
+        *(WeaponRecord *)&g_weapon_table[k].is_weapon = *(saved.records + k);
         g_item_slot_to_record[k] = saved.slots[k];
         g_item_ammo_counts[k] = g_weapon_table[g_item_slot_to_record[k]].max_ammo;
     }
-    for (i = 0; i < 32; i++) g_item_enabled_flags[i] = saved_enabled[i];
-    for (i = 0; i < 12; i++) g_unlocked_item_flags[i] = saved_unlocked[i];
+    for (i = 0; i < 32; i++) g_item_enabled_flags[i] = saved32[i];
+    for (i = 0; i < 12; i++) g_unlocked_item_flags[i] = saved12[i];
     g_subtitles_option[1] = 0;
     g_subtitles_option[0] = 0;
     menu_seek_chain_entry(10, 3);
@@ -160,7 +160,7 @@ void level_restart_keep_progress_pal(int selected)
     }
     hud = &g_hero;
     hud->pack_disabled = 1;
-    D_001A7AF0_gp = saved_equipment_bits;
+    D_001A7AF0_gp = resident;
     if (selected >= 0) {
         state = &g_memcard_state;
         ((MemoryCardState *)state)->card[0].save_index = selected;

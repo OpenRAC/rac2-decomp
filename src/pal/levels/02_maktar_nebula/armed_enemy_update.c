@@ -46,7 +46,7 @@ void armed_enemy_update_pal(Moby *self) {
             dir = -ang;
         else
             dir = ang;
-        state->unk_2E8 = dir;
+        state->turn_direction = dir;
         state->reaction.state = 0x14;
         state->reaction.behavior = 7;
         state->reaction.radius = 1.3f;
@@ -90,7 +90,7 @@ void armed_enemy_update_pal(Moby *self) {
                     state->reaction.state = 0x14;
                     if ((s32)state->child != 0 && state->timer == 0 &&
                         self->in_view != 0) {
-                        part_spawn_dust_pairs_pal((char *)(s32)state->child + 0x10, 2);
+                        part_spawn_dust_pairs_pal(state->child->position, 2);
                         state->timer = 0x32;
                     }
                 } else {

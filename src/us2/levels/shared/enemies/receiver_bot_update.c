@@ -363,7 +363,7 @@ void receiver_bot_update_us2(Moby *moby) {
                           v->turn_accel * 4.84813745e-06f, v->turn_speed * 0.000290888245f);
             ((View *)moby)->uh[0x34 / 2] &= 0xFFBE;
             sel = enemy_get_kind_index(moby);
-            SpawnExplosionEffects(moby, g_explosion_effect_desc, 0, 2.0f, (float)v->info.unk_15[0], 5, 2, 9, 6.0f, 4.0f, 9.0f, 1.10000002f,
+            SpawnExplosionEffects(moby, g_explosion_effect_desc, 0, 2.0f, (float)v->info.attack_damage[0], 5, 2, 9, 6.0f, 4.0f, 9.0f, 1.10000002f,
                           sel, 0.0f, 1, 1, -2, 0, 0x850001);
             moby_set_state(moby, RECEIVER_BOT_GOES, -1);
         }

@@ -30,7 +30,7 @@ void protopet_check_hit_target(Moby *object)
         if (object->prev_state != 14) group_update_members(object);
     }
     object->hit_slot = MOBY_NO_HIT;
-    if (object->position[2] < 90.0f || (state->unk_2A0 != -1.0f && object->position[2] < state->unk_2A0)) protopet_end_action(object, 0);
+    if (object->position[2] < 90.0f || (state->lowest_z != -1.0f && object->position[2] < state->lowest_z)) protopet_end_action(object, 0);
     if (state->info.morph == 2) {
         protopet_end_action(object, 1);
         return;
@@ -38,7 +38,8 @@ void protopet_check_hit_target(Moby *object)
     contact = (void *)state->move.ground_moby;
     if (contact && *(s16 *)(contact + 0xAA) == 0xF59 /* moby class 3929 */) {
         SetDeathBits(object, 0, 1);
-        goto stop;
+        protopet_end_action(object, 0);
+        return;
     }
     mode = object->state;
     if (state->move.blocked_frames > 300 && mode != 2) goto stop;
@@ -47,7 +48,7 @@ stop:
         protopet_end_action(object, 0);
         return;
     }
-    state->unk_248 = weapon_select_aim_target(object, state->unk_240, 0, 0, state->range, 0.0f);
-    if (state->unk_258) protopet_set_ready_flag(state->unk_258);
+    state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
+    if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
     if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }

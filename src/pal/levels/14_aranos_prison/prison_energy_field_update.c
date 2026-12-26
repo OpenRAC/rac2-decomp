@@ -160,7 +160,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
             state->timer = ((s32)(state->activeTime) * 5 + 2) / 6;
             self->color = 0x80008000;
         }
-        if ((hero_is_current_selected_id(self) && !state->contact) || (g_hero.unk_294 == self && state->contact)) {
+        if ((hero_is_current_selected_id(self) && !state->contact) || (g_hero.wall_moby == self && state->contact)) {
             linked_moby = state->linked;
             if (linked_moby != 0 && linked_moby->oclass == 0xAFE) {
                 *(int *)(linked_moby->pvars + 0x80) = 1;

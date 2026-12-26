@@ -46,23 +46,23 @@ void group_entity_update(Moby *moby)
     case 1:
         if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended(moby,0,0,20);
         if (vars->platform) {
-            matrix_mul_vec3(goal_pos,vars->unk_220,((char *)vars->platform)+0xC0);
+            matrix_mul_vec3(goal_pos,vars->goal_offset,((char *)vars->platform)+0xC0);
             FastVecAdd(goal_pos,goal_pos,((char *)vars->platform)+0x10);
-        } else qcopy(goal_pos,vars->unk_220);
+        } else qcopy(goal_pos,vars->goal_offset);
         entity_move_to_tracked_height(moby,goal_pos,0,1);
         break;
     case 3:
-        if(flag_set_first_pending(moby)) vars->unk_250=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*0.01745329424738884f;
-        if(entity_move_to_tracked_height(moby,vars->aim.position,vars->unk_250,1)<2) moby_set_state(moby,4,-1);
+        if(flag_set_first_pending(moby)) vars->height_offset=math_random_signed_float_range(g_group_entity_turn_range[0],g_group_entity_turn_range[1])*0.01745329424738884f;
+        if(entity_move_to_tracked_height(moby,vars->aim.position,vars->height_offset,1)<2) moby_set_state(moby,4,-1);
         break;
     case 4:
         if(flag_set_first_pending(moby) && moby->next_seq!=2) anim_start_blended(moby,2,0,5);
-        entity_move_to_tracked_height(moby,vars->aim.position,vars->unk_250,1);
+        entity_move_to_tracked_height(moby,vars->aim.position,vars->height_offset,1);
         if(moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,5,-1);
         break;
     case 5:
         if(flag_set_first_pending(moby) && moby->next_seq!=3) anim_start_blended(moby,3,0,2);
-        entity_move_to_tracked_height(moby,vars->aim.position,vars->unk_250,1);
+        entity_move_to_tracked_height(moby,vars->aim.position,vars->height_offset,1);
         if(moby->state_time>10)
             coll_sweep_from_object(moby,moby->position,g_group_entity_sweep_radius,(float)vars->info.damage,1,0x4000001,0,1,0);
         if(moby->state_time>30 &&
@@ -75,7 +75,7 @@ void group_entity_update(Moby *moby)
         break;
     case 9: {
         float tolerance=0.08333333582f;
-        FastVecSub(goal_pos,vars->unk_230,moby->position);
+        FastVecSub(goal_pos,vars->platform_rotation,moby->position);
         if(FastVecLength(goal_pos)>tolerance) vec_clamp_length(goal_pos,tolerance);
         else moby_set_state(moby,10,-1);
         FastVecAdd(moby->position,moby->position,goal_pos);

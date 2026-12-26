@@ -13,8 +13,8 @@ extern void func_00366B30(int, int, void *);
 void path_enemy_refresh_timer(Moby *self) {
     PathFollowerAiVars *state = self->pvars;
 
-    if (func_002F1BE0(&state->unk_3B4) != 0) {
-        state->unk_3B4 = func_0031E7B0(D_L02_gp10B0, g_path_enemy_refresh_range);
+    if (func_002F1BE0(&state->refresh_delay) != 0) {
+        state->refresh_delay = func_0031E7B0(D_L02_gp10B0, g_path_enemy_refresh_range);
         func_00366B30(1, 0, self);
     }
 }

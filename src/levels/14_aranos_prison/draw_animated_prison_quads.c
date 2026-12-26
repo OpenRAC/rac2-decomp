@@ -54,7 +54,7 @@ void DrawAnimatedPrisonQuads(Moby *self)
         gfx_draw_rotated_billboard(self->position, *(int *)(state+0x1c), color, 1, scale, *(float *)(state+0x80)*0.5f, angle + -3.1415927f);
     }
     *(float *)state = FastAddRotations(*(float *)state, 0.007f);
-    gfx_draw_rotated_billboard(self->position, *(int *)(state+4), *(int *)(state+12), 1,
+    gfx_draw_rotated_billboard(self->position, *(int *)(state+4), *(int *)(state+0xC), 1,
         *(float *)(state+8)* *(float *)(state+0x80), *(float *)(state+0x80)*0.5f, *(float *)state);
     part_draw_spark_quads(self);
 }

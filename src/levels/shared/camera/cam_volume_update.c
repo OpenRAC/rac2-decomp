@@ -33,7 +33,7 @@ s32 cam_volume_update(s32 moby)
     case 1:
     case 10:
         if (*(s16 *)(state + 0x2E) != 0)
-            goto clear;
+            break;
         if (g_hero.frames_off_ground != 0) {
             if (g_current_map_index != 14)
                 return 0;
@@ -41,14 +41,10 @@ s32 cam_volume_update(s32 moby)
                 return 0;
         }
     }
-clear:
-    if ((s16)tag != 2)
-        goto call;
-    if (g_hero.state.control_mode == HERO_MODE_ZIPLINE)
-        goto call;
-    *(u16 *)(state + 0x2E) = 0;
-    return 0;
-call:
+    if ((s16)tag == 2 && g_hero.state.control_mode != HERO_MODE_ZIPLINE) {
+        *(u16 *)(state + 0x2E) = 0;
+        return 0;
+    }
     ref_L06_0047AC68_01(moby);
     return 0;
 }

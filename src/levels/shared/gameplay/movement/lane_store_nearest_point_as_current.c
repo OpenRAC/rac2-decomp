@@ -27,7 +27,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     vars = moby->pvars;
     probe.a = *(VecQuad *)src;
     FastVecSub(probe.b, (float *)src, g_hero.motion.pos);
-    lane_ids = (char *)vars + 0x2A0;
+    lane_ids = vars->lane_ids;
     best_distance = 30000.0f;
     vec_scale_to_length((char *)probe.b, (char *)probe.b, 4.0f);
     FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);

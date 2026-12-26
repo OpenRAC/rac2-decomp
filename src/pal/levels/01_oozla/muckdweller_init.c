@@ -54,12 +54,12 @@ void muckdweller_init_pal(Moby *obj) {
     p->reaction.death_land_time = 10;
     p->info.unk_09 = 1;
     p->info.aim_height = 0.5f;
-    *(VecQuad *)p->unk_3A0 = *(VecQuad *)obj->position;
+    *(VecQuad *)p->home = *(VecQuad *)obj->position;
     p->timer_3D8 = 0;
-    if (p->unk_3C0 != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[p->unk_3C0]);
+    if (p->chase_path != -1) {
+        path_l01_compute_segment_lengths(g_path_l01_table[p->chase_path]);
     }
-    idx = p->unk_3BC;
+    idx = p->start_path;
     if (idx != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[idx]);
     }
@@ -74,47 +74,47 @@ void muckdweller_init_pal(Moby *obj) {
     p->move.max_slope = 0.8726646900177002f;
     p->move.walk_angle = 0.523598849773407f;
     p->move.gravity = 0.008f;
-    p->move.area_path = p->unk_3BC;
+    p->move.area_path = p->start_path;
     p->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
     p->move.weave_min_frames = 100;
     p->move.weave_max_frames = 150;
     moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.00307178f, 0.2303835f);
-    p->unk_0F0 = obj->scale;
-    p->unk_0E0 = p->info.aim_height;
+    p->scale = obj->scale;
+    p->aim_height = p->info.aim_height;
     p->unk_0C0 = g_muckdweller_init_data;
     *(s32 *)&obj->rot[1] = 0;
     *(s32 *)obj->rot = 0;
     qzero_nc(p->move.ground_normal);
     p->move.ground_normal[2] = 1.0f;
     if (obj->group != 255) {
-        *(s32 *)p->unk_3FC = 0;
-        *(s32 *)p->unk_400 = -1;
+        *(s32 *)p->group_stage = 0;
+        *(s32 *)p->target_uid = -1;
     }
     if (!p->unk_3D0) {
         if (p->unk_3D1) {
-            if (p->unk_414 != -1) p->unk_3F8 = p->unk_414;
-            else if ((idx = p->unk_418) != -1) p->unk_3F8 = idx;
-            else p->unk_3F8 = p->unk_41C;
+            if (p->path_a != -1) p->aim_target = p->path_a;
+            else if ((idx = p->path_b) != -1) p->aim_target = idx;
+            else p->aim_target = p->path_c;
             if (p->unk_3D2) {
                 moby_set_state(obj, 0, 1);
             } else {
                 moby_set_state(obj, 1, 3);
             }
         } else {
-            if (p->unk_418 != -1) p->unk_3F8 = p->unk_418;
-            else if ((idx = p->unk_414) != -1) p->unk_3F8 = idx;
-            else p->unk_3F8 = p->unk_41C;
+            if (p->path_b != -1) p->aim_target = p->path_b;
+            else if ((idx = p->path_a) != -1) p->aim_target = idx;
+            else p->aim_target = p->path_c;
             moby_set_state(obj, 1, 3);
         }
-        if (p->unk_408 != -1) {
+        if (p->linked_moby != -1) {
             if (obj->next_seq != 7) anim_start_blended_pal(obj, 7, 0, math_random_int_range(2, 10));
         } else if (obj->next_seq != 0) {
             anim_start_blended_pal(obj, 0, 0, math_random_int_range(2, 10));
         }
     } else {
-        if (p->unk_414 != -1) p->unk_3F8 = p->unk_414;
-        else if ((idx = p->unk_418) != -1) p->unk_3F8 = idx;
-        else p->unk_3F8 = p->unk_41C;
+        if (p->path_a != -1) p->aim_target = p->path_a;
+        else if ((idx = p->path_b) != -1) p->aim_target = idx;
+        else p->aim_target = p->path_c;
         obj->collision = 0;
         obj->in_view = 0;
         obj->flags |= 1;

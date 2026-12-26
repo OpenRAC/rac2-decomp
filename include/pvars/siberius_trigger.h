@@ -8,7 +8,7 @@
  * Its update: siberius_trigger_update.
  */
 typedef struct SiberiusTriggerVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 was_triggered;
     /* 0x04 */ s32 timer;
     /* 0x08 */ u8 pad_08[0x8];
 } SiberiusTriggerVars;

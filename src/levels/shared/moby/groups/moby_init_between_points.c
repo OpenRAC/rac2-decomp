@@ -21,9 +21,9 @@ void moby_init_between_points(Moby *moby, VecQuad *start, VecQuad *end)
     {
         vars = moby->pvars;
         qcopy(vars, start);
-        qcopy(vars->unk_10, end);
+        qcopy(vars->end, end);
         lerp_vector(((u8 *)vars + 0x30), start, end, 0.5f);
         *(VecQuad *)moby->position = *(VecQuad *)((u8 *)vars + 0x30);
-        vars->unk_3C = fast_vec_dist(start, end);
+        vars->length = fast_vec_dist(start, end);
     }
 }

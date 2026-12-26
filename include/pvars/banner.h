@@ -9,15 +9,15 @@
  */
 typedef struct BannerVars {
     /* 0x000 */ u8 pad_000[0x10];
-    /* 0x010 */ f32 unk_010[4];
+    /* 0x010 */ f32 points[4];
     /* 0x020 */ u8 pad_020[0x80];
     /* 0x0A0 */ f32 unk_0A0[4];
     /* 0x0B0 */ f32 unk_0B0[4];
     /* 0x0C0 */ u8 pad_0C0[0x80];
-    /* 0x140 */ f32 unk_140[4];
+    /* 0x140 */ f32 position[4];
     /* 0x150 */ f32 phase;
-    /* 0x154 */ u8 pad_154[0x4];
-    /* 0x158 */ f32 unk_158;
+    /* 0x154 */ f32 bob_offset;
+    /* 0x158 */ f32 progress;
     /* 0x15C */ f32 rise;
     /* 0x160 */ s32 unk_160;
     /* 0x164 */ s32 unk_164;

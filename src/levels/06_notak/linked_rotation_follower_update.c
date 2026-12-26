@@ -67,33 +67,33 @@ void linked_rotation_follower_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         vars->angle = moby->rot[2];
-        vars->unk_18 = moby->rot[1];
-        vars->unk_10 = 0;
+        vars->start_pitch = moby->rot[1];
+        vars->sound = 0;
         func_003514C8(moby, 0, tmp);
         FastVecSub(tmp, tmp, moby->position);
         {
             float length = FastVecLength(tmp);
-            vars->unk_04 -= length;
+            vars->segment_length -= length;
             vars->seg_length = length;
         }
         if (vars->dir_tag == 0.0f) vars->dir_tag = 1.0f;
         chained_segment_spawn(moby);
-        vars->unk_24 = 0;
+        vars->last_amount = 0;
         moby->state = 1;
         break;
     case 1:
-        if (vars->unk_00 != -1) {
-            other = g_moby_l06_table + vars->unk_00 * 256;
+        if (vars->linked_moby != -1) {
+            other = g_moby_l06_table + vars->linked_moby * 256;
             if (other) {
                 char *link_vars = other->pvars;
                 if (math_fabs(vars->dir_tag) > 0.0f)
-                    vars->unk_14 = *(float *)link_vars * (vars->dir_tag * 3.1415927f);
-                else vars->unk_14 = 0;
-                moby->rot[2] = FastAddRotations(vars->angle, vars->unk_14);
+                    vars->turn = *(float *)link_vars * (vars->dir_tag * 3.1415927f);
+                else vars->turn = 0;
+                moby->rot[2] = FastAddRotations(vars->angle, vars->turn);
                 if (*(float *)link_vars > 0.6f)
-                    moby->rot[1] = fast_subtract_rotations(vars->unk_18, (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
-                if (vars->unk_10 == 0) {
-                    if (*(float *)link_vars != vars->unk_24 && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
+                    moby->rot[1] = fast_subtract_rotations(vars->start_pitch, (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
+                if (vars->sound == 0) {
+                    if (*(float *)link_vars != vars->last_amount && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
                         if (!snd_is_voice_playing_for_owner(moby, vars->voice_index))
                             vars->voice_index = func_003A0948(0, 4, moby);
                     } else if (snd_is_voice_playing_for_owner(moby, vars->voice_index)) {
@@ -104,10 +104,10 @@ void linked_rotation_follower_update(Moby *moby) {
                         vars->voice_index = -1;
                     }
                 }
-                vars->unk_24 = *(float *)link_vars;
+                vars->last_amount = *(float *)link_vars;
             }
         }
-        if (vars->unk_10) func_003514C8((void *)vars->unk_10, 0, moby->position);
+        if (vars->sound) func_003514C8((void *)vars->sound, 0, moby->position);
         break;
     }
 }
@@ -139,22 +139,22 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
         STUB_printf(g_str_spawn_link_debug_c, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
-    vars->unk_11C = g_moby_l06_table + (anchor_idx << 8) + 0x18;
-    moby->unk_BC = actor_classify_headroom((char *)moby, (char *)vars);
+    vars->ceiling = g_moby_l06_table + (anchor_idx << 8) + 0x18;
+    moby->command = actor_classify_headroom((char *)moby, (char *)vars);
     home_idx = vars->cuboid_index;
     if (home_idx == -1) {
         STUB_printf(g_str_spawn_link_debug_d, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
-    qcopy(vars->unk_0E0, g_region_table + 0x30 + (home_idx << 7));
-    qcopy(vars->unk_0D0, moby->position);
+    qcopy(vars->goal, g_region_table + 0x30 + (home_idx << 7));
+    qcopy(vars->last_position, moby->position);
     actor_start_size_anim(moby, vars);
     vars->timer = func_001163B0() % 120;
     if (func_001163B0() & 1)
-        vars->unk_130 = 0.3490659f;
+        vars->turn_step = 0.3490659f;
     else
-        vars->unk_130 = -0.3490659f;
-    *(s32 *)&vars->unk_13C = 0;
+        vars->turn_step = -0.3490659f;
+    *(s32 *)&vars->speed_scale = 0;
     vars->info.unk_09 = 1;
     return 0;
 }

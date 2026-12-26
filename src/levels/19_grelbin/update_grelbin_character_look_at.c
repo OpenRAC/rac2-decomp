@@ -54,9 +54,9 @@ void UpdateGrelbinCharacterLookAt(Moby *moby)
     case 0:
         text_sum_subtitle_lengths();
         if (g_glow_class_flags & 0x4000000) {
-            if (vars->unk_124 != -1)
-                DeleteMoby(g_moby_l19_array + vars->unk_124*0x100);
-            vars->unk_124 = -1;
+            if (vars->linked_moby != -1)
+                DeleteMoby(g_moby_l19_array + vars->linked_moby*0x100);
+            vars->linked_moby = -1;
             DeleteMoby(moby);
             return;
         }
@@ -111,19 +111,19 @@ void UpdateGrelbinCharacterLookAt(Moby *moby)
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114=0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
             radians=0.017453294f;
             vars->timer_118=FloatToInt(math_random_float_range(180.0f,300.0f));
             rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
-            vec_build_spherical_offset(vars->unk_100,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
-            FastVecAdd(vars->unk_100,vars->unk_100,moby->position);
+            vec_build_spherical_offset(vars->look_target,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
+            FastVecAdd(vars->look_target,vars->look_target,moby->position);
         }
         if (vars->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate=0.04f;
-        } else qcopy(&target, vars->unk_100);
+        } else qcopy(&target, vars->look_target);
     }
     if (aiming) {
         qcopy(&origin, moby->position);
@@ -136,10 +136,10 @@ void UpdateGrelbinCharacterLookAt(Moby *moby)
         if (pitch>0.52359885f) pitch=0.52359885f;
         else if (pitch< -0.52359885f) pitch= -0.52359885f;
         vars->pitch=pitch;
-        vars->unk_068=yaw*0.6f;
-        vars->unk_0E8=yaw*0.4f;
+        vars->head_yaw=yaw*0.6f;
+        vars->head_turn.goal[2]=yaw*0.4f;
     }
-    if (g_unlocked_item_flags[0]) vars->unk_070=1.9f;
+    if (g_unlocked_item_flags[0]) vars->talk_distance=1.9f;
     moby_update_eased_node(moby,vars,0,rate,blend);
-    moby_update_eased_node(moby,(u8 *)vars+0x80,1,rate,blend);
+    moby_update_eased_node(moby,&vars->head_turn,1,rate,blend);
 }

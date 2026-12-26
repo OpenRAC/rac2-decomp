@@ -96,33 +96,28 @@ void moby_build_followed_points(void) {
         idx = 2;
         break;
     }
-    if (idx == -1)
-        goto end;
-    if (obj == 0)
-        goto end;
-    if (g_followed_points_state.slot[idx] == 0)
-        goto end;
+    if (idx != -1 && obj != 0) {
+        if (g_followed_points_state.slot[idx] != 0) {
+            g = &g_followed_points_matrix;
+            g_followed_points_state.f50 = g;
+            p = g->m;
+            q = (Vec2 *)&g_followed_point_vec;
 
-    g = &g_followed_points_matrix;
-    g_followed_points_state.f50 = g;
-    p = g->m;
-    q = (Vec2 *)&g_followed_point_vec;
+            vec_fast_to_int_helper((u8 *)((Moby *)obj)->cur_frame_data + 0x10, buf);
+            quaternion_to_rotation_basis(buf, mat);
+            scale = ((Moby *)obj)->scale / (((Moby *)obj)->pclass)->scale;
 
-    vec_fast_to_int_helper((u8 *)((Moby *)obj)->cur_frame_data + 0x10, buf);
-    quaternion_to_rotation_basis(buf, mat);
-    scale = ((Moby *)obj)->scale / *(f32 *)((u8 *)((void *)((Moby *)obj)->pclass) + 0x24);
+            for (i = 0; i < 4; i++) {
+                matrix_mul_vec3(p, q, mat);
+                FastVecScale(p, p, scale);
+                FastVecAdd(p, p, (Vec2 *)((u8 *)obj + 0x10));
+                p++;
+                q++;
+            }
 
-    for (i = 0; i < 4; i++) {
-        matrix_mul_vec3(p, q, mat);
-        FastVecScale(p, p, scale);
-        FastVecAdd(p, p, (Vec2 *)((u8 *)obj + 0x10));
-        p++;
-        q++;
+            ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[idx];
+        }
     }
-
-    ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[idx];
-
-end:
     if (g_followed_points_state.type == 2) {
         if (g_followed_points_state.timer >= 0x62D)
             g_followed_points_state.f50 = 0;

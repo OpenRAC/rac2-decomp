@@ -31,12 +31,12 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  duration=40.0f/denominator;
  ticks=FloatToInt(duration);
  inverse=1.0f/duration;
- *(int *)&vars->preset_target=(int)owner; *(int *)&vars->target=0;vars->unk_30=0; *(int *)&vars->unk_24=0;vars->unk_28=0;vars->unk_2C=0;
- vars->mode=4; vars->unk_20=3.141592741f;vars->lifetime_ticks=ticks;vars->unk_34=inverse;
- vars->unk_1A=math_random_int_below(255);
- vars->unk_3C=0;vars->unk_1C=0;*(int *)&vars->unk_7C=0;vars->unk_58=0;vars->unk_50=0.5f;vars->sound=-1;
+ *(int *)&vars->preset_target=(int)owner; *(int *)&vars->target=0;vars->turn_speed=0; *(int *)&vars->swirl_x=0;vars->swirl_y=0;vars->swirl_z=0;
+ vars->mode=4; vars->swirl_phase=3.141592741f;vars->lifetime_ticks=ticks;vars->life_step=inverse;
+ vars->random_seed=math_random_int_below(255);
+ vars->trail_frames=0;vars->is_dying=0;*(int *)&vars->side_offset=0;vars->side_speed=0;vars->glow=0.5f;vars->sound=-1;
  get_moby_color(moby,&red,&green,&blue);
- vars->unk_38=(blue<<16)|(green<<8)|red;
+ vars->trail_color=(blue<<16)|(green<<8)|red;
  moby->scale*=1.5f;
  qcopy(moby->position,position);
  qcopy(vars,velocity);
@@ -47,7 +47,7 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
  FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
  anim_start_immediate(moby,2,0);
- vars->unk_70=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
+ vars->effect_slot=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
  }
  return moby;
 }

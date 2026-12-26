@@ -48,8 +48,8 @@ void ship_part_pickup_update(Moby *obj) {
             }
             if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
                 g_game_flag_table[0x86] = 1;
-                if (state->unk_00 != -1) {
-                    g_moby_l18_table[(state->unk_00 << 8) + 0xbc] = 1;
+                if (state->guard_index != -1) {
+                    g_moby_l18_table[(state->guard_index << 8) + 0xbc] = 1;
                     obj->in_view = 0;
                     obj->flags |= MOBY_HIDDEN;
                     moby_set_state(obj, 1, -1);
@@ -58,8 +58,8 @@ void ship_part_pickup_update(Moby *obj) {
                 }
             }
         }
-    } else if (state->unk_00 == -1 || g_moby_l18_table[(state->unk_00 << 8) + 0x20] == 0xfe ||
-               g_moby_l18_table[(state->unk_00 << 8) + 0x20] == 0xfd) {
+    } else if (state->guard_index == -1 || g_moby_l18_table[(state->guard_index << 8) + 0x20] == 0xfe ||
+               g_moby_l18_table[(state->guard_index << 8) + 0x20] == 0xfd) {
         u32 timer = obj->state_time;
         u32 old = timer++;
         obj->state_time = timer;

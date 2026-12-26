@@ -112,9 +112,9 @@ void gorn_ship_update(Moby *moby) {
         moby->update_dist = 0xFF;
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init((char *)moby);
-        if (vars->unk_264)
+        if (vars->is_leaving)
             level_append_object(moby, ResetGroupToPathStart, 0, 0);
-        qcopy(vars->unk_430, moby->position);
+        qcopy(vars->last_position, moby->position);
         break;
     case 1:
         gorn_ship_update_flight(moby, 0);
@@ -162,14 +162,14 @@ void gorn_ship_update(Moby *moby) {
         point[0] = moby->position[0] + math_random_float_range(-3.0f, 3.0f);
         point[1] = moby->position[1] + math_random_float_range(-3.0f, 3.0f);
         point[2] = moby->position[2] + math_random_float_range(-3.0f, 3.0f);
-        if (vars->unk_278 == 0) {
+        if (vars->has_crashed == 0) {
             part_spawn_shockwave_burst(point, 1, 24, 24, 24, 24, 24, 0, 3.0f, 1, 1, 1);
-            vars->unk_278 = 1;
+            vars->has_crashed = 1;
         }
         if (math_random_int_below(12) == 0 && moby->position[2] > 350.0f)
             part_spawn_shockwave_burst(point, 0, 4, 4, 4, 4, 4, 0, 1.5f, 0, 0, 0);
-        moby->position[2] -= vars->unk_27C;
-        vars->unk_27C += 0.0005555555690079927f;
+        moby->position[2] -= vars->fall_speed;
+        vars->fall_speed += 0.0005555555690079927f;
         vars->angles[1] = FastAddRotations(vars->angles[1], 0.0014544413425028324f);
         euler_rotation_basis(moby->rot_rows, vars->angles);
         gorn_ship_spawn_damage_effects(moby);
@@ -179,8 +179,8 @@ void gorn_ship_update(Moby *moby) {
             moby_reset_action_state(moby);
         break;
     case 7:
-        FastVecAdd(moby->position, vars->unk_410, moby->position);
-        vars->unk_410[2] -= 0.003055555745959282f;
+        FastVecAdd(moby->position, vars->velocity, moby->position);
+        vars->velocity[2] -= 0.003055555745959282f;
         vars->angles[1] = FastAddRotations(vars->angles[1], 0.02617994323372841f);
         euler_rotation_basis(moby->rot_rows, vars->angles);
         if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
@@ -191,7 +191,7 @@ void gorn_ship_update(Moby *moby) {
         }
         break;
     }
-    fast_dec_word_timer(&vars->unk_450);
+    fast_dec_word_timer(&vars->fire_delay);
 }
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
@@ -310,12 +310,12 @@ void gorn_ship_init(Moby *moby)
     Moby *moby_fields = (GornOwnerFields *)moby;
     GornShipVars *state = moby->pvars;
     char *motion_data;
-    char *joint14_offset = (char *)state + 0x2B0;
-    char *joint16_offset = (char *)state + 0x2F0;
-    char *joint18_offset = (char *)state + 0x330;
-    char *joint15_offset = (char *)state + 0x370;
-    char *joint17_offset = (char *)state + 0x3B0;
-    char *joint19_offset = (char *)state + 0x3F0;
+    char *joint14_offset = &state->joint14_matrix[12];
+    char *joint16_offset = &state->joint16_matrix[12];
+    char *joint18_offset = &state->joint18_matrix[12];
+    char *joint15_offset = &state->joint15_matrix[12];
+    char *joint17_offset = &state->joint17_matrix[12];
+    char *joint19_offset = &state->joint19_matrix[12];
     char *position = moby->position;
     motion_data = (char *)moby_get_motion_data((unsigned char *)moby);
     *(int *)(motion_data + 0x148) = FloatToInt(150.0f);
@@ -329,16 +329,16 @@ void gorn_ship_init(Moby *moby)
     moby->parts_left = 63;
     (state->sound) = -1;
     (state->unk_268) = 1;
-    (*(int *)((u8 *)state + 0x270)) = 0;
-    (*(int *)&state->unk_27C) = 0;
-    (state->unk_45C) = 0;
-    (state->unk_278) = 0;
-    moby_transform_joint_point(moby, 14, (char *)state + 0x280);
-    moby_transform_joint_point(moby, 16, (char *)state + 0x2C0);
-    moby_transform_joint_point(moby, 18, (char *)state + 0x300);
-    moby_transform_joint_point(moby, 15, (char *)state + 0x340);
-    moby_transform_joint_point(moby, 17, (char *)state + 0x380);
-    moby_transform_joint_point(moby, 19, (char *)state + 0x3C0);
+    (state->parts_ready) = 0;
+    (*(int *)&state->fall_speed) = 0;
+    (state->is_silent) = 0;
+    (state->has_crashed) = 0;
+    moby_transform_joint_point(moby, 14, state->joint14_matrix);
+    moby_transform_joint_point(moby, 16, state->joint16_matrix);
+    moby_transform_joint_point(moby, 18, state->joint18_matrix);
+    moby_transform_joint_point(moby, 15, state->joint15_matrix);
+    moby_transform_joint_point(moby, 17, state->joint17_matrix);
+    moby_transform_joint_point(moby, 19, state->joint19_matrix);
     /* Joints 14, 16 and 18 are stored relative to the moby, joints 15, 17 and 19 relative to the
        joint before; all are divided by the moby's scale. */
     FastVecSub(joint14_offset, joint14_offset, position);
@@ -356,53 +356,53 @@ void gorn_ship_init(Moby *moby)
     FastVecSub(joint19_offset, joint19_offset, joint18_offset);
     FastVecScale(joint18_offset, joint18_offset, 1.0f / moby_fields->scale);
     FastVecScale(joint19_offset, joint19_offset, 1.0f / moby_fields->scale);
-    AttachManipulator((unsigned char *)moby, 12, (unsigned char *)((char *)state + 0x460));
-    AttachManipulator((unsigned char *)moby, 13, (unsigned char *)((char *)state + 0x4A0));
-    AttachManipulator((unsigned char *)moby, 14, (unsigned char *)((char *)state + 0x4E0));
-    AttachManipulator((unsigned char *)moby, 15, (unsigned char *)((char *)state + 0x520));
-    AttachManipulator((unsigned char *)moby, 16, (unsigned char *)((char *)state + 0x560));
-    AttachManipulator((unsigned char *)moby, 17, (unsigned char *)((char *)state + 0x5A0));
-    AttachManipulator((unsigned char *)moby, 18, (unsigned char *)((char *)state + 0x5E0));
-    AttachManipulator((unsigned char *)moby, 19, (unsigned char *)((char *)state + 0x620));
+    AttachManipulator((unsigned char *)moby, 12, (unsigned char *)(&state->joint12_part));
+    AttachManipulator((unsigned char *)moby, 13, (unsigned char *)(&state->joint13_part));
+    AttachManipulator((unsigned char *)moby, 14, (unsigned char *)(&state->joint14_part));
+    AttachManipulator((unsigned char *)moby, 15, (unsigned char *)(&state->joint15_part));
+    AttachManipulator((unsigned char *)moby, 16, (unsigned char *)(&state->joint16_part));
+    AttachManipulator((unsigned char *)moby, 17, (unsigned char *)(&state->joint17_part));
+    AttachManipulator((unsigned char *)moby, 18, (unsigned char *)(&state->joint18_part));
+    AttachManipulator((unsigned char *)moby, 19, (unsigned char *)(&state->joint19_part));
     /* Copy each joint offset, times 1024, into the translation of that joint's manipulator. */
-    (*(float *)((u8 *)state + 0x510)) = (*(float *)((u8 *)state + 0x2B0)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x514)) = (*(float *)((u8 *)state + 0x2B4)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x518)) = (*(float *)((u8 *)state + 0x2B8)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x550)) = (*(float *)((u8 *)state + 0x370)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x554)) = (*(float *)((u8 *)state + 0x374)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x558)) = (*(float *)((u8 *)state + 0x378)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x590)) = (*(float *)((u8 *)state + 0x2F0)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x594)) = (*(float *)((u8 *)state + 0x2F4)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x598)) = (*(float *)((u8 *)state + 0x2F8)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x5D0)) = (*(float *)((u8 *)state + 0x3B0)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x5D4)) = (*(float *)((u8 *)state + 0x3B4)) * 1024.0f;
-    state->unk_4E3 = 1;
-    state->unk_523 = 1;
-    state->unk_563 = 1;
-    state->unk_5A3 = 1;
-    (*(float *)((u8 *)state + 0x4EC)) = 1.0f;
-    (*(float *)((u8 *)state + 0x51C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x52C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x55C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x56C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x59C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x5AC)) = 1.0f;
-    (*(float *)((u8 *)state + 0x5D8)) = (*(float *)((u8 *)state + 0x3B8)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x5DC)) = 1.0f;
-    state->unk_5E3 = 1;
-    (*(float *)((u8 *)state + 0x610)) = (*(float *)((u8 *)state + 0x330)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x614)) = (*(float *)((u8 *)state + 0x334)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x618)) = (*(float *)((u8 *)state + 0x338)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x650)) = (*(float *)((u8 *)state + 0x3F0)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x654)) = (*(float *)((u8 *)state + 0x3F4)) * 1024.0f;
-    (*(float *)((u8 *)state + 0x658)) = (*(float *)((u8 *)state + 0x3F8)) * 1024.0f;
-    state->unk_623 = 1;
-    (*(float *)((u8 *)state + 0x5EC)) = 1.0f;
-    (*(float *)((u8 *)state + 0x61C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x62C)) = 1.0f;
-    (*(float *)((u8 *)state + 0x65C)) = 1.0f;
+    (state->joint14_part.offset[0]) = (state->joint14_matrix[12]) * 1024.0f;
+    (state->joint14_part.offset[1]) = (state->joint14_matrix[13]) * 1024.0f;
+    (state->joint14_part.offset[2]) = (state->joint14_matrix[14]) * 1024.0f;
+    (state->joint15_part.offset[0]) = (state->joint15_matrix[12]) * 1024.0f;
+    (state->joint15_part.offset[1]) = (state->joint15_matrix[13]) * 1024.0f;
+    (state->joint15_part.offset[2]) = (state->joint15_matrix[14]) * 1024.0f;
+    (state->joint16_part.offset[0]) = (state->joint16_matrix[12]) * 1024.0f;
+    (state->joint16_part.offset[1]) = (state->joint16_matrix[13]) * 1024.0f;
+    (state->joint16_part.offset[2]) = (state->joint16_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset[0]) = (state->joint17_matrix[12]) * 1024.0f;
+    (state->joint17_part.offset[1]) = (state->joint17_matrix[13]) * 1024.0f;
+    state->joint14_part.absolute = 1;
+    state->joint15_part.absolute = 1;
+    state->joint16_part.absolute = 1;
+    state->joint17_part.absolute = 1;
+    (state->joint14_part.blend) = 1.0f;
+    (state->joint14_part.offset[3]) = 1.0f;
+    (state->joint15_part.blend) = 1.0f;
+    (state->joint15_part.offset[3]) = 1.0f;
+    (state->joint16_part.blend) = 1.0f;
+    (state->joint16_part.offset[3]) = 1.0f;
+    (state->joint17_part.blend) = 1.0f;
+    (state->joint17_part.offset[2]) = (state->joint17_matrix[14]) * 1024.0f;
+    (state->joint17_part.offset[3]) = 1.0f;
+    state->joint18_part.absolute = 1;
+    (state->joint18_part.offset[0]) = (state->joint18_matrix[12]) * 1024.0f;
+    (state->joint18_part.offset[1]) = (state->joint18_matrix[13]) * 1024.0f;
+    (state->joint18_part.offset[2]) = (state->joint18_matrix[14]) * 1024.0f;
+    (state->joint19_part.offset[0]) = (state->joint19_matrix[12]) * 1024.0f;
+    (state->joint19_part.offset[1]) = (state->joint19_matrix[13]) * 1024.0f;
+    (state->joint19_part.offset[2]) = (state->joint19_matrix[14]) * 1024.0f;
+    state->joint19_part.absolute = 1;
+    (state->joint18_part.blend) = 1.0f;
+    (state->joint18_part.offset[3]) = 1.0f;
+    (state->joint19_part.blend) = 1.0f;
+    (state->joint19_part.offset[3]) = 1.0f;
     (state->timer_444) = 300;
-    (state->unk_440) = 0;
+    (state->gun_side) = 0;
     level_set_object_state_field((int)moby, 0xFFFF);
     moby_set_record_callback((int)moby, (void *)1);
 }
@@ -431,8 +431,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, side) > 0.0f) angle = -angle;
-    FastVecScale(state->unk_4F0, axis1, FastSin(angle));
-    state->unk_4F0[3] = FastCos(angle);
+    FastVecScale(state->joint14_part.quat, axis1, FastSin(angle));
+    state->joint14_part.quat[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, up, FastVecDot(to_camera, up));
     FastVecSub(to_camera, to_camera, projection);
@@ -442,8 +442,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, up);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->unk_530, axis2, -FastSin(angle));
-    state->unk_530[3] = FastCos(angle);
+    FastVecScale(state->joint15_part.quat, axis2, -FastSin(angle));
+    state->joint15_part.quat[3] = FastCos(angle);
     moby_transform_joint_point(moby, 16, matrix1);
     moby_transform_joint_point(moby, 17, matrix2);
     FastVecSub(to_camera, g_camera_l15_position, matrix1 + 12);
@@ -452,8 +452,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state->unk_570, axis2, -FastSin(angle));
-    state->unk_570[3] = FastCos(angle);
+    FastVecScale(state->joint16_part.quat, axis2, -FastSin(angle));
+    state->joint16_part.quat[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -463,8 +463,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->unk_5B0, axis1, FastSin(angle));
-    state->unk_5B0[3] = FastCos(angle);
+    FastVecScale(state->joint17_part.quat, axis1, FastSin(angle));
+    state->joint17_part.quat[3] = FastCos(angle);
     moby_transform_joint_point(moby, 18, matrix1);
     moby_transform_joint_point(moby, 19, matrix2);
     FastVecScale(side, side, -1.0f);
@@ -474,8 +474,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state->unk_5F0, axis2, -FastSin(angle));
-    state->unk_5F0[3] = FastCos(angle);
+    FastVecScale(state->joint18_part.quat, axis2, -FastSin(angle));
+    state->joint18_part.quat[3] = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -485,8 +485,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
     angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
-    FastVecScale(state->unk_630, axis1, -FastSin(angle));
-    state->unk_630[3] = FastCos(angle);
+    FastVecScale(state->joint19_part.quat, axis1, -FastSin(angle));
+    state->joint19_part.quat[3] = FastCos(angle);
 }
 
 
@@ -496,7 +496,7 @@ void gorn_ship_aim_parts(Moby *moby) {
 void gorn_ship_start_falling(Moby *moby) {
     GornShipVars *vars = moby->pvars;
 
-    *(s32 *)((u8 *)vars + 0x270) = 1;
+    vars->parts_ready = 1;
     vars->timer_274 = 0x1E0;
     moby->alpha = 0x20;
     moby->state = 2;
@@ -515,12 +515,12 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
    must exist and be ready, and the mover's own counter must be idle.  The two
    shots take the slots after the counter, and the counter wraps at three. */
 void gorn_path_mover_fire_shots(char *moby) {
-    char *mover = moby;
+    Moby *mover = moby;
     GornShipVars *vars;
     char *owner;
     int shot_index;
 
-    vars = *(char **)(mover + 0x68);
+    vars = mover->pvars;
     owner = (char *)moby_get_motion_data(moby);
     if (owner == 0) {
         return;
@@ -528,7 +528,7 @@ void gorn_path_mover_fire_shots(char *moby) {
     if (*(int *)(owner + 0x120) == 0) {
         return;
     }
-    if (vars->unk_450 != 0) {
+    if (vars->fire_delay != 0) {
         return;
     }
     PlayMobySound(2, 0, mover);
@@ -536,7 +536,7 @@ void gorn_path_mover_fire_shots(char *moby) {
                      vars->shot_index * 2 + 4, 0);
     SpawnSpaceProjectile(mover, 0x600000CF, 1, 1.0f, 0, 2.0f, 1.5f, 1.5f, 0x1E,
                      vars->shot_index * 2 + 5, 0);
-    vars->unk_450 = math_random_int_range(0x14, 0x3C);
+    vars->fire_delay = math_random_int_range(0x14, 0x3C);
     shot_index = vars->shot_index + 1;
     vars->shot_index = shot_index;
     if (shot_index >= 3) {
@@ -559,7 +559,7 @@ void UpdateGornPathMover(char *object) {
             return;
         }
         gorn_path_mover_init(mover);
-        if (state->unk_264 != 0) {
+        if (state->is_dying != 0) {
             level_append_object(mover, (void *)path_start_following, 0, 0);
         }
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
@@ -573,8 +573,8 @@ void UpdateGornPathMover(char *object) {
         owner = (char *)moby_get_motion_data(mover);
         path = (GornPath *)g_path_l15_table[state->path];
         if (follower_has_reached_target(mover) != 0) {
-            index = state->unk_26C;
-            state->unk_26C = index + 1;
+            index = state->point_index;
+            state->point_index = index + 1;
             if (index + 1 == path->count - 1) {
                 mover->state = 3;
             } else {
@@ -582,11 +582,11 @@ void UpdateGornPathMover(char *object) {
 
                 if (action != -1.0f) {
                     if ((FloatToInt(action) & 1) != 0) {
-                        state->unk_274 = (FloatToInt(action) >> 1) * 0x3C;
+                        state->fire_delay = (FloatToInt(action) >> 1) * 0x3C;
                         mover->state = 2;
                     }
                 }
-                follower_set_push_vector(mover, (char *)&path->points[state->unk_26C]);
+                follower_set_push_vector(mover, (char *)&path->points[state->point_index]);
                 *(int *)(owner + 0x130) = 0x1E8480;
             }
         }
@@ -596,7 +596,7 @@ void UpdateGornPathMover(char *object) {
         break;
     }
     case 2:
-        if (fast_dec_word_timer((int *)&state->unk_274) != 0) {
+        if (fast_dec_word_timer((int *)&state->fire_delay) != 0) {
             mover->state = 1;
         }
         break;
@@ -618,11 +618,11 @@ void gorn_path_mover_init(char *moby) {
     mover->draw_dist = 0x1FF;
     mover->flags |= 0x100;
     mover->scale = 0.20000000298023224f;
-    vars->unk_278 = 10.0f;
-    vars->unk_26C = 0;
+    vars->target_distance = 10.0f;
+    vars->point_index = 0;
     vars->unk_270 = 0;
-    vars->unk_274 = 0;
-    *(int *)(owner + 0x154) = (int)&vars->unk_278;
+    vars->fire_delay = 0;
+    *(int *)(owner + 0x154) = (int)&vars->target_distance;
     level_set_object_state_field((int)mover, 0xFFFF);
 }
 
@@ -790,15 +790,15 @@ void gorn_group_aim_update(Moby *moby)
         if (best_group == -1)
             return;
         vars->amplitude = 12.0f;
-        vars->unk_02C = math_random_float_range(30.0f, 37.0f);
-        vars->unk_01C = math_random_angle();
-        vars->unk_00C = FastSin(vars->unk_01C) * vars->amplitude;
-        math_update_wrapped_angle_offset(moby, &vars->unk_01C, &vars->unk_00C, vars->amplitude,
-                      vars->unk_02C * 0.000290888245f, -1.0f);
+        vars->wobble_width = math_random_float_range(30.0f, 37.0f);
+        vars->angle = math_random_angle();
+        vars->wobble = FastSin(vars->angle) * vars->amplitude;
+        math_update_wrapped_angle_offset(moby, &vars->angle, &vars->wobble, vars->amplitude,
+                      vars->wobble_width * 0.000290888245f, -1.0f);
         moby->update_dist = 0xFF;
-        BuildObjectAttachmentTransforms(moby, (unsigned char *)vars + 0x40, 20, vars->moby_group, vars->best_group,
+        BuildObjectAttachmentTransforms(moby, vars->record, 20, vars->moby_group, vars->best_group,
                           vars->shrub_group, 7, 0);
-        if (vars->unk_08A == 0) {
+        if (vars->is_locked == 0) {
             DeleteMoby(moby);
             return;
         }
@@ -810,26 +810,26 @@ void gorn_group_aim_update(Moby *moby)
                 break;
             cls = g_gorn_group_class_table[record[0x1D]];
             if (cls == 0xD34 /* moby class 3380 */)
-                level_set_record_payload_by_key((unsigned char *)vars + 0x40, 1, (short)*q, (unsigned char *)vars + 0x680);
+                level_set_record_payload_by_key(vars->record, 1, (short)*q, (unsigned char *)vars + 0x680);
             if (cls == 0xD33 /* moby class 3379 */)
-                level_set_record_payload_by_key((unsigned char *)vars + 0x40, 1, (short)*q, (unsigned char *)vars + 0x6A0);
+                level_set_record_payload_by_key(vars->record, 1, (short)*q, (unsigned char *)vars + 0x6A0);
         }
         vars->unk_08D = 1;
         moby->flags |= 0x104;
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        vars->unk_038 = math_random_signed_float_range(27.0f, 52.0f) * 0.000290888245f;
+        vars->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * 0.000290888245f;
         turn_b = math_random_signed_float_range(25.0f, 37.0f) * 0.000290888245f;
         vars->turn_b = turn_b;
-        if (0.0f <= vars->unk_038 * turn_b)
+        if (0.0f <= vars->spin_speed * turn_b)
             vars->turn_b = -turn_b;
         moby->state = 1;
         break;
     case 1:
-        math_update_wrapped_angle_offset(moby, &vars->unk_01C, &vars->unk_00C, vars->amplitude,
-                      vars->unk_02C * 0.000290888245f, -1.0f);
-        vars->unk_688 = FastAddRotations(vars->unk_688, vars->unk_038);
-        vars->unk_6A8 = FastAddRotations(vars->unk_6A8, vars->turn_b);
-        moby_update_attached_transforms(moby, (unsigned char *)vars + 0x40);
+        math_update_wrapped_angle_offset(moby, &vars->angle, &vars->wobble, vars->amplitude,
+                      vars->wobble_width * 0.000290888245f, -1.0f);
+        vars->spin = FastAddRotations(vars->spin, vars->spin_speed);
+        vars->spin_2 = FastAddRotations(vars->spin_2, vars->turn_b);
+        moby_update_attached_transforms(moby, vars->record);
         break;
     }
 }

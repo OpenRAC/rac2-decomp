@@ -82,9 +82,9 @@ void homing_l20_shot_update(Moby *moby) {
             moby->rot[1], state->speed * 0.5f);
         moby->rot[2] = FastAddRotations(
             moby->rot[2], state->speed);
-        lerp_vector(step, state, state->unk_10,
-                      state->unk_30);
-        ApproachValue(&state->unk_30, 1.0f, state->unk_34);
+        lerp_vector(step, state, state->direction,
+                      state->homing);
+        ApproachValue(&state->homing, 1.0f, state->homing_step);
         FastVecAdd(new_pos, base, step);
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
             int id = g_hit_l20_result;

@@ -113,11 +113,11 @@ void joba_combat_actor_update_pal(Moby *fighter)
             fighter->anim_speed = math_random_float_range(0.5f, 1.25f);
             moby_set_controller_speed_limits(fighter, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
             if (fighter->next_seq != secondary_state) anim_start_blended_pal(fighter, 2, 0, 8);
-            fighter->unk_BC = 0;
+            fighter->command = 0;
             fighter_pick_goal_near_target(fighter, arena_get_center_point(fighter->parent));
             fighter->state_time = 10000;
         }
-        if (fighter->unk_BC == 1 && fighter->state_time >= 251) {
+        if (fighter->command == 1 && fighter->state_time >= 251) {
             if (fighter->next_seq) anim_start_blended_pal(fighter, 0, 0, 8);
             fighter->state_time = math_random_int_below(83);
         }
@@ -125,8 +125,8 @@ void joba_combat_actor_update_pal(Moby *fighter)
             fighter->anim_speed = 1.0f;
             moby_set_state(fighter, 5, 3);
         }
-        if (fighter->unk_BC == 0 && vec_distance_xy(fighter->position, vars->goal) < 0.5f)
-            fighter->unk_BC = 1;
+        if (fighter->command == 0 && vec_distance_xy(fighter->position, vars->goal) < 0.5f)
+            fighter->command = 1;
         else moby_l01_turn_toward_target_pal(fighter, vars->goal);
         break;
     case 3:
@@ -142,14 +142,14 @@ void joba_combat_actor_update_pal(Moby *fighter)
     switch (fighter->state) {
     case 3:
         if (flag_set_first_pending(fighter)) {
-            fighter->unk_BC = 0;
+            fighter->command = 0;
             if (fighter->next_seq != 0) anim_start_blended_pal(fighter, 0, 0, 0);
             fighter->state_time = 0;
         }
-        if (fighter->unk_BC == 0 && vars->idle_delay < fighter->state_time) {
+        if (fighter->command == 0 && vars->idle_delay < fighter->state_time) {
             if (fighter->next_seq != 3) anim_start_blended_pal(fighter, 3, 0, 8);
-            fighter->unk_BC = 1;
-        } else if (fighter->unk_BC == 1) {
+            fighter->command = 1;
+        } else if (fighter->command == 1) {
             if (arena_is_point_in_polygon(fighter->parent, fighter->position))
                 moby_set_state(fighter, 4, 2);
             moby_l01_turn_toward_target_pal(fighter, arena_get_center_point(fighter->parent));

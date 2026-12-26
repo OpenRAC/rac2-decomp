@@ -14,7 +14,7 @@ extern float FastAddRotations(float, float);
 void random_turn_update_pal(Moby *moby) {
     switch (moby->state) {
     case 0:
-        moby->unk_BC = math_random_int_range(0x96, 0xC8);
+        moby->command = math_random_int_range(0x96, 0xC8);
         if (math_random_int_below(2) != 0) {
             moby->behavior = 1;
         }
@@ -23,10 +23,10 @@ void random_turn_update_pal(Moby *moby) {
     case 1:
         if (moby->behavior != 0) {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], -((float)moby->unk_BC * 0.0003490659f));
+                moby->rot[1], -((float)moby->command * 0.0003490659f));
         } else {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], (float)moby->unk_BC * 0.0003490659f);
+                moby->rot[1], (float)moby->command * 0.0003490659f);
         }
         break;
     }

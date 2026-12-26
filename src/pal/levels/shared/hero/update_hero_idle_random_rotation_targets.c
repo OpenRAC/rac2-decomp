@@ -30,7 +30,7 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
             if (i == 0) {
                 int *s;
                 *(float *)(g + 0x11B8) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);
-                s = (int *)((char *)&g_hero + 0x11F0);
+                s = (int *)(g_hero.idle_joint_timers);
                 *s = math_random_int_range(0x3A, 0x7D);
             } else if (i == 1) {
                 *(float *)((char *)q - 0x28) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);

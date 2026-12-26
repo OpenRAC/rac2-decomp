@@ -64,8 +64,8 @@ void protopet_init(Moby *object)
     state->move.max_slope = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f, 0.0034906589426100254f, 0.20943954586982727f);
     if (state->configuration != -1) state->move.area_path = state->configuration;
-    state->unk_268 = object->scale;
-    if (state->unk_280 != -1) state->unk_258 = g_moby_l18_table + (state->unk_280 << 8);
+    state->full_scale = object->scale;
+    if (state->linked_moby != -1) state->linked_pet = g_moby_l18_table + (state->linked_moby << 8);
     object->collision = object->pclass->collision;
     moby_set_state(object, 6, 2);
     mode = state->mode;
@@ -73,7 +73,7 @@ void protopet_init(Moby *object)
         if (state->route_26C != -1) moby_set_state(object, 14, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
     else if (mode == 2) moby_set_state(object, 2, 0);
-    qcopy(state->unk_210, object->position);
-    qcopy(state->unk_220, object->rot);
+    qcopy(state->home, object->position);
+    qcopy(state->home_rotation, object->rot);
     moby_set_table_entry_byte(object, 0, 3);
 }

@@ -62,10 +62,10 @@ void fast_shot_update(Moby *moby) {
     Hit hit2;
     s32 counter;
 
-    if (moby->unk_BC == 0) {
-        vars->unk_24 = vars->unk_24 + 1;
-        if (vars->unk_24 > 0xF0) {
-            if (moby->unk_BC == 0) {
+    if (moby->command == 0) {
+        vars->frames = vars->frames + 1;
+        if (vars->frames > 0xF0) {
+            if (moby->command == 0) {
                 moby_set_state(moby, 1, -1);
             }
         }
@@ -81,7 +81,7 @@ void fast_shot_update(Moby *moby) {
                     s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
 
                     if (hitClass != 0x7E5 /* moby class 2021 */ && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
-                        *(VecQuad *)vec = *(VecQuad *)vars->unk_00;
+                        *(VecQuad *)vec = *(VecQuad *)vars->velocity;
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;
                         vec[3] = HIT_PUSH_MARK;
@@ -93,13 +93,13 @@ void fast_shot_update(Moby *moby) {
                             snd_start_in_slot(0x20, 0, 0);
                         }
                         coll_process_hit(0.6f, moby->position, 0, moby, &hit2);
-                        if (moby->unk_BC == 0) {
+                        if (moby->command == 0) {
                             moby_set_state(moby, 1, -1);
                         }
                         return;
                     }
                 } else {
-                    *(VecQuad *)vec = *(VecQuad *)vars->unk_00;
+                    *(VecQuad *)vec = *(VecQuad *)vars->velocity;
                     FastVecScale(vec, vec, 3.0f);
                     vec[2] = 1.0f;
                     vec[3] = HIT_PUSH_MARK;
@@ -107,13 +107,13 @@ void fast_shot_update(Moby *moby) {
                     hit2.f19 = 1;
                     hit2.f1A = (u16)moby->oclass;
                     hit2.f18 = 0;
-                    if (moby->unk_BC == 0) {
+                    if (moby->command == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                     return;
                 }
             }
-            if (moby->unk_BC == 0) {
+            if (moby->command == 0) {
                 *(VecQuad *)moby->position = *(VecQuad *)move;
             }
             FastVecScale(vec, vars, -0.5f);

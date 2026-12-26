@@ -62,7 +62,7 @@ void UpdatePhasedDamageState(Moby *moby)
         {
             s32 active = g_boss_active_flag;
 
-            *(s16 *)((u8 *)moby->pclass + 0x46) = 5;
+            moby->pclass->type = 5;
             moby->flags |= 0x5000;
             if (active)
                 g_boss_counter++;
@@ -78,27 +78,27 @@ void UpdatePhasedDamageState(Moby *moby)
         s32 amount = (s32)(damage * 32.0f);
 
         g_boss_hit_counters[vars->info.hit_kind] += amount;
-        vars->unk_167 = 150;
+        vars->fade.color[0] = 150;
         gfx_start_color_fade(moby, (u8 *)vars + 0x160, amount);
         if (vars->tier < 2)
-            ApproachValue((f32 *)&vars->info.health, vars->unk_430, damage);
+            ApproachValue((f32 *)&vars->info.health, vars->health_goal, damage);
         else
             ApproachValue((f32 *)&vars->info.health, 0.0f, damage);
         if (vars->info.morph == 2) {
             if ((f32)vars->tier <= 1.0f)
-                vars->info.health = vars->unk_430;
+                vars->info.health = vars->health_goal;
             else
                 vars->info.health = 0.0f;
         }
-        if (vars->info.health <= vars->unk_430) {
-            vars->unk_430 = (f32)vars->info.max_health - (f32)vars->info.max_health *
+        if (vars->info.health <= vars->health_goal) {
+            vars->health_goal = (f32)vars->info.max_health - (f32)vars->info.max_health *
                 ((f32)(vars->tier + 2) * 0.16694492f);
             (vars->tier)++;
-            vars->unk_458 = FloatToInt(math_interpolate_between_limits(3, 7, 1.0f, 4.0f));
-            if (vars->info.health - 1.0f < vars->unk_430)
-                vars->unk_430 = vars->info.health - 1.0f;
-            if (vars->unk_430 < 0.0f)
-                vars->unk_430 = 0.0f;
+            vars->shots_left = FloatToInt(math_interpolate_between_limits(3, 7, 1.0f, 4.0f));
+            if (vars->info.health - 1.0f < vars->health_goal)
+                vars->health_goal = vars->info.health - 1.0f;
+            if (vars->health_goal < 0.0f)
+                vars->health_goal = 0.0f;
             if (moby->behavior == 0)
                 moby_set_state(moby, 10, -1);
             else
@@ -110,5 +110,5 @@ void UpdatePhasedDamageState(Moby *moby)
     if (moby->behavior == 0)
         weapon_select_aim_target(moby, -1, &g_hero.motion, 0, 16.0f, 4.0f);
     else
-        weapon_select_aim_target(moby, vars->unk_188, 0, 0, 0.0f, 0.0f);
+        weapon_select_aim_target(moby, vars->aim_target, 0, 0, 0.0f, 0.0f);
 }

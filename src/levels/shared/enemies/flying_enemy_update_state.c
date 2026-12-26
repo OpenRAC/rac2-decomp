@@ -70,8 +70,8 @@ void flying_enemy_update_state(Moby *object)
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2) + 4)
                 anim_start_blended(object, math_random_int_below(2) + 4, 0, 10);
-            object->unk_BC = math_random_int_below(180) + 120;
-        } else if (object->state_time > object->unk_BC)
+            object->command = math_random_int_below(180) + 120;
+        } else if (object->state_time > object->command)
             moby_set_state(object, object->prev_state, -1);
         break;
     case 4:
@@ -86,20 +86,20 @@ void flying_enemy_update_state(Moby *object)
             if (*(int *)(state + 0x714) == -1 || g_hero.state.current == HERO_STATE_STAND_STILL) {
                 goto enter_pause;
             }
-            object->unk_BC = 0;
+            object->command = 0;
             moby_set_controller_speed_limits(object, 0.004166667f, 0.125f, 0.006981317885220051f, 0.20943955f);
             if (object->next_seq != math_random_int_below(2) + 6)
                 anim_start_blended(object, math_random_int_below(2) + 6, 0, 10);
             *(s16 *)(state + 0x760) = path_measure_moby_against_entry(object->position, *(int *)(state + 0x714), 0.0f);
-        } else if (object->unk_BC == 0) {
+        } else if (object->command == 0) {
             path_advance_waypoint_index(object, state+0x700, *(int *)(state + 0x714), 4.0f, (s16 *)(state+0x760), *(s16 *)(state + 0x76C));
             if (g_hero.state.current == HERO_STATE_STAND_STILL || (object->state_time % 180 == 0 && math_random_int_below(4) == 0)) {
 enter_pause:
-                object->unk_BC = 1;
+                object->command = 1;
                 if (object->next_seq != math_random_int_below(2) + 4)
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
-        } else if (object->unk_BC == 1 && (object->anim_flags & 2)) {
+        } else if (object->command == 1 && (object->anim_flags & 2)) {
             moby_set_state(object, 5, -1);
             moby_set_state(object, 4, -1);
         }
@@ -117,15 +117,15 @@ enter_pause:
         break;
     case 6:
         if (flag_set_first_pending(object)) {
-            object->unk_BC = 0;
+            object->command = 0;
             if (object->next_seq != math_random_int_below(2)+2)
                 anim_start_blended(object, math_random_int_below(2)+2, 0, 10);
-        } else if (object->unk_BC == 0 && (object->anim_flags & 2)) {
-            object->unk_BC = 1;
+        } else if (object->command == 0 && (object->anim_flags & 2)) {
+            object->command = 1;
             moby_set_controller_speed_limits(object, 0.004166667f, 0.125f, 0.006981317885220051f, 0.20943955f);
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
-        } else if (object->unk_BC == 1) {
+        } else if (object->command == 1) {
             qcopy(state+0x700, g_hero.motion.pos);
             *(s16 *)(state + 0x76A) = 1;
             if (*(int *)(state + 0x754) != -1 &&
@@ -134,11 +134,11 @@ enter_pause:
                 protopet_increment_counter((int)object->parent);
                 moby_set_state(object, 5, -1);
             } else if (vec_distance_squared_xy(object->position, state+0x700) < *(float *)(state + 0x72C)**(float *)(state + 0x72C)) {
-                object->unk_BC = 2;
+                object->command = 2;
                 if (object->next_seq != math_random_int_below(2)+4)
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
-        } else if (object->unk_BC == 2 && (object->anim_flags & 2))
+        } else if (object->command == 2 && (object->anim_flags & 2))
             moby_set_state(object, 6, -1);
         if (!*(s16 *)(state + 0x768)) {
             protopet_increment_counter((int)object->parent);

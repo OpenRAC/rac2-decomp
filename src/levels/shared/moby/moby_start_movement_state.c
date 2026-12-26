@@ -111,39 +111,39 @@ void moby_start_movement_state(char *moby)
     motion = (char *)moby_get_motion_data(moby);
     if (motion == 0)
         return;
-    if (*(int *)(motion + 288) == 0)
+    if (*(int *)(motion + 0x120) == 0)
         return;
-    if (*(int *)(motion + 284) != 0) {
+    if (*(int *)(motion + 0x11C) != 0) {
         int *challenge_state = g_feltzin_challenge_state;
         int one = 1;
 
-        *(int *)(motion + 280) = one;
+        *(int *)(motion + 0x118) = one;
         challenge_state[3] += one;
         if (moby_get_state_value(moby) != 5) {
             follower_set_state(moby, 4);
-            *(float *)(motion + 120) = (func_001163B0() & 1) ? -1.0f : 1.0f;
+            *(float *)(motion + 0x78) = (func_001163B0() & 1) ? -1.0f : 1.0f;
             if (func_001163B0() & 1)
-                *(float *)(motion + 116) = -1.0f;
+                *(float *)(motion + 0x74) = -1.0f;
             else
-                *(float *)(motion + 116) = 1.0f;
-            *(int *)(motion + 252) = one;
-            *(int *)(motion + 112) = 0;
-            *(int *)(motion + 124) = 0;
+                *(float *)(motion + 0x74) = 1.0f;
+            *(int *)(motion + 0xFC) = one;
+            *(int *)(motion + 0x70) = 0;
+            *(int *)(motion + 0x7C) = 0;
         } else {
             follower_set_state(moby, 7);
         }
-        *(int *)(motion + 304) = func_002A7820_1(120, 500);
+        *(int *)(motion + 0x130) = func_002A7820_1(120, 500);
     } else {
         int *challenge_state = g_feltzin_challenge_state;
 
-        *(int *)(motion + 280) = 1;
+        *(int *)(motion + 0x118) = 1;
         challenge_state[3] += 1;
         if (moby_get_state_value(moby) != 5)
             follower_set_state(moby, 4);
         else
             follower_set_state(moby, 7);
-        *(int *)(motion + 304) = func_002A7820_1(120, 500);
-        *(int *)(motion + 252) = 0;
+        *(int *)(motion + 0x130) = func_002A7820_1(120, 500);
+        *(int *)(motion + 0xFC) = 0;
     }
 }
 
@@ -418,7 +418,7 @@ void record_animate_owned(Moby *moby)
             p->f[4] = FastCos(p->f[29]) * p->f[35];
             p->f[5] = FastSin(p->f[30]) * p->f[36];
             p->f[6] = -FastSin(p->f[31]) * p->f[37];
-            if (pvars->unk_24)
+            if (pvars->is_fast)
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.55f);
             else
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.4f);
@@ -445,48 +445,48 @@ void EmitScaledParticleBurst(Moby *moby)
     float hero_yaw;
     char *particle, *particle_data;
 
-    for (i = 0; i < pvars->unk_20; i++) {
+    for (i = 0; i < pvars->ring_count; i++) {
         int type, lifetime;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        scale = func_332B50(0.6f, 1.0f) * pvars->unk_14;
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        scale = func_332B50(0.6f, 1.0f) * pvars->spread;
         func_332C60(vel, 0.06f, 0.1f);
         func_352B28(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0019444444915279746f);
     }
 
-    for (j = 0; j < pvars->unk_24; j++) {
+    for (j = 0; j < pvars->ring_size; j++) {
         int type, lifetime;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
-        scale = func_332B50(0.75f, 1.5f) * pvars->unk_14;
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->spread;
+        scale = func_332B50(0.75f, 1.5f) * pvars->spread;
         func_332C60(vel, 0.5f, 0.8f);
-        func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->unk_14 * 2100.0f, 0.004055555909872055f);
+        func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055555909872055f);
     }
 
     hero_yaw = func_306CD0(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->unk_3C * 10); k++) {
+    for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->is_bright * 10); k++) {
         float scale, elevation, yaw_offset;
 
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * pvars->spread;
         sign = -sign;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
-        scale = func_332B50(0.01666666753590107f, 0.02500000223517418f) * pvars->unk_14;
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.5f) * pvars->spread;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.5f) * pvars->spread;
+        scale = func_332B50(0.01666666753590107f, 0.02500000223517418f) * pvars->spread;
         elevation = func_332BB0(0.0f, 1.396263599395752f);
         yaw_offset = func_332BB0(0.0f, 1.5707964897155762f);
         func_33B330(vel, scale, func_307620(hero_yaw, yaw_offset), elevation);
-        particle = func_347040(pos, sign, vel, pvars->unk_3C ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, pvars->unk_14 * 31500.001953125f, 0);
+        particle = func_347040(pos, sign, vel, pvars->is_bright ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, pvars->spread * 31500.001953125f, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle + 0x20;
@@ -494,7 +494,7 @@ void EmitScaledParticleBurst(Moby *moby)
                 int index = func_001163B0() % 2;
                 particle[3] = colors.v[index];
             }
-            if (pvars->unk_3C)
+            if (pvars->is_bright)
                 *(short *)(particle + 0xA) = func_332AF8(120, 150);
             else
                 *(short *)(particle + 0xA) = func_332AF8(90, 120);
@@ -531,7 +531,7 @@ void moby_init_private_vars(Moby *moby)
     pvars->unk_18 = 1.25f;
     pvars->unk_1C = 2.5f;
     j = 3;
-    alpha_timer = (int *)((char *)pvars + 0x2C);
+    alpha_timer = (int *)(&pvars->fade_timer);
     alpha = 0xFF;
     for (; j >= 0; j--) {
         *alpha_timer = alpha;
@@ -593,7 +593,7 @@ void moby_init_reach_and_position(Moby *moby)
     pvars->unk_1BC = -1;
     pvars->unk_1C0 = -1;
     pvars->info.health = 1.0f;
-    pvars->unk_1B8 = 0;
+    pvars->fire_delay = 0;
     moby->scale = 0.06f;
     radius = func_332B50(0.0f, *(float *)spawn_cuboid);
     angle_a = func_332C18();
@@ -633,7 +633,7 @@ extern void moby_rotate_toward_vector(void *a0, void *a1, void *a2, void *a3,
 /* Turns a direction vector at a position towards a target moby, aiming at a point offset from
    the target by a direction from gravity_get_up_direction scaled by a value of the target.
    Does nothing without a target or when the target's state is 0xFD or 0xFE. */
-void moby_build_timer_vectors_from_matrix(char *position, char *direction, char *target, char *spring_state, float f0, float f1, float f2)
+void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby *target, char *spring_state, float f0, float f1, float f2)
 {
     float lead_direction[4];
     float lead_offset[4];
@@ -642,14 +642,14 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, char 
 
     if (target == 0)
         return;
-    if (*(unsigned char *)(target + 0x20) == 0xFE)
+    if (target->state == 0xFE)
         return;
-    if (*(unsigned char *)(target + 0x20) == 0xFD)
+    if (target->state == 0xFD)
         return;
     gravity_get_up_direction(position, (char *)lead_direction, 1);
     target_values = moby_get_private_value_0(target);
     FastVecScale(lead_offset, lead_direction, *(float *)((char *)target_values + 0x10));
-    FastVecAdd(aim_point, (float *)(target + 0x10), lead_offset);
+    FastVecAdd(aim_point, (float *)(target->position), lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
 

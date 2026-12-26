@@ -107,7 +107,7 @@ void target_lock_on_update(unsigned char *object,AimState *state)
         if (!old || *(unsigned char *)((u8 *)old + 0x20)==254 || *(unsigned char *)((u8 *)old + 0x20)==253 ||
             (descriptor && *(float *)((u8 *)descriptor + 0)<=0.0f) || !*(unsigned char *)((u8 *)old + 0x31) || g_hero.item_near_wall) {
             state->target=0; state->targetId=-1; state->height.bits=0;
-        } else g_hero.unk_BF8=old;
+        } else g_hero.aim_target=old;
     }
     if (state->mode==1 && !g_hero.item_near_wall && !state->delay && !g_target_lock_disabled && !g_hero.move_lock_timer) {
         qcopy(&direction,&g_cam_follow_matrix);

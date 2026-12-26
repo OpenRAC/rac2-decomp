@@ -40,9 +40,9 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  VoicePoolRow *sound_entry;
  int i,n,prior;float scale,speed,t,bounce;
  gravity_get_up_direction(moby->position,direction,1);
- vars->unk_14++;
+ vars->frames++;
  qcopy(old,moby->position);
- part_steer_effect_direction(vars->unk_48,vars,0);
+ part_steer_effect_direction(vars->effect_slot,vars,0);
  scale=0.45f;
  FastVecAdd(moby->position,moby->position,vars);
  FastDecTimer(&vars->timer_2C);
@@ -58,24 +58,24 @@ void hoverbomb_projectile_update_pal(Moby *moby)
    if(particle) {
      Payload9C58 *payload;
      particle->age.lifetime=life;
-     payload=(Payload9C58 *)((char *)particle+32);
+     payload=(Payload9C58 *)((char *)particle+0x20);
      payload->type=type;payload->alpha=127;
      { int l=particle->age.lifetime&0xFF; payload->life=l; }
    } }
  }
  }
- if(vars->unk_14<6) {scale=IntToFloat(vars->unk_14)/IntToFloat(6);scale*=0.45f;
+ if(vars->frames<6) {scale=IntToFloat(vars->frames)/IntToFloat(6);scale*=0.45f;
  qcopy(vec_a,moby->position);
- FastVecScale(vec_b,direction,vars->unk_20);FastVecSub(vec_c,moby->position,vec_b);
+ FastVecScale(vec_b,direction,vars->camera_distance);FastVecSub(vec_c,moby->position,vec_b);
  if(CollLine(vec_a,vec_c,18,moby,0))FastVecAdd(moby->position,g_hero_l00_position,vec_b);
  }
- vars->unk_24=FastAddRotations(vars->unk_24,0.025f);
- FastVecScale(vec_a,direction,vars->unk_28);FastVecSub(moby->position,moby->position,vec_a);
- vars->unk_28=FastSin(vars->unk_24)*0.25f;
- FastVecScale(vec_a,direction,vars->unk_28);FastVecAdd(moby->position,moby->position,vec_a);
- *(float *)((u8 *)moby + 0xF0)=FastAddRotations(*(float *)((u8 *)moby + 0xF0),vars->unk_30);
- *(float *)((u8 *)moby + 0xF4)=FastAddRotations(*(float *)((u8 *)moby + 0xF4),vars->unk_34);
- *(float *)((u8 *)moby + 0xF8)=FastAddRotations(*(float *)((u8 *)moby + 0xF8),vars->unk_38);
+ vars->wobble_phase=FastAddRotations(vars->wobble_phase,0.025f);
+ FastVecScale(vec_a,direction,vars->camera_step);FastVecSub(moby->position,moby->position,vec_a);
+ vars->camera_step=FastSin(vars->wobble_phase)*0.25f;
+ FastVecScale(vec_a,direction,vars->camera_step);FastVecAdd(moby->position,moby->position,vec_a);
+ moby->rot[0]=FastAddRotations(moby->rot[0],vars->roll_speed);
+ moby->rot[1]=FastAddRotations(moby->rot[1],vars->pitch_speed);
+ moby->rot[2]=FastAddRotations(moby->rot[2],vars->yaw_speed);
  fast_dec_word_timer(&vars->timer_44);
  if(coll_test_point(moby->position,0,(int)g_hero.moby,scale)) {
    qcopy(moby->position,g_collision_result.pushed.f);
@@ -93,24 +93,24 @@ void hoverbomb_projectile_update_pal(Moby *moby)
    if(!vars->timer_44) {PlayMobySound(2,0,moby);vars->timer_44=12;}
    vec_scale_to_length(vars,vars,bounce);
  }
- lerp_vector(vars,vars,vars->unk_50,0.01f);
+ lerp_vector(vars,vars,vars->target_velocity,0.01f);
  sound_entry=VOICE_ROW(vars->sound);
  if((char *)sound_entry->voice.moby!=moby || !sound_entry->voice.state) vars->sound=PlayMobySound(0,4,moby);
- if(!((g_pad_state.pressed&g_hero.items[0].button_mask) ||
-       (!(g_pad_state.held&g_hero.items[0].button_mask) && vars->unk_2E>17) ||
-       ((g_hero.items[0].item_id!=ITEM_HOVERBOMB_GUN && g_hero.items[0].item_id!=70) || *(unsigned char *)((u8 *)moby + 0x20)==1)))goto steer;
- if(vars->unk_14>=18) {
-   *(unsigned char *)((u8 *)moby + 0x20)=1;prior=vars->previous_fuse;
-   if(FastDecTimer(&vars->previous_fuse)) {
-     snd_stop_voice(vars->sound);PlayMobySound(1,0,moby);
-     if(!prior)SpawnExplosion(moby->position,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
-     else SpawnExplosion(moby->position,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
-     projectile_damage_nearby_on_hit(moby,vars,moby->position,1);goto destroy;
-   }
+ if ((g_pad_state.pressed&g_hero.items[0].button_mask) ||
+       (!(g_pad_state.held&g_hero.items[0].button_mask) && vars->held_frames>17) ||
+       ((g_hero.items[0].item_id!=ITEM_HOVERBOMB_GUN && g_hero.items[0].item_id!=70) || moby->state==1)) {
+     if(vars->frames>=18) {
+       moby->state=1;prior=vars->previous_fuse;
+       if(FastDecTimer(&vars->previous_fuse)) {
+         snd_stop_voice(vars->sound);PlayMobySound(1,0,moby);
+         if(!prior)SpawnExplosion(moby->position,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
+         else SpawnExplosion(moby->position,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
+         projectile_damage_nearby_on_hit(moby,vars,moby->position,1);goto destroy;
+       }
+     }
  }
-steer:
  if(g_pad_state.held&g_hero.items[0].button_mask) {
-   vars->unk_2E++;
+   vars->held_frames++;
    if(g_hero.state.current!=HERO_STATE_RIDE)g_hero.move_lock_timer=2;
    cam_flag_entry_for_hero_mode();
    if(g_pad_state.analog[2]!=0 || g_pad_state.analog[3]!=0) {
@@ -122,8 +122,8 @@ steer:
      }
    }
  }
- if(*(float *)((u8 *)moby + 0x10)<2 || *(float *)((u8 *)moby + 0x10)>1021 || *(float *)((u8 *)moby + 0x14)<2 || *(float *)((u8 *)moby + 0x14)>1021 || *(float *)((u8 *)moby + 0x18)<2 || *(float *)((u8 *)moby + 0x18)>1021) {
+ if(moby->position[0]<2 || moby->position[0]>1021 || moby->position[1]<2 || moby->position[1]>1021 || moby->position[2]<2 || moby->position[2]>1021) {
 destroy:
-   table_clear_entry_flag(vars->unk_48);DeleteMoby(moby);
+   table_clear_entry_flag(vars->effect_slot);DeleteMoby(moby);
  } else {vec_transform_or_copy(moby->position,moby->position);part_queue_ground_shadow(moby,0.5f);}
 }

@@ -16,20 +16,20 @@ extern int fast_dec_word_timer(void *);
 void climbing_enemy_update_parts_pal(Moby *moby) {
     ClimbingEnemyVars *vars = moby->pvars;
     float delta[4] __attribute__((aligned(16)));
-    fast_dec_word_timer(&vars->unk_30C);
-    fast_dec_word_timer((unsigned char *)vars + 0x310);
+    fast_dec_word_timer(&vars->attack_delay);
+    fast_dec_word_timer(&vars->timer_310);
     if (moby->state_time < 65535)
         ++moby->state_time;
-    group_sync_counter(moby, (unsigned char *)vars + 0x308);
-    FastVecSub(delta, moby->position, vars->unk_2D0);
-    qcopy(vars->unk_2D0, moby->position);
+    group_sync_counter(moby, &vars->group_glow_time);
+    FastVecSub(delta, moby->position, vars->start_position);
+    qcopy(vars->start_position, moby->position);
     if (moby->behavior == 1) {
-        vars->unk_2FC = FastAddRotations(vars->unk_2FC, 0.25132746f);
-        enemy_attach_turn_child_parts_pal(moby, &vars->unk_300, 1, delta, vars->unk_2FC);
+        vars->parts_angle = FastAddRotations(vars->parts_angle, 0.25132746f);
+        enemy_attach_turn_child_parts_pal(moby, &vars->body_parts, 1, delta, vars->parts_angle);
     } else {
-        vars->unk_2FC = FastAddRotations(vars->unk_2FC, 0.013962637f);
-        enemy_attach_turn_child_parts_pal(moby, &vars->unk_300, 0, delta, vars->unk_2FC);
+        vars->parts_angle = FastAddRotations(vars->parts_angle, 0.013962637f);
+        enemy_attach_turn_child_parts_pal(moby, &vars->body_parts, 0, delta, vars->parts_angle);
     }
-    value_set_and_smooth_pal(moby, (unsigned char *)vars + 0x230, 7, 1, 2.0f);
+    value_set_and_smooth_pal(moby, &vars->joint7_turn, 7, 1, 2.0f);
 }
 

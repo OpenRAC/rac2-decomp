@@ -71,7 +71,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             dobbo_alert_path_enemies(obj);
             if ((u8)(s8)obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 4);
-            vars->unk_28C = vars->unk_244;
+            vars->aim_target = vars->next_path;
             vars->length = 0;
             vars->move.flags |= 4;
             moby_set_state(obj, 4, 1);
@@ -84,8 +84,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             if ((u8)(s8)obj->next_seq != state)
                 anim_start_blended(obj, 2, 0, 4);
             moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
-            vars->move.area_path = vars->unk_254;
-            vars->unk_28C = vars->unk_244;
+            vars->move.area_path = vars->area;
+            vars->aim_target = vars->next_path;
             moby_set_state(obj, 3, 3);
         }
         break;
@@ -101,7 +101,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
 
     switch ((u8)(s8)obj->state) {
     case 2:
-        enemy_update_wander_heading(obj, (char *)vars + 0x1F0, &vars->move.radius);
+        enemy_update_wander_heading(obj, &vars->wander, &vars->move.radius);
         break;
     case 3:
         if ((s8)obj->anim_flags & MOBY_ANIM_ENDED)
@@ -112,16 +112,16 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
         }
-        path = g_path_l09_table[vars->unk_250];
+        path = g_path_l09_table[vars->path];
         length = IntToFloat(*path);
-        vars->length += length / (vars->unk_25C * 60.0f);
+        vars->length += length / (vars->travel_time * 60.0f);
         if (length <= vars->length) {
             vars->length = length;
             moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
             vars->move.flags &= ~4;
             moby_set_state(obj, 5, 3);
         }
-        table_run_entry_by_index(vars->unk_250, 0, obj->position, obj->rot, 0,
+        table_run_entry_by_index(vars->path, 0, obj->position, obj->rot, 0,
                          vars->length);
         break;
     case 5:
@@ -129,8 +129,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
         }
-        enemy_update_wander_heading(obj, (char *)vars + 0x1F0, &vars->move.radius);
-        if (vars->unk_26A) {
+        enemy_update_wander_heading(obj, &vars->wander, &vars->move.radius);
+        if (vars->is_flying) {
             moby_set_controller_speed_limits(obj, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
             if ((u8)(s8)obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 4);

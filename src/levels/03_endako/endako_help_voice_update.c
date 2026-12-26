@@ -72,14 +72,14 @@ void endako_help_voice_update(Moby *moby) {
             if (!g_game_flag_table.bytes[0xD]) {
                 u8 *reset_point;
                 state_set_flag_one();
-                reset_point = g_linked_effect_records[0] + vars->unk_70*0x80;
+                reset_point = g_linked_effect_records[0] + vars->reset_cuboid*0x80;
                 hero_reset_position_and_direction(reset_point+0x30,reset_point+0x70,0,1);
                 moby_handle_request_slot_state(13);
             }
             if (g_player_bolts.mapDataSet) {
-                for(id_cursor=g_entity_id_lists[vars->unk_80];
-                    (vars->unk_80&255)!=255 && vars->unk_80<=g_object_group_count && id_cursor &&
-                    ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_entity_id_lists[vars->unk_80]); id_cursor++) {
+                for(id_cursor=g_entity_id_lists[vars->condition_list];
+                    (vars->condition_list&255)!=255 && vars->condition_list<=g_object_group_count && id_cursor &&
+                    ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_entity_id_lists[vars->condition_list]); id_cursor++) {
                     record = g_moby_record_base[0] + ((*id_cursor&0x7fff)<<8);
                     if(!record) break;
                     DeleteMoby(record);
@@ -144,8 +144,8 @@ void endako_help_voice_update(Moby *moby) {
         TriggerSubtitleInCuboid(0x9E5,0x3C,2,vars->area_54,-1);
         if(IsPointInCuboid(&g_hero.motion,vars->exclude)) g_subtitle_history[43].count=65535;
         else if(IsPointInCuboid(&g_hero.motion,vars->area_28)) {
-            if(g_hero.state.current==HERO_STATE_GRAPPLE_SHOOT && g_hero.state_timer==1) ++vars->unk_30;
-            if(vars->unk_30>=3 && g_hero.state.current==HERO_STATE_GRAPPLE_SHOOT) subtitle_request_voice_line(0x9D4,0x2B);
+            if(g_hero.state.current==HERO_STATE_GRAPPLE_SHOOT && g_hero.state_timer==1) ++vars->grapple_count;
+            if(vars->grapple_count>=3 && g_hero.state.current==HERO_STATE_GRAPPLE_SHOOT) subtitle_request_voice_line(0x9D4,0x2B);
         }
         if(g_hero.motion.pos[2]<155.5f) {
             point.q = 0;

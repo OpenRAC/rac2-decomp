@@ -28,7 +28,7 @@ void timed_record_update_pal(Moby *moby)
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode_pal(moby, local);
-        if (fast_dec_word_timer(&handle->unk_10) != 0)
+        if (fast_dec_word_timer(&handle->hit_delay) != 0)
             moby->state = 2;
         break;
     }

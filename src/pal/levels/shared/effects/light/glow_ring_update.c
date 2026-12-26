@@ -26,9 +26,7 @@ void glow_l05_ring_update_pal(Moby *object)
         if (g_current_map_index == 0x14) {
             vec_spring_to_target(object->position, (void *)(g_target_object + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
-            goto check_scale;
-        }
-        if (scale < 60.0f) {
+        } else if (scale < 60.0f) {
             float *params = object->pclass;
             float value = params[9] * 0.02222222276031971f * scale;
 
@@ -42,7 +40,6 @@ void glow_l05_ring_update_pal(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_target_object + 0x10), state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
-check_scale:
         if (scale < 0.5f) {
             slot_add_value_clamped(3, 10);
             resident_msg_box_init_localized_pal(0x1287, 10, -1);

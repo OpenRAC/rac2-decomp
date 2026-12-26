@@ -35,12 +35,12 @@ void trooper_update_body_pal(char *moby_arg) {
         trooper_count_closer_mates(moby);
     }
     turn_step = 0.013962637f;
-    turn_error = fast_subtract_rotations(state->unk_284, moby->rot[2]);
+    turn_error = fast_subtract_rotations(state->gun_yaw, moby->rot[2]);
     {
         f32 turn_step_b = turn_step;
-        math_approach_target_with_direction_mode(&state->unk_288, (char *)state + 0x28C, turn_error, turn_step, turn_step_b, 0.69813186f, 0);
+        math_approach_target_with_direction_mode(&state->gun_turn, &state->gun_turn_velocity, turn_error, turn_step, turn_step_b, 0.69813186f, 0);
     }
-    state->unk_284 = moby->rot[2];
+    state->gun_yaw = moby->rot[2];
     age = moby->state_time;
     if ((u32)age <= 0xFFFEu) {
         moby->state_time = age + 1;

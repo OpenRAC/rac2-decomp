@@ -26,7 +26,7 @@ extern int moby_get_attachment_rotation_angles(char *unused, char *obj, char *ar
    carrier into world space. With carrier flag bit 2 it also adds the carrier's vector at +0x10
    (probably its movement this frame) and recomputes the relative values. Returns 0 if the
    carrier has no attachment info. */
-int coll_apply_push_to_object(Moby *rider, char *carrier, char *local_position, char *local_rotation, char *out_position, char *out_rotation)
+int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, char *local_rotation, char *out_position, char *out_rotation)
 {
     char carrier_matrix[64];
     char local_matrix[64];
@@ -36,23 +36,23 @@ int coll_apply_push_to_object(Moby *rider, char *carrier, char *local_position, 
     info = moby_get_private_value_2(carrier);
     if (info == 0)
         return 0;
-    if (*(int *)(info + 60) & 0x40)
-        euler_to_matrix(carrier_matrix, carrier + 240);
+    if (*(int *)(info + 0x3C) & 0x40)
+        euler_to_matrix(carrier_matrix, carrier->rot);
     else
-        copy_matrix_rotation(carrier_matrix, carrier + 192);
+        copy_matrix_rotation(carrier_matrix, carrier->rot_rows);
     matrix_mul_vec3(out_position, local_position, carrier_matrix);
-    FastVecAdd(out_position, out_position, carrier + 16);
+    FastVecAdd(out_position, out_position, carrier->position);
     euler_to_matrix(local_matrix, local_rotation);
     multiply_matrix(local_matrix, carrier_matrix, local_matrix);
     mat_get_euler_angles(local_matrix, out_rotation);
-    if (*(int *)(info + 60) & 4) {
+    if (*(int *)(info + 0x3C) & 4) {
         FastVecAdd(out_position, out_position, info + 16);
         moby_get_attachment_rotation_angles(rider, carrier, out_position, out_rotation, local_position, local_rotation);
         return 1;
     }
     if (rider == g_hero.moby)
         return 1;
-    if ((unsigned char)(char)rider->class_slot < (unsigned char)carrier[0x22]) {
+    if ((unsigned char)(char)rider->class_slot < (unsigned char)(carrier->class_slot)) {
         qcopy(carry, info + 16);
         vec_clamp_length(carry, 1.0f);
         FastVecAdd(out_position, out_position, carry);

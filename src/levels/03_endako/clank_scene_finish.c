@@ -18,7 +18,7 @@ extern u8   g_clank_scene_done_flag;
 void clank_scene_finish(Moby *moby)
 {
     ClankSceneVars *vars = moby->pvars;
-    Moby *entry = g_moby_record_base[0] + vars->unk_00 * 0x100;
+    Moby *entry = g_moby_record_base[0] + vars->linked_moby * 0x100;
     u16 flags = entry->flags;
     char *record_ptr = entry->rot;
     s32 class_data = (s32)entry->pclass;
@@ -36,7 +36,7 @@ void clank_scene_finish(Moby *moby)
     SetHeroMode(1, 0x3F, entry);
     base = &g_hero;
     base->motion.rot[2] = FastAddRotations(base->motion.rot[2], 1.0471977f);
-    cam_reset_entry(vars->unk_28);
+    cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;
 }

@@ -19,7 +19,7 @@ void moby_activate_linked(Moby *moby) {
     if (moby->state != 1)
         return;
 
-    entry = (vars->unk_00 << 8) + D_L16_001B2B1C_2;
+    entry = (vars->linked_index << 8) + D_L16_001B2B1C_2;
     if (entry != 0) {
         entryState = *(u8 *)(entry + 0x20);
         if (entryState != 0xFE) {
@@ -27,16 +27,16 @@ void moby_activate_linked(Moby *moby) {
                 return;
         }
     }
-    if (func_00319BE8(&g_hero.motion, vars->unk_04) == 0)
+    if (func_00319BE8(&g_hero.motion, vars->cuboid) == 0)
         return;
-    if (vars->unk_10 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->unk_10 << 8) + 0xBC) = 1;
-    if (vars->unk_14 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->unk_14 << 8) + 0xBC) = 1;
-    if (vars->unk_18 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->unk_18 << 8) + 0xBC) = 1;
-    if (vars->unk_1C != -1)
-        *(u8 *)(g_moby_instance_table + (vars->unk_1C << 8) + 0xBC) = 1;
+    if (vars->linked_moby != -1)
+        *(u8 *)(g_moby_instance_table + (vars->linked_moby << 8) + 0xBC) = 1;
+    if (vars->linked_moby_2 != -1)
+        *(u8 *)(g_moby_instance_table + (vars->linked_moby_2 << 8) + 0xBC) = 1;
+    if (vars->linked_moby_3 != -1)
+        *(u8 *)(g_moby_instance_table + (vars->linked_moby_3 << 8) + 0xBC) = 1;
+    if (vars->linked_moby_4 != -1)
+        *(u8 *)(g_moby_instance_table + (vars->linked_moby_4 << 8) + 0xBC) = 1;
     moby->state = 2;
 }
 
@@ -93,7 +93,7 @@ void gfx_submit_subobject_angle_scale(char *moby) {
     Moby *self = moby;
     RotationCycleVars *st = self->pvars;
 
-    func_0031C698(self, &st->unk_04, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
+    func_0031C698(self, &st->angle, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
 }
 
 extern s32 g_turret_local_offset __attribute__((sda));
@@ -102,11 +102,11 @@ extern void func_002E7488(char *, char *, char *);
 
 /* installs the two level matrices on the shared render object */
 void turret_set_camera_matrices(Moby *moby) {
-    char *obj = &g_hero.motion;
+    HeroMotion *obj = &g_hero.motion;
 
     func_002E7968(obj, &g_turret_local_offset, moby->rot_rows);
     func_002E7488(obj, obj, moby->position);
-    *(f32 *)(obj + 0x18) = moby->rot[2];
+    obj->rot[2] = moby->rot[2];
 }
 
 extern f32 g_quad_packet_value_first __attribute__((sda));
@@ -122,31 +122,31 @@ void gfx_init_quad_packet_table(char *table) {
     f32 fourth = g_quad_packet_value_fourth;
 
     *(long long *)(table + 112) = 0LL;
-    *(int *)(table + 80) = 0;
-    *(int *)(table + 84) = 0;
-    *(float *)(table + 88) = 1.0f;
-    *(int *)(table + 92) = 0;
-    *(int *)(table + 96) = 0;
-    *(float *)(table + 100) = 1.0f;
-    *(float *)(table + 104) = 1.0f;
-    *(float *)(table + 108) = 1.0f;
+    *(int *)(table + 0x50) = 0;
+    *(int *)(table + 0x54) = 0;
+    *(float *)(table + 0x58) = 1.0f;
+    *(int *)(table + 0x5C) = 0;
+    *(int *)(table + 0x60) = 0;
+    *(float *)(table + 0x64) = 1.0f;
+    *(float *)(table + 0x68) = 1.0f;
+    *(float *)(table + 0x6C) = 1.0f;
     *(float *)(table + 8) = first;
-    *(float *)(table + 24) = second;
+    *(float *)(table + 0x18) = second;
     *(long long *)(table + 128) = 0x0000FF9000000260LL;
-    *(float *)(table + 40) = first;
+    *(float *)(table + 0x28) = first;
     *(float *)(table + 4) = third;
-    *(float *)(table + 36) = fourth;
+    *(float *)(table + 0x24) = fourth;
     *(int *)(table + 0) = 0;
-    *(int *)(table + 16) = 0;
-    *(int *)(table + 32) = 0;
-    *(int *)(table + 48) = 0;
-    *(float *)(table + 12) = 1.0f;
-    *(float *)(table + 28) = 1.0f;
-    *(float *)(table + 44) = 1.0f;
-    *(float *)(table + 56) = second;
-    *(float *)(table + 20) = third;
-    *(float *)(table + 52) = fourth;
-    *(float *)(table + 60) = 1.0f;
+    *(int *)(table + 0x10) = 0;
+    *(int *)(table + 0x20) = 0;
+    *(int *)(table + 0x30) = 0;
+    *(float *)(table + 0xC) = 1.0f;
+    *(float *)(table + 0x1C) = 1.0f;
+    *(float *)(table + 0x2C) = 1.0f;
+    *(float *)(table + 0x38) = second;
+    *(float *)(table + 0x14) = third;
+    *(float *)(table + 0x34) = fourth;
+    *(float *)(table + 0x3C) = 1.0f;
 }
 
 /* The id-list walk below reads D_L16_001B2B1C as a bare symbol (a second name for the 4-byte

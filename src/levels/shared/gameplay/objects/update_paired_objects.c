@@ -142,7 +142,7 @@ void pair_game_destroy_objects(NODE *object)
         func_310440(b[1]);
 
     key = g_compared_object->oclass;
-    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 256)) {
+    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 0x100)) {
         if (p == 0)
             continue;
         if (p->oclass != key)
@@ -191,7 +191,7 @@ void moby_update_same_class(void *object)
     Moby *p;
     short key = g_compared_object->oclass;
 
-    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 256)) {
+    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 0x100)) {
         if (p == 0)
             continue;
         if (p->oclass != key)

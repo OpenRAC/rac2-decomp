@@ -9,11 +9,11 @@ void actor_record_position_history(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
     state->unk_4D8 = 0;
-    state->unk_4D4 = (state->unk_4D4 + 1) % 4;
-    if (state->unk_4D0 < 4)
-        (state->unk_4D0)++;
-    mat_build_rotation_from_angles((char *)state + (state->unk_4D4 * 16 + 0x3A0), actor->rot);
-    if (state->unk_4C4 != 0)
-        qcopy((char *)state + state->unk_4D4 * 16 + 0x2A0,
-              (char *)(state->unk_4C4 + 0x10));
+    state->trail_slot = (state->trail_slot + 1) % 4;
+    if (state->burst_shots < 4)
+        (state->burst_shots)++;
+    mat_build_rotation_from_angles((char *)state + (state->trail_slot * 16 + 0x3A0), actor->rot);
+    if (state->weapon != 0)
+        qcopy((char *)state + state->trail_slot * 16 + 0x2A0,
+              (char *)(state->weapon + 0x10));
 }

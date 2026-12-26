@@ -35,24 +35,24 @@ void debris_update_falling_piece(u8 *moby_arg) {
 
     FastVecAdd(moby->position, moby->position, (f32 *)vars);
     fall_speed = vars->fall_speed - 0.0041666667f;
-    value_a = vars->unk_00 * g_debris_velocity_scale;
-    value_b = vars->unk_04 * g_debris_velocity_scale;
+    value_a = vars->velocity_x * g_debris_velocity_scale;
+    value_b = vars->velocity_y * g_debris_velocity_scale;
     minFall = vars->min_fall;
     vars->fall_speed = fall_speed;
-    vars->unk_00 = value_a;
-    vars->unk_04 = value_b;
+    vars->velocity_x = value_a;
+    vars->velocity_y = value_b;
     if (fall_speed < minFall)
         vars->fall_speed = minFall;
-    moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_28);
-    moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_2C * (f32)vars->unk_24);
+    moby->rot[2] = FastAddRotations(moby->rot[2], vars->yaw_speed);
+    moby->rot[0] = FastAddRotations(moby->rot[0], vars->pitch_speed * (f32)vars->direction);
     value_a = math_fabs(moby->rot[0]);
     if (value_a > 0.78539824f)
-        vars->unk_24 = -vars->unk_24;
-    if (fast_dec_word_timer(&vars->unk_1C) != 0) {
+        vars->direction = -vars->direction;
+    if (fast_dec_word_timer(&vars->life) != 0) {
         DeleteMoby(moby);
     } else if (moby->in_view == 0) {
         DeleteMoby(moby);
-    } else if (vars->unk_1C < 0x1E) {
+    } else if (vars->life < 0x1E) {
         if (fast_dec_byte_timer(&moby->alpha) != 0)
             DeleteMoby(moby);
     }
@@ -143,7 +143,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         piece->in_view = 1;
         vars = piece->pvars;
         piece->state = 0;
-        piece->unk_BC = 0;
+        piece->command = 0;
         qcopy(piece->position, position);
         piece->position[2] += math_random_float_range(0.2f, 0.7f);
         piece->position[0] += motion[0] * 3.0f;

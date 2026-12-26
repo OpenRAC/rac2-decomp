@@ -56,7 +56,7 @@ void level_update_frame_pal(void) {
     AdvanceHeroAnimation_pal();
     ref_L03_002AD540_01();
     ref_L03_002AD540_02();
-    ref_L03_002AD540_03(&hero->motion, hero->motion.rot, hero->unk_550);
+    ref_L03_002AD540_03(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
     if (g_hero_l03_mode == 2 || g_hero_l03_mode == 6) {

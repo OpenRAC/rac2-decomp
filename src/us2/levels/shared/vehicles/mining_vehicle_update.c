@@ -272,7 +272,7 @@ void mining_vehicle_update_us2(Moby *moby)
         vars->last_z = moby->position[2];
     }
     gfx_update_color_fade(moby, vars->flash);
-    moby->scale = *(float *)(((u8 *)moby->pclass) + 0x24) * g_mining_vehicle_class_scale;
+    moby->scale = moby->pclass->scale * g_mining_vehicle_class_scale;
     if (g_hero.ship_moby == moby && moby->state)
         g_hero.ship_hp_percent = (s32)(g_hero.ship_hp / g_hero.ship_hp_max * 200.0f);
     else
@@ -322,8 +322,8 @@ void mining_vehicle_update_us2(Moby *moby)
             g_hero.state.control_mode != HERO_MODE_SLIDE && g_hero.state.control_mode != HERO_MODE_GLIDE &&
             g_hero.state.current != HERO_STATE_APPROACH_TARGET_POSE && g_hero.health.hp > 0 &&
             g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
-            (!g_hero.ground_moby || (*(s16 *)(((u8 *)g_hero.ground_moby) + 0xaa) != 0x13e &&
-                                    *(s16 *)(((u8 *)g_hero.ground_moby) + 0xaa) != 0x46f)) &&
+            (!g_hero.ground_moby || (g_hero.ground_moby->oclass != 0x13e &&
+                                    g_hero.ground_moby->oclass != 0x46f)) &&
             func_002A0558(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
@@ -546,7 +546,7 @@ void mining_vehicle_update_us2(Moby *moby)
                     collision = coll_test_point(basis[0], 2, moby, g_mining_vehicle_collision_radius);
                 }
             }
-            moby->collision = *(s32 *)(((u8 *)moby->pclass) + 0x10);
+            moby->collision = moby->pclass->collision;
             if (collision) {
                 if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11)
                     moby->state = 5;
@@ -735,7 +735,7 @@ void mining_vehicle_update_us2(Moby *moby)
         g_hero.ground_point[2] = moby->position[2];
         qcopy((g_hero.motion.rot), moby->rot);
     }
-    moby->collision = *(s32 *)(((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     if (moby->in_view && fast_vec_dist(moby->position, g_hero_position_vec) < 64.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 60;

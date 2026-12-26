@@ -9,13 +9,10 @@
  */
 typedef struct LoopingEffectVars {
     /* 0x000 */ MobyBlocks blocks;
-    /* 0x020 */ u8 pad_020[0xB0];
-    /* 0x0D0 */ s32 unk_0D0;
-    /* 0x0D4 */ s32 unk_0D4;
-    /* 0x0D8 */ u8 pad_0D8[0x28];
-    /* 0x100 */ s32 unk_100;
-    /* 0x104 */ u8 pad_104[0x1C];
-    /* 0x120 */ s32 unk_120;
+    /* 0x020 */ u8 pad_020[0x40];
+    /* 0x060 */ MobySway sway;
+    /* 0x110 */ u8 pad_110[0x10];
+    /* 0x120 */ s32 strength;
     /* 0x124 */ u8 pad_124[0xC];
 } LoopingEffectVars;
 

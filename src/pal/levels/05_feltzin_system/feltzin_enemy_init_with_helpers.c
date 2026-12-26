@@ -30,18 +30,18 @@ void feltzin_enemy_init_with_helpers_pal(Moby *obj)
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->sound = -1;
     state->info.health = 5.0f;
-    state->unk_268 = 0;
+    state->delay = 0;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
     angle_b = func_332C18();
     func_33B330(obj->position, radius, angle_a, angle_b);
     func_306630(obj->position, table + 0x30, obj->position);
     if (*(int *)(effect_rec + 0x110) == 1) {
-        state->unk_26C = feltzin_helper_create(obj, 0);
-        state->unk_270 = feltzin_helper_create(obj, 1);
+        state->left_engine = feltzin_helper_create(obj, 0);
+        state->right_engine = feltzin_helper_create(obj, 1);
     } else {
-        state->unk_26C = 0;
-        state->unk_270 = 0;
+        state->left_engine = 0;
+        state->right_engine = 0;
     }
     obj->scale = 0.02f;
 }

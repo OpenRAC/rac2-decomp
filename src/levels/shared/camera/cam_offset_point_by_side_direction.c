@@ -182,13 +182,13 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
     unsigned char view_mode;
     float zero;
 
-    view_mode = *(unsigned char *)(hero_base + 8899);
+    view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     switch (view_mode) {
     case 0:
         *out = *in;
-        *(float *)out += func_00283180_6(*(float *)(*(int *)(hero_base + 8848) + 248)) * scale;
-        *(float *)((char *)out + 4) += func_00283198_6(*(float *)(*(int *)(hero_base + 8848) + 248)) * scale;
+        *(float *)out += func_00283180_6(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
+        *(float *)((char *)out + 4) += func_00283198_6(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
         break;
     case 1:
     case 2: {
@@ -199,7 +199,7 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
         v[0] = func_00283180_6(zero) * scale;
         v[1] = func_00283198_6(zero) * scale;
         v[2] = zero;
-        func_00283410_4(m, (char *)*(int *)(hero_base + 8848) + 240);
+        func_00283410_4(m, (char *)*(int *)(hero_base + 0x2290) + 240);
         func_002830C0_6(v, v, m);
         func_00282CC0_16(out, in, v);
         break;
@@ -228,7 +228,7 @@ void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
         return;
     func_00282C88_6(offset);
     offset[2] = amount;
-    func_00283410_10(matrix, *(int *)(hero_base + 8848) + 240);
+    func_00283410_10(matrix, *(int *)(hero_base + 0x2290) + 240);
     func_002830C0_11(offset, offset, matrix);
     func_00282CC0_37(out, in, offset);
 }
@@ -242,7 +242,7 @@ void cam_project_vector_onto_view_plane(char *dst, char *src)
     float dot;
 
     hero_base = g_hero_state_vector_view;
-    switch (*(unsigned char *)(hero_base + 8899)) {
+    switch (*(unsigned char *)(hero_base + 0x22C3)) {
     case 0:
         *(VecQuad *)dst = *(VecQuad *)src;
         *(int *)(dst + 8) = 0;
@@ -277,7 +277,7 @@ float cam_get_view_space_vector_length(char *vec)
         return 0.0f;
     if (view_mode >= 3)
         return 0.0f;
-    func_00283410_2(matrix, (char *)(*(int *)(hero_base + 8848) + 240));
+    func_00283410_2(matrix, (char *)(*(int *)(hero_base + 0x2290) + 240));
     func_00283698_1(inverse, matrix);
     func_002830C0_1(result, vec, inverse);
     return func_00282E20_1(result);
@@ -289,7 +289,7 @@ extern void matrix_mul_vec3(void *a, void *b, void *c);
 float cam_get_view_space_height(char *in)
 {
     char *hero_base = (char *)&g_hero_state_record;
-    int view_mode = *(unsigned char *)(hero_base + 8899);
+    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
     float rotated[4];
 
     if (view_mode == 0)
@@ -308,7 +308,7 @@ extern void transform_vector(void *a, void *b, void *c);
 void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
 {
     char *hero_base = (char *)&g_hero_state_record;
-    int view_mode = *(unsigned char *)(hero_base + 8899);
+    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     if (view_mode == 0) {
         *dst = *src;
@@ -342,7 +342,7 @@ void cam_set_view_space_vector_length(char *vec, int source, float length)
         return;
     if (view_mode >= 3)
         return;
-    func_002830C0_5(vec, source, (char *)hero_base + 64);
+    func_002830C0_5(vec, source, (char *)hero_base + 0x40);
     vec_set_length_xy(vec, vec, saved_length);
     func_002830C0_5(vec, vec, (char *)hero_base);
 }
@@ -352,7 +352,7 @@ void cam_set_view_space_vector_length(char *vec, int source, float length)
 void cam_scale_view_space_height(char *dst, char *src, float k)
 {
     char *hero_base = g_hero_state_height_scale_view;
-    int view_mode = *(unsigned char *)(hero_base + 8899);
+    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     if (view_mode == 0) {
         *(VecQuad *)dst = *(VecQuad *)src;
@@ -373,7 +373,7 @@ void cam_scale_view_space_height(char *dst, char *src, float k)
 void cam_scale_view_space_sideways(float *dst, void *src, float scale)
 {
     char *hero_base = g_hero_state_sideways_scale_view;
-    int view_mode = *(unsigned char *)(hero_base + 8899);
+    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     switch (view_mode) {
     case 0:
@@ -782,7 +782,7 @@ void level_spawn_glow_object(char *object) {
             glow_object->in_view = 1;
             glow_object->light = 0x20202000000000UL;
             *(int *)&glow_object->update = 0;
-            if (*(unsigned char *)((int)((u8 *)glow_object->pclass) + 6) != 0)
+            if (glow_object->pclass->metal_part_count != 0)
                 glow_object->metal_dist = 0x10;
             glow_object->flags =
                 glow_object->flags | 0x800;

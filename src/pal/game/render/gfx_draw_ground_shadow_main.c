@@ -46,7 +46,7 @@ void gfx_draw_ground_shadow_main_pal(char *object)
     packet.clamp = 0;
     FastMemCopy(((char *)packet.uv[0]), g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
-    height = *(float *)(object + 24) + 0.1f;
+    height = *(float *)(object + 0x18) + 0.1f;
     if (g_current_game_mode == 6 || g_current_game_mode == 0)
         height = coll_probe_ground_height_below(object + 16, 0, 0.5f) + 0.1f;
     point = object + 16;

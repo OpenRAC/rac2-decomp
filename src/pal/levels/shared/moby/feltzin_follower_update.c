@@ -106,11 +106,11 @@ void feltzin_follower_update_pal(Moby *actor)
                 vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
-                    if (fast_dec_word_timer((u8 *)state + 0x1C8) != 0) {
+                    if (fast_dec_word_timer(&state->timer) != 0) {
                         state->sound_1C4 = snd_play_from_class_bank(14, 0, actor, 0xFBF);
                         state->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                     }
-                } else if (alignment < -0.4f && fast_dec_word_timer((u8 *)state + 0x1C8) != 0) {
+                } else if (alignment < -0.4f && fast_dec_word_timer(&state->timer) != 0) {
                     snd_play_from_class_bank(11, 0, actor, 0xFBF);
                     state->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                 }

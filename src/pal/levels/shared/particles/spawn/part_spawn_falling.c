@@ -36,7 +36,7 @@ void part_spawn_falling_pal(Moby *object) {
             qcopy(&vel, &pos);
             vel.f[2] -= g_falling_l09_part_drop;
             coll_sweep_from_object(object, &vel, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
-                          (float)data->info.unk_15[0], 2.0f);
+                          (float)data->info.attack_damage[0], 2.0f);
         }
         if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && object->in_view)
             || math_random_int_below(2)) {

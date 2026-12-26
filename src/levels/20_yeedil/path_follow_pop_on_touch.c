@@ -25,7 +25,7 @@ void path_follow_pop_on_touch(Moby *moby) {
     int count;
     int i;
 
-    if (state->unk_AC != 0) {
+    if (state->has_popped != 0) {
         if ((g_frame_l20_counter & 7) == (((int)moby >> 8) & 7)) {
             count = coll_process_hit(1.5f, moby->position, 0, moby, 0);
             for (i = 0; i < count; i++) {
@@ -41,13 +41,13 @@ void path_follow_pop_on_touch(Moby *moby) {
         VecQuad offset;
         char *pos = moby->position;
 
-        moby_local_to_world_point(state->unk_A4, (char *)&path_point);
+        moby_local_to_world_point(state->target_moby, (char *)&path_point);
         FastVecSub(&offset, pos, (char *)&path_point);
         if (vec_length_xy(&offset) < g_pop_touch_radius) {
             vec_set_length_xy(&offset, &offset, g_pop_touch_radius);
             FastVecAdd(pos, &offset, &path_point);
-            qcopy(state->unk_60, pos);
-            path_push_point_away(state->unk_A0, pos, pos, 0.5f);
+            qcopy(state->last_position, pos);
+            path_push_point_away(state->wall_path, pos, pos, 0.5f);
         }
     }
 }

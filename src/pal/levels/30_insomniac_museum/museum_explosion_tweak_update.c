@@ -76,8 +76,8 @@ void museum_explosion_tweak_update_pal(char *obj) {
     if (*(float *)(obj + 0x1C) >= 45.0f) {
         int color;
         *(int *)(obj + 0x1C) = 0;
-        color = (*(int *)(state + 40) << 16) | (*(int *)(state + 36) << 8) | *(int *)(state + 32);
-        *(char **)state = museum_explosion_spawn_pal(obj + 0x10, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 12), *(int *)(state + 16), *(int *)(state + 20), *(int *)(state + 24), *(int *)(state + 28), *(int *)(state + 48), *(int *)(state + 52), *(int *)(state + 56), color);
+        color = (*(int *)(state + 0x28) << 16) | (*(int *)(state + 0x24) << 8) | *(int *)(state + 0x20);
+        *(char **)state = museum_explosion_spawn_pal(obj + 0x10, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
     }
     *(float *)(obj + 0x1C) += 1.0f;
 }

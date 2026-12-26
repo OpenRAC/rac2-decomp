@@ -21,8 +21,8 @@ void path_enemy_init_scale_pal(Moby *self) {
     if (self->state == 0) {
         self->update_dist = 0xC8;
         self->draw_dist = 0xC8;
-        qcopy(state->unk_210, self->position);
-        state->unk_210[3] = self->rot[2];
+        qcopy(state->last_position, self->position);
+        state->last_position[3] = self->rot[2];
         self->collision = 0;
         self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(self, 1, 0);

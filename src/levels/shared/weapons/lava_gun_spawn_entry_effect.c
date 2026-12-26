@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
 
@@ -127,13 +128,13 @@ void lava_gun_spawn_entry_effect(Moby *object, void *entry)
 
     func_2EE0D0(local);
     *(PAIR8 *)sel = g_debris_choice_pair;
-    scale = state->unk_50 * 0.025f;
+    scale = state->stream_speed * 0.025f;
     func_3411A0(entry, local, sel[g_lava_gun_entry_effect_counter % 2], scale);
     g_lava_gun_entry_effect_counter = g_lava_gun_entry_effect_counter + 1;
 }
 
 /* Updates the type byte and interpolates the two values passed to the helper. */
-void weapon_update_anim_blend(char *moby, char *context)
+void weapon_update_anim_blend(Camera *moby, char *context)
 {
     char *mobyVars;
     char *anim;
@@ -144,7 +145,7 @@ void weapon_update_anim_blend(char *moby, char *context)
     float valueC;
     float local[3];
 
-    mobyVars = *(char **)(moby + 0x70);
+    mobyVars = moby->state_buf;
     anim = mobyVars + 0x60;
 
     if (FastDecTimer((short *)(mobyVars + 0x126)) != 0) {

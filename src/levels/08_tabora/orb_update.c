@@ -37,45 +37,45 @@ void orb_update(Moby *moby) {
         break;
     case 1:
         if (vec_distance_xy(moby->position,g_hero.motion.pos) < g_orb_pickup_distance) {
-            (vars->unk_00) = g_orb_reset_value;
+            (vars->base_speed) = g_orb_reset_value;
             if ((moby->next_seq) != 1) anim_start_blended(moby,1,0,0x14);
-            (moby->anim_speed) = (vars->unk_00) + (vars->unk_00);
+            (moby->anim_speed) = (vars->base_speed) + (vars->base_speed);
             moby_set_state(moby,2,-1);
         }
         if ((moby->in_view)) gfx_draw_glowing_spark_rings(moby);
         break;
     case 2:
-        (vars->unk_00) += (1.0f - (vars->unk_00)) * g_orb_ease_rate;
-        (moby->anim_speed) = (vars->unk_00) + (vars->unk_00);
+        (vars->base_speed) += (1.0f - (vars->base_speed)) * g_orb_ease_rate;
+        (moby->anim_speed) = (vars->base_speed) + (vars->base_speed);
         FastVecSub(to_hero,g_hero.motion.pos,moby->position);
         to_hero[2] += 0.6f;
         hero_distance = vec_length_xy(to_hero);
         arrive_distance = 0.12f;
         if ((moby->state_time) < 180) {
             if ((*(int *)((char *)(&g_hero.motion)+0x2214)) != 0x31)
-                fly_speed = g_orb_fly_speed_near * ((vars->unk_00) * 0.016666668f);
+                fly_speed = g_orb_fly_speed_near * ((vars->base_speed) * 0.016666668f);
             else {
-                fly_speed = g_orb_fly_speed_far * ((vars->unk_00) * 0.016666668f);
+                fly_speed = g_orb_fly_speed_far * ((vars->base_speed) * 0.016666668f);
                 arrive_distance = 0.8f;
             }
-        } else fly_speed = (vars->unk_00) + (vars->unk_00);
+        } else fly_speed = (vars->base_speed) + (vars->base_speed);
         clamp_vector_length(to_hero,to_hero,fly_speed);
         FastVecAdd(moby->position,moby->position,to_hero);
         if (moby->scale > 0.1f || hero_distance < arrive_distance || hero_distance < fly_speed)
-            moby->scale -= g_orb_shrink_rate * (*(float *)((char *)((char *)moby->pclass)+0x24));
-        if ((hero_distance < fly_speed && moby->scale < (*(float *)((char *)((char *)moby->pclass)+0x24))*0.01f) ||
+            moby->scale -= g_orb_shrink_rate * (moby->pclass->scale);
+        if ((hero_distance < fly_speed && moby->scale < (moby->pclass->scale)*0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,moby,0x96A);
             g_orb_counter++;
             if ((*(char * *)((char *)(((char *)vars))+4))) {
-                g_moby_spawn_state_flags_a.flags[(*(short *)((char *)((vars->unk_04))+0xB2))] = (*(u8 *)((char *)((vars->unk_04))+0xB0))+2;
-                if ((*(u8 *)((char *)((vars->unk_04))+0xB0)) == 0xFF ||
-                    (!(g_moby_state_flags[(*(u8 *)((char *)((vars->unk_04))+0xB0))] & 0x80) &&
-                     ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((vars->unk_04))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
-                    g_moby_spawn_state_flags_b.flags[(*(short *)((char *)((vars->unk_04))+0xB2))] = (*(u8 *)((char *)((vars->unk_04))+0xB0))+2;
+                g_moby_spawn_state_flags_a.flags[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
+                if ((*(u8 *)((char *)((vars->flag_owner))+0xB0)) == 0xFF ||
+                    (!(g_moby_state_flags[(*(u8 *)((char *)((vars->flag_owner))+0xB0))] & 0x80) &&
+                     ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((vars->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
+                    g_moby_spawn_state_flags_b.flags[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 {
-                    u16 flag_index = (*(u16 *)((char *)((vars->unk_04))+0xB2));
+                    u16 flag_index = (*(u16 *)((char *)((vars->flag_owner))+0xB2));
                     if (flag_index & 1) {
                         u8 *flag_bits = (u8 *)g_moby_nibble_table + (((short)flag_index >> 1) + (g_current_map_index << 10));
                         if (((*flag_bits >> 4) & 7) != 7) *flag_bits += 0x10;

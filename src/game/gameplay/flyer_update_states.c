@@ -428,10 +428,10 @@ void flyer_tick_timers(Moby *object)
 {
     PathWalkerVars *data = object->pvars;
     gfx_update_color_fade(object, (char *)data + 0x50);
-    FastDecTimer(&data->unk_270);
-    if (FastDecTimer(&data->unk_272)) {
-        math_update_wrapped_angle_offset(object, 0.1f, 0.08726647496223449707f, (char *)data + 0x27C, -1.0f, (char *)data + 0x280);
-        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.026179943233728408813f, object, (char *)data + 0x284, 0.026179943233728408813f, (char *)data + 0x288);
+    FastDecTimer(&data->call_delay);
+    if (FastDecTimer(&data->idle_frames)) {
+        math_update_wrapped_angle_offset(object, 0.1f, 0.08726647496223449707f, &data->bob_phase, -1.0f, &data->bob_offset);
+        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.026179943233728408813f, object, &data->roll_phase, 0.026179943233728408813f, &data->pitch_phase);
     }
     if (object->state_time <= 65534)
         (object->state_time)++;
@@ -521,9 +521,9 @@ extern void value_set_and_smooth(char *, char *, int, int, float);
 void hover_enemy_tick_timers(Moby *object)
 {
     HoverEnemyVars *data = object->pvars;
-    gfx_update_color_fade(object, data->unk_070);
+    gfx_update_color_fade(object, data->flash_2);
     FastDecTimer(&data->walk_timer);
-    FastDecTimer(data->unk_282);
+    FastDecTimer(data->attack_delay);
     if (object->state_time < 65535)
         (object->state_time)++;
     value_set_and_smooth(object, data->unk_380, 5, 1, 2.0f);
@@ -740,11 +740,11 @@ void gfx_record_trail_point(Moby *moby) {
     ThreePartTurretVars *state = moby->pvars;
 
     state->unk_288 = 0;
-    state->unk_284 = (state->unk_284 + 1) % 4;
-    if (state->unk_280 < 4)
-        (state->unk_280)++;
-    mat_build_rotation_from_angles((char *)state + (state->unk_284 * 16 + 0x4A0), moby->rot);
-    qcopy((char *)state + state->unk_284 * 16 + 0x3A0,
+    state->trail_index = (state->trail_index + 1) % 4;
+    if (state->trail_count < 4)
+        (state->trail_count)++;
+    mat_build_rotation_from_angles((char *)state + (state->trail_index * 16 + 0x4A0), moby->rot);
+    qcopy((char *)state + state->trail_index * 16 + 0x3A0,
           (char *)((s32)state->target_278 + 0x10));
 }
 
@@ -769,26 +769,26 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
         p = (char *)(pool + i * 0xA0);
         if (*(int *)(p + 0x8C) == 0) {
             *(char **)(p + 0x8C) = self;
-            (data->unk_1C)++;
+            (data->frames)++;
             qcopy(p + 0x20, position);
-            *(float *)(p + 64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 72) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 100) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 104) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 108) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
-            *(float *)(p + 76) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 80) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 84) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 112) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 116) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 120) = math_random_signed_float_range(0.001f, 0.05f);
-            *(float *)(p + 88) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 92) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 96) = math_random_float_range(3.25f, 6.75f);
-            *(float *)(p + 124) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(p + 128) = math_random_float_range(1.25f, 4.75f);
-            *(float *)(p + 132) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(p + 0x40) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x44) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x48) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x6C) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
+            *(float *)(p + 0x4C) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x50) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x54) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x70) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x74) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x78) = math_random_signed_float_range(0.001f, 0.05f);
+            *(float *)(p + 0x58) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(p + 0x5C) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(p + 0x60) = math_random_float_range(3.25f, 6.75f);
+            *(float *)(p + 0x7C) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(p + 0x80) = math_random_float_range(1.25f, 4.75f);
+            *(float *)(p + 0x84) = math_random_float_range(1.25f, 4.75f);
             vec_clear_128(p);
             vec_clear_128(p + 0x10);
             *(int *)(p + 0x94) = count;
@@ -894,7 +894,7 @@ void spark_update_targeted(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --ctx->unk_1C;
+            --ctx->frames;
         }
     }
 }

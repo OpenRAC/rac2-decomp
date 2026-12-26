@@ -22,10 +22,10 @@ void effect_ring_update(Moby *moby) {
     if (hero && hero->oclass == 0x45 /* moby class 69 */ && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
-    if (vars->unk_10 && moby->state && vars->unk_28 != -1 && !coll_point_inside_region(g_camera_l18_position, vars->unk_28)) return;
+    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18_position, vars->region)) return;
     count = 1;
-    if (vars->unk_18 != -1) count = (&g_ring_effect_count_table)[vars->unk_18];
-    count += vars->unk_10;
+    if (vars->count_table_row != -1) count = (&g_ring_effect_count_table)[vars->count_table_row];
+    count += vars->count;
     effect_args[0]=0x12;
     effect_args[1]=count;
     effect_args[8]=(int)&g_ring_effect_arg_b;
@@ -40,7 +40,7 @@ void effect_ring_update(Moby *moby) {
     effect_args[11]=(int)part_effect_callback;
     effect_args[12]=(int)gfx_add_draw_callback_third;
     switch(moby->state) {
-    case 0: water_init_object(effect_args); water_add_splash_entry(moby, vars->unk_2C);
+    case 0: water_init_object(effect_args); water_add_splash_entry(moby, vars->splash_height);
     case 1: water_update_controller(effect_args); break;
     case 2: water_advance_controller_state(effect_args); break;
     }

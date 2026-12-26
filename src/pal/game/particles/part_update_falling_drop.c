@@ -25,22 +25,22 @@ void part_update_falling_drop_pal(char *p)
  float f,d,size;
  int color,alpha,other,kind;
  local.gravity=g_falling_drop_gravity;
- if(*(short *)(q+26)==3 && g_frame_time_scale>0.95f) FastDecTimer(p+10);
+ if(*(short *)(q+0x1A)==3 && g_frame_time_scale>0.95f) FastDecTimer(p+10);
  if(FastDecTimer(p+10)) {part_kill(p);return;}
  pos=p+16;
- f=IntToFloat(*(short *)(p+10));
- *(int *)(p+4)=color_tween(*(int *)(q+20),*(int *)(q+16),f/IntToFloat(*(short *)(q+24)));
+ f=IntToFloat(*(short *)(p+0xA));
+ *(int *)(p+4)=color_tween(*(int *)(q+0x14),*(int *)(q+0x10),f/IntToFloat(*(short *)(q+0x18)));
  alpha=*(int *)(p+4)>>24;
  d=fast_vec_dist(pos,g_camera_eye_state);
- if(*(short *)(p+10)<5) alpha=alpha* *(short *)(p+10)/5;
+ if(*(short *)(p+0xA)<5) alpha=alpha* *(short *)(p+0xA)/5;
  if(d<4.0f) {part_kill(p);return;}
  if(d<8.0f) alpha=FloatToInt(IntToFloat(alpha)*(d-4.0f)*0.25f);
  *(int *)(p+4)=(alpha<<24)|(*(int *)(p+4)&0xffffff);
  FastVecAdd(pos,pos,q);
- kind=*(short *)(q+26);
+ kind=*(short *)(q+0x1A);
  *(float *)(q+8)-=local.gravity.v[kind];
  qcopy(&local.saved,pos);
- if(*(float *)(p+24)<*(float *)(q+12)) {
+ if(*(float *)(p+0x18)<*(float *)(q+0xC)) {
   if(kind==1) {
    f=math_random_float_range(0.25f,1.0f);
    color=color_tween(0x7f000000,0x7f182030,f);

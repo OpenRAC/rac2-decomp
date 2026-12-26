@@ -22,7 +22,7 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
     f32 target[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
     TodanoPathWanderingVars *state = object->pvars;
-    s32 *list = g_path_zone_table[state->unk_298];
+    s32 *list = g_path_zone_table[state->zone];
     f32 dist;
     s32 steps;
     s32 current;

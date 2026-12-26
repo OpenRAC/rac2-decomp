@@ -59,7 +59,7 @@ void part_l00_spawn_random_burst(Moby *object)
     GoalControllerVars *state=object->pvars;
     int saved=func_001163B0();
     int i=0;
-    func_001163A0(state->unk_68);
+    func_001163A0(state->random_seed);
     while(i<g_burst_l00_particle_count) {
         float speed,blend;
         int color;

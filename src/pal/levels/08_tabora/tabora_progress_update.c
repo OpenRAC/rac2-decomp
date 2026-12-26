@@ -78,8 +78,8 @@ void tabora_progress_update_pal(Moby *moby)
         moby->update_dist=255;
         moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
-        if (state->unk_04!=-1 && g_hero.motion.pos[2] < g_init_context.value) {
-            other_moby=(g_moby_array+state->unk_04);
+        if (state->second_index!=-1 && g_hero.motion.pos[2] < g_init_context.value) {
+            other_moby=(g_moby_array+state->second_index);
             if (other_moby->state || (g_moby_group_flags[other_moby->mission+(g_current_map_index<<4)]&128) ||
                 g_moby_spawn_state_flags_b.flags[other_moby->uid])
                 goto relocate_child;
@@ -87,14 +87,14 @@ void tabora_progress_update_pal(Moby *moby)
             if (((u16)other_moby->uid & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
 relocate_child:
                 STUB_printf(g_str_tabora_debug);
-                hero_reset_position_and_direction((u8 *)other_moby+0x10,(u8 *)other_moby+0xF0,0,1);
+                hero_reset_position_and_direction(other_moby->position,other_moby->rot,0,1);
                 moby_set_state(moby,5,-1);
             }
         }
         if (TaboraStageComplete()) {
-            if (state->unk_30!=-1) {
-                DeleteMoby((g_moby_array+state->unk_30));
-                state->unk_30=-1;
+            if (state->extra_index!=-1) {
+                DeleteMoby((g_moby_array+state->extra_index));
+                state->extra_index=-1;
             }
             if (g_hero.motion.pos[2] < g_init_context.value) {
                 mode=0;
@@ -132,20 +132,20 @@ relocate_child:
             moby_set_state(moby,1,-1);
             moby->state_time=6;
         }
-        if (g_item_owned_flags[ITEM_GLIDER] && state->unk_20!=-1 &&
-            (g_moby_array+state->unk_20)->state!=0xFE &&
-            (g_moby_array+state->unk_20)->state!=0xFD &&
-            state->unk_24!=-1 &&
-            (g_moby_array+state->unk_24)->state!=0xFE &&
-            (g_moby_array+state->unk_24)->state!=0xFD) {
+        if (g_item_owned_flags[ITEM_GLIDER] && state->replacement_index!=-1 &&
+            (g_moby_array+state->replacement_index)->state!=0xFE &&
+            (g_moby_array+state->replacement_index)->state!=0xFD &&
+            state->bolt_index!=-1 &&
+            (g_moby_array+state->bolt_index)->state!=0xFE &&
+            (g_moby_array+state->bolt_index)->state!=0xFD) {
             STUB_printf(g_str_tabora_progress_sixth);
-            if (!g_level_progress_flags[*(int *)g_moby_array[state->unk_24].pvars+(g_current_map_index<<2)]) {
+            if (!g_level_progress_flags[*(int *)g_moby_array[state->bolt_index].pvars+(g_current_map_index<<2)]) {
                 mode=1;
                 g_tabora_progress_mode=mode;
                 STUB_printf(g_str_tabora_progress_seventh);
                 {
-                    Moby *replacement = g_moby_array + state->unk_20;
-                    hero_reset_position_and_direction((u8 *)replacement+0x10,(u8 *)replacement+0xF0,0,1);
+                    Moby *replacement = g_moby_array + state->replacement_index;
+                    hero_reset_position_and_direction(replacement->position,replacement->rot,0,1);
                 }
                 state_set_flag_one();
             }
@@ -186,7 +186,7 @@ relocate_child:
         }
         break;
     case 3:
-        if (coll_point_inside_region(&g_hero.motion,state->unk_00)) {
+        if (coll_point_inside_region(&g_hero.motion,state->cuboid)) {
             if (req_push_queue(g_request_l08_queue,0x56)) {
                 req_launch_queued(g_request_l08_queue);
                 STUB_printf(g_str_tabora_progress_tenth);
@@ -195,9 +195,9 @@ relocate_child:
         }
         break;
     case 4:
-        if (g_cutscene_l08_active_flag==2 && state->unk_30!=-1) {
-            DeleteMoby((g_moby_array+state->unk_30));
-            state->unk_30=-1;
+        if (g_cutscene_l08_active_flag==2 && state->extra_index!=-1) {
+            DeleteMoby((g_moby_array+state->extra_index));
+            state->extra_index=-1;
         }
         if (!game_is_either_mode_two() && moby->state_time>=6) {
             if (flag_is_byte_set()) menu_seek_chain_entry(10,4);
@@ -205,8 +205,8 @@ relocate_child:
             gfx_run_screen_update_steps(1);
             help_show_message_for_id(10);
             moby_replace_tracked(moby);
-            if (state->unk_08!=-1) {
-                other_moby=g_moby_array + state->unk_08;
+            if (state->first_index!=-1) {
+                other_moby=g_moby_array + state->first_index;
                 STUB_printf(g_str_tabora_progress_eleventh);
                 g_moby_spawn_state_flags_a.flags[other_moby->uid]=other_moby->mission+2;
                 {

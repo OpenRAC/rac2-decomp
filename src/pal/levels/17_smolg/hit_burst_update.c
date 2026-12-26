@@ -69,18 +69,18 @@ void follower_l17_update_pal(Moby *obj)
         state->sound = -1;
         obj->state = 1;
     }
-    state->unk_8C |= 4;
+    state->ride.flags |= 4;
     *(u16 *)&state->info.unk_1E |= 8;
     stage[0] = FastCos(obj->rot[2]) * (0.080000006f);
     stage[1] = FastSin(obj->rot[2]) * (0.080000006f);
     stage[2] = 0;
-    mat_combine_and_store((char *)state + 0x50, stage, obj->rot, obj->rot);
+    mat_combine_and_store(&state->ride, stage, obj->rot, obj->rot);
 
-    if (state->unk_90 == -1 ||
-        !moby_get_private_value_2(g_moby_l17_pool + (state->unk_90 << 8))) {
-        state->unk_9C = state->unk_98 * (0.020000001f);
+    if (state->linked_moby == -1 ||
+        !moby_get_private_value_2(g_moby_l17_pool + (state->linked_moby << 8))) {
+        state->step = state->speed * (0.020000001f);
     } else {
-        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->unk_90 << 8),
+        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->linked_moby << 8),
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);
@@ -88,13 +88,13 @@ void follower_l17_update_pal(Moby *obj)
         dir[0] = FastCos(obj->rot[2]);
         dir[1] = FastSin(obj->rot[2]);
         dir[2] = 0;
-        state->unk_9C = FastVecDot(target, dir);
+        state->step = FastVecDot(target, dir);
     }
-    stage[0] = FastCos(obj->rot[2]) * state->unk_9C;
-    stage[1] = FastSin(obj->rot[2]) * state->unk_9C;
+    stage[0] = FastCos(obj->rot[2]) * state->step;
+    stage[1] = FastSin(obj->rot[2]) * state->step;
     stage[2] = 0;
-    mat_combine_and_store((char *)state + 0x50, stage, obj->rot, obj->rot);
-    obj->anim_speed = state->unk_9C * 12.499999f;
+    mat_combine_and_store(&state->ride, stage, obj->rot, obj->rot);
+    obj->anim_speed = state->step * 12.499999f;
 
     if (math_fabs(obj->anim_speed) < 0.1f) {
         if (state->sound != -1) {

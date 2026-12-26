@@ -37,13 +37,13 @@ void UpdateReturningWaypointMover(Moby *object)
     ReturningWaypointMoverVars *state = object->pvars;
     qcopy(old_position, object->position);
     qcopy(old_rotation, object->rot);
-    switch (*(u8 *)((u8 *)object + 0x20)) {
+    switch (object->state) {
     case 0:
-        *(VecQuad *)state->unk_80 = *(VecQuad *)object->position;
-        state->unk_64 *= 0.0166666675f;
-        *(float *)((u8 *)object + 0x2c) *= 1.75f;
-        if (state->unk_60 == -1)
-            STUB_printf(g_str_object_debug_state, *(short *)((u8 *)object + 0xaa), *(short *)((u8 *)object + 0xb2));
+        *(VecQuad *)state->home = *(VecQuad *)object->position;
+        state->speed *= 0.0166666675f;
+        object->scale *= 1.75f;
+        if (state->goal_cuboid == -1)
+            STUB_printf(g_str_object_debug_state, object->oclass, object->uid);
         state->sound = -1;
         moby_set_state(object,1,-1);
         break;
@@ -59,7 +59,7 @@ void UpdateReturningWaypointMover(Moby *object)
         slot = SLOT(state->sound);
         if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
             state->sound = PlayMobySound(1,4,object);
-        if (state->unk_60 != -1 && g_hero.ground_moby==object && g_hero.grounded_frames)
+        if (state->goal_cuboid != -1 && g_hero.ground_moby==object && g_hero.grounded_frames)
             moby_set_state(object,2,-1);
         break;
     case 2:
@@ -74,10 +74,10 @@ void UpdateReturningWaypointMover(Moby *object)
         slot = SLOT(state->sound);
         if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
             state->sound = PlayMobySound(0,4,object);
-        FastVecSub(delta,g_dobbo_point_table+state->unk_60*0x80+0x30,object->position);
-        vec_scale_to_length(delta,delta,state->unk_64);
+        FastVecSub(delta,g_dobbo_point_table+state->goal_cuboid*0x80+0x30,object->position);
+        vec_scale_to_length(delta,delta,state->speed);
         FastVecAdd(object->position,object->position,delta);
-        if (fast_vec_dist(object->position,g_dobbo_point_table+state->unk_60*0x80+0x30)<=0.88f)
+        if (fast_vec_dist(object->position,g_dobbo_point_table+state->goal_cuboid*0x80+0x30)<=0.88f)
             moby_set_state(object,3,-1);
         break;
     case 3:
@@ -107,10 +107,10 @@ void UpdateReturningWaypointMover(Moby *object)
             break;
         if (SOUND_SLOT(state->sound)->owner != object || !SOUND_SLOT(state->sound)->active)
             state->sound = PlayMobySound(0,4,object);
-        FastVecSub(delta,state->unk_80,object->position);
-        vec_scale_to_length(delta,delta,state->unk_64);
+        FastVecSub(delta,state->home,object->position);
+        vec_scale_to_length(delta,delta,state->speed);
         FastVecAdd(object->position,object->position,delta);
-        if (fast_vec_dist(object->position,state->unk_80)<=0.88f)
+        if (fast_vec_dist(object->position,state->home)<=0.88f)
             moby_set_state(object,1,-1);
         break;
     }
@@ -118,5 +118,5 @@ void UpdateReturningWaypointMover(Moby *object)
     parts_turn_to_target_angles(object);
     part_spawn_below_object(object);
     FastVecSub(delta,object->position,old_position);
-    mat_combine_and_store((char *)state+0x20,delta,old_rotation,object->rot);
+    mat_combine_and_store(&state->ride,delta,old_rotation,object->rot);
 }

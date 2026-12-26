@@ -28,11 +28,11 @@ void lightning_update_arcs_pal(Moby *object)
     int shortArc;
     float angle, turn, sign, ratio;
     float scale;
-    if (data->unk_0A == 0) return;
-    qcopy(&direction, data->unk_30);
+    if (data->ammo == 0) return;
+    qcopy(&direction, data->direction);
     for (i = 0; i < 6; i++) {
         scale = g_lightning_arc_scale;
-        qcopy(&position, data->unk_10);
+        qcopy(&position, data->position);
         if (FastDecTimer(&g_lightning_arc_timers[i])) {
             g_lightning_arc_alphas[i] = 0;
             if (i < 4) {

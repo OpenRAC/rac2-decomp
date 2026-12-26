@@ -23,18 +23,18 @@ void surface_grid_spawn_effect_pal(Moby *obj)
     Vec4 parameters;
     float distance;
 
-    if (!(state->unk_4C & 8)) {
+    if (!(state->surface_flags & 8)) {
         if (fast_dec_word_timer(&state->timer) != 0) {
             surface_grid_random_point(obj, &position);
             qcopy(&parameters, ref_00304128_00);
-            parameters.f[2] = *(f32 *)&state->unk_08;
+            parameters.f[2] = *(f32 *)&state->speed_change;
             distance = coll_get_distance_if_in_field(&position, 4.0f);
             if (1.0f < distance)
                 part_spawn_size_changing(&position, &parameters, (((int)(state->life) * 5 + 2) / 6), 0x00808080,
-                        state->unk_78 * 210000.0f,
+                        state->sound_volume * 210000.0f,
                         state->start_alpha, state->end_alpha, 0.0f,
                         state->end_size, 0, 3);
-            state->timer = (((int)(state->unk_84) * 5 + 2) / 6);
+            state->timer = (((int)(state->start_ticks) * 5 + 2) / 6);
         }
     }
 }

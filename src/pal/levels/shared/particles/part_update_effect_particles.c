@@ -45,8 +45,8 @@ void part_update_effect_particles_pal(Moby *obj) {
             u8 * v = ctl->particles[j];
             if (v) {
                 u8 * s = v + 0x20;
-                *(float *)(s + 8) = g_anchor_particle_radius_amplitude * FastSin(*(float *)(s + 12)) + g_anchor_particle_radius_base;
-                *(float *)(s + 12) = FastAddRotations(*(float *)(s + 12), g_anchor_particle_phase_steps[j]);
+                *(float *)(s + 8) = g_anchor_particle_radius_amplitude * FastSin(*(float *)(s + 0xC)) + g_anchor_particle_radius_base;
+                *(float *)(s + 0xC) = FastAddRotations(*(float *)(s + 0xC), g_anchor_particle_phase_steps[j]);
             }
         }
     }

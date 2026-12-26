@@ -75,18 +75,18 @@ void tribesman_l04_update(Moby *object)
     case 0:
         if (flag_set_second_pending(object))
             moby_set_controller_speed_limits(object, 0.0016666667f, 0.05000000447034836f, 0.0011635529808700085f, 0.10471977f);
-        if ((state->unk_258 == 1 || (state->unk_560 != 0 && state->unk_274 == 2)) &&
-            math_fabs(*(float *)(((u8 *)(void *)state->aim.moby) + 0x18) - object->position[2]) < 2.0f) {
-            if (fast_dec_word_timer((u8 *)state + 0x2B0)) {
+        if ((state->sees_near == 1 || (state->is_rider != 0 && state->zone == 2)) &&
+            math_fabs(state->aim.moby->position[2] - object->position[2]) < 2.0f) {
+            if (fast_dec_word_timer(&state->timer_2B0)) {
                 g_tribesman_flag[0] = 1;
-                if (state->unk_29C != -1) {
+                if (state->escape_path != -1) {
                     if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                     moby_set_state(object, 22, 2);
                 } else if (state->unk_2A4 == 1) {
                     if (object->next_seq != 31) anim_start_blended(object, 31, 0, math_random_int_range(10, 20));
                     moby_set_state(object, 17, 2);
                 } else {
-                    state->unk_2A0 = 1;
+                    state->damage_taken = 1;
                     if (math_random_int_below(3) == 1) {
                         if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
                         moby_set_state(object, 17, 3);
@@ -95,14 +95,14 @@ void tribesman_l04_update(Moby *object)
                         moby_set_state(object, 19, 3);
                     }
                 }
-                goto mode_complete;
+                break;
             }
         }
-        if (state->unk_276 != 0) {
-            if (state->unk_570 != -1 && state->unk_574 == 1) {
+        if (state->was_hit != 0) {
+            if (state->start_path != -1 && state->start_path_count == 1) {
                 if (object->next_seq != 24) anim_start_blended(object, 24, 0, math_random_int_range(5, 15));
                 moby_set_state(object, 6, -1);
-            } else if (state->unk_570 != -1 && state->unk_574 > 1) {
+            } else if (state->start_path != -1 && state->start_path_count > 1) {
                 if (object->next_seq != 12) anim_start_blended(object, 12, 0, math_random_int_range(5, 15));
                 moby_set_state(object, 7, -1);
                 moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.003393696155399084f, 0.2617994248867035f);
@@ -110,43 +110,43 @@ void tribesman_l04_update(Moby *object)
                 object->behavior = 1;
                 if (object->next_seq != 24) anim_start_blended(object, 24, 0, 20);
             }
-            if ((u32)((u16)state->unk_274 - 1) < 2 && math_fabs(*(float *)(((u8 *)(void *)state->aim.moby) + 0x18) - object->position[2]) < 2.0f) {
-                if (state->unk_29C != -1) {
+            if ((u32)((u16)state->zone - 1) < 2 && math_fabs(state->aim.moby->position[2] - object->position[2]) < 2.0f) {
+                if (state->escape_path != -1) {
                     if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                     moby_set_state(object, 22, 2);
                 } else if (state->unk_2A4 == 1) {
                     if (object->next_seq != 31) anim_start_blended(object, 31, 0, math_random_int_range(10, 20));
                     moby_set_state(object, 17, 2);
                 } else {
-                    state->unk_2A0 = 1;
+                    state->damage_taken = 1;
                     if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
                     moby_set_state(object, 17, 3);
                 }
             }
-            state->unk_276 = 0;
+            state->was_hit = 0;
         }
         break;
     case 1:
         if (flag_set_second_pending(object)) {
             moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977f);
-            state->unk_12C = 6.0f; state->unk_298 = 6.0f;
+            state->effect_size = 6.0f; state->target_effect_size = 6.0f;
         }
-        if (state->unk_258 != 1 && state->unk_25C != 1) break;
+        if (state->sees_near != 1 && state->sees_far != 1) break;
         state->move.flags &= ~0x10;
-        if (state->unk_29C != -1) {
+        if (state->escape_path != -1) {
             if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
             moby_set_state(object, 22, 2);
             selected = 0; nearest = 100.0f;
-            for (i = 0; i < *(int *)g_route_path_table[state->unk_29C]; i++) {
-                float d = vec_distance_xy(object->position, g_route_path_table[state->unk_29C] + 0x10 + i * 16);
+            for (i = 0; i < *(int *)g_route_path_table[state->escape_path]; i++) {
+                float d = vec_distance_xy(object->position, g_route_path_table[state->escape_path] + 0x10 + i * 16);
                 if (d < nearest) { nearest = d; selected = i; }
             }
-            path_set_follower_nodes(object, g_route_path_table[state->unk_29C], -1, selected);
+            path_set_follower_nodes(object, g_route_path_table[state->escape_path], -1, selected);
         } else if (state->unk_2A4 == 1) {
             if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
             moby_set_state(object, 21, 2);
         } else {
-            state->unk_2A0 = 1;
+            state->damage_taken = 1;
             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
             moby_set_state(object, 17, 3);
         }
@@ -154,7 +154,7 @@ void tribesman_l04_update(Moby *object)
     case 2:
         if (flag_set_second_pending(object))
             moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977293491364f);
-        if (state->unk_258 == 1 || state->unk_25C == 1 || state->unk_560 != 0) break;
+        if (state->sees_near == 1 || state->sees_far == 1 || state->is_rider != 0) break;
         random = math_random_int_below(4);
         if (random == 0) {
             if (object->next_seq != 25) anim_start_blended(object, 25, 0, math_random_int_range(10, 20));
@@ -168,28 +168,28 @@ void tribesman_l04_update(Moby *object)
     case 4:
         if (state->info.health > 0.0f) {
             u8 *position = object->position;
-            angle = fast_arc_tan(*(float *)(((u8 *)(void *)state->aim.moby) + 0x10) - object->position[0], *(float *)(((u8 *)(void *)state->aim.moby) + 0x14) - object->position[1]);
+            angle = fast_arc_tan(state->aim.moby->position[0] - object->position[0], state->aim.moby->position[1] - object->position[1]);
             moby_step_controller(object, position, angle);
         }
         dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction.fade.timer);
         if (dispatch & 1) { SetDeathBits(object, 0, 3); part_queue_moby_for_glow(object, 0, 0); return; }
         if (dispatch & 2) {
             state->info.hit_timer = 0;
-            if ((state->unk_258 == 1 || state->unk_25C == 1) && math_fabs(*(float *)(((u8 *)(void *)state->aim.moby) + 0x18) - object->position[2]) < 2.0f) {
+            if ((state->sees_near == 1 || state->sees_far == 1) && math_fabs(state->aim.moby->position[2] - object->position[2]) < 2.0f) {
                 if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                 moby_set_state(object, 21, 2);
                 if (state->info.hit_kind != 10) break;
                 if (object->next_seq != 14) anim_start_blended(object, 14, 9, 4);
                 moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977f);
                 moby_set_state(object, 23, 2);
-            } else if (state->unk_570 != -1) {
+            } else if (state->start_path != -1) {
                 if (object->next_seq != 12) anim_start_blended(object, 12, 0, math_random_int_range(5, 15));
                 moby_set_state(object, 7, 0);
                 moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.003393696155399084f, 0.2617994248867035f);
             } else {
                 if (object->next_seq != 10) anim_start_blended(object, 10, 0, 10);
                 moby_set_state(object, 12, 1);
-                state->unk_270 = math_random_int_range(580, 600);
+                state->attack_delay = math_random_int_range(580, 600);
             }
         }
         break;
@@ -200,7 +200,7 @@ void tribesman_l04_update(Moby *object)
             if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
             moby_set_state(object, 21, 2);
         }
-        if (state->unk_258 == 1 || state->unk_25C == 1) break;
+        if (state->sees_near == 1 || state->sees_far == 1) break;
         random = math_random_int_below(4);
         if (random == 0) {
             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
@@ -223,14 +223,14 @@ void tribesman_l04_update(Moby *object)
             *(VecQuad *)rider->position = *(VecQuad *)object->position;
             rider->position[2] += 0.65f;
         }
-        if (state->unk_27C == 0) {
-            part_spawn_explosion_with_sparks(object, ((u8 *)(void *)state->child_288) + 0x10, -1, 0.5f, 3.0f);
+        if (state->can_attack == 0) {
+            part_spawn_explosion_with_sparks(object, state->child_288->position, -1, 0.5f, 3.0f);
             if ((void *)state->child_288) { DeleteMoby((void *)state->child_288); state->child_288 = 0; }
             DeleteMoby((void *)state->child_290);
             *(u8 **)(*(u8 **)(((u8 *)state->linked) + 0x68) + 0x2AC) = 0;
             moby_set_state(object, 2, 6);
         } else if (linked_part_consume_timer((char *)object)) {
-            part_spawn_explosion_with_sparks(object, ((u8 *)(void *)state->child_288) + 0x10, -1, 0.5f, 3.0f);
+            part_spawn_explosion_with_sparks(object, state->child_288->position, -1, 0.5f, 3.0f);
             if ((void *)state->child_288) { DeleteMoby((void *)state->child_288); state->child_288 = 0; }
             DeleteMoby((void *)state->child_290);
             *(u8 **)(*(u8 **)(((u8 *)state->linked) + 0x68) + 0x2AC) = 0;
@@ -242,16 +242,15 @@ void tribesman_l04_update(Moby *object)
         if (flag_set_second_pending(object)) {
             state->child_2AC = CreateMoby(0x9AC /* moby class 2476 */);
             if (!(void *)state->child_2AC) { DeleteMoby(object); return; }
-            (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; *(u16 *)(((u8 *)(void *)state->child_2AC) + 0x32) = (u16)object->draw_dist;
+            (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; state->child_2AC->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)state->child_2AC))[0x31] = 1; *(unsigned long *)(((u8 *)(void *)state->child_2AC) + 0x38) = object->light;
-            func_002A0F48((void *)state->child_2AC); *(int *)(((u8 *)(void *)state->child_2AC) + 0x98) = 0;
+            func_002A0F48((void *)state->child_2AC); state->child_2AC->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)state->child_2AC, 3, 0);
-            state->unk_2A0 = 1; object->rot[0] = 0; object->rot[1] = 0;
+            state->damage_taken = 1; object->rot[0] = 0; object->rot[1] = 0;
             euler_rotation_basis(object->rot_rows, object->rot);
         }
         break;
     }
-    mode_complete:
     switch (object->state) {
     case 1:
         break;
@@ -261,7 +260,7 @@ void tribesman_l04_update(Moby *object)
                 state->move.flags &= ~0x10; object->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
                 object->collision = object->pclass->collision;
                 moby_set_state(object, 12, 1);
-                if (state->unk_270 < 300) state->unk_270 = math_random_int_range(480, 600);
+                if (state->attack_delay < 300) state->attack_delay = math_random_int_range(480, 600);
                 if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
             } else {
                 SetDeathBits(object, 0, 3); part_queue_moby_for_glow(object, 0, 0); return;
@@ -291,7 +290,7 @@ void tribesman_l04_update(Moby *object)
                 state->move.flags &= ~0x10; object->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
                 object->collision = object->pclass->collision;
                 moby_set_state(object, 12, 1);
-                if (state->unk_270 < 300) state->unk_270 = math_random_int_range(480, 600);
+                if (state->attack_delay < 300) state->attack_delay = math_random_int_range(480, 600);
                 if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
             } else {
                 SetDeathBits(object, 0, 3); part_queue_moby_for_glow(object, 0, 0); return;
@@ -316,16 +315,16 @@ void tribesman_l04_update(Moby *object)
         }
         break;
     case 4:
-        if (state->unk_298 > 0.2f) {
+        if (state->target_effect_size > 0.2f) {
             fast_dec_word_timer(&state->timer);
             animation = object->next_seq;
             if ((animation != 13 && animation != 10) || (animation == 10 && state->timer != 0)) {
                 if (object->next_seq != 13) anim_start_blended(object, 13, 0, 14);
             }
             if (state->timer > 20)
-                ApproachValue((float *)((u8 *)state + 0x124), 0.05000000447034836f, 0.0008333333535119891f);
+                ApproachValue((float *)(&state->wander_speed), 0.05000000447034836f, 0.0008333333535119891f);
             else
-                ApproachValue((float *)((u8 *)state + 0x124), 0.0f, 0.0008333333535119891f);
+                ApproachValue((float *)(&state->wander_speed), 0.0f, 0.0008333333535119891f);
             if (object->next_seq == 13) {
                 if (state->timer == 0) anim_start_blended(object, 10, 0, 12);
                 enemy_update_wander_heading(object, state->wander, &state->move.radius);
@@ -336,54 +335,54 @@ void tribesman_l04_update(Moby *object)
         }
         break;
     case 5:
-        if (state->unk_564 == 3) {
+        if (state->seat == 3) {
             float limit = 1.5707964897155762f;
-            angle = fast_arc_tan(*(float *)(((u8 *)state->unk_56C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_56C) + 0x14) - object->position[1]);
+            angle = fast_arc_tan(*(float *)(((u8 *)state->mount) + 0x10) - object->position[0], *(float *)(((u8 *)state->mount) + 0x14) - object->position[1]);
             turn = fast_subtract_rotations(angle, object->rot[2]);
             if (flag_is_third_pending_set(object)) turn = -turn;
             if (turn > limit) turn = limit;
             else if (turn < -limit) turn = -limit;
-            state->turn = turn;
+            state->joint_turn.goal[2] = turn;
         }
-        if (state->unk_564 == 1 && object->seq == 28 && math_random_int_below(200) == 1) {
+        if (state->seat == 1 && object->seq == 28 && math_random_int_below(200) == 1) {
             if (object->next_seq != 27) anim_start_blended(object, 27, 0, 30);
             if (math_random_int_below(3) == 1 && object->next_seq != 26) anim_start_blended(object, 26, 0, 30);
         }
         if ((u32)(object->seq - 26) < 2 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             if (object->next_seq != 29) anim_start_blended(object, 29, 0, 30);
-            if (*(s16 *)(((u8 *)state->unk_56C) + 0xAA) == MOBY_CLASS_TRIBESMAN) {
-                *(int *)(*(u8 **)(((u8 *)state->unk_56C) + 0x68) + 0x564) = 1; state->unk_564 = 2;
+            if (*(s16 *)(((u8 *)state->mount) + 0xAA) == MOBY_CLASS_TRIBESMAN) {
+                *(int *)(*(u8 **)(((u8 *)state->mount) + 0x68) + 0x564) = 1; state->seat = 2;
             }
         }
         if (object->seq == 29 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             if (object->next_seq != 30) anim_start_blended(object, 30, 0, 30);
-            if (state->unk_564 == 1 && object->next_seq != 28) anim_start_blended(object, 28, 0, 30);
-            if (state->unk_564 == 3) {
+            if (state->seat == 1 && object->next_seq != 28) anim_start_blended(object, 28, 0, 30);
+            if (state->seat == 3) {
                 ids = g_moby_l04_group_lists[object->group];
                 for (;;) {
                     entity = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
                     if ((s8)entity->state >= 0 && entity->oclass == MOBY_CLASS_TRIBESMAN &&
                         *(int *)(*(u8 **)((g_moby_l04_pool + ((*ids & 0x7FFF) << 8)) + 0x68) + 0x564) == 1) {
-                        state->unk_56C = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
+                        state->mount = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
                         break;
                     }
                     if ((s16)*ids++ < 0) break;
                 }
             }
         }
-        if (state->unk_564 == 1 && object->seq == 30 && object->next_seq != 29) anim_start_blended(object, 29, 0, 20);
-        if (state->unk_564 == 3 && (((u8 *)state->unk_56C))[0x42] == 29 && object->next_seq != 29) anim_start_blended(object, 29, 0, 35);
+        if (state->seat == 1 && object->seq == 30 && object->next_seq != 29) anim_start_blended(object, 29, 0, 20);
+        if (state->seat == 3 && (((u8 *)state->mount))[0x42] == 29 && object->next_seq != 29) anim_start_blended(object, 29, 0, 35);
         break;
     case 6:
-        state->unk_2A0 = 1;
+        state->damage_taken = 1;
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(object, 7, -1);
             if (object->next_seq != 13) anim_start_blended(object, 13, 0, 30);
-            state->unk_2A0 = 0;
+            state->damage_taken = 0;
         }
         break;
     case 7:
-        if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->unk_570])) {
+        if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->start_path])) {
             moby_set_state(object, 9, -1);
             if (object->next_seq != 24) anim_start_blended(object, 24, 0, 20);
         }
@@ -392,32 +391,32 @@ void tribesman_l04_update(Moby *object)
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_controller_speed_limits(object, 0.0016666667f, 0.05000000447034836f, 0.0011635529808700085f, 0.10471977f);
             if (moby_count_group_not_in_state(object->group, -1) > 1) {
-                state->unk_56C = (u8 *)moby_find_linked_object(object);
+                state->mount = (u8 *)moby_find_linked_object(object);
                 moby_set_state(object, 11, -1);
                 if (object->next_seq != 28) anim_start_blended(object, 28, 0, 30);
-                state->unk_564 = 1;
-                if ((((u8 *)state->unk_56C))[0x42] == 28) {
+                state->seat = 1;
+                if ((((u8 *)state->mount))[0x42] == 28) {
                     if (object->next_seq != 30) anim_start_blended(object, 30, 0, 30);
-                    state->unk_564 = 2;
+                    state->seat = 2;
                 }
             }
         }
         break;
     case 11: {
         u8 *position = object->position;
-        angle = fast_arc_tan(*(float *)(((u8 *)state->unk_56C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_56C) + 0x14) - object->position[1]);
+        angle = fast_arc_tan(*(float *)(((u8 *)state->mount) + 0x10) - object->position[0], *(float *)(((u8 *)state->mount) + 0x14) - object->position[1]);
         moby_step_controller(object, position, angle);
-        angle = fast_arc_tan(*(float *)(((u8 *)state->unk_56C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_56C) + 0x14) - object->position[1]);
+        angle = fast_arc_tan(*(float *)(((u8 *)state->mount) + 0x10) - object->position[0], *(float *)(((u8 *)state->mount) + 0x14) - object->position[1]);
         if (FastDiffRots(object->rot[2], angle) < 0.087266475f) moby_set_state(object, 5, -1);
         break;
     }
     case 12:
-        if (state->unk_298 > 0.2f) {
+        if (state->target_effect_size > 0.2f) {
             moby_turn_toward_position((struct family_27f9_object *)object, (float *)(void *)state->aim.moby, (float *)&state->brake, 0.001f, 0.01f, 0.1f);
             if (object->anim_flags & MOBY_ANIM_ENDED) {
                 if (object->next_seq != 22) anim_start_blended(object, 22, 0, 20);
                 moby_set_state(object, 13, -1); state->move.flags |= 0x10;
-                if (state->unk_578 != -1) *(VecQuad *)state->wander = *(VecQuad *)(g_route_path_table[state->unk_578] + 0x10);
+                if (state->wander_path != -1) *(VecQuad *)state->wander = *(VecQuad *)(g_route_path_table[state->wander_path] + 0x10);
             }
         }
         break;
@@ -428,36 +427,36 @@ void tribesman_l04_update(Moby *object)
         if (vec_distance_xy(object->position, state->wander) < 2.0f) {
             state->move.flags &= ~0x10; moby_set_state(object, 14, -1);
             if (object->next_seq != 24) anim_start_blended(object, 24, 0, 20);
-            if (state->unk_578 != -1) moby_set_state(object, 16, -1);
+            if (state->wander_path != -1) moby_set_state(object, 16, -1);
         }
         break;
     case 15:
         moby_set_controller_speed_limits(object, 0.0016666667f, 0.05000000447034836f, 0.0037815470714122057f, 0.29670602083206177f);
-        if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->unk_578])) {
+        if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->wander_path])) {
             moby_set_state(object, 16, -1);
             if (object->next_seq != 24) anim_start_blended(object, 24, 0, 20);
         }
         break;
     case 16:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            route = g_route_path_table[state->unk_578];
+            route = g_route_path_table[state->wander_path];
             firstDistance = vec_distance_xy(object->position, route + 0x10);
             lastDistance = vec_distance_xy(object->position, route + *(int *)route * 16);
-            if (lastDistance < firstDistance) path_set_follower_nodes(object, g_route_path_table[state->unk_578], 0, *(int *)route - 1);
-            else path_set_follower_nodes(object, g_route_path_table[state->unk_578], *(int *)route - 1, 0);
+            if (lastDistance < firstDistance) path_set_follower_nodes(object, g_route_path_table[state->wander_path], 0, *(int *)route - 1);
+            else path_set_follower_nodes(object, g_route_path_table[state->wander_path], *(int *)route - 1, 0);
             moby_set_state(object, 15, -1);
             if (object->next_seq != 13) anim_start_blended(object, 13, 0, 20);
         }
         break;
     case 21:
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 5.0f && state->info.health > 1.0f) {
-            state->unk_2A0 = 1;
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 5.0f && state->info.health > 1.0f) {
+            state->damage_taken = 1;
             moby_set_controller_speed_limits(object, 0.0005555555690079927f, 0.016666668f, 0.0011635529808700085f, 0.10471977f);
             moby_set_state(object, 20, -1);
             if (object->next_seq != 22) anim_start_blended(object, 22, 0, 10);
             break;
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
             angle = fast_arc_tan(state->aim.position[0] - object->position[0], state->aim.position[1] - object->position[1]);
             if (FastDiffRots(object->rot[2], angle) < 0.3490659f) {
                 if (object->next_seq != 14) anim_start_blended(object, 14, 0, 10);
@@ -466,8 +465,8 @@ void tribesman_l04_update(Moby *object)
                 break;
             }
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
-            angle = fast_arc_tan(*(float *)(((u8 *)(void *)state->aim.moby) + 0x10) - object->position[0], *(float *)(((u8 *)(void *)state->aim.moby) + 0x14) - object->position[1]);
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
+            angle = fast_arc_tan(state->aim.moby->position[0] - object->position[0], state->aim.moby->position[1] - object->position[1]);
             moby_step_controller(object, object->position, angle);
             break;
         }
@@ -478,8 +477,8 @@ void tribesman_l04_update(Moby *object)
                 do {
                     other = *(u8 **)(g_moby_l04_pool + ((*list & 0x7FFF) << 8) + 0x68);
                     if (*(int *)(other + 0x2A4) == 0) {
-                        firstDistance = vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10);
-                        lastDistance = vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10);
+                        firstDistance = vec_distance_xy(object->position, state->aim.moby->position);
+                        lastDistance = vec_distance_xy(object->position, state->aim.moby->position);
                         if (firstDistance < lastDistance && *(float *)(other + 0x20) > 0.0f) {
                             *(int *)(other + 0x2A4) = 1; state->unk_2A4 = 0;
                             if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
@@ -492,17 +491,17 @@ void tribesman_l04_update(Moby *object)
         } else moby_turn_toward_target_and_step((char *)object, state->aim.position, state->margin);
         break;
     case 17:
-        state->unk_2A0 = 0;
-        angle = fast_arc_tan(*(float *)(((u8 *)(void *)state->aim.moby) + 0x10) - object->position[0], *(float *)(((u8 *)(void *)state->aim.moby) + 0x14) - object->position[1]);
+        state->damage_taken = 0;
+        angle = fast_arc_tan(state->aim.moby->position[0] - object->position[0], state->aim.moby->position[1] - object->position[1]);
         moby_step_controller(object, object->position, angle);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            distance = vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10);
+            distance = vec_distance_xy(object->position, state->aim.moby->position);
             if (distance < 12.0f) {
-                state->unk_2A0 = 1;
+                state->damage_taken = 1;
                 if (object->next_seq != 20) anim_start_blended(object, 20, 0, 10);
                 moby_set_state(object, 18, -1);
             } else {
-                state->unk_2A0 = 1;
+                state->damage_taken = 1;
                 if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                 moby_set_state(object, 19, 3);
             }
@@ -514,11 +513,11 @@ void tribesman_l04_update(Moby *object)
         break;
     case 18:
         moby_turn_toward_position((struct family_27f9_object *)object, (float *)(void *)state->aim.moby, (float *)&state->brake, 0.001f, 0.01f, 0.1f);
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) > 12.0f && math_random_int_below(10) == 1) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) > 12.0f && math_random_int_below(10) == 1) {
             if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
             moby_set_state(object, 19, -1);
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
             if (object->next_seq != 14) anim_start_blended(object, 14, 0, 10);
             moby_set_state(object, 23, -1);
         }
@@ -537,13 +536,13 @@ void tribesman_l04_update(Moby *object)
         } else {
             moby_turn_toward_target_and_step((char *)object, state->aim.position, state->margin);
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 8.0f) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 8.0f) {
             if (object->next_seq != 20) anim_start_blended(object, 20, 0, 10);
             moby_set_state(object, 18, -1);
         }
         break;
     case 20:
-        distance = vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10);
+        distance = vec_distance_xy(object->position, state->aim.moby->position);
         if (distance < 2.5f) {
             angle = fast_arc_tan(state->aim.position[0] - object->position[0], state->aim.position[1] - object->position[1]);
             if (FastDiffRots(object->rot[2], angle) < 0.3490659f) {
@@ -553,12 +552,12 @@ void tribesman_l04_update(Moby *object)
                 break;
             }
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
-            angle = fast_arc_tan(*(float *)(((u8 *)(void *)state->aim.moby) + 0x10) - object->position[0], *(float *)(((u8 *)(void *)state->aim.moby) + 0x14) - object->position[1]);
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
+            angle = fast_arc_tan(state->aim.moby->position[0] - object->position[0], state->aim.moby->position[1] - object->position[1]);
             moby_step_controller(object, object->position, angle);
             break;
         }
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) > 9.0f && math_random_int_below(4) == 1) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) > 9.0f && math_random_int_below(4) == 1) {
             moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977f);
             goto return_to_follow;
         } else {
@@ -568,17 +567,17 @@ void tribesman_l04_update(Moby *object)
         break;
     case 22:
         state->move.arrive_distance = 1.5f;
-        if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
+        if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
             if (object->next_seq != 14) anim_start_blended(object, 14, 0, 2);
-            moby_set_state(object, 23, -1); state->unk_29C = -1; state->move.braking = 0.0008333333535119891f;
+            moby_set_state(object, 23, -1); state->escape_path = -1; state->move.braking = 0.0008333333535119891f;
         } else {
             state->move.braking = 0.004166666883975267f;
-            if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->unk_29C])) {
+            if (path_follow_nodes((char *)object, (char *)g_route_path_table[state->escape_path])) {
                 if (state->unk_2A4 == 1) {
                     if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                     moby_set_state(object, 21, 2);
                 } else {
-                    state->unk_2A0 = 1;
+                    state->damage_taken = 1;
                     if (math_random_int_below(3) == 1) {
                         if (object->next_seq != 11) anim_start_blended(object, 11, 0, 10);
                         moby_set_state(object, 17, 3);
@@ -587,12 +586,12 @@ void tribesman_l04_update(Moby *object)
                         moby_set_state(object, 19, 3);
                     }
                 }
-                state->unk_29C = -1;
+                state->escape_path = -1;
             }
         }
         break;
     case 23:
-        state->unk_2A0 = 0;
+        state->damage_taken = 0;
         distance = moby_get_anim_value((char *)object);
         if (object->seq == 14) {
             if (distance >= 10.0f && distance <= 15.0f) {
@@ -600,10 +599,10 @@ void tribesman_l04_update(Moby *object)
                 target.f[0] = FastCos(object->rot[2]) * 0.5f;
                 target.f[1] = FastSin(object->rot[2]) * 0.5f; target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
-                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->unk_2BC, 1.0f, 0, 1, 0);
+                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->touch_damage, 1.0f, 0, 1, 0);
                 target.f[0] = FastCos(object->rot[2]); target.f[1] = FastSin(object->rot[2]); target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
-                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->unk_2BC, 1.0f, 0, 1, 0);
+                coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, state->touch_damage, 1.0f, 0, 1, 0);
             }
             if (object->seq == 14 && distance < 10.0f) object->anim_speed = 0.65f;
             else object->anim_speed = 1.0f;
@@ -624,7 +623,7 @@ void tribesman_l04_update(Moby *object)
         break;
     case 24:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            if (vec_distance_xy(object->position, ((u8 *)(void *)state->aim.moby) + 0x10) < 2.5f) {
+            if (vec_distance_xy(object->position, state->aim.moby->position) < 2.5f) {
             return_to_follow:
                 if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
                 moby_set_state(object, 21, -1);

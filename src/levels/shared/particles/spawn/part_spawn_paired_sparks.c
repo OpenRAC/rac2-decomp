@@ -174,7 +174,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
             copy->position[3] = 0;
         }
         child->state = 0;
-        child->unk_BC = 0;
+        child->command = 0;
         child->flags = MOBY_CLASS_OF(child)->flags;
         child->scale = MOBY_CLASS_OF(child)->scale;
         child->update_dist = 0xFF;
@@ -456,22 +456,21 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     if (has_hit) {
         collision = &g_probe_hit;
         if (collision->moby) {
-            if (collision->moby == vars->ignored) {
-                goto done;
+            if (collision->moby != vars->ignored) {
+                projectile->command = PROJECTILE_HIT_MOBY;
+                hit_moby = collision->moby;
+                if (hit_moby->oclass == 0xA1F /* moby class 2591 */) {
+                    qcopy(current, projectile->position);
+                } else {
+                    qcopy(current, hit_moby->position);
+                }
+                FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
+                vec_scale_to_length(hit_edge, hit_edge, 1);
+                result = projectile;
+                reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
+                vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
+                vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
             }
-            projectile->unk_BC = PROJECTILE_HIT_MOBY;
-            hit_moby = collision->moby;
-            if (hit_moby->oclass == 0xA1F /* moby class 2591 */) {
-                qcopy(current, projectile->position);
-            } else {
-                qcopy(current, hit_moby->position);
-            }
-            FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
-            vec_scale_to_length(hit_edge, hit_edge, 1);
-            result = projectile;
-            reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
-            vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
-            vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
         } else if (collision->count > 0) {
             *(VecQuad *)forward = *(VecQuad *)direction;
             func_001290E0(&collision->hit.normal, &collision->hit.normal);
@@ -486,7 +485,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 *(VecQuad *)hit_point = (VecQuad)collision->hit.point.q;
                 part_l04_spawn_burst(hit_point, direction, 4, 0);
             } else {
-                projectile->unk_BC = PROJECTILE_HIT_LEVEL;
+                projectile->command = PROJECTILE_HIT_LEVEL;
                 qcopy(current, &g_spark_origin_quad.point);
                 FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
                 vec_scale_to_length(hit_edge, hit_edge, 1);
@@ -496,7 +495,6 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             }
         }
     }
-done:
     *(VecQuad *)position = *(VecQuad *)current;
     return result;
 }

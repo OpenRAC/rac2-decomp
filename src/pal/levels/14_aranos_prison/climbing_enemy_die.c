@@ -22,7 +22,7 @@ void climbing_enemy_die_pal(Moby *moby)
     VecQuad velocity;
 
     vars = moby->pvars;
-    group_destroy_attached_parts(moby, &vars->unk_300);
+    group_destroy_attached_parts(moby, &vars->body_parts);
     SetDeathBits_pal(moby, 0, 3);
     spawn_pos[0] = 0;
     ((float *)spawn_pos)[2] = 0.75f;

@@ -55,7 +55,7 @@ void draw_nanotech_ball(Moby *moby) {
     float to_camera[4] __attribute__((aligned(16)));
     float vertex[4] __attribute__((aligned(16)));
     unsigned char *vars = moby->pvars;
-    unsigned char *owner;
+    Moby *owner;
     float pulse = *(float *)vars / g_nanotech_pulse_amp;
     u32 sphere_colors[290];
     int i, j, color;
@@ -77,9 +77,9 @@ void draw_nanotech_ball(Moby *moby) {
     quad.texture[0] = 0;
     VU1_addGSregister(0x47, 0x53001);
     if (moby->state == 1) {
-        unsigned char *parent = moby->parent;
-        qcopy(moby->position, parent + 0x10);
-        qcopy(vars + 0x10, parent + 0x10);
+        Moby *parent = moby->parent;
+        qcopy(moby->position, parent->position);
+        qcopy(vars + 0x10, parent->position);
         gravity_offset_position(moby->position, vars + 0x10, vars + 0x10, -0.5f);
     }
     forward = basis;
@@ -92,7 +92,7 @@ void draw_nanotech_ball(Moby *moby) {
     FastVecSub(&to_camera, g_camera_eye_state, &center);
     vec_scale_to_length(forward, &to_camera, 1.0f);
     owner = moby->parent;
-    FastVecCross(&side, forward, owner + 0xE0);
+    FastVecCross(&side, forward, owner->rot_rows[2]);
     vec_scale_to_length(&side, &side, 1.0f);
     FastVecCross(&up, &side, forward);
     if (vars[0x57]) {

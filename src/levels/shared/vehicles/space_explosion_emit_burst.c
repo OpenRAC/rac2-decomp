@@ -56,10 +56,10 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
             pvars->delay = 10;
             pvars->fade = 0.1f;
             if (func_3067D8(position, g_camera_l05_state.pos) < 48.0f && shake) {
-                char *camera = (char *)&g_camera_l05_state;
-                *(int *)(camera + 0x16c) = 0;
-                *(int *)(camera + 0x168) = 40;
-                *(float *)(camera + 0x160) = 0.075f;
+                CameraSystem *camera = (char *)&g_camera_l05_state;
+                camera->shake[0].frames_max = 0;
+                camera->shake[0].frames = 40;
+                camera->shake[0].amplitude = 0.075f;
             }
             if (pvars->visible) {
                 func_306660(from_hero, moby->position, g_camera_l05_state.pos);

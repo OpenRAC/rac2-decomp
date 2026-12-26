@@ -29,35 +29,35 @@ void muckdweller_update_targeting(Moby *object)
         state->reaction.area_path = state->info.health <= 0 ? -1 : state->move.area_path;
         muckdweller_alert_group((int)object);
     }
-    weapon_select_aim_target(object, state->unk_3F8, 0, 0, 0, 0);
-    if (state->unk_408 != -1) {
-        linked = g_moby_l01_table + (state->unk_408 << 8);
+    weapon_select_aim_target(object, state->aim_target, 0, 0, 0, 0);
+    if (state->linked_moby != -1) {
+        linked = g_moby_l01_table + (state->linked_moby << 8);
         if (linked && *(unsigned char *)(linked + 0x20) != 0xfe && *(unsigned char *)(linked + 0x20) != 0xfd)
             state->aim.moby = linked;
     }
-    if (object->behavior >= 3 && (state->aim.found == 1 || state->unk_408 != -1) && state->move.area_path != -1) {
-        if (state->unk_41C != -1) state->unk_3F8 = state->unk_41C;
-        if (state->unk_3C0 != -1) state->move.area_path = state->unk_3C0;
-        *(VecQuad *)state->target_390 = ((Vec4 *)(((char *)(void *)state->aim.moby) + 0x10))->q;
+    if (object->behavior >= 3 && (state->aim.found == 1 || state->linked_moby != -1) && state->move.area_path != -1) {
+        if (state->path_c != -1) state->aim_target = state->path_c;
+        if (state->chase_path != -1) state->move.area_path = state->chase_path;
+        *(VecQuad *)state->target_390 = ((Vec4 *)(state->aim.moby->position))->q;
     }
-    if (object->group != MOBY_NO_GROUP && *((int *)state->unk_3FC) != g_oozla_intro_stage) {
-        if (*((int *)state->unk_400) != -1 && g_oozla_intro_stage - 10 <= *((int *)state->unk_3FC)) goto ground;
-        *(s32 *)state->unk_400 = -1;
-        nearest = 100000.0f;
-        GetFirstMobyInGroup(&cursor, object->group, 0, 0);
-        while (cursor) {
-            if (cursor->oclass == object->oclass) {
-                distance = vec_distance_xy(cursor->position, (Vec4 *)g_hero.motion.pos);
-                if (distance < nearest && cursor->behavior == 3 && cursor->state != 4) {
-                    *(s32 *)state->unk_400 = cursor->uid;
-                    nearest = distance;
+    if (object->group != MOBY_NO_GROUP && *((int *)state->group_stage) != g_oozla_intro_stage) {
+        if (*((int *)state->target_uid) == -1 || g_oozla_intro_stage - 10 > *((int *)state->group_stage)) {
+            *(s32 *)state->target_uid = -1;
+            nearest = 100000.0f;
+            GetFirstMobyInGroup(&cursor, object->group, 0, 0);
+            while (cursor) {
+                if (cursor->oclass == object->oclass) {
+                    distance = vec_distance_xy(cursor->position, (Vec4 *)g_hero.motion.pos);
+                    if (distance < nearest && cursor->behavior == 3 && cursor->state != 4) {
+                        *(s32 *)state->target_uid = cursor->uid;
+                        nearest = distance;
+                    }
                 }
+                GetNextMobyInGroup(&cursor, cursor, 0, 0);
             }
-            GetNextMobyInGroup(&cursor, cursor, 0, 0);
+            *(s32 *)state->group_stage = g_oozla_intro_stage;
         }
-        *(s32 *)state->unk_3FC = g_oozla_intro_stage;
     }
-ground:
     if (object->in_view) {
         floor = level_get_water_height();
         if (object->position[2] <= floor - 0.3f && (object->behavior > 1 || math_random_int_below(9) == 0))

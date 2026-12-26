@@ -317,7 +317,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             }
         delete_pickup:
             DeleteMoby(moby);
-            goto done;
+            return;
         }
         break;
     }
@@ -325,5 +325,4 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     return;
 sparkle_attract:
     if(moby->visible)part_spawn_trail_puff(moby,0);
-done:;
 }

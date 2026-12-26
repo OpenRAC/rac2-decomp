@@ -111,8 +111,8 @@ void homing_l22_shot_update(Moby *moby) {
     moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     pvars = moby->pvars;
     gravity_get_up_direction(moby->position, up, 0);
-    ApproachValue(&pvars->unk_1C, 2.3333335f, 0.055555556f);
-    vec_scale_to_length(vel, moby->rot_rows, pvars->unk_1C);
+    ApproachValue(&pvars->speed, 2.3333335f, 0.055555556f);
+    vec_scale_to_length(vel, moby->rot_rows, pvars->speed);
     vec_scale_to_length(unit_up, up, 1.0f);
     FastVecCross(align_quat, moby->rot_rows[2], unit_up);
     FastVecScale(align_quat, align_quat, g_homing_l22_shot_quat_scale * 0.5f);
@@ -122,24 +122,24 @@ void homing_l22_shot_update(Moby *moby) {
     multiply_matrix3x3(moby->rot_rows, rotation_matrix, moby->rot_rows);
     if ((void *)pvars->target_18 != 0) {
         if (pvars->track_flag != 0) {
-            FastVecScale(c, ((u8 *)(void *)pvars->target_18) + 0xE0, g_homing_shot_offset_scale);
-            FastVecAdd(b, ((u8 *)(void *)pvars->target_18) + 0x10, c);
-            vec_turn_toward_target(moby->position, moby->rot_rows, b, &pvars->unk_20, up, a,
+            FastVecScale(c, pvars->target_18->rot_rows[2], g_homing_shot_offset_scale);
+            FastVecAdd(b, pvars->target_18->position, c);
+            vec_turn_toward_target(moby->position, moby->rot_rows, b, &pvars->turn_speed, up, a,
                               g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_b);
             vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
-            FastVecScale(vel, moby->rot_rows, pvars->unk_1C);
+            FastVecScale(vel, moby->rot_rows, pvars->speed);
         } else if (pvars->chase_flag != 0) {
             if (pvars->timer < 0x91) {
                 FastVecSub(a, moby->position, (void *)pvars->target_2C);
                 if (FastVecDot(a, vel) < 0.0f) {
-                    vec_turn_toward_target(moby->position, moby->rot_rows, (void *)pvars->target_2C, &pvars->unk_20, up, b,
+                    vec_turn_toward_target(moby->position, moby->rot_rows, (void *)pvars->target_2C, &pvars->turn_speed, up, b,
                                       g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_a);
                     vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
-                    FastVecScale(vel, moby->rot_rows, pvars->unk_1C);
+                    FastVecScale(vel, moby->rot_rows, pvars->speed);
                 }
             }
         } else {
-            FastVecScale(vel, pvars->unk_30, pvars->unk_1C);
+            FastVecScale(vel, pvars->direction, pvars->speed);
             vec_scale_to_length(a, vel, 1.0f);
             qcopy(moby->rot_rows, a);
         }
@@ -165,15 +165,15 @@ void homing_l22_shot_update(Moby *moby) {
     damage.b18 = 3;
     damage.b19 = 3;
     damage.h1A = (u16)moby->oclass;
-    if (moby->unk_BC == 0 && CollLine(a, moby->position, 0x10, pvars->unk_10, &damage) != 0) {
+    if (moby->command == 0 && CollLine(a, moby->position, 0x10, pvars->owner, &damage) != 0) {
         hit_moby = (u8 *)g_collision_l22_result.moby;
         if (hit_moby != 0) {
             if (hit_moby != moby->parent) {
-                moby->unk_BC = 2;
+                moby->command = 2;
                 qcopy(moby->position, &g_collision_l22_result.point.q);
             }
         } else if (g_collision_l22_result.surface > 0) {
-            moby->unk_BC = 1;
+            moby->command = 1;
             qcopy(moby->position, &g_collision_l22_result.point.q);
         }
         played_special_sound = 0;
@@ -192,10 +192,10 @@ void homing_l22_shot_update(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if (moby->unk_BC != 0) {
+    if (moby->command != 0) {
         SpawnExplosionEffects(moby, g_effect_position_params, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
-        coll_process_hit(moby->position, 0, pvars->unk_10, &damage, 2.0f);
+        coll_process_hit(moby->position, 0, pvars->owner, &damage, 2.0f);
         DeleteMoby(moby);
     }
 }

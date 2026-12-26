@@ -29,15 +29,15 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
         if (*(int *)(slot + 0x9C) != 0)
             continue;
         *(char **)(slot + 0x9C) = owner;
-        if (info->unk_04 == 0) {
+        if (info->is_started == 0) {
             *(VecQuad *)(slot + 0x20) = *(VecQuad *)origin;
         } else {
             offset.q = 0;
             offset.f[0] = -0.15f;
             offset.f[1] = -0.8f;
             offset.f[3] = 1.0f;
-            matrix_mul_vec3(&pos, &offset, ((char *)info->unk_08) + 0xC0);
-            FastVecAdd(&pos, &pos, ((char *)info->unk_08) + 0x10);
+            matrix_mul_vec3(&pos, &offset, ((char *)info->parent_moby) + 0xC0);
+            FastVecAdd(&pos, &pos, ((char *)info->parent_moby) + 0x10);
             *(VecQuad *)(slot + 0x20) = (VecQuad)pos.q;
         }
         *(VecQuad *)(slot + 0x40) = *(VecQuad *)vel;

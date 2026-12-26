@@ -49,52 +49,55 @@ int cam_check_trigger_hit_pal(char *trigger, Camera *other)
     if (type == identity || type == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_follow_camera_object;
         otherType = other->id;
-        if (!(otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2)) goto clear;
-        ownerType = *(short *)(owner + 0x86);
-        if (!(ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2)) goto clear;
-        *(VecQuad *)temp = *(VecQuad *)&g_hero.motion;
-        hit = FindIntersectingGridPrimitive((char *)temp, 0.25f);
-        if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
-        trans->timer = 0;
-        trans->active = 1;
-        trans->count++;
-        if (trans->count >= 6) {
-            if (*(short *)(owner + 0x86) == 0) *(char *)(trigger + 0x7C) = 5;
-            return 1;
+        if (otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2) {
+            ownerType = *(short *)(owner + 0x86);
+            if (ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2) {
+                *(VecQuad *)temp = *(VecQuad *)&g_hero.motion;
+                hit = FindIntersectingGridPrimitive((char *)temp, 0.25f);
+                if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
+                trans->timer = 0;
+                trans->active = 1;
+                trans->count++;
+                if (trans->count >= 6) {
+                    if (*(short *)(owner + 0x86) == 0) *(char *)(trigger + 0x7C) = 5;
+                    return 1;
+                }
+                temp[0] = FastCos(g_hero.motion.rot[2]);
+                temp[1] = FastSin(g_hero.motion.rot[2]);
+                temp[2] = 0;
+                follow_camera_turn_to_direction_at((char *)temp, 0.06981317698955536f, temp[2]);
+                goto timer;
+            }
         }
-        temp[0] = FastCos(g_hero.motion.rot[2]);
-        temp[1] = FastSin(g_hero.motion.rot[2]);
-        temp[2] = 0;
-        follow_camera_turn_to_direction_at((char *)temp, 0.06981317698955536f, temp[2]);
-        goto timer;
-clear:
         trans->count = 0;
         trans->active = 0;
         goto timer;
     }
     }
     trans->count = 0;
-    if (trans->active == 0) goto timer;
-    trans->active = 0;
-    if (*(short *)(D_L00_001B8C80_6C78.owner + 0x86) != 0) goto timer;
-    if (D_0018C750_6C78.count < 65535) ++D_0018C750_6C78.count;
-    if (((int)g_frame_counter[0] * 5 + 2) / 6 > D_0018C750_6C78.time) D_0018C750_6C78.time = ((int)g_frame_counter[0] * 5 + 2) / 6;
-    D_0018C750_6C78.flags = (D_0018C750_6C78.flags | (1U << g_current_map_index[0])) | 0x80000000U;
-    dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
-    FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
-    FastVecSub(v1, D_L00_001B8C80_6C78.owner, (char *)temp);
-    dot = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
-    FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
-    FastVecSub(v2, g_hero.moby->rot_rows, (char *)temp);
-    len = FastVecLength(v2);
-    if (len != 0.0f) {
-        len *= FastVecLength(v1);
+    if (trans->active != 0) {
+        trans->active = 0;
+        if (*(short *)(D_L00_001B8C80_6C78.owner + 0x86) == 0) {
+            if (D_0018C750_6C78.count < 65535) ++D_0018C750_6C78.count;
+            if (((int)g_frame_counter[0] * 5 + 2) / 6 > D_0018C750_6C78.time) D_0018C750_6C78.time = ((int)g_frame_counter[0] * 5 + 2) / 6;
+            D_0018C750_6C78.flags = (D_0018C750_6C78.flags | (1U << g_current_map_index[0])) | 0x80000000U;
+            dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
+            FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
+            FastVecSub(v1, D_L00_001B8C80_6C78.owner, (char *)temp);
+            dot = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
+            FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
+            FastVecSub(v2, g_hero.moby->rot_rows, (char *)temp);
+            len = FastVecLength(v2);
+            if (len != 0.0f) {
+                len *= FastVecLength(v1);
+            }
+            if (len != 0.0f) {
+                dot = FastArcSin(FastVecDot(v2, v1) / len);
+                if (1.3962636f <= 1.5707964f - dot) { cam_reset_default(); return 0; }
+            }
+            trans->timer = 25;
+        }
     }
-    if (len != 0.0f) {
-        dot = FastArcSin(FastVecDot(v2, v1) / len);
-        if (1.3962636f <= 1.5707964f - dot) { cam_reset_default(); return 0; }
-    }
-    trans->timer = 25;
 timer:
     if (trans->timer) {
         FastDecTimer((char *)&trans->timer);

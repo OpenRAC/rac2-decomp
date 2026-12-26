@@ -40,48 +40,48 @@ void hero_grabber_update(Moby *moby)
         if (moby->next_seq != 0) anim_start_blended(moby, 0, 0, 2);
         moby->ray_collision = 3;
         moby->flags &= ~MOBY_IS_TARGET;
-        vars->unk_78 = -1;
+        vars->rumble = -1;
         break;
     case 1:
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
             moby_set_state(moby, 2, -1);
-            vars->timer_60 = FloatToInt(vars->unk_50 * 60.0f);
-            vars->unk_78 = actuator_play_pattern(7);
+            vars->timer_60 = FloatToInt(vars->grab_time * 60.0f);
+            vars->rumble = actuator_play_pattern(7);
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
         }
         break;
     case 2:
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            vars->unk_78 = actuator_play_pattern(4);
-        } else if (vars->unk_78 != -1) {
-            actuator_end_looping_waves(vars->unk_78);
-            vars->unk_78 = -1;
+            vars->rumble = actuator_play_pattern(4);
+        } else if (vars->rumble != -1) {
+            actuator_end_looping_waves(vars->rumble);
+            vars->rumble = -1;
         }
         if (fast_dec_word_timer(&vars->timer_70) && fast_dec_word_timer(&vars->timer_60)) {
-            if (vars->unk_78 != -1) {
-                actuator_end_looping_waves(vars->unk_78);
-                vars->unk_78 = -1;
+            if (vars->rumble != -1) {
+                actuator_end_looping_waves(vars->rumble);
+                vars->rumble = -1;
             }
             moby_set_state(moby, 3, -1);
             PlayMobySound(0, 0, moby);
             if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 6);
             if (g_hero.ground_moby == moby && g_hero.grounded_frames)
-                vars->unk_78 = actuator_play_pattern(5);
+                vars->rumble = actuator_play_pattern(5);
             moby->anim_speed = g_grabber_field_value;
         }
         break;
     case 3:
         if (vars->frame < 4.0f && frame > 4.0f) {
             moby->flags |= MOBY_IS_TARGET;
-            vars->unk_64 = 600;
+            vars->pull_frames = 600;
             if (g_hero.ground_moby == moby && g_hero.ground_distance < 0.5f) {
-                vars->unk_78 = actuator_play_pattern(5);
-                vars->unk_68 = 1;
+                vars->rumble = actuator_play_pattern(5);
+                vars->is_pulling = 1;
                 moby->ray_collision = -1;
             } else {
-                if (vars->unk_78 != -1) {
-                    actuator_end_looping_waves(vars->unk_78);
-                    vars->unk_78 = -1;
+                if (vars->rumble != -1) {
+                    actuator_end_looping_waves(vars->rumble);
+                    vars->rumble = -1;
                 }
                 moby->ray_collision = 0x80000000;
             }
@@ -89,9 +89,9 @@ void hero_grabber_update(Moby *moby)
         }
         break;
     case 4:
-        if (vars->unk_68 && !math_random_int_below(11)) vars->unk_78 = actuator_play_pattern(5);
+        if (vars->is_pulling && !math_random_int_below(11)) vars->rumble = actuator_play_pattern(5);
         if (vars->frame < 46.0f && frame > 46.0f) {
-            if (vars->unk_68) {
+            if (vars->is_pulling) {
                 if (g_hero.health.hp < 2) hero_record_play_counters();
                 else {
                     part_init_effect_record(scratch.query, moby, 1, (float)vars->info.damage);
@@ -99,20 +99,20 @@ void hero_grabber_update(Moby *moby)
                 }
                 g_hero.hide_hero = 0;
                 hero_start_move_state_walk_or_run(0);
-                vars->unk_68 = 0;
+                vars->is_pulling = 0;
                 vars->timer_70 = 120;
             }
             moby->ray_collision = 3;
             moby->flags &= ~MOBY_IS_TARGET;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (vars->unk_78 != -1) {
-                actuator_end_looping_waves(vars->unk_78);
-                vars->unk_78 = -1;
+            if (vars->rumble != -1) {
+                actuator_end_looping_waves(vars->rumble);
+                vars->rumble = -1;
             }
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) anim_start_blended(moby, 0, 0, 10);
-        } else if (vars->unk_68) {
+        } else if (vars->is_pulling) {
             if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                 SetHeroMoveState(111, 1);
                 set_hero_animation(10, 0, 10.0f);
@@ -127,7 +127,7 @@ void hero_grabber_update(Moby *moby)
             vec_clear_128(g_hero.motion.displacement);
             vec_clear_128(g_hero.motion.resolved_velocity);
             vec_clear_128(g_hero.motion.resolved_velocity_z);
-            if (vars->unk_64 > 60) vars->unk_64 = 60;
+            if (vars->pull_frames > 60) vars->pull_frames = 60;
         }
         break;
     }

@@ -90,7 +90,7 @@ void shooting_enemy_update(Moby *moby)
             moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         idle_mode = vars->aim.found;
         if (idle_mode == 1 && vars->is_alert != 0) {
-            if (fast_dec_word_timer((u8 *)vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&vars->alert_delay) != 0) {
                 moby_set_state(moby, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
                 if (moby->next_seq != idle_mode)
                     anim_start_blended(moby, 1, 0, 4);

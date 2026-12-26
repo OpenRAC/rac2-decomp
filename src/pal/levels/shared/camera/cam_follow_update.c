@@ -132,7 +132,7 @@ void cam_follow_update_pal(CameraMoby *moby)
         follow_camera_set_auto_pitch(0.8726646900177002f);
         follow_camera_lock_stick();
     }
-    if (g_hero.camera_id==HERO_CAMERA_LEDGE && g_hero.unk_21A) {
+    if (g_hero.camera_id==HERO_CAMERA_LEDGE && g_hero.ledge_camera_timer) {
         a=FastAddRotations(g_hero.ledge_normal_yaw,3.1415929794311523f);
         local[0]=FastCos(a);
         local[1]=FastSin(a);

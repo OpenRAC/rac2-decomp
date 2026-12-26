@@ -35,7 +35,7 @@ void emitter_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unk_00 == 0) {
+        if (effect_slot != 0 && vars->unbreakable == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
@@ -101,7 +101,7 @@ void emitter_burst_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unk_00 == 0) {
+        if (effect_slot != 0 && vars->unbreakable == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
@@ -167,7 +167,7 @@ void emitter_alt_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && vars->unk_00 == 0) {
+        if (effect_slot != 0 && vars->unbreakable == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }

@@ -16,7 +16,7 @@ s32 AimAtPathCursorAndAdvance(char *obj)
     Moby *moby = obj;
     PathEnemyVars *vars = moby->pvars;
     char *tbl = g_path_zone_table;
-    s32 path = *(s32 *)(tbl + vars->unk_110 * 4);
+    s32 path = *(s32 *)(tbl + vars->zone * 4);
     s32 point_offset = vars->cursor << 4;
     char *source = (char *)point_offset;
     char *point;
@@ -35,7 +35,7 @@ s32 AimAtPathCursorAndAdvance(char *obj)
     angle = fast_arc_tan(dx, dy);
     if ((moby_step_controller(moby, (char *)path + ((vars->cursor << 4) + 0x10), angle) & 0x8F) != 0) {
         cursor = vars->cursor;
-        if (cursor == vars->unk_220)
+        if (cursor == vars->stop_point)
             return 1;
         vars->cursor = cursor + 1;
     }

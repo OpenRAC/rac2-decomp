@@ -45,38 +45,35 @@ void level_run_callbacks_and_draw_pal(void)
     if (ref_L00_0030CFE0_00[0] != 0)
         return;
 
-    if (g_ui[0] == 0)
-        goto states;
+    if (g_ui[0] != 0) {
+        if (g_current_game_mode[0] == 4) {
+            if (menu_get_mode() == 8)
+                return;
+        }
 
-    if (g_current_game_mode[0] == 4) {
-        if (menu_get_mode() == 8)
+        hud_update_letterbox_bars();
+        result = 0;
+        resident_circle_menu_draw();
+
+        fn = (Cb)((SubBf *)(g_ui[0] + 0x38000))->update_hook;
+        if (fn != 0)
+            result = fn() != 0;
+
+        for (i = 0; i < 4; i++) {
+            sub = (SubBf *)(g_ui[0] + 0x38000);
+            if (sub->hooks[i].update != 0)
+                result |= ((Cb)((FnBf *)(g_ui[0] + 0x3FAA8))[i].fn)();
+        }
+
+        for (i = 0; i < 2; i++) {
+            sub = (SubBf *)(g_ui[0] + 0x38000);
+            if (sub->late_hooks[i].update != 0)
+                result |= ((Cb)((FnBf *)(g_ui[0] + 0x3FAC8))[i].fn)();
+        }
+
+        if (result != 0)
             return;
     }
-
-    hud_update_letterbox_bars();
-    result = 0;
-    resident_circle_menu_draw();
-
-    fn = (Cb)((SubBf *)(g_ui[0] + 0x38000))->update_hook;
-    if (fn != 0)
-        result = fn() != 0;
-
-    for (i = 0; i < 4; i++) {
-        sub = (SubBf *)(g_ui[0] + 0x38000);
-        if (sub->hooks[i].update != 0)
-            result |= ((Cb)((FnBf *)(g_ui[0] + 0x3FAA8))[i].fn)();
-    }
-
-    for (i = 0; i < 2; i++) {
-        sub = (SubBf *)(g_ui[0] + 0x38000);
-        if (sub->late_hooks[i].update != 0)
-            result |= ((Cb)((FnBf *)(g_ui[0] + 0x3FAC8))[i].fn)();
-    }
-
-    if (result != 0)
-        return;
-
-states:
     if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
         if (g_current_game_mode[0] == 4) {
             if (menu_get_saved_state() != 7)

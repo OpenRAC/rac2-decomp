@@ -112,10 +112,10 @@ void water_wave_update(Moby *object)
     float *corner;
     switch (state_id) {
     case 0:
-        state->unk_00 = 0.0f;
-        state->unk_04 = 0.25f;
-        state->unk_08 = 0.5f;
-        state->unk_0C = 0.75f;
+        state->phase_a = 0.0f;
+        state->phase_b = 0.25f;
+        state->phase_c = 0.5f;
+        state->phase_d = 0.75f;
         state->unk_20 = 1.0f;
         state->unk_24 = 1.25f;
         state->unk_28 = 1.5f;
@@ -143,25 +143,25 @@ void water_wave_update(Moby *object)
         g_hero.dive_lockout = 5;
         g_water_wave_position[3] = 48.0f;
         g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
-        state->unk_10 += state->unk_14;
-        if (state->unk_10 >= 8.0f) state->unk_10 -= 8.0f;
-        wave_a = FastSin(state->unk_00 * 3.141590118408203125f) * 0.01f;
-        wave_b = FastSin(state->unk_04 * 3.141590118408203125f) * 0.025f;
-        wave_c = FastSin(state->unk_08 * 3.141590118408203125f) * 0.01f;
-        wave_d = FastSin(state->unk_0C * 3.141590118408203125f) * 0.025f;
+        state->offset += state->step;
+        if (state->offset >= 8.0f) state->offset -= 8.0f;
+        wave_a = FastSin(state->phase_a * 3.141590118408203125f) * 0.01f;
+        wave_b = FastSin(state->phase_b * 3.141590118408203125f) * 0.025f;
+        wave_c = FastSin(state->phase_c * 3.141590118408203125f) * 0.01f;
+        wave_d = FastSin(state->phase_d * 3.141590118408203125f) * 0.025f;
         g_water_wave_matrix.rows[0][2] += wave_a;
         g_water_wave_matrix.rows[1][2] += wave_b;
         g_water_wave_matrix.rows[2][2] += wave_c;
         g_water_wave_matrix.rows[3][2] += wave_d;
-        state->unk_00 += 0.01f;
-        state->unk_04 += 0.01f;
-        state->unk_08 += 0.01f;
-        state->unk_0C += 0.01f;
-        if (state->unk_00 > 2.0f) state->unk_00 = 0.0f;
-        if (state->unk_04 > 2.0f) state->unk_04 = 0.0f;
-        if (state->unk_08 > 2.0f) state->unk_08 = 0.0f;
-        if (state->unk_0C > 2.0f) state->unk_0C = 0.0f;
-        state->unk_14 = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
+        state->phase_a += 0.01f;
+        state->phase_b += 0.01f;
+        state->phase_c += 0.01f;
+        state->phase_d += 0.01f;
+        if (state->phase_a > 2.0f) state->phase_a = 0.0f;
+        if (state->phase_b > 2.0f) state->phase_b = 0.0f;
+        if (state->phase_c > 2.0f) state->phase_c = 0.0f;
+        if (state->phase_d > 2.0f) state->phase_d = 0.0f;
+        state->step = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)
@@ -246,33 +246,32 @@ void falling_spark_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = &g_collision_l12_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_shard_model_id && *(short *)(model + 0xAA) != 0x336)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = &g_collision_l12_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_shard_model_id || *(short *)(model + 0xAA) == 0x336) {
+                        obj->command = 1;
+                        qcopy(obj->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    obj->command = 1;
+                    qcopy(obj->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
@@ -320,37 +319,36 @@ void thrown_shard_update(Moby *obj) {
         if (hit_moby) {
             Collision *reread;
             char *model;
-            if ((hit_moby == g_hero.moby || *(short *)(hit_moby + 0xAA) == 0xC0) && vars->timer >= 0x122)
-                goto finish;
-            reread = &g_collision_l12_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_shard_model_id && *(short *)(model + 0xAA) != 0x336)
-                goto finish;
-            obj->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj->position;
-                qcopy(dest, source);
+            if ((hit_moby != g_hero.moby && *(short *)(hit_moby + 0xAA) != 0xC0) || vars->timer < 0x122) {
+                reread = &g_collision_l12_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_shard_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    obj->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             hit_info = &g_collision_l12_result;
-            if (hit_info->count <= 0)
-                goto finish;
-            obj->unk_BC = 1;
-            qcopy(position, &hit_info->point);
-            reflect_vector(&frame.velocity, vars, &hit_info->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &hit_info->normal, 1.0f);
+            if (hit_info->count > 0) {
+                obj->command = 1;
+                qcopy(position, &hit_info->point);
+                reflect_vector(&frame.velocity, vars, &hit_info->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &hit_info->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);

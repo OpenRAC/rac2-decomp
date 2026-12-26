@@ -28,9 +28,9 @@ void lift_clamp_group_riders_pal(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (p = g_group_entity_lists[state->unk_68];
-         (state->unk_68 & 0xFF) != 0xFF && state->unk_68 <= g_group_link_limit &&
-         p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_group_entity_lists[state->unk_68]);
+    for (p = g_group_entity_lists[state->group_list];
+         (state->group_list & 0xFF) != 0xFF && state->group_list <= g_group_link_limit &&
+         p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_group_entity_lists[state->group_list]);
          p++) {
         e = g_moby_l14_pool + ((*p & 0x7FFF) << 8);
         if (e == 0)

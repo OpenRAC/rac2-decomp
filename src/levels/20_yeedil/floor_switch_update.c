@@ -49,7 +49,7 @@ void floor_l20_switch_update(Moby *object)
         distance = vec_distance_xy((&g_hero.motion), point);
         state->activated = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames &&
-            distance < object->scale * 0.5f / *(float *)(((u8 *)object->pclass) + 0x24)) {
+            distance < object->scale * 0.5f / object->pclass->scale) {
             int missing = -1;
             int enabled;
             int *entry;

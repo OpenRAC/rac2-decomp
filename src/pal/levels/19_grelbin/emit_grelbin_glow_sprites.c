@@ -80,7 +80,7 @@ void EmitGrelbinGlowSprites_pal(Moby *moby)
         if (i & 1)
             alpha = 255 - alpha;
         part_spawn_fading(point, color, alpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + 3.0f) * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
+                      (IntToFloat(i) + 3.0f) * (moby->scale / moby->pclass->scale));
         FastVecAdd(point, point, step);
     }
 }

@@ -8,8 +8,8 @@
  * Its update: visibomb_gun_update.
  */
 typedef struct VisibombGunVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 fire_delay;
+    /* 0x04 */ s32 missile;
 } VisibombGunVars;
 
 #endif /* PVARS_VISIBOMB_GUN_H */

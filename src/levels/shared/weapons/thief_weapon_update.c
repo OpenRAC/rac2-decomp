@@ -180,7 +180,7 @@ void trigger_linked_records_update(Moby *self)
 
     switch (self->state) {
     case 0:
-        if (((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 && ((TriggerLinkedRecordsVars *)priv)->unk_3C == -1) {
+        if (((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 && ((TriggerLinkedRecordsVars *)priv)->cuboid == -1) {
             DeleteMoby(self);
             return;
         }
@@ -189,14 +189,14 @@ void trigger_linked_records_update(Moby *self)
         break;
     case 1:
         if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index != -1 && IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index)) ||
-            (((TriggerLinkedRecordsVars *)priv)->unk_3C != -1 && coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->unk_3C))) {
+            (((TriggerLinkedRecordsVars *)priv)->cuboid != -1 && coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid))) {
             MARK_LISTS(|= 4)
             self->state = 2;
         }
         break;
     case 2:
         if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 || IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index) == 0) &&
-            (((TriggerLinkedRecordsVars *)priv)->unk_3C == -1 || coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->unk_3C) == 0)) {
+            (((TriggerLinkedRecordsVars *)priv)->cuboid == -1 || coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid) == 0)) {
             MARK_LISTS(&= 0xFB)
             self->state = 1;
         } else {
@@ -260,10 +260,10 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
         if (particle != 0) {
             char *extra = particle + 32;
 
-            *(short *)(particle + 10) = 120;
+            *(short *)(particle + 0xA) = 120;
             *(int *)(extra + 4) = 2;
-            *(char *)(extra + 10) = 127;
-            *(char *)(extra + 11) = *(unsigned char *)(particle + 10);
+            *(char *)(extra + 0xA) = 127;
+            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);
@@ -313,7 +313,7 @@ void glow_effect_init_vars(Moby *self)
     vars->unk_1C = 2.5000000000000000000000e+00f;
 
     j = 3;
-    intPtr = (int *)((float *)vars + 11);
+    intPtr = (int *)(&vars->fade_timer);
     value = 255;
     for (; j >= 0; j--)
     {

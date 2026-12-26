@@ -173,10 +173,10 @@ void hint_message_controller_update(Moby *obj) {
                 }
             } else {
                 door->flags &= 0xffbc;
-                door->collision = *(s32 *)(((u8 *)door->pclass) + 0x10);
+                door->collision = door->pclass->collision;
                 if (child) {
                     child->flags &= 0xffbc;
-                    child->collision = *(s32 *)(((u8 *)child->pclass) + 0x10);
+                    child->collision = child->pclass->collision;
                 }
             }
         }
@@ -231,7 +231,7 @@ void hint_message_controller_update(Moby *obj) {
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&hints->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
         subtitle_request_voice_line(0x9e3, 0x3a);
-    if (IsPointInCuboid(&g_hero.motion, hints->weaponArea) && g_hero.unk_220)
+    if (IsPointInCuboid(&g_hero.motion, hints->weaponArea) && g_hero.locked_on_frames)
         g_game_flag_table.flags7b.bits.bit1 = 1;
     if (IsPointInCuboid(&g_hero.motion, hints->exitArea))
         g_game_flag_table.flags7b.bits.bit0 = 1;

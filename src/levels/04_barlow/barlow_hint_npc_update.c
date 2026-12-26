@@ -59,7 +59,7 @@ void barlow_hint_npc_update(Moby *object) {
     conversation_clear_target_on_talk(object);
     switch (object->state) {
     case 0:
-        linked = g_moby_l04_pool + data->unk_120 * 256;
+        linked = g_moby_l04_pool + data->linked_moby * 256;
         linked->collision = 0;
         linked->in_view = 0;
         linked->flags |= MOBY_HIDDEN;
@@ -125,20 +125,20 @@ void barlow_hint_npc_update(Moby *object) {
                 fast_dec_word_timer((int *)&data->timer_114);
         } else if (data->timer_114) {
             data->timer_114 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer((int *)&data->timer_118)) {
             data->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             heading = FastAddRotations(object->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
-            vec_build_spherical_offset(data->unk_100, 6.0f, heading, pitch);
-            FastVecAdd(data->unk_100, data->unk_100, object->position);
+            vec_build_spherical_offset(data->look_target, 6.0f, heading, pitch);
+            FastVecAdd(data->look_target, data->look_target, object->position);
         }
         if (data->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
         } else {
-            qcopy(&target, data->unk_100);
+            qcopy(&target, data->look_target);
         }
     }
     if (look) {
@@ -156,11 +156,11 @@ void barlow_hint_npc_update(Moby *object) {
         else if (pitch < -0.174532949924469f)
             pitch = -0.174532949924469f;
         data->pitch = pitch;
-        data->unk_068 = yaw * 0.6f;
-        data->unk_0E8 = yaw * 0.4f;
+        data->head_yaw = yaw * 0.6f;
+        data->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
         data->unk_070 = 2.75f;
     moby_update_eased_node(object, data, 0, rate, blend);
-    moby_update_eased_node(object, (u8 *)data + 0x80, 1, rate, blend);
+    moby_update_eased_node(object, &data->head_turn, 1, rate, blend);
 }

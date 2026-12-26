@@ -4,6 +4,7 @@
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
@@ -24,49 +25,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 typedef float Vector[4] __attribute__((aligned(16)));
-
-typedef struct MobyClass {
-    unsigned char pad00[0xF];
-    unsigned char f0F;
-    int f10;
-    unsigned char pad14[0x10];
-    float scale;
-    unsigned char pad28[0x18];
-    int f40;
-    unsigned short flags;
-} MobyClass;
-
-typedef struct Moby {
-    unsigned char pad00[0x10];
-    float position[3];
-    int f1C;
-    unsigned char mode;
-    unsigned char pad21[3];
-    MobyClass *class;
-    unsigned char pad28[4];
-    float scale;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned short f32;
-    unsigned short flags;
-    unsigned short f36;
-    unsigned char pad38[0x29];
-    unsigned char f61;
-    unsigned char f62;
-    unsigned char pad63[5];
-    void *state;
-    unsigned char pad6C[0x2C];
-    int f98;
-    unsigned char pad9C[0xC];
-    unsigned char fA8;
-    unsigned char padA9[9];
-    short fB2;
-    short health;
-    struct Moby *parent;
-    unsigned char fBC;
-    unsigned char padBD[0x33];
-    Vector rotation;
-} Moby;
 
 typedef struct {
     unsigned char pad00[0x20];
@@ -158,36 +116,35 @@ void falling_l06_object_update(char *obj) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
-                goto finish;
-            reread = &g_collision_l06_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_model_compare_value && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            obj[0xBC] = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj + 0x10;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
+                reread = &g_collision_l06_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_model_compare_value || *(short *)(model + 0xAA) == 0x336) {
+                    obj[0xBC] = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj + 0x10;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, ctx, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_collision_l06_result;
-            if (collision->count <= 0)
-                goto finish;
-            obj[0xBC] = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, ctx, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                obj[0xBC] = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
         obj[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
     if (*(unsigned char *)(obj + 0xBC)) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
@@ -246,7 +203,7 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
     if (!parent)
         return 0;
 
-    state = parent->state;
+    state = parent->pvars;
     result = 0;
     child = 0;
     if (GetFirstMobyInGroup(&child, state->group, 1, 1) == 0) {
@@ -255,25 +212,25 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
             Moby *spawned = child;
 
             qcopy(spawned->position, savedPoint);
-            spawned->f1C = 0;
+            spawned->position[3] = 0;
         }
-        child->mode = 0;
-        child->fBC = 0;
-        child->flags = child->class->flags;
-        child->scale = child->class->scale;
-        child->f30 = 0xFF;
-        child->f32 = 0xFF;
-        child->f31 = 1;
-        if (child->class->f40)
+        child->state = 0;
+        child->command = 0;
+        child->flags = child->pclass->flags;
+        child->scale = child->pclass->scale;
+        child->update_dist = 0xFF;
+        child->draw_dist = 0xFF;
+        child->in_view = 1;
+        if (child->pclass->glow_color)
             child->flags |= 0x10;
-        if (child->class->f0F)
+        if (child->pclass->has_shadow)
             child->flags |= 0x400;
-        child->f36 = 0x7F80;
-        child->f61 = 0xFF;
-        child->f62 = 0xFF;
-        child->fA8 = 0xFF;
+        child->occlusion = 0x7F80;
+        child->bounds_frame = 0xFF;
+        child->lod_dist = 0xFF;
+        child->hit_slot = 0xFF;
         if (state->small)
-            child->scale = child->class->scale * 0.1f;
+            child->scale = child->pclass->scale * 0.1f;
 
         part = return_l00_zero(child);
         if (part) {
@@ -282,13 +239,13 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
             part->f6C = 0;
         }
 
-        if (parent->health < child->health)
-            child->health = parent->health;
-        parent->health -= child->health;
-        if (parent->health < 0)
-            parent->health = 0;
+        if (parent->bolts < child->bolts)
+            child->bolts = parent->bolts;
+        parent->bolts -= child->bolts;
+        if (parent->bolts < 0)
+            parent->bolts = 0;
         child->parent = parent;
-        child->f98 = child->class->f10;
+        child->collision = child->pclass->collision;
         hero_copy_field_to_moby(child);
         func_002A0F48(child);
         result = child;
@@ -300,7 +257,7 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
             record->value = (float)record->limit;
         }
     } else {
-        STUB_printf(g_str_falling_object_debug, parent->fB2, g_game_l06_frame_counter[0]);
+        STUB_printf(g_str_falling_object_debug, parent->uid, g_game_l06_frame_counter[0]);
     }
     return result;
 }
@@ -325,12 +282,12 @@ void spawner_update_damage_timer(char *moby, Spawner1885Vars *vars)
 
         vars->time_left = time_left;
         if (time_left > 0.0f) {
-            vars->unk_057 = 0x5A;
+            vars->fade.color[0] = 0x5A;
             gfx_start_color_fade(moby, (char *)vars + 0x50);
         } else {
             SetDeathBits(moby, 0, 3);
             *(unsigned char *)(moby + 0x20) = 2;
-            vars->unk_057 = 0x78;
+            vars->fade.color[0] = 0x78;
             gfx_start_color_fade(moby, (char *)vars + 0x50);
         }
     }
@@ -343,17 +300,17 @@ extern int moby_count_group_not_in_state(int a0, int a1);
 /* counts the 0x75E-slot entries that are live and returns the last free one */
 int flock_count_members_find_free(int spawner_moby, char *vars_in)
 {
-    char *vars = vars_in;
+    Spawner1885Vars *vars = vars_in;
     int free_slot = -1;
     int i;
 
-    *(unsigned char *)(vars + 0x81) = moby_count_group_not_in_state(*(int *)(vars + 0x84), -1);
+    vars->alive_count = moby_count_group_not_in_state(vars->group, -1);
     for (i = 0; i < 20; i++) {
-        char *member = ((char **)(vars + 0xA0))[i];
+        char *member = ((char **)(vars->members))[i];
 
         if (member != 0 && *(short *)(member + 0xAA) == 0x75E /* moby class 1886 */
             && *(unsigned char *)(member + 0x20) != 0xFE && *(unsigned char *)(member + 0x20) != 0xFD)
-            (*(unsigned char *)(vars + 0x81))++;
+            (vars->alive_count)++;
         else
             free_slot = i;
     }
@@ -411,17 +368,17 @@ void moby_clear_shared_and_delete(char *moby)
 void UpdateHeightTriggeredPlatform(Moby *moby)
 {
     Vector oldPosition, oldRotation, movement;
-    PlatformState *state = moby->state;
+    PlatformState *state = moby->pvars;
     VoicePoolRow *sound;
     int handle;
 
     qcopy(oldPosition, moby->position);
-    qcopy(oldRotation, moby->rotation);
-    switch (moby->mode) {
+    qcopy(oldRotation, moby->rot);
+    switch (moby->state) {
     case 0:
         state->flags |= 1;
         qcopy(state->home, moby->position);
-        moby->mode = 1;
+        moby->state = 1;
         state->sound = -1;
         state->level = 0;
         state->step = 0;
@@ -451,8 +408,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
         break;
     case 2:
         if (fast_vec_dist(moby->position, state->home) > 0.04f) {
-            movement[0] = FastCos(moby->rotation[2] + 1.57079649f) * 0.05f;
-            movement[1] = FastSin(moby->rotation[2] + 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rot[2] + 1.57079649f) * 0.05f;
+            movement[1] = FastSin(moby->rot[2] + 1.57079649f) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step < 104)
@@ -480,8 +437,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
                 IsPointInCuboid(((PlatformPlayer *)&g_hero)->position, state->zone) &&
                 ((PlatformPlayer *)&g_hero)->position[2] < moby->position[2])
                 break;
-            movement[0] = FastCos(moby->rotation[2] - 1.57079649f) * 0.05f;
-            movement[1] = FastSin(moby->rotation[2] - 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rot[2] - 1.57079649f) * 0.05f;
+            movement[1] = FastSin(moby->rot[2] - 1.57079649f) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step >= 61)
@@ -514,7 +471,7 @@ stop:
     state->sound = -1;
 done:
     FastVecSub(movement, moby->position, oldPosition);
-    mat_combine_and_store(state->tracker, movement, oldRotation, moby->rotation);
+    mat_combine_and_store(state->tracker, movement, oldRotation, moby->rot);
 }
 
 /* func_L06_00402230 is matched in L06_00402230.c (built with -g). */

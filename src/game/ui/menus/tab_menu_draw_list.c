@@ -2,12 +2,13 @@
 #include "structs/ui.h"
 
 void option_list_draw_rows(int);
+void option_list_draw_rows(int menu);
 
-void option_list_draw_rows(int param_1);
-
-/* Draws the scrolling list part of the tabbed menu. */
-void tab_screen_draw_list(UiTabScreen *object)
+/* Draws the rows of the tab menu's list. */
+void tab_screen_draw_list(UiTabScreen *menu)
 {
-  option_list_draw_rows(&object->list);
+  option_list_draw_rows(&menu->list);
   return;
 }
+
+

@@ -12,7 +12,7 @@ typedef struct SpaceEnemyAndVars {
     /* 0x020 */ u8 pad_020[0x160];
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ u8 pad_1B0[0x8];
-    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1B8 */ s32 fire_delay;
     /* 0x1BC */ s32 unk_1BC;
     /* 0x1C0 */ s32 unk_1C0;
     /* 0x1C4 */ u8 pad_1C4[0xC];

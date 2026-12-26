@@ -26,8 +26,8 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
     f32 near;
     f32 x;
 
-    FastVecSub(rel, g_hero.motion.pos, g_linked_effect_records[0] + state->unk_04 * 128 + 0x30);
-    matrix_mul_vec3(rel, rel, g_linked_effect_records[0] + state->unk_04 * 128 + 0x40);
+    FastVecSub(rel, g_hero.motion.pos, g_linked_effect_records[0] + state->cuboid * 128 + 0x30);
+    matrix_mul_vec3(rel, rel, g_linked_effect_records[0] + state->cuboid * 128 + 0x40);
     near = 0.5f - vec_distance_xy(g_hero.motion.pos, g_camera_pose_buffer) * 0.0625f;
     if (near < 0.0f)
         near = 0.0f;
@@ -39,7 +39,7 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
     *(VecQuad *)tilt = 0;
     tilt[0] = x;
     tilt[3] = 1.0f;
-    transform_vector(aim, tilt, g_linked_effect_records[0] + state->unk_04 * 128);
+    transform_vector(aim, tilt, g_linked_effect_records[0] + state->cuboid * 128);
     vec_clear_128(angles);
     qcopy(rel, g_hero.motion.pos);
     rel[2] = self->position[2];

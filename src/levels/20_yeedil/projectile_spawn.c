@@ -16,9 +16,9 @@ char *projectile_l20_spawn(char *owner, char *position, char *direction, float r
         *(VecQuad *)moby->position = *(VecQuad *)position;
         vars = moby->pvars;
         moby->update_dist = 0xFF;
-        *(VecQuad *)vars->unk_10 = *(VecQuad *)direction;
+        *(VecQuad *)vars->velocity = *(VecQuad *)direction;
         vars->radius = radius;
-        vars->unk_20 = 0x12C;
+        vars->life = 0x12C;
     }
     return moby;
 }

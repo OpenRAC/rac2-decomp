@@ -20,15 +20,15 @@ extern void FastVecAdd(char *, char *, char *);
 void part_update_colliding_spark_pal(char *p) {
  float v[4];char *q;
  if(!p)return;
- q=p+32;*(float *)(p+12)+=-120.00001f;
+ q=p+32;*(float *)(p+0xC)+=-120.00001f;
  FastVecAdd((char *)v,p+16,q);
  if(*(float *)q!=0 || *(float *)(q+4)!=0 || *(float *)(q+8)!=0){
- if(CollLine(p+16,v,2,p,0)){*(VecQuad *)(p+16)=*(VecQuad *)g_coll_hit_position;vec_clear_128(q);*(float *)(p+12)+=*(float *)(p+12);}
- else {*(VecQuad *)(p+16)=*(VecQuad *)v;if(*(float *)(q+12)!=0)*(float *)(q+8)+=*(float *)(q+12);else *(float *)(q+8)+=-0.009072f;}}
- if(*(float *)(q+28)<=0 || FastDecTimer((short *)(p+10)) || *(float *)(p+12)<0 || v[0]<0.01f || v[1]<0.01f || v[2]<0.01f){part_kill(p);return;}
- *(float *)(q+16)+=-0.012f;if(*(float *)(q+16)<0)*(float *)(q+16)=0;
- *(float *)(q+20)+=-0.036012f;if(*(float *)(q+20)<0)*(float *)(q+20)=0;
- *(float *)(q+24)+=-0.060000002f;if(*(float *)(q+24)<0)*(float *)(q+24)=0;
- if(*(float *)(q+28)<0)*(float *)(q+28)=0;
- *(int *)(p+4)=gfx_pack_color_floats(*(float *)(q+16),*(float *)(q+20),*(float *)(q+24),*(float *)(q+28));p[8]--;
+ if(CollLine(p+16,v,2,p,0)){*(VecQuad *)(p+0x10)=*(VecQuad *)g_coll_hit_position;vec_clear_128(q);*(float *)(p+0xC)+=*(float *)(p+0xC);}
+ else {*(VecQuad *)(p+0x10)=*(VecQuad *)v;if(*(float *)(q+0xC)!=0)*(float *)(q+8)+=*(float *)(q+0xC);else *(float *)(q+8)+=-0.009072f;}}
+ if(*(float *)(q+0x1C)<=0 || FastDecTimer((short *)(p+10)) || *(float *)(p+0xC)<0 || v[0]<0.01f || v[1]<0.01f || v[2]<0.01f){part_kill(p);return;}
+ *(float *)(q+0x10)+=-0.012f;if(*(float *)(q+0x10)<0)*(float *)(q+0x10)=0;
+ *(float *)(q+0x14)+=-0.036012f;if(*(float *)(q+0x14)<0)*(float *)(q+0x14)=0;
+ *(float *)(q+0x18)+=-0.060000002f;if(*(float *)(q+0x18)<0)*(float *)(q+0x18)=0;
+ if(*(float *)(q+0x1C)<0)*(float *)(q+0x1C)=0;
+ *(int *)(p+4)=gfx_pack_color_floats(*(float *)(q+0x10),*(float *)(q+0x14),*(float *)(q+0x18),*(float *)(q+0x1C));p[8]--;
 }

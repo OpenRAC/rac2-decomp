@@ -33,11 +33,11 @@ void muckdweller_tick_timers_pal(Moby *moby)
     FastDecTimer(&p->timer_3D8);
     fast_dec_word_timer(&p->timer_404);
     FastDecTimer((u16 *)&p->timer_3D6);
-    value = p->unk_3DA;
+    value = p->idle_frames;
     if (value != 0) {
         p->timer_3D6 = 0x12C;
-        p->unk_3DA = 0;
+        p->idle_frames = 0;
     }
-    value_set_and_smooth(moby, (u8 *)p + 0x300, 1, 1, 1.8f);
+    value_set_and_smooth(moby, &p->joint1_turn, 1, 1, 1.8f);
 }
 

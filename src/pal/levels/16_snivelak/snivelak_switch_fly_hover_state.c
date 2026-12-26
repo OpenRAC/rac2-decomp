@@ -26,19 +26,19 @@ void snivelak_switch_fly_hover_state_pal(Moby *moby)
     u8 *hero;
 
     state = moby->pvars;
-    if (state->unk_26C != 0) {
+    if (state->has_started != 0) {
         if (state->initial_height + g_snivelak_hover_height_offset > g_snivelak_hover_limit) {
-            state->unk_26C = 0;
-            state->unk_270 = moby->state;
-            state->unk_274 = moby->behavior;
+            state->has_started = 0;
+            state->last_state = moby->state;
+            state->last_behavior = moby->behavior;
             moby_set_state(moby, 0x10, 4);
         }
     } else {
         hero = g_hero_l16_moby;
         if (*(s32 *)(hero + 0x2294) != 0x81
             && state->initial_height + g_snivelak_hover_height_offset < *(float *)(hero + 0xD8)) {
-            state->unk_268 = 0;
-            state->unk_26C = 1;
+            state->rise_speed = 0;
+            state->has_started = 1;
             if (moby->next_seq != 0x16)
                 anim_start_blended(moby, 0x16, 0, 0x19);
             if (*(u8 *)(((u8 *)state->body) + 0x43) == 0xA)

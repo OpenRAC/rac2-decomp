@@ -11,7 +11,7 @@ typedef struct BurstingPodVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
     /* 0x50 */ u8 pad_50[0x1C];
-    /* 0x6C */ s32 unk_6C;
+    /* 0x6C */ s32 last_stage;
     /* 0x70 */ u8 pad_70[0x10];
 } BurstingPodVars;
 

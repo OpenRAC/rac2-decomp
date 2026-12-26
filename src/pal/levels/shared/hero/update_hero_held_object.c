@@ -108,7 +108,7 @@ void UpdateHeroHeldObject_pal(void) {
     qcopy_nc(&m[12], g_cam_follow_matrix - 0x230);
     m[15] = 1.0f;
     qcopy_nc(offset, mount);
-    offset[0] += *(float *)((char *)&g_hero + 0x1508);
+    offset[0] += g_hero.held_offset;
     if (g_cheat_flags[0] && !hero_is_action_allowed())
         offset[1] = -offset[1];
 
@@ -117,9 +117,9 @@ void UpdateHeroHeldObject_pal(void) {
         turn = g_turn_rate_table[0] * 0.0003490659f;
     else
         turn = g_turn_rate_scale * 0.0003490659f;
-    ApproachValue((float *)((char *)&g_hero + 0x1514), turn, 0.010053098f);
-    *(float *)((char *)&g_hero + 0x1510) = FastAddRotations(((Hero5940 *)&g_hero)->angle, ((Hero5940 *)&g_hero)->angleVelocity);
-    offset[2] += FastSin(*(float *)((char *)&g_hero + 0x1510)) * 0.02f;
+    ApproachValue((float *)(&g_hero.held_bob_speed), turn, 0.010053098f);
+    g_hero.held_bob_phase = FastAddRotations(((Hero5940 *)&g_hero)->angle, ((Hero5940 *)&g_hero)->angleVelocity);
+    offset[2] += FastSin(g_hero.held_bob_phase) * 0.02f;
 
     transform_vector(obj->position, offset, m);
     if (!hero_is_action_allowed())
@@ -127,17 +127,17 @@ void UpdateHeroHeldObject_pal(void) {
     euler_to_matrix(rot, mount + 0x10);
     multiply_matrix3x3(obj->rot_rows, m, rot);
     mat_get_euler_angles(obj->rot_rows, obj->rot);
-    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rot);
+    mat_build_rotation_from_angles(((float *)(g_hero.view_quat)), obj->rot);
 
-    if (g_hero.unk_14F8 < 1.0f) {
-        math_step_value_toward_target(&g_hero.unk_14F8, (float *)((char *)&g_hero + 0x14FC), 1.0f,
+    if (g_hero.item_mode_blend < 1.0f) {
+        math_step_value_toward_target(&g_hero.item_mode_blend, (float *)(&g_hero.item_mode_blend_vel), 1.0f,
                       g_hero_item_time_scale * 0.020000001f, g_hero_item_step_scale * 0.00040000002f,
                       g_hero_item_time_scale * 0.020000001f);
-        matrix_mul_vec3(temp, ((float *)((char *)&g_hero + 0x14A0)), ((Hero5940 *)&g_hero));
+        matrix_mul_vec3(temp, ((float *)(g_hero.view_offset)), ((Hero5940 *)&g_hero));
         FastVecAdd(temp, temp, (&g_hero.motion));
-        lerp_vector(obj->position, temp, obj->position, g_hero.unk_14F8);
+        lerp_vector(obj->position, temp, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
-        quaternion_nlerp(b, ((float *)((char *)&g_hero + 0x14B0)), a, g_hero.unk_14F8);
+        quaternion_nlerp(b, ((float *)(g_hero.view_start_quat)), a, g_hero.item_mode_blend);
         quaternion_to_rotation_basis(b, obj->rot_rows);
     }
 
@@ -152,18 +152,18 @@ void UpdateHeroHeldObject_pal(void) {
         vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, temp);
         if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
-            target = (*(float *)((char *)&g_hero + 0x1508) - height) + fast_vec_dist(g_hero_l00_position, temp);
-            *(float *)((char *)&g_hero + 0x150C) = target;
+            target = (g_hero.held_offset - height) + fast_vec_dist(g_hero_l00_position, temp);
+            g_hero.held_offset_goal = target;
             if (target > 0.0f)
                 ((Hero5940 *)&g_hero)->offsetTarget = 0.0f;
             else if (target < -1.5f)
-                *(float *)((char *)&g_hero + 0x150C) = -1.5f;
+                g_hero.held_offset_goal = -1.5f;
         } else {
-            *(float *)((char *)&g_hero + 0x150C) = 0;
+            g_hero.held_offset_goal = 0;
         }
     }
 
-    math_step_value_toward_target((float *)((char *)&g_hero + 0x1508), (float *)((char *)&g_hero + 0x1504), ((Hero5940 *)&g_hero)->offsetTarget,
+    math_step_value_toward_target((float *)(&g_hero.held_offset), (float *)(&g_hero.held_offset_vel), ((Hero5940 *)&g_hero)->offsetTarget,
                   0.006f, 0.006f, 0.10000001f);
     copy_matrix3x4((g_hero.basis), m);
     qcopy_nc((VecQuad *)g_hero.facing, m);

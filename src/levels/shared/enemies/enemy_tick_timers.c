@@ -24,18 +24,18 @@ extern void value_set_and_smooth(char *, char *, int, int, float);
 void enemy_tick_timers(Moby *moby) {
     ReceiverBotVars *pvars = moby->pvars;
 
-    if (pvars->unk_39A != 0) {
-        pvars->unk_39A = 0;
+    if (pvars->was_hit != 0) {
+        pvars->was_hit = 0;
         if (pvars->alert_timer < g_enemy_timer_threshold) {
             pvars->alert_timer = math_random_int_range(g_enemy_timer_min, g_enemy_timer_max);
         }
     }
     FastDecTimer(&pvars->state_timer);
     FastDecTimer(&pvars->take_over_timer);
-    *(u16 *)pvars->unk_394 += 1;
+    *(u16 *)pvars->stuck_frames += 1;
     fast_dec_word_timer((void *)pvars->jump_delay);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }
-    value_set_and_smooth(moby, pvars->unk_2C0, 1, 1, g_enemy_smooth_time);
+    value_set_and_smooth(moby, pvars->look, 1, 1, g_enemy_smooth_time);
 }

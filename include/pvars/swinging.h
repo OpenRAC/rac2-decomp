@@ -8,9 +8,9 @@
  * Its update: swinging_update.
  */
 typedef struct SwingingVars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 goal_angle;
     /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ f32 unk_08;
+    /* 0x08 */ f32 start_angle;
     /* 0x0C */ u8 pad_0C[0x4];
 } SwingingVars;
 

@@ -162,7 +162,7 @@ void crate_update_pal(Moby *moby)
                 crate_drop_loot_pal(moby);
                 break;
             }
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->state = 5;
             break;
         }
@@ -175,9 +175,9 @@ void crate_update_pal(Moby *moby)
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
                 moby->state = 5;
                 if (hit->flags & 0x20000) {
-                    moby->unk_BC = 1;
+                    moby->command = 1;
                 } else {
-                    moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+                    moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 }
                 vars->savedColor = (long long)moby->light;
                 do_hit = 0;
@@ -190,7 +190,7 @@ void crate_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (--moby->unk_BC == 255) {
+        if (--moby->command == 255) {
             moby->hit_slot = 255;
             moby->state = 1;
         }
@@ -280,30 +280,30 @@ void crate_update_pal(Moby *moby)
         }
         goto done;
     case 5:
-        if (moby->unk_BC == 0) {
-            moby->unk_BC = 149;
+        if (moby->command == 0) {
+            moby->command = 149;
             vars->savedColor = (long long)moby->light;
-        } else if (moby->unk_BC >= 13 && hit != 0) {
-            moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        } else if (moby->command >= 13 && hit != 0) {
+            moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
         }
-        if (moby->unk_BC % 50 == 47 || moby->unk_BC == 11) {
+        if (moby->command % 50 == 47 || moby->command == 11) {
             PlayMobySound(1, 32, moby);
         }
-        if (moby->unk_BC % 50 > 33 || moby->unk_BC < 12) {
+        if (moby->command % 50 > 33 || moby->command < 12) {
             set_moby_color(moby, 200, 64, 64);
         } else {
             moby->light = vars->savedColor;
         }
-        if (moby->unk_BC == 1 || g_hero.state.control_mode == 22) {
+        if (moby->command == 1 || g_hero.state.control_mode == 22) {
             moby->light = vars->savedColor;
             DestroyCrate_pal(moby, 1, 0);
             crate_drop_loot_pal(moby);
         }
         moby->hit_slot = 255;
-        moby->unk_BC--;
+        moby->command--;
         break;
     case 4:
-        if (fast_dec_byte_timer(&moby->unk_BC)) {
+        if (fast_dec_byte_timer(&moby->command)) {
             moby->state = 1;
             moby->flags &= 0xFFFE;
         }

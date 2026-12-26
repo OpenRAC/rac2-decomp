@@ -28,28 +28,26 @@ char *yeedil_enemy_spawn_shot(Moby *owner, char *spawn_pos, int lifetime, int si
     float timer;
     int i;
 
-    if (obj == 0) {
-        goto out;
+    if (obj != 0) {
+        moby_init_child_from_parent(obj, owner);
+        qcopy(obj->position, spawn_pos);
+        FastVecSub(v, (void *)obj->position, owner->position);
+        state = obj->pvars;
+        state->radius = vec_length_xy(v);
+        state->start_angle = fast_arc_tan(v[0], v[1]);
+        state->base_height = owner->position[2];
+        random_value = math_random_float_range(1.0f, 4.0f);
+        state->goal_height = state->base_height + random_value;
+        random_value = math_random_float_range(0.0f, 1.0f);
+        timer = g_yeedil_shot_base_timer + random_value;
+        state->lifetime = lifetime;
+        state->side = side;
+        state->counter = counter_ptr;
+        state->damage = damage;
+        state->timer = timer;
+        for (i = 0; i < 3; i++) {
+            qcopy((char *)state + 0x10 + i * 0x10, spawn_pos);
+        }
     }
-    moby_init_child_from_parent(obj, owner);
-    qcopy(obj->position, spawn_pos);
-    FastVecSub(v, (void *)obj->position, owner->position);
-    state = obj->pvars;
-    state->unk_40 = vec_length_xy(v);
-    state->unk_44 = fast_arc_tan(v[0], v[1]);
-    state->unk_5C = owner->position[2];
-    random_value = math_random_float_range(1.0f, 4.0f);
-    state->unk_4C = state->unk_5C + random_value;
-    random_value = math_random_float_range(0.0f, 1.0f);
-    timer = g_yeedil_shot_base_timer + random_value;
-    state->lifetime = lifetime;
-    state->side = side;
-    state->counter = counter_ptr;
-    state->damage = damage;
-    state->timer = timer;
-    for (i = 0; i < 3; i++) {
-        qcopy((char *)state + 0x10 + i * 0x10, spawn_pos);
-    }
-out:
     return obj;
 }

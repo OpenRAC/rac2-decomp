@@ -205,12 +205,9 @@ state->f98=0;
     }
     if(object->in_view && fast_vec_dist(object->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(object);object->shadow_range=22;}
     hit=moby_get_hit(object,0x10000,1);
-    if(hit && *(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x31a || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1256 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1305)) goto impact;
-    if(object->state!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
-    goto damage;
-impact:
-    if(hit) object->hit_slot=255;
-damage:;
+    if (!(hit && *(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x31a || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1256 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1305))) {
+        if(object->state!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
+    } else if(hit) object->hit_slot=255;
     state->f69E=weapon_select_aim_target(object,state->f680,0,0,0.0f,0.0f);
     state->f6A4=state->f250;
 }

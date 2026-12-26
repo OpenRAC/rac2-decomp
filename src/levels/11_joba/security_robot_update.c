@@ -68,7 +68,7 @@ void security_robot_update(Moby *self)
         self->state!=18 && self->state!=17) return;
     turret_enemy_update(self);
     if (self->state==1) return;
-    if (state->unk_366==0) {
+    if (state->alert_kind==0) {
         unsigned char phase;
         *(int *)&state->partner=0;
         phase=self->behavior;
@@ -80,7 +80,7 @@ void security_robot_update(Moby *self)
         FastVecSub(temp,target,self->position);
         point=self->position;
         angle=0.0f;
-        difference=vec_get_heading_angle(self,temp,state->unk_2F0);
+        difference=vec_get_heading_angle(self,temp,state->last_target);
     } else {
         float x=target[0], y=target[1];
         point=self->position;
@@ -95,11 +95,11 @@ void security_robot_update(Moby *self)
         if (flag_set_second_pending(self)) {
             p=arena_get_center_point((int)self->parent);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
-            self->unk_BC=0;
+            self->command=0;
             security_robot_pick_wander_point(self,p);
             self->state_time=10000;
         }
-        if (self->unk_BC==1 && self->state_time>300) {
+        if (self->command==1 && self->state_time>300) {
             int choice=math_random_int_below(2);
             switch(choice) {
             case 0: if (self->next_seq!=1) anim_start_blended(self,1,0,10); break;
@@ -107,10 +107,10 @@ void security_robot_update(Moby *self)
             }
             self->state_time=math_random_int_below(100);
         }
-        if (state->unk_366) moby_start_anim_fast(self);
-        if (self->unk_BC==0) {
-            p=state->unk_330;
-            if (vec_distance_squared_xy(point,p)<4.0f) self->unk_BC=1;
+        if (state->alert_kind) moby_start_anim_fast(self);
+        if (self->command==0) {
+            p=state->goal;
+            if (vec_distance_squared_xy(point,p)<4.0f) self->command=1;
             if (state->active) moby_aim_at_target_offset(self,p);
             else moby_l01_turn_toward_target(self,p);
         } else {
@@ -126,7 +126,7 @@ void security_robot_update(Moby *self)
         else if (!AimAtGroupEntityInCone(self)) {
             switch(self->seq) {
             case 2: moby_l01_turn_toward_target(self,target); break;
-            case 3: moby_turn_toward_target_and_step(self,target,state->unk_358); break;
+            case 3: moby_turn_toward_target_and_step(self,target,state->turn_speed); break;
             }
         }
         break;
@@ -147,13 +147,13 @@ void security_robot_update(Moby *self)
             *(VecQuad *)temp=*(VecQuad *)((char *)state->child+0x10);
             security_robot_destroy_held_item(self,temp);
         }
-        if (state->info.health<=0.0f && !state->unk_2B1) {
-            FastMemSet((char *)state+0x2B0,0,0x40);
-            AttachManipulator(self,3,(char *)state+0x2B0);
-            state->unk_2B2=1;
-            state->unit_2D8=0.0001f;
-            state->unit_2D4=0.0001f;
-            state->unit_2D0=0.0001f;
+        if (state->info.health<=0.0f && !state->part_2B0.attached) {
+            FastMemSet(&state->part_2B0,0,0x40);
+            AttachManipulator(self,3,&state->part_2B0);
+            state->part_2B0.scale_on=1;
+            state->part_2B0.scale[2]=0.0001f;
+            state->part_2B0.scale[1]=0.0001f;
+            state->part_2B0.scale[0]=0.0001f;
             vec_random_direction(temp,0.01666666753590107f,0.05000000447034836f);
             part_spawn_masked_debris(self,0x20,temp,3.0f,6.0f,3.0f,6.0f,255);
             if (state->active && !math_random_int_below(2)) {
@@ -172,18 +172,18 @@ void security_robot_update(Moby *self)
     switch (self->state) {
     case 3:
         if (flag_set_first_pending(self)) {
-            self->unk_BC=0;
+            self->command=0;
             if (self->next_seq!=0) anim_start_blended(self,0,0,0);
             self->state_time=0;
         }
-        if (self->unk_BC==0) {
+        if (self->command==0) {
             if (state->mode<self->state_time) {
                 if (self->next_seq!=3) anim_start_blended(self,3,0,10);
-                self->unk_BC=1;
+                self->command=1;
                 break;
             }
         }
-        if (self->unk_BC==1) {
+        if (self->command==1) {
             if (arena_is_point_in_polygon((int)self->parent,point)) moby_set_state(self,4,2);
             moby_l01_turn_toward_target(self,arena_get_center_point((int)self->parent));
         }
@@ -258,7 +258,7 @@ void security_robot_update(Moby *self)
         break;
     case 13: case 14:
         if (self->anim_flags&MOBY_ANIM_ENDED) {
-            state->unk_368=0;
+            state->has_fired=0;
             if (g_hero.damage_source_moby==self) {
                 moby_set_state(self,12,5);
                 if (self->next_seq!=7) anim_start_blended(self,7,0,10);
@@ -273,7 +273,7 @@ void security_robot_update(Moby *self)
             vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*0.01666666753590107f);
             state->active=0;
             for(i=0;i<3;i++) {
-                float *spin=state->unk_340;
+                float *spin=state->turn_center;
                 spin[i]=math_random_float_range(240.0f,720.0f)*0.0002908882452175021f;
                 qcopy_nc((char *)matrix+i*16,(char *)self+0xC0+i*16);
             }
@@ -284,11 +284,11 @@ void security_robot_update(Moby *self)
         { float gravity=state->move.gravity;
           state->move.velocity[2]=state->move.velocity[2]-gravity; }
         hero_set_control_motion_and_step(self,state->move.velocity);
-        FastVecScale(state->unk_340,state->unk_340,0.98f);
+        FastVecScale(state->turn_center,state->turn_center,0.98f);
         *(VecQuad *)matrix=0;
         matrix[2]=state->info.aim_height;
         *(VecQuad *)temp=*(VecQuad *)matrix;
-        moby_rotate_about_point(self,temp,state->unk_340[0],state->unk_340[1],state->unk_340[2]);
+        moby_rotate_about_point(self,temp,state->turn_center[0],state->turn_center[1],state->turn_center[2]);
         euler_rotation_basis(self->rot_rows,self->rot);
         p=arena_get_center_point((int)self->parent);
         if (self->position[2]<*(float *)(p+8)+5.0f || !math_random_int_below(450) || self->state_time>300) {

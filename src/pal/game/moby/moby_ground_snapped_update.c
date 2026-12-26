@@ -32,7 +32,7 @@ void moby_ground_snapped_update_pal(Moby *object)
     }
     if ((void *)data->target) {
         qzero_nc(scratch);
-        coll_apply_push_to_object(object, (void *)data->target, data->unk_70,
+        coll_apply_push_to_object(object, (void *)data->target, data->push_position,
                        scratch, object->position, scratch);
     }
     qcopy(start, object->position);
@@ -51,30 +51,30 @@ void moby_ground_snapped_update_pal(Moby *object)
             if (moby_is_in_special_class_range(contact->target)) {
                 float x, y;
                 x = *(float *)(contact->target + 0x10);
-                data->unk_10[0] = x;
+                data->gravity_offset[0] = x;
                 object->position[0] = x;
                 y = *(float *)(contact->target + 0x14);
-                data->unk_10[1] = y;
+                data->gravity_offset[1] = y;
                 object->position[1] = y;
                 object->position[2] = contact->height;
-                qcopy(data->unk_10, object->position);
-                gravity_offset_position(object->position, data->unk_10, data->unk_10, -0.5f);
+                qcopy(data->gravity_offset, object->position);
+                gravity_offset_position(object->position, data->gravity_offset, data->gravity_offset, -0.5f);
             } else if (!(void *)data->target && moby_get_private_value_2(contact->target)) {
                 char *target = contact->target;
                 data->target = target;
                 moby_get_attachment_rotation_angles((char *)object, target, object->position,
-                               object->rot, data->unk_70, scratch);
+                               object->rot, data->push_position, scratch);
             }
         }
     }
     if (object->position[2] <= height) {
         object->position[2] = height;
-        object->unk_BC = 0;
+        object->command = 0;
         data->gravity = 0;
     } else {
-        object->unk_BC = 1;
+        object->command = 1;
         if ((void *)data->target)
-            data->unk_70[2] -= data->gravity;
+            data->push_position[2] -= data->gravity;
         else
             object->position[2] -= data->gravity;
         gravity = data->gravity + 0.00392f;

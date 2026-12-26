@@ -154,7 +154,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
         FastVecAdd(velocity, velocity, drift);
         part_spawn_trail_2(object->position, velocity, (math_random_int_range(20, 35) * 5 + 2) / 6, 0.00584f);
     }
-    if (state->unk_34 && !state->unk_3C) {
+    if (state->unk_34 && !state->attached_effect) {
         *(Quad *)velocity = 0;
         velocity[2] = state->unk_14 * 0.16000001f;
         *(Quad *)position = *(Quad *)velocity;

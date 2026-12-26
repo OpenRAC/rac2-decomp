@@ -34,7 +34,7 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 
     vars = moby->pvars;
     best = 2001.0f;
-    path = *(u8 **)(g_path_l16_table + (u32)vars->unk_170);
+    path = *(u8 **)(g_path_l16_table + (u32)vars->path);
     qcopy(&best_point, point);
     best_out = ((u8 *)vars->point);
     for (row = 0; row < 8; row = next) {
@@ -52,7 +52,7 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
                     best = dist;
                     vars->neighbor_1F8 = neighbor;
                     vars->along = along;
-                    vars->unk_1F4 = row;
+                    vars->next_target = row;
                     qcopy(&best_point, &work);
                 }
             }
@@ -77,17 +77,17 @@ void snivelak_pick_next_path_segment(Moby *moby)
     s32 neighbor;
 
     vars = moby->pvars;
-    if (vars->unk_1F4 == vars->previous_220 || vars->unk_1F4 == vars->previous_224) {
-        vars->neighbor_228 = vars->unk_1F4;
+    if (vars->next_target == vars->previous_220 || vars->next_target == vars->previous_224) {
+        vars->neighbor_228 = vars->next_target;
         vars->previous_22C = vars->neighbor_1F8;
         return;
     }
     if (vars->neighbor_1F8 == vars->previous_220 || vars->neighbor_1F8 == vars->previous_224) {
         vars->neighbor_228 = vars->neighbor_1F8;
-        vars->previous_22C = vars->unk_1F4;
+        vars->previous_22C = vars->next_target;
         return;
     }
-    mask = (1 << vars->unk_1F4) | (1 << vars->neighbor_1F8);
+    mask = (1 << vars->next_target) | (1 << vars->neighbor_1F8);
     acc = 0;
     for (;;) {
         for (i = 0; i < 8; i++) {

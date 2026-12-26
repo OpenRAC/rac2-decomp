@@ -149,7 +149,7 @@ void gorn_cutscene_update(Moby *moby)
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
         moby_mark_flag_and_append_to_list(0x10);
-    } else if (fast_dec_word_timer((u8 *)vars + 0x6C) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage(moby, 0);
     }

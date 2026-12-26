@@ -40,12 +40,12 @@ void beam_shot_update_pal(Moby *moby)
     gravity_get_up_direction(moby->position,&query.normal,1);
     qcopy(&query.start,moby->position);
     if(moby->state==0) {
-        FastVecAdd(moby->position,moby->position,vars->unk_40);
+        FastVecAdd(moby->position,moby->position,vars->direction);
         query.impact.source=moby;
         query.impact.flags=0x10001;
         query.impact.damage=vars->speed;
         query.impact.has_push=1;
-        qcopy(&query.impact.push,vars->unk_40);
+        qcopy(&query.impact.push,vars->direction);
         vec_scale_to_length(&query.impact.push,&query.impact.push,1.0f);
         query.impact.push.f[3]=HIT_PUSH_MARK;
         query.impact.kind=1;
@@ -54,13 +54,13 @@ void beam_shot_update_pal(Moby *moby)
         if(CollLine(&query.start,moby->position,0,moby,0)) {
             int same=0;
             if(g_collision_l11_result.other && (void *)vars->owner)
-                if(*(s16 *)(g_collision_l11_result.other+0xAA)==*(s16 *)(((u8 *)(void *)vars->owner)+0xAA)) same=1;
+                if(*(s16 *)(g_collision_l11_result.other+0xAA)==vars->owner->oclass) same=1;
             if(!same) {
             if(!g_collision_l11_result.other) part_spray_smoke_and_sparks_pal(&g_collision_l11_result.position,1,0);
             else if(*(int *)(g_collision_l11_result.other+0x98)) part_spray_smoke_and_sparks_pal(&g_collision_l11_result.position,1,1);
             part_init_effect_record((char *)&impact,(int)moby,0x810001,vars->speed);
             impact.kind=2;impact.strength=1;
-            impact.source_class=*(u16 *)(((u8 *)(void *)vars->owner)+0xAA);
+            impact.source_class=vars->owner->oclass;
             coll_process_hit(&g_collision_l11_result.position,16,moby,&impact,0.2f);
             DeleteMoby(moby);
             return;
@@ -93,7 +93,7 @@ void beam_shot_update_pal(Moby *moby)
         return;
     }
     if(vars->timer<13) {
-        vars->unk_60=IntToFloat(vars->timer)/IntToFloat(12);
+        vars->progress=IntToFloat(vars->timer)/IntToFloat(12);
         if(func_001163B0()%3==0) {
             int sign;
             float size;

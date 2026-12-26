@@ -39,7 +39,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
         if(math_random_int_below(2)) angle=-angle;
         (((JobaEnemy3Vars *)vars)->angle)=angle;
         if(math_random_int_below(2)==1) (moby->flags)|=0x8000;
-        (((JobaEnemy3Vars *)vars)->unk_282)=0;
+        (((JobaEnemy3Vars *)vars)->is_dying)=0;
         (((JobaEnemy3Vars *)vars)->reaction.state)=10;
         (((JobaEnemy3Vars *)vars)->reaction.behavior)=4;
         (((JobaEnemy3Vars *)vars)->reaction.height)=0.65f;
@@ -62,7 +62,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
             char *other=(*(char * *)((char *)(hit)+0x20));
             if(other && !(moby->in_view) &&
             ((*(short *)((char *)(other)+0xAA))==0xA03 || (*(short *)((char *)(other)+0xAA))==0xB89)) (*(int *)((char *)(hit)+0x2C))=0;
-            if((((JobaEnemy3Vars *)vars)->unk_286)) {
+            if((((JobaEnemy3Vars *)vars)->was_hit)) {
                 char *velocity=hit+0x10;
                 FastVecSub(vector,(float *)arena_get_center_point(((int)moby->parent)),(float *)moby->position);
                 vector[2]=0;
@@ -78,8 +78,8 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
             (((JobaEnemy3Vars *)vars)->reaction.spin[1])=1.0053098f;
         }
         enemy_update_target_lock(moby);
-        if((((JobaEnemy3Vars *)vars)->unk_286)) {
-            matrix_from_basis_rows(((JobaEnemy3Vars *)vars)->unk_210,moby->rot_rows);
+        if((((JobaEnemy3Vars *)vars)->was_hit)) {
+            matrix_from_basis_rows(((JobaEnemy3Vars *)vars)->rot_rows,moby->rot_rows);
             gravity_get_up_direction(moby->position,vars+0x240,0);
             if(!arena_is_point_in_inner_zone(((int)moby->parent),moby->position)) {
                 (*(int *)&((JobaEnemy3Vars *)vars)->info.health)=0;
@@ -97,7 +97,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
             }
         }
     }
-    if(!(((JobaEnemy3Vars *)vars)->unk_286) && (moby->state)!=11 && !g_hero_l11_input_blocked) {
+    if(!(((JobaEnemy3Vars *)vars)->was_hit) && (moby->state)!=11 && !g_hero_l11_input_blocked) {
         (moby->flags)|=0x400;
         if((moby->in_view) && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {
             moby_update_ground_check(moby);

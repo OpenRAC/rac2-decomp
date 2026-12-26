@@ -10,11 +10,11 @@ void hero_set_level_clock_and_bytes(short count, unsigned char byteValue, unsign
                        float clockA, float clockB)
 {
     Hero *base = &g_hero;
-    unsigned short old = (unsigned short)base->items[6].dust_flags;
+    unsigned short old = (unsigned short)base->dust_flags;
 
-    base->items[6].dust_size_range = clockB;
-    base->items[6].dust_frames = count;
-    base->items[6].dust_count = byteValue;
-    base->items[6].dust_flags = (short)((old & ~clearBits) | setBits);
-    base->items[6].dust_size = clockA;
+    base->dust_size_range = clockB;
+    base->dust_frames = count;
+    base->dust_count = byteValue;
+    base->dust_flags = (short)((old & ~clearBits) | setBits);
+    base->dust_size = clockA;
 }

@@ -39,7 +39,7 @@ static inline void WrapLow(int *index, int last)
 
 
 /* Shows the right parts of the choice list for the mode, places the rows and moves the selection up or down past disabled rows. */
-int choice_list_update(u8 *m, int pad)
+int choice_list_update(UiChoiceList *m, int pad)
 {
     UiSprite *w98 = (UiSprite *)&((UiChoiceList *)m)->lines;
     UiSprite *w4C = (UiSprite *)&((UiChoiceList *)m)->frame;
@@ -138,6 +138,6 @@ int choice_list_update(u8 *m, int pad)
         } while (start_index != ((UiChoiceList *)m)->selected);
     }
     sprite_set_frame(&((UiChoiceList *)m)->highlight, (float)((UiChoiceList *)m)->selected);
-    *((unsigned int *)widget_get_colors(&((UiChoiceList *)m)->labels[*(int *)(m + 0x43C)])) = 0x70FFFEED;
+    *((unsigned int *)widget_get_colors(&((UiChoiceList *)m)->labels[m->selected])) = 0x70FFFEED;
     return ((UiChoiceList *)m)->selected;
 }

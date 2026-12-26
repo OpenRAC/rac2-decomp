@@ -108,9 +108,9 @@ void water_update(Moby *owner)
     if (vars == 0)
         return;
     spawn_count = 1;
-    if (vars->unk_18 != -1)
-        spawn_count = g_water_spawn_counts[vars->unk_18];
-    spawn_count += vars->unk_10;
+    if (vars->slot_index != -1)
+        spawn_count = g_water_spawn_counts[vars->slot_index];
+    spawn_count += vars->extra_splashes;
     spawn_block.kind = 7;
     spawn_block.count = spawn_count;
     spawn_block.small1 = &g_water_small_spawn_value_a;
@@ -127,7 +127,7 @@ void water_update(Moby *owner)
     switch (owner->state) {
     case 0:
         water_init_object(&spawn_block);
-        water_add_splash_entry(owner, vars->unk_28);
+        water_add_splash_entry(owner, vars->depth);
     case 1:
         water_update_controller(&spawn_block);
         break;
@@ -194,7 +194,7 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring_pos, ring_color, angle_byte, g_seesaw_ring_size_param, g_seesaw_ring_fade_param, 2, 0,
                       (IntToFloat(ring_index) + size)
-                          * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
+                          * (moby->scale / moby->pclass->scale));
         FastVecAdd(&ring_pos, &ring_pos, &ring_step);
     }
 }

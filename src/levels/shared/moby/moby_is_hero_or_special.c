@@ -312,10 +312,10 @@ void projectile_init_direction(Moby *object)
     Projectile4Vars *vars = object->pvars;
     char *position = object->position;
 
-    FastVecAdd(vars, position, vars->unk_30);
+    FastVecAdd(vars, position, vars->velocity);
     FastVecCross(vars, vars, position);
     vec_scale_to_length(vars, vars, 0.25f);
-    vars->unk_5C = math_random_angle();
+    vars->angle = math_random_angle();
 }
 
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */
@@ -487,16 +487,16 @@ void enemy_bump_frame_counter(Moby *object)
 
     if (count <= 0xFFFE)
         object->state_time = count + 1;
-    FastDecTimer(&vars->unk_36A);
-    fast_dec_byte_timer((char *)vars + 0x368);
+    FastDecTimer(&vars->alert_delay);
+    fast_dec_byte_timer(&vars->timer_368);
 }
 
 /* Plays a sound, spawns an explosion at the object and destroys it. */
-void moby_destroy_with_explosion(char *object)
+void moby_destroy_with_explosion(Moby *object)
 {
     PlayMobySound(2, 0, object);
     SetDeathBits(object, 0, 3);
-    SpawnExplosion(object + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
+    SpawnExplosion(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
                   1.0f, 20.0f, 1, 1, 0, 0);
     DeleteMoby(object);
 }
@@ -577,7 +577,7 @@ void trooper_clear_value_self_torso(Moby *object)
 /* Copies a value from the owner of the object and of its linked Megacorp Trooper Torso into each of them. */
 void trooper_copy_owner_value_self_torso(Moby *moby)
 {
-    char *owner;
+    MobyClass *owner;
     TrooperVars *vars;
     Moby *linked;
     int linkedOwner;
@@ -591,7 +591,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
 
     owner = moby->pclass;
     vars = moby->pvars;
-    moby->collision = *(int *)(owner + 16);
+    moby->collision = owner->collision;
 
     linked = (void *)vars->torso;
     if (linked == 0)
@@ -604,7 +604,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
         return;
 
     linkedOwner = (int)linked->pclass;
-    linked->collision = *(int *)(linkedOwner + 16);
+    linked->collision = *(int *)(linkedOwner + 0x10);
 }
 
 /* func_L09_003F7518 is in L09_003F7518-g8.c. */

@@ -31,7 +31,7 @@ void ribbon_trail_update(Moby *obj) {
     RibbonTrailVars *vars = obj->pvars;
     VecQuad *pos = (VecQuad *)obj->position;
 
-    *pos = *((VecQuad *)vars->unk_24);
+    *pos = *((VecQuad *)vars->start_position);
     loc[0] = *pos;
     gravity_get_up_direction(pos, &loc[1], 1);
     loc[2] = *pos;

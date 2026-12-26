@@ -78,10 +78,10 @@ void crystal_shell_update_damage(Moby *moby) {
         spawned=CreateMoby(0x8C4 /* moby class 2244 */);
         if(spawned) {
             (((Moby *)spawned)->alpha)=80;(((Moby *)spawned)->flags)|=0x800;
-            (((Moby *)spawned)->scale)=(*(float *)((char *)(((char *)((Moby *)spawned)->pclass))+0x24))*0.65f;
+            (((Moby *)spawned)->scale)=((((Moby *)spawned)->pclass)->scale)*0.65f;
             (((Moby *)spawned)->update_dist)=255;((u16)((Moby *)spawned)->draw_dist)=255;
             (((Moby *)spawned)->in_view)=1;(((Moby *)spawned)->state)=0;
-            (((Moby *)spawned)->unk_BC)=0;
+            (((Moby *)spawned)->command)=0;
             qcopy(((Moby *)spawned)->position,moby->position);
             func_002A0F48(spawned);hero_copy_field_to_moby(spawned);
             (*(char * *)((char *)((((Moby *)spawned)->pvars))+4))=moby;

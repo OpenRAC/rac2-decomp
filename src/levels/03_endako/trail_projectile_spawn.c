@@ -27,7 +27,7 @@ char *trail_projectile_spawn(char *parent, char *position, f32 *direction, s32 l
             new_moby->rot[1] = angle;
             *(s32 *)(vars + 0x30) = 0x78;
             *(s32 *)(vars + 0x38) = lifetime;
-            new_moby->scale = *(f32 *)((u32)((u8 *)new_moby->pclass) + 0x24)
+            new_moby->scale = new_moby->pclass->scale
                 * scale;
         }
     }

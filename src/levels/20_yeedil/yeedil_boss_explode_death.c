@@ -107,26 +107,20 @@ void yeedil_boss_explode_death(Moby *self) {
         for (;;) {
             unsigned short type = *(unsigned short *)(other + 0xAA);
 
-            if ((unsigned short)(type - 0x1233 /* moby classes 4659, 4660 */) < 2) {
-                goto hit;
+            if ((unsigned short)(type - 0x1233 /* moby classes 4659, 4660 */) >= 2 && (short)type != 0x1231) {
+                if ((short)type != 0x1232) {
+                    if ((short)type != 0x1357 /* moby class 4951 */) {
+                        bound = g_moby_l20_list_end;
+                        goto nextObject;
+                    }
+                }
             }
-            if ((short)type == 0x1231 /* moby class 4657 */) {
-                goto hit;
-            }
-            if ((short)type == 0x1232 /* moby class 4658 */) {
-                goto hit;
-            }
-            if ((short)type != 0x1357 /* moby class 4951 */) {
-                bound = g_moby_l20_list_end;
-                goto nextObject;
-            }
-        hit:
             if (!(math_fabs(self->position[2] - *(float *)((u8 *)other + 0x18)) < 10.0f)) {
                 bound = g_moby_l20_list_end;
-                goto nextObject;
+            } else {
+                DeleteMoby(other);
+                bound = g_moby_l20_list_end;
             }
-            DeleteMoby(other);
-            bound = g_moby_l20_list_end;
         nextObject:
             other += 256;
             if (bound < other) {
@@ -135,7 +129,7 @@ void yeedil_boss_explode_death(Moby *self) {
             if ((unsigned char)other[0x20] != 255) {
                 continue;
             }
-            goto objectsDone;
+            break;
         }
     }
 objectsDone:

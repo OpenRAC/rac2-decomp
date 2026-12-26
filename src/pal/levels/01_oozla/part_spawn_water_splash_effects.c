@@ -27,7 +27,7 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
     OozlaSwampBeastVars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - state->unk_378 < 11)
+    if (g_oozla_intro_stage - state->stage_seen < 11)
         return;
     height = level_get_water_height_pal();
     if (splash) {
@@ -66,5 +66,5 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    state->unk_378 = g_oozla_intro_stage;
+    state->stage_seen = g_oozla_intro_stage;
 }

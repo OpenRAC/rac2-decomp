@@ -178,7 +178,7 @@ void request_store_result_and_advance(void *result, long request_addr)
     slot_index = request->f32;
     if (slot_index >= 0) {
         slot = g_sound_voice_records + slot_index;
-        *(int *)((char *)slot + 112) = (int)result;
+        *(int *)((char *)slot + 0x70) = (int)result;
     }
     if (result != 0) {
         if (request->h10 == 1)
@@ -196,8 +196,8 @@ void request_store_result_and_advance_alt(s32 result, long request_addr)
         return;
     *(s32 *)request = result;
     if (result != 0) {
-        if (*(short *)(request + 10) == 1)
-            *(short *)(request + 10) = 2;
+        if (*(short *)(request + 0xA) == 1)
+            *(short *)(request + 0xA) = 2;
     } else {
         u8 *globals = (u8 *)g_music_stream_state;
         snd_start_music_stream(*(short *)(globals + 0x48),
@@ -274,7 +274,7 @@ void request_store_result_once(int value, long address)
     }
     *(int *)request = value;
     if (value == 0)
-        *(short *)(request + 10) = 7;
+        *(short *)(request + 0xA) = 7;
 }
 
 /* Called when a streamed file has loaded. Remembers the result and its quarter value for the file voice state. */
@@ -430,18 +430,18 @@ void part_update_scaling(char *particle)
     int time_left;
     float size;
 
-    total_life = *(int *)(motion + 28);
-    time_left = *(short *)(particle + 10);
-    scaled_life = *(short *)(motion + 24) * (total_life - time_left) / total_life + *(short *)(motion + 26);
+    total_life = *(int *)(motion + 0x1C);
+    time_left = *(short *)(particle + 0xA);
+    scaled_life = *(short *)(motion + 0x18) * (total_life - time_left) / total_life + *(short *)(motion + 0x1A);
 
     size = Fe617c30b_FUN_00283CE0(scaled_life) * 1000.0f;
-    *(float *)(particle + 12) = size;
+    *(float *)(particle + 0xC) = size;
     Fe617c30b_FUN_00282D30(motion, motion, 9.8000001907348632812500e-01f);
     Fe617c30b_FUN_00282CC0(particle + 16, particle + 16, motion);
     *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + 1;
-    size = Fe617c30b_FUN_00283CE0(*(int *)(motion + 28));
-    *(int *)(particle + 4) = Fe617c30b_FUN_002A9568(*(int *)(motion + 20), *(int *)(motion + 16),
-                               (float)*(short *)(particle + 10) / size);
+    size = Fe617c30b_FUN_00283CE0(*(int *)(motion + 0x1C));
+    *(int *)(particle + 4) = Fe617c30b_FUN_002A9568(*(int *)(motion + 0x14), *(int *)(motion + 0x10),
+                               (float)*(short *)(particle + 0xA) / size);
     if (Fe617c30b_FUN_00282978(particle + 10) != 0)
         Fe617c30b_FUN_002B9180(particle);
 }
@@ -478,10 +478,10 @@ void part_update_growing_fade(char *particle)
         Fb77d67f1_FUN_002B9180(particle);
         return;
     }
-    *(float *)(particle + 12) = *(float *)(particle + 12) + *(float *)(motion + 4);
-    if (*(int *)(particle + 32) < 6)
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + *(float *)(motion + 4);
+    if (*(int *)(particle + 0x20) < 6)
         *(int *)(particle + 4) = (*(int *)(particle + 4) & 0xFFFFFF)
-                         | ((*(int *)(particle + 32) * 127 / 6) << 24);
+                         | ((*(int *)(particle + 0x20) * 127 / 6) << 24);
 }
 
 /* blends a sub-object into a position, adds a float field, stores an interpolated value in the
@@ -499,7 +499,7 @@ void part_update_color_blend(char *particle)
         Fe617c30b_FUN_002B9180(head);
         return;
     }
-    *(float *)(head + 12) = *(float *)(head + 12) + *(float *)(motion + 0x1C);
+    *(float *)(head + 0xC) = *(float *)(head + 0xC) + *(float *)(motion + 0x1C);
     total_life = Fe617c30b_FUN_00283CE0(*(int *)(motion + 0x18));
     color = FastTweenColor(*(int *)(motion + 0x14), *(int *)(motion + 0x10),
                       (float)*(short *)(head + 0xA) / total_life);
@@ -519,18 +519,18 @@ void part_update_sparkle(char *particle)
     int blue, alpha;
     int old_color;
 
-    fade_left = *(float *)(motion + 28) + (-0.04f);
-    *(float *)(motion + 28) = fade_left;
+    fade_left = *(float *)(motion + 0x1C) + (-0.04f);
+    *(float *)(motion + 0x1C) = fade_left;
     if (fade_left <= 0.0f || func_00282978_4(particle + 10) != 0) {
         func_002B9180_8(particle);
         return;
     }
-    *(float *)(particle + 12) = *(float *)(particle + 12) + 12000.0f;
-    if (*(float *)(motion + 24) < 0.225f) {
-        *(float *)(motion + 24) = *(float *)(motion + 24) + 0.0484f;
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 12000.0f;
+    if (*(float *)(motion + 0x18) < 0.225f) {
+        *(float *)(motion + 0x18) = *(float *)(motion + 0x18) + 0.0484f;
     }
-    blue = func_00283CF0_4(*(float *)(motion + 24) * 255.0f) & 0xff;
-    alpha = func_00283CF0_4(*(float *)(motion + 28) * 255.0f);
+    blue = func_00283CF0_4(*(float *)(motion + 0x18) * 255.0f) & 0xff;
+    alpha = func_00283CF0_4(*(float *)(motion + 0x1C) * 255.0f);
     old_color = *(unsigned short *)(particle + 4);
     *(int *)(particle + 4) = old_color | (blue << 16) | (alpha << 24);
     func_00282CC0_14(particle + 16, particle + 16, motion);
@@ -554,22 +554,22 @@ char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, 
         *(int *)(particle + 4) = color;
         particle[9] = FloatToInt(4.0f) + 64;
         particle[3] = 0x48;
-        *(float *)(particle + 12) = size;
+        *(float *)(particle + 0xC) = size;
         particle[1] = 0;
         particle[8] = 0;
         particle[2] = g_part_tex_flash[0];
-        *(float *)(particle + 16) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(particle + 20) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(particle + 24) += math_random_signed_float_range(0.0f, spread);
-        *(short *)(particle + 10) = 10;
+        *(float *)(particle + 0x10) += math_random_signed_float_range(0.0f, spread);
+        *(float *)(particle + 0x14) += math_random_signed_float_range(0.0f, spread);
+        *(float *)(particle + 0x18) += math_random_signed_float_range(0.0f, spread);
+        *(short *)(particle + 0xA) = 10;
         *(int *)(motion + 4) = 0;
         if (math_random_int_below(2))
             *(int *)(motion + 8) = spin;
         else
             *(int *)(motion + 8) = -spin;
-        *(int *)(motion + 20) = color & 0xffffff;
-        *(float *)(motion + 12) = math_random_float_range(low, high);
-        *(float *)(motion + 16) = accel;
+        *(int *)(motion + 0x14) = color & 0xffffff;
+        *(float *)(motion + 0xC) = math_random_float_range(low, high);
+        *(float *)(motion + 0x10) = accel;
     }
     return particle;
 }
@@ -583,27 +583,27 @@ void part_update_flash(char *particle)
     float fade_scale;
 
     *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(motion + 8);
-    *(float *)(particle + 24) = *(float *)(particle + 24) + *(float *)(motion + 16);
-    *(float *)(particle + 12) = *(float *)(particle + 12) * *(float *)(motion + 12);
+    *(float *)(particle + 0x18) = *(float *)(particle + 0x18) + *(float *)(motion + 0x10);
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) * *(float *)(motion + 0xC);
     if (*(int *)(motion + 4) == 0) {
         expired = Fd1c348f5_FUN_00282978(particle + 10);
         if (expired != 0) {
             *(int *)(motion + 4) = 1;
-            *(short *)(particle + 10) = 30;
-            *(int *)(particle + 4) = *(int *)(motion + 20) | 0x7f000000;
+            *(short *)(particle + 0xA) = 30;
+            *(int *)(particle + 4) = *(int *)(motion + 0x14) | 0x7f000000;
         } else {
-            fade_scale = (float)(10 - *(short *)(particle + 10)) * 9.6000003814697265625000e+00f;
+            fade_scale = (float)(10 - *(short *)(particle + 0xA)) * 9.6000003814697265625000e+00f;
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
-            *(int *)(particle + 4) = ((alpha_byte + 32) << 24) | *(int *)(motion + 20);
+            *(int *)(particle + 4) = ((alpha_byte + 32) << 24) | *(int *)(motion + 0x14);
         }
     } else {
         expired = Fd1c348f5_FUN_00282978(particle + 10);
         if (expired != 0) {
             Fd1c348f5_FUN_002B9180(particle);
         } else {
-            fade_scale = (float)*(short *)(particle + 10) * 4.2333333492279052734375e+00f;
+            fade_scale = (float)*(short *)(particle + 0xA) * 4.2333333492279052734375e+00f;
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
-            *(int *)(particle + 4) = (alpha_byte << 24) | *(int *)(motion + 20);
+            *(int *)(particle + 4) = (alpha_byte << 24) | *(int *)(motion + 0x14);
         }
     }
 }
@@ -622,7 +622,7 @@ void part_update_noop_b(void) {
 /* Makes a particle pulse in brightness while it drifts, then removes it when it has faded. */
 void part_update_pulsing(OBJ *particle)
 {
-    float *motion = (float *)((char *)particle + 32);
+    float *motion = (float *)((char *)particle + 0x20);
     float pulse;
     float negated;
 
@@ -661,9 +661,9 @@ void part_update_streak(char *particle)
     FastVecAdd(pos_b, pos_b, velocity);
     vec_transform_or_copy(pos_a, pos_a);
     vec_transform_or_copy(pos_b, pos_b);
-    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 12)) << 24);
+    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
     *(int *)(particle + 4) = color;
-    *(int *)(particle + 12) = color;
+    *(int *)(particle + 0xC) = color;
     if (color < 0)
         part_kill(particle);
 }
@@ -682,11 +682,11 @@ void part_update_streak(char *particle)
 /* calls a three-argument helper on the sub-objects at +16 and +32, then packs ((v[6]*v[4])/v[5])<<24 into the low 24 bits of the word at +4 and conditionally calls a second helper on +48 before a final call. */
 /* Moves a particle and fades its colour in step with its timer. Removes it when it is done. */
 void part_update_color_ramp(s32 *particle) {
-    s32 *motion = (s32 *)((char *)particle + 32);
-    s32 *position = (s32 *)((char *)particle + 16);
+    s32 *motion = (s32 *)((char *)particle + 0x20);
+    s32 *position = (s32 *)((char *)particle + 0x10);
     func_00282CC0_8(position, position, motion);
     particle[1] = (particle[1] & 0x00ffffff) + ((motion[6] * motion[4] / motion[5]) << 24);
-    if (fast_dec_word_timer((s32 *)((char *)particle + 48)) != 0) {
+    if (fast_dec_word_timer((s32 *)((char *)particle + 0x30)) != 0) {
         func_002B9180_4(particle);
     }
 }
@@ -702,7 +702,7 @@ void part_update_glow_pulse(char *particle)
         motion[1] = motion[1] + motion[3] * 0.007f;
     else {
         motion[1] = motion[1] + motion[3] * 1.4000000664964318275452e-03f;
-        *(float *)(particle + 12) = *(float *)(particle + 12) + 5460.0f;
+        *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 5460.0f;
     }
 
     if (motion[1] <= 0.0244f || Fc10c1216_FUN_00282978(particle + 10) != 0) {
@@ -714,7 +714,7 @@ void part_update_glow_pulse(char *particle)
         motion[3] = -motion[3];
         motion[1] = motion[1] + motion[3] * 0.007f;
     }
-    *(float *)(particle + 12) = *(float *)(particle + 12) + 5460.0f;
+    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 5460.0f;
     *(int *)(particle + 4) = (*(int *)(particle + 4) & 0xffffff) | (Fc10c1216_FUN_00283CF0(motion[1] * 255.0f) << 24);
     motion[2] = motion[2] + 0.002f;
     if (motion[2] > 1.0f)

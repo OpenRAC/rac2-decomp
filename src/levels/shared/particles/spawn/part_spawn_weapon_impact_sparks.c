@@ -52,7 +52,7 @@ void part_spawn_weapon_impact_sparks(Moby *owner)
         part_spawn_trailing_spark(&position, &velocity, 0x4F007FFF, 0x1FFFFFFF, math_random_int_range(10, 20), 1,
                                   20000.0f);
     }
-    if (((WrenchVars *)owner->pvars)->unk_78 == 43) {
+    if (((WrenchVars *)owner->pvars)->last_sequence == 43) {
         part_l00_spawn_spark_pairs(&g_collision_result.position, 10);
     }
 }

@@ -48,7 +48,7 @@ int title_page_update_pal(void)
             char *entry = (char *)list_menu_selected_row_address_pal(ref_L00_002D55E0_00 + 0x3EA78);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             if ((g_save_menu_screen == 6 || g_save_menu_screen == 13) && request.id == 5) {
                 g_save_menu_screen = 12;
                 g_save_menu_flags &= ~2;

@@ -60,8 +60,8 @@ void flying_boss_update_us2(Moby *self) {
     case 0:
         st->info.max_health=100;
         st->info.health=100.0f;
-        st->unk_70=self->position[2]+50.0f;
-        st->unk_7C=coll_probe_ground_height_below(self->position,0,0.5f);
+        st->exit_z=self->position[2]+50.0f;
+        st->floor_height=coll_probe_ground_height_below(self->position,0,0.5f);
         st->sound=-1;
         g_flying_boss_piece_counter=0;
         moby_set_state(self,1,-1);
@@ -70,7 +70,7 @@ void flying_boss_update_us2(Moby *self) {
         s32 i;
         damage=moby_update_aim_target_strength(self,moby_get_hit(self,0x230000,0));
         if (damage>0.0f) {
-            st->unk_57=255; st->unk_58=128; st->unk_59=128;
+            st->fade.color[0]=255; st->fade.color[1]=128; st->fade.color[2]=128;
             gfx_start_color_fade(self,(u8 *)st+0x50);
             st->info.health-=damage;
         }
@@ -103,8 +103,8 @@ void flying_boss_update_us2(Moby *self) {
             SpawnExplosion(self->position,1,20,20,20,20,20,0,2.5f,20.0f,1,1,1,0);
             PlayMobySound(0,0,self);
         }
-        self->rot[0]+=st->unk_64;
-        st->unk_64+=0.0002181661839131266f;
+        self->rot[0]+=st->roll_speed;
+        st->roll_speed+=0.0002181661839131266f;
         if (self->rot[0]>0.7853982448577881f) {
             for (i=0;i<8;i++) {
                 moby_compute_local_point(self,pos,0.0f,0.0f,(f32)i*2.033750057220459f);
@@ -120,7 +120,7 @@ void flying_boss_update_us2(Moby *self) {
     }
     case 4:
         if (flag_set_first_pending(self)) {
-            st->timer=260; st->unk_6C=0;
+            st->timer=260; st->rise_speed=0;
             g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=90;
             g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=60; g_hero_state_copy_a.value16c=0;
             self->update_dist=255;
@@ -131,8 +131,8 @@ void flying_boss_update_us2(Moby *self) {
             if (slot->owner!=self || !slot->active) st->sound=PlayMobySound(3,4,self);
         }
         if (!fast_dec_word_timer(&st->timer) && st->timer<220) part_spawn_three_sparks(self);
-        self->position[2]+=st->unk_6C; st->unk_6C+=0.00022222222469281405f;
-        if (self->position[2]>st->unk_70 && !self->in_view) {
+        self->position[2]+=st->rise_speed; st->rise_speed+=0.00022222222469281405f;
+        if (self->position[2]>st->exit_z && !self->in_view) {
             if (st->sound!=-1) {
                 {
                     L12Sound *slot=(L12Sound *)(g_sound_state+st->sound*0x70);
@@ -145,7 +145,7 @@ void flying_boss_update_us2(Moby *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            st->timer=180; st->unk_6C=0;
+            st->timer=180; st->rise_speed=0;
             g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=90;
             g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=60; g_hero_state_copy_a.value16c=0;
         }
@@ -156,7 +156,7 @@ void flying_boss_update_us2(Moby *self) {
             }
             part_l12_spawn_spark_spray(self,0);
             if (!fast_dec_word_timer(&st->timer) && st->timer<140) part_spawn_three_sparks(self);
-            self->position[2]+=st->unk_6C; st->unk_6C+=0.00022222222469281405f;
+            self->position[2]+=st->rise_speed; st->rise_speed+=0.00022222222469281405f;
         } else {
             if (st->sound!=-1) {
                 {
@@ -165,21 +165,21 @@ void flying_boss_update_us2(Moby *self) {
                 }
             }
             st->sound=-1;
-            self->position[2]+=st->unk_6C; st->unk_6C-=0.0027222223579883575f;
-            if (self->position[2]<st->unk_7C) moby_set_state(self,8,-1);
+            self->position[2]+=st->rise_speed; st->rise_speed-=0.0027222223579883575f;
+            if (self->position[2]<st->floor_height) moby_set_state(self,8,-1);
         }
         break;
     case 5: {
         u8 *p;
-        p=g_moby_list_start+(st->unk_74<<8);
+        p=g_moby_list_start+(st->linked_moby<<8);
         if (p && p[0x20]!=254 && p[0x20]!=253) {
             if (vec_distance_xy(p+0x10,g_hero_position)<45.0f && p[0x31]) {
                 self->flags=(self->flags&0xffbe)|0x1000;
                 self->collision=self->pclass->collision;
-                st->unk_78=*(f32 *)((u8 *)p + 0x18);
+                st->ground_height=*(f32 *)((u8 *)p + 0x18);
                 qcopy(self->position,p+0x10);
                 self->position[2]+=60.0f; self->rot[0]=3.1415927410125732f;
-                st->unk_6C=-0.25f;
+                st->rise_speed=-0.25f;
                 moby_set_flag_bit(p,1);
                 moby_set_state(self,6,-1);
                 break;
@@ -190,14 +190,14 @@ void flying_boss_update_us2(Moby *self) {
         break;
     }
     case 6:
-        vecv.q=0; vec[0]=self->position[0]; vec[1]=self->position[1]; vec[2]=st->unk_78;
+        vecv.q=0; vec[0]=self->position[0]; vec[1]=self->position[1]; vec[2]=st->ground_height;
         posv.q=vecv.q;
-        self->position[2]+=st->unk_6C;
+        self->position[2]+=st->rise_speed;
         {
             L12Sound *slot=(L12Sound *)(g_sound_state+st->sound*0x70);
             if (slot->owner!=self || !slot->active) st->sound=PlayMobySound(3,4,self);
         }
-        if (self->position[2]<st->unk_78+6.44f && (self->parts_left&4)) {
+        if (self->position[2]<st->ground_height+6.44f && (self->parts_left&4)) {
             if (st->sound!=-1) {
                 {
                     L12Sound *slot=(L12Sound *)(g_sound_state+st->sound*0x70);
@@ -211,11 +211,11 @@ void flying_boss_update_us2(Moby *self) {
             DeleteMoby(self);
             return;
         }
-        if (self->position[2]<st->unk_78+11.2f && (self->parts_left&2)) {
+        if (self->position[2]<st->ground_height+11.2f && (self->parts_left&2)) {
             SpawnExplosion(pos,1,25,20,20,20,45,1,2.0f,20.0f,1,1,0,0);
             part_explode_object_into_pieces(self,&g_explosion_piece_table_a,&g_explosion_piece_table_b,&g_explosion_piece_table_c,255,-1,g_explosion_piece_effect,15,2,255,timed_explosion_debris_update);
             self->parts_left=0x8004;
-        } else if (self->position[2]<st->unk_78+16.27f && !self->parts_left) {
+        } else if (self->position[2]<st->ground_height+16.27f && !self->parts_left) {
             PlayMobySound(1,0,self);
             SpawnExplosion(pos,1,25,20,20,20,45,1,3.0f,20.0f,1,1,0,0);
             part_explode_object_into_pieces(self,&g_explosion_piece_table_a,&g_explosion_piece_table_b,&g_explosion_piece_table_c,255,-1,g_explosion_piece_effect,15,1,255,timed_explosion_debris_update);
@@ -244,7 +244,7 @@ void flying_boss_update_us2(Moby *self) {
                 FastVecAdd(p->position,p->position,self->position);
                 qcopy_nc(p->rot,self->rot);
                 euler_rotation_basis(p->rot_rows,self->rot);
-                p->scale=*(f32 *)((u8 *)(u8 *)p->pclass + 0x24)*(self->scale/ self->pclass->scale);
+                p->scale=p->pclass->scale*(self->scale/ self->pclass->scale);
                 posv.q=0; pos[2]=0.13333334028720856f;
                 part_spawn_masked_debris(p,g_flying_boss_debris_ids[i],pos,6.0f,12.0f,6.0f,12.0f,255);
                 SpawnExplosion(p->position,0,25,20,20,20,45,1,1.0f,20.0f,1,1,0,0);

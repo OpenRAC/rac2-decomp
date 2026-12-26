@@ -11,8 +11,8 @@ typedef struct TriggerHintVars {
     /* 0x00 */ s32 cuboid_index_00;
     /* 0x04 */ s32 cuboid_index_04;
     /* 0x08 */ s32 cuboid_index_08;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
+    /* 0x0C */ s16 delay;
+    /* 0x0E */ s16 phase;
 } TriggerHintVars;
 
 typedef char TriggerHintVarsSizeCheck[(sizeof(TriggerHintVars) == 0x10) ? 1 : -1];

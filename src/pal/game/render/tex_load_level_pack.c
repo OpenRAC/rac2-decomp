@@ -71,7 +71,7 @@ void LoadDiscTableTexture_pal(int index)
     width = *(int *)(base + 8) >> 6;
     if (width < 1)
         width = 1;
-    func_00126288(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 12));
+    func_00126288(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 0xC));
     FlushCache(0);
     sceGsExecLoadImage(&packet, base + 0x420);
     gfx_wait_paths_idle(0, 0);

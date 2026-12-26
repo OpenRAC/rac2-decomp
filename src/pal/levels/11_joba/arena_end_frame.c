@@ -23,7 +23,7 @@ void arena_end_frame_pal(Moby *obj) {
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
-    func_300150(&state->unk_190);
+    func_300150(&state->action_delay);
     func_2F8AD0(g_moby_l11_script_data_2, obj);
     func_31F338();
 }

@@ -56,7 +56,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     outer.tag0 = 0;
     inner.texture = GetEffectTextureDescriptor(0xe);
     inner.color[0] = inner.color[1] = inner.color[2] = inner.color[3] =
-        (state->unk_24 & 0xffffff) | ((unsigned)alpha2 << 24);
+        (state->line_color & 0xffffff) | ((unsigned)alpha2 << 24);
     inner.tag3 = outer.tag3;
     inner.tag2 = outer.tag2;
     inner.tag0 = outer.tag0;
@@ -83,7 +83,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     size2.f[3] = 1;
     size2.f[2] = g_wave_ribbon_width_start * g_wave_ribbon_outline_scale;
 
-    FastVecSub(&dir, state->unk_30, object->position);
+    FastVecSub(&dir, state->end_position, object->position);
     vec_scale_to_length(&dir, &dir, 1);
     qcopy(frame.row, &dir);
     FastVecCross(&frame.row[1], frame.row, object->rot_rows[2]);
@@ -139,7 +139,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
             color = outer.color[0];
             outer.color[0] = outer.color[1] = 0xffffff;
             color2 = inner.color[0];
-            inner.color[0] = inner.color[1] = state->unk_24 & 0xffffff;
+            inner.color[0] = inner.color[1] = state->line_color & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
             outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;
@@ -151,7 +151,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
             color = outer.color[2];
             outer.color[2] = outer.color[3] = 0xffffff;
             color2 = inner.color[2];
-            inner.color[2] = inner.color[3] = state->unk_24 & 0xffffff;
+            inner.color[2] = inner.color[3] = state->line_color & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
             outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;

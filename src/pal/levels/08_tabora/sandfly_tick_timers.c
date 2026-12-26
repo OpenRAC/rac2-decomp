@@ -15,22 +15,22 @@ void sandfly_tick_timers_pal(char *moby_in) {
     Moby *moby = moby_in;
     SandflyVars *vars = moby->pvars;
 
-    if (moby->unk_BC != 0) {
-        moby->unk_BC = 0;
-        if (vars->unk_1BA < 0xa7) {
-            vars->unk_1BA = (s16)(((int)(math_random_int_range(0x12C, 0x168)) * 5 + 2) / 6);
+    if (moby->command != 0) {
+        moby->command = 0;
+        if (vars->life < 0xa7) {
+            vars->life = (s16)(((int)(math_random_int_range(0x12C, 0x168)) * 5 + 2) / 6);
         }
     }
-    if (vars->unk_144 == 2) {
-        FastDecTimer(&vars->unk_1BA);
+    if (vars->attack_kind == 2) {
+        FastDecTimer(&vars->life);
     }
     if (moby->state_time < 0x7FFD) {
         moby->state_time += 1;
     }
     FastDecTimer(&vars->timer);
-    FastDecTimer(&vars->unk_1BC);
+    FastDecTimer(&vars->attack_delay);
     if (moby->state >= 2) {
-        moby_set_ease_target_height((Ent *)moby, vars->unk_1B0);
+        moby_set_ease_target_height((Ent *)moby, vars->lowest_z);
     }
 }
 

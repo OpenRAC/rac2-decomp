@@ -37,7 +37,7 @@ void hovering_object_update_motion(Moby *moby)
     int active, i;
     FlyingVehicleVars *vars = moby->pvars;
 
-    qcopy(moby->position, vars->unk_1B0);
+    qcopy(moby->position, vars->start_position);
     memset(input, 0, 12);
     scale = 1.0f;
     active = 0;
@@ -45,9 +45,9 @@ void hovering_object_update_motion(Moby *moby)
         active = 1;
         if (g_hero.grounded_frames == 1) {
             scale = g_hover_motion_scale;
-            vars->unk_1D0 = 0;
-            vars->unk_1D4 = 0;
-            vars->unk_1D8 = 0;
+            vars->roll_speed = 0;
+            vars->pitch_speed = 0;
+            vars->height_speed = 0;
         }
         matrix_from_basis_rows(matrix, moby->rot_rows);
         FastVecSub(delta, ((Player *)&g_hero)->b + 0x80, moby->position);
@@ -59,15 +59,15 @@ void hovering_object_update_motion(Moby *moby)
         base[i] = g_hover_base_speed_scale[i] * ((math_fabs(input[i]) + 1.0f) * 0.00027777778f);
         rate[i] = base[i] * scale;
         desired[i] = active ? g_hover_input_speed_scale[i] * input[i] : 0;
-        math_step_value_toward_target(((char *)&vars->unk_1C4) + i * 4, ((char *)&vars->unk_1D0) + i * 4, desired[i], rate[i], base[i], 0.1f);
+        math_step_value_toward_target(((char *)&vars->roll) + i * 4, ((char *)&vars->roll_speed) + i * 4, desired[i], rate[i], base[i], 0.1f);
     }
     base[2] = g_hover_base_z_speed[0] * 0.00027777778f;
     rate[2] = base[2] * scale;
     desired[2] = active ? g_hover_desired_z_speed[0] : 0;
-    math_step_value_toward_target(&vars->unk_1CC, &vars->unk_1D8, desired[2], rate[2], base[2], 0.1f);
-    moby->rot[0] = vars->unk_1C4;
-    moby->rot[1] = vars->unk_1C8;
-    *(float *)((u8 *)moby + 0x18) += vars->unk_1CC;
+    math_step_value_toward_target(&vars->height, &vars->height_speed, desired[2], rate[2], base[2], 0.1f);
+    moby->rot[0] = vars->roll;
+    moby->rot[1] = vars->pitch;
+    *(float *)((u8 *)moby + 0x18) += vars->height;
     angle = FastAddRotations(vars->angle_1A8, g_hover_phase_rate_a * 0.0002908882452175021f);
     vars->angle_1A8 = angle;
     moby->rot[0] += g_hover_sway_amp_x * (FastSin(angle) * 0.017453294f);

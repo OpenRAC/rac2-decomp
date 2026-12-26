@@ -50,11 +50,11 @@ void collectible_marker_update_pal(Moby *moby) {
     u16 moby_id;
     u32 color;
     if (!vars) return;
-    vars->unk_04 = FastAddRotations(vars->unk_04, 0.12566373f);
+    vars->glow_phase = FastAddRotations(vars->glow_phase, 0.12566373f);
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, position);
         distance = vec_distance_xy((&g_hero.motion), position);
-        vars->unk_08 = 0;
+        vars->is_started = 0;
         if (g_hero.ground_moby == moby && g_hero.grounded_frames && distance < 0.5f) {
             u16 object_id;
             object_id = (u16)moby->uid;
@@ -74,19 +74,19 @@ void collectible_marker_update_pal(Moby *moby) {
             if ((moby_id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
                 moby->state = 1;
-                moby->unk_BC = 1;
+                moby->command = 1;
                 if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((FastSin(vars->unk_04) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(vars->glow_phase) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;
         moby->glow_color = (shade << 16) | color | shade;
     } else {
-        if (!vars->unk_08) {
+        if (!vars->is_started) {
             snd_play_from_class_bank(0, 0, moby, 0x8A1);
-            vars->unk_08 = 1;
+            vars->is_started = 1;
         }
         moby->glow_color = 0x80208010;
     }

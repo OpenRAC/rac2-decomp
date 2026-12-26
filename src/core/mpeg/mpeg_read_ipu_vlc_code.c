@@ -70,27 +70,25 @@ extern long r1_func_00128638(void *arg0);
    it runs short and nudging the callback while the IPU stays busy.
    Adapted from Lombyte's project (GPL-3.0) for PAL. */
 int mpeg_peek_bits(void *decoder_ptr, int count) {
-    char *ctx = decoder_ptr;
+    MpegDecoder *ctx = decoder_ptr;
     int counter;
 
-    if (*(int *)(ctx + 0x818) == 0 && *(int *)(ctx + 0x83C) >= count) {
-        goto done;
+    if (ctx->ipu_cmd_status != 0 || ctx->bit_count < count) {
+        counter = 0;
+        if ((IPU_CTRL & 0x80004000) == 0x80000000) {
+            do {
+                if (counter++ >= 0x1389) {
+                    r1_func_0012BCC8(ctx->mpeg);
+                    counter = 0;
+                }
+            } while ((IPU_CTRL & 0x80004000) == 0x80000000);
+        }
+        IPU_CMD = 0x40000000;
+        ctx->ipu_cmd_status = r1_D_00132F70[4];
+        ctx->bit_buffer = r1_func_00128638(ctx);
+        ctx->bit_count = 0x20;
     }
-    counter = 0;
-    if ((IPU_CTRL & 0x80004000) == 0x80000000) {
-        do {
-            if (counter++ >= 0x1389) {
-                r1_func_0012BCC8(*(void **)(ctx + 0x858));
-                counter = 0;
-            }
-        } while ((IPU_CTRL & 0x80004000) == 0x80000000);
-    }
-    IPU_CMD = 0x40000000;
-    *(int *)(ctx + 0x818) = r1_D_00132F70[4];
-    *(int *)(ctx + 0x838) = r1_func_00128638(ctx);
-    *(int *)(ctx + 0x83C) = 0x20;
-done:
-    return (unsigned int)*(int *)(ctx + 0x838) >> (0x20 - count);
+    return (unsigned int)ctx->bit_buffer >> (0x20 - count);
 }
 
 extern void mpeg_skip_bits(MpegDecoder *arg0, int arg1);

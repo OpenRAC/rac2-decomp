@@ -62,12 +62,12 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
         if (particle != 0) {
             record = particle + 32;
             *(unsigned char *)(particle + 3) = 0x44;
-            *(short *)(particle + 10) = 0x4B;
+            *(short *)(particle + 0xA) = 0x4B;
             *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x40;
             *(float *)(record + 0x1C) = IntToFloat(4);
             *(int *)(record + 4) = 3;
             *(unsigned char *)(record + 0xA) = 0x30;
-            *(unsigned char *)(record + 0xB) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(record + 0xB) = *(unsigned char *)(particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

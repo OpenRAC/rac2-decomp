@@ -33,7 +33,7 @@ extern int request_begin_slot(int,int,int,int,int);
 void gorn_finish_challenge_stage(Moby *moby, int stage_num)
 {
     GornControllerVars *vars = moby->pvars;
-    char *target_moby = g_moby_base + (vars->unk_20 << 8);
+    char *target_moby = g_moby_base + (vars->linked_moby << 8);
     GornData *data = *(GornData **)(target_moby + 0x68);
     int sound_id = data->id;
     if (sound_id != -1) {

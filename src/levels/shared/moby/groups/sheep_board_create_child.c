@@ -24,9 +24,9 @@ void *sheep_board_create_child(void *owner, void *position, void *velocity, unsi
         child = object->pvars;
         object->parent = owner;
         object->update_dist = 0xFF;
-        object->unk_BC = index;
+        object->command = index;
         *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)child->unk_00 = *(VecQuad *)velocity;
+        *(VecQuad *)child->velocity = *(VecQuad *)velocity;
         moby_set_state(object, 2, -1);
     }
     return object;

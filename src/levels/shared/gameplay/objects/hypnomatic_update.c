@@ -152,12 +152,12 @@ char *spark_move_projectile(Moby *moby)
     euler_rotation_basis(moby->rot_rows, moby->rot);
     qcopy(saved, moby->position);
     FastVecAdd(moby->position, ctx, moby->position);
-    part_steer_effect_direction(ctx->unk_50, ctx, 0);
+    part_steer_effect_direction(ctx->effect_slot, ctx, 0);
     vec_transform_or_copy(moby->position, moby->position);
     shop_trigger_current_state_effect(ctx, ctx);
-    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->unk_20) != 0.0f)
-        mat_build_rotation_toward_vector(ctx, ctx, ctx->unk_20, 0, 0.075f);
-    if (coll_test_point(moby->position, 0, moby, ctx->unk_4C)) {
+    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->velocity) != 0.0f)
+        mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
+    if (coll_test_point(moby->position, 0, moby, ctx->radius)) {
         hit_object = g_hit_l00_result;
         if (hit_object && hit_object != g_hero.moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
             hit = (hit_object->flags & MOBY_IS_TARGET) ? hit_object : 0;
@@ -170,7 +170,7 @@ char *spark_move_projectile(Moby *moby)
         func_802EE138_1(remainder, (float *)ctx, (char *)projection);
         func_002EE178_1(ctx, (char *)projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
-        func_002EE178_1(ctx->unk_20, ctx->unk_20, 0.95f);
+        func_002EE178_1(ctx->velocity, ctx->velocity, 0.95f);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0x72FF);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, moby);
@@ -195,7 +195,7 @@ char *spark_move_projectile(Moby *moby)
         qcopy(moby->position, saved);
         moby->state = 3;
     }
-    if (ctx->unk_58 < 8)
+    if (ctx->trail_count < 8)
         spark_spawn_orbit(moby, (char *)func_002A7820_1(8, 20));
     return hit;
 }
@@ -272,7 +272,7 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
             float max_scale, min_scale;
             float max_dist, min_dist;
             *(char **)(p + 0x8C) = self;
-            (data->unk_54)++;
+            (data->delay)++;
             qcopy(p + 0x20, position);
             min_angle = -3.14159274101257324219f;
             max_angle = 3.14159274101257324219f;
@@ -280,24 +280,24 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
             max_scale = 0.005f;
             min_dist = 3.25f;
             max_dist = 4.75f;
-            *(float *)(p + 64) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 68) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 72) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 100) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 104) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 108) = math_random_float_range(min_angle, max_angle);
-            *(float *)(p + 76) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 80) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 84) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 112) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 116) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 120) = math_random_signed_float_range(min_scale, max_scale);
-            *(float *)(p + 88) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 92) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 96) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 124) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 128) = math_random_float_range(min_dist, max_dist);
-            *(float *)(p + 132) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x40) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x44) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x48) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x64) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x68) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x6C) = math_random_float_range(min_angle, max_angle);
+            *(float *)(p + 0x4C) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x50) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x54) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x70) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x74) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x78) = math_random_signed_float_range(min_scale, max_scale);
+            *(float *)(p + 0x58) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x5C) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x60) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x7C) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x80) = math_random_float_range(min_dist, max_dist);
+            *(float *)(p + 0x84) = math_random_float_range(min_dist, max_dist);
             vec_clear_128(p);
             vec_clear_128(p + 0x10);
             *(int *)(p + 0x94) = count;
@@ -417,8 +417,8 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         if (slot->owner_A0 != 0)
             continue;
         slot->owner_A0 = moby;
-        out = (float *)((char *)slot + 0x40);
-        (ctx->unk_58)++;
+        out = (float *)(&slot->prefix_00[64]);
+        (ctx->trail_count)++;
         slot->f_50 = func_002A7878_2(-3.14159274f, 3.14159274f);
         slot->f_54 = func_002A7878_2(-3.14159274f, 3.14159274f);
         slot->f_58 = func_002A7878_2(-3.14159274f, 3.14159274f);
@@ -438,12 +438,12 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         slot->f_90 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
         slot->f_94 = func_002A7878_2(3.25f, 4.75f) * 0.25f;
         func_00282C88_1(slot);
-        func_00282C88_1((char *)slot + 0x10);
+        func_00282C88_1(&slot->prefix_00[16]);
         slot->w_9C = linked_value;
         slot->w_98 = linked_value;
         r1 = math_random_angle();
         r2 = math_random_angle();
-        func_002AF000_1(out, ctx->unk_4C, r1, r2);
+        func_002AF000_1(out, ctx->radius, r1, r2);
         break;
     }
 }
@@ -571,7 +571,7 @@ extern float math_fabs(float f);
    `char scratch[0x50]` gives retail's frame. The 16-byte clear is retail's `sq $zero,0($sp)`:
    with the scheduling barrier of zero_ti_store_barrier.py it takes retail's place, and so does
    the prologue's save order. */
-float moby_aim_at_target(char *moby, char *state, char *start_block, char *extra)
+float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra)
 {
     char scratch[0x50];
     float angle;
@@ -583,7 +583,7 @@ float moby_aim_at_target(char *moby, char *state, char *start_block, char *extra
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
-    multiply_matrix3x3(moby + 0xC0, moby + 0xC0, scratch + 0x10);
+    multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
     return math_fabs(angle) - math_fabs(*(float *)(state + 0xB4));
 }
 
@@ -630,14 +630,14 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     float dx, dy;
 
     ref_L00_003C1FC8_00(packet);
-    *(int *)(packet + 80) = 0;
-    *(float *)(packet + 92) = 1.0f;
-    *(float *)(packet + 96) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(int *)(packet + 84) = 0;
-    *(int *)(packet + 88) = 0;
-    *(int *)(packet + 100) = 0;
+    *(int *)(packet + 0x50) = 0;
+    *(float *)(packet + 0x5C) = 1.0f;
+    *(float *)(packet + 0x60) = 1.0f;
+    *(float *)(packet + 0x68) = 1.0f;
+    *(float *)(packet + 0x6C) = 1.0f;
+    *(int *)(packet + 0x54) = 0;
+    *(int *)(packet + 0x58) = 0;
+    *(int *)(packet + 0x64) = 0;
     texture = func_002E67A0_2(11);
     *(long long *)(packet + 112) = 0;
     *(long long *)(packet + 120) = texture;
@@ -645,10 +645,10 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     *(long long *)(packet + 136) = 0x8000000048LL;
     dx = g_camera_l00_state.x_140 - *(float *)pos;
     dy = g_camera_l00_state.y_144 - *(float *)(pos + 4);
-    *(int *)(packet + 76) = color + first;
-    *(int *)(packet + 72) = color + first;
-    *(int *)(packet + 68) = color + first;
-    *(int *)(packet + 64) = color + first;
+    *(int *)(packet + 0x4C) = color + first;
+    *(int *)(packet + 0x48) = color + first;
+    *(int *)(packet + 0x44) = color + first;
+    *(int *)(packet + 0x40) = color + first;
     quat[3] = 0;
     quat[2] = func_802EE7A8_1(dx, dy);
     quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
@@ -666,10 +666,10 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     func_002EE178_1(packet + 32, packet + 32, scale);
     func_002EE178_1(packet + 48, packet + 48, scale);
     func_802EAC30_1(packet, matrix, 0);
-    *(int *)(packet + 76) = color + second;
-    *(int *)(packet + 72) = color + second;
-    *(int *)(packet + 68) = color + second;
-    *(int *)(packet + 64) = color + second;
+    *(int *)(packet + 0x4C) = color + second;
+    *(int *)(packet + 0x48) = color + second;
+    *(int *)(packet + 0x44) = color + second;
+    *(int *)(packet + 0x40) = color + second;
     func_002EE178_1(packet, packet, 0.5f);
     func_002EE178_1(packet + 16, packet + 16, 0.5f);
     func_002EE178_1(packet + 32, packet + 32, 0.5f);
@@ -790,10 +790,10 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
         if (particle != 0) {
             char *extra = particle + 32;
 
-            *(short *)(particle + 10) = 120;
+            *(short *)(particle + 0xA) = 120;
             *(int *)(extra + 4) = 2;
-            *(char *)(extra + 10) = 127;
-            *(char *)(extra + 11) = *(unsigned char *)(particle + 10);
+            *(char *)(extra + 0xA) = 127;
+            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
         }
     } while (i >= 0);
 }
@@ -812,20 +812,15 @@ int weapon_can_use_held(float value)
 {
     Hero *hero;
 
-    if (value <= 0.0f)
-        goto fail;
-    hero = &g_hero;
-    if (*(short *)((int)hero->moby + 170) != 0)
-        goto fail;
-    if (hero->vehicle_mode != HERO_AS_RATCHET)
-        goto fail;
-    if (hero->state.current == HERO_STATE_RIDE)
-        goto fail;
-    if (hero->state.control_mode == HERO_MODE_DYING)
-        goto fail;
-    if (hero->health.hp > 0)
-        goto ok;
-fail:
+    if (!(value <= 0.0f)) {
+        hero = &g_hero;
+        if (hero->moby->oclass == 0 && hero->vehicle_mode == HERO_AS_RATCHET) {
+            if (hero->state.current != HERO_STATE_RIDE && hero->state.control_mode != HERO_MODE_DYING) {
+                if (hero->health.hp > 0)
+                    goto ok;
+            }
+        }
+    }
     return 0;
 ok:
     return 1;

@@ -50,42 +50,42 @@ int update_streamed_moby_animation(AnimationStream *stream)
         stream->state = 2;
         if (g_extras_unlocked_flag[0] == 0) stream->moby->state = 0;
         else stream->moby->state = 4;
-        stream->moby->unk_BC = 0;
+        stream->moby->command = 0;
         break;
     case 2:
         moby = stream->moby;
         switch (moby->state) {
         case 0: case 2: case 4:
             animation = moby->state >> 1;
-            moby->unk_BC++;
-            if (moby->unk_BC > 120) moby->unk_BC = 120;
-            if (moby->unk_BC < 120) return 0;
+            moby->command++;
+            if (moby->command > 120) moby->command = 120;
+            if (moby->command < 120) return 0;
             dialogue = &g_music_state;
             if (dialogue->secondary.state != STREAM_READY) return 0;
             if (dialogue->secondary.track >= 6000) return 0;
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->state++;
             anim_start_blended(moby, animation + 1, 0, 24);
             break;
         case 1: case 3: case 5:
-            if (moby->unk_BC == 0 && moby->seq == moby->next_seq) {
+            if (moby->command == 0 && moby->seq == moby->next_seq) {
                 snd_resume_music_stream();
-                moby->unk_BC = 1;
+                moby->command = 1;
             }
             if (moby->anim_flags & 2) {
                 if (moby->state == 1) moby->state = moby->state + 1;
                 else moby->state = 6;
-                moby->unk_BC = 0;
+                moby->command = 0;
                 anim_start_blended(moby, 0, 0, 24);
             }
             break;
         case 6:
-            moby->unk_BC++;
-            if (moby->unk_BC > 240) moby->unk_BC = 240;
-            if (moby->unk_BC < 240) return 0;
+            moby->command++;
+            if (moby->command > 240) moby->command = 240;
+            if (moby->command < 240) return 0;
             if (g_extras_unlocked_flag[0] == 0) moby->state = 0;
             else moby->state = 4;
-            moby->unk_BC = 0;
+            moby->command = 0;
             break;
         }
         break;

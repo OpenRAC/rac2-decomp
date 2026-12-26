@@ -28,24 +28,24 @@ void gfx_draw_tapered_ribbon(float tex, float width, float step, void *start, ch
     func_00281DE8_7(outer_packet,43,1,128);
     offsets[0].q=0; offsets[1].q=0;
     width *= .25f;
-    *(int *)(core_packet+64)=*(int *)(core_packet+68)=color;
-    *(int *)(outer_packet+64)=*(int *)(outer_packet+68)=color;
-    *(int *)(core_packet+72)=*(int *)(core_packet+76)=color;
-    *(int *)(outer_packet+72)=*(int *)(outer_packet+76)=color;
+    *(int *)(core_packet+0x40)=*(int *)(core_packet+0x44)=color;
+    *(int *)(outer_packet+0x40)=*(int *)(outer_packet+0x44)=color;
+    *(int *)(core_packet+0x48)=*(int *)(core_packet+0x4C)=color;
+    *(int *)(outer_packet+0x48)=*(int *)(outer_packet+0x4C)=color;
     offsets[0].f[3]=1;
     offsets[1].f[3]=1;
     offsets[0].f[2]=width;
     offsets[1].f[2]=width+width;
     if (!(func_001163B0()&1)) {
-        *(float *)(core_packet+80)=tex; *(float *)(core_packet+84)=0; *(float *)(core_packet+88)=tex; *(float *)(core_packet+92)=1;
-        *(float *)(core_packet+96)=step+tex; *(float *)(core_packet+100)=0; *(float *)(core_packet+104)=step+tex; *(float *)(core_packet+108)=1;
-        *(float *)(outer_packet+80)=tex; *(float *)(outer_packet+84)=0; *(float *)(outer_packet+88)=tex; *(float *)(outer_packet+92)=1;
-        *(float *)(outer_packet+96)=step+tex; *(float *)(outer_packet+100)=0; *(float *)(outer_packet+104)=step+tex; *(float *)(outer_packet+108)=1;
+        *(float *)(core_packet+0x50)=tex; *(float *)(core_packet+0x54)=0; *(float *)(core_packet+0x58)=tex; *(float *)(core_packet+0x5C)=1;
+        *(float *)(core_packet+0x60)=step+tex; *(float *)(core_packet+0x64)=0; *(float *)(core_packet+0x68)=step+tex; *(float *)(core_packet+0x6C)=1;
+        *(float *)(outer_packet+0x50)=tex; *(float *)(outer_packet+0x54)=0; *(float *)(outer_packet+0x58)=tex; *(float *)(outer_packet+0x5C)=1;
+        *(float *)(outer_packet+0x60)=step+tex; *(float *)(outer_packet+0x64)=0; *(float *)(outer_packet+0x68)=step+tex; *(float *)(outer_packet+0x6C)=1;
     } else {
-        *(float *)(core_packet+80)=tex; *(float *)(core_packet+84)=1; *(float *)(core_packet+88)=tex; *(float *)(core_packet+92)=0;
-        *(float *)(core_packet+96)=step+tex; *(float *)(core_packet+100)=1; *(float *)(core_packet+104)=step+tex; *(float *)(core_packet+108)=0;
-        *(float *)(outer_packet+80)=tex; *(float *)(outer_packet+84)=1; *(float *)(outer_packet+88)=tex; *(float *)(outer_packet+92)=0;
-        *(float *)(outer_packet+96)=step+tex; *(float *)(outer_packet+100)=1; *(float *)(outer_packet+104)=step+tex; *(float *)(outer_packet+108)=0;
+        *(float *)(core_packet+0x50)=tex; *(float *)(core_packet+0x54)=1; *(float *)(core_packet+0x58)=tex; *(float *)(core_packet+0x5C)=0;
+        *(float *)(core_packet+0x60)=step+tex; *(float *)(core_packet+0x64)=1; *(float *)(core_packet+0x68)=step+tex; *(float *)(core_packet+0x6C)=0;
+        *(float *)(outer_packet+0x50)=tex; *(float *)(outer_packet+0x54)=1; *(float *)(outer_packet+0x58)=tex; *(float *)(outer_packet+0x5C)=0;
+        *(float *)(outer_packet+0x60)=step+tex; *(float *)(outer_packet+0x64)=1; *(float *)(outer_packet+0x68)=step+tex; *(float *)(outer_packet+0x6C)=0;
     }
     func_00282CF0_7(matrix,points,basis); func_00282F20_7(matrix,matrix,1);
     func_00282CF0_7(matrix+4,g_camera_l00_position,basis);
@@ -66,11 +66,11 @@ basis = (char *)matrix;
         func_00282D30_7(core_packet+48,core_packet+32,-1); func_00282D30_7(outer_packet+48,outer_packet+32,-1);
         func_002830C0_7(core_packet+32,core_packet+32,basis); func_002830C0_7(core_packet+48,core_packet+48,basis); func_002830C0_7(outer_packet+32,outer_packet+32,basis); func_002830C0_7(outer_packet+48,outer_packet+48,basis);
         tex_start=step*func_00283CE0_7(i+1); tex_end=tex_start+step; if(tex_start>=1) {tex_start-=1;tex_end-=1;}
-*(float *)(core_packet+80)=tex_start+tex; *(float *)(core_packet+88)=tex_start+tex; *(float *)(core_packet+96)=tex_end+tex; *(float *)(core_packet+104)=tex_end+tex;
-*(float *)(outer_packet+80)=tex_start+tex; *(float *)(outer_packet+88)=tex_start+tex; *(float *)(outer_packet+96)=tex_end+tex; *(float *)(outer_packet+104)=tex_end+tex;
+*(float *)(core_packet+0x50)=tex_start+tex; *(float *)(core_packet+0x58)=tex_start+tex; *(float *)(core_packet+0x60)=tex_end+tex; *(float *)(core_packet+0x68)=tex_end+tex;
+*(float *)(outer_packet+0x50)=tex_start+tex; *(float *)(outer_packet+0x58)=tex_start+tex; *(float *)(outer_packet+0x60)=tex_end+tex; *(float *)(outer_packet+0x68)=tex_end+tex;
         func_00280B90_7(core_packet,0,0); func_00280B90_7(outer_packet,0,0);
-         if(i) { *(int *)(core_packet+68)=core_color; *(int *)(core_packet+64)=core_color; *(int *)(outer_packet+68)=outer_color; *(int *)(outer_packet+64)=outer_color; }
-        *(int *)(core_packet+76)=core_color; *(int *)(core_packet+72)=core_color; *(int *)(outer_packet+76)=outer_color; *(int *)(outer_packet+72)=outer_color;
+         if(i) { *(int *)(core_packet+0x44)=core_color; *(int *)(core_packet+0x40)=core_color; *(int *)(outer_packet+0x44)=outer_color; *(int *)(outer_packet+0x40)=outer_color; }
+        *(int *)(core_packet+0x4C)=core_color; *(int *)(core_packet+0x48)=core_color; *(int *)(outer_packet+0x4C)=outer_color; *(int *)(outer_packet+0x48)=outer_color;
         qcopy(core_packet,core_packet+32);qcopy(core_packet+16,core_packet+48);qcopy(outer_packet,outer_packet+32);qcopy(outer_packet+16,outer_packet+48);
     }
     qcopy(matrix+12,points+(count-1)*16);
@@ -78,9 +78,9 @@ basis = (char *)matrix;
     qcopy(core_packet+32,offsets);qcopy(outer_packet+32,offsets+1);
     func_00282D30_7(core_packet+48,core_packet+32,-1);func_00282D30_7(outer_packet+48,outer_packet+32,-1);
     func_002830C0_7(core_packet+32,core_packet+32,matrix);func_002830C0_7(core_packet+48,core_packet+48,matrix);func_002830C0_7(outer_packet+32,outer_packet+32,matrix);func_002830C0_7(outer_packet+48,outer_packet+48,matrix);
-    *(int *)(core_packet+76)=color; *(int *)(core_packet+72)=color; *(int *)(outer_packet+76)=color; *(int *)(outer_packet+72)=color;
+    *(int *)(core_packet+0x4C)=color; *(int *)(core_packet+0x48)=color; *(int *)(outer_packet+0x4C)=color; *(int *)(outer_packet+0x48)=color;
     last_start=step*func_00283CE0_7(i+1); last_end=last_start+step; if(last_start>=1) {last_start-=1;last_end-=1;}
-*(float *)(core_packet+80)=last_start+tex; *(float *)(core_packet+88)=last_start+tex; *(float *)(core_packet+96)=last_end+tex; *(float *)(core_packet+104)=last_end+tex;
-*(float *)(outer_packet+80)=last_start+tex; *(float *)(outer_packet+88)=last_start+tex; *(float *)(outer_packet+96)=last_end+tex; *(float *)(outer_packet+104)=last_end+tex;
+*(float *)(core_packet+0x50)=last_start+tex; *(float *)(core_packet+0x58)=last_start+tex; *(float *)(core_packet+0x60)=last_end+tex; *(float *)(core_packet+0x68)=last_end+tex;
+*(float *)(outer_packet+0x50)=last_start+tex; *(float *)(outer_packet+0x58)=last_start+tex; *(float *)(outer_packet+0x60)=last_end+tex; *(float *)(outer_packet+0x68)=last_end+tex;
     func_00280B90_7(core_packet,0,0);func_00280B90_7(outer_packet,0,0);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@ extern void FastVecCross(void *, void *, void *);
 /* Builds a normalized direction and its mode-dependent scale, then updates the
  * owner's basis and keeps a full aligned copy of its resulting first row. */
 /* Points the camera along the hero direction and rebuilds its three axes. */
-void cam_build_basis_from_hero(u8 *owner)
+void cam_build_basis_from_hero(Camera *owner)
 {
     VecQuad direction;
     VecQuad scaled;
@@ -25,11 +26,11 @@ void cam_build_basis_from_hero(u8 *owner)
         FastVecScale(&scaled, &direction, 0.75f);
     else
         FastVecScale(&scaled, &direction, 1.6f);
-    FastVecAdd(owner + 0x30, g_hero.motion.pos, &scaled);
+    FastVecAdd(owner->pos, g_hero.motion.pos, &scaled);
     basis = g_camera_control_ptr;
-    qcopy(owner + 0x20, &direction);
-    FastVecCross(owner + 0x10, basis, &direction);
-    vec_scale_to_length(owner + 0x10, owner + 0x10, 1.0f);
-    FastVecCross(owner, &direction, owner + 0x10);
-    qcopy(owner + 0x40, owner);
+    qcopy(owner->basis[2], &direction);
+    FastVecCross(owner->basis[1], basis, &direction);
+    vec_scale_to_length(owner->basis[1], owner->basis[1], 1.0f);
+    FastVecCross(owner, &direction, owner->basis[1]);
+    qcopy(owner->type_data, owner);
 }

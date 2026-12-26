@@ -8,8 +8,8 @@
  * Its update: swinging_linked_moby_update.
  */
 typedef struct SwingingLinkedVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 linked_moby;
+    /* 0x04 */ s32 velocity;
     /* 0x08 */ u8 pad_08[0x8];
 } SwingingLinkedVars;
 

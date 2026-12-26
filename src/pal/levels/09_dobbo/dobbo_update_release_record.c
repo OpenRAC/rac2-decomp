@@ -60,7 +60,7 @@ void dobbo_update_release_record_pal(char *moby) {
         }
     }
     if (self->behavior != 3 && self->behavior != 4) {
-        vars->unk_334 = weapon_select_aim_target(self, vars->unk_230, 0, 0, 16.0f, 0.0f);
+        vars->sees_target = weapon_select_aim_target(self, vars->aim_target, 0, 0, 16.0f, 0.0f);
     }
 }
 

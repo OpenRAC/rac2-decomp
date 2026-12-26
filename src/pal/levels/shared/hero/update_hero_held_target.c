@@ -41,7 +41,7 @@ void UpdateHeroHeldTarget_pal(void)
             *(int *)&hero->lock_target = 0;
         if ((g_pad_pressed_flags & 3) != 3)
             *(int *)&hero->lock_target = 0;
-        if (!(char *)hero->lock_target || (*(unsigned short *)((char *)hero->lock_target + 0x34) & 0x1000))
+        if (!(char *)hero->lock_target || (hero->lock_target->flags & 0x1000))
             return;
         *(int *)&hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)

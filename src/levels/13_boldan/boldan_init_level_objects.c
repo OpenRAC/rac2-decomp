@@ -89,14 +89,14 @@ void toggle_switch_trigger_boxes_update(Moby *moby) {
         func_3248E0(moby, 1, -1);
         break;
     case 1:
-        if (func_32A4D0(g_hero_position, vars->unk_00) != 0) {
-            func_337400(vars->unk_10, vars->unk_18);
+        if (func_32A4D0(g_hero_position, vars->first_cuboid) != 0) {
+            func_337400(vars->first_group, vars->first_state);
             func_3248E0(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_32A4D0(g_hero_position, vars->unk_04) != 0) {
-            func_337400(vars->unk_14, vars->unk_1C);
+        if (func_32A4D0(g_hero_position, vars->second_cuboid) != 0) {
+            func_337400(vars->second_group, vars->second_state);
             func_3248E0(moby, 1, -1);
         }
         break;
@@ -174,10 +174,10 @@ void lift_arm_tilt_down_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, -0.78539824f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -0.78539824f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, -1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, -1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
@@ -234,10 +234,10 @@ void lift_arm_tilt_up_update(Moby *moby) {
     }
 
     if (moby->state == 1) {
-        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, 2.3561947345733643f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, 2.3561947345733643f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 2) {
-        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, 1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+        math_approach_target_with_direction_mode(&moby->rot[2], &vars->turn_velocity, 1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
     if (moby->state == 4) {
         moby->state_time = moby->state_time + 1;
@@ -273,8 +273,8 @@ void lift_arm_tilt_up_update(Moby *moby) {
 void cam_set_value_from_trigger_boxes(Moby *moby) {
     CamValueFromTriggerBoxesVars *vars = moby->pvars;
     u8 *base = g_hero_position;
-    if (func_32A4D0(base, vars->unk_00) != 0) g_hero_l13_height_limit = 30.0f;
-    if (func_32A4D0(base, vars->unk_04) != 0) g_hero_l13_height_limit = 95.0f;
+    if (func_32A4D0(base, vars->low_cuboid) != 0) g_hero_l13_height_limit = 30.0f;
+    if (func_32A4D0(base, vars->high_cuboid) != 0) g_hero_l13_height_limit = 95.0f;
 }
 
 /* func_L13_0041BDA8 is in L13_0041BDA8.c. */
@@ -315,20 +315,20 @@ void linked_l13_door_update(Moby *moby) {
     goto done;
 state_setup:
     vars->sound_index = -1;
-    if (g_door_list_table[vars->unk_00] == 0) {
+    if (g_door_list_table[vars->door_list] == 0) {
         STUB_printf(g_str_linked_door_msg_a);
         DeleteMoby(moby);
         return;
     }
-    if (vars->unk_04 == -1) {
+    if (vars->linked_moby == -1) {
         STUB_printf(g_str_linked_door_msg_b);
         DeleteMoby(moby);
         return;
     }
-    vars->unk_18 = 0;
-    vars->unk_14 = 0;
-    vars->timer_24 = vars->unk_08;
-    vars->timer_28 = vars->unk_0C;
+    vars->second_is_open = 0;
+    vars->first_is_open = 0;
+    vars->timer_24 = vars->first_delay;
+    vars->timer_28 = vars->second_delay;
     moby_set_state(moby, 1, -1);
     goto done;
 state_wait_for_hero:
@@ -347,10 +347,10 @@ state_switch_on:
     soundId = vars->sound_index;
     if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
         vars->sound_index = snd_start_in_slot(0x13, 4, moby);
-    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->unk_14 == 0) {
-        for (listEntry = g_door_list_table[vars->unk_00];
-             (vars->unk_00 & 0xFF) != 0xFF && vars->unk_00 <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->unk_00]);
+    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open == 0) {
+        for (listEntry = g_door_list_table[vars->door_list];
+             (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
+             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
              listEntry++) {
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
@@ -358,23 +358,23 @@ state_switch_on:
             if (target->oclass == 0xEE7)
                 *(s32 *)(target->pvars + 0x628) = 1;
         }
-        vars->unk_14 = 1;
+        vars->first_is_open = 1;
     }
-    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->unk_18 == 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 1;
-        vars->unk_18 = 1;
+    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open == 0) {
+        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 1;
+        vars->second_is_open = 1;
     }
-    if (vars->unk_18 != 0 && vars->unk_14 != 0) {
-        vars->timer_28 = vars->unk_1C;
-        vars->timer_24 = vars->unk_20;
+    if (vars->second_is_open != 0 && vars->first_is_open != 0) {
+        vars->timer_28 = vars->second_time;
+        vars->timer_24 = vars->first_time;
         moby_set_state(moby, 4, -1);
     }
     goto done;
 state_switch_off:
-    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->unk_14 != 0) {
-        for (listEntry = g_door_list_table[vars->unk_00];
-             (vars->unk_00 & 0xFF) != 0xFF && vars->unk_00 <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->unk_00]);
+    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open != 0) {
+        for (listEntry = g_door_list_table[vars->door_list];
+             (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
+             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
              listEntry++) {
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
@@ -382,15 +382,15 @@ state_switch_off:
             if (target->oclass == 0xEE7)
                 *(s32 *)(target->pvars + 0x628) = 0;
         }
-        vars->unk_14 = 0;
+        vars->first_is_open = 0;
     }
-    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->unk_18 != 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 0;
-        vars->unk_18 = 0;
+    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open != 0) {
+        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 0;
+        vars->second_is_open = 0;
     }
-    if (vars->unk_18 == 0 && vars->unk_14 == 0) {
-        vars->timer_24 = vars->unk_08;
-        vars->timer_28 = vars->unk_0C;
+    if (vars->second_is_open == 0 && vars->first_is_open == 0) {
+        vars->timer_24 = vars->first_delay;
+        vars->timer_28 = vars->second_delay;
         moby_set_state(moby, 1, -1);
     }
 done:
@@ -425,7 +425,7 @@ void boldan_set_progress_flags_from_triggers(Moby *moby) {
             g_game_flag_table[0x28] = 1;
         }
     }
-    if (*((u8 *)g_object_table_base[0] + (vars->unk_10 << 8) + 0x20) == 2) {
+    if (*((u8 *)g_object_table_base[0] + (vars->trigger_moby << 8) + 0x20) == 2) {
         if (g_game_flag_table[0x26] == 0) {
             g_game_flag_table[0x26] = 1;
         }
@@ -443,19 +443,19 @@ void rising_l13_platform_update(Moby *moby) {
     RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        vars->unk_08 = moby->position[2];
-        vars->unk_04 = moby->position[2] - 6.0f;
+        vars->base_z = moby->position[2];
+        vars->goal_z = moby->position[2] - 6.0f;
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
+        u8 v = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
         if (v == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = v;
         }
     }
     if (moby->state == 2) {
-        math_step_value_toward_target(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
+        math_step_value_toward_target(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
                       0.0016666667f, 0.0016666667f, 0.200000018f);
     }
 }
@@ -469,19 +469,19 @@ void rising_platform_sound_update(Moby *moby) {
     RisingPlatformSoundVars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        vars->unk_08 = moby->position[2];
-        vars->unk_04 = moby->position[2] - 6.0f;
+        vars->base_z = moby->position[2];
+        vars->goal_z = moby->position[2] - 6.0f;
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
+        u8 v = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
         if (v == 2) {
             moby->state = v;
             func_2AF870(g_str_rising_platform_sound);
         }
     }
     if (moby->state == 2) {
-        func_327D00(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
+        func_327D00(&moby->position[2], (f32 *)(&vars->rise_velocity), vars->goal_z,
                     0.0016666667f, 0.0016666667f, 0.200000018f);
     }
 }

@@ -68,17 +68,17 @@ void spawner_l08_update(Moby *moby)
         if(!FastDecTimer(&vars->timer)) break;
         if(!math_random_int_below(7)) {
             path_arg=0;path_flag=0;target_pos=0;target_id=0;
-            if(vars->unk_124!=-1) {path_arg=&vars->unk_124;path_flag=1;}
-            if(vars->unk_128!=-1) {u8 *target=g_path_list_table[vars->unk_128];target_id=*(int *)((u8 *)target + 0);target_pos=target+0x10;}
-            FindHeroOrMobyTarget(moby,vars->unk_0C0,path_arg,path_flag,target_pos,target_id,vars->radius);
+            if(vars->anchor!=-1) {path_arg=&vars->anchor;path_flag=1;}
+            if(vars->path!=-1) {u8 *target=g_path_list_table[vars->path];target_id=*(int *)((u8 *)target + 0);target_pos=target+0x10;}
+            FindHeroOrMobyTarget(moby,vars->target_position,path_arg,path_flag,target_pos,target_id,vars->radius);
         } else {
             Moby *target=(void *)vars->target;
-            if(target && target->state!=0xfe && target->state!=0xfd) qcopy(vars->unk_0C0,target->position);
-            else {*(int *)&vars->target=0;vars->unk_104=2;}
+            if(target && target->state!=0xfe && target->state!=0xfd) qcopy(vars->target_position,target->position);
+            else {*(int *)&vars->target=0;vars->target_kind=2;}
         }
-        if(vars->unk_104==2) break;
+        if(vars->target_kind==2) break;
         index=list_count_entries(moby,vars);
-        if(vars->unk_130>vars->unk_131 && index!=-1) {
+        if(vars->max_alive>vars->alive_count && index!=-1) {
             moby->state=2;
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
@@ -93,7 +93,7 @@ void spawner_l08_update(Moby *moby)
         }
         if(moby_get_anim_value(moby)!=12.0f) break;
         chosen_target=0;
-        if(vars->unk_132) {
+        if(vars->opens_first) {
             int i;
             float best, distance;
             best=100000.0f;
@@ -105,7 +105,7 @@ void spawner_l08_update(Moby *moby)
                 }
             }
             if(!chosen_target) {
-                FastVecSub(&frame.target,vars->unk_0C0,moby->position);
+                FastVecSub(&frame.target,vars->target_position,moby->position);
                 FastVecScale(&frame.target,&frame.target,0.5f);
                 if(vars->radius>3.0f) clamp_vector_length(&frame.target,&frame.target,3.0f);
                 if(FastVecLength(&frame.target)<3.0f) vec_scale_to_length(&frame.target,&frame.target,3.0f);
@@ -144,19 +144,19 @@ void spawner_l08_update(Moby *moby)
         FastVecAdd(&frame.velocity,&frame.velocity,&frame.step);
         *(float *)((u8 *)(&frame.direction) + 8)=weapon_compute_shot_launch_speed(&frame.velocity,&frame.target,0,speed,-0.002722222358f);
         pool_alloc_owned_object(moby,&frame.velocity,&frame.direction);
-        vars->timer=vars->unk_12C;
-        vars->unk_131++;
+        vars->timer=vars->start_delay;
+        vars->alive_count++;
         break;
     }
     case 3:
-        mine_fall(moby,(u8 *)vars+0x60);
+        mine_fall(moby,&vars->fall);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
             moby->state=1;
             if(moby->next_seq) anim_start_blended(moby,0,0,20);
         }
         break;
     case 4:
-        if(mine_fall(moby,(u8 *)vars+0x60)&0x40) {
+        if(mine_fall(moby,&vars->fall)&0x40) {
             vec_scale_to_length(&frame.target,g_normalize_length_vec,0.1666666716f);
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);
             DeleteMoby(moby);

@@ -73,39 +73,39 @@ void projectile_l09_update_pal(Moby *object)
     gravity_get_up_direction(object->position, scratch, 1);
     qcopy(start, object->position);
     if (object->state == 0) {
-        FastVecAdd(object->position, object->position, data->unk_30);
+        FastVecAdd(object->position, object->position, data->velocity);
         hit.source = object;
         hit.flags = 0x10001;
         hit.damage = data->damage;
         hit.has_push = 1;
-        qcopy(hit.push.f, data->unk_30);
-        vec_scale_to_length(hit.push.f, hit.push.f, data->unk_60);
+        qcopy(hit.push.f, data->velocity);
+        vec_scale_to_length(hit.push.f, hit.push.f, data->push_strength);
         hit.push.f[3] = HIT_PUSH_MARK;
-        hit.kind = data->unk_64;
-        hit.strength = data->unk_68;
+        hit.kind = data->hit_kind;
+        hit.strength = data->hit_strength;
         hit.source_class = (u16)object->oclass;
-        if (CollLine(start, object->position, 0, data->unk_40, &hit)
-            || coll_test_point(0.2f, object->position, 0, data->unk_40)) {
+        if (CollLine(start, object->position, 0, data->owner, &hit)
+            || coll_test_point(0.2f, object->position, 0, data->owner)) {
             int r, g, b;
 
             PlayMobySound(0, 0, object);
-            r = FloatToInt(data->unk_50 * 5.0f);
-            g = FloatToInt(data->unk_50 * 4.0f);
-            b = FloatToInt(data->unk_50 * 10.0f);
-            SpawnExplosionEffects_pal(object, data->unk_30, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, data->unk_50,
+            r = FloatToInt(data->blast_radius * 5.0f);
+            g = FloatToInt(data->blast_radius * 4.0f);
+            b = FloatToInt(data->blast_radius * 10.0f);
+            SpawnExplosionEffects_pal(object, data->velocity, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, data->blast_radius,
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
-            coll_process_hit(object->position, 16, data->unk_40, &hit, 1.0f);
+            coll_process_hit(object->position, 16, data->owner, &hit, 1.0f);
             DeleteMoby(object);
             return;
         }
     }
-    if (fast_dec_word_timer((char *)data + 0x48)) {
+    if (fast_dec_word_timer(&data->timer_48)) {
         int r, g, b;
 
-        r = FloatToInt(data->unk_50 * 5.0f);
-        g = FloatToInt(data->unk_50 * 4.0f);
-        b = FloatToInt(data->unk_50 * 10.0f);
-        SpawnExplosionEffects_pal(object, data->unk_30, 0, 2.0f, data->damage, r, g, b, 0.0f, 0.0f, 9.0f, data->unk_50,
+        r = FloatToInt(data->blast_radius * 5.0f);
+        g = FloatToInt(data->blast_radius * 4.0f);
+        b = FloatToInt(data->blast_radius * 10.0f);
+        SpawnExplosionEffects_pal(object, data->velocity, 0, 2.0f, data->damage, r, g, b, 0.0f, 0.0f, 9.0f, data->blast_radius,
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
         DeleteMoby(object);
         return;

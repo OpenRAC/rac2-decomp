@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* func_L02_00332D28 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 #include "common.h"
 #include "structs/vector.h"
@@ -15,12 +16,12 @@ extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 extern int fast_dec_word_timer(void *);
 
 /* Moves an object by its velocity and pushes it out of any walls it touched, trying up to 8 times. It slows the object, keeps it above the ground and counts how long it has been touching. */
-void coll_move_resolve_collisions(char *object, char *data, void *originalPosition, void *scratch, char *transform) {
+void coll_move_resolve_collisions(Moby *object, char *data, void *originalPosition, void *scratch, char *transform) {
     VecQuad before;
     int hit, i;
     float speed, height;
-    FastVecAdd(object + 0x10, object + 0x10, data + 0xA0);
-    qcopy(&before, object + 0x10);
+    FastVecAdd(object->position, object->position, data + 0xA0);
+    qcopy(&before, object->position);
     *(int *)(data + 0x84) = 0;
     qzero(data + 0x60);
     {
@@ -32,16 +33,16 @@ void coll_move_resolve_collisions(char *object, char *data, void *originalPositi
                 break;
         }
         if (changed) {
-            FastVecSub(data + 0xA0, object + 0x10, originalPosition);
+            FastVecSub(data + 0xA0, object->position, originalPosition);
             speed = vec_get_horizontal_offset_length(object, data + 0xA0, transform);
             if (*(float *)(data + 0xB0) < speed)
                 vec_transform_and_scale(object, data + 0xA0, data + 0xA0, *(float *)(data + 0xB0), transform);
             else
                 *(float *)(data + 0xB0) = speed;
-            height = gravity_get_center_distance(object + 0x10);
+            height = gravity_get_center_distance(object->position);
             if (height <= *(float *)(data + 0x90)) {
                 float zero = 0.0f;
-                vec_add_transformed_point(object, object + 0x10, zero, zero, *(float *)(data + 0x90) - height);
+                vec_add_transformed_point(object, object->position, zero, zero, *(float *)(data + 0x90) - height);
                 vec_transform_and_set_height(object, data + 0xA0, data + 0xA0, zero, transform);
             }
             if (*(float *)(data + 0xB0) < *(float *)(data + 0x28) * 0.5f)
@@ -51,6 +52,6 @@ void coll_move_resolve_collisions(char *object, char *data, void *originalPositi
         } else {
             fast_dec_word_timer(data + 0x80);
         }
-        FastVecSub(data + 0x70, object + 0x10, &before);
+        FastVecSub(data + 0x70, object->position, &before);
     }
 }

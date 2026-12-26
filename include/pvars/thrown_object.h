@@ -10,9 +10,9 @@ struct Moby;
  * Its update: thrown_l08_object_update.
  */
 typedef struct ThrownObjectVars {
-    /* 0x00 */ f32 unk_00[4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ f32 gravity;
+    /* 0x14 */ f32 spin;
     /* 0x18 */ struct Moby *owner;
     /* 0x1C */ void *mount;
 } ThrownObjectVars;

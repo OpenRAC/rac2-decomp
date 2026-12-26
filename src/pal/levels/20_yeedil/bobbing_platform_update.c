@@ -39,23 +39,23 @@ void bobbing_l20_platform_update_pal(Moby *object) {
     switch (object->state) {
     case 0:
         if (flag_set_first_pending(object)) {
-            *(VecQuad *)state->unk_60 = *(VecQuad *)object->position;
-            state->unk_78 = ((s32)state->unk_78 * 5 + 2) / 6;
+            *(VecQuad *)state->home = *(VecQuad *)object->position;
+            state->cycle_frames = ((s32)state->cycle_frames * 5 + 2) / 6;
         }
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(object)) state->timer = state->unk_78;
+        if (flag_set_first_pending(object)) state->timer = state->cycle_frames;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
-        *(VecQuad *)object->position = *(VecQuad *)state->unk_60;
-        phase = (float)state->timer / (float)state->unk_78 + state->unk_80;
-        high = state->unk_70;
-        low = state->unk_74;
+        *(VecQuad *)object->position = *(VecQuad *)state->home;
+        phase = (float)state->timer / (float)state->cycle_frames + state->phase_offset;
+        high = state->highest_z;
+        low = state->lowest_z;
         z = object->position[1];
         while (1.0f < phase) phase -= 1.0f;
         object->position[1] = z + (low + (high - low) * phase);
         break;
     }
     FastVecSub(&delta, object->position, &old_position);
-    mat_combine_and_store((unsigned char *)state + 0x20, &delta, &old_rotation, object->rot);
+    mat_combine_and_store(&state->ride, &delta, &old_rotation, object->rot);
 }

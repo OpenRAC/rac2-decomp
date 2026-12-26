@@ -9,7 +9,7 @@
  */
 typedef struct BarlowEffectBurstVars {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 light_list;
     /* 0x08 */ u8 pad_08[0x8];
 } BarlowEffectBurstVars;
 

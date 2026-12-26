@@ -62,7 +62,7 @@ void UpdateSnivelakContactSparks(Moby *object)
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     if (object->state == 1) {
-        target = g_moby_instance_table + state->unk_00*0x100;
+        target = g_moby_instance_table + state->linked_moby*0x100;
         if (target == 0 || *(unsigned char *)(target + 0x20) == 0xfe || *(unsigned char *)(target + 0x20) == 0xfd) {
             if (IsPointInCuboid(&g_hero_position, state->cuboid_index) != 0) {
                 int snapshot = object->pclass->collision;
@@ -73,16 +73,16 @@ void UpdateSnivelakContactSparks(Moby *object)
     }
     if (object->state != 2)
         return;
-    state->unk_10 += state->unk_14;
-    state->unk_18 += state->unk_1C;
-    if (state->unk_10 >= 8.0f)
-        state->unk_10 -= 8.0f;
-    if (state->unk_18 >= 8.0f)
-        state->unk_18 -= 8.0f;
-    state->unk_14 = math_random_float_range(0.003f, 0.005f);
-    state->unk_1C = math_random_float_range(0.001f, 0.0025f);
+    state->offset_u += state->step_u;
+    state->offset_v += state->step_v;
+    if (state->offset_u >= 8.0f)
+        state->offset_u -= 8.0f;
+    if (state->offset_v >= 8.0f)
+        state->offset_v -= 8.0f;
+    state->step_u = math_random_float_range(0.003f, 0.005f);
+    state->step_v = math_random_float_range(0.001f, 0.0025f);
     gfx_add_draw_callback_third(moby_bind_small_data_words, object);
-    if (moby_count_group_not_in_state(state->unk_04, -1) == 0) {
+    if (moby_count_group_not_in_state(state->watched_group, -1) == 0) {
         object->collision = 0;
         object->state = 3;
     }

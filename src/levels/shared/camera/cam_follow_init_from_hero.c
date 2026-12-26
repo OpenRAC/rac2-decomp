@@ -72,7 +72,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecAdd(far_point, offset_buf, transform);
     quad_dest = (VecQuad *)(camera_state + 0xA0);
     *quad_dest = *(VecQuad *)far_point;
-    func_00282CF0_2(movement, (char *)camera + 0x30, near_point);
+    func_00282CF0_2(movement, &camera->bytes00[48], near_point);
     quad_dest = (VecQuad *)(camera_state + 0x170);
     *quad_dest = *(VecQuad *)movement;
     *(VecQuad *)camera_state = *(VecQuad *)((char *)camera + 0x30);

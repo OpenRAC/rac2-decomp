@@ -21,13 +21,13 @@ char *part_spawn_snow_pal(void *source, void *velocity, int is_burst, int use_gr
  *(int *)(particle+4)=0x808080;
  particle[9]=FloatToInt(2.0f)-16; particle[1]=0; particle[3]=0x48;
  if(math_random_int_below(2)) particle[2]=g_snow_particle_color_a[0]; else particle[2]=g_snow_particle_color_b[0];
- *(float *)(particle+12)=math_random_float_range(0.1f,0.24f)*210000.0f;
+ *(float *)(particle+0xC)=math_random_float_range(0.1f,0.24f)*210000.0f;
  particle[8]=math_random_int_below(255);
  qcopy(particle+16,source); qcopy(params,velocity);
- *(short *)(particle+10)=1<<math_random_int_range(6,10);
- if(is_burst) {*(short *)(particle+10)=100; *(int *)(params+20)=1;}
- if(use_group) *(int *)(particle+4)+=*(int *)(params+16)<<24;
- { float spin=math_random_int_range(0,100); int counter=g_snow_spawn_counter; *(float *)(params+12)=spin; g_snow_spawn_counter=counter+1; }
+ *(short *)(particle+0xA)=1<<math_random_int_range(6,10);
+ if(is_burst) {*(short *)(particle+0xA)=100; *(int *)(params+0x14)=1;}
+ if(use_group) *(int *)(particle+4)+=*(int *)(params+0x10)<<24;
+ { float spin=math_random_int_range(0,100); int counter=g_snow_spawn_counter; *(float *)(params+0xC)=spin; g_snow_spawn_counter=counter+1; }
  }
  return particle;
 }

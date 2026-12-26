@@ -25,11 +25,11 @@ void dobbo_fire_shots_at_hero(Moby *obj) {
     float va[4];
 
     {
-        if (vars->unk_42B != 0 && vec_distance_xy(vars->point, ((char *)(void *)vars->aim.moby) + 0x10) < 3.0f) {
-            vars->unk_412 = 600;
-            if (vars->unk_426 == 0 && vars->unk_428 == 0) {
-                moby_transform_joint_point(obj, vars->unk_429 + 4, matrix);
-                if (vars->unk_441 && vec_distance_xy(vars->aim.position, vars->point) < 3.0f) {
+        if (vars->has_noticed != 0 && vec_distance_xy(vars->point, vars->aim.moby->position) < 3.0f) {
+            vars->life = 600;
+            if (vars->attack_delay == 0 && vars->shot_delay == 0) {
+                moby_transform_joint_point(obj, vars->gun_side + 4, matrix);
+                if (vars->is_diving && vec_distance_xy(vars->aim.position, vars->point) < 3.0f) {
                     FastVecSub(va, vars->aim.position, matrix + 12);
                 } else {
                     FastVecSub(va, vars->point, matrix + 12);
@@ -38,17 +38,17 @@ void dobbo_fire_shots_at_hero(Moby *obj) {
                 projectile_l09_spawn(matrix + 12, obj, va, 1, 1, (float)vars->info.damage, g_dobbo_projectile_size, 1.0f, 0.5f);
                 if (vars->timer_42A % g_dobbo_shot_interval == 0)
                     PlayMobySound(g_dobbo_shot_sound, 0, obj);
-                vars->unk_429 ^= 1;
+                vars->gun_side ^= 1;
                 vars->timer_42A += 1;
-                vars->unk_428 = g_dobbo_shot_cooldown;
+                vars->shot_delay = g_dobbo_shot_cooldown;
                 if (g_dobbo_burst_count < vars->timer_42A) {
                     vars->timer_42A = 0;
-                    vars->unk_426 = g_dobbo_shot_delay;
+                    vars->attack_delay = g_dobbo_shot_delay;
                 }
             }
-        } else if (vars->unk_428 == 0) {
+        } else if (vars->shot_delay == 0) {
             if (fast_dec_byte_timer(&vars->timer_42A) == 0)
-                vars->unk_428 = g_dobbo_shot_cooldown;
+                vars->shot_delay = g_dobbo_shot_cooldown;
         }
     }
 }

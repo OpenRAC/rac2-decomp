@@ -119,7 +119,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
             if (target) {
                 FastVecSub(projectile->forward, aim, projectile->position);
                 vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, (((Hero *)&g_hero)->moby)->rot_rows[2]);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             } else {
@@ -129,7 +129,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
                     qcopy(trace_end, g_hero_l00_position);
                 FastVecSub(trace_direction, trace_end, projectile->position);
                 vec_scale_to_length(projectile->forward, trace_direction, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, (((Hero *)&g_hero)->moby)->rot_rows[2]);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             }
@@ -140,7 +140,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
         } else if (target) {
             FastVecSub(projectile->forward, aim, projectile->position);
             vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-            FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
+            FastVecCross(projectile->right, projectile->forward, (((Hero *)&g_hero)->moby)->rot_rows[2]);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         } else {

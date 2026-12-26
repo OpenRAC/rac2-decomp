@@ -44,7 +44,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     basis = ((char *)state->move.velocity);
     moby_move_to_target_temp_limits_pal(obj, g_effect_color_table, 0x10, obj->rot[2], -1.0f, -1.0f);
     hero = g_hero.moby;
-    hero->collision = *(int *)((char *)hero->pclass + 0x10);
+    hero->collision = hero->pclass->collision;
     vec_transform_by_object_or_given(obj, basis, basis, 0);
     *(s32 *)&state->move.velocity[1] = 0;
     matrix_mul_vec3(basis, basis, obj->rot_rows);
@@ -52,8 +52,8 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     if (rate < 0.5f) {
         rate = 0.5f;
     }
-    state->unk_1804 =
-        FastAddRotations(state->unk_1804, g_yeedil_grab_turn_scale * (rate * 0.0003490659f));
+    state->grab_turn =
+        FastAddRotations(state->grab_turn, g_yeedil_grab_turn_scale * (rate * 0.0003490659f));
     FastVecAdd(&pos, obj->rot_rows, obj->position);
     coll_sweep_from_object(obj, &pos, 0x10008, 3.0f, (float)state->info.damage, 2.0f, 0, 1, 0);
     qcopy(&pos, obj->position);
@@ -75,5 +75,5 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
             g_hero.collision_off_frames = 5;
         }
     }
-    return path_push_point_away(state->unk_210, obj->position, obj->position, state->move.radius);
+    return path_push_point_away(state->wall_path, obj->position, obj->position, state->move.radius);
 }

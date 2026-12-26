@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* Builds a direction for the object from a vector: with the resident flag clear the vector's
    own length is used; otherwise it is resolved against the object or transformed by the
    optional matrix. The shared rotation helper returns the angle to the caller. */
@@ -12,7 +13,7 @@ extern void matrix_mul_vec3(float *, float *, const void *);
 extern float fast_arc_tan(float, float);
 
 /* Works out the turning angle that points an object along a vector. It can use the vector as is, resolve it against the object, or transform it with a matrix first. */
-float math_facing_angle_from_vector(char *object, float *vec, const void *matrix) {
+float math_facing_angle_from_vector(Moby *object, float *vec, const void *matrix) {
     float local[4] __attribute__((aligned(16)));
     float objectDir[4] __attribute__((aligned(16)));
     float forward;
@@ -23,7 +24,7 @@ float math_facing_angle_from_vector(char *object, float *vec, const void *matrix
         radial = func_002F20E8(vec);
         forward = vec[2];
     } else if (matrix == 0) {
-        ref_L02_00329410_01(object + 0x10, objectDir, 1);
+        ref_L02_00329410_01(object->position, objectDir, 1);
         func_002F2270(local, vec, 1.0f);
         dot = func_002F2078(local, objectDir);
         radial = func_002F1E78(1.0f - dot);

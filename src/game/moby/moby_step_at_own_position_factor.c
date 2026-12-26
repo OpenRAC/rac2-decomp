@@ -9,9 +9,9 @@
 extern int moby_step_controller(u8 *owner, u8 *input, float factor);
 
 /* Runs the movement step on an object using its own position and the given factor. */
-int moby_step_at_own_position_factor(u8 *owner, float factor)
+int moby_step_at_own_position_factor(Moby *owner, float factor)
 {
-    return moby_step_controller(owner, owner + 0x10, factor);
+    return moby_step_controller(owner, owner->position, factor);
 }
 
 
@@ -29,19 +29,19 @@ extern void vec_scale_to_length(char *, char *, float);
 extern void vec_clear_128(void *);
 
 /* Looks for ground under the object and stores what it found (slope, ground object, surface) in the controller. */
-void coll_find_ground_below_object(char *self, MoveController *ctl, float factor)
+void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor)
 {
     Vec4 v, t;
     char *data;
     int hit;
 
-    qcopy(&v, self + 0x10);
+    qcopy(&v, self->position);
     v.f[2] = v.f[2] + (ctl->max_step_up + 0.1f);
     if (factor != 0.0f) {
-        qcopy(&t, self + 0x10);
+        qcopy(&t, self->position);
         t.f[2] = t.f[2] - factor;
     } else {
-        qcopy(&t, self + 0x10);
+        qcopy(&t, self->position);
         t.f[2] = t.f[2] - (ctl->max_step_down + 0.1f);
     }
     hit = CollLine(&v, &t, 0, self, 0);
@@ -64,9 +64,9 @@ void coll_find_ground_below_object(char *self, MoveController *ctl, float factor
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 
 /* Checks the ground object under the controller against the object and sets a flag if they touch. */
-void coll_check_ground_object_touch(char *first, MoveController *second) {
+void coll_check_ground_object_touch(Moby *first, MoveController *second) {
     void *target = second->ground_moby;
-    if (target != 0 && moby_transform_point_and_rotation_by_parent(first, target, first + 0x10, first + 0xF0, first + 0x10, first + 0xF0) != 0)
+    if (target != 0 && moby_transform_point_and_rotation_by_parent(first, target, first->position, first->rot, first->position, first->rot) != 0)
         second->result |= 0x40;
 }
 

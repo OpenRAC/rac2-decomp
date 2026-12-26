@@ -113,7 +113,7 @@ void gfx_link_display_lists_track_size(void)
     *(unsigned int *)saved = 0x20000000;
     *(int *)(saved + 4) = (int)*(char *volatile *)&g_dma_packet_cursor;
     *(int *)(saved + 8) = 0;
-    *(int *)(saved + 12) = 0;
+    *(int *)(saved + 0xC) = 0;
 }
 
 extern char *GetLocalizedString(int);

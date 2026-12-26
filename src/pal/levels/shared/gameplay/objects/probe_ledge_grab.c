@@ -87,82 +87,82 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
         if(found) break;
     }
     object=0;
-    if(!found) goto fail;
-    if((void *)ledgeHit.moby) {
-        ok=0;
-        a=func_003148A0((void *)ledgeHit.moby);
-        b=func_00316D00((void *)ledgeHit.moby);
-        if(a && (*(unsigned short *)(a+0x1e)&1)) ok=1;
-        else if(b) ok=*(int *)((u8 *)b + 0x3c)&1;
-        if(!ok) return 0;
-        object=(void *)ledgeHit.moby;
-    }
-    if(out) *(void **)(out+0x38)=(void *)ledgeHit.moby;
-    qcopy(v6,ledgeHit.point.f);
-    func_002E34A0(v5,v6,position);
-    if(1.5f<func_002C9280(v5)) return 0;
-    func_002E3738(v7,(char *)&ledgeHero+0x20,0.005f);
-    func_002E3470(v7,v7,v6);
-    func_002E3738(v8,(char *)&ledgeHero,-1.0f);
-    func_002E3470(v8,v8,v7);
-    if(func_002D3C80(v8,v7,2,ledgeHero.moby,0)) {
-        if(!(void *)ledgeHit.moby || (void *)ledgeHit.moby!=object) return 0;
-    }
-    if(out) {
-        func_002E3738(v9,(char *)&ledgeHero+0x20,0.6f);
-        func_002E3470(v9,v9,v6);
-        if(func_002D4CE0(v9,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
-        else *(int *)((u8 *)out + 0x34)&=~1;
-    }
-    height=func_002C9280(v5);
-    if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-    *(VecQuad *)v11=0; *(float *)((u8 *)v11 + 0)=1.0f; *(float *)((u8 *)v11 + 8)=down;
-    func_002E3918(v11,v11,(char *)&ledgeHero);
-    edge=0;
-    func_002E3470(v11,v11,v6);
-    func_002E34A0(v9,position,v11);
-    func_002C92D8(v9,v9,0.0f);
-    func_002E3470(v9,v9,v11);
-    func_002E3738(v10,(char *)&ledgeHero+0x20,-down*0.2f);
-    for(j=0;j<5;j++) {
-        if(func_002D3C80(v9,v11,2,0,0)) {
-            func_002E3738(v12,ledgeHit.normal.f,1.0f);
-            edge=1;
-            func_002C92D8(v12,v12,0.0f);
-            break;
+    if (found) {
+        if((void *)ledgeHit.moby) {
+            ok=0;
+            a=func_003148A0((void *)ledgeHit.moby);
+            b=func_00316D00((void *)ledgeHit.moby);
+            if(a && (*(unsigned short *)(a+0x1e)&1)) ok=1;
+            else if(b) ok=*(int *)((u8 *)b + 0x3c)&1;
+            if(!ok) return 0;
+            object=(void *)ledgeHit.moby;
         }
-        func_002E3470(v9,v9,v10);
-        func_002E3470(v11,v11,v10);
-    }
-    if(!edge) return 0;
-    length=func_002E3560((char *)&ledgeHero,v12);
-    if(!(length<func_002E3A48(1.134464144706726f))) return 0;
-    step=0.03f;
-    max=2.4f;
-    qcopy(v18,v6);
-    func_002E3738(v17,(char *)&ledgeHero+0x2c0,-0.05f);
-    func_002E3738(v16,v12,step);
-    func_002E3470(v15,v16,v17);
-    func_002E34A0(v16,v16,v17);
-    func_002E3470(v13,v18,v16);
-    func_002E3470(v14,v18,v15);
-    for(d=0.0f;d<max;d+=step) {
-        if(!func_002D3C80(v14,v13,4,ledgeHero.moby,0)) {
-            if(out) {
-                qcopy(out+0x10,v18);
-                func_002E3738(v19,v12,0.5f);
-                func_002E3738(out,(char *)&ledgeHero+0x2c0,-drop);
-                func_002E3470(out,v19,out);
-                func_002E3470(out,out+0x10,out);
-                *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)v12 + 0),*(float *)((u8 *)v12 + 4));
-                *(int *)((u8 *)out + 0x28)=1;
+        if(out) *(void **)(out+0x38)=(void *)ledgeHit.moby;
+        qcopy(v6,ledgeHit.point.f);
+        func_002E34A0(v5,v6,position);
+        if(1.5f<func_002C9280(v5)) return 0;
+        func_002E3738(v7,(char *)&ledgeHero+0x20,0.005f);
+        func_002E3470(v7,v7,v6);
+        func_002E3738(v8,(char *)&ledgeHero,-1.0f);
+        func_002E3470(v8,v8,v7);
+        if(func_002D3C80(v8,v7,2,ledgeHero.moby,0)) {
+            if(!(void *)ledgeHit.moby || (void *)ledgeHit.moby!=object) return 0;
+        }
+        if(out) {
+            func_002E3738(v9,(char *)&ledgeHero+0x20,0.6f);
+            func_002E3470(v9,v9,v6);
+            if(func_002D4CE0(v9,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+            else *(int *)((u8 *)out + 0x34)&=~1;
+        }
+        height=func_002C9280(v5);
+        if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
+        *(VecQuad *)v11=0; *(float *)((u8 *)v11 + 0)=1.0f; *(float *)((u8 *)v11 + 8)=down;
+        func_002E3918(v11,v11,(char *)&ledgeHero);
+        edge=0;
+        func_002E3470(v11,v11,v6);
+        func_002E34A0(v9,position,v11);
+        func_002C92D8(v9,v9,0.0f);
+        func_002E3470(v9,v9,v11);
+        func_002E3738(v10,(char *)&ledgeHero+0x20,-down*0.2f);
+        for(j=0;j<5;j++) {
+            if(func_002D3C80(v9,v11,2,0,0)) {
+                func_002E3738(v12,ledgeHit.normal.f,1.0f);
+                edge=1;
+                func_002C92D8(v12,v12,0.0f);
+                break;
             }
-            return 1;
+            func_002E3470(v9,v9,v10);
+            func_002E3470(v11,v11,v10);
         }
-        qcopy(v18,ledgeHit.point.f);
-        func_002E3470(v14,v18,v15);
+        if(!edge) return 0;
+        length=func_002E3560((char *)&ledgeHero,v12);
+        if(!(length<func_002E3A48(1.134464144706726f))) return 0;
+        step=0.03f;
+        max=2.4f;
+        qcopy(v18,v6);
+        func_002E3738(v17,(char *)&ledgeHero+0x2c0,-0.05f);
+        func_002E3738(v16,v12,step);
+        func_002E3470(v15,v16,v17);
+        func_002E34A0(v16,v16,v17);
         func_002E3470(v13,v18,v16);
+        func_002E3470(v14,v18,v15);
+        for(d=0.0f;d<max;d+=step) {
+            if(!func_002D3C80(v14,v13,4,ledgeHero.moby,0)) {
+                if(out) {
+                    qcopy(out+0x10,v18);
+                    func_002E3738(v19,v12,0.5f);
+                    func_002E3738(out,(char *)&ledgeHero+0x2c0,-drop);
+                    func_002E3470(out,v19,out);
+                    func_002E3470(out,out+0x10,out);
+                    *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)v12 + 0),*(float *)((u8 *)v12 + 4));
+                    *(int *)((u8 *)out + 0x28)=1;
+                }
+                return 1;
+            }
+            qcopy(v18,ledgeHit.point.f);
+            func_002E3470(v14,v18,v15);
+            func_002E3470(v13,v18,v16);
+        }
     }
-fail:
     return 0;
 }

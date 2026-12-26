@@ -75,42 +75,42 @@ void hero_update_stat_trackers_us2(void)
         mag=math_fabs(v[0]);
         sign=v[0]<0.0f;
         state=&g_hero;
-        switch(state->unk_780) {
+        switch(state->stick_sway_step) {
         case 0:
             if(mag>0.8f) {
-                state->unk_784=sign;
-                state->unk_780=1;
-                *(int *)((char *)(u8 *)state + 0x788)=0;
-                state->unk_78C=0;
+                state->stick_sway_left=sign;
+                state->stick_sway_step=1;
+                state->stick_sway_hold_frames=0;
+                state->stick_sway_frames=0;
             }
             break;
         case 1:
-            ++*(int *)((char *)(u8 *)state + 0x788);
+            ++state->stick_sway_hold_frames;
             if(mag<0.2f) {
-                if(*(int *)((char *)(u8 *)state + 0x788)>=11) { state->unk_78C=0; state->unk_780=2; } else
-                state->unk_780=0;
-            } else if(state->unk_784!=sign) {
-                if(*(int *)((char *)(u8 *)state + 0x788)>=11) { state->unk_78C=0; state->unk_780=3; } else
-                state->unk_780=0;
+                if(state->stick_sway_hold_frames>=11) { state->stick_sway_frames=0; state->stick_sway_step=2; } else
+                state->stick_sway_step=0;
+            } else if(state->stick_sway_left!=sign) {
+                if(state->stick_sway_hold_frames>=11) { state->stick_sway_frames=0; state->stick_sway_step=3; } else
+                state->stick_sway_step=0;
             }
             break;
         case 2:
-            ++state->unk_78C;
-            if(mag>0.8f && sign!=state->unk_784) {
-                state->unk_78C=0; state->unk_780=3;
+            ++state->stick_sway_frames;
+            if(mag>0.8f && sign!=state->stick_sway_left) {
+                state->stick_sway_frames=0; state->stick_sway_step=3;
                 break;
             }
-            if(g_hero.unk_78C>120) g_hero.unk_780=0;
+            if(g_hero.stick_sway_frames>120) g_hero.stick_sway_step=0;
             break;
         case 3:
-            ++state->unk_78C;
-            if(state->unk_78C>40 && state->unk_78C>*(int *)((char *)(u8 *)state + 0x788)+20) {
+            ++state->stick_sway_frames;
+            if(state->stick_sway_frames>40 && state->stick_sway_frames>state->stick_sway_hold_frames+20) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
                 if(g_frame_counter>g_progress_statistics.f1e4) g_progress_statistics.f1e4=g_frame_counter;
                 { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000u; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
-                state->unk_780=0;
-            } else if(mag<0.2f || sign==g_hero.unk_784) g_hero.unk_780=0;
+                state->stick_sway_step=0;
+            } else if(mag<0.2f || sign==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
             break;
         }
     }
@@ -141,9 +141,9 @@ void hero_update_stat_trackers_us2(void)
         }
         if(g_current_map_index==5) g_subtitle_history.f444=65535;
     }
-    if(!g_hero.locked_on) g_hero.unk_220=0;
-    else if(g_hero.state.current) ++g_hero.unk_220;
-    if(g_hero.unk_220>90) {
+    if(!g_hero.locked_on) g_hero.locked_on_frames=0;
+    else if(g_hero.state.current) ++g_hero.locked_on_frames;
+    if(g_hero.locked_on_frames>90) {
         if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
         if(g_frame_counter>g_progress_statistics.f1c0) g_progress_statistics.f1c0=g_frame_counter;
         { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000u; }

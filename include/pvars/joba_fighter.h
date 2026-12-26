@@ -15,13 +15,13 @@ typedef struct JobaFighterVars {
     /* 0x1F0 */ BreakableParts parts;
     /* 0x204 */ u8 pad_204[0xC];
     /* 0x210 */ AimTarget aim;
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ s32 unk_240;
+    /* 0x230 */ f32 goal[4];
+    /* 0x240 */ s32 target;
     /* 0x244 */ u8 pad_244[0x8];
     /* 0x24C */ s32 unk_24C;
     /* 0x250 */ u8 pad_250[0x4];
     /* 0x254 */ s16 unk_254;
-    /* 0x256 */ s16 unk_256;
+    /* 0x256 */ s16 is_awake;
     /* 0x258 */ u8 pad_258[0x8];
 } JobaFighterVars;
 

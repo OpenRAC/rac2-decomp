@@ -22,8 +22,8 @@ void moby_update_timed(Moby *moby) {
     ref_L22_003A1E50_00(moby, (char *)pvars + 0x50);
     age = (unsigned short *)&moby->state_time;
     if (*age <= 0xFFFE) (*age)++;
-    if (pvars->unk_37C != 0) pvars->unk_37C = pvars->unk_37C - 1;
-    ref_L22_003A1E50_01(&pvars->unk_464);
+    if (pvars->delay != 0) pvars->delay = pvars->delay - 1;
+    ref_L22_003A1E50_01(&pvars->has_landed);
     ref_L22_003A1E50_01(g_flying_enemy_spawn_blocked);
 }
 
@@ -98,8 +98,8 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
     float g1;
 
     if (flags & 1) {
-        if (pvars->unk_34E == 0) {
-            pvars->unk_3EC = obj->next_seq;
+        if (pvars->is_on_path == 0) {
+            pvars->last_seq = obj->next_seq;
             if (anim_id == 11) {
                 max_accel = g_orbit_param_c * 0.00027777778f;
                 max_speed = g_orbit_param_d * 0.016666668f;
@@ -129,7 +129,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
             }
         }
     }
-    if (pvars->unk_34C != 0) {
+    if (pvars->was_hit != 0) {
         return;
     }
     if (obj->next_seq < 11 || obj->next_seq > 12) {

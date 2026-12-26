@@ -86,10 +86,10 @@ void homing_rocket_update(Moby *rocket) {
     normal.q = 0; normal.f[2] = 1.0f;
     acceleration.q = 0;
     state = rocket->pvars;
-    state->radius += (state->unk_44 - state->radius) * 0.1f;
+    state->radius += (state->target_radius - state->radius) * 0.1f;
     target = (void *)state->target;
     if (target && target->oclass == 0xBBC /* moby class 3004 */) {
-        if (target->unk_BC == 6) goto destroy;
+        if (target->command == 6) goto destroy;
         ownerState = target->pvars;
         qcopy(&targetPos,target->position);
         FastVecScale(&steeringTemp,target->rot_rows,1.75f);
@@ -110,14 +110,14 @@ void homing_rocket_update(Moby *rocket) {
             *(VecQuad *)&temp = *(VecQuad *)rocket->position;
             *(VecQuad *)&random = *(VecQuad *)rocket->rot_rows;
             target = bike_find_aim_target(rocket,&temp,&random,&outX,&outY,&outZ,0.3490659f,30.0f);
-            if (target) { state->target=target; state->unk_2C=outZ; }
+            if (target) { state->target=target; state->target_height=outZ; }
         }
         owner = (void *)state->owner;
         if (owner && owner->oclass==0xBBC /* moby class 3004 */) {
             unsigned char *ownerData = owner->pvars;
             FastDecTimer(&state->timer_4C);
             jitter = IntToFloat(state->timer_4C);
-            jitter /= IntToFloat(state->unk_4E);
+            jitter /= IntToFloat(state->jitter_divider);
             FastVecScale(&acceleration,ownerData+0x290,jitter);
         }
         if (target) {
@@ -130,7 +130,7 @@ void homing_rocket_update(Moby *rocket) {
             pitch=state->pitch;
         } else if (target && state->timer_24<300 && (signed char)target->state>=0) {
             qcopy(&targetPos,target->position);
-            targetPos.f[2]+=state->unk_2C;
+            targetPos.f[2]+=state->target_height;
             FastVecSub(&motion,&targetPos,rocket->position);
             yaw=fast_arc_tan(motion.f[0],motion.f[1]);
             pitch=-fast_arc_tan(vec_length_xy(&motion),motion.f[2]);
@@ -140,15 +140,15 @@ void homing_rocket_update(Moby *rocket) {
     }
     if (target) {
         if (target->oclass==0xBBC /* moby class 3004 */) {
-            math_approach_with_velocity(&rocket->rot[2],yaw,(unsigned char *)state+0x34,0.1f,0.28f,0.20943955f,0);
-            math_approach_with_velocity(&rocket->rot[1],pitch,(unsigned char *)state+0x38,0.1f,0.28f,0.20943955f,0);
+            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,0.1f,0.28f,0.20943955f,0);
+            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,0.1f,0.28f,0.20943955f,0);
         } else {
-            math_approach_with_velocity(&rocket->rot[2],yaw,(unsigned char *)state+0x34,2.4f,0.18f,0.17453294992446899414f,0);
-            math_approach_with_velocity(&rocket->rot[1],pitch,(unsigned char *)state+0x38,2.4f,0.18f,0.17453294992446899414f,0);
+            math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,2.4f,0.18f,0.17453294992446899414f,0);
+            math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,2.4f,0.18f,0.17453294992446899414f,0);
         }
     } else {
-        math_approach_with_velocity(&rocket->rot[2],yaw,(unsigned char *)state+0x34,4000.0f,0.18f,0.20943955f,0);
-        math_approach_with_velocity(&rocket->rot[1],pitch,(unsigned char *)state+0x38,10000.0f,0.18f,0.3141593f,0);
+        math_approach_with_velocity(&rocket->rot[2],yaw,&state->yaw_velocity,4000.0f,0.18f,0.20943955f,0);
+        math_approach_with_velocity(&rocket->rot[1],pitch,&state->pitch_velocity,10000.0f,0.18f,0.3141593f,0);
     }
     vec_build_spherical_offset(&direction,state->radius,rocket->rot[2],-rocket->rot[1]);
     random.q = 0;
@@ -175,12 +175,12 @@ void homing_rocket_update(Moby *rocket) {
         FastVecSub(&direction,rocket->position,&targetPos);
         threshold=0.5f;
         if(*(int *)((u8 *)((unsigned char *)target->pvars) + 0x744)) threshold=1;
-        if(FastVecDot(&direction,&direction)<threshold) { racer_update_event_streak(); rocket->unk_BC=2; }
+        if(FastVecDot(&direction,&direction)<threshold) { racer_update_event_streak(); rocket->command=2; }
     } else {
         if(rocket->position[0]<0 || rocket->position[1]<0 || rocket->position[2]<0) goto destroy;
         collision=SweepProjectileCollision(rocket,state,rocket->position,&direction,&velocity,&normal,&hitPos);
     }
-    if(!rocket->unk_BC) goto finish;
+    if(!rocket->command) goto finish;
     snd_play_from_class_bank(11,0,rocket,0xBBC /* moby class 3004 */);
     if(target && target->oclass!=0xBBC /* moby class 3004 */) {
         lifeA=coll_process_hit(rocket->position,16,rocket,2.0f,0);
@@ -252,7 +252,7 @@ void homing_rocket_update(Moby *rocket) {
     part_spawn_shockwave_ring(rocket,rocket->position,&velocity,4,20,127,127,0,48);
     part_spawn_shockwave_ring(rocket,rocket->position,&velocity,2,19,255,255,255,32);
     direction.f[0]=0;
-    rocket->unk_BC=0;
+    rocket->command=0;
     {
         CameraSystem *shake=(CameraSystem *)g_camera_l04_state;
         if(camDist<20) shake->shake[0].amplitude=0.4f-camDist*0.0175f;
@@ -274,5 +274,5 @@ destroy:
     return;
 finish:
     if(target && target->oclass==0xBBC /* moby class 3004 */) return;
-    if(fast_dec_word_timer(&state->timer_24) || !(void *)state->owner || vec_distance_xy(rocket->position,((unsigned char *)(void *)state->owner)+0x10)>260) DeleteMoby(rocket);
+    if(fast_dec_word_timer(&state->timer_24) || !(void *)state->owner || vec_distance_xy(rocket->position,state->owner->position)>260) DeleteMoby(rocket);
 }

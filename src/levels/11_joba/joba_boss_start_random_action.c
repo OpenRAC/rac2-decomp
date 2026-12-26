@@ -36,13 +36,13 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
         return;
     if (world->queued_secondary_track != -1)
         return;
-    if (state->unk_190 != 0)
+    if (state->action_delay != 0)
         return;
     num_candidates = 0;
-    accum = state->unk_194 + accum_delta;
+    accum = state->turn_total + accum_delta;
     counter = state->counter + count_delta;
     state->counter = counter;
-    state->unk_194 = accum;
+    state->turn_total = accum;
     if (g_joba_boss_group_damage_trigger < accum || g_joba_boss_group_losses_trigger < counter) {
         list_ptr = candidates;
         for (j = 0; j < 4; j++) {
@@ -53,12 +53,12 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
                 list_ptr[num_candidates++] = id;
         }
         state->counter = 0;
-        state->unk_194 = 0;
+        state->turn_total = 0;
     }
     if (fast_dec_word_timer(&state->timer_1B0) != 0) {
         state->counter = 0;
         state->timer_1B0 = 300;
-        state->unk_194 = 0;
+        state->turn_total = 0;
     }
     if (g_joba_boss_hero_damage_trigger < level_value) {
         list_ptr = candidates;
@@ -84,6 +84,6 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
     }
     if (num_candidates != 0) {
         arena_queue_voice_line(moby, candidates[math_random_int_below(num_candidates)]);
-        state->unk_190 = g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown);
+        state->action_delay = g_joba_boss_action_cooldown + math_random_int_below(g_joba_boss_action_cooldown);
     }
 }

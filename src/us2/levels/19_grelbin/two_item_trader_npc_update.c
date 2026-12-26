@@ -78,7 +78,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
             break;
         if (g_glow_class_flags & 0x4000000) {
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)((u8 *)moby->pclass + 0x10);
+            moby->collision = moby->pclass->collision;
             if (g_game_flag_table[0x89]) {
                 text_sum_subtitle_lengths();
                 if (g_player_bolts[9] < 1)
@@ -93,7 +93,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)((u8 *)moby->pclass + 0x10);
+            moby->collision = moby->pclass->collision;
             if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]))
                 moby_set_state(moby, 1, -1);
             else

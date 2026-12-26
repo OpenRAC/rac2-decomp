@@ -239,14 +239,14 @@ void path_apply_move_step(ObjectView *obj)
     Vec4f tmp[6];
     Sub *vars = (Sub *)obj->p068;
 
-    F4778f810_FUN_002B00D8((char *)obj + 0x10, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0((char *)obj + 0x10, (char *)obj + 0x10, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, (char *)vars + 0x20, (char *)obj + 0xC0);
-    F4778f810_FUN_00283958((char *)vars + 0x10, (char *)&tmp[3]);
-    F4778f810_FUN_00283738((char *)obj + 0xC0, (char *)&tmp[3], (char *)obj + 0xC0);
-    F4778f810_FUN_00283098((char *)&tmp[1], (char *)vars + 0x20, (char *)obj + 0xC0);
+    F4778f810_FUN_002B00D8(obj->at010, (char *)vars, (char *)vars, vars->f048);
+    F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)vars);
+    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->at0C0);
+    F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
+    F4778f810_FUN_00283738(obj->at0C0, (char *)&tmp[3], obj->at0C0);
+    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->at0C0);
     F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0((char *)obj + 0x10, (char *)obj + 0x10, (char *)&tmp[2]);
+    F4778f810_FUN_00282CF0(obj->at010, obj->at010, (char *)&tmp[2]);
 }
 
 /* Same movement step as the one before it, kept as a separate copy for another group of objects. */
@@ -255,14 +255,14 @@ void path_apply_move_step_copy(ObjectView *obj)
     Vec4f tmp[6];
     Sub *vars = (Sub *)obj->p068;
 
-    F4778f810_FUN_002B00D8((char *)obj + 0x10, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0((char *)obj + 0x10, (char *)obj + 0x10, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, (char *)vars + 0x20, (char *)obj + 0xC0);
-    F4778f810_FUN_00283958((char *)vars + 0x10, (char *)&tmp[3]);
-    F4778f810_FUN_00283738((char *)obj + 0xC0, (char *)&tmp[3], (char *)obj + 0xC0);
-    F4778f810_FUN_00283098((char *)&tmp[1], (char *)vars + 0x20, (char *)obj + 0xC0);
+    F4778f810_FUN_002B00D8(obj->at010, (char *)vars, (char *)vars, vars->f048);
+    F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)vars);
+    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->at0C0);
+    F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
+    F4778f810_FUN_00283738(obj->at0C0, (char *)&tmp[3], obj->at0C0);
+    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->at0C0);
     F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0((char *)obj + 0x10, (char *)obj + 0x10, (char *)&tmp[2]);
+    F4778f810_FUN_00282CF0(obj->at010, obj->at010, (char *)&tmp[2]);
 }
 
 /* Tips the moby over its held touch point, or over the edge between two of them: adds a torque,
@@ -326,8 +326,8 @@ int moby_push_out_of_hit_point(ObjectView *obj)
     int sphere_hit;
     float depth;
 
-    matrix_mul_vec3(center, pvars->center_radius, (float *)((char *)obj + 0xC0));
-    F4778f810_FUN_00282CC0((char *)center, (char *)center, (char *)obj + 0x10);
+    matrix_mul_vec3(center, pvars->center_radius, (float *)(obj->at0C0));
+    F4778f810_FUN_00282CC0((char *)center, (char *)center, obj->at010);
     sphere_hit = coll_test_point(center, 0x62, pvars->center_radius[3], pvars->p054);
     if (sphere_hit != 0) {
         for (i = 0; i < pvars->point_count; i++) {
@@ -340,15 +340,15 @@ int moby_push_out_of_hit_point(ObjectView *obj)
             }
             if (held)
                 continue;
-            matrix_mul_vec3(point, pvars->points[i], (float *)((char *)obj + 0xC0));
-            F4778f810_FUN_00282CC0((char *)point, (char *)point, (char *)obj + 0x10);
+            matrix_mul_vec3(point, pvars->points[i], (float *)(obj->at0C0));
+            F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->at010);
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
                 hit_data = g_coll_hit_position;
                 F4778f810_FUN_00282CF0((char *)depth_vector, (char *)point, (char *)hit_data);
                 func_00282F20_16(hit_data + 8, hit_data + 8, 1.0f);
                 depth = func_00282DB0_3(depth_vector, hit_data + 8);
                 func_00282F20_16(push, hit_data + 8, -depth);
-                F4778f810_FUN_00282CC0((char *)obj + 0x10, (char *)obj + 0x10, (char *)push);
+                F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)push);
                 return i;
             }
         }
@@ -364,11 +364,11 @@ int moby_push_away_from_hit(ObjectView *obj)
     Vec4f vectors[2];
     HitNudge *pvars = (HitNudge *)obj->p068;
 
-    matrix_mul_vec3((char *)vectors, (char *)pvars + 0x20, (char *)obj + 0xC0);
-    FastVecAdd((char *)vectors, (char *)vectors, (char *)obj + 0x10);
+    matrix_mul_vec3((char *)vectors, pvars->at020, obj->at0C0);
+    FastVecAdd((char *)vectors, (char *)vectors, obj->at010);
     if (coll_test_point((float *)vectors, 2, pvars->f02C, pvars->p054) != 0) {
         FastVecSub((char *)&vectors[1], (char *)g_coll_hit_point, (char *)vectors);
-        FastVecAdd((char *)obj + 0x10, (char *)obj + 0x10, (char *)&vectors[1]);
+        FastVecAdd(obj->at010, obj->at010, (char *)&vectors[1]);
         return 1;
     }
     return 0;

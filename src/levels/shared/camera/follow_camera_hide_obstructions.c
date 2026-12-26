@@ -37,7 +37,7 @@ typedef struct { char pad[48]; float offset; short timer; char gap[4]; short fla
 /* Runs the follow camera each frame. It hides objects that block the view, pushes the camera away from walls, and slowly pulls it back out. */
 void FollowCameraHideObstructions(char *obj)
 {
-    FollowCameraState *base=*(char **)((u8 *)obj + 112);
+    FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTarget *pos=&base->target;
     Move243 *move=(Move243 *)&base->orbit;
     State243 *state=(State243 *)&base->collision;
@@ -106,7 +106,7 @@ void FollowCameraHideObstructions(char *obj)
     }
     {
     char *active_camera=g_camera_l00_state.active;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 134))==4 || camera_type==81) && g_camera_l00_state.counter<10) state->timer=1700;
+    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00_state.counter<10) state->timer=1700;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

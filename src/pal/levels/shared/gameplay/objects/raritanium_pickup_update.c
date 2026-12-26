@@ -110,7 +110,7 @@ void raritanium_pickup_update_pal(Moby *object)
         object->anim_speed = value * 2.0f;
         qcopy(object->position, (VecQuad *)g_hero.motion.pos);
         if (fast_dec_word_timer(&data->timer) || object->scale <= 0.0f) {
-            cost = g_raritanium_pickup_drain_scale * ((*(float *)(((u8 *)object->pclass) + 0x24)) * 1.2f);
+            cost = g_raritanium_pickup_drain_scale * ((object->pclass->scale) * 1.2f);
             if (cost < object->scale || g_hero.state.control_mode == HERO_MODE_DYING ||
                 g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
                 g_hero.state.current == HERO_STATE_DYING ||

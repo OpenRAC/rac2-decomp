@@ -81,7 +81,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
     flamethrower_robot_update_common_pal(object);
     if (object->state == 1 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
         return;
-    if (*(s16 *)&state->unk_2E2 == 0 && object->behavior == 3) {
+    if (*(s16 *)&state->was_hit == 0 && object->behavior == 3) {
         moby_set_state(object, 4, 2);
         if (math_random_int_below(2)) {
             if (object->next_seq != 2)
@@ -89,9 +89,9 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         } else if (object->next_seq != 3)
             anim_start_blended_pal(object, 3, 0, 8);
     }
-    if (state->unk_2D4) {
-        target.q = *(VecQuad *)(((u8 *)state->unk_2D4) + 0x10);
-        heading = fast_arc_tan(*(float *)(((u8 *)state->unk_2D4) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_2D4) + 0x14) - object->position[1]);
+    if (state->target) {
+        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
+        heading = fast_arc_tan(*(float *)(((u8 *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)state->target) + 0x14) - object->position[1]);
     } else {
         target.q = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -102,12 +102,12 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         if (flag_set_second_pending(object)) {
             if (object->next_seq != 10)
                 anim_start_blended_pal(object, 10, 0, 8);
-            object->unk_BC = 0;
+            object->command = 0;
             moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.0008377582f, 0.062831864f);
             robot_pick_random_walk_target(object, arena_get_camera_point(object->parent));
             object->state_time = 10000;
         }
-        if (object->unk_BC == 1 && object->state_time >= 251) {
+        if (object->command == 1 && object->state_time >= 251) {
             selection = math_random_int_below(5);
             switch (selection) {
             case 0: if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8); break;
@@ -117,7 +117,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             }
             object->state_time = math_random_int_below(83);
         }
-        if (*(s16 *)&state->unk_2E2) {
+        if (*(s16 *)&state->was_hit) {
             moby_set_state(object, 5, 3);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);
@@ -126,9 +126,9 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
         if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
             flamethrower_robot_save_state_turn(object);
-        goal = ((u8 *)state->unk_2C0);
-        if (!object->unk_BC && vec_distance_xy(object->position, goal) < 0.5f)
-            object->unk_BC = 1;
+        goal = ((u8 *)state->flame_goal);
+        if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
+            object->command = 1;
         else
             moby_l01_turn_toward_target_pal((char *)object, (char *)goal);
         break;
@@ -146,14 +146,14 @@ void flamethrower_l02_robot_update_pal(Moby *object)
     switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
-            object->unk_BC = 0;
+            object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
             state->move.area_path = -1;
         }
-        if (object->unk_BC == 0 && (s32)object->state_time > *(s16 *)&state->alert_delay) {
+        if (object->command == 0 && (s32)object->state_time > *(s16 *)&state->alert_delay) {
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
-            object->unk_BC = 1;
-        } else if (object->unk_BC == 1) {
+            object->command = 1;
+        } else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
                 moby_set_state(object, 4, 2);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
@@ -183,7 +183,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             moby_set_controller_speed_limits(object, 0.0016000001f, 0.040000003f, 0.0008377582f, 0.062831864f);
         } else if (vec_distance_xy(object->position, g_hero.motion.pos) > 2.8f) {
             if (!robot_turn_toward_target_pal(object))
-                moby_turn_toward_target_and_step_pal((char *)object, target.f, state->unk_2D8);
+                moby_turn_toward_target_and_step_pal((char *)object, target.f, state->turn_direction);
         } else {
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
             moby_step_controller_pal(object, object->position, angle);

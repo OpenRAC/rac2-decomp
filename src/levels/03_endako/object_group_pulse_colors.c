@@ -41,8 +41,8 @@ void object_group_pulse_colors(Moby *moby)
         if ((*(s32 *)((u8 *)state + 0x0)) >= g_object_group_count[0] || g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))] == 0 || (*(s32 *)((u8 *)state + 0x0)) == -1) {
             DeleteMoby(moby);
         } else {
-            state->unk_04 = -0.052359886f;
-            state->unk_08 = state->unk_08 * 0.017453294f;
+            state->phase_speed = -0.052359886f;
+            state->phase_step = state->phase_step * 0.017453294f;
             moby->update_dist = 0xFF;
             for (p = g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))];
                  ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_object_group_count[0] && p != 0 &&
@@ -71,7 +71,7 @@ void object_group_pulse_colors(Moby *moby)
             if (member == 0)
                 break;
             member_vars = member->pvars;
-            *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), state->unk_04);
+            *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), state->phase_speed);
             member->glow_color =
                 FastTweenColor(*(s32 *)(member_vars + 4), *(s32 *)(member_vars + 8),
                               FastSin(*(f32 *)(member_vars + 0xC)) * 0.5f + 0.5f);

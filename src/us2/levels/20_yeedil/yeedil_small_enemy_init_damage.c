@@ -91,7 +91,7 @@ void yeedil_small_enemy_init_damage_us2(Moby *moby) {
     } else {
         moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);
     }
-    weapon_select_aim_target(moby, vars->unk_270, 0, 0, 64.0f, 0.0f);
+    weapon_select_aim_target(moby, vars->aim_target, 0, 0, 64.0f, 0.0f);
 
     if (vars->aim.found == 0) {
         Hero *hero = &g_hero;

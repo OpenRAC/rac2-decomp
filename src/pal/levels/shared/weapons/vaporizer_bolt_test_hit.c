@@ -36,7 +36,7 @@ int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
     *(float *)((char *)&request.push.q + 12) = HIT_PUSH_MARK;
     request.kind = 1;
     request.strength = 1;
-    if (state->unk_28 == 1) qcopy(&position,state->unk_40);
+    if (state->mode == 1) qcopy(&position,state->last_position);
     else qcopy(&position,object->position);
     if (CollLine(source,&position,0,g_hero.moby,&request) != 0) {
         char *hitPosition = g_collision_result + 0x20;

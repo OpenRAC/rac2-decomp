@@ -32,7 +32,7 @@ void hit_relay_helper_update(Moby *object) {
     HitInfo hit;
     void *result;
 
-    if (parent == 0 || parent->oclass != vars->unk_54 ||
+    if (parent == 0 || parent->oclass != vars->parent_class ||
         parent->state == MOBY_FREE || parent->state == MOBY_DELETED) {
         DeleteMoby(object);
         return;
@@ -49,7 +49,7 @@ void hit_relay_helper_update(Moby *object) {
             hit.kind = ((u8 *)result)[0x28];
             hit.strength = ((u8 *)result)[0x29];
             hit.source_class = *(u16 *)((u8 *)result + 0x2A);
-            hit.damage = *(f32 *)((u8 *)result + 0x2C) * vars->unk_58;
+            hit.damage = *(f32 *)((u8 *)result + 0x2C) * vars->damage_scale;
             hit.has_push = *(u32 *)((u8 *)result + 0x30);
             QueueMobyImpact(vars->parent, &hit);
         }
@@ -86,14 +86,14 @@ extern int coll_process_hit(float, char *, int, char *, int);
 extern void *g_contact_moby_list[];
 
 /* Finds up to 16 nearby creatures of one kind, marks them and remembers them in a list. */
-void swamp_beast_collect_nearby(void *object, void **list, int *found) {
+void swamp_beast_collect_nearby(Moby *object, void **list, int *found) {
     int i;
     int hit_count;
     Moby *other;
 
     memset(list, 0, 4);
     *found = 0;
-    hit_count = coll_process_hit(3.5f, (char *)object + 0x10, 1, (char *)object, 0);
+    hit_count = coll_process_hit(3.5f, object->position, 1, (char *)object, 0);
     if (hit_count <= 0)
         return;
     for (i = 0; i < hit_count; i++) {
@@ -132,11 +132,11 @@ void swamp_beast_release_group_slot(Moby *object) {
     OozlaSwampBeastVars *vars = object->pvars;
 
     if (object->group != 0xFF) {
-        if (vars->unk_340 != 0) {
-            fast_dec_word_timer(vars->unk_33C);
+        if (vars->has_ground != 0) {
+            fast_dec_word_timer(vars->group_count);
         }
     }
-    vars->unk_340 = 0;
+    vars->has_ground = 0;
 }
 
 /* Takes a place in the creature's group if it has none yet, and counts it. Always returns 1. */
@@ -145,12 +145,12 @@ int swamp_beast_claim_group_slot(Moby *object) {
     int result = 1;
 
     if (object->group != 0xFF) {
-        if (vars->unk_340 == 0) {
-            int *group_count = vars->unk_33C;
+        if (vars->has_ground == 0) {
+            int *group_count = vars->group_count;
             *group_count = *group_count + 1;
         }
     }
-    vars->unk_340 = result;
+    vars->has_ground = result;
     return result;
 }
 
@@ -204,8 +204,8 @@ void swamp_beast_update_timers(Moby *object) {
     OozlaSwampBeastVars *vars = object->pvars;
     u16 flags;
 
-    if (vars->unk_350 != 0) {
-        vars->unk_350 = 0;
+    if (vars->glow_effect != 0) {
+        vars->glow_effect = 0;
         if (vars->timer < 200) {
             vars->timer = math_random_int_range(300, 360);
         }
@@ -216,8 +216,8 @@ void swamp_beast_update_timers(Moby *object) {
     if (flags < 65534)
         object->state_time = flags + 1;
     fast_dec_word_timer(&vars->handle);
-    fast_dec_word_timer((u8 *)vars + 0x334);
-    value_set_and_smooth(object, (u8 *)vars + 0x250, 6, 1, 4.0f);
+    fast_dec_word_timer(&vars->timer_334);
+    value_set_and_smooth(object, &vars->joint6_turn, 6, 1, 4.0f);
 }
 
 /* func_L01_003B53C8 is defined in L01_003835D8-g8.c. */
@@ -231,7 +231,7 @@ extern float vec_distance_xy(void *, void *);
    func_002A89A8's value for it at +0x8. A position is the 16-byte record at +0x30 of the
    index's 0x80-byte entry in the D_L01_001B264C table. */
 void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
-    s32 *index_list = (s32 *)((u8 *)((OozlaSwampBeastVars *)object->pvars) + 0x310);
+    s32 *index_list = (s32 *)(((OozlaSwampBeastVars *)object->pvars)->ids);
     u8 pos[16] __attribute__((aligned(16)));
     s32 count = 4;
     f32 rating;

@@ -68,7 +68,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     moby_reset_vars_defaults(moby);
     if (g_object_state_flags_a & 0x800000) moby_set_state(moby, 3, -1);
     else moby_set_state(moby, 1, -1);
-    goto stateDone;
+    break;
     case 1:
     if (hero_is_reachable_for_count(moby, 10, 4.0f)) {
         level_apply_index_for_key((int)moby);
@@ -77,7 +77,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
             moby_set_state(moby, 2, -1);
         }
     }
-    goto stateDone;
+    break;
     case 2:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
@@ -91,7 +91,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
         level_set_flag();
         moby_set_state(moby, 3, -1);
     }
-    goto stateDone;
+    break;
     case 3:
     if (g_bike_variant_flag && hero_is_reachable_for_count(moby, 10, 2.5f)) {
         level_apply_index_for_key((int)moby);
@@ -103,7 +103,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
             moby_set_state(moby, 4, -1);
         }
     }
-    goto stateDone;
+    break;
     case 4:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
@@ -129,7 +129,6 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
         return;
     }
     }
-stateDone:
     if (moby->state != 0) {
         if (moby->next_seq == 0 && fast_dec_word_timer((int *)&vars->timer_11C)) {
             vars->timer_11C = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
@@ -149,20 +148,20 @@ stateDone:
                 fast_dec_word_timer((int *)&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114 = 0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer((int *)&vars->timer_118)) {
             vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
-            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, pitch);
-            FastVecAdd(vars->unk_100, vars->unk_100, moby->position);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch);
+            FastVecAdd(vars->look_target, vars->look_target, moby->position);
         }
         if (vars->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
         } else {
-            qcopy(&target, vars->unk_100);
+            qcopy(&target, vars->look_target);
         }
     }
     if (look) {
@@ -180,11 +179,11 @@ stateDone:
             pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f)
             pitch = -0.523598849773407f;
-        vars->unk_068 = yaw * 0.6f;
-        vars->unk_0E8 = yaw * 0.4f;
+        vars->head_yaw = yaw * 0.6f;
+        vars->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
         vars->unk_070 = 2.75f;
     moby_update_eased_node(moby, vars, 0, rate, blend);
-    moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, rate, blend);
+    moby_update_eased_node(moby, &vars->head_turn, 1, rate, blend);
 }

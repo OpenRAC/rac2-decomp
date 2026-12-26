@@ -12,7 +12,7 @@ extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 
 /* Looks through the moby list for the nearest visible enemy or bomb in front of the shooter and returns it with the angles to aim at it. */
-unsigned char *bike_find_aim_target(unsigned char *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)
+unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)
 {
     float start[4], dir[4], delta[4], unit[4], target[4];
     float *startp=start, *dirp=dir;
@@ -36,7 +36,7 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, VecQuad *origin, Vec
         distance=FastVecLength(delta);
         FastVecScale(unit,delta,1.0f/distance);
         if((candidate->oclass!=MOBY_CLASS_ENEMY_HOVERBIKE || (best_target && best_target->oclass==candidate->oclass)) && distance>range)continue;
-        dot=FastVecDot(unit,shooter+0xc0);
+        dot=FastVecDot(unit,shooter->rot_rows);
         if(dot>0.707f || (dot>0.0f && distance<3.0f)) {
             if(CollLine(startp,target,2,shooter,0))continue;
             if(CollLine(target,startp,2,shooter,0))continue;

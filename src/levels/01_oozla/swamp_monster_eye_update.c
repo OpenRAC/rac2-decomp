@@ -44,7 +44,7 @@ void swamp_monster_eye_update(Moby *moby)
                 if (moby->next_seq != 2) anim_start_blended(moby,2,0,10);
             } else if (moby->next_seq != 1) anim_start_blended(moby,1,0,10);
         }
-        if (state->unk_BC) {
+        if (state->has_goal) {
             script_queue_keyed_request(state->request_key_D0,state->request_D8);
             if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
             moby_set_state(moby,0,5);
@@ -68,7 +68,7 @@ void swamp_monster_eye_update(Moby *moby)
         }
         break;
     case 4:
-        if (state->unk_BC>0) {
+        if (state->has_goal>0) {
             moby->anim_speed=1.0f;
             if (moby->next_seq) anim_start_blended(moby,0,0,10);
             moby_set_state(moby,0,3);
@@ -81,13 +81,13 @@ void swamp_monster_eye_update(Moby *moby)
             } else if (moby->next_seq != 1) anim_start_blended(moby,1,0,10);
         }
         {
-            if (!state->unk_BC) qcopy(state->unk_70,state->unk_60);
-            FastVecSub(offset,state->unk_70,moby->position);
+            if (!state->has_goal) qcopy(state->goal,state->start_position);
+            FastVecSub(offset,state->goal,moby->position);
             clamp_vector_length(offset,offset,0.050000004f);
             FastVecAdd(moby->position,moby->position,offset);
-            value=fast_arc_tan(state->unk_80[0]-moby->position[0],state->unk_80[1]-moby->position[1]);
-            MobySpringTurn(moby,(u8 *)state+0xB8,value,0.001163553f,0.1f,0.10471977f);
-            if (!state->unk_BC) {
+            value=fast_arc_tan(state->target_position[0]-moby->position[0],state->target_position[1]-moby->position[1]);
+            MobySpringTurn(moby,&state->turn_velocity,value,0.001163553f,0.1f,0.10471977f);
+            if (!state->has_goal) {
                 script_queue_keyed_request(state->request_key_D4,state->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;
                 if (moby->next_seq != 3) anim_start_blended(moby,3,0,20);
@@ -96,18 +96,18 @@ void swamp_monster_eye_update(Moby *moby)
         }
         break;
     case 6:
-        FastVecAdd(offset,moby->position,(u8 *)state+0x90);
-        if (point_in_path_xy(offset,g_path_l01_table[state->unk_A8]+0x10,*(int *)g_path_l01_table[state->unk_A8]))
+        FastVecAdd(offset,moby->position,state->push);
+        if (point_in_path_xy(offset,g_path_l01_table[state->area_path]+0x10,*(int *)g_path_l01_table[state->area_path]))
             qcopy(moby->position,offset);
         else {
-            math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[state->unk_A8]+0x10,*(int *)g_path_l01_table[state->unk_A8]);
-            FastVecSub(step,state->unk_60,moby->position);
+            math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[state->area_path]+0x10,*(int *)g_path_l01_table[state->area_path]);
+            FastVecSub(step,state->start_position,moby->position);
             vec_scale_to_length(step,step,0.033333335f);
             FastVecAdd(moby->position,moby->position,step);
         }
-        value=FastVecLength((u8 *)state+0x90)-0.0030555557f;
+        value=FastVecLength(state->push)-0.0030555557f;
         if (value<0.0f) value=0.0f;
-        vec_scale_to_length((u8 *)state+0x90,(u8 *)state+0x90,value);
+        vec_scale_to_length(state->push,state->push,value);
         if (state->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash(moby,3,10,1);
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             if (state->info.health<=0.0f) {
@@ -124,8 +124,8 @@ void swamp_monster_eye_update(Moby *moby)
         script_queue_keyed_request(state->request_key_D4,state->request_DC);
         if (state->group!=-1) moby_set_byte_on_group(state->group,1);
         SetDeathBits(moby,0x200,3);
-        if (state->unk_CC!=-1) DeleteMoby(D_L01_001B255C_base[0]+(state->unk_CC<<8));
-        state->unk_CC=-1;
+        if (state->linked_index!=-1) DeleteMoby(D_L01_001B255C_base[0]+(state->linked_index<<8));
+        state->linked_index=-1;
         DeleteMoby(moby);
         return;
     }

@@ -8,9 +8,9 @@
  * Its update: UpdateJobaPulseController.
  */
 typedef struct JobaPulseVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 fade_step;
+    /* 0x08 */ s32 fade;
     /* 0x0C */ u8 pad_0C[0x4];
 } JobaPulseVars;
 

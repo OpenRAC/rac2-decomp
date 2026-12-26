@@ -8,7 +8,7 @@
  * Its update: spinning_trigger_burst_update.
  */
 typedef struct SpinningTriggerVars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 spin_speed;
     /* 0x04 */ s32 state_id;
     /* 0x08 */ u8 pad_08[0x8];
 } SpinningTriggerVars;

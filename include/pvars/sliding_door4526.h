@@ -9,15 +9,15 @@
  */
 typedef struct SlidingDoor4526Vars {
     /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 unk_74;
+    /* 0x30 */ f32 direction[4];
+    /* 0x40 */ f32 home[4];
+    /* 0x50 */ f32 step[4];
+    /* 0x60 */ f32 distance;
+    /* 0x64 */ f32 speed;
+    /* 0x68 */ s32 frames_open;
+    /* 0x6C */ s32 total_frames;
+    /* 0x70 */ s32 linked_moby;
+    /* 0x74 */ s32 is_open;
     /* 0x78 */ u8 pad_78[0x8];
 } SlidingDoor4526Vars;
 

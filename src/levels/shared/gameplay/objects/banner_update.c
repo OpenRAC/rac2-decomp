@@ -48,7 +48,7 @@ void banner_update(Moby *obj) {
 
     if (obj->state == 0) {
         state->phase = math_random_angle();
-        *(VecQuad *)state->unk_140 = *(VecQuad *)obj->position;
+        *(VecQuad *)state->position = *(VecQuad *)obj->position;
         ribbon_init_emitters(obj);
         moby_set_state(obj, 1, -1);
     }
@@ -62,7 +62,7 @@ void banner_update(Moby *obj) {
         rise = FastCos(phase);
         x = g_banner_x;
         y = g_banner_y;
-        state->unk_158 = rise * 0.5f + 0.5f;
+        state->progress = rise * 0.5f + 0.5f;
         a = PulseColor(x, y, phase);
         b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
         FastVecSub(buf, g_camera_l18_position, obj->position);
@@ -76,5 +76,5 @@ void banner_update(Moby *obj) {
         gfx_add_draw_callback_first(probe_place_at_height, obj);
         gfx_add_draw_callback_first(part_emit_fade_burst, obj);
     }
-    math_update_wrapped_angle_offset(obj, &state->phase, (f32 *)((u8 *)state + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.00029088824f, state->unk_140[2]);
+    math_update_wrapped_angle_offset(obj, &state->phase, (f32 *)(&state->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.00029088824f, state->position[2]);
 }

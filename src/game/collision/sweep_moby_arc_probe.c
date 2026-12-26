@@ -54,7 +54,7 @@ void SweepMobyArcProbe(Moby *object)
     float step, span, quarter, x, y, z, nx, ny, nz;
     float down, unit, one, total;
     Moby *other;
-    char *info;
+    MobyClass *info;
 
     speed = math_fabs(state->radius_58);
     threshold = 0.0001f;
@@ -119,7 +119,7 @@ void SweepMobyArcProbe(Moby *object)
                 other = (char *)g_collision_hit.moby;
                 if (other) {
                     info = other->pclass;
-                    if (*(short *)(info + 0x46) == 5) {
+                    if (info->type == 5) {
                         self->state = 9;
                         state->timer = 10;
                     }

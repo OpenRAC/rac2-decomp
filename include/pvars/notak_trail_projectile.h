@@ -9,11 +9,11 @@
  */
 typedef struct NotakTrailProjectileVars {
     /* 0x00 */ u8 pad_00[0x38];
-    /* 0x38 */ u32 unk_38;
-    /* 0x3C */ void *unk_3C;
+    /* 0x38 */ u32 life;
+    /* 0x3C */ void *owner;
     /* 0x40 */ f32 distance;
     /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ s32 unk_48;
+    /* 0x48 */ s32 trail_slot;
     /* 0x4C */ s32 sound_slot;
 } NotakTrailProjectileVars;
 

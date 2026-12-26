@@ -89,7 +89,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
 
         qcopy(&previous, position);
         FastVecAdd(position, position, state);
-        part_steer_effect_direction(state->unk_28, state, 0);
+        part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(position, (float *)state, 0.0040555559f);
         /* Set here rather than at its use: sched1 issues this constant right after the call, which
            leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
@@ -191,11 +191,11 @@ void UpdateBouncingBlastProjectile(Moby *object)
         workspace.impact.strength = 1;
         workspace.impact.source_class = object->oclass;
         range = state->range != 0 ? 8.0f : 2.0f;
-        if (FastDecTimer(&state->unk_20) != 0 ||
+        if (FastDecTimer(&state->trail_delay) != 0 ||
             (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {
             triggered = 1;
         } else {
-            if (state->unk_22 == 0) {
+            if (state->life == 0) {
                 int count, i;
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
@@ -216,9 +216,9 @@ void UpdateBouncingBlastProjectile(Moby *object)
                     }
                 }
             } else {
-                (state->unk_22)--;
-                if (state->unk_22 < 0)
-                    state->unk_22 = 0;
+                (state->life)--;
+                if (state->life < 0)
+                    state->life = 0;
             }
         }
         if (triggered) {
@@ -229,7 +229,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 blast_range = 2.4f;
             SpawnExplosion(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
                           blast_range, 20.0f);
-            table_clear_entry_flag(state->unk_28);
+            table_clear_entry_flag(state->effect_slot);
             DeleteMoby(object);
             return;
         }

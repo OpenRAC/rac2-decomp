@@ -91,7 +91,7 @@ extern float g_swamp_monster_limit_step_a __attribute__((sda));
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation (PAL: 50 Hz timings). */
 void swamp_monster_init_pal(Moby *moby)
 {
-    State *state = *(State **)((char *)moby + 0x68);
+    State *state = moby->pvars;
 
     state->fd7 = 1;
     state->f70 = 255;
@@ -138,7 +138,7 @@ void swamp_monster_init_pal(Moby *moby)
                  g_swamp_monster_limit_angular_a * 6.981318e-06f,
                  g_swamp_monster_limit_turn_a * 0.0003490659f);
     state->f28 = 3;
-    moby->unk_BC = 0;
+    moby->command = 0;
     if (state->f2c8 != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[state->f2c8]);
     }
@@ -148,7 +148,7 @@ void swamp_monster_init_pal(Moby *moby)
     if (state->f2c0 != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[state->f2c0]);
     }
-    moby_spawn_linked_helper(moby, (char *)moby + 0x10, 11, 1.2f, 2.0f);
+    moby_spawn_linked_helper(moby, moby->position, 11, 1.2f, 2.0f);
     state->f2e1 = 1;
     state->f2e0 = 0;
     state->f2e2 = 0;

@@ -36,7 +36,7 @@ Moby *pickup_spawn_homing_variant(Moby *caller)
             }
         }
         glow_l05_ring_init_state_2(moby);
-        moby->scale = *(float *)(((char *)moby->pclass) + 0x24);
+        moby->scale = moby->pclass->scale;
         return moby;
     }
     return 0;

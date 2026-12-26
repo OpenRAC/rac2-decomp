@@ -37,11 +37,11 @@ int ride_platform_move_along_path(Moby *object,int pathIndex,int *sound)
     char **path=&g_path_l17_table[pathIndex];
     int complete=0;
     float speedSquared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_094*16);
+    qcopy(&target,*path+16+state->path_point*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.016666668f)*2.0f) {
-        (state->unk_094)++;
-        complete=state->unk_094==*(int *)*path;
+        (state->path_point)++;
+        complete=state->path_point==*(int *)*path;
     }
     distance=fast_vec_dist(object->position,*path+*(int *)*path*16);
     deceleration=g_platform_deceleration*0.0002777777845f;
@@ -54,9 +54,9 @@ int ride_platform_move_along_path(Moby *object,int pathIndex,int *sound)
     pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
-    math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*0.00000484813743f,g_platform_stop_angle_rate*0.00000484813743f,0.209439546f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*0.00000484813743f,g_platform_yaw_rate*0.00000484813743f,0.209439546f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*0.00000484813743f,g_platform_turn_rate*0.00000484813743f,0.209439546f);
+    math_approach_target_with_direction_mode(&object->rot[1],pitch,&state->pitch_velocity,0,g_platform_stop_angle_rate*0.00000484813743f,g_platform_stop_angle_rate*0.00000484813743f,0.209439546f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*0.00000484813743f,g_platform_yaw_rate*0.00000484813743f,0.209439546f,0);
+    math_approach_target_with_direction_mode(object->rot,state->yaw_speed* state->speed_squared*g_platform_turn_scale,&state->roll_velocity,0,g_platform_turn_rate*0.00000484813743f,g_platform_turn_rate*0.00000484813743f,0.209439546f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);

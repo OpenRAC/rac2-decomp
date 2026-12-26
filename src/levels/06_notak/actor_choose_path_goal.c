@@ -19,38 +19,38 @@ int actor_choose_path_goal(Moby *moby)
     int *pathData;
 
     if (moby->state == 0 || func_35A620(7) == 0) {
-        if (vars->unk_260 != -1) {
+        if (vars->patrol_path != -1) {
             char *goalPoint;
 
             if (moby->state < 3)
-                pathData = g_path_list[vars->unk_260];
+                pathData = g_path_list[vars->patrol_path];
             else
-                pathData = g_path_list[vars->unk_264];
+                pathData = g_path_list[vars->chase_path];
             goalPoint = ((char *)vars->point);
-            if (func_361930(moby, goalPoint, 0, 0, (char *)pathData + 0x10, *pathData, vars->unk_290) != 2) {
+            if (func_361930(moby, goalPoint, 0, 0, (char *)pathData + 0x10, *pathData, vars->speed) != 2) {
                 if (func_32D7C0(moby->position, goalPoint) < 8.0f)
-                    vars->unk_258 = 2;
+                    vars->start_behavior = 2;
                 else
-                    vars->unk_258 = 1;
+                    vars->start_behavior = 1;
             } else {
                 *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
-                vars->unk_258 = 0;
+                vars->start_behavior = 0;
             }
         } else {
             char *goalPoint = (char *)vars->point;
 
-            if (func_361728(moby, goalPoint, vars->unk_290) == 2) {
+            if (func_361728(moby, goalPoint, vars->speed) == 2) {
                 *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
-                vars->unk_258 = 0;
+                vars->start_behavior = 0;
             } else if (func_32D7C0(moby->position, goalPoint) < 8.0f) {
-                vars->unk_258 = 2;
+                vars->start_behavior = 2;
             } else {
-                vars->unk_258 = 1;
+                vars->start_behavior = 1;
             }
         }
-    } else if (vars->unk_200 == g_hero.moby) {
+    } else if (vars->attacker == g_hero.moby) {
         *(VecQuad *)vars->point = *(VecQuad *)&g_hero.motion;
     }
-    func_36A798(moby, -1, 0, 0, vars->unk_338 * 20.0f, 10.0f);
-    return vars->unk_258;
+    func_36A798(moby, -1, 0, 0, vars->blast_scale * 20.0f, 10.0f);
+    return vars->start_behavior;
 }

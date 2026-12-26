@@ -36,7 +36,7 @@ void sinking_l16_platform_update(Moby *moby) {
     f32 new_height;
 
     if ((moby->state) == 0) {
-        if ((moby->unk_BC) != 0) {
+        if ((moby->command) != 0) {
             (moby->state) = 1;
             ref_L16_00424B48_00(0, 0, moby, 0xE71);
         }

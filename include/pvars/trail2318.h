@@ -10,9 +10,8 @@
 typedef struct Trail2318Vars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x3C];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ f32 unk_90[4];
+    /* 0x50 */ MobyRide ride;
+    /* 0x90 */ f32 last_position[4];
 } Trail2318Vars;
 
 typedef char Trail2318VarsSizeCheck[(sizeof(Trail2318Vars) == 0xA0) ? 1 : -1];

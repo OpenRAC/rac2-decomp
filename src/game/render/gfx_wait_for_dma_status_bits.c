@@ -43,7 +43,7 @@ void VU1_addDataRef(u32 data_address, u32 tag_bits)
     *(u32 *)(g_data_ref_dma_cursor + 0) = tag_bits | 0x30000000u;
     *(u32 *)(g_data_ref_dma_cursor + 4) = data_address;
     *(u32 *)(g_data_ref_dma_cursor + 8) = 0;
-    *(u32 *)(g_data_ref_dma_cursor + 12) = 0;
+    *(u32 *)(g_data_ref_dma_cursor + 0xC) = 0;
     g_data_ref_dma_cursor += 16;
 }
 
@@ -55,7 +55,7 @@ void vu1_add_vif_code(u32 final_word)
     *(u32 *)(g_vif_code_dma_cursor + 0) = 0x10000000u;
     *(u32 *)(g_vif_code_dma_cursor + 4) = 0;
     *(u32 *)(g_vif_code_dma_cursor + 8) = 0;
-    *(u32 *)(g_vif_code_dma_cursor + 12) = final_word;
+    *(u32 *)(g_vif_code_dma_cursor + 0xC) = final_word;
     g_vif_code_dma_cursor += 16;
 }
 
@@ -65,14 +65,14 @@ void VU1_addGSregister(u32 final_word, u64 value)
     *(u32 *)(g_gs_register_dma_cursor + 0) = 0x10000002u;
     *(u32 *)(g_gs_register_dma_cursor + 4) = 0;
     *(u32 *)(g_gs_register_dma_cursor + 8) = 0;
-    *(u32 *)(g_gs_register_dma_cursor + 12) = 0x50000002u;
-    *(u32 *)(g_gs_register_dma_cursor + 16) = 0x8001u;
-    *(u32 *)(g_gs_register_dma_cursor + 20) = 0x10000000u;
-    *(u32 *)(g_gs_register_dma_cursor + 24) = 0x0eu;
-    *(u32 *)(g_gs_register_dma_cursor + 28) = 0;
-    *(u64 *)(g_gs_register_dma_cursor + 32) = value;
-    *(u32 *)(g_gs_register_dma_cursor + 40) = final_word;
-    *(u32 *)(g_gs_register_dma_cursor + 44) = 0;
+    *(u32 *)(g_gs_register_dma_cursor + 0xC) = 0x50000002u;
+    *(u32 *)(g_gs_register_dma_cursor + 0x10) = 0x8001u;
+    *(u32 *)(g_gs_register_dma_cursor + 0x14) = 0x10000000u;
+    *(u32 *)(g_gs_register_dma_cursor + 0x18) = 0x0eu;
+    *(u32 *)(g_gs_register_dma_cursor + 0x1C) = 0;
+    *(u64 *)(g_gs_register_dma_cursor + 0x20) = value;
+    *(u32 *)(g_gs_register_dma_cursor + 0x28) = final_word;
+    *(u32 *)(g_gs_register_dma_cursor + 0x2C) = 0;
     g_gs_register_dma_cursor += 48;
 }
 
@@ -88,6 +88,6 @@ void gfx_append_fixed_dma_block_tags(void)
     *(u32 *)(g_fixed_block_dma_cursor + 0) = 0x3000000bu;
     *(u32 *)(g_fixed_block_dma_cursor + 4) = (u32)g_fixed_dma_block;
     *(u32 *)(g_fixed_block_dma_cursor + 8) = 0;
-    *(u32 *)(g_fixed_block_dma_cursor + 12) = 0x5000000bu;
+    *(u32 *)(g_fixed_block_dma_cursor + 0xC) = 0x5000000bu;
     g_fixed_block_dma_cursor += 16;
 }

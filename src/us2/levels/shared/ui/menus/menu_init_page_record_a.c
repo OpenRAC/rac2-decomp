@@ -91,10 +91,10 @@ int menu_handle_page_input_b_us2 (char *object, int flags)
   int sound_result;
 
   prompt_bar_update_us2 (object + 8);
-  vec = *(float **) (object + 732);
+  vec = *(float **) (object + 0x2DC);
   mem_store_two_floats_through_cell (object + 8, vec[0], vec[1]);
 
-  if ((flags & 0x40) && *(int *) (object + 728) == 0)
+  if ((flags & 0x40) && *(int *) (object + 0x2D8) == 0)
     {
       sound_result = snd_play_from_global_bank (4, 0, 0);
       (void) sound_result;
@@ -127,19 +127,19 @@ int menu_handle_page_input_c_us2(char *object, int buttons)
     int value;
 
     Fc558ca70_FUN_0033AE28(bar);
-    vec = *(float **)(object + 732);
+    vec = *(float **)(object + 0x2DC);
     Fc558ca70_FUN_0033B018(bar, vec[0], vec[1]);
     if (buttons & 0x1000) {
         Fc558ca70_FUN_002E5E58(3, 0, 0);
-        value = *(int *)(object + 728);
-        *(int *)(object + 728) = (value + 1) % 2;
+        value = *(int *)(object + 0x2D8);
+        *(int *)(object + 0x2D8) = (value + 1) % 2;
     } else if (buttons & 0x4000) {
         Fc558ca70_FUN_002E5E58(3, 0, 0);
-        value = *(int *)(object + 728);
-        *(int *)(object + 728) = (value + 1) % 2;
+        value = *(int *)(object + 0x2D8);
+        *(int *)(object + 0x2D8) = (value + 1) % 2;
     } else if (buttons & 0x40) {
         Fc558ca70_FUN_002E5E58(4, 0, 0);
-        switch (*(int *)(object + 728)) {
+        switch (*(int *)(object + 0x2D8)) {
         case 0:
             Fc558ca70_D_001A7B95 = Fc558ca70_D_001A7B95 == 0;
             break;
@@ -177,10 +177,10 @@ int menu_handle_page_input_d_us2 (char *object, int flags)
   int sound_result;
 
   F5979c03f_FUN_0033AE28 (object + 8);
-  vec = *(float **) (object + 732);
+  vec = *(float **) (object + 0x2DC);
   F5979c03f_FUN_0033B018 (object + 8, vec[0], vec[1]);
 
-  if ((flags & 0x40) && *(int *) (object + 728) == 0)
+  if ((flags & 0x40) && *(int *) (object + 0x2D8) == 0)
     {
       sound_result = F5979c03f_FUN_002E5E58 (4, 0, 0);
       (void) sound_result;
@@ -211,10 +211,10 @@ int menu_handle_page_input_e_us2 (char *object, int flags)
   int sound_result;
 
   F5979c03f_FUN_0033AE28 (object + 8);
-  vec = *(float **) (object + 732);
+  vec = *(float **) (object + 0x2DC);
   F5979c03f_FUN_0033B018 (object + 8, vec[0], vec[1]);
 
-  if ((flags & 0x40) && *(int *) (object + 728) == 0)
+  if ((flags & 0x40) && *(int *) (object + 0x2D8) == 0)
     {
       sound_result = F5979c03f_FUN_002E5E58 (4, 0, 0);
       (void) sound_result;
@@ -245,10 +245,10 @@ int menu_handle_page_input_f_us2 (char *object, int flags)
   int sound_result;
 
   F5979c03f_FUN_0033AE28 (object + 8);
-  vec = *(float **) (object + 732);
+  vec = *(float **) (object + 0x2DC);
   F5979c03f_FUN_0033B018 (object + 8, vec[0], vec[1]);
 
-  if ((flags & 0x40) && *(int *) (object + 728) == 0)
+  if ((flags & 0x40) && *(int *) (object + 0x2D8) == 0)
     {
       sound_result = F5979c03f_FUN_002E5E58 (4, 0, 0);
       (void) sound_result;

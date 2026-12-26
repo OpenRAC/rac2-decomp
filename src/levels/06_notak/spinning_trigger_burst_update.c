@@ -25,7 +25,7 @@ void spinning_trigger_burst_update(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->unk_00 * 0.0002908882452175021f));
+        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->spin_speed * 0.0002908882452175021f));
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hitMoby = *(char **)(hit + 0x20);

@@ -66,7 +66,7 @@ void gorn_cutscene_update_us2(Moby *moby)
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;
         int i, count;
-        u8 *owner_moby = g_moby_base + (vars->unk_20 << 8);
+        u8 *owner_moby = g_moby_base + (vars->linked_moby << 8);
         u8 *owner_data = *(u8 **)(owner_moby + 0x68);
         int voice_id = *(int *)(owner_data + 0x270);
 
@@ -112,7 +112,7 @@ void gorn_cutscene_update_us2(Moby *moby)
             return;
         vars->timer_6C = 60;
         effect_remove_family_mobys();
-        stage_moby = g_moby_base + (vars->unk_20 << 8);
+        stage_moby = g_moby_base + (vars->linked_moby << 8);
         pos = stage_moby + 0x10;
         qcopy(camera_pos, pos);
         vec_scale_to_length(step, stage_moby + 0xC0, 196.0f);

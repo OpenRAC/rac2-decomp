@@ -115,25 +115,25 @@ void UpdateTumbleAndFireStates_pal(Moby *object)
         break;
     case 5:
         if (flag_set_first_pending(object)) {
-            object->unk_BC = 0;
+            object->command = 0;
             if (object->next_seq != 3)
                 anim_start_blended_pal(object, 3, 0, 2);
             state->fire_timer = 0;
         } else {
-            if (object->unk_BC == 0) {
+            if (object->command == 0) {
                 if (object->anim_flags & 2) {
-                    object->unk_BC = 1;
+                    object->command = 1;
                     if (object->next_seq != 4)
                         anim_start_blended_pal(object, 4, 0, 6);
                     object->anim_speed = state->unk_2E4;
                     goto attack;
                 }
             }
-            if (object->unk_BC == 3 && (object->anim_flags & 2))
+            if (object->command == 3 && (object->anim_flags & 2))
                 moby_set_state(object, 4, -1);
         }
 attack:
-        if (object->unk_BC == 1) {
+        if (object->command == 1) {
             anim = moby_get_anim_value(object);
             drone_aim_head_at_hero_pal(object);
             PlayMobySound(2, 0, object);
@@ -147,7 +147,7 @@ attack:
             }
             fast_dec_word_timer(&state->fire_timer);
             if (distance > g_l11_enemy_aim_range) {
-                object->unk_BC = 3;
+                object->command = 3;
                 object->anim_speed = 1;
                 if (object->next_seq != 5)
                     anim_start_blended_pal(object, 5, 0, 2);

@@ -38,7 +38,7 @@ int menu_draw_progress_bar_panel(char *panel) {
  fillWidth=*(int *)(panel+0x74)*221 / *(int *)(panel+8)+27;
  hud_draw_sprite_sized_texture(GetIconFrame(0x7558,1),x,y,fillWidth,64,128);
  hud_draw_sprite(GetIconFrame(0x7558,0),x,y,256,64,128);
- hud_draw_sprite(GetIconFrame(0x7558,2),x,y,32,32,*(short *)((char *)&g_hero + 0x187A)?128:0);
+ hud_draw_sprite(GetIconFrame(0x7558,2),x,y,32,32,g_hero.vehicle_triangle_cooldown?128:0);
  return *(int *)(panel+0x58);
 }
 

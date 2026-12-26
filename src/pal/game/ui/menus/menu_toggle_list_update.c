@@ -30,12 +30,11 @@ int menu_toggle_list_update_pal(ListMenu *object)
         return 0;
     {
         int *state = (int *)&g_pad_state;
-        if (!(state[0x1C4 / 4] & 0x900))
-            goto proceed;
-        if (*(int *)(root + 0x134) == 0)
-            return 1;
+        if (state[0x1C4 / 4] & 0x900) {
+            if (*(int *)(root + 0x134) == 0)
+                return 1;
+        }
     }
-proceed:
     {
         int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];

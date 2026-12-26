@@ -88,7 +88,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     moby_reset_vars_defaults(moby);
     if (g_object_state_flags_a & 0x800000) moby_set_state(moby, 3, -1);
     else moby_set_state(moby, 1, -1);
-    goto stateDone;
+    break;
     case 1:
     if (hero_is_reachable_for_count(moby, 10, 4.0f)) {
         level_apply_index_for_key((int)moby);
@@ -97,7 +97,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
             moby_set_state(moby, 2, -1);
         }
     }
-    goto stateDone;
+    break;
     case 2:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
@@ -111,7 +111,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         level_set_flag();
         moby_set_state(moby, 3, -1);
     }
-    goto stateDone;
+    break;
     case 3:
     if (g_bike_variant_flag && hero_is_reachable_for_count(moby, 10, 2.5f)) {
         level_apply_index_for_key((int)moby);
@@ -123,7 +123,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
             moby_set_state(moby, 4, -1);
         }
     }
-    goto stateDone;
+    break;
     case 4:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
@@ -149,7 +149,6 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         return;
     }
     }
-stateDone:
     if (moby->state != 0) {
         if (moby->next_seq == 0 && fast_dec_word_timer((int *)&vars->timer_11C)) {
             vars->timer_11C = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);

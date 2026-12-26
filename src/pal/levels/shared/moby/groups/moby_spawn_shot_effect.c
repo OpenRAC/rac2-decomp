@@ -31,7 +31,7 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
         int life;
         float start, end;
         state = moby->pvars;
-        state->unk_30 = kind;
+        state->kind = kind;
         speed = initial * (0.020000001f);
         if (kind) speed = g_shot_l05_speed_scale * (0.020000001f);
         moby->state = 0;
@@ -41,15 +41,15 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
         start = g_shot_effect_start;
         state->owner = owner;
         state->life = life;
-        state->unk_3C = start;
-        state->unk_40 = (end-start)/(float)life;
-        state->unk_08 = math_random_angle();
-        state->unk_0C = scale;
-        state->unk_38 = value;
-        if (state->unk_30) {
+        state->speed = start;
+        state->acceleration = (end-start)/(float)life;
+        state->angle = math_random_angle();
+        state->scale = scale;
+        state->owner_kind = value;
+        if (state->kind) {
             state->color_20=0x00FF2020;
             state->color_24=0x7FEF2020;
-            state->unk_34=0;
+            state->frames=0;
         } else {
             state->color_20=color1;
             state->color_24=color2 | 0x7F000000;
@@ -58,13 +58,13 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
             qcopy(moby->rot_rows,owner+0xc0);
             qcopy(moby->rot_rows[1],owner+0xd0);
             qcopy(moby->rot_rows[2],owner+0xe0);
-            vec_scale_to_length(state->unk_10,dir,speed);
+            vec_scale_to_length(state->velocity,dir,speed);
         } else {
             vec_scale_to_length(moby->rot_rows,dir,1.0f);
             FastVecCross(moby->rot_rows[1],moby->rot_rows,up);
             vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
             FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
-            qcopy(state->unk_10,dir);
+            qcopy(state->velocity,dir);
         }
         qcopy(moby->position,pos);
         gfx_add_draw_callback_third(gfx_draw_energy_blast,moby);

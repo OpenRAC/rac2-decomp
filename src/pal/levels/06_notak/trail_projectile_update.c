@@ -64,9 +64,10 @@ void trail_l06_projectile_update_pal(Moby *moby) {
     int one = 1;
     int type = moby->state;
     {
-    if (type == 0) goto c0;
-    if (type == one) goto c1;
-    goto def;
+    if (type != 0) {
+        if (type == one) goto c1;
+        goto def;
+    }
     c0: {
         char collision[112];
         moby->rot[0] = FastAddRotations(moby->rot[0], 0.125663728f);
@@ -74,10 +75,10 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         make_hit_descriptor(collision, moby, 1, vars, vars->distance);
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->unk_38)) {
+            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->life)) {
             hit = (char *)g_collision_l06_result.moby;
             if (hit) {
-                if (hit == vars->unk_3C) goto update_position;
+                if (hit == vars->owner) goto update_position;
                 if (*(short *)(hit + 0xAA) != 0x4E)
                     coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.5f, vars->distance, 1.0f);
                 impact = moby->position;
@@ -99,22 +100,22 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         goto def;
     }
     c1: {
-        index = g_child_slot_light_ids[vars->unk_48];
+        index = g_child_slot_light_ids[vars->trail_slot];
         if (index >= 0) {
             slot = g_trail_slot_table + index * 32;
             *(float *)(slot + 0x1C) -= 0.166666672f;
             if (!(*(float *)(slot + 0x1C) <= 0)) return;
-            gfx_free_point_light(g_child_slot_light_ids[vars->unk_48]);
-            g_child_slot_light_ids[vars->unk_48] = -1;
-            g_child_slot_used[vars->unk_48] = 0;
+            gfx_free_point_light(g_child_slot_light_ids[vars->trail_slot]);
+            g_child_slot_light_ids[vars->trail_slot] = -1;
+            g_child_slot_used[vars->trail_slot] = 0;
             for (row = 0; row < 6; row++) {
                 for (col = 1; col < 4; col++)
-                    qzero_nc(&((VecQuad *)(g_trail_vertex_buffer + vars->unk_48 * 0x180 + (row << 6)))[col]);
+                    qzero_nc(&((VecQuad *)(g_trail_vertex_buffer + vars->trail_slot * 0x180 + (row << 6)))[col]);
             }
             func_00350388(moby);
             return;
         }
-        g_child_slot_used[vars->unk_48] = 0;
+        g_child_slot_used[vars->trail_slot] = 0;
         func_00350388(moby);
         return;
     }
@@ -123,14 +124,14 @@ def:
     qcopy(pos, moby->position);
     {
         k = 0;
-        if (g_trail_active_timers[k]) goto scanned;
-    next:
-        k++;
-        while (k < 6) {
-            if (!g_trail_active_timers[k]) goto next;
-            break;
+        if (!g_trail_active_timers[k]) {
+            next:
+                k++;
+                while (k < 6) {
+                    if (!g_trail_active_timers[k]) goto next;
+                    break;
+                }
         }
-    scanned:;
     }
     for (i = 0; i < count; i++) {
         Vec4 velocity, axis;
@@ -140,14 +141,14 @@ def:
         g_trail_alpha_timers[i] = 64;
         part_spawn_random_direction_effect(velocity.f, 0.2f, 0.2f);
         if (FastVecLength(velocity.f) > 0.2f) vec_scale_to_length((char *)velocity.f, (char *)velocity.f, 0.2f);
-        qcopy(&((Trail *)g_trail_vertex_buffer)[vars->unk_48][i][0], pos);
+        qcopy(&((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][0], pos);
         direction = 1.0f;
         for (j = 1; j < 4; j++) {
-            float *prev = (float *)(&((Trail *)g_trail_vertex_buffer)[vars->unk_48][i][j - 1]);
+            float *prev = (float *)(&((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j - 1]);
             FastVecSub(axis.f, prev, (float *)g_hero_l06_position);
             math_apply_axis_rotation_to_quat(velocity.f, velocity.f, axis.f, math_random_float_range(0.17453295f, 0.7853982448577881f) * direction);
             direction = -direction;
-            FastVecAdd(&((Trail *)g_trail_vertex_buffer)[vars->unk_48][i][j], &((Trail *)g_trail_vertex_buffer)[vars->unk_48][i][j - 1], velocity.f);
+            FastVecAdd(&((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j], &((Trail *)g_trail_vertex_buffer)[vars->trail_slot][i][j - 1], velocity.f);
         }
     }
     if (!math_random_int_below(2)) {
@@ -158,6 +159,6 @@ def:
         part_spawn_ground_effect(moby->position, 2, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, g_effect_vector, 0, 0);
     }
     if (!snd_is_voice_playing_for_owner(moby, vars->sound_slot))
-        vars->sound_slot = snd_play_from_class_bank(7, 4, moby, *(short *)(((char *)vars->unk_3C) + 0xAA));
+        vars->sound_slot = snd_play_from_class_bank(7, 4, moby, *(short *)(((char *)vars->owner) + 0xAA));
     gfx_add_draw_callback_third(projectile_draw_trails, moby);
 }

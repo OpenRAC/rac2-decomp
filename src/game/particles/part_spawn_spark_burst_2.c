@@ -389,7 +389,7 @@ void cam_set_mode_state(int request)
     if (request == CAMERA_RESETS) {
         f32 *position = camera->position;
 
-        euler_to_matrix(work.matrix, ((float *)((char *)&g_hero + 0x80)) + 4);
+        euler_to_matrix(work.matrix, g_hero.motion.rot);
         copy_matrix3x4(camera, work.matrix);
         vec_scale_to_length(work.back, work.matrix, -1.0f);
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);

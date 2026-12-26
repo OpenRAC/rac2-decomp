@@ -20,17 +20,17 @@ void lift_apply_wobble(Moby *object)
     float next;
     float wave;
 
-    *(VecQuad *)object->position = *(VecQuad *)state->unk_090;
-    *(VecQuad *)object->rot = *(VecQuad *)state->unk_0A0;
+    *(VecQuad *)object->position = *(VecQuad *)state->start_position;
+    *(VecQuad *)object->rot = *(VecQuad *)state->start_rotation;
     step = 0.00029088825f;
-    state->unk_0B8 = FastAddRotations(state->unk_0B8, g_lift_wobble_rot_rate * step);
-    wave = FastSin(state->unk_0B8);
+    state->sway_phase_rot = FastAddRotations(state->sway_phase_rot, g_lift_wobble_rot_rate * step);
+    wave = FastSin(state->sway_phase_rot);
     next = g_lift_wobble_x_rate * step;
     object->rot[0] += g_lift_wobble_x_scale * wave;
-    state->unk_0B4 = FastAddRotations(state->unk_0B4, next);
-    wave = FastSin(state->unk_0B4);
+    state->sway_phase_y = FastAddRotations(state->sway_phase_y, next);
+    wave = FastSin(state->sway_phase_y);
     next = g_lift_wobble_y_rate * step;
     object->rot[1] += g_lift_wobble_y_scale * wave;
-    state->unk_0B0 = FastAddRotations(state->unk_0B0, next);
-    object->position[2] += g_lift_wobble_height_scale * FastSin(state->unk_0B0);
+    state->sway_phase_x = FastAddRotations(state->sway_phase_x, next);
+    object->position[2] += g_lift_wobble_height_scale * FastSin(state->sway_phase_x);
 }

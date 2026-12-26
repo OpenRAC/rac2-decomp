@@ -28,33 +28,33 @@ void grulch_turn_and_fall(Moby *obj) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.10471977f);
+        MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,0.10471977f);
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
         frame=g_grulch_frame_scalar;
         state->frames=frames;
         state->frame=frame;
         coll_probe_ahead_of_moby(obj,&state->frames);
-        if(state->unk_444!=-1) path_push_point_away(state->unk_444,obj->position,obj->position,g_grulch_frame_scalar);
+        if(state->push_path!=-1) path_push_point_away(state->push_path,obj->position,obj->position,g_grulch_frame_scalar);
     } else if(obj->state==5) {
         target=(void *)state->target_408;
         angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
-        MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.10471977f);
+        MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,0.10471977f);
     }
-    if(state->unk_420) {
+    if(state->ground_moby) {
         *(VecQuad *)tmp=0;
-        moby_transform_point_and_rotation_by_parent(obj,(void *)state->unk_420,obj->position,obj->rot,obj->position,tmp);
+        moby_transform_point_and_rotation_by_parent(obj,(void *)state->ground_moby,obj->position,obj->rot,obj->position,tmp);
         obj->rot[2]=tmp[2];
     }
-    state->unk_424+=0.0055555557f;
-    obj->position[2]-=state->unk_424-2.0f;
+    state->fall_velocity+=0.0055555557f;
+    obj->position[2]-=state->fall_velocity-2.0f;
     ground=coll_probe_ground_height_below(obj->position,0,0.5f);
     obj->position[2]-=2.0f;
     if(obj->position[2]<ground) {
-        if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) state->unk_420=(int)g_collision_l17_result.object;
-        else if(state->unk_420) state->unk_420=0;
-        obj->position[2]=ground; state->unk_424=0;
-        if(state->unk_420) {
+        if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) state->ground_moby=(int)g_collision_l17_result.object;
+        else if(state->ground_moby) state->ground_moby=0;
+        obj->position[2]=ground; state->fall_velocity=0;
+        if(state->ground_moby) {
             *(VecQuad *)rot=*(VecQuad *)obj->rot; *(VecQuad *)tmp=*(VecQuad *)(g_rotation_template_quad);
             mat_build_axis_angle_rotation(tmp,rot,obj->rot[2]);
         }

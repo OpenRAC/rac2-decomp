@@ -111,9 +111,9 @@ void cam_follow_compute_position(Camera *camera, void *height_part)
                 qcopy(camera->type_data, camera);
                 frames = g_camera_default_frame_count;
                 o = camera->state_buf;
-                { char *m = &o->view;
+                { FollowCameraView *m = &o->view;
                 *(s16 *)m = frames;
-                *(float *)(m + 0x24) = 1.0f / IntToFloat((s16)frames); }
+                m->blend_rate = 1.0f / IntToFloat((s16)frames); }
             }
         }
     } else {

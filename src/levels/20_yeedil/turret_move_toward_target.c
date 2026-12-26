@@ -26,7 +26,7 @@ extern void vec_scale_to_length(void *, void *, float);
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
 float turret_move_toward_target(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
-    char *saved_pos = state->unk_180;
+    char *saved_pos = state->last_position;
     char *position = moby->position;
     float to_target[4] __attribute__((aligned(16)));
     float aim_delta[4] __attribute__((aligned(16)));
@@ -36,7 +36,7 @@ float turret_move_toward_target(Moby *moby) {
     float turn_gain;
     float pitch;
 
-    FastVecSub(to_target, state->unk_190, state->unk_180);
+    FastVecSub(to_target, state->goal, state->last_position);
     speed = FastVecLength(state->move.velocity);
     distance = FastVecLength(to_target);
     math_approach_target_with_braking(&speed, distance, g_turret_move_accel * 0.00027777778f,

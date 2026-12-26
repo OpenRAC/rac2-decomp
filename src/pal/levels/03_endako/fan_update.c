@@ -34,15 +34,15 @@ void fan_l03_update_pal(Moby *moby)
     }
     switch (moby->state) {
     case 0:
-        moby->unk_BC = (u8)math_random_int_range(5, 10);
+        moby->command = (u8)math_random_int_range(5, 10);
         if (math_random_int_below(2) != 0) {
-            moby->unk_BC += 15;
+            moby->command += 15;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2],
-            g_fan_rotation_rate * 0.0003490659f * (f32)(moby->unk_BC - 15));
+            g_fan_rotation_rate * 0.0003490659f * (f32)(moby->command - 15));
         break;
     }
 }

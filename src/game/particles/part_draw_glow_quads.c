@@ -49,8 +49,8 @@ void part_draw_glow_quads(Moby *moby)
     {
         /* KEPT: byte pointers, because retail counts u and v up on their own. */
         const u8 *v_source = (const u8 *)uv_absolute;
-        u8 *v_out = (u8 *)&quad + 0x54; /* quad.uv[0][1] */
-        u8 *u_out = (u8 *)&quad + 0x50; /* quad.uv[0][0] */
+        u8 *v_out = &quad.uv[0][1]; /* quad.uv[0][1] */
+        u8 *u_out = quad.uv; /* quad.uv[0][0] */
         const u8 *u_source = (const u8 *)uv_gp;
         int k;
 
@@ -64,7 +64,7 @@ void part_draw_glow_quads(Moby *moby)
     /* The sphere is kept in 1/1024 of a unit. */
     FastVecScale(position, moby->bsphere, 0.0009765625f);
     for (i = 0; i < count; i++) {
-        int alpha = moby->unk_BC;
+        int alpha = moby->command;
         u32 color;
         float scale;
 

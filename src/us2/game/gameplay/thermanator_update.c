@@ -1,25 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
-extern struct {
-    char pad0[0x1230];
-    int input;
-    char pad1234[0x10];
-    int mode;
-    char pad1248[0x104C];
-    int planet;
-} g_hero;
+
 extern int g_pad_pressed_flags;
+
+/* The colours are one block: element 0 is the one-instruction load the delay slot
+ * can take, while +4/+8/+12 are the backend's two-instruction form. */
 extern int g_game_time[] __attribute__((sda));
 extern int g_thermanator_beam_colors[] __attribute__((sda));
+
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity_us2(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact(float *, float *, float *, float *, void *, void *, int *, float);
 extern void moby_set_entry_list_flag_byte(int, int);
 extern float IntToFloat(int);
-extern void stub_empty_11(void);
+extern void stub_empty_10(void);
 extern void stub_empty_11(void);
 extern char *part_spawn_flying_chunk_b(int, void *, void *);
 extern char *part_spawn_flying_chunk_a(int, void *, void *);
@@ -32,16 +28,20 @@ extern int gfx_blend_colors_by_cycle(int, int, int, int);
 extern void gauge_popup_show(int, int, int, float);
 extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void moby_update_attached_effect_by_state(char *);
+
 typedef struct TargetClass {
     char pad0[0x46];
     s16 type;
 } TargetClass;
+
+
 typedef struct TargetVars {
     char pad0[0x14];
     u8 reverse;
     u8 maximum;
     s16 disabled;
 } TargetVars;
+
 typedef struct BeamVars {
     float unknown0[4];
     float endpoint[4];
@@ -57,29 +57,28 @@ typedef struct BeamVars {
     int reverse;
     int disabled;
 } BeamVars;
-extern void stub_empty_10(void);
 
-/* Updates the Thermanator beam: traces the shot to its impact, fires chunks at a target while the button is held, and shows the gauge (v2.00 copy). */
+/* Aims a beam from the object, finds what it hits, and fires shots while the button is held. It also fades and smooths the meter that shows how far the target is done. */
 void thermanator_update_us2(Moby *moby)
 {
     BeamVars *vars = moby->pvars;
     Moby *hit;
-    float *pos;
-    float dir[4] __attribute__((aligned(16)));
+    float *muzzle_pos;
+    float launch_velocity[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
-    float distance, ratio, length;
-    int color_a, color_b;
+    float range, ratio, length;
+    int gauge_color_a, gauge_color_b;
 
-    pos = vars->position;
-    moby_transform_joint_to_world(moby, 0, pos);
-    distance = game_get_override_value(4.5f);
-    if (g_hero.planet == 29) {
-        distance += 6.5f;
+    muzzle_pos = vars->position;
+    moby_transform_joint_to_world(moby, 0, muzzle_pos);
+    range = game_get_override_value(4.5f);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        range += 6.5f;
     }
     vars->hit = 0;
     vars->valid = 0;
-    CalculateAimedLaunchVelocity_us2(dir, pos, 0, 0.00001f, distance, 0.25f, 0.0030555558f, 0);
-    coll_trace_projectile_to_impact(pos, dir, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0030555558f);
+    CalculateAimedLaunchVelocity_us2(launch_velocity, muzzle_pos, 0, 0.00001f, range, 0.25f, 0.0030555558f, 0);
+    coll_trace_projectile_to_impact(muzzle_pos, launch_velocity, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0030555558f);
     hit = vars->hit;
     if (hit != 0) {
         if (((TargetClass *)hit->pclass)->type == 18) {
@@ -88,7 +87,7 @@ void thermanator_update_us2(Moby *moby)
             if (vars->hit->group != 255) {
                 moby_set_entry_list_flag_byte(vars->hit->group, 25);
             }
-            ratio = IntToFloat(vars->hit->unk_BC);
+            ratio = IntToFloat(vars->hit->command);
             ratio /= IntToFloat(target->maximum);
             vars->fraction = ratio;
             if (target->reverse) {
@@ -113,13 +112,13 @@ void thermanator_update_us2(Moby *moby)
         moby->state = 2;
         break;
     case 2:
-        if ((g_pad_pressed_flags & g_hero.input) && vars->hit && vars->valid && !vars->disabled) {
+        if ((g_pad_pressed_flags & g_hero.items[0].button_mask) && vars->hit && vars->valid && !vars->disabled) {
             stub_empty_10();
             moby->state = 3;
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b((int)moby, vars->position, dir);
+                part_spawn_flying_chunk_b((int)moby, vars->position, launch_velocity);
             } else {
-                part_spawn_flying_chunk_a((int)moby, vars->position, dir);
+                part_spawn_flying_chunk_a((int)moby, vars->position, launch_velocity);
             }
             snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
             if (vars->reverse) {
@@ -130,11 +129,11 @@ void thermanator_update_us2(Moby *moby)
         }
         break;
     case 3:
-        if (!(g_pad_pressed_flags & g_hero.input) || !vars->hit || !vars->valid || vars->disabled) {
+        if (!(g_pad_pressed_flags & g_hero.items[0].button_mask) || !vars->hit || !vars->valid || vars->disabled) {
             stub_empty_11();
             moby->state = 2;
         } else if (fast_dec_word_timer(&vars->countdown)) {
-            qcopy(spread, dir);
+            qcopy(spread, launch_velocity);
             length = FastVecLength(spread);
             spread[0] += math_random_float_range(-0.005f, 0.005f);
             spread[1] += math_random_float_range(-0.005f, 0.005f);
@@ -157,7 +156,7 @@ void thermanator_update_us2(Moby *moby)
         break;
     }
 
-    if (g_hero.mode == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         moby->state = 4;
         vars->fade -= 0.02f;
     } else {
@@ -183,10 +182,10 @@ void thermanator_update_us2(Moby *moby)
         vars->smoothed = vars->fraction;
     }
 
-    color_a = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[0], g_thermanator_beam_colors[1]);
-    color_b = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[2], g_thermanator_beam_colors[3]);
+    gauge_color_a = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[0], g_thermanator_beam_colors[1]);
+    gauge_color_b = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[2], g_thermanator_beam_colors[3]);
     if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
-        gauge_popup_show(0, color_a, color_b, vars->smoothed);
+        gauge_popup_show(0, gauge_color_a, gauge_color_b, vars->smoothed);
     }
     gfx_register_overlay_draw_callback(moby_update_attached_effect_by_state, moby);
 }

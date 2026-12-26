@@ -105,7 +105,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
         func_0037B210();
         g_feltzin_record_c = 0;
         func_00379F28(1);
-        g_feltzin_challenge_state.path = state->unk_20;
+        g_feltzin_challenge_state.path = state->path;
         func_00379F18(0);
         objects = func_00379EB8();
         found = func_00379EC8();
@@ -114,7 +114,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
                 func_0037B280(objects[n], 1);
             }
         }
-        path = g_gate_l05_path_table[state->unk_20];
+        path = g_gate_l05_path_table[state->path];
         while ((!g_feltzin_record_a || !g_feltzin_record_b) && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
                 gate = func_00328508(0x114A /* moby class 4426 */);
@@ -165,7 +165,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
     if (++*(s32 *)g_feltzin_timer < 2) {
         return;
     }
-    player = g_feltzin_target_mobys + (state->unk_24 << 8);
+    player = g_feltzin_target_mobys + (state->owner << 8);
     qcopy(&v.pos, g_camera_l05_position);
     func_00306660(&v.away, &v.pos, &g_feltzin_record_a->position);
     func_003068F8(&v.away, &v.away, 1.0f);
@@ -175,7 +175,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
     dotOther = func_00306720(&g_feltzin_record_a->forward, &v.away);
     if ((dotPlayer != g_feltzin_best_dot_player && dotPlayer > 0)
         || (dotOther != g_feltzin_best_dot_other && dotOther > 0)) {
-        path = g_gate_l05_path_table[state->unk_20];
+        path = g_gate_l05_path_table[state->path];
         if (func_003067D8(&v.pos, &g_feltzin_record_a->position) <= 1.25f
             || func_003067D8(player + 0x10, &g_feltzin_record_a->position) <= 1.25f) {
             func_0037ADD8(0.5f);

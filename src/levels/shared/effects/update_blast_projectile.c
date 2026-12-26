@@ -31,7 +31,7 @@ void UpdateBlastProjectile(Moby *obj) {
     Query hit;
     float impact[4];
     Query hit2;
-    if (++state->unk_24>240) {
+    if (++state->frames>240) {
         coll_sweep_from_object(obj,0.6f,obj->position,0x10001,state->speed,0.0f,0,1,0);
         func_L12_0031E1D0(obj,1,-1);
     }
@@ -43,7 +43,7 @@ void UpdateBlastProjectile(Moby *obj) {
         if (CollLine(obj->position,next,0,obj,&hit)) {
             if (*(void **)g_hit_l12_result) {
                 if (*(void **)g_hit_l12_result!=(void *)state->owner) {
-                    *(VecQuad *)impact=*(VecQuad *)state->unk_00;
+                    *(VecQuad *)impact=*(VecQuad *)state->velocity;
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
@@ -56,7 +56,7 @@ void UpdateBlastProjectile(Moby *obj) {
                     return;
                 }
             } else {
-                *(VecQuad *)impact=*(VecQuad *)state->unk_00;
+                *(VecQuad *)impact=*(VecQuad *)state->velocity;
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;

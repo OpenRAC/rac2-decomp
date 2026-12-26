@@ -27,7 +27,7 @@ void part_spawn_water_splash_pal(Moby *moby, int bubbles, int drops, int splash)
     BurstingPodVars *vars = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - vars->unk_6C < 11)
+    if (g_oozla_intro_stage - vars->last_stage < 11)
         return;
     height = level_get_water_height_pal();
     if (splash) {
@@ -66,5 +66,5 @@ void part_spawn_water_splash_pal(Moby *moby, int bubbles, int drops, int splash)
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    vars->unk_6C = g_oozla_intro_stage;
+    vars->last_stage = g_oozla_intro_stage;
 }

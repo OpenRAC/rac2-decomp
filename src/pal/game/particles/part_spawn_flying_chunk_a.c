@@ -15,9 +15,9 @@ char *part_spawn_flying_chunk_a_pal(int id, void *data, void *source)
 
     if (self != 0) {
         state = self->pvars;
-        state->unk_40 = id;
+        state->owner = id;
         *(VecQuad *)self->position = *(VecQuad *)data;
-        *(VecQuad *)state->unk_00 = *(VecQuad *)source;
+        *(VecQuad *)state->velocity = *(VecQuad *)source;
         state->unk_10 = 0;
         state->unk_14 = math_random_signed_float_range(180.0f, 360.0f) * 0.0003490659f;
         state->unk_18 = math_random_signed_float_range(180.0f, 360.0f) * 0.0003490659f;
@@ -26,7 +26,7 @@ char *part_spawn_flying_chunk_a_pal(int id, void *data, void *source)
         self->update_dist = flags;
         self->scale *= 0.5f;
         self->state = 0;
-        state->unk_5C = 0x19;
+        state->burst_delay = 0x19;
         func_002A0F48(self);
     }
     return self;

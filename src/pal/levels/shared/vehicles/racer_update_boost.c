@@ -259,7 +259,7 @@ void racer_update_boost_pal(Moby *moby)
                 else goto next;
                 other->flags |= MOBY_GLOWS;
                 other->glow_color = color;
-                if (!fast_dec_byte_timer(&other->unk_BC)) goto next;
+                if (!fast_dec_byte_timer(&other->command)) goto next;
                 FastVecSub(delta, other->position, g_hero.motion.pos);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
@@ -277,7 +277,7 @@ void racer_update_boost_pal(Moby *moby)
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
                 vars->unk_650 = *data;
-                other->unk_BC = 50;
+                other->command = 50;
                 if (vars->unk_4C4) {
                     Moby *child = vars->unk_4C4;
                     unsigned char *child_state = child->pvars;

@@ -17,7 +17,7 @@ extern void cam_follow_get_ease_speeds(char *,float *,float *);
 /* Moves the camera eye toward its wanted spot and pushes it out of walls so it never clips into the level. */
 void cam_follow_move_eye(char *camera_moby)
 {
-    FollowCameraState *vars=*(char **)((u8 *)camera_moby + 112);
+    FollowCameraState *vars=*(char **)((u8 *)camera_moby + 0x70);
     FollowCameraOrbit *rates=&vars->orbit;
     FollowCameraTarget *follow=&vars->target;
     CameraFollow *view=g_camera_move_state;
@@ -77,7 +77,7 @@ void cam_follow_move_eye(char *camera_moby)
     FastVecAdd(camera_moby+48,pivot,rates->eased_offset);
     qcopy(unpushed_position,camera_moby+48);
     pushed=0;
-    if(g_current_map_index==13 && *(float *)((u8 *)((char *)g_hero.moby) + 24)<120.0f) {
+    if(g_current_map_index==13 && g_hero.moby->position[2]<120.0f) {
         int j=0;
         while(j<3) {
             if(coll_test_point(camera_moby+48,54,0,0.3f)) {

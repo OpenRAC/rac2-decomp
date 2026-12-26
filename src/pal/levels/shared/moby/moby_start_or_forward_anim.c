@@ -23,7 +23,7 @@ extern BatchA_A18_s32 path_get_entry_id(void *a0);
 
 /* Starts an animation on the object, or passes the request on when it is in another mode (PAL). */
 void moby_start_or_forward_anim_pal(Moby *moby, BatchA_A18_s32 anim_or_arg, BatchA_A18_s32 arg2, float speed) {
-    if (moby->unk_BC == 0) {
+    if (moby->command == 0) {
         if (moby->next_seq != anim_or_arg) {
             func_00335388(moby, anim_or_arg, arg2, (BatchA_A18_s32)speed);
         }

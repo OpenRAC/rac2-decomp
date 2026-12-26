@@ -8,7 +8,7 @@
  * Its update: spark_l13_burst_update.
  */
 typedef struct SparkBurst4874Vars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ u8 pad_04[0xC];
 } SparkBurst4874Vars;
 

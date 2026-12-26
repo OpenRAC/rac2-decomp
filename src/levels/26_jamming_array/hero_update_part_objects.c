@@ -158,10 +158,10 @@ void hero_update_part_objects(void) {
 }
 
 /* Samples the record's plane at its own position and returns the resident height. */
-float coll_sample_height_at_position(u8 *moby, void *plane_in, void *plane_out) {
+float coll_sample_height_at_position(Moby *moby, void *plane_in, void *plane_out) {
     float sample[4];
 
-    func_002EE358(sample, plane_in, moby + 0x10);
+    func_002EE358(sample, plane_in, moby->position);
     func_00324530(moby, sample, sample, plane_out);
     return func_002EE9C8(sample[0], sample[1]);
 }
@@ -254,33 +254,32 @@ void projectile_update_thrown(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = &g_projectile_l26_collision;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_thrown_l26_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = &g_projectile_l26_collision;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_thrown_l26_model_id || *(short *)(model + 0xAA) == 0x336) {
+                        moby->command = 1;
+                        qcopy(moby->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    moby->command = 1;
+                    qcopy(moby->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
@@ -327,37 +326,36 @@ void projectile_update_bouncing_aged(Moby *moby) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
-                goto finish;
-            reread = &g_projectile_l26_collision;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_thrown_l26_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            moby->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = moby->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+                reread = &g_projectile_l26_collision;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_thrown_l26_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    moby->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = moby->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_projectile_l26_collision;
-            if (collision->count <= 0)
-                goto finish;
-            moby->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                moby->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);

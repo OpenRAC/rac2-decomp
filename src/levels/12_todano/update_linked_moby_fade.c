@@ -84,8 +84,8 @@ dispatch:
         object->state = 1;
         object->alpha = 20;
         object->flags |= 0xA08;
-        state->unk_0E = -1;
-        state->unk_04 = 1.0f;
+        state->light = -1;
+        state->fade = 1.0f;
         set_moby_color(object, 0x80, 0x80, 0x80);
         break;
     case 1: {
@@ -97,7 +97,7 @@ dispatch:
         if ((u8 *)effect->voice.moby != object || !effect->voice.state)
             state->sound = PlayMobySound(0, 4, object);
         {
-            s32 id = state->unk_00;
+            s32 id = state->group_flag;
             u8 *linked;
 
             if (id != -1) {
@@ -113,7 +113,7 @@ dispatch:
                     goto update;
                 }
 activate: {
-                    state->unk_04 = 1.0f;
+                    state->fade = 1.0f;
                     object->state = 2;
                     INCREMENT_OBJECT_COUNTER((u8 *)object);
                 }
@@ -124,11 +124,11 @@ update:
         break;
     }
     case 2:
-        state->unk_04 -= g_guard_state_decrement;
-        if (state->unk_04 < 0.0f)
+        state->fade -= g_guard_state_decrement;
+        if (state->fade < 0.0f)
             object->state = 3;
         else
-            object->alpha = FloatToInt(state->unk_04 * 20.0f);
+            object->alpha = FloatToInt(state->fade * 20.0f);
         break;
     case 3: {
         s32 id;
@@ -141,21 +141,21 @@ update:
                 snd_stop_voice(id);
         }
         state->sound = -1;
-        if (state->unk_0E != -1) {
-            gfx_free_point_light(state->unk_0E);
-            state->unk_0E = -1;
+        if (state->light != -1) {
+            gfx_free_point_light(state->light);
+            state->light = -1;
         }
         DeleteMoby(object);
         return;
     }
     }
     delta = 0xC0;
-    state->unk_0C += 0xC0;
-    if (state->unk_0C > 0x1000) {
-        state->unk_0C -= 0x1000;
+    state->turn += 0xC0;
+    if (state->turn > 0x1000) {
+        state->turn -= 0x1000;
         delta = -0xF40;
-    } else if (state->unk_0C < 0) {
-        state->unk_0C += 0x1000;
+    } else if (state->turn < 0) {
+        state->turn += 0x1000;
         delta = 0x10C0;
     }
     if (!(g_frame_l12_counter << g_guard_alarm_bit_shift))

@@ -232,7 +232,7 @@ void snivelak_update_pal(Moby *moby)
         }
         if (!state->taunted && !state->suppress_speech && !math_random_int_below(2) &&
             g_hero.state.current == HERO_STATE_HURT && g_hero.state_timer == 1 && ((u8 *)g_hero.damage_source_moby) &&
-            *(short *)(((u8 *)g_hero.damage_source_moby) + 0xaa) == 0xea7) {
+            g_hero.damage_source_moby->oclass == 0xea7) {
             state->taunted = 1;
             RequestVoiceLine_pal(moby, 16);
         }

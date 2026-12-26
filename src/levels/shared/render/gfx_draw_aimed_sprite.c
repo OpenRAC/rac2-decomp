@@ -50,10 +50,10 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
 
     *(long long *)(drawPacket + 136) = ((long long)blendFlags << 2) | 0x8000000040LL;
     *(long long *)(drawPacket + 128) = 280993940374112LL;
-    *(int *)(drawPacket + 76) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 72) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 68) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 64) = colorRgb + (alpha << 24);
+    *(int *)(drawPacket + 0x4C) = colorRgb + (alpha << 24);
+    *(int *)(drawPacket + 0x48) = colorRgb + (alpha << 24);
+    *(int *)(drawPacket + 0x44) = colorRgb + (alpha << 24);
+    *(int *)(drawPacket + 0x40) = colorRgb + (alpha << 24);
     *(long long *)(drawPacket + 112) = 0LL;
     *(long long *)(drawPacket + 120) = textureReg;
 

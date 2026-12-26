@@ -46,10 +46,10 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *pos, void *directio
         if (spark != 0) {
             char *ext = spark + 32;
 
-            *(short *)(spark + 10) = 100;
+            *(short *)(spark + 0xA) = 100;
             *(int *)(ext + 4) = 2;
             ext[10] = 127;
-            ext[11] = *(unsigned char *)(spark + 10);
+            ext[11] = *(unsigned char *)(spark + 0xA);
         }
     }
 }

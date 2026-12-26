@@ -8,7 +8,7 @@
  * Its update: triggered_flash_update.
  */
 typedef struct TriggeredFlashVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 stays_on;
     /* 0x04 */ u8 pad_04[0xC];
 } TriggeredFlashVars;
 

@@ -156,14 +156,14 @@ void moby_apply_gravity_spin(ObjectView *moby)
     Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
-    gravity_offset_position((char *)moby + 0x10, (char *)pvars, (char *)pvars, pvars->gravity);
-    func_00282CC0_5((char *)moby + 0x10, (char *)moby + 0x10, (char *)pvars);
-    func_00283098_1((char *)scratch, (char *)pvars + 0x20, (char *)moby + 0xC0);
-    quaternion_to_rotation_basis((char *)pvars + 0x10, (char *)&scratch[3]);
-    multiply_matrix3x3((char *)moby + 0xC0, (char *)&scratch[3], (char *)moby + 0xC0);
-    func_00283098_1((char *)&scratch[1], (char *)pvars + 0x20, (char *)moby + 0xC0);
+    gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
+    func_00282CC0_5(moby->at010, moby->at010, (char *)pvars);
+    func_00283098_1((char *)scratch, pvars->at020, moby->at0C0);
+    quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
+    multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
+    func_00283098_1((char *)&scratch[1], pvars->at020, moby->at0C0);
     func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    func_00282CF0_4((char *)moby + 0x10, (char *)moby + 0x10, (char *)&scratch[2]);
+    func_00282CF0_4(moby->at010, moby->at010, (char *)&scratch[2]);
 }
 
 /* Advances a tumbling moby one frame: applies gravity to the velocity at the start of its pvars,
@@ -174,14 +174,14 @@ void moby_apply_gravity_spin_alt(ObjectView *moby)
     Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
-    gravity_offset_position((char *)moby + 0x10, (char *)pvars, (char *)pvars, pvars->gravity);
-    func_00282CC0_5((char *)moby + 0x10, (char *)moby + 0x10, (char *)pvars);
-    func_00283098_1((char *)scratch, (char *)pvars + 0x20, (char *)moby + 0xC0);
-    quaternion_to_rotation_basis((char *)pvars + 0x10, (char *)&scratch[3]);
-    multiply_matrix3x3((char *)moby + 0xC0, (char *)&scratch[3], (char *)moby + 0xC0);
-    func_00283098_1((char *)&scratch[1], (char *)pvars + 0x20, (char *)moby + 0xC0);
+    gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
+    func_00282CC0_5(moby->at010, moby->at010, (char *)pvars);
+    func_00283098_1((char *)scratch, pvars->at020, moby->at0C0);
+    quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
+    multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
+    func_00283098_1((char *)&scratch[1], pvars->at020, moby->at0C0);
     func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    func_00282CF0_4((char *)moby + 0x10, (char *)moby + 0x10, (char *)&scratch[2]);
+    func_00282CF0_4(moby->at010, moby->at010, (char *)&scratch[2]);
 }
 
 ASM_FUNC("asm/levels", func_L00_002E0200);

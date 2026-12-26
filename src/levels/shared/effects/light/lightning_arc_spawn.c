@@ -46,12 +46,12 @@ char *lightning_arc_spawn(char *owner)
         moby->state = 1;
         moby->update_dist = 0xFF;
         vars = moby->pvars;
-        vars->unk_1E = g_lightning_arc_flags;
-        vars->unk_18 = -1;
+        vars->life = g_lightning_arc_flags;
+        vars->sound = -1;
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
-        vars->unk_00 = g_lightning_arc_point_buffers + counter * 0xA0;
-        vars->unk_04 = g_lightning_arc_state_buffers + counter * 0x140;
+        vars->point_buffer = g_lightning_arc_point_buffers + counter * 0xA0;
+        vars->state_buffer = g_lightning_arc_state_buffers + counter * 0x140;
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
@@ -73,7 +73,7 @@ void part_emit_spark_burst_at_moby(Moby *moby)
     float angle, random, life, speed, spread, frame;
 
     gravity_get_up_direction(moby->position, &up, 1);
-    if (vars->unk_04 != 0)
+    if (vars->is_started != 0)
         return;
     frame = 0.016666668f;
     for (i = 0; i < 3; i++) {

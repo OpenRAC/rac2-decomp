@@ -16,18 +16,18 @@ typedef struct FlyingEnemyVars {
     /* 0x210 */ u8 pad_210[0x1];
     /* 0x211 */ u8 unk_211;
     /* 0x212 */ u8 pad_212[0x46];
-    /* 0x258 */ s32 unk_258;
+    /* 0x258 */ s32 attack_delay;
     /* 0x25C */ u8 pad_25C[0x10];
-    /* 0x26C */ f32 unk_26C;
+    /* 0x26C */ f32 rotor_angle;
     /* 0x270 */ u8 pad_270[0x10];
     /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ s32 unk_28C;
-    /* 0x290 */ f32 unk_290[4];
+    /* 0x284 */ s32 mode;
+    /* 0x288 */ s32 ship_mode;
+    /* 0x28C */ s32 has_crashed;
+    /* 0x290 */ f32 up[4];
     /* 0x2A0 */ f32 target[4];
-    /* 0x2B0 */ void *unk_2B0;
-    /* 0x2B4 */ f32 unk_2B4;
+    /* 0x2B0 */ void *hero_rotation;
+    /* 0x2B4 */ f32 flank_distance;
     /* 0x2B8 */ u8 pad_2B8[0x8];
 } FlyingEnemyVars;
 

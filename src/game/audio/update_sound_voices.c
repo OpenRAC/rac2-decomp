@@ -225,11 +225,10 @@ s32 UpdateSoundVoices(void) {
         owner_removed = 0;
         if (moby != 0) {
             u8 owner_state = moby->state;
-            if (owner_state == 0xFE)
-                goto owner_removed_label;
-            if (owner_state != 0xFD)
-                goto owner_checked_label;
-        owner_removed_label:
+            if (owner_state != 0xFE) {
+                if (owner_state != 0xFD)
+                    goto owner_checked_label;
+            }
             owner_removed = 1;
         owner_checked_label:;
         }

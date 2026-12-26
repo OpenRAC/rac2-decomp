@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_002ECB70 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
    render_environment_mapped_object (src/game/space.c) does with per-class tables. */
@@ -38,7 +39,7 @@ void render_environment_mapped_object(void *object)
  unsigned int color;
  float fraction;
  int i, j, next;
- char *object_bytes = object;
+ Moby *object_bytes = object;
  float (*points)[4] = g_env_object_points;
  float (*normals)[4] = g_env_object_normals;
  short (*quads)[8] = g_env_object_quads;
@@ -52,8 +53,8 @@ void render_environment_mapped_object(void *object)
  moby_transform_joint_point(object, 0, matrix);
  transform = matrix;
  if (g_current_game_mode == 0 || g_current_game_mode == 2) {
-  if (math_fabs(g_active_camera[0x50] - *(float *)(object_bytes + 0x10)) < 16.0f &&
-      math_fabs(g_active_camera[0x51] - *(float *)(object_bytes + 0x14)) < 16.0f) active = 1;
+  if (math_fabs(g_active_camera[0x50] - object_bytes->position[0]) < 16.0f &&
+      math_fabs(g_active_camera[0x51] - object_bytes->position[1]) < 16.0f) active = 1;
  } else active = 1;
  if (g_current_game_mode == 6 && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {

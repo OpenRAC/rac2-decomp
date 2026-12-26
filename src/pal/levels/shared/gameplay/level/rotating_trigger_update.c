@@ -28,17 +28,17 @@ void rotating_trigger_update_pal(Moby *moby)
     unsigned short id;
     u8 *counter; Hero *hero_state;
     if (!vars) return;
-    vars->unk_04 = FastAddRotations(vars->unk_04, 0.12566372752189636f);
+    vars->spin = FastAddRotations(vars->spin, 0.12566372752189636f);
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, &point);
         touched = 0;
         distance = vec_distance_xy(g_hero.motion.pos, &point);
-        vars->unk_08 = 0;
+        vars->is_first_frame = 0;
         hero_state = &g_hero;
         if (hero_state->ground_moby == moby && hero_state->grounded_frames &&
-            distance < (moby->scale * 0.5f) / *(float *)(((u8 *)moby->pclass) + 0x24)) {
+            distance < (moby->scale * 0.5f) / moby->pclass->scale) {
             touched = 1;
-            if (!vars->unk_10) {
+            if (!vars->is_done) {
                 unsigned short id2 = (u16)moby->uid;
                 if (id2 & 1) {
                     u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index << 10)];
@@ -48,26 +48,26 @@ void rotating_trigger_update_pal(Moby *moby)
                     if ((*h & 7) != 7) (*h)++;
                 }
             }
-            if (vars->unk_12) moby_mark_table_entry_flagged(moby->mission);
+            if (vars->marks_mission) moby_mark_table_entry_flagged(moby->mission);
         }
-        if (moby->mission != MISSION_NONE && !vars->unk_11) {
+        if (moby->mission != MISSION_NONE && !vars->ignores_mission) {
             id = (u16)moby->uid;
             if (((Hist *)g_trigger_l18_flags)->x[(short)id]) goto activate;
             { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }
         }
-        if ((vars->unk_13 && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
+        if ((vars->needs_mission && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
 activate:
             moby->state = 1;
-            moby->unk_BC = 1;
-            if (vars->unk_00 != -1) moby_set_flag_bit(g_moby_l18_table[vars->unk_00], 1);
-            if (vars->unk_09) hero_detach_from_object(0);
+            moby->command = 1;
+            if (vars->target_index != -1) moby_set_flag_bit(g_moby_l18_table[vars->target_index], 1);
+            if (vars->holds_hero) hero_detach_from_object(0);
             if (vars->group_id != -1) {
                 if (vars->enabled) moby_set_group_enabled(vars->group_id, vars->enabled);
-                if (vars->unk_0A != 255) moby_set_byte_on_group(vars->group_id, vars->unk_0A);
+                if (vars->group_state != 255) moby_set_byte_on_group(vars->group_id, vars->group_state);
             }
-            if (vars->unk_12 && touched) {
+            if (vars->marks_mission && touched) {
                 if ((char)g_hero.vehicle_mode) {
                     u8 saved = (char)g_hero.vehicle_mode;
                     u8 *hero = g_hero.own_moby;
@@ -80,15 +80,15 @@ activate:
                 } else level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             }
         }
-        value = FloatToInt((FastSin(vars->unk_04) * 4.0f - 3.0f) * 128.0f);
+        value = FloatToInt((FastSin(vars->spin) * 4.0f - 3.0f) * 128.0f);
         if (value > 128) value = 128;
         else if (value < 32) value = 32;
         { u32 color = ((u32)value << 8) | 0x80000000U;
         moby->glow_color = (((u32)value << 16) | color) | value; }
     } else {
-        if (!vars->unk_08) {
+        if (!vars->is_first_frame) {
             snd_play_from_class_bank(0, 0, moby, 0x8A1);
-            vars->unk_08 = 1;
+            vars->is_first_frame = 1;
         }
         moby->glow_color = 0x80208010;
     }

@@ -41,8 +41,8 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     sin_angle = FastSin(angle);
     {
         int k;
-        u8 *v_ptr = (u8 *)&packet + 0x54;
-        for (u_ptr = (u8 *)&packet + 0x50, k = 3; k >= 0; k--, u_ptr += 8, v_ptr += 8) {
+        u8 *v_ptr = &packet.uv[0].v;
+        for (u_ptr = packet.uv, k = 3; k >= 0; k--, u_ptr += 8, v_ptr += 8) {
             tmp[0] = *(float *)u_ptr - 0.5f;
             tmp[1] = *(float *)v_ptr - 0.5f;
             *(float *)u_ptr = tmp[0] * cos_angle - tmp[1] * sin_angle;

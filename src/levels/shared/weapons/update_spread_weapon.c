@@ -209,18 +209,18 @@ void UpdateSpreadWeapon(Moby *self)
             lightning_update_arcs(self);
         }
         if (self->state == 2 || self->state == 3) {
-            u8 *cannon = moby;
+            Moby *cannon = moby;
             TurretState *shot_state = vars_copy;
             if (FastDecTimer(&shot_state->fire_delay)) {
-                if (cannon[0x20] == 2) {
-                    cannon[0x20] = 3;
+                if ((cannon->state) == 2) {
+                    (cannon->state) = 3;
                     qcopy(shot_state->shot_direction, (g_hero.facing));
                     local_pos[0] = g_effect_local_pos_x;
                     local_pos[1] = g_local_pos_y_offset - 0.25f;
                     local_pos[2] = g_local_pos_z_offset;
                     local_pos[3] = 1.0f;
-                    matrix_mul_vec3(world_pos, local_pos, cannon + 0xC0);
-                    FastVecAdd(world_pos, world_pos, cannon + 0x10);
+                    matrix_mul_vec3(world_pos, local_pos, cannon->rot_rows);
+                    FastVecAdd(world_pos, world_pos, cannon->position);
                     {
                         u8 *flash = part_spawn_pulled_particle(world_pos, large, 0.4f, 8.0f, 0x80FFFFFF, mode, none, g_default_vector, 0, 0, 6, 0);
                         if (flash)
@@ -237,8 +237,8 @@ void UpdateSpreadWeapon(Moby *self)
                             *(TI128 *)(flash + 0x10) = *(TI128 *)(world_pos);
                     }
                     local_pos[2] = -local_pos[2];
-                    matrix_mul_vec3(world_pos, local_pos, cannon + 0xC0);
-                    FastVecAdd(world_pos, world_pos, cannon + 0x10);
+                    matrix_mul_vec3(world_pos, local_pos, cannon->rot_rows);
+                    FastVecAdd(world_pos, world_pos, cannon->position);
                     {
                         u8 *flash = part_spawn_pulled_particle(world_pos, large, 0.4f, 8.0f, 0x80FFFFFF, mode, none, g_default_vector, 0, 0, 6, 0);
                         if (flash)
@@ -256,8 +256,8 @@ void UpdateSpreadWeapon(Moby *self)
                     }
                     local_pos[2] = 0.0f;
                     local_pos[1] = g_local_pos_y_offset;
-                    matrix_mul_vec3(world_pos, local_pos, cannon + 0xC0);
-                    FastVecAdd(shot_state->muzzle_position, world_pos, cannon + 0x10);
+                    matrix_mul_vec3(world_pos, local_pos, cannon->rot_rows);
+                    FastVecAdd(shot_state->muzzle_position, world_pos, cannon->position);
                     InitEffectStrips(cannon, shot_state->muzzle_position, 0);
                     ref_L00_003D1D28_01(RenderRadialRingAndQuad, cannon);
                     PlayMobySound(0, 0, cannon);
@@ -284,23 +284,23 @@ void UpdateSpreadWeapon(Moby *self)
                     int count, i, nearby_count, nearby_index, clear_index, restore_index;
                     float angle, spread;
 
-                    cannon[0x20] = 6;
+                    (cannon->state) = 6;
                     shot_state->cooldown_frames = 0x1C;
                     hit.flags = 0x10000;
                     hit.count = 1;
                     hit.b18 = 3;
                     hit.b19 = 2;
-                    hit.oclass = *(u16 *)(cannon + 0xAA);
+                    hit.oclass = cannon->oclass;
                     hit.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]])->damage;
                     hit.source = cannon;
-                    FastVecScale(local_pos, cannon + 0xD0, -1.35f);
-                    FastVecAdd(local_pos, local_pos, cannon + 0x10);
-                    FastVecScale(world_pos, cannon + 0xC0, 0.275f);
+                    FastVecScale(local_pos, cannon->rot_rows[1], -1.35f);
+                    FastVecAdd(local_pos, local_pos, cannon->position);
+                    FastVecScale(world_pos, cannon->rot_rows, 0.275f);
                     FastVecAdd(local_pos, local_pos, world_pos);
                     nearby_count = coll_process_hit(1.5f, local_pos, 1, g_hero.moby, 0);
                     for (nearby_index = 0; nearby_index < nearby_count; nearby_index++) {
                         if (g_area_hit_targets[nearby_index] != g_hero.moby) {
-                            FastVecScale(hit.pos, cannon + 0xD0, -1.5f);
+                            FastVecScale(hit.pos, cannon->rot_rows[1], -1.5f);
                             hit.pos[3] = 5627.925f;
                             QueueMobyImpact(g_area_hit_targets[nearby_index], &hit);
                             StartAttachedEffect(g_area_hit_targets[nearby_index], 0x44, cannon);
@@ -310,10 +310,10 @@ void UpdateSpreadWeapon(Moby *self)
                     copy_matrix3x4(inv, rotation_matrix);
                     moby_transform_joint_to_world(cannon, 0, origin);
                     if (g_hero.item_near_wall == 1) {
-                        FastVecScale(up, cannon + 0xD0, -1.0f);
-                        FastVecScale(side, cannon + 0xC0, -1.0f);
-                        FastVecScale(fwd, cannon + 0xE0, 0.1f);
-                        multiply_matrix3x3(basis, cannon + 0xC0, inv);
+                        FastVecScale(up, cannon->rot_rows[1], -1.0f);
+                        FastVecScale(side, cannon->rot_rows, -1.0f);
+                        FastVecScale(fwd, cannon->rot_rows[2], 0.1f);
+                        multiply_matrix3x3(basis, cannon->rot_rows, inv);
                     } else {
                         qcopy(up, ((HeroView *)&g_hero)->b + 0x730);
                         qcopy(side, ((HeroView *)&g_hero)->b + 0x740);

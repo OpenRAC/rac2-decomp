@@ -40,7 +40,7 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
     *(VecQuad *)swing = *(VecQuad *)matrix;
     vec_scale_to_length((char *)swing, (char *)swing, 5.3f);
     FastVecAdd(tip, origin, swing);
-    coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, ((char *)state->unk_30C) + 0x10);
+    coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, ((char *)state->target) + 0x10);
     FastVecSub(toClosest, origin, closest);
     FastVecSub(toTip, origin, tip);
     closeness = FastVecLength(toClosest);

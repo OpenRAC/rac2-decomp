@@ -73,7 +73,7 @@ void UpdateChargedWeapon(Moby *obj) {
         g_charge_weapon_state=0;
         g_charge_weapon_initialized=0;
         weapon_vars->handle=AcquireEntitySlot(obj,0,&unused);
-        weapon_vars->anim=level_get_slot_body(*(short *)((u8 *)obj + 0xAA),weapon_vars->handle);
+        weapon_vars->anim=level_get_slot_body(obj->oclass,weapon_vars->handle);
         for (i=0;i<4;i++) {
             g_charge_weapon_effect_table[i].values[0]=0; g_charge_weapon_effect_table[i].values[1]=0; g_charge_weapon_effect_table[i].values[2]=0;
             g_charge_weapon_effect_table[i].values[3]=math_random_signed_float_range(0.05f,0.3f);
@@ -97,7 +97,7 @@ void UpdateChargedWeapon(Moby *obj) {
     }
     case 1:
         g_charge_weapon_effects.reticle=-1;
-        if (g_hero.lock_target) g_hero.unk_BF8=g_hero.lock_target;
+        if (g_hero.lock_target) g_hero.aim_target=g_hero.lock_target;
         if (!g_charge_weapon_initialized) g_charge_weapon_initialized=1;
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
         enabled=1;
@@ -111,7 +111,7 @@ void UpdateChargedWeapon(Moby *obj) {
             }
         } else g_hero.weapon_cooldown=40;
         moby_transform_joint_to_world(obj,0,&origin);
-        if (g_hero.unk_BF8) vec_compute_object_to_target(g_hero.unk_BF8,&origin,&velocity,speed);
+        if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
         else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
         if (weapon_vars->timer==0 && hit && get_ammo(-1)) {
             char *extra;
@@ -157,7 +157,7 @@ void UpdateChargedWeapon(Moby *obj) {
             weapon_vars->charge+=g_charge_rate_up;
             if (weapon_vars->charge>g_charge_max) {
                 moby_transform_joint_to_world(obj,0,&target);
-                if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,(char *)obj+0xD0,-speed);
+                if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,obj->rot_rows[1],-speed);
                 else vec_scale_to_length(&velocity,g_hero.facing,speed);
                 count=coll_process_hit(&target,0,obj,0,1.0f);
                 for(i=0;i<count;i++) {
@@ -196,7 +196,7 @@ void UpdateChargedWeapon(Moby *obj) {
             if (weapon_vars->charge<=g_charge_min) { weapon_vars->charge=g_charge_min; g_charge_weapon_state=0; }
             break;
         }
-        if (*(unsigned char *)((u8 *)obj + 0x31)) ref_L00_003E8180_00(plasma_coil_draw_beams,obj);
+        if (obj->in_view) ref_L00_003E8180_00(plasma_coil_draw_beams,obj);
         weapon_vars->angle=fast_subtract_rotations(weapon_vars->angle,weapon_vars->charge*0.3141593f);
         weapon_vars->sine=FastSin(weapon_vars->angle*0.5f);
         weapon_vars->cosine=FastCos(weapon_vars->angle*0.5f);

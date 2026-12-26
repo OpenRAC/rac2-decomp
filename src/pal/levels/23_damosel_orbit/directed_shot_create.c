@@ -22,8 +22,8 @@ char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     shot = CreateMoby(0x118E);
     if (shot) {
         shot_vars = shot->pvars;
-        shot_vars->unk_1C = *damage;
-        shot_vars->unk_10 = 0x32;
+        shot_vars->damage = *damage;
+        shot_vars->hit_delay = 0x32;
         shot->update_dist = 0xFF;
         shot->draw_dist = 0xFF;
         shot->state = 0;

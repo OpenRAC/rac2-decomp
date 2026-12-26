@@ -50,7 +50,7 @@ extern void arena_push_point_out(void *, float);
 
 /* makes sure the word chosen by the key holds an object (creating and aiming it when it does
    not), then moves it to the given position */
-void keyed_object_place(u8 *owner, VecQuad *position, s32 is_alternate) {
+void keyed_object_place(Moby *owner, VecQuad *position, s32 is_alternate) {
     s32 *slot = &g_charged_shot_moby_other;
     VecQuad local;
     VecQuad *pos = &local;
@@ -103,9 +103,9 @@ void keyed_object_place(u8 *owner, VecQuad *position, s32 is_alternate) {
                     qcopy(&dir, *(u8 **)(payload + 0x44) + 0x10);
                     arena_push_point_out(&dir, 2.2f);
                 }
-                FastVecSub(payload + 0x50, &dir, owner + 0x10);
+                FastVecSub(payload + 0x50, &dir, owner->position);
                 vec_scale_to_length(payload + 0x50, payload + 0x50, 1.0f);
-                qcopy(&facing, owner + 0xC0);
+                qcopy(&facing, owner->rot_rows);
                 vec_scale_to_length(&facing, &facing, 1.0f);
                 dot = FastVecDot(payload + 0x50, &facing);
                 if (is_alternate != 0) {

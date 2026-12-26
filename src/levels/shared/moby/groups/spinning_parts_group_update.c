@@ -44,11 +44,11 @@ void spinning_parts_group_update(Moby *object) {
         Rec32 *e;
         u8 none = 0xFF;
 
-        if (vars->unk_00 == -1)
+        if (vars->group == -1)
             break;
         object->update_dist = none;
-        for (p = g_record_lists[vars->unk_00];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->unk_00]) &&
+        for (p = g_record_lists[vars->group];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->group]) &&
              (e = g_sky_records + (*p & 0x7FFF)) != 0;
              p++)
             e->w = e->w + e->w;
@@ -63,8 +63,8 @@ void spinning_parts_group_update(Moby *object) {
         float timer;
         u8 *sharedState;
 
-        for (p = g_record_lists[vars->unk_00];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->unk_00]) &&
+        for (p = g_record_lists[vars->group];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->group]) &&
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
             *(VecQuad *)angles = 0;

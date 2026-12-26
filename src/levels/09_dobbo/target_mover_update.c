@@ -89,10 +89,10 @@ void target_mover_update(Moby *moby) {
             break;
         if (g_moby_record_table[vars->trigger].state == 0xFD)
             break;
-        if (g_moby_record_table[vars->trigger].unk_BC == 0)
+        if (g_moby_record_table[vars->trigger].command == 0)
             break;
         if (vars->link != -1)
-            g_moby_record_table[vars->link].unk_BC = moby->state;
+            g_moby_record_table[vars->link].command = moby->state;
         id2 = (u16)moby->uid;
         if (id2 & 1) {
             if (((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] >> 4) & 7) != 7)
@@ -118,7 +118,7 @@ void target_mover_update(Moby *moby) {
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (vars->link == -1 || g_moby_record_table[vars->link].unk_BC == 0)
+        if (vars->link == -1 || g_moby_record_table[vars->link].command == 0)
             moby->flags |= 2;
         break;
     }

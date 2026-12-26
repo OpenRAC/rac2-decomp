@@ -36,28 +36,28 @@ void lift_l14_update_pal(Moby *moby)
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        state->unk_5C |= 1;
+        state->ride.flags |= 1;
         {
-            float target = state->unk_64;
+            float target = state->upper_z;
             float start = moby->position[2];
             state->sound = -1;
             state->acceleration = 0.0014000001f;
-            state->unk_68 = start;
+            state->lower_z = start;
             state->unk_70 = 0;
-            state->unk_80 = (start + target) * 0.5f;
+            state->middle_z = (start + target) * 0.5f;
         }
         if (state->unk_60 == 0) state->unk_6C = 0;
         else state->unk_6C = 1;
         moby->state = 1;
         break;
     case 1:
-        if (g_hero.vehicle_mode == HERO_AS_CLANK && state->unk_84) {
+        if (g_hero.vehicle_mode == HERO_AS_CLANK && state->only_for_clank) {
             if (state->unk_6C == 1) {
                 moby_set_state(moby, 2, -1);
                 state->sound = PlayMobySound(0, 4, moby);
             }
         } else if (hero_is_current_selected_id(moby)
-                   || ((moby->position[2] - state->unk_80) * (g_hero.motion.pos[2] - state->unk_80) < 0.0f
+                   || ((moby->position[2] - state->middle_z) * (g_hero.motion.pos[2] - state->middle_z) < 0.0f
                        && state->unk_70)) {
             if (state->unk_6C == 0) {
                 moby_set_state(moby, 3, -1);
@@ -72,10 +72,10 @@ void lift_l14_update_pal(Moby *moby)
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            state->unk_78 = 0.0f;
+            state->speed = 0.0f;
             (state->unk_70)++;
         }
-        if (state->unk_64 - moby->position[2] < 0.03f) {
+        if (state->upper_z - moby->position[2] < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
                 VoicePoolRow *voice = VOICE_ROW(sound);
@@ -84,17 +84,17 @@ void lift_l14_update_pal(Moby *moby)
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->unk_6C = 0;
-                moby->position[2] = state->unk_64;
+                moby->position[2] = state->upper_z;
                 moby_set_state(moby, 1, -1);
             }
-        } else math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_64, state->acceleration, state->acceleration, 0.120000005f);
+        } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, 0.120000005f);
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            state->unk_78 = 0.0f;
+            state->speed = 0.0f;
             (state->unk_70)++;
         }
-        if (moby->position[2] - state->unk_68 < 0.03f) {
+        if (moby->position[2] - state->lower_z < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
                 VoicePoolRow *voice = VOICE_ROW(sound);
@@ -103,18 +103,18 @@ void lift_l14_update_pal(Moby *moby)
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->unk_6C = 1;
-                moby->position[2] = state->unk_68;
+                moby->position[2] = state->lower_z;
                 moby_set_state(moby, 1, -1);
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
             int away = IsPointInCuboid((Vec4 *)&g_hero.motion, state->cuboid_index) == 0;
             if (ridden || away)
-                math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_68, state->acceleration, state->acceleration, 0.120000005f);
+                math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.120000005f);
         }
         break;
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store((char *)state + 0x20, &delta, &rot, moby->rot);
+    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
 }
 

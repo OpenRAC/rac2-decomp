@@ -173,7 +173,7 @@ destroy:
         if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
-            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) *(s32 *)(data + 0x114) = 100;
+            if (FastVecLength(g_hero.motion.displacement) > .01f) *(s32 *)(data + 0x114) = 100;
             else fast_dec_word_timer(data + 0x114);
         } else if (*(s32 *)(data + 0x114)) {
             *(s32 *)(data + 0x114) = 0;

@@ -22,12 +22,12 @@ void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, c
         object->in_view = 1;
         object->state = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        vec_scale_to_length(vars->unk_20, direction, 0.16000001f);
+        vec_scale_to_length(vars->velocity, direction, 0.16000001f);
         *(VecQuad *)object->position = *position;
-        vec_scale_to_length(offset, vars->unk_20, -1.5f);
-        FastVecAdd(vars->unk_50, origin, offset);
-        vars->unk_38 = 0x11;
-        vars->unk_3C = 1.0f / IntToFloat(0x11);
+        vec_scale_to_length(offset, vars->velocity, -1.5f);
+        FastVecAdd(vars->position, origin, offset);
+        vars->life = 0x11;
+        vars->life_step = 1.0f / IntToFloat(0x11);
         vars->owner = owner;
         part_l00_spawn_spark_spray_2_pal(object->position);
     }

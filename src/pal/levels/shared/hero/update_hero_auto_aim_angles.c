@@ -37,11 +37,11 @@ void UpdateHeroAutoAimAngles_pal(void)
     float distance, angle, score, priority, bestScore, bestPriority;
     float yaw, pitch;
 
-    if (g_hero.unk_BF8)
+    if (g_hero.aim_target)
         special = (int)g_hero.lock_target == 0;
     mode = g_hero.state.control_mode;
     if (mode != 1 && mode != 4 && mode != 2 && mode != 7 && mode != 0) {
-        g_hero.unk_BF8 = 0;
+        g_hero.aim_target = 0;
         g_hero.look_target = 0;
         return;
     }
@@ -99,7 +99,7 @@ void UpdateHeroAutoAimAngles_pal(void)
 
         target = g_hero.look_target;
         if (special)
-            target = g_hero.unk_BF8;
+            target = g_hero.aim_target;
         qcopy(a, target + 0x10);
         targetInfo = moby_get_private_value_0(target);
         if (targetInfo) {
@@ -144,5 +144,5 @@ void UpdateHeroAutoAimAngles_pal(void)
             g_hero_item_attach_records.yaw1c8 = g_hero_item_attach_records.yaw278 * 0.55f;
         }
     }
-    g_hero.unk_BF8 = 0;
+    g_hero.aim_target = 0;
 }

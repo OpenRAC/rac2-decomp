@@ -11,15 +11,15 @@ void trail_follow_update(Moby *moby)
     Trail2318Vars *vars = moby->pvars;
     float movement[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
-        qcopy(vars->unk_90, moby->position);
-        vars->unk_8C |= 1;
+        qcopy(vars->last_position, moby->position);
+        vars->ride.flags |= 1;
         vars->info.unk_1E = 15;
-        vars->blocks.unk_08 = (u8 *)vars + 0x50;
+        vars->blocks.ride = &vars->ride;
         vars->blocks.info = ((u8 *)&vars->info.health);
         moby->state = 1;
         moby->flags |= MOBY_HAS_BLOCKS;
     }
-    FastVecSub(movement, moby->position, vars->unk_90);
-    mat_combine_and_store((u8 *)vars + 0x50, movement, moby->rot, moby->rot);
-    qcopy(vars->unk_90, moby->position);
+    FastVecSub(movement, moby->position, vars->last_position);
+    mat_combine_and_store(&vars->ride, movement, moby->rot, moby->rot);
+    qcopy(vars->last_position, moby->position);
 }

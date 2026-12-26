@@ -13,9 +13,9 @@ void moby_get_pos_rel_parent(Moby *moby, u8 *out_pos)
     SiberiusBossVars *vars = moby->pvars;
 
     if (moby->behavior == 0) {
-        matrix_mul_vec3(out_pos, vars->unk_400, ((u8 *)(void *)vars->target) + 0xC0);
-        FastVecAdd(out_pos, out_pos, ((u8 *)(void *)vars->target) + 0x10);
+        matrix_mul_vec3(out_pos, vars->platform_offset, vars->target->rot_rows);
+        FastVecAdd(out_pos, out_pos, vars->target->position);
         return;
     }
-    qcopy(out_pos, vars->unk_400);
+    qcopy(out_pos, vars->platform_offset);
 }

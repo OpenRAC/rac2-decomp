@@ -6,7 +6,7 @@ extern void func_002A0F48(char *a0);
 /* Arms the rung the factory returns: stamps the five flag bytes, binds the owner and the handle,
  * copies the owner's position and three matrix rows into the rung, folds the rate, then starts it. */
 /* Creates a part object of the given class next to its owner. It copies the owner's position and turn, and the mirror flag marks the second, flipped copy. */
-char *equipment_spawn_part_moby(char *owner, char *mirror, int kind, f32 size_scale)
+char *equipment_spawn_part_moby(Moby *owner, char *mirror, int kind, f32 size_scale)
 {
     Moby *part = CreateMoby(kind);
     char *part_vars;
@@ -22,9 +22,9 @@ char *equipment_spawn_part_moby(char *owner, char *mirror, int kind, f32 size_sc
         part->flags |= MOBY_OWN_MATRIX;
         part->state = 0;
         *(char **)part_vars = owner;
-        qcopy(part->position, owner + 0x10);
+        qcopy(part->position, owner->position);
         i = 0;
-        src_row = owner + 0xC0;
+        src_row = owner->rot_rows;
         dst_row = part->rot_rows;
         for (; i < 3; i++) {
             qcopy(dst_row, src_row);

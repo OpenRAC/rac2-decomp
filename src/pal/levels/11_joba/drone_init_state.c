@@ -43,13 +43,13 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
         moby->in_view = 1;
         moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
-    vec_clear_128(vars->unk_1B0);
+    vec_clear_128(vars->spin);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
     vars->delay = delay;
-    *(f32 *)((u8 *)vars + 0x1CC) = value;
-    if (vars->unk_050 != 0) {
-        vars->unk_050 = 0;
-        set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
+    vars->rise_goal = value;
+    if (vars->flash != 0) {
+        vars->flash = 0;
+        set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
         *(s16 *)((u8 *)vars + 0x52) = 1;
     }
 }
@@ -90,7 +90,7 @@ void drone_reset_to_idle_pal(Moby *moby)
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
-    *(s32 *)&vars->unk_1C4 = 0;
+    *(s32 *)&vars->target = 0;
 }
 
 typedef struct {

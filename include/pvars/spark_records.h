@@ -9,8 +9,8 @@
  */
 typedef struct SparkRecordsVars {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ void *unk_08;
+    /* 0x04 */ s32 is_started;
+    /* 0x08 */ void *parent_moby;
 } SparkRecordsVars;
 
 #endif /* PVARS_SPARK_RECORDS_H */

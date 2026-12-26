@@ -48,7 +48,7 @@ void race_reset_controller_pal(Moby *controller,int hidden)
     F((char *)&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
         char *hidden_obj;
-        controller->unk_BC=0;
+        controller->command=0;
         controller->flags|=0x41;
         level_store_value_pair_pal(0,0);
         if (F(vars,int,0x1dc)!=-1) {
@@ -71,5 +71,5 @@ void race_reset_controller_pal(Moby *controller,int hidden)
             }
         }
         }
-    } else controller->unk_BC=2;
+    } else controller->command=2;
 }

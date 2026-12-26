@@ -35,7 +35,7 @@ char *mini_nuke_projectile_spawn_pal(int shooter, VecQuad *position, VecQuad *ve
         vars->spin_14 = spin;
         vars->shooter = shooter;
         vars->unk_18 = 0;
-        vars->unk_34 = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
+        vars->effect_slot = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
         func_002A0F48(projectile);
     }
     return projectile;

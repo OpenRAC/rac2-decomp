@@ -37,20 +37,20 @@ void pulsing_light_group_update(Moby *obj) {
     switch (obj->state) {
     case 0:
         n = 0;
-        first = vars->unk_0C << 24; first |= vars->unk_08 << 16; first |= vars->unk_04 << 8; first |= vars->unk_00;
+        first = vars->alpha_a << 24; first |= vars->blue_a << 16; first |= vars->green_a << 8; first |= vars->red_a;
         vars->color_a = first;
-        second = vars->unk_1C << 24; second |= vars->unk_18 << 16; second |= vars->unk_14 << 8; second |= vars->unk_10;
+        second = vars->alpha_b << 24; second |= vars->blue_b << 16; second |= vars->green_b << 8; second |= vars->red_b;
         vars->color_b = second;
-        vars->unk_24 = 0;
-        if (vars->unk_30 != -1) {
-            vars->unk_24 = 1;
+        vars->has_started = 0;
+        if (vars->group != -1) {
+            vars->has_started = 1;
             do {
                 if (++n >= 4) break;
                 if (((int *)vars)[12 + n] == -1) break;
-                vars->unk_24++;
+                vars->has_started++;
             } while (1);
         }
-        if (vars->unk_24) {
+        if (vars->has_started) {
             STUB_printf(g_str_pulsing_light_debug_a, obj->uid);
             func_L12_0031E1D0(obj, 2, -1);
         } else {
@@ -71,7 +71,7 @@ void pulsing_light_group_update(Moby *obj) {
             } while (*ids++ >= 0);
         }
     case 2:
-        for (i = 0; i < vars->unk_24; i++) {
+        for (i = 0; i < vars->has_started; i++) {
             u8 *target = g_moby_list_start[0] + (((int *)vars)[12 + i] << 8);
             if (target[0x31]) {
                 period = vars->period;

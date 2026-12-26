@@ -39,16 +39,16 @@ void breakable_machine_update_pal(Moby *moby) {
  int i;
  switch(moby->state) {
  case 0:
- vars->info.max_health=6; vars->info.health=6; vars->unk_80=0;
+ vars->info.max_health=6; vars->info.health=6; vars->is_broken=0;
  *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
  *(VecQuad *)pos=*(VecQuad *)vec;
  func_002A0F48(moby);
- matrix_mul_vec3(vars->unk_70,pos,moby->rot_rows);
+ matrix_mul_vec3(vars->velocity,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
  case 1:
  damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
  if(damage>0) {
- vars->unk_57=255; vars->unk_58=128; vars->unk_59=128;
+ vars->fade.color[0]=255; vars->fade.color[1]=128; vars->fade.color[2]=128;
  gfx_start_color_fade_pal(moby,(char *)vars+0x50);
  vars->info.health-=damage;
  }
@@ -60,8 +60,8 @@ void breakable_machine_update_pal(Moby *moby) {
  PlayMobySound(1,0,moby);
  }
  gfx_update_color_fade_pal(moby,(char *)vars+0x50);
- vars->unk_68+=0.0004188791f;
- moby->rot[1]=FastAddRotations(moby->rot[1],vars->unk_68);
+ vars->roll_speed+=0.0004188791f;
+ moby->rot[1]=FastAddRotations(moby->rot[1],vars->roll_speed);
  if(moby->rot[1]>0.628318548f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
  moby->collision=0;
  for(i=0;i<6;i++) {
@@ -90,12 +90,12 @@ void breakable_machine_update_pal(Moby *moby) {
  FastVecAdd(moby->position,moby->position,vec);
  }
  coll_sweep_from_object(moby,moby->position,2.5f,4,1,0x4030000,0,1,0);
- FastVecAdd(moby->position,moby->position,vars->unk_70);
- vars->unk_70[2]-=0.0043200003f;
- if (!vars->unk_80 && moby->position[2] < vars->unk_6C) {
+ FastVecAdd(moby->position,moby->position,vars->velocity);
+ vars->velocity[2]-=0.0043200003f;
+ if (!vars->is_broken && moby->position[2] < vars->ground_z) {
      part_spawn_crash_debris_pal(moby);
-     vars->unk_80=1;
- } else if (moby->position[2] < vars->unk_6C-4.0f)
+     vars->is_broken=1;
+ } else if (moby->position[2] < vars->ground_z-4.0f)
      DeleteMoby(moby);
  break;
  }

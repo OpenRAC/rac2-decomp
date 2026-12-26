@@ -17,5 +17,5 @@ void moby_set_far_target_point(Moby *object) {
     point.f[1]=5500000.0f;
     point.f[2]=9000000.0f;
     point.f[3]=1.0f;
-    *(VecQuad *)state->unk_10=(VecQuad)point.q;
+    *(VecQuad *)state->start_position=(VecQuad)point.q;
 }

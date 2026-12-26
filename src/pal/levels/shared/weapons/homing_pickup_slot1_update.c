@@ -24,9 +24,7 @@ void homing_pickup_slot1_update_pal(Moby *object)
         if (g_current_map_index == 0x14) {
             vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
-            goto check_scale;
-        }
-        if (distance < 6e+01f) {
+        } else if (distance < 6e+01f) {
             float *class_data = object->pclass;
             float new_scale = class_data[9] * 0.02222222276031971f * distance;
 
@@ -40,7 +38,6 @@ void homing_pickup_slot1_update_pal(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
-    check_scale:
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             slot_add_value_clamped(1, 10);

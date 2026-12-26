@@ -14,9 +14,9 @@ void trooper_choose_target(char *mobyIn) {
     char *found;
     int targetPtr;
 
-    if (vars->unk_27C != 0) {
+    if (vars->keeps_distance != 0) {
         vars->target = 0;
-        weapon_select_aim_target(mobyIn, vars->unk_230, 0.0f, 0.0f, 0, 0);
+        weapon_select_aim_target(mobyIn, vars->aim_target, 0.0f, 0.0f, 0, 0);
     } else {
         found = FindLastGroupMemberInRange(moby->parent, moby);
         vars->target = (int)found;

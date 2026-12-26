@@ -139,7 +139,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                     g_hero.state.current = HERO_STATE_IDLE;
                     cancel_hero_item_animation();
                     release_moby_animation_slot((int)g_hero.moby, &g_hero.vehicle_hp);
-                    g_hero.unk_187C = 0;
+                    g_hero.giant_clank_high_jump = 0;
                     hero_l22_set_move_state(HERO_STATE_IDLE, 1);
                     return;
                 }

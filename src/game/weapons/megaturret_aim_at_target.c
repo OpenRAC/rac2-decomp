@@ -21,19 +21,19 @@ void megaturret_aim_at_target(Moby *object)
     float vec[28];
     MegaturretVars *vars = object->pvars;
     char *target_info = moby_get_private_value_0((void *)vars->target);
-    char *target;
+    Moby *target;
 
     moby_get_facing_direction(object->position, &vec[4]);
     target = (void *)vars->target;
-    qcopy(vec, target + 0x10);
+    qcopy(vec, target->position);
     if (target_info != 0) {
-        FastVecScale((char *)&vec[12], target + 0xE0, *(float *)(target_info + 0x10));
+        FastVecScale((char *)&vec[12], target->rot_rows[2], *(float *)(target_info + 0x10));
         FastVecAdd(vec, vec, &vec[12]);
     }
     if ((void *)vars->target == 0
-            || *(unsigned char *)(((char *)(void *)vars->target) + 0x20) == 0xFE
-            || *(unsigned char *)(((char *)(void *)vars->target) + 0x20) == 0xFD
-            || !(*(unsigned short *)(((char *)(void *)vars->target) + 0x34) & 0x1000)) {
+            || vars->target->state == 0xFE
+            || vars->target->state == 0xFD
+            || !(vars->target->flags & 0x1000)) {
         object->state = 3;
         vars->target = 0;
         return;
@@ -41,5 +41,5 @@ void megaturret_aim_at_target(Moby *object)
     moby_transform_joint_to_world(object, 0, &vec[8]);
     FastVecSub(&vec[12], vec, &vec[8]);
     invert_rotation_matrix(&vec[16], object->rot_rows);
-    matrix_mul_vec3(vars->unk_20, &vec[12], &vec[16]);
+    matrix_mul_vec3(vars->barrel_offset, &vec[12], &vec[16]);
 }

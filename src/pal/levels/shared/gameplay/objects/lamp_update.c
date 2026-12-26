@@ -21,21 +21,21 @@ extern int g_lamp_piece_color __attribute__((sda));
 void lamp_update_pal(Moby *object)
 {
     Vec4 velocity,zero,acceleration;
-    LampVars *work=(*(int * *)((char *)(object)+0x68));
+    LampVars *work=(object->pvars);
     velocity.q=0; velocity.f[2]=-23;
     switch(object->state) {
     case 0:
-        FastVecScale(&velocity,&velocity,(*(float *)((char *)(object)+0x2C)));
-        part_spawn_object_following_effect(&velocity,object,0x32608080,-1,1,-1,0,96,(*(float *)((char *)(object)+0x2C))*5250000,(*(float *)((char *)(object)+0x2C))*15);
+        FastVecScale(&velocity,&velocity,(object->scale));
+        part_spawn_object_following_effect(&velocity,object,0x32608080,-1,1,-1,0,96,(object->scale)*5250000,(object->scale)*15);
         moby_set_state(object,1,-1); break;
     case 1:
-        if(moby_get_hit(object,0x4010000,0) && !work->unk_00)moby_set_state(object,2,-1);
+        if(moby_get_hit(object,0x4010000,0) && !work->unbreakable)moby_set_state(object,2,-1);
         object->hit_slot=MOBY_NO_HIT; break;
     case 2:
         part_explode_object_into_pieces_pal(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
         zero.q=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
         acceleration.q=0; acceleration.f[2]=-0.10000001f;
-        part_l00_spawn_spark_burst_pal(object,&velocity,&acceleration,40,0,(*(float *)((char *)(object)+0x2C))+(*(float *)((char *)(object)+0x2C)),0.24000001f,1,5,1);
+        part_l00_spawn_spark_burst_pal(object,&velocity,&acceleration,40,0,(object->scale)+(object->scale),0.24000001f,1,5,1);
         DeleteMoby(object); break;
     }
 }

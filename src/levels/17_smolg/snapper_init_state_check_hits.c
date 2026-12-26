@@ -203,12 +203,9 @@ pvars->f98=0;
     }
     if(moby->in_view && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
-    if(hit_record && *(char **)((u8 *)hit_record + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x31a /* moby class 794 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1256 /* moby class 4694 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1305 /* moby class 4869 */)) goto impact;
-    if(moby->state!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
-    goto damage;
-impact:
-    if(hit_record) moby->hit_slot=255;
-damage:;
+    if (!(hit_record && *(char **)((u8 *)hit_record + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x31a /* moby class 794 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1256 /* moby class 4694 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1305 /* moby class 4869 */))) {
+        if(moby->state!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
+    } else if(hit_record) moby->hit_slot=255;
     pvars->f69E=weapon_select_aim_target(moby,pvars->f680,0,0,0.0f,0.0f);
     pvars->f6A4=pvars->f250;
 }

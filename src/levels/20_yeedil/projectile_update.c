@@ -36,12 +36,12 @@ void projectile_l20_update(Moby *moby) {
     char *velocity;
     char hit_info[0x30];
 
-    *(VecQuad *)vars->unk_00 = *(VecQuad *)position;
-    velocity = ((char *)vars->unk_10);
+    *(VecQuad *)vars->last_position = *(VecQuad *)position;
+    velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, hit_info) != 0
-        || fast_dec_word_timer(&vars->unk_20) != 0) {
+        || fast_dec_word_timer(&vars->life) != 0) {
         part_l20_spawn_spark_burst(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
@@ -55,11 +55,11 @@ void projectile_l20_update(Moby *moby) {
 void object_fill_settings_block(Moby *moby) {
     RotatingObjectVars *state = moby->pvars;
 
-    *(f32 *)(((char *)state->unk_84) + 0x0) = 8.0f;
-    *(f32 *)(((char *)state->unk_84) + 0x4) = 2.5f;
-    *(u8 *)(((char *)state->unk_84) + 0x18) = 1;
-    *(u16 *)(((char *)state->unk_84) + 0x1A) = 0;
-    *(u8 *)(((char *)state->unk_84) + 0x1E) = 1;
-    *(u8 *)(((char *)state->unk_84) + 0x1F) = 0;
-    *(VecQuad *)(((char *)state->unk_84) + 0x20) = *(VecQuad *)&state->unk_60;
+    *(f32 *)(((char *)state->camera) + 0x0) = 8.0f;
+    *(f32 *)(((char *)state->camera) + 0x4) = 2.5f;
+    *(u8 *)(((char *)state->camera) + 0x18) = 1;
+    *(u16 *)(((char *)state->camera) + 0x1A) = 0;
+    *(u8 *)(((char *)state->camera) + 0x1E) = 1;
+    *(u8 *)(((char *)state->camera) + 0x1F) = 0;
+    *(VecQuad *)(((char *)state->camera) + 0x20) = *(VecQuad *)&state->camera_rotation;
 }

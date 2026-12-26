@@ -57,7 +57,7 @@ void dobbo_update_pulsing_tint_pal(Moby *moby) {
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
-    if (state->unk_350 != g_frame_l09_counter) {
+    if (state->last_frame != g_frame_l09_counter) {
         for (track_ids = g_track_entry_table[moby->group];
              moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_ids != 0 &&
              ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby->group]);

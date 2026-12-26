@@ -207,14 +207,14 @@ void drone_update_timer(Moby *moby)
     JobaDroneVars *vars = moby->pvars;
     unsigned short frame_count;
 
-    gfx_update_color_fade(moby, &vars->unk_050);
-    if (vars->unk_050 == 0) {
-        if (vars->unk_1FE == 0) {
-            set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
-            vars->unk_1FE = 1;
+    gfx_update_color_fade(moby, &vars->flash);
+    if (vars->flash == 0) {
+        if (vars->is_dying == 0) {
+            set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
+            vars->is_dying = 1;
         }
     } else {
-        vars->unk_1FE = 0;
+        vars->is_dying = 0;
     }
     frame_count = moby->state_time;
     if (frame_count <= 0xFFFE)
@@ -231,20 +231,20 @@ void drone_update_lock_on(Moby *moby) {
 
     if (moby->state < 4) {
         vars->unk_1EC = 0;
-        *(s32 *)&vars->unk_1C4 = 0;
+        *(s32 *)&vars->target = 0;
     } else {
         if (vars->unk_1EC == 1) {
             vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-            *(s32 *)&vars->unk_1C4 = (s32)vars->aim.moby;
+            *(s32 *)&vars->target = (s32)vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
                 vars->unk_1EC = 1;
                 vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-                *(s32 *)&vars->unk_1C4 = (s32)vars->aim.moby;
+                *(s32 *)&vars->target = (s32)vars->aim.moby;
             } else {
                 vars->unk_1EC = 0;
                 if (moby->state == 0xB || moby->state == 8) {
-                    if (vars->unk_1C0 != -1)
+                    if (vars->path != -1)
                         func_002A7750_4b60(moby, 7, 3);
                     else
                         func_002A7750_4b60(moby, 5, 2);
@@ -258,7 +258,7 @@ void drone_update_lock_on(Moby *moby) {
 void drone_init_state(Moby *moby, int delay, int mode)
 {
     JobaDroneVars *vars = moby->pvars;
-    char *definition;
+    MobyClass *definition;
     unsigned short flags;
     int cache;
     float value;
@@ -274,7 +274,7 @@ void drone_init_state(Moby *moby, int delay, int mode)
     moby->unk_7F = 0;
     moby->flags = (flags | 0x1000) & 0xFFB9;
     definition = moby->pclass;
-    cache = *(int *)(definition + 0x10);
+    cache = definition->collision;
     moby->collision = cache;
     if (vars->mode != 0) {
         moby_set_state(moby, 7, 3);
@@ -285,13 +285,13 @@ void drone_init_state(Moby *moby, int delay, int mode)
         moby->in_view = 1;
         moby->flags &= 0xFEFE;
     }
-    vec_clear_128(vars->unk_1B0);
+    vec_clear_128(vars->spin);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
     vars->delay = delay;
-    *(f32 *)((u8 *)vars + 0x1CC) = value;
-    if (vars->unk_050 != 0) {
-        vars->unk_050 = 0;
-        set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
+    vars->rise_goal = value;
+    if (vars->flash != 0) {
+        vars->flash = 0;
+        set_moby_color(moby, vars->color, vars->color_2, vars->color_3);
         *(s16 *)((u8 *)vars + 0x52) = 1;
     }
 }
@@ -324,7 +324,7 @@ void drone_reset_to_idle(Moby *moby)
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
-    *(int *)&vars->unk_1C4 = 0;
+    *(int *)&vars->target = 0;
 }
 
 /* func_L11_00454F18 lives in L11_00454F18-g8.c. */
@@ -401,26 +401,26 @@ void fighter_update_lock_on(Moby *moby) {
     JobaFighterVars *state = moby->pvars;
 
     if (moby->state < 4) {
-        state->unk_240 = 0;
+        state->target = 0;
         goto done;
     }
 
-    if (state->unk_256 == 1) {
+    if (state->is_awake == 1) {
         state->unk_254 =
             func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
-        state->unk_240 = (s32)state->aim.moby;
+        state->target = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
-        state->unk_256 = 1;
+        state->is_awake = 1;
         state->unk_254 =
             func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
-        state->unk_240 = (s32)state->aim.moby;
+        state->target = (s32)state->aim.moby;
     }
     return;
 
 done:
-    state->unk_256 = 0;
+    state->is_awake = 0;
 }
 
 /* Retires the state's counter and drops the object to its idle flag block. */
@@ -428,11 +428,11 @@ void fighter_reset_to_idle(Moby *moby)
 {
     JobaFighterVars *vars = moby->pvars;
 
-    if (vars->unk_256 == 1) {
+    if (vars->is_awake == 1) {
         arena_add_waiting_fighter(moby->parent, 0xDF9 /* moby class 3577 */);
     }
-    vars->unk_256 = 0;
-    vars->unk_240 = 0;
+    vars->is_awake = 0;
+    vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
@@ -453,9 +453,9 @@ void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = moby->pvars;
-    qcopy(state->unk_230, target_pos);
-    state->unk_230[0] += radius * FastCos(angle);
-    state->unk_230[1] += radius * FastSin(angle);
+    qcopy(state->goal, target_pos);
+    state->goal[0] += radius * FastCos(angle);
+    state->goal[1] += radius * FastSin(angle);
 }
 
 /* func_L11_004566C0 lives in L11_00453358-aim-g8.c. */
@@ -754,10 +754,10 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
 
     *(long long *)(pkt + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(pkt + 128) = 280993940374112LL;
-    *(int *)(pkt + 76) = color_base + (alpha << 24);
-    *(int *)(pkt + 72) = color_base + (alpha << 24);
-    *(int *)(pkt + 68) = color_base + (alpha << 24);
-    *(int *)(pkt + 64) = color_base + (alpha << 24);
+    *(int *)(pkt + 0x4C) = color_base + (alpha << 24);
+    *(int *)(pkt + 0x48) = color_base + (alpha << 24);
+    *(int *)(pkt + 0x44) = color_base + (alpha << 24);
+    *(int *)(pkt + 0x40) = color_base + (alpha << 24);
     *(long long *)(pkt + 112) = 0LL;
     *(long long *)(pkt + 120) = r;
 

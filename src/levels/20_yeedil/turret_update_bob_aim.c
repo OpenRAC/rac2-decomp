@@ -23,7 +23,7 @@ void turret_update_bob_aim(Moby *moby) {
 
     moby->state_time = frame + 1;
     if (moby->in_view) {
-        qcopy(moby->position, state->unk_180);
+        qcopy(moby->position, state->last_position);
         phase = g_turret_bob_phase;
         phase = FastAddRotations(state->phase, phase * 0.000290888245f);
         state->phase = phase;

@@ -276,7 +276,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *colo
         *(VecQuad *)offset = *(VecQuad *)owner->position;
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
-            m->unk_BC = 1;
+            m->command = 1;
             qcopy(m->position, g_hero_l00_position);
         }
         moby_get_offset_point(m, g_shot_history_points + s->index * 64);

@@ -81,9 +81,9 @@ state_default:
         action = 6;
         break;
     case 2:
-        if (vars->unk_458 != 0) {
+        if (vars->shots_left != 0) {
             action = 8;
-            ref_L07_003F8908_02(&vars->unk_458, 0, 1);
+            ref_L07_003F8908_02(&vars->shots_left, 0, 1);
         } else {
             {
                     s32 mode  = 2;
@@ -109,31 +109,30 @@ switch (action) {
         range_min = 3;
         handler_b = g_boss_l07_beam_attack_timer_frames;
         range_max = 5;
-        goto block_35;
+        break;
     case 6:
         handler_a = g_boss_l07_joint_attack_delay_frames;
         range_min = 2;
         handler_b = g_boss_l07_joint_attack_timer_frames;
         range_max = 3;
-        goto block_35;
+        break;
     case 8:
-        vars->unk_438 = 1;
-        vars->unk_41C = ref_L07_003F8908_03(vars->group_180);
+        vars->wait_frames = 1;
+        vars->group_size = ref_L07_003F8908_03(vars->group_180);
         goto block_36;
     case 9:
         handler_a = g_boss_l07_bomb_attack_delay_frames;
         range_min = 1;
         handler_b = g_boss_l07_bomb_attack_timer_frames;
         range_max = 3;
-        goto block_35;
+        break;
     default:
         return action;
     }
 
-block_35:
     vars->handler_a = handler_a;
     vars->length = handler_b;
-    vars->unk_438 = ref_L07_003F8908_01(range_min, range_max);
+    vars->wait_frames = ref_L07_003F8908_01(range_min, range_max);
 
 block_36:
     return action;

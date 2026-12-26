@@ -31,12 +31,12 @@ char *lightning_arc_spawn_pal(char *owner)
         moby->update_dist = 0xFF;
         vars = moby->pvars;
         arc_flags = g_lightning_arc_flags;
-        vars->unk_18 = -1;
-        vars->unk_1E = ((s32)(arc_flags) * 5 + 2) / 6;
+        vars->sound = -1;
+        vars->life = ((s32)(arc_flags) * 5 + 2) / 6;
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
-        vars->unk_00 = g_lightning_arc_point_buffers + counter * 0xA0;
-        vars->unk_04 = g_lightning_arc_state_buffers + counter * 0x140;
+        vars->point_buffer = g_lightning_arc_point_buffers + counter * 0xA0;
+        vars->state_buffer = g_lightning_arc_state_buffers + counter * 0x140;
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;

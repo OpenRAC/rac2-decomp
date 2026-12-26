@@ -19,35 +19,36 @@ void link_watcher_update(Moby *moby) {
     int count=0,i;
     Moby *target=0;
     LinkWatcherVars *vars=moby->pvars;
-    char *links=(char *)vars+0x18;
+    char *links=vars->links;
     char *link;
-    if(vars->unk_10!=-1) target=g_moby_l06_table[0]+vars->unk_10*256;
-    if((unsigned char)moby->mission!=MISSION_NONE && (g_moby_group_flags[(unsigned char)moby->mission+D_001A79F0_gp*16]&128)) goto dispatch;
-    if(!(unsigned char)moby->state) goto dispatch;
-    { int j; char *scan;
-    for(j=0;j<5;j++){ scan=links+j*8;
-        if(*(int *)((u8 *)scan + 0)!=-1) {
-            Moby *other=g_moby_l06_table[0]+*(int *)((u8 *)scan + 0)*256;
-            if(other && other->oclass==*(short *)(scan+4) && (unsigned char)(char)other->state!=MOBY_FREE && (unsigned char)(char)other->state!=MOBY_DELETED) {
-                unsigned short bits=(unsigned short)other->uid;
-                int n=g_moby_nibble_table[((short)bits>>1)+g_current_map_index[0]*1024];
-                if (bits & 1) { if ((n >> 4) & 7) continue; }
-                else if (n & 7) continue;
-                if(((signed char)scan[6]==-1 || (unsigned char)(char)other->state!=(signed char)scan[6])) count++;
+    if(vars->linked_moby!=-1) target=g_moby_l06_table[0]+vars->linked_moby*256;
+    if ((unsigned char)moby->mission == MISSION_NONE || !(g_moby_group_flags[(unsigned char)moby->mission+D_001A79F0_gp*16]&128)) {
+        if ((unsigned char)moby->state) {
+            { int j; char *scan;
+            for(j=0;j<5;j++){ scan=links+j*8;
+                if(*(int *)((u8 *)scan + 0)!=-1) {
+                    Moby *other=g_moby_l06_table[0]+*(int *)((u8 *)scan + 0)*256;
+                    if(other && other->oclass==*(short *)(scan+4) && (unsigned char)(char)other->state!=MOBY_FREE && (unsigned char)(char)other->state!=MOBY_DELETED) {
+                        unsigned short bits=(unsigned short)other->uid;
+                        int n=g_moby_nibble_table[((short)bits>>1)+g_current_map_index[0]*1024];
+                        if (bits & 1) { if ((n >> 4) & 7) continue; }
+                        else if (n & 7) continue;
+                        if(((signed char)scan[6]==-1 || (unsigned char)(char)other->state!=(signed char)scan[6])) count++;
+                    }
+                }
             }
+         }
         }
     }
- }
- dispatch:
     switch((unsigned char)moby->state) {
     case 0:
         if(target) {
-            vars->unk_14=(u16)target->oclass;
-            vars->unk_44=IntToFloat((unsigned char)(s8)target->alpha);
-            if(vars->unk_08&0x10) qcopy(moby->position,target->position);
-            else if(vars->unk_08&0x40) qcopy(target->position,moby->position);
-            if(vars->unk_08&0x20) qcopy(moby->rot,target->rot);
-            else if(vars->unk_08&0x80) qcopy(target->rot,moby->rot);
+            vars->target_class=(u16)target->oclass;
+            vars->start_alpha=IntToFloat((unsigned char)(s8)target->alpha);
+            if(vars->flags&0x10) qcopy(moby->position,target->position);
+            else if(vars->flags&0x40) qcopy(target->position,moby->position);
+            if(vars->flags&0x20) qcopy(moby->rot,target->rot);
+            else if(vars->flags&0x80) qcopy(target->rot,moby->rot);
         } else STUB_printf(g_str_l06_link_debug_a);
         for(i=0,link=links;i<5;i++,link+=8) {
             if(*(int *)((u8 *)link + 0)!=-1){
@@ -59,7 +60,7 @@ void link_watcher_update(Moby *moby) {
             } else STUB_printf(g_str_l06_link_debug_c,((char *)moby-g_moby_l06_table[0])>>8,i);
         }
         {
-            float size_a=vars->unk_00,size_b=vars->unk_04;
+            float size_a=vars->width,size_b=vars->height;
             moby->scale=(size_b>size_a?size_b:size_a)*moby->pclass->scale;
         }
         moby->state=1;
@@ -67,24 +68,24 @@ void link_watcher_update(Moby *moby) {
         break;
     case 1:
         if(!count){
-            if(target && (signed char)vars->unk_16!=-1) target->state=vars->unk_16;
-            vars->timer=vars->unk_0C;
+            if(target && (signed char)vars->new_state!=-1) target->state=vars->new_state;
+            vars->timer=vars->duration;
             moby->state=2;
         }
         moby_hit_inside_rectangle(moby,vars);
         break;
     case 2:
-        if(target && !(vars->unk_08&2)) {
+        if(target && !(vars->flags&2)) {
             float remaining=IntToFloat(vars->timer);
-            float total=IntToFloat(vars->unk_0C);
-            target->alpha=FloatToInt(vars->unk_44*remaining/total);
+            float total=IntToFloat(vars->duration);
+            target->alpha=FloatToInt(vars->start_alpha*remaining/total);
         }
-        if(!(vars->unk_08&4) && target && (signed char)vars->unk_17!=-1 && (unsigned char)(s8)target->state==(signed char)vars->unk_17) moby->state=3;
-        if(!(vars->unk_08&8) && fast_dec_word_timer((int *)&vars->timer)) moby->state=3;
+        if(!(vars->flags&4) && target && (signed char)vars->watched_state!=-1 && (unsigned char)(s8)target->state==(signed char)vars->watched_state) moby->state=3;
+        if(!(vars->flags&8) && fast_dec_word_timer((int *)&vars->timer)) moby->state=3;
         moby_hit_inside_rectangle(moby,vars);
         break;
     case 3:
-        if(target && !(vars->unk_08&1)) DeleteMoby(target);
+        if(target && !(vars->flags&1)) DeleteMoby(target);
         DeleteMoby(moby);
         return;
     case 4:

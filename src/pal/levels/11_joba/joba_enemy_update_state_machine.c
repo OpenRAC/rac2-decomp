@@ -47,7 +47,7 @@ static __inline__ void SetAnimation(u8 *p, s32 animation, s32 mode, s32 blend)
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
 static __inline__ unsigned long CounterPair(ArachnoidVars *state)
 {
-    return state->unk_278;
+    return state->hits_left;
 }
 /* func_PAL_L11_003F61F8, the PAL copy of func_L11_003F1F48: the same C, where the frame counts
    and rates are rescaled for 50 Hz. */
@@ -64,7 +64,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
     aim_get_target_heading_distances(self,query,&heading_a,&heading_b,&heading_c);
     switch (self->state) {
     case 1:
-        if (!self->seq) *(u16 *)((u8 *)self + 0x34) |= 0x46;
+        if (!self->seq) self->flags |= 0x46;
         break;
     case 2:
         moby_set_state(self,4,-1);
@@ -77,90 +77,90 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             u8 *here=self->position;
-            pos = arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
+            pos = arena_get_center_point(((s32)self->parent));
             if (math_signed_triangle_area(query,here,pos) > 0) {
-                self->unk_BC = 1;
+                self->command = 1;
                 if (self->behavior == 1) SetAnimation(self,1,0,8);
                 else SetAnimation(self,2,0,8);
-                *(f32 *)((u8 *)self + 0x48) = g_joba_state_value_b;
+                self->anim_speed = g_joba_state_value_b;
             } else {
-                self->unk_BC = 0;
+                self->command = 0;
                 if (self->behavior == 1) SetAnimation(self,2,0,8);
                 else SetAnimation(self,1,0,8);
-                *(f32 *)((u8 *)self + 0x48) = g_joba_state_value_b;
+                self->anim_speed = g_joba_state_value_b;
             }
         }
-        if (math_fabs(*(f32 *)((u8 *)g_hero_l11_state_data + 8) - *(f32 *)((u8 *)self + 0x18)) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+        if (math_fabs(*(f32 *)((u8 *)g_hero_l11_state_data + 8) - self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
         else if (heading_b > g_joba_attack_min_value && heading_b < g_joba_attack_max_value) joba_enemy_choose_attack_state(self);
         break;
     case 5:
         if (flag_set_first_pending(self)) {
-            self->unk_BC=0; SetAnimation(self,9,0,8);
-            vec_clear_128(state->unk_1E0);
-            if (self->behavior == 2) state->unk_1E0[2]=g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
-            else state->unk_1E0[2]=-g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
+            self->command=0; SetAnimation(self,9,0,8);
+            vec_clear_128(state->velocity);
+            if (self->behavior == 2) state->velocity[2]=g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
+            else state->velocity[2]=-g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
             state->roll=3.1415927410125732f / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
-            state->unk_298=0;
-        } else if (self->unk_BC == 0) {
-            if (self->anim_flags&MOBY_ANIM_ENDED) { self->unk_BC=1; SetAnimation(self,10,0,0); }
-        } else if (self->unk_BC == 1) {
-            if (*(u16 *)((u8 *)self + 0x96) > ((g_joba_move_frame_count >> 1) * 5 + 2) / 6) self->unk_BC=2;
-        } else if (self->unk_BC == 2) {
-            if (*(u16 *)((u8 *)self + 0x96) > ((g_joba_move_frame_count - 10) * 5 + 2) / 6) {
-                self->unk_BC=3; SetAnimation(self,9,4,0); *(f32 *)((u8 *)self + 0x48)=-1;
+            state->move_frames=0;
+        } else if (self->command == 0) {
+            if (self->anim_flags&MOBY_ANIM_ENDED) { self->command=1; SetAnimation(self,10,0,0); }
+        } else if (self->command == 1) {
+            if (self->state_time > ((g_joba_move_frame_count >> 1) * 5 + 2) / 6) self->command=2;
+        } else if (self->command == 2) {
+            if (self->state_time > ((g_joba_move_frame_count - 10) * 5 + 2) / 6) {
+                self->command=3; SetAnimation(self,9,4,0); self->anim_speed=-1;
             }
-        } else if (self->unk_BC == 3) {
+        } else if (self->command == 3) {
             if (moby_get_anim_value(self) < 2) {
-                if (*(f32 *)((u8 *)self + 0x18)>490) moby_set_state(self,4,1);
+                if (self->position[2]>490) moby_set_state(self,4,1);
                 else moby_set_state(self,4,2);
             }
         }
-        FastVecAdd(self->position,self->position,state->unk_1E0);
+        FastVecAdd(self->position,self->position,state->velocity);
         mat_build_direction_roll(vector,self->rot_rows[2],state->roll);
         copy_matrix3x4(matrix,vector);
         multiply_matrix3x3(self->rot_rows,matrix,self->rot_rows);
-        amplitude=g_joba_orbit_radius*(1-(state->unk_298*2.0f)/IntToFloat(g_joba_move_frame_count))*(1-(state->unk_298*2.0f)/IntToFloat(g_joba_move_frame_count));
-        *(f32 *)((u8 *)self + 0x10)=amplitude*FastCos(state->unk_250)+arena_get_center_point(*(s32 *)((u8 *)self + 0xB8))[0];
-        *(f32 *)((u8 *)self + 0x14)=amplitude*FastSin(state->unk_250)+arena_get_center_point(*(s32 *)((u8 *)self + 0xB8))[1];
-        state->unk_298++;
+        amplitude=g_joba_orbit_radius*(1-(state->move_frames*2.0f)/IntToFloat(g_joba_move_frame_count))*(1-(state->move_frames*2.0f)/IntToFloat(g_joba_move_frame_count));
+        self->position[0]=amplitude*FastCos(state->orbit_angle)+arena_get_center_point(((s32)self->parent))[0];
+        self->position[1]=amplitude*FastSin(state->orbit_angle)+arena_get_center_point(((s32)self->parent))[1];
+        state->move_frames++;
         break;
     case 6:
         if (flag_set_first_pending(self)) {
-            SetAnimation(self,3,0,8); state->unk_296=0; self->unk_BC=0; joba_enemy_set_counters_one(self);
+            SetAnimation(self,3,0,8); state->was_hit=0; self->command=0; joba_enemy_set_counters_one(self);
         }
         anim_value=moby_get_anim_value(self);
-        if (!self->unk_BC && CounterPair(state)==0x10001 && self->seq==3 && anim_value>30) {
-            joba_enemy_set_counters_two(self); self->unk_BC=1;
-        } else if (self->unk_BC==1 && self->seq==3 && (self->anim_flags&MOBY_ANIM_ENDED)) {
-            SetAnimation(self,0,0,8); self->unk_BC=2;
-        } else if (self->unk_BC==2 && CounterPair(state)==0) {
-            joba_enemy_return_state(self); if (state->unk_296) joba_enemy_enter_hit_reaction(self);
+        if (!self->command && CounterPair(state)==0x10001 && self->seq==3 && anim_value>30) {
+            joba_enemy_set_counters_two(self); self->command=1;
+        } else if (self->command==1 && self->seq==3 && (self->anim_flags&MOBY_ANIM_ENDED)) {
+            SetAnimation(self,0,0,8); self->command=2;
+        } else if (self->command==2 && CounterPair(state)==0) {
+            joba_enemy_return_state(self); if (state->was_hit) joba_enemy_enter_hit_reaction(self);
         }
         break;
     case 7:
-        if (flag_set_first_pending(self)) { SetAnimation(self,4,0,8); self->unk_BC=0; joba_enemy_set_counters_one(self); }
-        switch (self->unk_BC) {
+        if (flag_set_first_pending(self)) { SetAnimation(self,4,0,8); self->command=0; joba_enemy_set_counters_one(self); }
+        switch (self->command) {
         case 0:
-            if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,8); self->unk_BC=1; *(u16 *)((u8 *)self + 0x96)=(g_joba_slam_frame_period * 5 + 2) / 6 - 1; }
+            if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,8); self->command=1; self->state_time=(g_joba_slam_frame_period * 5 + 2) / 6 - 1; }
             break;
         case 1:
-            if (*(u16 *)((u8 *)self + 0x96) % ((g_joba_slam_frame_period * 5 + 2) / 6) == 0) {
+            if (self->state_time % ((g_joba_slam_frame_period * 5 + 2) / 6) == 0) {
                 u8 *v=vector;
                 u8 *position=self->position;
-                pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
+                pos=arena_get_center_point(((s32)self->parent));
                 FastVecSub(v,position,pos);
                 *(s32 *)((u8 *)vector + 8)=0;
                 vec_scale_to_length(v,v,g_joba_push_length);
-                pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
+                pos=arena_get_center_point(((s32)self->parent));
                 FastVecAdd(v,v,pos);
-                if (self->behavior==2) *(f32 *)((u8 *)vector + 8)=*(f32 *)((u8 *)self + 0x18)+g_joba_height_offset;
-                else if (self->behavior==1) *(f32 *)((u8 *)vector + 8)=*(f32 *)((u8 *)self + 0x18)-g_joba_height_offset;
-                arena_launch_fighter_toward_target_pal(*(s32 *)((u8 *)self + 0xB8),vector);
+                if (self->behavior==2) *(f32 *)((u8 *)vector + 8)=self->position[2]+g_joba_height_offset;
+                else if (self->behavior==1) *(f32 *)((u8 *)vector + 8)=self->position[2]-g_joba_height_offset;
+                arena_launch_fighter_toward_target_pal(((s32)self->parent),vector);
             }
-            if (arena_get_fighter_count(*(s32 *)((u8 *)self + 0xB8)) >= g_joba_max_fighter_count || *(u16 *)((u8 *)self + 0x96)>(g_joba_charge_frame_limit * 5 + 2) / 6) {
-                SetAnimation(self,6,0,8); self->unk_BC=2;
+            if (arena_get_fighter_count(((s32)self->parent)) >= g_joba_max_fighter_count || self->state_time>(g_joba_charge_frame_limit * 5 + 2) / 6) {
+                SetAnimation(self,6,0,8); self->command=2;
             }
-            if (math_fabs(*(f32 *)((u8 *)g_hero_l11_state_data + 8)-*(f32 *)((u8 *)self + 0x18)) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+            if (math_fabs(*(f32 *)((u8 *)g_hero_l11_state_data + 8)-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
             break;
         case 2:
             if (self->anim_flags&MOBY_ANIM_ENDED) joba_enemy_return_state(self);
@@ -170,33 +170,33 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
     case 8:
         if (flag_set_first_pending(self)) {
             SetAnimation(self,7,0,2);
-            if (*(u16 *)&state->unk_278<2 && *(u16 *)((u8 *)state + 0x27A)<2) { self->unk_BC=0; state->unk_296=0; joba_enemy_set_counters_one(self); }
-            else self->unk_BC=3;
+            if (*(u16 *)&state->hits_left<2 && *(u16 *)((u8 *)state + 0x27A)<2) { self->command=0; state->was_hit=0; joba_enemy_set_counters_one(self); }
+            else self->command=3;
             if (state->info.health<=0) moby_set_state(self,9,-1);
         }
         anim_value=moby_get_anim_value(self);
-        if (self->unk_BC==0 && CounterPair(state)==0x10001 && self->seq==7 && anim_value>32) {
-            joba_enemy_set_counters_two(self); self->unk_BC=1;
-        } else if (self->unk_BC==1 && self->seq==7 && (self->anim_flags&MOBY_ANIM_ENDED)) {
-            SetAnimation(self,0,0,8); self->unk_BC=2;
-        } else if (self->unk_BC==2 && CounterPair(state)==0) {
-            joba_enemy_return_state(self); if (state->unk_296) joba_enemy_enter_hit_reaction(self);
-        } else if (self->unk_BC==3 && self->seq==7 && (self->anim_flags&MOBY_ANIM_ENDED)) joba_enemy_return_state(self);
+        if (self->command==0 && CounterPair(state)==0x10001 && self->seq==7 && anim_value>32) {
+            joba_enemy_set_counters_two(self); self->command=1;
+        } else if (self->command==1 && self->seq==7 && (self->anim_flags&MOBY_ANIM_ENDED)) {
+            SetAnimation(self,0,0,8); self->command=2;
+        } else if (self->command==2 && CounterPair(state)==0) {
+            joba_enemy_return_state(self); if (state->was_hit) joba_enemy_enter_hit_reaction(self);
+        } else if (self->command==3 && self->seq==7 && (self->anim_flags&MOBY_ANIM_ENDED)) joba_enemy_return_state(self);
         break;
     case 9:
         if (flag_set_first_pending(self)) {
-            pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
-            FastVecSub(state->unk_1E0,pos,self->position);
-            state->unk_1E0[2]=0;
-            vec_scale_to_length(state->unk_1E0,state->unk_1E0,0.20000002f);
-            *(f32 *)((u8 *)self + 0x48)=g_joba_state_value_a;
+            pos=arena_get_center_point(((s32)self->parent));
+            FastVecSub(state->velocity,pos,self->position);
+            state->velocity[2]=0;
+            vec_scale_to_length(state->velocity,state->velocity,0.20000002f);
+            self->anim_speed=g_joba_state_value_a;
             joba_enemy_clear_counters(self);
-            *(u16 *)((u8 *)self + 0x34)&=0xEFFF;
+            self->flags&=0xEFFF;
         }
-        state->unk_1E0[2]-=0.004f;
-        FastVecAdd(self->position,self->position,state->unk_1E0);
-        pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
-        if (*(f32 *)((u8 *)self + 0x18)<pos[2]+5 || !math_random_int_below(0x1C2) || *(u16 *)((u8 *)self + 0x96)>=301) {
+        state->velocity[2]-=0.004f;
+        FastVecAdd(self->position,self->position,state->velocity);
+        pos=arena_get_center_point(((s32)self->parent));
+        if (self->position[2]<pos[2]+5 || !math_random_int_below(0x1C2) || self->state_time>=301) {
             moby_set_anim_type_three_pal(self,0,-1);
             joba_enemy_reset(self);
             SpawnExplosion_pal(self->position,0,25,15,30,20,30,0,3,0,1,1,0,0);

@@ -36,7 +36,7 @@ void rotor_tick_timers(Moby *obj)
     int i;
 
     for (i = 0; i < 10; i++) {
-        u8 *armed = (u8 *)((char *)state + 0x380 + i);
+        u8 *armed = (u8 *)(state->joints_on + i);
         f32 *timer = (f32 *)((char *)state + 0x2F0 + 4 * i);
         if (*armed == 1) {
             f32 left = *timer - g_rotor_timer_step * 0.016666667f;
@@ -71,7 +71,7 @@ void rotor_reaim_random_spin(Moby *obj)
     state->unk_18A = 0;
     obj->in_view = 1;
     obj->flags &= ~MOBY_HIDDEN;
-    obj->collision = *(int *)((int)((u8 *)obj->pclass) + 0x10);
+    obj->collision = obj->pclass->collision;
     obj->flags = (obj->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     obj->unk_7F = 0;
     if (obj->next_seq != 1)
@@ -137,7 +137,7 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     random_value = math_random_int_below(5) + 5;
     aim_vec[2] = (float)random_value * (1.0f / 60.0f);
 
-    falloff = 1.0f - ((float)state->unk_378 - 4.0f) * (1.0f / 6.0f);
+    falloff = 1.0f - ((float)state->links_hit - 4.0f) * (1.0f / 6.0f);
     if (falloff > 1.0f)
         falloff = 1.0f;
     if (falloff < 0.0f)
@@ -151,7 +151,7 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
             + 0xB8) = (int)obj->parent;
     record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
-    state->unk_364 = record;
+    state->attacker = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);
     else

@@ -113,7 +113,7 @@ int title_options_page_update(void)
             char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             menu_start_action((int)&request);
         }
     }
@@ -363,11 +363,11 @@ done:
 }
 
 /* Runs the request for the currently highlighted row of a menu. */
-int menu_process_selected_row_request(char *object, int arg, int *result)
+int menu_process_selected_row_request(MenuList *object, int arg, int *result)
 {
     typedef struct { int first, value, third; } Row;
-    Row *rows = *(Row **)(object + 0x34);
-    int index = *(int *)(object + 0x40);
+    Row *rows = object->items;
+    int index = object->selected;
     return menu_process_request(arg, rows[index].value, result);
 }
 

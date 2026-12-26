@@ -70,7 +70,7 @@ void camera_console_update_us2(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (vars->unk_000 == -1) {
+        if (vars->linked_moby == -1) {
             DeleteMoby(moby);
             break;
         }
@@ -104,10 +104,10 @@ void camera_console_update_us2(Moby *moby)
                     vec_clear_128(rot);
                     rot[2] = FastAddRotations(moby->rot[2], 3.14159f);
                     hero_reset_position_and_direction(pos, rot, 0x31, 1);
-                    g_hero.ship_moby = g_moby_record_base + (vars->unk_000 << 8);
+                    g_hero.ship_moby = g_moby_record_base + (vars->linked_moby << 8);
                     camera_select_remote_view(moby, cam1, cam2);
                     SetCamera5Pose(cam1, cam2, 1, 0, 0);
-                    console_start_remote_view(g_moby_record_base + (vars->unk_000 << 8));
+                    console_start_remote_view(g_moby_record_base + (vars->linked_moby << 8));
                 }
             }
         }
@@ -119,7 +119,7 @@ void camera_console_update_us2(Moby *moby)
             cam_set_mode_state(0);
             hero_reset_position_and_direction((&g_hero.motion), (g_hero.motion.rot), 0, 1);
             ((Hero6A28 *)&g_hero)->field1830 = 0;
-            console_end_remote_view(g_moby_record_base + (vars->unk_000 << 8));
+            console_end_remote_view(g_moby_record_base + (vars->linked_moby << 8));
             g_hero_l03_state_alias.f = 64.42f;
             g_hero_l03_state_alias.b1 = 1;
             g_hero_l03_state_alias.b0 = 0;
@@ -129,10 +129,10 @@ void camera_console_update_us2(Moby *moby)
             camera_select_remote_view(moby, mat, mat + 0x10);
             object_copy_vector_to_selected(mat);
             cam_set_state_rotation(mat + 0x10);
-            if (vars->unk_01C != -1
-                && entity_prepare_shot(D_L03_001B2A1C_GP + (vars->unk_01C << 8))) {
-                if (vars->unk_020 != -1)
-                    moby_set_flag_bit(D_L03_001B2A1C_GP + (vars->unk_020 << 8), 1);
+            if (vars->shot_moby != -1
+                && entity_prepare_shot(D_L03_001B2A1C_GP + (vars->shot_moby << 8))) {
+                if (vars->moby_to_flag != -1)
+                    moby_set_flag_bit(D_L03_001B2A1C_GP + (vars->moby_to_flag << 8), 1);
             }
             level_set_table_entry_us2(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }

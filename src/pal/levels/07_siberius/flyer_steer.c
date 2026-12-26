@@ -43,40 +43,40 @@ void flyer_steer_pal(Moby *moby)
  s32 change;
  f32 distance,angle,step;
  if (!moby->behavior) {
-  func_2E4340(offset,vars->aim.position,((u8 *)(void *)vars->target)+0x10);
+  func_2E4340(offset,vars->aim.position,vars->target->position);
   func_31B090((void *)vars->target,offset,offset,0);
-  if (vars->tier) func_313DD8(vars->unk_3E0,offset[0]-g_flyer_offset_range,0.20000002f);
-  else func_313DD8(vars->unk_3E0,offset[0]+g_flyer_offset_range,0.20000002f);
-  if (vars->unk_3E0[0]>g_flyer_velocity_max) vars->unk_3E0[0]=g_flyer_velocity_max;
-  else if (vars->unk_3E0[0]<g_boss_move_tier_table) vars->unk_3E0[0]=g_boss_move_tier_table;
-  func_313DD8(&vars->unk_3E0[1],offset[1],0.20000002f);
-  if (vars->unk_3E0[1]>5.0f) vars->unk_3E0[1]=5.0f;
-  else if (vars->unk_3E0[1]<-5.0f) vars->unk_3E0[1]=-5.0f;
+  if (vars->tier) func_313DD8(vars->move_goal,offset[0]-g_flyer_offset_range,0.20000002f);
+  else func_313DD8(vars->move_goal,offset[0]+g_flyer_offset_range,0.20000002f);
+  if (vars->move_goal[0]>g_flyer_velocity_max) vars->move_goal[0]=g_flyer_velocity_max;
+  else if (vars->move_goal[0]<g_boss_move_tier_table) vars->move_goal[0]=g_boss_move_tier_table;
+  func_313DD8(&vars->move_goal[1],offset[1],0.20000002f);
+  if (vars->move_goal[1]>5.0f) vars->move_goal[1]=5.0f;
+  else if (vars->move_goal[1]<-5.0f) vars->move_goal[1]=-5.0f;
  } else {
-  if (vars->unk_440<0) vars->unk_440=-vars->unk_440;
-  else if (func_2E4508(moby->position,vars->unk_3E0)<2.0f) {
+  if (vars->turn_side<0) vars->turn_side=-vars->turn_side;
+  else if (func_2E4508(moby->position,vars->move_goal)<2.0f) {
    change=0;
    distance=func_2E4508(vars->aim.position,moby->position);
    if(distance<g_flyer_min_distance) change=1;
    else if(distance>g_flyer_max_distance) change=1;
-   if(func_2E3F80((s32 *)&vars->unk_440)) {
+   if(func_2E3F80((s32 *)&vars->turn_side)) {
     change=1;
-    vars->unk_440=((s32)(func_2E5470(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max))) * 5 + 2) / 6;
-    vars->unk_440+=((s32)(func_310AD8(0,60)) * 5 + 2) / 6;
+    vars->turn_side=((s32)(func_2E5470(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max))) * 5 + 2) / 6;
+    vars->turn_side+=((s32)(func_310AD8(0,60)) * 5 + 2) / 6;
    }
    if(change) {
     step=func_310B30(10.0f,40.0f)*0.017453294f;
     angle=func_2E49C8(moby->position[0]-g_hero_l07_state_block.pos[0],moby->position[1]-g_hero_l07_state_block.pos[1]);
     if(func_2E5360(angle,g_hero_l07_state_block.angle)*step>0.0f) step=-step;
     angle=func_2E5318(g_hero_l07_state_block.angle,step);
-    vars->unk_3E0[0]=func_2E4900(angle)*g_flyer_l07_speed;
-    vars->unk_3E0[1]=func_2E4918(angle)*g_flyer_l07_speed;
-    vars->unk_3E0[2]=0.0f;
-    func_2E4310(vars->unk_3E0,vars->unk_3E0,vars->aim.position);
+    vars->move_goal[0]=func_2E4900(angle)*g_flyer_l07_speed;
+    vars->move_goal[1]=func_2E4918(angle)*g_flyer_l07_speed;
+    vars->move_goal[2]=0.0f;
+    func_2E4310(vars->move_goal,vars->move_goal,vars->aim.position);
    }
   }
-  vars->unk_454=func_2E5318(vars->unk_454,g_flyer_turn_rate*0.0003490659f);
-  angle=func_2E4918(vars->unk_454);
-  vars->unk_3E0[2]=g_shooter_mount_table[vars->unk_174].value+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
+  vars->hover_phase=func_2E5318(vars->hover_phase,g_flyer_turn_rate*0.0003490659f);
+  angle=func_2E4918(vars->hover_phase);
+  vars->move_goal[2]=g_shooter_mount_table[vars->mount_index].value+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
  }
 }

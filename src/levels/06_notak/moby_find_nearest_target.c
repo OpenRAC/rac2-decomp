@@ -7,9 +7,9 @@ extern short g_target_index_list[] __attribute__((sda));
 extern float vec_distance_xy(char *, char *);
 
 /* Find the nearest active target and fill the target's position frames. */
-int moby_find_nearest_target(char *moby, char *target, float distance)
+int moby_find_nearest_target(Moby *moby, char *target, float distance)
 {
-    char *best = g_hero.moby;
+    Moby *best = g_hero.moby;
     int kind = 0;
     int index;
     if (g_hero.state.control_mode == HERO_MODE_CUTSCENE ||
@@ -25,7 +25,7 @@ int moby_find_nearest_target(char *moby, char *target, float distance)
             candidate->state != MOBY_FREE &&
             candidate->state != MOBY_DELETED &&
             candidate->state == 3) {
-            float current = vec_distance_xy(moby + 0x10, candidate->position);
+            float current = vec_distance_xy(moby->position, candidate->position);
             if (current < distance) {
                 best = candidate;
                 distance = current;
@@ -35,8 +35,8 @@ int moby_find_nearest_target(char *moby, char *target, float distance)
     }
     if (best) {
         *(char **)(target + 0x40) = best;
-        qcopy(target, (best + 0x10));
-        qcopy((target + 0x10), (best + 0xF0));
+        qcopy(target, (best->position));
+        qcopy((target + 0x10), (best->rot));
         if (best == g_hero.moby) {
             qcopy((target + 0x20), g_hero.motion.near_ground_point);
             qcopy((target + 0x30), g_hero.motion.body_center);

@@ -63,7 +63,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
             target_effect = 0;
         strength = moby_update_aim_target_strength_pal(moby, target_effect);
         if (target_effect != 0 && 0.0f < strength) {
-            if (moby->group != MOBY_NO_GROUP && vars->unk_A0 != -1) {
+            if (moby->group != MOBY_NO_GROUP && vars->first_arm != -1) {
                 cls = *(u16 *)(*(u8 **)(target_effect + 0x20) + 0xAA);
                 effect_value = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
                 for (group_entry = g_group_list_table[moby->group];
@@ -89,9 +89,9 @@ void swamp_monster_apply_damage_pal(Moby *moby)
         }
         moby->hit_slot = MOBY_NO_HIT;
         if (vars->info.health < 0.0f) {
-            if (vars->unk_CC != -1)
-                DeleteMoby(D_L01_001B255C_sda[0] + (vars->unk_CC << 8));
-            vars->unk_CC = -1;
+            if (vars->linked_index != -1)
+                DeleteMoby(D_L01_001B255C_sda[0] + (vars->linked_index << 8));
+            vars->linked_index = -1;
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);
             vars->info.health = 0.0f;
@@ -99,18 +99,18 @@ void swamp_monster_apply_damage_pal(Moby *moby)
             moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
             if (1.0f <= strength) {
-                vars->unk_BC = 0xC8;
+                vars->has_goal = 0xC8;
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 3);
                 moby->flags = moby->flags & ~MOBY_IS_TARGET;
                 moby_set_state(moby, 0, 6);
             }
             if (0.1f < strength) {
-                FastVecSub((u8 *)vars + 0x90, moby->position, g_hero.motion.pos);
+                FastVecSub(vars->push, moby->position, g_hero.motion.pos);
                 push_speed = (strength + strength + 3.0f) * 0.020000001f;
                 if (0.24000001f < push_speed)
                     push_speed = 0.24000001f;
-                vec_scale_to_length((u8 *)vars + 0x90, (u8 *)vars + 0x90, push_speed);
+                vec_scale_to_length(vars->push, vars->push, push_speed);
                 vars->unk_98 = 0;
             }
         }

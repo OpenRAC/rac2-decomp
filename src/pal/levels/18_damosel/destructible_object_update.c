@@ -62,28 +62,28 @@ void destructible_object_update_pal(Moby *object)
             state->voice_index = -1;
         }
         hit = moby_get_hit(object, 0x10000, 0);
-        if (!hit) goto intact;
-        owner = *(char **)(hit + 0x20);
-        excluded = 0;
-        if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e)) excluded = 1;
-        if (excluded) break;
-        zero = 0.0f;
-        damage = moby_update_aim_target_strength_pal(object, hit);
-        object->hit_slot = MOBY_NO_HIT;
-        state->info.health -= damage;
-        if (state->info.health <= zero) {
-            SpawnExplosionEffects_pal(object, object->position, 0, zero, zero, 10, 3, 9,
-                         4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
-            PlayMobySound(0, 0, object);
-            FastVecSub(direction, object->position, g_hero.motion.pos);
-            vec_transform_and_set_height(object, direction, direction, 0, zero);
-            vec_scale_to_length((char *)direction, (char *)direction, 0.120000005f);
-            part_spawn_masked_debris_pal(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-            SetDeathBits_pal(object, 0, 3);
-            DeleteMoby(object);
+        if (hit) {
+            owner = *(char **)(hit + 0x20);
+            excluded = 0;
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e)) excluded = 1;
+            if (excluded) break;
+            zero = 0.0f;
+            damage = moby_update_aim_target_strength_pal(object, hit);
+            object->hit_slot = MOBY_NO_HIT;
+            state->info.health -= damage;
+            if (state->info.health <= zero) {
+                SpawnExplosionEffects_pal(object, object->position, 0, zero, zero, 10, 3, 9,
+                             4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+                PlayMobySound(0, 0, object);
+                FastVecSub(direction, object->position, g_hero.motion.pos);
+                vec_transform_and_set_height(object, direction, direction, 0, zero);
+                vec_scale_to_length((char *)direction, (char *)direction, 0.120000005f);
+                part_spawn_masked_debris_pal(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+                SetDeathBits_pal(object, 0, 3);
+                DeleteMoby(object);
+            }
+            break;
         }
-        break;
-intact:
         cam_mode_noop(object);
         break;
     }

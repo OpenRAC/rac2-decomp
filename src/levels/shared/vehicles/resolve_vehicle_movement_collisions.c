@@ -48,7 +48,8 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
     int result = 0, ground, savedHit, type;
     float remaining, segment, dot, vertical, oldVertical, angle;
     int animation;
-    u8 *a, *b, *other, *anim;
+    u8 *a, *b, *anim;
+    Moby *other;
 
     cur.q = oldpos.q = (VecQuad)pos->q;
     ground = 1;
@@ -105,7 +106,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                     if (mode) {
                         b = object->pvars;
                         other = g_probe_hit.object;
-                        a = *(u8 **)((u8 *)other + 0x68);
+                        a = other->pvars;
                         FastVecScale(b + 0x2F0, &horizontal, 0.04f);
                         FastVecScale(a + 0x100, &horizontal, -0.04f);
                     } else {
@@ -135,7 +136,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                             }
                         }
                     }
-                    dot = FastVecDot(other + 0xD0, a + 0x100);
+                    dot = FastVecDot(other->rot_rows[1], a + 0x100);
                     if (dot < 0) {
                         *(float *)((u8 *)a + 0x1F4) = 0.17453295f;
                         *(float *)((u8 *)b + 0x4C8) = -0.261799425f;
@@ -147,10 +148,10 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                     }
                     if (*(int *)((u8 *)a + 0x1C0) > 0) {
                         (*(int *)((u8 *)a + 0x1BC))++;
-                        if (*(int *)((u8 *)a + 0x1BC) >= 4) FastVecScale(&step, other + 0xC0, 0.02f);
-                        else FastVecScale(&step, other + 0xC0, 0.005f);
-                        if (dot < 0) FastVecScale(a + 0x100, other + 0xD0, -0.035f);
-                        else FastVecScale(a + 0x100, other + 0xD0, 0.035f);
+                        if (*(int *)((u8 *)a + 0x1BC) >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
+                        else FastVecScale(&step, other->rot_rows, 0.005f);
+                        if (dot < 0) FastVecScale(a + 0x100, other->rot_rows[1], -0.035f);
+                        else FastVecScale(a + 0x100, other->rot_rows[1], 0.035f);
                         FastVecAdd(a + 0x100, a + 0x100, &step);
                         FastVecScale(a + 0x100, a + 0x100, (float)*(int *)((u8 *)a + 0x1BC) * 0.05f + 1.0f);
                         FastVecScale(b + 0x2F0, b + 0x2F0, 1.15f);

@@ -55,8 +55,8 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             effect = 0;
         damage = moby_update_aim_target_strength_pal(moby, effect);
         if (effect && 0.0f < damage && moby->behavior >= 5) {
-            if (state->unk_0B0 != -1) {
-                state->unk_0C0 = 200;
+            if (state->body_index != -1) {
+                state->rest_delay = 200;
                 if (moby->group != MOBY_NO_GROUP) {
                     cls = *(u16 *)(*(u8 **)(effect + 0x20) + 0xAA);
                     duration = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
@@ -84,16 +84,16 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
 
         if (0.0f < damage) {
-            state->unk_057 = FloatToInt(damage * 20.0f) + 100;
+            state->fade.color[0] = FloatToInt(damage * 20.0f) + 100;
             gfx_start_color_fade_pal(moby, (u8 *)state + 0x50);
         }
         if (moby->behavior == 1 && effect) {
-            state->unk_0BC = 0;
+            state->attack_delay = 0;
             if (moby->state == 0)
                 moby_set_state(moby, 1, -1);
         } else {
             if (state->info.health < 0.0f ||
-                (state->unk_0B0 != -1 && (!(linked = D_L01_001B255C_base[0] + (state->unk_0B0 << 8)) || (kind = linked[0x20]) == 0xFE || kind == 0xFD))) {
+                (state->body_index != -1 && (!(linked = D_L01_001B255C_base[0] + (state->body_index << 8)) || (kind = linked[0x20]) == 0xFE || kind == 0xFD))) {
                 swamp_monster_release_attack_slot(moby);
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 10);
@@ -120,11 +120,11 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                         moby_set_state(moby, 0, 7);
                     }
                     if (0.1f < damage) {
-                        FastVecSub((u8 *)state + 0xA0, moby->position, g_hero.motion.pos);
+                        FastVecSub(state->push, moby->position, g_hero.motion.pos);
                         push_speed = (damage + damage + 3.0f) * 0.020000001f;
                         if (0.24000001f < push_speed)
                             push_speed = 0.24000001f;
-                        vec_scale_to_length((u8 *)state + 0xA0, (u8 *)state + 0xA0, push_speed);
+                        vec_scale_to_length(state->push, state->push, push_speed);
                         state->unk_0A8 = 0;
                     }
                 }
@@ -142,7 +142,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
         color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
         part_spawn_ripple(&pos, g_water_l01_height, color, damage, 14400.001f);
     }
-    weapon_select_aim_target(moby, state->unk_0F0, 0, moby->behavior < 5, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < 5, 0.0f, 0.0f);
     kind = moby->in_view;
     if (kind && fast_vec_dist(moby->position, g_camera_l01_position) < 48.0f) {
         moby_update_ground_check(moby);

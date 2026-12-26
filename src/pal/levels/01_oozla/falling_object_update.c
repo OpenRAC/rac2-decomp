@@ -33,23 +33,23 @@ void falling_l01_object_update_pal(Moby *moby) {
     part_spawn_debris_burst_pal(moby);
     if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 10);
     height = level_get_water_height_pal();
-    if ((coll_test_point(moby->position, 0, g_falling_object_collision_radius, state->unk_10) &&
+    if ((coll_test_point(moby->position, 0, g_falling_object_collision_radius, state->owner) &&
           (!g_hit_l01_result || *(s16 *)(g_hit_l01_result + 0xAA) != 0x660)) || moby->position[2] < height) {
         part_l01_spawn_explosion_particles_pal(moby, state);
         qcopy(bottom, moby->position);
         bottom[2] -= 6.0f;
         coll_cast_object_line((s32)g_hero.moby, moby->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         vec_scale_to_length(state, state, g_falling_object_collision_radius);
-        state->unk_08 = 0;
+        state->velocity_z = 0;
         FastVecAdd(moby->position, moby->position, state);
         FastVecAdd(bottom, bottom, state);
         coll_cast_object_line((s32)g_hero.moby, moby->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         DeleteMoby(moby);
     } else {
-        *(f32 *)&state->unk_08 -= g_falling_object_spin_rate * 0.00040000002f;
+        *(f32 *)&state->velocity_z -= g_falling_object_spin_rate * 0.00040000002f;
         if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
             moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
             moby->position[2] < 2.0f || moby->position[2] > 1021.0f) { DeleteMoby(moby); return; }
-        part_queue_ground_shadow(moby, moby->scale / *(f32 *)(((u8 *)moby->pclass) + 0x24));
+        part_queue_ground_shadow(moby, moby->scale / moby->pclass->scale);
     }
 }

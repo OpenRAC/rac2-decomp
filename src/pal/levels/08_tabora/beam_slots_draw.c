@@ -43,7 +43,7 @@ void beam_slots_draw_pal(Moby *moby) {
         p = g_slot_pane_points + k * 0x140;
         DrawGlowBillboardPair(g_beam_slot_key[i], i);
         y = vars->unk_04 + 63;
-        x = *(int *)(char *)vars + 63;
+        x = *(int *)(char *)vars + 0x3F;
         DrawRibbonStrips(y, x, g_slot_pane_points + j * 0x140, 128, 64, i, -1);
         DrawRibbonStrips(y, x, p, 48, 16, i, math_random_int_range(1, 20));
     }

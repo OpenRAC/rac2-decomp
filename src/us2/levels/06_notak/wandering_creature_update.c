@@ -49,16 +49,16 @@ void wandering_l06_creature_update_us2(Moby *obj)
             st->move.arrive_distance = 0.5f;
         }
         st->move.anim_base_speed = g_creature_wander_time_b * 0.016666667f;
-        if (st->unk_314 == 1) {
+        if (st->mood == 1) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(obj,5,2);
             } else {
                 moby_set_state(obj,6,2);
             }
-        } else if (st->unk_316) {
+        } else if (st->was_hit) {
             moby_set_state(obj,3,1);
-            st->unk_316 = 0;
-            if (st->unk_310 < 300) st->unk_310 = math_random_int_range(480,600);
+            st->was_hit = 0;
+            if (st->call_delay < 300) st->call_delay = math_random_int_range(480,600);
         }
         break;
     case 1:
@@ -67,8 +67,8 @@ void wandering_l06_creature_update_us2(Moby *obj)
             st->move.arrive_distance = 0.05f;
         }
         st->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
-        if (st->unk_314 == 1) moby_set_state(obj,6,2);
-        else if (!st->unk_310) moby_set_state(obj,1,0);
+        if (st->mood == 1) moby_set_state(obj,6,2);
+        else if (!st->call_delay) moby_set_state(obj,1,0);
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
@@ -77,21 +77,21 @@ void wandering_l06_creature_update_us2(Moby *obj)
             st->move.arrive_distance = 0.05f;
         }
         st->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
-        if (st->unk_314 == 1) break;
+        if (st->mood == 1) break;
         else {
             moby_set_state(obj,3,1);
-            st->unk_310 = math_random_int_range(580,600);
+            st->call_delay = math_random_int_range(580,600);
         }
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(obj,&st->reaction.fade.timer);
         if (flags & 1) moby_l06_explode_and_remove(obj);
         else if (flags & 2) {
-            if (st->unk_314 == 1) {
+            if (st->mood == 1) {
                 moby_set_state(obj,6,2);
             } else {
                 moby_set_state(obj,3,1);
-                st->unk_310 = math_random_int_range(580,600);
+                st->call_delay = math_random_int_range(580,600);
             }
         }
         break;
@@ -101,23 +101,23 @@ void wandering_l06_creature_update_us2(Moby *obj)
         if (flag_set_first_pending(obj)) {
             anim = math_random_int_below(4) == 0;
             if (obj->next_seq != anim) anim_start_blended(obj,anim,0,10);
-            st->unk_312 = math_random_int_range(60,120);
+            st->idle_frames = math_random_int_range(60,120);
         }
         if (obj->next_seq == 1) {
             if (obj->anim_flags & 2) anim_start_blended(obj,0,0,20);
-        } else if (!st->unk_312) moby_set_state(obj,2,-1);
+        } else if (!st->idle_frames) moby_set_state(obj,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq != 6) anim_start_blended(obj,6,0,20);
             angle = math_random_angle();
             speed = math_random_float_range(2.0f,5.0f);
-            st->unk_2F0[0] = FastCos(angle)*speed;
-            st->unk_2F0[1] = FastSin(angle)*speed;
-            st->unk_2F0[2] = 0;
-            FastVecAdd(st->unk_2F0,st->unk_2F0,st->unk_2E0);
+            st->step[0] = FastCos(angle)*speed;
+            st->step[1] = FastSin(angle)*speed;
+            st->step[2] = 0;
+            FastVecAdd(st->step,st->step,st->velocity_step);
         }
-        actor_set_glow_effect(obj,st->unk_2F0,0);
+        actor_set_glow_effect(obj,st->step,0);
         if (obj->state_time>30 && (st->move.target_distance<=0.5f || obj->state_time>180)) moby_set_state(obj,1,-1);
         break;
     case 3:
@@ -127,7 +127,7 @@ void wandering_l06_creature_update_us2(Moby *obj)
         break;
     case 4:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended(obj,6,0,10);
-        if (actor_set_glow_effect(obj,st->unk_2E0,0)&0x80) moby_set_state(obj,3,-1);
+        if (actor_set_glow_effect(obj,st->velocity_step,0)&0x80) moby_set_state(obj,3,-1);
         break;
     case 5:
         if (flag_set_first_pending(obj)) {
@@ -137,17 +137,17 @@ void wandering_l06_creature_update_us2(Moby *obj)
         break;
     case 6:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended(obj,6,0,5);
-        if (!(obj->state_time&3)) st->unk_31C = (float)moby_count_group_side_from_object(obj,(int)st->aim.moby,-1)*0.087266475f;
+        if (!(obj->state_time&3)) st->group_side = (float)moby_count_group_side_from_object(obj,(int)st->aim.moby,-1)*0.087266475f;
         actor_set_glow_effect(obj,st->aim.position,1);
         actor_aim_head_at_hero(obj);
         if (st->move.target_distance<=1.25f) moby_set_state(obj,7,-1);
         break;
     case 7:
         if (flag_set_first_pending(obj)) {
-            st->unk_320 = fast_arc_tan(st->aim.position[0]-obj->position[0],st->aim.position[1]-obj->position[1]);
+            st->hit_angle = fast_arc_tan(st->aim.position[0]-obj->position[0],st->aim.position[1]-obj->position[1]);
             if (obj->next_seq!=8) anim_start_blended(obj,8,3,6);
         }
-        moby_start_effect_from_entry(obj,st->unk_320);
+        moby_start_effect_from_entry(obj,st->hit_angle);
         if (math_is_value_within_step_us2(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)st->info.damage,1.0f);
         if (obj->anim_flags&2) moby_set_state(obj,6,-1);
         break;

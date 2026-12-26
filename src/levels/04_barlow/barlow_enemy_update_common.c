@@ -183,7 +183,7 @@ void barlow_enemy_update_common(Moby *obj)
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj->state = 8;
-        obj->unk_BC = 4;
+        obj->command = 4;
     }
     result = moby_apply_damage_to_object(obj, vars->ai, 0);
     if (result) {

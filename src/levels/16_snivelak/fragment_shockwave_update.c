@@ -29,11 +29,11 @@ void fragment_shockwave_update(Moby *self) {
         char *position = self->position;
         qcopy(old,position);
         FastVecAdd(position, position, st);
-        st->unk_00[2] -= st->speed;
+        st->velocity[2] -= st->speed;
         part_spawn_score_particle(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,g_aim_target_position);
-            if (st->unk_20) moby_set_state(self, 2, -1);
+            if (st->kind) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);
         }
         break;
@@ -51,18 +51,18 @@ void fragment_shockwave_update(Moby *self) {
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;
-            st->unk_30 = 1.0f;
+            st->alpha = 1.0f;
         }
-        st->unk_34 += 0.06666667014360428f;
-        if (st->unk_34 > 1.0f) st->unk_34 -= 1.0f;
+        st->scroll += 0.06666667014360428f;
+        if (st->scroll > 1.0f) st->scroll -= 1.0f;
         { f32 radius = st->radius;
           f32 growth = g_shockwave_growth_rate * 0.01666666753590107f;
           f32 limit = g_shockwave_radius_limit;
           radius += growth;
           st->radius = radius;
-        if (radius >= limit) ApproachValue(&st->unk_30, 0.0f, 0.06666667014360428f);
+        if (radius >= limit) ApproachValue(&st->alpha, 0.0f, 0.06666667014360428f);
         }
-        if (st->unk_30 <= 0.0f) DeleteMoby(self);
+        if (st->alpha <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);
         break;
     }

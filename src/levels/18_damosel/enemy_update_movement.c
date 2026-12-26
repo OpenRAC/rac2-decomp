@@ -34,14 +34,13 @@ void enemy_update_movement(Moby *obj) {
     DamoselEnemyVars *state = obj->pvars;
     int mode = obj->seq;
     if (mode<0) return;
-    if (mode<6) goto low;
-    if (mode>=8) return;
-    goto high;
-low:
+    if (mode >= 6) {
+        if (mode>=8) return;
+    } else {
         if (state->unk_766) moby_step_at_own_position_factor(obj,state->unk_724);
         else moby_step_at_own_position(obj);
     return;
-high:
+    }
         if (state->unk_71C!=-1 && state->unk_76A) {
             u8 *p=(u8 *)state+0x700;
             ComputeRegionRouteHeading(obj->position,p,&state->heading,(u8 *)state+0x200,state->unk_730,(u8 *)state+0x73C,(u8 *)state+0x740,0.0f,0.4f);

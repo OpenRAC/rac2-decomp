@@ -38,7 +38,7 @@ void racer_spawn_exhaust_effects(unsigned char *self)
         Moby *object = self;
 
         vars = object->pvars;
-        if (object->unk_BC == 3 || object->unk_BC == 4) g_exhaust_fade_timer = 0;
+        if (object->command == 3 || object->command == 4) g_exhaust_fade_timer = 0;
         strength = *(float *)(vars + 0x27c) * 9.999999f;
         if (strength > 1.0f) strength = 1.0f;
         else if (strength < 0.0f) strength = 0.0f;
@@ -46,13 +46,13 @@ void racer_spawn_exhaust_effects(unsigned char *self)
         if (scale > 1.0f) scale = 1.0f;
         else if (scale < 0.5f) scale = 0.5f;
         {
-            unsigned char *m = object;
+            Moby *m = object;
 
             for (i = 0; i < 3; i++) {
                 if (i == 1) effect_params = g_exhaust_effect_params_b;
                 else effect_params = g_exhaust_effect_params_a;
-                matrix_mul_vec3(point, &offsets[i], m + 0xc0);
-                FastVecAdd(point, point, m + 0x10);
+                matrix_mul_vec3(point, &offsets[i], m->rot_rows);
+                FastVecAdd(point, point, m->position);
                 point[3] = 0.0f;
                 qcopy(first, point);
                 qcopy(second, point);

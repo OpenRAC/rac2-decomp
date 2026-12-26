@@ -42,11 +42,11 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
     float spread;
     if (g_snivelak_target) {
         state = moby->pvars;
-        children = (u8 **)&state->unk_238;
-        moby_transform_joint_point(*(u8 **)((u32)children + (state->unk_240 << 2)), 0, matrix);
-        children = (u8 **)((u32)children + (state->unk_240 << 2));
+        children = (u8 **)&state->first_light;
+        moby_transform_joint_point(*(u8 **)((u32)children + (state->gun_side << 2)), 0, matrix);
+        children = (u8 **)((u32)children + (state->gun_side << 2));
         anim_start_blended_pal(*children, 1, 0, 3);
-        *(VecQuad *)origin = *(VecQuad *)(matrix + 12);
+        *(VecQuad *)origin = *(VecQuad *)(matrix + 0xC);
         vec_scale_to_length(forward, matrix, 20.0f);
         FastVecAdd(forward, forward, origin);
         *(VecQuad *)hero = *(VecQuad *)(g_snivelak_target + 0x10);
@@ -60,8 +60,8 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
         vec_build_spherical_offset(random, g_snivelak_arm_shot_radius, angle, spread * degree);
         FastVecAdd(random, random, hero);
         snivelak_spawn_shot_from_matrix_pal(moby, origin, 150);
-        index = (state->unk_240 + 1) & 1;
-        state->unk_240 = index;
+        index = (state->gun_side + 1) & 1;
+        state->gun_side = index;
         *(VecQuad *)child = *(VecQuad *)g_snivelak_child_template;
         if (index) child[1] = -child[1];
         matrix_mul_vec3(child, child, ((u8 *)state->body) + 0xC0);
@@ -69,6 +69,6 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
         *(VecQuad *)target = *(VecQuad *)(g_snivelak_target + 0x10);
         target[2] += 4.0f;
         if (CollLine(child, target, 2, state->body, 0))
-            state->unk_240 = (state->unk_240 + 1) & 1;
+            state->gun_side = (state->gun_side + 1) & 1;
     }
 }

@@ -15,14 +15,14 @@ void trooper_aim_at_target(Moby *object) {
     YeedilEnemyVars *state = object->pvars;
     if (object->state_time < 65000)
         ++object->state_time;
-    state->unk_0F8 = fast_arc_tan(state->aim.position[0] - object->position[0],
+    state->joint0_turn.goal[2] = fast_arc_tan(state->aim.position[0] - object->position[0],
                                            state->aim.position[1] - object->position[1]);
-    state->unk_0F8 = fast_subtract_rotations(state->unk_0F8, object->rot[2]);
-    moby_update_eased_node(object, (unsigned char *)state + 0x90, 0, 0.03f, 0.3f);
+    state->joint0_turn.goal[2] = fast_subtract_rotations(state->joint0_turn.goal[2], object->rot[2]);
+    moby_update_eased_node(object, &state->joint0_turn, 0, 0.03f, 0.3f);
     position.q = *(VecQuad *)object->position;
     position.f[2] += 2.0f;
-    state->unk_174 = -fast_arc_tan(vec_distance_xy(&position, state->aim.position),
+    state->joint1_turn.goal[1] = -fast_arc_tan(vec_distance_xy(&position, state->aim.position),
                                             state->aim.position[2] - position.f[2]);
-    moby_update_eased_node(object, (unsigned char *)state + 0x110, 1, 0.03f, 0.3f);
+    moby_update_eased_node(object, &state->joint1_turn, 1, 0.03f, 0.3f);
     object_swing_along_arc(object);
 }

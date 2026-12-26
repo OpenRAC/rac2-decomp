@@ -8,8 +8,8 @@
  * Its update: cam_set_value_from_trigger_boxes.
  */
 typedef struct CamValueFromTriggerBoxesVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 low_cuboid;
+    /* 0x04 */ s32 high_cuboid;
     /* 0x08 */ u8 pad_08[0x8];
 } CamValueFromTriggerBoxesVars;
 

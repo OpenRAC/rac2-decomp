@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern char *moby_get_motion_data(char *);
@@ -21,7 +22,7 @@ extern char *g_hero_l05_moby;
    by follower state: 3 holds an offset in the frame of another moby, 4 to 6 aim ahead of its
    target moby, 7 aims behind it, 8 circles it, and 9 (like 8 once the target point is reached)
    releases the follower when it is off screen. */
-void moby_update_movement_state(char *moby)
+void moby_update_movement_state(Moby *moby)
 {
     float target_point[4], up_offset[4], leader_forward[4], leader_side[4], leader_up[4];
     VecQuad axes[2];
@@ -34,8 +35,8 @@ void moby_update_movement_state(char *moby)
     axes[1] = 0;
     ((float *)axes)[2] = 1.0f;
     ((float *)&axes[1])[0] = 1.0f;
-    qcopy(motion + 0xB0, moby + 0x10);
-    if (follower_get_state(moby) != 8) FastVecAdd(moby + 0x10, motion + 0x90, moby + 0x10);
+    qcopy(motion + 0xB0, moby->position);
+    if (follower_get_state(moby) != 8) FastVecAdd(moby->position, motion + 0x90, moby->position);
     follower_clamp_range_spawn_sparks(moby);
     follower_check_hazard_contact(moby);
     follower_move_toward_target(moby);
@@ -69,11 +70,11 @@ void moby_update_movement_state(char *moby)
             vec_scale_to_length(basis_side, basis_side, 1.0f);
             FastVecCross(basis, basis_up, basis_side);
             matrix_mul_vec3(target_point, target_point, basis);
-            FastVecAdd(moby + 0x10, *(char **)(motion + 0x120) + 0x10, target_point);
+            FastVecAdd(moby->position, *(char **)(motion + 0x120) + 0x10, target_point);
             follower_set_push_vector(moby, target_point);
             if (follower_try_place_at_saved_spot(moby))follower_set_state(moby, 9);
             if (follower_has_reached_target(moby)) {
-                qcopy(bounds, moby + 0x10);
+                qcopy(bounds, moby->position);
                 bounds[3] = 5;
                 if (fast_bsphere_check(bounds, 256.0f) == -1) {
                     moby_release_motion_slot(moby);
@@ -83,7 +84,7 @@ void moby_update_movement_state(char *moby)
             break;
         }
     case 9:
-        qcopy(bounds, moby + 0x10);
+        qcopy(bounds, moby->position);
         bounds[3] = 5;
         if (fast_bsphere_check(bounds, 256.0f) == -1) {
             moby_release_motion_slot(moby);

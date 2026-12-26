@@ -54,12 +54,12 @@ void spark_orb_update_pal(Moby *moby) {
  case 0: {
  int i;
  float radius,azimuth,elevation;
- data->unk_18=1;
- if(data->unk_10>8) data->unk_10=8;
+ data->alpha=1;
+ if(data->spark_count>8) data->spark_count=8;
  FastVecScale(&offset,&offset,moby->scale);
  data->child_04=part_spawn_object_following_effect(&offset,moby,0x1fffffff,315000.0f,-1,0,0.0f,-1,0,-1);
  data->child_08=part_spawn_object_following_effect(&offset,moby,0x3f106060,315000.0f,-1,1,0.0f,-1,0,-1);
- for(i=0;i<data->unk_10;i++) {
+ for(i=0;i<data->spark_count;i++) {
  V1078 *point=(V1078 *)((char *)data+0x20+i*16);
  radius=math_random_float_range(0.75f,1.25f); azimuth=math_random_angle(); elevation=math_random_angle();
  vec_build_spherical_offset(point,radius,azimuth,elevation); FastVecAdd(point,moby->position,point);
@@ -71,7 +71,7 @@ void spark_orb_update_pal(Moby *moby) {
  float radius,azimuth,elevation,distance;
  gfx_add_draw_callback_third(gfx_draw_orbiting_sparks,moby);
  vec_local_offset_to_world(moby,&center,0,0,height);
- for(i=0;i<data->unk_10;i++) {
+ for(i=0;i<data->spark_count;i++) {
  V1078 *point=(V1078 *)((char *)data+0x20+i*16);
  FastVecSub(&temp,moby->position,point);
  radius=fast_arc_tan(point->v.x-center.v.x,point->v.y-center.v.y);
@@ -86,7 +86,7 @@ void spark_orb_update_pal(Moby *moby) {
  if(distance>1.05f)distance=1.05f;if(distance<0.75f)distance=0.75f;
  vec_build_spherical_offset(point,distance,radius,azimuth); FastVecAdd(point,&center,point);
  }
- if(moby_get_hit(moby,0x04010000,0) && !data->unk_00) {
+ if(moby_get_hit(moby,0x04010000,0) && !data->unbreakable) {
  moby_set_state(moby,2,-1);
  } moby->hit_slot=255; break;
  }
@@ -115,7 +115,7 @@ void spark_orb_update_pal(Moby *moby) {
  vec_local_offset_to_world(moby,&hover_pos,0,0,18);
  if(!fast_dec_word_timer(&data->timer_14)) {
  gfx_add_draw_callback_third(gfx_draw_orbiting_sparks,moby);
- for(i=0;i<data->unk_10;i++) {
+ for(i=0;i<data->spark_count;i++) {
  V1078 *point=(V1078 *)((char *)data+0x20+i*16);
  FastVecSub(&temp,point,moby->position);temp.v.z=0;
  vec_scale_to_length(&temp,&temp,1);
@@ -128,7 +128,7 @@ void spark_orb_update_pal(Moby *moby) {
  vec_scale_to_length(&center,&center,radius+radius);FastVecAdd(point,&center,point);
  }
  }
- if(data->timer_14<50) data->unk_18=(float)data->timer_14*0.02f;
+ if(data->timer_14<50) data->alpha=(float)data->timer_14*0.02f;
  break;
  }
  }

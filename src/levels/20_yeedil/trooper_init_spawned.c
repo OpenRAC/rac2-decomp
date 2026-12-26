@@ -22,7 +22,7 @@ extern int moby_fuse_linked_objects(void *, void *, void *, Args *, int);
 int trooper_init_spawned(Moby *obj, char *pos, char *rot)
 {
     YeedilTrooperVars *vars = obj->pvars;
-    u8 *bytes = (u8 *)((char *)vars + 0x270);
+    u8 *bytes = (u8 *)(vars->bytes_270);
     s32 i;
     Args arg;
     Args st;
@@ -36,7 +36,7 @@ int trooper_init_spawned(Moby *obj, char *pos, char *rot)
     obj->anim_speed = 1.0f;
     for (i = 0; i < 12; i++)
         bytes[i] = math_random_int_range(0x40, 0xFE);
-    vars->unk_27C = 0;
+    vars->keeps_distance = 0;
     qcopy(obj->position, pos);
     qcopy(obj->rot, rot);
     obj->parts_left = 0xF;

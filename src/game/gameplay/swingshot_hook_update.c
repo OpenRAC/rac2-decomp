@@ -158,7 +158,7 @@ finish:
 
 extern char *g_turret_target_moby __attribute__((sda));
 extern float g_tick_time_scale[] __attribute__((sda));
-extern void moby_carry_with_surface(char *, char *);
+extern void moby_carry_with_surface(Moby *, char *);
 extern int cam_moby_update(unsigned char *);
 extern int math_random_int_below(int);
 extern void moby_set_state(unsigned char *, unsigned char, int);
@@ -189,7 +189,7 @@ void moby_fade_out_update(Moby *moby)
 
 
 /* Moves the first object along with the moving surface the second one stands on, so it keeps its place on it. */
-void moby_carry_with_surface(char *moby, char *surface_moby)
+void moby_carry_with_surface(Moby *moby, char *surface_moby)
 {
     char surface_rotation[64];
     char inverse_rotation[64];
@@ -199,18 +199,18 @@ void moby_carry_with_surface(char *moby, char *surface_moby)
     if (surface_record == 0)
         return;
     Ffc961fca_FUN_00283410(surface_rotation, surface_record);
-    Ffc961fca_FUN_00282CC0(moby + 16, moby + 16, surface_record + 16);
-    Ffc961fca_FUN_00282CF0(moby + 16, moby + 16, surface_moby + 16);
-    if ((*(int *)(surface_record + 60) & 2) != 0) {
+    Ffc961fca_FUN_00282CC0(moby->position, moby->position, surface_record + 16);
+    Ffc961fca_FUN_00282CF0(moby->position, moby->position, surface_moby + 16);
+    if ((*(int *)(surface_record + 0x3C) & 2) != 0) {
         Ffc961fca_FUN_00283410(record_rotation, surface_record + 32);
         Ffc961fca_FUN_00283698(inverse_rotation, record_rotation);
-        Ffc961fca_FUN_00283098(moby + 16, moby + 16, inverse_rotation);
-        Ffc961fca_FUN_00283098(moby + 16, moby + 16, surface_moby + 192);
+        Ffc961fca_FUN_00283098(moby->position, moby->position, inverse_rotation);
+        Ffc961fca_FUN_00283098(moby->position, moby->position, surface_moby + 192);
     } else {
-        Ffc961fca_FUN_00283098(moby + 16, moby + 16, surface_rotation);
+        Ffc961fca_FUN_00283098(moby->position, moby->position, surface_rotation);
     }
-    Ffc961fca_FUN_00282CC0(moby + 16, moby + 16, surface_moby + 16);
-    Ffc961fca_FUN_00283738(moby + 192, surface_rotation, moby + 192);
+    Ffc961fca_FUN_00282CC0(moby->position, moby->position, surface_moby + 16);
+    Ffc961fca_FUN_00283738(moby->rot_rows, surface_rotation, moby->rot_rows);
 }
 
 /* func_00310E98 is in 0030F7B0-update.c. */
@@ -487,7 +487,7 @@ int moby_is_state_six(Level16VendorMoby *moby) {
 
 
 /* Returns 1 when the object is in state 1. */
-int moby_is_state_one(unsigned char *p) { return p[0x20] == 1; }
+int moby_is_state_one(Moby *p) { return (p->state) == 1; }
 
 
 
@@ -508,12 +508,12 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
     char offset[16];
     NanotechBallVars *pvars = emitter->pvars;
     char *slot_particle;
-    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], (char *)pvars + 0x20, pvars->unk_2C);
+    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], (char *)pvars + 0x20, pvars->spin);
     slot_particle = ((SolEmitterData *)pvars)->entries[index];
     if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));
-    FastVecAdd(position, pvars->unk_10, offset);
-    position[2] += pvars->unk_00;
+    FastVecAdd(position, pvars->gravity_offset, offset);
+    position[2] += pvars->rise_speed;
 }
 
 
@@ -583,7 +583,7 @@ void AllocEffectSlot(void *owner, char *target, int duration)
         pvars = moby_get_private_value_0(target);
         if (pvars != 0) {
             gravity_get_dir_at_object(target, displacement, 1);
-            FastVecScale(displacement, displacement, *(float *)(pvars + 16));
+            FastVecScale(displacement, displacement, *(float *)(pvars + 0x10));
             FastVecAdd(effect->position, displacement, target + 16);
         } else {
             char *target_position = target + 16;
@@ -641,7 +641,7 @@ void UpdateEffectSlots(void *owner)
             pvars = moby_get_private_value_0(effect->object);
             if (pvars) {
                 gravity_get_dir_at_object(effect->object, up_offset, 1);
-                FastVecScale(up_offset, up_offset, *(float *)(pvars + 16));
+                FastVecScale(up_offset, up_offset, *(float *)(pvars + 0x10));
                 FastVecAdd(effect->position, up_offset, effect->object + 16);
             } else {
                 qcopy(effect->position, effect->object + 16);

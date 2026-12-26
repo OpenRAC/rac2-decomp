@@ -51,7 +51,7 @@ void weapon_menu_update_entry(void)
             set_animation_parameter(g_weapon_menu_entry.handle, 0);
             g_weapon_menu_entry.handle = -1;
         }
-        *(unsigned short *)((char *)(u8 *)state + 0x1878) = hud_set_slot_contents(0x10, 0xFFFF,
+        state->vehicle_hud_element = hud_set_slot_contents(0x10, 0xFFFF,
             hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, (int)&state->vehicle_hud_time, 0xC8);
     } else if (g_weapon_menu_entry.handle != -1) {
         set_animation_parameter(g_weapon_menu_entry.handle, 0);

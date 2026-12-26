@@ -15,7 +15,7 @@ extern char g_collision_hit[];
 extern char g_coll_hit_point[];
 
 /* Pushes the object out of a wall or floor it has moved into and returns 1 if it had to move it. */
-int coll_resolve_wall_floor(char *moby, MoveController *controller)
+int coll_resolve_wall_floor(Moby *moby, MoveController *controller)
 {
     Vec4 center;
     Vec4 center_offset;
@@ -28,7 +28,7 @@ int coll_resolve_wall_floor(char *moby, MoveController *controller)
     offset.q = zero;
     offset.f[2] = controller->clearance + *(float *)controller;
     center_offset.q = (VecQuad)offset.q;
-    FastVecAdd(&center, moby + 0x10, &center_offset);
+    FastVecAdd(&center, moby->position, &center_offset);
     coll_flags = (controller->flags & 2) ? 6 : 4;
     hit = coll_test_point(&center, coll_flags, moby, *(float *)controller);
     if (hit != 0) {
@@ -42,7 +42,7 @@ int coll_resolve_wall_floor(char *moby, MoveController *controller)
                 *(float *)(result + 0x38) = center.f[2];
         }
         qcopy(&center, g_coll_hit_point);
-        FastVecSub(moby + 0x10, &center, &center_offset);
+        FastVecSub(moby->position, &center, &center_offset);
         return 1;
     }
     return 0;

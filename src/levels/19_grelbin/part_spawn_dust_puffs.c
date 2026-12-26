@@ -18,25 +18,25 @@ void part_spawn_dust_puffs(Moby *moby)
     int color, alpha, life, type;
     float scale, size;
 
-    while (vars->unk_24 > 1.0f) {
-        vars->unk_24 -= 1.0f;
+    while (vars->burst_amount > 1.0f) {
+        vars->burst_amount -= 1.0f;
         qcopy(vel, g_particle_effect_template);
         moby_pick_random_point_around(moby, pos);
         if (moby->state == 3 && math_random_int_range(0, 1))
-            pos[2] = vars->unk_04;
+            pos[2] = vars->effect_z;
         else
-            vel[2] = *(f32 *)&vars->unk_0C * 0.5f;
+            vel[2] = *(f32 *)&vars->velocity * 0.5f;
         pos[2] += 6.0f;
-        color = FastTweenColor((s32)vars->unk_38, (s32)vars->unk_34,
+        color = FastTweenColor((s32)vars->color_start, (s32)vars->color_end,
                               math_random_float_range(0.0f, 1.0f));
         alpha = color >> 24;
-        life = math_random_int_range(vars->unk_40 / 2, vars->unk_40);
+        life = math_random_int_range(vars->burst_life / 2, vars->burst_life);
         color &= 0xFFFFFF;
-        type = math_random_int_range(0, vars->unk_3C);
-        scale = math_random_float_range(0.5f, 1.0f) * vars->unk_30;
+        type = math_random_int_range(0, vars->last_kind);
+        scale = math_random_float_range(0.5f, 1.0f) * vars->spread;
         size = math_random_float_range(0.7f, 1.0f);
         part_spawn_size_changing(pos, vel, life, color, type, alpha, 0, scale,
-                      vars->unk_30 * size, 0.0033333334f,
-                      vars->unk_2C);
+                      vars->spread * size, 0.0033333334f,
+                      vars->burst_kinds);
     }
 }

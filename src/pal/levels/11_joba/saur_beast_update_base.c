@@ -32,7 +32,7 @@ void saur_beast_update_base_pal(Moby *moby) {
   height=coll_probe_ground_height_below(moby->position,0,0.5f);
   d->blocks.move=&d->move.radius;
   moby->position[2]=height;
-  d->unk_2A0=0;
+  d->roar_count=0;
   d->info.look_range=FloatToInt(20.0f);
   d->info.look_height=FloatToInt(12.8f);
   d->reaction.state=26; d->reaction.small_anim=11; d->reaction.big_anim=11; d->reaction.death_anim=13;
@@ -45,12 +45,12 @@ void saur_beast_update_base_pal(Moby *moby) {
   d->move.walk_angle=1.48353004f; d->move.gravity=0.002f;
   moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.0016755164f,0.12566373f);
   qcopy(d->home,moby->position);
-  d->unk_120=1.25f; d->unk_12C=d->unk_290; d->unk_130=10;
+  d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(100,583);
-  d->info.weight=3; d->info.unk_09=1; d->unk_2B4=d->info.damage; d->unk_2B8=d->info.unk_15[1]; d->info.aim_height=0.75f;
+  d->info.weight=3; d->info.unk_09=1; d->hit_damage=d->info.damage; d->beam_damage=d->info.attack_damage[1]; d->info.aim_height=0.75f;
   moby_set_state(moby,1,0); anim_play_on_self_and_owner(moby,4,1,0,0);
   moby->anim_speed=math_random_float_range(0.5f,1.25f);
-  if (d->unk_2BC!=-1) moby_set_state(moby,2,-1);
+  if (d->linked_moby!=-1) moby_set_state(moby,2,-1);
  }
  if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
  if(moby->behavior!=3) {
@@ -62,21 +62,21 @@ void saur_beast_update_base_pal(Moby *moby) {
  if(hit_state) {
   target_moby=(void *)d->info.attacker;
   if(target_moby) {int type=target_moby->oclass; if(type!=0x47 && type!=0xdd9 && type!=0xd1b && type!=0xce7 && type!=MOBY_CLASS_JOBIAN_SAUR_BEAST && type) g_enemy_spawn_enabled=0;}
-  d->unk_2A0=0;
+  d->roar_count=0;
   if(d->light_slot>=0) {gfx_free_point_light(d->light_slot);d->light_slot=-1;}
   if(hit_state==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=1.0053098f;}
-  if((int)d->unk_27C) {
+  if((int)d->target) {
    switch(hit_state) {
    case 1: break;
-   case 2: case 3: anim_start_blended_pal(d->unk_27C,8,0,2);break;
-   case 4: case 5: anim_start_blended_pal(d->unk_27C,9,0,2); *(int *)(*(u8 **)(((u8 *)d->unk_27C)+0x68)+0x26c)=0;break;
+   case 2: case 3: anim_start_blended_pal(d->target,8,0,2);break;
+   case 4: case 5: anim_start_blended_pal(d->target,9,0,2); *(int *)(*(u8 **)(((u8 *)d->target)+0x68)+0x26c)=0;break;
    }
   }
   saur_beast_flag_id_list(moby);
   if(!moby->behavior) {
-   if(d->unk_29C!=-1) {moby_set_state(moby,12,1);anim_play_on_self_and_owner(moby,4,3,0,10);}
-   else {moby_set_state(moby,11,1);d->unk_270=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;anim_play_on_self_and_owner(moby,6,5,0,8);}
+   if(d->start_path!=-1) {moby_set_state(moby,12,1);anim_play_on_self_and_owner(moby,4,3,0,10);}
+   else {moby_set_state(moby,11,1);d->call_delay=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;anim_play_on_self_and_owner(moby,6,5,0,8);}
   }
  }
- d->unk_274=hero_check_distance_zones(moby,(u8 *)d+0x278,d->unk_260,d->unk_264,d->pos_override,d->near_distance,0);
+ d->attack_kind=hero_check_distance_zones(moby,&d->zone_target,d->far_zone,d->near_zone,d->pos_override,d->near_distance,0);
 }

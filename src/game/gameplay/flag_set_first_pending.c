@@ -39,18 +39,18 @@ extern float FastDiffRots(float, float);
 extern int g_ground_check_inhibit __attribute__((sda));
 
 /* Rates how good a target is to aim at: its distance, made worse when it is off to the side, and worse again for the player. */
-float weapon_rate_aim_target(Moby *object, char *target)
+float weapon_rate_aim_target(Moby *object, Moby *target)
 {
     char *position = object->position;
-    char *destination = target + 0x10;
+    char *destination = target->position;
     float distance;
     float value = vec_distance_xy(position, (float *)destination);
     if (g_ground_check_inhibit != 0)
         value = fast_vec_dist(position, destination);
     distance = value;
     if (g_ground_check_inhibit == 0) {
-        float angle = fast_arc_tan(*(float *)(target + 0x10) - object->position[0],
-                                  *(float *)(target + 0x14) - object->position[1]);
+        float angle = fast_arc_tan(target->position[0] - object->position[0],
+                                  target->position[1] - object->position[1]);
         angle = FastDiffRots(angle, object->rot[2]);
         distance = distance + angle * distance;
     }
@@ -102,11 +102,11 @@ extern void FastVecAdd(void *, void *, void *);
 extern void mat_get_euler_angles(float *, float *);
 
 /* Turns the object by the given angles so that a chosen point stays where it is, moving the object to make up for it. */
-void moby_rotate_about_point(char *self, VecQuad *point, float x, float y, float z)
+void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float z)
 {
     PoseWorkspace work;
     work.initial = *point;
-    euler_to_matrix(work.matrix, self + 0xF0);
+    euler_to_matrix(work.matrix, self->rot);
     transform_vector(&work.previous, &work.initial, work.matrix);
     work.angles[0] = x;
     work.angles[1] = y;
@@ -115,8 +115,8 @@ void moby_rotate_about_point(char *self, VecQuad *point, float x, float y, float
     multiply_matrix(work.matrix, work.matrix, work.change);
     transform_vector(&work.current, &work.initial, work.matrix);
     FastVecSub(&work.delta, &work.previous, &work.current);
-    FastVecAdd(self + 0x10, self + 0x10, &work.delta);
-    mat_get_euler_angles((float *)work.matrix, (float *)(self + 0xF0));
+    FastVecAdd(self->position, self->position, &work.delta);
+    mat_get_euler_angles((float *)work.matrix, (float *)(self->rot));
 }
 
 

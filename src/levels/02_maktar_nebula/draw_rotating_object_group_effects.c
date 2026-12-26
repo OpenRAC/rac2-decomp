@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "structs/vector.h"
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } Packet __attribute__((aligned(16)));
@@ -35,7 +36,7 @@ extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float
  * visible object. Each bound of the first vertex loop is built in two steps beside its test:
  * loop.c moves such a pair out of the loop after the copy of offsetAddress, while a single load
  * would stay ahead of that copy. */
-void DrawRotatingObjectGroupEffects(char *actor) {
+void DrawRotatingObjectGroupEffects(Moby *actor) {
     float matrices[32][16] __attribute__((aligned(16)));
     float rotation[16] __attribute__((aligned(16)));
     unsigned int visible[32];
@@ -61,7 +62,7 @@ void DrawRotatingObjectGroupEffects(char *actor) {
     point[0] = (frame * 0.0016666667f + frame * 0.0016666667f) * 3.1415927f - 3.1415927f;
     *(VecQuad *)angles = *(VecQuad *)point;
     euler_to_matrix(rotation, angles);
-    entry = g_entity_group_lists[*(unsigned char *)(actor + 0x21)];
+    entry = g_entity_group_lists[actor->group];
     while (count < 32) {
         char *object;
         id = *entry;

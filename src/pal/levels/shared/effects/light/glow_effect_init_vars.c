@@ -67,8 +67,8 @@ void charge_boots_pickup_update_pal(Moby *moby)
     switch (phase) {
     case 0:
         moby->update_dist = 255;
-        if (g_action_flag != 0 && vars->unk_44 != 0) {
-            DeleteMoby((char *)vars->unk_44);
+        if (g_action_flag != 0 && vars->message != 0) {
+            DeleteMoby((char *)vars->message);
             DeleteMoby(moby);
             return;
         } else {
@@ -83,12 +83,12 @@ void charge_boots_pickup_update_pal(Moby *moby)
                 value_set_entry_by_index_pal(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars->unk_44 != 0) {
-                    DeleteMoby((char *)vars->unk_44);
+                if (vars->message != 0) {
+                    DeleteMoby((char *)vars->message);
                     DeleteMoby(moby);
                     return;
                 }
-                vars->unk_40 = 100;
+                vars->message_frames = 100;
             }
         }
         break;

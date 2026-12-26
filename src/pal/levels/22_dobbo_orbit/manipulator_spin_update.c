@@ -31,14 +31,14 @@ void l22_manipulator_spin_update_pal(s32 moby_arg) {
     Moby *moby = moby_arg;
     FlyingEnemyVars *vars = (u32)moby->pvars;
 
-    fast_dec_word_timer((int)&vars->unk_258);
+    fast_dec_word_timer((int)&vars->attack_delay);
     FastDecTimer((s32)vars + 0x25C);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
     if (vars->unk_211 == 0)
         AttachManipulator(moby, 7, (s32)vars + 0x210);
-    build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->unk_26C);
-    vars->unk_26C = fast_subtract_rotations(vars->unk_26C, 0.49916422f);
+    build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->rotor_angle);
+    vars->rotor_angle = fast_subtract_rotations(vars->rotor_angle, 0.49916422f);
 }
 
 

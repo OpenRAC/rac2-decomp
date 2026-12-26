@@ -56,7 +56,7 @@ void hero_update_pal(void) {
     {
         Hero *hero = &g_hero;
         if (hero->vehicle_mode == 1) {
-            hero_find_ledge_grab_pal(hero->motion.pos, hero->motion.rot, hero->unk_550);
+            hero_find_ledge_grab_pal(hero->motion.pos, hero->motion.rot, hero->ledge_pull_pos);
             UpdateHeroMotionResponseParameters_pal();
         }
         if (hero->vehicle_mode == 2) {
@@ -90,7 +90,7 @@ void hero_update_pal(void) {
                         camera->field1334 = 0.036000002f;
                         camera->field1338 = 0.38880002f;
                     }
-                    if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->items[6].lock_dir, 0);
+                    if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
                     {
                         UpdateCamera *camera = &g_hero_tuning_block;

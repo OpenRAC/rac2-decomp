@@ -8,11 +8,11 @@
  * Its update: flying_away_update.
  */
 typedef struct FlyingAwayVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 link;
+    /* 0x04 */ s32 group_list;
+    /* 0x08 */ s32 is_leaving;
     /* 0x0C */ f32 speed;
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 climb_speed;
     /* 0x14 */ u8 pad_14[0xC];
 } FlyingAwayVars;
 

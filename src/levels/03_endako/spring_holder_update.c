@@ -55,10 +55,10 @@ void spring_holder_update(Moby *moby)
         g_spring_holder_params[0] = -1.0f;
         moby->ray_collision = 1;
         moby->flags = (moby->flags | MOBY_NO_BOUNDS) & ~0x400;
-        vars->unk_10C = 0;
+        vars->has_sound = 0;
         vars->slot = -1;
         vec_clear_128((char *)vars + 0xE0);
-        vars->unk_0F8 = moby->position[2];
+        vars->base_z = moby->position[2];
         qcopy(buf, moby->position);
         *(f32 *)(buf + 8) += 20.0f;
         qcopy(buf + 0x10, moby->position);
@@ -67,7 +67,7 @@ void spring_holder_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars->unk_0F4 = g_collision_hit_height[0];
+        vars->hang_z = g_collision_hit_height[0];
         for (i = 0; i < 3; i++) {
             AttachManipulator(moby, i, (char *)vars + 0x20 + i * 0x40);
         }
@@ -91,21 +91,21 @@ void spring_holder_update(Moby *moby)
                         *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
                     vars->timer = 30;
                     *(s32 *)&vars->contact = 0;
-                    vars->unk_0E8 = 0;
+                    vars->velocity = 0;
                 } else if (!vars->timer && vars->length >= -1.5f) {
                     moby_set_state(moby, 3, -1);
                     break;
                 }
-            } else if (vars->unk_106) {
-                vars->unk_106 = 0;
+            } else if (vars->was_released) {
+                vars->was_released = 0;
                 moby->flags &= ~MOBY_HAS_SHADOW;
                 moby_set_state(moby, 1, -1);
             }
         }
-        math_approach_target_with_braking(&vars->unk_0E8,
-            vars->unk_0F4 + g_spring_holder_offset - moby->position[2],
+        math_approach_target_with_braking(&vars->velocity,
+            vars->hang_z + g_spring_holder_offset - moby->position[2],
             0.0027777778f, 0.0027777778f, 0.16666667f);
-        math_step_value_toward_target(&vars->length, &vars->unk_100,
+        math_step_value_toward_target(&vars->length, &vars->stretch_speed,
             0.0f, 0.0027777778f, 0.0027777778f, 0.33333334f);
         held_platform_move_by_input(moby);
         break;
@@ -113,11 +113,11 @@ void spring_holder_update(Moby *moby)
     case 3: {
         Moby *contact;
 
-        vars->unk_100 -= g_spring_holder_decay_rate * 0.00027777778f;
-        vars->length += vars->unk_100;
-        if (!vars->unk_10C) {
+        vars->stretch_speed -= g_spring_holder_decay_rate * 0.00027777778f;
+        vars->length += vars->stretch_speed;
+        if (!vars->has_sound) {
             PlayMobySound(1, 0, moby);
-            vars->unk_10C = 1;
+            vars->has_sound = 1;
         }
         held_platform_move_by_input(moby);
         moby_transform_joint_to_world(moby, 2, buf);
@@ -166,8 +166,8 @@ void spring_holder_update(Moby *moby)
                 } else {
                     moby_set_state(moby, 2, -1);
                 }
-                vars->unk_100 = 0;
-                vars->unk_10C = 0;
+                vars->stretch_speed = 0;
+                vars->has_sound = 0;
             }
         }
         break;
@@ -196,19 +196,19 @@ void spring_holder_update(Moby *moby)
         moby_transform_joint_to_world(moby, 2, buf + 0x10);
         *(f32 *)(buf + 0x20) = FastVecLength((char *)vars + 0xE0);
         distance = vec_distance_xy(buf + 0x10, buf);
-        math_approach_target_with_braking(&vars->unk_100, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
+        math_approach_target_with_braking(&vars->stretch_speed, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
             0.0055555557f, 0.0055555557f, 0.16666667f);
-        vars->length += vars->unk_100;
+        vars->length += vars->stretch_speed;
         math_approach_target_with_braking((f32 *)(buf + 0x20), distance, 0.0055555557f, 0.0055555557f, 0.16666667f);
         FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
-        vars->unk_0E8 = 0;
+        vars->velocity = 0;
         vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));
         FastVecAdd(moby->position, moby->position, (char *)vars + 0xE0);
-        path_push_point_away(vars->unk_000, moby->position, moby->position, 1.25f);
+        path_push_point_away(vars->wall_path, moby->position, moby->position, 1.25f);
         if (fast_vec_dist(buf + 0x10, buf) < 0.01f) {
             moby_set_state(moby, 2, -1);
-            vars->unk_0E8 = 0;
-            vars->unk_100 = 0;
+            vars->velocity = 0;
+            vars->stretch_speed = 0;
             switch (*(s16 *)(((char *)vars->contact) + 0xAA)) {
             case 0xB85 /* moby class 2949 */:
             case 0xCFC /* moby class 3324 */:

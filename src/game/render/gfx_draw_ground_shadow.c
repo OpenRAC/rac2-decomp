@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/world_quad.h"
 
 /* g_nGameState (symbol_addrs): read once through $gp, once by its absolute address. */
@@ -25,7 +26,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws a soft shadow square on the ground under an object, fading it with distance and during the end-of-level fade. */
-void gfx_draw_ground_shadow(char *object)
+void gfx_draw_ground_shadow(Moby *object)
 {
     float projected[4];
     WorldQuad packet;
@@ -50,16 +51,16 @@ void gfx_draw_ground_shadow(char *object)
     packet.clamp = 0;
     FastMemCopy(((char *)packet.uv[0]), g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
-    height = *(float *)(object + 24) + 0.1f;
+    height = object->position[2] + 0.1f;
     if (g_current_game_mode == 6 || g_current_game_mode == 0)
-        height = coll_probe_ground_height_below(object + 16, 0, 0.5f) + 0.1f;
-    point = object + 16;
+        height = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.1f;
+    point = object->position;
     for (i = 0; i < 4; i++) {
         Vector *row;
 
         packet.colors[i] = ((alpha >> 1) << 24) | 0x808080;
         row = (Vector *)packet.corners[i];
-        matrix_mul_vec3(row, g_ground_shadow_matrix + 16 * i, object + 192);
+        matrix_mul_vec3(row, g_ground_shadow_matrix + 16 * i, object->rot_rows);
         FastVecAdd(row, row, point);
         row->v[2] = height;
     }

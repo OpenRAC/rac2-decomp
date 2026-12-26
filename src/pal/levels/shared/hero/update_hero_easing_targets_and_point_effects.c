@@ -66,28 +66,28 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
         g_hero_item_attach_records.f320 = -fast_subtract_rotations(g_hero.foot_roll[0], -left);
         g_hero_item_attach_records.f3D0 = -fast_subtract_rotations(g_hero.foot_roll[1], -right);
     }
-    if (!((unsigned short)g_hero.items[6].dust_flags & 0x80)) {
+    if (!((unsigned short)g_hero.dust_flags & 0x80)) {
         if (g_hero.state.current == HERO_STATE_STOP)
             hero_set_level_clock_and_bytes(1, 2, 1, 0, 0.021f, 0.002f);
         if (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing && g_hero.frames_since_landing < 10)
             hero_set_level_clock_and_bytes(1, 2, 0, 1, 0.016f, 0.002f);
-        if (g_hero.items[6].dust_frames > 0 && g_hero.items[6].dust_count) {
+        if (g_hero.dust_frames > 0 && g_hero.dust_count) {
             matrix = 0;
-            if ((unsigned short)g_hero.items[6].dust_flags & 1)
+            if ((unsigned short)g_hero.dust_flags & 1)
                 matrix = g_hero.moby->rot_rows;
-            --g_hero.items[6].dust_frames;
+            --g_hero.dust_frames;
             moby_transform_joint_to_world((char *)g_hero.moby, 22, (char *)&position);
-            for (index = 0; index < g_hero.items[6].dust_count; ++index) {
-                draw = math_random_float_range(-g_hero.items[6].dust_size_range, g_hero.items[6].dust_size_range);
-                part_spawn_spark_effect_pal(&position, matrix, g_hero.items[6].dust_size + draw);
+            for (index = 0; index < g_hero.dust_count; ++index) {
+                draw = math_random_float_range(-g_hero.dust_size_range, g_hero.dust_size_range);
+                part_spawn_spark_effect_pal(&position, matrix, g_hero.dust_size + draw);
             }
             moby_transform_joint_to_world((char *)g_hero.moby, 23, (char *)&position);
-            for (index = 0; index < g_hero.items[6].dust_count; ++index) {
-                draw = math_random_float_range(-g_hero.items[6].dust_size_range, g_hero.items[6].dust_size_range);
-                part_spawn_spark_effect_pal(&position, matrix, g_hero.items[6].dust_size + draw);
+            for (index = 0; index < g_hero.dust_count; ++index) {
+                draw = math_random_float_range(-g_hero.dust_size_range, g_hero.dust_size_range);
+                part_spawn_spark_effect_pal(&position, matrix, g_hero.dust_size + draw);
             }
         }
     } else {
-        g_hero.items[6].dust_frames = 0;
+        g_hero.dust_frames = 0;
     }
 }

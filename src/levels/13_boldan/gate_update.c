@@ -15,10 +15,10 @@ void gate_l13_update(Moby *moby) {
     if (!vars) { DeleteMoby(moby); return; }
     switch (moby->state) {
     case 0:
-        *(int *)&vars->unk_0C=0;
-        vars->unk_04=0;
+        *(int *)&vars->watched_moby=0;
+        vars->is_silent=0;
         moby->flags|=MOBY_OWN_MATRIX;
-        if (vars->unk_00) moby->state=1;
+        if (vars->starts_open) moby->state=1;
         else moby->state=4;
         break;
     case 1:
@@ -28,10 +28,10 @@ void gate_l13_update(Moby *moby) {
                 hero_l13_set_move_state(HERO_STATE_STAND_STILL,1);
                 moby->state=2;
             }
-            if (vars->cuboid_index!=-1 || !vars->unk_0C) break;
-            if (*(u8 *)(((char *)vars->unk_0C)+0x20)==0xFE) goto opened;
-            if (*(u8 *)(((char *)vars->unk_0C)+0x20)!=0xFD) break;
-opened:
+            if (vars->cuboid_index!=-1 || !vars->watched_moby) break;
+            if (*(u8 *)(((char *)vars->watched_moby)+0x20) != 0xFE) {
+                if (*(u8 *)(((char *)vars->watched_moby)+0x20)!=0xFD) break;
+            }
             if (g_hero.magnet_mode==1) {
                 moby->state_time=0;
                 moby->state=2;
@@ -49,13 +49,13 @@ opened:
         }
         break;
     case 3:
-        if (moby->state_time<91 && vars->unk_04==0) {
+        if (moby->state_time<91 && vars->is_silent==0) {
             math_apply_axis_rotation_to_quat(moby->rot_rows,moby->rot_rows,moby->rot_rows[1],-0.034906588f);
             math_apply_axis_rotation_to_quat(moby->rot_rows[2],moby->rot_rows[2],moby->rot_rows[1],-0.034906588f);
             moby->state_time+=2;
         }
-        if (moby->state_time>=91 || vars->unk_04) {
-            vars->unk_04=1;
+        if (moby->state_time>=91 || vars->is_silent) {
+            vars->is_silent=1;
             moby->state=1;
             moby->state_time=0;
         }

@@ -31,14 +31,14 @@ extern void vec_scale_to_length(char *, char *, float);
 extern int coll_test_point(char *, int, char *, float);
 
 /* Moves the object by its speed for one frame and pushes it back along the surface if it hits something. */
-void moby_move_with_collision(char *object) {
+void moby_move_with_collision(Moby *object) {
     char buf[16];
 
-    vec_scale_to_length(buf, object + 0xE0, g_moby_probe_length);
-    FastVecAdd(buf, buf, object + 0x10);
+    vec_scale_to_length(buf, object->rot_rows[2], g_moby_probe_length);
+    FastVecAdd(buf, buf, object->position);
     if (coll_test_point(buf, 0, object, g_moby_probe_length) != 0) {
         FastVecSub(buf, g_collision_hit_offset, buf);
-        FastVecAdd(object + 0x10, object + 0x10, buf);
+        FastVecAdd(object->position, object->position, buf);
     }
 }
 
@@ -100,38 +100,38 @@ extern int fast_dec_word_timer(void *);
 void path_flying_target_update(Moby *object)
 {
     OozlaPathFlyingVars *state = object->pvars;
-    u8 *path = g_path_l01_table[state->unk_50];
+    u8 *path = g_path_l01_table[state->path];
     float first, last, oldHeight;
     int mode, count;
     switch (object->state) {
     case 0:
-        if (state->unk_50 == -1) { DeleteMoby(object); return; }
+        if (state->path == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
         last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path + 0)*16);
-        state->unk_74 = (g_flying_target_speed_scale * 0.016666668f) / first;
-        state->unk_70 = math_fabs(first-last) < 0.1f;
-        state->unk_5C = state->unk_58 * *(int *)((u8 *)path + 0);
+        state->speed = (g_flying_target_speed_scale * 0.016666668f) / first;
+        state->is_loop = math_fabs(first-last) < 0.1f;
+        state->path_distance = state->start_amount * *(int *)((u8 *)path + 0);
         object->state = 1;
         object->scale *= g_flying_target_damping;
         object->update_dist = 255;
     case 1:
         oldHeight = object->position[2];
-        path_sample_position(state->unk_5C,path,state->unk_70,object->position,object->rot,0);
+        path_sample_position(state->path_distance,path,state->is_loop,object->position,object->rot,0);
         object->rot[1] *= 0.5f;
-        object->position[2] += state->unk_54;
-        state->unk_5C += state->unk_74;
-        if (state->unk_5C > *(int *)((u8 *)path + 0)) state->unk_5C -= *(int *)((u8 *)path + 0);
+        object->position[2] += state->bob;
+        state->path_distance += state->speed;
+        if (state->path_distance > *(int *)((u8 *)path + 0)) state->path_distance -= *(int *)((u8 *)path + 0);
         if (object->anim_flags & 2) {
             if (oldHeight < object->position[2]) {
                 if (object->next_seq != 0) anim_start_blended(object,0,0,10);
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }
         if (!moby_get_hit(object,0x10000,0)) return;
-        state->unk_60[0] = g_flying_target_speed_scale * 0.008333334f;
-        matrix_mul_vec3(state->unk_60,state->unk_60,object->rot_rows);
+        state->up[0] = g_flying_target_speed_scale * 0.008333334f;
+        matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
-        state->unk_60[2] = -0.0500000045f;
+        state->up[2] = -0.0500000045f;
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
             g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
@@ -146,10 +146,10 @@ void path_flying_target_update(Moby *object)
             PlayMobySound(0,0,object);
         }
         object->anim_speed = 0.5f;
-        FastVecAdd(object->position,object->position,state->unk_60);
-        state->unk_60[2] -= 0.003f;
-        state->unk_60[0] *= 0.98f;
-        state->unk_60[1] *= 0.98f;
+        FastVecAdd(object->position,object->position,state->up);
+        state->up[2] -= 0.003f;
+        state->up[0] *= 0.98f;
+        state->up[1] *= 0.98f;
         object->rot[0] = FastAddRotations(-3.1415927f,(object->rot[0]+3.1415927f)*0.95f);
         if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-object->position[2]) < 0.5f) {
             state->timer = 30;
@@ -162,7 +162,7 @@ void path_flying_target_update(Moby *object)
             PlayMobySound(1,0,object);
             part_spawn_scaled_bolts(object,1,0.0f);
         }
-        object->position[2] += state->unk_60[2];
+        object->position[2] += state->up[2];
         if (fast_dec_word_timer(&state->timer)) DeleteMoby(object);
         return;
     default:
@@ -192,7 +192,8 @@ void swamp_beast_update_awareness(Moby *object)
     Moby *iterator;
     OozlaSwampBeastVars *common;
     OozlaSwampBeastVars *state = object->pvars;
-    u8 *target, *detail;
+    u8 *detail;
+    Moby *target;
     float angle, distance, best;
     if (object->in_view && fast_vec_dist(object->position,g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(object);
@@ -200,16 +201,16 @@ void swamp_beast_update_awareness(Moby *object)
     }
     saved[0] = *(VecQuad *)state->aim.position;
     saved[1] = *(VecQuad *)&state->aim.moby;
-    if (weapon_select_aim_target(object,state->unk_398,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
+    if (weapon_select_aim_target(object,state->aim_target,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
-        if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(object->position,target+0x10) < state->unk_39C) {
+        if (target && (target->state) != 254 && (target->state) != 253 && vec_distance_xy(object->position,target->position) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
             *(VecQuad *)&state->aim.moby = saved[1];
             target = (void *)state->aim.moby;
             if (target == g_hero.moby) {
                 qcopy(state->aim.position, g_hero.motion.near_ground_point);
             } else {
-                qcopy(state->aim.position, target+0x10);
+                qcopy(state->aim.position, target->position);
                 detail = (u8 *)moby_get_private_value_0(target);
                 if (detail) state->aim.position[2] += *(float *)((u8 *)detail + 0x10);
             }
@@ -231,15 +232,15 @@ void swamp_beast_update_awareness(Moby *object)
     if (object->in_view) {
         Moby *goal = (void *)state->aim.moby;
         angle = fast_arc_tan(goal->position[0]-object->position[0],goal->position[1]-object->position[1]);
-        state->unk_2B8 = fast_subtract_rotations(angle,object->rot[2]);
-        moby_update_eased_node(object,(u8 *)state+0x250,4,0.03f,0.3f);
+        state->joint6_turn.goal[2] = fast_subtract_rotations(angle,object->rot[2]);
+        moby_update_eased_node(object,&state->joint6_turn,4,0.03f,0.3f);
         if (object->position[2] <= level_get_water_height()+0.3f && (object->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles(object);
     }
-    if (object->group != 255 && *((int *)state->unk_368) != g_oozla_intro_stage) {
-        if (*((int *)state->unk_36C) == -1 || *((int *)state->unk_368) < g_oozla_intro_stage-10) {
-            *(s32 *)state->unk_36C = -1;
-            *(s32 *)state->unk_370 = -1;
+    if (object->group != 255 && *((int *)state->group_stage) != g_oozla_intro_stage) {
+        if (*((int *)state->next_stage) == -1 || *((int *)state->group_stage) < g_oozla_intro_stage-10) {
+            *(s32 *)state->next_stage = -1;
+            *(s32 *)state->group_leader = -1;
             best = 100000.0f;
             GetFirstMobyInGroup(&iterator,object->group,0,0);
             while (iterator) {
@@ -247,13 +248,13 @@ void swamp_beast_update_awareness(Moby *object)
                     distance = vec_distance_xy(iterator->position,(&g_hero.motion));
                     if (distance < best && iterator->behavior == 3 && iterator->state < 3) {
                         best = distance;
-                        *(s32 *)state->unk_370 = *((int *)state->unk_36C);
-                        *(s32 *)state->unk_36C = iterator->uid;
+                        *(s32 *)state->group_leader = *((int *)state->next_stage);
+                        *(s32 *)state->next_stage = iterator->uid;
                     }
                 }
                 GetNextMobyInGroup(&iterator,iterator,0,0);
             }
-            *(s32 *)state->unk_368 = g_oozla_intro_stage;
+            *(s32 *)state->group_stage = g_oozla_intro_stage;
         }
     }
 }

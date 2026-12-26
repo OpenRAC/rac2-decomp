@@ -68,7 +68,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
         s->head_turn.scale = 0.5f / g_enemy_smooth_time;
         moby_update_eased_node(o,&s->head_turn,4,1.0f,1.0f);
     }
-    if (o->behavior != RECEIVER_BOT_IS_CONTROLLED && o->unk_BC != 1 && o->behavior != RECEIVER_BOT_IS_TAKEN && !g_hero_frozen_flag && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (o->behavior != RECEIVER_BOT_IS_CONTROLLED && o->command != 1 && o->behavior != RECEIVER_BOT_IS_TAKEN && !g_hero_frozen_flag && g_hero.state.current != HERO_STATE_STAND_STILL) {
         hit = moby_apply_damage_to_object(o,&s->reaction,0);
         if (hit) {
             moby_apply_pending_speed_limits(o);
@@ -85,7 +85,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
             int id = s->aim.moby->oclass;
             s->target_is_bot = id == 0xEC0 || id == 0xED4 || id == 0xEE1;
         }
-        if (!o->unk_BC && o->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(o)) {
+        if (!o->command && o->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(o)) {
             o->update_dist = 255;
             level_store_value_pair_us2(0,0);
             moby_apply_pending_speed_limits(o);

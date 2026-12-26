@@ -35,10 +35,10 @@ void pulsing_l09_light_update_pal(Moby *moby)
     vars = moby->pvars;
     if (!vars)
         return;
-    if (vars->unk_28 != -1 && FastDecTimer((unsigned short *)&vars->unk_28)) {
-        if (vars->unk_2E != -1) {
-            gfx_free_point_light(vars->unk_2E);
-            vars->unk_2E = -1;
+    if (vars->life != -1 && FastDecTimer((unsigned short *)&vars->life)) {
+        if (vars->light_slot != -1) {
+            gfx_free_point_light(vars->light_slot);
+            vars->light_slot = -1;
         }
         DeleteMoby(moby);
         return;
@@ -46,31 +46,31 @@ void pulsing_l09_light_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->update_dist = 255;
-        qcopy(vars->unk_10, moby->position);
-        vars->unk_0C = vars->unk_24;
-        vars->unk_2E = -1;
-        if (vars->unk_20 != -1)
-            vars->attached_moby = g_moby_record_table + (vars->unk_20 << 8);
-        vars->unk_30 = ((s32)(vars->unk_2F) * 5 + 2) / 6;
-        vars->unk_2D = 0;
+        qcopy(vars->origin, moby->position);
+        vars->lowest_scale = vars->light_flags;
+        vars->light_slot = -1;
+        if (vars->linked_moby != -1)
+            vars->attached_moby = g_moby_record_table + (vars->linked_moby << 8);
+        vars->keyframe_delay = ((s32)(vars->keyframe_time) * 5 + 2) / 6;
+        vars->keyframe = 0;
         moby->state = 1;
         break;
     case 1:
-        if (fast_dec_word_timer((char *)&vars->unk_30))
+        if (fast_dec_word_timer((char *)&vars->keyframe_delay))
             moby->state = 2;
         break;
     case 2:
-        key_data = (unsigned char *)vars + 0x38 + vars->unk_2D * 5;
+        key_data = (unsigned char *)vars + 0x38 + vars->keyframe * 5;
         r = IntToFloat(*key_data++) * 0.01f;
         g = IntToFloat(*key_data++) * 0.01f;
         b = IntToFloat(*key_data++) * 0.01f;
         pitch = IntToFloat(*key_data++);
         length = ((s32)(*key_data++) * 5 + 2) / 6;
-        num = IntToFloat(vars->unk_30);
+        num = IntToFloat(vars->keyframe_delay);
         den = IntToFloat(length);
         t = num / den;
-        if (vars->unk_2C < vars->unk_2D + 1) {
-            if (vars->unk_24 & 0x4000)
+        if (vars->keyframe_count < vars->keyframe + 1) {
+            if (vars->light_flags & 0x4000)
                 key_data = (unsigned char *)vars + 0x38;
             else
                 key_data -= 5;
@@ -87,68 +87,68 @@ void pulsing_l09_light_update_pal(Moby *moby)
         pos.f[3] = pitch2;
         if (fast_bsphere_check(&pos, 255.0f) != -1) {
             target = (unsigned char *)vars->attached_moby;
-            if ((vars->unk_24 & 0x1000000) && target && !((target->flags ^ 1) & 1))
+            if ((vars->light_flags & 0x1000000) && target && !((target->flags ^ 1) & 1))
                 goto stop;
             if (target)
                 qcopy_nc(&origin, target->position);
             else
-                qcopy_nc(&origin, vars->unk_10);
-            if (!(vars->unk_24 & 0x800000)) {
-                if (vars->unk_24 & 0x100000) {
-                    if (vars->unk_24 & 0x200000) {
-                        delta.f[0] = math_random_float_range(-vars->unk_00, vars->unk_00);
-                        delta.f[1] = math_random_float_range(-vars->unk_04, vars->unk_04);
-                        delta.f[2] = math_random_float_range(-vars->unk_08, vars->unk_08);
+                qcopy_nc(&origin, vars->origin);
+            if (!(vars->light_flags & 0x800000)) {
+                if (vars->light_flags & 0x100000) {
+                    if (vars->light_flags & 0x200000) {
+                        delta.f[0] = math_random_float_range(-vars->spread_x, vars->spread_x);
+                        delta.f[1] = math_random_float_range(-vars->spread_y, vars->spread_y);
+                        delta.f[2] = math_random_float_range(-vars->spread_z, vars->spread_z);
                     } else {
-                        int saved = vars->unk_0C;
-                        vars->unk_0C = 0;
-                        FastVecScale(&delta, vars, math_random_float_range(*(float *)&vars->unk_0C, 1.0f));
-                        vars->unk_0C = saved;
+                        int saved = vars->lowest_scale;
+                        vars->lowest_scale = 0;
+                        FastVecScale(&delta, vars, math_random_float_range(*(float *)&vars->lowest_scale, 1.0f));
+                        vars->lowest_scale = saved;
                     }
                 } else {
-                    int saved = vars->unk_0C;
-                    vars->unk_0C = 0;
+                    int saved = vars->lowest_scale;
+                    vars->lowest_scale = 0;
                     qcopy(&delta, vars);
-                    vars->unk_0C = saved;
+                    vars->lowest_scale = saved;
                 }
-                if ((vars->unk_24 & 0x400000) && (unsigned char *)vars->attached_moby)
-                    matrix_mul_vec3(&delta, &delta, (unsigned char *)vars->attached_moby + 0xC0);
+                if ((vars->light_flags & 0x400000) && (unsigned char *)vars->attached_moby)
+                    matrix_mul_vec3(&delta, &delta, vars->attached_moby->rot_rows);
                 FastVecAdd((char *)moby->position, (char *)&origin, (char *)&delta);
             } else {
                 qcopy(moby->position, &origin);
             }
-            if (vars->unk_2E == -1) {
-                vars->unk_2E = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars->unk_2A) * 0.01f, r2, g2, b2);
+            if (vars->light_slot == -1) {
+                vars->light_slot = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars->strength) * 0.01f, r2, g2, b2);
             } else {
-                sound = g_sound_effect_table + (vars->unk_2E << 5);
+                sound = g_sound_effect_table + (vars->light_slot << 5);
                 qcopy(sound + 0x10, moby->position);
                 *(float *)(sound + 0x1C) = pitch2;
                 *(float *)(sound + 0) = r2;
                 *(float *)(sound + 4) = g2;
                 *(float *)(sound + 8) = b2;
-                *(float *)(sound + 0xC) = IntToFloat(vars->unk_2A) * 0.01f;
+                *(float *)(sound + 0xC) = IntToFloat(vars->strength) * 0.01f;
             }
         } else {
         stop:
-            if (vars->unk_2E != -1) {
-                gfx_free_point_light(vars->unk_2E);
-                vars->unk_2E = -1;
+            if (vars->light_slot != -1) {
+                gfx_free_point_light(vars->light_slot);
+                vars->light_slot = -1;
             }
         }
-        if (++vars->unk_30 >= length) {
-            vars->unk_30 = 0;
-            if (++vars->unk_2D > vars->unk_2C) {
-                if (vars->unk_24 & 0x4000)
-                    vars->unk_2D = 0;
+        if (++vars->keyframe_delay >= length) {
+            vars->keyframe_delay = 0;
+            if (++vars->keyframe > vars->keyframe_count) {
+                if (vars->light_flags & 0x4000)
+                    vars->keyframe = 0;
                 else
                     moby->state = 3;
             }
         }
         break;
     case 3:
-        if (vars->unk_2E != -1) {
-            gfx_free_point_light(vars->unk_2E);
-            vars->unk_2E = -1;
+        if (vars->light_slot != -1) {
+            gfx_free_point_light(vars->light_slot);
+            vars->light_slot = -1;
             DeleteMoby(moby);
         }
         break;

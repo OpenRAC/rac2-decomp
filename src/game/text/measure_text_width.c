@@ -574,8 +574,8 @@ void gfx_append_draw_list_header(void)
         *(int *)D_L02_001B3D08_1 = 0x30000009;
         *(int *)((char *)D_L02_001B3D08_1 + 4) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
         *(int *)((char *)D_L02_001B3D08_1 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_1 + 12) = 0x50000009;
-        D_L02_001B3D08_1 = (int *)((char *)D_L02_001B3D08_1 + 16);
+        *(int *)((char *)D_L02_001B3D08_1 + 0xC) = 0x50000009;
+        D_L02_001B3D08_1 = (int *)((char *)D_L02_001B3D08_1 + 0x10);
     } else {
         g_gfx_draw_list_init((void *)(g_fs_aa_buffer_table + 48));
     }

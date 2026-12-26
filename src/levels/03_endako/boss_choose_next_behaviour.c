@@ -74,41 +74,41 @@ void boss_choose_next_behaviour(Moby *moby) {
 
     if (g_endako_boss_forced_behaviour >= 0) {
         choice = g_endako_boss_forced_behaviour;
-    } else if (vars->unk_30A != 0) {
-        vars->unk_30A--;
+    } else if (vars->attack_skips_2 != 0) {
+        vars->attack_skips_2--;
         choice = 1;
-    } else if (vars->unk_309 != 0) {
-        vars->unk_309--;
+    } else if (vars->attack_skips != 0) {
+        vars->attack_skips--;
         choice = 0;
-    } else if (vars->unk_30B != 0) {
-        vars->unk_30B--;
+    } else if (vars->attack_skips_3 != 0) {
+        vars->attack_skips_3--;
         choice = 2;
     } else {
-        choice = math_random_int_below(vars->unk_308 + 1);
+        choice = math_random_int_below(vars->attack_choices + 1);
     }
 
     switch (choice) {
     case 0:
         moby_set_state(moby, 7, 3);
-        if (vars->unk_308 >= 2) {
-            vars->unk_2F8 = 0.6981318f;
-            vars->unk_2FC = -0.6981318f;
+        if (vars->attack_choices >= 2) {
+            vars->left_speed = 0.6981318f;
+            vars->right_speed = -0.6981318f;
         } else if (math_random_int_below(2) != 0) {
-            vars->unk_2F8 = 0.6981318f;
+            vars->left_speed = 0.6981318f;
         } else {
-            vars->unk_2FC = -0.6981318f;
+            vars->right_speed = -0.6981318f;
         }
-        vars->unk_30B = 1;
+        vars->attack_skips_3 = 1;
         break;
     case 1:
         vars->timer_2E4 = 300;
         moby_set_state(moby, 9, 4);
-        vars->unk_309 = math_random_int_below(2) + 1;
+        vars->attack_skips = math_random_int_below(2) + 1;
         break;
     case 2:
         vars->timer_2E4 = g_endako_boss_initial_timer;
         moby_set_state(moby, 12, 5);
-        vars->unk_309 = 1;
+        vars->attack_skips = 1;
         break;
     }
 }
@@ -149,8 +149,8 @@ void rivet_bot_mark_stream(Moby *moby) {
     u8 *id_cursor;
     u8 *moby_table;
 
-    vars->unk_336 = 1;
-    vars->unk_330 = 0xF0;
+    vars->was_hit = 1;
+    vars->look_delay = 0xF0;
     if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_entity_id_lists[moby->group];
@@ -190,11 +190,11 @@ void part_fire_blend_particles(Moby *moby) {
     u8 *particle_data;
     u8 *particle2_data;
 
-    fast_dec_word_timer(&vars->unk_34C);
-    FastDecTimer(&vars->unk_330);
+    fast_dec_word_timer(&vars->attack_delay);
+    FastDecTimer(&vars->look_delay);
     FastDecTimer(&vars->timer);
-    moby_update_eased_node(moby, (u8 *)vars + 0x220, 0, 0.03f, 0.3f);
-    moby_update_eased_node(moby, (u8 *)vars + 0x2A0, 1, 0.03f, 0.3f);
+    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.03f, 0.3f);
+    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
@@ -234,7 +234,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle2_data[0xB] = particle[0xA];
     }
     if (moby->in_view != 0)
-        value_set_and_smooth(moby, (float *)((u8 *)vars + 0x360), 2.5f, 5, 1);
+        value_set_and_smooth(moby, (float *)(&vars->joint5_turn), 2.5f, 5, 1);
 }
 
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
@@ -310,26 +310,27 @@ void scripted_light_update(Moby *moby) {
             }
             if (g_endako_state.field30 == 7) {
                 u8 *light = g_endako_state.field190;
-                if (g_endako_state.field34 < 0x427) goto other;
-                if (g_endako_state.field34 >= 0x471) goto other;
-                old_ticks = vars->ticks;
-                ticks = old_ticks + 1;
-                vars->ticks = ticks;
-                cycle_start = (ticks > -1) ? ticks : old_ticks + 4;
-                cycle_start = (cycle_start >> 2) << 2;
-                phase = ticks - cycle_start;
-                if (phase < 3) {
-                    red = 0;
-                    green = 0;
-                    blue = 0;
-                } else {
-                    red = 0xB0;
-                    green = 0xB0;
-                    blue = 0xF0;
+                if (g_endako_state.field34 >= 0x427) {
+                    if (g_endako_state.field34 < 0x471) {
+                        old_ticks = vars->ticks;
+                        ticks = old_ticks + 1;
+                        vars->ticks = ticks;
+                        cycle_start = (ticks > -1) ? ticks : old_ticks + 4;
+                        cycle_start = (cycle_start >> 2) << 2;
+                        phase = ticks - cycle_start;
+                        if (phase < 3) {
+                            red = 0;
+                            green = 0;
+                            blue = 0;
+                        } else {
+                            red = 0xB0;
+                            green = 0xB0;
+                            blue = 0xF0;
+                        }
+                        func_3133D0(light, red, green, blue);
+                        return;
+                    }
                 }
-                func_3133D0(light, red, green, blue);
-                return;
-            other:
                 if (g_endako_state.field34 < 0x44C) {
                     vars->color = func_3240F0(light);
                 } else {

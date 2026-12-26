@@ -53,43 +53,43 @@ void part_reset_emitter_slot_effect(Moby *moby)
         for (j = 0; j < POINT_COUNT; j++) {
             float speed = math_random_float_range(0.5f, 4.0f);
 
-            vec_clear_128(g_emitter_vertex_offsets[slot->unk_00][i][j]);
-            g_emitter_vertex_speeds[slot->unk_00][i][j] = speed;
+            vec_clear_128(g_emitter_vertex_offsets[slot->slot][i][j]);
+            g_emitter_vertex_speeds[slot->slot][i][j] = speed;
         }
-        qcopy_nc(g_emitter_group_positions[slot->unk_00][i], position);
-        g_emitter_group_timers[slot->unk_00][i] = 6;
-        g_emitter_group_alphas[slot->unk_00][i] = func_001163B0() % 128 + 128;
-        g_emitter_group_fade_rates[slot->unk_00][i] = func_001163B0() % 2 + 6;
+        qcopy_nc(g_emitter_group_positions[slot->slot][i], position);
+        g_emitter_group_timers[slot->slot][i] = 6;
+        g_emitter_group_alphas[slot->slot][i] = func_001163B0() % 128 + 128;
+        g_emitter_group_fade_rates[slot->slot][i] = func_001163B0() % 2 + 6;
         /* KEPT: the offsets by hand; indexes compile to another order. */
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + slot->unk_00 * 64;
+            int offset = i * 16 + slot->slot * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[0] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + slot->unk_00 * 64;
+            int offset = i * 16 + slot->slot * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[1] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + slot->unk_00 * 64;
+            int offset = i * 16 + slot->slot * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[2] += jitter;
         }
     }
-    g_glow_effect_scales[slot->unk_00] = 0.01f;
-    g_glow_effect_alphas[slot->unk_00] = 128;
-    g_glow_effect_sizes[slot->unk_00] = 0.1f;
-    g_glow_effect_timers[slot->unk_00] = 6;
-    g_glow_effect_blends[slot->unk_00] = 128;
-    g_glow_effect_angles_a[slot->unk_00] = 0.0f;
-    g_glow_effect_angles_b[slot->unk_00] = 0.0f;
+    g_glow_effect_scales[slot->slot] = 0.01f;
+    g_glow_effect_alphas[slot->slot] = 128;
+    g_glow_effect_sizes[slot->slot] = 0.1f;
+    g_glow_effect_timers[slot->slot] = 6;
+    g_glow_effect_blends[slot->slot] = 128;
+    g_glow_effect_angles_a[slot->slot] = 0.0f;
+    g_glow_effect_angles_b[slot->slot] = 0.0f;
 }
 
 /* Gives a quad its default corners, a square of 2 by 2 around its middle, and its clamp and filter settings. */
@@ -151,7 +151,7 @@ void moby_init_effect_from_table(Moby *moby)
     pitch = math_random_angle();
     vec_build_spherical_offset(moby->position, distance, yaw, pitch);
     FastVecAdd(moby->position, area->center, moby->position);
-    vars->unk_1B8 = 0;
+    vars->has_arrived = 0;
     moby->scale = 0.02f;
 }
 
@@ -164,29 +164,29 @@ void moby_sync_equipment_parts(Moby *moby)
     PointRouteVars *vars;
 
     vars = moby->pvars;
-    if (*(Moby **)((u8 *)vars + 0x40) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x40));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x40));
+    if (vars->mobys_40[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->mobys_40[0]);
+        func_002A10E8(vars->mobys_40[0]);
     }
-    if (*(Moby **)((u8 *)vars + 0x44) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x44));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x44));
+    if (vars->mobys_40[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->mobys_40[1]);
+        func_002A10E8(vars->mobys_40[1]);
     }
-    if (*(Moby **)((u8 *)vars + 0x48) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x48));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x48));
+    if (vars->mobys_40[2] != 0) {
+        equipment_copy_owner_transform(moby, vars->mobys_40[2]);
+        func_002A10E8(vars->mobys_40[2]);
     }
-    if (*(Moby **)((u8 *)vars + 0x4C) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x4C));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x4C));
+    if (vars->mobys_40[3] != 0) {
+        equipment_copy_owner_transform(moby, vars->mobys_40[3]);
+        func_002A10E8(vars->mobys_40[3]);
     }
-    if (*(Moby **)((u8 *)vars + 0x50) != 0) {
-        moby_copy_transform(moby, *(Moby **)((u8 *)vars + 0x50));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0x50));
+    if (vars->mobys_40[4] != 0) {
+        moby_copy_transform(moby, vars->mobys_40[4]);
+        func_002A10E8(vars->mobys_40[4]);
     }
-    if (*(Moby **)((u8 *)vars + 0xAC) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0xAC));
-        func_002A10E8(*(Moby **)((u8 *)vars + 0xAC));
+    if (vars->moby_AC != 0) {
+        equipment_copy_owner_transform(moby, vars->moby_AC);
+        func_002A10E8(vars->moby_AC);
     }
     if (*(Moby **)((u8 *)vars + 0x1F0) != 0) {
         equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F0));

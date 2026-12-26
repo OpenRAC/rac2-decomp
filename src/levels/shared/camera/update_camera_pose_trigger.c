@@ -84,7 +84,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
@@ -103,7 +103,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);

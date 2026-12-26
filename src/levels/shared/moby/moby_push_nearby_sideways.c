@@ -62,6 +62,6 @@ void moby_push_nearby_sideways(Moby *self)
         vec_scale_to_length(push, push, g_sideways_push_length);
         push[2] = 1.0f;
         push[3] = HIT_PUSH_MARK;
-        moby_queue_hit(obj, self, 0x10001, pos, push, (float)state->unk_14);
+        moby_queue_hit(obj, self, 0x10001, pos, push, (float)state->damage);
     }
 }

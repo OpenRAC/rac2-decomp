@@ -51,7 +51,7 @@ void DrawDomeEffect(Moby *moby)
     rotation.q = *(VecQuad *)moby->rot;
     rotation.f[0] = 0;
     euler_to_matrix(matrix, &rotation);
-    *(VecQuad *)(matrix + 12) = *(VecQuad *)moby->position;
+    *(VecQuad *)(matrix + 0xC) = *(VecQuad *)moby->position;
     quad.packet[1] = GetEffectTextureDescriptor(21);
     quad.packet[2] = 0xFF9000000260UL;
     quad.packet[3] = 0x8000000048UL;

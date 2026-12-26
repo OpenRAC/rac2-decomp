@@ -68,12 +68,12 @@ void rise_fall_moby_update(Moby *object)
     case 0:
         if((work->ticks)<=0)(work->ticks)=20;
         ticks=(work->ticks);
-        (*(int *)&work->unk_04)=0;
-        (work->unk_14)=((work->unk_18)+(work->unk_18))/(float)ticks;
-        (work->acceleration)=(work->unk_18)*4/(float)(ticks*ticks);
+        (*(int *)&work->speed)=0;
+        (work->max_speed)=((work->distance)+(work->distance))/(float)ticks;
+        (work->acceleration)=(work->distance)*4/(float)(ticks*ticks);
         surface_grid_build_control(object);
-        (work->unk_30)=1/(work->unk_30);
-        (work->timer)=(work->unk_84);(work->unk_98)=-1;
+        (work->grid_scale)=1/(work->grid_scale);
+        (work->timer)=(work->start_ticks);(work->press_frames)=-1;
         if(!(work->surface)) {
             object->update_dist=255;
             for(i=0;i<64;++i) {
@@ -83,22 +83,22 @@ void rise_fall_moby_update(Moby *object)
         }
         moby_set_state(object,1,-1);return;
     case 1:
-        if(flag_set_first_pending(object)){(work->unk_08)=0;(work->unk_20)=(work->ticks);}
-        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,2,-1);
-        math_step_value_toward_target((float *)&work->unk_04,(float *)&work->unk_08,(work->unk_18),(work->acceleration),(work->acceleration),(work->unk_14));
+        if(flag_set_first_pending(object)){(work->speed_change)=0;(work->frames_left)=(work->ticks);}
+        if(fast_dec_word_timer((int *)&work->frames_left))moby_set_state(object,2,-1);
+        math_step_value_toward_target((float *)&work->speed,(float *)&work->speed_change,(work->distance),(work->acceleration),(work->acceleration),(work->max_speed));
         break;
     case 2:
-        if(flag_set_first_pending(object)){(work->unk_20)=(work->unk_0C);(work->unk_04)=(work->unk_18);}
-        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,3,-1);
+        if(flag_set_first_pending(object)){(work->frames_left)=(work->second_ticks);(work->speed)=(work->distance);}
+        if(fast_dec_word_timer((int *)&work->frames_left))moby_set_state(object,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(object)){(work->unk_08)=0;(work->unk_20)=(work->ticks);}
-        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,4,-1);
-        math_step_value_toward_target((float *)&work->unk_04,(float *)&work->unk_08,0,(work->acceleration),(work->acceleration),(work->unk_14));
+        if(flag_set_first_pending(object)){(work->speed_change)=0;(work->frames_left)=(work->ticks);}
+        if(fast_dec_word_timer((int *)&work->frames_left))moby_set_state(object,4,-1);
+        math_step_value_toward_target((float *)&work->speed,(float *)&work->speed_change,0,(work->acceleration),(work->acceleration),(work->max_speed));
         break;
     case 4:
-        if(flag_set_first_pending(object)){(*(int *)&work->unk_04)=0;(work->unk_20)=(work->unk_10);}
-        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,1,-1);
+        if(flag_set_first_pending(object)){(*(int *)&work->speed)=0;(work->frames_left)=(work->first_ticks);}
+        if(fast_dec_word_timer((int *)&work->frames_left))moby_set_state(object,1,-1);
         break;
     case 5:break;
     default:break;

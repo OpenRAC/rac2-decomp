@@ -1,17 +1,42 @@
-#include "include_asm.h"
+#include "names.h"
+/* SPDX-License-Identifier: MIT
+ * MIT License
+ *
+ * Copyright (c) 2026 RC2 decomp contributions
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "common.h"
 #include "structs/ui_pal.h"
+
 extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
 extern UiState *g_ui;
 
-/* The renderer consumes all four FP bounds, unchanged by this setup. */
-void hud_draw_box_frame_pal(s32 first_arg, s32 second_arg, float top, float bottom, float left, float right) {
-    s32 a;
-    s32 b;
+/* Draws a text box frame between the given screen edges with the HUD object of the level data,
+   if level data is loaded. */
+void hud_draw_box_frame_pal(s32 alpha, s32 color, float top, float bottom, float left, float right) {
+    s32 alpha_value;
+    s32 color_value;
 
-    a = first_arg;
-    b = second_arg;
+    alpha_value = alpha;
+    color_value = color;
     if (g_ui != 0) {
-        text_box_draw_frame(&g_ui->hud, a, b, top, bottom, left, right);
+        text_box_draw_frame(&g_ui->hud, alpha_value, color_value, top, bottom, left, right);
     }
 }

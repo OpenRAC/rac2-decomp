@@ -37,7 +37,7 @@ void spark_l01_burst_update_pal(void *arg) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !vars->unk_00) moby_set_state(moby,2,-1);
+        if(moby_get_hit(moby,0x4010000,0) && !vars->unbreakable) moby_set_state(moby,2,-1);
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:

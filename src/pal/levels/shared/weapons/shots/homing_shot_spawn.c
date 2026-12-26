@@ -53,11 +53,11 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
             FastVecScale((char *)&vec_d,g_camera_l00_position+0x230,20.0f);
             FastVecAdd(&vec_d,g_camera_l00_position,&vec_d);
             if(CollLine(g_camera_l00_position,&vec_d,0,g_hero.moby,0)) qcopy(&vec_d,g_hero_l00_position);
-            FastVecSub(state->unk_20,&vec_d,object->position);
-            vec_scale_to_length(state->unk_20,state->unk_20,speed);
+            FastVecSub(state->velocity,&vec_d,object->position);
+            vec_scale_to_length(state->velocity,state->velocity,speed);
         } else {
             if (g_hero.item_near_wall==1) {
-                vec_scale_to_length(state->unk_20,source+0xD0,-speed);
+                vec_scale_to_length(state->velocity,source+0xD0,-speed);
                 qcopy(object->position,position);
             } else {
                 if(target) {
@@ -68,18 +68,18 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
                         FastVecScale((char *)&vec_b,(char *)&vec_b,*(float *)(private_data+0x10));
                         FastVecAdd(&vec_a,&vec_a,&vec_b);
                     }
-                    FastVecSub(state->unk_20,&vec_a,position);
-                    vec_scale_to_length(state->unk_20,state->unk_20,speed);
-                } else vec_scale_to_length(state->unk_20,source+0xC0,speed);
+                    FastVecSub(state->velocity,&vec_a,position);
+                    vec_scale_to_length(state->velocity,state->velocity,speed);
+                } else vec_scale_to_length(state->velocity,source+0xC0,speed);
                 qcopy(object->position,position);
             }
         }
-        state->unk_20[3]=speed;
-        vec_add_transformed_or_copy(state->unk_20,state->unk_20,position);
+        state->velocity[3]=speed;
+        vec_add_transformed_or_copy(state->velocity,state->velocity,position);
         moby_pulse_axis_scale(object);
         state->timer=((s32)(FloatToInt(16.666666f)) * 5 + 2) / 6;
         { float duration = IntToFloat(state->timer);
-            state->unk_3C=1.0f/duration; }
+            state->life_step=1.0f/duration; }
         object->scale=object->pclass->scale*6.0f;
         object->state=0;
         state->target=target;
@@ -88,17 +88,17 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
             if(private_data) *(unsigned short *)(private_data+0x1E)|=0x80;
         }
         state->speed=0.0f;
-        state->unk_40=1.0f;
+        state->alpha=1.0f;
         speed=state->speed;
-        state->unk_44=math_random_float_range(speed,0.069813177f);
-        state->unk_48=math_random_float_range(speed,0.13962635f);
-        state->unk_4C=math_random_float_range(speed,0.2792527f);
+        state->roll_speed=math_random_float_range(speed,0.069813177f);
+        state->pitch_speed=math_random_float_range(speed,0.13962635f);
+        state->yaw_speed=math_random_float_range(speed,0.2792527f);
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
-        state->unk_04=math_random_angle();
-        state->unk_08=math_random_angle();
-        state->unk_0C=math_random_angle();
+        state->angle=math_random_angle();
+        state->angle_2=math_random_angle();
+        state->angle_3=math_random_angle();
         func_002A0F48(object);
     }
     return object;

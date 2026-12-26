@@ -8,7 +8,7 @@
  * Its update: spinning_parts_group_update.
  */
 typedef struct SpinningPartsGroupVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 group;
     /* 0x04 */ u8 pad_04[0xC];
 } SpinningPartsGroupVars;
 

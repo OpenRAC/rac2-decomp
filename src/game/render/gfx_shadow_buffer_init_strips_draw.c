@@ -35,7 +35,7 @@ void gfx_shadow_buffer_init_strips_draw(void)
     *(int *)g_dma_packet_cursor = (strip_count + 5) | 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 12) = (strip_count + 5) | 0x50000000;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = (strip_count + 5) | 0x50000000;
     packet = g_dma_packet_cursor;
     g_dma_packet_cursor = packet + 4;
     words = (long *)(packet + 4);

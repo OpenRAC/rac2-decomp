@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -15,7 +16,7 @@ extern int beam_get_glow_color(void);
 extern void *part_spawn_ground_effect(void *, float, float, s32, s32, s32, s32, void *, float, s32);
 
 /* Sprays a burst of small coloured spark particles from just in front of the object. */
-void SpawnEffectBurst(u8 *moby, int count)
+void SpawnEffectBurst(Moby *moby, int count)
 {
     Vec4 origin;
     Vec4 velocity;
@@ -23,8 +24,8 @@ void SpawnEffectBurst(u8 *moby, int count)
 
     origin.q = 0;
     origin.f[1] = -0.9f;
-    matrix_mul_vec3(&origin, &origin, moby + 0xC0);
-    FastVecAdd(&origin, &origin, moby + 0x10);
+    matrix_mul_vec3(&origin, &origin, moby->rot_rows);
+    FastVecAdd(&origin, &origin, moby->position);
     for (i = 0; i < count; i++) {
         int spin;
         int colour;

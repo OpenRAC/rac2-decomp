@@ -31,7 +31,7 @@ void endako_boss_start_voice_line_pal(Moby *entity, s32 line) {
     st->queued_volume = 0;
     st->queued_secondary_track = (voice_word & 0x3FFF) + 0x7D0;
     *(u8 *)(slot + 0x410) = 1;
-    state->unk_408 = 0x1F4;
+    state->voice_delay = 0x1F4;
     state->slot_index = line_index;
 }
 

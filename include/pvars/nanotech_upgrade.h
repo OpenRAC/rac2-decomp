@@ -8,7 +8,7 @@
  * Its update: nanotech_upgrade_update.
  */
 typedef struct NanotechUpgradeVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 flag_index;
     /* 0x04 */ u8 pad_04[0x1C];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
@@ -19,7 +19,7 @@ typedef struct NanotechUpgradeVars {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
     /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50[4];
+    /* 0x50 */ f32 spin[4];
 } NanotechUpgradeVars;
 
 typedef char NanotechUpgradeVarsSizeCheck[(sizeof(NanotechUpgradeVars) == 0x60) ? 1 : -1];

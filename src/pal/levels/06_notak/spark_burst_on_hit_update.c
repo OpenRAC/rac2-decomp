@@ -25,13 +25,13 @@ void spark_burst_on_hit_update_pal(char *obj)
 
     switch (moby->state) {
     case 0:
-        if (state->unk_04 != 0)
+        if (state->hit_moby != 0)
             moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (state->unk_00 == 0)
+            if (state->has_exploded == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

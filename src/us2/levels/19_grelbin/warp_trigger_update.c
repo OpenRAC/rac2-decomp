@@ -75,7 +75,7 @@ void warp_trigger_update_us2(Moby *moby)
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     moby_mark_table_entry_flagged(id);
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {
                 MemcardSave(0, -1);

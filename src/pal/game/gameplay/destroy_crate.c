@@ -137,7 +137,7 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
     }
     self->state = 3;
     self->flags |= 1;
-    self->unk_BC = 12;
+    self->command = 12;
     self->collision = 0;
     if (explode) {
         vars->burstFrame = 1;

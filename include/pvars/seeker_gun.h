@@ -8,7 +8,7 @@
  * Its update: seeker_gun_update.
  */
 typedef struct SeekerGunVars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 charge;
 } SeekerGunVars;
 
 #endif /* PVARS_SEEKER_GUN_H */

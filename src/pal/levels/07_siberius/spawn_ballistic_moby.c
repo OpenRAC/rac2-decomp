@@ -44,7 +44,7 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
         euler_rotation_basis(((float *)moby->rot_rows[0]), moby->rot);
         moby->flags |= 0x100;
         vars = (F43E0Vars *)moby->pvars;
-        moby->scale = *(float *)(((char *)moby->pclass) + 0x24) * g_debris_l07_scale_factor;
+        moby->scale = moby->pclass->scale * g_debris_l07_scale_factor;
         speed = g_debris_speed * (0.020000001f);
         gravity = g_debris_l07_gravity * (0.00040000002f);
         vars->owner = owner;
@@ -123,23 +123,23 @@ void beam_update_pal(Moby *moby)
             if ((u16)n == 1) {
                 break;
             }
-            ApproachValue(&vars->unk_24, 1.0f, g_beam_fade_in_rate * (0.020000001f));
-            if (1.0f <= vars->unk_24) {
+            ApproachValue(&vars->strength, 1.0f, g_beam_fade_in_rate * (0.020000001f));
+            if (1.0f <= vars->strength) {
                 moby_set_state(beam, 1, -1);
             }
         }
         break;
     case 1:
-        ApproachValue(&vars->unk_24, 0.0f, g_beam_fade_out_rate * (0.020000001f));
-        if (vars->unk_24 <= 0.0f) {
+        ApproachValue(&vars->strength, 0.0f, g_beam_fade_out_rate * (0.020000001f));
+        if (vars->strength <= 0.0f) {
             DeleteMoby(beam);
             return;
         }
         break;
     }
-    vars->unk_28 = FastAddRotations(vars->unk_28, g_beam_spin_rate * 0.0003490659f);
+    vars->angle = FastAddRotations(vars->angle, g_beam_spin_rate * 0.0003490659f);
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam);
-    if (0.333f < vars->unk_24) {
+    if (0.333f < vars->strength) {
         beam_get_end_points(beam, start, end);
         coll_cast_object_line((u32)beam->parent, start, end, 1, vars->distance, 1.0f, 0, 1, 0);
     }

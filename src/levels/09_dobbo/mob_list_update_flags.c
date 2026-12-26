@@ -224,33 +224,32 @@ void debris_update_falling(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && ctx->timer > 0x121)
-                    goto finish;
-                reread = &g_collision_l09_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_debris_l09_model_ptr && *(short *)(model + 0xAA) != 0x336)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &reread->point);
-                reflect_vector(&frame.velocity, ctx, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || ctx->timer <= 0x121) {
+                    reread = &g_collision_l09_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_debris_l09_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                        obj->command = 1;
+                        qcopy(obj->position, &reread->point);
+                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    obj->command = 1;
+                    qcopy(obj->position, &collision->point);
+                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
@@ -296,37 +295,36 @@ void debris_update_ground(Moby *obj) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && ctx->timer >= 0x122)
-                goto finish;
-            reread = &g_collision_l09_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_debris_l09_model_ptr && *(short *)(model + 0xAA) != 0x336)
-                goto finish;
-            obj->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || ctx->timer < 0x122) {
+                reread = &g_collision_l09_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_debris_l09_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    obj->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, ctx, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_collision_l09_result;
-            if (collision->count <= 0)
-                goto finish;
-            obj->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, ctx, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                obj->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
@@ -407,7 +405,7 @@ void random_l09_offset_anim_start_2(Moby *moby) {
 void random_turn_update(Moby *moby) {
     switch (moby->state) {
     case 0:
-        moby->unk_BC = math_random_int_range(0x96, 0xC8);
+        moby->command = math_random_int_range(0x96, 0xC8);
         if (math_random_int_below(2) != 0) {
             moby->behavior = 1;
         }
@@ -416,10 +414,10 @@ void random_turn_update(Moby *moby) {
     case 1:
         if (moby->behavior != 0) {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], -((float)moby->unk_BC * 0.000290888245f));
+                moby->rot[1], -((float)moby->command * 0.000290888245f));
         } else {
             moby->rot[1] = FastAddRotations(
-                moby->rot[1], (float)moby->unk_BC * 0.000290888245f);
+                moby->rot[1], (float)moby->command * 0.000290888245f);
         }
         break;
     }
@@ -513,13 +511,13 @@ void UpdateBeamLinkEmitter(Moby *object)
         break;
     case 1:
         if (state->aim.found == 1) {
-            state->unk_8C = state->unk_A4;
+            state->color = state->on_color;
             func_002A7750_3(object, 1, 2);
         }
         break;
     case 2:
         if (state->aim.found != 1 && object->state == 1) {
-            state->unk_8C = state->unk_A8;
+            state->color = state->off_color;
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
             func_002A7750_3(object, 0, 1);
@@ -539,21 +537,21 @@ void UpdateBeamLinkEmitter(Moby *object)
         break;
     case 2:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            state->timer = state->unk_9C;
+            state->timer = state->on_frames;
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 3);
             PlayMobySound(2, 0, object);
             for (i = 0; i < 6; i += 2) {
-                vec_scale_to_length(&direction, object->rot_rows, state->unk_98 * (1.0f / 60.0f));
+                vec_scale_to_length(&direction, object->rot_rows, state->speed * (1.0f / 60.0f));
                 moby_transform_joint_to_world(object, i, &point);
                 first = (unsigned char *)SpawnBeamLink(&point, &direction,
-                    (Moby *)object, 0, (i / 2) * state->unk_A0 + state->unk_A2,
+                    (Moby *)object, 0, (i / 2) * state->delay_step + state->delay_start,
                     state->radius, (float)state->info.damage, state->max_distance);
                 if (first && first->oclass == 0xD09 && first->state != MOBY_FREE && first->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(object, i + 1, &point);
                     second = (unsigned char *)SpawnBeamLink(&point, &direction,
                         (Moby *)object, (Moby *)first,
-                        (i / 2) * state->unk_A0 + state->unk_A2,
+                        (i / 2) * state->delay_step + state->delay_start,
                         state->radius, (float)state->info.damage, state->max_distance);
                     /* the first link's partner */
                     *(unsigned char **)(((unsigned char *)first->pvars) + 0x24) = second;
@@ -569,7 +567,7 @@ void UpdateBeamLinkEmitter(Moby *object)
         break;
     case 3:
         if (!state->timer) {
-            state->timer = state->unk_9E;
+            state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 3);
             func_002A7750_3(object, 4, -1);
@@ -584,8 +582,8 @@ void UpdateBeamLinkEmitter(Moby *object)
         break;
     case 5:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            state->unk_8C = state->unk_A4;
-            state->timer = state->unk_9E;
+            state->color = state->on_color;
+            state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 1);
             func_002A7750_3(object, 4, -1);
@@ -659,7 +657,7 @@ Moby *SpawnBeamLink(void *position, void *direction, Moby *owner, Moby *partner,
         moby->alpha = 0;
         /* stored as !partner: a plain 1 here is not what retail emits */
         if (!partner)
-            moby->unk_BC = !partner;
+            moby->command = !partner;
         if (moby->next_seq)
             anim_start_blended((unsigned char *)moby, 0, 0, 1);
         moby->in_view = 0;
@@ -859,19 +857,19 @@ void sub_object_ramp_channels(Moby *moby) {
     float keep = vars->keep;
     int save = vars->save;
     int live = Spline_AdvanceByDistance(
-        (char *)g_path_l09_table[vars->unk_318], (char *)buf,
+        (char *)g_path_l09_table[vars->path], (char *)buf,
         &vars->save, &vars->keep, vars->wrap,
-        vars->unk_388);
-    math_spring_float_to_goal((char *)vars->point, (char *)&vars->unk_3A0, buf[0], step, 0.2f,
+        vars->strafe_side);
+    math_spring_float_to_goal((char *)vars->point, (char *)&vars->velocity_x, buf[0], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)&vars->point[1], (char *)&vars->unk_3A4, buf[1], step, 0.2f,
+    math_spring_float_to_goal((char *)&vars->point[1], (char *)&vars->velocity_y, buf[1], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)&vars->point[2], (char *)&vars->unk_3A8, buf[2], step, 0.2f,
+    math_spring_float_to_goal((char *)&vars->point[2], (char *)&vars->velocity_z, buf[2], step, 0.2f,
                   0.0f);
     if (vars->wrap == 0 && live != 0) {
         vars->keep = keep;
         vars->save = save;
-        vars->unk_388 = -vars->unk_388;
+        vars->strafe_side = -vars->strafe_side;
     }
 }
 
@@ -888,18 +886,18 @@ void sub_object_ramp_channels(Moby *moby) {
 void sub_object_update_turn_ramps(unsigned char *moby) {
     Moby *self = moby;
     PatrolDroneVars *vars = self->pvars;
-    math_update_wrapped_angle_offset(moby, &vars->unk_3C0, &vars->unk_3C4, 0.25f, 0.06f, -1.0f);
-    moby_scale_owner_words_by_angles(self, &vars->unk_3C8, &vars->unk_3CC, 0.15f, 0.05f, 0.025f);
+    math_update_wrapped_angle_offset(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
+    moby_scale_owner_words_by_angles(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
     if (self->state != 1)
         return;
-    if (FastDecTimer((unsigned short *)&vars->unk_3D4) != 0) {
+    if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {
         float t = 2.0943954f;
-        vars->unk_3D4 = 0x104;
+        vars->turn_delay = 0x104;
         if (math_random_int_below(2) != 0)
             t = -t;
-        vars->unk_3D0 = FastAddRotations(self->rot[2], t);
+        vars->yaw_goal = FastAddRotations(self->rot[2], t);
     }
-    math_spring_float_to_goal(&self->rot[2], &vars->unk_3D8, vars->unk_3D0, 0.003f, 0.2f,
+    math_spring_float_to_goal(&self->rot[2], &vars->yaw_speed, vars->yaw_goal, 0.003f, 0.2f,
                   0.02f);
 }
 
@@ -940,10 +938,10 @@ void counter_tick_restart_tracks(Moby *moby) {
         moby->state_time = moby->state_time + 1;
     }
     if (vars->aim.found == 0) {
-        FastDecTimer((unsigned short *)&vars->unk_412);
+        FastDecTimer((unsigned short *)&vars->life);
     }
-    fast_dec_byte_timer((unsigned short *)&vars->unk_428);
-    FastDecTimer((unsigned short *)&vars->unk_426);
+    fast_dec_byte_timer((unsigned short *)&vars->shot_delay);
+    FastDecTimer((unsigned short *)&vars->attack_delay);
 }
 
 /* func_L09_003FE978 is defined in L09_002F8BA0-g8.c (it reads the group count through $gp). */

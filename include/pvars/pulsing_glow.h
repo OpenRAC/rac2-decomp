@@ -9,7 +9,7 @@
  */
 typedef struct PulsingGlowVars {
     /* 0x00 */ f32 sum;
-    /* 0x04 */ f32 unk_04;
+    /* 0x04 */ f32 phase_step;
     /* 0x08 */ u8 pad_08[0x8];
 } PulsingGlowVars;
 

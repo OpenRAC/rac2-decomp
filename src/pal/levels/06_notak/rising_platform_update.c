@@ -33,16 +33,16 @@ void rising_l06_platform_update_pal(Moby *moby)
     selection = moby->state;
     switch (selection) {
     case 0:
-    state->unk_7C = state->unk_78;
-    state->unk_5C |= 1;
-    qcopy(state->unk_90, moby->position);
-    qcopy(state->unk_80, state->unk_90);
-    state->unk_80[2] = state->unk_90[2] - state->unk_68;
-    state->unk_60 = (((int)(state->unk_74) * 5 + 2) / 6);
+    state->hold_frames = state->start_hold;
+    state->ride.flags |= 1;
+    qcopy(state->home, moby->position);
+    qcopy(state->goal, state->home);
+    state->goal[2] = state->home[2] - state->rise_height;
+    state->wait_frames = (((int)(state->start_wait) * 5 + 2) / 6);
     moby->state = 1;
     state->handle = -1;
-    state->unk_64 = 0;
-    goto done;
+    state->velocity = 0;
+    break;
     case 1:
     handle = state->handle;
     if (handle != -1) {
@@ -52,20 +52,20 @@ void rising_l06_platform_update_pal(Moby *moby)
     }
     state->handle = -1;
     if (hero_is_current_selected_id(moby)) {
-        if (moby->position[2] == state->unk_90[2])
+        if (moby->position[2] == state->home[2])
             moby_set_state(moby, 2, -1);
         else
             moby_set_state(moby, 3, -1);
     }
     if (moby->position[2] - ((PlayerPosition *)&g_hero)->position[2] > 3.0f &&
-        moby->position[2] == state->unk_90[2])
+        moby->position[2] == state->home[2])
         moby_set_state(moby, 2, -1);
     else if (moby->position[2] - ((PlayerPosition *)&g_hero)->position[2] < -3.0f &&
-             moby->position[2] == state->unk_80[2])
+             moby->position[2] == state->goal[2])
         moby_set_state(moby, 3, -1);
-    goto done;
+    break;
     case 2:
-    if (moby->position[2] <= state->unk_80[2]) {
+    if (moby->position[2] <= state->goal[2]) {
     handle = state->handle;
     if (handle != -1) {
         VoicePoolRow *sound = VOICE_ROW(handle);
@@ -75,7 +75,7 @@ void rising_l06_platform_update_pal(Moby *moby)
     state->handle = -1;
         if (!hero_is_current_selected_id(moby))
             moby->state = 1;
-        goto done;
+        break;
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
@@ -86,13 +86,13 @@ void rising_l06_platform_update_pal(Moby *moby)
     if ((char *)sound->voice.moby != moby || !sound->voice.state)
         state->handle = PlayMobySound(0, 4, moby);
     }
-    math_step_value_toward_target(&moby->position[2], &state->unk_64, state->unk_80[2],
+    math_step_value_toward_target(&moby->position[2], &state->velocity, state->goal[2],
                   0.0028000001f, 0.0024f, 0.120000005f);
-    goto done;
+    break;
     case 3:
-    math_step_value_toward_target(&moby->position[2], &state->unk_64, state->unk_90[2],
+    math_step_value_toward_target(&moby->position[2], &state->velocity, state->home[2],
                   0.0028000001f, 0.0024f, 0.120000005f);
-    if (moby->position[2] >= state->unk_90[2]) {
+    if (moby->position[2] >= state->home[2]) {
     handle = state->handle;
     if (handle != -1) {
         VoicePoolRow *sound = VOICE_ROW(handle);
@@ -101,8 +101,8 @@ void rising_l06_platform_update_pal(Moby *moby)
     }
     state->handle = -1;
         if (!hero_is_current_selected_id(moby)) {
-            state->unk_60 = (((int)(state->unk_74) * 5 + 2) / 6);
-            (state->unk_78)--;
+            state->wait_frames = (((int)(state->start_wait) * 5 + 2) / 6);
+            (state->start_hold)--;
             moby->state = 1;
         }
     } else {
@@ -110,7 +110,7 @@ void rising_l06_platform_update_pal(Moby *moby)
         if ((char *)sound->voice.moby != moby || !sound->voice.state)
             state->handle = PlayMobySound(0, 4, moby);
     }
-    goto done;
+    break;
 stop:
     case 4:
     handle = state->handle;
@@ -121,7 +121,6 @@ stop:
     }
     state->handle = -1;
     }
-done:
     time = (float)g_game_l06_frame_counter * (0.02f);
     phase = (int)time;
     wave = time - (float)phase;
@@ -134,5 +133,5 @@ done:
         moby->glow_color = mid | brightness;
     }
     FastVecSub(delta, moby->position, old_position);
-    mat_combine_and_store((char *)state + 0x20, delta, old_rotation, moby->rot);
+    mat_combine_and_store(&state->ride, delta, old_rotation, moby->rot);
 }

@@ -29,11 +29,11 @@ int AimAtGroupEntityInConeL02_pal(Moby *self) {
     float turn_radians;
     char *axis;
 
-    if ((*(int *)((u8 *)state + 0x2EC)) == -1)
+    if ((state->group) == -1)
         return 0;
-    for (entry = g_entity_group_lists[(*(int *)((u8 *)state + 0x2EC))];
-         ((*(int *)((u8 *)state + 0x2EC)) & 0xFF) != 0xFF && (*(int *)((u8 *)state + 0x2EC)) <= g_group_max_index && entry != 0 &&
-         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[(*(int *)((u8 *)state + 0x2EC))]);
+    for (entry = g_entity_group_lists[(state->group)];
+         ((state->group) & 0xFF) != 0xFF && (state->group) <= g_group_max_index && entry != 0 &&
+         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[(state->group)]);
          entry++) {
         e = (char *)D_L02_001B359C_1[0] + ((*entry & 0x7FFF) << 8);
         if (e == 0)

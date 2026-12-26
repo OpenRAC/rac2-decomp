@@ -36,7 +36,7 @@ void homing_helper_update_pal(Moby *object)
     Vec4 up;
     char *target, *position;
     HomingHelperVars *state = object->pvars;
-    target = moby_get_motion_data(state->unk_50);
+    target = moby_get_motion_data(state->target_slot);
     up.q = 0;
     up.f[2] = 1.0f;
     switch (object->state) {
@@ -46,7 +46,7 @@ void homing_helper_update_pal(Moby *object)
         /* fall through */
     case 1:
         donor_transform_copy(object);
-        if (!moby_get_sub_object_stored_value(state->unk_50)) object->state = 4;
+        if (!moby_get_sub_object_stored_value(state->target_slot)) object->state = 4;
         break;
     case 2: {
         char *forward = (char *)object->rot_rows;
@@ -57,11 +57,11 @@ void homing_helper_update_pal(Moby *object)
         float fraction;
         qcopy(state, forward);
         right = ((char *)object->rot_rows[1]);
-        qcopy(state->unk_10, right);
+        qcopy(state->side, right);
         normal = ((char *)object->rot_rows[2]);
-        qcopy(state->unk_20, normal);
+        qcopy(state->normal, normal);
         position = ((char *)object->position);
-        velocity = (char *)state + 0x40;
+        velocity = state->velocity;
         euler_rotation_basis(matrix, velocity);
         multiply_matrix3x3(forward, forward, matrix);
         mat_transform_via_copy(rot0, forward);
@@ -69,10 +69,10 @@ void homing_helper_update_pal(Moby *object)
         vec_scale_to_length(forward, delta, 1.0f);
         FastVecCross(right, forward, &up);
         vec_scale_to_length(right, right, state->mode ? -1.0f : 1.0f);
-        drift = (char *)state + 0x30;
+        drift = state->drift;
         FastVecCross(normal, right, forward);
         mat_transform_via_copy(rot1, forward);
-        fraction = IntToFloat(state->unk_58);
+        fraction = IntToFloat(state->frames);
         fraction /= IntToFloat(150);
         quaternion_nlerp(rot2, rot0, rot1, math_square(1.0f - fraction));
         quaternion_to_rotation_basis(rot2, forward);
@@ -80,11 +80,11 @@ void homing_helper_update_pal(Moby *object)
         FastVecAdd(position, drift, position);
         FastVecScale(drift, drift, .99f);
         FastVecScale(velocity, velocity, .99f);
-        if (state->unk_58 < 45) object->collision = *(int *)((char *)object->pclass + 0x10);
-        if (fast_dec_word_timer(&state->unk_58)) {
+        if (state->frames < 45) object->collision = object->pclass->collision;
+        if (fast_dec_word_timer(&state->frames)) {
             object->state = 3;
             vec_clear_128(velocity);
-            *(int *)&state->unk_5C = 0;
+            *(int *)&state->speed = 0;
         }
         break;
     }
@@ -96,32 +96,32 @@ void homing_helper_update_pal(Moby *object)
         if (!object->in_view) object->state = 4;
         qcopy(state, forward);
         right = ((char *)object->rot_rows[1]);
-        qcopy(state->unk_10, right);
+        qcopy(state->side, right);
         normal = ((char *)object->rot_rows[2]);
-        qcopy(state->unk_20, normal);
+        qcopy(state->normal, normal);
         moby_transform_joint_to_world(object, 0, delta);
         FastVecSub(delta, *(char **)(target + 0x120) + 0x10, delta);
         vec_scale_to_length(forward, delta, 1.0f);
         FastVecCross(right, forward, &up);
         vec_scale_to_length(right, right, state->mode ? -1.0f : 1.0f);
-        drift = (char *)state + 0x30;
+        drift = state->drift;
         FastVecCross(normal, right, forward);
         *(int *)&object->rot_rows[0][3] = 0;
         *(int *)&object->rot_rows[1][3] = 0;
         *(int *)&object->rot_rows[2][3] = 0;
-        vec_scale_to_length(delta, delta, state->unk_5C);
+        vec_scale_to_length(delta, delta, state->speed);
         FastVecAdd(delta, delta, drift);
         object_step_along_direction(object, 0);
         moby_transform_joint_to_world(object, 0, point);
         FastVecAdd(object->position, delta, object->position);
         FastVecScale(drift, drift, .99f);
-        state->unk_5C += 0.14f;
+        state->speed += 0.14f;
         feltzin_helper_check_hit_attach_pal(object, point);
         break;
     }
     case 4:
         part_spawn_explosion_with_sparks_pal(object, object->position, -1, 3.0f, 13.0f);
-        feltzin_helper_clear_slot((int)state->unk_50, state->mode);
+        feltzin_helper_clear_slot((int)state->target_slot, state->mode);
         DeleteMoby(object);
         return;
     }

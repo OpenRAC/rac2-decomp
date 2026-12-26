@@ -168,18 +168,17 @@ void subtitle_update_state_machine(void)
         if (g_subtitle_state.timer < 4)
             return;
         subtitles = SUBTITLES_OPTION;
-        if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-            SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000 && subtitles)
-            goto next_phase;
-        if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-            (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
-            return;
-        if (subtitles && SUBTITLE_VOICE_ID == g_music_state.secondary.track - 6000)
-            snd_resume_music_stream();
-        g_subtitle_state.state = 5;
-        g_subtitle_state.timer = 0;
-        break;
-    next_phase:
+        if (!(SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
+            SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000 && subtitles)) {
+            if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
+                (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
+                return;
+            if (subtitles && SUBTITLE_VOICE_ID == g_music_state.secondary.track - 6000)
+                snd_resume_music_stream();
+            g_subtitle_state.state = 5;
+            g_subtitle_state.timer = 0;
+            break;
+        }
         g_subtitle_state.timer = 0;
         g_subtitle_state.state = 5;
         break;

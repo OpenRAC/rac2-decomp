@@ -40,7 +40,7 @@ char *debris_l20_spawn_piece_pal(char *parent, char *position, char *rotation, c
         qcopy(debris->rot, rotation);
         qcopy(state, velocity);
         func_002A0F48(debris);
-        vec_random_direction((float *)state->unk_10, g_debris_l20_angle_min * 0.0003490659f,
+        vec_random_direction((float *)state->spin, g_debris_l20_angle_min * 0.0003490659f,
                       g_debris_l20_angle_max * 0.0003490659f);
         value = math_random_float_range(g_debris_speed_min, g_debris_speed_max);
         *(float *)((char *)state + 0x20) = value * 0.00040000002f;

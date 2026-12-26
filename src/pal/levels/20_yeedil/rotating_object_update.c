@@ -44,13 +44,13 @@ void rotating_object_update_pal(Moby *object) {
         float range = 6.2831854820251465f;
         float one = 1.0f;
         unsigned int original;
-        state->unk_5C |= 1;
+        state->ride.flags |= 1;
         state->range = range;
         state->speed = speed;
-        original = object->unk_BC;
-        state->unk_60 = 0;
+        original = object->command;
+        state->camera_rotation = 0;
         state->unk_68 = 0;
-        state->unk_80 = 0;
+        state->has_camera = 0;
         state->original = original;
         state->unk_64 = one;
         state->unk_6C = one;
@@ -58,15 +58,15 @@ void rotating_object_update_pal(Moby *object) {
         break;
     }
     case 1:
-        if ((unsigned)object->unk_BC != state->original) {
+        if ((unsigned)object->command != state->original) {
             if (!(void *)state->child) {
                 if (!(state->child = CreateMoby(object->oclass)))
                     goto clone_failed;
             }
             {
                 moby_init_child_from_parent((void *)state->child, 0);
-                *(unsigned short *)(((unsigned char *)(void *)state->child) + 0x34) |= 2;
-                *(int *)(((unsigned char *)(void *)state->child) + 0x98) = 0;
+                state->child->flags |= 2;
+                state->child->collision = 0;
                 (((unsigned char *)(void *)state->child))[0x23] = 0;
             }
 clone_failed:
@@ -86,7 +86,7 @@ clone_failed:
             if ((unsigned char *)slot->voice.moby != object || !slot->voice.state)
                 state->slot = PlayMobySound(1, 4, (char *)object);
         } else {
-            object->unk_BC = *(unsigned char *)&state->original;
+            object->command = *(unsigned char *)&state->original;
             moby_set_state(object, 1, -1);
             index = state->slot;
             if (index != -1) {
@@ -98,19 +98,19 @@ clone_failed:
         }
         break;
     }
-    if (hero_is_current_selected_id((int)object) && !state->unk_80) {
-        state->unk_84 = cam_alloc_override_slot_pal(5);
-        state->unk_80 = 1;
+    if (hero_is_current_selected_id((int)object) && !state->has_camera) {
+        state->camera = cam_alloc_override_slot_pal(5);
+        state->has_camera = 1;
         object_fill_settings_block((char *)object);
-    } else if (!hero_is_current_selected_id((int)object) && state->unk_80) {
-        cam_end_override(state->unk_84);
-        state->unk_80 = 0;
+    } else if (!hero_is_current_selected_id((int)object) && state->has_camera) {
+        cam_end_override(state->camera);
+        state->has_camera = 0;
     }
     FastVecSub(&delta, object->position, &old_position);
-    mat_combine_and_store((unsigned char *)state + 0x20, &delta, &old_rotation, object->rot);
+    mat_combine_and_store(&state->ride, &delta, &old_rotation, object->rot);
     child = (void *)state->child;
     if (child) {
-        glow_flicker_update_pal(child, (float *)((unsigned char *)state + 0x8C), object->state == 2);
+        glow_flicker_update_pal(child, (float *)(&state->glow_phase), object->state == 2);
         child = (void *)state->child;
         if (!child->alpha) {
             DeleteMoby(child);
@@ -119,7 +119,7 @@ clone_failed:
             *(VecQuad *)child->rot = *(VecQuad *)object->rot;
             FastVecSub(&offset, &g_camera_l20_position, object->position);
             FastVecScale(&offset, &offset, 0.01f);
-            FastVecAdd(((unsigned char *)(void *)state->child) + 0x10, &offset, object->position);
+            FastVecAdd(state->child->position, &offset, object->position);
             func_002A0F48((void *)state->child);
         }
     }

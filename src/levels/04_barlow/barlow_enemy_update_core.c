@@ -43,7 +43,7 @@ int barlow_enemy_update_core(Moby *moby)
 
         vars->blocks.move = &vars->move.radius;
         moby->position[2] = ground;
-        vars->unk_2D0 = 0;
+        vars->frames = 0;
         vars->info.look_range = FloatToInt(20.0f);
         result = FloatToInt(11.2f);
         vars->reaction.behavior = 3;
@@ -78,22 +78,22 @@ int barlow_enemy_update_core(Moby *moby)
         moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00116355298087f, 0.10471977f);
         qcopy(vars->home, moby->position);
         scale = 1.25f;
-        vars->unk_120 = scale;
-        vars->unk_12C = vars->unk_2C0;
-        vars->unk_130 = 10.0f;
+        vars->body_scale = scale;
+        vars->effect_size = vars->target_effect_size;
+        vars->effect_frames = 10.0f;
         result = math_random_int_range(120, 700);
         vars->info.weight = 3;
         vars->info.unk_09 = 1;
         vars->info.morph = 1;
         vars->timer_2BC = result;
-        vars->unk_2E4 = vars->info.damage;
-        vars->unk_2E8 = vars->info.damage;
+        vars->bite_damage = vars->info.damage;
+        vars->beam_damage = vars->info.damage;
         vars->info.aim_height = 0.75f;
         moby_set_state(moby, 1, 0);
         if (vars->home_slot != -1) {
             moby->scale = moby->pclass->scale * 0.4f;
             vars->unk_306 = 0;
-            *(VecQuad *)vars->unk_280 = *(VecQuad *)moby->position =
+            *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
             object_set_linked_states(moby, 1, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 10);
@@ -121,7 +121,7 @@ int barlow_enemy_update_core(Moby *moby)
         if (moby->state == 22 || vars->unk_307) {
             moby->hit_slot = MOBY_NO_HIT;
         } else if (target) {
-            find_point_across_line(moby, vars->unk_280);
+            find_point_across_line(moby, vars->aim_direction);
             *(float *)(target + 0x2C) = vars->info.max_health * 0.3f;
         }
         if (vars->unk_307) {
@@ -130,7 +130,7 @@ int barlow_enemy_update_core(Moby *moby)
     }
     result = moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);
     if (result) {
-        vars->unk_2D0 = 0;
+        vars->frames = 0;
         if (vars->light_slot >= 0) {
             gfx_free_point_light(vars->light_slot);
             vars->light_slot = -1;
@@ -139,16 +139,16 @@ int barlow_enemy_update_core(Moby *moby)
             *(s32 *)vars->reaction.spin = 0;
             vars->reaction.spin[1] = 0.8377582f;
         }
-        if (vars->unk_2AC) {
+        if (vars->target_moby) {
             switch (result) {
             case 2:
             case 3:
-                anim_start_blended(vars->unk_2AC, 8, 0, 3);
+                anim_start_blended(vars->target_moby, 8, 0, 3);
                 break;
             case 4:
             case 5:
-                anim_start_blended(vars->unk_2AC, 9, 0, 3);
-                *(int *)(*(char **)(((char *)vars->unk_2AC) + 0x68) + 0x27C) = 0;
+                anim_start_blended(vars->target_moby, 9, 0, 3);
+                *(int *)(*(char **)(((char *)vars->target_moby) + 0x68) + 0x27C) = 0;
                 break;
             case 1:
             default:
@@ -157,12 +157,12 @@ int barlow_enemy_update_core(Moby *moby)
         }
         moby_l04_set_group_alert_flag(moby);
         if (!moby->behavior) {
-            if (vars->unk_2CC != -1) {
+            if (vars->previous_path != -1) {
                 moby_set_state(moby, 9, 1);
                 object_set_linked_states(moby, 4, 3, 0, 12);
             } else {
                 moby_set_state(moby, 8, 1);
-                vars->unk_2A0 = math_random_int_range(580, 600);
+                vars->attack_delay = math_random_int_range(580, 600);
                 object_set_linked_states(moby, 6, 5, 0, 10);
             }
         }
@@ -170,7 +170,7 @@ int barlow_enemy_update_core(Moby *moby)
     if (vars->home_slot != -1) {
         vars->info.health = vars->info.max_health;
     }
-    vars->unk_258 = weapon_select_aim_target(moby, vars->unk_250, vars->unk_298, 10.0f, 0, 0);
-    vars->unk_25C = weapon_select_aim_target(moby, vars->unk_254, vars->unk_29C, 10.0f, 0, 0);
+    vars->sees_near = weapon_select_aim_target(moby, vars->near_target, vars->near_distance, 10.0f, 0, 0);
+    vars->sees_far = weapon_select_aim_target(moby, vars->far_target, vars->far_distance, 10.0f, 0, 0);
     return 0;
 }

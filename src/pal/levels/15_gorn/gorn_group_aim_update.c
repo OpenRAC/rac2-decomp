@@ -78,15 +78,15 @@ void gorn_group_aim_update_pal(Moby *moby)
         if (best_group == -1)
             return;
         state->amplitude = 12.0f;
-        state->unk_02C = math_random_float_range(30.0f, 37.0f);
-        state->unk_01C = math_random_angle();
-        state->unk_00C = FastSin(state->unk_01C) * state->amplitude;
-        math_update_wrapped_angle_offset(moby, &state->unk_01C, &state->unk_00C, state->amplitude,
-                      state->unk_02C * 0.0003490659f, -1.0f);
+        state->wobble_width = math_random_float_range(30.0f, 37.0f);
+        state->angle = math_random_angle();
+        state->wobble = FastSin(state->angle) * state->amplitude;
+        math_update_wrapped_angle_offset(moby, &state->angle, &state->wobble, state->amplitude,
+                      state->wobble_width * 0.0003490659f, -1.0f);
         moby->update_dist = 0xFF;
-        BuildObjectAttachmentTransforms(moby, (unsigned char *)state + 0x40, 20, state->moby_group, state->best_group,
+        BuildObjectAttachmentTransforms(moby, state->record, 20, state->moby_group, state->best_group,
                           state->shrub_group, 7, 0);
-        if (state->unk_08A == 0) {
+        if (state->is_locked == 0) {
             DeleteMoby(moby);
             return;
         }
@@ -98,26 +98,26 @@ void gorn_group_aim_update_pal(Moby *moby)
                 break;
             record_class = g_gorn_group_class_table[record[0x1D]];
             if (record_class == 0xD34)
-                level_set_record_payload_by_key((unsigned char *)state + 0x40, 1, (short)*record_ptr, (unsigned char *)state + 0x680);
+                level_set_record_payload_by_key(state->record, 1, (short)*record_ptr, (unsigned char *)state + 0x680);
             if (record_class == 0xD33)
-                level_set_record_payload_by_key((unsigned char *)state + 0x40, 1, (short)*record_ptr, (unsigned char *)state + 0x6A0);
+                level_set_record_payload_by_key(state->record, 1, (short)*record_ptr, (unsigned char *)state + 0x6A0);
         }
         state->unk_08D = 1;
         moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        state->unk_038 = math_random_signed_float_range(27.0f, 52.0f) * 0.0003490659f;
+        state->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * 0.0003490659f;
         spin_b = math_random_signed_float_range(25.0f, 37.0f) * 0.0003490659f;
         state->turn_b = spin_b;
-        if (0.0f <= state->unk_038 * spin_b)
+        if (0.0f <= state->spin_speed * spin_b)
             state->turn_b = -spin_b;
         moby->state = 1;
         break;
     case 1:
-        math_update_wrapped_angle_offset(moby, &state->unk_01C, &state->unk_00C, state->amplitude,
-                      state->unk_02C * 0.0003490659f, -1.0f);
-        state->unk_688 = FastAddRotations(state->unk_688, state->unk_038);
-        state->unk_6A8 = FastAddRotations(state->unk_6A8, state->turn_b);
-        moby_update_attached_transforms(moby, (unsigned char *)state + 0x40);
+        math_update_wrapped_angle_offset(moby, &state->angle, &state->wobble, state->amplitude,
+                      state->wobble_width * 0.0003490659f, -1.0f);
+        state->spin = FastAddRotations(state->spin, state->spin_speed);
+        state->spin_2 = FastAddRotations(state->spin_2, state->turn_b);
+        moby_update_attached_transforms(moby, state->record);
         break;
     }
 }

@@ -24,7 +24,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
-void moby_transform_offset_to_world(char *moby, char *out)
+void moby_transform_offset_to_world(Moby *moby, char *out)
 {
     float rotated[4];
     float offset[4];
@@ -34,8 +34,8 @@ void moby_transform_offset_to_world(char *moby, char *out)
     offset[0] = g_moby_offset_x;
     offset[3] = 1.0f;
     *(VecQuad *)rotated = *(VecQuad *)offset;
-    matrix_mul_vec3(rotated, rotated, moby + 0xC0);
-    FastVecAdd(out, rotated, moby + 0x10);
+    matrix_mul_vec3(rotated, rotated, moby->rot_rows);
+    FastVecAdd(out, rotated, moby->position);
 }
 
 /* Resets the two slot cursors, then releases the 256-entry slot table. */

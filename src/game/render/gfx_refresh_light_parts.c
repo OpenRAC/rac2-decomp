@@ -399,7 +399,7 @@ void LoadDiscTableTexture(int index)
     width = *(int *)(base + 8) >> 6;
     if (width < 1)
         width = 1;
-    func_00126288(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 12));
+    func_00126288(&packet, g_vram_level_image_address[0] >> 8, width, 27, 0, 0, *(short *)(base + 8), *(short *)(base + 0xC));
     FlushCache(0);
     sceGsExecLoadImage(&packet, base + 0x420);
     gfx_wait_paths_idle(0, 0);
@@ -648,7 +648,7 @@ int load_chunk_part_from_disc(int index)
     int nextIndex = index + 1;
     int *state = F46b43b72_D_001B8840;
     int *toc = F46b43b72_D_0014B540;
-    int *offsetTable = (int *)((char *)toc + 25416);
+    int *offsetTable = (int *)((char *)toc + 0x6348);
     int size = state[12] * 332;
     int buffer = state[28];
     int nextOffset = nextIndex * 4;
@@ -750,11 +750,11 @@ extern s32 load_start_disc_entry(int, int, int, int);
 void load_class_into_cache_slot(int id, int index)
 {
     int i = 0;
-    if (Fee2b87d1_D_0014B540.slots[0].w == id) goto after;
-    while (++i < 48) {
-        if (Fee2b87d1_D_0014B540.slots[i].w == id) break;
+    if (Fee2b87d1_D_0014B540.slots[0].w != id) {
+        while (++i < 48) {
+            if (Fee2b87d1_D_0014B540.slots[i].w == id) break;
+        }
     }
-after:
     if (i == 48) return;
     if (Fee2b87d1_D_00152CD0.slots[index] == i) return;
     load_start_disc_entry(i, index, (int)((char *)&Fee2b87d1_D_00152CD0 + 0x40 + index * 0xC800), 0);
@@ -775,18 +775,18 @@ void load_class_into_cache_slot_synced(void *id, void *slotIndex)
 s32 load_is_class_cached(s32 value) {
     s32 i = 0;
     s32 *q;
-    if (Fee2b87d1_D_0014B540.slots[0].w == value) goto after1;
-    while (++i < 48) {
-        if (Fee2b87d1_D_0014B540.slots[i].w == value) break;
+    if (Fee2b87d1_D_0014B540.slots[0].w != value) {
+        while (++i < 48) {
+            if (Fee2b87d1_D_0014B540.slots[i].w == value) break;
+        }
     }
-after1:
     if (i == 48) return 1;
     value = 0;
-    if (Fee2b87d1_D_00152CD0.slots[0] == i) goto after2;
-    while (++value < 3) {
-        if (Fee2b87d1_D_00152CD0.slots[value] == i) break;
+    if (Fee2b87d1_D_00152CD0.slots[0] != i) {
+        while (++value < 3) {
+            if (Fee2b87d1_D_00152CD0.slots[value] == i) break;
+        }
     }
-after2:
     return value != 3;
 }
 

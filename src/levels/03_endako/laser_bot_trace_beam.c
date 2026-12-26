@@ -26,10 +26,10 @@ void laser_bot_trace_beam(Moby *self) {
     int enabled;
 
     if (g_frame_l03_counter & 1) {
-        st->unk_334 = (st->unk_334 + 1) % 4;
-        if (st->unk_336 < 3)
-            ++st->unk_336;
-        g_laser_bot_beam_end.f[0] = st->unk_33C;
+        st->trail_slot = (st->trail_slot + 1) % 4;
+        if (st->shots < 3)
+            ++st->shots;
+        g_laser_bot_beam_end.f[0] = st->speed;
         matrix_mul_vec3(&from, &g_laser_bot_beam_origin, self->rot_rows);
         FastVecAdd(&from, &from, self->position);
         enabled = 0;
@@ -46,25 +46,24 @@ void laser_bot_trace_beam(Moby *self) {
             if (*(u8 **)(ctx + 0x18)) {
                 Moby *obj = *(u8 **)(ctx + 0x18);
                 int type = obj->oclass;
-                if (type < 0x1F4)
-                    goto no_damage;
-                if (type >= 0x209)
-                    goto no_damage;
-                {
-                    make_hit_descriptor(hit, self, 0x10000, g_effect_descriptor_default, (float)st->info.damage);
-                    QueueMobyImpact(*(u8 **)(ctx + 0x18), hit);
+                if (type >= 0x1F4) {
+                    if (type < 0x209) {
+                        {
+                            make_hit_descriptor(hit, self, 0x10000, g_effect_descriptor_default, (float)st->info.damage);
+                            QueueMobyImpact(*(u8 **)(ctx + 0x18), hit);
+                        }
+                    }
                 }
             }
         }
-no_damage:
-        if (st->unk_336 >= 3)
+        if (st->shots >= 3)
             laser_bot_emit_beam_particles(self, &to,
-                             (Vec4 *)((((st->unk_334 + 3) % 4) * 32) +
+                             (Vec4 *)((((st->trail_slot + 3) % 4) * 32) +
                                         (u32)(u8 *)st + 0x2B0), enabled);
-        if (st->unk_298)
+        if (st->is_group_leader)
             qcopy(&g_shared_trace_point, &to);
         /* The endpoint slots do not overlap the ring index at +0x334. */
-        qcopy_nc((u8 *)st + 0x2A0 + st->unk_334 * 32, &from);
-        qcopy((u8 *)st + 0x2B0 + st->unk_334 * 32, &to);
+        qcopy_nc((u8 *)st + 0x2A0 + st->trail_slot * 32, &from);
+        qcopy((u8 *)st + 0x2B0 + st->trail_slot * 32, &to);
     }
 }

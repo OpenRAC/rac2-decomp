@@ -8,7 +8,7 @@
  * Its update: barlow_linked_fade_out_update.
  */
 typedef struct BarlowLinkedFadeVars {
-    /* 0x00 */ u32 unk_00;
+    /* 0x00 */ u32 group;
     /* 0x04 */ u8 pad_04[0xC];
     /* 0x10 */ u32 unk_10;
     /* 0x14 */ u8 pad_14[0xC];

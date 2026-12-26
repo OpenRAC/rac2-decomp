@@ -12,16 +12,16 @@ void debris_update_shrinking_spinning_pal(Moby *object)
 {
     DebrisShrinkingSpinningVars *data = object->pvars;
     float step = 0.062831864f;
-    float numerator = IntToFloat(data->unk_14 - data->timer);
-    float denominator = IntToFloat(data->unk_14);
-    object->scale = numerator * data->unk_18 / denominator;
+    float numerator = IntToFloat(data->duration - data->timer);
+    float denominator = IntToFloat(data->duration);
+    object->scale = numerator * data->full_size / denominator;
     object->rot[0] = FastAddRotations(object->rot[0], step);
     object->rot[1] = FastAddRotations(object->rot[1], step);
     object->rot[2] = FastAddRotations(object->rot[2], step);
     if (FastDecTimer((short *)&data->timer)) DeleteMoby(object);
     else {
-        int half = data->unk_14 / 2;
+        int half = data->duration / 2;
         if (data->timer < half)
-            object->alpha = (data->timer * data->unk_1E) / half;
+            object->alpha = (data->timer * data->full_alpha) / half;
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 extern unsigned int ref_L13_004095F8_00(unsigned int);
 extern void FastVecSub(void *, void *, void *);
@@ -21,7 +22,7 @@ extern char g_collision_l13_result[];
  * reserved vector arguments are forwarded but never dereferenced by either
  * helper; they are not read before initialization or cleared artificially. */
 /* Moves a creature toward a target point, keeping it on the ground and away from walls, and returns what it bumped into. */
-int creature_move_along_ground(char *object, char *target)
+int creature_move_along_ground(Moby *object, char *target)
 {
     float difference[4];
     float inverse[4][4];
@@ -34,16 +35,16 @@ int creature_move_along_ground(char *object, char *target)
     char *data = (char *)ref_L13_004095F8_00((unsigned int)object);
     if (!data) return 8;
     if (g_game_l13_frame_counter == *(int *)(data + 0xbc)) return *(int *)(data + 0x94);
-    FastVecSub(difference, target, object + 0x10);
+    FastVecSub(difference, target, object->position);
     transform = (char *)inverse;
-    matrix_from_basis_rows(transform, object + 0xc0);
+    matrix_from_basis_rows(transform, object->rot_rows);
     ref_L13_004095F8_01(object, (char *)normal, 0);
-    moby_rotate_away_from_dir(object + 0xc0, normal, rotation);
+    moby_rotate_away_from_dir(object->rot_rows, normal, rotation);
     matrix_mul_vec3(data + 0xa0, data + 0xa0, rotation);
     *(int *)(data + 0x98) = *(int *)(data + 0x94);
     *(int *)(data + 0x94) = 0;
     moby_follow_platform(object, data);
-    qcopy(previous, object + 0x10);
+    qcopy(previous, object->position);
     if (g_game_l13_frame_counter - *(int *)(data + 0xbc) >= 2 || !*(int *)(data + 0xbc)) {
         moby_probe_ground(object, data);
         *(int *)(data + 0xb4) = 0;
@@ -55,10 +56,10 @@ int creature_move_along_ground(char *object, char *target)
     creature_compute_motion(object, data, target, (VecQuad *)difference, reserved0, reserved1, transform);
     creature_push_from_walls(object, data, previous, reserved1, transform);
     creature_resolve_ground_coll(object, data, target, (char *)previous, transform);
-    vec_scale_to_length(start, object + 0xe0, 0.1f);
-    vec_scale_to_length(end, object + 0xe0, -3.0f);
-    FastVecAdd(start, start, object + 0x10);
-    FastVecAdd(end, end, object + 0x10);
-    if (CollLine(start, end, 2, object, 0)) qcopy(object + 0x10, g_collision_l13_result + 0x20);
+    vec_scale_to_length(start, object->rot_rows[2], 0.1f);
+    vec_scale_to_length(end, object->rot_rows[2], -3.0f);
+    FastVecAdd(start, start, object->position);
+    FastVecAdd(end, end, object->position);
+    if (CollLine(start, end, 2, object, 0)) qcopy(object->position, g_collision_l13_result + 0x20);
     return *(int *)(data + 0x94);
 }

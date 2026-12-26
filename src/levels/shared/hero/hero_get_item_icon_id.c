@@ -174,10 +174,10 @@ void cancel_hero_item_animation(void)
 {
     if (g_hero_state_target_view[8888] == 0)
         return;
-    if (*(int *)(g_hero_state_target_view + 3736) != 0) {
-        *(int *)(g_hero_state_target_view + 3748) = 1;
-    } else if (*(int *)(g_hero_state_target_view + 8852) == 0) {
-        if (*(unsigned char *)(*(int *)(g_hero_state_target_view + 8848) + 67) == *(int *)(g_hero_state_target_view + 9392)) {
+    if (*(int *)(g_hero_state_target_view + 0xE98) != 0) {
+        *(int *)(g_hero_state_target_view + 0xEA4) = 1;
+    } else if (*(int *)(g_hero_state_target_view + 0x2294) == 0) {
+        if (*(unsigned char *)(*(int *)(g_hero_state_target_view + 0x2290) + 67) == *(int *)(g_hero_state_target_view + 0x24B0)) {
             set_hero_animation(hero_get_weapon_or_form_id(0), 0, -2.0f);
         }
     }

@@ -96,19 +96,19 @@ int path_follow_nodes(Moby *moby, char *path)
     follower = (char *)func_L00_0032C638_1(moby, path);
     if (follower == 0)
         return 0;
-    if ((int)path != *(int *)(follower + 196))
+    if ((int)path != *(int *)(follower + 0xC4))
         path_set_follower_nodes(moby, path, -1, 0);
-    heading = func_00283248_9(((T16 *)(path + (*(short *)(follower + 200) << 4)))[1].x - moby->position[0],
-                ((T16 *)(path + (*(short *)(follower + 200) << 4)))[1].y - moby->position[1]);
-    moby_step_controller(moby, &((T16 *)path)[*(short *)(follower + 202) + 1], heading);
-    if (func_00282E80_4((T16 *)moby->position, &((T16 *)path)[*(short *)(follower + 200) + 1])
-        <= *(float *)(follower + 52)) {
-        if (*(short *)(follower + 202) == *(short *)(follower + 200))
+    heading = func_00283248_9(((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].x - moby->position[0],
+                ((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].y - moby->position[1]);
+    moby_step_controller(moby, &((T16 *)path)[*(short *)(follower + 0xCA) + 1], heading);
+    if (func_00282E80_4((T16 *)moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
+        <= *(float *)(follower + 0x34)) {
+        if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
             return 1;
-        if (*(short *)(follower + 202) < *(short *)(follower + 200))
-            *(short *)(follower + 200) = (unsigned short)*(short *)(follower + 200) - 1;
+        if (*(short *)(follower + 0xCA) < *(short *)(follower + 0xC8))
+            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) - 1;
         else
-            *(short *)(follower + 200) = (unsigned short)*(short *)(follower + 200) + 1;
+            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) + 1;
     }
     return 0;
 }
@@ -143,7 +143,7 @@ extern int path_push_point_away(int, float *, float *, float);
 /* Returns 1 while a moby is inside its controller's boundary polygon and clear of the edges by
    the controller's radius. Otherwise it sets bit 0 of the controller flags and returns 0; with
    no boundary it just returns 0. */
-int coll_check_object_inside_polygon(unsigned char *moby)
+int coll_check_object_inside_polygon(Moby *moby)
 {
     char *controller = moby_get_controller(moby);
     float pushed_position[4];
@@ -152,7 +152,7 @@ int coll_check_object_inside_polygon(unsigned char *moby)
     if (controller == 0 || *(int *)(controller + 0x3C) == -1)
         return 0;
     polygon = g_path_table[*(int *)(controller + 0x3C)];
-    position = (float *)(moby + 0x10);
+    position = (float *)(moby->position);
     if (point_in_path_xy(position, polygon + 4, *(int *)polygon)) {
         if (!path_push_point_away(*(int *)(controller + 0x3C), position, pushed_position, *(float *)controller))
             return 1;
@@ -232,11 +232,11 @@ extern void snd_BankLoadFromEE_CB(int, void (*)(int, long), unsigned long);
 
 /* Marks a sound bank status slot as pending and starts a load that writes its result into that slot. */
 void snd_start_bank_load(int source, int index) {
-    char *status_table = &g_sound_state;
+    SoundVoices *status_table = &g_sound_state;
     char *slot;
     unsigned long slot_address;
-    status_table = status_table + 0x17A0;
-    slot = status_table + index * 4;
+    status_table = status_table->banks;
+    slot = (char *)status_table + index * 4;
     *(unsigned int *)slot = 0xFFFFFFFFu;
     slot_address = (unsigned long)(unsigned int)slot;
     snd_BankLoadFromEE_CB(source, load_store_callback_result, slot_address);
@@ -416,11 +416,11 @@ extern void STUB_printf(void *);
 extern int snd_StreamSafeCdBreak(void);
 /* Asks the music system to stop the disc read that is in progress. */
 void load_request_disc_read_break(void) {
-    u8 *state = &g_music_state;
-    if (*(short *)(state + 4) != 0) {
+    MusicStreamState *state = &g_music_state;
+    if (state->read_state != 0) {
         STUB_printf(g_str_disc_read_break_message);
         snd_StreamSafeCdBreak();
-        state[6] = 1;
+        (state->break_requested) = 1;
     }
 }
 
@@ -430,15 +430,15 @@ extern void raise_kernel_trap(void);
 /* Starts reading disc sectors into memory when no read is running. Returns the number of bytes requested, or 0 if it could not start. */
 int load_start_disc_read(int dest, int sector, int sectorCount)
 {
-    u8 *state = &g_music_state;
-    if (*(short *)(state + 4) == 0 && sectorCount != 0) {
-        *(int *)(state + 0x18) = 0;
-        *(int *)(state + 0x1c) = 0;
-        if (CdStartRead(sector, sectorCount, dest, (CdMode *)(state + 0x40))) {
-            *(int *)(state + 0x14) = dest;
-            *(short *)(state + 4) = 1;
-            *(int *)(state + 8) = sector;
-            *(int *)(state + 0x10) = sectorCount;
+    MusicStreamState *state = &g_music_state;
+    if (state->read_state == 0 && sectorCount != 0) {
+        state->callback = 0;
+        state->callback_data = 0;
+        if (CdStartRead(sector, sectorCount, dest, (CdMode *)((char *)state + 0x40))) {
+            state->read_dst = dest;
+            state->read_state = 1;
+            state->read_sector = sector;
+            state->read_sector_count = sectorCount;
             return sectorCount << 11;
         }
         STUB_printf(g_str_disc_read_message);

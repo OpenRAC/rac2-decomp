@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -33,16 +34,16 @@ extern s32 ref_L05_00416EC0_04(void *, void *, s8 *);
 /* Moves the object by a step based on its speed, turned by its own direction, and adds that step to its position. */
 void object_step_along_direction(void *moby, s32 value) {
     s8 frame[0x80];
-    s8 *base = (s8 *)moby;
+    Moby *base = (s8 *)moby;
     void *vars;
 
     *(s32 *)(frame + 0x70) = value;
-    vars = *(void **)(base + 0x68);
+    vars = base->pvars;
     ref_L05_00416EC0_00(moby, 1, (s32 *)(frame + 0x70), frame);
     ref_L05_00416EC0_01(frame + 0x40, frame + 0x30,
-        *(f32 *)(base + 0x2C) * 0.00097656f);
+        base->scale * 0.00097656f);
     ref_L05_00416EC0_02(frame + 0x50, frame + 0x40, vars);
-    ref_L05_00416EC0_02(frame + 0x60, frame + 0x40, base + 0xC0);
+    ref_L05_00416EC0_02(frame + 0x60, frame + 0x40, base->rot_rows);
     ref_L05_00416EC0_03(frame + 0x60, frame + 0x50, frame + 0x60);
-    ref_L05_00416EC0_04(base + 0x10, base + 0x10, frame + 0x60);
+    ref_L05_00416EC0_04(base->position, base->position, frame + 0x60);
 }

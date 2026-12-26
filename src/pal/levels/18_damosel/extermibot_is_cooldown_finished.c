@@ -17,8 +17,8 @@ extern u8 g_data_block_base[];
 s32 extermibot_is_cooldown_finished_pal(Moby *moby) {
     ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
     s32 result = 0;
-    if (vars->unk_7FC != 0) {
-        if (vars->unk_804 < 0x7E) goto done;
+    if (vars->cable_state != 0) {
+        if (vars->cable_frames < 0x7E) goto done;
     }
     result = 1;
 done:

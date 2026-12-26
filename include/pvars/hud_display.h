@@ -9,7 +9,7 @@
  */
 typedef struct HudDisplayVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 width;
     /* 0x14 */ u8 pad_14[0xC];
 } HudDisplayVars;
 

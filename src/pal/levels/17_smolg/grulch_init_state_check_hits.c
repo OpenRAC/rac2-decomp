@@ -135,7 +135,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
     obj->alpha = 128;
     if (obj->state == 0) {
         float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
-        float radius = *(float *)((u8 *)obj->pclass + 0x24);
+        float radius = obj->pclass->scale;
 
         obj->position[2] = ground;
         obj->scale = radius;
@@ -202,7 +202,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj->state = 9;
-        obj->unk_BC = 4;
+        obj->command = 4;
     }
     result = moby_apply_damage_to_object_pal(obj, vars->ai, 0);
     if (result) {

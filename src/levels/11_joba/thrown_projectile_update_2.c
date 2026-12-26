@@ -30,12 +30,12 @@ void thrown_l11_projectile_update_2(Moby *moby)
     float spread_a, spread_b;
     switch (moby->state) {
     case 0:
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_20 * 0.7f);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_20 * 0.5f);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_20);
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin * 0.7f);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->spin * 0.5f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin);
         FastVecAdd(next, moby->position, vars);
         if (coll_test_point(next, 0, moby, g_projectile_coll_radius) &&
-            g_hit_l11_result && g_hit_l11_result != vars->unk_10) {
+            g_hit_l11_result && g_hit_l11_result != vars->owner) {
             moby_set_state(moby, 1, -1);
             return;
         }
@@ -45,17 +45,17 @@ void thrown_l11_projectile_update_2(Moby *moby)
         spread_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         spread_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
         part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
-        if (vars->unk_24 < moby->position[2] && vars->unk_24 > 0.0f)
+        if (vars->split_height < moby->position[2] && vars->split_height > 0.0f)
             moby_set_state(moby, 2, -1);
         target = moby_get_hit(moby, 0x10000, 0);
         if (target) {
-            vars->unk_14 -= *(float *)(target + 0x2C);
-            if (vars->unk_14 <= 0.0f) moby_set_state(moby, 1, -1);
+            vars->health -= *(float *)(target + 0x2C);
+            if (vars->health <= 0.0f) moby_set_state(moby, 1, -1);
         }
         if (g_hero.state.current == HERO_STATE_STAND_STILL) moby_set_state(moby, 2, -1);
         break;
     case 1:
-        coll_sweep_from_object(moby, moby->position, 3.0f, 0x10001, vars->unk_18, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(moby, moby->position, 3.0f, 0x10001, vars->damage, 1.0f, 0, 1, 0);
         SpawnExplosion(moby->position, 1, 2, 2, 5, 10, 2, 1, 3.0f, 0.0f, 0, 1, 0, 0);
         DeleteMoby(moby);
         return;

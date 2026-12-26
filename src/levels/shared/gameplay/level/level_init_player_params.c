@@ -27,5 +27,5 @@ void level_init_player_params(void)
     hero_clear_queued_anim();
     hero_l22_set_move_state(HERO_STATE_IDLE, 1);
     trail_reset_slots();
-    state->unk_1888 = g_pickup_entry_table;
+    state->giant_clank_weapon = g_pickup_entry_table;
 }

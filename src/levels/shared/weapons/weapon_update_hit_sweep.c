@@ -24,11 +24,11 @@ void weapon_update_hit_sweep(Moby *object)
     int effect;
     object->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
     limit=(IntToFloat(table[globals[12]*0xE0+4]!=0)+1.0f)*3.0f-0.5f;
-    amount=IntToFloat(object->unk_BC);
+    amount=IntToFloat(object->command);
     amount=math_lerp_float(0.5f,limit,amount*0.06666667014360428f);
     effect=coll_process_hit(amount, object->position, 0x10, object, 0);
     local=*(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object,&local,g_area_hit_targets,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);
-    object->unk_BC++;
-    if(object->unk_BC>15) DeleteMoby(object);
+    object->command++;
+    if(object->command>15) DeleteMoby(object);
 }

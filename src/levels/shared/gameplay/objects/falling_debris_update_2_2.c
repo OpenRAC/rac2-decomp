@@ -38,8 +38,8 @@ void falling_l04_debris_update_2(Moby *self)
         state->player = 0;
         {
             int initialized = g_debris_initialized;
-            state->unk_4C = 0;
-            state->unk_50 = 0;
+            state->frames = 0;
+            state->burst_index = 0;
             if (!initialized) {
                 int i;
                 for (i = 99; i >= 0; i--) g_debris_particle_records[i].owner = 0;
@@ -58,7 +58,7 @@ void falling_l04_debris_update_2(Moby *self)
     case 1:
         *(VecQuad *)previous = *(VecQuad *)self->position;
         FastVecAdd(self->position, self->position, state);
-        state->unk_00[2] -= 0.00305555575f;
+        state->velocity[2] -= 0.00305555575f;
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
         self->rot[2] = FastAddRotations(self->rot[2], state->unk_18);
         part_claim_spark_record(self);
@@ -66,15 +66,15 @@ void falling_l04_debris_update_2(Moby *self)
         if (moby_place_at_collision_point(self, previous)) {
             self->state = 2;
             state->timer = 20;
-            state->unk_58 = 128;
+            state->burst_count = 128;
             self->flags |= 8;
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
-            FastVecScale(state->unk_20, g_spark_origin_quad + 0x20, 0.0009765625f);
-            vec_scale_to_length(state->unk_20, state->unk_20, 1.0f);
-            *(VecQuad *)state->unk_30 = *(VecQuad *)g_spark_origin_quad;
-            if (!state->unk_54) {
+            FastVecScale(state->direction, g_spark_origin_quad + 0x20, 0.0009765625f);
+            vec_scale_to_length(state->direction, state->direction, 1.0f);
+            *(VecQuad *)state->origin = *(VecQuad *)g_spark_origin_quad;
+            if (!state->has_landed) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
@@ -89,7 +89,7 @@ void falling_l04_debris_update_2(Moby *self)
     case 2:
         SpawnObjectParticle(self, self->position, 0.1f);
         FastVecAdd(self->position, self->position, state);
-        state->unk_00[2] -= 0.00152777787f;
+        state->velocity[2] -= 0.00152777787f;
         self->alpha -= 4;
         fast_dec_word_timer((int *)&state->timer);
         if (self->alpha > 4) self->alpha -= 4;
@@ -97,16 +97,16 @@ void falling_l04_debris_update_2(Moby *self)
         break;
     case 3:
         if (self->alpha) --self->alpha;
-        if (state->unk_58 >= 5) state->unk_58 -= 4;
-        else if (state->unk_58 > 0) --state->unk_58;
-        if (!*(long long *)&state->player && !state->unk_58) {
+        if (state->burst_count >= 5) state->burst_count -= 4;
+        else if (state->burst_count > 0) --state->burst_count;
+        if (!*(long long *)&state->player && !state->burst_count) {
             self->state = 4;
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         }
         break;
     case 4:
-        if (fast_dec_word_timer((int *)&state->unk_5C)) {
+        if (fast_dec_word_timer((int *)&state->burst_delay)) {
             DeleteMoby(self);
             return;
         }

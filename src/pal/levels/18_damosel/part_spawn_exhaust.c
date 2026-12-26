@@ -33,7 +33,7 @@ void part_l18_spawn_exhaust_pal(Moby *moby,void *offset) {
  matrix_mul_vec3(position,offset,moby->rot_rows);
  FastVecAdd(position,moby->position,position);
  qcopy(direction,moby->rot_rows);
- speed=FastVecLength(((LeaderVars *)moby->pvars)->unk_80);
+ speed=FastVecLength(((LeaderVars *)moby->pvars)->velocity);
  { float r=math_random_float_range(0.0f,0.1f); speed*=5.0f; speed/=g_leader_exhaust_speed*0.020000001f; speed+=r; }
  if(speed>1.0f) speed=1.0f;
  else if(speed<0.0f) speed=0.0f;

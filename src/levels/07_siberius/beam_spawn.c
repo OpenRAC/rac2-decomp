@@ -31,7 +31,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 /* Copy both complete vectors, retaining the new object's support record. */
 /* Spawns a beam object (moby class 3624) at the owner, running from the first point to the second and optionally attached to a support object. */
-u8 *beam_spawn(u8 *owner, u8 *support, void *first, void *second, float scale)
+u8 *beam_spawn(Moby *owner, Moby *support, void *first, void *second, float scale)
 {
     float inverse[16] __attribute__((aligned(16)));
     SiberiusBeamVars *vars;
@@ -39,20 +39,20 @@ u8 *beam_spawn(u8 *owner, u8 *support, void *first, void *second, float scale)
     u8 *supportPosition;
     Moby *beam = CreateMoby(0xE28 /* moby class 3624 */);
     if (beam != 0) {
-        qcopy(beam->position, owner + 0x10);
+        qcopy(beam->position, owner->position);
         vars = beam->pvars;
         beam->update_dist = 255;
         beam->parent = owner;
         qcopy(vars, first);
-        next = ((u8 *)vars->unk_10);
+        next = ((u8 *)vars->end_offset);
         qcopy(next, second);
         vars->support = support;
-        *(u32 *)&vars->unk_24 = 0;
-        vars->unk_28 = math_random_angle();
+        *(u32 *)&vars->strength = 0;
+        vars->angle = math_random_angle();
         vars->distance = scale;
         if (support != 0) {
-            matrix_from_basis_rows(inverse, support + 0xC0);
-            supportPosition = support + 0x10;
+            matrix_from_basis_rows(inverse, support->rot_rows);
+            supportPosition = support->position;
             FastVecSub(vars, vars, supportPosition);
             FastVecSub(next, next, supportPosition);
             matrix_mul_vec3(vars, vars, inverse);

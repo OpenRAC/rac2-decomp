@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
@@ -23,7 +24,7 @@ extern void math_build_axis_angle_quat(float, void *, void *);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 
 /* Build a per-frame step vector in out from the hero or object, rotated by a mode-dependent spread. */
-void weapon_compute_spread_shot_velocity(u8 *obj, u8 *out, int mode, u8 *flag)
+void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
 {
     float factor;
     float angle;
@@ -41,8 +42,8 @@ void weapon_compute_spread_shot_velocity(u8 *obj, u8 *out, int mode, u8 *flag)
     }
 
     if (h->item_near_wall == 1) {
-        vec_scale_to_length(out, obj + 0xD0, -factor);
-        qcopy(axis, obj + 0xC0);
+        vec_scale_to_length(out, obj->rot_rows[1], -factor);
+        qcopy(axis, obj->rot_rows);
     } else {
         vec_scale_to_length(out, (h->facing), factor);
         qcopy(axis, (h->basis[2]));
@@ -52,8 +53,8 @@ void weapon_compute_spread_shot_velocity(u8 *obj, u8 *out, int mode, u8 *flag)
         }
     }
 
-    if (g_hero.unk_BF8 != 0)
-        vec_compute_object_to_target(g_hero.unk_BF8, flag, out, factor);
+    if (g_hero.aim_target != 0)
+        vec_compute_object_to_target(g_hero.aim_target, flag, out, factor);
 
     factor = IntToFloat(mode);
     denom = IntToFloat(g_spread_shot_count - 1);

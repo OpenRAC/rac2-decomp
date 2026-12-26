@@ -20,7 +20,7 @@ void part_update_color_blend_pal(char *particle)
         part_kill(p);
         return;
     }
-    *(float *)(p + 12) = *(float *)(p + 12) + *(float *)(state + 0x1C);
+    *(float *)(p + 0xC) = *(float *)(p + 0xC) + *(float *)(state + 0x1C);
     duration = IntToFloat(*(int *)(state + 0x18));
     color = FastTweenColor(*(int *)(state + 0x14), *(int *)(state + 0x10),
                       (float)*(short *)(p + 0xA) / duration);
@@ -48,18 +48,18 @@ void part_update_sparkle_pal(char *p)
     int a, b;
     int h;
 
-    v = *(float *)(q + 28) + (-0.048f);
-    *(float *)(q + 28) = v;
+    v = *(float *)(q + 0x1C) + (-0.048f);
+    *(float *)(q + 0x1C) = v;
     if (v <= 0.0f || FastDecTimer(p + 10) != 0) {
         part_kill(p);
         return;
     }
-    *(float *)(p + 12) = *(float *)(p + 12) + 14400.001f;
-    if (*(float *)(q + 24) < 0.225f) {
-        *(float *)(q + 24) = *(float *)(q + 24) + 0.058080003f;
+    *(float *)(p + 0xC) = *(float *)(p + 0xC) + 14400.001f;
+    if (*(float *)(q + 0x18) < 0.225f) {
+        *(float *)(q + 0x18) = *(float *)(q + 0x18) + 0.058080003f;
     }
-    a = FloatToInt(*(float *)(q + 24) * 255.0f) & 0xff;
-    b = FloatToInt(*(float *)(q + 28) * 255.0f);
+    a = FloatToInt(*(float *)(q + 0x18) * 255.0f) & 0xff;
+    b = FloatToInt(*(float *)(q + 0x1C) * 255.0f);
     h = *(unsigned short *)(p + 4);
     *(int *)(p + 4) = h | (a << 16) | (b << 24);
     FastVecAdd(p + 16, p + 16, q);

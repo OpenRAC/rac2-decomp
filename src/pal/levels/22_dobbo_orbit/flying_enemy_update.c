@@ -87,14 +87,14 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             if (g_space_ship_timer[0]) break;
             if (visible && distance < 40.0f) {
                 moby_set_state(moby, 3, 1);
-                if (vars->unk_258 < 250) vars->unk_258 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+                if (vars->attack_delay < 250) vars->attack_delay = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
             } else if (moby->in_view && distance < 80.0f) {
                 moby_steer_toward_point_pal(moby, vars->target, 1, g_flyer_steer_turn_a);
             } else moby_call_with_zero_vector(moby);
             break;
         case 1:
             if (flag_set_second_pending(moby) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 17);
-            if (!vars->unk_258) {
+            if (!vars->attack_delay) {
                 moby_set_state(moby, 2, 0);
             } else if (visible && facing && distance < 30.0f) {
                 moby_set_state(moby, 4, 2);
@@ -108,7 +108,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq == 3) anim_start_blended_pal(moby, 1, 0, 8);
             if (!visible || distance > 50.0f) {
                 moby_set_state(moby, 2, 0);
-                vars->unk_258 = 0;
+                vars->attack_delay = 0;
             } else if (distance > 20.0f) moby_steer_toward_point_pal(moby, ((Vec4 *)&g_hero.motion), 1, g_flyer_steer_turn_c);
             else moby_check_target_point_from_offset(moby, ((Vec4 *)&g_hero.motion));
             break;
@@ -172,7 +172,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
                 moby_set_state(moby, 2, 0);
             } else if (flags & 2) {
                 moby_set_state(moby, 3, 1);
-                vars->unk_258 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->attack_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
             }
             break;
         case 4: case 5: break;
@@ -194,8 +194,8 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         break;
     case 7:
         if ((moby->state_time & 7) == 7) {
-            qcopy(&delta, vars->unk_2B0);
-            vec_scale_to_length(&delta, &delta, vars->unk_2B4);
+            qcopy(&delta, vars->hero_rotation);
+            vec_scale_to_length(&delta, &delta, vars->flank_distance);
             FastVecAdd(&delta, ((Vec4 *)&g_hero.motion), &delta);
             arena_push_point_out(&delta, 7.19999981f);
             qcopy(vars->target, &delta);
@@ -208,7 +208,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         break;
     case 8: {
         float min, max;
-        vars->unk_2B4 = math_random_float_range(0.0f, 15.0f) + 10.0f;
+        vars->flank_distance = math_random_float_range(0.0f, 15.0f) + 10.0f;
         choice = math_random_int_below(4);
         switch (choice) {
         case 0: qcopy(&temp, g_hero.moby->rot_rows[1]); FastVecScale(&temp, &temp, -1.0f); break;
@@ -217,19 +217,19 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         case 3: qcopy(&temp, g_hero.moby->rot_rows); break;
         }
         min = g_flyer_range_min; max = g_flyer_range_max;
-        vars->unk_2B0 = g_hero.moby->rot_rows;
+        vars->hero_rotation = g_hero.moby->rot_rows;
         FastVecScale(&delta, &temp, math_random_float_range(min, max));
         FastVecAdd(&delta, &delta, ((Vec4 *)&g_hero.motion));
         part_spawn_random_direction_effect(&push, 0.1f, g_flyer_range_min * 0.333333343f);
         FastVecAdd(&delta, &delta, &push);
         qcopy(moby->position, &delta);
-        qcopy(&old, vars->unk_2B0);
-        vec_scale_to_length(&old, &old, vars->unk_2B4);
+        qcopy(&old, vars->hero_rotation);
+        vec_scale_to_length(&old, &old, vars->flank_distance);
         FastVecAdd(&old, ((Vec4 *)&g_hero.motion), &old);
         arena_push_point_out(&old, 7.19999981f);
         qcopy(vars->target, &old);
         moby_set_state(moby, 7, 5);
-        vars->unk_28C = 0;
+        vars->has_crashed = 0;
         vars->move.flags |= 0x10;
         break;
     }

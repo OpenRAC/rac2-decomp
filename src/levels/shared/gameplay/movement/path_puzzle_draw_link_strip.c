@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec v[4]; u32 color[4]; float uv[4][2]; u64 regs[4]; } __attribute__((aligned(16))) Packet;
@@ -18,12 +19,12 @@ extern void draw_world_quad(void *,void *,int);
 extern u32 FastTweenColor(u32,u32,float);
 extern void lerp_vector(void *,void *,void *,float);
 /* Draws a curved glowing strip between two points on the puzzle ball, fading from one colour to another. */
-void path_puzzle_draw_link_strip(u8 *moby,u32 start_color,u32 end_color,void *start_point,void *end_point,float phase,int innerColor)
+void path_puzzle_draw_link_strip(Moby *moby,u32 start_color,u32 end_color,void *start_point,void *end_point,float phase,int innerColor)
 {
  Packet packet,inner_packet; Vec matrix[4],axis,step,quat,rotation[3];
  float distance,angle,dt,shrink; int count,i,j,segment;
  gfx_init_quad_packet_state(&packet,g_path_puzzle_strip_texture,0,128);
- copy_matrix_rotation(matrix,moby+0xc0);qcopy(matrix[3],moby+0x10);
+ copy_matrix_rotation(matrix,moby->rot_rows);qcopy(matrix[3],moby->position);
  FastVecCross(axis,start_point,end_point);count=1;distance=FastVecDot(start_point,end_point);
  angle=FastVecLength(axis);distance=fast_arc_tan(distance,angle);
  {int n=FloatToInt(distance*11.45915412902832f);int z=0;if(n>z)count=n;}

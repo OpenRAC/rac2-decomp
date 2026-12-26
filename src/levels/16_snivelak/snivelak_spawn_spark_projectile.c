@@ -32,7 +32,7 @@ u8 *snivelak_spawn_spark_projectile(Moby *owner, VecQuad *velocity, VecQuad *pos
         state = obj->pvars;
         qcopy(state, velocity);
         state->speed = speed;
-        state->unk_20 = 0.15f;
+        state->size = 0.15f;
         state->owner = owner;
         obj->flags |= 0x208;
         qcopy(obj->rot, owner->rot);
@@ -40,7 +40,7 @@ u8 *snivelak_spawn_spark_projectile(Moby *owner, VecQuad *velocity, VecQuad *pos
         obj->alpha = 128;
         obj->scale = g_snivelak_spark_value;
         obj->flags |= MOBY_OWN_MATRIX;
-        state->unk_24 = 0;
+        state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(pos, 15, g_snivelak_spark_part_id_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);
         part_spawn_ground_effect(pos, 15, g_snivelak_spark_part_id_b, 1, -10, g_particle_template, scale * 0.04f, scale * 0.4f, 0.0f, 0);

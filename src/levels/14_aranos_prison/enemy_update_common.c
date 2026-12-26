@@ -67,23 +67,23 @@ int enemy_update_common(Moby *o)
         ((ClimbingEnemyVars *)p)->move.weave_min_frames = g_enemy_u16_param_a;
         ((ClimbingEnemyVars *)p)->move.weave_max_frames = g_enemy_u16_params[0];
         ((ClimbingEnemyVars *)p)->info.morph = 1;
-        qcopy(((ClimbingEnemyVars *)p)->unk_2E0, o->position);
-        ((ClimbingEnemyVars *)p)->unk_31C = 1;
+        qcopy(((ClimbingEnemyVars *)p)->goal, o->position);
+        ((ClimbingEnemyVars *)p)->hero_is_above = 1;
         ((ClimbingEnemyVars *)p)->range = 4.0f;
-        enemy_spawn_child_parts(o, &((ClimbingEnemyVars *)p)->unk_300, 0, 2);
+        enemy_spawn_child_parts(o, &((ClimbingEnemyVars *)p)->body_parts, 0, 2);
         ((ClimbingEnemyVars *)p)->info.health = 3.0f;
         ((ClimbingEnemyVars *)p)->info.max_health = 3;
         o->position[2] += 0.5f;
         coll_get_ground_distance_below(o->position, o, o->position);
-        if (((ClimbingEnemyVars *)p)->unk_2BC != -1) {
+        if (((ClimbingEnemyVars *)p)->wake_region != -1) {
             moby_set_state(o, 7, 3);
             if (o->next_seq) anim_start_blended(o, 0, 0, 0);
         } else {
             moby_set_state(o, 1, 0);
             if (o->next_seq != 2) anim_start_blended(o, 2, 0, 0);
         }
-        if (((ClimbingEnemyVars *)p)->unk_2B8 != -1)
-            moby_init_with_callback((char *)g_moby_l14_pool + ((ClimbingEnemyVars *)p)->unk_2B8 * 256);
+        if (((ClimbingEnemyVars *)p)->linked_moby != -1)
+            moby_init_with_callback((char *)g_moby_l14_pool + ((ClimbingEnemyVars *)p)->linked_moby * 256);
     }
     if (o->in_view && fast_vec_dist(o->position, g_tether_l14_origin_vec) < 24.0f) {
         moby_update_ground_check(o);
@@ -94,10 +94,10 @@ int enemy_update_common(Moby *o)
         return 1;
     }
     if (((ClimbingEnemyVars *)p)->info.morph == 2) {
-        if ((unsigned char *)&((ClimbingEnemyVars *)p)->unk_300)
-            group_destroy_attached_parts(o, &((ClimbingEnemyVars *)p)->unk_300);
+        if ((unsigned char *)&((ClimbingEnemyVars *)p)->body_parts)
+            group_destroy_attached_parts(o, &((ClimbingEnemyVars *)p)->body_parts);
         return 1;
     }
-    ((ClimbingEnemyVars *)p)->unk_2F0 = weapon_select_aim_target(o, ((ClimbingEnemyVars *)p)->unk_2B0, 0, 0, ((ClimbingEnemyVars *)p)->range, 1.5f);
+    ((ClimbingEnemyVars *)p)->sees_target = weapon_select_aim_target(o, ((ClimbingEnemyVars *)p)->aim_target, 0, 0, ((ClimbingEnemyVars *)p)->range, 1.5f);
     return 0;
 }

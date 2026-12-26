@@ -42,17 +42,17 @@ void guard_creature_update_pal(Moby *moby) {
         vars->reaction.radius=0.5f; vars->reaction.height=0.5f; vars->reaction.bounce=0.4f;
         vars->reaction.small_top_time=7; vars->reaction.small_land_time=10; vars->reaction.big_top_time=7; vars->reaction.big_land_time=10; vars->reaction.death_top_time=8; vars->reaction.death_land_time=12;
         if(vars->range==0) vars->range=16;
-        if(vars->unk_370==0) vars->unk_370=24;
+        if(vars->fade_frames==0) vars->fade_frames=24;
         if(vars->unk_140) vars->info.health=1;
         vars->info.weight=3;
-        qcopy_nc(vars->unk_340,moby->position);
-        vars->move.body_turns[0]=(u8 *)vars+0x240;vars->move.body_turns[1]=(u8 *)vars+0x2C0;
+        qcopy_nc(vars->velocity_step,moby->position);
+        vars->move.body_turns[0]=&vars->joint1_turn;vars->move.body_turns[1]=&vars->joint0_turn;
         vars->move.arrive_distance=1;vars->move.clearance=0.25f;vars->move.radius=0.5f;
         vars->move.max_step_up=0.4f;vars->move.max_step_down=0.4f;
         vars->move.max_slope=0.78539824f;vars->move.walk_angle=0.52359885f;
         vars->move.gravity=0.008f;
-        if(vars->unk_378!=-1) moby_set_state(moby,14,5);
-        else if(vars->unk_13C==-1) {
+        if(vars->jump_path!=-1) moby_set_state(moby,14,5);
+        else if(vars->start_path==-1) {
             moby_set_state(moby,1,0);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         } else {
@@ -64,14 +64,14 @@ void guard_creature_update_pal(Moby *moby) {
     }
     if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24) {moby_update_ground_check(moby);moby->shadow_range=22;}
     if(moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) squirrel_alert_group(moby);
-    vars->unk_364=weapon_select_aim_target(moby,-1,0,0,vars->range,3);
+    vars->sees_target=weapon_select_aim_target(moby,-1,0,0,vars->range,3);
     if((void *)vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
-    if(vars->unk_364==1) {
+    if(vars->sees_target==1) {
         float range=g_guard_zone_range;
-        if(vars->unk_130!=-1) {
-            u8 *zone=g_path_zone_table[vars->unk_130];
-            if(!point_in_path_xy(((u8 *)(void *)vars->aim.moby)+0x10,zone+0x10,*(int *)zone,range)) vars->unk_364=0;
+        if(vars->zone!=-1) {
+            u8 *zone=g_path_zone_table[vars->zone];
+            if(!point_in_path_xy(vars->aim.moby->position,zone+0x10,*(int *)zone,range)) vars->sees_target=0;
         }
     }
-    value_set_and_smooth_pal(moby,(u8 *)vars+0x3C0,1,1,g_guard_zone_range);
+    value_set_and_smooth_pal(moby,&vars->aim_turn,1,1,g_guard_zone_range);
 }

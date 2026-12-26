@@ -67,8 +67,8 @@ void protopet_init_pal(Moby *object)
     state->move.max_slope = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.25132746f);
     if (state->configuration != -1) state->move.area_path = state->configuration;
-    state->unk_268 = object->scale;
-    if (state->unk_280 != -1) state->unk_258 = g_moby_l18_table + (state->unk_280 << 8);
+    state->full_scale = object->scale;
+    if (state->linked_moby != -1) state->linked_pet = g_moby_l18_table + (state->linked_moby << 8);
     object->collision = object->pclass->collision;
     moby_set_state(object, 6, 2);
     mode = state->mode;
@@ -76,8 +76,8 @@ void protopet_init_pal(Moby *object)
         if (state->route_26C != -1) moby_set_state(object, 14, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
     else if (mode == 2) moby_set_state(object, 2, 0);
-    qcopy(state->unk_210, object->position);
-    qcopy(state->unk_220, object->rot);
+    qcopy(state->home, object->position);
+    qcopy(state->home_rotation, object->rot);
     moby_set_table_entry_byte(object, 0, 3);
 }
 
@@ -110,7 +110,7 @@ void protopet_check_hit_target_pal(Moby *object)
         if (object->prev_state != 14) group_update_members(object);
     }
     object->hit_slot = MOBY_NO_HIT;
-    if (object->position[2] < 90.0f || (state->unk_2A0 != -1.0f && object->position[2] < state->unk_2A0)) protopet_end_action(object, 0);
+    if (object->position[2] < 90.0f || (state->lowest_z != -1.0f && object->position[2] < state->lowest_z)) protopet_end_action(object, 0);
     if (state->info.morph == 2) {
         protopet_end_action(object, 1);
         return;
@@ -118,7 +118,8 @@ void protopet_check_hit_target_pal(Moby *object)
     contact = (void *)state->move.ground_moby;
     if (contact && *(s16 *)(contact + 0xAA) == 0xF59 /* moby class 3929 */) {
         SetDeathBits_pal(object, 0, 1);
-        goto stop;
+        protopet_end_action(object, 0);
+        return;
     }
     mode = object->state;
     if (state->move.blocked_frames > 300 && mode != 2) goto stop;
@@ -127,8 +128,8 @@ stop:
         protopet_end_action(object, 0);
         return;
     }
-    state->unk_248 = weapon_select_aim_target(object, state->unk_240, 0, 0, state->range, 0.0f);
-    if (state->unk_258) protopet_set_ready_flag(state->unk_258);
+    state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
+    if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
     if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }
 

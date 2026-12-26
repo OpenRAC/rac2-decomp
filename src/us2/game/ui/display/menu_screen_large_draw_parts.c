@@ -21,7 +21,7 @@ extern void Fd1c2476b_FUN_003464D0(char *p);
 /* Draws the large menu screen: its parts and three item grid pages, when it is active (USA v2.00 copy). */
 void gadget_screen_draw_us2(char *menu)
 {
-    if (*(int *)(menu + 1272) == 0)
+    if (*(int *)(menu + 0x4F8) == 0)
         return;
     Fd1c2476b_FUN_00336320(menu);
     Fd1c2476b_FUN_00336320(menu + 76);

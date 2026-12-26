@@ -27,10 +27,10 @@ char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int va
         object->state = 0;
         state->owner = owner;
         *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)state->unk_10 = *(VecQuad *)velocity;
-        vec_add_transformed_or_copy(state->unk_10, state->unk_10, position);
+        *(VecQuad *)state->velocity = *(VecQuad *)velocity;
+        vec_add_transformed_or_copy(state->velocity, state->velocity, position);
         timer = g_bouncing_explosive_timer;
-        state->unk_10[3] = scale;
+        state->velocity[3] = scale;
         state->unk_20 = value;
         state->timer = timer;
         state->unk_2A = 0;

@@ -54,7 +54,7 @@ void particle_burst_around_object_pal(char *object, int mode)
     matrix_mul_vec3(basis, basis, object + 0xc0);
     angle = 0.0f;
     FastVecAdd(position, object + 0x10, basis);
-    math_apply_axis_rotation_to_quat(basis, g_hero.basis, ((char *)&g_hero + 0x730) + 0x10, 0.349065899848938f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], 0.349065899848938f);
     qcopy(direction, basis);
     for (i = 0; i < mode * 20 + 20; i++) {
         angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f));
@@ -70,7 +70,7 @@ void particle_burst_around_object_pal(char *object, int mode)
         }
     }
 
-    math_apply_axis_rotation_to_quat(basis, g_hero.basis, ((char *)&g_hero + 0x730) + 0x10, g_burst_rotation_angle * 0.017453294f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, g_hero.basis[1], g_burst_rotation_angle * 0.017453294f);
     angle = 0.0f;
     qcopy(direction, basis);
     /* Only external calls read this local vector after its clear. */

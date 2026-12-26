@@ -12,7 +12,7 @@ typedef struct HomingBombVars {
     /* 0x20 */ TargetInfo info;
     /* 0x50 */ u8 pad_50[0x10];
     /* 0x60 */ f32 rest_yaw;
-    /* 0x64 */ f32 unk_64;
+    /* 0x64 */ f32 turn_speed;
     /* 0x68 */ u8 pad_68[0x38];
 } HomingBombVars;
 

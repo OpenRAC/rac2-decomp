@@ -140,7 +140,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         math_build_axis_angle_quat(temp,moby->rot_rows,y);
         vec_rotate_by_quaternion(velocity,velocity,temp);
         particle = part_spawn_trail_2(moby->position,velocity,math_random_int_range(20,35),0.004055555909872055f);
-        if (particle) *(int *)(particle+12) = *(int *)(particle+4) = state->color|0x7F000000;
+        if (particle) *(int *)(particle+0xC) = *(int *)(particle+4) = state->color|0x7F000000;
     }
     if (state->count5) {
         *(VecQuad *)velocity = 0;
@@ -165,7 +165,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         particle = SpawnSpinningSparkParticle(particle_pos,0.0f,1.0f,1.01f,sign,velocity,state->scale*315000.0f,state->color|0x7F0000,0);
         if (particle) {
             char *sub = particle + 0x20;
-            *(short *)(particle+10) = math_random_int_range(40,70);
+            *(short *)(particle+0xA) = math_random_int_range(40,70);
             particle[9] = FloatToInt(4.0f)+64;
             *(int *)(sub+4) = 3;
             *(float *)(sub+0x1C) = IntToFloat(math_random_int_range(1,10));

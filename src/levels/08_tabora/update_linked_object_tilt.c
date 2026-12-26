@@ -23,22 +23,24 @@ void UpdateLinkedObjectTilt(Moby *moby) {
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         vars->previous_tilt = 0;
-        if (vars->unk_14 != -1) {
-            char *beamEnd = (char *)(((unsigned int)vars->unk_14 << 8) + (unsigned int)g_moby_array);
+        if (vars->first_end != -1) {
+            char *beamEnd = (char *)(((unsigned int)vars->first_end << 8) + (unsigned int)g_moby_array);
             int partState = (unsigned char)beamEnd[0x20];
-            if (partState == 0xFE) goto first_done;
-            if (partState == 0xFD) goto first_done;
-            vars->beam_end_00 = beamEnd;
+            if (partState != 0xFE) {
+                if (partState != 0xFD) {
+                    vars->beam_end_00 = beamEnd;
+                }
+            }
         }
-    first_done:
-        if (vars->unk_18 != -1) {
-            char *beamEnd = (char *)(((unsigned int)vars->unk_18 << 8) + (unsigned int)g_moby_array);
+        if (vars->second_end != -1) {
+            char *beamEnd = (char *)(((unsigned int)vars->second_end << 8) + (unsigned int)g_moby_array);
             int partState = (unsigned char)beamEnd[0x20];
-            if (partState == 0xFE) goto second_done;
-            if (partState == 0xFD) goto second_done;
-            vars->beam_end_04 = beamEnd;
+            if (partState != 0xFE) {
+                if (partState != 0xFD) {
+                    vars->beam_end_04 = beamEnd;
+                }
+            }
         }
-    second_done:
         vars->linked_on = seesaw_is_linked_switched_on(vars->moby_index);
         moby->state = 1;
         break;

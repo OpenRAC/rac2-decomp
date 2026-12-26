@@ -23,7 +23,7 @@ extern void part_spawn_blue_explosion(void *);
    point at D_L23_001BA500 + 0x140 */
 /* Creates an effect object in one of five free slots, if any is free. It also shakes the
    camera when the hero is close. */
-void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
+void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
                         s32 a6, s32 a7, s32 aim_check, s32 a9, s32 a10, s32 a11, s32 a12) {
     VecQuad sphere;
     VecQuad from_hero;
@@ -54,12 +54,12 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->state = 0;
-        pvars->unk_3C = i;
+        pvars->slot_index = i;
         qcopy(moby->position, pos);
         moby->position[3] = 1.0f;
-        qcopy(moby->rot_rows, parent + 0xC0);
-        qcopy(moby->rot_rows[1], parent + 0xD0);
-        qcopy(moby->rot_rows[2], parent + 0xE0);
+        qcopy(moby->rot_rows, parent->rot_rows);
+        qcopy(moby->rot_rows[1], parent->rot_rows[1]);
+        qcopy(moby->rot_rows[2], parent->rot_rows[2]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         pvars->unk_20 = a3;
         pvars->unk_24 = a4;
@@ -71,16 +71,16 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
         pvars->unk_48 = a12;
         pvars->unk_00 = 0x3C;
         pvars->unk_02 = 0x3C;
-        pvars->unk_08 = scale + scale;
-        pvars->unk_0C = scale * 4.0f;
+        pvars->big_scale = scale + scale;
+        pvars->glow_scale = scale * 4.0f;
         pvars->unk_1C = a10;
         pvars->unk_38 = a11;
         pvars->aim_check = aim_check;
-        pvars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
+        pvars->spin_speed = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
-            pvars->unk_04 = 0x19;
+            pvars->delay = 0x19;
             pvars->unk_10 = 0.04f;
             if (fast_vec_dist(pos, g_hero_l23_state_block + 0x140) < 48.0f && shake_camera != 0) {
                 u8 *hero_block = g_hero_l23_state_block;
@@ -99,7 +99,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
                 }
             }
         } else {
-            pvars->unk_04 = 0;
+            pvars->delay = 0;
             pvars->aim_check = 0;
         }
         part_spawn_blue_explosion(moby);

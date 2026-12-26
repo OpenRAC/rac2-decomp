@@ -69,7 +69,7 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
 {
     Vec4 direction, forward, quaternion, axis;
     Vec4 rotation[3];
-    char *object = CreateMoby(MOBY_CLASS_MINITURRET);
+    Moby *object = CreateMoby(MOBY_CLASS_MINITURRET);
     TrailWork *work;
     float angle;
     if (object) {
@@ -82,15 +82,15 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
         ((TrailMoby *)object)->alpha = initialState;
         qcopy(&((TrailMoby *)object)->position, position);
         qcopy(&work->velocity, velocity);
-        euler_rotation_basis(object + 0xC0, g_hero.moby->rot);
-        moby_get_facing_direction(object + 0x10, &direction);
-        vec_scale_to_length(&forward, object + 0xE0, 1);
+        euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
+        moby_get_facing_direction(object->position, &direction);
+        vec_scale_to_length(&forward, object->rot_rows[2], 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
         FastVecScale(&quaternion, &axis, FastSin(angle));
         quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
-        multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
+        multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         work->owner = 0;
         work->f60 = (g_weapon_l00_table + g_miniturret_weapon_index[0])->f58;
         work->f64 = 0;
@@ -121,7 +121,7 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
 {
     Vec4 direction, forward, quaternion, axis;
     Vec4 rotation[3];
-    char *object = CreateMoby(MOBY_CLASS_MEGATURRET);
+    Moby *object = CreateMoby(MOBY_CLASS_MEGATURRET);
     TrailWork *work;
     float angle;
     if (object) {
@@ -133,15 +133,15 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
         ((TrailMoby *)object)->alpha = initialState;
         qcopy(&((TrailMoby *)object)->position, position);
         qcopy(&work->velocity, velocity);
-        euler_rotation_basis(object + 0xC0, g_hero.moby->rot);
-        moby_get_facing_direction(object + 0x10, &direction);
-        vec_scale_to_length(&forward, object + 0xE0, 1);
+        euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
+        moby_get_facing_direction(object->position, &direction);
+        vec_scale_to_length(&forward, object->rot_rows[2], 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
         FastVecScale(&quaternion, &axis, FastSin(angle));
         quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
-        multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
+        multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         work->f64 = 0;
         work->f50 = 0;
         work->f44 = 0;

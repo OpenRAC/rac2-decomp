@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -15,7 +16,7 @@ extern void FastVecAdd(void *, void *, void *);
    velocities in the given range (per second, converted to per frame) and colors chosen by style
    (1 to 3, anything else is the default). Each particle's end velocity is its start velocity
    pulled down by gravity over its lifetime. */
-void SpawnParticleBurst(unsigned char *moby, float *min_position, float *max_position,
+void SpawnParticleBurst(Moby *moby, float *min_position, float *max_position,
                       float *min_velocity, float *max_velocity, int count, unsigned char style) {
     Vec4f velocity, end_velocity, position;
     int flags = 0x1003C;
@@ -31,7 +32,7 @@ void SpawnParticleBurst(unsigned char *moby, float *min_position, float *max_pos
         position.x = math_random_float_range(min_position[0], max_position[0]);
         position.y = math_random_float_range(min_position[1], max_position[1]);
         position.z = math_random_float_range(min_position[2], max_position[2]);
-        matrix_mul_vec3(&velocity, &velocity, moby + 0xC0);
+        matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
         vec_local_offset_to_world(position.x, position.y, position.z, moby, &position);
         life_scale = math_random_float_range(0.5f, 1.5f);
         first_frames = FloatToInt(life_scale * 10.0f);

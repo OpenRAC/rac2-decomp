@@ -43,45 +43,45 @@ void triggered_l18_mover_update_us2(Moby *obj)
     *(VecQuad *)old_rotation = *(VecQuad *)obj->rot;
     switch (B(obj,0x20)) {
     case 0:
-        if (state->unk_80==-1) {
-            *(u16 *)((u8 *)obj + 0x34)|=2;
+        if (state->target_cuboid==-1) {
+            obj->flags|=2;
             moby_set_state(obj,4,-1);
             return;
         }
-        state->unk_88=0;
-        state->unk_5C|=1;
-        *(VecQuad *)state->unk_60 = *(VecQuad *)obj->position;
-        *(VecQuad *)state->unk_70 = *(VecQuad *)obj->rot;
-        if (g_trigger_l18_flags.flags[state->unk_8C] ||
+        state->progress=0;
+        state->ride.flags|=1;
+        *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
+        *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
+        if (g_trigger_l18_flags.flags[state->linked_moby] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
-            (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {
-            qcopy_nc(obj->position,g_waypoint_table[state->unk_80].position);
-            qcopy_nc(obj->rot,g_waypoint_table[state->unk_80].rotation);
-            *(u16 *)((u8 *)obj + 0x34)|=2;
+            (state->region!=-1 && coll_point_inside_region(&g_hero.motion,state->region))) {
+            qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);
+            qcopy_nc(obj->rot,g_waypoint_table[state->target_cuboid].rotation);
+            obj->flags|=2;
             if (!B((u8 *)state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (!B(obj,0xBC) && !flag_is_third_pending_set(obj) && state->unk_8C!=-1 &&
-            B(g_moby_l18_table+state->unk_8C*256,0x20)!=254 &&
-            B(g_moby_l18_table+state->unk_8C*256,0x20)!=253 &&
+        if (!B(obj,0xBC) && !flag_is_third_pending_set(obj) && state->linked_moby!=-1 &&
+            B(g_moby_l18_table+state->linked_moby*256,0x20)!=254 &&
+            B(g_moby_l18_table+state->linked_moby*256,0x20)!=253 &&
             !(B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) &&
-            (state->unk_98==-1 || !coll_point_inside_region(&g_hero.motion,state->unk_98))) goto effects;
-        if (state->unk_94!=-1) B(g_moby_l18_table+state->unk_94*256,0xBC)=1;
+            (state->region==-1 || !coll_point_inside_region(&g_hero.motion,state->region))) goto effects;
+        if (state->linked_moby_2!=-1) B(g_moby_l18_table+state->linked_moby_2*256,0xBC)=1;
         if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
         moby_set_state(obj,2,-1);
     effects:
         if (!B((u8 *)state,0x91) && moby_get_hit(obj,0x40000,0)) {
-            if (state->unk_94!=-1) B(g_moby_l18_table+state->unk_94*256,0xBC)=1;
+            if (state->linked_moby_2!=-1) B(g_moby_l18_table+state->linked_moby_2*256,0xBC)=1;
             FastVecAdd(delta,obj->rot_rows[1],obj->rot_rows[2]);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
             FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris(obj,31,3,6,3,6,delta,255);
-            *(u16 *)((u8 *)obj + 0x34)|=1;
+            obj->flags|=1;
             B(obj,0x31)=0;
-            *(int *)((u8 *)obj + 0x98)=0;
+            obj->collision=0;
             if (obj->oclass==0x10ED) PlayMobySound(0,0,obj);
             if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
             moby_set_state(obj,2,-1);
@@ -90,26 +90,26 @@ void triggered_l18_mover_update_us2(Moby *obj)
         break;
     case 2:
         if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
-        state->unk_88+=1.0f/ state->unk_84;
-        if (state->unk_88>1) state->unk_88=1;
-        ease_t=1.0f-FastCos(state->unk_88*3.1415927f);
+        state->progress+=1.0f/ state->move_frames;
+        if (state->progress>1) state->progress=1;
+        ease_t=1.0f-FastCos(state->progress*3.1415927f);
         ease_t*=0.5f;
-        FastVecSub(delta,g_waypoint_table[state->unk_80].position,state->unk_60);
+        FastVecSub(delta,g_waypoint_table[state->target_cuboid].position,state->start_position);
         FastVecScale(delta,delta,ease_t);
-        FastVecAdd(obj->position,state->unk_60,delta);
-        (((Word *)((u8 *)(obj)+0xF8))->f)=math_move_angle_toward_target(state->unk_70[2],g_waypoint_table[state->unk_80].rotation[2],ease_t);
-        (((Word *)((u8 *)(obj)+0xF4))->f)=math_move_angle_toward_target(state->unk_70[1],g_waypoint_table[state->unk_80].rotation[1],ease_t);
-        (((Word *)((u8 *)(obj)+0xF0))->f)=math_move_angle_toward_target(state->unk_70[0],g_waypoint_table[state->unk_80].rotation[0],ease_t);
-        if (state->unk_88>=1) moby_set_state(obj,3,-1);
+        FastVecAdd(obj->position,state->start_position,delta);
+        (((Word *)(&obj->rot[2]))->f)=math_move_angle_toward_target(state->start_rotation[2],g_waypoint_table[state->target_cuboid].rotation[2],ease_t);
+        (((Word *)(&obj->rot[1]))->f)=math_move_angle_toward_target(state->start_rotation[1],g_waypoint_table[state->target_cuboid].rotation[1],ease_t);
+        (((Word *)(obj->rot))->f)=math_move_angle_toward_target(state->start_rotation[0],g_waypoint_table[state->target_cuboid].rotation[0],ease_t);
+        if (state->progress>=1) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (state->unk_94!=-1 && B(g_moby_l18_table+state->unk_94*256,0xBC)) break;
+        if (state->linked_moby_2!=-1 && B(g_moby_l18_table+state->linked_moby_2*256,0xBC)) break;
         if (B((u8 *)state,0x90)) { g_hero_l18_attached_flag=0; hero_detach_from_object_us2(0); }
-        *(u16 *)((u8 *)obj + 0x34)|=2;
+        obj->flags|=2;
         break;
     }
     if (B(obj,0x20)<3) {
         FastVecSub(delta,obj->position,old_position);
-        mat_combine_and_store((u8 *)state+0x20,delta,old_rotation,obj->rot);
+        mat_combine_and_store(&state->ride,delta,old_rotation,obj->rot);
     }
 }

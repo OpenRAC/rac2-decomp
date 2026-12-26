@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/camera.h"
 #include "common.h"
 #include "structs/vector.h"
 
@@ -14,7 +15,7 @@ extern float FastVecLength(void *);
 extern float FastArcSin(float);
 
 /* Works out how far, as a signed angle, a point in front of the camera is turned away from the object. */
-float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
+float cam_compute_signed_angle_to_point(Camera *moby, float distance) {
     float base[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float to_point[4] __attribute__((aligned(16)));
@@ -28,9 +29,9 @@ float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
     hero_copy_vector_to_out((int)moby, (VecQuad *)base);
     FastVecScale(offset, camera + 8, distance);
     FastVecAdd(offset, offset, base);
-    FastVecSub(to_point, offset, moby + 0x30);
-    along_dot = FastVecDot(to_point, moby + 0x10);
-    FastVecScale(projected, moby + 0x10, along_dot);
+    FastVecSub(to_point, offset, moby->pos);
+    along_dot = FastVecDot(to_point, moby->basis[1]);
+    FastVecScale(projected, moby->basis[1], along_dot);
     FastVecSub(to_point, to_point, projected);
     side_dot = FastVecDot(to_point, moby);
     length = FastVecLength(to_point);
@@ -38,7 +39,7 @@ float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
         return 0.0f;
     }
     angle = 1.5707964f - FastArcSin(side_dot / length);
-    if (FastVecDot(to_point, moby + 0x20) < 0.0f) {
+    if (FastVecDot(to_point, moby->basis[2]) < 0.0f) {
         angle = -angle;
     }
     return angle;

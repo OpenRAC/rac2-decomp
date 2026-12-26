@@ -40,7 +40,7 @@ void coin_gated_door_update(Moby *moby)
     case 0:
         if(g_door_destroy_flag) goto destroy;
         func_35C8F8(moby);
-        if(vars->unk_124) func_35A550(moby,6,-1);
+        if(vars->is_open) func_35A550(moby,6,-1);
         else if(g_object_state_flags_c&0x400) func_35A550(moby,2,-1);
         else func_35A550(moby,1,-1);
         break;
@@ -122,9 +122,10 @@ void coin_gated_door_update(Moby *moby)
             }
             func_34BC10(180);
         }
-        if(vars->unk_120!=-1) *(unsigned char *)(g_moby_l06_table + ((vars->unk_120<<8)+0xbc))=1;
+        if(vars->linked_moby!=-1) *(unsigned char *)(g_moby_l06_table + ((vars->linked_moby<<8)+0xbc))=1;
         func_34B958(0,-1);
-        goto destroy;
+        func_350388(moby);
+        return;
     case 6:
         if(g_coin_door_state==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
         else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
@@ -132,8 +133,8 @@ void coin_gated_door_update(Moby *moby)
         break;
     }
     if(moby->state) {
-        if(moby->next_seq==2 && func_32D268(&vars->unk_11E)) {
-            vars->unk_11E=func_32E728(func_35A6B8(1200,2400));
+        if(moby->next_seq==2 && func_32D268(&vars->idle_delay)) {
+            vars->idle_delay=func_32E728(func_35A6B8(1200,2400));
             if(moby->next_seq!=3) func_35A270(moby,3,0,func_35A660(10,20));
         } else if(moby->anim_flags&MOBY_ANIM_ENDED) {
             if(moby->next_seq!=2) func_35A270(moby,2,0,func_35A660(10,20));
@@ -145,17 +146,17 @@ void coin_gated_door_update(Moby *moby)
     if(moby->next_seq==2) {
         active=1;
         if(func_32D7C0(moby->position,((char *)&g_hero.motion))<8.0f && func_32E6B8(moby->rot[2],func_32DC80(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
-            if(func_32D710(((char *)&g_hero.motion)+0x90)>0.01f) vars->unk_114=120;
-            else func_32D238(&vars->unk_114);
-        } else if(vars->unk_114) {vars->unk_114=0;qcopy(vars->unk_100,g_hero.motion.body_center);}
-        if(func_32D238(&vars->unk_118)) {
-            vars->unk_118=func_32E728(func_35A6B8(180,300));
+            if(func_32D710(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
+            else func_32D238(&vars->look_frames);
+        } else if(vars->look_frames) {vars->look_frames=0;qcopy(vars->look_target,g_hero.motion.body_center);}
+        if(func_32D238(&vars->look_delay)) {
+            vars->look_delay=func_32E728(func_35A6B8(180,300));
             angle=func_32E5D0(moby->rot[2],func_35A6B8(-90,90)*0.01745329424738884f);
-            func_364090(vars->unk_100,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
-            func_32D5C8(vars->unk_100,vars->unk_100,moby->position);
+            func_364090(vars->look_target,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
+            func_32D5C8(vars->look_target,vars->look_target,moby->position);
         }
-        if(vars->unk_114) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
-        else qcopy(target,vars->unk_100);
+        if(vars->look_frames) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
+        else qcopy(target,vars->look_target);
     }
     if(active) {
         qcopy(origin,moby->position);origin[2]+=2;
@@ -166,8 +167,8 @@ void coin_gated_door_update(Moby *moby)
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
-        vars->pitch=pitch;vars->unk_068=yaw*0.6f;vars->unk_0E8=yaw*0.4f;
+        vars->pitch=pitch;vars->head_yaw=yaw*0.6f;vars->head_turn.goal[2]=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) vars->unk_070=2.75f;
-    joint_step(moby,vars,0,speed,0.3f);joint_step(moby,(char *)vars+0x80,1,speed,0.3f);
+    if(g_unlocked_item_flags) vars->talk_distance=2.75f;
+    joint_step(moby,vars,0,speed,0.3f);joint_step(moby,&vars->head_turn,1,speed,0.3f);
 }

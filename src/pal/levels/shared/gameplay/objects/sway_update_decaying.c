@@ -31,26 +31,26 @@ void sway_update_decaying_pal(Moby *obj) {
     f32 phase_sin, amount, dx, dy, decay_rate, new_phase;
 
     if (vars->amplitude == 0.0f) {
-        if (vars->unk_0C0 == 0.0f)
+        if (vars->turn_speed == 0.0f)
             return;
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars->unk_000;
-        vars->unk_0C0 = 0.0f;
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars->up;
+        vars->turn_speed = 0.0f;
         return;
     }
     phase_sin = FastSin(vars->phase);
     amount = vars->amplitude;
-    dx = FastCos(vars->unk_0B0);
+    dx = FastCos(vars->angle);
     amount = amount * phase_sin;
     dx = dx * amount;
     offset[0] = dx;
-    dy = FastSin(vars->unk_0B0);
+    dy = FastSin(vars->angle);
     dy = dy * amount;
     offset[1] = dy;
     offset[2] = 0.0f;
     matrix_mul_vec3(offset, offset, obj->rot_rows);
     offset[3] = 0.0f;
     FastVecAdd(obj->rot_rows[2], offset, vars);
-    new_phase = FastAddRotations(vars->phase, vars->unk_0C0);
+    new_phase = FastAddRotations(vars->phase, vars->turn_speed);
     decay_rate = g_sway_amplitude_decay_rate;
     vars->phase = new_phase;
     ApproachValue(&vars->amplitude, 0.0f, decay_rate * (0.020000001f));

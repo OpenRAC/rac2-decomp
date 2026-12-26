@@ -31,14 +31,14 @@ void falling_l17_object_update(Moby *self) {
     position = self->position;
     oldpos.q = *(VecQuad *)self->position;
     if (self->state == 0) {
-        if (data->unk_90 != -1) {
+        if (data->respawn_group != -1) {
             ground = func_0031CD58(position, 0, 0.5f);
-            data->unk_9C = g_aim_hit_result;
+            data->hit_moby = g_aim_hit_result;
             if (ground < self->position[2]) {
-                data->unk_98 += g_falling_object_rate * 0.00027777778f;
-                self->position[2] -= data->unk_98;
+                data->fall_speed += g_falling_object_rate * 0.00027777778f;
+                self->position[2] -= data->fall_speed;
             } else {
-                data->unk_98 = 0;
+                data->fall_speed = 0;
                 self->position[2] = ground;
             }
             if (platform_is_player_inside_footprint(self)) {
@@ -49,7 +49,7 @@ void falling_l17_object_update(Moby *self) {
         }
     }
     if (g_flash_frame_counter >= 31) {
-        if (data->unk_A4 == 0 && data->unk_A8 >= 51 &&
+        if (data->is_falling == 0 && data->shake_frames >= 51 &&
             func_002EF078(position, &g_hero.motion) < 15.0f && self->state == 0) {
             func_00327FF8(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
             func_003629B8(0, 0, self);
@@ -57,13 +57,13 @@ void falling_l17_object_update(Moby *self) {
             self->collision = 0;
             self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             return;
-        } else if (data->unk_A4) {
-            data->unk_A4 = 0;
-            data->unk_A8 = 0;
+        } else if (data->is_falling) {
+            data->is_falling = 0;
+            data->shake_frames = 0;
         } else {
-            data->unk_A8 += 1;
+            data->shake_frames += 1;
         }
     }
     func_002EEEE8(&delta, position, &oldpos);
-    func_00323370((char *)data + 0x50, &delta, self->rot, self->rot);
+    func_00323370(&data->ride, &delta, self->rot, self->rot);
 }

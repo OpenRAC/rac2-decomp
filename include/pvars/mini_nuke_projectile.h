@@ -15,7 +15,7 @@ typedef struct MiniNukeProjectileVars {
     /* 0x1C */ u8 pad_1C[0x4];
     /* 0x20 */ f32 timer[4];
     /* 0x30 */ s32 shooter;
-    /* 0x34 */ s32 unk_34;
+    /* 0x34 */ s32 effect_slot;
 } MiniNukeProjectileVars;
 
 #endif /* PVARS_MINI_NUKE_PROJECTILE_H */

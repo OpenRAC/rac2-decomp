@@ -222,7 +222,7 @@ void moby_set_visibility_flags(void *moby_arg, s32 hide_mode, s32 active_mode, s
     }
     if (collision_mode != -1) {
         if (collision_mode != 0)
-            moby->collision = *(s32 *)((s32)((u8 *)moby->pclass) + 0x10);
+            moby->collision = moby->pclass->collision;
         else
             moby->collision = 0;
     }
@@ -331,13 +331,13 @@ void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, i
 
 /* Fills a sound/effect record with the owner object, its position and two speeds. Returns -1 if the owner has no usable data. */
 s32 part_fill_effect_record(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 speed_a, f32 speed_b) {
-    u8 *definition;
+    MobyClass *definition;
     if (owner == 0)
         return -1;
     definition = owner->pclass;
     if (definition == 0)
         return -1;
-    if (*(s32 *)(definition + 0x28) == 0)
+    if (((s32)definition->sounds) == 0)
         return -1;
     *(u32 *)(out + 0x1C) = (u32)owner;
     *(f32 *)(out + 0x14) = speed_b * 0.016666668f;
@@ -440,33 +440,32 @@ void thrown_l08_projectile_update(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = &g_thrown_l08_coll_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_thrown_l08_ignored_update_func && *(short *)(model + 0xAA) != 0x336)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = &g_thrown_l08_coll_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_thrown_l08_ignored_update_func || *(short *)(model + 0xAA) == 0x336) {
+                        moby->command = 1;
+                        qcopy(moby->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    moby->command = 1;
+                    qcopy(moby->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
     }
@@ -523,37 +522,36 @@ void bouncing_l08_projectile_update(Moby *moby) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
-                goto finish;
-            reread = &g_bouncing_l08_coll_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_bouncing_l08_ignored_update_func && *(short *)(model + 0xAA) != 0x336)
-                goto finish;
-            moby->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = moby->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+                reread = &g_bouncing_l08_coll_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_bouncing_l08_ignored_update_func || *(short *)(model + 0xAA) == 0x336) {
+                    moby->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = moby->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_bouncing_l08_coll_result;
-            if (collision->count <= 0)
-                goto finish;
-            moby->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                moby->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             ref_L08_0039E000_04(moby, &frame.velocity, &frame.normal);
@@ -638,7 +636,7 @@ void bolt_effect_update(Moby *moby) {
         moby->position[2] < 2.0f || moby->position[2] > 1021.0f ||
         vec_distance_xy(moby->position, &g_bolt_effect_bounds_center) > 255.0f) goto destroy;
     input = 0;
-    if (!moby->unk_BC) {
+    if (!moby->command) {
         frame.collision.flags = 0x70001;
         frame.collision.damage = 3.0f;
         frame.collision.source = moby;
@@ -653,17 +651,17 @@ void bolt_effect_update(Moby *moby) {
         frame.collision.strength = 3;
         frame.collision.source_class = (u16)moby->oclass;
     }
-    if (FastDecTimer(&state->frames_left) && !moby->unk_BC) {
-        moby->unk_BC = 1;
+    if (FastDecTimer(&state->frames_left) && !moby->command) {
+        moby->command = 1;
         state->frames_left = state->lifetime_frames / 4;
-    } else if (state->frames_left <= 0 && moby->unk_BC) {
+    } else if (state->frames_left <= 0 && moby->command) {
 destroy:
         DeleteMoby(moby);
         return;
     }
     if (!CollLine(&frame.old, moby->position, 0, (void *)state->owner, input)) return;
     qcopy(moby->position, &g_bolt_effect_hit_point);
-    if (!moby->unk_BC) {
+    if (!moby->command) {
         int spark_index;
         for (spark_index = 0; spark_index < 5; spark_index++) {
             frame.random.q = 0;

@@ -60,13 +60,13 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->unk_5B0 = 0;
         data->blocks.move = &data->move.radius;
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        *(s32 *)&data->unk_554 = 0;
+        *(s32 *)&data->ride_height = 0;
         data->bump_count = 0;
-        data->unk_568 = 0;
+        data->route_point = 0;
         data->info.look_range = FloatToInt(20.0f);
         data->info.look_height = FloatToInt(14.0f);
-        if (data->unk_528) {
-            data->collision = path_build_route_nodes(object, data->unk_524, (u8 *)data + 0x320, 16);
+        if (data->has_route) {
+            data->collision = path_build_route_nodes(object, data->route_goal, data->route_nodes, 16);
             STUB_printf(g_str_jobian_lieutenant_debug, data->collision);
         }
         if (data->margin == 0.0f)
@@ -98,16 +98,16 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->reaction.death_land_time = 11;
         data->reaction.special_damage = 0.5f;
         data->reaction.small_hit = 0.18f;
-        if (data->unk_5B8 != -1)
-            data->reaction.area_path = data->unk_5B8;
-        data->move.body_turns[0] = (u8 *)data + 0x2A0;
+        if (data->reaction_path != -1)
+            data->reaction.area_path = data->reaction_path;
+        data->move.body_turns[0] = &data->joint4_turn;
         data->move.arrive_distance = 0.25f;
         data->move.radius = 0.75f;
         data->move.clearance = 0.75f;
         data->move.max_step_up = 0.6f;
         data->move.max_step_down = 0.6f;
-        if (data->unk_288 != -1)
-            data->move.area_path = data->unk_288;
+        if (data->start_path != -1)
+            data->move.area_path = data->start_path;
         data->move.max_slope = 1.483530044555664f;
         data->move.gravity = 0.00138888892f;
         data->move.walk_angle = 1.483530044555664f;
@@ -116,12 +116,12 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->info.weight = 3;
         data->info.unk_09 = 1;
         data->info.aim_height = 0.75f;
-        data->unk_28C = data->info.damage;
+        data->shot_damage = data->info.damage;
         data->info.morph = 1;
-        if (data->unk_26C) {
+        if (data->is_startled) {
             moby_set_state(object, 1, 5);
-            if (data->unk_270 != -1) {
-                data->mount = g_moby_l11_table + (data->unk_270 << 8);
+            if (data->linked_moby != -1) {
+                data->mount = g_moby_l11_table + (data->linked_moby << 8);
                 qcopy_nc(object->position, ((u8 *)data->mount) + 0x10);
                 qcopy_nc(object->rot, ((u8 *)data->mount) + 0xF0);
                 object->collision = 0;
@@ -132,20 +132,20 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
                 (((u8 *)(void *)data->child_280))[0x30] = object->update_dist;
                 (((u8 *)(void *)data->child_280))[0x31] = 0;
                 func_002A0F48((void *)data->child_280);
-                qcopy_nc(((u8 *)(void *)data->child_280) + 0x10, object->position);
-                *(f32 *)(((u8 *)(void *)data->child_280) + 0x18) += 0.75f;
+                qcopy_nc(data->child_280->position, object->position);
+                data->child_280->position[2] += 0.75f;
                 data->child_278 = CreateMoby(0xFF9);
                 if (!(void *)data->child_278) return 1;
                 (((u8 *)(void *)data->child_278))[0x30] = object->update_dist;
-                *(u16 *)(((u8 *)(void *)data->child_278) + 0x32) = (u16)object->draw_dist;
+                data->child_278->draw_dist = (u16)object->draw_dist;
                 (((u8 *)(void *)data->child_278))[0x31] = 1;
-                *(u64 *)(((u8 *)(void *)data->child_278) + 0x38) = object->light;
+                data->child_278->light = object->light;
                 func_002A0F48((void *)data->child_278);
                 moby_copy_joint_transform_to_object(object, (void *)data->child_278, 1, 0);
-                data->unk_290 = 0;
+                data->has_shot = 0;
             } else {
                 STUB_printf(g_str_debug_lieutenant);
-                data->unk_26C = 0;
+                data->is_startled = 0;
                 moby_set_state(object, 4, 0);
                 return 1;
             }
@@ -153,36 +153,36 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             moby_set_state(object, 4, 0);
             if (object->next_seq) anim_start_blended(object, 0, 0, 0);
             if (data->partner_kind == 1) {
-                data->partner = g_moby_l11_table + (data->unk_544 << 8);
+                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 13) anim_start_blended(object, 13, 0, 0);
             } else if (data->partner_kind == 2) {
-                data->partner = g_moby_l11_table + (data->unk_544 << 8);
+                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 5, 0);
             } else if (data->partner_kind == 3) {
-                data->partner = g_moby_l11_table + (data->unk_544 << 8);
+                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 0, 0);
-            } else if (data->unk_54C != -1) {
+            } else if (data->enter_path != -1) {
                 moby_set_state(object, 11, 0);
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
             data->child_29C = CreateMoby(0x9AC);
             if (!(void *)data->child_29C) return 1;
             (((u8 *)(void *)data->child_29C))[0x30] = object->update_dist;
-            *(u16 *)(((u8 *)(void *)data->child_29C) + 0x32) = (u16)object->draw_dist;
+            data->child_29C->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_29C))[0x31] = 1;
-            *(u64 *)(((u8 *)(void *)data->child_29C) + 0x38) = object->light;
+            data->child_29C->light = object->light;
             func_002A0F48((void *)data->child_29C);
-            *(s32 *)(((u8 *)(void *)data->child_29C) + 0x98) = 0;
+            data->child_29C->collision = 0;
             moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
             data->child_278 = CreateMoby(0xFF9);
             if (!(void *)data->child_278) return 1;
             (((u8 *)(void *)data->child_278))[0x30] = object->update_dist;
-            *(u16 *)(((u8 *)(void *)data->child_278) + 0x32) = (u16)object->draw_dist;
+            data->child_278->draw_dist = (u16)object->draw_dist;
             (((u8 *)(void *)data->child_278))[0x31] = 1;
-            *(u64 *)(((u8 *)(void *)data->child_278) + 0x38) = object->light;
+            data->child_278->light = object->light;
             func_002A0F48((void *)data->child_278);
             moby_copy_joint_transform_to_object(object, (void *)data->child_278, 2, 0);
         }
@@ -213,24 +213,24 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
     if ((void *)data->child_29C) moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
     if ((void *)data->child_278) {
         moby_transform_joint_point(object, 2, vectors);
-        qcopy_nc(((u8 *)(void *)data->child_278) + 0x10, vectors + 12);
+        qcopy_nc(data->child_278->position, vectors + 12);
         func_002A05A8((void *)data->child_278);
         func_002A0F48((void *)data->child_278);
-        copy_matrix3x4(((u8 *)(void *)data->child_278) + 0xC0, vectors);
-        math_apply_axis_rotation_to_quat(((u8 *)(void *)data->child_278) + 0xD0, ((u8 *)(void *)data->child_278) + 0xD0, ((u8 *)(void *)data->child_278) + 0xE0, 3.14159298f);
-        mat_normalize_columns(((u8 *)(void *)data->child_278) + 0xC0);
+        copy_matrix3x4(data->child_278->rot_rows, vectors);
+        math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], 3.14159298f);
+        mat_normalize_columns(data->child_278->rot_rows);
         func_002A10E8((void *)data->child_278);
-        *(u16 *)(((u8 *)(void *)data->child_278) + 0x34) |= 6;
+        data->child_278->flags |= 6;
     }
     if (data->info.health <= 1.0f) {
         if ((void *)data->child_29C) {
-            part_spawn_explosion_with_sparks(object, ((u8 *)(void *)data->child_29C) + 0x10, 0.5f, 3.0f, -1);
+            part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
             DeleteMoby((void *)data->child_29C);
             data->child_29C = 0;
         }
-        data->unk_290 = 0;
+        data->has_shot = 0;
     }
-    data->unk_290 = 0;
+    data->has_shot = 0;
     damage = moby_apply_damage_to_object(object, &data->reaction.fade.timer, 0);
     if (damage) {
         Moby *attacker = (void *)data->info.attacker;
@@ -239,10 +239,10 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             if (cls != 0xED8 && cls != 0x47 && cls != 0xDD9 && cls != 0xD1B && cls != 0xCE7 && cls != 0xD07 && cls != 0)
                 g_enemy_spawn_enabled = 0;
         }
-        if (object->unk_BC == 1)
-            (g_moby_l11_table + (data->unk_548 << 8))[0x20] = 4;
+        if (object->command == 1)
+            (g_moby_l11_table + (data->linked_moby_3 << 8))[0x20] = 4;
         if (object->anim_speed != 1.0f) object->anim_speed = 1.0f;
-        if (data->unk_290) {
+        if (data->has_shot) {
             moby_transform_joint_to_world(object, 3, vectors);
             part_l11_spawn_paired_sparks(vectors, 8);
         }
@@ -250,13 +250,13 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             data->reaction.spin[1] = 0.837758183f;
             *(s32 *)data->reaction.spin = 0;
             if ((void *)data->child_29C) {
-                part_spawn_explosion_with_sparks(object, ((u8 *)(void *)data->child_29C) + 0x10, 0.5f, 3.0f, -1);
+                part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
                 DeleteMoby((void *)data->child_29C);
                 data->child_29C = 0;
             }
         }
-        data->unk_290 = 0;
-        data->unk_057 = 0xD2;
+        data->has_shot = 0;
+        data->fade.color[0] = 0xD2;
         gfx_start_color_fade(object, (u8 *)data + 0x50);
         if (object->behavior != 2) MarkGroupClassCF5CF6Members(object);
         if ((u32)(damage - 4) < 2 && g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
@@ -270,7 +270,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             } while (*(s16 *)ids++ >= 0);
         }
     }
-    data->unk_264 = hero_check_distance_zones(object, (u8 *)data + 0x268, data->unk_250, data->unk_254, data->pos_override, data->near_distance, 0);
+    data->zone = hero_check_distance_zones(object, &data->zone_target, data->far_zone, data->near_zone, data->pos_override, data->near_distance, 0);
     if (object->behavior != 4) {
         f32 floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
         object->position[2] -= 0.313333333f;
@@ -290,7 +290,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             } while (*(s16 *)deathIds++ >= 0);
         }
         if ((void *)data->child_29C) {
-            part_spawn_explosion_with_sparks(object, ((u8 *)(void *)data->child_29C) + 0x10, 0.5f, 3.0f, -1);
+            part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
             DeleteMoby((void *)data->child_29C);
             data->child_29C = 0;
         }

@@ -27,30 +27,30 @@ void UpdateRibbonTrailPoints(Moby *object)
     int count;
     int i;
 
-    if (state->unk_38 >= 20) state->unk_3C = 1;
-    if (state->unk_3C || g_current_map_index == 4 || g_current_map_index == 11) {
-        if (state->unk_38 >= 20 && 85.0f < g_hero.motion.pos[2]) return;
+    if (state->row >= 20) state->is_done = 1;
+    if (state->is_done || g_current_map_index == 4 || g_current_map_index == 11) {
+        if (state->row >= 20 && 85.0f < g_hero.motion.pos[2]) return;
         qcopy(state, object->position);
-        qcopy(state->unk_10, state);
-        state->unk_20 += (6.0f - state->unk_20) * 0.07f + 12.0f;
+        qcopy(state->last_position, state);
+        state->radius += (6.0f - state->radius) * 0.07f + 12.0f;
         position[0] = 0.0f;
-        position[1] = state->unk_20;
+        position[1] = state->radius;
         position[2] = 0.0f;
-        FastVecAdd(state->unk_10, state, position);
-        qcopy(position, state->unk_10);
+        FastVecAdd(state->last_position, state, position);
+        qcopy(position, state->last_position);
         if (g_current_map_index != 4 && g_current_map_index != 11) g_lightning_point_count = math_random_int_below(20);
         else g_lightning_point_count = 20;
         ResetBoltPointsToLine(object);
         lightning_rebuild_bolt_points(object);
-        source = g_path_l11_table[state->unk_34];
+        source = g_path_l11_table[state->path];
         count = g_lightning_point_count;
         /* The table is not read back here, so the row's base can stay out of the loop. */
         for (i = count - 4; i < count; i++) {
-            qcopy_nc(&((VecQuad *)(g_ribbon_row_table + state->unk_38 * 640))[i], &((VecQuad *)source)[i + 1]);
+            qcopy_nc(&((VecQuad *)(g_ribbon_row_table + state->row * 640))[i], &((VecQuad *)source)[i + 1]);
         }
         gfx_add_draw_callback_third(DrawObjectRibbonPair, object);
         if (!object->state) {
-            state->unk_24 = gfx_add_point_light(state, 0, 0.0f, 0.0f);
+            state->light = gfx_add_point_light(state, 0, 0.0f, 0.0f);
             object->state = 1;
             state->unk_2C = g_lightning_point_count;
             state->unk_30 = -1;

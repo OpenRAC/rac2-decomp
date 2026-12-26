@@ -38,15 +38,15 @@ extern int PlayMobySound(int index, int a1, char *a2);
 void sliding_part_update_pal(Moby *moby)
 {
     SlidingPartVars *state = moby->pvars;
-    char *parent = (char *)(g_moby_l11_table + (state->unk_08 << 8));
+    char *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
     float offset[4];
 
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        state->unk_0C = 3.1415927f;
-        state->unk_10 = 0;
-        qcopy(state->unk_20, moby->position);
+        state->wave_phase = 3.1415927f;
+        state->phase = 0;
+        qcopy(state->home, moby->position);
         moby->flags |= 0x800;
     case 1:
         if (*(unsigned char *)(parent + 0x20) == 2) {
@@ -55,21 +55,21 @@ void sliding_part_update_pal(Moby *moby)
             if ((char *)entry->voice.moby != moby || !entry->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
-            state->unk_0C = 3.1415927f;
-            state->unk_10 = 0;
+            state->wave_phase = 3.1415927f;
+            state->phase = 0;
         } else {
             stop_owned_sound(state, moby);
         }
         break;
     case 2:
-        state->unk_10 += 0.031415932f;
-        state->unk_0C = FastAddRotations(state->unk_0C, 0.031415932f);
-        if (state->unk_10 >= 3.1415927f) {
+        state->phase += 0.031415932f;
+        state->wave_phase = FastAddRotations(state->wave_phase, 0.031415932f);
+        if (state->phase >= 3.1415927f) {
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->unk_0C) + 1.0f) * 5.0f);
-            FastVecAdd(moby->position, (char *)offset, state->unk_20);
+            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+            FastVecAdd(moby->position, (char *)offset, state->home);
         }
         break;
     case 3:
@@ -85,17 +85,17 @@ void sliding_part_update_pal(Moby *moby)
         break;
     case 4:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 6.0f) {
-            state->unk_10 += 0.031415932f;
-            state->unk_0C = FastAddRotations(state->unk_0C, 0.031415932f);
-            if (state->unk_10 >= 6.2831855f) {
+            state->phase += 0.031415932f;
+            state->wave_phase = FastAddRotations(state->wave_phase, 0.031415932f);
+            if (state->phase >= 6.2831855f) {
                 stop_owned_sound(state, moby);
                 moby->state = 1;
-                state->unk_0C = 3.1415927f;
-                state->unk_10 = 0;
-                qcopy(moby->position, state->unk_20);
+                state->wave_phase = 3.1415927f;
+                state->phase = 0;
+                qcopy(moby->position, state->home);
             } else {
-                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->unk_0C) + 1.0f) * 5.0f);
-                FastVecAdd(moby->position, (char *)offset, state->unk_20);
+                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+                FastVecAdd(moby->position, (char *)offset, state->home);
             }
         }
         break;

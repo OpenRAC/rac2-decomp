@@ -50,30 +50,30 @@ void UpdateSiberiusEntityActions(Moby *actor)
     float time;
     int result;
     int choices[4];
-    if (g_frame_l07_counter >= 2 && g_cutscene_l07_active_flag != state->unk_350) return;
+    if (g_frame_l07_counter >= 2 && g_cutscene_l07_active_flag != state->needed_cutscene) return;
     if (shooter_entity_base_update(actor)) goto cleanup;
     {
         switch (actor->behavior) {
         case 0:
-            if (state->unk_2D4 == 1) {moby_set_state(actor, 6, 2); break;}
-            if (state->unk_2D0) {
+            if (state->is_leader == 1) {moby_set_state(actor, 6, 2); break;}
+            if (state->was_hit) {
                 moby_set_state(actor, 3, 1);
-                state->unk_2D0 = 0;
-                if (state->unk_344 < 300) state->unk_344 = math_random_int_range(480, 600);
+                state->was_hit = 0;
+                if (state->call_delay < 300) state->call_delay = math_random_int_range(480, 600);
             }
             break;
         case 1:
-            if (state->unk_2D4 == 1) moby_set_state(actor, 6, 2);
+            if (state->is_leader == 1) moby_set_state(actor, 6, 2);
             break;
         case 2:
             follow_camera_set_distance(0, g_follow_cam_distance, 0.003f);
             follow_camera_set_height(g_follow_cam_height, 0.003f);
             if (flag_set_second_pending(actor))
                 moby_set_controller_speed_limits(actor, g_entity_accel_limit*0.00027777778f, g_entity_speed_limit*0.016666668f, g_entity_turn_accel_limit*4.848137450608192e-06f, g_entity_turn_speed_limit*0.0002908882452175021f);
-            if (state->unk_2D4 != 1 && actor->state != 7) {
+            if (state->is_leader != 1 && actor->state != 7) {
                 if ((s32)state->platform) moby_set_state(actor, 3, 1);
                 else moby_set_state(actor, 4, 1);
-                state->unk_344 = math_random_int_range(580, 600);
+                state->call_delay = math_random_int_range(580, 600);
             }
             break;
         case 3:
@@ -85,7 +85,7 @@ cleanup:
                 DeleteMoby(actor);
                 return;
             }
-            if (result & 2) {moby_set_state(actor, 7, 2);state->unk_344 = math_random_int_range(580, 600);}
+            if (result & 2) {moby_set_state(actor, 7, 2);state->call_delay = math_random_int_range(580, 600);}
             break;
         }
     }
@@ -103,7 +103,7 @@ cleanup:
             state->target[0] = FastCos(angle)*radius;
             state->target[1] = FastSin(angle)*radius;
             state->target[2] = 0;
-            FastVecAdd(state->target, state->target, state->unk_2F0);
+            FastVecAdd(state->target, state->target, state->target_offset);
         }
         result = moby_l01_turn_toward_target(actor, state->target);
         if (result == 128 || (state->move.blocked_frames && actor->state_time > 40) || actor->state_time > 180) moby_set_state(actor, 1, -1);
@@ -125,7 +125,7 @@ cleanup:
             state->target[0] = FastCos(angle)*radius;
             state->target[1] = FastSin(angle)*radius;
             state->target[2] = 0;
-            FastVecAdd(state->target, state->target, state->unk_2F0);
+            FastVecAdd(state->target, state->target, state->target_offset);
         }
         moby_check_target_point_from_offset(actor, state->aim.position);
         angle = fast_arc_tan(state->target[0]-actor->position[0], state->target[1]-actor->position[1]);
@@ -143,8 +143,8 @@ cleanup:
         time = moby_get_anim_value(actor);
         if (time < 19) moby_start_effect_from_entry(actor, fast_arc_tan(state->aim.position[0]-actor->position[0], state->aim.position[1]-actor->position[1]));
         else if (time<=22) {
-            coll_sweep_from_object(actor, ((char *)state->unk_330)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
-            coll_sweep_from_object(actor, ((char *)state->unk_334)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
+            coll_sweep_from_object(actor, ((char *)state->first_blade)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
+            coll_sweep_from_object(actor, ((char *)state->second_blade)+0x10, 1, 0.333f, (float)state->info.damage, 0, 1.0f, 1, 0);
         }
         if (actor->anim_flags & MOBY_ANIM_ENDED) {
             time = vec_distance_xy(actor->position, state->aim.position);
@@ -154,7 +154,7 @@ cleanup:
         }
         break;
     case 9:
-        if (!moby_count_group_not_in_state(state->unk_2B8, -1) || state->info.health < state->info.max_health) moby_set_state(actor, 10, -1);
+        if (!moby_count_group_not_in_state(state->watched_group, -1) || state->info.health < state->info.max_health) moby_set_state(actor, 10, -1);
         break;
     case 10:
         if (flag_set_first_pending(actor) && actor->next_seq != 1) anim_start_blended(actor, 1, 0, 2);

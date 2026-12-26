@@ -42,7 +42,7 @@ extern int g_is_pal_video __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 
 /* Sets up one HUD gauge: its texts, sprites and the fade animations that show, hide and pulse them. */
-void meter_init(char *object,char *data,UiPool *context)
+void meter_init(char *object,UiState *data,UiPool *context)
 {
     int *zeroBlock;
     void *parent;
@@ -64,8 +64,8 @@ void meter_init(char *object,char *data,UiPool *context)
     sprite_init((object+0xa8),g_hud_fade_widget_data_c,context);
     label=object+0xf4;
     bar_init(label,146,0,g_hud_fade_label_data,context);
-    sprite_set_image((object+0x5c),data+0x8710,17);
-    sprite_set_image((object+0xa8),data+0x8710,18);
+    sprite_set_image((object+0x5c),data->images,17);
+    sprite_set_image((object+0xa8),data->images,18);
     bar_set_fill_colors(label,0x8049c1ff,0x80001eff);
     bar_set_other_colors(label,0x50f0c070,0x50f0c070);
     bar_set_back_color(label,0x60442d00);

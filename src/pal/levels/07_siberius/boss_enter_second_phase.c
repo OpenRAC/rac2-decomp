@@ -1,73 +1,92 @@
 #include "include_asm.h"
+
 #include "common.h"
-#include "structs/vector.h"
+#include "pvars/homing_bomb.h"
+#include "pvars/siberius_beam.h"
+#include "pvars/siberius_ship.h"
 #include "structs/moby.h"
-extern f32 func_2E5318(f32 a, f32 b);
-extern f32 func_2E4918(f32 a, f32 b);
-extern f32 g_unused_float_param __attribute__((sda));
-extern u8 *g_moby_l07_array __attribute__((sda));
-extern u8 *func_2CD050(s32 a);
-extern s32 func_312FA8(u8 *a, s32 b, s32 c);
-extern f32 func_313008(u8 *a, s32 b);
-extern f32 g_boss_cam_distance __attribute__((sda));
-extern f32 g_boss_cam_height __attribute__((sda));
+#include "structs/hero.h"
+#include "structs/vector.h"
+
+
 extern f32 g_bomb_scale __attribute__((sda));
-extern f32 g_beam_fade_in_rate __attribute__((sda));
-extern f32 g_beam_fade_out_rate __attribute__((sda));
-extern f32 g_beam_spin_rate __attribute__((sda));
-extern f32 ApproachValue(f32 *value, f32 target, f32 step);
-extern f32 FastAddRotations(f32 a, f32 b);
-extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
+
+
+/* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
+   spin and the two sampled vectors. */
+/* The object up to its flag word, its state pointer and its counter. */
+
+/* The state record up to its two group words. */
 typedef struct {
     u8 pad00[0xCC];
     s32 groupCC;
     s32 groupD0;
 } SibGroups;
+
 extern f32 g_hero_reset_offset_z;
+
 extern u8 g_hero_l07_reset_position __attribute__((sda));
+
 extern u16 **g_group_l07_id_lists;
+
 extern u8 *g_joint_record_table;
+
 extern u8 *g_matrix_l07_record_table;
+
 extern s32 g_ship_phase_state;
+
 extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
+
 extern void gfx_setup_scale_record(s32 id, s32 a1);
 
 /* Switches the object to its second phase. */
-/* Switches the object to its second phase. */
 void boss_enter_second_phase_pal(Moby *moby)
 {
-    f32 hero_rotation[4];
-    f32 rotation[4];
-    SibGroups *groups;
-    u16 *joint_ptr;
-    u16 *matrix_ptr;
-    u8 *record;
+    f32 offset_copy[4];
+    f32 offset[4];
+    SibGroups *state;
+    u16 *id_list;
+    u16 *id_list_b;
+    u8 *entry;
 
-    *(VecQuad *)rotation = 0;
-    rotation[2] = g_hero_reset_offset_z;
-    *(VecQuad *)hero_rotation = *(VecQuad *)rotation;
-    groups = (SibGroups *)moby->pvars;
-    hero_reset_position_and_direction(&g_hero_l07_reset_position, hero_rotation, 0, 1);
+    *(VecQuad *)offset = 0;
+    offset[2] = g_hero_reset_offset_z;
+    *(VecQuad *)offset_copy = *(VecQuad *)offset;
+    state = (SibGroups *)moby->pvars;
+    hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
     moby->flags |= 2;
     moby->collision = 0;
-    for (joint_ptr = g_group_l07_id_lists[groups->groupD0];
-         joint_ptr != 0 && ((s16)joint_ptr[-1] >= 0 || joint_ptr == g_group_l07_id_lists[groups->groupD0]) &&
-         (record = g_joint_record_table + ((*joint_ptr & 0x7FFF) << 5)) != 0;
-         joint_ptr++) {
-        record[0x1E] &= 0xFB;
+    for (id_list = g_group_l07_id_lists[state->groupD0];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->groupD0]) &&
+         (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
+         id_list++) {
+        entry[0x1E] &= 0xFB;
     }
-    for (joint_ptr = g_group_l07_id_lists[groups->groupCC];
-         joint_ptr != 0 && ((s16)joint_ptr[-1] >= 0 || joint_ptr == g_group_l07_id_lists[groups->groupCC]) &&
-         (record = g_joint_record_table + ((*joint_ptr & 0x7FFF) << 5)) != 0;
-         joint_ptr++) {
-        record[0x1E] |= 4;
+    for (id_list = g_group_l07_id_lists[state->groupCC];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->groupCC]) &&
+         (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
+         id_list++) {
+        entry[0x1E] |= 4;
     }
-    for (matrix_ptr = g_group_l07_id_lists[groups->groupCC];
-         matrix_ptr != 0 && ((s16)matrix_ptr[-1] >= 0 || matrix_ptr == g_group_l07_id_lists[groups->groupCC]) &&
-         (record = g_matrix_l07_record_table + ((*matrix_ptr & 0x7FFF) << 6)) != 0;
-         matrix_ptr++) {
-        *(f32 *)(record + 0x38) -= 100.0f;
-        gfx_setup_scale_record(*matrix_ptr & 0x7FFF, 1);
+    for (id_list_b = g_group_l07_id_lists[state->groupCC];
+         id_list_b != 0 && ((s16)id_list_b[-1] >= 0 || id_list_b == g_group_l07_id_lists[state->groupCC]) &&
+         (entry = g_matrix_l07_record_table + ((*id_list_b & 0x7FFF) << 6)) != 0;
+         id_list_b++) {
+        *(f32 *)(entry + 0x38) -= 100.0f;
+        gfx_setup_scale_record(*id_list_b & 0x7FFF, 1);
     }
     g_ship_phase_state = 2;
 }
+
+
+/* Arms the spinner on the first pass, otherwise steers its 0x20 angle down. */
+/* func_L07_003F6CF0 is defined in L07_003F4578-spin-g8.c. */
+
+/* Steers the 0x54 yaw toward the argument and refreshes the two 0xF8 angles. */
+
+/* Feeds the four 0xA8 ids to the shared geometry pass. */
+/* func_L07_0040F6B8 is defined in L07_003F4578-geometry-g8.c. */
+
+
+extern f32 g_bomb_scale __attribute__((sda));
+

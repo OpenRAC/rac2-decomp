@@ -31,7 +31,7 @@ void hero_update_status_icon_overlay(void)
     }
     if(g_hero.condition_anim_timer) {
         enabled=1;
-        id=hero_get_item_icon_id(g_hero.unk_24F4);
+        id=hero_get_item_icon_id(g_hero.condition_item);
     }
     if(g_hero.health.hp==1) {
         int anim=((unsigned char *)(int)g_hero.moby)[0x43];

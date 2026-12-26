@@ -63,7 +63,7 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
     else
         g_hero.weapon_cooldown = 33;
     if (g_hero.lock_target)
-        g_hero.unk_BF8 = (char *)g_hero.lock_target;
+        g_hero.aim_target = (char *)g_hero.lock_target;
     switch (moby->state) {
     case 0: {
         int i, handle;
@@ -178,8 +178,8 @@ update_charge:
                 vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
                 vec_scale_to_length(velocity, (g_hero.facing), speed);
-            if (g_hero.unk_BF8)
-                vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, 0.40000004f);
+            if (g_hero.aim_target)
+                vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, 0.40000004f);
             g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), (char *)origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;

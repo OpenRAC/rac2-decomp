@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern void vec_random_direction(void *, float, float);
@@ -23,7 +24,7 @@ extern u32 math_random_int_below(s32);
 extern u8 *part_spawn_hero_relative(void *, void *, s32, u32, u32, s32, float);
 extern void vec_clear_128(void *);
 /* Emits a puff of smoke and a few sparks from the object each frame. */
-void snivelak_emit_smoke_sparks(u8 *moby) {
+void snivelak_emit_smoke_sparks(Moby *moby) {
   float velocity[4];
   float pos[4];
   float tick = 0.016666668f;
@@ -33,7 +34,7 @@ void snivelak_emit_smoke_sparks(u8 *moby) {
   u8 *particle;
   u8 *origin;
   u32 nv;
-  origin = moby + 0x10;
+  origin = moby->position;
   vec_random_direction(velocity, g_smoke_spark_dir_min * tick, g_smoke_spark_dir_max[0] * tick);
   color = math_random_int_range(g_smoke_color_a_min, g_smoke_color_a_max[0]) & 255;
   random = math_random_int_below(255) & 255;
@@ -44,7 +45,7 @@ void snivelak_emit_smoke_sparks(u8 *moby) {
   for (i = 0; i < g_smoke_spark_count; i++) {
     origin = pos;
     vec_random_direction(origin, 0.0f, 0.25f);
-    FastVecAdd(origin, origin, moby + 0x10);
+    FastVecAdd(origin, origin, moby->position);
     velocity[2] = -(math_random_float_range(g_smoke_spark_speed_min[0], g_smoke_spark_speed_max[0]) * tick);
     color = math_random_int_range(g_smoke_color_b_min[0], g_smoke_color_b_max[0]) & 255;
     random = math_random_int_below(255) & 255;

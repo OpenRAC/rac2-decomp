@@ -46,7 +46,7 @@ void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
-    moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
+    moby->collision = moby->pclass->collision;
     vars->unk_2E = 1;
     moby->unk_7F = 0;
     moby->in_view = 1;
@@ -87,16 +87,16 @@ void blade_ball_explode_pal(Moby *moby) {
             snd_stop_voice(slot);
     }
     vars->slot = -1;
-    if ((s16)vars->unk_1B8 == 1) {
-        vars->unk_1B8 = 0;
+    if ((s16)vars->was_hit == 1) {
+        vars->was_hit = 0;
         IncrementMaktarTypeCounter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
-    vars->unk_1B8 = 0;
-    *(s32 *)&vars->unk_184 = 0;
+    vars->was_hit = 0;
+    *(s32 *)&vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);

@@ -20,7 +20,7 @@ void blinking_lamp_update_pal(Moby *moby) {
 
     if (moby->oclass != 0x9B0)
         return;
-    if (FastDecTimer((char *)vars + 0x74) != 0) {
+    if (FastDecTimer(&vars->timer) != 0) {
         vars->timer = 0x2A;
         vars->unk_8C = (vars->unk_8C == 0);
     }

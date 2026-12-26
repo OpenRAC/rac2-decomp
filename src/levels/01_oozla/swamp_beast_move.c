@@ -24,7 +24,7 @@ void swamp_beast_move(Moby *object, void *input) {
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
 
-    if (vars->unk_35D != 0) {
+    if (vars->touched_hero != 0) {
         swamp_beast_collect_nearby(object, list, &count);
     }
     saved_speed_a = vars->move.accel;
@@ -42,7 +42,7 @@ void swamp_beast_move(Moby *object, void *input) {
     }
     vars->move.accel = saved_speed_a;
     vars->move.max_speed = saved_speed_b;
-    if (vars->unk_35D != 0) {
+    if (vars->touched_hero != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
 }
@@ -56,7 +56,7 @@ int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
     f32 saved_speed_a, saved_speed_b;
     int result;
 
-    if (vars->unk_35D != 0) {
+    if (vars->touched_hero != 0) {
         swamp_beast_collect_nearby(object, list, &count);
     }
     saved_speed_a = vars->move.accel;
@@ -74,7 +74,7 @@ int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
     }
     vars->move.accel = saved_speed_a;
     vars->move.max_speed = saved_speed_b;
-    if (vars->unk_35D != 0) {
+    if (vars->touched_hero != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
     return result;

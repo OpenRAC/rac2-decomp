@@ -31,7 +31,7 @@ void gfx_shadow_buffer_color_fill_draw(long color)
     *(int *)g_dma_packet_cursor = (strip_count + 5) | 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 12) = (strip_count + 5) | 0x50000000;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = (strip_count + 5) | 0x50000000;
     packet = g_dma_packet_cursor;
     g_dma_packet_cursor = packet + 4;
     words = (long *)(packet + 4);
@@ -71,6 +71,6 @@ void gfx_shadow_buffer_color_fill_draw(long color)
     }
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x13000000;
-    *(int *)((char *)g_dma_packet_cursor + 12) = 0;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0;
     g_dma_packet_cursor = g_dma_packet_cursor + 4;
 }

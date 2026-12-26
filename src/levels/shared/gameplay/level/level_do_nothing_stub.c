@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 typedef struct ResidentRenderTextureDefinition_04340 {
@@ -772,7 +773,7 @@ int load_queue_level_data_chunk(int index)
     int next_index = index + 1;
     int *context = g_tutorial_probe_context;
     int *setup_data = g_copy_setup_data;
-    int *chunk_offsets = (int *)((char *)setup_data + 25416);
+    int *chunk_offsets = (int *)((char *)setup_data + 0x6348);
     int n = context[12] * 332;
     int dest_buffer = context[28];
     int next_byte_offset = next_index * 4;
@@ -1545,7 +1546,7 @@ void level_count_active_records(void)
 
     g_active_record_count = 0;
     for (p = g_record_pool_start; p < g_record_pool_end; p += 256) {
-        if ((p[32] >= 254 && *(unsigned int *)(p + 160) <= g_feltzin_mission_index) || seen) {
+        if ((p[32] >= 254 && *(unsigned int *)(p + 0xA0) <= g_feltzin_mission_index) || seen) {
             g_active_record_count++;
             if (p[32] == 0xff)
                 seen = 1;
@@ -1556,9 +1557,9 @@ void level_count_active_records(void)
 
 /* rac1-decomp src/overlays/shared/mobyfunc_0024FD50.c: func_L00_0024FFE8 */
 /* Shifts every point in a set of coordinate lists by the given x and y amounts. */
-void offset_moby_class_point_pairs(unsigned char *object, int dx, int dy) {
+void offset_moby_class_point_pairs(MobyClass *object, int dx, int dy) {
     int i;
-    int list_count = object[4] + object[5];
+    int list_count = (object->near_count) + (object->far_count);
     int *entries = *(int **)object;
     for (i = 0; i < list_count; i++, entries += 4) {
         unsigned short *coords = *(unsigned short **)entries;
@@ -1705,7 +1706,7 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
     {
         unsigned char *table = (unsigned char *)(*(int *)(source->f18 + 0x1C)) + 4;
         int i;
-        unsigned long long *src = (unsigned long long *)((char *)rec + 0x10);
+        unsigned long long *src = (unsigned long long *)(rec->slots);
 
         if (count_b != 0) {
             i = count_b;
@@ -1734,7 +1735,7 @@ void mat_transform_array(char *object, int count, int extra_arg, char *matrices)
     float scale;
     int i;
 
-    scale = *(float *)(object + 44) * 0.0009765625f;
+    scale = *(float *)(object + 0x2C) * 0.0009765625f;
     func_00283658_1(buf, object + 192);
     func_002A3F10_3(object, count, extra_arg, matrices);
     for (i = 0; i < count; i++) {

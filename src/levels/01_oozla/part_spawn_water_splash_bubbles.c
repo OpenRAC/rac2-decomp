@@ -32,7 +32,7 @@ void part_spawn_water_splash_bubbles(Moby *object, int bubbles, int drops, int s
     MuckdwellerVars *state = object->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - state->unk_40C < 11)
+    if (g_oozla_intro_stage - state->stage_seen < 11)
         return;
     height = level_get_water_height();
     if (splash) {
@@ -71,5 +71,5 @@ void part_spawn_water_splash_bubbles(Moby *object, int bubbles, int drops, int s
         part_spawn_water_drop(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    state->unk_40C = g_oozla_intro_stage;
+    state->stage_seen = g_oozla_intro_stage;
 }

@@ -62,7 +62,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
     switch (B(obj,0x20)) {
     case 0:
         if (state->unk_80==-1) {
-            *(u16 *)((u8 *)obj + 0x34)|=2;
+            obj->flags|=2;
             moby_set_state(obj,4,-1);
             return;
         }
@@ -75,7 +75,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
             (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {
             qcopy_nc(obj->position,g_waypoint_table[state->unk_80].position);
             qcopy_nc(obj->rot,g_waypoint_table[state->unk_80].rotation);
-            *(u16 *)((u8 *)obj + 0x34)|=2;
+            obj->flags|=2;
             if (!B((u8 *)state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
@@ -97,9 +97,9 @@ void triggered_l19_mover_update_us2(Moby *obj)
             FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris(obj,31,3,6,3,6,delta,255);
-            *(u16 *)((u8 *)obj + 0x34)|=1;
+            obj->flags|=1;
             B(obj,0x31)=0;
-            *(int *)((u8 *)obj + 0x98)=0;
+            obj->collision=0;
             if (obj->oclass==0x10ED) PlayMobySound(0,0,obj);
             if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
             moby_set_state(obj,2,-1);
@@ -123,7 +123,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
     case 3:
         if (state->unk_94!=-1 && B(g_moby_l18_table+state->unk_94*256,0xBC)) break;
         if (B((u8 *)state,0x90)) { g_hero_l18_attached_flag=0; hero_detach_from_object_us2(0); }
-        *(u16 *)((u8 *)obj + 0x34)|=2;
+        obj->flags|=2;
         break;
     }
     if (B(obj,0x20)<3) {

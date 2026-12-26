@@ -24,8 +24,8 @@ void charge_boots_pickup_update_us2(Moby *pickup)
     switch (phase) {
     case 0:
         pickup->update_dist = 255;
-        if (g_action_flag != 0 && vars->unk_44 != 0) {
-            func_0029F338_4((char *)vars->unk_44);
+        if (g_action_flag != 0 && vars->message != 0) {
+            func_0029F338_4((char *)vars->message);
             func_0029F338_4(pickup);
             return;
         } else {
@@ -40,12 +40,12 @@ void charge_boots_pickup_update_us2(Moby *pickup)
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars->unk_44 != 0) {
-                    func_0029F338_4((char *)vars->unk_44);
+                if (vars->message != 0) {
+                    func_0029F338_4((char *)vars->message);
                     func_0029F338_4(pickup);
                     return;
                 }
-                vars->unk_40 = 120;
+                vars->message_frames = 120;
             }
         }
         break;

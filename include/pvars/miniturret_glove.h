@@ -11,7 +11,7 @@ typedef struct MiniturretGloveVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 normal[4];
     /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 has_hit;
 } MiniturretGloveVars;
 
 #endif /* PVARS_MINITURRET_GLOVE_H */

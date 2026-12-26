@@ -93,7 +93,7 @@ void laser_bot_update_us2(Moby *moby) {
             return;
         }
         if (flags & 2) {
-            if (vars->unk_288) {
+            if (vars->is_awake) {
                 moby_set_state(moby,4,1);
                 if (moby->next_seq) anim_start_blended(moby,0,0,10);
             } else {
@@ -105,41 +105,41 @@ void laser_bot_update_us2(Moby *moby) {
     }
     switch (moby->state) {
     case 3:
-        path = g_path_l03_entry_table[vars->unk_280];
+        path = g_path_l03_entry_table[vars->path];
         if (flag_set_first_pending(moby)) {
-            vars->unk_334=0;
-            vars->unk_336=0;
+            vars->trail_slot=0;
+            vars->shots=0;
         } else if (flag_is_third_pending_set(moby)) {
             moby_set_flag_bit(moby,0);
             vars->move.braking=0.0027777778f;
             vars->move.accel=0.0027777778f;
             *(s32 *)&vars->move.max_speed=0;
         }
-        ApproachValue(&vars->unk_33C,6.0f,0.050000004f);
+        ApproachValue(&vars->speed,6.0f,0.050000004f);
         laser_bot_trace_beam(moby);
         moby->rot[2]=FastAddRotations(moby->rot[2],g_laser_bot_turn_rate*0.0002908882452175021f);
-        if (moby_l01_turn_toward_target(moby,path+(vars->unk_32C*16+16))&0x80)
-            vars->unk_32C=(vars->unk_32C+1)%*(s32 *)((u8 *)path + 0);
+        if (moby_l01_turn_toward_target(moby,path+(vars->path_point*16+16))&0x80)
+            vars->path_point=(vars->path_point+1)%*(s32 *)((u8 *)path + 0);
         if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         break;
     case 2:
-        if (!vars->unk_290) {
+        if (!vars->has_noticed) {
             PlayMobySound(4,0,moby);
-            vars->unk_290=1;
+            vars->has_noticed=1;
         }
         point.q=0; point.v.x=6.0f; point.v.w=1.0f;
-        transform_vector(&point,&point,g_linked_effect_records+vars->unk_284*128);
+        transform_vector(&point,&point,g_linked_effect_records+vars->home_cuboid*128);
         if (moby_l01_turn_toward_target(moby,&point)&0x80) moby_set_state(moby,3,-1);
         break;
     case 6:
         point.q=0;point.v.z=0.5f;
         matrix_mul_vec3(&point,&point,moby->rot_rows);
-        moby_transform_joint_to_world(vars->unk_338,2,&delta);
+        moby_transform_joint_to_world(vars->gun,2,&delta);
         qcopy(moby->position,&delta);
         moby->position[2]-=0.75f;
         FastVecSub(moby->position,moby->position,&point);
         ApproachValue(&moby->rot[1],1.5707964f,0.10471977f);
-        ApproachValue(&vars->unk_33C,10.0f,0.06666667f);
+        ApproachValue(&vars->speed,10.0f,0.06666667f);
         laser_bot_trace_beam(moby);
         gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         break;
@@ -164,9 +164,9 @@ void laser_bot_update_us2(Moby *moby) {
         if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(moby,5,-1);
         break;
     case 5:
-        vars->unk_29C=FastAddRotations(vars->unk_29C,0.10471977f);
+        vars->wobble_phase=FastAddRotations(vars->wobble_phase,0.10471977f);
         angle=fast_arc_tan(g_hero.motion.pos[0]-moby->position[0],g_hero.motion.pos[1]-moby->position[1]);
-        moby_step_at_own_position_factor(moby,FastAddRotations(angle,FastSin(vars->unk_29C)*0.087266475f));
+        moby_step_at_own_position_factor(moby,FastAddRotations(angle,FastSin(vars->wobble_phase)*0.087266475f));
         laser_bot_trace_beam(moby);
         if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(moby,4,-1);
@@ -182,9 +182,9 @@ void laser_bot_update_us2(Moby *moby) {
             moby_set_flag_bit(moby,0);
             moby_set_state(moby,2,0);
             moby->flags=(moby->flags&0xFFBE)|0x1000;
-            moby->collision=*(s32 *)((u8 *)moby->pclass + 0x10);
+            moby->collision=moby->pclass->collision;
             coll_sweep_from_object(moby,moby->position,0x10001,0.5f,2.0f,1.0f,0,1,0);
-            { u8 *transform=g_linked_effect_records+vars->unk_284*128;
+            { u8 *transform=g_linked_effect_records+vars->home_cuboid*128;
             moby_fuse_linked_objects(moby,transform+0x30,transform+0x70,0,0); }
             moby->unk_7F=0;
         }

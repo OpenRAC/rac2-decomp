@@ -25,7 +25,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
     char *collision;
     impact.flags = 0x810000;
     impact.source = moby;
-    if (shot_pvars->unk_24)
+    if (shot_pvars->is_large)
         impact.damage = g_hit_damage_b;
     else
         impact.damage = g_hit_damage_a;

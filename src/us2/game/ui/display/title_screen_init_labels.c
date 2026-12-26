@@ -1,29 +1,30 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
+/* func_PAL_0033C448, the PAL copy of func_0033A520: the same C, where the
+ * fields at 0x1F8-0x204 move to 0x208-0x214 and func_003369A8 becomes
+ * func_PAL_00338688. */
 typedef struct { float x, y, width, height; } TitlePosition;
 extern void icon_init(void *, void *, void *);
+extern void widget_set_scale(void *, float, float, float, float);
 extern int *widget_get_colors(void *);
 extern void label_init_us2(void *, void *, void *);
 extern int *ui_use_cell(int, int);
 extern void *pool_alloc_cell(void *);
-extern void widget_set_scale(void *, float, float, float, float);
-extern float g_hud_scale __attribute__((sda));
 extern char g_circle_menu_icon_data[];
-
-/* func_US2_0033B568, the USA v2.00 copy of func_0033A520: the same C, with the object's
- * fields 0x10 further on. */
-void circle_menu_init_us2(UiCircleMenu *obj, UiPool *arg)
+extern float g_hud_scale __attribute__((sda));
+/* Sets up the title screen's icon sprite and its label text, placing the icon at a screen position scaled by the HUD scale. */
+void circle_menu_init_us2(UiCircleMenu *screen, UiPool *owner)
 {
-    float v;
-    TitlePosition *p;
-    char *text;
+    float value;
+    TitlePosition *anchor;
+    char *icon_data;
 
-    obj->count = 0;
-    obj->pool = arg;
-    if (arg != 0) {
-        int *alloc = ui_use_cell(16, pool_alloc_cell(arg));
-        obj->position = alloc;
+    screen->count = 0;
+    screen->pool = owner;
+    if (owner != 0) {
+        int *alloc = ui_use_cell(16, pool_alloc_cell(owner));
+        screen->position = alloc;
         alloc[1] = 0;
         alloc[2] = 0;
         alloc[3] = 0;
@@ -32,21 +33,21 @@ void circle_menu_init_us2(UiCircleMenu *obj, UiPool *arg)
     do {
         float position;
         int y;
-        p = (TitlePosition *)obj->position;
-        p->x = 70.0f;
+        anchor = (TitlePosition *)screen->position;
+        anchor->x = 70.0f;
         position = 300.0f;
         y = (int)(g_hud_scale * position + 0.5f);
-        v = y;
+        value = y;
     } while (0);
-    text = g_circle_menu_icon_data;
-    p = (TitlePosition *)obj->position;
-    p->y = v;
-    icon_init(&obj->icon, text, obj->pool);
-    widget_set_scale(&obj->icon, 24.0f, 24.0f, 0.0f, 0.0f);
-    *(int *)widget_get_colors(&obj->icon) = 0x60F0F0B0;
-    v = 65.0f;
-    obj->radius = v;
-    label_init_us2(&obj->label, text, obj->pool);
-    *(int *)widget_get_colors(&obj->label) = 0x80F0F0F0;
-    widget_set_scale(&obj->label, 0.7f, 0.7f, 0.0f, 0.0f);
+    icon_data = g_circle_menu_icon_data;
+    anchor = (TitlePosition *)screen->position;
+    anchor->y = value;
+    icon_init(&screen->icon, icon_data, screen->pool);
+    widget_set_scale(&screen->icon, 24.0f, 24.0f, 0.0f, 0.0f);
+    *(int *)widget_get_colors(&screen->icon) = 0x60F0F0B0;
+    value = 65.0f;
+    screen->radius = value;
+    label_init_us2(&screen->label, icon_data, screen->pool);
+    *(int *)widget_get_colors(&screen->label) = 0x80F0F0F0;
+    widget_set_scale(&screen->label, 0.7f, 0.7f, 0.0f, 0.0f);
 }

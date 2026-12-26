@@ -24,7 +24,7 @@ void joba_enemy_update_orbit(u8 *moby_arg) {
         vars->speed = speed;
         if (speed > limit) vars->speed = limit;
         else if (speed < -limit) vars->speed = -limit;
-        vars->unk_250 = FastAddRotations(vars->unk_250, vars->speed);
+        vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 2:
         speed = vars->speed + g_joba_orbit_accel * 0.000004848137447610265f;
@@ -32,28 +32,28 @@ void joba_enemy_update_orbit(u8 *moby_arg) {
         vars->speed = speed;
         if (speed > limit) vars->speed = limit;
         else if (speed < -limit) vars->speed = -limit;
-        vars->unk_250 = FastAddRotations(vars->unk_250, vars->speed);
+        vars->orbit_angle = FastAddRotations(vars->orbit_angle, vars->speed);
         break;
     case 0: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: break;
     }
     if (moby->state == 5 || moby->state == 9) return;
     if ((s32)moby->parent) {
-        trig = FastCos(vars->unk_250);
+        trig = FastCos(vars->orbit_angle);
         moby->position[0] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[0];
-        trig = FastSin(vars->unk_250);
+        trig = FastSin(vars->orbit_angle);
         moby->position[1] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[1];
     }
     if (moby->behavior == 2) {
         moby->position[2] = g_orbit_enemy_start_z;
         moby->rot[1] = -1.5707964897155762f;
         *(s32 *)moby->rot = 0;
-        moby->rot[2] = vars->unk_250;
+        moby->rot[2] = vars->orbit_angle;
         euler_rotation_basis(moby->rot_rows, moby->rot);
     } else if (moby->behavior == 1) {
         moby->position[2] = g_orbit_enemy_alt_z;
         moby->rot[1] = 1.5707964897155762f;
         *(s32 *)moby->rot = 0;
-        moby->rot[2] = FastAddRotations(3.1415927410125732f, vars->unk_250);
+        moby->rot[2] = FastAddRotations(3.1415927410125732f, vars->orbit_angle);
         euler_rotation_basis(moby->rot_rows, moby->rot);
     }
 }

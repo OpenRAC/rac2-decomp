@@ -33,19 +33,19 @@ void UpdateImpactProjectile(Moby *object)
     float direction[4];
     ImpactProjectileVars *state = object->pvars;
     float size;
-    if (++state->unk_24 > 240) {
-        coll_sweep_from_object(0.6f, state->unk_14, 0.0f, object, object->position, 0x10001, 0, 1, 0);
+    if (++state->frames > 240) {
+        coll_sweep_from_object(0.6f, state->damage, 0.0f, object, object->position, 0x10001, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
     case 0:
         FastVecAdd(position, object->position, state);
-        make_hit_descriptor(collision, object, 1, state, state->unk_14);
-        *(unsigned short *)(collision + 26) = (u16)object->oclass;
+        make_hit_descriptor(collision, object, 1, state, state->damage);
+        *(unsigned short *)(collision + 0x1A) = (u16)object->oclass;
         if ((CollLine(object->position, position, 0, object, collision) ||
              coll_test_point(object->position, 0, object, 0.3f)) &&
-             (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != state->unk_10)) {
-            coll_sweep_from_object(0.6f, state->unk_14, 0.0f, object, object->position, 0x10001, 0, 1, 0);
+             (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != state->owner)) {
+            coll_sweep_from_object(0.6f, state->damage, 0.0f, object, object->position, 0x10001, 0, 1, 0);
             moby_set_state(object, 1, -1);
             return;
         }

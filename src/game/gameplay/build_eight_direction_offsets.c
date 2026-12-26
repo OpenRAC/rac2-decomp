@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 
 /* Own unit: -G8 for the small-data scale factors, -fno-sched-spec for the loop. */
@@ -17,7 +18,7 @@ extern void vec_scale_to_length(void *, void *, float);
    moved to the object's position (+0x10) and offset by D_001B27B0. The axis
    rows are written through `table` before the loop and the entries through
    `out` inside it; the two pointers must stay separate. */
-void BuildEightDirectionOffsets(char *object)
+void BuildEightDirectionOffsets(Moby *object)
 {
     char vectors[4][16] __attribute__((aligned(16)));
     char temp[16] __attribute__((aligned(16)));
@@ -27,15 +28,15 @@ void BuildEightDirectionOffsets(char *object)
     char *pos;
     int i;
 
-    qcopy(vectors[0], object + 0xC0);
-    qcopy(vectors[3], object + 0xD0);
+    qcopy(vectors[0], object->rot_rows);
+    qcopy(vectors[3], object->rot_rows[1]);
     FastVecScale(vectors[1], vectors[0], -1.0f);
     FastVecScale(vectors[2], vectors[3], -1.0f);
     qcopy(table + 0x40, vectors[0]);
     qcopy(table + 0x50, vectors[1]);
     qcopy(table + 0x60, vectors[2]);
     qcopy(table + 0x70, vectors[3]);
-    pos = object + 0x10;
+    pos = object->position;
     out = table;
     for (i = 0; i < 8; i++) {
         if (i < 4)

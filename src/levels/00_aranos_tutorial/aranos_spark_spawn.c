@@ -270,7 +270,7 @@ void projectile_falling_update(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
+    part_steer_effect_direction(ctx->effect, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
@@ -290,14 +290,14 @@ void projectile_falling_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->target_pitch < 0.0f) {
             char *effect;
             Vec4 *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            ctx->unk_14 = 1;
+            ctx->fade_frames = 1;
             vec_clear_128(ctx);
-            ctx->unk_08 = -0.025000002f;
+            ctx->target_pitch = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
@@ -325,34 +325,33 @@ void projectile_falling_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer_18 > 0x121)
-                    goto finish;
-                reread = &g_collision_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &reread->point);
-                reflect_vector(&frame.velocity, ctx, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 <= 0x121) {
+                    reread = &g_collision_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                        obj->command = 1;
+                        qcopy(obj->position, &reread->point);
+                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    obj->command = 1;
+                    qcopy(obj->position, &collision->point);
+                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer_18)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
-        table_clear_entry_flag(ctx->unk_1C);
+    if (obj->command) {
+        table_clear_entry_flag(ctx->effect);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -390,46 +389,45 @@ void projectile_bouncing_update(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    (ctx->unk_14)++;
+    (ctx->fade_frames)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer_18 >= 0x122)
-                goto finish;
-            reread = &g_collision_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
-                goto finish;
-            obj->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0x122) {
+                reread = &g_collision_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                    obj->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, ctx, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_collision_result;
-            if (collision->count <= 0)
-                goto finish;
-            obj->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, ctx, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                obj->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&ctx->timer_18)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-finish:
-    if (obj->unk_BC) {
-        table_clear_entry_flag(ctx->unk_1C);
-        if (ctx->unk_14 < 20)
+    if (obj->command) {
+        table_clear_entry_flag(ctx->effect);
+        if (ctx->fade_frames < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
@@ -480,24 +478,24 @@ void path_walker_update(Moby *self)
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (d->unk_258==1 && fast_dec_word_timer((char *)d+0x2A4) && d->unk_2AC) {
-            if (d->unk_294==-1) {
+        if (d->sees_target==1 && fast_dec_word_timer(&d->timer_2A4) && d->can_attack) {
+            if (d->launch_path==-1) {
                 moby_set_state(self,6,2);
                 self->position[2]=d->unk_28C;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,4,2);
-        } else if (d->unk_276) {
+        } else if (d->was_hit) {
             moby_set_state(self,3,1);
-            d->unk_276=0;
-            if (d->unk_270<300) d->unk_270=math_random_int_range(480,600);
+            d->was_hit=0;
+            if (d->call_delay<300) d->call_delay=math_random_int_range(480,600);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 1:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if ((d->unk_258==1 || d->unk_25C==1) && d->unk_2AC) {
-            if (d->unk_294!=-1) moby_set_state(self,4,2);
+        if ((d->sees_target==1 || d->sees_target_2==1) && d->can_attack) {
+            if (d->launch_path!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
                 self->position[2]=d->unk_28C;
@@ -509,10 +507,10 @@ void path_walker_update(Moby *self)
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (d->unk_258!=1 && d->unk_25C!=1 && self->state!=4) {
+        if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended(self,0,0,20);
-            d->unk_270=math_random_int_range(580,600);
+            d->call_delay=math_random_int_range(580,600);
         }
         break;
     case 3:
@@ -531,13 +529,13 @@ void path_walker_update(Moby *self)
             return;
         }
         if (flags&2) {
-            if (d->unk_258==1 || d->unk_25C==1) {
+            if (d->sees_target==1 || d->sees_target_2==1) {
                 moby_set_state(self,5,2);
                 if (self->next_seq) anim_start_blended(self,0,0,5);
-                if (d->unk_294!=-1) moby_set_state(self,4,2);
+                if (d->launch_path!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                d->unk_270=math_random_int_range(580,600);
+                d->call_delay=math_random_int_range(580,600);
             }
         }
         break;
@@ -555,18 +553,18 @@ void path_walker_update(Moby *self)
         }
         break;
     case 4:
-        path=g_launch_path_table[d->unk_294];
-        if (d->unk_298>=*(int *)(path + 0)) {
-            d->unk_294=-1;
+        path=g_launch_path_table[d->launch_path];
+        if (d->path_point>=*(int *)(path + 0)) {
+            d->launch_path=-1;
             d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+d->unk_298*16);
+            qcopy(target,path+0x10+d->path_point*16);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,d->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (d->unk_298)++;
-            if (d->unk_298>=*(int *)(path + 0)-6 && d->move.speed>=0.10000001f)
+            if (vec_distance_xy(self->position,target)<0.5f) (d->path_point)++;
+            if (d->path_point>=*(int *)(path + 0)-6 && d->move.speed>=0.10000001f)
                 d->move.speed-=0.0022222223f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
@@ -577,9 +575,9 @@ void path_walker_update(Moby *self)
         break;
     case 5:
         savedHeight=self->position[2];
-        moby_turn_toward_target_and_step(self,d->aim.position,d->unk_290);
+        moby_turn_toward_target_and_step(self,d->aim.position,d->turn_speed);
         self->position[2]=savedHeight;
-        if (vec_distance_xy(self->position,(char *)d->aim.moby+0x10)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 6:
@@ -591,9 +589,9 @@ void path_walker_update(Moby *self)
     case 8:
         height=1.75f;
         self->anim_speed=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,d->unk_2B0,1,1.0f,0,1,0);
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,d->hit_damage,1,1.0f,0,1,0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self->position,(char *)d->aim.moby+0x10)>1.3f && (float)self->state_time>120.0f) {
+        if (vec_distance_xy(self->position,d->aim.moby->position)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
             self->anim_speed=1.0f;
@@ -677,10 +675,10 @@ void random_turner_update(Moby *obj) {
     float limit;
     ctx = obj->pvars;
     if (obj->state == 0) {
-        ctx->unk_08 = math_random_signed_float_range(5.0f, 15.0f);
+        ctx->turn_limit = math_random_signed_float_range(5.0f, 15.0f);
         obj->state = 1;
         ctx->timer = math_random_int_range(0x3C, 0x78);
-        limit = ctx->unk_08 * 0.017453294f;
+        limit = ctx->turn_limit * 0.017453294f;
         if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
@@ -688,13 +686,13 @@ void random_turner_update(Moby *obj) {
         }
     }
     if (obj->state != 1) return;
-    limit = ctx->unk_08 * 0.017453294f;
+    limit = ctx->turn_limit * 0.017453294f;
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0008726647356525064f, 0.0008726647356525064f, 0.004363324f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
         obj->state = 0;
-    } else if (obj->rot[0] == ctx->unk_08 * 0.017453294f) {
+    } else if (obj->rot[0] == ctx->turn_limit * 0.017453294f) {
         obj->state = 0;
     }
 }

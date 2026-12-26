@@ -77,9 +77,9 @@ extern void func_002A0F48(void *);
 /* Turns a moby into another class: copies the new class settings (animation, size, collision) from the class tables. */
 void moby_change_class_from_tables(Moby *moby, int class_id)
 {
-    unsigned char *type_data;
-    unsigned char *type_data2;
-    unsigned char *type_data3;
+    MobyClass *type_data;
+    MobyClass *type_data2;
+    MobyClass *type_data3;
     int extra_value;
 
     moby->oclass = (short)class_id;
@@ -87,18 +87,18 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
     moby->pclass = g_class_info_table[moby->class_slot];
     update_moby_animation_state(moby);
     type_data = (unsigned char *)moby->pclass;
-    moby->lod_dist = type_data[0xE];
-    moby->scale = *(float *)(type_data + 0x24);
-    moby->collision = *(int *)(type_data + 0x10);
+    moby->lod_dist = (type_data->lod_dist);
+    moby->scale = type_data->scale;
+    moby->collision = type_data->collision;
     moby->bounds_frame = 0xFF;
     if (type_data) {
-        extra_value = *(int *)(type_data + 0x40);
+        extra_value = type_data->glow_color;
         if (extra_value) {
             moby->flags |= 0x10;
-            moby->glow_color = *(int *)(type_data + 0x40);
+            moby->glow_color = type_data->glow_color;
         }
         type_data2 = (unsigned char *)moby->pclass;
-        if (type_data2[0xF]) {
+        if ((type_data2->has_shadow)) {
             moby->shadow_range = 0x18;
             moby->flags |= 0x400;
             *(int *)&moby->height_min = 0;
@@ -106,7 +106,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->shadow_light = 0;
         }
         type_data3 = (unsigned char *volatile)moby->pclass;
-        if (type_data3[6]) {
+        if ((type_data3->metal_part_count)) {
             moby->metal_dist = 0x18;
         }
     }
@@ -167,13 +167,13 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
         effect->position[2] = effect->position[2] + 2.0f;
         effect->position[2] = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
         owner_ref = effect->parent;
-        owner_ref->collision = *(int *)((int)owner_ref->pclass + 0x10);
+        owner_ref->collision = owner_ref->pclass->collision;
         zero_addr = (int)(char *)effect + 0xF0;
         qzero_nc((void *)zero_addr);
         euler_rotation_basis((void *)((int)(char *)effect + 0xC0), (void *)((int)(char *)effect + 0xF0));
         {
             YeedilParticleEmitterVars *vars = effect->pvars;
-            vars->unk_04 = param1;
+            vars->burst_delay = param1;
             vars->unk_08 = param2;
         }
     }

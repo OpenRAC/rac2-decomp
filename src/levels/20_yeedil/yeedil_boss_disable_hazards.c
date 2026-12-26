@@ -29,17 +29,12 @@ void yeedil_boss_disable_hazards(void) {
     for (;;) {
         u16 id = *(u16 *)(base + 0xAA);
 
-        if ((u16)(id - 0x1233 /* moby classes 4659, 4660 */) < 2) {
-            goto store;
+        if ((u16)(id - 0x1233 /* moby classes 4659, 4660 */) >= 2 && (s16)id != 0x1231) {
+            if ((s16)id != 0x1232 /* moby class 4658 */) {
+                bound = g_moby_l20_list_end;
+                goto next;
+            }
         }
-        if ((s16)id == 0x1231 /* moby class 4657 */) {
-            goto store;
-        }
-        if ((s16)id != 0x1232 /* moby class 4658 */) {
-            bound = g_moby_l20_list_end;
-            goto next;
-        }
-    store:
         base[0x31] = 0;
         *(u16 *)(base + 0x34) |= 1;
         bound = D_L20_001B2FA0_abs;

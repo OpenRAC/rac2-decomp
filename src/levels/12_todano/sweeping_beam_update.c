@@ -124,7 +124,7 @@ Destroy:
                 obj->position[2] += i * 3.0f;
                 func_002A0F48(obj);
                 {
-                    float radius = *(float *)((u8 *)obj->pclass + 0x3C);
+                    float radius = obj->pclass->bsphere[3];
 
                     obj->bsphere[3] = radius + radius;
                 }
@@ -200,12 +200,12 @@ Destroy:
         }
     }
     {
-        u8 *query = &g_hero.motion;
+        HeroMotion *query = &g_hero.motion;
         float height, t;
         float *pos;
 
         if (IsPointInCuboid(query, state->index)) {
-            t = *(float *)(query + 8);
+            t = query->pos[2];
             if (state->start[2] + 4.0f <= t)
                 height = state->heights[2];
             else if (state->start[2] + 1.0f <= t)
@@ -232,15 +232,15 @@ Destroy:
             } else if (delta[1] < height) {
                 beam_restore_child_collision(self);
             }
-        } else if (IsPointInCuboid(query + 0x60, state->index)) {
-            t = *(float *)(query + 0x68);
+        } else if (IsPointInCuboid(query->body_center, state->index)) {
+            t = query->body_center[2];
             if (state->start[2] + 4.0f <= t)
                 height = state->heights[2];
             else if (state->start[2] + 1.0f <= t)
                 height = state->heights[1];
             else
                 height = state->heights[0];
-            FastVecSub(delta, ((char *)&g_hero + 0x80) + 0x60, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, g_hero.motion.body_center, g_path_waypoint_table[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (delta[1] < height) {
                 beam_restore_child_collision(self);

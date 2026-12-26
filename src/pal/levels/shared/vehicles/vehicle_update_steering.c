@@ -55,7 +55,7 @@ void vehicle_update_steering_pal(SteeringObject *object,VehicleHandleVars *state
     Hero *hero;
     if (object->mode==8) {
         limit=g_vehicle_steer_limit_c;
-        if (state->unk_50==0) bias=-2.0f;
+        if (state->boost_frames==0) bias=-2.0f;
     }
     target_x=(g_pad_state.analog[2]-g_pad_state.analog[5]+g_pad_state.analog[4])*input_scale;
     target_y=(g_pad_state.analog[3]-g_pad_state.analog[6]+g_pad_state.analog[7]+bias)*input_scale;
@@ -72,50 +72,50 @@ void vehicle_update_steering_pal(SteeringObject *object,VehicleHandleVars *state
         limit=g_vehicle_steer_limit_b;
     }
     mode=object->mode;
-    if (mode==7 || mode<6) goto update_pitch;
-    if (g_vehicle_steering_flag) {
-        if (mode!=8) {
-            math_spring_float_to_goal((float *)&state->unk_60,(float *)&state->unk_44,target_y,
-                          g_vehicle_steer_limit_low*1.44f,g_vehicle_steer_limit_high*1.44f,limit*1.2f);
-            if (g_vehicle_active_flag)
-                state->unk_10[1]=fast_subtract_rotations(state->unk_10[1],(state->unk_60*0.0003490659f)*g_vehicle_steer_divisor_y);
-            bound=g_vehicle_bank_limit_a;
+    if (mode != 7 && mode >= 6) {
+        if (g_vehicle_steering_flag) {
+            if (mode!=8) {
+                math_spring_float_to_goal((float *)&state->lean_y,(float *)&state->lean_y_speed,target_y,
+                              g_vehicle_steer_limit_low*1.44f,g_vehicle_steer_limit_high*1.44f,limit*1.2f);
+                if (g_vehicle_active_flag)
+                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*0.0003490659f)*g_vehicle_steer_divisor_y);
+                bound=g_vehicle_bank_limit_a;
+            } else {
+                math_spring_float_to_goal((float *)&state->lean_y,(float *)&state->lean_y_speed,target_y,
+                              g_vehicle_steer_limit2_low*1.44f,g_vehicle_steer_limit2_high*1.44f,limit*1.2f);
+                if (g_vehicle_active_flag)
+                    state->turn_speed[1]=fast_subtract_rotations(state->turn_speed[1],(state->lean_y*0.0003490659f)*g_vehicle_steer_rotation_scale_y);
+                bound=g_vehicle_bank_limit_b;
+            }
+            bound*=0.01745329424738884f;
+            if (state->turn_speed[1]>bound) state->turn_speed[1]=bound;
+            else if (state->turn_speed[1]<-bound) state->turn_speed[1]=-bound;
         } else {
-            math_spring_float_to_goal((float *)&state->unk_60,(float *)&state->unk_44,target_y,
-                          g_vehicle_steer_limit2_low*1.44f,g_vehicle_steer_limit2_high*1.44f,limit*1.2f);
-            if (g_vehicle_active_flag)
-                state->unk_10[1]=fast_subtract_rotations(state->unk_10[1],(state->unk_60*0.0003490659f)*g_vehicle_steer_rotation_scale_y);
-            bound=g_vehicle_bank_limit_b;
-        }
-        bound*=0.01745329424738884f;
-        if (state->unk_10[1]>bound) state->unk_10[1]=bound;
-        else if (state->unk_10[1]<-bound) state->unk_10[1]=-bound;
-    } else {
-        hero=&g_hero;
-        magnitude=math_fabs(hero->stick_y);
-        if (magnitude<math_fabs(state->unk_60))
-            ApproachValue((float *)&state->unk_60,-hero->stick_y,g_vehicle_bank_approach_rate*1.44f);
-        else state->unk_60=-hero->stick_y;
-        step=(state->unk_60*0.01745329424738884f)*g_vehicle_turn_step_scale;
-        if (math_fabs(state->unk_60)>0.2f) {
-            value=fast_subtract_rotations(step,state->unk_10[1]);
-            bound=g_vehicle_bank_limit_degrees*0.0003490659f;
-            if (value>bound) value=bound;
-            else if (value<-bound) value=-bound;
-            ApproachValue((float *)&state->unk_44,value,
-                         g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*6.981318e-06f));
-            state->unk_10[1]=FastAddRotations(state->unk_10[1],state->unk_44);
-        } else {
-            math_approach_with_velocity((float *)&state->unk_10[1],0.0f,(float *)&state->unk_44,
-                          0.015840001f,0.43200004f,0.01745329424738884f,0);
+            hero=&g_hero;
+            magnitude=math_fabs(hero->stick_y);
+            if (magnitude<math_fabs(state->lean_y))
+                ApproachValue((float *)&state->lean_y,-hero->stick_y,g_vehicle_bank_approach_rate*1.44f);
+            else state->lean_y=-hero->stick_y;
+            step=(state->lean_y*0.01745329424738884f)*g_vehicle_turn_step_scale;
+            if (math_fabs(state->lean_y)>0.2f) {
+                value=fast_subtract_rotations(step,state->turn_speed[1]);
+                bound=g_vehicle_bank_limit_degrees*0.0003490659f;
+                if (value>bound) value=bound;
+                else if (value<-bound) value=-bound;
+                ApproachValue((float *)&state->lean_y_speed,value,
+                             g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*6.981318e-06f));
+                state->turn_speed[1]=FastAddRotations(state->turn_speed[1],state->lean_y_speed);
+            } else {
+                math_approach_with_velocity((float *)&state->turn_speed[1],0.0f,(float *)&state->lean_y_speed,
+                              0.015840001f,0.43200004f,0.01745329424738884f,0);
+            }
         }
     }
-update_pitch:
-    math_spring_float_to_goal((float *)&state->unk_5C,(float *)((char *)state+0x48),target_x,
+    math_spring_float_to_goal((float *)&state->lean_x,(float *)(state->lean_velocity),target_x,
                   g_vehicle_steer_gain_low*1.44f,g_vehicle_steer_gain_high*1.44f,gain*1.2f);
     if (g_vehicle_active_flag)
-        math_approach_with_velocity((float *)state->unk_10,state->unk_5C*g_vehicle_steer_target_scale,
-                      (float *)((char *)state+0x40),g_vehicle_approach_target*1.44f,g_vehicle_approach_accel*1.44f,g_vehicle_approach_decel*1.2f,0);
+        math_approach_with_velocity((float *)state->turn_speed,state->lean_x*g_vehicle_steer_target_scale,
+                      (float *)(&state->approach_velocity),g_vehicle_approach_target*1.44f,g_vehicle_approach_accel*1.44f,g_vehicle_approach_decel*1.2f,0);
     if (g_vehicle_active_flag)
-        state->unk_10[2]=fast_subtract_rotations(state->unk_10[2],(state->unk_5C*0.0003490659f)*g_vehicle_steer_divisor_x);
+        state->turn_speed[2]=fast_subtract_rotations(state->turn_speed[2],(state->lean_x*0.0003490659f)*g_vehicle_steer_divisor_x);
 }

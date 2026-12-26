@@ -106,7 +106,7 @@ void UpdateSmolgPathLift(Moby *moby)
         vars->sound = -1;
         if (g_hero.groundMoby == moby && g_hero.groundedFrames) {
             if (vars->needsTrigger && !flag_is_third_pending_set(moby))
-                goto finish;
+                break;
             TryClaimNotice(8, 0x279A, 1);
             if (g_pad_held_flags[0] & 0x10) {
                 if (!vars->atLast) {
@@ -141,7 +141,7 @@ void UpdateSmolgPathLift(Moby *moby)
         if (flag_set_first_pending(moby))
             hero_start_target_state(&moby->position, 0, moby->rotation.f[2]);
         if (hero_get_target_state_kind() == 1)
-            goto finish;
+            break;
         moby_set_state(moby, 1, -1);
         break;
 
@@ -150,7 +150,7 @@ void UpdateSmolgPathLift(Moby *moby)
         if (flag_set_first_pending(moby))
             hero_start_target_state(&moby->position, 0, moby->rotation.f[2]);
         if (hero_get_target_state_kind() == 1)
-            goto finish;
+            break;
         moby_set_state(moby, 3, -1);
         break;
 
@@ -271,7 +271,6 @@ void UpdateSmolgPathLift(Moby *moby)
         break;
     }
 
-finish:
     if (!hero_is_on_moby(moby) && vars->hasRecord) {
         cam_end_override(vars->record);
         vars->hasRecord = 0;

@@ -56,13 +56,13 @@ void sceMpegReset(void *mpeg) {
 /* Clears one field in each of the six picture buffers of the video decoder. */
 int mpeg_clear_buffer_flags(sceMpeg *mpeg) {
     MpegDecoder *decoder = mpeg->sys;
-    char *buffer;
-    buffer = decoder->ref_images[0]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = decoder->ref_images[4]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = decoder->ref_images[8]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = decoder->ref_images[1]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = decoder->ref_images[5]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = decoder->ref_images[9]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    MpegRefImage *buffer;
+    buffer = decoder->ref_images[0]; if (buffer != 0) buffer->status = 0;
+    buffer = decoder->ref_images[4]; if (buffer != 0) buffer->status = 0;
+    buffer = decoder->ref_images[8]; if (buffer != 0) buffer->status = 0;
+    buffer = decoder->ref_images[1]; if (buffer != 0) buffer->status = 0;
+    buffer = decoder->ref_images[5]; if (buffer != 0) buffer->status = 0;
+    buffer = decoder->ref_images[9]; if (buffer != 0) buffer->status = 0;
     return 1;
 }
 

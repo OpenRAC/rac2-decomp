@@ -237,7 +237,7 @@ health_done:
         quad.q=0; quad.f[0]=0.00161f; quad.f[1]=0.29459f; quad.f[2]=1.57105f;
         qcopy((VecQuad *)g_hero.motion.rot,&quad); qcopy((VecQuad *)g_hero.motion.pos,(char *)start_marker+0x10);
         g_hero.vehicle_hud_time=vars->f324;
-        FastVecSub(&quad,(char *)moby+0x10,(char *)(VecQuad *)((char *)&g_hero + 0x90)+0x20);
+        FastVecSub(&quad,(char *)moby+0x10,g_hero.motion.gravity_point);
         g_planet_radius=FastVecLength(&quad);
         moby->f34|=0x100;
         random_delay=math_random_int_below(30);
@@ -314,7 +314,7 @@ health_done:
         } else if(g_space_ship_timer<30) {
             g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);
-            g_hero.unk_187C=0; hero_l22_set_move_state(HERO_STATE_IDLE,1);
+            g_hero.giant_clank_high_jump=0; hero_l22_set_move_state(HERO_STATE_IDLE,1);
         }
     } else if(g_hero.vehicle_hud_time<=0 && moby->f95!=1) {
         vars->f350=0; vars->f3E4=vars->f3E8=0.0f;

@@ -222,7 +222,7 @@ int ship_page_leave(void)
 {
     char *p = F7cb419c1_D_001F2840;
 
-    *(int *)(p + 460) = F7cb419c1_FUN_002DE618(*(int *)(p + 460));
+    *(int *)(p + 0x1CC) = F7cb419c1_FUN_002DE618(*(int *)(p + 0x1CC));
     return 0;
 }
 

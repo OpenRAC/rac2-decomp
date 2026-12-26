@@ -53,7 +53,7 @@ void floor_l20_switch_update_pal(Moby *object)
         distance = vec_distance_xy(g_hero.position, point);
         state->activated = 0;
         if (g_hero.owner == object && g_hero.active &&
-            distance < object->scale * 0.5f / *(float *)(((u8 *)object->pclass) + 0x24)) {
+            distance < object->scale * 0.5f / object->pclass->scale) {
             int missing = -1;
             int enabled;
             int *entry;

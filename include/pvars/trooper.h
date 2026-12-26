@@ -72,7 +72,7 @@ typedef struct TrooperVars {
     /* 0x2D8 */ s32 area; /* the one of the two that counts now */
     /* 0x2DC */ s32 path; /* that it follows now */
     /* 0x2E0 */ s16 alert_timer; /* frames until it forgets the hero */
-    /* 0x2E2 */ s16 unk_2E2;
+    /* 0x2E2 */ s16 attack_delay;
     /* 0x2E4 */ s16 shot_timer;
     /* 0x2E6 */ s16 rest_timer; /* frames until it may shoot from afar again */
     /* 0x2E8 */ s16 look_timer;
@@ -100,7 +100,7 @@ typedef struct TrooperVars {
     /* 0x31F */ u8 starts_unseen; /* it is not drawn until it wakes */
     /* 0x320 */ JointTurn arm_turns[2];
     /* 0x420 */ s32 squad; /* 0: none */
-    /* 0x424 */ s32 unk_424;
+    /* 0x424 */ s32 squad_id;
     /* 0x428 */ s32 ride_state; /* 0: it does not ride, 2: it stands on the thing */
     /* 0x42C */ s32 min_squad; /* it stays hidden until so many of its squad are awake */
     /* 0x430 */ JointTurn torso_joint; /* a joint of the torso (assumed) */

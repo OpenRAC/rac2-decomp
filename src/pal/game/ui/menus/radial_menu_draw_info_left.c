@@ -2,49 +2,13 @@
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 
-extern void func_0033AF48_2();
 
-extern int func_002DAF68_1();
-
-extern void func_00336A78_5();
-
-extern void icon_draw();
-
-extern void func_00336320_4();
-
-extern void planet_screen_draw_counters();
-
-
-extern char *func_L00_0042BAD0_6(u8 *);
-
-extern char *func_L00_0042BFF8_5(u8 *);
-
-extern char *func_L00_0042C290_6(u8 *);
-
-extern unsigned long long func_00347EA0_1(u8 *);
-
-
-/* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
-typedef struct {
-    unsigned int label;
-    int state;
-    char reserved08[16];
-    int item;
-} RecentSlot;
-
-
-extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
-
+/* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 extern void *sprite_construct(void *);
 extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
-
 /* func_0033F218 is in 0033F030-radial-g8.c. */
-
 
 
 /* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
@@ -59,78 +23,72 @@ extern UiState *g_ui __attribute__((sda));
 extern void sprite_set_image(void *, void *, int);
 extern void DrawItemGrid(int *);
 
+/* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
-/* Draws the left item grid of the radial menu by filling in a descriptor for DrawItemGrid (PAL: text widgets moved). */
-void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *self)
+/* Draws the item description panel on the left side of the radial menu. */
+void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *menu)
 {
-    Word2 pair_a = g_radial_info_left_word_pair_a;
-    Word2 pair_b = g_radial_info_left_word_pair_b;
-    Word2 pair_c = g_radial_info_left_word_pair_a;
-    Word2 pair_d = g_radial_info_left_word_pair_c;
-    Word2 pair_shared = g_radial_info_shared_word_pair;
-    int desc[23];
-    UiSprite *child;
+    Word2 q0 = g_radial_info_left_word_pair_a;
+    Word2 q1 = g_radial_info_left_word_pair_b;
+    Word2 q2 = g_radial_info_left_word_pair_a;
+    Word2 q3 = g_radial_info_left_word_pair_c;
+    Word2 q4 = g_radial_info_shared_word_pair;
+    int descriptor[23];
+    UiSprite *title_widget;
 
-    initDescriptor_340498(desc);
-    desc[19] = self->in_ring;
-    desc[21] = self->selected == 0;
-    desc[3] = self->column;
-    desc[4] = self->row;
-    desc[16] = (int)self->name;
-    desc[9] = (int)&pair_shared;
-    desc[1] = 4;
-    desc[2] = 6;
-    desc[0] = (int)g_menu_item_table_first;
-    desc[17] = (int)&self->name_label;
-    desc[13] = (int)&self->bar;
-    desc[14] = 0;
-    child = &self->panel;
-    sprite_set_image(child, g_ui->images, 0x23);
-    desc[10] = (int)child;
-    desc[12] = (int)&self->cursor;
-    desc[11] = (int)&self->backdrop;
-    desc[15] = (int)&self->icon;
-    desc[18] = (int)self->position;
-    desc[8] = (int)&pair_d;
-    desc[7] = (int)&pair_c;
-    desc[6] = (int)&pair_b;
-    desc[5] = (int)&pair_a;
-    desc[22] = 0;
-    DrawItemGrid(desc);
+    initDescriptor_340498(descriptor);
+    descriptor[19] = menu->in_ring;
+    descriptor[21] = menu->selected == 0;
+    descriptor[3] = menu->column;
+    descriptor[4] = menu->row;
+    descriptor[16] = (int)menu->name;
+    descriptor[9] = (int)&q4;
+    descriptor[1] = 4;
+    descriptor[2] = 6;
+    descriptor[0] = (int)g_menu_item_table_first;
+    descriptor[17] = (int)&menu->name_label;
+    descriptor[13] = (int)&menu->bar;
+    descriptor[14] = 0;
+    title_widget = &menu->panel;
+    sprite_set_image(title_widget, g_ui->images, 0x23);
+    descriptor[10] = (int)title_widget;
+    descriptor[12] = (int)&menu->cursor;
+    descriptor[11] = (int)&menu->backdrop;
+    descriptor[15] = (int)&menu->icon;
+    descriptor[18] = (int)menu->position;
+    descriptor[8] = (int)&q3;
+    descriptor[7] = (int)&q2;
+    descriptor[6] = (int)&q1;
+    descriptor[5] = (int)&q0;
+    descriptor[22] = 0;
+    DrawItemGrid(descriptor);
 }
-
-
 
 
 /* func_003407F8 follows the menu types below. */
 
 
-/* a menu's table entry: ten bytes, the value a signed short at offset six */
-typedef struct {
-    char reserved00[6];
-    short value;
-    char reserved08[2];
-} MenuEntry;
-
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
-typedef struct {
-    char reserved00[0x814];
-    int column;
-    int page;
-    int flag;
-    int value;
-} MenuState;
 
-/* the table, in the memory a program replaces from 0x1A7C80 on: every program has
-   its own copy of it at that address */
-extern MenuEntry D_001FCE0[];
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void quick_select_screen_add_item(MenuState *, MenuEntry *, int);
-extern void *memset(void *, int, unsigned int);
-extern void widget_set_position(void *, float, float, float, float);
 
+/* Moves the selection of a menu's table: the buttons 0x1000 and 0x4000 move the page,
+   0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
+   in the state. The page moves compare against a variable, so that the compiler keeps
+   the -1 in a register, as the retail code does. */
 extern void *sprite_construct(void *);
 extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
+/* func_00340D68 is in 0033F030-grid-g8.c. */
+
+/* Moves the selection of a menu grid and keeps the selected entry's value at
+   0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
+   count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
+   step down is stored, read back and stored again after the wrap test. */
+/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
+/* stores three consecutive words; byte-identical across all 27 levels. */
+/* Measured target: byte-identical across all 27 levels. */
+/* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
+
+

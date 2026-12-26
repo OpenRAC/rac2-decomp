@@ -308,7 +308,7 @@ int UpdatePlaybackScene_us2(void)
                                     if(color<0) color=0;
                                     p->glow_color=color | (color<<8) | (color<<16);
                                     if(scene->frame>420-offset) {
-                                        object->unk_BC=(int)((scene->frame-(420.0f-offset))*1.2f);
+                                        object->command=(int)((scene->frame-(420.0f-offset))*1.2f);
                                         object->uid=0;
                                         gfx_register_world_draw_callback(part_draw_glow_quads,object);
                                     }

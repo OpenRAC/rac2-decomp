@@ -2,7 +2,7 @@
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 
-/* func_US2_0033FF68, the USA v2.00 copy of func_0033F0A0: the same C, where swap locals *a *f. */
+/* func_PAL_00341090, the PAL copy of func_0033F0A0: the same C, where swap locals *a *f. */
 
 
 
@@ -27,13 +27,13 @@ char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
 {
     char *cursor;
     int i;
-    UiLabel *cell_5;
-    UiLabel *cell_1;
-    UiLabel *cell_2;
-    UiLabel *cell_3;
-    UiLabel *cell_4;
-    UiLabel *cell_6;
-    UiIcon *cell_0;
+    UiLabel *text_e;
+    UiLabel *text_a;
+    UiLabel *text_b;
+    UiLabel *text_c;
+    UiLabel *text_d;
+    UiLabel *text_f;
+    UiIcon *icon;
     sprite_construct(&object->back);
     sprite_construct(&object->inner);
     sprite_construct(&object->backdrop);
@@ -50,21 +50,21 @@ char *quick_select_screen_construct_us2(UiQuickSelectScreen *object)
     sprite_construct(&object->ring_cursor);
     cursor = object->ring_icons;
     i = 7;
-    cell_5 = &object->first_arrow;
-    cell_0 = &object->icon;
-    cell_1 = &object->title;
-    cell_6 = &object->second_arrow;
-    cell_2 = &object->name_label;
-    cell_3 = &object->left_hint;
-    cell_4 = &object->right_hint;
+    text_e = &object->first_arrow;
+    icon = &object->icon;
+    text_a = &object->title;
+    text_f = &object->second_arrow;
+    text_b = &object->name_label;
+    text_c = &object->left_hint;
+    text_d = &object->right_hint;
     for (; i != -1; i--, cursor += 0x3C) icon_construct(cursor);
-    icon_construct(cell_0);
-    label_construct(cell_1);
-    label_construct(cell_2);
-    label_construct(cell_3);
-    label_construct(cell_4);
-    label_construct(cell_5);
-    label_construct(cell_6);
+    icon_construct(icon);
+    label_construct(text_a);
+    label_construct(text_b);
+    label_construct(text_c);
+    label_construct(text_d);
+    label_construct(text_e);
+    label_construct(text_f);
     return object;
 }
 

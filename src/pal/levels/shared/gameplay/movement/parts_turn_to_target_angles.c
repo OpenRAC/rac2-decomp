@@ -16,8 +16,8 @@ void parts_turn_to_target_angles_pal(Moby *moby)
 {
     ReturningWaypointMoverVars *vars = moby->pvars;
 
-    math_update_wrapped_angle_offset(moby, (f32 *)((char *)vars + 0x74), (f32 *)((char *)vars + 0x70), g_part_pitch_speed,
+    math_update_wrapped_angle_offset(moby, (f32 *)(&vars->roll_phase), (f32 *)(&vars->pitch_phase), g_part_pitch_speed,
                 g_part_pitch_limit * 0.0003490659f, -1.0f);
-    moby_scale_owner_words_by_angles(moby, (f32 *)((char *)vars + 0x78), (f32 *)((char *)vars + 0x7C), g_part_yaw_speed,
+    moby_scale_owner_words_by_angles(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
                 g_part_yaw_limit_min * 0.0003490659f, g_part_yaw_limit_max * 0.0003490659f);
 }

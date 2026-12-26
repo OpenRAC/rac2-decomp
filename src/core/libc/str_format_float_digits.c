@@ -152,11 +152,10 @@ round:
     } else {
         length = length - 1;
     }
-    if (strip_zeros == 0)
-        goto skip;
-    while (length != 0 && digits[length] == '0') length--;
-    if (digits[length] == '.') length--;
-skip:
+    if (strip_zeros != 0) {
+        while (length != 0 && digits[length] == '0') length--;
+        if (digits[length] == '.') length--;
+    }
     if (format != 'f') {
         digits[++length] = format;
         if (exponent >= 0) {

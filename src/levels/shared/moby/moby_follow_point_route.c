@@ -44,7 +44,7 @@ void moby_follow_point_route(Moby *actor)
         if (state_get_stored_pointer_value() == 0)
             return;
         moby_init_effect_from_table(actor);
-        if (state->unk_1B4 != 0)
+        if (state->is_active != 0)
             level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_l05_flag = 0;
         return;
@@ -55,21 +55,21 @@ void moby_follow_point_route(Moby *actor)
     path = g_gate_l05_path_table[g_gate_l05_path_index];
     one = 1;
     follower_set_state(actor, 11);
-    if (state->unk_1B8 == 0) {
-        state->unk_1B8 = one;
-        state->unk_1BC = one;
+    if (state->has_arrived == 0) {
+        state->has_arrived = one;
+        state->route_point = one;
         qcopy(actor->position, path + 0x10);
-        state->unk_1BC = 2;
+        state->route_point = 2;
         follower_set_push_vector(actor, path + 0x20);
         FastVecSub(movement + 0x90, movement + 0x60, actor->position);
         vec_scale_to_length(movement + 0x90, movement + 0x90, 1.0f);
         *(int *)(movement + 0x130) = 2000000;
     } else if (follower_has_reached_target(actor) != 0) {
-        int next = state->unk_1BC;
+        int next = state->route_point;
         if (next >= *(int *)path)
             g_route_l05_flag = one;
         else {
-            state->unk_1BC = next + 1;
+            state->route_point = next + 1;
             follower_set_push_vector(actor, path + (next * 16 + 16));
             *(int *)(movement + 0x130) = 2000000;
         }
@@ -80,10 +80,10 @@ void moby_follow_point_route(Moby *actor)
     }
     mode = *(int *)(movement + 0x110);
     if (mode == 1) {
-        if (state->unk_1B0 != -1) {
+        if (state->target_index != -1) {
             u8 *other;
             ((Movement *)movement)->mode = mode;
-            other = (u8 *)g_feltzin_target_mobys + (state->unk_1B0 << 8);
+            other = (u8 *)g_feltzin_target_mobys + (state->target_index << 8);
             *(u8 **)(movement + 0x120) = other;
             if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;

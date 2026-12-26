@@ -157,7 +157,7 @@ char *chained_segment_spawn(Moby *moby)
     float dir_tag;
     float seg_length;
 
-    if (vars->unk_04 > 0.0f) {
+    if (vars->segment_length > 0.0f) {
         segment = CreateMoby(0xFE2 /* moby class 4066 */);
         if (segment != 0) {
             segment->in_view = 1;
@@ -167,11 +167,11 @@ char *chained_segment_spawn(Moby *moby)
             segment_vars = segment->pvars;
             segment->scale = moby->scale;
             segment->light = moby->light;
-            *(char **)&segment_vars->unk_10 = moby;
-            segment_vars->unk_00 = vars->unk_00;
+            *(char **)&segment_vars->sound = moby;
+            segment_vars->linked_moby = vars->linked_moby;
             seg_length = vars->seg_length;
             segment_vars->seg_length = seg_length;
-            segment_vars->unk_04 = vars->unk_04 - seg_length;
+            segment_vars->segment_length = vars->segment_length - seg_length;
             angle = FastAddRotations(moby->rot[2], 3.1415927f);
             segment_vars->angle = angle;
             qcopy(segment->rot, moby->rot);
@@ -185,9 +185,9 @@ char *chained_segment_spawn(Moby *moby)
                 segment_vars->dir_tag = -0.0001f;
             else if (dir_tag == -1.0f)
                 segment_vars->dir_tag = 0.0001f;
-            moby_transform_joint_to_world((char *)segment_vars->unk_10, 0, segment->position);
+            moby_transform_joint_to_world((char *)segment_vars->sound, 0, segment->position);
             func_002A0F48(segment);
-            if (segment_vars->unk_04 > 0.0f)
+            if (segment_vars->segment_length > 0.0f)
                 chained_segment_spawn(segment);
         }
     }
@@ -280,14 +280,14 @@ void path_l06_compute_segment_lengths(char *path) {
 }
 
 /* Works out how much room there is above the object and returns a size class (0, 1 or 2). */
-int actor_classify_headroom(char *moby, Moby4070Vars *vars)
+int actor_classify_headroom(Moby *moby, Moby4070Vars *vars)
 {
-    float height = coll_get_ground_height_under_object(moby + 0x10);
+    float height = coll_get_ground_height_under_object(moby->position);
     float gap;
 
     vars->height = height;
-    gap = *(float *)(vars->unk_11C) - height;
-    vars->unk_128 = height + gap * 0.5f;
+    gap = *(float *)(vars->ceiling) - height;
+    vars->hover_z = height + gap * 0.5f;
     if (gap < 0.41f) {
         return 2;
     }
@@ -300,7 +300,7 @@ int actor_classify_headroom(char *moby, Moby4070Vars *vars)
 /* Starts the animation and state that match the object's size class. */
 void actor_start_size_anim(Moby *moby)
 {
-    switch (moby->unk_BC) {
+    switch (moby->command) {
     case 0:
         if (moby->next_seq != 0) {
             anim_start_blended((char *)moby, 0, 0, 0xA);
@@ -356,11 +356,11 @@ search:
         CollLine(moby->position, probe_point, 0x24, moby, 0) == 0 &&
         coll_test_point(probe_point, 0x24, moby, 1.5f) == 0)
         return;
-    step_size = math_fabs(vars->unk_130);
+    step_size = math_fabs(vars->turn_step);
     heading = moby->rot[2];
     swept_angle = 0.0f;
     do {
-        heading = FastAddRotations(heading, vars->unk_130);
+        heading = FastAddRotations(heading, vars->turn_step);
         probe_point[0] = FastCos(heading) * 5.2f;
         probe_point[1] = FastSin(heading) * 5.2f;
         probe_point[2] = 0.0f;
@@ -375,8 +375,8 @@ search:
         goto found;
     } while (swept_angle < 6.283186f);
 fallback:
-    vars->target_heading = fast_arc_tan(vars->unk_0E0[0] - moby->position[0],
-                                         vars->unk_0E0[1] - moby->position[1]);
+    vars->target_heading = fast_arc_tan(vars->goal[0] - moby->position[0],
+                                         vars->goal[1] - moby->position[1]);
 }
 
 /* Eases the object's height toward the stored target height using the vertical velocity, adding
@@ -385,15 +385,15 @@ fallback:
 void actor_apply_fall_move(Moby *moby, Moby4070Vars *vars, float accel, float decel, float max_speed)
 {
     char position[16];
-    char *vars_copy = vars;
+    Moby4070Vars *vars_copy = vars;
 
-    if (*(float *)(vars->unk_11C) - 0.3f < moby->position[2]) {
-        vars->unk_0C0[2] -= 0.163333335f;
+    if (*(float *)(vars->ceiling) - 0.3f < moby->position[2]) {
+        vars->drift[2] -= 0.163333335f;
     }
     qcopy(position, moby->position);
-    math_step_value_toward_target(position + 8, vars_copy + 0xC8, *(float *)(vars_copy + 0x128), accel, decel, max_speed);
-    if (math_blend_scaled_count(moby, vars_copy + 0xC0, 0x400, 0x10, 1.0f, 0.0f) != 0) {
-        FastVecScale(vars_copy + 0xC0, vars_copy + 0xC0, 0.5f);
+    math_step_value_toward_target(position + 8, &vars_copy->drift[2], vars_copy->hover_z, accel, decel, max_speed);
+    if (math_blend_scaled_count(moby, vars_copy->drift, 0x400, 0x10, 1.0f, 0.0f) != 0) {
+        FastVecScale(vars_copy->drift, vars_copy->drift, 0.5f);
     }
 }
 
@@ -403,7 +403,7 @@ void actor_apply_fall_move(Moby *moby, Moby4070Vars *vars, float accel, float de
 int actor_adjust_speed_facing(Moby *moby, Moby4070Vars *vars, float target_heading, float speed_up_angle, float accel, float slow_down_angle, float decel,
                       float max_speed, float min_speed)
 {
-    float speed = vec_length_xy(vars->unk_0C0);
+    float speed = vec_length_xy(vars->drift);
     float heading_error = FastDiffRots(moby->rot[2], target_heading);
     int speeding_up = 0;
 
@@ -418,8 +418,8 @@ int actor_adjust_speed_facing(Moby *moby, Moby4070Vars *vars, float target_headi
     } else if (speed < min_speed) {
         speed = min_speed;
     }
-    vars->unk_0C0[0] = FastCos(moby->rot[2]) * speed;
-    vars->unk_0C0[1] = FastSin(moby->rot[2]) * speed;
+    vars->drift[0] = FastCos(moby->rot[2]) * speed;
+    vars->drift[1] = FastSin(moby->rot[2]) * speed;
     return speeding_up;
 }
 
@@ -541,7 +541,7 @@ void fragment_burst_update(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (vars->unk_00 == 0) {
+            if (vars->has_burst == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }
@@ -644,7 +644,7 @@ void particle_l06_emitter_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->alpha = 0x80;
-        vars->unk_00 = math_random_int_range(40, 250);
+        vars->burst_delay = math_random_int_range(40, 250);
         moby->state = 2;
         vars->voice_index = -1;
         break;
@@ -652,8 +652,8 @@ void particle_l06_emitter_update(Moby *moby)
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing(moby);
         }
-        if (fast_dec_word_timer(&vars->unk_04)) {
-            vars->unk_00 = math_random_int_range(200, 250);
+        if (fast_dec_word_timer(&vars->spark_delay)) {
+            vars->burst_delay = math_random_int_range(200, 250);
             if (vars->voice_index != -1) {
                 VoicePoolRow *sound = VOICE_ROW(vars->voice_index);
                 if ((char *)sound->voice.moby == moby && sound->voice.state) {
@@ -666,9 +666,9 @@ void particle_l06_emitter_update(Moby *moby)
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
+        if (fast_dec_word_timer(vars) && moby->command == 0) {
             VoicePoolRow *sound;
-            vars->unk_04 = math_random_int_range(200, 250);
+            vars->spark_delay = math_random_int_range(200, 250);
             sound = VOICE_ROW(vars->voice_index);
             if ((char *)sound->voice.moby != moby || !sound->voice.state) {
                 vars->voice_index = func_003A0948(0, 4, moby);
@@ -706,7 +706,7 @@ void linked_trigger_update(Moby *moby)
         if (first_state != 2) {
             break;
         }
-        second_index = vars->unk_08;
+        second_index = vars->second_index;
         second_moby = (char *)(moby_table + (second_index << 8));
         if (second_moby == 0) {
             break;
@@ -717,7 +717,7 @@ void linked_trigger_update(Moby *moby)
         if (*(unsigned char *)(second_moby + 0x20) == 0xFD) {
             break;
         }
-        cam_lock_entry(vars->unk_00);
+        cam_lock_entry(vars->camera);
         moby->state = first_state;
         break;
     }

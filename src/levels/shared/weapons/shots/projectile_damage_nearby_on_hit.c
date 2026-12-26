@@ -38,10 +38,10 @@ void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, 
     unsigned int *p;
 
     s.flags = 0x810000;
-    s.damage = vars->unk_18;
+    s.damage = vars->damage;
     s.has_push = 1;
     *(unsigned int *)&s.source = (unsigned int)moby;
-    *(VecQuad *)s.push.f = *(VecQuad *)vars->unk_00;
+    *(VecQuad *)s.push.f = *(VecQuad *)vars->velocity;
     vec_scale_to_length(&s, &s, 1.0f);
     s.push.f[3] = HIT_PUSH_MARK;
     s.kind = 3;

@@ -131,7 +131,7 @@ void nanotech_ball_update_pal(Moby *moby) {
         moby->state = 1;
         moby->flags |= 0x41;
         moby->collision = 0;
-        moby->unk_BC = 0;
+        moby->command = 0;
         c = moby->parent;
         qcopy_nc((Vec *)moby->position, (Vec *)c->position);
         qcopy_nc((Vec *)moby->rot, (Vec *)c->rot);
@@ -218,9 +218,9 @@ void nanotech_ball_update_pal(Moby *moby) {
                 ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending++;
                 if (g_cheat_flags[2] != 0) g_hero.invulnerable_frames = 0x1f4;
                 data->h54 = ((s32)(g_nanotech_timer_init) * 5 + 2) / 6;
-                FastVecScale(&v30, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_offset);
+                FastVecScale(&v30, g_hero.gravity_dir, -g_nanotech_hero_offset);
                 FastVecAdd(&v30, g_hero.motion.pos, &v30);
-                FastVecScale(&v0, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_push);
+                FastVecScale(&v0, g_hero.gravity_dir, -g_nanotech_hero_push);
                 FastVecSub(&v20, &v30, (Vec *)moby->position);
                 gravity_offset_position((Vec *)moby->position, &v20, &v20, 0.5f);
                 FastVecCross(&v40, &v20, &v0);

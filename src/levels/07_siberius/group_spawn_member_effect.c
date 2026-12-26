@@ -27,5 +27,5 @@ void group_spawn_member_effect(Moby *moby)
         return;
     moby_transform_joint_to_world(moby, 0, launch_pos);
     PlayMobySound(5, 0, (char *)moby);
-    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[pvars->unk_174].f38 + 0.5f);
+    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[pvars->mount_index].f38 + 0.5f);
 }

@@ -37,8 +37,8 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     base->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
     base->moby = base->own_moby;
-    level_release_slot_list((SmallSlotReset128Owner *)((char *)(u8 *)base + 0x18E0));
-    level_release_slot_list((SmallSlotReset128Owner *)((char *)(u8 *)base + 0x1A30));
+    level_release_slot_list((SmallSlotReset128Owner *)(&base->trail));
+    level_release_slot_list((SmallSlotReset128Owner *)(&base->wrench_trail));
     base->moby->ray_collision = -1;
     if (mode != 4 || base->vehicle_mode != 4) hero_set_objects_flag_bit();
     hero_clear_tracked_slots();

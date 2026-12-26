@@ -19,14 +19,13 @@ static __inline__ int projectile_standard_weapon(void) {
     WeaponRecord *entry = (WeaponRecord *)&g_weapon_l00_table[game[0x11]].is_weapon;
     int result;
     if (!entry->active) goto no;
-    if (entry->kind == 2) goto yes;
-    if (entry->kind != 1) goto no;
-yes:
+    if (entry->kind != 2) {
+        if (entry->kind != 1) goto no;
+    }
     result = 1;
-    goto done;
+    return result;
 no:
     result = 0;
-done:
     return result;
 }
 /* Returns 1 when the weapon record of item 0x11 is active and of kind 3 (probably its upgraded
@@ -41,7 +40,8 @@ static __inline__ int projectile_upgraded_weapon(void) {
 /* Creates a projectile and retires the oldest live entries when the shared list is full. */
 char *decoy_create_projectile(char *position, char *direction) {
     Moby *actor = CreateMoby(MOBY_CLASS_DECOY);
-    char *state, *hero;
+    char *state;
+    Moby *hero;
     Moby *oldest;
     int i, count, age, oldestAge;
     if (actor) {
@@ -53,9 +53,9 @@ char *decoy_create_projectile(char *position, char *direction) {
         qcopy(state + 0x10, direction);
         actor->state = 0;
         hero = g_hero.moby;
-        qcopy(actor->rot_rows, hero + 0xC0);
-        qcopy(actor->rot_rows[1], hero + 0xD0);
-        qcopy(actor->rot_rows[2], hero + 0xE0);
+        qcopy(actor->rot_rows, hero->rot_rows);
+        qcopy(actor->rot_rows[1], hero->rot_rows[1]);
+        qcopy(actor->rot_rows[2], hero->rot_rows[2]);
         *(int *)(state + 0x30) = 0;
         *(int *)(state + 0x2C) = 0;
         *(int *)(state + 0x28) = 0;

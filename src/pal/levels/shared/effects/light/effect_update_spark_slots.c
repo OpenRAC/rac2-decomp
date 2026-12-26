@@ -131,7 +131,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --ctx->unk_54;
+            --ctx->delay;
         }
     }
 }

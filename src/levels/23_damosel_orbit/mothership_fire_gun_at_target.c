@@ -65,16 +65,16 @@ void mothership_fire_gun_at_target(Moby *moby) {
         state->timer_598 = g_gun_state_value_b;
     else
         state->timer_598 = g_gun_state_value_a;
-    state->unk_59C = (int)obj;
+    state->held_object = (int)obj;
     state->unk_590 = state->unk_590 - 1;
-    moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, (char *)jointPos);
+    moby_transform_joint_to_world(moby, state->joint_index + 0x1E, (char *)jointPos);
     g_gun_joint_position = *(VecQuad *)jointPos;
-    moby_transform_joint_point(moby, state->unk_594 + 0x1E, (char *)jointMatrix);
+    moby_transform_joint_point(moby, state->joint_index + 0x1E, (char *)jointMatrix);
     FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
     *(VecQuad *)flatPos = *(VecQuad *)jointPos;
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
     p16 = obj + 0x10;
-    FastVecSub((char *)dirVec, (char *)flatPos, state->unk_3E0);
+    FastVecSub((char *)dirVec, (char *)flatPos, state->aim_start);
     FastVecScale((char *)dirVec, (char *)dirVec, 2.2f);
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);

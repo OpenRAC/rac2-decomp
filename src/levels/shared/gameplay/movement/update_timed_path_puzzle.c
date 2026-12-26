@@ -91,7 +91,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         if (!path->f56)
             break;
         if (path->pending != -1) {
-            vars->selected = vars->unk_66;
+            vars->selected = vars->next_index;
             path->pending = -1;
         } else {
             path_puzzle_choose_next_node(moby);
@@ -112,7 +112,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
             }
         }
         if (path->length > path->maximumLength) {
-            path->maximumLength = vars->unk_5E;
+            path->maximumLength = vars->max_length;
             path->timer += g_path_puzzle_limit;
             if (path->timer > g_path_puzzle_timer_max)
                 path->timer = g_path_puzzle_timer_max;
@@ -127,7 +127,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     case 4:
         if (path->f56) {
             if (path->last != path->current) {
-                vars->selected = *(u16 *)&vars->unk_5C;
+                vars->selected = *(u16 *)&vars->goal_index;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
@@ -177,8 +177,8 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         vars->sound = -1;
     }
     path_puzzle_update_glow_color(moby);
-    vars->unk_58 -= g_path_puzzle_drain_rate * 0.016666667f;
-    if (vars->unk_58 < -1.0f)
-        vars->unk_58 += 1.0f;
+    vars->charge -= g_path_puzzle_drain_rate * 0.016666667f;
+    if (vars->charge < -1.0f)
+        vars->charge += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud, moby);
 }

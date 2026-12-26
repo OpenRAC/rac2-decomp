@@ -166,7 +166,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
         w[2] = ((float *)pos)[2];
 
         if (CollLine(w, pos, 0, g_hero.moby, 0)) {
-            projectile->unk_BC = on;
+            projectile->command = on;
             qcopy(projectile->position, g_hero_l00_position);
         }
 

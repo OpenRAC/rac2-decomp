@@ -518,15 +518,14 @@ int part_update_effect_slots(EffectSlots *effects)
         case 11:
             entry = effects->entries[0];
             if ((*(unsigned long long *)(entry + 0x40) & 0xFFFF0000ULL) != 0x99990000ULL)
-                goto call;
+                break;
             id = *(unsigned char *)(entry + 0x40);
             if (id < 0x4D)
-                goto call;
+                break;
             if (id < 0x92)
                 continue;
             break;
         }
-    call:
         hud_add_to_active_total(effects->entries[i], 1);
     }
     return 4;
@@ -652,19 +651,19 @@ int menu_faded_picture_draw(Object *object)
 /* Re-initialises a state block: clears field 68, builds two sub-records from the flag word at field 52 masked with 0x200, substitutes a default record for any that came back zero, then clears field 92, sets fields 84 and 80 to -1 and returns 0. */
 s32 menu_picture_enter (s32 self)
 {
-  *(s32 *) (self + 68) = 0;
-  *(s32 *) (self + 72) = menu_stream_chunk_claim_free (*(s32 *) (self + 52) & 0x200);
-  *(s32 *) (self + 76) = menu_stream_chunk_claim_free (*(s32 *) (self + 52) & 0x200);
-  if ((*(s32 *) (self + 52) & 0x200) == 0)
+  *(s32 *) (self + 0x44) = 0;
+  *(s32 *) (self + 0x48) = menu_stream_chunk_claim_free (*(s32 *) (self + 0x34) & 0x200);
+  *(s32 *) (self + 0x4C) = menu_stream_chunk_claim_free (*(s32 *) (self + 0x34) & 0x200);
+  if ((*(s32 *) (self + 0x34) & 0x200) == 0)
     {
-      if (*(s32 *) (self + 72) == 0)
-        *(s32 *) (self + 72) = menu_stream_chunk_claim_free (1);
-      if (*(s32 *) (self + 76) == 0)
-        *(s32 *) (self + 76) = menu_stream_chunk_claim_free (1);
+      if (*(s32 *) (self + 0x48) == 0)
+        *(s32 *) (self + 0x48) = menu_stream_chunk_claim_free (1);
+      if (*(s32 *) (self + 0x4C) == 0)
+        *(s32 *) (self + 0x4C) = menu_stream_chunk_claim_free (1);
     }
-  *(s32 *) (self + 92) = 0;
-  *(s32 *) (self + 80) = -1;
-  *(s32 *) (self + 84) = -1;
+  *(s32 *) (self + 0x5C) = 0;
+  *(s32 *) (self + 0x50) = -1;
+  *(s32 *) (self + 0x54) = -1;
   return 0;
 }
 
@@ -1090,12 +1089,11 @@ int sketchbook_list_update(char *object)
     int flags;
     {
         int *state = (int *)&g_pad_state;
-        if (!(state[0x1C4 / 4] & 0x900))
-            goto proceed;
-        if (g_menu_list_busy_flag == 0)
-            return 1;
+        if (state[0x1C4 / 4] & 0x900) {
+            if (g_menu_list_busy_flag == 0)
+                return 1;
+        }
     }
-proceed:
     {
         int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];
@@ -1125,12 +1123,11 @@ int epilogue_list_update(char *object)
     int flags;
     {
         int *state = (int *)&g_pad_state;
-        if (!(state[0x1C4 / 4] & 0x900))
-            goto proceed;
-        if (g_menu_list_busy_flag == 0)
-            return 1;
+        if (state[0x1C4 / 4] & 0x900) {
+            if (g_menu_list_busy_flag == 0)
+                return 1;
+        }
     }
-proceed:
     {
         int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];
@@ -1156,15 +1153,15 @@ int menu_side_arrow_draw(char *object)
     float y;
 
     func_0027C540_1(0);
-    if (*(int *)(object + 56) != 0) {
+    if (*(int *)(object + 0x38) != 0) {
         *(TWO *)local = *(TWO *)g_menu_arrow_offset_a;
-        text_draw_small(4, *(int *)(object + 36) / 2 - 8, 0x80FFA888, local, -1);
-        y = (float)(*(int *)(object + 36) * 8);
+        text_draw_small(4, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
+        y = (float)(*(int *)(object + 0x24) * 8);
         DrawRotatedSprite(640.0f, y, 128.0f, 256.0f, 0.0f, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     } else {
         *(TWO *)local = *(TWO *)g_menu_arrow_offset_b;
-        text_draw_small(*(int *)(object + 32) - 24, *(int *)(object + 36) / 2 - 8, 0x80FFA888, local, -1);
-        y = (float)(*(int *)(object + 36) * 8);
+        text_draw_small(*(int *)(object + 0x20) - 24, *(int *)(object + 0x24) / 2 - 8, 0x80FFA888, local, -1);
+        y = (float)(*(int *)(object + 0x24) * 8);
         DrawRotatedSprite(192.0f, y, 128.0f, 256.0f, 3.1415927f, 32, 16, GetFrameTexture(GetIconFrame(0xE99D, 6)));
     }
     func_0027C660_1();

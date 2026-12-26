@@ -71,7 +71,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
         g_museum_charge_state=0;
         g_museum_charge_init_flag=0;
         st->handle=AcquireEntitySlot(obj,0,&unused);
-        st->anim=level_get_slot_body(*(short *)((u8 *)obj + 0xAA),st->handle);
+        st->anim=level_get_slot_body(obj->oclass,st->handle);
         for (i=0;i<4;i++) {
             g_museum_weapon_effect_table[i].values[0]=0; g_museum_weapon_effect_table[i].values[1]=0; g_museum_weapon_effect_table[i].values[2]=0;
             g_museum_weapon_effect_table[i].values[3]=math_random_signed_float_range(0.05f,0.3f);
@@ -95,7 +95,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
     }
     case 1:
         g_museum_weapon_effects.reticle=-1;
-        if (g_hero.lock_target) g_hero.unk_BF8=g_hero.lock_target;
+        if (g_hero.lock_target) g_hero.aim_target=g_hero.lock_target;
         if (!g_museum_charge_init_flag) g_museum_charge_init_flag=1;
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
         enabled=1;
@@ -109,7 +109,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
             }
         } else g_hero.weapon_cooldown=40;
         moby_transform_joint_to_world(obj,0,&origin);
-        if (g_hero.unk_BF8) vec_compute_object_to_target(g_hero.unk_BF8,&origin,&velocity,speed);
+        if (g_hero.aim_target) vec_compute_object_to_target(g_hero.aim_target,&origin,&velocity,speed);
         else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
         if (st->timer==0 && hit && get_ammo(-1)) {
             char *extra;
@@ -155,7 +155,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
             st->charge+=g_museum_charge_rate_up;
             if (st->charge>g_museum_charge_max) {
                 moby_transform_joint_to_world(obj,0,&target);
-                if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,(char *)obj+0xD0,-speed);
+                if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,obj->rot_rows[1],-speed);
                 else vec_scale_to_length(&velocity,g_hero.facing,speed);
                 count=coll_process_hit(&target,0,obj,0,1.0f);
                 for(i=0;i<count;i++) {
@@ -194,7 +194,7 @@ void UpdateMuseumChargedWeapon(Moby *obj) {
             if (st->charge<=g_museum_charge_target) { st->charge=g_museum_charge_target; g_museum_charge_state=0; }
             break;
         }
-        if (*(unsigned char *)((u8 *)obj + 0x31)) gfx_queue_draw_callback(plasma_coil_draw_beams,obj);
+        if (obj->in_view) gfx_queue_draw_callback(plasma_coil_draw_beams,obj);
         st->angle=fast_subtract_rotations(st->angle,st->charge*0.3141593f);
         st->sine=FastSin(st->angle*0.5f);
         st->cosine=FastCos(st->angle*0.5f);

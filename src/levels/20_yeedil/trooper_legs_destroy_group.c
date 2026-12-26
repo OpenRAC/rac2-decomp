@@ -25,13 +25,13 @@ void trooper_legs_destroy_group(s32 group) {
     Moby *member;
 
     if (group_byte == 0xFF) {
-        goto end;
+        return;
     }
     if (g_group_count < group) {
-        goto end;
+        return;
     }
     if (id_list == 0) {
-        goto end;
+        return;
     }
     for (;;) {
         member = g_group_l20_member_table + ((*(u16 *)id_list & 0x7FFF) << 8);
@@ -50,12 +50,7 @@ void trooper_legs_destroy_group(s32 group) {
             }
         }
         id_list += 2;
-        if ((group & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count < group) {
-            goto end;
-        }
+        if ((group & 0xFF) == 0xFF || g_group_count < group) goto end;
         if (id_list == 0) {
             return;
         }

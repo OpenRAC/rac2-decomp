@@ -92,7 +92,7 @@ void spider_bot_update_us2(Moby *spider_bot)
     switch ((unsigned char)(char)spider_bot->state) {
     case 0: {
         spider_bot->state = 1;
-        *(int *)&vars->unk_18 = 0;
+        *(int *)&vars->step_length = 0;
         spider_bot->scale = 0.00025f;
         g_hud_timer_a = 1800;
         spider_bot->collision = 0;
@@ -233,14 +233,14 @@ void spider_bot_update_us2(Moby *spider_bot)
                 ref_US2_L00_003DEAF8_00();
                 vars->spider_bot_state = 0;
             } else vars->spider_bot_state = g_thrown_object_timer_init;
-            *(int *)&vars->unk_24 = 0;
+            *(int *)&vars->body_radius = 0;
         }
         break;
     }
     case 6: {
         DamageNearbyMobys(spider_bot);
-        vars->unk_24 += g_thrown_object_speed * (1.0f / 60.0f);
-        if (fast_dec_word_timer(&vars->spider_bot_state) && !vars->unk_28) spider_bot->state = 8;
+        vars->body_radius += g_thrown_object_speed * (1.0f / 60.0f);
+        if (fast_dec_word_timer(&vars->spider_bot_state) && !vars->is_silent) spider_bot->state = 8;
         break;
     }
     case 7: {

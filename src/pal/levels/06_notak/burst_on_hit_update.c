@@ -115,7 +115,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->alpha = 0x80;
-        vars->unk_00 = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
+        vars->burst_delay = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
         moby->state = 2;
         vars->voice_index = -1;
         break;
@@ -123,8 +123,8 @@ void particle_l06_emitter_update_pal(Moby *moby)
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing_pal(moby);
         }
-        if (fast_dec_word_timer(&vars->unk_04)) {
-            vars->unk_00 = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+        if (fast_dec_word_timer(&vars->spark_delay)) {
+            vars->burst_delay = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             if (vars->voice_index != -1) {
                 VoicePoolRow *snd = VOICE_ROW(vars->voice_index);
                 if ((char *)snd->voice.moby == moby && snd->voice.state) {
@@ -137,9 +137,9 @@ void particle_l06_emitter_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
+        if (fast_dec_word_timer(vars) && moby->command == 0) {
             VoicePoolRow *snd;
-            vars->unk_04 = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+            vars->spark_delay = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             snd = VOICE_ROW(vars->voice_index);
             if ((char *)snd->voice.moby != moby || !snd->voice.state) {
                 vars->voice_index = func_003A0948(0, 4, moby);

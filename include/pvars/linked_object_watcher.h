@@ -8,8 +8,10 @@
  * Its update: linked_object_watcher_update.
  */
 typedef struct LinkedObjectWatcherVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4C];
+    /* 0x00 */ s32 needed_count;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ s32 ids[8];
+    /* 0x30 */ s32 classes[8];
 } LinkedObjectWatcherVars;
 
 typedef char LinkedObjectWatcherVarsSizeCheck[(sizeof(LinkedObjectWatcherVars) == 0x50) ? 1 : -1];

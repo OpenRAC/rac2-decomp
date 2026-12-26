@@ -56,9 +56,9 @@ static inline void InitQuadD2618(EmitterGlowQuad *q, int texture)
 }
 
 /* One axis of the object's rotation. */
-static inline float RotationAxisD2618(char *object, int axis)
+static inline float RotationAxisD2618(Moby *object, int axis)
 {
-    return ((float *)(object + 0xF0))[axis];
+    return ((float *)(object->rot))[axis];
 }
 
 /* One axis of the object's position, which follows four words after the object's start. */
@@ -68,17 +68,17 @@ static inline float PositionAxisD2618(char *object, int axis)
 }
 
 /* Turns rotation to face the camera from the object's position. */
-static inline void FaceCameraD2618(float *rotation, char *object)
+static inline void FaceCameraD2618(float *rotation, Moby *object)
 {
     float x, y;
-    x = g_camera_l05_state.pos[0] - *(float *)(object + 0x10);
+    x = g_camera_l05_state.pos[0] - object->position[0];
     y = g_camera_l05_state.pos[1] - PositionAxisD2618(object, 1);
     rotation[0] = RotationAxisD2618(object, 0);
     rotation[1] = RotationAxisD2618(object, 1);
     rotation[2] = RotationAxisD2618(object, 2);
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(x, y);
-    x = vec_distance_xy(object + 0x10, g_camera_l05_state.pos);
+    x = vec_distance_xy(object->position, g_camera_l05_state.pos);
     rotation[1] = -fast_arc_tan(x, g_camera_l05_state.pos[2] - PositionAxisD2618(object, 2));
 }
 

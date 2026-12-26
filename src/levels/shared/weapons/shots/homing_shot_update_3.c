@@ -211,16 +211,16 @@ void homing_l00_shot_update_3(Moby *object)
                 if ((void *)g_collision_result.moby != 0) {
                     if ((void *)g_collision_result.moby != g_hero.moby &&
                         (void *)g_collision_result.moby != state->owner) {
-                        object->unk_BC = 2;
+                        object->command = 2;
                         qcopy(object->position, g_collision_result.point.f);
                         hit_object = object;
                     }
                 } else if (g_collision_result.surface > 0) {
-                    object->unk_BC = 1;
+                    object->command = 1;
                     qcopy(object->position, g_collision_result.point.f);
                 }
             }
-            if (object->unk_BC != 0) {
+            if (object->command != 0) {
                 {
                     int sound_index = state->sound;
                     if (sound_index != -1) {

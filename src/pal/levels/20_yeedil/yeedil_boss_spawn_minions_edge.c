@@ -32,7 +32,7 @@ void yeedil_boss_spawn_minions_edge_pal(Moby *object)
     int sides;
     int first, next;
 
-    if (state->unk_182C <= 0 && g_yeedil_no_minions_flag == 0)
+    if (state->stage <= 0 && g_yeedil_no_minions_flag == 0)
         return;
     if (object->behavior == 5)
         return;
@@ -46,9 +46,9 @@ void yeedil_boss_spawn_minions_edge_pal(Moby *object)
     attempts = 0;
     spawned = 0;
     state->timer_1848 = FloatToInt((float)(int)(interval * 50.0f)) + 1000;
-    if (state->unk_182C == 2)
+    if (state->stage == 2)
         requested = 6;
-    polygon = g_path_point_tables[state->unk_234];
+    polygon = g_path_point_tables[state->area_path];
     for (; attempts < 30 && spawned < requested; ++attempts) {
         float height = 1.0f;
         float blend;

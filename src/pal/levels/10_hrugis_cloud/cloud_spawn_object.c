@@ -60,11 +60,11 @@ Moby *cloud_spawn_object_pal(int arg)
             }
         }
         if (actor->oclass == 0x1315)
-            actor->scale = *(float *)(((char *)actor->pclass) + 0x24) * 1.5f;
+            actor->scale = actor->pclass->scale * 1.5f;
         else if (actor->oclass == 0x1328)
-            actor->scale = *(float *)(((char *)actor->pclass) + 0x24);
+            actor->scale = actor->pclass->scale;
         else if (actor->oclass == 0x1327)
-            actor->scale = *(float *)(((char *)actor->pclass) + 0x24) * 1.5f;
+            actor->scale = actor->pclass->scale * 1.5f;
         return actor;
     }
     return 0;

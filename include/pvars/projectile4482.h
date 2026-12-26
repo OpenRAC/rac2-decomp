@@ -13,12 +13,12 @@ typedef struct Projectile4482Vars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ f32 unk_1C;
+    /* 0x18 */ s32 frames_left;
+    /* 0x1C */ f32 step;
     /* 0x20 */ struct Moby *target;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x24 */ s32 is_large;
+    /* 0x28 */ s32 spawn_delay;
+    /* 0x2C */ s32 has_trail;
 } Projectile4482Vars;
 
 #endif /* PVARS_PROJECTILE4482_H */

@@ -8,7 +8,7 @@
  * Its update: museum_trigger_update.
  */
 typedef struct MuseumTriggerVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 index;
     /* 0x04 */ u8 pad_04[0xC];
 } MuseumTriggerVars;
 

@@ -24,5 +24,5 @@ void rotation_cycle_apply_wobble_pal(char *moby) {
     Moby *obj = moby;
     RotationCycleVars *vars = obj->pvars;
 
-    math_update_wrapped_angle_offset(obj, &vars->unk_04, vars, g_subobject_spin_param, g_subobject_angle_scale * 0.0003490659f, -1.0f);
+    math_update_wrapped_angle_offset(obj, &vars->angle, vars, g_subobject_spin_param, g_subobject_angle_scale * 0.0003490659f, -1.0f);
 }

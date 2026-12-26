@@ -51,12 +51,12 @@ void part_l20_spawn_spark_burst_pal(float *origin)
         if (effect != 0) {
             effect_data = effect + 32;
             *(unsigned char *)(effect + 3) = 0x44;
-            *(short *)(effect + 10) = 0x4B;
+            *(short *)(effect + 0xA) = 0x4B;
             *(unsigned char *)(effect + 9) = FloatToInt(4.0f) + 0x40;
             *(float *)(effect_data + 0x1C) = IntToFloat(4);
             *(int *)(effect_data + 4) = 3;
             *(unsigned char *)(effect_data + 0xA) = 0x30;
-            *(unsigned char *)(effect_data + 0xB) = *(unsigned char *)(effect + 10);
+            *(unsigned char *)(effect_data + 0xB) = *(unsigned char *)(effect + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

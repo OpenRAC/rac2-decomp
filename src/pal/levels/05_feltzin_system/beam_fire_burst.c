@@ -36,7 +36,7 @@ void beam_fire_burst_pal(Moby *object)
     char *motion = moby_get_motion_data(object);
     int i;
     char *position;
-    if (!motion || !*(char **)(motion + 0x120) || state->unk_268) return;
+    if (!motion || !*(char **)(motion + 0x120) || state->delay) return;
     position = object->position;
     FastVecSub(delta, *(char **)(motion + 0x120) + 0x10, position);
     {
@@ -82,5 +82,5 @@ void beam_fire_burst_pal(Moby *object)
             }
         }
     }
-    state->unk_268 = 3;
+    state->delay = 3;
 }

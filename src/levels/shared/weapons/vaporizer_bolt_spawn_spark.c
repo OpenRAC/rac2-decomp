@@ -36,10 +36,10 @@ extern float g_vaporizer_spark_scale_max __attribute__((sda));
    spin and size. Does nothing if all slots are in use. */
 void vaporizer_bolt_spawn_spark(Moby *object, Vec4 *position) {
     VaporizerBoltVars *state = object->pvars;
-    char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->unk_1A);
+    char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->weapon_slot);
     EffectRecord64 *record;
     int i;
-    base += *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, state->unk_1A) + 4);
+    base += *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, state->weapon_slot) + 4);
     record = (EffectRecord64 *)base;
     for (i = 0; i < 120; i++, record++) {
         if (record->active == 0) {

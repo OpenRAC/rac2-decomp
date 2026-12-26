@@ -56,7 +56,7 @@ void carried_marker_update(Moby *obj) {
                 return;
             }
         }
-        if (FLD((char *)g_hero.ship_moby, s16, 0xAA) == MOBY_CLASS_GLIDER) {
+        if ((g_hero.ship_moby->oclass) == MOBY_CLASS_GLIDER) {
             FLD(g_carried_marker_cam_slot, float, 0) = g_carried_marker_override_x;
             FLD(g_carried_marker_cam_slot, float, 0xC) = -1.0f;
             FLD(g_carried_marker_cam_slot, float, 8) = -1.0f;

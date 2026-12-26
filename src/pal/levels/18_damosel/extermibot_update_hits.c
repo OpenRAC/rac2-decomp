@@ -68,27 +68,27 @@ void extermibot_update_hits_pal(Moby *object)
         extermibot_release_all_group_pieces(object);
     }
     object->hit_slot = MOBY_NO_HIT;
-    if ((void *)state->move.ground_moby != 0 && *(s16 *)(((u8 *)(void *)state->move.ground_moby) + 0xAA) == 0xF59) {
+    if ((void *)state->move.ground_moby != 0 && state->move.ground_moby->oclass == 0xF59) {
         SetDeathBits_pal(object, 0, 3);
         extermibot_destroy_piece_and_parts_pal(object);
     }
     if ((void *)state->target_7C0 != 0) {
-        part_spawn_damage_debris_pal((void *)state->target_7C0, *(u8 **)(((u8 *)(void *)state->target_7C0) + 0x68) + 0x20, &state->info.health);
-        if (!(*(u16 *)(((u8 *)(void *)state->target_7C0) + 0x7C) & 2) && (void *)state->child_7C4 == 0) {
+        part_spawn_damage_debris_pal((void *)state->target_7C0, state->target_7C0->pvars + 0x20, &state->info.health);
+        if (!(state->target_7C0->parts_left & 2) && (void *)state->child_7C4 == 0) {
             Moby *part = CreateMoby(0xF0C);
             state->child_7C4 = part;
             if (part != 0) {
                 part->update_dist = object->update_dist;
-                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x32) = (u16)object->draw_dist;
+                state->child_7C4->draw_dist = (u16)object->draw_dist;
                 *(long *)(((u8 *)(void *)state->child_7C4) + 0x38) = object->light;
                 func_002A0F48((void *)state->child_7C4);
-                *(s32 *)(((u8 *)(void *)state->child_7C4) + 0x98) = 0;
+                state->child_7C4->collision = 0;
                 if ((((u8 *)(void *)state->child_7C4))[0x43] != 0x14)
                     anim_start_blended_pal((void *)state->child_7C4, 0x14, 0, 2);
-                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x34) |= 6;
-                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x34) |= object->flags & MOBY_MIRRORED;
-                *(float *)(((u8 *)(void *)state->child_7C4) + 0x2C) =
-                    *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->unk_7E8;
+                state->child_7C4->flags |= 6;
+                state->child_7C4->flags |= object->flags & MOBY_MIRRORED;
+                state->child_7C4->scale =
+                    *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
             } else {
                 extermibot_destroy_piece_and_parts_pal(object);
             }
@@ -102,8 +102,8 @@ void extermibot_update_hits_pal(Moby *object)
         get_moby_color(object, &b0, &b1, &b2);
         set_moby_color((void *)state->child_7C4, b0, b1, b2);
     }
-    if (state->unk_7F4 != -1) {
-        state->unk_7F6 = 0;
+    if (state->burst_limit != -1) {
+        state->burst_count = 0;
         for (entry = g_condition_target_lists[object->group];
              object->group != MOBY_NO_GROUP && object->group <= g_max_l18_group_index[0] && entry != 0 &&
              ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_condition_target_lists[object->group]);
@@ -112,13 +112,13 @@ void extermibot_update_hits_pal(Moby *object)
             if (entity == 0)
                 break;
             if (extermibot_is_in_attack_state(entity))
-                state->unk_7F6 = state->unk_7F6 + 1;
+                state->burst_count = state->burst_count + 1;
         }
     } else {
-        state->unk_7F6 = (u16)state->unk_7F4;
+        state->burst_count = (u16)state->burst_limit;
     }
     if (object->position[2] < 90.0f ||
-        (state->unk_800 != -1.0f && object->position[2] < state->unk_800))
+        (state->min_height != -1.0f && object->position[2] < state->min_height))
         extermibot_destroy_piece_and_parts_pal(object);
     if (state->info.morph == 2)
         extermibot_destroy_piece_and_parts_pal(object);
@@ -126,25 +126,25 @@ void extermibot_update_hits_pal(Moby *object)
         if (object->state != 0xD)
             extermibot_destroy_piece_and_parts_pal(object);
     }
-    state->unk_79C =
-        weapon_select_aim_target(object, state->unk_790, 0, 0, state->range, 0.0f);
+    state->patrol_kind =
+        weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
     if (object->state < 4) {
         if (object->state != 3)
             return;
-        if (object->unk_BC == 0)
+        if (object->command == 0)
             return;
     }
-    if (state->unk_7E8 < 1.5f) {
-        state->unk_7E8 = state->unk_7E8 + 0.01f;
-        object->scale = object->pclass->scale * state->unk_7E8;
+    if (state->barrel_scale < 1.5f) {
+        state->barrel_scale = state->barrel_scale + 0.01f;
+        object->scale = object->pclass->scale * state->barrel_scale;
         if ((void *)state->target_7C0 != 0)
-            *(float *)(((u8 *)(void *)state->target_7C0) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->target_7C0) + 0x24) + 0x24) * state->unk_7E8;
+            state->target_7C0->scale =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->target_7C0) + 0x24) + 0x24) * state->barrel_scale;
         if ((void *)state->child_7C4 != 0)
-            *(float *)(((u8 *)(void *)state->child_7C4) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->unk_7E8;
+            state->child_7C4->scale =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
         if ((void *)state->child_7C8 != 0)
-            *(float *)(((u8 *)(void *)state->child_7C8) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C8) + 0x24) + 0x24) * state->unk_7E8;
+            state->child_7C8->scale =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C8) + 0x24) + 0x24) * state->barrel_scale;
     }
 }

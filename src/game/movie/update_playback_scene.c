@@ -304,7 +304,7 @@ int UpdatePlaybackScene(void)
                                     if(color<0) color=0;
                                     cast_moby->glow_color=color | (color<<8) | (color<<16);
                                     if(scene->frame>420-offset) {
-                                        object->unk_BC=(int)((scene->frame-(420.0f-offset))*1.2f);
+                                        object->command=(int)((scene->frame-(420.0f-offset))*1.2f);
                                         object->uid=0;
                                         gfx_register_world_draw_callback(part_draw_glow_quads,object);
                                     }
@@ -449,7 +449,7 @@ int UpdatePlaybackScene(void)
             cam_set_state_rotation(matrix+4);
         }
         if (state->curveIndex>=0) {
-            char *classData;
+            MobyClass *classData;
             PlaybackBones *bones;
             int *table;
             if (state->frame<120) {
@@ -503,9 +503,9 @@ int UpdatePlaybackScene(void)
             FastVecAdd(state->hero->position,state->hero->position,state->object->position);
             func_002A0F48(state->hero);
             classData=state->hero->pclass;
-            bones=(PlaybackBones *)*(char **)((u8 *)classData + 0x48);
+            bones=(PlaybackBones *)classData->seqs[0];
             table=&bones->a1C[bones->n10];
-            func_002A1130(table+bones->n13,bones->a1C[0],g_hero_joint_buffer,*(unsigned char *)((u8 *)classData + 8));
+            func_002A1130(table+bones->n13,bones->a1C[0],g_hero_joint_buffer,classData->joint_count);
             state->hero->cur_frame_data=g_hero_joint_buffer;
             state->hero->next_frame_data=g_hero_joint_buffer;
             if(state->companion) {

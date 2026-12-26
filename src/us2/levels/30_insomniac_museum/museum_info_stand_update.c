@@ -22,7 +22,7 @@ void museum_info_stand_update_us2(Moby *object) {
 
     switch (object->state) {
     case 0:
-        if (state->unk_004 != 0) {
+        if (state->is_open != 0) {
             object->state = 1;
             if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 5);
@@ -39,14 +39,14 @@ void museum_info_stand_update_us2(Moby *object) {
             object->state = 5;
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
-            if (state->unk_00C != -1)
-                cam_reset_entry(state->unk_00C);
+            if (state->camera != -1)
+                cam_reset_entry(state->camera);
         }
         break;
     case 3:
         id = -1;
         if (g_current_map_index != 0x15 && g_current_map_index != 0x1E) {
-            switch (state->unk_008) {
+            switch (state->page) {
             case 0:
                 id = 0x12EE;
                 break;
@@ -61,7 +61,7 @@ void museum_info_stand_update_us2(Moby *object) {
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                char *entry = g_museum_entries + (state->unk_000 << 8);
+                char *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry + 0x10, entry + 0xF0, 0x6F, 1);

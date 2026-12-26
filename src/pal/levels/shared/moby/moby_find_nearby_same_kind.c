@@ -15,14 +15,14 @@ void moby_find_nearby_same_kind_pal(char *arg)
     if ((g_frame_l00_counter[0] & 1) == 0)
         return;
 
-    for (o = g_moby_l00_list_head[0]; o != 0; o = *(char **)(o + 40)) {
-        unsigned char state = *(unsigned char *)(o + 32);
+    for (o = g_moby_l00_list_head[0]; o != 0; o = *(char **)(o + 0x28)) {
+        unsigned char state = *(unsigned char *)(o + 0x20);
 
         if (state == 0xFE)
             return;
         if (state == 0xFD)
             return;
-        if (o == 0 || *(int *)(o + 36) == 0 || *(short *)(*(int *)(o + 36) + 70) != 0x13)
+        if (o == 0 || *(int *)(o + 0x24) == 0 || *(short *)(*(int *)(o + 0x24) + 70) != 0x13)
             continue;
         if (func_002EE2B0(o + 16, arg + 16) < g_same_kind_min_distance)
             func_00381F80(o, arg);

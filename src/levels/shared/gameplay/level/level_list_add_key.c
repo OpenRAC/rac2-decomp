@@ -84,7 +84,7 @@ void trigger_list_check_hero(Moby *moby)
                 hero->glide_boost = 0.25f;
                 continue;
             }
-            hero_state = (unsigned char *)((char *)&g_hero + 0x80) - 0x80;
+            hero_state = (unsigned char *)(&g_hero.motion) - 0x80;
             if (hero_state[0x22B4] != 0) {
                 FadeToBlack(10);
                 hero_record_play_counters();

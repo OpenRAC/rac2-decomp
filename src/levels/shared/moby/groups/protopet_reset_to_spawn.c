@@ -10,7 +10,7 @@ extern void moby_set_state(u8 *, u8, s32);
 void protopet_reset_to_spawn(Moby *self) {
     ProtopetSpawnVars *state = self->pvars;
     ((u8 *)state)[0x2E] = 1;
-    state->unk_20 = state->unk_24;
+    state->frames_left = state->start_frames;
     self->unk_7F = 0;
     *(VecQuad *)self->position = *(VecQuad *)((u8 *)state + 0x210);
     *(VecQuad *)self->rot = *(VecQuad *)((u8 *)state + 0x220);
@@ -21,10 +21,10 @@ void protopet_reset_to_spawn(Moby *self) {
 /* Restores the second object's saved transform and collision settings. */
 void moby_reset_to_saved_transform(Moby *self) {
     u8 *state = self->pvars;
-    u8 *model = self->pclass;
+    MobyClass *model = self->pclass;
     self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
-    self->collision = *(s32 *)(model + 0x10);
-    self->collision = *(s32 *)(model + 0x10);
+    self->collision = model->collision;
+    self->collision = model->collision;
     *(VecQuad *)self->position = *(VecQuad *)(state + 0x60);
     *(VecQuad *)self->rot = *(VecQuad *)(state + 0x70);
     euler_rotation_basis(self->rot_rows, self->rot);

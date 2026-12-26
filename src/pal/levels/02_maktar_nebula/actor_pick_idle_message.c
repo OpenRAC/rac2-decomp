@@ -122,7 +122,7 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
         return;
     if (music->queued_secondary_track != -1)
         return;
-    if (state->unk_0E4 != 0)
+    if (state->action_delay != 0)
         return;
     candidate_count = 0;
     time_total = state->time_total + time_step;
@@ -171,7 +171,7 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
     }
     if (candidate_count != 0) {
         arena_start_announcer_message(moby, list[math_random_int_below(candidate_count)]);
-        state->unk_0E4 = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
+        state->action_delay = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
     }
 }
 

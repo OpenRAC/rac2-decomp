@@ -151,7 +151,7 @@ void mpeg_skip_copyright_extension(void *decoder) {
 int mpeg_decode_picture_data(void *decoder) {
     MpegDecoder *dec = decoder;
     int state = dec->picture_structure;
-    char *target;
+    MpegRefImage *target;
     int result;
 
     if (state == 3 && dec->second_field != 0) {
@@ -176,7 +176,7 @@ int mpeg_decode_picture_data(void *decoder) {
     }
     result = mpeg_decode_picture(dec);
     if (result != 0) {
-        *(int *)(target + 0x28) = 1;
+        target->status = 1;
     }
     return result;
 }
@@ -324,16 +324,16 @@ int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
 /* Checks that a picture fits in the decoder memory and reports an error if not. */
 int mpeg_check_picture_fits_heap(void *decoder, void *picture) {
     char buf[0x100];
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = (char *)decoder;
     MpegRefImage *pic = picture;
-    int budget = *(int *)(dec + 0xE0);
+    int budget = dec->out_max_height;
     int fits;
 
     if (budget != 0) {
-        fits = *(int *)(dec + 0xDC) >= pic->width &&
+        fits = dec->out_max_width >= pic->width &&
              budget >= pic->height;
     } else {
-        fits = *(int *)(dec + 0xE4) >= pic->mb_width * pic->mb_height;
+        fits = dec->out_max_size >= pic->mb_width * pic->mb_height;
     }
     if (fits == 0) {
         r1_func_00116248_4(buf, r1_D_00153A80, pic->width,

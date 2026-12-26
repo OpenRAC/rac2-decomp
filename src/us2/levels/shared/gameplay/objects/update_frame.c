@@ -86,7 +86,7 @@ void game_update_frame_us2(void) {
     func_2C7CA8();
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
-    ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->unk_550);
+    ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
     hero_l01_update_state_transitions_us2();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
         if (hero->hide_hero != 0)

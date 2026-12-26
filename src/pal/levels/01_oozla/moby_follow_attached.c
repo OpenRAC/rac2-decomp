@@ -52,7 +52,7 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
     MuckdwellerVars *state = obj->pvars;
     Moby *target;
     u8 *path;
-    s32 index = state->unk_410;
+    s32 index = state->group_index;
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
@@ -90,7 +90,7 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
             Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                state->unk_410 = (AttachObject *)other - g_moby_l01_table;
+                state->group_index = (AttachObject *)other - g_moby_l01_table;
         }
     }
 }

@@ -123,17 +123,16 @@ void level_update_game_frame_input_pal(void)
                 goto normal;
             if (g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal()
                 && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == ITEM_WRENCH)) {
-                if (!blocked || g_game_l00_mode)
-                    goto second;
-                if (!request_begin_slot(3, 1, 1, 0, 0)) {
-                    level_set_global_setting_value(level_get_setting_value() != 0);
-                    snd_play_from_global_bank(18, 0, 0);
-                    return;
+                if (blocked && !g_game_l00_mode) {
+                    if (!request_begin_slot(3, 1, 1, 0, 0)) {
+                        level_set_global_setting_value(level_get_setting_value() != 0);
+                        snd_play_from_global_bank(18, 0, 0);
+                        return;
+                    }
                 }
             }
         }
     }
-second:
     if (g_pad_hold_frame_count >= 8 && (((PadState *)g_pad_state)->pressed & 0x500)) {
         if (g_hero.state.control_mode != 22 && g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal() && blocked
             && g_hero.state.current != HERO_STATE_VISIBOMB

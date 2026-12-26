@@ -83,7 +83,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        moby->unk_BC = 0;
+        moby->command = 0;
         moby->scale = moby->pclass->scale * 1.1f;
         if (g_collection_progress_flags[*(s32 *)vars] == 1) {
             DeleteMoby(moby);

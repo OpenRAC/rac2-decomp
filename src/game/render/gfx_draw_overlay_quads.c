@@ -93,24 +93,30 @@ void scene_start_sequence_for_state(void)
     if (stateId == 0xA9) {
         g_request_flag_table.f00 |= 2;
         g_request_flag_table.fa8 |= 0x600;
-        if (PlayBonusReelWithGameLoop(0xA9)) goto done;
-        if (mpeg_play_movie_by_id(1)) goto done;
-        PlayBonusReelWithGameLoop(0xAA);
+        if (!PlayBonusReelWithGameLoop(0xA9)) {
+            if (!mpeg_play_movie_by_id(1)) {
+                PlayBonusReelWithGameLoop(0xAA);
+            }
+        }
     } else if (stateId == 0x17) {
         mpeg_play_movie_by_id(0x17);
     } else if (stateId == 0xAB) {
         g_request_flag_table.fa8 |= 0x800;
         g_request_flag_table.f18 = (g_request_flag_table.f18 & 0xFEFFFFFF) | 0x1000000;
         g_request_flag_table.fac |= 0x1000;
-        if (PlayBonusReelWithGameLoop(0xAB)) goto done;
-        if (mpeg_play_movie_by_id(0x18)) goto done;
-        PlayBonusReelWithGameLoop(0xAC);
+        if (!PlayBonusReelWithGameLoop(0xAB)) {
+            if (!mpeg_play_movie_by_id(0x18)) {
+                PlayBonusReelWithGameLoop(0xAC);
+            }
+        }
     } else if (stateId == 0xAD) {
         g_request_flag_table.f18 = (g_request_flag_table.f18 & 0xFDFFFFFF) | 0x2000000;
         g_request_flag_table.fac |= 0x6000;
-        if (PlayBonusReelWithGameLoop(0xAD)) goto done;
-        if (mpeg_play_movie_by_id(0x19)) goto done;
-        PlayBonusReelWithGameLoop(0xAE);
+        if (!PlayBonusReelWithGameLoop(0xAD)) {
+            if (!mpeg_play_movie_by_id(0x19)) {
+                PlayBonusReelWithGameLoop(0xAE);
+            }
+        }
     } else if (stateId == 0x1A) {
         mpeg_play_movie_by_id(0x1A);
     } else if (stateId == 0x1B) {
@@ -119,11 +125,12 @@ void scene_start_sequence_for_state(void)
         g_request_flag_table.fac |= 0x8000;
         g_request_flag_table.f1c = (g_request_flag_table.f1c & 0xEFFFFFFF) | 0x10000000;
         g_request_flag_table.fb0 = (g_request_flag_table.fb0 & 0xFFFEFFFF) | 0x10000;
-        if (PlayBonusReelWithGameLoop(0xAF)) goto done;
-        if (mpeg_play_movie_by_id(0x1C)) goto done;
-        PlayBonusReelWithGameLoop(0xB0);
+        if (!PlayBonusReelWithGameLoop(0xAF)) {
+            if (!mpeg_play_movie_by_id(0x1C)) {
+                PlayBonusReelWithGameLoop(0xB0);
+            }
+        }
     }
-done:
     g_scene_music_state[7] = 1;
     { int six = 6; g_scene_sequence_end_state = six; }
 }

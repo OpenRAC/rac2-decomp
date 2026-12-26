@@ -60,7 +60,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
     if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(((PatrolShooterVars *)v)->unk_460, moby->position);
+        qcopy(((PatrolShooterVars *)v)->home, moby->position);
         F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;

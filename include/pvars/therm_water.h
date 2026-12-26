@@ -17,7 +17,7 @@ typedef struct ThermWaterVars {
     /* 0x1C */ u8 pad_1C[0xC];
     /* 0x28 */ s32 cuboid_index;
     /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x4];
+    /* 0x30 */ f32 rise_velocity;
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ s32 sound;
     /* 0x3C */ u8 pad_3C[0x4];

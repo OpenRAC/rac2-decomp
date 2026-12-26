@@ -18,7 +18,7 @@ typedef struct SpacePickupHomeAndRewardBVars {
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ f32 unk_38;
     /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40[4];
+    /* 0x40 */ f32 velocity[4];
 } SpacePickupHomeAndRewardBVars;
 
 #endif /* PVARS_SPACE_PICKUP_HOME_AND_REWARD_B_H */

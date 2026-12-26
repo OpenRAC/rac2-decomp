@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_trail.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -310,7 +311,7 @@ int moby_is_ammo(Moby *moby) {
 
 
 /* builds two 64-byte blocks from a 3-float vector and from a vector inside the caller object, combines them, then scales one block again from the same source vector */
-void mat_apply_offset_to_object(u8 *object, f32 x, f32 y, f32 z) {
+void mat_apply_offset_to_object(Moby *object, f32 x, f32 y, f32 z) {
     Vec4f offset;
     M4 offsetMatrix;
     M4 objectMatrix;
@@ -318,20 +319,20 @@ void mat_apply_offset_to_object(u8 *object, f32 x, f32 y, f32 z) {
     offset.y = y;
     offset.z = z;
     func_00283410_3(&offsetMatrix, &offset);
-    func_00283410_3(&objectMatrix, (Vec4f *)(object + 240));
+    func_00283410_3(&objectMatrix, (Vec4f *)(object->rot));
     func_00283788_2(&objectMatrix, &objectMatrix, &offsetMatrix);
-    func_002AB6D8_2(&objectMatrix, (Vec4f *)(object + 240));
+    func_002AB6D8_2(&objectMatrix, (Vec4f *)(object->rot));
 }
 
 /* A06-inline-init-40 freshly exact-verified under family reservation */
 /* Sets up an object's pending slot once, storing a target and clearing its counters. */
-void level_init_pending_slot(void *target, char *object){
-    if (*(BatchA_A06_s32 *)(object + 0x14C) == 0) {
-        *(void **)(object + 0x144) = target;
-        *(BatchA_A06_s32 *)(object + 0x14C) = 1;
-        *(BatchA_A06_BatchAs16 *)(object + 0x142) = 0;
-        *(BatchA_A06_s32 *)(object + 0x148) = 0;
-        *(BatchA_A06_BatchAs16 *)(object + 0x140) = 0;
+void level_init_pending_slot(void *target, MobyTrail *object){
+    if (object->active == 0) {
+        object->source = target;
+        object->active = 1;
+        object->count = 0;
+        object->copy_count = 0;
+        object->head = 0;
     }
 }
 
@@ -438,10 +439,10 @@ s32 hero_is_current_selected_id(s32 id) {
             goto Lzero;
         return 1;
     }
-    if (state->air_frames != 0)
-        goto Lzero;
-    if ((s32)state->ground_moby == id) {
-        return 1;
+    if (state->air_frames == 0) {
+        if ((s32)state->ground_moby == id) {
+            return 1;
+        }
     }
 Lzero:
     return 0;
@@ -473,9 +474,9 @@ void vec_local_offset_to_world(Moby *object, char *out, float x, float y, float 
 }
 
 /* Passes an object's position area on to an engine routine. */
-void moby_forward_position_call(void *object, void *output, int mode)
+void moby_forward_position_call(Moby *object, void *output, int mode)
 {
-    gravity_get_up_direction((char *)object + 0x10, (char *)output, mode);
+    gravity_get_up_direction(object->position, (char *)output, mode);
 }
 
 /* func_L00_003252C8 (flag-routed handler, reads the caller's a1) is a near miss:
@@ -489,9 +490,9 @@ void moby_call_handler_on_inner_data(u8 *object)
 }
 
 /* Mixes two things on an object's inner data by a given amount. */
-void moby_mix_on_inner_data(u8 *object, float *first, float *second, float amount)
+void moby_mix_on_inner_data(Moby *object, float *first, float *second, float amount)
 {
-    gravity_offset_position(object + 0x10, first, second, amount);
+    gravity_offset_position(object->position, first, second, amount);
 }
 
 

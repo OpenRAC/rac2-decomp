@@ -23,7 +23,7 @@ void vaporizer_bolt_update(Moby *object) {
     Vec4 previous, point;
     int i;
     float *position;
-    if (!save_is_record_value(MOBY_CLASS_VAPORIZER, state->unk_1A)) {
+    if (!save_is_record_value(MOBY_CLASS_VAPORIZER, state->weapon_slot)) {
         DeleteMoby(object);
         return;
     }
@@ -33,14 +33,14 @@ void vaporizer_bolt_update(Moby *object) {
         vaporizer_update_passes(object);
         break;
     default:
-    if (state->unk_28 == 1)
-        qcopy(&previous,state->unk_40);
+    if (state->mode == 1)
+        qcopy(&previous,state->last_position);
     else
         qcopy(&previous,object->position);
     position = object->position;
     FastVecAdd(position, position, state);
-    if (state->unk_28 == 1)
-        FastVecAdd(state->unk_40, state->unk_40, state->unk_30);
+    if (state->mode == 1)
+        FastVecAdd(state->last_position, state->last_position, state->velocity);
     if ((unsigned char)object->state == 0)
         object->state = 1;
     for (i = 0; i < 4; i++) {
@@ -63,7 +63,7 @@ void vaporizer_bolt_update(Moby *object) {
             if (object->position[2] > hi) object->position[2] = hi;
         }
         object->state = 2;
-    } else if (vaporizer_bolt_test_hit(object, &previous) || fast_dec_word_timer((char *)state + 0x10)) {
+    } else if (vaporizer_bolt_test_hit(object, &previous) || fast_dec_word_timer(&state->timer)) {
         object->state = 2;
     } else {
         vaporizer_update_passes(object);

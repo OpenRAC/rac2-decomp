@@ -110,9 +110,9 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
         if(time<0.65f) {
             float scale=time*1.538461566f;
             resident->scale_sequence_step=1;
-            *(float *)((char *)(u8 *)resident + 0x2024)=scale;
-            *(float *)((char *)(u8 *)resident + 0x2020)=scale;
-            *(float *)((char *)(u8 *)resident + 0x2028)=2.0f-scale;
+            resident->body_scale[1]=scale;
+            resident->body_scale[0]=scale;
+            resident->body_scale[2]=2.0f-scale;
         } else resident->scale_sequence_step=0;
     }
     {

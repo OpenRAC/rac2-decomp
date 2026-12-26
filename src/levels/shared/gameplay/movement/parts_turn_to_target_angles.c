@@ -20,9 +20,9 @@ void parts_turn_to_target_angles(Moby *moby)
 {
     ReturningWaypointMoverVars *vars = moby->pvars;
 
-    func_31F728(moby, (f32 *)((char *)vars + 0x74), (f32 *)((char *)vars + 0x70), g_part_pitch_speed,
+    func_31F728(moby, (f32 *)(&vars->roll_phase), (f32 *)(&vars->pitch_phase), g_part_pitch_speed,
                 g_part_pitch_limit * 0.000290888245f, -1.0f);
-    func_31F7E0(moby, (f32 *)((char *)vars + 0x78), (f32 *)((char *)vars + 0x7C), g_part_yaw_speed,
+    func_31F7E0(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
                 g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
 }
 
@@ -88,7 +88,7 @@ activate:
         {
             int id;
             obj->state = 2;
-            obj->unk_BC = 1;
+            obj->command = 1;
             obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
             id = (u16)obj->uid;
@@ -120,7 +120,7 @@ proximity:
                     if ((*counts & 7) != 7) ++*counts;
                 }
                 obj->state = 2;
-                obj->unk_BC = 1;
+                obj->command = 1;
                 obj->glow_color = 0x80208020;
                 PlayMobySound(0, 0, obj);
             }

@@ -503,15 +503,12 @@ void UpdateHeldBot(MobyAE900 *moby)
                 }
             }
             target = vars->target;
-            if (target == 0)
-                goto lost;
-            if (target->state == 0xFE)
-                goto lost;
-            if (target->state == 0xFD)
-                goto lost;
-            if (target->flags & 0x1000)
-                goto kept;
-        lost:
+            if (target != 0 && target->state != 0xFE) {
+                if (target->state != 0xFD) {
+                    if (target->flags & 0x1000)
+                        goto kept;
+                }
+            }
             if (moby->state & 8) {
                 DETACH_AE900();
                 vars->target = 0;

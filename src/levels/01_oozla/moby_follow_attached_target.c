@@ -21,7 +21,7 @@ void moby_follow_attached_target(Moby *object)
     float position[4], offset[4], matrix[16];
     OozlaSwampBeastVars *state = object->pvars;
     Moby *target;
-    int index = state->unk_384;
+    int index = state->attached_index;
     if (index != -1) {
         target = g_moby_l01_table + (index << 8);
         if (target == 0) return;
@@ -55,6 +55,6 @@ void moby_follow_attached_target(Moby *object)
     } else {
         Moby *attached = (void *)state->move.ground_moby;
         if (attached && (attached->oclass == 0xA56 /* moby class 2646 */ || attached->oclass == 0xA53 /* moby class 2643 */))
-            state->unk_384 = ((char *)attached - g_moby_l01_table) >> 8;
+            state->attached_index = ((char *)attached - g_moby_l01_table) >> 8;
     }
 }

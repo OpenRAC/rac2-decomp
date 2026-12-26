@@ -62,7 +62,7 @@ void part_spawn_two_colored_sparkles(Moby *moby, void *position)
     float velocity[4];
     void *moby_velocity = moby->pvars;
     u8 life = math_random_int_range(g_two_color_sparkle_kind_min, g_two_color_sparkle_kind_ranges[0]);
-    int *color = &g_two_color_sparkle_colors[moby->unk_BC][0];
+    int *color = &g_two_color_sparkle_colors[moby->command][0];
     int *second_color;
     u8 spin = math_random_int_below(255);
 
@@ -71,7 +71,7 @@ void part_spawn_two_colored_sparkles(Moby *moby, void *position)
                          g_two_color_sparkle_speed_max * (1.0f / 60.0f));
     life = math_random_int_range(g_two_color_sparkle_kind_ranges[1], g_two_color_sparkle_kind_ranges[2]);
     /* KEPT: the offset by hand, for the or: &g_two_color_sparkle_colors[unk_BC][1]. */
-    second_color = (int *)((char *)g_two_color_sparkle_colors + ((moby->unk_BC << 3) | 4));
+    second_color = (int *)((char *)g_two_color_sparkle_colors + ((moby->command << 3) | 4));
     spin = math_random_int_below(255);
     part_spawn_hero_relative(position, velocity, *second_color, life, spin, 0, g_two_color_sparkle_param_b);
 }

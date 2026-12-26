@@ -59,7 +59,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
     if (*(short *)((u8 *)driver_state + 0xd8) && (g_feltzin_mission_index & 1))
         return;
 
-    if (FastDecTimer((char *)vars + 8) && (g_pad_pressed_flags[0] & 0x40)) {
+    if (FastDecTimer(&vars->timer_08) && (g_pad_pressed_flags[0] & 0x40)) {
         vars->timer_08 = ((s32)(g_ship_shot_var_half_a) * 5 + 2) / 6;
         FastVecSub(&vec_a, vars->unk_20, ship + 0x30);
         vec_scale_to_length(&vec_a, &vec_a, g_ship_aim_length);
@@ -106,7 +106,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
 
     {
         int slot = slot_find_active_in_chain(1);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer((char *)vars + 0xa)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer(&vars->timer_0A)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(1, 1);
             vec_a.q = 0;
@@ -123,7 +123,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
 
     {
         int slot = slot_find_active_in_chain(3);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer((char *)vars + 0xa8)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && FastDecTimer(&vars->timer_A8)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(3, 1);
             vec_a.q = 0;
@@ -140,7 +140,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
 
     {
         int slot = slot_find_active_in_chain(2);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer((char *)vars + 0x20c)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_20C)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(2, 1);
             vec_a.q = 0;
@@ -171,7 +171,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
 
     {
         int slot = slot_find_active_in_chain(4);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer((char *)vars + 0x210)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(&vars->timer_210)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(4, 1);
             vec_a.q = 0;

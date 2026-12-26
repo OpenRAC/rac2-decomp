@@ -79,7 +79,7 @@ void chickenbot_emit_sparks(L02PushObject *owner)
         if (bot->f31 != 0 && bot->type == MOBY_CLASS_MEGACORP_CHICKENBOT && bot->state != 0xFE && bot->state != 0xFD) {
             bot_vars = bot->obj;
             FastVecScale(spark_position, &offset, bot_vars->f324);
-            transform_vector(spark_position, spark_position, (char *)bot_vars + 0x220);
+            transform_vector(spark_position, spark_position, bot_vars->m);
             color = FastTweenColor(spark_colors.a, spark_colors.b, bot_vars->f32C);
             gfx_l00_draw_billboard_quad(spark_position, color, bot_vars->f324 * 0.2f, 0.08f);
         }

@@ -137,7 +137,7 @@ void cam_path_update_cinematic(Camera *camera) {
         qcopy(va, camera->pos);
         path_done = Spline_AdvanceByDistance(path, camera->pos, (int *)follow, &follow->segment_dist, *(float *)(settings + 0x3C) * 0.01666666753590107f, 0);
         if (follow->timer != 0) {
-            if (FastDecTimer((char *)follow + 0x16) != 0) {
+            if (FastDecTimer(&follow->timer) != 0) {
                 path_done = 1;
             } else if (*(int *)(settings + 0x40) != 0) {
                 short frames_left = follow->timer;

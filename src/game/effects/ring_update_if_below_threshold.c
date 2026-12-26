@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "names.h"
 
 /* The threshold lives in small data, so this file is built with -G8. It differs
@@ -9,12 +10,12 @@ extern void gfx_draw_distortion_ring(char *);
 
 /* Runs the shared update, then advances the object's sub-record while its
    stored float is still below the small-data threshold. */
-void ring_update_if_below_threshold(char *a0)
+void ring_update_if_below_threshold(Moby *a0)
 {
     float value;
 
     gfx_append_vu1_preset_c();
-    value = *(float *)(*(char **)(a0 + 0x68) + 0x24);
+    value = *(float *)(a0->pvars + 0x24);
     if (value < g_distortion_ring_draw_limit)
         gfx_draw_distortion_ring(a0);
 }
@@ -65,7 +66,7 @@ void cam_set_zoom_effect(float size)
 }
 
 /* Looks through the live objects and reacts to each one of a certain kind that is close to this object. */
-void moby_notify_nearby_of_kind(char *object)
+void moby_notify_nearby_of_kind(Moby *object)
 {
     char *cursor;
     if (g_game_time & 1) {
@@ -76,7 +77,7 @@ void moby_notify_nearby_of_kind(char *object)
             if (kind == 0xfd) return;
             if (cursor && *(char **)(cursor + 0x24) &&
                 *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                if (fast_vec_dist(cursor + 0x10, object + 0x10) < g_pickup_notify_radius)
+                if (fast_vec_dist(cursor + 0x10, object->position) < g_pickup_notify_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }
             cursor = *(char **)(cursor + 0x28);

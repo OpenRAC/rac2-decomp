@@ -79,7 +79,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     if (g_aim_yaw_init_flag == 0) {
         yaw_error = FastAddRotations(yaw_error, pi);
     }
-    math_approach_target_with_direction_mode(&yaw_error, &vars->unk_1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    math_approach_target_with_direction_mode(&yaw_error, &vars->aim_turn, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
     *(f32 *)(cam_state + 0x1C) = 1.0f;
-    *(f32 *)(cam_state + 0x14) = -vars->unk_1A8;
+    *(f32 *)(cam_state + 0x14) = -vars->aim_turn;
 }

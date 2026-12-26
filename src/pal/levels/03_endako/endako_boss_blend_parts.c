@@ -19,9 +19,9 @@ void endako_boss_blend_parts_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
 
     if (state->unk_0D1 == 0) AttachManipulator(entity, 7, (u8 *)state + 0xD0);
-    build_axis_rotation_quaternion((u8 *)state + 0xE0, 2, state->unk_338);
-    state->unk_338 = fast_subtract_rotations(state->unk_338, 0.49916422f);
-    moby_update_eased_node(entity, (u8 *)state + 0x110, 0, 0.0432f, 0.43200004f);
-    moby_update_eased_node(entity, (u8 *)state + 0x190, 1, 0.0432f, 0.43200004f);
+    build_axis_rotation_quaternion((u8 *)state + 0xE0, 2, state->rotor_angle);
+    state->rotor_angle = fast_subtract_rotations(state->rotor_angle, 0.49916422f);
+    moby_update_eased_node(entity, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(entity, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
 }
 

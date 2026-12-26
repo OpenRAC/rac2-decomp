@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* func_L23_003C01F8 is a unit of its own: it needs the opt-in quadword-copy profile and its
@@ -18,15 +19,15 @@ extern void mothership_project_point_onto_surface(VecQuad *, float);
 extern int CollLine(VecQuad *, VecQuad *, int, int, int);
 
 /* Starts the walking animation when needed, and optionally drops the enemy onto the ground below it. */
-void enemy_snap_to_ground(char *mobyOrProbeEnd, int snapToGround) {
+void enemy_snap_to_ground(Moby *mobyOrProbeEnd, int snapToGround) {
     VecQuad probeStart;
     VecQuad probeEnd;
     VecQuad *probeStartPtr;
 
-    if ((unsigned char)(*(unsigned char *)(mobyOrProbeEnd + 0x43) - 5) >= 2 && *(unsigned char *)(mobyOrProbeEnd + 0x20) != 2)
+    if ((unsigned char)(mobyOrProbeEnd->next_seq - 5) >= 2 && mobyOrProbeEnd->state != 2)
         moby_play_anim_and_link(mobyOrProbeEnd, 5, 0, 6, 1, g_enemy_snap_anim_blend);
     if (snapToGround != 0) {
-        VecQuad *posPtr = (VecQuad *)(mobyOrProbeEnd + 0x10);
+        VecQuad *posPtr = (VecQuad *)(mobyOrProbeEnd->position);
 
         /* b's address is formed between the two copies, where retail has it. */
         probeStartPtr = &probeStart;

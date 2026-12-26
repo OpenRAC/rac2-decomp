@@ -58,7 +58,7 @@ void UpdateYeedilHeroCollisionCapsule_pal(void)
         g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE ||
         (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) ||
         g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water ||
-        vec_distance_xy((char *)&(*(Hero *)((u8 *)&g_hero)) + 0x240, (char *)&(*(Hero *)((u8 *)&g_hero)) + 0x80) >
+        vec_distance_xy((*(Hero *)((u8 *)&g_hero)).wall_contact_point, &(*(Hero *)((u8 *)&g_hero)).motion) >
             g_hero.capsule_radius * 0.5f) {
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.024f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.024f);

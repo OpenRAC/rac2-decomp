@@ -46,14 +46,14 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
     }
     if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state(HERO_STATE_RIDE,1);
     controller->flags |= 0x41;
-    if (vars->unk_1DC != -1) {
-        obj = g_moby_l04_pool + (vars->unk_1DC << 8);
+    if (vars->linked_moby != -1) {
+        obj = g_moby_l04_pool + (vars->linked_moby << 8);
         extra = g_race_bike_child_moby;
         U16_AT(obj,0x34) |= 0x41;
         if (extra) U16_AT(extra,0x34) |= 0x41;
     }
     base=g_moby_l04_pool;
-    slot=(int *)((char *)vars+0x1e4);
+    slot=(int *)(vars->slots_1E4);
     for (i=0;i<21;i++) {
         if (slot[i] != -1) {
             obj=base+(slot[i]<<8);
@@ -79,7 +79,7 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
         if ((g_race_challenge_table.entry[g_selected_race_index].flags&0x10000000) || (g_selected_race_index>0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
             snd_play_from_global_bank(4,0,0); done=1;
             g_current_race_index=g_selected_race_index;
-            controller->unk_BC=2;
+            controller->command=2;
         } else snd_play_from_global_bank(5,0,0);
     } else if ((int)g_pad_state.pressed_unmasked&PAD_TRIANGLE) {
         snd_play_from_global_bank(4,0,0);done=1;

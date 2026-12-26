@@ -75,7 +75,7 @@ extern float fast_vec_dist(void *, void *);
 extern int pickup_start_fly_if_idle(void *, void *);
 
 /* Pushes nearby objects of one kind away from this object while the effect is on. */
-void moby_push_nearby_away(char *object)
+void moby_push_nearby_away(Moby *object)
 {
     char *cursor;
     if (g_game_time & 1) {
@@ -86,7 +86,7 @@ void moby_push_nearby_away(char *object)
             if (kind == 0xfd) return;
             if (cursor && *(char **)(cursor + 0x24) &&
                 *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                if (fast_vec_dist(cursor + 0x10, object + 0x10) < g_pickup_attract_radius)
+                if (fast_vec_dist(cursor + 0x10, object->position) < g_pickup_attract_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }
             cursor = *(char **)(cursor + 0x28);

@@ -99,7 +99,7 @@ void hero_record_play_counters_pal(void)
     g_map_play_counts[g_current_map_index[0]]++;
     g_play_counter_total[0]++;
     level_clear_entry_top_bits();
-    if (g_hero.unk_22C6 != 0xFF) {
+    if (g_hero.last_area_mission != 0xFF) {
         mode = g_hero.state.current;
         if (mode == HERO_STATE_FATAL_FALL || mode == HERO_STATE_BURN_DEATH)
             threshold = 0x5dc;
@@ -107,13 +107,13 @@ void hero_record_play_counters_pal(void)
             threshold = 0x2ee;
         if (g_frame_l00_counter[0] >= threshold) {
             int level = g_current_map_index[0];
-            int slot = g_hero.unk_22C6;
+            int slot = g_hero.last_area_mission;
             if ((g_moby_group_flags[level][slot] & 0x80) == 0)
                 g_play_counters[level][slot & 0xF]++;
         }
-        g_slot_play_counters[g_hero.unk_22C6 & 0xF]++;
+        g_slot_play_counters[g_hero.last_area_mission & 0xF]++;
     }
-    g_slot_play_counters[g_hero.unk_22C6]++;
+    g_slot_play_counters[g_hero.last_area_mission]++;
     FadeToBlack(0xd);
     g_hero.fall_fade_pending = 1;
 }

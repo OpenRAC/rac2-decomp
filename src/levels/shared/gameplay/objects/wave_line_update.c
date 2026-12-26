@@ -159,28 +159,28 @@ void wave_line_update(Moby *object)
 {
     WaveLineVars *state = object->pvars;
     char local[32];
-    char *child;
+    Moby *child;
     int code, index;
     float *child_data;
-    if (FastDecTimer(&state->unk_1E) != 0) {
+    if (FastDecTimer(&state->life) != 0) {
         DeleteMoby(object);
         return;
     }
     FastVecScale(local, g_hero.moby->rot_rows[2], 0.75f);
     FastVecAdd(object->position, g_hero.motion.pos, local);
     if ((void *)state->child != 0) {
-        code = *(unsigned char *)(((char *)(void *)state->child) + 0x20);
+        code = state->child->state;
         if (code == 254)
             state->child = 0;
         else if (code == 253)
             state->child = 0;
         child = (void *)state->child;
         if (child != 0) {
-            qcopy(state->unk_30, child + 0x10);
+            qcopy(state->velocity, child->position);
             child_data = moby_get_private_value_0(child);
             if (child_data != 0) {
-                FastVecScale(local + 16, ((char *)(void *)state->child) + 0xE0, child_data[4]);
-                FastVecAdd(state->unk_30, state->unk_30, local + 16);
+                FastVecScale(local + 16, state->child->rot_rows[2], child_data[4]);
+                FastVecAdd(state->velocity, state->velocity, local + 16);
             }
         }
     }
@@ -188,7 +188,7 @@ void wave_line_update(Moby *object)
         func_L00_00414018_1(object);
         UpdateWaveLineEffect(object);
     } else {
-        index = state->unk_18;
+        index = state->sound;
         if (index >= 0) {
             if (index != -1) {
                 VoicePoolRow *entry = VOICE_ROW(index);
@@ -196,7 +196,7 @@ void wave_line_update(Moby *object)
                     entry->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
-            state->unk_18 = -1;
+            state->sound = -1;
         }
     }
 }
@@ -209,17 +209,17 @@ void wave_line_reset_effect(Moby *object)
     int i;
 
     for (i = 0; i < 10; i++) {
-        *(int *)(((char *)state->unk_00) + i * 16 + 0) = 0;
-        *(int *)(((char *)state->unk_00) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->unk_00) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->unk_00) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->point_buffer) + i * 16 + 12) = 1.0f;
     }
 
     for (i = 0; i < 20; i++) {
-        *(int *)(((char *)state->unk_04) + i * 16 + 0) = 0;
-        *(int *)(((char *)state->unk_04) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->unk_04) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->unk_04) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->state_buffer) + i * 16 + 12) = 1.0f;
     }
 
     state->unk_0C = 0;
@@ -310,12 +310,12 @@ void parented_explosion_update(Moby *object)
 {
     ParentedExplosionVars *handle = object->pvars;
 
-    if (handle->unk_3C != 0)
-        func_00320DE0(object, handle->unk_3C, object->position, object->rot,
+    if (handle->attached_effect != 0)
+        func_00320DE0(object, handle->attached_effect, object->position, object->rot,
                       object->position, object->rot);
 
     if (func_002EDD78(handle) == 0) {
-        func_002EDD78((char *)handle + 4);
+        func_002EDD78(&handle->timer);
         func_002E6EF8(ref_L00_00414350_00, object);
     } else {
         func_00310440(object);
@@ -510,7 +510,7 @@ void explosion_update(Moby *object)
     PartL16SpawnExplosionBurstVars *handle = object->pvars;
 
     if (func_002EDD78(handle) == 0) {
-        func_002EDD78(&handle->unk_04);
+        func_002EDD78(&handle->delay);
         func_002E6EF8(ref_L00_00415A38_00, object);
     } else {
         func_00310440(object);
@@ -711,15 +711,15 @@ void spark_records_update(Moby *object)
         record->start.f[1] += math_random_float_range(-0.1f, 0.1f);
         record->start.f[2] += math_random_float_range(-0.1f, 0.1f);
         FastVecSub(&delta, &record->end, &record->start);
-        if (state->unk_04 == 0) {
+        if (state->is_started == 0) {
             qcopy(&record->start, object->position);
         } else {
             offset.q = 0;
             offset.f[0] = -0.15f;
             offset.f[1] = -0.8f;
             offset.f[3] = 1.0f;
-            matrix_mul_vec3(&transformed, &offset, ((char *)state->unk_08) + 0xC0);
-            FastVecAdd(&transformed, &transformed, ((char *)state->unk_08) + 0x10);
+            matrix_mul_vec3(&transformed, &offset, ((char *)state->parent_moby) + 0xC0);
+            FastVecAdd(&transformed, &transformed, ((char *)state->parent_moby) + 0x10);
             qcopy(&record->start, &transformed);
         }
         FastVecAdd(&record->end, &record->start, &delta);
@@ -747,7 +747,7 @@ void spark_records_update(Moby *object)
         ratio = IntToFloat(record->time);
         ratio /= IntToFloat(record->duration);
         blend = 1.0f - ratio;
-        if (state->unk_04 == 0)
+        if (state->is_started == 0)
             lerp_vector(&record->point, &record->start, &record->end, blend);
         else
             lerp_vector(&record->point, &record->start, &record->end, 0.75f);
@@ -890,7 +890,7 @@ void effect_with_child_update(Moby *object)
 
     if (child != 0 && (signed char)child->state < 0) {
         func_00310440(object);
-    } else if (handle->unk_3C == 0.0f ||
+    } else if (handle->length == 0.0f ||
                fast_bsphere_check((char *)handle + 0x30, (float)object->draw_dist) != 0) {
         func_002E6EF8(ref_L00_004195C8_00, object);
     }

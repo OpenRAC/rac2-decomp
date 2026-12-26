@@ -390,9 +390,9 @@ void hud_reset_render_state(void *owner)
 {
     char *state = F0a76d85b_D_001B5200;
 
-    *(int *)(state + 320) = 0;
-    *(int *)(state + 324) = 0;
-    *(int *)(state + 328) = 0;
+    *(int *)(state + 0x140) = 0;
+    *(int *)(state + 0x144) = 0;
+    *(int *)(state + 0x148) = 0;
     F0a76d85b_FUN_00283360(state + 880);
     F0a76d85b_FUN_00279D18();
 }

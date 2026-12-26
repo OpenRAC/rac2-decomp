@@ -60,7 +60,7 @@ c1:
     part_spawn_bolt_pickups(moby, 0xF, 0x41, 3, -1, 4, 0.0f);
     goto done;
 c2:
-    state->unk_A4 = 1;
+    state->has_started = 1;
     g_hovering_object_count--;
     moby_set_state(moby, 5, -1);
     goto done;

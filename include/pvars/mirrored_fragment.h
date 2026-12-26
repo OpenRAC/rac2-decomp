@@ -9,11 +9,11 @@
  */
 typedef struct MirroredFragmentVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
+    /* 0x10 */ f32 direction[4];
+    /* 0x20 */ f32 velocity[4];
+    /* 0x30 */ f32 spin_x;
+    /* 0x34 */ f32 spin_y;
+    /* 0x38 */ f32 spin_z;
     /* 0x3C */ void *tracked;
 } MirroredFragmentVars;
 

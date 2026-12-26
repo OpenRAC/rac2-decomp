@@ -35,7 +35,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
     u8 *candidateState;
     float distance;
 
-    if (*(s32 *)vars->unk_378 == -1) {
+    if (*(s32 *)vars->path_index == -1) {
         if (vars->jump_points == -1) {
             STUB_printf(g_str_spawner_debug, obj->uid, g_frame_l18_counter);
         } else {
@@ -43,7 +43,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
             foundPoint = 1;
         }
     } else {
-        *(VecQuad *)targetPoint = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->unk_378] + 0x10);
+        *(VecQuad *)targetPoint = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
     }
 
     listEntry = (u16 *)g_condition_target_lists[obj->group];
@@ -71,11 +71,11 @@ void spawner_activate_nearest_enemy(Moby *obj)
         *(int *)(bestState + 0x36C) = vars->start_path;
         *(int *)(bestState + 0x370) = vars->entry_path;
         *(int *)(bestState + 0x374) = vars->fight_path;
-        *(int *)(bestState + 0x378) = *(s32 *)vars->unk_378;
+        *(int *)(bestState + 0x378) = *(s32 *)vars->path_index;
         *(int *)(bestState + 0x360) = vars->sight_area;
         *(int *)(bestState + 0x364) = vars->alert_sight_area;
         *(u16 *)(bestState + 0x390) = timerValue;
-        *(int *)(bestState + 0x38C) = *(s32 *)vars->unk_378;
+        *(int *)(bestState + 0x38C) = *(s32 *)vars->path_index;
         bestState[0x39A] = 1;
         bestState[0x399] = 2;
         *(u16 *)(bestState + 0x392) = vars->notice_delay;

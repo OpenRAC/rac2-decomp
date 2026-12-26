@@ -46,8 +46,8 @@ void part_spawn_debris_burst(Moby *moby) {
     u8 *particle;
     velocity[3]=g_debris_vel_w;
     acceleration[3]=g_debris_accel_w;
-    yaw=fast_arc_tan(pvars->unk_00,pvars->unk_04);
-    pitch=-fast_arc_tan(vec_length_xy(pvars),*(f32 *)&pvars->unk_08);
+    yaw=fast_arc_tan(pvars->velocity_x,pvars->velocity_y);
+    pitch=-fast_arc_tan(vec_length_xy(pvars),*(f32 *)&pvars->velocity_z);
     for(i=0;i<g_debris_count_a;i++) {
         qcopy(position,moby->position);
         position[0]+=math_random_float_range(-0.065f,0.065f);

@@ -296,7 +296,7 @@ void train_l19_update(Moby *moby)
         break;
     case 6:
         if (flag_set_first_pending(moby) != 0) {
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->state_time = 0;
             *(u16 *)((u8 *)moby + 0x34) |= 0x100;
             vars->fC0 = g_train_l19_value_low;
@@ -308,16 +308,16 @@ void train_l19_update(Moby *moby)
             if (moby->in_view != 0) {
                 part_spawn_spray(moby);
             }
-        } else if (moby->unk_BC == 0) {
+        } else if (moby->command == 0) {
             FastVecScale(moby->rot_rows, moby->rot_rows, g_train_stretch_by_video[g_is_pal_video[0] != 0] * 0.016666668f + 1.0f);
             vars->fC0 = g_train_l19_value_low + (g_train_l19_value_mid[0] - g_train_l19_value_low) * (IntToFloat(moby_timer(moby)) / g_train_fade_duration_a);
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / g_train_fade_duration_a, g_train_tween_colors[0], g_train_tween_colors[1]);
             if (g_train_fade_duration_a < (f32)moby_timer(moby)) {
-                moby->unk_BC = 1;
+                moby->command = 1;
                 vec_scale_to_length(vars->v80, moby->rot_rows, g_train_length_b * 0.016666668f);
                 moby->state_time = 0;
             }
-        } else if (moby->unk_BC == 1) {
+        } else if (moby->command == 1) {
             FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f - g_train_l19_drag_by_video[g_is_pal_video[0] != 0] * 0.016666668f);
             vars->fC0 = g_train_l19_value_mid[0] + (g_train_l19_value_high[0] - g_train_l19_value_mid[0]) * (IntToFloat(moby_timer(moby)) / g_train_fade_duration_b);
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / g_train_fade_duration_b, g_train_tween_colors[1], g_train_tween_colors[2]);
@@ -343,7 +343,7 @@ void train_l19_update(Moby *moby)
         break;
     case 7:
         if (flag_set_first_pending(moby) != 0) {
-            moby->unk_BC = 1;
+            moby->command = 1;
             moby->state_time = 0;
             *(u16 *)((u8 *)moby + 0x34) = (moby->flags & ~MOBY_HIDDEN) | MOBY_OWN_MATRIX;
             vars->fC0 = g_train_l19_value_low;
@@ -360,19 +360,19 @@ void train_l19_update(Moby *moby)
                 part_spawn_spray(moby);
             }
             snd_play_from_class_bank(1, 0, moby, MOBY_CLASS_TRAIN_WITH_RAIL);
-        } else if (moby->unk_BC == 1) {
+        } else if (moby->command == 1) {
             FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (1.0f - g_train_l19_drag_by_video[g_is_pal_video[0] != 0] * 0.016666668f));
             vars->fC0 = g_train_l19_value_high[0] + (g_train_l19_value_mid[0] - g_train_l19_value_high[0]) * (IntToFloat(moby_timer(moby)) / g_train_fade_duration_b);
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / g_train_fade_duration_b, g_train_tween_colors[2], g_train_tween_colors[1]);
             moby->alpha = FloatToInt(IntToFloat(moby_timer(moby)) * 128.0f / g_train_fade_duration_b);
             if (g_train_fade_duration_b < (f32)moby_timer(moby) || moby->rot_rows[2][2] < 0.0f) {
                 moby->alpha = 0x80;
-                moby->unk_BC = 0;
+                moby->command = 0;
                 moby->flags &= ~8;
                 vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * 0.016666668f);
                 moby->state_time = 0;
             }
-        } else if (moby->unk_BC == 0) {
+        } else if (moby->command == 0) {
             FastVecScale(moby->rot_rows, moby->rot_rows, 1.0f / (g_train_stretch_by_video[g_is_pal_video[0] != 0] * 0.016666668f + 1.0f));
             vars->fC0 = g_train_l19_value_mid[0] + (g_train_l19_value_low - g_train_l19_value_mid[0]) * (IntToFloat(moby_timer(moby)) / g_train_fade_duration_a);
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / g_train_fade_duration_a, g_train_tween_colors[1], g_train_tween_colors[0]);

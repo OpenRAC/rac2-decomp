@@ -13,22 +13,22 @@ void sandfly_tick_timers(char *moby) {
     Moby *self = moby;
     SandflyVars *vars = self->pvars;
 
-    if (self->unk_BC != 0) {
-        self->unk_BC = 0;
-        if (vars->unk_1BA < 0xC8) {
-            vars->unk_1BA = (s16)func_327898(0x12C, 0x168);
+    if (self->command != 0) {
+        self->command = 0;
+        if (vars->life < 0xC8) {
+            vars->life = (s16)func_327898(0x12C, 0x168);
         }
     }
-    if (vars->unk_144 == 2) {
-        func_2F9A90(&vars->unk_1BA);
+    if (vars->attack_kind == 2) {
+        func_2F9A90(&vars->life);
     }
     if (self->state_time < 0x7FFD) {
         self->state_time += 1;
     }
     func_2F9A90(&vars->timer);
-    func_2F9A90(&vars->unk_1BC);
+    func_2F9A90(&vars->attack_delay);
     if (self->state >= 2) {
-        func_329EC0((Ent *)self, vars->unk_1B0);
+        func_329EC0((Ent *)self, vars->lowest_z);
     }
 }
 

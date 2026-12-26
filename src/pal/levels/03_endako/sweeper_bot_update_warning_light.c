@@ -19,8 +19,8 @@ void sweeper_bot_update_warning_light_pal(Moby *moby)
     int color;
     Vec4 effect;
 
-    FastDecTimer((short *)&state->unk_2D0);
-    FastDecTimer((short *)((u8 *)state + 0x2D2));
+    FastDecTimer((short *)&state->idle_delay);
+    FastDecTimer((short *)(&state->timer_2D2));
     timer = moby->state_time;
     if (timer <= 0xFFFE) moby->state_time = timer + 1;
     if (!moby->in_view && g_frame_l03_counter >= 2) return;
@@ -49,5 +49,5 @@ void sweeper_bot_update_warning_light_pal(Moby *moby)
         part_spawn_object_following_effect(effect.f, moby, moby->glow_color,
                          0, 1, 2, 0, -1, 94500.0f, 0.1f);
     }
-    value_set_and_smooth_pal(moby, (float *)((u8 *)state + 0x210), 1.8f, 0, 1);
+    value_set_and_smooth_pal(moby, (float *)(&state->joint0_turn), 1.8f, 0, 1);
 }

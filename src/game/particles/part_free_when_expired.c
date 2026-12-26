@@ -261,15 +261,14 @@ void part_update_water_drop(Particle *particle)
         }
     } else {
         FastVecAdd(next, particle->position, drop->velocity);
-        if (!CollLine(particle->position, next, 2, 0, 0)) {
-            goto move;
+        if (CollLine(particle->position, next, 2, 0, 0)) {
+            if (GetCollHitMaterial() != COLL_WATER) {
+                g_collision_hit[10] += 0.05f;
+                part_spawn_puff(&g_collision_hit[8], -1, 0.25f, 3150.0f);
+            }
+            part_kill(particle);
+            return;
         }
-        if (GetCollHitMaterial() != COLL_WATER) {
-            g_collision_hit[10] += 0.05f;
-            part_spawn_puff(&g_collision_hit[8], -1, 0.25f, 3150.0f);
-        }
-        part_kill(particle);
-        return;
 move:
         qcopy(particle->position, next);
     }
@@ -385,7 +384,8 @@ void part_update_splitting_spark(Particle *particle)
     flags = spark->flags;
     if (flags & SPLIT_DIES) {
         if ((particle->color & PARTICLE_ALPHA) == 0) {
-            goto kill;
+            part_kill(particle);
+            return;
         }
         spark->flags = flags | SPLIT_DIES;
         if (!(spark->flags & SPLIT_HITS_NOTHING)) {
@@ -422,7 +422,6 @@ void part_update_splitting_spark(Particle *particle)
         particle->size -= (func_00283CE0_2(spark->scale) * 8437.5f - func_00283CE0_2(spark->scale) * 937.5f)
                           * 0.069444448f;
         if (particle->size <= 0.0f) {
-kill:
             part_kill(particle);
             return;
         }
@@ -525,7 +524,8 @@ void part_update_fading_split_spark(Particle *particle)
     flags = spark->flags;
     if (flags & SPLIT_DIES) {
         if (!(particle->color & PARTICLE_ALPHA)) {
-            goto kill;
+            part_kill(particle);
+            return;
         }
         spark->flags = flags | SPLIT_DIES;
         if (!math_random_int_below(3) && !(spark->flags & SPLIT_HITS_NOTHING)) {
@@ -550,7 +550,6 @@ void part_update_fading_split_spark(Particle *particle)
         spark->dying_time++;
         particle->size -= 18055.555f;
         if (particle->size <= 0.0f) {
-kill:
             part_kill(particle);
             return;
         }
@@ -1295,7 +1294,8 @@ void part_update_attached_rotating(Particle *particle)
     float alpha;
 
     if (IS_OUTSIDE_WORLD(particle->position)) {
-        goto destroy;
+        part_kill(particle);
+        return;
     }
     if (flicker->mode == FLICKER_AT_PVARS_C0) {
         qcopy(particle->position, (char *)flicker->owner->pvars + 0xC0);
@@ -1313,7 +1313,8 @@ void part_update_attached_rotating(Particle *particle)
         FastVecAdd(particle->position, particle->position, flicker);
     }
     if (IS_OUTSIDE_WORLD(particle->position)) {
-        goto destroy;
+        part_kill(particle);
+        return;
     }
     spin = particle->spin;
     spin += FloatToInt(math_random_signed_float_range(0.0f, 64.0f));
@@ -1322,7 +1323,6 @@ void part_update_attached_rotating(Particle *particle)
     }
     particle->spin = spin;
     if (FastDecTimer(&particle->timer)) {
-destroy:
         part_kill(particle);
         return;
     }
@@ -1661,7 +1661,8 @@ void part_update_split_spark_low_gravity(Particle *particle)
     flags = spark->flags;
     if (flags & SPLIT_DIES) {
         if (!(particle->color & PARTICLE_ALPHA)) {
-            goto kill;
+            part_kill(particle);
+            return;
         }
         spark->flags = flags | SPLIT_DIES;
         if (!math_random_int_below(3)) {
@@ -1686,7 +1687,6 @@ void part_update_split_spark_low_gravity(Particle *particle)
         spark->dying_time++;
         particle->size -= 18055.555f;
         if (particle->size <= 0.0f) {
-kill:
             part_kill(particle);
             return;
         }

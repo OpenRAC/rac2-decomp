@@ -58,10 +58,10 @@ void level_fade_glow_colors_pal(void)
     }
     if (((Persistent *)&g_hero)->p1368 != 0) {
         if (g_game_l00_mode == 2)
-            math_store_angle_update_result((int)*(void * *)((char *)&g_hero + 0x1368), (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
+            math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
                     0.031415932f);
         else
-            math_store_angle_update_result((int)*(void * *)((char *)&g_hero + 0x1368), (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
+            math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
                     0.048869226f);
     }
 }

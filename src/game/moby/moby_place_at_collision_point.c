@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -14,15 +15,15 @@ extern char g_coll_hit_position_view[];
 /* Traces from the previous position to the moby's position and, on a hit, moves the moby to the
    hit point and returns 1. Returns 0 when nothing is hit, or when what was hit is a Thermanator
    or the hero. */
-int moby_place_at_collision_point(char *moby, void *previous_pos)
+int moby_place_at_collision_point(Moby *moby, void *previous_pos)
 {
     char *hit_moby;
 
-    if (CollLine(previous_pos, moby + 0x10, 0, moby, 0) != 0) {
+    if (CollLine(previous_pos, moby->position, 0, moby, 0) != 0) {
         hit_moby = g_coll_hit_moby_view;
         if (hit_moby != 0 && (*(short *)(hit_moby + 0xAA) == MOBY_CLASS_THERMANATOR || hit_moby == g_hero.moby))
             return 0;
-        qcopy(moby + 0x10, g_coll_hit_position_view);
+        qcopy(moby->position, g_coll_hit_position_view);
         return 1;
     }
     return 0;

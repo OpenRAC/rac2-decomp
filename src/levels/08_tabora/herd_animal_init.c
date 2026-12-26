@@ -158,15 +158,15 @@ void herd_animal_init(Moby *object)
             }
         }
     }
-    qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
+    qcopy_nc((char *)vars + 0x3E0, object->position);
     moby_store_ground_height(object);
     vars->f408 = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
+    *(VecQuad *)position = *(VecQuad *)object->position;
     depth = coll_point_depth_in_volumes(position, vars->f410, vars->f418, vars->f414, -1);
     if (depth > 0)
         object->update_dist = FloatToInt(depth + 2.0f);
     vars->f408 = vars->f40A = object->update_dist;
-    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
+    *(VecQuad *)position = *(VecQuad *)object->position;
     depth = coll_point_depth_in_volumes(position, vars->f41C, vars->f424, vars->f420, -1);
     if (depth > 0)
         vars->f408 = FloatToInt(depth + 2.0f);
@@ -205,12 +205,12 @@ void herd_animal_init(Moby *object)
     vars->f150 = 0.0872664749622345f;
     vars->f120 = 0.7f;
     vars->f130 = 0.7853982448577881f;
-    qcopy((char *)vars + 0x3F0, (char *)object + 0x10);
+    qcopy((char *)vars + 0x3F0, object->position);
     vars->f450 = 0;
     switch (vars->f40C) {
     case 0:
         object->position[2] = vars->f434;
-        qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
+        qcopy_nc((char *)vars + 0x3E0, object->position);
         qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
@@ -222,7 +222,7 @@ void herd_animal_init(Moby *object)
     case 1:
     case 3:
         object->position[2] = vars->f434;
-        qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
+        qcopy_nc((char *)vars + 0x3E0, object->position);
         qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != (func_001163B0() & 1))
             anim_start_blended(object, func_001163B0() & 1, 0, 2);
@@ -232,11 +232,11 @@ void herd_animal_init(Moby *object)
         break;
     case 2:
         qzero_nc((char *)vars + 0x1C0);
-        FastVecAdd((char *)object + 0x10, (char *)object + 0x10, (char *)vars + 0xD0);
-        qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
+        FastVecAdd(object->position, object->position, (char *)vars + 0xD0);
+        qcopy_nc((char *)vars + 0x3E0, object->position);
         if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
-        object->scale = *(float *)(((char *)object->pclass) + 0x24) * 0.5f;
+        object->scale = object->pclass->scale * 0.5f;
         object->in_view = 1;
         object->flags = (object->flags | 0x1000) & 0xFFFE;
         moby_set_state(object, 4, -1);

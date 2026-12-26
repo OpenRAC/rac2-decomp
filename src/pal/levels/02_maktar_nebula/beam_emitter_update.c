@@ -68,9 +68,9 @@ void beam_emitter_update_pal(Moby *moby) {
         else
             moby->flags &= ~MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
-        vars->unk_08 = moby->position[2];
-        vars->unk_04 = math_random_angle();
-        vars->unk_14 = math_random_angle();
+        vars->base_z = moby->position[2];
+        vars->angle = math_random_angle();
+        vars->angle_2 = math_random_angle();
         break;
     case 1:
         if (moby->in_view != 0)
@@ -83,10 +83,10 @@ void beam_emitter_update_pal(Moby *moby) {
         }
         value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
-            ApproachValue(&vars->unk_0C, 0.0f, 0.020000001f);
+            ApproachValue(&vars->power, 0.0f, 0.020000001f);
         else
-            ApproachValue(&vars->unk_0C, 1.0f, 0.020000001f);
-        if (vars->unk_0C != 0.0f)
+            ApproachValue(&vars->power, 1.0f, 0.020000001f);
+        if (vars->power != 0.0f)
             gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
         contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
@@ -112,14 +112,14 @@ void beam_emitter_update_pal(Moby *moby) {
     case 2:
         break;
     }
-    vars->unk_04 = FastAddRotations(vars->unk_04, 0.06981318f);
-    vars->unk_14 = FastAddRotations(vars->unk_14, -0.12566373f);
-    moby->position[2] = FastSin(vars->unk_04) * 0.5f + vars->unk_08;
-    value = vars->unk_10 + -0.080000006f;
-    vars->unk_10 = value;
+    vars->angle = FastAddRotations(vars->angle, 0.06981318f);
+    vars->angle_2 = FastAddRotations(vars->angle_2, -0.12566373f);
+    moby->position[2] = FastSin(vars->angle) * 0.5f + vars->base_z;
+    value = vars->fall + -0.080000006f;
+    vars->fall = value;
     if (value > 1.0f)
-        vars->unk_10 = value - 1.0f;
+        vars->fall = value - 1.0f;
     else if (value < -1.0f)
-        vars->unk_10 = value + 1.0f;
+        vars->fall = value + 1.0f;
 }
 

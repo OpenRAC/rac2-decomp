@@ -225,7 +225,7 @@ void robot_update_timers_limbs(Moby *object)
     gfx_update_color_fade(object, &data->fade);
     first = &data->left_turn;
     FastDecTimer(&data->alert_timer);
-    FastDecTimer(&data->unk_272);
+    FastDecTimer(&data->action_delay);
     moby_update_eased_node(object, first, 5, 0.03f, 0.3f);
     moby_update_eased_node(object, &data->right_turn, 6, 0.03f, 0.3f);
     if (object->state_time < 65535)
@@ -279,14 +279,14 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     float dx, dy;
 
     gfx_init_quad_packet_defaults(packet);
-    *(int *)(packet + 80) = 0;
-    *(float *)(packet + 92) = 1.0f;
-    *(float *)(packet + 96) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(int *)(packet + 84) = 0;
-    *(int *)(packet + 88) = 0;
-    *(int *)(packet + 100) = 0;
+    *(int *)(packet + 0x50) = 0;
+    *(float *)(packet + 0x5C) = 1.0f;
+    *(float *)(packet + 0x60) = 1.0f;
+    *(float *)(packet + 0x68) = 1.0f;
+    *(float *)(packet + 0x6C) = 1.0f;
+    *(int *)(packet + 0x54) = 0;
+    *(int *)(packet + 0x58) = 0;
+    *(int *)(packet + 0x64) = 0;
     texture = GetEffectTextureDescriptor(11);
     *(long long *)(packet + 112) = 0;
     *(long long *)(packet + 120) = texture;
@@ -294,10 +294,10 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     *(long long *)(packet + 136) = 0x8000000048LL;
     dx = ((BootAimVector *)g_active_camera)->x_140 - *(float *)pos;
     dy = ((BootAimVector *)g_active_camera)->y_144 - *(float *)(pos + 4);
-    *(int *)(packet + 76) = color + first;
-    *(int *)(packet + 72) = color + first;
-    *(int *)(packet + 68) = color + first;
-    *(int *)(packet + 64) = color + first;
+    *(int *)(packet + 0x4C) = color + first;
+    *(int *)(packet + 0x48) = color + first;
+    *(int *)(packet + 0x44) = color + first;
+    *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
     angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
@@ -315,10 +315,10 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     FastVecScale(packet + 32, packet + 32, scale);
     FastVecScale(packet + 48, packet + 48, scale);
     draw_world_quad(packet, matrix, 0);
-    *(int *)(packet + 76) = color + second;
-    *(int *)(packet + 72) = color + second;
-    *(int *)(packet + 68) = color + second;
-    *(int *)(packet + 64) = color + second;
+    *(int *)(packet + 0x4C) = color + second;
+    *(int *)(packet + 0x48) = color + second;
+    *(int *)(packet + 0x44) = color + second;
+    *(int *)(packet + 0x40) = color + second;
     FastVecScale(packet, packet, 0.5f);
     FastVecScale(packet + 16, packet + 16, 0.5f);
     FastVecScale(packet + 32, packet + 32, 0.5f);
@@ -491,14 +491,14 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     float dx, dy;
 
     gfx_init_quad_packet_defaults_b(packet);
-    *(int *)(packet + 80) = 0;
-    *(float *)(packet + 92) = 1.0f;
-    *(float *)(packet + 96) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(int *)(packet + 84) = 0;
-    *(int *)(packet + 88) = 0;
-    *(int *)(packet + 100) = 0;
+    *(int *)(packet + 0x50) = 0;
+    *(float *)(packet + 0x5C) = 1.0f;
+    *(float *)(packet + 0x60) = 1.0f;
+    *(float *)(packet + 0x68) = 1.0f;
+    *(float *)(packet + 0x6C) = 1.0f;
+    *(int *)(packet + 0x54) = 0;
+    *(int *)(packet + 0x58) = 0;
+    *(int *)(packet + 0x64) = 0;
     texture = GetEffectTextureDescriptor(11);
     *(long long *)(packet + 112) = 0;
     *(long long *)(packet + 120) = texture;
@@ -506,10 +506,10 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     *(long long *)(packet + 136) = 0x8000000048LL;
     dx = ((BootAimVector *)g_active_camera)->x_140 - *(float *)pos;
     dy = ((BootAimVector *)g_active_camera)->y_144 - *(float *)(pos + 4);
-    *(int *)(packet + 76) = color + first;
-    *(int *)(packet + 72) = color + first;
-    *(int *)(packet + 68) = color + first;
-    *(int *)(packet + 64) = color + first;
+    *(int *)(packet + 0x4C) = color + first;
+    *(int *)(packet + 0x48) = color + first;
+    *(int *)(packet + 0x44) = color + first;
+    *(int *)(packet + 0x40) = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
     angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
@@ -527,10 +527,10 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     FastVecScale(packet + 32, packet + 32, scale);
     FastVecScale(packet + 48, packet + 48, scale);
     draw_world_quad(packet, matrix, 0);
-    *(int *)(packet + 76) = color + second;
-    *(int *)(packet + 72) = color + second;
-    *(int *)(packet + 68) = color + second;
-    *(int *)(packet + 64) = color + second;
+    *(int *)(packet + 0x4C) = color + second;
+    *(int *)(packet + 0x48) = color + second;
+    *(int *)(packet + 0x44) = color + second;
+    *(int *)(packet + 0x40) = color + second;
     FastVecScale(packet, packet, 0.5f);
     FastVecScale(packet + 16, packet + 16, 0.5f);
     FastVecScale(packet + 32, packet + 32, 0.5f);

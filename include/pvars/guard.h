@@ -22,7 +22,7 @@ typedef struct GuardVars {
     /* 0x238 */ f32 near_range;
     /* 0x23C */ f32 far_range;
     /* 0x240 */ s32 alert_timer;
-    /* 0x244 */ s32 unk_244; /* a timer that nothing here reads */
+    /* 0x244 */ s32 voice_delay; /* a timer that nothing here reads */
     /* 0x248 */ s32 start_delay; /* frames until it attacks */
     /* 0x24C */ s32 alarmed; /* another guard of its group was hit */
     /* 0x250 */ s32 target_near;
@@ -81,7 +81,7 @@ typedef struct GuardAltVars {
     /* 0x238 */ f32 near_range;
     /* 0x23C */ f32 far_range;
     /* 0x240 */ s32 alert_timer;
-    /* 0x244 */ s32 unk_244;
+    /* 0x244 */ s32 voice_delay;
     /* 0x248 */ s32 start_delay;
     /* 0x24C */ s32 alarmed;
     /* 0x250 */ s32 target_near;

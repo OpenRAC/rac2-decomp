@@ -58,7 +58,7 @@ void clank_scene_switch_update(Moby *moby)
             } else {
                 func_31B920(moby, 1, -1);
                 {
-                    char *existing = g_moby_record_base + (vars->unk_00 << 8);
+                    char *existing = g_moby_record_base + (vars->linked_moby << 8);
                     *(int *)(existing + 0x98) = 0;
                     *(unsigned short *)(existing + 0x34) = (*(unsigned short *)(existing + 0x34) | 0x41) & ~0x1000;
                 }
@@ -77,7 +77,7 @@ void clank_scene_switch_update(Moby *moby)
                 vars->spawned = spawned;
                 if (g_game_flag_table.first) {
                     func_368958();
-                    func_324168(vars->unk_18, vars->unk_1C);
+                    func_324168(vars->first_target, vars->second_target);
                 }
             }
             func_31C988(vars->group_id_0C, 1);
@@ -90,7 +90,7 @@ void clank_scene_switch_update(Moby *moby)
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
                 func_32F140(vars->request_key_24, -1);
                 func_2B8510(0);
-                func_311758(g_moby_record_base + (vars->unk_00 << 8));
+                func_311758(g_moby_record_base + (vars->linked_moby << 8));
                 func_313378(moby->mission);
                 func_2BEE78(moby->position, moby->rot, 0, 1);
             }
@@ -151,7 +151,7 @@ void clank_scene_switch_update(Moby *moby)
             Moby *spawned;
 
             func_32F140(vars->request_key_20, -1);
-            spawned = g_moby_record_base + (vars->unk_00 << 8);
+            spawned = g_moby_record_base + (vars->linked_moby << 8);
             spawned->flags = (spawned->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             spawned->collision = spawned->pclass->collision;
             *(unsigned short *)(((char *)vars->spawned) + 0x34) |= 0x41;
@@ -177,9 +177,9 @@ void clank_scene_switch_update(Moby *moby)
         return;
     }
     {
-        vars->unk_30 = func_2F0000(vars->unk_30, 0.10762865096330643f);
+        vars->phase = func_2F0000(vars->phase, 0.10762865096330643f);
         state = func_2F01A0(0x808C8C8C, 0x80282828,
-            func_2EF5C0(vars->unk_30) * 0.5f + 0.5f);
+            func_2EF5C0(vars->phase) * 0.5f + 0.5f);
         moby->glow_color = func_2F01A0(moby->glow_color, state, 0.15f);
     }
 }

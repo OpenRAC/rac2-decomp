@@ -143,7 +143,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             qcopy_nc((Vec4 *)g_hero.motion.pos,&obj->position);
             g_hero.ship_moby=obj;
             obj->state=3;
-            *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=-1;
+            g_hero.moby->ray_collision=-1;
         }
         /* fall through */
     case 3:
@@ -247,14 +247,14 @@ physics:
         break;
     case 4:
         obj->flags=(int)obj->mclass->collision;
-        *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=0;
+        g_hero.moby->ray_collision=0;
         hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
         g_hero.ship_moby=0;
         obj->state=1;
         break;
     case 5:
         obj->flags=(int)obj->mclass->collision;
-        *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=0;
+        g_hero.moby->ray_collision=0;
         hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
         moby_transform_joint_to_world(obj,0,&frame.dir);
         SpawnExplosionEffects_pal(obj,st,&frame.dir,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);

@@ -322,33 +322,32 @@ void bouncing_l05_shot_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = ((Collision *)g_collision_l05_result);
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_bouncing_shot_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = ((Collision *)g_collision_l05_result);
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_bouncing_shot_model_id || *(short *)(model + 0xAA) == 0x336) {
+                        obj->command = 1;
+                        qcopy(obj->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                obj->unk_BC = 1;
-                qcopy(obj->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    obj->command = 1;
+                    qcopy(obj->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
@@ -394,37 +393,36 @@ void bouncing_shot_update_with_limit(Moby *obj) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
-                goto finish;
-            reread = ((Collision *)g_collision_l05_result);
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_bouncing_shot_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            obj->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = obj->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+                reread = ((Collision *)g_collision_l05_result);
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_bouncing_shot_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    obj->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = obj->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = ((Collision *)g_collision_l05_result);
-            if (collision->count <= 0)
-                goto finish;
-            obj->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                obj->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        obj->unk_BC = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (obj->unk_BC) {
+    if (obj->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
@@ -451,7 +449,7 @@ void feltzin_enemy_a_update(Moby *object)
             return;
         feltzin_enemy_init_position(object);
         func_3065F8(buf);
-        if (state->unk_264 != 0)
+        if (state->is_leaving != 0)
             func_379E60(object, 0, 0, 0);
         return;
     }
@@ -465,9 +463,9 @@ void feltzin_enemy_a_update(Moby *object)
         func_37B538(object, 0, 0, 0);
         func_37B948(object, one, 32.0f);
         if (info->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 info->has_target = 1;
-                info->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                info->target = g_feltzin_target_mobys + state->target * 256;
                 if (func_3067D8(info->target + 0x10, object->position) < 10.0f) {
                     rec2 = VOICE_ROW(state->sound_270);
                     if ((char *)((VoicePoolRow *)rec2)->voice.moby != object ||
@@ -482,7 +480,7 @@ void feltzin_enemy_a_update(Moby *object)
                 feltzin_enemy_fire_burst_shot(object);
             if (func_37B888(object) != 0)
                 func_37B6D0(object);
-            func_3062A0(&state->unk_268);
+            func_3062A0(&state->delay);
             tail_trail_spawn_marks_a(object);
         }
     }
@@ -506,7 +504,7 @@ void feltzin_enemy_init_position(Moby *obj)
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
-    state->unk_268 = 0;
+    state->delay = 0;
     obj->scale = 0.02f;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
@@ -526,11 +524,11 @@ void feltzin_enemy_fire_burst_shot(Moby *object)
         return;
     if (*(int *)(info + 0x120) == 0)
         return;
-    if (state->unk_268 != 0)
+    if (state->delay != 0)
         return;
     if (object->state == 1)
         func_379FA0(object, 0x60800000, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
-    state->unk_268 = 0x14;
+    state->delay = 0x14;
 }
 
 /* func_L05_00415958 is defined in L05_00415958-qcopy.c. */
@@ -552,7 +550,7 @@ void feltzin_enemy_b_update(Moby *object)
             return;
         feltzin_enemy_init_with_helpers(object);
         func_3065F8(buf);
-        if (state->unk_264 != 0) {
+        if (state->is_leaving != 0) {
             char *base;
             int *p;
             int i;
@@ -572,11 +570,11 @@ void feltzin_enemy_b_update(Moby *object)
     r = (Target05 *)func_379CA0(object);
     if (r->mode == 0)
         return;
-    if (state->unk_26C == 0 && state->unk_270 == 0) {
-        state->unk_26C = (int)feltzin_helper_create(object, 0);
-        state->unk_270 = (int)feltzin_helper_create(object, 1);
-        *(float *)(state->unk_26C + 0x2C) = object->scale;
-        *(float *)(state->unk_270 + 0x2C) = object->scale;
+    if (state->left_engine == 0 && state->right_engine == 0) {
+        state->left_engine = (int)feltzin_helper_create(object, 0);
+        state->right_engine = (int)feltzin_helper_create(object, 1);
+        *(float *)(state->left_engine + 0x2C) = object->scale;
+        *(float *)(state->right_engine + 0x2C) = object->scale;
     }
     {
         int one = 1;
@@ -585,15 +583,15 @@ void feltzin_enemy_b_update(Moby *object)
         func_37B538(object, 0, 0, 0);
         func_37B948(object, one, 32.0f);
         if (r->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 r->has_target = 1;
-                r->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                r->target = g_feltzin_target_mobys + state->target * 256;
             }
             if (r->x108 != 0 && r->x104 != 0)
                 feltzin_enemy_fire_shot(object);
             if (func_37B888(object) != 0)
                 func_37B6D0(object);
-            func_3062A0(&state->unk_268);
+            func_3062A0(&state->delay);
             tail_trail_spawn_marks_b(object);
         }
     }
@@ -634,18 +632,18 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->sound = -1;
     state->info.health = 5.0f;
-    state->unk_268 = 0;
+    state->delay = 0;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
     angle_b = func_332C18();
     func_33B330(obj->position, radius, angle_a, angle_b);
     func_306630(obj->position, table + 0x30, obj->position);
     if (*(int *)(info + 0x110) == 1) {
-        state->unk_26C = feltzin_helper_create(obj, 0);
-        state->unk_270 = feltzin_helper_create(obj, 1);
+        state->left_engine = feltzin_helper_create(obj, 0);
+        state->right_engine = feltzin_helper_create(obj, 1);
     } else {
-        state->unk_26C = 0;
-        state->unk_270 = 0;
+        state->left_engine = 0;
+        state->right_engine = 0;
     }
     obj->scale = 0.02f;
 }
@@ -676,12 +674,12 @@ void feltzin_enemy_fire_shot(Moby *object)
         return;
     if (*(int *)(info + 0x120) == 0)
         return;
-    if (state->unk_268 != 0)
+    if (state->delay != 0)
         return;
     func_379FA0(object, 0x60408020, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
     if (func_332AB8(3) != 0)
         func_3719A8(0, 0, object, 0xF76);
-    state->unk_268 = 0xF;
+    state->delay = 0xF;
 }
 
 /* func_L05_004161B0 lives in its own compiler-profile unit. */
@@ -724,7 +722,7 @@ void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
     char *base;
     int value;
 
-    r = func_379CA0(sub->unk_50);
+    r = func_379CA0(sub->target_slot);
     func_329960(object, 0, buf);
     func_306660(buf2, buf, object->position);
     if (func_2F6C50(arg1, buf, 0, object, 0) == 0)
@@ -774,7 +772,7 @@ void feltzin_enemy_c_update(Moby *object)
         func_332708(object, 1, 0, 0);
         func_3065F8((char *)&buf);
         object->anim_speed = func_332B50(0.9f, 1.1f);
-        if (state->unk_264 != 0) {
+        if (state->is_leaving != 0) {
             char *base;
             int *p;
             int i;
@@ -801,15 +799,15 @@ void feltzin_enemy_c_update(Moby *object)
         func_37B538(object, 0, 0, 0);
         func_37B948(object, one, 64.0f);
         if (r->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 r->has_target = 1;
-                r->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                r->target = g_feltzin_target_mobys + state->target * 256;
             }
             if (r->x108 != 0 && r->x104 != 0)
                 beam_fire_burst(object);
             if (func_37B888(object) != 0)
                 func_37B6D0(object);
-            func_3062A0(&state->unk_268);
+            func_3062A0(&state->delay);
             qcopy(&buf, object->position);
             buf.f[3] = object->bsphere[3] * 0.00097656f;
             if (func_307840((char *)&buf, 100.0f) != -1)
@@ -831,7 +829,7 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     *(int *)(func_379CA0(obj) + 0x148) = 5;
     func_37AEC0(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    state->unk_268 = 0;
+    state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;
     radius = func_332B50(0.0f, *(float *)table);

@@ -48,7 +48,7 @@ void vec_turn_toward_target(char *origin, char *forward, char *target, int mode,
     }
     half_angle = math_step_spring_damper_stored(mode, 0.0f, angle, turn_param_a, turn_param_b, turn_param_c) * 0.5f;
     vec_scale_to_length(side_vec, axis, FastSin(half_angle));
-    *(float *)(quat + 12) = FastCos(half_angle);
+    *(float *)(quat + 0xC) = FastCos(half_angle);
     vec_rotate_by_quaternion(forward, forward, side_vec);
     if (out_quat != 0)
         qcopy(out_quat, side_vec);

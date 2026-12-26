@@ -93,24 +93,24 @@ void UpdatePathMobySpacing(Moby *moby)
     float phase, pathPosition;
     int length;
     path_sample_position(state->path, state->loop,
-                 moby->position, moby->rot, 0, state->unk_10);
-    phase = FastAddRotations(state->phase, state->unk_50);
+                 moby->position, moby->rot, 0, state->path_position);
+    phase = FastAddRotations(state->phase, state->phase_speed);
     state->phase = phase;
     moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
     length = *((int *)state->path);
-    pathPosition = state->unk_10 + state->unk_14;
-    state->unk_10 = pathPosition;
+    pathPosition = state->path_position + state->speed;
+    state->path_position = pathPosition;
     if ((float)length <= pathPosition)
-        state->unk_10 = pathPosition - (float)length;
-    if (state->unk_14 > state->next_speed)
-        state->unk_14 -= state->deceleration;
+        state->path_position = pathPosition - (float)length;
+    if (state->speed > state->next_speed)
+        state->speed -= state->deceleration;
     else
-        state->unk_14 += state->deceleration;
-    next = state->unk_34;
+        state->speed += state->deceleration;
+    next = state->neighbour;
     if (next && next != moby) {
         char *other = *(char **)(next + 0x68);
         float nextSpeed;
-        float gap = *(float *)(other + 0x10) - state->unk_10;
+        float gap = *(float *)(other + 0x10) - state->path_position;
         float ownSpeed;
         if (gap < 0.0f)
             gap += (float)*((int *)state->path);
@@ -120,7 +120,7 @@ void UpdatePathMobySpacing(Moby *moby)
             float difference = ownSpeed - nextSpeed;
             float deceleration = state->deceleration;
             float nextMargin = *(float *)(other + 0x1C);
-            float ownMargin = state->unk_1C;
+            float ownMargin = state->margin;
             deceleration += deceleration;
             /* The shared source line preserves the measured debug-label padding. */
             difference *= difference; if (gap < difference / deceleration + nextMargin + ownMargin) {
@@ -128,14 +128,14 @@ void UpdatePathMobySpacing(Moby *moby)
                 state->next_speed = nextSpeed;
             }
         }
-        if (*(unsigned char *)(((char *)state->unk_34) + 0x20) == 2 &&
-            gap < state->unk_1C * 3.0f) {
-            state->unk_5C = state->next_speed;
+        if (*(unsigned char *)(((char *)state->neighbour) + 0x20) == 2 &&
+            gap < state->margin * 3.0f) {
+            state->start_speed = state->next_speed;
             state->next_speed = 0;
         }
-        if (*(unsigned char *)(((char *)state->unk_34) + 0x20) == 3) {
-            state->next_speed = state->unk_5C;
-            state->unk_34 = *(char **)(other + 0x34);
+        if (*(unsigned char *)(((char *)state->neighbour) + 0x20) == 3) {
+            state->next_speed = state->start_speed;
+            state->neighbour = *(char **)(other + 0x34);
         }
         if (state->next_speed != 0.0f)
             return;
@@ -143,7 +143,7 @@ void UpdatePathMobySpacing(Moby *moby)
             return;
         state->next_speed = *(float *)(other + 0x38);
     } else {
-        float random = math_random_float_range(state->unk_08, state->unk_0C);
-        state->next_speed = (state->unk_60 * (1.0f / 60.0f)) * random;
+        float random = math_random_float_range(state->random_min, state->random_max);
+        state->next_speed = (state->target_speed * (1.0f / 60.0f)) * random;
     }
 }

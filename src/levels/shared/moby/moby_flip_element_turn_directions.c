@@ -447,7 +447,7 @@ void turret_l02_aim_at_hero(char *moby) {
     qcopy(&v[1], self->position);
     *(float *)((char *)&v[1] + 8) += 1.0f;
     if (self->state == 0xB) {
-        FastVecSub((float *)v, (float *)vars->unk_360, (float *)&v[1]);
+        FastVecSub((float *)v, (float *)vars->shot_target, (float *)&v[1]);
     } else {
         FastVecSub((float *)v, g_hero_target_point, (float *)&v[1]);
     }
@@ -458,14 +458,14 @@ void turret_l02_aim_at_hero(char *moby) {
         yaw = 0.7853982448577881f;
     else if (yaw < -0.7853982448577881f)
         yaw = -0.7853982448577881f;
-    vars->yaw = yaw;
+    vars->joint1_turn.goal[2] = yaw;
     pitch = vec_length_xy((char *)v);
     pitch = -fast_arc_tan(pitch, *(float *)((char *)v + 8));
     if (pitch > 0.523598849773407f)
         pitch = 0.523598849773407f;
     else if (pitch < -0.523598849773407f)
         pitch = -0.523598849773407f;
-    vars->pitch = pitch;
+    vars->joint2_turn.goal[1] = pitch;
 }
 
 /* func_L02_003CCFE8 is defined in L02_003C43F0-g8.c (the -G8 profile reproduces its
@@ -631,7 +631,7 @@ void enemy_init(Moby *obj) {
         if (g_current_map_index[0] == 26) {
             if (g_tether_lock_active == 0) return;
             coll_get_ground_distance_below(obj->position, obj, obj->position);
-            vars->unk_338 = 1;
+            vars->on_planet = 1;
             obj->ray_collision = 3;
             obj->flags |= MOBY_OWN_MATRIX;
             vars->reaction.min_height = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
@@ -639,16 +639,16 @@ void enemy_init(Moby *obj) {
             obj->ray_collision = 12;
             vars->reaction.min_height = obj->position[2] - 1.0f;
         }
-        if (vars->unk_210 == -1) {
+        if (vars->aim_target == -1) {
             DeleteMoby(obj);
             return;
         }
-        entry = g_enemy_init_table + vars->unk_210 * 0x30;
+        entry = g_enemy_init_table + vars->aim_target * 0x30;
         if (*(short *)(entry + 0x30)) {
             vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
         } else vars->path = -1;
-        vars->unk_324 = func_002A7878_range(1.0f, 1.332999945f);
-        obj->scale = obj->pclass->scale * vars->unk_324;
+        vars->body_scale = func_002A7878_range(1.0f, 1.332999945f);
+        obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
         vars->reaction.behavior = 3;
@@ -660,8 +660,8 @@ void enemy_init(Moby *obj) {
         vars->reaction.state = 11;
         vars->info.weight = 3;
         vars->info.aim_height = 0.3330000043f;
-        vars->move.clearance = vars->unk_324 * 0.2f;
-        vars->move.radius = vars->unk_324 * 0.3f;
+        vars->move.clearance = vars->body_scale * 0.2f;
+        vars->move.radius = vars->body_scale * 0.3f;
         vars->move.max_step_down = 0.4f;
         vars->move.max_slope = 1.57079649f;
         vars->move.walk_angle = 0.52359885f;
@@ -673,7 +673,7 @@ void enemy_init(Moby *obj) {
         vars->move.run_anim = 6;
         vars->move.max_anim_speed = 3.0f;
         vars->move.anim_base_speed = 0.06666667014f;
-        vars->unk_328 = math_random_angle();
+        vars->angle = math_random_angle();
         if (vars->unk_214) {
             obj->collision = 0;
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xefff;
@@ -695,8 +695,8 @@ void enemy_init(Moby *obj) {
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
     if ((unsigned int)(obj->behavior - 3) >= 2)
-        vars->unk_314 = weapon_select_aim_target(obj, vars->unk_210, 16.0f, 0.0f, 0, 0);
-    if (vars->unk_338) gravity_get_up_direction(obj->position, vars->unk_300, 0);
+        vars->sees_target = weapon_select_aim_target(obj, vars->aim_target, 16.0f, 0.0f, 0, 0);
+    if (vars->on_planet) gravity_get_up_direction(obj->position, vars->up, 0);
 }
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third
@@ -913,7 +913,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
 extern void vec_random_direction(void *, float, float);
 
 /* Spawns two small effect puffs at the object, one on the spot and one a little below. */
-void part_spawn_two_puffs(u8 *self)
+void part_spawn_two_puffs(Moby *self)
 {
     L02Pair_CF1B8 speed = g_puff_speed_pair;
     L02Pair_CF1B8 size = g_puff_size_pair;
@@ -924,11 +924,11 @@ void part_spawn_two_puffs(u8 *self)
     s32 i;
 
     vec_clear_128(vel);
-    part_spawn_hero_relative(self + 0x10, vel, kind.a, math_random_int_range(count.r[0].a, count.r[0].b) & 0xFF,
+    part_spawn_hero_relative(self->position, vel, kind.a, math_random_int_range(count.r[0].a, count.r[0].b) & 0xFF,
                   math_random_int_below(0xFF) & 0xFF, 0, size.x);
     for (i = 0; i < 1; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
-        FastVecAdd(pos, pos, self + 0x10);
+        FastVecAdd(pos, pos, self->position);
         vel[2] = -(math_random_float_range(speed.x, speed.y) * 0.016666668f);
         part_spawn_hero_relative(pos, vel, kind.b, math_random_int_range(count.r[1].a, count.r[1].b) & 0xFF,
                       math_random_int_below(0xFF) & 0xFF, 0, size.y);
@@ -990,43 +990,43 @@ void snd_emitter_update(char *moby)
 
     switch (self->state) {
     case 2:
-        if (vars->unk_BC == 0)
+        if (vars->is_silent == 0)
             return;
         moby_set_state(self, 3, -1);
-        vars->unk_B4 = g_snd_emitter_cooldown;
+        vars->cooldown = g_snd_emitter_cooldown;
         break;
     case 1:
         moby_push_nearby_sideways(self);
         if (self->in_view != 0)
             part_spawn_puff_at_moby(self);
-        if (vars->unk_BC != 0)
+        if (vars->is_silent != 0)
             return;
         moby_set_state(self, 4, -1);
-        vars->unk_B4 = g_snd_emitter_cooldown;
+        vars->cooldown = g_snd_emitter_cooldown;
         break;
     case 3:
-        multiply_matrix3x3(self->rot_rows, vars->unk_80, self->rot_rows);
-        if (vars->unk_B4 == g_snd_emitter_cooldown)
+        multiply_matrix3x3(self->rot_rows, vars->local_rotation, self->rot_rows);
+        if (vars->cooldown == g_snd_emitter_cooldown)
             PlayMobySound(1, 0, self);
         copy_matrix_rotation(buf, self->rot_rows);
         mat_get_euler_angles((float *)buf, self->rot);
         moby_update_attached_transforms(self, (char *)vars + 0x30);
         moby_push_nearby_sideways(self);
-        fast_dec_word_timer(&vars->unk_B4);
-        if (vars->unk_B4 == 0)
+        fast_dec_word_timer(&vars->cooldown);
+        if (vars->cooldown == 0)
             moby_set_state(self, 1, -1);
         if (snd_is_voice_playing_for_owner((int)self, vars->voice_index) != 0)
             return;
         vars->voice_index = PlayMobySound(0, 4, self);
         break;
     case 4:
-        multiply_matrix3x3(self->rot_rows, vars->unk_80, self->rot_rows);
+        multiply_matrix3x3(self->rot_rows, vars->local_rotation, self->rot_rows);
         copy_matrix_rotation(buf, self->rot_rows);
         mat_get_euler_angles((float *)buf, self->rot);
         moby_update_attached_transforms(self, (char *)vars + 0x30);
         moby_push_nearby_sideways(self);
-        fast_dec_word_timer(&vars->unk_B4);
-        if (vars->unk_B4 != 0)
+        fast_dec_word_timer(&vars->cooldown);
+        if (vars->cooldown != 0)
             return;
         if (vars->voice_index != -1) {
             VoicePoolRow *emitter = VOICE_ROW(vars->voice_index);
@@ -1097,7 +1097,7 @@ int moby_is_state_two_no_children(Moby *moby) {
 
 /* True when the first free of the three words at +0x10, +0x14, +0x18 of the object at +0x68
    exists; A1 goes there and its kind byte is set to two. */
-void moby_attach_child_first_free_slot(Moby *owner, char *child) {
+void moby_attach_child_first_free_slot(Moby *owner, Moby *child) {
     MobyAttachVars *vars = owner->pvars;
 
     if (vars->child_10 == 0)
@@ -1106,7 +1106,7 @@ void moby_attach_child_first_free_slot(Moby *owner, char *child) {
         vars->child_14 = (int)child;
     else if (vars->child_18 == 0)
         vars->child_18 = (int)child;
-    *(char *)(child + 0x20) = 2;
+    child->state = 2;
 }
 
 /* Resets the +0x48 float to one, then moves A0 from kind two to kind three. */
@@ -1166,10 +1166,10 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
 
     *(long long *)(pkt + 136) = ((long long)flags << 2) | 0x8000000040LL;
     *(long long *)(pkt + 128) = 280993940374112LL;
-    *(int *)(pkt + 76) = color_low + (alpha << 24);
-    *(int *)(pkt + 72) = color_low + (alpha << 24);
-    *(int *)(pkt + 68) = color_low + (alpha << 24);
-    *(int *)(pkt + 64) = color_low + (alpha << 24);
+    *(int *)(pkt + 0x4C) = color_low + (alpha << 24);
+    *(int *)(pkt + 0x48) = color_low + (alpha << 24);
+    *(int *)(pkt + 0x44) = color_low + (alpha << 24);
+    *(int *)(pkt + 0x40) = color_low + (alpha << 24);
     *(long long *)(pkt + 112) = 0LL;
     *(long long *)(pkt + 120) = r;
 

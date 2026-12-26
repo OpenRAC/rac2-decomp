@@ -127,7 +127,6 @@ int printf_format_to_hook(const char *fmt, va_list ap) {
                         buf[31 - width] = '0';
                         width--;
                     }
-                    goto again;
                 }
                 goto again;
             case 'l' - '0':

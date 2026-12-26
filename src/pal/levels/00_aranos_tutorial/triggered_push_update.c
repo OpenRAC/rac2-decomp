@@ -20,9 +20,9 @@ void triggered_push_update_pal(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state->unk_00) != 0) {
+    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state->cuboid) != 0) {
         *(volatile u8 *)&object->state = 1;
-        state->unk_04 = 0;
+        state->push_count = 0;
         ref_L00_003CF438_01(0, 0, object);
     }
     if (*(volatile u8 *)&object->state == 1) {
@@ -33,8 +33,8 @@ void triggered_push_update_pal(Moby *object) {
         args.second = ref_L00_003CF438_03(*(volatile f32 *)&object->rot[2] + pi) * ratio;
         args.flag = 0;
         ref_L00_003CF438_04(object->position, object->position, &args);
-        count = state->unk_04 + 1;
-        state->unk_04 = count;
+        count = state->push_count + 1;
+        state->push_count = count;
         if (count >= 0x65) {
             ref_L00_003CF438_05(object);
         }

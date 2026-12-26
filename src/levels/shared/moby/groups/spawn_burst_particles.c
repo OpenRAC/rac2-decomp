@@ -173,7 +173,7 @@ void SpawnBurstParticles(char *object, char *unused)
         if (particle) {
             char *particleState = particle + 0x20;
             particle[3] = 0x44;
-            *(short *)(particle + 10) = math_random_int_range(40, 70);
+            *(short *)(particle + 0xA) = math_random_int_range(40, 70);
             particle[9] = FloatToInt(4.0f) + 64;
             *(float *)(particleState + 0x1C) = IntToFloat(math_random_int_range(1, 10));
             *(int *)(particleState + 4) = 3;

@@ -44,27 +44,27 @@ void companion_carrier_update_pal(Moby *moby)
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         vars->child=CreateMoby(0xCF6);
-        vars->unk_14=0; vars->unk_18=0;
+        vars->bob_phase=0; vars->bob_offset=0;
         if((void *)vars->child) {
             moby_init_child_from_parent((void *)vars->child,0);
-            *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)|=6;
+            vars->child->flags|=6;
             anim_start_blended_pal((void *)vars->child,0x10,0,0);
         }
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if ((g_carrier_entry_table[g_l11_companion_record_index[0]].flags&0x10) && !vars->unk_08) {
+        if ((g_carrier_entry_table[g_l11_companion_record_index[0]].flags&0x10) && !vars->is_free) {
             moby->flags|=0x41;
-            *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)|=0x41;
+            vars->child->flags|=0x41;
             moby->collision=0;
             return;
         }
         active=1;
         moby->flags&=0xFFBE;
-        *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)&=0xFFBE;
+        vars->child->flags&=0xFFBE;
         moby->collision=moby->pclass->collision;
         ready=1;
-        if(vars->unk_0C!=-1) { char *target=g_moby_l11_table[0]+(vars->unk_0C<<8); ready=0; if((unsigned char)target[0x20]!=3) ready=active; }
+        if(vars->linked_moby!=-1) { char *target=g_moby_l11_table[0]+(vars->linked_moby<<8); ready=0; if((unsigned char)target[0x20]!=3) ready=active; }
         if (ready && IsPointInCuboid(&g_hero.motion,vars->cuboid_index))
             moby_set_state(moby,2,-1);
         break;
@@ -79,7 +79,7 @@ void companion_carrier_update_pal(Moby *moby)
             local_dir[1]=t+t-1.0f;
             t+=0.333f;
             *(VecQuad *)world_dir=*(VecQuad *)local_dir;
-            transform_vector(world_dir,world_dir,g_arena_camera_table[0]+(vars->unk_04<<7));
+            transform_vector(world_dir,world_dir,g_arena_camera_table[0]+(vars->cuboid<<7));
             {
                 float high = D_L11_001B2388_block[1];
                 float low = g_carrier_float_params;
@@ -94,17 +94,17 @@ void companion_carrier_update_pal(Moby *moby)
         break;
     }
     if(active) {
-        vars->unk_14=FastAddRotations(vars->unk_14,0.04188791f);
-        sin_value=FastCos(vars->unk_14);
-        cos_value=FastSin(vars->unk_14);
-        moby->position[2]-=vars->unk_18;
-        vars->unk_18=cos_value*0.1f;
-        moby->position[2]+=vars->unk_18;
+        vars->bob_phase=FastAddRotations(vars->bob_phase,0.04188791f);
+        sin_value=FastCos(vars->bob_phase);
+        cos_value=FastSin(vars->bob_phase);
+        moby->position[2]-=vars->bob_offset;
+        vars->bob_offset=cos_value*0.1f;
+        moby->position[2]+=vars->bob_offset;
         moby->rot[1]+=cos_value*0.0015f;
         moby->rot[0]+=sin_value*0.0015f;
-        *(VecQuad *)(((char *)(void *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
+        *(VecQuad *)vars->child->rot=*(VecQuad *)moby->rot;
         FastVecScale(vec,moby->rot_rows[2],1.46f);
-        FastVecAdd(((char *)(void *)vars->child)+0x10,moby->position,vec);
+        FastVecAdd(vars->child->position,moby->position,vec);
         func_PAL_002A0F68((void *)vars->child);
         func_002A0F48((void *)vars->child);
         FastVecScale(vec,moby->rot_rows[2],0.59f);

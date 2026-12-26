@@ -41,7 +41,7 @@ void flock_second_member_update(Moby *object)
     int i;
     float distance;
     object->glow_color = 0x80808080;
-    fast_dec_byte_timer((unsigned char *)state + 0x1b);
+    fast_dec_byte_timer(&state->cooldown);
     qcopy(&work.old_position, object->position);
     switch (object->state) {
     case 0:
@@ -112,7 +112,7 @@ void flock_second_member_update(Moby *object)
                 }
             }
         }
-        if (FastDecTimer((unsigned char *)state + 0x18))
+        if (FastDecTimer(&state->timeout))
             object->state = 2;
         object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);

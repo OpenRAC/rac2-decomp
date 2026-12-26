@@ -8,7 +8,7 @@
  * Its update: spark_l06_effect_update.
  */
 typedef struct SparkEffectVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 stays_on;
     /* 0x04 */ u8 pad_04[0xC];
 } SparkEffectVars;
 

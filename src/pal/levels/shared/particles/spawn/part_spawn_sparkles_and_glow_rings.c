@@ -71,7 +71,7 @@ void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)
         final_alpha = ring_alpha;
         t = IntToFloat(i);
         part_spawn_fading(dir, color, final_alpha, g_sparkle_fade_sprite, g_sparkle_fade_param, 2, 0,
-          (g_sparkle_scale_base + t * g_sparkle_scale_growth) * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
+          (g_sparkle_scale_base + t * g_sparkle_scale_growth) * (moby->scale / moby->pclass->scale));
         FastVecAdd(dir, dir, step);
     }
 }

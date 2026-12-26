@@ -52,132 +52,128 @@ void UpdatePathFollowing(Moby *object)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)state->target;
-    arrived=target==(&g_hero.motion) ? state->unk_324 : IsPathClear(object,object->position,target);
-    if (arrived==0 && state->allow_mode==0 && state->unk_26C==0) state->allow_mode=1;
-    if (state->unk_26C!=0) goto timer;
-    allow=1;
-    allowMode=(u16)state->allow_mode;
-    if (state->allow_mode==2) allow=0;
-    else if (state->allow_mode==4) { if (arrived) allow=0; }
-    else if ((void *)state->target==(&g_hero.motion) && state->unk_324!=0) allow=0;
-    else {
-        if (allowMode==0 && arrived!=0) allow=0;
-        else allow = state->allow_mode==3 ? 0 : allow;
-    }
-    if (allow) {
-        if (enemy_probe_ahead_point(object)) {
-            qcopy(destination, state->unk_2D0);
-            qcopy(state->unk_2E0, object->position);
-            state->timer_26E=math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2)+g_enemy_timer_base;
-            goto follow;
+    arrived=target==(&g_hero.motion) ? state->sees_hero : IsPathClear(object,object->position,target);
+    if (arrived==0 && state->allow_mode==0 && state->has_side==0) state->allow_mode=1;
+    if (state->has_side == 0) {
+        allow=1;
+        allowMode=(u16)state->allow_mode;
+        if (state->allow_mode==2) allow=0;
+        else if (state->allow_mode==4) { if (arrived) allow=0; }
+        else if ((void *)state->target==(&g_hero.motion) && state->sees_hero!=0) allow=0;
+        else {
+            if (allowMode==0 && arrived!=0) allow=0;
+            else allow = state->allow_mode==3 ? 0 : allow;
         }
-        goto follow;
-    }
-    {
-        state->unk_326=0;
-        FastVecScale(node,object->rot_rows,g_enemy_probe_length);
-        FastVecAdd(node,node,object->position);
-    if (CollLine(object->position,node,17,object,0) && g_tether_l23_hit_result && *(s16 *)(g_tether_l23_hit_result+0xAA)==0x7E5 /* moby class 2021 */) {
-        choice=math_random_int_below(3);
-        switch (choice) {
-        case 0: side=1.0f; state->unk_26C=1; break;
-        case 1: side=-1.0f; state->unk_26C=1; break;
-        case 2:
-        default: {
-            state->unk_26C=-1;
-            moby_play_anim_and_link((char *)object,3,0,4,1,1.0f);
-            side=0.0f;
-        }
-        }
-        if (side!=0.0f) {
-            FastVecScale(direction,object->rot_rows[1],side);
-            FastVecAdd(direction,direction,object->rot_rows);
-            FastVecScale(direction,direction,12.0f);
-            FastVecAdd(state->unk_2D0,object->position,direction);
-            mothership_project_point_onto_surface(state->unk_2D0,0.0f);
-        }
-        base=g_enemy_timer_base;
-        state->allow_mode=0;
-        state->unk_326=1;
-        state->timer_26E=math_random_int_range(-base/2,base/2)+g_enemy_timer_base;
-        goto follow;
-    }
-    }
-    goto follow;
-timer:
-    if (state->timer_26E) FastDecTimer((s16 *)&state->timer_26E);
-    if (!state->timer_26E) state->unk_26C=0;
-    if (state->unk_26C==-1) return;
-    qcopy(destination, state->unk_2D0);
-follow:
-    mode=state->allow_mode;
-    if (mode==0) goto update;
-    switch (mode) {
-    case 1: {
-        u8 *path;
-        SelectNearestPathNode(object,1);
-        path=g_path_lists[g_path_piece_table[state->unk_2B4]];
-        {
-            int initialIndex=state->initial_index;
-            qcopy(node, (path+0x10+initialIndex*16));
-            state->allow_mode=2;
-            first=fast_vec_dist(path+0x10+initialIndex*16,reference);
-        }
-        index=state->initial_index;
-        if (index==0) {
-            second=fast_vec_dist(path+0x20,reference);
-            if (second<first) {
-                state->unk_2B2=1;
-                coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x20+state->initial_index*16),object->position);
-            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=-1; *(VecQuad *)state->saved_node=savedNode; }
-        } else if (index==*(int *)((u8 *)path + 0)-1) {
-            second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
-            if (second<first) {
-                state->unk_2B2=-1;
-                coll_project_point_on_segment(state->saved_node,node,(float *)(path+state->initial_index*16),object->position);
-            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=1; *(VecQuad *)state->saved_node=savedNode; }
-        } else {
-            direction[0]=fast_vec_dist(path+index*16,reference);
-            direction[1]=fast_vec_dist(path+0x20+state->initial_index*16,reference);
-            if (direction[0]<direction[1]) state->unk_2B2=-1; else state->unk_2B2=1;
-            coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x10+state->unk_2B2*16),object->position);
-        }
-        mothership_project_point_onto_surface(state->saved_node,0.0f);
-        goto update;
-    }
-    case 2: {
-        float *pathTarget=state->saved_node;
-        if (fast_vec_dist(object->position,pathTarget)<2.0f) { state->allow_mode=3; goto update; }
-        qcopy(destination,pathTarget);
-        goto update;
-    }
-    case 3: {
-        if (fast_vec_dist(state->unk_300,reference)<20.0f && arrived) { state->allow_mode=4; goto update; }
-        if (fast_vec_dist(object->position,state->saved_node)<2.0f) {
-            next=state->initial_index+state->unk_2B2;
-            if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->unk_2B4]].first,1,1);
-            else {
-                pathIndex=g_path_piece_table[state->unk_2B4];
-                if (next>=*(int *)((u8 *)(g_path_lists[pathIndex]) + 0)) {
-                    path_choose_next_piece((char *)object,g_path_end_masks[pathIndex].last,1,1);
-                    goto loadPath;
-                }
-                state->initial_index=next;
+        if (allow) {
+            if (enemy_probe_ahead_point(object)) {
+                qcopy(destination, state->follow_point);
+                qcopy(state->last_position, object->position);
+                state->timer_26E=math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2)+g_enemy_timer_base;
             }
-loadPath:
-            path=g_path_lists[g_path_piece_table[state->unk_2B4]];
-            qcopy(state->saved_node, (path+0x10+state->initial_index*16));
-            mothership_project_point_onto_surface(state->saved_node,0.0f);
+        } else {
+            {
+                state->unk_326=0;
+                FastVecScale(node,object->rot_rows,g_enemy_probe_length);
+                FastVecAdd(node,node,object->position);
+            if (CollLine(object->position,node,17,object,0) && g_tether_l23_hit_result && *(s16 *)(g_tether_l23_hit_result+0xAA)==0x7E5 /* moby class 2021 */) {
+                choice=math_random_int_below(3);
+                switch (choice) {
+                case 0: side=1.0f; state->has_side=1; break;
+                case 1: side=-1.0f; state->has_side=1; break;
+                case 2:
+                default: {
+                    state->has_side=-1;
+                    moby_play_anim_and_link((char *)object,3,0,4,1,1.0f);
+                    side=0.0f;
+                }
+                }
+                if (side!=0.0f) {
+                    FastVecScale(direction,object->rot_rows[1],side);
+                    FastVecAdd(direction,direction,object->rot_rows);
+                    FastVecScale(direction,direction,12.0f);
+                    FastVecAdd(state->follow_point,object->position,direction);
+                    mothership_project_point_onto_surface(state->follow_point,0.0f);
+                }
+                base=g_enemy_timer_base;
+                state->allow_mode=0;
+                state->unk_326=1;
+                state->timer_26E=math_random_int_range(-base/2,base/2)+g_enemy_timer_base;
+            }
+            }
         }
-        qcopy(destination,state->saved_node);
-        goto update;
+    } else {
+        if (state->timer_26E) FastDecTimer((s16 *)&state->timer_26E);
+        if (!state->timer_26E) state->has_side=0;
+        if (state->has_side==-1) return;
+        qcopy(destination, state->follow_point);
     }
-    case 4: state->allow_mode=0; goto update;
-    default: goto update;
+    mode=state->allow_mode;
+    if (mode != 0) {
+        switch (mode) {
+        case 1: {
+            u8 *path;
+            SelectNearestPathNode(object,1);
+            path=g_path_lists[g_path_piece_table[state->path_end]];
+            {
+                int initialIndex=state->initial_index;
+                qcopy(node, (path+0x10+initialIndex*16));
+                state->allow_mode=2;
+                first=fast_vec_dist(path+0x10+initialIndex*16,reference);
+            }
+            index=state->initial_index;
+            if (index==0) {
+                second=fast_vec_dist(path+0x20,reference);
+                if (second<first) {
+                    state->path_direction=1;
+                    coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x20+state->initial_index*16),object->position);
+                } else { VecQuad savedNode=*(VecQuad *)node; state->path_direction=-1; *(VecQuad *)state->saved_node=savedNode; }
+            } else if (index==*(int *)((u8 *)path + 0)-1) {
+                second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
+                if (second<first) {
+                    state->path_direction=-1;
+                    coll_project_point_on_segment(state->saved_node,node,(float *)(path+state->initial_index*16),object->position);
+                } else { VecQuad savedNode=*(VecQuad *)node; state->path_direction=1; *(VecQuad *)state->saved_node=savedNode; }
+            } else {
+                direction[0]=fast_vec_dist(path+index*16,reference);
+                direction[1]=fast_vec_dist(path+0x20+state->initial_index*16,reference);
+                if (direction[0]<direction[1]) state->path_direction=-1; else state->path_direction=1;
+                coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x10+state->path_direction*16),object->position);
+            }
+            mothership_project_point_onto_surface(state->saved_node,0.0f);
+            break;
+        }
+        case 2: {
+            float *pathTarget=state->saved_node;
+            if (fast_vec_dist(object->position,pathTarget)<2.0f) { state->allow_mode=3; break; }
+            qcopy(destination,pathTarget);
+            break;
+        }
+        case 3: {
+            if (fast_vec_dist(state->goal,reference)<20.0f && arrived) { state->allow_mode=4; break; }
+            if (fast_vec_dist(object->position,state->saved_node)<2.0f) {
+                next=state->initial_index+state->path_direction;
+                if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->path_end]].first,1,1);
+                else {
+                    pathIndex=g_path_piece_table[state->path_end];
+                    if (next>=*(int *)((u8 *)(g_path_lists[pathIndex]) + 0)) {
+                        path_choose_next_piece((char *)object,g_path_end_masks[pathIndex].last,1,1);
+                    } else {
+                        state->initial_index=next;
+                    }
+                }
+                path=g_path_lists[g_path_piece_table[state->path_end]];
+                qcopy(state->saved_node, (path+0x10+state->initial_index*16));
+                mothership_project_point_onto_surface(state->saved_node,0.0f);
+            }
+            qcopy(destination,state->saved_node);
+            break;
+        }
+        case 4: state->allow_mode=0; break;
+        default: break;
+        }
     }
-update:
     FastVecSub(node,destination,object->position);
-    vec_scale_to_length(node,node,state->unk_2A8*0.016666668f);
+    vec_scale_to_length(node,node,state->attack_delay*0.016666668f);
     moby_check_target_point_from_offset((char *)object,destination);
     moby_copy_vector_to_child((char *)object,(VecQuad *)node);
     enemy_snap_to_ground((char *)object,1);

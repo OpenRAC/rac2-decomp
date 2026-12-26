@@ -38,7 +38,7 @@ unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int 
         if (mode == 0)
             moby->scale *= math_random_float_range(0.5f, 0.75f);
         state->unk_1C = moby->scale;
-        moby->unk_BC = (unsigned char)(mode | (flag << 1));
+        moby->command = (unsigned char)(mode | (flag << 1));
         func_002A0F48(moby);
     }
     return moby;

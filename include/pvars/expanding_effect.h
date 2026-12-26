@@ -10,7 +10,7 @@
 typedef struct ExpandingEffectVars {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
+    /* 0x04 */ s16 delay;
     /* 0x06 */ u8 pad_06[0x2];
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ f32 unk_0C;
@@ -25,8 +25,8 @@ typedef struct ExpandingEffectVars {
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ f32 unk_40;
+    /* 0x3C */ s32 slot;
+    /* 0x40 */ f32 size;
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ s32 unk_48;
 } ExpandingEffectVars;

@@ -29,8 +29,8 @@ void hero_switch_mode_and_moby_pal(int a0, int a1, int a2) {
     s0->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
     *(int *)&s0->moby = (int)s0->own_moby;
-    level_release_slot_list((char *)(u8 *)s0 + 0x18E0);
-    level_release_slot_list((char *)(u8 *)s0 + 0x1A30);
+    level_release_slot_list(&s0->trail);
+    level_release_slot_list(&s0->wrench_trail);
     *(int *)((int)s0->moby + 0x9C) = -1;
     if (a0 != 4 || s0->vehicle_mode != a0)
         hero_set_objects_flag_bit();

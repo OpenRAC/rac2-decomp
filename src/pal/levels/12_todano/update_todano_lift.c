@@ -45,33 +45,33 @@ void UpdateTodanoLift_pal(Moby *object)
     qcopy(&old_position, object->position);
     switch (object->state) {
     case 0:
-        qcopy(vars->unk_70, object->position);
+        qcopy(vars->start_position, object->position);
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (!flag_is_third_pending_set(object)) break;
-        if (vars->unk_68)
+        if (vars->direction)
             target = *(float *)(g_path_waypoint_table + vars->cuboid_index * 128 + 0x38);
         else
-            target = vars->unk_70[2];
+            target = vars->start_position[2];
         if (math_fabs(target - object->position[2]) < 2.0f) {
             reference = *(float *)(g_path_waypoint_table + vars->cuboid_index * 128 + 0x38);
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
                 TryClaimNotice(8, 0x12EC, 1);
                 if (g_pad_held_flags & 0x10)
-                    vars->unk_68 = (vars->unk_68 + 1) & 1;
-            } else if (vars->unk_68) {
-                if (math_fabs(g_hero.motion.pos[2] - vars->unk_70[2]) < 4.0f &&
+                    vars->direction = (vars->direction + 1) & 1;
+            } else if (vars->direction) {
+                if (math_fabs(g_hero.motion.pos[2] - vars->start_position[2]) < 4.0f &&
                     vec_distance_xy((&g_hero.motion), object->position) < 24.0f)
-                    vars->unk_68 = 0;
+                    vars->direction = 0;
             } else {
                 if (math_fabs(g_hero.motion.pos[2] - reference) < 4.0f &&
                     vec_distance_xy((&g_hero.motion), object->position) < 24.0f)
-                    vars->unk_68 = 1;
+                    vars->direction = 1;
             }
         }
         rate = 0.0056000003f;
-        if (vars->unk_68) {
+        if (vars->direction) {
             if (g_hero.motion.pos[2] < object->position[2] - 1.0f &&
                 IsPointInCuboid((&g_hero.motion), vars->cuboid_index)) {
                 target += 3.0f;
@@ -80,7 +80,7 @@ void UpdateTodanoLift_pal(Moby *object)
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target(&object->position[2], (float *)((u8 *)vars + 0x6C), target, 0.0028000001f, rate, 0.6f);
+        math_step_value_toward_target(&object->position[2], (float *)(&vars->rise_velocity), target, 0.0028000001f, rate, 0.6f);
         if (math_fabs(target - object->position[2]) < 0.8f) {
             index = vars->sound;
             if (index != -1) {
@@ -96,5 +96,5 @@ void UpdateTodanoLift_pal(Moby *object)
         }
     }
     FastVecSub(&displacement, object->position, &old_position);
-    mat_combine_and_store((u8 *)vars + 0x20, &displacement, object->rot, object->rot);
+    mat_combine_and_store(&vars->ride, &displacement, object->rot, object->rot);
 }

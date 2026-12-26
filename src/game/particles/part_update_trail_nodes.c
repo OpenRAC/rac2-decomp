@@ -71,7 +71,7 @@ void part_update_trail_nodes(Moby *owner)
                     node->alpha--;
                 } else {
                     node->owner = 0;
-                    (node_count->unk_00)--;
+                    (node_count->frames)--;
                 }
             }
         }

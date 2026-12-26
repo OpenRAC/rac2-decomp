@@ -113,7 +113,7 @@ void part_rebuild_lightning_bolt(Moby *object)
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_ribbon_l14_segment_count - 1 || !(i & 1))) {
             make_hit_descriptor(effect, object, 1, 0.0f, g_identity_l14_matrix);
-            *(unsigned short *)(effect + 26) = (u16)object->oclass;
+            *(unsigned short *)(effect + 0x1A) = (u16)object->oclass;
             if (CollLine(&path->points[i - 2], &path->points[i], 17, object, effect)) {
                 if (g_projectile_l14_collision.owner == g_hero.moby) {
                     g_hero.levitator_power = 0.0f;

@@ -26,7 +26,7 @@ void DrawCenteredCaptureBackground(int w, int h) {
     *(int *)((char *)g_dma_packet_cursor + 0) = (stripCount + 5) | 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 12) = (stripCount + 5) | 0x50000000;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = (stripCount + 5) | 0x50000000;
     dmaTag = g_dma_packet_cursor;
     packet = (long *)(dmaTag + 4);
     g_dma_packet_cursor = dmaTag + 4;
@@ -74,7 +74,7 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
     *(int *)((char *)g_dma_packet_cursor + 0) = 0x10000006;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 12) = 0x50000006;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x50000006;
     left_fixed = (x0 << 4) + 0x8000;
     top_fixed = (y0 << 4) + 0x8000;
     right_fixed = (x1 << 4) + 0x8000;
@@ -85,22 +85,22 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
     packet = (long *)g_dma_packet_cursor;
     *(long *)((char *)packet + 0) = 0x1000000000000001L;
     *(long *)((char *)packet + 8) = 0xE;
-    *(long *)((char *)packet + 16) = 0x33003;
-    *(long *)((char *)packet + 24) = 0x47;
-    *(long *)((char *)packet + 32) = 0x2400000000000001L;
-    *(long *)((char *)packet + 40) = 0x10;
-    *(long *)((char *)packet + 48) = 0x106;
-    *(long *)((char *)packet + 56) = rgba;
-    *(long *)((char *)packet + 64) = 0x2400000000008001L;
-    *(long *)((char *)packet + 72) = 0x44;
+    *(long *)((char *)packet + 0x10) = 0x33003;
+    *(long *)((char *)packet + 0x18) = 0x47;
+    *(long *)((char *)packet + 0x20) = 0x2400000000000001L;
+    *(long *)((char *)packet + 0x28) = 0x10;
+    *(long *)((char *)packet + 0x30) = 0x106;
+    *(long *)((char *)packet + 0x38) = rgba;
+    *(long *)((char *)packet + 0x40) = 0x2400000000008001L;
+    *(long *)((char *)packet + 0x48) = 0x44;
     {
         long gs_right = right_fixed - half_width;
         long gs_left = left_fixed - half_width;
         long gs_top = top_fixed - half_height;
         long gs_bottom = bottom_fixed - half_height;
 
-        *(long *)((char *)packet + 80) = gs_left | (gs_top << 16);
-        *(long *)((char *)packet + 88) = gs_right | (gs_bottom << 16);
+        *(long *)((char *)packet + 0x50) = gs_left | (gs_top << 16);
+        *(long *)((char *)packet + 0x58) = gs_right | (gs_bottom << 16);
     }
     g_dma_packet_cursor += 0x18;
     VU1_addGSregister(0x42, 0x8000000044L);

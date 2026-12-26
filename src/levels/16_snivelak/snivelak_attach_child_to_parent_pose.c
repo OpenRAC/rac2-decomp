@@ -127,7 +127,7 @@ void snivelak_play_voice_cues(Moby *moby)
         STUB_printf(g_str_snivelak_voice_debug_b);
         snd_resume_music_stream();
     }
-    fast_dec_word_timer(&vars->unk_350);
+    fast_dec_word_timer(&vars->voice_delay);
 }
 
 /* func_L16_00413EC8 is defined in L16_00403900.c (this unit has no $gp access for it). */
@@ -141,19 +141,19 @@ void snivelak_switch_fly_hover_state(Moby *moby)
     u8 *hero;
 
     vars = moby->pvars;
-    if (vars->unk_26C != 0) {
+    if (vars->has_started != 0) {
         if (vars->initial_height + g_snivelak_hover_height_offset > g_snivelak_hover_limit) {
-            vars->unk_26C = 0;
-            vars->unk_270 = moby->state;
-            vars->unk_274 = moby->behavior;
+            vars->has_started = 0;
+            vars->last_state = moby->state;
+            vars->last_behavior = moby->behavior;
             moby_set_state(moby, 0x10, 4);
         }
     } else {
         hero = g_hero_l16_moby;
         if (*(s32 *)(hero + 0x2294) != 0x81
             && vars->initial_height + g_snivelak_hover_height_offset < *(float *)(hero + 0xD8)) {
-            vars->unk_268 = 0;
-            vars->unk_26C = 1;
+            vars->rise_speed = 0;
+            vars->has_started = 1;
             if (moby->next_seq != 0x16)
                 anim_start_blended(moby, 0x16, 0, 0x1E);
             if (*(u8 *)(((u8 *)vars->body) + 0x43) == 0xA)
@@ -180,13 +180,13 @@ s32 snivelak_boss_update(Moby *moby)
     if (moby->state == 0) {
         if (g_current_map_index[0] == 0x10
             && (moby->uid == 0x27 || moby->uid == 0x114))
-            vars->unk_2AC = 1;
-        if (vars->unk_2AC != 0)
-            vars->unk_28C = moby->position[2] + 300.0f;
+            vars->third_part_lost = 1;
+        if (vars->third_part_lost != 0)
+            vars->highest_z = moby->position[2] + 300.0f;
         vars->reaction.state = 8;
         vars->reaction.behavior = 3;
         vars->reaction.bounce = 0.15000001f;
-        vars->unk_2A4 = 0;
+        vars->path_point = 0;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         if (vars->info.max_health == 0) {
@@ -218,7 +218,7 @@ s32 snivelak_boss_update(Moby *moby)
             moby->shadow_range = 0x16;
         }
     }
-    math_update_wrapped_angle_offset(moby, (u8 *)vars + 0x284, (u8 *)vars + 0x278, g_snivelak_angle_limit,
+    math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.00029088825f, -1.0f);
     gfx_update_color_fade(moby, &vars->reaction.fade.timer);
     hit = moby_get_hit(moby, 0x10000, 0);
@@ -247,8 +247,8 @@ s32 snivelak_boss_update(Moby *moby)
         return 1;
     }
     zero = 0.0f;
-    vars->unk_260 = weapon_select_aim_target(moby, vars->unk_250, vars->unk_254, zero, 0, 0);
-    vars->unk_2B4 = weapon_select_aim_target(moby, vars->unk_2B0, zero, zero, 0, 0);
+    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, vars->attack_range, zero, 0, 0);
+    vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target_2, zero, zero, 0, 0);
     return 0;
 }
 
@@ -293,7 +293,7 @@ void snivelak_part_update(Moby *moby)
     s32 value;
     float rate;
     state = moby->pvars;
-    if (state->unk_26C != 0)
+    if (state->has_started != 0)
         moby_bob_along_sine_wave(moby);
     if (moby->behavior != 0) {
         if (g_snivelak_part_threshold > 118.0f && *(s16 *)(g_linked_node_state_ptr + 0x86) == 0) {
@@ -309,10 +309,10 @@ void snivelak_part_update(Moby *moby)
     gfx_update_color_fade(moby, (u8 *)state + 0x50);
     value = moby_pack_handle(moby);
     if (state->body) moby_set_light_color(state->body, value);
-    if (state->unk_238) moby_set_light_color(state->unk_238, value);
-    if (state->unk_23C) moby_set_light_color(state->unk_23C, value);
+    if (state->first_light) moby_set_light_color(state->first_light, value);
+    if (state->second_light) moby_set_light_color(state->second_light, value);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
-    value_set_and_smooth(state->body, (u8 *)state + 0x390, 2, 1, 4.0f);
+    value_set_and_smooth(state->body, &state->body_turn, 2, 1, 4.0f);
 }
 
 /* Aims the turret part at the hero and swivels it, limited to a safe angle. */
@@ -325,8 +325,8 @@ void turret_l16_aim_at_hero(Moby *moby)
     float value;
     float scale;
     state = moby->pvars;
-    fast_dec_word_timer(&state->unk_238);
-    FastDecTimer((u8 *)state + 0x23C);
+    fast_dec_word_timer(&state->call_delay);
+    FastDecTimer(&state->timer_23C);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
     moby_transform_joint_to_world(moby, 0, partPos);
     if (moby->state != 4) {
@@ -336,18 +336,18 @@ void turret_l16_aim_at_hero(Moby *moby)
         target[2] = 0.0f;
         FastVecAdd(target, target, aimPoint);
         FastVecSub(partPos, target, partPos);
-        state->unk_2B8 = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), moby->rot[2]);
+        state->joint0_turn.goal[2] = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), moby->rot[2]);
         moby_transform_joint_to_world(moby, 1, partPos);
         FastVecSub(partPos, target, partPos);
         value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), moby->rot[1]);
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
-        state->unk_334 = value;
+        state->joint1_turn.goal[1] = value;
         scale = 0.5f;
     } else {
         scale = 0.085f;
-        state->unk_2B8 = FastAddRotations(state->unk_298, 0.523598849773407f);
+        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], 0.523598849773407f);
     }
-    moby_update_eased_node(moby, (u8 *)state + 0x250, 0, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
-    moby_update_eased_node(moby, (u8 *)state + 0x2D0, 1, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
+    moby_update_eased_node(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
+    moby_update_eased_node(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
 }

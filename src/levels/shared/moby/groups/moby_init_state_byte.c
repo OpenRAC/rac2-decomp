@@ -160,21 +160,21 @@ extern int g_flare_texture_near __attribute__((sda));
 extern int g_flare_texture_far __attribute__((sda));
 
 /* Draws two glow effects at the object's position, each with a random brightness and its own scale and colour. */
-void part_spawn_two_flare_effects(char *object) {
+void part_spawn_two_flare_effects(Moby *object) {
     int flareAlpha;
     int flareAlpha2;
     float scale;
     float scale2;
     float random;
     scale = g_flare_scale;
-    scale *= *(float *)(object + 0x2C);
+    scale *= object->scale;
     flareAlpha = math_random_int_range(95, 111);
     random = math_random_angle();
-    ref_L12_00429D60_00(object + 0x10, g_flare_texture_near, scale, flareAlpha, random, 1.0f, g_laser_quad_state_a, 2, object);
+    ref_L12_00429D60_00(object->position, g_flare_texture_near, scale, flareAlpha, random, 1.0f, g_laser_quad_state_a, 2, object);
     scale2 = g_flare_scale;
-    scale2 *= *(float *)(object + 0x2C);
+    scale2 *= object->scale;
     scale2 *= g_flare_far_scale_mult;
     flareAlpha2 = math_random_int_range(111, 127);
     random = math_random_angle();
-    ref_L12_00429D60_00(object + 0x10, g_flare_texture_far, scale2, flareAlpha2, random, 1.0f, g_laser_quad_state_b, 2, object);
+    ref_L12_00429D60_00(object->position, g_flare_texture_far, scale2, flareAlpha2, random, 1.0f, g_laser_quad_state_b, 2, object);
 }

@@ -120,7 +120,7 @@ void sheep_update(Moby *object)
             state->timer=math_random_int_range(400,600);
         }
         angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-        MobySpringTurn(angle,object,(char *)state+0x58,0.00014544412260875106f,0.00043633237f,0.013089972f);
+        MobySpringTurn(angle,object,&state->turn_velocity,0.00014544412260875106f,0.00043633237f,0.013089972f);
         vec_scale_to_length(temp,object->rot_rows,0.004166667f);
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
@@ -129,14 +129,14 @@ void sheep_update(Moby *object)
             if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*0.017453294f);
-            MobySpringTurn(angle,object,(char *)state+0x58,4.848137541557662e-05f,0.00043633237f,0.013089972f);
+            MobySpringTurn(angle,object,&state->turn_velocity,4.848137541557662e-05f,0.00043633237f,0.013089972f);
         }
         break;
     case 2:
         position=object->position;
         if (vec_distance_xy(position,(&g_hero.motion))<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
-            MobySpringTurn(angle,object,(char *)state+0x58,0.00014544412260875106f,0.00043633237f,0.013089972f);
+            MobySpringTurn(angle,object,&state->turn_velocity,0.00014544412260875106f,0.00043633237f,0.013089972f);
             vec_scale_to_length(temp,object->rot_rows,0.004166667f);
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
@@ -145,7 +145,7 @@ void sheep_update(Moby *object)
                 if (coll_test_point(position,1,object,0.5f) && g_collision_result.surface) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*0.017453294f);
-                MobySpringTurn(angle,object,(char *)state+0x58,5.81776475883089e-05f,0.00043633237f,0.013089972f);
+                MobySpringTurn(angle,object,&state->turn_velocity,5.81776475883089e-05f,0.00043633237f,0.013089972f);
             }
         } else {
             object->anim_speed=1;

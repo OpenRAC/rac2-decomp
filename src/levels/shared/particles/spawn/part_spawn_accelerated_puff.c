@@ -26,9 +26,9 @@ Particle *part_spawn_accelerated_puff(VecQuad *position, CollidingTrailProjectil
         particle->spin = math_random_int_below(255);
         particle->texture = *g_accelerated_puff_byte;
         particle->timer = life;
-        data->velocity[0] = velocity->unk_00;
-        data->velocity[1] = velocity->unk_04;
-        data->velocity[2] = velocity->unk_08;
+        data->velocity[0] = velocity->velocity_x;
+        data->velocity[1] = velocity->velocity_y;
+        data->velocity[2] = velocity->velocity_z;
         drift_out = data->drift;
         drift_out[0] = drift[0];
         drift_out[1] = drift[1];

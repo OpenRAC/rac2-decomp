@@ -335,26 +335,26 @@ void tumbling_pieces_update(Moby *moby)
             } else qcopy(current_pos, *(char **)(record + 0xb4) + 0x10);
         }
         if (*(int *)(record + 0xb8)) {
-            *(float *)(record + 96) = FastAddRotations(*(float *)(record + 96), *(float *)(record + 108) * 100.0f);
-            *(float *)(record + 100) = FastAddRotations(*(float *)(record + 100), *(float *)(record + 112) * 100.0f);
-            *(float *)(record + 104) = FastAddRotations(*(float *)(record + 104), *(float *)(record + 116) * 100.0f);
-            *(float *)(record + 132) = FastAddRotations(*(float *)(record + 132), *(float *)(record + 144) * 100.0f);
-            *(float *)(record + 136) = FastAddRotations(*(float *)(record + 136), *(float *)(record + 148) * 100.0f);
-            *(float *)(record + 140) = FastAddRotations(*(float *)(record + 140), *(float *)(record + 152) * 100.0f);
+            *(float *)(record + 0x60) = FastAddRotations(*(float *)(record + 0x60), *(float *)(record + 0x6C) * 100.0f);
+            *(float *)(record + 0x64) = FastAddRotations(*(float *)(record + 0x64), *(float *)(record + 0x70) * 100.0f);
+            *(float *)(record + 0x68) = FastAddRotations(*(float *)(record + 0x68), *(float *)(record + 0x74) * 100.0f);
+            *(float *)(record + 0x84) = FastAddRotations(*(float *)(record + 0x84), *(float *)(record + 0x90) * 100.0f);
+            *(float *)(record + 0x88) = FastAddRotations(*(float *)(record + 0x88), *(float *)(record + 0x94) * 100.0f);
+            *(float *)(record + 0x8C) = FastAddRotations(*(float *)(record + 0x8C), *(float *)(record + 0x98) * 100.0f);
         } else {
-            *(float *)(record + 96) = FastAddRotations(*(float *)(record + 96), *(float *)(record + 108));
-            *(float *)(record + 100) = FastAddRotations(*(float *)(record + 100), *(float *)(record + 112));
-            *(float *)(record + 104) = FastAddRotations(*(float *)(record + 104), *(float *)(record + 116));
-            *(float *)(record + 132) = FastAddRotations(*(float *)(record + 132), *(float *)(record + 144));
-            *(float *)(record + 136) = FastAddRotations(*(float *)(record + 136), *(float *)(record + 148));
-            *(float *)(record + 140) = FastAddRotations(*(float *)(record + 140), *(float *)(record + 152));
+            *(float *)(record + 0x60) = FastAddRotations(*(float *)(record + 0x60), *(float *)(record + 0x6C));
+            *(float *)(record + 0x64) = FastAddRotations(*(float *)(record + 0x64), *(float *)(record + 0x70));
+            *(float *)(record + 0x68) = FastAddRotations(*(float *)(record + 0x68), *(float *)(record + 0x74));
+            *(float *)(record + 0x84) = FastAddRotations(*(float *)(record + 0x84), *(float *)(record + 0x90));
+            *(float *)(record + 0x88) = FastAddRotations(*(float *)(record + 0x88), *(float *)(record + 0x94));
+            *(float *)(record + 0x8C) = FastAddRotations(*(float *)(record + 0x8C), *(float *)(record + 0x98));
         }
-        *(float *)(record + 0) = FastCos(*(float *)(record + 96)) * *(float *)(record + 120);
-        *(float *)(record + 4) = FastSin(*(float *)(record + 100)) * *(float *)(record + 124);
-        *(float *)(record + 8) = -FastSin(*(float *)(record + 104)) * *(float *)(record + 128);
-        *(float *)(record + 16) = FastCos(*(float *)(record + 132)) * *(float *)(record + 156);
-        *(float *)(record + 20) = FastSin(*(float *)(record + 136)) * *(float *)(record + 160);
-        *(float *)(record + 24) = -FastSin(*(float *)(record + 140)) * *(float *)(record + 164);
+        *(float *)(record + 0) = FastCos(*(float *)(record + 0x60)) * *(float *)(record + 0x78);
+        *(float *)(record + 4) = FastSin(*(float *)(record + 0x64)) * *(float *)(record + 0x7C);
+        *(float *)(record + 8) = -FastSin(*(float *)(record + 0x68)) * *(float *)(record + 0x80);
+        *(float *)(record + 0x10) = FastCos(*(float *)(record + 0x84)) * *(float *)(record + 0x9C);
+        *(float *)(record + 0x14) = FastSin(*(float *)(record + 0x88)) * *(float *)(record + 0xA0);
+        *(float *)(record + 0x18) = -FastSin(*(float *)(record + 0x8C)) * *(float *)(record + 0xA4);
         qcopy(record + 0x30, record + 0x50);
         if (*(char **)(record + 0xb0)) {
             link_data = moby_get_private_value_0(*(char **)(record + 0xb0));

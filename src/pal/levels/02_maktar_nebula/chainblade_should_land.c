@@ -29,14 +29,14 @@ int chainblade_should_land_pal(Moby *self) {
         return 0;
     }
     if (timer < 0x385) {
-        delta = (((int)(0x384 - state->unk_32A) * 5 + 2) / 6);
+        delta = (((int)(0x384 - state->throw_frames) * 5 + 2) / 6);
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;
             }
         }
     }
-    state->unk_32A = 0;
+    state->throw_frames = 0;
     state->timer = 0;
     return 1;
 }

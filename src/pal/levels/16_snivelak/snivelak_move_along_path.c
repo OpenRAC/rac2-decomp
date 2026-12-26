@@ -23,13 +23,13 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
     float delta[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     SnivelakVars *state = moby->pvars;
-    u8 *path = g_path_l16_table[state->unk_170];
+    u8 *path = g_path_l16_table[state->path];
     int final_point = 1;
     float distance, heading;
     float *orientation;
-    moby->anim_speed = state->unk_230 * 2.4999998f;
+    moby->anim_speed = state->path_speed * 2.4999998f;
     *(float *)(((u8 *)state->body) + 0x48) = moby->anim_speed;
-    if (state->previous_220 == state->unk_1F4 && state->previous_224 == state->neighbor_1F8) {
+    if (state->previous_220 == state->next_target && state->previous_224 == state->neighbor_1F8) {
         qcopy(point, state->point);
     } else {
         int previous = state->previous_22C;
@@ -42,12 +42,12 @@ void snivelak_move_along_path_pal(Moby *moby, float dt)
     FastVecSub(delta, point, moby->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
-    math_approach_target_with_braking(&state->unk_230, distance, g_snivelak_path_move_speed * 0.00040000002f, g_snivelak_path_move_speed * 0.00040000002f, dt);
+    math_approach_target_with_braking(&state->path_speed, distance, g_snivelak_path_move_speed * 0.00040000002f, g_snivelak_path_move_speed * 0.00040000002f, dt);
     heading = fast_arc_tan(delta[0], delta[1]);
-    math_approach_target_with_direction_mode(orientation, (float *)((u8 *)state + 0x234), 0, heading, 0.0025132746f, 0.0025132746f, 0.12566373f);
-    vec_scale_to_length(step, delta, state->unk_230);
+    math_approach_target_with_direction_mode(orientation, (float *)(&state->turn_velocity), 0, heading, 0.0025132746f, 0.0025132746f, 0.12566373f);
+    vec_scale_to_length(step, delta, state->path_speed);
     FastVecAdd(moby->position, moby->position, step);
-    if (!state->unk_26C) {
+    if (!state->has_started) {
         coll_test_hit_at_bone(moby, 6.0f, 0, 0x90000, 50.0f, 1.0f, 0, 1, 0);
         coll_test_hit_at_bone(moby, 6.0f, 1, 0x90000, 50.0f, 1.0f, 0, 1, 0);
     }

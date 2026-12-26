@@ -34,17 +34,17 @@ char *large_spark_trail_create_pal(char *origin, char *direction, VecQuad *posit
         object->in_view = 1;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         object->state = 0;
-        velocity = ((char *)vars->unk_20);
+        velocity = ((char *)vars->velocity);
         object_pos = object->position;
         vec_scale_to_length(velocity, direction, 0.40000004f);
         *(VecQuad *)object_pos = *position;
         vec_scale_to_length(&offset, velocity, -0.25f);
-        FastVecAdd(vars->unk_50, origin, &offset);
+        FastVecAdd(vars->position, origin, &offset);
         lifetime = (int)((s32)(g_large_spark_trail_lifetime) * 5 + 2) / 6;
         vars->lifetime = lifetime;
         lifetime_f = IntToFloat(lifetime);
         vars->owner = owner;
-        vars->unk_3C = 1.0f / lifetime_f;
+        vars->life_step = 1.0f / lifetime_f;
         ref_L00_003FCA40_00(object_pos);
         ref_L00_003FCA40_01(ref_L00_003FCA40_02, object);
     }

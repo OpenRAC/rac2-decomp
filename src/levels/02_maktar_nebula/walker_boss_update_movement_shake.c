@@ -32,11 +32,11 @@ void walker_boss_update_movement_shake(Moby *moby) {
     float jointAfter[4];
     float moveDelta[4];
     BrawlerLegsVars *vars = moby->pvars;
-    float *targetPos = vars->unk_230;
+    float *targetPos = vars->target_position;
     float distance = vec_distance_xy(moby->position, targetPos);
     float heading = fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]);
     float animFrame = moby_get_anim_value(moby);
-    char *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->unk_244 << 8) + g_moby_l02_pool);
+    char *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool);
     int savedValue = *(int *)(legsMoby + 0x98);
     unsigned int walkMode;
     float pursuitSpeed;
@@ -135,5 +135,5 @@ void walker_boss_update_movement_shake(Moby *moby) {
     }
     if (moby->position[2] < arena_get_camera_point(((void *)moby->parent))[2])
         moby->position[2] = arena_get_camera_point(((void *)moby->parent))[2];
-    *(int *)((((BrawlerLegsVars *)moby->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = savedValue;
+    *(int *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool + 0x98) = savedValue;
 }

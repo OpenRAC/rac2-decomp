@@ -76,7 +76,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
             table_offset = vars->info.hit_kind * 4 + 0xE0;
             *(s32 *)((u8 *)g_enemy_damage_accum + table_offset) += (s32)(damage * 32.0f);
             if (*(f32 *)(attacker + 0x2C) != 0.0f) {
-                hit_info = ((u8 *)&vars->unk_070);
+                hit_info = ((u8 *)&vars->hit_info);
                 gfx_start_color_fade(moby, hit_info);
                 if (*(f32 *)(attacker + 0x2C) >= g_joba_damage_threshold || vars->info.health <= 0.0f) {
                     gfx_start_color_fade(moby, hit_info);
@@ -91,7 +91,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
         *(s32 *)&vars->info.health = 0;
         joba_enemy_reset(moby);
     }
-    vars->unk_258 = weapon_select_aim_target(moby, vars->unk_25C, 0, 0, 200.0f, 200.0f);
+    vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 0, 0, 200.0f, 200.0f);
 }
 
 /* Arms the object's two state records through two callbacks and the class setup, then, when
@@ -103,7 +103,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
 void joba_enemy_choose_attack_state(u8 *moby_arg) {
     Moby *moby = moby_arg;
     ArachnoidVars *vars = (s32)moby->pvars;
-    if (*(u16 *)&vars->unk_278 >= 2)
+    if (*(u16 *)&vars->hits_left >= 2)
         return;
     if (*(u16 *)((u8 *)vars + 0x27A) >= 2)
         return;
@@ -160,22 +160,22 @@ void joba_place_child_mobys(u8 *moby_arg) {
     FastVecAdd(local_point, local_point, moby->position);
 
     if ((u8 *)vars->child_10 != 0) {
-        *(f32 *)((u8 *)vars->child_10 + 0x10) = local_point[0] - 2.0f;
-        *(f32 *)((u8 *)vars->child_10 + 0x14) = local_point[1];
-        *(f32 *)((u8 *)vars->child_10 + 0x18) = local_point[2];
-        *(f32 *)((u8 *)vars->child_10 + 0x1C) = local_point[3];
+        vars->child_10->position[0] = local_point[0] - 2.0f;
+        vars->child_10->position[1] = local_point[1];
+        vars->child_10->position[2] = local_point[2];
+        vars->child_10->position[3] = local_point[3];
     }
     if ((u8 *)vars->child_14 != 0) {
-        *(f32 *)((u8 *)vars->child_14 + 0x10) = local_point[0];
-        *(f32 *)((u8 *)vars->child_14 + 0x14) = local_point[1] + 1.0f;
-        *(f32 *)((u8 *)vars->child_14 + 0x18) = local_point[2];
-        *(f32 *)((u8 *)vars->child_14 + 0x1C) = local_point[3];
+        vars->child_14->position[0] = local_point[0];
+        vars->child_14->position[1] = local_point[1] + 1.0f;
+        vars->child_14->position[2] = local_point[2];
+        vars->child_14->position[3] = local_point[3];
     }
     if ((u8 *)vars->child_18 != 0) {
-        *(f32 *)((u8 *)vars->child_18 + 0x10) = local_point[0];
-        *(f32 *)((u8 *)vars->child_18 + 0x14) = local_point[1] - 1.0f;
-        *(f32 *)((u8 *)vars->child_18 + 0x18) = local_point[2];
-        *(f32 *)((u8 *)vars->child_18 + 0x1C) = local_point[3];
+        vars->child_18->position[0] = local_point[0];
+        vars->child_18->position[1] = local_point[1] - 1.0f;
+        vars->child_18->position[2] = local_point[2];
+        vars->child_18->position[3] = local_point[3];
     }
 
     hero = &g_hero;

@@ -21,7 +21,7 @@ void path_reset_follower_to_point(Moby *moby)
     VecQuad scratch;
     char *moby_alias = moby;
     LauncherSequenceVars *vars;
-    char *definition;
+    MobyClass *definition;
     unsigned short flags;
     int path_index;
     char *path_point;
@@ -31,16 +31,16 @@ void path_reset_follower_to_point(Moby *moby)
     flags = moby->flags;
     definition = moby->pclass;
     moby->flags = (flags & 0xFFBE) | 0x1000;
-    moby->collision = *(int *)(definition + 0x10);
+    moby->collision = definition->collision;
     moby_set_state((unsigned char *)moby, 3, -1);
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;
 
-    if (vars->unk_098 != 0) {
+    if (vars->mount_cuboid != 0) {
         scale_vector(&scratch, moby_alias, 0.0009765625f);
         path_index = fast_bsphere_check(&scratch, 128.0f);
         if (path_index != -1) {
-            qcopy(moby->position, &g_shooter_mount_table[vars->unk_098].bytes[0x30]);
+            qcopy(moby->position, &g_shooter_mount_table[vars->mount_cuboid].bytes[0x30]);
         }
     }
 
@@ -48,7 +48,7 @@ void path_reset_follower_to_point(Moby *moby)
     path_point = (char *)(path_index * 128 + (int)g_shooter_mount_table);
     pos_x = moby->position[0];
     pos_y = moby->position[1];
-    vars->unk_0E0[2] = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
-    qcopy(vars->unk_0F0, moby->position);
-    qcopy(vars->unk_0D0, &g_shooter_mount_table[vars->path_index].bytes[0x30]);
+    vars->rotation[2] = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
+    qcopy(vars->offset, moby->position);
+    qcopy(vars->anchor, &g_shooter_mount_table[vars->path_index].bytes[0x30]);
 }

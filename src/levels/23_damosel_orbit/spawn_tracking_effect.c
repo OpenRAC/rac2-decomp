@@ -67,14 +67,14 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
         moby_init_child_from_parent(obj, src);
         obj->scale = obj->scale * g_shot_l23_speed_scale;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
-        vars->unk_1C = 0.33333334f;
+        vars->speed = 0.33333334f;
         row0 = *(VecQuad *)(src + 0xC0);
         *(VecQuad *)obj->rot_rows = row0;
         row1 = *(VecQuad *)(src + 0xD0);
         *(VecQuad *)obj->rot_rows[1] = row1;
         row2 = *(VecQuad *)(src + 0xE0);
         *(VecQuad *)obj->rot_rows[2] = row2;
-        *(u8 **)&vars->unk_10 = src;
+        *(u8 **)&vars->owner = src;
         qcopy(obj->position, pos);
         vars->timer = 0x96;
         obj->scale = obj->scale + obj->scale;
@@ -83,7 +83,7 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
         hero = g_mothership_boss_moby;
         if (target != 0) {
             vars->target_18 = target;
-            vars->unk_24 = 0x890000;
+            vars->color = 0x890000;
         } else {
             if (hero != 0) {
                 vars->target_18 = hero;
@@ -92,10 +92,10 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
                 } else {
                     vars->target_2C = hero + 0x10;
                 }
-                vars->unk_24 = 0x890000;
+                vars->color = 0x890000;
             } else {
                 *(s32 *)&vars->target_18 = 0;
-                vars->unk_24 = 0x890000;
+                vars->color = 0x890000;
                 vars->chase_flag = 0;
                 vars->track_flag = 0;
             }
@@ -106,13 +106,13 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
         if (vars->track_flag == 0 && (s32)vars->target_18 != 0) {
             qcopy(loc, (void *)vars->target_2C);
             mothership_project_point_onto_surface(loc, 0.0f);
-            FastVecSub(vars->unk_30, (u8 *)vars->target_2C, obj->position);
+            FastVecSub(vars->direction, (u8 *)vars->target_2C, obj->position);
             qcopy(&loc[1], obj->position);
             mothership_project_point_onto_surface(&loc[1], 0.0f);
             FastVecSub(&loc[2], loc, &loc[1]);
             too_far_off = 0;
             vec_scale_to_length(&loc[2], &loc[2], 1.0f);
-            vec_scale_to_length(vars->unk_30, vars->unk_30, 1.0f);
+            vec_scale_to_length(vars->direction, vars->direction, 1.0f);
             source_value = gravity_get_center_distance(src + 0x10);
             target_value = gravity_get_center_distance((u8 *)vars->target_2C);
             distance = fast_vec_dist(loc, &loc[1]);
@@ -123,29 +123,29 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
             }
             qcopy(&loc[3], obj->rot_rows);
             aim_dot = FastVecDot(&loc[2], &loc[3]);
-            if ((src == g_hero.moby && *((u8 *)vars->target_18 + 0x31) == 0) ||
+            if ((src == g_hero.moby && *(&vars->target_18->in_view) == 0) ||
                 aim_dot < g_shot_min_aim_dot || 50.0f < distance || too_far_off != 0 || mothership_is_held() != 0) {
                 *(s32 *)&vars->target_18 = 0;
             }
             if (src == g_hero.moby) {
                 if ((s32)vars->target_18 != 0) {
-                    g_hero.unk_188C = ((u8 *)vars->unk_30);
+                    g_hero.giant_clank_aim = ((u8 *)vars->direction);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     back_dir = (VecQuad *)(src + 0xE0);
                     qcopy(&g_hero_back_dir, back_dir);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
-                    g_hero.unk_188C = (u8 *)&g_hero_back_dir;
-                    qcopy(vars->unk_30, &g_hero_back_dir);
+                    g_hero.giant_clank_aim = (u8 *)&g_hero_back_dir;
+                    qcopy(vars->direction, &g_hero_back_dir);
                     vars->track_flag = 0;
                     *(s32 *)&vars->target_18 = 1;
                     vars->chase_flag = 0;
                 }
             }
         }
-        vars->unk_20 = 0;
+        vars->turn_speed = 0;
         PlayMobySound(1, 0, obj);
         obj->flags = obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM);
-        obj->unk_BC = 0;
+        obj->command = 0;
     }
     return obj;
 }

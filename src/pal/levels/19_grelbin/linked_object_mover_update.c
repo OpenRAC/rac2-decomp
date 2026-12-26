@@ -42,38 +42,38 @@ void linked_object_mover_update_pal(Moby *obj)
     switch (obj->state) {
     case 0:
         obj->update_dist = 0xFF;
-        vars->unk_24 = (g_moby_group_flags[vars->unk_20 + g_current_map_index * 16] >> 7) ^ 1;
+        vars->is_flag_changed = (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] >> 7) ^ 1;
         moby_set_state(obj,1,-1);
         break;
     case 1:
         if (!g_mover_trigger_flag[0] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_10) &&
             (((int)(g_frame_counter[0]) * 5 + 2) / 6) - g_linked_mover_start_time[0] > 3000)
             subtitle_request_voice_line_pal(0xA12,0x69);
-        if (g_moby_group_flags[vars->unk_20 + g_current_map_index * 16] & 0x80) {
-            if (vars->unk_24) moby_set_state(obj,2,-1);
+        if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {
+            if (vars->is_flag_changed) moby_set_state(obj,2,-1);
         }
         break;
     case 2:
-        other = g_moby_l19_array + (vars->unk_14 << 8);
+        other = g_moby_l19_array + (vars->linked_moby << 8);
         other_vars = 0;
         if (other) other_vars = other->pvars;
         if (flag_set_first_pending(obj)) {
-            vars->unk_24 = 0;
-            if (vars->unk_18 < 0 || vars->unk_1C < 0 || vars->unk_14 < 0) {
+            vars->is_flag_changed = 0;
+            if (vars->start_moby < 0 || vars->end_moby < 0 || vars->linked_moby < 0) {
                 moby_set_state(obj,1,-1);
                 break;
             }
-            other->unk_BC = 1;
-            vars->unk_28 = vars->ratio = *(int *)(other_vars + 0x2C);
+            other->command = 1;
+            vars->duration = vars->ratio = *(int *)(other_vars + 0x2C);
         }
-        qcopy_nc(start,(u8 *)((vars->unk_18 << 8) + (int)g_moby_l19_array) + 0x10);
-        start[2] += vars->unk_30;
-        qcopy_nc(end,(u8 *)((vars->unk_1C << 8) + (int)g_moby_l19_array) + 0x10);
-        end[2] += vars->unk_34;
+        qcopy_nc(start,(u8 *)((vars->start_moby << 8) + (int)g_moby_l19_array) + 0x10);
+        start[2] += vars->start_height;
+        qcopy_nc(end,(u8 *)((vars->end_moby << 8) + (int)g_moby_l19_array) + 0x10);
+        end[2] += vars->end_height;
         *(float *)(other_vars + 0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
         FastVecSub(end,end,start);
         {
-            float ratio = (float)vars->ratio / (float)vars->unk_28;
+            float ratio = (float)vars->ratio / (float)vars->duration;
             float ease = FastSin((1.0f - ratio) * 3.1415927f + -1.5707964f);
             FastVecScale(end,end,ease * 0.45f + 0.45f);
         }

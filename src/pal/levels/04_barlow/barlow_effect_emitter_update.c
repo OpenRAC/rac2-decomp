@@ -34,7 +34,7 @@ void barlow_effect_emitter_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unk_00) moby_set_state(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unbreakable) moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
@@ -228,7 +228,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
     hit = (u8 *)moby_get_hit(moby, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         moby->state = 8;
-        moby->unk_BC = 4;
+        moby->command = 4;
     }
     result = moby_apply_damage_to_object_pal(moby, vars->ai, 0);
     if (result) {

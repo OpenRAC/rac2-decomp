@@ -38,14 +38,14 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
     int index = ((Root *)&g_hero)->history_index;
 
     {
-        Row *history = ((Row *)((char *)&g_hero + 0x1530));
+        Row *history = ((Row *)(g_hero.item_history));
         copy_matrix3x4(history + index * 3, matrix);
-        mat_normalize_columns(history + *(int *)((char *)&g_hero + 0x23CC) * 3);
+        mat_normalize_columns(history + g_hero.item_history_index * 3);
     }
-    *(int *)((char *)&g_hero + 0x23CC) = (*(int *)((char *)&g_hero + 0x23CC) + 1) % 16;
-    (*(int *)((char *)&g_hero + 0x23D0))++;
-    if (*(int *)((char *)&g_hero + 0x23D0) > 16)
-        *(int *)((char *)&g_hero + 0x23D0) = 16;
+    g_hero.item_history_index = (g_hero.item_history_index + 1) % 16;
+    (g_hero.item_history_count)++;
+    if (g_hero.item_history_count > 16)
+        g_hero.item_history_count = 16;
     if (!filter)
         return;
     for (cursor = sum, j = 2; j >= 0; j--, cursor++)
@@ -55,9 +55,9 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
     else
         g_transform_history_filter_target = 11;
     if (((Root *)&g_hero)->filter_count < g_transform_history_filter_target)
-        (*(int *)((char *)&g_hero + 0x23D4))++;
-    else if (*(int *)((char *)&g_hero + 0x23D4) > g_transform_history_filter_target)
-        (*(int *)((char *)&g_hero + 0x23D4))--;
+        (g_hero.item_history_delay)++;
+    else if (g_hero.item_history_delay > g_transform_history_filter_target)
+        (g_hero.item_history_delay)--;
     n = ((Root *)&g_hero)->filter_count;
     if (n < 2)
         n = 2;
@@ -73,8 +73,8 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
         for (j = 0; j < n; j++) {
             if (i != j) {
                 int b = (((Root *)&g_hero)->history_index + 15 - j) % 16;
-                scores[i] += mat_measure_difference(((Row *)((char *)&g_hero + 0x1530)) + a * 3,
-                                              ((Row *)((char *)&g_hero + 0x1530)) + b * 3);
+                scores[i] += mat_measure_difference(((Row *)(g_hero.item_history)) + a * 3,
+                                              ((Row *)(g_hero.item_history)) + b * 3);
             }
         }
     }
@@ -95,7 +95,7 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
         {
             int sample = (((Root *)&g_hero)->history_index + 15 - i) % 16;
             {
-                Row *p = ((Row *)((char *)&g_hero + 0x1530)) + sample * 3;
+                Row *p = ((Row *)(g_hero.item_history)) + sample * 3;
                 Row *out;
                 for (out = sum, j = 2; j >= 0; out++, j--, p++)
                     FastVecAdd(out, out, p);

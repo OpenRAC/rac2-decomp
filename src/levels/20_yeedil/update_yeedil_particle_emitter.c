@@ -109,24 +109,23 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     float size_rand2;
 
     vars = (u32)moby->pvars;
-    if (fast_dec_word_timer((int *)&vars->unk_04) != 0)
+    if (fast_dec_word_timer((int *)&vars->burst_delay) != 0)
         goto pathA;
     frame_count = moby->state_time;
     prev_count = frame_count++;
     moby->state_time = frame_count;
-    if (prev_count < 11)
-        goto check;
-    if (*(u16 *)((u32)moby->parent + 0x34) & 1)
-        goto pathA;
-check:
+    if (prev_count >= 11) {
+        if (moby->parent->flags & 1)
+            goto pathA;
+    }
     if (vec_distance_xy((void *)moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
         zero_target = 0.0f;
         ApproachValue((float *)vars, zero_target, 0.016666667f);
-        if (vars->unk_00 == 0.0f) {
+        if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
-            goto end;
+            return;
         }
     } else {
         ApproachValue((float *)vars, 1.0f, 0.016666667f);
@@ -134,12 +133,12 @@ pathA:
 
     drift = g_glow_trail_drift;
     {
-        float v = vars->unk_0C + drift * 0.016666667f;
-        vars->unk_0C = v;
+        float v = vars->spread + drift * 0.016666667f;
+        vars->spread = v;
         if (v > 1.0f) {
-            vars->unk_0C = v - 1.0f;
+            vars->spread = v - 1.0f;
         } else if (v < -1.0f) {
-            vars->unk_0C = v + 1.0f;
+            vars->spread = v + 1.0f;
         } else {
             goto skip;
         }
@@ -171,7 +170,6 @@ skip:
         part_spawn_hero_relative(&vel, &pos, 0x60107080, particle_count, color_seed & 0xFF, 0, fade_rand);
     }
     gfx_add_draw_callback_first(part_draw_glow_trail, moby);
-end:
     return;
 }
 
@@ -397,7 +395,7 @@ void part_draw_glow_trail(void *arg)
             else packet.position[i].f[2] = 0.0f;
         }
     }
-    *(VecQuad *)(rotated + 12) = 0;
+    *(VecQuad *)(rotated + 0xC) = 0;
     rotated[14] = 0.19634954631328583f;
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);

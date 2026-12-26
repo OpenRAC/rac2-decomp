@@ -53,16 +53,16 @@ void charged_shot_update_pal(Moby *moby) {
     char **slot = &g_player_slot_flag_other;
     int hit;
     float radius, scale, length, turn;
-    if (*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) slot=&g_player_slot_flag_hero;
-    switch (*(unsigned char *)((u8 *)moby + 0x20)) {
+    if (((int)moby->parent)==(int)g_hero.moby) slot=&g_player_slot_flag_hero;
+    switch (moby->state) {
     case 0: {
         float charge, intensity, size;
         int r, g, b, count;
-        if (vars->unk_2E && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !vars->unk_40)) {
-            if (!vars->unk_10 && slot==&g_player_slot_flag_other) { g_charged_shot_screen_effect.enabled=1; g_charged_shot_screen_effect.color=0xFFFF00; }
-            charge=IntToFloat(++vars->unk_10)*0.039473683f;
+        if (vars->on_planet && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !vars->in_flight)) {
+            if (!vars->is_other_slot && slot==&g_player_slot_flag_other) { g_charged_shot_screen_effect.enabled=1; g_charged_shot_screen_effect.color=0xFFFF00; }
+            charge=IntToFloat(++vars->is_other_slot)*0.039473683f;
             if(charge>1.0f) charge=1.0f;
-            if(vars->unk_40) charge *= charge*10.0f;
+            if(vars->in_flight) charge *= charge*10.0f;
             else charge *= charge*5.0f;
             { int i; for(i=0;i<FloatToInt(charge);i++) {
                 int r, g, b;
@@ -72,7 +72,7 @@ void charged_shot_update_pal(Moby *moby) {
                 frame.velocity.f[1]=math_random_float_range(-1.0f,1.0f);
                 frame.velocity.f[2]=math_random_float_range(-1.0f,1.0f);
                 frame.point.q=frame.velocity.q;
-                if(vars->unk_40) {r=79;g=175;b=255;} else {r=111;g=31;b=15;}
+                if(vars->in_flight) {r=79;g=175;b=255;} else {r=111;g=31;b=15;}
                 g=math_random_int_range(r,g); b=math_random_int_range(r,b);
                 if(b>255)b=255; if(g>255)g=255;
                 vec_scale_to_length(&frame.point,&frame.point,math_random_float_range(15.0f,30.0f));
@@ -80,94 +80,94 @@ void charged_shot_update_pal(Moby *moby) {
                 color=((u32)g<<8)|0x7F000000;
                 part_spawn_homing_trail_pal(((u32)b<<16|color)|r,&frame.point,moby);
             } }
-            if(vars->unk_10<50) {
+            if(vars->is_other_slot<50) {
                 int alpha=g_charged_shot_screen_effect.color>>24;
                 if(!g_charged_shot_screen_effect.command && alpha==255) alpha=37;
                 g_charged_shot_screen_effect.command=0x1F00000042ULL;
                 { int previous=alpha; alpha++; if (previous>=36) alpha=37; }
                 g_charged_shot_screen_effect.color=(g_charged_shot_screen_effect.color&0xFFFF00)|(alpha<<24);
             } else g_charged_shot_screen_effect.color |= 0xFF000000;
-            if(vars->unk_2C!=-1) {
+            if(vars->light!=-1) {
                 Effect *effects=g_effect_l22_light_table; char *lights,*light;
-                effects[vars->unk_2C].position[0]=*(float *)((u8 *)moby + 0x10);
-                effects[vars->unk_2C].position[1]=*(float *)((u8 *)moby + 0x14);
-                effects[vars->unk_2C].position[2]=*(float *)((u8 *)moby + 0x18);
-                count=vars->unk_10; if(count>50)count=50; if(count<0)count=0;
-                effects[vars->unk_2C].radius=IntToFloat(count)*0.14f;
-                intensity=IntToFloat(vars->unk_10)*0.039473683f; if(intensity>1.0f)intensity=1.0f;
-                lights=(char *)effects->position; light=lights+vars->unk_2C*32;
+                effects[vars->light].position[0]=moby->position[0];
+                effects[vars->light].position[1]=moby->position[1];
+                effects[vars->light].position[2]=moby->position[2];
+                count=vars->is_other_slot; if(count>50)count=50; if(count<0)count=0;
+                effects[vars->light].radius=IntToFloat(count)*0.14f;
+                intensity=IntToFloat(vars->is_other_slot)*0.039473683f; if(intensity>1.0f)intensity=1.0f;
+                lights=(char *)effects->position; light=lights+vars->light*32;
                 r=math_random_int_range(15,47)&255;g=math_random_int_range(47,63)&255;b=math_random_int_range(63,127)&255;
                 part_spawn_glow_record(light,r,g,b,17,intensity*840000.0f,0.0f);
-                effects[vars->unk_2C].size=math_random_float_range(effects[vars->unk_2C].size*0.8f,effects[vars->unk_2C].radius*2.0f*0.14285715f);
-                size=effects[vars->unk_2C].size;
+                effects[vars->light].size=math_random_float_range(effects[vars->light].size*0.8f,effects[vars->light].radius*2.0f*0.14285715f);
+                size=effects[vars->light].size;
                 {
-                    float secondary=effects[vars->unk_2C].secondary*0.8f;
-                    effects[vars->unk_2C].secondary=math_random_float_range(secondary>size?size:secondary,size);
+                    float secondary=effects[vars->light].secondary*0.8f;
+                    effects[vars->light].secondary=math_random_float_range(secondary>size?size:secondary,size);
                 }
-            } else if(!(g_frame_l22_counter&3)) vars->unk_2C=gfx_add_point_light(moby->position,0.0f,0.0f,0);
+            } else if(!(g_frame_l22_counter&3)) vars->light=gfx_add_point_light(moby->position,0.0f,0.0f,0);
         } else {
-            g_charged_shot_active=0; g_charged_shot_screen_effect.enabled=0;vars->unk_10=0;
+            g_charged_shot_active=0; g_charged_shot_screen_effect.enabled=0;vars->is_other_slot=0;
             snd_start_in_slot(22,0,0);
-            if(vars->unk_40) { if(g_charge_voice_player!=-1) {snd_stop_voice(g_charge_voice_player);g_charge_voice_player=snd_start_in_slot(21,0,0);} }
+            if(vars->in_flight) { if(g_charge_voice_player!=-1) {snd_stop_voice(g_charge_voice_player);g_charge_voice_player=snd_start_in_slot(21,0,0);} }
             else if(g_charge_voice_other!=-1) {snd_stop_voice(g_charge_voice_other);g_charge_voice_other=snd_start_in_slot(21,0,0);}
             if(!g_hero_flag_a) {
-                vars->unk_00[0]=FastCos(g_hero.motion.rot[2])*0.8000001f;
-                vars->unk_00[1]=FastSin(g_hero.motion.rot[2])*0.8000001f;vars->unk_00[2]=0.0f;*(unsigned char *)((u8 *)moby + 0x20)=1;
-            } else {FastVecScale(vars,moby->rot_rows,2.0f);*(unsigned char *)((u8 *)moby + 0x20)=1;}
-            vars->unk_14=0;
+                vars->velocity[0]=FastCos(g_hero.motion.rot[2])*0.8000001f;
+                vars->velocity[1]=FastSin(g_hero.motion.rot[2])*0.8000001f;vars->velocity[2]=0.0f;moby->state=1;
+            } else {FastVecScale(vars,moby->rot_rows,2.0f);moby->state=1;}
+            vars->frames=0;
         }
     } break;
     case 1: {
-        radius=IntToFloat(vars->unk_14)*0.40000004f+1.3f;
-        (vars->unk_14)++;scale=radius+3.5f;radius*=0.5f;
+        radius=IntToFloat(vars->frames)*0.40000004f+1.3f;
+        (vars->frames)++;scale=radius+3.5f;radius*=0.5f;
         gravity_get_up_direction(moby->position,&frame.ground,1);
-        if (vars->unk_40) vec_scale_to_length(&frame.motion,moby->rot_rows,2.0f);
+        if (vars->in_flight) vec_scale_to_length(&frame.motion,moby->rot_rows,2.0f);
         else vec_scale_to_length(&frame.motion,moby->rot_rows,g_charged_shot_speed);
         vec_scale_to_length(&frame.direction,&frame.ground,1.0f);
         FastVecCross(&frame.rotation,moby->rot_rows[2],&frame.direction);
-        turn=vars->unk_40?g_charged_shot_turn_alt:g_charged_shot_turn_normal;
+        turn=vars->in_flight?g_charged_shot_turn_alt:g_charged_shot_turn_normal;
         FastVecScale(&frame.rotation,&frame.rotation,turn);
         length=FastVecLength(&frame.rotation);
         frame.rotation.f[3]=-square_root(1.0f-length*length);
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
-        if(vars->unk_40) {
-            if(fast_vec_dist((Vec4 *)g_hero.motion.pos,moby->position)<g_charged_shot_hero_range) { *(int *)&vars->unk_44=0;vars->unk_42=0; }
-        } else {FastVecScale(&frame.motion,vars->unk_50,1.2f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
-        if((int)vars->unk_44 && vars->unk_40 && vars->unk_42 && vars->unk_14>=5) {
-            FastVecSub(&frame.scratch,moby->position,vars->unk_44+0x10);
+        if(vars->in_flight) {
+            if(fast_vec_dist((Vec4 *)g_hero.motion.pos,moby->position)<g_charged_shot_hero_range) { *(int *)&vars->owner=0;vars->can_hit_owner=0; }
+        } else {FastVecScale(&frame.motion,vars->direction,1.2f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
+        if((int)vars->owner && vars->in_flight && vars->can_hit_owner && vars->frames>=5) {
+            FastVecSub(&frame.scratch,moby->position,vars->owner+0x10);
             if(FastVecDot(&frame.scratch,&frame.motion)<0.0f) {
-                FastVecScale(&frame.predicted,vars->unk_44+0xE0,g_charged_shot_vec_scale);
-                FastVecAdd(&frame.result,vars->unk_44+0x10,&frame.predicted);
-                vec_turn_toward_target(moby->position,moby->rot_rows,&frame.result,(char *)vars+0x48,g_charged_shot_turn_arg,g_charged_shot_turn_limit,0.0f,&frame.ground,0.0f,&frame.intercept);
+                FastVecScale(&frame.predicted,vars->owner+0xE0,g_charged_shot_vec_scale);
+                FastVecAdd(&frame.result,vars->owner+0x10,&frame.predicted);
+                vec_turn_toward_target(moby->position,moby->rot_rows,&frame.result,vars->turn_velocity,g_charged_shot_turn_arg,g_charged_shot_turn_limit,0.0f,&frame.ground,0.0f,&frame.intercept);
                 vec_scale_to_length(moby->rot_rows,moby->rot_rows,1.0f);FastVecScale(&frame.motion,moby->rot_rows,2.0f);
             }
         }
-        *(VecQuad *)vars->unk_00=frame.motion.q;
-        if(vars->unk_2C!=-1) {
+        *(VecQuad *)vars->velocity=frame.motion.q;
+        if(vars->light!=-1) {
             Effect *effects=g_effect_l22_light_table;
-            effects[vars->unk_2C].radius*=0.27999997f;
-            if(effects[vars->unk_2C].radius<0.0001f) {gfx_free_point_light(vars->unk_2C);vars->unk_2C=-1;}
+            effects[vars->light].radius*=0.27999997f;
+            if(effects[vars->light].radius<0.0001f) {gfx_free_point_light(vars->light);vars->light=-1;}
         }
-        if(vars->unk_14>42 || g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK) {
-            if(*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
+        if(vars->frames>42 || g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK) {
+            if(((int)moby->parent)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
             else if(g_charge_voice_other!=-1){snd_stop_voice(g_charge_voice_other);g_charge_voice_other=-1;}
             DeleteMoby(*slot);*slot=0;return;
         }
         add_vectors(&frame.ground,moby->position,vars);
-        if(!vars->unk_40 && gravity_get_center_distance(moby->position)-g_planet_radius<1.3f) arena_push_point_out(moby->position,1.3f);
-        if(*(float *)((u8 *)moby + 0x10)<2.0f || *(float *)((u8 *)moby + 0x10)>1021.0f || *(float *)((u8 *)moby + 0x14)<2.0f || *(float *)((u8 *)moby + 0x14)>1021.0f || *(float *)((u8 *)moby + 0x18)<2.0f || *(float *)((u8 *)moby + 0x18)>1021.0f) {
-            if(*(int *)((u8 *)moby + 0xB8)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
+        if(!vars->in_flight && gravity_get_center_distance(moby->position)-g_planet_radius<1.3f) arena_push_point_out(moby->position,1.3f);
+        if(moby->position[0]<2.0f || moby->position[0]>1021.0f || moby->position[1]<2.0f || moby->position[1]>1021.0f || moby->position[2]<2.0f || moby->position[2]>1021.0f) {
+            if(((int)moby->parent)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
             else if(g_charge_voice_other!=-1){snd_stop_voice(g_charge_voice_other);g_charge_voice_other=-1;}
             DeleteMoby(*slot);*slot=0;return;
         }
-        if(vars->unk_40) {
+        if(vars->in_flight) {
             int count,i; float emission; char *particle;
             hit=coll_process_hit(moby->position,16,moby,0,radius);
             frame.ground.q=*(VecQuad *)moby->position;
             moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l22_moby_list,hit,0,0x8B0000,2,1,g_space_ship_param_z,1.0f,1.0f);
             if(hit)SpawnExplosion_pal(moby->position,0,25,20,1.0f,20.0f,20,20,45,1,1,0,0,0);
-            count=42-vars->unk_14;if(count>4)count=4;
+            count=42-vars->frames;if(count>4)count=4;
             emission=scale*105000.0f;
             { int r=math_random_int_range(63,127),g=math_random_int_range(47,63),b=math_random_int_range(15,47);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
@@ -197,7 +197,7 @@ void charged_shot_update_pal(Moby *moby) {
             frame.ground.q=*(VecQuad *)moby->position;
             moby_queue_knockback_for_nodes(moby,&frame.ground,g_hit_l22_moby_list,hit,0,0x8B0007,2,1,g_space_ship_param_z,1.0f,1.0f);
             if(hit)SpawnExplosion_pal(moby->position,0,25,20,1.0f,20.0f,20,20,45,1,1,0,0,0);
-            count=42-vars->unk_14;if(count>4)count=4;
+            count=42-vars->frames;if(count>4)count=4;
             emission=scale*105000.0f;
             { int r=math_random_int_range(15,47),g=math_random_int_range(47,63),b=math_random_int_range(63,127);
             u32 x=(u32)g<<8|0x4F000000; SpawnJointFollowParticle(moby,((u32)r<<16|x)|b,count,-1,emission); }
@@ -208,6 +208,6 @@ void charged_shot_update_pal(Moby *moby) {
     } break;
     default: break;
     }
-    if(g_hero_flag_a) {gravity_get_up_direction(moby->position,vars->unk_30,0);vec_negate_and_forward(moby->rot_rows,vars->unk_30,0);}
-    vars->unk_2E=0;
+    if(g_hero_flag_a) {gravity_get_up_direction(moby->position,vars->up,0);vec_negate_and_forward(moby->rot_rows,vars->up,0);}
+    vars->on_planet=0;
 }

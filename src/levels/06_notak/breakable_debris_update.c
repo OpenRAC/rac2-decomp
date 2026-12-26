@@ -43,7 +43,7 @@ void breakable_l06_debris_update(Moby *obj)
         break;
     case 1:
         hit = func_0035CBA0(obj, 0x4010000, 0);
-        if (hit && !vars->unk_00) {
+        if (hit && !vars->unbreakable) {
             *(VecQuad *)vec_a = 0;
             vec_a[1] = vec_a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;

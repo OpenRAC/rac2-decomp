@@ -51,31 +51,31 @@ void actor_update_helper_offsets_pal(Moby *moby) {
     MaktarNebulaArenaVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3f *cam_slot = vars->unk_0C0;
+        Vec3f *cam_slot = vars->camera;
 
         if (cam_slot == 0) {
-            vars->unk_0C0 = cam_alloc_override_slot_pal(5);
+            vars->camera = cam_alloc_override_slot_pal(5);
         } else {
             u8 *target_moby = (void *)vars->boss;
 
             if (target_moby != 0) {
                 if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_CHAINBLADE) {
                     cam_slot->x = g_helper_offset_b_x;
-                    (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_b_y;
-                    (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_b_z;
+                    (((Vec3f *)vars->camera))->y = g_helper_offset_b_y;
+                    (((Vec3f *)vars->camera))->z = g_helper_offset_b_z;
                 } else if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     cam_slot->x = g_helper_offset_c_x;
-                    (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_c_y;
-                    (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_c_z;
+                    (((Vec3f *)vars->camera))->y = g_helper_offset_c_y;
+                    (((Vec3f *)vars->camera))->z = g_helper_offset_c_z;
                 }
             } else {
                 cam_slot->x = g_helper_offset_a_x;
-                (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_a_y;
-                (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_a_z;
+                (((Vec3f *)vars->camera))->y = g_helper_offset_a_y;
+                (((Vec3f *)vars->camera))->z = g_helper_offset_a_z;
             }
         }
     } else {
-        cam_end_override(vars->unk_0C0);
-        vars->unk_0C0 = 0;
+        cam_end_override(vars->camera);
+        vars->camera = 0;
     }
 }

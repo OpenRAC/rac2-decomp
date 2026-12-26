@@ -60,30 +60,24 @@ success:
     carried = (*(void **)((char *)(vars) + (0x9C)));
     if (carried != NULL) {
         carried_class = (*(u16 *)((char *)(carried) + (0xAA)));
-        if ((u32) (carried_class - 0x920) < 2U) {
-            goto fail;
+        if ((u32) (carried_class - 0x920) < 2U || (s16) carried_class == class_id) goto fail;
+    }
+    if ((*(f32 *)((char *)(vars) + (0x98))) == 0.0f) {
+        trigger_index = (*(s32 *)((char *)(vars) + (0xA0)));
+        if (trigger_index == -1) {
+            return 1;
         }
-        if ((s16) carried_class == class_id) {
-            goto fail;
+        trigger = (void *) (ref_L17_003C5B68_00 + (trigger_index << 8));
+        if (trigger == NULL) {
+            return 1;
         }
-    }
-    if ((*(f32 *)((char *)(vars) + (0x98))) != 0.0f) {
-        goto fail;
-    }
-    trigger_index = (*(s32 *)((char *)(vars) + (0xA0)));
-    if (trigger_index == -1) {
-        goto success;
-    }
-    trigger = (void *) (ref_L17_003C5B68_00 + (trigger_index << 8));
-    if (trigger == NULL) {
-        goto success;
-    }
-    trigger_state = (*(u8 *)((char *)(trigger) + (0x20)));
-    if (trigger_state == 0xFE) {
-        goto success;
-    }
-    if (trigger_state == 0xFD) {
-        goto success;
+        trigger_state = (*(u8 *)((char *)(trigger) + (0x20)));
+        if (trigger_state == 0xFE) {
+            goto success;
+        }
+        if (trigger_state == 0xFD) {
+            goto success;
+        }
     }
 fail:
     return 0;

@@ -144,18 +144,17 @@ int hero_process_item_action_input_us2(void)
         if (!g_hero.move_lock_timer && (((ActionView *)&g_hero)->motion < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing))) {
             if (PadPressedWithin(mask, 10, &scratch.attack_buffered)) {
                 object = g_hero.items[0].moby;
-                if (!object) goto clear_pending;
-                if (!moby_is_class_71((unsigned char *)object) || object->state)
-                    goto clear_pending;
-                if ((g_pad_state.buttons.word.buffered & 8) ||
-                    ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 20)) {
-                    if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 20) {
-                        hero_setup_attached_object_transform();
-                        goto clear_pending;
+                if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
+                    if ((g_pad_state.buttons.word.buffered & 8) ||
+                        ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 20)) {
+                        if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 20) {
+                            hero_setup_attached_object_transform();
+                        } else {
+                            SetHeroMoveState_us2(0x15, 1);
+                        }
+                    } else {
+                        SetHeroMoveState_us2(0x13, 1);
                     }
-                    SetHeroMoveState_us2(0x15, 1);
-                } else {
-                    SetHeroMoveState_us2(0x13, 1);
                 }
             }
         } else {
@@ -171,7 +170,7 @@ int hero_process_item_action_input_us2(void)
                     if ((!g_hero.past_jump_apex && g_hero.ground_distance > 0.1f) ||
                         (g_hero.past_jump_apex && g_hero.ground_distance > 0.57f) ||
                         (g_hero.state.current == HERO_STATE_PACK_GLIDE && g_hero.ground_distance > 0.57f)) {
-                        if (!g_hero.grab_rail_found && !g_hero.unk_594)
+                        if (!g_hero.grab_rail_found && !g_hero.jump_blocks_grab)
                             SetHeroMoveState_us2(0x14, 1);
                     } else {
                         SetHeroMoveState_us2(0x13, 1);
@@ -182,15 +181,15 @@ int hero_process_item_action_input_us2(void)
             if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
                 timing = g_hero_anim_timing_table[g_hero.attack_record];
                 if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer > 30) {
-                    if (g_hero.items[0].thrown) goto check_animation_lock;
-                    if (g_hero.anim_changing) goto clear_pending;
-                    if ((float)*(int *)(timing + 0x10) <= g_hero.anim_frame &&
-                        (g_pad_state.buttons.word.buffered & 8) && PadPressedWithin(mask, 15, 0)) {
-                        SetHeroMoveState_us2(0x15, 1);
-                        goto complete;
+                    if (!g_hero.items[0].thrown) {
+                        if (g_hero.anim_changing) goto clear_pending;
+                        if ((float)*(int *)(timing + 0x10) <= g_hero.anim_frame &&
+                            (g_pad_state.buttons.word.buffered & 8) && PadPressedWithin(mask, 15, 0)) {
+                            SetHeroMoveState_us2(0x15, 1);
+                            break;
+                        }
                     }
                 }
-check_animation_lock:
                 if (!g_hero.anim_changing) {
                     if (!g_hero.items[0].thrown) {
                         float frame = g_hero.anim_frame;
@@ -202,16 +201,14 @@ check_animation_lock:
                                     SetHeroMoveState_us2(0x15, 1);
                                 else
                                     SetHeroMoveState_us2(0x13, 1);
-                                goto clear_pending;
                             }
                         }
                     }
-                    goto clear_pending;
                 }
             }
         }
 clear_pending:
-        g_hero.unk_594 = 0;
+        g_hero.jump_blocks_grab = 0;
         break;
 
     case 22: case 65:
@@ -221,7 +218,7 @@ clear_pending:
         if (!(g_pad_state.buttons.word.buffered & 0x20) || g_hero.items[0].ready_frames < 23) break;
         if (get_ammo(request)) {
             SetHeroMoveState_us2(0x83, 1);
-            goto complete;
+            break;
         }
         if (g_pad_state.buttons.word.pressed & 0x20)
             snd_play_from_class_bank(0, 0, g_hero.moby,
@@ -270,7 +267,7 @@ clear_pending:
             if (g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_IDLE || g_hero.state.current == HERO_STATE_STOP ||
                 (g_hero.state.control_mode == HERO_MODE_RUN && g_hero.stick_magnitude < 0.7f)) {
                 SetHeroMoveState_us2(0x22, 1);
-                goto complete;
+                break;
             }
             start_equipped_item_animation();
         } else if (g_hero.items[0].moby && (g_pad_state.buttons.word.pressed & 0x20)) {
@@ -297,7 +294,6 @@ clear_pending:
     }
     }
 
-complete:
     if (g_hero.state_timer == previous_timer) {
         if (g_action_flag && g_menu_choice_table[1] == 0x36 &&
             g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK &&

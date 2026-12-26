@@ -109,7 +109,7 @@ restore:
         if (link_index2 != -1) {
             Moby *link_moby = ((link_index2 << 8) + g_moby_l18_table_base);
             if (link_moby->oclass == 0x114D && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
-                link_moby->collision = *(int *)((int)((u8 *)link_moby->pclass)+0x10);
+                link_moby->collision = link_moby->pclass->collision;
         } }
     }
 }

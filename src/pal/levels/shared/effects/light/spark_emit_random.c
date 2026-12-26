@@ -34,7 +34,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 void spark_emit_random_pal(Moby *obj)
 {
     Vec4 aim, spark;
-    SparkTimers *timers = (SparkTimers *)((u8 *)((SparkLaneVars *)obj->pvars) + 0x10);
+    SparkTimers *timers = (SparkTimers *)(((SparkLaneVars *)obj->pvars)->radii);
     int i = 0;
     s32 count = 3;
     float step, life;

@@ -65,7 +65,7 @@ void hero_l18_update_frame(void)
         if (g_hero_frozen_flag == 0) {
             if (base->move_lock_timer == 0) {
                 if (base->state.current != HERO_STATE_STAND_STILL) {
-                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
+                    if (FastDecTimer(((int)base->moby->pvars) + 0x3BC) != 0) {
                         base->health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }

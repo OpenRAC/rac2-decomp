@@ -50,7 +50,7 @@ void ammo_pickup_update_game_pal(Moby *object)
             start[2] += 0.5f;
             if (coll_test_point(start,2,0,0.4f)) {
                 qcopy(object->position,g_coll_hit_point);
-                *(f32 *)((u8 *)object + 0x18) -= 0.5f;
+                object->position[2] -= 0.5f;
             }
         }
         *(f32 *)((u8 *)vars + 0x18) -= 0.00196f;
@@ -79,7 +79,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         if (*(s32 *)((u8 *)vars + 0x20)>0) break;
         if (FastVecLength(vars+0x10) != 0.0f) break;
         eligible=1;
-        if (math_fabs(*(f32 *)((u8 *)object + 0x18)-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
+        if (math_fabs(object->position[2]-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
         else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>((Hero *)&g_hero)->reach_distance) eligible=0;
         item=*(s32 *)((u8 *)vars + 8);
         mapping=g_item_slot_to_record;
@@ -88,7 +88,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         entry=&defs[mapping[item]];
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
-        if (*(f32 *)((u8 *)object + 0x18)<*(f32 *)((u8 *)vars + 0x28)-2.0f) eligible=1;
+        if (object->position[2]<*(f32 *)((u8 *)vars + 0x28)-2.0f) eligible=1;
         if (!((Hero *)&g_hero)->health.hp) eligible=0;
         if (eligible) {
             stub_empty_7(item,*(s32 *)((u8 *)vars + 0));
@@ -101,7 +101,7 @@ void ammo_pickup_update_game_pal(Moby *object)
                 value_forward_three_args_pal(sound,difference,-1);
             }
             object->state=2;
-            *(f32 *)((u8 *)object + 0x2C)*=1.24f;
+            object->scale*=1.24f;
             vec_clear_128(vars+0x10);
             elapsed=g_game_time[0]-g_ammo_pickup_time[0];
             *(f32 *)((u8 *)vars + 0x24)=0.16000001f;
@@ -122,17 +122,17 @@ void ammo_pickup_update_game_pal(Moby *object)
     case 2: {
         f32 speed, f;
         ApproachValue((f32 *)(vars+0x24),0.0f,0.0096f);
-        *(f32 *)((u8 *)object + 0x18)+=*(f32 *)((u8 *)vars + 0x24);
+        object->position[2]+=*(f32 *)((u8 *)vars + 0x24);
         speed=FastVecLength(vars+0x10);
         ApproachValue(&speed,1.2800001f,0.0096f);
         FastVecSub(vars+0x10,((Hero *)&g_hero)->motion.body_center,object->position);
-        if (*(f32 *)((u8 *)object + 0x2C)==0.0f || FastVecLength(vars+0x10)<speed) { DeleteMoby(object); break; }
+        if (object->scale==0.0f || FastVecLength(vars+0x10)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars+0x10,vars+0x10,speed);
         FastVecAdd(object->position,object->position,vars+0x10);
         f=fast_vec_dist(object->position,((Hero *)&g_hero)->motion.body_center)/(speed*25.0f+0.01f);
         if (f>1.0f) f=1.0f;
         else if (f<0.3f) f=0.3f;
-        ApproachValue(&object->scale,*(f32 *)((u8 *)object->pclass + 0x24)*f,*(f32 *)((u8 *)object->pclass + 0x24)*0.1f);
+        ApproachValue(&object->scale,object->pclass->scale*f,object->pclass->scale*0.1f);
         break;
     }
     case 3: {
@@ -147,25 +147,25 @@ void ammo_pickup_update_game_pal(Moby *object)
         pulse=FloatToInt(f*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
         object->alpha=FloatToInt(alpha);
-        if (func_002A0558(object,g_hero.moby)>=0.0f) goto reactivate;
-        item=*(s32 *)((u8 *)vars + 8);
-        mapping=g_item_slot_to_record;
-        counts=g_item_ammo_counts;
-        defs=(AmmoDef *)&g_weapon_table[0].is_weapon;
-        entry=&defs[mapping[item]];
-        if (counts[item]>=entry->max_ammo) break;
-    reactivate:
+        if (!(func_002A0558(object,g_hero.moby)>=0.0f)) {
+            item=*(s32 *)((u8 *)vars + 8);
+            mapping=g_item_slot_to_record;
+            counts=g_item_ammo_counts;
+            defs=(AmmoDef *)&g_weapon_table[0].is_weapon;
+            entry=&defs[mapping[item]];
+            if (counts[item]>=entry->max_ammo) break;
+        }
         object->state=1;
         break;
     }
     case 4: {
         u8 *entry;
         entry=object->pclass;
-        *(f32 *)((u8 *)object + 0x2C)+=(*(f32 *)((u8 *)entry + 0x24)-*(f32 *)((u8 *)object + 0x2C))*0.036000002f;
-        if ((*(f32 *)((u8 *)entry + 0x24)-*(f32 *)((u8 *)object + 0x2C))/ *(f32 *)((u8 *)entry + 0x24)<0.01f) {
-            *(f32 *)((u8 *)object + 0x2C)=*(f32 *)((u8 *)entry + 0x24);
+        object->scale+=(*(f32 *)((u8 *)entry + 0x24)-object->scale)*0.036000002f;
+        if ((*(f32 *)((u8 *)entry + 0x24)-object->scale)/ *(f32 *)((u8 *)entry + 0x24)<0.01f) {
+            object->scale=*(f32 *)((u8 *)entry + 0x24);
             object->state=1;
-            *(s32 *)((u8 *)object + 0x98)=*(s32 *)((u8 *)entry + 0x10);
+            object->collision=*(s32 *)((u8 *)entry + 0x10);
         }
         break;
     }

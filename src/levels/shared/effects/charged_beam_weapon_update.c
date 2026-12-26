@@ -64,7 +64,7 @@ void charged_beam_weapon_update(Moby *moby)
     else
         g_hero.weapon_cooldown = 40;
     if (g_hero.lock_target)
-        g_hero.unk_BF8 = (char *)g_hero.lock_target;
+        g_hero.aim_target = (char *)g_hero.lock_target;
     switch (moby->state) {
     case 0: {
         int i, handle;
@@ -76,11 +76,11 @@ void charged_beam_weapon_update(Moby *moby)
         if (moby->next_seq || (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended(moby, 1, 0, 0);
         *(int *)&state->charge = 0;
-        *(int *)&state->unk_10 = 0;
+        *(int *)&state->glow_phase = 0;
         AttachManipulator((u8 *)moby, 0, (u8 *)state + 0x20);
         handle = AcquireEntitySlot(moby, 0, query);
         state->handle = handle;
-        state->unk_08 = level_get_slot_body(moby->oclass, handle);
+        state->ammo_moby = level_get_slot_body(moby->oclass, handle);
         for (i = 0; i < 4; i++) {
             BeamOscillator *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
@@ -179,8 +179,8 @@ updateCharge:
                 vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
                 vec_scale_to_length(velocity, g_hero.facing, speed);
-            if (g_hero.unk_BF8)
-                vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, 0.3333333433f);
+            if (g_hero.aim_target)
+                vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, 0.3333333433f);
             g_charged_beam_effect_moby = effect_spawn_moby(moby, (char *)state->handle, (char *)origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;
@@ -201,9 +201,9 @@ updateCharge:
     }
     if (moby->in_view)
         ref_L00_003A0F30_00(weapon_draw_beam_network, moby);
-    state->unk_10 = FastAddRotations(state->unk_10, state->charge * 0.3141593039f);
-    state->unk_30 = FastSin(state->unk_10 * 0.5f);
-    state->unk_3C = FastCos(state->unk_10 * 0.5f);
+    state->glow_phase = FastAddRotations(state->glow_phase, state->charge * 0.3141593039f);
+    state->glow_sin = FastSin(state->glow_phase * 0.5f);
+    state->glow_cos = FastCos(state->glow_phase * 0.5f);
     }
     }
 }

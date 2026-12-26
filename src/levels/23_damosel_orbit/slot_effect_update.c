@@ -21,8 +21,8 @@ void slot_effect_update(Moby *object)
     SlotEffectVars *state = object->pvars;
 
     if (!object->state) {
-        g_slot_effect_scale_table[state->unk_3C] = 0.01f;
-        g_slot_effect_alpha_table[state->unk_3C] = 0xFF;
+        g_slot_effect_scale_table[state->slot_index] = 0.01f;
+        g_slot_effect_alpha_table[state->slot_index] = 0xFF;
         object->state = 1;
         if (fast_vec_dist(object->position, g_camera_l23_position) > 200.0f)
             state->unk_40 = 4.0f;
@@ -34,10 +34,10 @@ void slot_effect_update(Moby *object)
             state->unk_40 = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer(&state->unk_04);
+        FastDecTimer(&state->delay);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
-        g_slot_effect_in_use[state->unk_3C] = 0;
+        g_slot_effect_in_use[state->slot_index] = 0;
         g_active_slot_effect_count -= 1.0f;
         DeleteMoby(object);
     }

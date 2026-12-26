@@ -51,7 +51,6 @@ void part_update_moby_attached(Particle *particle)
             transform_vector(work.joint.offset, attachment->offset, work.joint.matrix);
             FastVecAdd(place, &work.joint.matrix[12], work.joint.offset);
             position = place;
-            goto pull_to_camera;
         } else {
             float *place = particle->position;
 
@@ -59,22 +58,22 @@ void part_update_moby_attached(Particle *particle)
             matrix_mul_vec3(work.v[0], attachment->offset, moby->rot_rows);
             FastVecAdd(place, place, work.v[0]);
             position = place;
-        }
-        if (attachment->spins_with_view) {
-            FastVecSub(work.v[1], position, g_camera_eye_state.eye);
-            particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_eye_state.matrix) * 6.0f);
-        }
-        /* BUG: work.v[1], the way from the camera, is only set by the block above. */
-        if (attachment->fades_by_facing) {
-            FastVecSub(work.v[2], position, moby_position);
-            vec_scale_to_length(work.v[1], work.v[1], 1.0f);
-            vec_scale_to_length(work.v[2], work.v[2], 1.0f);
-            facing = -FastVecDot(work.v[1], work.v[2]);
-            if (facing < 0.0f) {
-                particle->color &= 0x05FFFFFF;
-            } else {
-                particle->color = (particle->color & PARTICLE_RGB)
-                                  | (FloatToInt(IntToFloat(((u8 *)&particle->color)[3]) * facing) << 24);
+            if (attachment->spins_with_view) {
+                FastVecSub(work.v[1], position, g_camera_eye_state.eye);
+                particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_eye_state.matrix) * 6.0f);
+            }
+            /* BUG: work.v[1], the way from the camera, is only set by the block above. */
+            if (attachment->fades_by_facing) {
+                FastVecSub(work.v[2], position, moby_position);
+                vec_scale_to_length(work.v[1], work.v[1], 1.0f);
+                vec_scale_to_length(work.v[2], work.v[2], 1.0f);
+                facing = -FastVecDot(work.v[1], work.v[2]);
+                if (facing < 0.0f) {
+                    particle->color &= 0x05FFFFFF;
+                } else {
+                    particle->color = (particle->color & PARTICLE_RGB)
+                                      | (FloatToInt(IntToFloat(((u8 *)&particle->color)[3]) * facing) << 24);
+                }
             }
         }
     } else {
@@ -83,7 +82,6 @@ void part_update_moby_attached(Particle *particle)
         qcopy(place, attachment->offset);
         position = place;
     }
-pull_to_camera:
     FastVecSub(work.v[0], g_camera_eye_state.eye, position);
     vec_scale_to_length(work.v[0], work.v[0], attachment->to_camera);
     FastVecAdd(position, position, work.v[0]);

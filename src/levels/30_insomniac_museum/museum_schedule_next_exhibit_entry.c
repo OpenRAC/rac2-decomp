@@ -61,9 +61,9 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
                     value = *(s32 *)((s8 *)vars + second_offset + 0x10C);
                 }
             } else if (slot == 1) {
-                value = vars->unk_0F8;
+                value = vars->exhibit;
             } else {
-                value = vars->unk_124;
+                value = vars->selected_exhibit;
             }
             state = &g_music_state;
             state->queued_secondary_track = (value & 0x3FFF) + 0xBB8;

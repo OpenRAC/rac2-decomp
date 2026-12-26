@@ -30,7 +30,7 @@ void barlow_linked_fade_out_update(Moby *obj)
         }
         if (links->unk_10 != 0) {
             if (flag_is_byte_set() != 0) {
-                if (moby_count_group_not_in_state(links->unk_00, -1) == 0)
+                if (moby_count_group_not_in_state(links->group, -1) == 0)
                     found = 0;
             }
         }

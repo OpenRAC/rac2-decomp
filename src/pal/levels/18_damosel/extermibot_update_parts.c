@@ -28,8 +28,8 @@ void extermibot_update_parts_pal(Moby *object)
     ExtermibotVars *state=object->pvars;
     if(object->state_time<0xFFFF)
         ++object->state_time;
-    if(state->unk_804<0x7FFF)
-        ++(unsigned short)state->unk_804;
+    if(state->cable_frames<0x7FFF)
+        ++(unsigned short)state->cable_frames;
     if((void *)state->target_7C0) {
         moby_transform_joint_to_world(object,0,position);
         {
@@ -40,12 +40,12 @@ void extermibot_update_parts_pal(Moby *object)
         if((void *)state->child_7C8)
             moby_copy_joint_transform_to_object((void *)state->target_7C0,(void *)state->child_7C8,2,0);
         if((void *)state->child_7C4) {
-            *(float *)(((unsigned char *)(void *)state->child_7C4)+0x48)=object->anim_speed;
+            state->child_7C4->anim_speed=object->anim_speed;
             moby_transform_joint_to_world((void *)state->target_7C0,0,position);
             {
                 unsigned char *child=(void *)state->child_7C4;
                 qcopy(child+0x10,position);
-                qcopy(child+0xF0,((unsigned char *)(void *)state->target_7C0)+0xF0);
+                qcopy(child+0xF0,state->target_7C0->rot);
                 func_PAL_002A0F68(child);
             }
             func_002A0F48((void *)state->child_7C4);
@@ -57,7 +57,7 @@ void extermibot_update_parts_pal(Moby *object)
         }
     }
     if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {
-        if(state->unk_7FC==0 && (void *)state->child_7C8) {
+        if(state->cable_state==0 && (void *)state->child_7C8) {
             extermibot_beam_update_pal(object);
             gfx_add_draw_callback_third(DrawPairedBranchingRibbonEffects,object);
         }
@@ -76,8 +76,8 @@ void extermibot_update_parts_pal(Moby *object)
     }
     {
         void *child=(void *)state->child_7C4;
-        state->unk_808=0;
+        state->walk_mode=0;
         if(child)
-            value_set_and_smooth_pal(child,(float *)((unsigned char *)state+0x810),2.5f,5,1);
+            value_set_and_smooth_pal(child,(float *)(&state->child_turn),2.5f,5,1);
     }
 }

@@ -18,7 +18,7 @@ void flying_object_restore_state(Moby *self) {
     self->draw_dist = 511;
     self->flags |= MOBY_OWN_MATRIX;
     self->scale = 0.07999999821186066f;
-    state->unk_268 = 0;
+    state->delay = 0;
     state->handle = -1;
     follower_start_random_push(self);
 }

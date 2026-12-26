@@ -78,7 +78,7 @@ void teleporter_l02_update(Moby *object)
             slot++;
         } while(--left>=0);
         if(state->primary!=-1 && g_hero.ground_moby==object) {
-            if(g_hero.air_frames) goto propagate;
+            if(g_hero.air_frames) break;
             hud_show_message_for_state(object);
             if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
                 PlayMobySound(0,0,(char *)object);
@@ -191,7 +191,7 @@ void teleporter_l02_update(Moby *object)
         break;
     }
     }
-propagate: {
+{
     u8 **child=state->children;
     int count=2;
     do {

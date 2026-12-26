@@ -8,7 +8,7 @@ extern void FastVecScale(char *dst, char *src, float value);
 void donor_transform_copy(Moby *object)
 {
     HomingHelperVars *sub = object->pvars;
-    char *src = sub->unk_50;
+    char *src = sub->target_slot;
 
     qcopy(object->position, src + 0x10);
     switch (sub->mode) {

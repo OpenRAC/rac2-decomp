@@ -91,8 +91,8 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
    limit of attackers is reached (PAL copy). */
 void arena_command_group_attacks_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    char *rec = *(char **)(g_arena_challenge_table_2[state->unk_120] + 4)
-                + state->unk_122 * 0x14;
+    char *rec = *(char **)(g_arena_challenge_table_2[state->challenge] + 4)
+                + state->wave * 0x14;
     char *buf[16];
     u16 *p;
     char *e;

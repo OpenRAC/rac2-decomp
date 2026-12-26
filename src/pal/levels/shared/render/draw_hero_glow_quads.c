@@ -78,9 +78,9 @@ void DrawHeroGlowQuads_pal(void)
         if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (g_hero.scale_sequence_step) {
                 peak = 1.0f;
-                if (peak < *(float *)((char *)&g_hero + 0x2020)) peak = *(float *)((char *)&g_hero + 0x2020);
-                if (peak < *(float *)((char *)&g_hero + 0x2024)) peak = *(float *)((char *)&g_hero + 0x2024);
-                if (peak < *(float *)((char *)&g_hero + 0x2028)) peak = *(float *)((char *)&g_hero + 0x2028);
+                if (peak < g_hero.body_scale[0]) peak = g_hero.body_scale[0];
+                if (peak < g_hero.body_scale[1]) peak = g_hero.body_scale[1];
+                if (peak < g_hero.body_scale[2]) peak = g_hero.body_scale[2];
                 FastTweenColor(0xC0000028U, 0x28, peak);
             }
             gfx_l00_draw_billboard_quad((g_hero.glow_pos[3]), 0xC0000028U, 0.05700000002980232f, 0.08f);

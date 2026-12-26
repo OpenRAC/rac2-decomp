@@ -28,9 +28,9 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
     int color_seed;
     float launch_z;
 
-    if (vars->unk_7FC == 0)
+    if (vars->cable_state == 0)
         return;
-    vars->unk_804 = 0;
+    vars->cable_frames = 0;
     moby_transform_joint_to_world((s32)vars->child_7C8, 0, pos);
     color_seed = math_random_int_below(255);
     particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 2, 0x808080, color_seed, 127, 16,
@@ -41,18 +41,18 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
                             127, 16, 840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
         particle[2] = g_particle_template_table[0][0];
-    FastVecSub(delta, vars->unk_760, pos);
+    FastVecSub(delta, vars->cable_goal, pos);
     vec_scale_to_length(delta, delta, 0.3f);
     FastVecAdd(pos, pos, delta);
     vec_scale_to_length(delta, delta, 3.0f);
-    FastVecSub(end, vars->unk_760, delta);
+    FastVecSub(end, vars->cable_goal, delta);
     launch_z = weapon_compute_shot_launch_speed(pos, end, 0, 0.3f, -0.0028000001f);
     FastVecSub(vel, end, pos);
     vel[2] = 0.0f;
     vec_scale_to_length(vel, vel, 0.3f);
     vel[2] = launch_z;
     fireball = fireball_spawn(moby, pos, vel, 25, 0.0028000001f,
-                         (float)vars->info.unk_15[0]);
+                         (float)vars->info.attack_damage[0]);
     PlayMobySound(7, 0, moby);
     *(float *)(fireball + 0x2C) = 0.005f;
 }

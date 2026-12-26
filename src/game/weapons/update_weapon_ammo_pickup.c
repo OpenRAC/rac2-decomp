@@ -85,7 +85,7 @@ void UpdateWeaponAmmoPickup(Moby *object)
     float before[4], after[4], offset[4], pivot[4], rotation[12];
     float speed, time, target;
     PickupData *data = object->pvars;
-    char *heroPos;
+    HeroMotion *heroPos;
     int i, changed, allow, item, previous, count;
 
     switch (object->state) {
@@ -161,17 +161,17 @@ void UpdateWeaponAmmoPickup(Moby *object)
         /* The hero's basis vectors lie at fixed offsets around its position. */
         heroPos = &g_hero.motion;
         FastVecSub(old, object->position, heroPos);
-        matrix_mul_vec3(old, old, heroPos - 0x40);
+        matrix_mul_vec3(old, old, (char *)heroPos - 0x40);
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
         ApproachValue(&data->pull, target, 0.0066666668f);
-        vec_scale_to_length(move, heroPos - 0x60, data->pull);
+        vec_scale_to_length(move, (char *)heroPos - 0x60, data->pull);
         FastVecAdd(object->position, object->position, move);
-        FastVecAdd(object->position, object->position, heroPos + 0xD0);
+        FastVecAdd(object->position, object->position, heroPos->platform_carry);
         speed = FastVecLength(data);
         ApproachValue(&speed, 1.0666667f, 0.0066666668f);
-        FastVecSub(delta, heroPos + 0x60, object->position);
+        FastVecSub(delta, heroPos->body_center, object->position);
         time = FastVecLength(delta) / speed;
         if (time < 30.0f)
             ApproachValue(&object->scale, 0.0f, ((PickupDef *)object->pclass)->fadeRate * (1.0f / 30.0f));
@@ -181,7 +181,7 @@ void UpdateWeaponAmmoPickup(Moby *object)
         }
         vec_scale_to_length(data, delta, speed);
         FastVecAdd(object->position, object->position, data);
-        FastVecCross(angle, heroPos - 0x60, data);
+        FastVecCross(angle, (char *)heroPos - 0x60, data);
         vec_set_direction_with_complement(angle, angle, 0.087266475f);
         *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;

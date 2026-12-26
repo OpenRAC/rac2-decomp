@@ -29,14 +29,14 @@ void fading_scaled_moby_update_pal(u8 *moby) {
     int timer;
 
     scale = obj->scale / *(f32 *)(class_data + 0x24) * 0.5f;
-    scale += vars->unk_00;
+    scale += vars->scroll;
     obj->scale = scale + scale;
     obj->scale = obj->scale * *(f32 *)(class_data + 0x24);
     timer = vars->timer;
     if (timer < 0x21) obj->alpha = timer * 127 / 33;
     resident = &g_hero;
     coll_sweep_from_object(resident->moby, obj->position, 0x30000, scale,
-                  (f32)FloatToInt(vars->unk_0C), 1.0f, 0, 1, 0);
+                  (f32)FloatToInt(vars->alpha), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(&vars->timer))
         DeleteMoby(obj);
 }

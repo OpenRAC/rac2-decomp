@@ -42,40 +42,40 @@ void hero_update_timers_and_reach_state_pal(void) {
         g_hero_l01_state_block.step_frames = step;
         g_hero_l01_state_block.anim_seq_frames = animation;
     }
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1E0);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1DC);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1D2);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1E4);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1F8);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1FE);
-    fast_dec_word_timer(((unsigned char *)&g_hero_l01_state_block)+0x1D4);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x210);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1D0);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1F4);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1F6);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x204);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x206);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1F0);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1EC);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1EE);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x208);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x200);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x20E);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x20A);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x214);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x212);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1FC);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x216);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1FA);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x218);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1F2);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x21A);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x21C);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1DE);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x1E6);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x222);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x224);
-    FastDecTimer(((unsigned char *)&g_hero_l01_state_block)+0x226);
+    FastDecTimer(&g_hero_l01_state_block.move_lock_timer);
+    FastDecTimer(&g_hero_l01_state_block.invulnerable_frames);
+    FastDecTimer(&g_hero_l01_state_block.item_select_unlock_timer);
+    FastDecTimer(&g_hero_l01_state_block.long_jump_lockout);
+    FastDecTimer(&g_hero_l01_state_block.jump_lockout_timer);
+    FastDecTimer(&g_hero_l01_state_block.dive_lockout);
+    fast_dec_word_timer(&g_hero_l01_state_block.wall_jump_window);
+    FastDecTimer(&g_hero_l01_state_block.ledge_ahead_timer);
+    FastDecTimer(&g_hero_l01_state_block.ledge_probe_cooldown);
+    FastDecTimer(&g_hero_l01_state_block.rail_grab_lockout);
+    FastDecTimer(&g_hero_l01_state_block.rail_catch_grace);
+    FastDecTimer(&g_hero_l01_state_block.rail_grab_cooldown);
+    FastDecTimer(&g_hero_l01_state_block.grapple_lockout_timer);
+    FastDecTimer(&g_hero_l01_state_block.collision_off_frames);
+    FastDecTimer(&g_hero_l01_state_block.item_release_timer);
+    FastDecTimer(&g_hero_l01_state_block.jump_buffer_lockout);
+    FastDecTimer(&g_hero_l01_state_block.fidget_cooldown);
+    FastDecTimer(&g_hero_l01_state_block.slide_timer);
+    FastDecTimer(&g_hero_l01_state_block.hurt_glow_timer);
+    FastDecTimer(&g_hero_l01_state_block.wall_push_timer);
+    FastDecTimer(&g_hero_l01_state_block.carried_timer);
+    FastDecTimer(&g_hero_l01_state_block.jump_lock_timer);
+    FastDecTimer(&g_hero_l01_state_block.condition_anim_timer);
+    FastDecTimer(&g_hero_l01_state_block.path_push_timer);
+    FastDecTimer(&g_hero_l01_state_block.item_hold_up_timer);
+    FastDecTimer(&g_hero_l01_state_block.ground_tilt_timer);
+    FastDecTimer(&g_hero_l01_state_block.levitator_timer);
+    FastDecTimer(&g_hero_l01_state_block.ledge_camera_timer);
+    FastDecTimer(&g_hero_l01_state_block.glow_quads_timer);
+    FastDecTimer(&g_hero_l01_state_block.grab_lockout);
+    FastDecTimer(&g_hero_l01_state_block.triangles_off_timer);
+    FastDecTimer(&g_hero_l01_state_block.gadget_hold_timer);
+    FastDecTimer(&g_hero_l01_state_block.charge_hit_timer);
+    FastDecTimer(&g_hero_l01_state_block.grapple_pull_timer);
 
     if (!(g_pad_state.held&PAD_L1)) g_hero_l01_state_block.unk_20C = 0;
     if (g_hero_l01_state_block.glow_quads_timer) hero_queue_glow_draw_routine();
@@ -89,7 +89,7 @@ void hero_update_timers_and_reach_state_pal(void) {
         g_hero_l01_state_block.stick_idle_frames = 0;
         g_hero_l01_state_block.stick_held_frames++;
     }
-    if (g_hero_l01_state_block.gravity_mode && !g_hero_l01_state_block.state.control_mode && g_hero_l01_state_block.grounded_frames && g_hero_l01_state_block.motion.full_speed<0.002f && g_hero_l01_state_block.motion.platform_speed<0.002f) qcopy(((unsigned char *)&g_hero_l01_state_block)+0x80, ((unsigned char *)&g_hero_l01_state_block)+0x2030);
+    if (g_hero_l01_state_block.gravity_mode && !g_hero_l01_state_block.state.control_mode && g_hero_l01_state_block.grounded_frames && g_hero_l01_state_block.motion.full_speed<0.002f && g_hero_l01_state_block.motion.platform_speed<0.002f) qcopy(&g_hero_l01_state_block.motion, g_hero_l01_state_block.saved_pos);
     if (g_hero_l01_state_block.locked_on) g_hero_l01_state_block.not_locked_on_frames = 0;
     else g_hero_l01_state_block.not_locked_on_frames++;
     if (!D_L01_001A8F40_abs) {
@@ -108,9 +108,9 @@ void hero_update_timers_and_reach_state_pal(void) {
     }
     if (g_hero_l01_state_block.charge_hit_timer) {
         for (i = 0;(moby = g_target_lists[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && *(short *)((unsigned char *)moby->pclass + 0x46) == 22)) {
+            if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
                 if ((g_frame_counter_4&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
-                    hero = (unsigned char *)&g_hero_l01_state_block+0x80;
+                    hero = &g_hero_l01_state_block.motion;
                     pos = ((unsigned char *)moby->position);
                     if (fast_vec_dist(hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
@@ -123,7 +123,7 @@ void hero_update_timers_and_reach_state_pal(void) {
     }
     for (i = 0;i<4;i++) fast_dec_word_timer(g_sound_record_table_tail+i*0x70);
     g_hero_l01_state_block.current_path_dist = 9999.0f;
-    if (g_hero_l01_state_block.air_frames && cam_get_view_space_height(((unsigned char *)&g_hero_l01_state_block)+0xF0)<0) {
+    if (g_hero_l01_state_block.air_frames && cam_get_view_space_height(g_hero_l01_state_block.motion.velocity)<0) {
         if (g_hero_l01_state_block.pos_history_count != 32) goto history_done;
         vec_clear_128(sum);
         count = 8;
@@ -145,7 +145,7 @@ void hero_update_timers_and_reach_state_pal(void) {
 history_done:
     hero_update_landing_slide_pal();
     {
-        unsigned char *body_center = (unsigned char *)&g_hero_l01_state_block+0xE0;
+        unsigned char *body_center = g_hero_l01_state_block.motion.body_center;
         hero_build_relative_point(body_center, 1, 0, 0, 0.7f);
         if (!(g_frame_counter_4&3)) {
             if (g_hero_reach_flag) {
@@ -159,10 +159,10 @@ history_done:
         }
     }
     if (g_hero_l01_state_block.ground_distance<4) {
-        qcopy(((unsigned char *)&g_hero_l01_state_block)+0xD0, ((unsigned char *)&g_hero_l01_state_block)+0x2D0);
-        hero_apply_mode_transform_reversed(((unsigned char *)&g_hero_l01_state_block)+0xD0, ((unsigned char *)&g_hero_l01_state_block)+0xD0, 0.5f);
+        qcopy(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.ground_point);
+        hero_apply_mode_transform_reversed(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.motion.near_ground_point, 0.5f);
     }
-    else qcopy(((unsigned char *)&g_hero_l01_state_block)+0xD0, ((unsigned char *)&g_hero_l01_state_block)+0xE0);
+    else qcopy(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.motion.body_center);
     {
         Moby *held_moby = g_hero_l01_state_block.lock_moby;
         if (held_moby) {

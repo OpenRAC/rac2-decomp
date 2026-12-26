@@ -22,13 +22,13 @@ void path_platform_update(Moby *moby) {
     switch ((unsigned char)moby->state) {
     case 0:
     moby->flags |= MOBY_IS_TARGET;
-    vars->unk_DC |= 1;
+    vars->ride.flags |= 1;
     moby->state = 1;
-    if (moby->oclass == 0xE2A /* moby class 3626 */) vars->unk_88 = 12.0f;
+    if (moby->oclass == 0xE2A /* moby class 3626 */) vars->push.use_distance = 12.0f;
     break;
     case 1: {
     float scale = moby->scale/ moby->pclass->scale;
-    pushable_moby_update(moby, (char *)vars + 0x50, vars->path, vars->unk_EC*scale, vars->unk_E4*scale, vars->unk_E8*scale);
+    pushable_moby_update(moby, &vars->push, vars->path, vars->offset_x*scale, vars->offset_y*scale, vars->offset_z*scale);
     if (g_hero.lock_moby == moby && g_current_map_index == 2) g_path_platform_id = 0xFFFF;
     break;
     }
@@ -39,5 +39,5 @@ void path_platform_update(Moby *moby) {
     moby->glow_color = PulseColor(g_platform_pulse_color_a, g_platform_pulse_color_b, angle);
     }
     FastVecSub(delta, moby->position, pos);
-    mat_combine_and_store((char *)vars + 0xA0, delta, rot, moby->rot);
+    mat_combine_and_store(&vars->ride, delta, rot, moby->rot);
 }

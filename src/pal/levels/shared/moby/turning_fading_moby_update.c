@@ -22,7 +22,7 @@ void turning_fading_moby_update_pal(char *object)
 
     switch (mode) {
     case 0:
-        if (vars->unk_14 != 0) {
+        if (vars->fade_frames != 0) {
             projectile_l00_bouncing_update_pal(moby);
         } else {
             projectile_l00_falling_update_pal(moby);

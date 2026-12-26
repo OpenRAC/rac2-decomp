@@ -50,34 +50,34 @@ void ship_update_target_lock_pal(Moby *object)
             state->unk_1C=limit;
             goto clamp;
         }
-        *(char * *)&state->next_target=next_target; goto reset;
-    }
-    {
-        if ((u8)target[0x20] == 0xfe) goto invalid;
-        if ((u8)target[0x20] == 0xfd) goto invalid;
-        health=moby_get_private_value_0(target);
-        if(health && *health<=0.0f) {
-            invalid:
-            state->unk_1C=state->target=0; return;
-        }
-        FastVecSub(delta,(char *)state->target+0x10,object->position);
-        length=FastVecLength(delta);
-        dot=FastVecDot(object->rot_rows,delta);
-        if(length==0.0f) goto zero_length;
+        *(char * *)&state->next_target=next_target;
+    } else {
         {
-            object->collision=0;
-            if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
-               (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,(char *)state->target+0x10,16,(void *)state->target,0))) {
-                state->target=0; state->next_target=0; state->unk_1C=0;
-            } else { if(++state->unk_1C>limit) state->unk_1C=limit; }
-            object->collision=object->pclass->collision;
+            if ((u8)target[0x20] == 0xfe) goto invalid;
+            if ((u8)target[0x20] == 0xfd) goto invalid;
+            health=moby_get_private_value_0(target);
+            if(health && *health<=0.0f) {
+                invalid:
+                state->unk_1C=state->target=0; return;
+            }
+            FastVecSub(delta,(char *)state->target+0x10,object->position);
+            length=FastVecLength(delta);
+            dot=FastVecDot(object->rot_rows,delta);
+            if(length==0.0f) goto zero_length;
+            {
+                object->collision=0;
+                if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
+                   (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,(char *)state->target+0x10,16,(void *)state->target,0))) {
+                    state->target=0; state->next_target=0; state->unk_1C=0;
+                } else { if(++state->unk_1C>limit) state->unk_1C=limit; }
+                object->collision=object->pclass->collision;
+            }
         }
-    }
-    goto clamp;
+        goto clamp;
 zero_length:
-    state->target=0;
-    state->next_target=0;
-reset:
+        state->target=0;
+        state->next_target=0;
+    }
     state->unk_1C=0;
 clamp:
     if(state->unk_1C>limit) state->unk_1C=limit;

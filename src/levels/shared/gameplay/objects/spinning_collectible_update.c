@@ -51,19 +51,19 @@ void spinning_collectible_update(Moby *actor)
     Hero *hero;
     switch (actor->state) {
     case 0:
-        if (state->unk_00 == -1 || g_level_progress_flags[state->unk_00 + (D_001A79F0_gp << 2)] != 0) {
+        if (state->flag_index == -1 || g_level_progress_flags[state->flag_index + (D_001A79F0_gp << 2)] != 0) {
             DeleteMoby(actor);
             return;
         }
-        qcopy(state->unk_10, actor->position);
-        state->unk_10[3] = ((Fields *)actor)->f[0xF8 / 4];
+        qcopy(state->base_position, actor->position);
+        state->base_position[3] = ((Fields *)actor)->f[0xF8 / 4];
         ((Fields *)actor)->f[0xF0 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF4 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF8 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xFC / 4] = math_random_angle();
-        state->unk_68 = g_collectible_spin_x * 0.00029088825f;
-        state->unk_64 = g_collectible_spin_y * 0.00029088825f;
-        state->unk_60 = g_collectible_spin_z * 0.00029088825f;
+        state->spin_x = g_collectible_spin_x * 0.00029088825f;
+        state->spin_y = g_collectible_spin_y * 0.00029088825f;
+        state->spin_z = g_collectible_spin_z * 0.00029088825f;
         if (((Fields *)actor)->h[0x32 / 2] < 64)
             ((Fields *)actor)->h[0x32 / 2] = 64;
         actor->state = 1;
@@ -71,7 +71,7 @@ void spinning_collectible_update(Moby *actor)
         return;
     case 1:
         ((Fields *)actor)->f[0x2C / 4] = actor->pclass->scale * g_collectible_speed_scale;
-        ((Fields *)actor)->f[0x18 / 4] = state->unk_10[2] + g_collectible_bob_base +
+        ((Fields *)actor)->f[0x18 / 4] = state->base_position[2] + g_collectible_bob_base +
                                   g_collectible_bob_amplitude * FastSin(((Fields *)actor)->f[0xFC / 4]);
         ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * 0.00029088825f);
         ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * 0.00029088825f);
@@ -83,7 +83,7 @@ void spinning_collectible_update(Moby *actor)
         if (fast_vec_dist(g_pickup_first_moby + 0x10, actor->position) < 1.5f) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index(0x124B, -1);
-            g_level_progress_flags[state->unk_00 + (g_current_map_index << 2)] = 1;
+            g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             MemcardSave(0, -1);
             PlayMobySound(1, 0, actor);
@@ -94,7 +94,7 @@ void spinning_collectible_update(Moby *actor)
         g_collectible_flags[1] = 1;
         cam_blend_moby_update(actor);
         qcopy(actor->position, g_hero.motion.pos);
-        qcopy(actor->rot, ((char *)&g_hero + 0x80) + 0x10);
+        qcopy(actor->rot, g_hero.motion.rot);
         if (actor->seq == 1) {
             bobbing_l01_moby_update(actor);
             if (math_random_int_below(10) == 0)
@@ -114,7 +114,7 @@ void spinning_collectible_update(Moby *actor)
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index(0x1234, -1);
-            g_level_progress_flags[state->unk_00 + (g_current_map_index << 2)] = 1;
+            g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_collectible_state_word = 0;
             hero_reset_position_and_direction(&hero->motion, hero->motion.rot, 0, 0);

@@ -42,18 +42,18 @@ void placement_object_update_pal(Moby *obj)
         if (*(int *)(player + 0x1244) == 3)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
-        ctx->unk_2C = 0;
+        ctx->is_shown = 0;
         CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, *(int *)(player + 0x2294) == 29 ? 11.0f : 4.5f,
                       0.16000001f, 0.0044f);
     }
-    ctx->unk_24 = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
+    ctx->has_hit = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
     blocked = weapon_get_group(surface);
     if (g_game_l00_mode != 0 || g_input_lock_state != -2)
-        ctx->unk_2C = 1;
-    if (g_hero_action_blocked_flag != 0 && ctx->unk_08 < 462.43f)
-        ctx->unk_2C = 1;
-    if (blocked || ctx->unk_24 == 0 || ctx->unk_28 == 0) {
-        ctx->unk_2C = 1;
+        ctx->is_shown = 1;
+    if (g_hero_action_blocked_flag != 0 && ctx->hero_distance < 462.43f)
+        ctx->is_shown = 1;
+    if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
+        ctx->is_shown = 1;
     } else {
         char *player = g_hero;
         int state = *(int *)(player + 0x2294);
@@ -61,15 +61,15 @@ void placement_object_update_pal(Moby *obj)
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
-            ctx->unk_2C = 1;
+            ctx->is_shown = 1;
         } else if (((attached = *(char **)(player + 0x33C)) != 0
-                    && (*(short *)(attached + 170) == 0x330 || *(short *)(attached + 170) == 0xB21))
-                   || (hit != 0 && (*(short *)(hit + 170) == 0xB21 || *(short *)(hit + 170) == 0xB5B))) {
-            ctx->unk_2C = 1;
+                    && (*(short *)(attached + 0xAA) == 0x330 || *(short *)(attached + 0xAA) == 0xB21))
+                   || (hit != 0 && (*(short *)(hit + 0xAA) == 0xB21 || *(short *)(hit + 0xAA) == 0xB5B))) {
+            ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
             if (FastVecDot(ctx->normal, normal) < 0.75f)
-                ctx->unk_2C = 1;
+                ctx->is_shown = 1;
         }
     }
     {
@@ -87,20 +87,20 @@ void placement_object_update_pal(Moby *obj)
     case 0:
         g_placement_object_current = (int *)obj;
         obj->state = 1;
-        ctx->unk_28 = 1;
-        ctx->unk_24 = 0;
+        ctx->is_valid = 1;
+        ctx->has_hit = 0;
     case 1: {
         char *player = g_hero;
 
         if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
-            && !ctx->unk_2C) {
+            && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
                 *(short *)(player + 0x1E0) = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation_pal();
                 obj->state = 2;
                 ctx->timer = 10;
-                ctx->unk_28 = 0;
+                ctx->is_valid = 0;
             } else {
                 PlayMobySound(0, 0, obj);
             }
@@ -111,7 +111,7 @@ void placement_object_update_pal(Moby *obj)
         if (fast_dec_word_timer(&ctx->timer)) {
             char *spawn = spider_bot_create(pos, offset);
 
-            *(char **)(spawn + 184) = obj;
+            *(char **)(spawn + 0xB8) = obj;
             cancel_hero_item_animation_pal();
             obj->state = 3;
             ctx->timer = 4;

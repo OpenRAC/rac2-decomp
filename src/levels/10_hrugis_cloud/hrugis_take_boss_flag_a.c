@@ -27,7 +27,7 @@ extern u8 *g_moby_pool_base;
 
 /* Clears the arena's 128 records of 0x60 bytes and then walks the entry's two-byte
    id list, flagging every live object of one class. */
-void hrugis_init_group_states(u8 *group) {
+void hrugis_init_group_states(Moby *group) {
     s32 *clear_ptr;
     s32 i;
     u8 *id_list;
@@ -42,7 +42,7 @@ void hrugis_init_group_states(u8 *group) {
         *clear_ptr = 0;
         clear_ptr -= 0x18;
     }
-    id_list = g_group_moby_id_lists[group[0x21]];
+    id_list = g_group_moby_id_lists[(group->group)];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;
@@ -61,14 +61,14 @@ extern void func_0032AF78(s32 a0);
 /* Releases both timed effects the entry's live objects still hold: the id list walks the
    same arena records as func_L10_00417440, one record per id, and tears down the two
    effect slots at +0x2C4 and +0x2C0 of each record. */
-void hrugis_release_group_effects(u8 *group) {
+void hrugis_release_group_effects(Moby *group) {
     u16 *id_ptr;
     Moby *moby;
     u8 *vars;
     u8 *id_list;
     u32 child_vars;
 
-    id_list = g_group_moby_id_lists[group[0x21]];
+    id_list = g_group_moby_id_lists[(group->group)];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;

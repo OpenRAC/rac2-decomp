@@ -78,7 +78,7 @@ void update_hero_item_mobys_pal(int value)
             if (!(i == 2 && g_hero.items[2].item_id == ITEM_MEGACORP_HELMET) && i != 1 && i != 4)
                 continue;
         }
-        joint_mtx = (char *)&g_hero + 0xC50;
+        joint_mtx = g_hero.joint_matrices;
         for (j = 0; j < 3; j++) {
             u8 *slot_mobys;
             if (j > 0 && i != 1 && i != 3 && i != 4)
@@ -143,9 +143,9 @@ void update_hero_item_mobys_pal(int value)
                                 if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
-                                        *(float *)(p + 32) = 1;
-                                        *(float *)(p + 36) = 1;
-                                        *(float *)(p + 40) = 1;
+                                        *(float *)(p + 0x20) = 1;
+                                        *(float *)(p + 0x24) = 1;
+                                        *(float *)(p + 0x28) = 1;
                                     }
                                 } else {
                                     u8 *saved_pose = g_hero_item_saved_pose;
@@ -172,9 +172,9 @@ void update_hero_item_mobys_pal(int value)
                                 if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
-                                        *(float *)(p + 32) = 0.01f;
-                                        *(float *)(p + 36) = 0.01f;
-                                        *(float *)(p + 40) = 0.01f;
+                                        *(float *)(p + 0x20) = 0.01f;
+                                        *(float *)(p + 0x24) = 0.01f;
+                                        *(float *)(p + 0x28) = 0.01f;
                                     }
                                 } else {
                                     *(VecQuad *)g_hero_item_saved_pose = scratch.saved[0];
@@ -189,15 +189,15 @@ void update_hero_item_mobys_pal(int value)
                             else
                                 FilterTransformHistory_pal(moby, (u8 *)(joint * 64 + (int)joint_mtx), 1);
                             p = &g_hero;
-                            if (p->unk_14F8 > 0 && !p->item_mode) {
+                            if (p->item_mode_blend > 0 && !p->item_mode) {
                                 float step = g_hero_item_step_scale * 0.00040000002f;
-                                math_step_value_toward_target((float *)&p->unk_14F8, (float *)((u8 *)p + 0x14FC), 0.0f, step, step,
+                                math_step_value_toward_target((float *)&p->item_mode_blend, (float *)(&p->item_mode_blend_vel), 0.0f, step, step,
                                               g_hero_item_time_scale * 0.020000001f);
-                                matrix_mul_vec3(scratch.direction, (u8 *)p + 0x14A0, p);
+                                matrix_mul_vec3(scratch.direction, p->view_offset, p);
                                 FastVecAdd(scratch.direction, scratch.direction, p->motion.pos);
-                                lerp_vector(moby + 0x10, moby + 0x10, scratch.direction, p->unk_14F8);
+                                lerp_vector(moby + 0x10, moby + 0x10, scratch.direction, p->item_mode_blend);
                                 mat_build_rotation_from_angles(&scratch.saved[1], moby + 0xF0);
-                                quaternion_nlerp(quaternion, &scratch.saved[1], (u8 *)p + 0x14C0, p->unk_14F8);
+                                quaternion_nlerp(quaternion, &scratch.saved[1], p->view_quat, p->item_mode_blend);
                                 quaternion_to_rotation_basis(quaternion, moby + 0xC0);
                                 mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
                             }
@@ -215,15 +215,15 @@ void update_hero_item_mobys_pal(int value)
                 if (!(u8 *)p->items[3].glow_moby) {
                     p->items[3].glow_moby = CreateMoby(0x4B4);
                     if ((u8 *)p->items[3].glow_moby) {
-                        *(int *)((u8 *)p->items[3].glow_moby + 0x78) = 0x801432D7;
+                        p->items[3].glow_moby->glow_color = 0x801432D7;
                         created = (u8 *)p->items[3].glow_moby;
                         qcopy(created->position, p->motion.pos);
                         qcopy(created->rot, p->motion.rot);
                         created->draw_dist = 0x40;
                         ((u8 *)p->items[3].glow_moby)[0x31] = 1;
                         ((u8 *)p->items[3].glow_moby)[0x30] = 0;
-                        *(u16 *)((u8 *)p->items[3].glow_moby + 0x34) = 0;
-                        *(float *)((u8 *)p->items[3].glow_moby + 0x2C) *= 1.3f;
+                        p->items[3].glow_moby->flags = 0;
+                        p->items[3].glow_moby->scale *= 1.3f;
                         func_002A0F48((u8 *)p->items[3].glow_moby);
                     }
                 }
@@ -241,7 +241,7 @@ void update_hero_item_mobys_pal(int value)
                         qcopy(effect->position, matrix[3]);
                         copy_matrix3x4(effect->rot_rows, matrix);
                         func_002A0F48(effect);
-                        effect->light = *(u64 *)((u8 *)p->moby + 0x38);
+                        effect->light = p->moby->light;
                         angle = FastSin(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
                                                * 2.0f) * 3.1415927f + (-3.1415927f));
                         color_red = FloatToInt(angle * 90.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* D_L05_001B34E0 is read both ways: its first float through $gp (the _gp view, also the address passed to
@@ -21,12 +22,12 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves a small light next to the object with a wobble. When other objects have added to the shared light spot it also places a brighter, larger light there. */
-void wobbling_light_update(char *object)
+void wobbling_light_update(Moby *object)
 {
     Vec4f value;
     Matrix rotation;
     char *entry = g_wobbling_light_table + g_wobbling_light_slot * 32;
-    char *position = object + 0x10;
+    char *position = object->position;
     char *output = entry + 0x10;
     g_wobbling_light_rotation.flags = 0;
     D_L05_001B34E0_gp.x = FastAddRotations(D_L05_001B34E0_gp.x, 0.1f);

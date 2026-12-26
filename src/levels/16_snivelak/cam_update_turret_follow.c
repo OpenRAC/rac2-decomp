@@ -22,7 +22,7 @@ void cam_update_turret_follow(Moby *object)
     float height;
     *(VecQuad *)&local.angles=*(VecQuad *)object->rot;
     ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],g_turret_cam_yaw_step);
-    ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],state->unk_090);
+    ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],state->turn_offset);
     euler_rotation_basis(local.matrix,&local.angles);
     matrix_mul_vec3(&local.position,&g_turret_cam_position_offset,local.matrix);
     matrix_mul_vec3(&local.target,&g_turret_cam_target_offset,object->rot_rows);

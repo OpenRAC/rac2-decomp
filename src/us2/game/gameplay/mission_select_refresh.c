@@ -68,30 +68,29 @@ void resident_menus_update_us2(void)
     if (g_skip_frame_updates[0] != 0)
         return;
 
-    if (g_ui[0] == 0)
-        goto states;
-    mission_menu_update_us2();
-    fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
-    if (fn != 0) {
-        if (fn() != 0)
+    if (g_ui[0] != 0) {
+        mission_menu_update_us2();
+        fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
+        if (fn != 0) {
+            if (fn() != 0)
+                return;
+        }
+        result = 0;
+        for (i = 0; i < 4; i++) {
+            sub = (Sub *)(g_ui[0] + 0x38000);
+            if (sub->hooks[i].update != 0)
+                result |= ((Fn *)(g_ui[0] + 0x3F9F8))[i * 2]();
+        }
+        if (result != 0)
+            return;
+        for (i = 0; i < 2; i++) {
+            sub = (Sub *)(g_ui[0] + 0x38000);
+            if (sub->late_hooks[i].update != 0)
+                result |= ((Fn *)(g_ui[0] + 0x3FA18))[i * 2]();
+        }
+        if (result != 0)
             return;
     }
-    result = 0;
-    for (i = 0; i < 4; i++) {
-        sub = (Sub *)(g_ui[0] + 0x38000);
-        if (sub->hooks[i].update != 0)
-            result |= ((Fn *)(g_ui[0] + 0x3F9F8))[i * 2]();
-    }
-    if (result != 0)
-        return;
-    for (i = 0; i < 2; i++) {
-        sub = (Sub *)(g_ui[0] + 0x38000);
-        if (sub->late_hooks[i].update != 0)
-            result |= ((Fn *)(g_ui[0] + 0x3FA18))[i * 2]();
-    }
-    if (result != 0)
-        return;
-states:
     if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
         if (g_current_game_mode[0] == 4) {
             if (menu_get_saved_state() != 7)
@@ -151,45 +150,42 @@ void resident_menus_draw_us2(void)
     if (g_skip_frame_updates[0] != 0)
         return;
 
-    if (g_ui[0] == 0)
-        goto states;
+    if (g_ui[0] != 0) {
+        if (g_current_game_mode[0] == 4) {
+            if (menu_get_mode() == 8)
+                return;
+        }
 
-    if (g_current_game_mode[0] == 4) {
-        if (menu_get_mode() == 8)
+        hud_update_letterbox_bars();
+        result = 0;
+        mission_select_draw_us2();
+
+        fn = (CbCd)((SubCd *)(g_ui[0] + 0x38000))->update_hook;
+        if (fn != 0)
+            result = fn() != 0;
+
+        for (i = 0; i < 4; i++) {
+            sub = (SubCd *)(g_ui[0] + 0x38000);
+            if (sub->hooks[i].update != 0)
+                result |= ((CbCd)((FnCd *)(g_ui[0] + 0x3F9F8))[i].fn)();
+        }
+
+        for (i = 0; i < 2; i++) {
+            sub = (SubCd *)(g_ui[0] + 0x38000);
+            if (sub->late_hooks[i].update != 0)
+                result |= ((CbCd)((FnCd *)(g_ui[0] + 0x3FA18))[i].fn)();
+        }
+
+        if (result != 0) {
+            if (g_current_map_index[0] == 8 || g_current_map_index[0] == 0x13) {
+                if (ref_US2_0029CD18_00(2))
+                    hud_draw_scaled_us2();
+            }
+        }
+
+        if (result != 0)
             return;
     }
-
-    hud_update_letterbox_bars();
-    result = 0;
-    mission_select_draw_us2();
-
-    fn = (CbCd)((SubCd *)(g_ui[0] + 0x38000))->update_hook;
-    if (fn != 0)
-        result = fn() != 0;
-
-    for (i = 0; i < 4; i++) {
-        sub = (SubCd *)(g_ui[0] + 0x38000);
-        if (sub->hooks[i].update != 0)
-            result |= ((CbCd)((FnCd *)(g_ui[0] + 0x3F9F8))[i].fn)();
-    }
-
-    for (i = 0; i < 2; i++) {
-        sub = (SubCd *)(g_ui[0] + 0x38000);
-        if (sub->late_hooks[i].update != 0)
-            result |= ((CbCd)((FnCd *)(g_ui[0] + 0x3FA18))[i].fn)();
-    }
-
-    if (result != 0) {
-        if (g_current_map_index[0] == 8 || g_current_map_index[0] == 0x13) {
-            if (ref_US2_0029CD18_00(2))
-                hud_draw_scaled_us2();
-        }
-    }
-
-    if (result != 0)
-        return;
-
-states:
     if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
         if (g_current_game_mode[0] == 4) {
             if (menu_get_saved_state() != 7)

@@ -39,7 +39,7 @@ void robot_guard_init_update_state(Moby *obj) {
     float angle;
     float pos[4];
     if (!obj->state) {
-        *(short *)((u8 *)((char *)obj->pclass) + 0x46) = 5;
+        obj->pclass->type = 5;
         obj->flags |= MOBY_IS_TARGET;
         vars->info.aim_height = 2.25f;
         vars->info.look_range = FloatToInt(20.0f);

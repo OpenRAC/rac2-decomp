@@ -67,8 +67,8 @@ void DrawEffectRecordQuads(Moby *object)
         int side, i;
         for (i = 0; i < 80; ++i) {
             record = base + i * stride;
-            if (*(short *)(record + 18)) {
-                age = (float)*(short *)(record + 16) * *(float *)(record + 32);
+            if (*(short *)(record + 0x12)) {
+                age = (float)*(short *)(record + 0x10) * *(float *)(record + 0x20);
                 scale = alphaScale * age;
                 color = (unsigned int)FloatToInt(scale) << 24;
                 angle = age * 3.1415927f * g_beam_quad_angle_rate;
@@ -83,7 +83,7 @@ void DrawEffectRecordQuads(Moby *object)
                 second.color[2] = color;
                 second.color[1] = color;
                 second.color[0] = color;
-                distance = *(float *)(record + 28);
+                distance = *(float *)(record + 0x1C);
                 growth = g_beam_quad_growth_limit - distance;
                 radius = distance + growth * age;
                 qcopy(position, record);
@@ -96,8 +96,8 @@ void DrawEffectRecordQuads(Moby *object)
                 FastVecCross(up, right, forward);
                 forward[3] = right[3] = up[3] = 0.0f;
                 position[3] = 1.0f;
-                sine = FastCos(*(float *)(record + 20));
-                cosine = FastSin(*(float *)(record + 20));
+                sine = FastCos(*(float *)(record + 0x14));
+                cosine = FastSin(*(float *)(record + 0x14));
                 {
                     float *weights = (float *)(record + 40);
                     for (side = 0; side < 4; ++side) {

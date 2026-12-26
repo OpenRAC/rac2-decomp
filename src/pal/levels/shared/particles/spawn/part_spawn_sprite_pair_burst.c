@@ -36,7 +36,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    if (((FeltzinProjectileVars *)owner->pvars)->unk_30) {
+    if (((FeltzinProjectileVars *)owner->pvars)->kind) {
         g_sprite_burst_speed_min = 0.1f;
         g_sprite_burst_speed_max = 6.0f;
         g_sprite_burst_lift_min = 2.0f;

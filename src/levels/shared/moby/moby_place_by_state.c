@@ -30,11 +30,11 @@ extern unsigned char g_game_flag_table[0x100];
 
 /* Draws a billboard at the moby's position in states 2 and 3, with a different size for each
    state. */
-void moby_place_by_state(char *object) {
-    if (*(unsigned char *)(object + 0x20) == 3)
-        gfx_l00_draw_billboard_quad(object + 0x10, g_billboard_quad_texture, g_billboard_quad_size_a, g_billboard_quad_param_c);
-    else if (*(unsigned char *)(object + 0x20) == 2)
-        gfx_l00_draw_billboard_quad(object + 0x10, g_billboard_quad_texture, g_billboard_quad_size_b, g_billboard_quad_param_c);
+void moby_place_by_state(Moby *object) {
+    if (object->state == 3)
+        gfx_l00_draw_billboard_quad(object->position, g_billboard_quad_texture, g_billboard_quad_size_a, g_billboard_quad_param_c);
+    else if (object->state == 2)
+        gfx_l00_draw_billboard_quad(object->position, g_billboard_quad_texture, g_billboard_quad_size_b, g_billboard_quad_param_c);
 }
 
 #ifndef RAC2_T_TI128_L02
@@ -72,8 +72,8 @@ extern void func_L00_00325AE8_1(void *, int, float, float);
 /* Spawns a fading spark from an object when the player is looking at it from far enough away. The spark color fades with distance. */
 void part_spawn_fading_spark(void *owner)
 {
-    void *object = owner;
-    void *direction = (char *)object + 0xE0;
+    Moby *object = owner;
+    void *direction = object->rot_rows[2];
     VecQuad spawn_point;
     VecQuad to_camera;
     float dot;
@@ -81,8 +81,8 @@ void part_spawn_fading_spark(void *owner)
     int alpha;
 
     FastVecScale(&spawn_point, direction, g_spark_direction_scale);
-    FastVecAdd(&spawn_point, &spawn_point, (char *)object + 0x10);
-    FastVecSub(&to_camera, g_camera_l02_position, (char *)object + 0x10);
+    FastVecAdd(&spawn_point, &spawn_point, object->position);
+    FastVecSub(&to_camera, g_camera_l02_position, object->position);
     vec_scale_to_length(&to_camera, &to_camera, 1.0f);
     dot = FastVecDot(&to_camera, direction);
     if (g_spark_facing_threshold < dot) {
@@ -166,7 +166,7 @@ int moby_compute_aligned_direction(Moby *object, char *output)
     VecQuad scratch, axis, side_offset, opposite_offset, from_pivot;
     int result;
 
-    if (pvars->unk_334 == -1) {
+    if (pvars->home_cuboid == -1) {
         FastVecSub((float *)&scratch, pvars->aim.position, pvars->target);
         set_vector_unit_z(&axis);
         FastVecCross(&side_offset, &scratch, &axis);
@@ -182,11 +182,11 @@ int moby_compute_aligned_direction(Moby *object, char *output)
         }
     } else {
         FastVecSub((float *)&scratch, pvars->aim.position,
-                      (float *)(g_matrix_l02_record_table + (pvars->unk_334 << 7) + 0x30));
+                      (float *)(g_matrix_l02_record_table + (pvars->home_cuboid << 7) + 0x30));
         result = 1;
         vec_set_length_xy((char *)&scratch, (char *)&scratch,
-                      FastVecLength(g_matrix_l02_record_table + (pvars->unk_334 << 7)));
-        FastVecAdd(output, &scratch, g_matrix_l02_record_table + (pvars->unk_334 << 7) + 0x30);
+                      FastVecLength(g_matrix_l02_record_table + (pvars->home_cuboid << 7)));
+        FastVecAdd(output, &scratch, g_matrix_l02_record_table + (pvars->home_cuboid << 7) + 0x30);
         FastVecSub((float *)&axis, output, object->position);
         if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
@@ -233,18 +233,18 @@ void portal_update(Moby *obj) {
         moby_set_state(obj, 1, -1);
         obj->update_dist = 255;
         if (g_current_map_index[0] == 26) obj->draw_dist = 255;
-        qcopy(vars->unk_20, obj->position);
-        qcopy(vars->unk_30, obj->rot);
+        qcopy(vars->start_position, obj->position);
+        qcopy(vars->start_rotation, obj->rot);
         level_row = g_current_map_index[0] << 4;
-        vars->unk_1E = g_moby_group_flags[obj->mission + level_row] >> 7;
+        vars->is_done = g_moby_group_flags[obj->mission + level_row] >> 7;
         if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
-            if (vars->unk_04) moby_set_flag_bit(g_moby_l02_pool + (vars->unk_04 << 8), 1);
+            if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
-            part_start_record_effect_by_index(vars->unk_14, vars->unk_10);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+            part_start_record_effect_by_index(vars->first_record, vars->second_record);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed(4);
@@ -267,7 +267,7 @@ void portal_update(Moby *obj) {
                     dest_level = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[1] = 1;
                 }

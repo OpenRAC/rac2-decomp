@@ -46,8 +46,8 @@ void part_spawn_radial_emitters(Moby *moby) {
     angles = &g_radial_emitter_angles;
     remaining = 7;
     vars = (moby->pvars);
-    handles = (s32 *)((s8 *)vars + 0x80);
-    dirs = (s8 *)vars + 0xA0;
+    handles = (s32 *)(vars->effects);
+    dirs = vars->directions;
     do {
         remaining -= 1;
         yaw = ref_L06_004576C8_03(angles[0] * 0.017453294f);

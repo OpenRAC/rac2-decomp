@@ -71,7 +71,7 @@ unsigned int snd_BankLoadByLoc(int sector, int offset) {
         return 0;
 reread:
         reply = g_bank_rpc_result;
-        goto done;
+        return reply;
     }
     if (g_bank_rpc_result != -1u)
         goto reread;
@@ -80,7 +80,6 @@ reread:
         FlushCache(0);
         reply = D_001A7180_abs;
         if (reply != busy) {
-done:
             return reply;
         }
     }
@@ -114,7 +113,7 @@ unsigned int snd_BankLoadFromIOP(int bank_id) {
         return 0;
 reread:
         reply = g_bank_rpc_result;
-        goto done;
+        return reply;
     }
     if (g_bank_rpc_result != -1u)
         goto reread;
@@ -123,7 +122,6 @@ reread:
         FlushCache(0);
         reply = D_001A7180_abs;
         if (reply != busy) {
-done:
             return reply;
         }
     }

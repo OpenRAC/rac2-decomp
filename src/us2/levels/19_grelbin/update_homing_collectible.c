@@ -48,25 +48,25 @@ void UpdateHomingCollectible_us2(Moby *object)
     case 1:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < g_warp_trigger_radius &&
             math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
-            state->unk_00 = g_warp_trigger_reset_value;
+            state->anim_speed = g_warp_trigger_reset_value;
             if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-            object->anim_speed = state->unk_00 + state->unk_00;
+            object->anim_speed = state->anim_speed + state->anim_speed;
             object->state = 2;
         }
         if (object->in_view) EmitGrelbinGlowSprites(object);
         break;
     case 2:
         if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-        state->unk_00 += (1.0f - state->unk_00) * g_warp_trigger_blend_rate;
-        object->anim_speed = state->unk_00 + state->unk_00;
+        state->anim_speed += (1.0f - state->anim_speed) * g_warp_trigger_blend_rate;
+        object->anim_speed = state->anim_speed + state->anim_speed;
         FastVecSub(direction, g_hero.motion.pos, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (state->unk_00 * 0.016666668f);
+            movement = g_warp_trigger_speed_in * (state->anim_speed * 0.016666668f);
         else {
-            movement = g_warp_trigger_speed_out * (state->unk_00 * 0.016666668f);
+            movement = g_warp_trigger_speed_out * (state->anim_speed * 0.016666668f);
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);

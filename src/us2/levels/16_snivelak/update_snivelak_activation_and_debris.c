@@ -53,28 +53,28 @@ void UpdateSnivelakActivationAndDebris_us2(Moby *moby)
     switch (moby->behavior) {
     case 0:
         state->timer = math_random_int_below(30);
-        if (state->unk_240 == 1 && FastDecTimer((short *)&state->timer)) {
+        if (state->sees_target == 1 && FastDecTimer((short *)&state->timer)) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, 2);
             break;
         }
-        if (state->unk_244) {
+        if (state->was_hit) {
             moby_set_state(moby, 2, 1);
-            state->unk_244 = 0;
-            if (state->unk_238 < 300)
-                state->unk_238 = math_random_int_range(480, 600);
+            state->was_hit = 0;
+            if (state->call_delay < 300)
+                state->call_delay = math_random_int_range(480, 600);
         }
         break;
     case 1:
-        if (state->unk_354 != 1 && state->unk_240 != 1)
+        if (state->sees_target_2 != 1 && state->sees_target != 1)
             break;
         moby_set_state(moby, 3, 2);
         break;
     case 2:
-        if (state->unk_240 == 1) break;
-        if (state->unk_354 == 1) break;
+        if (state->sees_target == 1) break;
+        if (state->sees_target_2 == 1) break;
         moby_set_state(moby, 2, 1);
-        state->unk_238 = math_random_int_range(580, 600);
+        state->call_delay = math_random_int_range(580, 600);
         break;
     case 3:
         flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)&state->reaction.fade.timer);
@@ -112,12 +112,12 @@ void UpdateSnivelakActivationAndDebris_us2(Moby *moby)
             return;
         }
         if ((flags & 2UL) == 2UL) {
-            if (state->unk_240 == 1 || state->unk_354 == 1) {
+            if (state->sees_target == 1 || state->sees_target_2 == 1) {
                 if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
-                state->unk_238 = math_random_int_range(580, 600);
+                state->call_delay = math_random_int_range(580, 600);
             }
         }
         break;
@@ -134,16 +134,16 @@ void UpdateSnivelakActivationAndDebris_us2(Moby *moby)
             vec_scale_to_length(aim, aim, 0.416666687f);
             snivelak_spawn_spark_projectile(moby, aim, velocity, 0, 2.0f);
         }
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, -1);

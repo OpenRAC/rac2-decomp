@@ -320,30 +320,24 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
     packet->service_id = service_id;
     packet->packetAddress = (int)packet;
     packet->client = (int)client;
-    if (mode & 1) {
-        goto block_7;
+    if (!(mode & 1)) {
+        sema_param[1] = 1;
+        sema_param[2] = 0;
+        sema_id = r1_func_00118C70(sema_param);
+        client->semaphoreId = sema_id;
+        if (sema_id < 0) {
+            sif_rpc_free_packet(packet);
+            return -3;
+        }
+        if (sceSifSendCmd(0x80000009, (int)packet, 0x40, 0, 0, 0) == 0) {
+            sif_rpc_free_packet(packet);
+            r1_func_00118C80(client->semaphoreId);
+            return -2;
+        }
+        r1_func_00118CB0(client->semaphoreId);
+        r1_func_00118C80(client->semaphoreId);
+        return 0;
     }
-    sema_param[1] = 1;
-    sema_param[2] = 0;
-    sema_id = r1_func_00118C70(sema_param);
-    client->semaphoreId = sema_id;
-    if (sema_id >= 0) {
-        goto block_4;
-    }
-    sif_rpc_free_packet(packet);
-    return -3;
-block_4:
-    if (sceSifSendCmd(0x80000009, (int)packet, 0x40, 0, 0, 0) != 0) {
-        goto block_6;
-    }
-    sif_rpc_free_packet(packet);
-    r1_func_00118C80(client->semaphoreId);
-    return -2;
-block_6:
-    r1_func_00118CB0(client->semaphoreId);
-    r1_func_00118C80(client->semaphoreId);
-    return 0;
-block_7:
     client->semaphoreId = -1;
     if (sceSifSendCmd(0x80000009, (int)packet, 0x40, 0, 0, 0) != 0) {
         return 0;

@@ -23,8 +23,8 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     obj = CreateMoby(0x118E /* moby class 4494 */);
     if (obj) {
         state = obj->pvars;
-        state->unk_1C = *damage;
-        state->unk_10 = 0x3C;
+        state->damage = *damage;
+        state->hit_delay = 0x3C;
         obj->update_dist = 0xFF;
         obj->draw_dist = 0xFF;
         obj->state = 0;
@@ -103,7 +103,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     FastVecSub((float *)&loc[3], (float *)loc, g_camera_l23_position);
     FastVecCross((float *)&loc[4], (float *)&loc[3], (float *)&loc[2]);
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
-    randRange = vars->unk_0C;
+    randRange = vars->life;
     angle_deg = math_random_int_range(-randRange, randRange);
     angle_deg = (((s32)obj->state_time << vars->angle_shift) + angle_deg) % 360 - 180;
     angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
@@ -153,8 +153,8 @@ void boss_part_count_frame(u8 *moby) {
 
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
-void effect_controller_count_frame(u8 *moby) {
-    u16 *counter = (u16 *)(moby + 0x96);
+void effect_controller_count_frame(Moby *moby) {
+    u16 *counter = (u16 *)(&moby->state_time);
     u16 value = *counter;
 
     if (value <= 0xFFFE) {

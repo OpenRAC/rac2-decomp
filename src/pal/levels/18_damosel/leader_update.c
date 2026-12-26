@@ -136,17 +136,17 @@ void leader_update_pal(Moby *moby) {
         float damage = moby_get_anim_value(moby);
         if (flag_set_first_pending(moby)) {
             int i;
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->anim_speed = 1.0f;
             for (i = 0; i < 6; i++) {
                 if (vars->ids[i] != -1)
                     extermibot_shrink_piece_and_parts(g_moby_l18_table + (vars->ids[i] << 8), (int)moby);
             }
-        } else if (moby->unk_BC == 0) {
+        } else if (moby->command == 0) {
             leader_steer_pal(moby, 1, 1);
             if (damage > 8.0f) {
                 int i;
-                moby->unk_BC = 1;
+                moby->command = 1;
                 for (i = 0; i < 6; i++) {
                     if (vars->ids[i] != -1 && vars->groups[i] == vars->group) {
                         extermibot_advance_piece_to_state(g_moby_l18_table + (vars->ids[i] << 8));
@@ -156,13 +156,13 @@ void leader_update_pal(Moby *moby) {
                 vars->group++;
                 *(int *)&moby->anim_speed = 0;
             }
-        } else if (moby->unk_BC == 1) {
+        } else if (moby->command == 1) {
             leader_steer_pal(moby, 1, 1);
             if (moby->state_time >= 26) {
-                moby->unk_BC = 2;
+                moby->command = 2;
                 moby->anim_speed = 1.0f;
             }
-        } else if (moby->unk_BC == 2) {
+        } else if (moby->command == 2) {
             leader_steer_pal(moby, 1, 1);
             if (damage > 59.0f) {
                 *(int *)&moby->anim_speed = 0;

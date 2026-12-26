@@ -33,8 +33,9 @@ s32 hero_is_on_moby(s32 moby) {
         if ((s32)hero->ledge_moby != moby) goto failure;
         return 1;
     }
-    if (hero->air_frames != 0) goto failure;
-    if ((s32)hero->ground_moby == moby) return 1;
+    if (hero->air_frames == 0) {
+        if ((s32)hero->ground_moby == moby) return 1;
+    }
 failure:
     return 0;
 }

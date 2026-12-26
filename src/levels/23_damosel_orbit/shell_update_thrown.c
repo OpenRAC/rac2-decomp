@@ -115,37 +115,36 @@ void shell_update_thrown(Moby *shell) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && pvars->timer >= 0x122)
-                goto finish;
-            reread = &g_last_ray_hit;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_shell_model_pointer && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            shell->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = shell->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
+                reread = &g_last_ray_hit;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_shell_model_pointer || *(short *)(model + 0xAA) == 0x336) {
+                    shell->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = shell->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, pvars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, pvars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_last_ray_hit;
-            if (collision->count <= 0)
-                goto finish;
-            shell->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, pvars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                shell->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, pvars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&pvars->timer)) {
-        shell->unk_BC = 1;
+        shell->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
     }
-finish:
-    if (shell->unk_BC) {
+    if (shell->command) {
         table_clear_entry_flag(pvars->unk_1C);
         if (pvars->unk_14 < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
@@ -169,7 +168,7 @@ void moby_tick_timers(Moby *moby) {
     DamoselEnemy2Vars *pvars = moby->pvars;
 
     func_2F7DD0(&pvars->unk_250);
-    func_2F7E00((char *)pvars + 0x254);
+    func_2F7E00(&pvars->timer_254);
     if (moby->state_time <= 0xFFFE)
         moby->state_time += 1;
 }
@@ -186,7 +185,7 @@ void moby_play_anim_and_link(Moby *moby, int anim_id, int arg2, int arg3, int ta
     if (target_bits & 1)
         func_323FF0(moby, anim_id, 0, 4);
     if (target_bits & 2)
-        func_323FF0(pvars->unk_2A0, anim_id, 0, 4);
+        func_323FF0(pvars->target_moby, anim_id, 0, 4);
 }
 
 extern void func_367150(int);
@@ -198,9 +197,9 @@ void moby_reset_idle_clear_links(Moby *moby) {
 
     moby_stop_effects(moby);
     pvars->reaction.flags = 0;
-    *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) |= 0x41;
-    *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) &= 0xEFFF;
-    *(int *)(((char *)pvars->unk_2A0) + 0x98) = 0;
+    *(unsigned short *)(((char *)pvars->target_moby) + 0x34) |= 0x41;
+    *(unsigned short *)(((char *)pvars->target_moby) + 0x34) &= 0xEFFF;
+    *(int *)(((char *)pvars->target_moby) + 0x98) = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_3242D0(moby, 0xD, 4);
@@ -308,7 +307,7 @@ int path_get_piece_end(int moby, int piece_index, char *current_piece) {
 void path_push_piece_history(Moby *moby, int new_piece) {
     DamoselEnemy2Vars *pvars = moby->pvars;
     short slot = pvars->slot;
-    unsigned short old_piece = (unsigned short)pvars->unk_2B4;
+    unsigned short old_piece = (unsigned short)pvars->path_end;
     int offset;
     int next_slot;
 
@@ -316,7 +315,7 @@ void path_push_piece_history(Moby *moby, int new_piece) {
     offset = next_slot * 2;
     pvars->slot = next_slot;
     *(short *)((char *)pvars + offset + 0x2B8) = old_piece;
-    pvars->unk_2B4 = new_piece;
+    pvars->path_end = new_piece;
 }
 
 extern const int g_path_piece_count __attribute__((sda));
@@ -359,17 +358,17 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
     candidate_count = math_list_set_bit_indices((int)moby, mask, candidates, only_allowed);
     if (candidate_count == 0) {
-        int d = pvars->unk_2B2;
+        int d = pvars->path_direction;
 
-        pvars->unk_2B2 = -d;
+        pvars->path_direction = -d;
         return;
     }
     if (mode == 0) {
         int entry_point;
 
         piece = candidates[math_random_int_below(candidate_count)];
-        entry_point = path_get_piece_end((int)moby, piece, (char *)(int)pvars->unk_2B4);
-        pvars->unk_2B2 = entry_point == 0 ? 1 : -1;
+        entry_point = path_get_piece_end((int)moby, piece, (char *)(int)pvars->path_end);
+        pvars->path_direction = entry_point == 0 ? 1 : -1;
         pvars->initial_index = entry_point;
         path_push_piece_history(moby, piece);
         return;
@@ -384,7 +383,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
             int *q;
 
             piece = candidates[i];
-            entry_point[i] = path_get_piece_end((int)moby, piece, (char *)(int)pvars->unk_2B4);
+            entry_point[i] = path_get_piece_end((int)moby, piece, (char *)(int)pvars->path_end);
             q = g_path_lists[g_path_piece_table[piece]];
             if (entry_point[i] == 0) {
                 exit_point[i] = (char *)(q + *q * 4);
@@ -458,10 +457,10 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
         }
         if (entry_point[best] == 0) {
             piece = candidates[best];
-            pvars->unk_2B2 = 1;
+            pvars->path_direction = 1;
         } else {
             piece = candidates[best];
-            pvars->unk_2B2 = -1;
+            pvars->path_direction = -1;
         }
         pvars->initial_index = entry_point[best];
         path_push_piece_history(moby, piece);
@@ -478,7 +477,7 @@ extern void func_31A108(int);
 
 /* Stops the two effects held by an object and empties their slots. */
 void moby_stop_effects(Moby *moby) {
-    int *effect_slot = (int *)&((DamoselEnemy2Vars *)moby->pvars)->unk_328;
+    int *effect_slot = (int *)&((DamoselEnemy2Vars *)moby->pvars)->beam;
     int i;
 
     for (i = 1; i >= 0; i--) {

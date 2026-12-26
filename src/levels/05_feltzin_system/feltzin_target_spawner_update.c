@@ -80,16 +80,16 @@ void feltzin_target_spawner_update(Moby *moby)
         if (func_00379860(moby) == 0)
             return;
         feltzin_target_spawner_init(moby);
-        if (vars->unk_264 == 0)
+        if (vars->is_done == 0)
             return;
         func_00379E60(moby, 0, 0, 0);
         return;
     }
 
     func_0037B538(moby, 0, 1, 1);
-    if (vars->unk_264 == 0)
+    if (vars->is_done == 0)
         return;
-    if (func_003062A0(&vars->unk_26C) == 0)
+    if (func_003062A0(&vars->delay) == 0)
         return;
     target = 0;
     n = func_0037B3A0(moby);
@@ -116,7 +116,7 @@ found:
 done:
     if (target != 0)
         feltzin_target_spawn_random(target);
-    vars->unk_26C = 0x78;
+    vars->delay = 0x78;
 }
 
 /* Puts the spawner object into its active state and clears its timers. */
@@ -127,8 +127,8 @@ void feltzin_target_spawner_init(Moby *moby) {
     moby->state = 1;
     *(s32 *)((u8 *)func_00379CA0(moby) + 0x148) = 0xA;
     func_0037AEC0(moby, 1);
-    vars->unk_26C = 0;
-    vars->unk_268 = 0;
+    vars->delay = 0;
+    vars->count = 0;
     vars->info.health = 10.0f;
     func_00379C68(moby, 0xFFFF);
 }

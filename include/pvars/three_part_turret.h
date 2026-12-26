@@ -76,8 +76,8 @@ typedef struct ThreePartTurretVars {
     /* 0x274 */ struct Moby *target_274;
     /* 0x278 */ struct Moby *target_278;
     /* 0x27C */ f32 angle;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
+    /* 0x280 */ s32 trail_count;
+    /* 0x284 */ s32 trail_index;
     /* 0x288 */ s32 unk_288;
     /* 0x28C */ s32 unk_28C;
     /* 0x290 */ s32 sound;

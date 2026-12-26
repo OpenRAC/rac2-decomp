@@ -35,26 +35,26 @@ void cloud_object_update(Moby *object)
 
     switch (object->state) {
     case 0:
-        if (fast_dec_word_timer((char *)work + 0x1C))
+        if (fast_dec_word_timer(&work->timer))
             moby_set_state(object, 1, -1);
         break;
     case 1: {
         float speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
-        vec_spring_to_target(object->position, g_cloud_path_points + work->unk_28 * 16, (char *)work + 0x18,
+        vec_spring_to_target(object->position, g_cloud_path_points + work->path_point * 16, &work->speed,
                       0.00083333335f, 0.027777778f, speed);
-        if (fast_vec_dist(object->position, g_cloud_path_points + work->unk_28 * 16) < 2.0f)
+        if (fast_vec_dist(object->position, g_cloud_path_points + work->path_point * 16) < 2.0f)
             moby_set_state(object, 2, -1);
         break;
     }
     case 2:
-        vec_spring_to_target(object->position, g_cloud_target_pos, (char *)work + 0x18, 0.0033333334f, 0.0033333334f,
+        vec_spring_to_target(object->position, g_cloud_target_pos, &work->speed, 0.0033333334f, 0.0033333334f,
                       0.13333334f);
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
             if (object->oclass == 0x1315 /* moby class 4885 */)
                 space_explosion_emit_burst(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);
             else
                 part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
-            cloud_spawn_object(work->unk_14);
+            cloud_spawn_object(work->drop_chance);
             DeleteMoby(object);
             return;
         }
@@ -73,7 +73,7 @@ void cloud_object_update(Moby *object)
             space_explosion_emit_burst(object->position, 0, 0, 0, 0, 30, 0, 1, 0.7f);
         else
             part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);
-        cloud_spawn_object(work->unk_14);
+        cloud_spawn_object(work->drop_chance);
         DeleteMoby(object);
     } else if (math_random_int_below(2)) {
         cloud_probe_object_obstacle(object);

@@ -20,20 +20,20 @@ void SwitchCachedDiscAsset(int id)
     int index=0,slot;
     char *data;
     int i;
-    if(g_copy_setup_data.slots[0].id==id) goto found;
-    while(++index<48) {
-        if(g_copy_setup_data.slots[index].id==id) break;
+    if (g_copy_setup_data.slots[0].id != id) {
+        while(++index<48) {
+            if(g_copy_setup_data.slots[index].id==id) break;
+        }
     }
-found:
     if(index==48)return;
     if(index==g_load_slots.current) return;
     slot=0;
     g_load_slots.current=index;
-    if(g_load_slots.slots[0]==index)goto slotfound;
-    while(++slot<3) {
-        if(g_load_slots.slots[slot]==index)break;
+    if (g_load_slots.slots[0] != index) {
+        while(++slot<3) {
+            if(g_load_slots.slots[slot]==index)break;
+        }
     }
-slotfound:
     gfx_wait_for_dma_status_bits(1);
     if(slot==3) {
         STUB_printf(g_str_load_id_message,id);

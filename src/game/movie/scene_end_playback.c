@@ -14,18 +14,18 @@ extern float FastAddRotations(float, float);
 
 /* Ends the scene and starts the closing transition. */
 void scene_end_playback(void) {
-    char *data;
+    Hero *data;
     char *scene;
     float liftedPoint[4] __attribute__((aligned(16)));
 
     music_Unpause();
     data = &g_hero;
-    data[0x22B5] = 0;
+    (data->hide_hero) = 0;
     stub_empty_4();
     scene = g_hero_moby_default;
     if (*(short *)(scene + 0x2A) != 0) {
         stub_empty_9(1);
-        data[0x22B5] = 0;
+        (data->hide_hero) = 0;
         stub_empty_4();
         stub_empty_18();
         cam_set_transition_frames(8.0f);

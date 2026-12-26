@@ -25,11 +25,11 @@ extern void DeleteMoby(void *);
 void spark_destroy_moby_free_slot(Moby *object)
 {
     ThrownShotVars *data = object->pvars;
-    int index = data->unk_14;
+    int index = data->sound_slot;
     --g_sheepinator_record_count;
     g_sheepinator_slot_table[index][0] = 0;
     glow_ring_free_entries(object);
-    table_clear_entry_flag(data->unk_44);
+    table_clear_entry_flag(data->effect_slot);
     DeleteMoby(object);
 }
 

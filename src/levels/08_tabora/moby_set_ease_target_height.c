@@ -197,7 +197,7 @@ void part_spawn_sparks_around(Moby *object) {
         point[2] = 0.0f;
         point[1] = yOffset;
         func_2F9DF0(point, point, object->position);
-        point[2] = state->unk_434 + 0.025f;
+        point[2] = state->ground_z + 0.025f;
         func_347A38(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);
 }

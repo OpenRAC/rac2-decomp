@@ -50,7 +50,7 @@ void hero_update_height_offset_pal(void)
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER) {
         f32 x = g_hero.water_surface_z;
         if (g_hero.state.control_mode == 22)
-            x = g_hero.unk_9B0;
+            x = g_hero.swim_surface_z;
         math_spring_float_to_goal(&g_hero.surface_z,
                 &g_hero.surface_z_vel,
                 x, 0.03888f, 0.43200004f, 0.0f);

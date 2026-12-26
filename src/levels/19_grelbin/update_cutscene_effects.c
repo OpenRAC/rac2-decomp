@@ -239,8 +239,8 @@ void linked_object_watcher_update(Moby *moby)
     LinkedObjectWatcherVars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        int *ids = (int *)vars + 4;
-        int *cls = (int *)vars + 12;
+        int *ids = vars->ids;
+        int *cls = vars->classes;
         char *base;
         int i;
 
@@ -253,13 +253,13 @@ void linked_object_watcher_update(Moby *moby)
             else
                 cls[i] = -1;
         }
-        if (vars->unk_00 == 0) {
+        if (vars->needed_count == 0) {
             moby->state = 2;
             moby->flags |= 2;
         }
     } else if (moby->state == 1) {
-        int *ids = (int *)vars + 4;
-        int *cls = (int *)vars + 12;
+        int *ids = vars->ids;
+        int *cls = vars->classes;
         char *base = g_moby_l19_array;
         int alive_count = 0;
         int i;
@@ -277,7 +277,7 @@ void linked_object_watcher_update(Moby *moby)
             }
             cls[i] = -1;
         }
-        if (alive_count < vars->unk_00)
+        if (alive_count < vars->needed_count)
             DeleteMoby(moby);
     }
 }
@@ -367,33 +367,32 @@ void falling_fragment_update_splash(Moby *fragment) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = &g_ground_hit_info;
-                model = reread->hit;
-                if (*(void **)(model + 0x64) == g_fragment_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                    goto finish;
-                fragment->unk_BC = 1;
-                qcopy(fragment->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = &g_ground_hit_info;
+                    model = reread->hit;
+                    if (*(void **)(model + 0x64) != g_fragment_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                        fragment->command = 1;
+                        qcopy(fragment->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                fragment->unk_BC = 1;
-                qcopy(fragment->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    fragment->command = 1;
+                    qcopy(fragment->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        fragment->unk_BC = 1;
+        fragment->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (fragment->unk_BC) {
+    if (fragment->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(fragment, &frame.velocity, &frame.normal);
     }
@@ -440,37 +439,36 @@ void falling_fragment_update(Moby *fragment) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
-                goto finish;
-            reread = &g_ground_hit_info;
-            model = reread->hit;
-            if (*(void **)(model + 0x64) == g_fragment_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            fragment->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = fragment->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+                reread = &g_ground_hit_info;
+                model = reread->hit;
+                if (*(void **)(model + 0x64) != g_fragment_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    fragment->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = fragment->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_ground_hit_info;
-            if (collision->count <= 0)
-                goto finish;
-            fragment->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                fragment->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        fragment->unk_BC = 1;
+        fragment->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (fragment->unk_BC) {
+    if (fragment->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(fragment, &frame.velocity, &frame.normal);

@@ -2,6 +2,7 @@
    with -g. The state byte has no local: every test re-reads s->state, gcse's reaching register for
    those loads is what stays in $a1 unmasked, and each compare keeps its own andi. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 
 
@@ -41,9 +42,9 @@ extern float g_weapon_aim_in_level __attribute__((sda)), g_weapon_aim15_level __
     qcopy(to, from); return; }
 
 /* Decides which pose the held weapon is in (idle, aiming, firing or putting away), based on what the hero is doing, and starts the blend into it. */
-void weapon_update_held_anim_state(char *moby)
+void weapon_update_held_anim_state(Camera *moby)
 {
-    char *moby_vars = *(char **)(moby + 0x70);
+    char *moby_vars = moby->state_buf;
     Anim *s = (Anim *)(moby_vars + 0x60);
     if (g_weapon_anim_skip_flag) { g_weapon_anim_skip_flag = 0; return; }
     if (s->state == 0) {
@@ -98,10 +99,10 @@ void weapon_update_held_anim_state(char *moby)
         s->prev = s->state; s->state = 1;
         s->timer = g_weapon_anim_return_frames;
         s->rate = one / IntToFloat(s->timer);
-        q = *(char **)(moby + 0x70) + 0x20;
+        q = moby->state_buf + 0x20;
         *(short *)q = g_camera_default_frame_count;
         *(float *)(q + 0x24) = one / IntToFloat(*(short *)q);
-        qcopy(moby + 0x40, moby);
+        qcopy(moby->type_data, moby);
         return;
     }
     if (s->state == 9 && g_hero.state.current != HERO_STATE_WRENCH_SLAM) GO(10, g_weapon_anim_state9_exit_frames)

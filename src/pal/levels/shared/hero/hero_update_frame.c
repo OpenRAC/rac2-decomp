@@ -38,7 +38,7 @@ void hero_l00_update_frame_pal(void)
     base = &g_hero;
 
     if (base->vehicle_mode == HERO_AS_CLANK) {
-        func_2ACF88(&base->motion, base->motion.rot, base->unk_550);
+        func_2ACF88(&base->motion, base->motion.rot, base->ledge_pull_pos);
         func_2B8930();
     }
 

@@ -59,8 +59,8 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
         if (flag_set_first_pending(obj)) {
             vars->child = museum_tweak_menu_spawn(obj);
             MuseumTweakMenuAddItem((void *)vars->child, (char *)vars + 0x00, g_str_effect_pos_x, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_04, g_str_effect_pos_y, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_08, g_str_effect_pos_z, 1, -1000, 1000);
+            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
+            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
             MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
@@ -78,7 +78,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
         }
         ForceClaimNotice(1, 0, 1);
         if ((void *)vars->child == 0
-            || *(short *)(((char *)(void *)vars->child) + 0xAA) != 0x118A
+            || vars->child->oclass != 0x118A
             || (unsigned char)(((char *)(void *)vars->child))[0x20] == 0xFE
             || (unsigned char)(((char *)(void *)vars->child))[0x20] == 0xFD) {
             moby_set_state(obj, 1, -1);

@@ -407,7 +407,7 @@ int GetFirstMobyInGroup(int *out, int group, int includeInactive, int onlyInacti
     if (!includeInactive) {
         if (!onlyInactive && !inactive) goto found;
     } else if (!onlyInactive || inactive) {
-        goto found;
+        return 0;
     }
     return GetNextMobyInGroup(out, g_moby_group_current, includeInactive, onlyInactive);
 found:
@@ -467,7 +467,7 @@ int point_in_path_xy(float *point, float *verts, int count) {
 
 
 /* Fills in an effect record with two numbers and a scale, then resets it. */
-void part_init_effect_record(char *record, int valueA, int valueB, float scale) { extern void vec_clear_128(void *); *(int *)(record + 0x10) = valueA; *(int *)(record + 0x14) = valueB; *(float *)(record + 0x1C) = scale; *(int *)(record + 0x20) = 0; vec_clear_128(record); }
+void part_init_effect_record(HitInfo *record, int valueA, int valueB, float scale) { extern void vec_clear_128(void *); *(int *)((char *)record + 0x10) = valueA; record->flags = valueB; record->damage = scale; record->has_push = 0; vec_clear_128(record); }
 
 /* Fills in an effect record with two numbers, a scale and a position copied from a source. */
 void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad16 *source) {
@@ -881,7 +881,7 @@ float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, fl
     abs_distance = func_00282C48_9(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
-    *(VecQuad *)pos = *(VecQuad *)target->unk_00;
+    *(VecQuad *)pos = *(VecQuad *)target->start_position;
     *(float *)speed = 0.0f;
     return *(float *)speed;
 }

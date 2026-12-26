@@ -27,7 +27,7 @@ extern s16 moby_get_vars_counter(char *);
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    u32 index = (u32)state->unk_040;
+    u32 index = (u32)state->crowd_list;
     u32 entry;
     short *entry_ptr;
     char *member;

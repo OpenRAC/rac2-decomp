@@ -63,16 +63,16 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
     }
     if (hit) {
         SpawnExplosionEffects_pal(object,g_str_effect_name,g_collision_l08_hit_point,0.0f,0.0f,3,3,3,0.0f,0.0f,9.0f,0.8f,-1,0.0f,0,3,-1,7,0x810001);
-        if (!state->unk_B0) {
+        if (!state->hit_delay) {
             snd_play_from_class_bank(4,0,object,0x988);
-            state->unk_B0=12;
+            state->hit_delay=12;
         }
         FastVecSub(&point,state,&point);
         FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&point);
         if (g_current_map_index!=9 && (result=GetCollHitMaterial())==1) {
             g_vehicle_collision_x=g_vehicle_saved_x;
             g_vehicle_collision_y=g_vehicle_saved_y;
-            state->unk_50=0;
+            state->boost_frames=0;
             hero_l08_set_move_state_pal(HERO_STATE_IDLE,1);
             if (object->next_seq) anim_start_blended_pal(object,0,0,10);
             index=state->checkpoint_index;
@@ -84,16 +84,16 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
             g_hero.health.hp=result;
         } else {
             qcopy(state,g_collision_l08_hit_point+0x10);
-            reflect_vector(state->unk_20,state->unk_20,g_collision_l08_hit_point+0x20);
-            FastVecScale(state->unk_20,state->unk_20,g_vehicle_collision_velocity_scale);
+            reflect_vector(state->bounce_velocity,state->bounce_velocity,g_collision_l08_hit_point+0x20);
+            FastVecScale(state->bounce_velocity,state->bounce_velocity,g_vehicle_collision_velocity_scale);
             drop=g_vehicle_fall_speed*0.00040000002f;
-            state->unk_20[2]-=drop;
+            state->bounce_velocity[2]-=drop;
             if (object->state!=9) {
-                if (state->unk_20[2]>0.0f) state->unk_20[2]=-drop;
+                if (state->bounce_velocity[2]>0.0f) state->bounce_velocity[2]=-drop;
                 set_hero_animation_pal(0x80,0,12.0f);
                 moby_set_state(object,9,-1);
             }
-            FastVecAdd(object->position,object->position,state->unk_20);
+            FastVecAdd(object->position,object->position,state->bounce_velocity);
         }
     }
     return hit;

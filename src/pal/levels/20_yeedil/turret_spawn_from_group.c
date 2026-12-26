@@ -21,15 +21,7 @@ char *turret_spawn_from_group_pal(int parent, int group_index, float *position, 
     char *idp = g_group_l20_id_lists[group_index];
     Moby *found = 0;
 
-    if ((group_index & 0xFF) == 0xFF) {
-        goto end;
-    }
-    if (g_group_count[0] < group_index) {
-        goto end;
-    }
-    if (idp == 0) {
-        goto end;
-    }
+    if ((group_index & 0xFF) == 0xFF || g_group_count[0] < group_index || idp == 0) goto end;
     for (;;) {
         Moby *moby = g_group_l20_member_table[0] + ((*(u16 *)idp & 0x7FFF) << 8);
 
@@ -41,15 +33,7 @@ char *turret_spawn_from_group_pal(int parent, int group_index, float *position, 
             goto end;
         }
         idp += 2;
-        if ((group_index & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count[0] < group_index) {
-            goto end;
-        }
-        if (idp == 0) {
-            goto end;
-        }
+        if ((group_index & 0xFF) == 0xFF || g_group_count[0] < group_index || idp == 0) goto end;
         if (*(s16 *)(idp - 2) >= 0) {
             continue;
         }

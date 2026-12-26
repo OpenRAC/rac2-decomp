@@ -24,7 +24,7 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
 {
     float angle, scale;
     char *p = position;
-    char *q = owner;
+    Moby *q = owner;
     Moby *entity = CreateMoby(0xEA7 /* moby class 3751 */);
 
     if (entity != 0) {
@@ -32,7 +32,7 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         entity->draw_dist = 0xFF;
         entity->in_view = 1;
         entity->state = 0;
-        *(long long *)&entity->light = *(long long *)(q + 0x38);
+        *(long long *)&entity->light = q->light;
         *(VecQuad *)entity->position = *(VecQuad *)p;
         p = entity->pvars;
         *(VecQuad *)p = *(VecQuad *)direction;

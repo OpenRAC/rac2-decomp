@@ -1,8 +1,6 @@
-#include "names.h"
-/* func_US2_002E91C0, the USA v2.00 copy of func_002E8368: the same C, where rename func_002EC1C0 becomes func_US2_002ED018; rename func_002E64A0 becomes func_US2_002E72D8; rename snd_play_sound_vol_pan_pmpb becomes func_001329F0; rename snd_StopAllSounds becomes func_00132AA0; rename snd_ResolveBankXREFS becomes func_00132818. */
 #include "common.h"
-#include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void game_reset_frame_counters(void);
 extern void game_update_idle_frame_counters(void);
@@ -46,6 +44,7 @@ typedef struct {
 extern TransitionMenu g_hero_moby_default;        /* mode block: +0x64 index, +0x68 phase */
 extern int D_001B2130_first SDATA(D_001B2130);
 
+
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));         /* [0] +0, [1] +4, [3] +0xC */
 extern int g_transition_effect_list[] __attribute__((sda));
 extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         /* null-terminated entity list */
@@ -74,101 +73,98 @@ extern float g_transition_scale_factor __attribute__((sda));
 typedef struct { char pad[0xb0]; float fov; } TransitionView;
 extern TransitionView g_view_params;        /* view: +0xB0 float */
 
-/* Runs one frame of the transition scene: moves each object along its path and starts the next scene part when one ends (USA v2.00). */
+/* Runs one frame of the transition scene: moves each object along its path and starts the next scene part when one ends. */
 int transition_update_scene_us2(void)
 {
-    float vec_a[4], vec_b[4], joint_matrix[16];
-    float fade_ratio;
-    int i, fp;
+    float scratch_a[4], scratch_b[4], moby_matrix[16];
+    float fade_scale;
+    int i, next_index;
 
     game_reset_frame_counters();
     {
-        float v = g_screen_fade - 0.25f;
+        float new_fade = g_screen_fade - 0.25f;
         g_scene_playback_state.tick = g_scene_playback_state.tick + 1;
         g_scene_playback_state.frame = g_scene_playback_state.frame + 1;
-        g_screen_fade = v;
-        if (v < 0.0f)
+        g_screen_fade = new_fade;
+        if (new_fade < 0.0f)
             g_screen_fade = 0.0f;
     }
     if (g_scene_playback_state.frame == 1) {
-        int n;
+        int sound_index;
         snd_hold_command_batches();
-        n = g_hero_moby_default.index;
-        snd_play_sound_vol_pan_pmpb(g_scene_sound_block_a[n], 0, 0x400, 0, 0, 0, 0, (int)g_transition_sound_table + n * 0x70);
+        sound_index = g_hero_moby_default.index;
+        snd_play_sound_vol_pan_pmpb(g_scene_sound_block_a[sound_index], 0, 0x400, 0, 0, 0, 0, (int)g_transition_sound_table + sound_index * 0x70);
         snd_release_command_batches();
         snd_Pump();
     }
-    if (g_scene_playback_state.frame < g_scene_playback_state.duration) {
-        goto running;
-    }
-    /* the phase has ended */
-    for (i = 0; i < g_scene_playback_state.count; i++) {
-        AnimationObject *p = (AnimationObject *)g_scene_playback_state.objects[i];
-        if (p != 0) {
-            p->definition->seq_count--;
-            p->definition->seqs[p->definition->seq_count] = 0;
-            DeleteMoby(p);
-        }
-    }
-    if (g_transition_pending_sound != 0) {
-        scene_start_sequence_for_state_us2();
-        g_transition_pending_sound = 0;
-    }
-    part_init_effect_table(g_effect_record_table_2);
-    if (g_loader_archives < 2)
-        g_hero_moby_default.phase = 0;
-    if (g_hero_moby_default.phase < 2) {
-        if (g_hero_moby_default.index != 2) {
-            snd_StopAllSounds();
-            while (snd_Pump() != 0)
-                ;
-        }
-        if (g_hero_moby_default.phase == 0) {
-            int r = ((func_001163B0() >> 16) % 3) + 1;
-            g_hero_moby_default.index = (g_hero_moby_default.index + r) & 3;
-        } else {
-            g_hero_moby_default.index = 4;
-            snd_hold_command_batches();
-            snd_UnloadBank(D_001B2130_first);
-            snd_UnloadBank(g_scene_sound_block_a[1]);
-            snd_UnloadBank(g_scene_sound_block_a[3]);
-            snd_release_command_batches();
-            while (snd_Pump() != 0)
-                ;
-            snd_ResolveBankXREFS();
-            D_001A7280_block[1] = 0;
-            scene_load_texture_block();
-        }
-        g_hero_moby_default.phase = g_hero_moby_default.phase + 1;
-        qcopy(g_transition_vec_b, g_transition_vec_a);
-        FastMemSet(&g_scene_playback_state, 0, 0x1D0);
-        {
-            int workspace_offset = g_packet_buffer_size;
-            TransitionHeader *header;
-            TransitionChunk *chunk;
-            int data_base;
-            int k;
-            g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
-            g_scene_playback_state.end = g_loader_memory.end + workspace_offset;
-            header = g_loader_memory.data;
-            data_base = (int)header + header->data_offset;
-            chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
-            for (k = 0; k < 70 && chunk->size != 0; k++) {
-                int offset = chunk->offset + 0x800;
-                g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.index] + offset;
-                chunk++;
+    if (g_scene_playback_state.frame >= g_scene_playback_state.duration) {
+        /* the phase has ended */
+        for (i = 0; i < g_scene_playback_state.count; i++) {
+            AnimationObject *anim_object = (AnimationObject *)g_scene_playback_state.objects[i];
+            if (anim_object != 0) {
+                anim_object->definition->seq_count--;
+                anim_object->definition->seqs[anim_object->definition->seq_count] = 0;
+                DeleteMoby(anim_object);
             }
         }
-        load_select_segment_update_world(0);
-        goto after;
-    } else {
-        if (D_001A7280_block[1] == 0)
+        if (g_transition_pending_sound != 0) {
+            scene_start_sequence_for_state_us2();
+            g_transition_pending_sound = 0;
+        }
+        part_init_effect_table(g_effect_record_table_2);
+        if (g_loader_archives < 2)
+            g_hero_moby_default.phase = 0;
+        if (g_hero_moby_default.phase < 2) {
+            if (g_hero_moby_default.index != 2) {
+                snd_StopAllSounds();
+                while (snd_Pump() != 0)
+                    ;
+            }
+            if (g_hero_moby_default.phase == 0) {
+                int random_step = ((func_001163B0() >> 16) % 3) + 1;
+                g_hero_moby_default.index = (g_hero_moby_default.index + random_step) & 3;
+            } else {
+                g_hero_moby_default.index = 4;
+                snd_hold_command_batches();
+                snd_UnloadBank(D_001B2130_first);
+                snd_UnloadBank(g_scene_sound_block_a[1]);
+                snd_UnloadBank(g_scene_sound_block_a[3]);
+                snd_release_command_batches();
+                while (snd_Pump() != 0)
+                    ;
+                snd_ResolveBankXREFS();
+                D_001A7280_block[1] = 0;
+                scene_load_texture_block();
+            }
+            g_hero_moby_default.phase = g_hero_moby_default.phase + 1;
+            qcopy(g_transition_vec_b, g_transition_vec_a);
+            FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+            {
+                int workspace_offset = g_packet_buffer_size;
+                TransitionHeader *header;
+                TransitionChunk *chunk;
+                int data_base;
+                int k;
+                g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
+                g_scene_playback_state.end = g_loader_memory.end + workspace_offset;
+                header = g_loader_memory.data;
+                data_base = (int)header + header->data_offset;
+                chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
+                for (k = 0; k < 70 && chunk->size != 0; k++) {
+                    int offset = chunk->offset + 0x800;
+                    g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.index] + offset;
+                    chunk++;
+                }
+            }
+            load_select_segment_update_world(0);
+            goto after;
+        } else {
+            if (D_001A7280_block[1] == 0)
+                return 1;
+            D_001A7280_block[1] = 0;
             return 1;
-        D_001A7280_block[1] = 0;
-        return 1;
+        }
     }
-
-running:
     if (!(g_scene_playback_state.tick < 0x60)) {
         g_scene_playback_state.page = g_scene_playback_state.page + 1;
         load_select_segment_update_world(g_scene_playback_state.page);
@@ -177,106 +173,106 @@ after:
     cam_set_from_selected_record();
     {
         float current = g_view_params.fov;
-        float t = g_transition_min_fov_table[g_hero_moby_default.index];
-        if (current < t)
-            g_view_params.fov = t;
+        float min_fov = g_transition_min_fov_table[g_hero_moby_default.index];
+        if (current < min_fov)
+            g_view_params.fov = min_fov;
     }
     UpdateViewContext();
-    fade_ratio = 1.0f;
+    fade_scale = 1.0f;
     if (g_hero_moby_default.index == 4) {
-        fade_ratio = (float)(g_scene_playback_state.duration - g_scene_playback_state.frame) / (float)g_scene_playback_state.duration;
-        FastVecScale(vec_a, g_transition_fade_vec, fade_ratio);
-        FastVecAdd(g_transition_vec_b, g_transition_vec_b, vec_a);
+        fade_scale = (float)(g_scene_playback_state.duration - g_scene_playback_state.frame) / (float)g_scene_playback_state.duration;
+        FastVecScale(scratch_a, g_transition_fade_vec, fade_scale);
+        FastVecAdd(g_transition_vec_b, g_transition_vec_b, scratch_a);
     }
-    FastVecScale(&g_transition_vector, g_transition_vec_table + g_hero_moby_default.index * 16, (float)(g_scene_playback_state.frame - 0x78) * (fade_ratio * 20.0f));
+    FastVecScale(&g_transition_vector, g_transition_vec_table + g_hero_moby_default.index * 16, (float)(g_scene_playback_state.frame - 0x78) * (fade_scale * 20.0f));
     g_transition_fov_scale = g_transition_fov_table[g_hero_moby_default.index];
-    for (i = 0; i < g_scene_playback_state.count; i = fp) {
-        Moby *o;
-        int key_index, next_index;
-        float r;
-        char *s0m;
+    for (i = 0; i < g_scene_playback_state.count; i = next_index) {
+        Moby *actor;
+        int key_index, next_key_index;
+        float fraction;
+        char *keys;
         key_index = g_scene_playback_state.tick >> 1;
-        o = (Moby *)g_scene_playback_state.objects[i];
-        fp = i + 1;
-        r = IntToFloat(g_scene_playback_state.tick & 1);
-        next_index = key_index + 1;
-        o->anim_time = r * 0.5f;
-        s0m = (char *)o->pvars;
-        FastVecScale(vec_a, s0m + key_index * 16, 1.0f - o->anim_time);
-        FastVecScale(vec_b, s0m + next_index * 16, o->anim_time);
-        FastVecAdd(o->position, vec_a, vec_b);
+        actor = (Moby *)g_scene_playback_state.objects[i];
+        next_index = i + 1;
+        fraction = IntToFloat(g_scene_playback_state.tick & 1);
+        next_key_index = key_index + 1;
+        actor->anim_time = fraction * 0.5f;
+        keys = (char *)actor->pvars;
+        FastVecScale(scratch_a, keys + key_index * 16, 1.0f - actor->anim_time);
+        FastVecScale(scratch_b, keys + next_key_index * 16, actor->anim_time);
+        FastVecAdd(actor->position, scratch_a, scratch_b);
         {
-            char *d = (char *)o->pclass;
-            o->seq = *(unsigned char *)((u8 *)d + 0xC) - 1;
-            o->next_seq = *(unsigned char *)((u8 *)d + 0xC) - 1;
-            o->frame = key_index;
-            o->next_frame = next_index;
+            char *definition = (char *)actor->pclass;
+            actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            actor->next_seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            actor->frame = key_index;
+            actor->next_frame = next_key_index;
         }
-        update_moby_animation_state(o);
-        o->draw_dist = 0x1FF;
-        if (o->oclass == 0xD54) {
+        update_moby_animation_state(actor);
+        actor->draw_dist = 0x1FF;
+        if (actor->oclass == 0xD54 /* moby class 3412 */) {
             if (D_001B2148_first[0] != 0) {
-                moby_transform_joint_point(o, 0, joint_matrix);
+                moby_transform_joint_point(actor, 0, moby_matrix);
                 {
-                    int effect_index = 0;
-                    o->metal_dist = 0;
-                    o->draw_dist = 0;
+                    int list_index = 0;
+                    actor->metal_dist = 0;
+                    actor->draw_dist = 0;
                     if (D_001B2148_first[0] != 0) {
                         do {
                             int k;
-                            *(unsigned char *)((u8 *)((char *)g_transition_effect_list[effect_index]) + 0x63) = 0;
-                            *(short *)((u8 *)((char *)g_transition_effect_list[effect_index]) + 0x32) = 0x1FF;
-                            qcopy((char *)g_transition_effect_list[effect_index] + 0x10, o->position);
+                            *(unsigned char *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x63) = 0;
+                            *(short *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x32) = 0x1FF;
+                            qcopy((char *)g_transition_effect_list[list_index] + 0x10, actor->position);
                             for (k = 0; k < 3; k++) {
-                                ((MatrixEntity *)g_transition_effect_list[effect_index])->basis[k].x = joint_matrix[k * 4];
-                                ((MatrixEntity *)g_transition_effect_list[effect_index])->basis[k].y = joint_matrix[k * 4 + 1];
-                                ((MatrixEntity *)g_transition_effect_list[effect_index])->basis[k].z = joint_matrix[k * 4 + 2];
+                                ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].x = moby_matrix[k * 4];
+                                ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].y = moby_matrix[k * 4 + 1];
+                                ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].z = moby_matrix[k * 4 + 2];
                             }
-                            func_002A10E8((void *)g_transition_effect_list[effect_index]);
-                            effect_index = effect_index + 1;
-                        } while (g_transition_effect_list[effect_index] != 0);
+                            func_002A10E8((void *)g_transition_effect_list[list_index]);
+                            list_index = list_index + 1;
+                        } while (g_transition_effect_list[list_index] != 0);
                     }
                 }
             } else {
                 UpdateEquipmentPieces_us2(g_scene_playback_state.id);
             }
-            o->behavior = 0xE8;
+            actor->behavior = 0xE8;
         }
-        o->lod_dist = 0xFF;
+        actor->lod_dist = 0xFF;
         {
             {
-                o->bounds_frame = 0xFF;
+                actor->bounds_frame = 0xFF;
             }
         }
-        func_002A0F48(o);
+        func_002A0F48(actor);
         {
-            char *d = (char *)o->pclass;
-            o->seq = *(unsigned char *)((u8 *)d + 0xC) - 1;
-            o->next_seq = *(unsigned char *)((u8 *)d + 0xC) - 1;
+            char *definition = (char *)actor->pclass;
+            actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            actor->next_seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
             if (g_hero_moby_default.index == 4) {
-                int scene_duration = g_scene_playback_state.duration;
-                int scene_frame = g_scene_playback_state.frame;
-                if (scene_duration - 0x28 < scene_frame) {
-                    float fade_scale = (float)(scene_duration - scene_frame - 4) * 0.027777778f;
-                    if (fade_scale < 0.0f)
-                        fade_scale = 0.0f;
-                    o->scale = *(float *)((u8 *)d + 0x24) * fade_scale;
-                    g_transition_scale_factor = fade_scale;
+                int duration = g_scene_playback_state.duration;
+                int frame = g_scene_playback_state.frame;
+                if (duration - 0x28 < frame) {
+                    float scale_factor = (float)(duration - frame - 4) * 0.027777778f;
+                    if (scale_factor < 0.0f)
+                        scale_factor = 0.0f;
+                    actor->scale = *(float *)((u8 *)definition + 0x24) * scale_factor;
+                    g_transition_scale_factor = scale_factor;
                     if (D_001B2148_first[0] != 0) {
-                        char *e = (char *)D_001B2148_first[0];
-                        *(float *)((u8 *)e + 0x2C) = *(float *)((u8 *)((char *)*(int *)((u8 *)e + 0x24)) + 0x24) * fade_scale;
+                        Moby *entity = D_001B2148_first[0];
+                        entity->scale = entity->pclass->scale * scale_factor;
                     }
-                    o->behavior = (int)(fade_scale * 232.0f);
-                    if (o->oclass == 0xD54) {
+                    actor->behavior = (int)(scale_factor * 232.0f);
+                    if (actor->oclass == 0xD54 /* moby class 3412 */) {
                         if (D_001B2148_first[0] == 0) {
                             int j;
                             g_hero_moby_default.flag = 1;
                             if (g_equipment_pieces[0] != 0) {
                                 j = 0;
                                 do {
-                                    ScaleEntity *e = g_equipment_pieces[j];
+                                    ScaleEntity *entity = g_equipment_pieces[j];
                                     j++;
-                                    e->scale = e->definition->scale * fade_scale;
+                                    entity->scale = entity->definition->scale * scale_factor;
                                 } while (g_equipment_pieces[j] != 0);
                             }
                         }

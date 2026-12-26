@@ -49,8 +49,8 @@ void moby_update_keyframe_span_blend_pal(Moby *moby)
         if (key_word > 0) {
             span_end = (key_word * 5 + 2) / 6;
             position = vars->timer;
-        } else if (vars->unk_38 >= 0) {
-            raw_key = *(int *)(((char *)vars->unk_3C) + 0x68);
+        } else if (vars->next_key >= 0) {
+            raw_key = *(int *)(((char *)vars->member) + 0x68);
             position = vars->timer;
             span_end = (*(int *)(raw_key + 0x34) * 5 + 2) / 6;
         } else {

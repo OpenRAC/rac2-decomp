@@ -23,45 +23,45 @@ void extermibot_aim_torso(Moby *moby) {
     if (animation == -1) animation = moby->next_seq;
     switch (animation) {
     case 1:
-        if ((void *)vars->target_7C0) qcopy(((u8 *)(void *)vars->target_7C0) + 0xF0, moby->rot);
+        if ((void *)vars->target_7C0) qcopy(vars->target_7C0->rot, moby->rot);
         break;
     case 3: case 4: case 5: case 6: case 7:
     case 10: case 11: case 12: case 13: case 14: case 15:
-        if (vars->unk_808 == 1) {
-            if (FastDiffRots(vars->unk_7A4, moby->rot[2]) > 0.6108652949333191f) {
-                moby_step_at_own_position_factor(moby, vars->unk_7A4);
+        if (vars->walk_mode == 1) {
+            if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > 0.6108652949333191f) {
+                moby_step_at_own_position_factor(moby, vars->aim_yaw);
             } else {
                 if ((void *)vars->target_7C0)
-                    math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
+                    math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
                                   0.006981317885220051f, 0.006981317885220051f,
                                   0.20943955f, 0);
                 moby_step_at_own_position(moby);
             }
         } else {
-            if (vars->unk_808 == 2) moby_step_at_own_position_factor(moby, vars->unk_7A4);
+            if (vars->walk_mode == 2) moby_step_at_own_position_factor(moby, vars->aim_yaw);
             else moby_step_at_own_position(moby);
             if ((void *)vars->target_7C0)
-                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
+                math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
         }
         break;
     case 8: case 9:
-        if (vars->unk_7D4 != -1) {
-            ComputeRegionRouteHeading(moby->position, vars->target_750, &vars->heading, (u8 *)vars + 0x210, vars->unk_780,
-                              (u8 *)vars + 0x78C, (u8 *)vars + 0x7D8, 0.0f, 0.4f);
+        if (vars->route != -1) {
+            ComputeRegionRouteHeading(moby->position, vars->target_750, &vars->heading, vars->route_nodes, vars->route_length,
+                              &vars->route_node, &vars->route_next, 0.0f, 0.4f);
             moby_step_controller(moby, vars->target_750, vars->heading);
         } else {
-            moby_turn_toward_target_and_step(moby, vars->target_750, vars->unk_7A0);
+            moby_turn_toward_target_and_step(moby, vars->target_750, vars->turn_speed);
         }
         if ((void *)vars->target_7C0) {
-            if (vars->unk_808 == 1 &&
-                FastDiffRots(vars->unk_7A4, moby->rot[2]) < 0.6108652949333191f) {
-                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
+            if (vars->walk_mode == 1 &&
+                FastDiffRots(vars->aim_yaw, moby->rot[2]) < 0.6108652949333191f) {
+                math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
             } else {
-                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
+                math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
             }

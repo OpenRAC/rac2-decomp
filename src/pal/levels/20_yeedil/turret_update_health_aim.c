@@ -25,9 +25,9 @@ void turret_update_health_aim_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby->collision = 0;
-        qcopy(state->unk_180, moby->position);
+        qcopy(state->last_position, moby->position);
         moby->scale =
-            *(float *)((u32)((u8 *)moby->pclass) + 0x24) * g_turret_health_aim_scale;
+            moby->pclass->scale * g_turret_health_aim_scale;
         state->voice_index = -1;
     }
     if (moby->state == 1) {
@@ -65,7 +65,7 @@ void turret_update_health_aim_pal(Moby *moby) {
         return;
     }
     }
-    weapon_select_aim_target(moby, state->unk_160, 0, 0, 1024.0f, 37.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0, 0, 1024.0f, 37.0f);
     if ((u32)state->aim.moby != 0) {
         return;
     }
@@ -92,7 +92,7 @@ void turret_update_bob_aim_pal(Moby *moby) {
 
     moby->state_time = n + 1;
     if (moby->in_view) {
-        qcopy(moby->position, state->unk_180);
+        qcopy(moby->position, state->last_position);
         r = g_turret_bob_phase;
         r = FastAddRotations(state->phase, r * 0.0003490659f);
         state->phase = r;
@@ -121,7 +121,7 @@ extern void vec_scale_to_length(void *, void *, float);
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
 float turret_move_toward_target_pal(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
-    char *v = state->unk_180;
+    char *v = state->last_position;
     char *src = moby->position;
     float b0[4] __attribute__((aligned(16)));
     float b1[4] __attribute__((aligned(16)));
@@ -131,7 +131,7 @@ float turret_move_toward_target_pal(Moby *moby) {
     float gain;
     float pitch;
 
-    FastVecSub(b0, state->unk_190, state->unk_180);
+    FastVecSub(b0, state->goal, state->last_position);
     speed = FastVecLength(state->move.velocity);
     f = FastVecLength(b0);
     math_approach_target_with_braking(&speed, f, g_turret_move_accel * 0.00040000002f,

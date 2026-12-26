@@ -9,14 +9,13 @@
  */
 typedef struct AranosPrisonSwingVars {
     /* 0x00 */ MobyBlocks blocks;
-    /* 0x20 */ u8 pad_20[0x3C];
-    /* 0x5C */ s32 unk_5C;
+    /* 0x20 */ MobyRide ride;
     /* 0x60 */ u8 pad_60[0x4];
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ u8 pad_68[0x8];
-    /* 0x70 */ f32 unk_70[4];
+    /* 0x70 */ f32 position[4];
     /* 0x80 */ f32 angle;
-    /* 0x84 */ f32 unk_84;
+    /* 0x84 */ f32 swing_angle;
     /* 0x88 */ u8 pad_88[0x8];
 } AranosPrisonSwingVars;
 

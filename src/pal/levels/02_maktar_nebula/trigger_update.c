@@ -23,7 +23,7 @@ void trigger_l02_update_pal(Moby *moby) {
     case 1:
         hero_trigger_spawn_effect();
         if (IsPointInCuboid(&g_hero.motion, state->cuboid_index))
-            g_hero.unk_21A = 4;
+            g_hero.ledge_camera_timer = 4;
         break;
     }
 }

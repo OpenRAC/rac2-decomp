@@ -22,21 +22,21 @@ void lancer_init(Moby *object)
     int *table;
     int kind;
     float range;
-    state->unk_04 = -1;
-    state->unk_0C = 0.1f;
+    state->target_class = -1;
+    state->cooldown_left = 0.1f;
     *(s32 *)&state->locked = 0;
-    state->unk_06 = 0;
-    state->unk_10 = 0;
-    state->unk_08 = 0;
-    state->unk_24 = -1;
-    state->unk_28 = 0;
+    state->empty_delay = 0;
+    state->is_lit = 0;
+    state->recoil = 0;
+    state->light = -1;
+    state->fire_frames = 0;
     state->unk_2C = 0;
-    *(s32 *)&state->unk_30 = 0;
-    state->unk_3C = -1;
+    *(s32 *)&state->last_target = 0;
+    state->rumble = -1;
     if (object->oclass == MOBY_CLASS_LANCER)
-        state->unk_34 = g_lancer_state_int;
+        state->spark_delay = g_lancer_state_int;
     else
-        state->unk_34 = g_other_weapon_state_int;
+        state->spark_delay = g_other_weapon_state_int;
     object->glow_color = 0xFF0020FF;
     index = AcquireEntitySlot(object, 0, local);
     state->owner_index = index;

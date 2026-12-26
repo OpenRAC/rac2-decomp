@@ -6,7 +6,7 @@
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct LavaGunVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
+    /* 0x10 */ f32 nozzle[4];
     /* 0x20 */ u8 pad_20[0x14];
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 handle;
@@ -15,7 +15,7 @@ typedef struct LavaGunVars {
     /* 0x44 */ s32 ring_count;
     /* 0x48 */ s32 ring_head;
     /* 0x4C */ u8 pad_4C[0x4];
-    /* 0x50 */ f32 unk_50;
+    /* 0x50 */ f32 stream_speed;
     /* 0x54 */ s32 unk_54;
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ f32 unk_5C;

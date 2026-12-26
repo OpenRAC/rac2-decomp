@@ -40,7 +40,7 @@ void part_claim_trail_node_pal(Moby *owner, void *position, int value)
             *(float *)(slot + 0x2C) = math_random_angle();
             angle = math_random_signed_float_range(180.0f, 360.0f);
             *(float *)(slot + 0x28) = angle * 0.0003490659f;
-            count->unk_00 += 1;
+            count->frames += 1;
             break;
         }
         slot += 0x50;

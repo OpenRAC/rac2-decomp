@@ -413,7 +413,7 @@ void group_release_linked_when_triggered(Moby *moby)
     s32 k;
     u16 flag_word;
 
-    if (moby->unk_BC == 0) {
+    if (moby->command == 0) {
         if (flag_is_third_pending_set(moby) == 0) {
             if (state->first != -1) {
                 first = (u8 *)((state->first << 8) + (int)g_moby_l19_array[0]);
@@ -541,7 +541,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
             alpha = 255 - alpha;
         spriteAlpha = (u8)alpha;
         part_spawn_fading(point, color, spriteAlpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + three) * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
+                      (IntToFloat(i) + three) * (moby->scale / moby->pclass->scale));
         FastVecAdd(point, point, step);
     }
 }

@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "names.h"
 
 extern int g_pause_block_counter __attribute__((sda));
@@ -64,13 +65,13 @@ void pad_reset_input_state(int value)
 extern int ref_L00_00320DE0_00();
 
 /* Starts the attachment on the object when it has one, and marks it as started. */
-void moby_start_attachment(char *object, char *owner)
+void moby_start_attachment(Moby *object, char *owner)
 {
     char *record = owner;
 
     if (*(int *)(record + 0x88) != 0) {
-        if (ref_L00_00320DE0_00(object, *(int *)(record + 0x88), object + 0x10, object + 0xF0,
-                                object + 0x10, object + 0xF0) != 0)
+        if (ref_L00_00320DE0_00(object, *(int *)(record + 0x88), object->position, object->rot,
+                                object->position, object->rot) != 0)
             *(int *)(record + 0x94) = *(int *)(record + 0x94) | 0x40;
     }
 }

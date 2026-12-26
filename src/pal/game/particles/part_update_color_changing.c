@@ -27,22 +27,22 @@ void part_update_color_changing_pal(char *p)
     v[3] = 0;
     v[0] = *(float *)(d + 0); v[1] = *(float *)(d + 4); v[2] = *(float *)(d + 8);
     w[0] = *(float *)(e + 0); w[1] = *(float *)(e + 4); w[2] = *(float *)(e + 8); w[3] = 0;
-    color = *(unsigned char *)(d + 12) & 15;
-    alpha = (*(unsigned char *)(d + 12) >> 4) | 0x70;
+    color = *(unsigned char *)(d + 0xC) & 15;
+    alpha = (*(unsigned char *)(d + 0xC) >> 4) | 0x70;
     color |= (color << 16) | (color << 8);
-    spin = *(unsigned char *)(d + 13) >> 4;
-    fading = *(unsigned char *)(d + 13) & 15;
-    size0 = IntToFloat(*(unsigned char *)(d + 30)) * 1640.625f;
-    size1 = IntToFloat(*(unsigned char *)(d + 31)) * 1640.625f;
-    speed0 = IntToFloat(*(unsigned char *)(d + 28)) * (1.0f / 128);
-    speed1 = IntToFloat(*(unsigned char *)(d + 29)) * (1.0f / 128);
-    scale = IntToFloat(*(unsigned char *)(d + 15)) * (1.0f / 128);
+    spin = *(unsigned char *)(d + 0xD) >> 4;
+    fading = *(unsigned char *)(d + 0xD) & 15;
+    size0 = IntToFloat(*(unsigned char *)(d + 0x1E)) * 1640.625f;
+    size1 = IntToFloat(*(unsigned char *)(d + 0x1F)) * 1640.625f;
+    speed0 = IntToFloat(*(unsigned char *)(d + 0x1C)) * (1.0f / 128);
+    speed1 = IntToFloat(*(unsigned char *)(d + 0x1D)) * (1.0f / 128);
+    scale = IntToFloat(*(unsigned char *)(d + 0xF)) * (1.0f / 128);
     vec_transform_or_copy(p + 16, p + 16);
-    t = IntToFloat(*(short *)(p + 10));
-    t /= IntToFloat(*(unsigned char *)(d + 14)); inverse = 1.0f - t;
+    t = IntToFloat(*(short *)(p + 0xA));
+    t /= IntToFloat(*(unsigned char *)(d + 0xE)); inverse = 1.0f - t;
     if (!fading) {
         *(int *)(p + 4) = FastTweenColor(0x103080, color, inverse) | (alpha << 24);
-        *(float *)(p + 12) = size0 + (size1 - size0) * inverse;
+        *(float *)(p + 0xC) = size0 + (size1 - size0) * inverse;
         speed0 += (speed1 - speed0) * inverse;
         FastVecScale((char *)scaled, (char *)w, scale * math_square(inverse));
     } else {
@@ -58,9 +58,9 @@ void part_update_color_changing_pal(char *p)
     *(unsigned char *)(p + 8) += spin;
     if (FastDecTimer(p + 10)) {
         if (!fading) {
-            *(unsigned char *)(d + 14) = 17;
-            *(unsigned char *)(d + 13) |= 1;
-            *(short *)(p + 10) = 17;
+            *(unsigned char *)(d + 0xE) = 17;
+            *(unsigned char *)(d + 0xD) |= 1;
+            *(short *)(p + 0xA) = 17;
         } else part_kill(p);
     }
 }

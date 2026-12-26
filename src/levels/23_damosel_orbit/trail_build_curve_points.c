@@ -40,28 +40,28 @@ void trail_build_curve_points(Moby *obj) {
     vars = obj->pvars;
     out = &loc[3];
     do {
-        FastVecSub((float *)loc, vars->unk_20, obj->position);
+        FastVecSub((float *)loc, vars->end_position, obj->position);
         next = i + 1;
         j = 0;
         p = (VecQuad *)((u8 *)vars + 0x30);
         spread = FastVecLength((float *)loc) * vars->curve_scale;
         vb = *(VecQuad *)obj->position;
-        va = *((VecQuad *)vars->unk_20);
+        va = *((VecQuad *)vars->end_position);
         loc[4] = vb;
         loc[3] = va;
         math_compute_curve_control_point(obj, (float *)&loc[1], &loc[3], &loc[4], spread);
         vc = *(VecQuad *)obj->position;
         loc[3] = vc;
-        vd = *((VecQuad *)vars->unk_20);
+        vd = *((VecQuad *)vars->end_position);
         loc[4] = vd;
         math_compute_curve_control_point(obj, (float *)&loc[2], &loc[3], &loc[4], spread);
         do {
             float f = (float)j * 0.2f;
 
             if (j == 4) {
-                *out = *((VecQuad *)vars->unk_20);
+                *out = *((VecQuad *)vars->end_position);
             } else {
-                math_l00_interpolate_cubic_vector(out, obj->position, vars->unk_20, &loc[1], &loc[2], f);
+                math_l00_interpolate_cubic_vector(out, obj->position, vars->end_position, &loc[1], &loc[2], f);
             }
             *p = *out;
             j++;

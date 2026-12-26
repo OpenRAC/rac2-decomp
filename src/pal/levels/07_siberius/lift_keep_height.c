@@ -22,7 +22,7 @@ extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 void lift_keep_height_pal(Moby *moby)
 {
     SimplePlatformVars *vars = moby->pvars;
-    u8 *lift = g_moby_l07_array[0] + (vars->unk_0E8 << 8);
+    u8 *lift = g_moby_l07_array[0] + (vars->linked_moby << 8);
     f32 height_diff = moby->position[1] - g_shooter_mount_table[0][vars->cuboid_index].y;
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
@@ -36,7 +36,7 @@ void lift_keep_height_pal(Moby *moby)
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
             vars->unk_054 = 0.0f;
-            vars->unk_064 += step;
+            vars->phase += step;
         }
     }
     if (*(f32 *)(lift + 0x18) > 199.7f) {
@@ -48,7 +48,7 @@ void lift_keep_height_pal(Moby *moby)
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
             vars->unk_054 = 0.0f;
-            vars->unk_064 += step;
+            vars->phase += step;
         }
     }
     if (*(f32 *)(lift + 0x18) > 202.0f && *(f32 *)(lift + 0x18) < 204.0f && g_lift_state.ground_moby == lift) {
@@ -63,7 +63,7 @@ void lift_keep_height_pal(Moby *moby)
     }
     if (IsPointInCuboid(moby->position, vars->cuboid_index)) {
         moby->position[2] = *(f32 *)(lift + 0x18) + g_lift_height_offset;
-        vars->unk_068 = moby->position[2];
+        vars->base_z = moby->position[2];
         vars->unk_058 = 0.0f;
     }
 }

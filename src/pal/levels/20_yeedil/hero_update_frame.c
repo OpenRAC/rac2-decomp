@@ -56,7 +56,7 @@ void hero_l20_update_frame_pal(void)
 
     base = &g_hero;
     if (base->vehicle_mode == HERO_AS_CLANK) {
-        hero_find_ledge_grab_pal(&base->motion, base->motion.rot, base->unk_550);
+        hero_find_ledge_grab_pal(&base->motion, base->motion.rot, base->ledge_pull_pos);
         UpdateHeroMotionResponseParameters_pal();
     }
     if (base->vehicle_mode == 4) {

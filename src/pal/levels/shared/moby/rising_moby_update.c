@@ -16,7 +16,7 @@ void rising_moby_update_pal(Moby *object)
     case 0:
         object->scale = object->pclass->scale * 0.2f;
         vars->unk_5C |= 1;
-        qcopy(vars->unk_90, object->position);
+        qcopy(vars->home, object->position);
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -24,17 +24,17 @@ void rising_moby_update_pal(Moby *object)
             moby_set_state(object, 2, -1);
         break;
     case 2:
-        object->position[2] = vars->unk_A0 + vars->unk_90[2];
+        object->position[2] = vars->height + vars->home[2];
         if (flag_is_third_pending_set(object) == 0) {
-            object->position[2] = vars->unk_A0 + vars->unk_90[2];
+            object->position[2] = vars->height + vars->home[2];
             moby_set_state(object, 3, -1);
         }
         break;
     case 3:
-        math_step_value_toward_target(&object->position[2], (u8 *)vars + 0xA4, vars->unk_90[2] + 2.8f,
+        math_step_value_toward_target(&object->position[2], &vars->rise_velocity, vars->home[2] + 2.8f,
                      0.0006f, 0.0006f,
                      0.060000002f);
-        if (vars->unk_90[2] + 2.8f <= object->position[2])
+        if (vars->home[2] + 2.8f <= object->position[2])
             object->flags |= MOBY_NO_UPDATE;
         break;
     }

@@ -41,17 +41,17 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     float len, ang;
     int group;
 
-    rec = (char *)state + (state->unk_3C4 << 5);
+    rec = (char *)state + (state->route_step << 5);
     path = g_route_polygons[*(int *)(rec + 0x290)];
     lerp_vector(&midPoint, path + 1, path + 1 + (*(int *)path >> 1), 0.5f);
     len = fast_vec_dist(&midPoint, path + 1);
     ang = math_random_angle();
-    state->unk_3A0 = FastCos(ang) * len;
-    state->unk_3A4 = FastSin(ang) * len;
+    state->side_x = FastCos(ang) * len;
+    state->side_y = FastSin(ang) * len;
     state->unk_3A8 = 0;
-    FastVecAdd(&state->unk_3A0, &state->unk_3A0, &midPoint);
-    path_clamp_move_to_area(&midPoint, &state->unk_3A0, &state->unk_3A0, *(int *)(rec + 0x290), 2.0f);
-    if (state->unk_3C4 != 0)
+    FastVecAdd(&state->side_x, &state->side_x, &midPoint);
+    path_clamp_move_to_area(&midPoint, &state->side_x, &state->side_x, *(int *)(rec + 0x290), 2.0f);
+    if (state->route_step != 0)
         return;
     for (idPtr = g_entity_group_lists[state->group], group = state->group;
          (u8)group != 0xFF && group <= g_group_max_index && idPtr != 0 &&
@@ -60,9 +60,9 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
         entity = D_L02_001B359C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             return;
-        math_closest_point_on_segment(&toPoint, self->position, &state->unk_3A0, entity + 0x10);
+        math_closest_point_on_segment(&toPoint, self->position, &state->side_x, entity + 0x10);
         if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
-            *(VecQuad *)&state->unk_3A0 = *(VecQuad *)self->position;
+            *(VecQuad *)&state->side_x = *(VecQuad *)self->position;
         group = state->group;
     }
 }

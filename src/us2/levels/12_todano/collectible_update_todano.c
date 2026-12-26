@@ -58,7 +58,8 @@ void collectible_update_todano_us2(Moby *object) {
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;
     } else if (bits & 7) {
-        goto kill;
+        DeleteMoby(object);
+        return;
     }
     goto update;
 
@@ -71,7 +72,7 @@ update:
     if (vec_distance_xy(((Moby *)object)->position, g_hero.motion.pos) < 1.5f) {
         value_set_entry_by_index_us2(0x1246, 0x1F4);
         help_unlock_entry(0x10);
-        moby_set_flag_bit(g_moby_list_start + (state->unk_00 << 8), 1);
+        moby_set_flag_bit(g_moby_list_start + (state->linked_moby << 8), 1);
         moby_handle_request_slot_state(0x10);
         INCREMENT_OBJECT_COUNTER(((u8 *)object));
         DeleteMoby(object);

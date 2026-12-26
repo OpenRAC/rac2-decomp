@@ -63,7 +63,7 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
     second_value = *(float *)(rec2 + 0x70);
     part_l00_spawn_spark_shower_pal(moby, muzzle_pos, scratch);
 
-    mode = (int)g_hero.unk_BF8;
+    mode = (int)g_hero.aim_target;
     if (mode != 0)
         vec_compute_object_to_target(mode, muzzle_pos, scratch, step_speed);
 

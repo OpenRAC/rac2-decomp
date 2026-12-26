@@ -8,10 +8,10 @@
  * Its update: UpdateYeedilParticleEmitter.
  */
 typedef struct YeedilParticleEmitterVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ f32 start_z;
+    /* 0x04 */ s32 burst_delay;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 spread;
 } YeedilParticleEmitterVars;
 
 #endif /* PVARS_YEEDIL_PARTICLE_EMITTER_H */

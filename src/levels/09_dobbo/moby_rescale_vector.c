@@ -24,7 +24,7 @@ extern void FastVecAdd(char *, char *, char *);
 void moby_rescale_vector(unsigned char *moby) {
     Moby *self = moby;
     BeamLinkVars *point_a = self->pvars;
-    unsigned char *point_b = (unsigned char *)point_a + 0x10;
+    unsigned char *point_b = point_a->end;
     char buf[16];
     FastVecSub((f32 *)buf, (const f32 *)point_a, (const f32 *)point_b);
     FastVecScale(buf, buf, g_rescale_vector_factor);
@@ -44,7 +44,7 @@ extern int FloatToInt(float);
    the matching D_L09_002A2658 colour. */
 void gfx_update_color_pulse_table(Moby *moby) {
     PatrolDroneVars *state = moby->pvars;
-    float *timer = (float *)&state->unk_384;
+    float *timer = (float *)&state->wobble_time;
     float t = *timer + 0.5f;
     int step;
     int i;
@@ -88,7 +88,7 @@ void group_flag_peers(Moby *moby) {
     state = moby->pvars;
     if (moby->group == MOBY_NO_GROUP)
         return;
-    if (state->unk_310 == 0xFF)
+    if (state->squad == 0xFF)
         return;
     for (track_entry = g_track_entry_table[moby->group];
          moby->group != MOBY_NO_GROUP && moby->group <= g_max_l09_group_id && track_entry != 0 &&
@@ -99,7 +99,7 @@ void group_flag_peers(Moby *moby) {
             break;
         peer_state = *(unsigned char **)(peer + 0x68);
         if (peer_state != 0) {
-            if (*(int *)(peer_state + 0x310) == state->unk_310)
+            if (*(int *)(peer_state + 0x310) == state->squad)
                 peer_state[0x440] = 1;
         }
     }
@@ -125,13 +125,13 @@ void moby_blend_pos_toward_target(unsigned char *moby, f32 blend) {
     f32 x[4];
     f32 y[4];
     f32 z[4];
-    FastVecSub(v, self->position, (f32 *)(vars->unk_20 + 0x10));
-    matrix_from_basis_rows(w, (f32 *)(vars->unk_20 + 0xC0));
+    FastVecSub(v, self->position, (f32 *)(vars->target + 0x10));
+    matrix_from_basis_rows(w, (f32 *)(vars->target + 0xC0));
     transform_vector(v, v, w);
     v[1] = v[1] + (v[1] / math_fabs(v[1])) *
-        (vars->unk_28 - math_fabs(v[1])) * blend;
-    matrix_mul_vec3(v, v, (f32 *)(vars->unk_20 + 0xC0));
-    FastVecAdd((char *)self->position, (char *)v, (char *)(vars->unk_20 + 0x10));
+        (vars->sag - math_fabs(v[1])) * blend;
+    matrix_mul_vec3(v, v, (f32 *)(vars->target + 0xC0));
+    FastVecAdd((char *)self->position, (char *)v, (char *)(vars->target + 0x10));
     self->position[2] = self->position[2] +
-        (*(f32 *)(vars->unk_20 + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
+        (*(f32 *)(vars->target + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
 }

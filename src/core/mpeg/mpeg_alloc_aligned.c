@@ -4,7 +4,7 @@
 
 extern void mpeg_report_error(void *, void *);
 
-extern unsigned int mpeg_alloc_aligned(void *, char *, unsigned int, unsigned int);
+extern unsigned int mpeg_alloc_aligned(void *, MpegWorkArea *, unsigned int, unsigned int);
 
 extern char r1_D_00153B38[];
 
@@ -36,15 +36,15 @@ extern void r1_func_00129600();
    needed, 2.9-ee inverts the test and puts the store in a beql slot,
    one instruction short (SIZE 104/108). */
 /* Hands out an aligned chunk of memory from a region and reports an error if it is full. */
-unsigned int mpeg_alloc_aligned(void *mpeg, char *region, unsigned int size,
+unsigned int mpeg_alloc_aligned(void *mpeg, MpegWorkArea *region, unsigned int size,
                            unsigned int align) {
     unsigned int aligned;
     unsigned int end;
 
-    aligned = ((*(unsigned int *)(region + 0x8) + align - 1) / align) * align;
+    aligned = ((region->used + align - 1) / align) * align;
     end = aligned + size;
-    if (*(unsigned int *)(region + 0x0) + *(unsigned int *)(region + 0x4) >= end) {
-        *(unsigned int *)(region + 0x8) = end;
+    if (*(unsigned int *)((char *)region + 0x0) + region->size >= end) {
+        region->used = end;
         return aligned;
     }
     mpeg_report_error(mpeg, r1_D_00153B38);

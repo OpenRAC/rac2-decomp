@@ -161,14 +161,14 @@ void drone_update(Moby *moby)
     case 3: {
         if (flag_set_first_pending(moby) != 0) {
             turn(moby, 0.027777778f, 1.6666667f);
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->state_time = 0;
         }
-        if (moby->unk_BC == 0 && moby->state_time > pvars->delay) {
-            moby->unk_BC = 1;
+        if (moby->command == 0 && moby->state_time > pvars->delay) {
+            moby->command = 1;
             break;
         }
-        if (moby->unk_BC == 1) {
+        if (moby->command == 1) {
             if (arena_is_point_in_polygon(moby->parent, moby->position) != 0)
                 moby_set_state(moby, 7, 3);
             moby_l01_turn_toward_target(moby, arena_get_center_point(moby->parent));

@@ -30,7 +30,7 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
     *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
     ((Moby *)actor)->in_view = 1;
     ((Moby *)actor)->flags &= 0xFFFE;
-    health = *(int *)((char *)((Moby *)actor)->pclass + 0x10);
+    health = (((Moby *)actor)->pclass)->collision;
     ((Moby *)actor)->flags = (((Moby *)actor)->flags | 0x1000) & 0xFFFD;
     ((Moby *)actor)->collision = health;
     ((Moby *)actor)->ray_collision = 0;

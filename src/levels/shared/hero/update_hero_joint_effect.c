@@ -59,7 +59,7 @@ void UpdateHeroJointEffect(void)
                 scale = 3.1f;
             if (g_hero.antenna_flash_timer)
                 scale *= 1.4f;
-            ApproachValue(&g_hero.antenna_moby->scale, *(float *)(((char *)g_hero.antenna_moby->pclass) + 0x24) * scale, 0.02f);
+            ApproachValue(&g_hero.antenna_moby->scale, g_hero.antenna_moby->pclass->scale * scale, 0.02f);
         }
     }
     g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.049451005f);

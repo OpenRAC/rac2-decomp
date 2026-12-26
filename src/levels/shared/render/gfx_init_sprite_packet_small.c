@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -516,10 +517,10 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
 /* Eases each of the three components of `value` toward `goal` with a spring-damper step, keeping
    the three velocities in the camera's private data at +0x100. `limit` caps the step when it is
    not zero. */
-void cam_ease_vector_toward(char *camera, float *value, float *goal,
+void cam_ease_vector_toward(Camera *camera, float *value, float *goal,
                                         float spring, float damping, float limit)
 {
-    int *vars = *(int **)(camera + 112);
+    int *vars = camera->state_buf;
 
     value[0] = func_002702C8_1(vars + 64, value[0], goal[0], spring, damping, limit);
     value[1] = func_002702C8_1(vars + 65, value[1], goal[1], spring, damping, limit);

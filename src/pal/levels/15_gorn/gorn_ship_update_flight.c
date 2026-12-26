@@ -56,10 +56,10 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     up_vec[2] = 1.0f;
     owner = (GornOwner *)moby_get_motion_data((unsigned char *)object);
     owner->flag11C = 1;
-    owner->target = g_moby_base + (state->unk_260 << 8);
+    owner->target = g_moby_base + (state->linked_moby << 8);
     if (fast_dec_word_timer(&state->timer_444)) {
         state->timer_444 = 250;
-        for (i = state->unk_440 * 3; i < state->unk_440 * 3 + 3; i++) {
+        for (i = state->gun_side * 3; i < state->gun_side * 3 + 3; i++) {
             qcopy_nc(point, g_ship_route_points + i * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
             FastVecAdd(point, point, object->position);
@@ -67,7 +67,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             if (spawn) {
                 spawn_motion = (char *)moby_get_motion_data((unsigned char *)spawn);
                 qcopy_nc(spawn + 0x10, point);
-                vec_scale_to_length(spawn + 0xC0, object->rot_rows[1], state->unk_440 ? -1.0f : 1.0f);
+                vec_scale_to_length(spawn + 0xC0, object->rot_rows[1], state->gun_side ? -1.0f : 1.0f);
                 qcopy_nc(spawn_motion + 0x90, spawn + 0xC0);
                 FastVecCross(spawn + 0xD0, spawn + 0xC0, up_vec);
                 vec_scale_to_length(spawn + 0xD0, spawn + 0xD0, 1.0f);
@@ -77,9 +77,9 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
                 *(int *)(spawn_motion + 0x130) = 417;
             }
         }
-        state->unk_440 ^= 1;
+        state->gun_side ^= 1;
     }
-    if (state->unk_264) {
+    if (state->is_leaving) {
         for (j = 0; j < 6; j++) {
             qcopy_nc(point, g_ship_route_points + j * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
@@ -87,7 +87,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         }
     }
     gorn_ship_aim_parts(object);
-    route = g_path_l15_table[state->unk_448];
+    route = g_path_l15_table[state->path];
     if (follower_has_reached_target(object)) {
         next_index = state->route_index;
         state->route_index = next_index + 1;
@@ -122,9 +122,9 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     if ((unsigned char)(s8)object->state == 4) {
         if (state->info.health <= 400.0f) {
             state->unk_268 = 0;
-            if (!state->unk_45C) {
+            if (!state->is_silent) {
                 PlayMobySound(4, 0, object);
-                state->unk_45C = 1;
+                state->is_silent = 1;
             }
             damage_level = FloatToInt(state->info.health * 0.02f);
             if (damage_level < 7 && damage_level != state->parts_left) {
@@ -142,9 +142,9 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     else {
         if (state->info.health <= 100.0f) {
             state->unk_268 = 0;
-            if (!state->unk_45C) {
+            if (!state->is_silent) {
                 PlayMobySound(4, 0, object);
-                state->unk_45C = 1;
+                state->is_silent = 1;
             }
             damage_level = FloatToInt(state->info.health * 0.08f);
             if (damage_level < 7 && damage_level != state->parts_left) {

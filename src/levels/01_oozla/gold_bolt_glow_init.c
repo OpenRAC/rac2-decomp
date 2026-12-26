@@ -31,7 +31,7 @@ extern s32 ref_L01_00416B30_00(s32);
 /* Sets up the gold bolt glow values and brightness steps. */
 void gold_bolt_glow_init(Moby *moby) {
     GoldBolt4688Vars *vars  = moby->pvars;
-    f32 *value_ptr  = (f32 *)((u8 *)vars + 0x20);
+    f32 *value_ptr  = (f32 *)(vars->phases);
     s32 count  = 3;
     s32 *slot_ptr ;
     s32 brightness ;
@@ -45,7 +45,7 @@ void gold_bolt_glow_init(Moby *moby) {
     vars->unk_30 = -1.0f;
     count = 3;
     vars->unk_34 = -2.25f;
-    slot_ptr = (s32 *)((u8 *)vars + 0x4C);
+    slot_ptr = (s32 *)(&vars->effect);
     vars->unk_38 = 1.25f;
     brightness = 0xFF;
     vars->unk_3C = 2.5f;

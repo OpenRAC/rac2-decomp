@@ -63,5 +63,5 @@ void shot_spawn_fragments(Moby *object) {
         fragment = tumbling_debris_create(position, direction, i, state->mode);
         if (fragment != 0) *(int *)(fragment + 0xB8) = (int)object->parent;
     }
-    table_clear_entry_flag(state->unk_30);
+    table_clear_entry_flag(state->effect_slot);
 }

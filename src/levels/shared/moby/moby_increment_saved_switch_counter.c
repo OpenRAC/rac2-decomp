@@ -68,7 +68,7 @@ void moby_hide_with_linked_parts(Moby *moby)
 }
 
 /* Spawns a burst of dust puffs around a point, flying outward and slightly up. */
-void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
+void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
                       float speed, float rise, float maxRadius, float minRadius,
                       float size, float endSize)
 {
@@ -86,7 +86,7 @@ void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
-            matrix_mul_vec3(offset, offset, moby + 0xC0);
+            matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
                 float range = speed * ((maxRadius - FastVecLength(offset)) * 0.01666666753590107f) / maxRadius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
@@ -109,7 +109,7 @@ void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, void *, float);
 
 /* Spawns a ring of sparks around a moby that fly outward. */
-void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float high, float radius, float speed)
+void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float high, float radius, float speed)
 {
     Vec4 position, velocity;
     float angle;
@@ -123,7 +123,7 @@ void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float hig
         position.f[2] = math_random_float_range(0.0f, 1.0f);
         vec_scale_to_length(&velocity, &position, math_random_float_range(speed * 0.75f, speed * 1.25f));
         position.f[2] = math_random_float_range(low, high);
-        FastVecAdd(&position, object + 0x10, &position);
+        FastVecAdd(&position, object->position, &position);
         SpawnTintedEffects(object, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f,
                           0x50808040, 0, 5.5f);
     }
@@ -191,11 +191,11 @@ void activation_trigger_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (vars->unk_00 == -1)
+        if (vars->cuboid == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
-        if (vars->unk_08 == -1)
+        if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
         if (moby->mission != 255) {
             if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
@@ -208,22 +208,22 @@ void activation_trigger_update(Moby *moby)
         break;
     case 1:
         active = 0;
-        if (moby->unk_BC ||
-            (vars->unk_00 != -1 && coll_point_inside_region(&g_hero.motion, vars->unk_00) &&
-             (vars->unk_18 || g_hero.grounded_frames)))
+        if (moby->command ||
+            (vars->cuboid != -1 && coll_point_inside_region(&g_hero.motion, vars->cuboid) &&
+             (vars->works_in_air || g_hero.grounded_frames)))
             active = 1;
         if (active) {
             int ready;
 
             moby->update_dist = 255;
             FadeToBlack(20);
-            if (vars->unk_0C != -1) {
-                char *entry = g_activation_trigger_cuboid_table + (vars->unk_0C << 7);
+            if (vars->target_cuboid != -1) {
+                char *entry = g_activation_trigger_cuboid_table + (vars->target_cuboid << 7);
 
                 hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0x6F, 1);
             }
-            if (vars->unk_08 != -1)
-                load_scene_chunk(vars->unk_08, 0);
+            if (vars->scene != -1)
+                load_scene_chunk(vars->scene, 0);
             ready = 1;
             if (g_current_map_index == 8 && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {

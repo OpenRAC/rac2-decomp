@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* func_L08_004207D0: the radar HUD (levels 08 and 19): three labels, an anchor sprite and one
  * sprite per nearby entity of the anchor's list. Own unit for -g and -frac2-zero-ti-por.
  * label_y/hud_coord are the dead-test HUD helpers (allowed by owner rulings of 7 and 8 November 2026). */
@@ -68,7 +69,7 @@ static __inline__ int hud_coord(float value, float scale, float half)
 
 /* Draws the radar on screen: three text labels, a centre marker, and a fading dot for every
    nearby object, placed by its direction and distance from the hero's vehicle. */
-void radar_draw(u8 *vehicle)
+void radar_draw(Moby *vehicle)
 {
     Vector offset, euler;
     f32 rotation[12], inverse[12];
@@ -82,7 +83,7 @@ void radar_draw(u8 *vehicle)
     f32 half;
     hero_begin_saved_float_hold();
     hero_set_saved_float_and_update();
-    vars = *(u8 **)(vehicle + 0x68);
+    vars = vehicle->pvars;
     label1 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBA);
     label2 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBB);
     label3 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBC);
@@ -103,14 +104,14 @@ void radar_draw(u8 *vehicle)
     do {
         blip = g_moby_array + ((*id_cursor & 0x7FFF) << 8);
         if (!blip || blip[0x20] == 0xFE || blip[0x20] == 0xFD || *(s16 *)(blip + 0xAA) == MOBY_CLASS_DESERT_CRYSTAL_SHELL) continue;
-        distance = fast_vec_dist(vehicle + 0x10, blip + 0x10);
+        distance = fast_vec_dist(vehicle->position, blip + 0x10);
         if (distance <= g_radar_max_range) {
             dot_y = distance / g_radar_max_range;
             dot_y *= g_radar_dot_y_scale;
             euler.q = 0;
             euler.f[2] = 1.5707964f;
             euler_rotation_basis(rotation, &euler);
-            FastVecSub(&offset, blip + 0x10, vehicle + 0x10);
+            FastVecSub(&offset, blip + 0x10, vehicle->position);
             vec_scale_to_length(&offset, &offset, dot_y);
             invert_rotation_matrix(inverse, g_hero_l08_matrix);
             matrix_mul_vec3(&offset, &offset, inverse);

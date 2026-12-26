@@ -26,7 +26,7 @@ void miniturret_l00_glove_update(Moby *self)
     aimPosPtr = aimPos;
     reach  =  g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(aimPosPtr, muzzlePos, 1.5f, reach, 0.25f, 0.003055555745959282f, 0, 0);
-    vars->unk_24 = coll_trace_projectile_to_impact(muzzlePos, aimPosPtr, vars, vars->normal, self, 0, 0, 0.003055555745959282f);
+    vars->has_hit = coll_trace_projectile_to_impact(muzzlePos, aimPosPtr, vars, vars->normal, self, 0, 0, 0.003055555745959282f);
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) ready = 0;
@@ -34,7 +34,7 @@ void miniturret_l00_glove_update(Moby *self)
     switch (self->state) {
     case 0:
         self->state = 1;
-        vars->unk_24 = 0;
+        vars->has_hit = 0;
         /* Fall through. */
     case 1:
         if ((g_pad_state.pressed &g_hero.items[0].button_mask) &&

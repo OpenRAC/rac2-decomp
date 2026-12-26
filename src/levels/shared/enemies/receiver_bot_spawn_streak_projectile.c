@@ -37,13 +37,13 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
         angle = vec_length_xy(direction);
         object->rot[1] = -fast_arc_tan(angle, direction[2]);
         state->child = part_spawn_sized(object, -1, 0.1f, 0xf0208080, 0.01f, 0x60);
-        state->unk_1C = y;
+        state->height = y;
         qcopy(object->rot_rows, state);
         FastVecCross(object->rot_rows[1], object->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], -1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         angle = FastVecLength(direction);
-        angle = state->unk_1C / angle;
+        angle = state->height / angle;
         lifetime = FloatToInt(angle);
         state->unk_24 = z;
         state->lifetime = lifetime;

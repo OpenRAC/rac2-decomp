@@ -215,7 +215,7 @@ void UpdateArenaController_us2(char *actor) {
             if (g_arena_l02_active_flag!=1) load_scene_chunk(1,st->music);
             a=g_matrix_l02_record_table[0]+st->camera*128;
             hero_reset_position_and_direction(a+0x30,a+0x70,0x6f,1);
-            level_capture_checkpoint_state(&g_hero.motion,((char *)&g_hero + 0x80)+0x10);
+            level_capture_checkpoint_state(&g_hero.motion,g_hero.motion.rot);
             script_queue_keyed_request(st->music,st->volume);
             *(VecQuad *)pos=*(VecQuad *)(g_matrix_l02_record_table[0]+st->camera*128+0x30);
             pos[2]+=2.0f;
@@ -263,7 +263,7 @@ void UpdateArenaController_us2(char *actor) {
             arena_run_scenery_setup(actor); arena_reset_group_enemies(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
             hero_reset_position_and_direction(arena_get_camera_point(actor),g_zero_l02_vector,0x6f,1);
-            level_capture_checkpoint_state(&g_hero.motion,((char *)&g_hero + 0x80)+0x10);
+            level_capture_checkpoint_state(&g_hero.motion,g_hero.motion.rot);
             cutscene_setup_camera(actor);
         }
         arena_check_hero_at_console(actor); g_hero.reach_distance=200.0f;
@@ -325,7 +325,7 @@ void UpdateArenaController_us2(char *actor) {
             arena_run_scenery_setup(actor); arena_start_enemy_tally(actor); arena_command_group_attacks(actor);
             row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4);
             row+=st->wave*20;
-            arena_match_active_count_a(actor,*(short *)(row + 10)); arena_match_active_count_b(actor,*(short *)(row + 8));
+            arena_match_active_count_a(actor,*(short *)(row + 0xA)); arena_match_active_count_b(actor,*(short *)(row + 8));
             for(i=39;i>=0;i--) st->marks[i]=0;
             for(i=0;i<4;i++) st->loadout[i]=g_arena_default_loadout[i];
             if (st->cls==7) { Hero *g=&g_hero; g_arena_timer_a=300; g_saved_hero_flag=g->beam_hit; g->beam_hit=0; }
@@ -358,7 +358,7 @@ void UpdateArenaController_us2(char *actor) {
             arena_command_group_attacks(actor);
             row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4);
             row+=st->wave*20;
-            arena_match_active_count_a(actor,*(short *)(row + 10)); arena_match_active_count_b(actor,*(short *)(row + 8));
+            arena_match_active_count_a(actor,*(short *)(row + 0xA)); arena_match_active_count_b(actor,*(short *)(row + 8));
         }
         n=++st->frames;
         if((st->cls==3 && n>=1801) || (st->cls==5 && n>=3601)) {
@@ -421,39 +421,39 @@ void UpdateArenaController_us2(char *actor) {
         }
         gfx_add_draw_callback_first(DrawMaktarChallengeHud,actor);
         row=*(char **)((g_arena_challenge_table_2[st->cls]) + 4)+st->wave*20;
-        if(OBJ->timer<61 && !*(unsigned short *)(row + 16)) goto spawn;
-        arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
-        if(st->slots[st->slot] && moby_has_free_child_slot_state2(st->slots[st->slot])) {
-            int i;
-            for(i=st->counts[3];i<*(short *)(row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
-            for(i=st->counts[1];i<*(short *)(row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
-            for(i=st->counts[2];i<*(short *)(row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
-            for(i=st->counts[0];i<*(short *)(row + 0);i++) spawned|=arena_claim_enemy(actor,0x9ca);
+        if (OBJ->timer >= 61 || *(unsigned short *)(row + 0x10)) {
+            arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
+            if(st->slots[st->slot] && moby_has_free_child_slot_state2(st->slots[st->slot])) {
+                int i;
+                for(i=st->counts[3];i<*(short *)(row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
+                for(i=st->counts[1];i<*(short *)(row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
+                for(i=st->counts[2];i<*(short *)(row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
+                for(i=st->counts[0];i<*(short *)(row + 0);i++) spawned|=arena_claim_enemy(actor,0x9ca);
+            }
+            if(!st->counts[4] && *(unsigned char *)(row + 0x10) && !st->counts[5] && *(unsigned char *)(row + 0x11)) {
+                char *a, *b;
+                a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
+                chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); st->owner=a;
+                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
+                if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
+                arena_start_announcer_message(actor,15); script_queue_keyed_request(st->track,st->track_volume);
+            } else if(!st->counts[4] && *(unsigned char *)(row + 0x10)) {
+                char *a;
+                a=arena_claim_boss(actor,0x9f8,0); st->owner=a;
+                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { char *snd=st->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
+                arena_start_announcer_message(actor,14); script_queue_keyed_request(st->track,st->track_volume);
+            } else if(!st->counts[5] && *(unsigned char *)(row + 0x11)) {
+                char *a;
+                a=arena_claim_boss(actor,0xa44,0); st->owner=a;
+                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { char *snd=st->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
+                arena_start_announcer_message(actor,20); script_queue_keyed_request(st->track,st->track_volume);
+            }
+            if(!*(unsigned short *)(row + 0x10)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=st->music && *(unsigned char *)&g->requested_track!=st->music) script_queue_keyed_request(st->music,st->volume); }
+            if(spawned) arena_activate_spawn_slots(actor);
         }
-        if(!st->counts[4] && *(unsigned char *)(row + 16) && !st->counts[5] && *(unsigned char *)(row + 17)) {
-            char *a, *b;
-            a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
-            chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); st->owner=a;
-            { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
-            if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
-            if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
-            arena_start_announcer_message(actor,15); script_queue_keyed_request(st->track,st->track_volume);
-        } else if(!st->counts[4] && *(unsigned char *)(row + 16)) {
-            char *a;
-            a=arena_claim_boss(actor,0x9f8,0); st->owner=a;
-            { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
-            { char *snd=st->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
-            arena_start_announcer_message(actor,14); script_queue_keyed_request(st->track,st->track_volume);
-        } else if(!st->counts[5] && *(unsigned char *)(row + 17)) {
-            char *a;
-            a=arena_claim_boss(actor,0xa44,0); st->owner=a;
-            { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
-            { char *snd=st->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
-            arena_start_announcer_message(actor,20); script_queue_keyed_request(st->track,st->track_volume);
-        }
-        if(!*(unsigned short *)(row + 16)) { MusicStreamState *g = &g_music_state; if(*(unsigned char *)&g->primary.track!=st->music && *(unsigned char *)&g->requested_track!=st->music) script_queue_keyed_request(st->music,st->volume); }
-        if(spawned) arena_activate_spawn_slots(actor);
-    spawn:
         if(st->cls==7) moby_handle_request_slot_state(30);
         else if(st->cls==8) moby_handle_request_slot_state(42);
         else if(st->cls==13) { moby_handle_request_slot_state(10); g_hero.item_select_blocked=1; }

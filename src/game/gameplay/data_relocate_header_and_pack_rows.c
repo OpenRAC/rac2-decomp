@@ -292,7 +292,7 @@ void gfx_draw_scaled_object (char *object, int color, float x, float y, float sc
 
   if (color >> 24)
     {
-      scale = scale * *(float *) (object + 12);
+      scale = scale * *(float *) (object + 0xC);
       set_identity_matrix (transform);
       transform[0] = scale;
       transform[10] = scale;
@@ -306,8 +306,8 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
     float transform[16];
     if (color >> 24) {
         set_identity_matrix(transform);
-        transform[0] = x_scale * *(float *)(object + 12);
-        transform[10] = y_scale * *(float *)(object + 12);
+        transform[0] = x_scale * *(float *)(object + 0xC);
+        transform[10] = y_scale * *(float *)(object + 0xC);
         DrawNativeQuads(object, x, y, color, frame, transform);
     }
 }
@@ -321,7 +321,7 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
 /* Puts a pickup into the flying state (4) toward `target`, storing a sideways and an upward kick
    angle in radians (random when 0) and a spin axis in its pvars. Returns 0 if it was already
    flying. */
-int pickup_start_fly_to_target(Moby *moby, char *target, float side_angle, float lift_angle)
+int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float lift_angle)
 {
     Vec4f axis, to_target, m2;
     char *vars;
@@ -341,11 +341,11 @@ int pickup_start_fly_to_target(Moby *moby, char *target, float side_angle, float
         F213135aa_FUN_002833F0((char *)&axis, vars + 16);
         F213135aa_FUN_00282F20(velocity, (char *)&m2, 1.3333334028720855712891e-01f);
     }
-    *(float *)(vars + 100) = zero;
-    *(float *)(vars + 76) = side_angle;
-    *(float *)(vars + 72) = lift_angle;
-    *(char **)(vars + 96) = target;
-    F213135aa_FUN_00282CF0((char *)&to_target, target + 16, moby->position);
+    *(float *)(vars + 0x64) = zero;
+    *(float *)(vars + 0x4C) = side_angle;
+    *(float *)(vars + 0x48) = lift_angle;
+    *(char **)(vars + 0x60) = target;
+    F213135aa_FUN_00282CF0((char *)&to_target, target->position, moby->position);
     /* From here on this points at the spin vector in the pvars. */
     vars = vars + 48;
     F213135aa_FUN_00282DD8((char *)&axis, velocity, (char *)&to_target);
@@ -376,16 +376,16 @@ void surface_grid_update(Moby *moby)
     RiseFallMobyVars *vars=moby->pvars;
     float center, ceiling, blend;
     int index;
-    if (vars->unk_98==-1) {
-        if (FindSurfaceGridCell(moby,(&g_hero.motion),(int *)&vars->unk_90,(int *)&vars->unk_94)) {
-            vars->unk_98=0;
+    if (vars->press_frames==-1) {
+        if (FindSurfaceGridCell(moby,(&g_hero.motion),(int *)&vars->cell_x,(int *)&vars->cell_y)) {
+            vars->press_frames=0;
             moby_set_state((u8 *)moby,5,-1);
         }
     }
-    if (vars->unk_98>=0) {
-        center=vars->unk_70+vars->unk_04;
-        ceiling=center+vars->unk_34+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-vars->unk_34-1.0f<=g_active_camera.position[2])
+    if (vars->press_frames>=0) {
+        center=vars->base_z+vars->speed;
+        ceiling=center+vars->height_scale+1.0f;
+        if (g_active_camera.position[2]<=ceiling && center-vars->height_scale-1.0f<=g_active_camera.position[2])
             g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
         { Hero *player = &g_hero;
         if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
@@ -407,14 +407,14 @@ void surface_grid_update(Moby *moby)
             else ref_00302DA0_01(0x39,1);
         }
         }
-        if (g_hero.state.current==HERO_STATE_RIDE && vars->unk_98>5)
+        if (g_hero.state.current==HERO_STATE_RIDE && vars->press_frames>5)
             ref_00302DA0_03();
-        blend=(float)vars->unk_98*0.05f;
+        blend=(float)vars->press_frames*0.05f;
         if (blend>1.0f) blend=1.0f;
-        index=vars->surface*64+vars->unk_94*8+vars->unk_90;
+        index=vars->surface*64+vars->cell_y*8+vars->cell_x;
         g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
-            g_surface_grid_height_points[index].z-(float)vars->unk_98*0.016666668f,blend);
-        ++vars->unk_98;
+            g_surface_grid_height_points[index].z-(float)vars->press_frames*0.016666668f,blend);
+        ++vars->press_frames;
     }
 }
 
@@ -449,7 +449,7 @@ void surface_grid_draw(Moby *moby)
     RiseFallMobyVars *vars = moby->pvars;
     int cuboid = vars->cuboid;
 
-    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && ((u32)vars->unk_4C & 4) == 0) {
+    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && ((u32)vars->surface_flags & 4) == 0) {
         Pkt packet;
         int i = 0;
         int j;
@@ -466,7 +466,7 @@ void surface_grid_draw(Moby *moby)
         packet.w64 = 0;
         packet.f68 = 1.0f;
         packet.f6c = 1.0f;
-        packet.l78 = GetEffectTextureDescriptor(*(s32 *)((u8 *)vars + 0x48) + 0x3F);
+        packet.l78 = GetEffectTextureDescriptor(vars->texture_frame + 0x3F);
         packet.l80 = 0xFF9000000260ULL;
         packet.l88 = 0x8000000088ULL;
         packet.l70 = 0;
@@ -505,33 +505,33 @@ void surface_grid_build_control(Moby *moby)
                 if (settings->selector>3) settings->selector=0;
                 ((SurfaceGridControl *)state)->x[settings->selector]=control->position[0];
                 ((SurfaceGridControl *)state)->y[settings->selector]=control->position[1];
-                if (!settings->selector) state->unk_70=control->position[2];
+                if (!settings->selector) state->base_z=control->position[2];
             }
             entry++;
         }
     } else {
-        state->unk_50=0; state->unk_60=0;
-        state->unk_54=0; state->unk_64=0;
-        state->unk_58=0; state->unk_68=0;
-        state->unk_5C=0; state->unk_6C=0;
-        state->unk_70=0;
+        state->left_x=0; state->left_y=0;
+        state->first_left_x=0; state->first_left_y=0;
+        state->first_right_x=0; state->first_right_y=0;
+        state->right_x=0; state->right_y=0;
+        state->base_z=0;
     }
     surface=state->surface;
     for (row=0; row<8; ++row) {
         for (column=0; column<8; ++column) {
-            first.f[0]=*(float *)&state->unk_54-state->unk_50;
-            first.f[1]=*(float *)&state->unk_64-state->unk_60;
+            first.f[0]=*(float *)&state->first_left_x-state->left_x;
+            first.f[1]=*(float *)&state->first_left_y-state->left_y;
             first.f[2]=0; first.f[3]=1.0f;
-            second.f[0]=*(float *)&state->unk_58-state->unk_5C;
-            second.f[1]=*(float *)&state->unk_68-state->unk_6C;
+            second.f[0]=*(float *)&state->first_right_x-state->right_x;
+            second.f[1]=*(float *)&state->first_right_y-state->right_y;
             second.f[2]=0; second.f[3]=1.0f;
             columnWeight=(float)column*0.14285715f;
             FastVecScale(&first,&first,columnWeight);
             FastVecScale(&second,&second,columnWeight);
-            left.f[0]=state->unk_50; left.f[1]=state->unk_60;
+            left.f[0]=state->left_x; left.f[1]=state->left_y;
             left.f[2]=0; left.f[3]=1.0f;
             FastVecAdd(&left,&left,&first);
-            right.f[0]=state->unk_5C; right.f[1]=state->unk_6C;
+            right.f[0]=state->right_x; right.f[1]=state->right_y;
             right.f[2]=0; right.f[3]=1.0f;
             FastVecAdd(&right,&right,&second);
             FastVecSub(&right,&right,&left);
@@ -539,7 +539,7 @@ void surface_grid_build_control(Moby *moby)
             FastVecAdd(&left,&left,&right);
             g_surface_grid_built_points[surface*64+row*8+column].x=left.f[0];
             g_surface_grid_built_points[surface*64+row*8+column].y=left.f[1];
-            g_surface_grid_built_points[surface*64+row*8+column].z=state->unk_70;
+            g_surface_grid_built_points[surface*64+row*8+column].z=state->base_z;
         }
     }
 }
@@ -611,11 +611,11 @@ void part_advance_grow_effect(Owner *self)
 {
     Worker *child = self->child;
 
-    F9e2cd219_FUN_002ACF68((char *)child + 48, (char *)child + 16, (char *)child + 32, 0,
+    F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             F9e2cd219_FUN_002A7798(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    F9e2cd219_FUN_00305310(self, (char *)child + 48);
+    F9e2cd219_FUN_00305310(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -873,11 +873,11 @@ void part_advance_grow_effect_2(Owner *self)
 {
     Worker *child = self->child;
 
-    F9e2cd219_FUN_002ACF68((char *)child + 48, (char *)child + 16, (char *)child + 32, 0,
+    F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             F9e2cd219_FUN_002A7798(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    F9e2cd219_FUN_00307AD0(self, (char *)child + 48);
+    F9e2cd219_FUN_00307AD0(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;

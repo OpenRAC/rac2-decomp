@@ -79,8 +79,8 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
     *(s32 *)&hero->moby = (s32)hero->own_moby;
-    level_release_slot_list((char *)(u8 *)hero + 0x18E0);
-    level_release_slot_list((char *)(u8 *)hero + 0x1A30);
+    level_release_slot_list(&hero->trail);
+    level_release_slot_list(&hero->wrench_trail);
     *(s32 *)((s32)hero->moby + 0x9C) = -1;
     if (mode != 4 || hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
@@ -167,7 +167,7 @@ void UpdateYeedilHeroCollisionCapsule(void)
         g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE ||
         (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) ||
         g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water ||
-        vec_distance_xy((char *)&(*(Hero *)((u8 *)&g_hero)) + 0x240, (char *)&(*(Hero *)((u8 *)&g_hero)) + 0x80) >
+        vec_distance_xy((*(Hero *)((u8 *)&g_hero)).wall_contact_point, &(*(Hero *)((u8 *)&g_hero)).motion) >
             g_hero.capsule_radius * 0.5f) {
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.02f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.02f);

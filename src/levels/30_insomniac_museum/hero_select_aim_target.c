@@ -42,16 +42,15 @@ char *hero_l30_select_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch)
         return 0;
     }
     n=0; index=0;
-    while((candidate=g_target_l30_list[index])!=0) {
-        if(candidate->state==MOBY_FREE) goto next;
-        if(candidate->state==MOBY_DELETED) goto next;
-        if(candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) goto next;
+    for (; (candidate=g_target_l30_list[index])!=0; ++index) {
+        if(candidate->state==MOBY_FREE) continue;
+        if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
         definition=moby_get_private_value_0(candidate);
-        if(!definition || *(unsigned char *)(definition+0xE)==3) goto next;
+        if(!definition || *(unsigned char *)(definition+0xE)==3) continue;
         FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
-        if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) goto next;
+        if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) continue;
         accepted=0;
         heading=fast_arc_tan(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
@@ -77,7 +76,7 @@ char *hero_l30_select_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch)
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l30_target_max_distance) goto next;
+        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l30_target_max_distance) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -108,8 +107,6 @@ char *hero_l30_select_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch)
             }
             if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
         }
-next:
-        ++index;
     }
     for(i=0;i<n;++i) { char *m=frame.disabled[i]; *(int *)(m+0x98)=*(int *)(*(char **)(m+0x24)+0x10); }
     return selected;

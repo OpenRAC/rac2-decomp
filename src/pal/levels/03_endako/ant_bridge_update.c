@@ -64,12 +64,12 @@ void ant_bridge_update_pal(char *moby)
 
     switch (obj->state) {
     case 0:
-        if (vars->unk_70 != -1) {
+        if (vars->anchor_moby != -1) {
             moby_set_state(obj, 2, -1);
-            offset_ptr = ((char *)vars->unk_60);
-            FastVecSub(offset_ptr, g_moby_record_base + vars->unk_70 * 0x100 + 0x10, obj->position);
+            offset_ptr = ((char *)vars->anchor_offset);
+            FastVecSub(offset_ptr, g_moby_record_base + vars->anchor_moby * 0x100 + 0x10, obj->position);
             vars->sound = -1;
-            vars->unk_78 = 0;
+            vars->frames = 0;
             matrix_from_basis_rows(buf, obj->rot_rows);
             matrix_mul_vec3(offset_ptr, offset_ptr, buf);
         } else {
@@ -79,7 +79,7 @@ void ant_bridge_update_pal(char *moby)
     case 2: {
         VoicePoolRow *slot;
 
-        if (flag_is_third_pending_set(g_moby_record_base + vars->unk_70 * 0x100) == 0) {
+        if (flag_is_third_pending_set(g_moby_record_base + vars->anchor_moby * 0x100) == 0) {
             break;
         }
         slot = VOICE_ROW(vars->sound);
@@ -101,7 +101,7 @@ void ant_bridge_update_pal(char *moby)
         angle = obj->rot[1] + vars->rate;
         obj->rot[1] = angle;
         if (1.69646013f < angle) {
-            if (vars->unk_78 < 5) {
+            if (vars->frames < 5) {
                 if (vars->sound != -1) {
                     slot = VOICE_ROW(vars->sound);
                     if ((char *)slot->voice.moby == obj && slot->voice.state != VOICE_FREE) {
@@ -110,7 +110,7 @@ void ant_bridge_update_pal(char *moby)
                 }
                 vars->sound = -1;
                 PlayMobySound(1, 0, obj);
-                (vars->unk_78)++;
+                (vars->frames)++;
             }
             obj->rot[1] = 1.69646013f;
             rate = vars->rate;
@@ -121,8 +121,8 @@ void ant_bridge_update_pal(char *moby)
                 moby_set_state(obj, 5, -1);
             }
         }
-        target_pos = g_moby_record_base + vars->unk_70 * 0x100 + 0x10;
-        matrix_mul_vec3(target_pos, vars->unk_60, obj->rot_rows);
+        target_pos = g_moby_record_base + vars->anchor_moby * 0x100 + 0x10;
+        matrix_mul_vec3(target_pos, vars->anchor_offset, obj->rot_rows);
         FastVecAdd(target_pos, target_pos, obj->position);
         break;
     }

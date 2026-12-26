@@ -85,62 +85,62 @@ void charging_weapon_update_pal(Moby *moby)
     if (g_hero.state == 1) {
         ref_L00_00408E58_00(29, 1);
     }
-    if (*(unsigned char *)((u8 *)moby + 0x31)) {
+    if (moby->in_view) {
         g_weapon_effect_scale = 0.1f;
     }
-    if (*(unsigned char *)((u8 *)moby + 0x42) == *(unsigned char *)((u8 *)moby + 0x43) && (*(unsigned char *)((u8 *)moby + 0x60) & 2)) {
+    if (moby->seq == moby->next_seq && (moby->anim_flags & 2)) {
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     }
     FastVecAdd(base, base, moby->position);
     fast_dec_float_timer(vars);
-    if (*(unsigned char *)((u8 *)moby + 32) == 1) {
+    if (moby->state == 1) {
         if (g_game_l00_mode || g_hero.disabled || !(g_pad_held_flags & g_hero.mask) || g_hero.level < 19) {
             return;
         }
         if (get_ammo(-1)) {
             start_equipped_item_animation_pal();
-            vars->unk_18 = actuator_play_waves(g_charging_weapon_rumble_waves);
-            *(unsigned char *)((u8 *)moby + 32) = 2;
+            vars->rumble = actuator_play_waves(g_charging_weapon_rumble_waves);
+            moby->state = 2;
             vars->charging_weapon_initial = (((int)(g_charging_weapon_initial_value) * 5 + 2) / 6);
         } else {
             PlayMobySound(4, 0, moby);
         }
         {
             RateEntry *entry = (RateEntry *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
-            *(f32 *)&vars->unk_00 = 1.0f / entry->rate;
+            *(f32 *)&vars->cooldown = 1.0f / entry->rate;
         }
-    } else if (*(unsigned char *)((u8 *)moby + 32) == 2) {
+    } else if (moby->state == 2) {
         if (fast_dec_word_timer(&vars->timer_10)) {
-            *(unsigned char *)((u8 *)moby + 32) = 4;
+            moby->state = 4;
             vars->timer_10 = 25;
-            vars->unk_14 = 0;
+            vars->is_charging = 0;
         }
         if (vars->timer_10 == 8) {
             anim_start_blended_with_flags(moby, 2, 0, 2, 0);
             PlayMobySound(1, 0, moby);
         }
-    } else if (*(unsigned char *)((u8 *)moby + 32) == 4) {
+    } else if (moby->state == 4) {
         if (fast_dec_word_timer(&vars->timer_10)) {
-            *(unsigned char *)((u8 *)moby + 32) = 5;
-            vars->unk_14 = 0;
+            moby->state = 5;
+            vars->is_charging = 0;
             vars->timer_10 = 25;
             anim_start_blended_with_flags(moby, 3, 0, 2, 0);
-        } else if (!vars->unk_14) {
+        } else if (!vars->is_charging) {
             qcopy(v, g_hero.object + 0xc0);
             vec_scale_to_length(v, v, 1.0f);
             FastVecAdd(out, base, v);
             spark_effect_spawn_pal(out, 1, moby);
-            vars->unk_14 = 1;
+            vars->is_charging = 1;
         }
-    } else if (*(unsigned char *)((u8 *)moby + 32) == 5) {
+    } else if (moby->state == 5) {
         if (fast_dec_word_timer(&vars->timer_08)) {
-            *(unsigned char *)((u8 *)moby + 32) = 3;
+            moby->state = 3;
             vars->timer_08 = 53;
             anim_start_blended_with_flags(moby, 4, 0, 2, 0);
         } else {
             func_002E6EF8(gfx_draw_screen_flash_fade, moby);
         }
-    } else if (*(unsigned char *)((u8 *)moby + 32) == 3) {
+    } else if (moby->state == 3) {
         int done = 0;
 
         qcopy(v, g_cam_follow_matrix);
@@ -157,7 +157,7 @@ void charging_weapon_update_pal(Moby *moby)
             target_vars = moby_get_private_value_0(list[i]);
             active = 1;
             if (target_vars) {
-                *(float *)((u8 *)out + 8) += *(float *)((u8 *)target_vars + 16) * 1.5f;
+                *(float *)((u8 *)out + 8) += *(float *)((u8 *)target_vars + 0x10) * 1.5f;
                 if (*(float *)((u8 *)target_vars + 0) > 100.0f) {
                     active = 0;
                 }
@@ -174,14 +174,14 @@ void charging_weapon_update_pal(Moby *moby)
                 }
             }
             if (active) {
-                if ((target_vars && *(unsigned char *)((u8 *)target_vars + 14) == 1) || *(unsigned char *)((u8 *)target_vars + 14) == 2) {
+                if ((target_vars && *(unsigned char *)((u8 *)target_vars + 0xE) == 1) || *(unsigned char *)((u8 *)target_vars + 0xE) == 2) {
                     spark_effect_spawn_pal(out, 0, 0);
-                    vars->unk_1C++;
+                    vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
-                    *(unsigned char *)((u8 *)target_vars + 14) = 2;
-                } else if (target_vars && *(unsigned char *)((u8 *)target_vars + 14) != 3) {
+                    *(unsigned char *)((u8 *)target_vars + 0xE) = 2;
+                } else if (target_vars && *(unsigned char *)((u8 *)target_vars + 0xE) != 3) {
                     spark_effect_spawn_pal(out, 0, 0);
-                    vars->unk_1C++;
+                    vars->charge_frames++;
                     SetDeathBits_pal(list[i], 0, 3);
                     func_00310440(list[i]);
                 }
@@ -194,13 +194,13 @@ void charging_weapon_update_pal(Moby *moby)
         }
         done = fast_dec_word_timer(hits.timer);
         if (done) {
-            if (vars->unk_1C) {
+            if (vars->charge_frames) {
                 PlayMobySound(2, 0, moby);
             } else {
                 PlayMobySound(3, 0, moby);
             }
-            vars->unk_1C = 0;
-            *(unsigned char *)((u8 *)moby + 32) = 0;
+            vars->charge_frames = 0;
+            moby->state = 0;
             weapon_spend_ammo(-1, 1);
         }
     }

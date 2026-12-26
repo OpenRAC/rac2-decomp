@@ -47,13 +47,13 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
         record = p;
         grey = math_random_int_range(96, 128);
         p->color2 = p->color = grey + ((grey << 7) & 0xFF00) + ((grey << 14) & 0xFF0000);
-        p->kind = state->unk_50 % 2 + 1;
+        p->kind = state->burst_index % 2 + 1;
         p->life = p->duration = (((int)(math_random_int_range(50, 60)) * 5 + 2) / 6);
         p->size = size;
         p->spin = math_random_signed_float_range(180.0f, 720.0f) * 0.0003490659f;
         p->angle = math_random_angle();
         p->owner = self;
-        ++state->unk_4C;
+        ++state->frames;
         if (pos[3] == -1.0f) {
             vec_clear_128(offset);
             offset[3] = 1.0f;
@@ -68,7 +68,7 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
         p->pos[2] += math_random_float_range(-0.015f, 0.015f);
         vec_clear_128(p->velocity);
         p->velocity[2] = math_random_float_range(0.01f, 0.015f);
-        ++state->unk_50;
+        ++state->burst_index;
         break;
     }
 }

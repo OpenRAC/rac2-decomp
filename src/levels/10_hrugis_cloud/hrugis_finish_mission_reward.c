@@ -44,7 +44,7 @@ extern int request_begin_slot(s32, s32, s32, s32, s32);
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
 void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
     HrugisFinishMissionRewardVars *s = obj->pvars;
-    u8 *owner_moby = g_moby_pool_base + s->unk_24 * 256;
+    u8 *owner_moby = g_moby_pool_base + s->linked_moby * 256;
     RewardOwnerState *os = *(RewardOwnerState **)(owner_moby + 0x68);
     s32 id = os->effect;
     s32 completed_count, reward, tmp, capped;

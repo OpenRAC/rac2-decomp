@@ -22,15 +22,15 @@ void fan_l03_update(Moby *moby)
     }
     switch (moby->state) {
     case 0:
-        moby->unk_BC = (u8)func_31BA30(5, 10);
+        moby->command = (u8)func_31BA30(5, 10);
         if (func_31B9F0(2) != 0) {
-            moby->unk_BC += 15;
+            moby->command += 15;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         moby->rot[2] = func_2F0000(moby->rot[2],
-            g_fan_rotation_rate * 0.000290888245f * (f32)(moby->unk_BC - 15));
+            g_fan_rotation_rate * 0.000290888245f * (f32)(moby->command - 15));
         break;
     }
 }
@@ -139,12 +139,12 @@ void ant_bridge_update(char *moby)
 
     switch (self->state) {
     case 0:
-        if (vars->unk_70 != -1) {
+        if (vars->anchor_moby != -1) {
             moby_set_state(self, 2, -1);
-            offset = ((char *)vars->unk_60);
-            FastVecSub(offset, g_moby_record_base + vars->unk_70 * 0x100 + 0x10, self->position);
+            offset = ((char *)vars->anchor_offset);
+            FastVecSub(offset, g_moby_record_base + vars->anchor_moby * 0x100 + 0x10, self->position);
             vars->sound = -1;
-            vars->unk_78 = 0;
+            vars->frames = 0;
             matrix_from_basis_rows(buf, self->rot_rows);
             matrix_mul_vec3(offset, offset, buf);
         } else {
@@ -154,7 +154,7 @@ void ant_bridge_update(char *moby)
     case 2: {
         VoicePoolRow *sound_slot;
 
-        if (flag_is_third_pending_set(g_moby_record_base + vars->unk_70 * 0x100) == 0) {
+        if (flag_is_third_pending_set(g_moby_record_base + vars->anchor_moby * 0x100) == 0) {
             break;
         }
         sound_slot = VOICE_ROW(vars->sound);
@@ -176,7 +176,7 @@ void ant_bridge_update(char *moby)
         angle = self->rot[1] + vars->rate;
         self->rot[1] = angle;
         if (1.69646013f < angle) {
-            if (vars->unk_78 < 5) {
+            if (vars->frames < 5) {
                 if (vars->sound != -1) {
                     sound_slot = VOICE_ROW(vars->sound);
                     if ((char *)sound_slot->voice.moby == self && sound_slot->voice.state != VOICE_FREE) {
@@ -185,7 +185,7 @@ void ant_bridge_update(char *moby)
                 }
                 vars->sound = -1;
                 PlayMobySound(1, 0, self);
-                (vars->unk_78)++;
+                (vars->frames)++;
             }
             self->rot[1] = 1.69646013f;
             rate = vars->rate;
@@ -196,8 +196,8 @@ void ant_bridge_update(char *moby)
                 moby_set_state(self, 5, -1);
             }
         }
-        anchor_pos = g_moby_record_base + vars->unk_70 * 0x100 + 0x10;
-        matrix_mul_vec3(anchor_pos, vars->unk_60, self->rot_rows);
+        anchor_pos = g_moby_record_base + vars->anchor_moby * 0x100 + 0x10;
+        matrix_mul_vec3(anchor_pos, vars->anchor_offset, self->rot_rows);
         FastVecAdd(anchor_pos, anchor_pos, self->position);
         break;
     }

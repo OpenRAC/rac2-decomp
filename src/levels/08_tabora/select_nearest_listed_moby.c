@@ -22,9 +22,9 @@ extern float vec_distance_xy(void *, void *);
    vector and two more vectors to `out` (or clears them) and returns 0 (none), 1 (a
    listed moby) or 2 (the starting candidate dropped). */
 /* Finds the closest decoy or sheep target near a point so the hero can lock on to it, and fills in the target data. Returns 0 for no target, 1 for a new target, 2 for dropping the current one. */
-int SelectNearestListedMoby(char *center, char *out_data, int plane_list_index, int corner_box_index, int face_box_index, int edge_box_index, float minimum, float limit)
+int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, int corner_box_index, int face_box_index, int edge_box_index, float minimum, float limit)
 {
-    char *selected = g_hero.moby;
+    Moby *selected = g_hero.moby;
     int result = 0;
     int i;
 
@@ -32,7 +32,7 @@ int SelectNearestListedMoby(char *center, char *out_data, int plane_list_index, 
         selected = 0;
         result = 2;
     } else if (!func_L08_0032E920(&g_hero.motion, plane_list_index, corner_box_index, face_box_index, edge_box_index)) {
-        if (limit < vec_distance_xy(center + 0x10, g_hero.motion.pos)) {
+        if (limit < vec_distance_xy(center->position, g_hero.motion.pos)) {
             selected = 0;
             result = 2;
         }
@@ -43,7 +43,7 @@ int SelectNearestListedMoby(char *center, char *out_data, int plane_list_index, 
                        object->oclass == MOBY_CLASS_DARK_SHEEP) &&
             object->state != MOBY_FREE && object->state != MOBY_DELETED &&
             object->state == 3) {
-            float distance = vec_distance_xy(center + 0x10, object->position);
+            float distance = vec_distance_xy(center->position, object->position);
             int valid = 1;
             if (minimum <= distance)
                 valid = 0;
@@ -60,8 +60,8 @@ int SelectNearestListedMoby(char *center, char *out_data, int plane_list_index, 
     }
     if (selected) {
         *(char **)(out_data + 0x40) = selected;
-        qcopy(out_data, selected + 0x10);
-        qcopy(out_data + 0x10, selected + 0xF0);
+        qcopy(out_data, selected->position);
+        qcopy(out_data + 0x10, selected->rot);
         if (selected == g_hero.moby) {
             qcopy(out_data + 0x20, g_hero.motion.near_ground_point);
             qcopy(out_data + 0x30, g_hero.motion.body_center);

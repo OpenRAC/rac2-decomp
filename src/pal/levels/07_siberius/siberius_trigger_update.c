@@ -37,7 +37,7 @@ void siberius_trigger_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (!vars->unk_00) {
+        if (!vars->was_triggered) {
             target = moby_get_hit(moby, 0x4010000, 0);
             if (target) {
                 qcopy(moby_pos, moby->position);

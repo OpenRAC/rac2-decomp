@@ -23,12 +23,12 @@ void projectile_l20_update_pal(Moby *moby) {
     char *velocity;
     char buf[0x30];
 
-    *(VecQuad *)vars->unk_00 = *(VecQuad *)position;
-    velocity = ((char *)vars->unk_10);
+    *(VecQuad *)vars->last_position = *(VecQuad *)position;
+    velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(buf, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, buf) != 0
-        || fast_dec_word_timer(&vars->unk_20) != 0) {
+        || fast_dec_word_timer(&vars->life) != 0) {
         part_l20_spawn_spark_burst_pal(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
@@ -50,9 +50,9 @@ char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, floa
         *(VecQuad *)shot->position = *(VecQuad *)position;
         vars = shot->pvars;
         shot->update_dist = 0xFF;
-        *(VecQuad *)vars->unk_10 = *(VecQuad *)direction;
+        *(VecQuad *)vars->velocity = *(VecQuad *)direction;
         vars->radius = radius;
-        vars->unk_20 = 0xFA;
+        vars->life = 0xFA;
     }
     return shot;
 }

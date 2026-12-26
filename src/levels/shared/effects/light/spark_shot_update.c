@@ -15,25 +15,24 @@ void spark_l03_shot_update(Moby *moby) {
  switch(moby->state) {
  case 0:
  FastVecAdd(next,moby->position,vars);
- if(vars->unk_12<12)(vars->unk_12)++;
- make_hit_descriptor(matrix,moby,0x10001,g_effect_descriptor_default,(float)vars->unk_18);
- if(CollLine(moby->position,next,0,vars->unk_14,matrix)){
+ if(vars->life<12)(vars->life)++;
+ make_hit_descriptor(matrix,moby,0x10001,g_effect_descriptor_default,(float)vars->damage);
+ if(CollLine(moby->position,next,0,vars->owner,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
- part_l00_spawn_spark_burst_3(g_collision_start_point,10,1);goto finishmove;
+ part_l00_spawn_spark_burst_3(g_collision_start_point,10,1);
+ } else if(FastDecTimer(&vars->timer)){
+ moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
+ } else {
+     qcopy(pos,moby->position);FastVecScale(step,vars,0.2f);
+     for(i=4;i>=0;i--){
+     size=math_random_float_range(0.1f,0.3f);color=math_random_int_below(255);
+     vec_random_direction(particle,0.0f,0.1f);FastVecAdd(particle,particle,pos);
+     part_spawn_gravity_fade(particle,g_effect_descriptor_default,15,0x808080,color,32,0,size*210000.0f,size*42000.0f,0.0f,0);
+     FastVecAdd(pos,pos,step);
+     }
  }
- if(FastDecTimer((u8 *)vars+0x10)){
- moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);goto finishmove;
- }
- qcopy(pos,moby->position);FastVecScale(step,vars,0.2f);
- for(i=4;i>=0;i--){
- size=math_random_float_range(0.1f,0.3f);color=math_random_int_below(255);
- vec_random_direction(particle,0.0f,0.1f);FastVecAdd(particle,particle,pos);
- part_spawn_gravity_fade(particle,g_effect_descriptor_default,15,0x808080,color,32,0,size*210000.0f,size*42000.0f,0.0f,0);
- FastVecAdd(pos,pos,step);
- }
- finishmove:
  qcopy(moby->position,next);break;
  case 1:
- if(--vars->unk_12==-1)DeleteMoby(moby);break;
+ if(--vars->life==-1)DeleteMoby(moby);break;
  }
 }

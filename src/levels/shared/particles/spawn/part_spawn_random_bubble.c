@@ -72,7 +72,7 @@ void spark_particle_update(Moby *moby)
             sheds = 0;
         }
     }
-    if ((moby->unk_BC & SPARK_SHEDS) && sheds) {
+    if ((moby->command & SPARK_SHEDS) && sheds) {
         int color;
 
         colors = g_spark_particle_colors;
@@ -82,10 +82,10 @@ void spark_particle_update(Moby *moby)
         random.f[2] = math_random_float_range(-1.0f, 1.0f);
         velocity.q = (VecQuad)random.q;
         vec_scale_to_length(&velocity, &velocity, 1.0f / 60.0f);
-        if (moby->unk_BC & 0xFE) {
-            color = gfx_swap_packed_color_channels(colors.values[math_random_int_below(4)], moby->unk_BC >> 1);
+        if (moby->command & 0xFE) {
+            color = gfx_swap_packed_color_channels(colors.values[math_random_int_below(4)], moby->command >> 1);
             part_spawn_scaling(moby->position, &velocity, color,
-                               gfx_swap_packed_color_channels(0x4FFF, moby->unk_BC >> 1), 45, 50, 120, 1);
+                               gfx_swap_packed_color_channels(0x4FFF, moby->command >> 1), 45, 50, 120, 1);
         } else {
             part_spawn_scaling(moby->position, &velocity, colors.values[math_random_int_below(4)], 0x4FFF, 45, 50, 120,
                                1);

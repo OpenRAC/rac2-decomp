@@ -20,10 +20,10 @@ void bouncing_l16_debris_update(Moby *object)
     VecQuad correction[1];
     BouncingDebris2Vars *state=object->pvars;
     float speed;
-    moby_mix_on_inner_data(object,state,state,state->unk_20);
+    moby_mix_on_inner_data(object,state,state,state->bounce);
     FastVecAdd(object->position,object->position,state);
-    object->rot[0]=FastAddRotations(object->rot[0],state->unk_10);
-    object->rot[1]=FastAddRotations(object->rot[1],state->unk_14);
+    object->rot[0]=FastAddRotations(object->rot[0],state->pitch_speed);
+    object->rot[1]=FastAddRotations(object->rot[1],state->roll_speed);
     object->rot[2]=FastAddRotations(object->rot[2],*(f32 *)&state->timer_18);
     if (coll_test_point(object->position,0,object,1.5f)!=0) {
         *(VecQuad *)object->position=g_debris_hit_state[0];

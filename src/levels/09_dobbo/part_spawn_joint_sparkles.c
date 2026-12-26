@@ -183,7 +183,7 @@ void dobbo_restore_saved_height(Moby *obj) {
     if (obj->state == 9) {
         return;
     }
-    obj->position[2] = vars->unk_288;
+    obj->position[2] = vars->start_z;
 }
 
 /* func_L09_00403270 reads small data through $gp, so it is defined in
@@ -204,7 +204,7 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
     if (mode == 0) {
         result = moby_l01_turn_toward_target(obj, dest);
     } else {
-        result = moby_turn_toward_target_and_step(obj, (float *)dest, vars->unk_33C);
+        result = moby_turn_toward_target_and_step(obj, (float *)dest, vars->turn_speed);
     }
     return result;
 }
@@ -213,8 +213,8 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
 void dobbo_tick_timers_effects(Moby *obj) {
     WanderingVars *vars = obj->pvars;
     u16 frames;
-    func_2EA110(&vars->unk_330);
-    func_2EA110(&vars->unk_332);
+    func_2EA110(&vars->call_delay);
+    func_2EA110(&vars->idle_frames);
     frames = obj->state_time;
     if (frames < 0xFFFF) {
         obj->state_time = frames + 1;
@@ -484,9 +484,9 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_dobbo_setting_flags[2] = 0;
-        if (vars->unk_08 != -1) {
+        if (vars->cuboid != -1) {
             entry = g_dobbo_point_table;
-            entry += vars->unk_08 << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
@@ -521,9 +521,9 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_dobbo_setting_flags[2] = 0;
-        if (vars->unk_08 != -1) {
+        if (vars->cuboid != -1) {
             entry = g_dobbo_point_table;
-            entry += vars->unk_08 << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
@@ -608,7 +608,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (obj->mission != 0xff) {
             if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj->mission);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);
         break;
@@ -665,7 +665,7 @@ void part_update_periodic_emitter(Moby *obj) {
     PartPeriodicEmitterVars *vars = obj->pvars;
     switch (obj->state) {
     case 0:
-        vars->unk_00 = func_316A68(0, 0xF0);
+        vars->delay = func_316A68(0, 0xF0);
         func_316958(obj, 1, -1);
         break;
     case 1:
@@ -680,7 +680,7 @@ void part_update_periodic_emitter(Moby *obj) {
                 b.f[2] = 2.0f;
                 func_2E8450(obj, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.033333335f, 0.7f, 15.0f, 1.0f);
             }
-            vars->unk_00 = func_316A68(0x78, 0xF0);
+            vars->delay = func_316A68(0x78, 0xF0);
         }
         break;
     }

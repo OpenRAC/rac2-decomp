@@ -49,8 +49,8 @@ void ring_of_light_update(Moby *obj) {
     if ((unsigned char)obj->state == 0) {
         obj->position[2] += 1.5f;
         ctx->unk_200 = 0;
-        qcopy(ctx->unk_210, obj->position);
-        ctx->unk_204 = 0;
+        qcopy(ctx->home, obj->position);
+        ctx->frames = 0;
         frame.offset.q = 0;
         frame.offset.f[3] = 1.0f;
         frame.offset.f[2] = 3.0f;
@@ -73,7 +73,7 @@ void ring_of_light_update(Moby *obj) {
         } while (i >= 0);
         obj->state = 1;
     }
-    if ((unsigned char)obj->state == 1 && fast_dec_word_timer((int *)((char *)ctx + 0x208))) {
+    if ((unsigned char)obj->state == 1 && fast_dec_word_timer((int *)(&ctx->timer_208))) {
         obj->state = 2;
     }
     if ((unsigned char)obj->state == 2) {
@@ -81,9 +81,9 @@ void ring_of_light_update(Moby *obj) {
         frame.offset.f[1] = FastSin(obj->rot[2]) * 0.083333336f;
         frame.offset.f[2] = 0.0f;
         FastVecAdd(obj->position, &frame.offset, obj->position);
-        if (++ctx->unk_204 > 0x207) {
-            ctx->unk_204 = 0;
-            qcopy(obj->position, ctx->unk_210);
+        if (++ctx->frames > 0x207) {
+            ctx->frames = 0;
+            qcopy(obj->position, ctx->home);
         }
         if (IsPointInCuboid((Vec4 *)&g_hero.motion, ctx->cuboid_index_220)) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, obj);

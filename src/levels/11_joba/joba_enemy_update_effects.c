@@ -48,9 +48,9 @@ void joba_enemy_update_effects(Moby *moby) {
     ref_L11_003F2C28_04();
     ref_L11_003F2C28_00(ref_L11_003F2C28_06, moby);
     ref_L11_003F2C28_00(ref_L11_003F2C28_07, moby);
-    ref_L11_003F2C28_02(moby, &vars->unk_070);
+    ref_L11_003F2C28_02(moby, &vars->hit_info);
 
-    if (vars->unk_070 == 0) {
+    if (vars->hit_info == 0) {
         if (*state != 0) {
             counter = (u8 *)vars + 0x274;
             goto loop_setup;

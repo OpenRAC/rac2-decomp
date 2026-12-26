@@ -32,12 +32,12 @@ void UpdateCountdownExplosive(char *self) {
     switch (((u8 *)self)[0x20]) {
     case 0:
         ((u8 *)self)[0x30] = 0xFF; *(u16 *)(self + 0x34) |= 0x1000;
-        state->unk_84 = 2.75f; state->radius = 0.333f;
+        state->talk_distance = 2.75f; state->radius = 0.333f;
         state->unk_70 |= 6; ((u8 *)self)[0x20] = 1;
         *(float *)(self + 0x18) = coll_probe_ground_height_below((self + 0x10), 0, 0.5f) + 0.7f;
-        if (g_hit_l02_result) state->unk_88 = 14.5f;
-        else state->unk_88 = 10.0f;
-        qcopy(state->unk_A0,(self + 0x10));
+        if (g_hit_l02_result) state->fuse_time = 14.5f;
+        else state->fuse_time = 10.0f;
+        qcopy(state->target_position,(self + 0x10));
         break;
     case 1:
         pushable_moby_update(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
@@ -47,7 +47,7 @@ void UpdateCountdownExplosive(char *self) {
         state->timer = FloatToInt(state->unk_C0 * 60.0f);
         break;
     case 2:
-        if (flag_set_first_pending((u8 *)self)) state->unk_DC = 0;
+        if (flag_set_first_pending((u8 *)self)) state->is_lit = 0;
         pushable_moby_update(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight(self);
         timer = state->timer;
@@ -56,15 +56,15 @@ void UpdateCountdownExplosive(char *self) {
         if (flag_is_third_pending_set((u8 *)self)) moby_set_state((u8 *)self, 3, -1);
         break;
     case 4:
-        FastVecAdd((self + 0x10), (self + 0x10), state->unk_B0);
-        state->unk_B0[2] -= 0.004166667f;
+        FastVecAdd((self + 0x10), (self + 0x10), state->velocity);
+        state->velocity[2] -= 0.004166667f;
         hits = 0; i = 0;
         do {
             qcopy(&point,(self + 0x10));
             point.f[2] += (float)i; ++i;
             if (coll_test_point(&point, 0, self, state->radius)) hits = 1;
         } while (i < 1);
-        if (hits || *(float *)(self + 0x18) < state->unk_A0[2] - 1.0f) moby_set_state((u8 *)self, 5, -1);
+        if (hits || *(float *)(self + 0x18) < state->target_position[2] - 1.0f) moby_set_state((u8 *)self, 5, -1);
         if (*(float *)((self + 0x10)) < 2 || *(float *)((self + 0x10)) > 1021 || *(float *)(self + 0x14) < 2 ||
             *(float *)(self + 0x14) > 1021 || *(float *)(self + 0x18) < 2 || *(float *)(self + 0x18) > 1021)
             moby_set_state((u8 *)self, 6, -1);
@@ -83,9 +83,9 @@ void UpdateCountdownExplosive(char *self) {
             }
         }
         coll_sweep_from_object(self, (float)*(u16 *)(self + 0x96) * 0.5f, (float *)((self + 0x10)), 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82 /* moby class 3202 */) math_step_int_toward_target((int *)&state->unk_E4, 0, 4);
+        if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82 /* moby class 3202 */) math_step_int_toward_target((int *)&state->frames, 0, 4);
         if (*(u16 *)(self + 0x96) < 11) break;
-        old = state->unk_E4; state->unk_E4 = old + 1;
+        old = state->frames; state->frames = old + 1;
         if (old + 1 >= 8) {
             radius = (float)(old - 6) * 0.09514286f + 0.333f;
             state->radius = radius;
@@ -94,7 +94,7 @@ void UpdateCountdownExplosive(char *self) {
         coll_sweep_from_object(self, 6.0f, (float *)((self + 0x10)), 0x830000, 10.0f, 1.0f, 0, 1, 0);
         moby_set_state((u8 *)self, 6, -1); break;
     case 6:
-        qcopy(&point,state->unk_A0); point.f[2] += 0.7f;
+        qcopy(&point,state->target_position); point.f[2] += 0.7f;
         if (!coll_test_point(&point, 5, self, 0.75f)) platform_respawn_timed(self);
         break;
     case 3: default: break;

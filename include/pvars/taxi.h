@@ -10,18 +10,21 @@
 typedef struct TaxiVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ u8 pad_020[0x40];
-    /* 0x060 */ f32 unk_060;
+    /* 0x060 */ f32 speed;
     /* 0x064 */ s32 done;
-    /* 0x068 */ f32 unk_068;
-    /* 0x06C */ u8 pad_06C[0x7C];
-    /* 0x0E8 */ f32 unk_0E8;
-    /* 0x0EC */ f32 unk_0EC;
-    /* 0x0F0 */ u8 pad_0F0[0x8];
+    /* 0x068 */ f32 turn_speed;
+    /* 0x06C */ f32 pitch_velocity;
+    /* 0x070 */ f32 roll_velocity;
+    /* 0x074 */ u8 pad_074[0x74];
+    /* 0x0E8 */ f32 bob_speed;
+    /* 0x0EC */ f32 bob_phase;
+    /* 0x0F0 */ f32 roll_phase;
+    /* 0x0F4 */ f32 pitch_phase;
     /* 0x0F8 */ s32 table_entry;
     /* 0x0FC */ u8 pad_0FC[0x4];
-    /* 0x100 */ s32 unk_100;
+    /* 0x100 */ s32 line_index;
     /* 0x104 */ u8 pad_104[0x4];
-    /* 0x108 */ f32 unk_108;
+    /* 0x108 */ f32 base_z;
     /* 0x10C */ u8 pad_10C[0xA4];
 } TaxiVars;
 

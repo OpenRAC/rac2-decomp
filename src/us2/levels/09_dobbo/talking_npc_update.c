@@ -1,14 +1,26 @@
-#include "include_asm.h"
-
+#include "names.h"
+/* An eight-state object update (Dobbo). A -G8 unit of its own: it reads $gp data and has a jump table.
+ *
+ * What the bytes show about the source:
+ * - D_L09_001B25A0[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
+ *   is not a simple memory operand, so its stores are two-word macros that never enter a delay slot.
+ *   Retail fixes only the element's address, 0x1B25A8; the array's base is a choice, not a measurement.
+ * - updateJoint() takes the 0.3f as a parameter: inlined, the constant goes straight into $f13 at each
+ *   call, where a literal argument would be one pseudo kept in $f20 across the first call.
+ * - yawToHero() forms the hero's base only after the distance test, as a related value of its +0x80.
+ * - status is a u64 local: a cast in the shift itself is narrowed back to a 32-bit srl.
+ */
 #include "common.h"
 #include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+
 typedef struct {
     char pad[0x60];
     int flags;
     u8 status;
 } DobboInput;
+
 typedef struct {
     char pad[0x1D];
     u8 unlocked;
@@ -16,6 +28,7 @@ typedef struct {
     u8 started;
     u8 completed;
 } DobboProgress;
+
 extern u8 g_npc_talk_flag MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
 extern DobboInput g_request_flag_table NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
@@ -24,6 +37,7 @@ extern char g_request_l09_queue[] NOT_SDA;
 extern int g_game_l09_mode MACRO_ADDR, g_frame_l09_counter MACRO_ADDR;
 extern int g_dobbo_setting_flags[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
+
 extern void moby_reset_matching_effects(char *);
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(void *, int);
@@ -43,20 +57,24 @@ extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(char *, void *, int, float, float);
-static inline float yaw_to_hero(Moby *obj) {
+
+/* Returns the yaw angle from the moby's position to the hero's point at hero state +0xE0. */
+static inline float yawToHero(Moby *moby) {
     Hero *hero = &g_hero;
-    return fast_arc_tan(hero->motion.body_center[0] - obj->position[0], hero->motion.body_center[1] - obj->position[1]);
-}
-static inline void update_joint(char *obj, char *joint, int index, float speed, float rate) {
-    moby_update_eased_node(obj, joint, index, speed, rate);
+    return fast_arc_tan(hero->motion.body_center[0] - moby->position[0], hero->motion.body_center[1] - moby->position[1]);
 }
 
-/* Per-frame update of the talking character (moby class 3678): it offers dialogue and rewards, then watches the hero with its head and eyes. (USA v2.00) */
+/* Eases one of the moby's joint nodes, passing the arguments straight to moby_update_eased_node. */
+static inline void updateJoint(char *moby, TalkingNpcVars *joint, int index, float speed, float rate) {
+    moby_update_eased_node(moby, joint, index, speed, rate);
+}
+
+/* Per-frame update of the talking character (moby class 3678): it offers dialogue and rewards, then watches the hero with its head and eyes. */
 void talking_npc_update_us2(Moby *obj) {
     float target[4], pos[4], delta[4];
     TalkingNpcVars *data = obj->pvars;
     char *player;
-    float speed, yaw, pitch, random_yaw;
+    float speed, yaw, pitch, randomYaw;
     int active;
     u64 status;
 
@@ -64,7 +82,7 @@ void talking_npc_update_us2(Moby *obj) {
     switch (obj->state) {
     case 0:
         if (g_npc_talk_flag) {
-            obj->flags = (obj->flags | 0x41) & 0xEFFF;
+            obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             obj->collision = 0;
         }
         status = g_request_flag_table.status;
@@ -95,12 +113,12 @@ void talking_npc_update_us2(Moby *obj) {
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_dobbo_setting_flags[2] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             moby_set_state(obj, 3, -1);
             g_game_flag_table.unlocked = 1;
             g_game_flag_table.started = 1;
@@ -132,13 +150,13 @@ void talking_npc_update_us2(Moby *obj) {
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             g_dobbo_setting_flags[2] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             MemcardSave(0, -1);
             moby_set_state(obj, 3, -1);
         }
@@ -147,19 +165,19 @@ void talking_npc_update_us2(Moby *obj) {
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_dobbo_setting_flags[2] = 0;
             moby_mark_flag_and_append_to_list(11);
             snd_play_indexed_us2(11);
-            if (obj->mission != 255 && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
+            if (obj->mission != MISSION_NONE && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
                 moby_mark_table_entry_flagged(obj->mission);
             }
             level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             MemcardSave(0, -1);
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             DeleteMoby(obj);
             return;
         }
@@ -179,11 +197,11 @@ void talking_npc_update_us2(Moby *obj) {
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             obj->in_view = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             g_dobbo_setting_flags[2] = 0;
             moby_set_state(obj, 8, -1);
             level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
@@ -200,7 +218,7 @@ void talking_npc_update_us2(Moby *obj) {
             if (obj->next_seq != 2) {
                 anim_start_blended(obj, 2, 0, 10);
             }
-        } else if ((obj->anim_flags & 2) && obj->next_seq != 1) {
+        } else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 1) {
             anim_start_blended(obj, 1, 0, 10);
         }
     }
@@ -211,7 +229,7 @@ void talking_npc_update_us2(Moby *obj) {
         player = &g_hero.motion;
         active = 1;
         if (vec_distance_xy(obj->position, player) < 8.0f
-            && FastDiffRots(obj->rot[2], yaw_to_hero(obj)) < 1.57079649f) {
+            && FastDiffRots(obj->rot[2], yawToHero(obj)) < 1.57079649f) {
             if (FastVecLength(player + 0x90) > 0.01f) {
                 data->timer_110 = 120;
             } else {
@@ -219,20 +237,20 @@ void talking_npc_update_us2(Moby *obj) {
             }
         } else if (data->timer_110) {
             data->timer_110 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (FastDecTimer(&data->timer_112)) {
             data->timer_112 = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
+            randomYaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
-            vec_build_spherical_offset(data->unk_100, 6.0f, random_yaw, pitch);
-            FastVecAdd(data->unk_100, data->unk_100, obj->position);
+            vec_build_spherical_offset(data->look_target, 6.0f, randomYaw, pitch);
+            FastVecAdd(data->look_target, data->look_target, obj->position);
         }
         if (data->timer_110) {
             qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
         } else {
-            qcopy(target, data->unk_100);
+            qcopy(target, data->look_target);
         }
     }
     if (active) {
@@ -252,12 +270,12 @@ void talking_npc_update_us2(Moby *obj) {
             pitch = -0.52359885f;
         }
         data->pitch = pitch;
-        data->unk_068 = yaw * 0.6f;
-        data->unk_0E8 = yaw * 0.4f;
+        data->head_yaw = yaw * 0.6f;
+        data->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags) {
         data->unk_070 = 2.75f;
     }
-    update_joint(obj, data, 0, speed, 0.3f);
-    update_joint(obj, (char *)data + 0x80, 1, speed, 0.3f);
+    updateJoint(obj, data, 0, speed, 0.3f);
+    updateJoint(obj, &data->head_turn, 1, speed, 0.3f);
 }

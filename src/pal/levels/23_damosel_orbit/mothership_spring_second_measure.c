@@ -19,14 +19,14 @@ extern s32 g_effect_pools[3][60];
 void mothership_spring_second_measure_pal(Moby *boss) {
     MothershipVars *state = boss->pvars;
 
-    if (state->unk_5D8 != 0)
+    if (state->is_rising != 0)
         return;
-    math_step_value_toward_target((float *)&state->height_offset, (float *)&state->unk_58C, state->unk_5D4,
+    math_step_value_toward_target((float *)&state->height_offset, (float *)&state->height_speed, state->height_goal,
                   0.024f, 0.024f, 0.49000004f);
     state->move.braking *= 2.0f;
-    if (math_fabs(state->height_offset - state->unk_5D4) < 0.1f) {
-        state->unk_5D8 = 1;
-        state->unk_58C = 0;
+    if (math_fabs(state->height_offset - state->height_goal) < 0.1f) {
+        state->is_rising = 1;
+        state->height_speed = 0;
     }
 }
 

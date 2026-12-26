@@ -50,7 +50,7 @@ char *shot_moby_create(void *position, void *direction,
             data->unk_7C = 1;
         else
             data->unk_7C = 0;
-        data->unk_6E = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
+        data->effect_slot = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
         func_002A0F48(object);
     }
     return object;

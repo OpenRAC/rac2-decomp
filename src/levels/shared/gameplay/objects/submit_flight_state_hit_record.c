@@ -32,7 +32,7 @@ void SubmitFlightStateHitRecord(Moby *owner, HomingProjectile4467Vars *state, ch
 
     t.s14 = 0x810000;
     t.s10 = owner;
-    if (state->unk_24)
+    if (state->is_fast)
         t.f1C = g_homing_hit_value_b;
     else
         t.f1C = g_homing_hit_value_a;
@@ -44,6 +44,6 @@ void SubmitFlightStateHitRecord(Moby *owner, HomingProjectile4467Vars *state, ch
     t.b18 = 3;
     t.b19 = 2;
     t.h1A = id;
-    coll_process_hit(position, 1, (s32)state->unk_20, &t,
-                  state->unk_24 ? g_homing_speed_alt : g_homing_speed_normal);
+    coll_process_hit(position, 1, (s32)state->owner, &t,
+                  state->is_fast ? g_homing_speed_alt : g_homing_speed_normal);
 }

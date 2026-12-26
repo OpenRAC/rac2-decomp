@@ -14,7 +14,7 @@ void teleporter_update_orbiting_children(Moby *object)
 {
     VecQuad displacement;
     TeleporterVars *state=object->pvars;
-    u8 **slot=(u8 **)&state->unk_14;
+    u8 **slot=(u8 **)&state->door_moby;
     int left=2;
     do {
         float distance;
@@ -30,7 +30,7 @@ void teleporter_update_orbiting_children(Moby *object)
         euler_rotation_basis(*slot+0xC0,*slot+0xF0);
         vec_scale_to_length(&displacement,*slot+0xC0,distance);
         FastVecAdd(*slot+0x10,*slot+0x10,&displacement);
-        *(float *)(*slot+0xF4)=state->unk_24*-1.0471977f-0.3490659f;
+        *(float *)(*slot+0xF4)=state->open_amount*-1.0471977f-0.3490659f;
         euler_rotation_basis(*slot+0xC0,*slot+0xF0);
         slot++;
     } while (--left>=0);

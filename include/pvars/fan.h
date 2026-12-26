@@ -10,8 +10,8 @@
 typedef struct FanVars {
     /* 0x00 */ f32 limit_y;
     /* 0x04 */ f32 limit_x;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x08 */ f32 full_speed;
+    /* 0x0C */ f32 speed;
     /* 0x10 */ u8 pad_10[0x20];
 } FanVars;
 

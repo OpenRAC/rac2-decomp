@@ -37,18 +37,18 @@ void *effect_spawn_moby(Moby *owner, char *param, char *position, char *vector)
 
         vars = newMoby->pvars;
         posPtr = newMoby->position;
-        vars->unk_44 = owner->oclass;
+        vars->owner_class = owner->oclass;
         vars->unk_34 = 0x78;
-        vars->unk_4C = 0.01f;
-        vars->unk_40 = (int)param;
+        vars->radius = 0.01f;
+        vars->kind = (int)param;
 
         *(VecQuad *)posPtr = *(VecQuad *)position;
-        *(VecQuad *)vars->unk_00 = *(VecQuad *)vector;
-        *(VecQuad *)vars->unk_20 = *(VecQuad *)vector;
+        *(VecQuad *)vars->offset = *(VecQuad *)vector;
+        *(VecQuad *)vars->velocity = *(VecQuad *)vector;
 
-        vars->unk_50 = part_alloc_effect_slot(newMoby, 0, 1.0f, 1.0f, 1.0f);
-        vars->unk_54 = 0;
-        vars->unk_58 = 0;
+        vars->effect_slot = part_alloc_effect_slot(newMoby, 0, 1.0f, 1.0f, 1.0f);
+        vars->delay = 0;
+        vars->trail_count = 0;
         newMoby->state = 0;
         g_effect_moby_count = g_effect_moby_count + 1;
         vars->light_index = part_l00_alloc_effect_slot_2(posPtr, 0.0f, 0.0f, 0.25f, 0.14f, 1.0f);

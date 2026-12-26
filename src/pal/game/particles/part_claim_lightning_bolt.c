@@ -68,7 +68,7 @@ void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
         slot->f_90 = math_random_float_range(3.25f, 4.75f);
         slot->f_94 = math_random_float_range(3.25f, 4.75f);
         vec_clear_128(slot);
-        vec_clear_128((char *)slot + 0x10);
+        vec_clear_128(&slot->prefix_00[16]);
         slot->w_A8 = 0;
         slot->w_A0 = timer;
         slot->w_98 = 17;

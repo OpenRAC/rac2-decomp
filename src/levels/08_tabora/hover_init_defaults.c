@@ -24,23 +24,23 @@ void hover_init_defaults(Moby *moby) {
     vars->info.look_range = FloatToInt(40.0f);
     vars->info.look_height = FloatToInt(64.0f);
     vars->info.unk_09 = 1;
-    qcopy(vars->unk_170, moby->position);
+    qcopy(vars->spawn_position, moby->position);
     vars->speed_208 = moby->rot[2];
     moby_update_ground_probe(moby);
-    if (moby->group != MOBY_NO_GROUP && *((int *)vars->unk_200) != 0x4CB2F) {
-        *(s32 *)vars->unk_1FC = 0;
-        *(s32 *)vars->unk_1F8 = 0;
-        *(s32 *)vars->unk_200 = 0x4CB2F;
+    if (moby->group != MOBY_NO_GROUP && *((int *)vars->group_marker) != 0x4CB2F) {
+        *(s32 *)vars->group_size = 0;
+        *(s32 *)vars->attack_turn = 0;
+        *(s32 *)vars->group_marker = 0x4CB2F;
     }
-    vars->unk_20E = moby->update_dist;
+    vars->wake_range = moby->update_dist;
     *(VecQuad *)probe = *(VecQuad *)moby->position;
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
     if (floor_height > 0.0f) moby->update_dist = FloatToInt(floor_height + 2.0f);
-    vars->unk_20E = vars->unk_20F = moby->update_dist;
+    vars->wake_range = vars->wander_radius = moby->update_dist;
     *(VecQuad *)probe = *(VecQuad *)moby->position;
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
-    if (floor_height > 0.0f) vars->unk_20E = FloatToInt(floor_height + 2.0f);
-    if (vars->unk_1E4 != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->unk_1E4]);
+    if (floor_height > 0.0f) vars->wake_range = FloatToInt(floor_height + 2.0f);
+    if (vars->patrol_path != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->patrol_path]);
     vars->reaction.state = 5;
     vars->reaction.behavior = -1;
     vars->reaction.small_anim = 8;
@@ -65,36 +65,36 @@ void hover_init_defaults(Moby *moby) {
     vars->reaction.unk_74 = 0;
     vars->reaction.no_repeat = 0;
     vars->reaction.ignores_small = 1;
-    vars->reaction.area_path = vars->unk_1E4;
+    vars->reaction.area_path = vars->patrol_path;
     vars->info.morph = 3;
     vars->info.weight = 1;
     vars->info.aim_height = 0.0f;
-    vars->unk_1F0 = 1.0f;
+    vars->sweep_direction = 1.0f;
     qzero_nc(vars->movement);
-    qcopy(vars->unk_180, moby->position);
-    qzero_nc(vars->unk_1A0);
+    qcopy(vars->wander_point, moby->position);
+    qzero_nc(vars->push);
     if (vars->height == 0.0f) {
         float height = coll_find_ground_height_floor(moby->position, moby->position[2] + 20.0f, vars->reaction.min_height, vars->reaction.min_height);
         vars->height = height;
-        vars->unk_1C8 = height <= vars->unk_170[2] ? height : vars->unk_170[2];
+        vars->target_z = height <= vars->spawn_position[2] ? height : vars->spawn_position[2];
     }
     if (vars->height > 0.0f) moby->position[2] = vars->height - 0.5f;
     *(s32 *)&vars->child = puff_spawn_linked_child(moby);
-    vars->unk_1BE = 0;
-    if (vars->unk_20C == 1 || vars->unk_20C == 4) {
-        STUB_printf(g_str_hover_init_debug, moby->uid, vars->unk_20C, vars->unk_20C + 1);
-        vars->unk_20C += 1;
+    vars->burrow_frames = 0;
+    if (vars->index_in_group == 1 || vars->index_in_group == 4) {
+        STUB_printf(g_str_hover_init_debug, moby->uid, vars->index_in_group, vars->index_in_group + 1);
+        vars->index_in_group += 1;
     }
-    qcopy(vars->unk_170, moby->position);
+    qcopy(vars->spawn_position, moby->position);
     moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state(moby, 1, -1);
     if (moby->next_seq) anim_start_blended(moby, 0, 0, 2);
     moby->collision = 0;
     moby->in_view = 0;
     moby->flags |= MOBY_HIDDEN;
-    vars->unk_20E = moby->draw_dist < vars->unk_20E ? vars->unk_20E : moby->draw_dist;
+    vars->wake_range = moby->draw_dist < vars->wake_range ? vars->wake_range : moby->draw_dist;
     if (moby->group != MOBY_NO_GROUP) {
-        if (vars->unk_20D < *((int *)vars->unk_1FC)) vars->unk_20D = *((u8 *)vars->unk_1FC);
-        *(s32 *)vars->unk_1FC += 1;
+        if (vars->turn_in_group < *((int *)vars->group_size)) vars->turn_in_group = *((u8 *)vars->group_size);
+        *(s32 *)vars->group_size += 1;
     }
 }

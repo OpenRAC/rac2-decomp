@@ -17,10 +17,10 @@ void load_relocate_data_table_offsets(void)
     char *language_table = (char *)table + table[g_language];
     int count = *(int *)language_table;
 
-    *(char **)(data + 12) = language_table + 8;
-    *(int *)(data + 16) = count;
-    for (i = 0; i < *(int *)(data + 16); i++) {
-        char *entries = *(char **)(data + 12);
+    *(char **)(data + 0xC) = language_table + 8;
+    *(int *)(data + 0x10) = count;
+    for (i = 0; i < *(int *)(data + 0x10); i++) {
+        char *entries = *(char **)(data + 0xC);
         char *base = entries - 8;
 
         *(int *)(entries + i * 16) = *(int *)(entries + i * 16) + (int)base;

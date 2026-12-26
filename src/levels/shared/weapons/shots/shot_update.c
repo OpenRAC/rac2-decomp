@@ -31,8 +31,8 @@ void shot_l11_update(Moby *object) {
     Vec4 backward, light;
     ShotVars *vars = object->pvars;
     float size, growth, size2, growth2;
-    vars->unk_24 += 1;
-    if (vars->unk_24 > 240) {
+    vars->frames += 1;
+    if (vars->frames > 240) {
         coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }

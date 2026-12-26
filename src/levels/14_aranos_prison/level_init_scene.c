@@ -153,40 +153,40 @@ void swinging_mover_update(Moby *self)
         self->flags |= MOBY_OWN_MATRIX;
         vars->angle_step = 0.0087266471f;
         vars->sound = -1;
-        vars->unk_05C |= 1;
-        if (vars->unk_070 != 0) {
-            qcopy(vars->unk_090, self->position);
-            qcopy(vars->unk_0A0, vars->unk_060);
-            vars->unk_080 = 1.5707964f;
+        vars->ride.flags |= 1;
+        if (vars->has_child != 0) {
+            qcopy(vars->second_end, self->position);
+            qcopy(vars->first_end, vars->start_position);
+            vars->swing_time = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars->unk_0A0, self->position);
-            qcopy(vars->unk_090, vars->unk_060);
-            vars->unk_080 = 0.0f;
+            qcopy(vars->first_end, self->position);
+            qcopy(vars->second_end, vars->start_position);
+            vars->swing_time = 0.0f;
             moby_set_state(self, 3, -1);
         }
-        qcopy(vars->unk_0B0, vars->unk_0A0);
-        vars->unk_0B0[2] = vars->unk_090[2];
-        FastVecSub(offset_from_pivot, vars->unk_0A0, vars->unk_0B0);
-        vars->unk_084 = FastVecLength(offset_from_pivot);
-        FastVecSub(end_offset_from_pivot, vars->unk_090, vars->unk_0B0);
-        vars->unk_088 = FastVecLength(end_offset_from_pivot);
-        FastVecCross(vars->unk_0C0, end_offset_from_pivot, offset_from_pivot);
-        child_slot = (char **)((char *)vars + 0xE0);
-        child_distance = (float *)((char *)vars + 0xF0);
+        qcopy(vars->pivot, vars->first_end);
+        vars->pivot[2] = vars->second_end[2];
+        FastVecSub(offset_from_pivot, vars->first_end, vars->pivot);
+        vars->second_length = FastVecLength(offset_from_pivot);
+        FastVecSub(end_offset_from_pivot, vars->second_end, vars->pivot);
+        vars->first_length = FastVecLength(end_offset_from_pivot);
+        FastVecCross(vars->swing_axis, end_offset_from_pivot, offset_from_pivot);
+        child_slot = (char **)(vars->children);
+        child_distance = (float *)(vars->child_distances);
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
             if (*(int *)(child_distance - 8) > 0) {
                 *child_slot = g_moby_l14_pool + (*(int *)(child_distance - 8) << 8);
-                FastVecSub(offset_from_pivot, *child_slot + 0x10, vars->unk_0B0);
+                FastVecSub(offset_from_pivot, *child_slot + 0x10, vars->pivot);
                 distance = FastVecLength(offset_from_pivot);
                 if ((unsigned char)(s8)self->state == 4) {
                     child_distance[0] = distance;
-                    child_distance[4] = vars->unk_084 - vars->unk_088 + distance;
+                    child_distance[4] = vars->second_length - vars->first_length + distance;
                 } else {
                     child_distance[4] = distance;
-                    child_distance[0] = vars->unk_088 - vars->unk_084 + distance;
+                    child_distance[0] = vars->first_length - vars->second_length + distance;
                 }
             } else {
                 *child_slot = 0;
@@ -218,8 +218,8 @@ void swinging_mover_update(Moby *self)
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
-            side = fast_vec_dist(g_hero.motion.pos, vars->unk_090) > fast_vec_dist(g_hero.motion.pos, vars->unk_0A0);
-            if ((side ^ (fast_vec_dist(self->position, vars->unk_090) > fast_vec_dist(self->position, vars->unk_0A0))) == 0) {
+            side = fast_vec_dist(g_hero.motion.pos, vars->second_end) > fast_vec_dist(g_hero.motion.pos, vars->first_end);
+            if ((side ^ (fast_vec_dist(self->position, vars->second_end) > fast_vec_dist(self->position, vars->first_end))) == 0) {
                 break;
             }
         }
@@ -235,7 +235,7 @@ void swinging_mover_update(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_080 > 0.0f) {
+        if (vars->swing_time > 0.0f) {
             moby_place_from_group_matrices(self, -vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -256,7 +256,7 @@ void swinging_mover_update(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_080 < 1.5707964f) {
+        if (vars->swing_time < 1.5707964f) {
             moby_place_from_group_matrices(self, vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -276,7 +276,7 @@ void swinging_mover_update(Moby *self)
     }
     moby_clear_dead_linked(self);
     FastVecSub(movement, self->position, pos);
-    mat_combine_and_store((char *)vars + 0x20, movement, rot, self->rot);
+    mat_combine_and_store(&vars->ride, movement, rot, self->rot);
 }
 
 /* func_L14_003E5030 is matched in its own unit, src/levels/shared/moby/moby_store_pos_lookup_links.c (-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
@@ -291,15 +291,15 @@ void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
     vars = moby->pvars;
     func_2F5CC0(offset_a, moby->rot_rows, 2.0f);
     func_2F5CC0(offset_b, moby->rot_rows, -2.0f);
-    if (vars->unk_7C != 0) {
+    if (vars->goes_up != 0) {
         func_2F5CC0(offset_a, offset_a, -1.0f);
         func_2F5CC0(offset_b, offset_b, -1.0f);
     }
     pos = moby->position;
     func_2F5C38(offset_a, offset_a, pos);
     func_2F5C38(offset_b, offset_b, pos);
-    func_420B10(vars->unk_64, offset_a, pos, is_first == 0);
-    func_420B10(vars->unk_64, offset_b, pos, 0);
+    func_420B10(vars->link, offset_a, pos, is_first == 0);
+    func_420B10(vars->link, offset_b, pos, 0);
 }
 
 /* The id-list walks of func_L14_003DF440 and func_L14_003DF540 read D_L14_001B259C as a bare
@@ -319,9 +319,9 @@ int group_is_linked_to_owner(Moby *self) {
     unsigned char *entity;
     char *linked_vars;
 
-    for (id_entry = g_group_entity_lists[vars->unk_68];
-         (vars->unk_68 & 0xFF) != 0xFF && vars->unk_68 <= g_group_link_limit &&
-         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_68]);
+    for (id_entry = g_group_entity_lists[vars->group_list];
+         (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
+         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_list]);
          id_entry++) {
         entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
@@ -347,9 +347,9 @@ int group_is_misaligned(Moby *self) {
     unsigned short *id_entry;
     unsigned char *entity;
 
-    for (id_entry = g_group_entity_lists[vars->unk_68];
-         (vars->unk_68 & 0xFF) != 0xFF && vars->unk_68 <= g_group_link_limit &&
-         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_68]);
+    for (id_entry = g_group_entity_lists[vars->group_list];
+         (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
+         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_list]);
          id_entry++) {
         entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
@@ -371,13 +371,13 @@ void flying_away_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         func_321F58(moby, 1, -1);
-        if (vars->unk_00 != -1) {
+        if (vars->link != -1) {
             func_3DFA10(moby, 0);
         }
         break;
     case 1:
         if (flag_is_third_pending_set(moby) != 0) {
-            if (vars->unk_00 != -1) {
+            if (vars->link != -1) {
                 func_3DFA10(moby, 1);
             }
             func_321F58(moby, 2, -1);
@@ -385,11 +385,11 @@ void flying_away_update(Moby *moby) {
                 float speed = g_flying_away_speed * 0.016666668f;
 
                 vars->speed = speed;
-                if (vars->unk_08 != 0) {
+                if (vars->is_leaving != 0) {
                     vars->speed = -speed;
                 }
             }
-            vars->unk_10 = 0;
+            vars->climb_speed = 0;
         }
         break;
     case 2:
@@ -408,8 +408,8 @@ void flying_away_update(Moby *moby) {
                 float current_speed = vars->speed;
                 float new_speed;
 
-                vars->unk_10 = vars->unk_10 + current_speed;
-                if (vars->unk_08 != 0) {
+                vars->climb_speed = vars->climb_speed + current_speed;
+                if (vars->is_leaving != 0) {
                     new_speed = current_speed - g_flying_away_rate * 0.00027777778f;
                 } else {
                     new_speed = current_speed + g_flying_away_rate * 0.00027777778f;
@@ -421,14 +421,14 @@ void flying_away_update(Moby *moby) {
                     moby->rot[0] = func_2F6C80(moby->rot[0], spin_step);
                 }
             }
-            if (func_2F5B78(vars->unk_10) > 4.0f) {
+            if (func_2F5B78(vars->climb_speed) > 4.0f) {
                 func_317D90(moby);
                 return;
             }
         }
         break;
     }
-    if (moby->in_view != 0 && vars->unk_04 != -1) {
+    if (moby->in_view != 0 && vars->group_list != -1) {
         func_2EE5F0(gfx_draw_flipbook_billboard, moby);
     }
 }
@@ -513,9 +513,9 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     draw_world_quad(&frame.rec, frame.mat, 0);
 
     additive_blend = 0x8000000044LL;
-    frame.rec.uv[0] = *(f32 *)&vars->blocks.unk_08;
+    frame.rec.uv[0] = *(f32 *)&vars->blocks.ride;
     frame.rec.uv[1] = 0.0f;
-    frame.rec.uv[2] = *(f32 *)&vars->blocks.unk_08;
+    frame.rec.uv[2] = *(f32 *)&vars->blocks.ride;
     frame.rec.uv[3] = 1.0f;
     frame.t = additive_blend;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
@@ -526,9 +526,9 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     frame.rec.color[2] = color_base + fade_b;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
     frame.rec.color[3] = color_base + fade_b;
-    frame.rec.uv[4] = *(f32 *)&vars->blocks.unk_08 + 1.0f;
+    frame.rec.uv[4] = *(f32 *)&vars->blocks.ride + 1.0f;
     frame.rec.uv[5] = 0.0f;
-    frame.rec.uv[6] = *(f32 *)&vars->blocks.unk_08 + 1.0f;
+    frame.rec.uv[6] = *(f32 *)&vars->blocks.ride + 1.0f;
     frame.rec.uv[7] = 1.0f;
     draw_world_quad(&frame.rec, frame.mat, 0);
 }

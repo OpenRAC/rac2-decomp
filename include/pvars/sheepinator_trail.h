@@ -11,9 +11,9 @@ struct Moby;
  */
 typedef struct SheepinatorTrailVars {
     /* 0x00 */ struct Moby *owner;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ f32 unk_0C;
+    /* 0x04 */ f32 distance;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ f32 start_scale;
 } SheepinatorTrailVars;
 
 #endif /* PVARS_SHEEPINATOR_TRAIL_H */

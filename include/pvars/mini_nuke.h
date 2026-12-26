@@ -11,9 +11,9 @@ typedef struct MiniNukeVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 normal[4];
     /* 0x20 */ f32 timer;
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 has_hit;
     /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 rumble;
 } MiniNukeVars;
 
 #endif /* PVARS_MINI_NUKE_H */

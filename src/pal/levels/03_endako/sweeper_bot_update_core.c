@@ -48,7 +48,7 @@ void sweeper_bot_update_core_pal(Moby *moby) {
     float scale;
     Vec4 vec_a,vec_b;
     if(moby->state==0) {
-        if(state->unk_29C) {
+        if(state->is_fast) {
             scale=g_sweeper_bot_speed_fast;
             state->info.health=1;
             state->info.max_health=1;
@@ -61,7 +61,7 @@ void sweeper_bot_update_core_pal(Moby *moby) {
             return;
         }
         { s32 initial_mode = 3;
-        state->unk_2AC=0; state->reaction.behavior=initial_mode;
+        state->has_noticed=0; state->reaction.behavior=initial_mode;
         state->reaction.height=state->reaction.radius=0.5f;
         state->reaction.bounce=0.4f; state->move.turn_accel=0.25132746f; state->move.max_step_up=0.4f;
         state->reaction.state=7; state->info.weight=initial_mode;
@@ -73,8 +73,8 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         state->move.max_slope=0.78539824f;
         state->move.walk_angle=0.52359885f;
         state->move.area_path=state->path;
-        qcopy(state->unk_2B0,moby->position); }
-        if(*(u64 *)&state->unk_2A0!=0xffffffffULL) {
+        qcopy(state->home,moby->position); }
+        if(*(u64 *)&state->home_cuboid!=0xffffffffULL) {
             moby_set_state(moby,8,4);
             moby->collision=0;
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -125,5 +125,5 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    if(moby->behavior<3) weapon_select_aim_target(moby,state->unk_294,0,0,16,0);
+    if(moby->behavior<3) weapon_select_aim_target(moby,state->aim_target,0,0,16,0);
 }

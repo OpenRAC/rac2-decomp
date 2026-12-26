@@ -27,20 +27,20 @@ void wall_arc_effect_update_pal(Moby *moby) {
     Vec4 p,a,b,c,d,f,g;
     switch(moby->state) {
     case 0:
-        if(!state->unk_04) {
+        if(!state->is_quiet) {
             vec_local_offset_to_world(moby,&a,12,-10,20);
             vec_local_offset_to_world(moby,&b,12,-25,20);
             a.f[3]=0.5f; b.f[3]=1.5f;
-            moby_create_configured(&a,&b,0x50285050,moby,5,state->unk_08!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,state->has_light!=0);
             vec_local_offset_to_world(moby,&a,-12,-10,20);
             vec_local_offset_to_world(moby,&b,-12,-25,20);
-            moby_create_configured(&a,&b,0x50285050,moby,5,state->unk_08!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,state->has_light!=0);
         }
-        if(state->unk_00) g_arc_effect_count--;
+        if(state->unbreakable) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !state->unk_00) {
+        if(moby_get_hit(moby,0x4010000,0) && !state->unbreakable) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;

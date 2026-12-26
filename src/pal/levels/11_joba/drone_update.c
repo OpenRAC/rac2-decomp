@@ -162,14 +162,14 @@ void drone_update_pal(Moby *self)
     case 3: {
         if (flag_set_first_pending(self) != 0) {
             turn(self, 0.040000003f, 2.0000002f);
-            self->unk_BC = 0;
+            self->command = 0;
             self->state_time = 0;
         }
-        if (self->unk_BC == 0 && self->state_time > vars->delay) {
-            self->unk_BC = 1;
+        if (self->command == 0 && self->state_time > vars->delay) {
+            self->command = 1;
             break;
         }
-        if (self->unk_BC == 1) {
+        if (self->command == 1) {
             if (arena_is_point_in_polygon(self->parent, self->position) != 0)
                 moby_set_state(self, 7, 3);
             moby_l01_turn_toward_target_pal(self, arena_get_center_point(self->parent));

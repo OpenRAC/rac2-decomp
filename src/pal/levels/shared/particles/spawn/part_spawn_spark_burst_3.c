@@ -48,10 +48,10 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
         p = part_spawn_spinning_spark_pal(out, 0.0f, 1.0f, id, dir, 1.01f, speed, 0x7F202020, 1);
         if (p) {
             p[3] = 68;
-            *(short *)(p + 10) = 75;
+            *(short *)(p + 0xA) = 75;
             d = p + 32;
             p[9] = FloatToInt(4.0f) + 64;
-            *(float *)(d + 28) = IntToFloat(4);
+            *(float *)(d + 0x1C) = IntToFloat(4);
             *(int *)(d + 4) = 3;
             d[10] = 48;
             d[11] = p[10];

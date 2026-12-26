@@ -39,7 +39,7 @@ void hero_update_linked_object_clock(void)
         return;
     if (level->items[3].state != HERO_ITEM_READY)
         return;
-    if (hero_pick_linked_anim_pair(*(unsigned char *)((int)level->moby + 67), &animA, &animB) == 0)
+    if (hero_pick_linked_anim_pair(level->moby->next_seq, &animA, &animB) == 0)
         return;
     linkedObj = (int *)(int)level->items[3].moby;
     if (linkedObj != 0)
@@ -59,24 +59,23 @@ void hero_clear_anim_flags(void) {
 /* Looks up a key in the current table and gives back its value. Returns 1 when found, otherwise 0. */
 int hero_lookup_anim_by_key(int key, int *out)
 {
-    Entry *table = *(Entry * *)((char *)&g_hero + 0x2498);
+    Entry *table = g_hero.linked_anims;
     Entry *entry;
 
     if (table == 0)
         return 0;
-    if (table->key == -1)
-        goto notfound;
-    entry = table;
-    for (;;) {
-        if (key == entry->key) {
-            *out = entry->val;
-            return 1;
+    if (table->key != -1) {
+        entry = table;
+        for (;;) {
+            if (key == entry->key) {
+                *out = entry->val;
+                return 1;
+            }
+            entry++;
+            if (entry->key == -1)
+                break;
         }
-        entry++;
-        if (entry->key == -1)
-            goto notfound;
     }
-notfound:
     *out = 0;
     return 0;
 }
@@ -95,7 +94,7 @@ void hero_start_linked_object_anim(int seq, int frame, float speed)
 
     if ((int)base->linked_moby == 0)
         return;
-    if (*(int *)((char *)(u8 *)base + 0x2498) == 0)
+    if (((int)base->linked_anims) == 0)
         return;
     if (hero_lookup_anim_by_key(seq, &animId) != 0) {
         anim_start_blended(base->linked_moby, animId, frame, (int)speed);
@@ -114,7 +113,7 @@ void hero_sync_linked_object_clock(void)
 
     if ((int)base->linked_moby == 0)
         return;
-    if (*(int *)((char *)(u8 *)base + 0x2498) == 0)
+    if (((int)base->linked_anims) == 0)
         return;
     if (hero_lookup_anim_by_key(base->moby->next_seq, &animId) == 0)
         return;
@@ -236,7 +235,7 @@ void hero_set_pair_flag_bit(void) {
     FlagPairObjectView *primary = root->moby;
     FlagPairObjectView *secondary;
     primary->flags |= 1;
-    secondary = *(FlagPairObjectView * *)((char *)(u8 *)root + 0x1860);
+    secondary = root->clank_pack_moby;
     if (secondary) secondary->flags |= 1;
 }
 
@@ -246,7 +245,7 @@ void hero_clear_pair_flag_bit(void) {
     FlagPairObjectView *primary = root->moby;
     FlagPairObjectView *secondary;
     primary->flags &= ~1;
-    secondary = *(FlagPairObjectView * *)((char *)(u8 *)root + 0x1860);
+    secondary = root->clank_pack_moby;
     if (secondary) secondary->flags &= ~1;
 }
 

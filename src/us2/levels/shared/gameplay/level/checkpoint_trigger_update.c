@@ -23,25 +23,25 @@ void checkpoint_trigger_update_us2(Moby *trigger) {
     int active;
     float point[4];
     if (trigger->update_dist < 0x20) trigger->update_dist = 0x20;
-    if (g_frame_l00_counter == 0 && state->unk_14 != -1) cam_reset_entry(state->unk_14);
+    if (g_frame_l00_counter == 0 && state->camera != -1) cam_reset_entry(state->camera);
     {
         int current_flags = state->current_flags;
         int disabled = current_flags & 8;
         flags = current_flags;
         if (disabled) return;
     }
-    if (trigger->unk_BC == 0) {
-        trigger->unk_BC = 1;
+    if (trigger->command == 0) {
+        trigger->command = 1;
         state->unk_1C = 0;
-        state->unk_20 = 0;
+        state->delay = 0;
         return;
     }
-    if (state->unk_18 != -1 && !(g_moby_group_flags[state->unk_18 + g_current_map_index * 16] & 0x80)) return;
+    if (state->needed_group_flag != -1 && !(g_moby_group_flags[state->needed_group_flag + g_current_map_index * 16] & 0x80)) return;
     if ((flags & 2) && g_hero.vehicle_mode != HERO_AS_CLANK) return;
     if ((flags & 4) && g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) return;
     if ((flags & 16) && *(u32 *)((char *)&g_hero + 0x229C) > 1 && *(u32 *)((char *)&g_hero + 0x229C) != 9) return;
     if ((flags & 32) && g_hero.state.current == HERO_STATE_RIDE) return;
-    if (state->unk_0C == 2 && fast_dec_word_timer((int *)&state->unk_20)) state->unk_0C = 0;
+    if (state->is_waiting == 2 && fast_dec_word_timer((int *)&state->delay)) state->is_waiting = 0;
     active = IsPointInCuboid((&g_hero.motion), state->cuboid_index);
     if (active) goto activate;
     {
@@ -56,8 +56,8 @@ void checkpoint_trigger_update_us2(Moby *trigger) {
     }
 activate:
     {
-        if (state->unk_0C && (state->unk_10 == 0 || state->unk_20 != 0)) goto finish;
-        state->unk_0C = 1;
+        if (state->is_waiting && (state->is_active == 0 || state->delay != 0)) goto finish;
+        state->is_waiting = 1;
         moby_mark_table_entry_flagged(trigger->mission);
         qcopy(point, trigger->position);
         point[2] = coll_probe_ground_height_below(point, 0, 0.5f);
@@ -77,15 +77,15 @@ activate:
             if (id & 1) value = bits & 0x8F;
             *packed = value;
         }
-        if (state->unk_24 && g_last_checkpoint_actor != trigger) {
+        if (state->saves_checkpoint && g_last_checkpoint_actor != trigger) {
             value_set_entry_by_index(0x2DCC, 90);
             g_last_checkpoint_actor = trigger;
         }
-        state->unk_20 = 900;
+        state->delay = 900;
         goto finish;
     }
 inactive:
-    if (state->unk_0C) state->unk_0C = 2;
+    if (state->is_waiting) state->is_waiting = 2;
 finish:
     if (trigger->state == 0 && (g_moby_group_flags[trigger->mission + g_current_map_index * 16] & 0x80)) trigger->state = 1;
 }

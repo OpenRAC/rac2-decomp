@@ -31,13 +31,13 @@ void flying_l00_shot_update_pal(Moby *moby)
         *(VecQuad *)&old_position = *(VecQuad *)position;
         FastVecAdd(position, vars, position);
         vec_transform_or_copy(position, position);
-        part_steer_effect_direction(vars->unk_1C, vars, 0);
+        part_steer_effect_direction(vars->effect_slot, vars, 0);
         sheep_shot_resolve_hit_pal(moby, &old_position);
-        if (fast_dec_word_timer((char *)vars + 16) != 0)
+        if (fast_dec_word_timer((char *)vars + 0x10) != 0)
             moby->state = 2;
         break;
     case 2:
-        table_clear_entry_flag(vars->unk_1C);
+        table_clear_entry_flag(vars->effect_slot);
         DeleteMoby(moby);
         return;
     default:

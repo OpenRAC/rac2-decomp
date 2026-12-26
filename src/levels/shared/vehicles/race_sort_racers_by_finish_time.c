@@ -12,9 +12,9 @@ extern int FloatToInt(float);
 
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */
-void race_sort_racers_by_finish_time(u8 *player) {
+void race_sort_racers_by_finish_time(Moby *player) {
     u8 *racers[24], **next_racer;
-    u8 *vars = *(u8 **)(player + 0x68);
+    u8 *vars = player->pvars;
     Moby *racer;
     u8 *racer_vars, *route;
     int *racer_slot = (int *)(vars + 0x1E4);

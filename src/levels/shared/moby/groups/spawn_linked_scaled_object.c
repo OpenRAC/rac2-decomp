@@ -26,9 +26,9 @@ char *SpawnLinkedScaledObject(char *owner, VecQuad *pos, int staggered, f32 scal
         created->draw_dist = 0x50;
         created->in_view = 1;
         created->state = 0;
-        created->scale = *(f32 *)((u32)((u8 *)created->pclass) + 0x24) * scale;
+        created->scale = created->pclass->scale * scale;
         ctl->owner = (u32)owner;
-        ctl->unk_4C = math_random_angle();
+        ctl->angle = math_random_angle();
         qcopy(created->position, pos);
         created->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         set_identity_rotation_rows(created->rot_rows);

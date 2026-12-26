@@ -19,22 +19,22 @@ typedef struct {
 void part_update_slot_triggered_record_pal(Moby *moby)
 {
     LiftSceneVars *state = moby->pvars;
-    int *slot = (int *)((char *)state + 0x20);
+    int *slot = (int *)(state->cuboids);
     int i;
 
     for (i = 0; i < 4; i++, slot++) {
         if (*slot != -1 && IsPointInCuboid(&g_hero.motion, *slot) != 0) {
-            if (state->unk_14 == 0) {
-                state->unk_14 = cam_alloc_override_slot_pal(5);
+            if (state->searchlight == 0) {
+                state->searchlight = cam_alloc_override_slot_pal(5);
             }
-            (((EffectPair *)state->unk_14))->x = g_searchlight_effect_x;
-            (((EffectPair *)state->unk_14))->y = g_searchlight_effect_y;
+            (((EffectPair *)state->searchlight))->x = g_searchlight_effect_x;
+            (((EffectPair *)state->searchlight))->y = g_searchlight_effect_y;
             return;
         }
     }
 
-    if (state->unk_14 != 0) {
-        cam_end_override(state->unk_14);
-        state->unk_14 = 0;
+    if (state->searchlight != 0) {
+        cam_end_override(state->searchlight);
+        state->searchlight = 0;
     }
 }

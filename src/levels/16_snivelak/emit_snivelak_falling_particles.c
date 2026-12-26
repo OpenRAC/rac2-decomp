@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_spark_dir_speed_min __attribute__((sda));
 extern f32 g_spark_first_scale __attribute__((sda));
 extern s32 g_spark_first_part_id __attribute__((sda));
@@ -21,14 +22,14 @@ extern void FastVecAdd(char *, char *, char *);
 extern f32 math_random_float_range(f32, f32);
 
 /* Emits one central particle and the configured ring of falling particles. */
-void EmitSnivelakFallingParticles(char *self) {
+void EmitSnivelakFallingParticles(Moby *self) {
     char velocity[16];
     char position[16];
     s32 i;
     s32 kind;
     s32 alpha;
     s32 firstKind;
-    char *origin = self + 16;
+    char *origin = self->position;
     vec_random_direction(velocity, g_spark_dir_speed_min * 0.01666666753590107f,
                   g_spark_dir_speed_max[0] * 0.01666666753590107f);
     firstKind = math_random_int_range(g_spark_first_kind_min, g_spark_first_kind_max[0]) & 255;
@@ -37,7 +38,7 @@ void EmitSnivelakFallingParticles(char *self) {
     vec_clear_128(velocity);
     for (i = 0; i < g_spark_count; i++) {
         vec_random_direction(position, 0.0f, 0.25f);
-        FastVecAdd(position, position, self + 16);
+        FastVecAdd(position, position, self->position);
         *(f32 *)(velocity + 8) = -(math_random_float_range(g_spark_l16_up_speed_min, g_spark_l16_up_speed_max) * 0.01666666753590107f);
         kind = math_random_int_range(g_spark_second_kind_min[0], g_spark_second_kind_max[0]) & 255;
         alpha = math_random_int_below(255);

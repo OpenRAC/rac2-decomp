@@ -45,7 +45,7 @@ void trigger_list_check_hero_pal(Moby *obj)
                 hero_state->glide_boost = 0.25f;
                 continue;
             }
-            hero_base = (unsigned char *)((char *)&g_hero + 0x80) - 0x80;
+            hero_base = (unsigned char *)(&g_hero.motion) - 0x80;
             if (hero_base[0x22B4] != 0) {
                 FadeToBlack(8);
                 hero_record_play_counters();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern void gfx_append_draw_list_header(void);
@@ -229,7 +230,7 @@ extern int FastTweenColor(int, int, float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number. */
-void part_l00_spawn_spark_burst(char *object, void *positionOffset, void *velocityOffset,
+void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *velocityOffset,
                      int count, int palette, float positionSpread, float velocitySpread,
                      float width, float gravity, float duration)
 {
@@ -246,7 +247,7 @@ void part_l00_spawn_spark_burst(char *object, void *positionOffset, void *veloci
         vec_local_offset_to_world(object, &position, position.x, position.y, position.z);
         vec_random_direction(&velocity, 0.0f, velocitySpread);
         FastVecAdd(&velocity, &velocity, velocityOffset);
-        matrix_mul_vec3(&velocity, &velocity, object + 0xC0);
+        matrix_mul_vec3(&velocity, &velocity, object->rot_rows);
         scale = duration * math_random_float_range(0.5f, 1.5f);
         small = scale * 10.0f;
         first = FloatToInt(small);

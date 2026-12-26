@@ -19,7 +19,7 @@ void puff_update_pal(Moby *moby) {
         moby->state = 1;
         break;
     case 1:
-        if (moby->unk_BC != 0)
+        if (moby->command != 0)
             moby->state = 2;
         break;
     case 2:

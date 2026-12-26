@@ -53,8 +53,8 @@ void arena_update_challenge_menu(Moby *object)
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);
     if (state->timer_11A==0) {
-        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_118<13) {
-            for (i=state->unk_118+1;i<14;i++) {
+        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<13) {
+            for (i=state->selected_challenge+1;i<14;i++) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
@@ -65,19 +65,19 @@ void arena_update_challenge_menu(Moby *object)
                     MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->enabled) continue;
                 }
-                state->unk_118=i;
+                state->selected_challenge=i;
                 state->timer_11A=15;
                 state->unk_128=15;
                 snd_play_from_global_bank(3,0,0);
                 break;
             }
-        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->unk_118>0) {
+        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->selected_challenge>0) {
             found=0;
-            if (state->unk_118==1) {
-                state->unk_118=0;
+            if (state->selected_challenge==1) {
+                state->selected_challenge=0;
                 found=1;
                 snd_play_from_global_bank(3,0,0);
-            } else for (i=state->unk_118-1;i>=0;i--) {
+            } else for (i=state->selected_challenge-1;i>=0;i--) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
@@ -88,11 +88,11 @@ void arena_update_challenge_menu(Moby *object)
                     MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->enabled) continue;
                 }
-                state->unk_118=i;
+                state->selected_challenge=i;
                 found=1;
                 break;
             }
-            if (!found) state->unk_118=0;
+            if (!found) state->selected_challenge=0;
             state->timer_11A=15;
             state->unk_126=15;
             snd_play_from_global_bank(3,0,0);
@@ -100,10 +100,10 @@ void arena_update_challenge_menu(Moby *object)
     } else FastDecTimer((short *)&state->timer_11A);
     input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
-        if (state->unk_118==0) {
-            state->unk_120=(unsigned short)state->unk_118;
-            state->unk_122=0;
-            g_game_flag_table[0x3c]=*(u8 *)&state->unk_118;
+        if (state->selected_challenge==0) {
+            state->challenge=(unsigned short)state->selected_challenge;
+            state->wave=0;
+            g_game_flag_table[0x3c]=*(u8 *)&state->selected_challenge;
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -111,14 +111,14 @@ void arena_update_challenge_menu(Moby *object)
             input->field1c4=0;
             goto clear_buttons;
         } else {
-            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->unk_118][2])]) return;
-            if (state->unk_118>=12 && !flag_is_byte_set()) return;
-            if (state->unk_118==7 && !g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
-            if (state->unk_118==8 && !g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
+            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->selected_challenge][2])]) return;
+            if (state->selected_challenge>=12 && !flag_is_byte_set()) return;
+            if (state->selected_challenge==7 && !g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (state->selected_challenge==8 && !g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
         }
-        state->unk_120=(unsigned short)state->unk_118;
-        state->unk_122=0;
-        g_game_flag_table[0x3c]=*(u8 *)&state->unk_118;
+        state->challenge=(unsigned short)state->selected_challenge;
+        state->wave=0;
+        g_game_flag_table[0x3c]=*(u8 *)&state->selected_challenge;
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);
@@ -140,7 +140,7 @@ clear_buttons:
     } else if (g_challenge_pad_flags[0] &&
                PadPressedWithin(1,60,0) && PadPressedWithin(2,60,0) &&
                PadPressedWithin(4,60,0) && PadPressedWithin(8,60,0)) {
-        state->unk_120=(unsigned short)state->unk_118;
+        state->challenge=(unsigned short)state->selected_challenge;
         moby_set_state(object,5,-1);
         return;
     }

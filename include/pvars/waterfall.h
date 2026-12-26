@@ -12,16 +12,16 @@ struct Moby;
  */
 typedef struct WaterfallVars {
     /* 0x00 */ s32 moby_index;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x04 */ s16 open_frames;
+    /* 0x06 */ s16 frames;
+    /* 0x08 */ f32 open_amount;
+    /* 0x0C */ f32 top_z;
     /* 0x10 */ struct Moby *child_10;
     /* 0x14 */ struct Moby *child_14;
     /* 0x18 */ struct Moby *child_18;
     /* 0x1C */ u8 is_open;
     /* 0x1D */ u8 rotates;
-    /* 0x1E */ u8 unk_1E;
+    /* 0x1E */ u8 lowest_alpha;
     /* 0x1F */ s8 sound_slot;
 } WaterfallVars;
 

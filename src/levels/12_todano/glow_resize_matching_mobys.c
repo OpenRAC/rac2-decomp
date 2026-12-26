@@ -139,7 +139,7 @@ void glow_resize_matching_mobys(Moby *object) {
             u32 *cur_vars = cur->pvars;
 
             if (cur->oclass == object->oclass) {
-                f32 ratio = object->scale / *(f32 *)((u32)((u8 *)object->pclass) + 0x24);
+                f32 ratio = object->scale / object->pclass->scale;
 
                 gfx_l00_draw_billboard_quad(cur->position, cur_vars[1], scale * ratio, 0.5f);
             }
@@ -371,7 +371,7 @@ extern void moby_set_state(void *, s32, s32);
 
 /* Finds the Mutant Test-Squirrel in a group whose zone contains the given object, wakes it up
    and makes it go for that object. */
-u8 *squirrel_alert_for_object(s32 index, u8 *obj)
+u8 *squirrel_alert_for_object(s32 index, Moby *obj)
 {
     u16 *list = g_moby_l12_group_lists[index];
     u16 *entry;
@@ -388,7 +388,7 @@ u8 *squirrel_alert_for_object(s32 index, u8 *obj)
             u8 *vars = rec->pvars;
             s32 *zone = g_path_zone_table[*(s32 *)(vars + 0x138)];
 
-            if (point_in_path_xy(obj + 0x10, zone + 4, zone[0]) != 0) {
+            if (point_in_path_xy(obj->position, zone + 4, zone[0]) != 0) {
                 if (rec->state == 9) {
                     rec->flags = (rec->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     rec->collision = rec->pclass->collision;
@@ -624,8 +624,8 @@ void joint_pair_advance_counter(Moby *object) {
     u16 counter;
 
     func_322AF8(object, (u8 *)state + 0x50);
-    func_326948(object, (u8 *)state + 0x6C0, 1, 0.03f, 0.3f);
-    func_326948(object, (u8 *)state + 0x640, 0, 0.03f, 0.3f);
+    func_326948(object, &state->joint1_turn, 1, 0.03f, 0.3f);
+    func_326948(object, &state->joint0_turn, 0, 0.03f, 0.3f);
     counter = object->state_time;
     if (counter <= 0xFFFE)
         object->state_time = counter + 1;
@@ -637,13 +637,13 @@ void joint_slots_reset_advance(Moby *object) {
     u16 counter;
 
     func_322AF8(object, (u8 *)state + 0x50);
-    func_2F15C8(&state->unk_360);
-    func_2F15C8(&state->unk_362);
+    func_2F15C8(&state->call_delay);
+    func_2F15C8(&state->idle_frames);
     counter = object->state_time;
     if (counter <= 0xFFFE)
         object->state_time = counter + 1;
-    func_326948(object, (u8 *)state + 0x240, 1, 0.03f, 0.3f);
-    func_326948(object, (u8 *)state + 0x2C0, 0, 0.03f, 0.3f);
+    func_326948(object, &state->joint1_turn, 1, 0.03f, 0.3f);
+    func_326948(object, &state->joint0_turn, 0, 0.03f, 0.3f);
 }
 
 /* Opens the measured window and starts the sub-object. */
@@ -656,13 +656,13 @@ void spinning_effect_update_todano(Moby *object) {
         object->state = 1;
         object->update_dist = 0x20;
         object->draw_dist = 0x20;
-        state->unk_00 = -1;
+        state->slot = -1;
     }
     object->rot[2] = func_2F2950(object->rot[2], 0.017453294f);
-    index = state->unk_00;
+    index = state->slot;
     record = g_hero_l12_state_records + index * 0x70;
     if (*(u8 **)(record + 0x88) != object || *(u8 *)(record + 0x74) == 0)
-        state->unk_00 = func_364DF8(0, 4, object);
+        state->slot = func_364DF8(0, 4, object);
     if (func_3205F8(object, 0x10000, 0) != 0)
         func_314008(object);
 }

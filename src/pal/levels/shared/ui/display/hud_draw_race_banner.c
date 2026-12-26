@@ -69,7 +69,7 @@ void hud_draw_race_banner_pal(Moby *moby)
     int sprite,icon;
     float angle, sine, sign, fx, fy;
     int one, top, off;
-    if (moby->unk_BC==3 || moby->unk_BC==4 || moby->unk_BC==1 || moby->unk_BC==2) frame=125-vars->unk_394;
+    if (moby->command==3 || moby->command==4 || moby->command==1 || moby->command==2) frame=125-vars->unk_394;
     else frame=g_race_time_ticks+125;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {

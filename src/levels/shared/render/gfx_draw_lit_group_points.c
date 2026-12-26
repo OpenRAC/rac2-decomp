@@ -78,7 +78,7 @@ void gfx_draw_lit_group_points(Moby *obj)
            (entry = g_tie_matrix_table + ((*index_list & 0x7FFF) << 6)) != 0;
          index_list++) {
         qcopy(pos, g_tie_table + ((*index_list & 0x7FFF) << 5));
-        *(float *)(pos + 12) += vars->size;
+        *(float *)(pos + 0xC) += vars->size;
         if (fast_bsphere_check(pos, vars->unk_60) < 0)
             continue;
         qcopy(group_point, entry + 0x30);

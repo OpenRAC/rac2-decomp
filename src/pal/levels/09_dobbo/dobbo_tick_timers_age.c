@@ -13,14 +13,14 @@ void dobbo_tick_timers_age_pal(char *moby) {
     Moby *self = moby;
     DobboPathEnemyVars *vars = self->pvars;
     u16 age;
-    if (vars->unk_270 != 0
+    if (vars->was_hit != 0
         || (vars->aim.found == 1
             && vars->dobbo_timer < ((s32)(g_dobbo_timer_value / 2) * 5 + 2) / 6)) {
         vars->dobbo_timer = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;
-        vars->unk_270 = 0;
+        vars->was_hit = 0;
     }
     func_2EA110(&vars->dobbo_timer);
-    func_2EA110((char *)vars + 0x26E);
+    func_2EA110(&vars->timer_26E);
     age = self->state_time;
     if (age < 0xFFFF) {
         self->state_time = age + 1;

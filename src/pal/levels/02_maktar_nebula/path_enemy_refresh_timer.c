@@ -15,8 +15,8 @@ extern int PlayMobySound(int, int, void *);
 void path_enemy_refresh_timer_pal(Moby *moby) {
     PathFollowerAiVars *vars = moby->pvars;
 
-    if (FastDecTimer(&vars->unk_3B4) != 0) {
-        vars->unk_3B4 = (((int)(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range)) * 5 + 2) / 6);
+    if (FastDecTimer(&vars->refresh_delay) != 0) {
+        vars->refresh_delay = (((int)(math_random_int_range(D_L02_gp10B0, g_path_enemy_refresh_range)) * 5 + 2) / 6);
         PlayMobySound(1, 0, moby);
     }
 }

@@ -37,11 +37,11 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
     char **path=&g_path_l17_table[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_094*16);
+    qcopy(&target,*path+16+state->path_point*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.020000001f)*2.0f) {
-        (state->unk_094)++;
-        complete=state->unk_094==*(int *)*path;
+        (state->path_point)++;
+        complete=state->path_point==*(int *)*path;
     }
     distance=fast_vec_dist(object->position,*path+*(int *)*path*16);
     deceleration=g_platform_deceleration*0.00040000002f;
@@ -54,9 +54,9 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
     pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
-    math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
+    math_approach_target_with_direction_mode(&object->rot[1],pitch,&state->pitch_velocity,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    math_approach_target_with_direction_mode(object->rot,state->yaw_speed* state->speed_squared*g_platform_turn_scale,&state->roll_velocity,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
@@ -78,11 +78,11 @@ int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sou
     char **path=&g_path_l17_table[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_094*16);
+    qcopy(&target,*path+16+state->path_point*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.020000001f)*2.0f) {
-        (state->unk_094)--;
-        complete=state->unk_094==-1;
+        (state->path_point)--;
+        complete=state->path_point==-1;
     }
     distance=fast_vec_dist(object->position,*path+16);
     deceleration=g_platform_deceleration*0.00040000002f;
@@ -95,9 +95,9 @@ int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sou
     pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
-    math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
+    math_approach_target_with_direction_mode(&object->rot[1],pitch,&state->pitch_velocity,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    math_approach_target_with_direction_mode(object->rot,state->yaw_speed* state->speed_squared*g_platform_turn_scale,&state->roll_velocity,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
@@ -128,14 +128,14 @@ void platform_update_bob_sway_pal(Moby *self)
     RidePlatformVars *state = self->pvars;
 
     if (self->state == 3) {
-        math_update_wrapped_angle_offset(self, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,
+        math_update_wrapped_angle_offset(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.0003490659f,
                       state->base_height);
     } else {
-        math_update_wrapped_angle_offset(self, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,
+        math_update_wrapped_angle_offset(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.0003490659f, -1.0f);
     }
-    moby_scale_owner_words_by_angles(self, (char *)state + 0x120, (char *)state + 0x124, g_platform_sway_amplitude,
+    moby_scale_owner_words_by_angles(self, &state->roll_phase, &state->pitch_phase, g_platform_sway_amplitude,
                   g_platform_sway_period * 0.0003490659f,
                   g_platform_tilt_period * 0.0003490659f);
 }

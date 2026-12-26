@@ -43,63 +43,63 @@ void mothership_update_shield_fade_pal(Moby *shield_moby) {
             g_shield_fade_state = 1;
             g_shield_fade_counter = g_shield_fade_frames;
         } else if (g_shield_fade_state != 2) {
-            if (state->unk_471 == 0)
-                AttachManipulator(shield_moby, 0x26, (char *)state + 0x470);
+            if (state->joint26_part.attached == 0)
+                AttachManipulator(shield_moby, 0x26, &state->joint26_part);
             axis.q = 0;
             axis.f[2] = 1.0f;
             axis.f[3] = 1.0f;
             scale = (float)(g_shield_fade_frames - g_shield_fade_counter) * g_shield_fade_time_scale;
-            FastVecScale(state->unk_4A0, (char *)&axis, scale);
+            FastVecScale(state->joint26_part.offset, (char *)&axis, scale);
             g_shield_fade_counter = g_shield_fade_counter - 1;
             if (g_shield_fade_counter == -1)
                 g_shield_fade_state = 2;
         } else {
             g_shield_fade_counter = g_shield_fade_frames;
-            if (state->unk_471 == 0)
-                AttachManipulator(shield_moby, 0x26, (char *)state + 0x470);
+            if (state->joint26_part.attached == 0)
+                AttachManipulator(shield_moby, 0x26, &state->joint26_part);
             axis.q = 0;
             axis.f[2] = 1.0f;
             axis.f[3] = 1.0f;
             scale = (float)g_shield_fade_frames * g_shield_fade_time_scale;
-            FastVecScale(state->unk_4A0, (char *)&axis, scale);
-            if (state->unk_4B1 == 0)
-                AttachManipulator(shield_moby, 0x27, (char *)state + 0x4B0);
-            state->unk_578 = 1.4726216f;
-            build_axis_rotation_quaternion((char *)state + 0x4C0, 1, 1.4726216f);
+            FastVecScale(state->joint26_part.offset, (char *)&axis, scale);
+            if (state->joint27_part.attached == 0)
+                AttachManipulator(shield_moby, 0x27, &state->joint27_part);
+            state->body_turn = 1.4726216f;
+            build_axis_rotation_quaternion(state->joint27_part.quat, 1, 1.4726216f);
         }
-        qzero_nc(state->unk_480);
+        qzero_nc(state->joint26_part.quat);
         active_duration = g_shield_fade_time_scale * (float)g_shield_fade_frames * 4.0f;
-        state->unk_473 = 1;
-        state->unk_47C = 1.0f;
-        state->unk_480[3] = 1.0f;
-        state->unk_49C = 1.0f;
+        state->joint26_part.absolute = 1;
+        state->joint26_part.blend = 1.0f;
+        state->joint26_part.quat[3] = 1.0f;
+        state->joint26_part.scale[3] = 1.0f;
         active_fade = 1.0f - scale / active_duration;
-        state->active_fade_498 = active_fade;
-        state->active_fade_494 = active_fade;
-        state->active_fade_490 = active_fade;
+        state->joint26_part.scale[2] = active_fade;
+        state->joint26_part.scale[1] = active_fade;
+        state->joint26_part.scale[0] = active_fade;
     } else if (g_shield_fade_state != 0) {
-        if (state->unk_471 == 0)
-            AttachManipulator(shield_moby, 0x26, (char *)state + 0x470);
+        if (state->joint26_part.attached == 0)
+            AttachManipulator(shield_moby, 0x26, &state->joint26_part);
         axis.q = 0;
         axis.f[2] = 1.0f;
         axis.f[3] = 1.0f;
         scale = (float)g_shield_fade_counter * g_shield_fade_time_scale;
-        FastVecScale(state->unk_4A0, (char *)&axis, scale);
+        FastVecScale(state->joint26_part.offset, (char *)&axis, scale);
         g_shield_fade_counter = g_shield_fade_counter - 1;
         if (g_shield_fade_counter == -1) {
             g_shield_fade_state = 0;
             g_shield_fade_param_a = ((s32)(g_shield_saved_value_a) * 5 + 2) / 6;
             g_shield_fade_param_b = ((s32)(g_shield_saved_value_b) * 5 + 2) / 6;
         }
-        qzero_nc(state->unk_480);
+        qzero_nc(state->joint26_part.quat);
         inactive_duration = g_shield_fade_time_scale * (float)g_shield_fade_frames;
-        state->unk_473 = 1;
-        state->unk_47C = 1.0f;
-        state->unk_480[3] = 1.0f;
-        state->unk_49C = 1.0f;
+        state->joint26_part.absolute = 1;
+        state->joint26_part.blend = 1.0f;
+        state->joint26_part.quat[3] = 1.0f;
+        state->joint26_part.scale[3] = 1.0f;
         inactive_fade = 1.0f - scale / (inactive_duration * 2.0f);
-        state->active_fade_498 = inactive_fade;
-        state->active_fade_494 = inactive_fade;
-        state->active_fade_490 = inactive_fade;
+        state->joint26_part.scale[2] = inactive_fade;
+        state->joint26_part.scale[1] = inactive_fade;
+        state->joint26_part.scale[0] = inactive_fade;
     }
 }

@@ -80,24 +80,24 @@ void UpdatePrisonActorState(Moby *self)
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 10);
-            self->unk_BC = 0;
+            self->command = 0;
             self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
         } else {
             qcopy_nc(target, (void *)((state->unk_748 << 8) + (unsigned int)g_moby_l14_pool + 0x10));
             target[2] += 0.3f;
             actor_aim_at_target(self, g_moby_l14_pool + (state->unk_748 << 8) + 0x10);
-            if (self->unk_BC == 0 && self->state_time > g_enemy_random_timer_max) {
+            if (self->command == 0 && self->state_time > g_enemy_random_timer_max) {
                 self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
                 if (math_random_int_below(5) != 0 && self->next_seq != 5)
                     anim_start_blended(self, 5, 0, 10);
             }
-            if (self->unk_BC == 1 && (self->anim_flags & MOBY_ANIM_ENDED))
+            if (self->command == 1 && (self->anim_flags & MOBY_ANIM_ENDED))
                 moby_set_state(self, 2, -1);
         }
         break;
     case 4:
         if (flag_set_first_pending(self)) {
-            switch (self->unk_BC = math_random_int_below(2)) {
+            switch (self->command = math_random_int_below(2)) {
             case 0:
                 if (self->next_seq != 4)
                     anim_start_blended(self, 4, 0, 10);
@@ -115,14 +115,14 @@ void UpdatePrisonActorState(Moby *self)
         break;
     case 5:
         if (flag_set_first_pending(self)) {
-            self->unk_BC = 0;
+            self->command = 0;
             if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
         } else {
-            if (self->unk_BC == 0 && (self->anim_flags & MOBY_ANIM_ENDED)) {
+            if (self->command == 0 && (self->anim_flags & MOBY_ANIM_ENDED)) {
                 if (state->route_734 != -1) {
                     float a, b;
-                    self->unk_BC = 1;
+                    self->command = 1;
                     a = state->unk_728;
                     b = state->unk_72C;
                     moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
@@ -132,16 +132,16 @@ void UpdatePrisonActorState(Moby *self)
                         anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
                     state->unk_770 = path_measure_moby_against_entry(self->position, state->route_734, 0.0f);
                 } else {
-                    self->unk_BC = 2;
+                    self->command = 2;
                 }
-            } else if (self->unk_BC == 1) {
+            } else if (self->command == 1) {
                 path_advance(self, state->point, state->route_734, &state->unk_770, state->reverse, 1.0f);
                 if (self->state_time % g_enemy_random_timer_period == 0 && math_random_int_below(g_enemy_random_chance_range) == 0) {
-                    self->unk_BC = 2;
+                    self->command = 2;
                     if (self->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(self, math_random_int_below(2) + 12, 0, 10);
                 }
-            } else if (self->unk_BC == 2 && (self->anim_flags & MOBY_ANIM_ENDED)) {
+            } else if (self->command == 2 && (self->anim_flags & MOBY_ANIM_ENDED)) {
                 if (actor_group_has_active_non_tourist(self))
                     moby_set_state(self, 5, -1);
                 else
@@ -151,13 +151,13 @@ void UpdatePrisonActorState(Moby *self)
         break;
     case 6:
         if (flag_set_first_pending(self)) {
-            self->unk_BC = 0;
+            self->command = 0;
             if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
         } else {
-            if (self->unk_BC == 0 && (self->anim_flags & MOBY_ANIM_ENDED)) {
+            if (self->command == 0 && (self->anim_flags & MOBY_ANIM_ENDED)) {
                 float a, b;
-                self->unk_BC = 1;
+                self->command = 1;
                 a = state->unk_728;
                 b = state->unk_72C;
                 moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
@@ -165,14 +165,14 @@ void UpdatePrisonActorState(Moby *self)
                     b * 0.0002908882452175021f);
                 if (self->next_seq != math_random_int_below(2) + 14)
                     anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
-            } else if (self->unk_BC == 1) {
+            } else if (self->command == 1) {
                 qcopy(state->point, g_hero.motion.pos);
                 if (vec_distance_xy(self->position, state->point) < state->unk_74C && self->in_view) {
-                    self->unk_BC = 2;
+                    self->command = 2;
                     if (self->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(self, math_random_int_below(2) + 12, 0, 10);
                 }
-            } else if (self->unk_BC == 2 && (self->anim_flags & MOBY_ANIM_ENDED)) {
+            } else if (self->command == 2 && (self->anim_flags & MOBY_ANIM_ENDED)) {
                 moby_set_state(self, 6, -1);
             }
         }

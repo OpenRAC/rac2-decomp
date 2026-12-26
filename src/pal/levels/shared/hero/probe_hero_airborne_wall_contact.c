@@ -40,7 +40,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     float height, distance, angle, limit;
 
     if (g_hero.ground_distance < 0.4f) return;
-    if (cam_get_view_space_height((char *)&g_hero + 0xF0) < -0.40000004f || g_hero.gravity_mode) return;
+    if (cam_get_view_space_height(g_hero.motion.velocity) < -0.40000004f || g_hero.gravity_mode) return;
     if (g_hero.ledge_found) {
         g_hero.wall_jump_window = 0;
         return;
@@ -72,7 +72,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
     contact = GetCollHitMaterial();
     if (contact == 10 || contact == 12) return;
-    g_hero.unk_294 = g_collision_result.object;
+    g_hero.wall_moby = g_collision_result.object;
     angle = cam_get_view_space_angle(&g_collision_result.normal);
     if (angle < 1.3089970350265503f) return;
     transform_vector(&localNormal, &g_collision_result.normal, g_hero.inv_rot_matrix);

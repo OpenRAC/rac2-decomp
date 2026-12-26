@@ -28,17 +28,17 @@ void swamp_beast_init_state_pal(Moby *moby)
     float height, scale, angular_step, movement_step;
     float acceleration, velocity, angular_acceleration, angular_velocity;
     int wait_time;
-    if (g_oozla_intro_stage == 0 && moby->group != MOBY_NO_GROUP) *(int *)state->unk_33C = 0;
+    if (g_oozla_intro_stage == 0 && moby->group != MOBY_NO_GROUP) *(int *)state->group_count = 0;
     height = level_get_water_height_pal();
     if (height > 0.0f) state->height = height;
     if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
-    state->unk_378 = 0;
+    state->stage_seen = 0;
     if (moby->group != MOBY_NO_GROUP) {
-        *(int *)state->unk_368 = 0;
-        *(int *)state->unk_36C = -1;
-        *(int *)state->unk_370 = -1;
+        *(int *)state->group_stage = 0;
+        *(int *)state->next_stage = -1;
+        *(int *)state->group_leader = -1;
     }
-    qcopy((((u8 *)state->unk_2D0)), moby->position);
+    qcopy((((u8 *)state->goal)), moby->position);
     state->info.look_range = FloatToInt(10.0f);
     state->info.look_height = FloatToInt(8.0f);
     state->reaction.behavior = 5;
@@ -47,7 +47,7 @@ void swamp_beast_init_state_pal(Moby *moby)
     state->reaction.state = 0;
     state->reaction.radius = 0.5f;
     state->reaction.height = 0.5f;
-    if (state->unk_37C == 0.0f) state->unk_37C = 1.0f;
+    if (state->scale == 0.0f) state->scale = 1.0f;
     state->info.weight = 3;
     state->info.radius = 6;
     angular_step = g_swamp_beast_angular_step_param * 0.0003490659f;
@@ -59,7 +59,7 @@ void swamp_beast_init_state_pal(Moby *moby)
     state->angular_step = angular_step;
     state->movement_step = movement_step;
     wait_time = math_random_int_range(100,0);
-    scale = state->unk_37C;
+    scale = state->scale;
     acceleration = g_swamp_beast_accel_param*(scale*0.00040000002f);
     velocity = g_swamp_beast_speed_param*(scale*0.020000001f);
     angular_acceleration = g_swamp_beast_angular_accel_param*(scale*6.981318e-06f);
@@ -73,17 +73,17 @@ void swamp_beast_init_state_pal(Moby *moby)
     state->move.walk_angle = 0.52359885f;
     state->move.gravity = 0.0072000003f;
     moby_set_controller_speed_limits(moby,acceleration,velocity,angular_acceleration,angular_velocity);
-    if (state->unk_30C != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_30C]);
-    if (state->unk_364 != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_364]);
-    if (state->unk_308 == -1) {
-        if (state->unk_374 == 0) goto grounded;
+    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->chase_path]);
+    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->jump_path]);
+    if (state->start_path == -1) {
+        if (state->is_airborne == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->unk_308]);
-        state->move.area_path = state->unk_308;
+        path_l01_compute_segment_lengths(g_path_l01_table[state->start_path]);
+        state->move.area_path = state->start_path;
         moby_set_state(moby,1,1);
         moby->position[2] = state->height;
     }
-    if (state->unk_374 != 0) {
+    if (state->is_airborne != 0) {
         moby_set_state(moby,5,1);
         moby->position[2] = state->height + -2.0f;
     }
@@ -92,25 +92,25 @@ void swamp_beast_init_state_pal(Moby *moby)
     goto next;
 grounded:
     moby->position[2] = coll_probe_ground_height_below(moby->position,0,0.5f);
-    if (state->unk_364 != -1)
-        state->move.area_path = state->unk_364;
+    if (state->jump_path != -1)
+        state->move.area_path = state->jump_path;
     else
-        state->move.area_path = state->unk_30C;
-    moby->unk_BC = 0;
-    state->unk_398 = state->unk_394;
-    state->unk_39C = state->range;
+        state->move.area_path = state->chase_path;
+    moby->command = 0;
+    state->aim_target = state->far_record;
+    state->attack_distance = state->range;
     moby_set_state(moby,1,3);
     if (moby->next_seq != 0) anim_start_blended_pal(moby,0,0,2);
 next:
-    if (state->unk_380 != -1) {
+    if (state->patrol_index != -1) {
         if (moby->next_seq != 20) anim_start_blended_pal(moby,20,0,2);
-        state->move.area_path = state->unk_30C;
-        state->unk_398 = state->unk_390;
-        state->unk_39C = state->range;
+        state->move.area_path = state->chase_path;
+        state->aim_target = state->near_record;
+        state->attack_distance = state->range;
         moby_set_state(moby,6,3);
     }
-    qcopy((((u8 *)state->unk_200)), moby->position);
+    qcopy((((u8 *)state->home)), moby->position);
     moby_spawn_linked_helper(moby,moby->position,5,0.2f,2.0f);
-    *(int *)&state->unk_39C = 0;
-    state->unk_398 = state->unk_390;
+    *(int *)&state->attack_distance = 0;
+    state->aim_target = state->near_record;
 }

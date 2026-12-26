@@ -59,35 +59,35 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby)) state->timer = math_random_int_range(0, 30);
-        if (state->unk_260 == 1) {
+        if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             moby_set_state(moby, 5, 2);
-            if (state->unk_288 || state->unk_2AC) {
+            if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
                 moby_set_state(moby, 4, 2);
             }
-            if (state->unk_294 != -1) {
+            if (state->path != -1) {
                 moby_set_state(moby, 3, 2);
-                if (!state->unk_2A8 || state->unk_2AC)
+                if (!state->second_part_lost || state->third_part_lost)
                     if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             }
-        } else if (state->unk_264 && FastDecTimer((short *)&state->timer)) {
+        } else if (state->has_timer && FastDecTimer((short *)&state->timer)) {
             moby_set_state(moby, 2, 1);
-            state->unk_264 = 0;
-            if (state->unk_258 < 300)
-                state->unk_258 = math_random_int_range(480, 600);
+            state->has_timer = 0;
+            if (state->call_delay < 300)
+                state->call_delay = math_random_int_range(480, 600);
         }
         break;
     case 1:
-        if (state->unk_260 == 1 || state->unk_2B4 == 1)
+        if (state->sees_target == 1 || state->sees_target_2 == 1)
             moby_set_state(moby, 5, 2);
         break;
     case 2:
-        if (state->unk_260 == 1) break;
-        if (state->unk_2B4 != 1 && moby->state != 4 && moby->state != 3) {
+        if (state->sees_target == 1) break;
+        if (state->sees_target_2 != 1 && moby->state != 4 && moby->state != 3) {
             moby_set_state(moby, 1, 0);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-            state->unk_258 = math_random_int_range(580, 600);
+            state->call_delay = math_random_int_range(580, 600);
         }
         break;
     case 3:
@@ -124,18 +124,18 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
             return;
         }
         if (!(moby->anim_flags & MOBY_ANIM_ENDED)) break;
-        state->unk_2B8 = 0;
-        state->unk_25C = 0;
-        if (state->unk_260 == 1) {
+        state->frames = 0;
+        state->idle_frames = 0;
+        if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             moby_set_state(moby, 5, 2);
-            if (state->unk_298 != -1) moby_set_state(moby, 6, -1);
+            if (state->first_zone != -1) moby_set_state(moby, 6, -1);
         } else {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-            state->unk_258 = math_random_int_range(580, 600);
+            state->call_delay = math_random_int_range(580, 600);
         }
-        if (state->unk_2AC) {
+        if (state->third_part_lost) {
             moby_set_state(moby, 4, 2);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
         }
@@ -147,28 +147,28 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
     case 2:
         break;
     case 3:
-        if (!state->unk_2AC)
+        if (!state->third_part_lost)
             moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]));
         if (path_follow_points(moby, moby->position, 0.0f, 0.0f)) {
-            if (state->unk_298 != -1) {
+            if (state->first_zone != -1) {
                 moby_set_state(moby, 6, -1);
                 if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             } else {
                 moby_set_state(moby, 5, -1);
                 if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             }
-            if (state->unk_288 || state->unk_2AC) {
+            if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
                 moby_set_state(moby, 4, 2);
-                state->unk_28C = moby->position[2] + 260.0f;
+                state->highest_z = moby->position[2] + 260.0f;
             }
         }
-        if (!state->unk_2AC) {
+        if (!state->third_part_lost) {
             pitchField3 = &moby->rot[1];
             pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
                 g_hero.moby->position[2] - moby->position[2]);
-            math_approach_target_with_direction_mode(pitchField3, (float *)((u8 *)state + 0x270),
+            math_approach_target_with_direction_mode(pitchField3, (float *)(&state->pitch_velocity),
                 -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         }
         if (!math_is_value_within_step(moby, 1.5f)) break;
@@ -187,12 +187,12 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
     case 6:
         moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
-        if (path_check_entry_for_moby((char *)moby, state->unk_298) &&
-            state->unk_29C != -1) moby_set_state(moby, 7, -1);
+        if (path_check_entry_for_moby((char *)moby, state->first_zone) &&
+            state->second_zone != -1) moby_set_state(moby, 7, -1);
         pitchField6 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField6, (float *)((u8 *)state + 0x270),
+        math_approach_target_with_direction_mode(pitchField6, (float *)(&state->pitch_velocity),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -220,12 +220,12 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
     case 7:
         moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
-        if (path_check_entry_for_moby((char *)moby, state->unk_29C) &&
-            state->unk_298 != -1) moby_set_state(moby, 6, -1);
+        if (path_check_entry_for_moby((char *)moby, state->second_zone) &&
+            state->first_zone != -1) moby_set_state(moby, 6, -1);
         pitchField7 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField7, (float *)((u8 *)state + 0x270),
+        math_approach_target_with_direction_mode(pitchField7, (float *)(&state->pitch_velocity),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -251,13 +251,13 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         }
         break;
     case 4:
-        math_step_value_toward_target(&moby->position[2], (float *)((u8 *)state + 0x290),
-            state->unk_28C, 0.0125f, 0.0027777778f, 0.06666667f);
-        if (!(state->unk_28C - moby->position[2] < 0.3f) ||
-            state->unk_2AC) break;
+        math_step_value_toward_target(&moby->position[2], (float *)(&state->rise_velocity),
+            state->highest_z, 0.0125f, 0.0027777778f, 0.06666667f);
+        if (!(state->highest_z - moby->position[2] < 0.3f) ||
+            state->third_part_lost) break;
         if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
         moby_set_state(moby, 5, -1);
-        if (state->unk_298 != -1) moby_set_state(moby, 6, -1);
+        if (state->first_zone != -1) moby_set_state(moby, 6, -1);
         break;
     case 5:
         moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -265,7 +265,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         pitchField5 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
-        math_approach_target_with_direction_mode(pitchField5, (float *)((u8 *)state + 0x270),
+        math_approach_target_with_direction_mode(pitchField5, (float *)(&state->pitch_velocity),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -293,13 +293,13 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
     }
     if ((unsigned int)moby->state - 6 < 2) {
         if (moby->seq == 3) {
-            if (++state->unk_2B8 > 240) {
+            if (++state->frames > 240) {
                 if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-                state->unk_2B8 = 0;
+                state->frames = 0;
             }
-        } else if (!moby->seq && ++state->unk_25C > 60) {
+        } else if (!moby->seq && ++state->idle_frames > 60) {
             if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
-            state->unk_25C = 0;
+            state->idle_frames = 0;
         }
     }
     boss_turret_update(moby);

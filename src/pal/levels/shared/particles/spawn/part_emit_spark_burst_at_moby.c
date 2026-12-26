@@ -29,7 +29,7 @@ void part_emit_spark_burst_at_moby_pal(Moby *object)
     float angle, random, life, speed, spread, frame;
 
     gravity_get_up_direction(object->position, &up, 1);
-    if (state->unk_04 != 0)
+    if (state->is_started != 0)
         return;
     frame = 0.020000001f;
     for (i = 0; i < 3; i++) {

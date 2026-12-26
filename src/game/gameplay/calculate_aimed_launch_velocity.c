@@ -23,9 +23,9 @@ extern void FastVecAdd(void *,void *,void *);
 extern char *moby_get_private_value_0(u8 *);
 
 /* Works out the launch velocity to throw something from a start point to a target (or where the player aims). */
-void CalculateAimedLaunchVelocity(Vec4 *output, Vec4 *origin, char *targetObject,
+void CalculateAimedLaunchVelocity(Vec4 *output, Vec4 *origin, Moby *targetObject,
                    float minimum, float maximum,
-                   float speed, float acceleration, char *sourceObject)
+                   float speed, float acceleration, Moby *sourceObject)
 {
     Vec4 projected, temporary, normal, target;
     Vec4 displacement, correction, originProjection, targetProjection;
@@ -37,10 +37,10 @@ void CalculateAimedLaunchVelocity(Vec4 *output, Vec4 *origin, char *targetObject
     float duration, reciprocal, angle, projection, planeOffset, factor, reach;
     float *targetData;
     if(sourceObject) {
-        qcopy(&sourcePosition,sourceObject+0x10);
-        qcopy(sourceBasis+0,sourceObject+0xc0);
-        qcopy(sourceBasis+4,sourceObject+0xd0);
-        qcopy(sourceBasis+8,sourceObject+0xe0);
+        qcopy(&sourcePosition,sourceObject->position);
+        qcopy(sourceBasis+0,sourceObject->rot_rows);
+        qcopy(sourceBasis+4,sourceObject->rot_rows[1]);
+        qcopy(sourceBasis+8,sourceObject->rot_rows[2]);
     } else {
         char *heroObject=g_hero.moby;
         qcopy(&sourcePosition,heroObject+0x10);
@@ -89,17 +89,17 @@ void CalculateAimedLaunchVelocity(Vec4 *output, Vec4 *origin, char *targetObject
         vec_scale_to_length(output,output,reach);
         FastVecAdd(&target,output,&sourcePosition);
     } else {
-        if((unsigned)(*(unsigned short *)(targetObject+0xaa)-0xa8d /* Swamp Monster I Arm or Eye */)<=1 &&
+        if((unsigned)(*(unsigned short *)(((char *)targetObject)+0xaa)-0xa8d /* Swamp Monster I Arm or Eye */)<=1 &&
             (targetData=(float *)moby_get_private_value_0((u8 *)targetObject))!=0 && targetData[0]>0.0f) {
             if(g_ground_check_inhibit!=0 || g_hero.magnet_mode!=0) {
-                FastVecScale(&quaternion,targetObject+0xe0,targetData[4]);
-                FastVecAdd(&target,targetObject+0x10,&quaternion);
+                FastVecScale(&quaternion,targetObject->rot_rows[2],targetData[4]);
+                FastVecAdd(&target,targetObject->position,&quaternion);
             } else {
-                qcopy(&target,targetObject+0x10);
+                qcopy(&target,targetObject->position);
                 target.f[2]+=targetData[4];
             }
         } else {
-            qcopy(&target,targetObject+0x10);
+            qcopy(&target,targetObject->position);
         }
     }
     FastVecSub(&displacement,&target,origin);

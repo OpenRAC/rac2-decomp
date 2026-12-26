@@ -204,8 +204,8 @@ void lock_l03_on_tether_update_pal(Moby *self)
                             if (moby_get_private_value_0(target) != 0) {
                                 FastVecSub(to_target, target->position, rope);
                                 if (g_hero_l03_block_flag != 0) {
-                                    proj = FastVecDot(to_target, ((char *)g_hero.moby) + 0xE0);
-                                    FastVecScale(vec_a, ((char *)g_hero.moby) + 0xE0, proj);
+                                    proj = FastVecDot(to_target, g_hero.moby->rot_rows[2]);
+                                    FastVecScale(vec_a, g_hero.moby->rot_rows[2], proj);
                                     FastVecSub(vec_b, to_target, vec_a);
                                     dist = FastVecLength(vec_b);
                                 } else {
@@ -219,10 +219,10 @@ void lock_l03_on_tether_update_pal(Moby *self)
                                         sa2 = 0.0f;
                                         if (g_hero_l03_block_flag != 0) {
                                             FastVecSub(vec_a, target->position, g_hero.motion.pos);
-                                            proj2 = FastVecDot(vec_a, ((char *)g_hero.moby) + 0xE0);
-                                            FastVecScale(vec_b, ((char *)g_hero.moby) + 0xE0, proj2);
+                                            proj2 = FastVecDot(vec_a, g_hero.moby->rot_rows[2]);
+                                            FastVecScale(vec_b, g_hero.moby->rot_rows[2], proj2);
                                             FastVecSub(vec_a, vec_a, vec_b);
-                                            cs = FastVecDot(vec_a, ((char *)g_hero.moby) + 0xC0);
+                                            cs = FastVecDot(vec_a, g_hero.moby->rot_rows);
                                             sm = FastVecLength(vec_a);
                                             if (sm == 0.0f)
                                                 continue;
@@ -277,7 +277,7 @@ void lock_l03_on_tether_update_pal(Moby *self)
         ia = moby_get_private_value_0(rope->lockA);
         ta = rope->lockA;
         qcopy(to_target, ta->position);
-        FastVecScale(vec_a, (char *)ta + 0xE0, ia[4]);
+        FastVecScale(vec_a, ta->rot_rows[2], ia[4]);
         FastVecAdd(to_target, to_target, vec_a);
         len = fast_vec_dist(rope, to_target);
         reach = len * 0.05f;
@@ -286,7 +286,7 @@ void lock_l03_on_tether_update_pal(Moby *self)
         ib = moby_get_private_value_0(rope->lockB);
         tb = rope->lockB;
         qcopy(vec_a, tb->position);
-        FastVecScale(vec_b, (char *)tb + 0xE0, ib[4]);
+        FastVecScale(vec_b, tb->rot_rows[2], ib[4]);
         FastVecAdd(vec_a, vec_a, vec_b);
         reach = (fast_vec_dist(to_target, vec_a) + len) * 0.05f;
     }
@@ -419,9 +419,9 @@ void lock_l03_on_tether_update_pal(Moby *self)
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
             FastVecSub(vec_b, &g_tether_l03_rope_points[0][i], g_camera_pose_buffer);
             if (g_hero_l03_block_flag != 0) {
-                float cpj = FastVecDot(vec_b, ((char *)g_hero.moby) + 0xE0);
+                float cpj = FastVecDot(vec_b, g_hero.moby->rot_rows[2]);
                 {
-                    char *ax = ((char *)g_hero.moby) + 0xE0;
+                    char *ax = g_hero.moby->rot_rows[2];
                     FastVecScale(vec_2b0, ax, cpj);
                     FastVecSub(vec_b, vec_b, vec_2b0);
                 }
@@ -475,8 +475,8 @@ void lock_l03_on_tether_update_pal(Moby *self)
         tv = hb.q;
         FastVecSub(vec_2b0, rope->lockA->position, g_camera_pose_buffer);
         if (g_hero_l03_block_flag != 0) {
-            apj = FastVecDot(vec_2b0, ((char *)g_hero.moby) + 0xE0);
-            FastVecScale(tv, ((char *)g_hero.moby) + 0xE0, apj);
+            apj = FastVecDot(vec_2b0, g_hero.moby->rot_rows[2]);
+            FastVecScale(tv, g_hero.moby->rot_rows[2], apj);
             FastVecSub(vec_2b0, vec_2b0, tv);
         } else {
             *(int *)&vec_2b0[2] = 0;
@@ -502,8 +502,8 @@ void lock_l03_on_tether_update_pal(Moby *self)
     if (rope->lockB != 0 && (rope->u.q & 0xFFFF0000FFFF0000UL) == 0) {
         FastVecSub(vec_2b0, rope->lockB->position, g_camera_pose_buffer);
         if (g_hero_l03_block_flag != 0) {
-            bpj = FastVecDot(vec_2b0, ((char *)g_hero.moby) + 0xE0);
-            FastVecScale(hb.q, ((char *)g_hero.moby) + 0xE0, bpj);
+            bpj = FastVecDot(vec_2b0, g_hero.moby->rot_rows[2]);
+            FastVecScale(hb.q, g_hero.moby->rot_rows[2], bpj);
             FastVecSub(vec_2b0, vec_2b0, hb.q);
         } else {
             *(int *)&vec_2b0[2] = 0;
@@ -544,7 +544,7 @@ void lock_l03_on_tether_update_pal(Moby *self)
             angle1 = math_random_float_range(-1.0471977f, 0.17453295f);
             FastVecScale(vec_2b0, vec_60, ksize);
             math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, g_hero.basis[1], angle1);
-            math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, ((char *)&g_hero + 0x740) + 0x10, angle0);
+            math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, g_hero.basis[2], angle0);
             qcopy(g_tether_hinge_nodes[k].v, hb.q);
             ks = 1.0f;
             FastVecAdd(&g_tether_hinge_nodes[k].v[1], hb.q, vec_2b0);
@@ -587,7 +587,7 @@ void lock_l03_on_tether_update_pal(Moby *self)
         angle1 = math_random_float_range(-0.52359885f, 1.0471977f);
         FastVecScale(vec_2b0, vec_60, g_tether_l03_vector_scale * 1.2f);
         math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, g_hero.basis[1], angle1);
-        math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, ((char *)&g_hero + 0x740) + 0x10, angle0);
+        math_apply_axis_rotation_to_quat(vec_2b0, vec_2b0, g_hero.basis[2], angle0);
         spin = math_random_int_range(1, 8);
         if (math_random_int_below(2) != 0)
             spin = -spin;

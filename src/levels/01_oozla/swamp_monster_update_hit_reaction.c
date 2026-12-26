@@ -34,7 +34,7 @@ extern float g_swamp_monster_hit_value_b __attribute__((sda));
 /* Handles damage taken by the Swamp Monster II and moves its linked parts with it. */
 void swamp_monster_update_hit_reaction(Moby *moby)
 {
-    C0s *vars = *(C0s **)((char *)moby + 0x68);
+    C0s *vars = moby->pvars;
     int old_state = moby->state;
 
     if (moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0) || vars->f2e == 2) {
@@ -48,7 +48,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
                 ApplyObjectReaction(moby, (char *)vars + 0x60, &zero, 4);
                 vars->f2e = 3;
                 moby->behavior = 6;
-                moby->unk_BC = 99;
+                moby->command = 99;
                 moby->state = 99;
             }
             if (vars->f2f8 != -1) {
@@ -58,8 +58,8 @@ void swamp_monster_update_hit_reaction(Moby *moby)
                     char *base = g_swamp_patrol_positions;
 
                     /* Copying position leaves the separate transform row intact. */
-                    qcopy_nc((char *)moby + 0x10, base + index * 128 + 0x30);
-                    qcopy((char *)moby + 0xf0, base + index * 128 + 0x70);
+                    qcopy_nc(moby->position, base + index * 128 + 0x30);
+                    qcopy(moby->rot, base + index * 128 + 0x70);
                 }
             }
         }
@@ -70,7 +70,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
     weapon_select_aim_target(moby, vars->f2f0, 0, 0, 0.0f, 0.0f);
     if (*(char **)((char *)vars + 0x2e4)) {
         FastVecSub(*(char **)((char *)vars + 0x2e4) + 0x20,
-                     (char *)moby + 0x10, g_hero.motion.pos);
+                     moby->position, g_hero.motion.pos);
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
             g_swamp_monster_hit_angle * 0.017453294f;

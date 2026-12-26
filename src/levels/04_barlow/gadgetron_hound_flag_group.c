@@ -178,10 +178,10 @@ void barlow_effect_burst_update(Moby *object)
                       1, 0x810001);
         SpawnExplosionEffects(object, A, B, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
-        if (state->unk_04 != 0) {
-            for (idPtr = g_light_id_lists[state->unk_04];
+        if (state->light_list != 0) {
+            for (idPtr = g_light_id_lists[state->light_list];
                  idPtr != 0 &&
-                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_light_id_lists[state->unk_04]);
+                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_light_id_lists[state->light_list]);
                  idPtr++) {
                 entity = g_light_record_table + ((*idPtr & 0x7FFF) << 5);
                 if (entity == 0)

@@ -203,14 +203,14 @@ void moby_reset_to_saved_position(Moby *self)
 {
     u8 *dst = self->position;
     TodanoMobyResetVars *vars = self->pvars;
-    void *class_def;
+    MobyClass *class_def;
 
     qcopy(dst, vars->unk_210);
     self->rot[2] = vars->unk_210[3];
     vars->unk_224 = 0;
     self->flags = (self->flags & 0xFFBE) | 0x1000;
     class_def = self->pclass;
-    self->collision = *(u32 *)((u8 *)class_def + 0x10);
+    self->collision = class_def->collision;
     moby_fuse_linked_objects(self, dst, self->rot, 0, 0);
     moby_set_state(self, 2, -1);
     if (self->next_seq != 8)

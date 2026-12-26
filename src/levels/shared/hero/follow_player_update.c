@@ -57,62 +57,65 @@ void follow_player_update(u8 *object)
         *(u16 *)(object+0x34)|=0x100;
         vec_negate_and_forward(object+0xC0,position,0);
         vec_negate_and_forward(object+0xC0,position,0);
-        qcopy(((SpinningObjectVars *)state)->unk_10,object+0x10);
-        mat_get_euler_angles((float *)(object+0xC0),(float *)((SpinningObjectVars *)state)->unk_20);
-        target=g_moby_instance_table+(((SpinningObjectVars *)state)->unk_04<<8);
-        ((SpinningObjectVars *)state)->unk_58=0;
-        if (!target || target[0x20]==254 || target[0x20]==253) { ((SpinningObjectVars *)state)->unk_34=1.0f; moby_set_state(object,4,-1); }
-        else { ((SpinningObjectVars *)state)->unk_34=0.0f; goto mode1; }
+        qcopy(((SpinningObjectVars *)state)->last_position,object+0x10);
+        mat_get_euler_angles((float *)(object+0xC0),(float *)((SpinningObjectVars *)state)->rotation);
+        target=g_moby_instance_table+(((SpinningObjectVars *)state)->linked_moby<<8);
+        ((SpinningObjectVars *)state)->line_kind=0;
+        if (!target || target[0x20]==254 || target[0x20]==253) { ((SpinningObjectVars *)state)->roll=1.0f; moby_set_state(object,4,-1); }
+        else { ((SpinningObjectVars *)state)->roll=0.0f; goto mode1; }
         return;
     case 1:
         vec_scale_to_length(position,object+0xE0,g_follow_speed);
-        FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->unk_10);
-        if (fast_dec_word_timer((int *)&((SpinningObjectVars *)state)->unk_3C) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
-            if (g_hero.items[0].thrown || g_hero.vehicle_mode) goto decay;
-            if (g_subtitle_history.sentinel<65535 && *(int *)((u8 *)g_follow_state_words + 0)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
-                subtitle_request_voice_line(0x9C7,30);
-                g_subtitle_history.sentinel=-1;
-            }
-            if (g_hero.items[0].item_id!=ITEM_WRENCH) goto decay;
-            if ((int)g_hero.items[0].moby) {
-                if (!PadPressedWithin(0x80,7,0) || !(g_hero.ground_distance<0.2f) || !moby_is_spot_free_of_blockers((char *)object)) goto decay;
-                if (((SpinningObjectVars *)state)->unk_34<1.0f) {
-                    vec_transform_by_object_or_given((char *)object,(char *)forward,(&g_hero),0);
-                    FastVecSub(direction,g_hero.motion.pos,object+0x10);
-                    vec_transform_by_object_or_given((char *)object,(char *)direction,(char *)direction,0);
-                    zero=0.0f;
-                    forward[2]=zero;
-                    direction[2]=zero;
-                    vec_scale_to_length(direction,direction,1.0f);
-                    vec_scale_to_length(forward,forward,1.0f);
-                    if (FastVecDot(direction,forward)<0.2f) { hero_l16_set_move_state(HERO_STATE_CRANK,1); cam_start_blend_to_target((char *)object); }
-                    moby_set_state(object,2,-1);
+        FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->last_position);
+        if (fast_dec_word_timer((int *)&((SpinningObjectVars *)state)->hop_delay) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
+            if (!g_hero.items[0].thrown && !g_hero.vehicle_mode) {
+                if (g_subtitle_history.sentinel<65535 && *(int *)((u8 *)g_follow_state_words + 0)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
+                    subtitle_request_voice_line(0x9C7,30);
+                    g_subtitle_history.sentinel=-1;
+                }
+                if (g_hero.items[0].item_id == ITEM_WRENCH) {
+                    if ((int)g_hero.items[0].moby) {
+                        if (PadPressedWithin(0x80,7,0) && g_hero.ground_distance<0.2f && moby_is_spot_free_of_blockers((char *)object)) {
+                            if (((SpinningObjectVars *)state)->roll<1.0f) {
+                                vec_transform_by_object_or_given((char *)object,(char *)forward,(&g_hero),0);
+                                FastVecSub(direction,g_hero.motion.pos,object+0x10);
+                                vec_transform_by_object_or_given((char *)object,(char *)direction,(char *)direction,0);
+                                zero=0.0f;
+                                forward[2]=zero;
+                                direction[2]=zero;
+                                vec_scale_to_length(direction,direction,1.0f);
+                                vec_scale_to_length(forward,forward,1.0f);
+                                if (FastVecDot(direction,forward)<0.2f) { hero_l16_set_move_state(HERO_STATE_CRANK,1); cam_start_blend_to_target((char *)object); }
+                                moby_set_state(object,2,-1);
+                            }
+                        }
+                    }
                 }
             }
         }
-decay:
-    if (((SpinningObjectVars *)state)->unk_34==0.0f) return;
-    ((SpinningObjectVars *)state)->unk_40-=0.0027777778f;
-    ((SpinningObjectVars *)state)->unk_34+=((SpinningObjectVars *)state)->unk_40;
-    value=((SpinningObjectVars *)state)->unk_34;
+    if (((SpinningObjectVars *)state)->roll==0.0f) return;
+    ((SpinningObjectVars *)state)->swing_speed-=0.0027777778f;
+    ((SpinningObjectVars *)state)->roll+=((SpinningObjectVars *)state)->swing_speed;
+    value=((SpinningObjectVars *)state)->roll;
     if (!(value<=0.0f)) return;
-    ((SpinningObjectVars *)state)->unk_34=0.0f;
-    if (math_fabs(((SpinningObjectVars *)state)->unk_40)>0.0016666668f) { ((SpinningObjectVars *)state)->unk_40*=-0.333f; ((SpinningObjectVars *)state)->unk_34=((SpinningObjectVars *)state)->unk_40; }
-    else ((SpinningObjectVars *)state)->unk_40=0.0f;
+    ((SpinningObjectVars *)state)->roll=0.0f;
+    if (math_fabs(((SpinningObjectVars *)state)->swing_speed)>0.0016666668f) { ((SpinningObjectVars *)state)->swing_speed*=-0.333f; ((SpinningObjectVars *)state)->roll=((SpinningObjectVars *)state)->swing_speed; }
+    else ((SpinningObjectVars *)state)->swing_speed=0.0f;
         return;
     case 2:
         if (PadPressedWithin(0x80,7,0) && g_hero.state_timer>=21) goto leaveActive;
-        if (((SpinningObjectVars *)state)->unk_34>=1.0f) goto leaveActive;
-        if (g_hero.state.current==HERO_STATE_CRANK) goto active;
+        if (!(((SpinningObjectVars *)state)->roll>=1.0f)) {
+            if (g_hero.state.current==HERO_STATE_CRANK) goto active;
+        }
 leaveActive:
         if (g_hero.state.current==HERO_STATE_CRANK) hero_l16_set_move_state(HERO_STATE_IDLE,1);
         cam_set_mode_state(1);
-        ((SpinningObjectVars *)state)->unk_3C=20;
-        (((SpinningObjectVars *)state)->unk_58)++;
-        if (((SpinningObjectVars *)state)->unk_58==3 || ((SpinningObjectVars *)state)->unk_58==6) subtitle_request_voice_line(0x9C7,30);
-        if (((SpinningObjectVars *)state)->unk_34>=1.0f) {
+        ((SpinningObjectVars *)state)->hop_delay=20;
+        (((SpinningObjectVars *)state)->line_kind)++;
+        if (((SpinningObjectVars *)state)->line_kind==3 || ((SpinningObjectVars *)state)->line_kind==6) subtitle_request_voice_line(0x9C7,30);
+        if (((SpinningObjectVars *)state)->roll>=1.0f) {
             if (g_current_map_index==26) g_subtitle_history.sentinel=-1;
-            ((SpinningObjectVars *)state)->unk_34=1.0f;
+            ((SpinningObjectVars *)state)->roll=1.0f;
             moby_set_state(object,4,-1);
         } else {
 mode1:
@@ -121,7 +124,7 @@ mode1:
         return;
 active:
             vec_scale_to_length(position,object+0xE0,g_follow_speed_alt);
-            FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->unk_10);
+            FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->last_position);
             hero_switch_push_anim_state((char *)object);
             spinning_object_move_along_ground((char *)object);
             moby_tilt_to_ground_slope((char *)object);
@@ -129,18 +132,18 @@ active:
         return;
     case 4:
         if (flag_set_first_pending(object)) ((SpinningObjectVars *)state)->ground=g_follow_speed;
-        velocity=((SpinningObjectVars *)state)->unk_48-0.0027777778f;
+        velocity=((SpinningObjectVars *)state)->bounce_speed-0.0027777778f;
         value=((SpinningObjectVars *)state)->ground+velocity;
         ground=g_follow_ground_height;
-        ((SpinningObjectVars *)state)->unk_48=velocity;
+        ((SpinningObjectVars *)state)->bounce_speed=velocity;
         ((SpinningObjectVars *)state)->ground=value;
         if (value<=ground) {
             ((SpinningObjectVars *)state)->ground=ground;
-            if (math_fabs(((SpinningObjectVars *)state)->unk_48)>0.0016666668f) ((SpinningObjectVars *)state)->unk_48*=-0.333f;
+            if (math_fabs(((SpinningObjectVars *)state)->bounce_speed)>0.0016666668f) ((SpinningObjectVars *)state)->bounce_speed*=-0.333f;
             else *(u16 *)(object+0x34)|=2;
         }
         vec_scale_to_length(position,object+0xE0,((SpinningObjectVars *)state)->ground);
-        FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->unk_10);
+        FastVecAdd(object+0x10,position,((SpinningObjectVars *)state)->last_position);
         return;
     default:
         return;

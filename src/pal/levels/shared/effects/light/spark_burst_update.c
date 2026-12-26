@@ -36,28 +36,28 @@ void spark_l04_burst_update_pal(Moby *moby)
         break;
     case 1:
         gfx_add_draw_callback_first(spark_burst_draw_glows, moby);
-        ApproachValue(&vars->unk_4C, 1.0f, vars->unk_5C);
-        if (vars->unk_4C >= 1.0f) {
+        ApproachValue(&vars->grow, 1.0f, vars->grow_speed);
+        if (vars->grow >= 1.0f) {
             moby_set_state(moby, 2, -1);
-            SpawnExplosion_pal(vars->unk_20, 0, g_spark_burst_explosion_a, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, vars->unk_44, 20.0f);
+            SpawnExplosion_pal(vars->explosion_position, 0, g_spark_burst_explosion_a, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, vars->owner, 20.0f);
         }
         break;
     case 2:
-        if (!(vars->unk_58 < 1.0f)) {
-            *(unsigned short *)(((unsigned char *)vars->linked) + 0x34) = vars->unk_50;
-            set_moby_color(vars->linked, vars->unk_54, vars->unk_55, vars->unk_56);
+        if (!(vars->fade < 1.0f)) {
+            *(unsigned short *)(((unsigned char *)vars->linked) + 0x34) = vars->saved_flags;
+            set_moby_color(vars->linked, vars->color_red, vars->color_green, vars->color_blue);
             DeleteMoby(moby);
             return;
         }
         moby_apply_fade_color_to_linked(moby);
-        ApproachValue(&vars->unk_58, 1.0f, g_spark_burst_fade_rate * 0.020000001f);
+        ApproachValue(&vars->fade, 1.0f, g_spark_burst_fade_rate * 0.020000001f);
         break;
     }
-    if (vars->unk_40)
-        moby_transform_point_and_rotation_by_parent(moby, (void *)vars->unk_40, vars, temporary, vars, temporary);
-    if (vars->unk_44) {
+    if (vars->parent_moby)
+        moby_transform_point_and_rotation_by_parent(moby, (void *)vars->parent_moby, vars, temporary, vars, temporary);
+    if (vars->owner) {
         unsigned char *other = vars->linked;
-        moby_transform_point_and_rotation_by_parent(other, (void *)vars->unk_44, other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
-        qcopy(vars->unk_20, other + 0x10);
+        moby_transform_point_and_rotation_by_parent(other, (void *)vars->owner, other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
+        qcopy(vars->explosion_position, other + 0x10);
     }
 }

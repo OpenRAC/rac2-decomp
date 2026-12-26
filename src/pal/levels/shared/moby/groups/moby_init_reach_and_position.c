@@ -31,7 +31,7 @@ void moby_init_reach_and_position_pal(Moby *obj)
     sub->unk_1BC = -1;
     sub->unk_1C0 = -1;
     sub->info.health = 1.0f;
-    sub->unk_1B8 = 0;
+    sub->fire_delay = 0;
     obj->scale = 0.06f;
     radius = math_random_float_range(0.0f, *(float *)table);
     yaw = math_random_angle();

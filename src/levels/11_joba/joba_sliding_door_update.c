@@ -19,7 +19,7 @@ void joba_sliding_door_update(u8 *moby_arg) {
     f32 duration;
     Moby *moby = moby_arg;
     JobaSlidingDoorVars *vars = moby->pvars;
-    u8 *trigger_moby = g_moby_l11_table[0] + vars->unk_6C * 256;
+    u8 *trigger_moby = g_moby_l11_table[0] + vars->linked_moby * 256;
     if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) return;
     if (moby->state == 0) {
         if (moby->oclass == 0xB71 /* moby class 2929 */) vars->unk_5C |= 1;
@@ -32,16 +32,16 @@ void joba_sliding_door_update(u8 *moby_arg) {
             sound_slot = g_sound_l11_slot_table + vars->sound * 0x70;
             if (*(u8 **)(sound_slot + 0x88) != moby || *(u8 *)(sound_slot + 0x74) == 0)
                 vars->sound = PlayMobySound(0, 4, moby);
-            vars->unk_64 = 45;
+            vars->delay = 45;
         }
     }
     if (moby->state == 2) {
         qcopy(step, moby->rot_rows);
         duration = IntToFloat(45);
-        duration = vars->unk_68 / duration;
+        duration = vars->distance / duration;
         vec_scale_to_length(step, step, duration);
         FastVecAdd(moby->position, moby->position, step);
-        if (fast_dec_word_timer(&vars->unk_64)) {
+        if (fast_dec_word_timer(&vars->delay)) {
             s32 sound = vars->sound;
             if (sound != -1) {
                 u8 *sound_slot = g_sound_l11_slot_table + sound * 0x70;
@@ -57,16 +57,16 @@ void joba_sliding_door_update(u8 *moby_arg) {
             if (*(u8 **)(sound_slot + 0x88) != moby || *(u8 *)(sound_slot + 0x74) == 0)
                 vars->sound = PlayMobySound(0, 4, moby);
             moby->state = 4;
-            vars->unk_64 = 45;
+            vars->delay = 45;
         }
     }
     if (moby->state == 4) {
         qcopy(step, moby->rot_rows);
         duration = IntToFloat(45);
-        duration = vars->unk_68 / duration;
+        duration = vars->distance / duration;
         vec_scale_to_length(step, step, duration);
         FastVecSub(moby->position, moby->position, step);
-        if (fast_dec_word_timer(&vars->unk_64)) {
+        if (fast_dec_word_timer(&vars->delay)) {
             s32 sound = vars->sound;
             if (sound != -1) {
                 u8 *sound_slot = g_sound_l11_slot_table + sound * 0x70;

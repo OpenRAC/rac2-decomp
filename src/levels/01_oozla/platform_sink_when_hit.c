@@ -51,7 +51,7 @@ void platform_sink_when_hit(Moby *moby) {
             if (attached != NULL) {
                 attached_state = (*(u8 *)((s8 *)(attached) + (0x20)));
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
-                    (vars->unk_C4) = g_oozla_platform_sink_duration;
+                    (vars->sink_delay) = g_oozla_platform_sink_duration;
                     ref_L01_003D9830_01(moby, 2, -1);
                 }
             }

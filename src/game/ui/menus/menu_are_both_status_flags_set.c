@@ -1,5 +1,6 @@
 #include "common.h"
-#include "pvars/megacorp_vendor.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 extern void FastMemSet(unsigned int *, unsigned int, int);
@@ -11,17 +12,6 @@ extern int g_moby_spawn_free_count[] __attribute__((sda));
 extern char g_moby_create_failed_message[];
 extern void moby_init_instance(char *, int);
 extern void STUB_printf(const char *, ...);
-
-/* The pool uses 256-byte slots; only fields needed by allocation are named. */
-typedef struct MobyPoolSlot {
-    unsigned char pad00[0x20];
-    unsigned char state;
-    unsigned char pad21[0x47];
-    void *vars;
-    unsigned char pad6C[0x34];
-    unsigned int spawn_frame;
-    unsigned char padA4[0x5C];
-} MobyPoolSlot;
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -126,19 +116,19 @@ int menu_are_both_status_flags_set(void)
 
 
 /* Finds a free moby slot, initialises it for the given class, and returns it (or 0 if the pool is full). */
-char *CreateMoby(int classId)
+Moby *CreateMoby(int classId)
 {
-    MobyPoolSlot *slot;
-    for (slot = (MobyPoolSlot *)g_moby_spawn_pool_start[0];
-         slot < (MobyPoolSlot *)g_moby_spawn_pool_end[0]; slot++) {
-        if (slot->state >= 254 && g_moby_spawn_time[0] >= slot->spawn_frame) {
+    Moby *slot;
+    for (slot = (Moby *)g_moby_spawn_pool_start[0];
+         slot < (Moby *)g_moby_spawn_pool_end[0]; slot++) {
+        if (slot->state >= MOBY_FREE && g_moby_spawn_time[0] >= slot->free_until) {
             if (slot->state == 255) slot[1].state = 255;
             moby_init_instance((char *)slot, classId);
-            slot->vars = g_moby_spawn_vars_base[0] +
-                (slot - (MobyPoolSlot *)g_moby_spawn_pool_start[0]) * 128;
-            FastMemSet(slot->vars, 0, 128);
+            slot->pvars = g_moby_spawn_vars_base[0] +
+                (slot - (Moby *)g_moby_spawn_pool_start[0]) * 128;
+            FastMemSet(slot->pvars, 0, 128);
             if (g_moby_spawn_free_count[0]) --g_moby_spawn_free_count[0];
-            return (char *)slot;
+            return slot;
         }
     }
     STUB_printf(g_moby_create_failed_message, g_moby_spawn_time[0], classId);
@@ -151,34 +141,34 @@ extern char *g_moby_pool_end __attribute__((sda));
 extern int g_game_time __attribute__((sda));
 extern void func_002A0C68(char *, unsigned int);
 
-/* Marks a moby as ready: sets its state byte by pool position and records the spawn frame. */
+/* Takes a moby out of the level. The slot of one that was spawned is free two frames later. */
 void DeleteMoby(void *object)
 {
-    char *moby = (char *)object;
+    Moby *moby = object;
     if ((unsigned int)moby < (unsigned int)g_moby_pool_end)
-        ((unsigned char *)moby)[0x20] = 0xFD;
+        moby->state = MOBY_DELETED;
     else
-        ((unsigned char *)moby)[0x20] = 0xFE;
-    *(int *)(moby + 0xA0) = g_game_time + 2;
-    func_002A0C68(moby, 0x80807F7Fu);
+        moby->state = MOBY_FREE;
+    moby->free_until = g_game_time + 2;
+    func_002A0C68((char *)moby, 0x80807F7Fu);
 }
 
-/* shared native body of family d1172b6afb7d978b */
-void update_moby_animation_state(u8 *moby)
+/* Finds the data of the two frames that the moby is between, and the sound of its animation. */
+void update_moby_animation_state(Moby *moby)
 {
-    if (moby[66] != 255) {
-        u8 *animTable = (u8 *)(*(volatile int *)(moby + 36) + 72);
+    if (moby->seq != 255) {
+        u8 *animTable = (u8 *)(*(volatile int *)&moby->pclass + 72);
 
-        *(int *)(moby + 88) = *(int *)(*(int *)(animTable + (*(volatile u8 *)(moby + 66) << 2)) + (moby[64] << 2) + 28);
-        moby[110] = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)(moby + 66) << 2)) + 18);
-        moby[108] = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)(moby + 66) << 2)) + 17);
+        moby->cur_frame_data = *(void **)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + (moby->frame << 2) + 28);
+        moby->anim_trigger_count = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + 18);
+        moby->loop_sound = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + 17);
     } else {
-        moby[108] = 255;
-        moby[110] = 0;
-        *(int *)(moby + 88) = (int)(g_moby_animation_state_pool + (moby[64] << 11));
+        moby->loop_sound = 255;
+        moby->anim_trigger_count = 0;
+        moby->cur_frame_data = g_moby_animation_state_pool + (moby->frame << 11);
     }
 
-    *(int *)(moby + 92) = *(int *)(*(int *)(*(volatile int *)(moby + 36) + (moby[67] << 2) + 72) + (moby[65] << 2) + 28);
+    moby->next_frame_data = *(void **)(*(int *)(*(volatile int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
 }
 
 extern SoundVoices g_sound_state;
@@ -186,25 +176,23 @@ extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 
 /* Starts or stops the sound attached to a moby depending on its flags. */
-void moby_update_sound(void *object)
+void moby_update_sound(Moby *moby)
 {
-    u8 *moby = (u8 *)object;
-
-    if (moby[0x6D] != 0xFF) {
-        VoicePoolRow *soundSlot = VOICE_ROW(moby[0x6D]);
+    if (moby->sound_slot != 0xFF) {
+        VoicePoolRow *soundSlot = VOICE_ROW(moby->sound_slot);
 
         if ((int)soundSlot->voice.moby != (int)moby) {
-            moby[0x6D] = 0xFF;
-        } else if (soundSlot->voice.sound != moby[0x6C] ||
-                   (*(unsigned short *)(moby + 0x34) & 0x40) != 0 ||
-                   (*(unsigned short *)(moby + 0x7C) & 0x8000) != 0) {
-            snd_stop_voice(moby[0x6D]);
-            moby[0x6D] = 0xFF;
+            moby->sound_slot = 0xFF;
+        } else if (soundSlot->voice.sound != moby->loop_sound ||
+                   (moby->flags & 0x40) != 0 ||
+                   (moby->parts_left & 0x8000) != 0) {
+            snd_stop_voice(moby->sound_slot);
+            moby->sound_slot = 0xFF;
         }
-    } else if (moby[0x6C] != 0xFF &&
-               (*(unsigned short *)(moby + 0x34) & 0x40) == 0 &&
-               (*(unsigned short *)(moby + 0x7C) & 0x8000) == 0) {
-        moby[0x6D] = (u8)PlayMobySound(moby[0x6C], 4, (char *)moby);
+    } else if (moby->loop_sound != 0xFF &&
+               (moby->flags & 0x40) == 0 &&
+               (moby->parts_left & 0x8000) == 0) {
+        moby->sound_slot = (u8)PlayMobySound(moby->loop_sound, 4, (char *)moby);
     }
 }
 
@@ -213,27 +201,26 @@ void moby_update_sound(void *object)
    toward the next frame's by the fraction at +0x44. When the two frames belong to different
    sequences, or the frame index goes backwards, the fraction is added to the current value
    instead. */
-float moby_get_anim_value(char *moby)
+float moby_get_anim_value(Moby *moby)
 {
     char *frame;
     char *next_frame;
     float value;
 
-    if (*(unsigned char *)(moby + 66) != 255)
-        frame = *(char **)(moby + 88);
+    if (moby->seq != 255)
+        frame = moby->cur_frame_data;
     else
-        frame = *(char **)(moby + 92);
+        frame = moby->next_frame_data;
 
-    if (*(float *)(moby + 68) == 0.0f)
+    if (moby->anim_time == 0.0f)
         return func_00283CE0_4(*(short *)(frame + 4)) * 0.0625f;
 
-    if (*(unsigned char *)(moby + 66) != *(unsigned char *)(moby + 67) ||
-        *(unsigned char *)(moby + 64) > *(unsigned char *)(moby + 65))
-        return func_00283CE0_4(*(short *)(frame + 4)) * 0.0625f + *(float *)(moby + 68);
+    if (moby->seq != moby->next_seq || moby->frame > moby->next_frame)
+        return func_00283CE0_4(*(short *)(frame + 4)) * 0.0625f + moby->anim_time;
 
-    next_frame = *(char **)(moby + 92);
-    value = func_00283CE0_4(*(short *)(frame + 4)) * (1.0f - *(float *)(moby + 68));
-    value = value + func_00283CE0_4(*(short *)(next_frame + 4)) * *(float *)(moby + 68);
+    next_frame = moby->next_frame_data;
+    value = func_00283CE0_4(*(short *)(frame + 4)) * (1.0f - moby->anim_time);
+    value = value + func_00283CE0_4(*(short *)(next_frame + 4)) * moby->anim_time;
     return value * 0.0625f;
 }
 
@@ -241,9 +228,9 @@ float moby_get_anim_value(char *moby)
 extern int log2dim(int);
 
 /* Reads the number of animation entries for a moby and a value built from that count. */
-void moby_get_anim_entry_count(char *object, int *count, int *value)
+void moby_get_anim_entry_count(Moby *object, int *count, int *value)
 {
-    char *p = *(char **)(object + 0x24);
+    char *p = object->pclass;
     int index = *(unsigned char *)(p + 0x2C);
     if (index != 0) {
         int n;
@@ -259,7 +246,7 @@ void moby_get_anim_entry_count(char *object, int *count, int *value)
 
 /* Works out the midpoint position between two joints of a moby, in world space, and its radius. */
 void func_0029F6A0(
-    unsigned char *moby, unsigned int pair_index, unsigned char *out)
+    Moby *moby, unsigned int pair_index, unsigned char *out)
 {
     unsigned char point_a[16];
     unsigned char point_b[16];
@@ -267,71 +254,69 @@ void func_0029F6A0(
     unsigned char *joint_pair;
     short last_joint;
 
-    moby_class = *(unsigned char **)(moby + 36);
-    joint_pair = moby_class + ((unsigned int)*(unsigned char *)(moby_class + 44) << 4);
+    moby_class = moby->pclass;
+    joint_pair = moby_class + ((unsigned int)*(unsigned char *)(moby_class + 0x2C) << 4);
     joint_pair = joint_pair + ((pair_index << 4) + 64u);
     last_joint = *(short *)(joint_pair + 6);
-    if (last_joint < *(short *)(joint_pair + 14))
-        last_joint = *(short *)(joint_pair + 14);
+    if (last_joint < *(short *)(joint_pair + 0xE))
+        last_joint = *(short *)(joint_pair + 0xE);
     if (last_joint >= 0)
         Ff2d8e5ad_FUN_002A3110(moby, last_joint + 1, (unsigned char *)0x80000000u);
     Ff2d8e5ad_FUN_00283130(point_a, *(long long *)(joint_pair));
     Ff2d8e5ad_FUN_00283130(point_b, *(long long *)(joint_pair + 8));
-    *(float *)(point_a + 12) = 1.0f;
-    *(float *)(point_b + 12) = 1.0f;
+    *(float *)(point_a + 0xC) = 1.0f;
+    *(float *)(point_b + 0xC) = 1.0f;
     if (last_joint >= 0) {
         Ff2d8e5ad_FUN_002830C0(point_a, point_a, (unsigned char *)
             (((unsigned int)*(short *)(joint_pair + 6) << 6) + 0x70000000u));
         Ff2d8e5ad_FUN_002830C0(point_b, point_b, (unsigned char *)
-            (((unsigned int)*(short *)(joint_pair + 14) << 6) + 0x70000000u));
+            (((unsigned int)*(short *)(joint_pair + 0xE) << 6) + 0x70000000u));
     }
-    Ff2d8e5ad_FUN_00282D30(point_a, point_a, *(float *)(moby + 44) * 0.0009765625f);
-    Ff2d8e5ad_FUN_00282D30(point_b, point_b, *(float *)(moby + 44) * 0.0009765625f);
-    Ff2d8e5ad_FUN_00283098(point_a, point_a, moby + 192);
-    Ff2d8e5ad_FUN_00283098(point_b, point_b, moby + 192);
-    Ff2d8e5ad_FUN_00282CC0(point_a, point_a, moby + 16);
-    Ff2d8e5ad_FUN_00282CC0(point_b, point_b, moby + 16);
+    Ff2d8e5ad_FUN_00282D30(point_a, point_a, moby->scale * 0.0009765625f);
+    Ff2d8e5ad_FUN_00282D30(point_b, point_b, moby->scale * 0.0009765625f);
+    Ff2d8e5ad_FUN_00283098(point_a, point_a, moby->rot_rows);
+    Ff2d8e5ad_FUN_00283098(point_b, point_b, moby->rot_rows);
+    Ff2d8e5ad_FUN_00282CC0(point_a, point_a, moby->position);
+    Ff2d8e5ad_FUN_00282CC0(point_b, point_b, moby->position);
     Ff2d8e5ad_FUN_00282CC0(out, point_a, point_b);
     Ff2d8e5ad_FUN_00282D30(out, out, 0.5f);
-    *(float *)(out + 12) = Ff2d8e5ad_FUN_00282E48(out, point_a);
+    *(float *)(out + 0xC) = Ff2d8e5ad_FUN_00282E48(out, point_a);
 }
 
-/* Attaches a manipulator record to a moby and adds it to the moby's list. */
-void AttachManipulator(u8 *moby,u32 jointId,MegacorpVendorVars *record) {
- u8 *p;
- if(record->unk_01!=0) return;
- record->joint_id=jointId; record->unk_01=1;
- record->unk_1C=1.0f;
- record->unk_20=1.0f;
- record->unk_24=1.0f;
- record->unk_28=1.0f;
- p=*(u8 **)(*(u8 **)(*(u8 **)(moby+0x24)+0x1c)+record->joint_id*4+4);
- record->unk_04=p[p[0]+4]*0x40+0x70000000;
- record->unk_08=*(u8 **)(moby+0x54);
- *(u8 **)(moby+0x54)=record;
+/* Lets PART turn a joint of the moby. */
+void AttachManipulator(Moby *moby, u32 jointId, Manipulator *part) {
+    u8 *joint;
+    if (part->attached != 0) return;
+    part->joint = jointId;
+    part->attached = 1;
+    part->quat[3] = 1.0f;
+    part->scale[0] = 1.0f;
+    part->scale[1] = 1.0f;
+    part->scale[2] = 1.0f;
+    joint = ((u8 **)((char *)moby->pclass->retarget_table + 4))[part->joint];
+    part->joint_id = joint[joint[0] + 4] * 0x40 + 0x70000000;
+    part->next = moby->manips;
+    moby->manips = part;
 }
 
-/* unlinks a node from a singly linked list (head case and inner-chain case) and calls a release routine on it; does nothing for a null node */
-void moby_detach_manipulator (char *list, char *node)
+/* Takes PART off the moby's list and clears it. */
+void moby_detach_manipulator(Moby *moby, Manipulator *part)
 {
-  char *cur;
+    Manipulator *cur;
 
-  if (node == 0)
-    return;
+    if (part == 0)
+        return;
 
-  if (*(char **) (list + 84) == node)
-    {
-      *(char **) (list + 84) = *(char **) (node + 8);
+    if (moby->manips == part) {
+        moby->manips = part->next;
+    } else if (moby->manips != 0) {
+        cur = moby->manips;
+        while (cur->next != 0 && cur->next != part)
+            cur = cur->next;
+        if (cur->next == part)
+            cur->next = part->next;
     }
-  else if (*(char **) (list + 84) != 0)
-    {
-      cur = *(char **) (list + 84);
-      while (*(char **) (cur + 8) != 0 && *(char **) (cur + 8) != node)
-        cur = *(char **) (cur + 8);
-      if (*(char **) (cur + 8) == node)
-        *(char **) (cur + 8) = *(char **) (node + 8);
-    }
-  func_00282A60_1 (node, 0, 64);
+    func_00282A60_1((char *)part, 0, sizeof(Manipulator));
 }
 
 /* Reserve or reuse an object slot, reset its associated state and return signed slot index */
@@ -360,48 +345,49 @@ void moby_clear_object_slots(void)
 }
 
 
-/* Copies an int argument into a 64-byte stack local, scales the float at offset 44 of the first pointer by 1/1024, and runs five helpers over the two pointers and that local buffer. */
-void moby_transform_joint_point(char *moby, int jointIndex, char *out)
+/* Gives the matrix of a joint of the moby in the world. */
+void moby_transform_joint_point(Moby *moby, int jointIndex, char *out)
 {
     int n;
     char buf[64];
     float f;
 
     n = jointIndex;
-    f = *(float *)(moby + 44) * 0.0009765625f;
+    f = moby->scale * 0.0009765625f;
     func_002A3F10_1(moby, 1, &n, out);
     func_00282D30_4(out + 48, out + 48, f);
-    copy_matrix_rotation(buf, moby + 192);
+    copy_matrix_rotation(buf, moby->rot_rows);
     func_00283788_1(out, buf, out);
-    func_00282CC0_7(out + 48, out + 48, moby + 16);
+    func_00282CC0_7(out + 48, out + 48, moby->position);
 }
 
-/* scales a float field by 1/1024, stores an int argument in a stack record, and drives four helper calls with frame and object-field pointers */
-void moby_transform_joint_to_world(char *moby, int jointIndex, char *out)
+/* Gives the place of a joint of the moby in the world. */
+void moby_transform_joint_to_world(void *object, int jointIndex, void *out)
 {
+    Moby *moby = object;
     char buf[80];
     float x;
 
-    x = *(float *)(moby + 44);
-    *(int *)(buf + 64) = jointIndex;
+    x = moby->scale;
+    *(int *)(buf + 0x40) = jointIndex;
     x = x * 0.0009765625f;
     func_002A3F10_2(moby, 1, buf + 64, buf);
     func_00282D30_19(out, buf + 48, x);
-    func_00283098_6(out, out, moby + 192);
-    func_00282CC0_20(out, out, moby + 16);
+    func_00283098_6(out, out, moby->rot_rows);
+    func_00282CC0_20(out, out, moby->position);
 }
 
-/* Loops n times over a 16-byte-strided pointer, scaling the first pointer float at offset 44 by 1/1024 and calling three helpers with that pointer and two offsets of the first argument. */
-void moby_transform_point_list(char *moby, int n, char *p3, char *points)
+/* Brings N points from the space of the moby's model into the world. */
+void moby_transform_point_list(Moby *moby, int n, char *p3, char *points)
 {
-    float f = *(float *)(moby + 44) * 0.0009765625f;
+    float f = moby->scale * 0.0009765625f;
 
     get_moby_joint_matrices_batch(moby);
     if (n > 0) {
         do {
             func_00282D30_7(points, points, f);
-            func_00283098_3(points, points, moby + 192);
-            func_00282CC0_9(points, points, moby + 16);
+            func_00283098_3(points, points, moby->rot_rows);
+            func_00282CC0_9(points, points, moby->position);
             points += 16;
         } while (--n != 0);
     }

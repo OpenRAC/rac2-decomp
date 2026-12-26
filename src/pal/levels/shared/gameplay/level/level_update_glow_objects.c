@@ -72,7 +72,7 @@ void level_update_glow_objects_pal(char *arg0)
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = *(void * *)((char *)(u8 *)state + 0x1368);
+        node = state->items[4].moby3;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
@@ -101,7 +101,7 @@ void level_spawn_glow_object_pal(char *arg0) {
             node->in_view = 1;
             node->light = 0x20202000000000UL;
             *(int *)&node->update = 0;
-            if (*(unsigned char *)((int)((u8 *)node->pclass) + 6) != 0)
+            if (node->pclass->metal_part_count != 0)
                 node->metal_dist = 0x10;
             node->flags =
                 node->flags | 0x800;

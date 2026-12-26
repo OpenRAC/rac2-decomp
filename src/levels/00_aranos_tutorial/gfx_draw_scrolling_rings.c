@@ -37,7 +37,7 @@ void gfx_draw_scrolling_rings(Moby *obj) {
         angle+=step;
         vec_rotate_by_quaternion(point,&frame.initial,&frame.offset);
         FastVecAdd(point,point,obj->position);
-        *(float *)(point+12)=0.6f;
+        *(float *)(point+0xC)=0.6f;
         point+=16;
     } while(--n>=0);
     ctx->unk_200+=-0.1f;

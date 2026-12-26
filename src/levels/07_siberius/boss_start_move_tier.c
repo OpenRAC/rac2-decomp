@@ -40,16 +40,16 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
         *(u16 *)(((u8 *)state->main_part) + 0x34) &= 0xFF7F;
     }
     if ((void *)state->child) {
-        *(u16 *)(((u8 *)(void *)state->child) + 0x34) &= 0xFFBE;
-        *(u16 *)(((u8 *)(void *)state->child) + 0x34) |= 0x1000;
-        *(s32 *)(((u8 *)(void *)state->child) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)(void *)state->child) + 0x24) + 0x10);
-        *(u16 *)(((u8 *)(void *)state->child) + 0x34) &= 0xFF7F;
+        state->child->flags &= 0xFFBE;
+        state->child->flags |= 0x1000;
+        state->child->collision = *(s32 *)(*(u8 **)(((u8 *)(void *)state->child) + 0x24) + 0x10);
+        state->child->flags &= 0xFF7F;
     }
     if (target) {
         tier_index = tier;
         if (tier >= 2) tier_index = 1;
         else if (tier < 0) tier_index = 0;
-        qcopy(state->unk_3E0, g_boss_move_tier_table + tier_index * 16);
+        qcopy(state->move_goal, g_boss_move_tier_table + tier_index * 16);
         state->target = target;
         moby_set_state(obj, 3, 0);
     } else {
@@ -64,16 +64,16 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     duration = state->info.max_health;
     end = tier * 0.166944921f;
     state->info.morph = 1;
-    state->unk_430 = duration - duration * start;
+    state->health_goal = duration - duration * start;
     state->info.health = duration - duration * end;
-    if (state->unk_430 < 0.0f) state->unk_430 = 0.0f;
+    if (state->health_goal < 0.0f) state->health_goal = 0.0f;
     obj->rot[1] = obj->rot[0] = 0.0f;
     matrix_mul_vec3(obj->position, g_boss_move_vector, g_hero_position_block + 0x230);
     FastVecAdd(obj->position, obj->position, g_hero_position_block);
     func_002A0F48(obj);
-    qzero((u8 *)state + 0x3F0);
+    qzero(state->up);
     if (tier >= 0) {
         state->tier = tier;
-        state->unk_458 = FloatToInt(math_interpolate_between_limits(3, 7, 4.0f, 1.0f));
+        state->shots_left = FloatToInt(math_interpolate_between_limits(3, 7, 4.0f, 1.0f));
     }
 }

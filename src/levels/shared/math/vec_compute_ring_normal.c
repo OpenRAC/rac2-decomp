@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "names.h"
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
@@ -11,7 +12,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Finds the direction pointing straight out of a small ring around a point. */
-void vec_compute_ring_normal(char *object, void *position, void *out, float radius)
+void vec_compute_ring_normal(Moby *object, void *position, void *out, float radius)
 {
     char local[240];
     float *p;
@@ -28,7 +29,7 @@ void vec_compute_ring_normal(char *object, void *position, void *out, float radi
         p[1] = 0.0f;
         p[0] = FastCos(angle) * radius;
         p[2] = -FastSin(angle) * radius;
-        matrix_mul_vec3(p, p, object + 0xC0);
+        matrix_mul_vec3(p, p, object->rot_rows);
         FastVecAdd(p, p, position);
         p += 4;
     }

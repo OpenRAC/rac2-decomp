@@ -50,8 +50,8 @@ void part_spawn_debris_burst_pal(Moby *moby) {
     f32 *dest;
     vel[3]=g_debris_vel_w;
     accel[3]=g_debris_accel_w;
-    yaw=fast_arc_tan(state->unk_00,state->unk_04);
-    pitch=-fast_arc_tan(vec_length_xy(state),*(f32 *)&state->unk_08);
+    yaw=fast_arc_tan(state->velocity_x,state->velocity_y);
+    pitch=-fast_arc_tan(vec_length_xy(state),*(f32 *)&state->velocity_z);
     for(i=0;i<g_debris_count_a;i++) {
         dest=pos;
         position=moby->position;

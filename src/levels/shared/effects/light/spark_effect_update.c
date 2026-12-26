@@ -27,9 +27,9 @@ void spark_l00_effect_update(Moby *object)
     int i;
     char *record;
     if (fast_dec_word_timer(state) == 0) {
-        if (state->unk_04 == 0)
+        if (state->is_started == 0)
             part_emit_spark_burst_at_moby(object);
-        if (state->unk_04 == 0) {
+        if (state->is_started == 0) {
             randA = math_random_angle();
             randB = math_random_angle();
             vec_build_spherical_offset(&target, 7.0f, randA, randB);
@@ -49,7 +49,7 @@ void spark_l00_effect_update(Moby *object)
         record += 0x106C;
         for (i = 23; i >= 0; --i, record -= 0xB0)
             *(int *)record = 0;
-        if (state->unk_04 == 0)
+        if (state->is_started == 0)
             part_spawn_drifting_particles(object);
         DeleteMoby(object);
     }

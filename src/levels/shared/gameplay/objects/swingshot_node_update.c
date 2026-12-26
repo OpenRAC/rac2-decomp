@@ -46,9 +46,9 @@ void swingshot_node_update(Moby *object) {
     case 0:
         flags = object->flags | MOBY_IS_TARGET;
         object->flags = flags;
-        if (state->unk_30 != -1 ||
-            (state->unk_3C != -1 &&
-             (related = g_moby_record_base + (state->unk_3C << 8)) != 0 &&
+        if (state->needed_mission != -1 ||
+            (state->linked_moby != -1 &&
+             (related = g_moby_record_base + (state->linked_moby << 8)) != 0 &&
              related[0x20] != 0xFE && related[0x20] != 0xFD)) {
             object->update_dist = 0xFF;
             object->flags = flags | 0x41;
@@ -64,7 +64,7 @@ void swingshot_node_update(Moby *object) {
             anglePointer = &object->rot[2];
             angle = fast_arc_tan(((Hero *)g_hero_l03_state_block)->motion.pos[0] - object->position[0],
                                   ((Hero *)g_hero_l03_state_block)->motion.pos[1] - object->position[1]);
-            math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, (unsigned char *)state + 0x38, 0);
+            math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, &state->turn_velocity, 0);
             inputBits = g_frame_l03_counter[0];
             if ((inputBits & 1) && object->in_view) {
                 direction = 1.0f;
@@ -82,16 +82,16 @@ void swingshot_node_update(Moby *object) {
             cam_update_aim_target_candidate(object);
         break;
     case 2:
-        if (g_moby_group_flags[state->unk_30 + g_current_map_index[0] * 16] == 0) {
-            if (state->unk_3C == -1)
+        if (g_moby_group_flags[state->needed_mission + g_current_map_index[0] * 16] == 0) {
+            if (state->linked_moby == -1)
                 return;
-            related = g_moby_record_base + (state->unk_3C << 8);
+            related = g_moby_record_base + (state->linked_moby << 8);
             if (related && related[0x20] != 0xFE && related[0x20] != 0xFD)
                 return;
         }
         object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         moby_fuse_linked_objects(object, object->position, object->rot, 0, 0);
-        state->unk_30 = -1;
+        state->needed_mission = -1;
         object->state = 0;
         break;
     default:

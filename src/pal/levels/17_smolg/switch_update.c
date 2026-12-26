@@ -132,7 +132,7 @@ void switch_l17_update_pal(Moby *obj)
         level = g_current_map_index;
         obj->position[2] -= 0.35f;
         if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
-            obj->unk_BC = 2;
+            obj->command = 2;
             obj->glow_color = 0x80208020;
             obj->state = 2;
             if (vars->path != -1) {
@@ -162,7 +162,7 @@ void switch_l17_update_pal(Moby *obj)
         if ((g_hero.ground_moby == obj && !g_hero.air_frames)
             || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
             obj->state = 2;
-            obj->unk_BC = 1;
+            obj->command = 1;
             obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
             if (vars->path != -1) {

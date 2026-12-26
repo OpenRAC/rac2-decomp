@@ -1,5 +1,3 @@
-#include "names.h"
-/* func_PAL_L30_0041C5B0, the PAL copy of func_L30_00417120: the same C. */
 #include "common.h"
 #include "structs/moby.h"
 
@@ -68,23 +66,23 @@ typedef struct {
     float scroll;
 } BeamState;
 
-/* Draws the museum projectile's beam as several glowing quads that scroll and spin, with a billboard glow at its head (PAL version). */
+/* Draws the glowing scrolling beam of the museum projectile as layered textured strips, then adds two glow sprites. */
 void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int unused3,
-                      int unused4, Moby *obj)
+                      int unused4, Moby *moby)
 {
     RenderQuad quad;
     float delta[4], offset[4], center[4], width[4], base[4], temp[4];
-    BeamState *state = obj->pvars;
+    BeamState *state = moby->pvars;
     float *vertices;
-    float *tex_u;
-    float *tex_v;
+    float *u_coords;
+    float *v_coords;
     float angle, cosine, sine, glow;
     int i, j;
     part_reset_quad_record_c(&quad);
     gfx_init_quad_packet_state(&quad, g_beam_packet_texture_a, 1, 0x80);
     vertices = quad.vertices[1];
-    tex_u = quad.tex.uv;
-    tex_v = quad.tex.uv + 1;
+    u_coords = quad.tex.uv;
+    v_coords = quad.tex.uv + 1;
     quad.colors[1] = g_beam_start_color_alpha << 24;
     quad.colors[1] |= g_beam_start_color_blue << 16;
     quad.colors[1] |= g_beam_start_color_green << 8;
@@ -104,7 +102,7 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     quad.tex.uv[6] = 1;
     quad.tex.uv[7] = 1;
     {
-        float *u_ptr = tex_u;
+        float *u_ptr = u_coords;
         for (i = 3; i >= 0; i--) {
             *u_ptr -= state->scroll;
             if (*u_ptr <= 7.0f)
@@ -115,13 +113,13 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     state->scroll += 0.1f;
     if (state->scroll >= 4.0f)
         state->scroll -= 4.0f;
-    FastVecSub(delta, obj->position, g_camera_l30_position);
+    FastVecSub(delta, moby->position, g_camera_l30_position);
     vec_scale_to_length(offset, state, -g_beam_back_offset_a);
-    FastVecAdd(center, obj->position, offset);
+    FastVecAdd(center, moby->position, offset);
     FastVecCross(width, delta, offset);
     vec_scale_to_length(width, width, g_beam_width_d);
     vec_scale_to_length(base, state, g_beam_length_params[0]);
-    FastVecAdd(base, obj->position, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(quad.vertices[2], center, width);
@@ -148,8 +146,8 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     cosine = FastCos(angle);
     sine = FastSin(angle);
     {
-        float *v_ptr = tex_v;
-        float *u_ptr = tex_u;
+        float *v_ptr = v_coords;
+        float *u_ptr = u_coords;
         for (j = 3; j >= 0; j--) {
             temp[0] = *u_ptr - 0.5f;
             temp[1] = *v_ptr - 0.5f;
@@ -175,7 +173,7 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_a);
     vec_scale_to_length(base, state, g_beam_length_params[0]);
-    FastVecAdd(base, obj->position, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -194,7 +192,7 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_b);
     vec_scale_to_length(base, state, g_beam_l30_base_length_a);
-    FastVecAdd(base, obj->position, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -213,7 +211,7 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_c);
     vec_scale_to_length(base, state, g_beam_l30_base_length_a);
-    FastVecAdd(base, obj->position, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -232,7 +230,7 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_a);
     vec_scale_to_length(base, state, g_beam_l30_base_length_b);
-    FastVecAdd(base, obj->position, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     vec_scale_to_length(offset, state, -0.6f);
@@ -241,10 +239,10 @@ void museum_projectile_draw_beam_pal(int unused0, int unused1, int unused2, int 
     FastVecAdd(quad.vertices[2], center, width);
     FastVecSub(quad.vertices[3], center, width);
     draw_world_quad(&quad, 0, 0);
-    gfx_draw_billboard_quad(obj->position, g_beam_l30_quad_texture, g_beam_l30_quad_color, 1,
+    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, g_beam_l30_quad_color, 1,
                    g_beam_l30_glow_size, 0.08f, math_random_angle());
     glow = g_beam_l30_glow_size;
     glow *= 0.4f;
-    gfx_draw_billboard_quad(obj->position, g_beam_l30_quad_texture, 0x80808080, 1,
+    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, 0x80808080, 1,
                    glow, 0.08f, math_random_angle());
 }

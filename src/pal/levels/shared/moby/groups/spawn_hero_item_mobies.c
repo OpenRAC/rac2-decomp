@@ -97,9 +97,9 @@ void SpawnHeroItemMobies_pal(void)
                 moby->metal_dist = 16;
             g_hero.items[0].state = HERO_ITEM_READY;
             g_hero.items[0].moby = moby;
-            *(unsigned char *)&g_hero.items[0].timer = 0;
+            g_hero.items[0].out_of_ammo = 0;
             if ((&g_weapon_l00_table[g_item_slot_to_record[id]])->ammo && !g_item_ammo_counts[id])
-                *(unsigned char *)&g_hero.items[0].timer = 255;
+                g_hero.items[0].out_of_ammo = 255;
             if (id == 10) {
                 g_hero.items[0].button_mask = 128;
                 g_hero.items[0].state = HERO_ITEM_READY;
@@ -268,7 +268,7 @@ void SpawnHeroItemMobies_pal(void)
             slotMoby->draw_dist = 32;
             slotMoby->in_view = 1;
             slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
-            *(Moby * *)((char *)&g_hero + 0x1368) = slotMoby;
+            g_hero.items[4].moby3 = slotMoby;
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }

@@ -25,23 +25,23 @@ void flying_projectile_update(Moby *obj)
 {
     struct { VecQuad end; char collision[0x30]; VecQuad scaled; char damage[0x30]; } v;
     FlyingProjectileVars *s = obj->pvars;
-    (s->unk_24)++;
-    if (s->unk_24 > 240) {
-        coll_sweep_from_object(obj, 0.6f, obj->position, 0x10001, s->unk_14, 0.0f, 0, 1, 0);
+    (s->frames)++;
+    if (s->frames > 240) {
+        coll_sweep_from_object(obj, 0.6f, obj->position, 0x10001, s->damage, 0.0f, 0, 1, 0);
         moby_set_state(obj, 1, -1);
     }
     switch ((unsigned char)(s8)obj->state) {
     case 0:
         FastVecAdd(&v.end, obj->position, s);
-        make_hit_descriptor(v.collision, obj, 1, s, s->unk_14);
+        make_hit_descriptor(v.collision, obj, 1, s, s->damage);
         *(unsigned short *)(v.collision + 0x1A) = (u16)obj->oclass;
         if (CollLine(obj->position, &v.end, 0, obj, v.collision)) {
             if ((char *)g_collision_l13_result.moby) {
-                if ((char *)g_collision_l13_result.moby != s->unk_10) {
+                if ((char *)g_collision_l13_result.moby != s->owner) {
                     qcopy(&v.scaled, s);
                     FastVecScale(&v.scaled, &v.scaled, 2.0f);
                     ((float *)&v.scaled)[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->unk_14);
+                    make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->damage);
                     v.damage[0x19] = 1;
                     *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                     v.damage[0x18] = 0;
@@ -53,7 +53,7 @@ void flying_projectile_update(Moby *obj)
                 qcopy(&v.scaled, s);
                 FastVecScale(&v.scaled, &v.scaled, 3.0f);
                 ((float *)&v.scaled)[3] = HIT_PUSH_MARK;
-                make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->unk_14);
+                make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->damage);
                 v.damage[0x19] = 1;
                 *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                 v.damage[0x18] = 0;

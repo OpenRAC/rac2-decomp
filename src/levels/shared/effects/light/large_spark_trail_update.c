@@ -29,11 +29,11 @@ void large_spark_trail_update(Moby *object) {
     gravity_get_up_direction(position, (char *)&scratch, 1);
     qcopy(&after, position);
     vec_transform_or_copy(position, position);
-    vec_transform_or_copy(state->unk_50, state->unk_50);
+    vec_transform_or_copy(state->position, state->position);
     if (object->state == 0) {
         /* Only the far end of the trail (pvars +0x50) moves, by the velocity at +0x20; the moby
            is removed when the timer at +0x38 runs out. */
-        FastVecAdd(state->unk_50, state->unk_50, state->unk_20);
+        FastVecAdd(state->position, state->position, state->velocity);
         if (fast_dec_word_timer((int *)&state->lifetime)) {
             DeleteMoby(object);
             return;

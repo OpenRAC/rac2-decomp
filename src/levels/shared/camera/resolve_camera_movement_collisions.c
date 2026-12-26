@@ -21,21 +21,21 @@ void ResolveCameraMovementCollisions(char *pos, float step)
 {
     float delta[4];
     float previous[4];
-    char *cam_obj;
+    Camera *cam_obj;
     float *src;
     int steps;
     int i;
     int j;
 
     cam_obj = g_camera_l00_state.current;
-    src = (float *)(cam_obj + 0x64);
+    src = (float *)(cam_obj->prev_pos);
     previous[0] = src[0];
     previous[1] = src[1];
     previous[2] = src[2];
     previous[3] = 0.0f;
-    if (*(short *)(cam_obj + 0x8A) != 0) {
+    if (cam_obj->snap != 0) {
         qcopy(g_camera_l00_state.pos, pos);
-        *(short *)(cam_obj + 0x8A) = 0;
+        cam_obj->snap = 0;
         return;
     }
     FastVecSub(delta, pos, previous);
@@ -48,9 +48,9 @@ void ResolveCameraMovementCollisions(char *pos, float step)
         while (i < 6 && coll_test_point(pos, g_cam_collision_point_mask, g_hero.moby, step) != 0) {
             qcopy(pos, g_collision_position);
             {
-                char *hit = g_camera_l00_state.current;
-                if (*(unsigned char *)(hit + 0x89) == 0)
-                    *(unsigned char *)(hit + 0x89) = 1;
+                Camera *hit = g_camera_l00_state.current;
+                if (hit->hit_wall == 0)
+                    hit->hit_wall = 1;
             }
             i++;
         }

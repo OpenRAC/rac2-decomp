@@ -133,7 +133,7 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     FastVecAdd(predicted,oldPosition,state->velocity);
     FastVecAdd(start,predicted,state->velocity);
     coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
-    if (FastVecLength((u8 *)state+0x80)>state->radius) {
+    if (FastVecLength(state->velocity)>state->radius) {
         if (CollLine(oldPosition,predicted,0x24,object,0)) qcopy(predicted,hitPoint);
     }
     rayHit=coll_test_point(predicted,state->radius,0x24,object);

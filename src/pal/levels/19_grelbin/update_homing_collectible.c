@@ -48,31 +48,31 @@ void UpdateHomingCollectible_pal(Moby *moby)
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < g_warp_trigger_radius &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
-            vars->unk_00 = g_warp_trigger_reset_value;
+            vars->anim_speed = g_warp_trigger_reset_value;
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
-            moby->anim_speed = vars->unk_00 + vars->unk_00;
+            moby->anim_speed = vars->anim_speed + vars->anim_speed;
             moby->state = 2;
         }
         if (moby->in_view) EmitGrelbinGlowSprites_pal(moby);
         break;
     case 2:
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
-        vars->unk_00 += (1.0f - vars->unk_00) * g_warp_trigger_blend_rate;
-        moby->anim_speed = vars->unk_00 + vars->unk_00;
+        vars->anim_speed += (1.0f - vars->anim_speed) * g_warp_trigger_blend_rate;
+        moby->anim_speed = vars->anim_speed + vars->anim_speed;
         FastVecSub(direction, g_hero.motion.pos, moby->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (vars->unk_00 * 0.020000001f);
+            movement = g_warp_trigger_speed_in * (vars->anim_speed * 0.020000001f);
         else {
-            movement = g_warp_trigger_speed_out * (vars->unk_00 * 0.020000001f);
+            movement = g_warp_trigger_speed_out * (vars->anim_speed * 0.020000001f);
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
         FastVecAdd(moby->position, moby->position, direction);
         if (moby->scale > 0.1f || distance < threshold || distance < movement)
-            moby->scale -= g_warp_trigger_lift_rate * ((*(float *)(((u8 *)moby->pclass) + 0x24)) * 1.2f);
+            moby->scale -= g_warp_trigger_lift_rate * ((moby->pclass->scale) * 1.2f);
         if ((distance < movement &&
              moby->scale < moby->pclass->scale * 0.01f) ||
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||

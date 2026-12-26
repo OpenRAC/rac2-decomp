@@ -19,15 +19,15 @@ void swinging_update_pal(Moby *moby) {
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
-        vars->unk_08 = moby->rot[0];
-        vars->unk_00 = FastAddRotations(moby->rot[0], 0.78539824f);
+        vars->start_angle = moby->rot[0];
+        vars->goal_angle = FastAddRotations(moby->rot[0], 0.78539824f);
         moby->state = 1;
         moby->state_time = 0;
         return;
     case 1:
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
-        math_approach_target_with_direction_mode(moby->rot, vars->unk_00, (u8 *)vars + 4, 0.0012566373f, 0.0012566373f,
+        math_approach_target_with_direction_mode(moby->rot, vars->goal_angle, (u8 *)vars + 4, 0.0012566373f, 0.0012566373f,
                       0.12566373f, 0);
         frame_count = moby->state_time;
         if (frame_count < 0x79) {
@@ -40,7 +40,7 @@ void swinging_update_pal(Moby *moby) {
     case 3:
         if (flag_set_first_pending(moby))
             PlayMobySound(0, 0, moby);
-        math_approach_target_with_direction_mode(moby->rot, vars->unk_08, (u8 *)vars + 4, 0.0012566373f,
+        math_approach_target_with_direction_mode(moby->rot, vars->start_angle, (u8 *)vars + 4, 0.0012566373f,
                       0.0012566373f, 0.12566373f, 0);
         frame_count = moby->state_time;
         if (frame_count < 0x79) {

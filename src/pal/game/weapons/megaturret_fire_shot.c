@@ -30,8 +30,8 @@ void megaturret_fire_shot_pal(Moby *moby)
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
     moby_get_facing_direction(moby->position, up_dir);
-    if (vars->unk_5C == 0.0f) {
-        if (vars->unk_50 != 0) {
+    if (vars->recoil == 0.0f) {
+        if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
                 target_info = moby_get_private_value_0((void *)vars->target);
                 target = (void *)vars->target;
@@ -47,12 +47,12 @@ void megaturret_fire_shot_pal(Moby *moby)
                 snd_play_from_class_bank(0, 0, moby, 0x1367);
                 effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, (void *)vars->target);
                 if (effect != 0)
-                    *(s32 *)(effect + 0xB8) = vars->unk_68;
+                    *(s32 *)(effect + 0xB8) = vars->damage;
                 vars->d_001aec68 = ((s32)(g_megaturret_shot_param) * 5 + 2) / 6;
                 vars->unk_44 = 5;
-                if (--vars->unk_60 <= 0)
+                if (--vars->shot_delay <= 0)
                     moby->state = 8;
-                vars->unk_5C = 0.6666667f;
+                vars->recoil = 0.6666667f;
             }
         }
     }

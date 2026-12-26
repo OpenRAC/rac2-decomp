@@ -50,7 +50,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
         effect->update_dist = 0xFF;
         effect->draw_dist = 0xFF;
         effect->state = 0;
-        vars->unk_3C = i;
+        vars->slot_index = i;
         qcopy(effect->position, pos);
         effect->position[3] = 1.0f;
         qcopy(effect->rot_rows, parent + 0xC0);
@@ -67,16 +67,16 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
         vars->unk_48 = value12;
         vars->unk_00 = 0x32;
         vars->unk_02 = 0x32;
-        vars->unk_08 = scale + scale;
-        vars->unk_0C = scale * 4.0f;
+        vars->big_scale = scale + scale;
+        vars->glow_scale = scale * 4.0f;
         vars->unk_1C = value10;
         vars->unk_38 = value11;
         vars->aim_check = value8;
-        vars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
+        vars->spin_speed = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, effect->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
-            vars->unk_04 = 0x15;
+            vars->delay = 0x15;
             vars->unk_10 = 0.04761905f;
             if (fast_vec_dist(pos, g_hero_l23_state_block + 0x140) < 48.0f && flag != 0) {
                 u8 *ref = g_hero_l23_state_block;
@@ -95,7 +95,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
                 }
             }
         } else {
-            vars->unk_04 = 0;
+            vars->delay = 0;
             vars->aim_check = 0;
         }
         part_spawn_blue_explosion_pal(effect);

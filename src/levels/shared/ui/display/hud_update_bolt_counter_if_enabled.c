@@ -46,12 +46,11 @@ void load_release_slot(int *entry, int doRelease)
     if (doRelease != 0) {
         if (entry[1] >= 0) {
             g_load_slots.slot[entry[1]] = entry[0];
-            if (entry[1] != ref_L00_00304AE8_00)
-                goto out;
-            ref_L00_00304AE8_00 = entry[1] ^ 1;
+            if (entry[1] == ref_L00_00304AE8_00) {
+                ref_L00_00304AE8_00 = entry[1] ^ 1;
+            }
         }
     }
-out:
     *entry = -1;
 }
 

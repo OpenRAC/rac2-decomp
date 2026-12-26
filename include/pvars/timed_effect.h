@@ -23,11 +23,11 @@ typedef struct TimedEffectVars {
     /* 0x68 */ s32 unk_68;
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ u8 pad_70[0x10];
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 first_delay;
     /* 0x84 */ u8 pad_84[0x10];
     /* 0x94 */ s32 unk_94;
     /* 0x98 */ u8 pad_98[0x4];
-    /* 0x9C */ s32 unk_9C;
+    /* 0x9C */ s32 second_delay;
     /* 0xA0 */ f32 unk_A0;
     /* 0xA4 */ f32 unk_A4;
     /* 0xA8 */ s32 unk_A8;
@@ -36,8 +36,8 @@ typedef struct TimedEffectVars {
     /* 0xC0 */ s32 unk_C0;
     /* 0xC4 */ u8 pad_C4[0x14];
     /* 0xD8 */ s32 handle;
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ f32 unk_E0[4];
+    /* 0xDC */ s32 burst_count;
+    /* 0xE0 */ f32 origin[4];
 } TimedEffectVars;
 
 typedef char TimedEffectVarsSizeCheck[(sizeof(TimedEffectVars) == 0xF0) ? 1 : -1];

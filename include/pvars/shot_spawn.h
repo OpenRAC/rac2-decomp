@@ -10,7 +10,7 @@
 typedef struct ShotSpawnVars {
     /* 0x00 */ u8 pad_00[0x2C];
     /* 0x2C */ s32 mode;
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 effect_slot;
 } ShotSpawnVars;
 
 #endif /* PVARS_SHOT_SPAWN_H */

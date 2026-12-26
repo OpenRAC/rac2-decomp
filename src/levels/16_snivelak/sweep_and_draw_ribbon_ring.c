@@ -54,7 +54,7 @@ void SweepAndDrawRibbonRing(Moby *self) {
         make_hit_descriptor(collision, self, 1, (char *)&g_particle_template, st->unk_28);
         collision[24] = 0;
         collision[25] = 1;
-        *(u16 *)(collision + 26) = (u16)self->oclass;
+        *(u16 *)(collision + 0x1A) = (u16)self->oclass;
         CollLine((char *)&points[j], (char *)&points[j + 1], 9, self, collision);
     }
     inner = FastTweenColor(g_ribbon_l16_inner_color & 0xFFFFFF, g_ribbon_l16_inner_color, st->unk_30);

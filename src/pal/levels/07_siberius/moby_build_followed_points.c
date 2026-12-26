@@ -58,33 +58,28 @@ void moby_build_followed_points_pal(void) {
         slot_index = 2;
         break;
     }
-    if (slot_index == -1)
-        goto end;
-    if (followed_obj == 0)
-        goto end;
-    if (g_followed_points_state.slot[slot_index] == 0)
-        goto end;
+    if (slot_index != -1 && followed_obj != 0) {
+        if (g_followed_points_state.slot[slot_index] != 0) {
+            points_matrix = &g_followed_points_matrix;
+            g_followed_points_state.f50 = points_matrix;
+            point = points_matrix->m;
+            base_point = (Vec2 *)&g_followed_point_vec;
 
-    points_matrix = &g_followed_points_matrix;
-    g_followed_points_state.f50 = points_matrix;
-    point = points_matrix->m;
-    base_point = (Vec2 *)&g_followed_point_vec;
+            vec_fast_to_int_helper((u8 *)((Moby *)followed_obj)->cur_frame_data + 0x10, quat);
+            quaternion_to_rotation_basis(quat, rotation);
+            scale = ((Moby *)followed_obj)->scale / (((Moby *)followed_obj)->pclass)->scale;
 
-    vec_fast_to_int_helper((u8 *)((Moby *)followed_obj)->cur_frame_data + 0x10, quat);
-    quaternion_to_rotation_basis(quat, rotation);
-    scale = ((Moby *)followed_obj)->scale / *(f32 *)((u8 *)((void *)((Moby *)followed_obj)->pclass) + 0x24);
+            for (i = 0; i < 4; i++) {
+                matrix_mul_vec3(point, base_point, rotation);
+                FastVecScale(point, point, scale);
+                FastVecAdd(point, point, (Vec2 *)((u8 *)followed_obj + 0x10));
+                point++;
+                base_point++;
+            }
 
-    for (i = 0; i < 4; i++) {
-        matrix_mul_vec3(point, base_point, rotation);
-        FastVecScale(point, point, scale);
-        FastVecAdd(point, point, (Vec2 *)((u8 *)followed_obj + 0x10));
-        point++;
-        base_point++;
+            ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[slot_index];
+        }
     }
-
-    ((L07Mat *)g_followed_points_state.f50)->f68 = g_followed_points_state.slot[slot_index];
-
-end:
     if (g_followed_points_state.type == 2) {
         if (g_followed_points_state.timer >= 0x526)
             g_followed_points_state.f50 = 0;

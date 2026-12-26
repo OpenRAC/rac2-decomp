@@ -8,14 +8,14 @@
  * Its update: activation_trigger_update.
  */
 typedef struct ActivationTriggerVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 cuboid;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x08 */ s32 scene;
+    /* 0x0C */ s32 target_cuboid;
     /* 0x10 */ s32 request;
     /* 0x14 */ s32 request_key;
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 works_in_air;
     /* 0x1C */ u8 pad_1C[0x4];
 } ActivationTriggerVars;
 

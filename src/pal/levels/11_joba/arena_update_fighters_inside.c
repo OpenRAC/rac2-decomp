@@ -115,9 +115,9 @@ void arena_reset_encounter_pal(Moby *obj) {
 
     arena_queue_voice_line(obj, 0x20);
     moby_set_state(obj, 1, -1);
-    if (state->unk_170 != 0) {
-        cam_end_override(state->unk_170);
-        state->unk_170 = 0;
+    if (state->camera_guide != 0) {
+        cam_end_override(state->camera_guide);
+        state->camera_guide = 0;
     }
     if (g_enemy_freeze_flag != 0) {
         load_scene_chunk_pal(0, state->request_key);
@@ -125,12 +125,12 @@ void arena_reset_encounter_pal(Moby *obj) {
     vec_clear_128(buf);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
         buf[2] = 2.16f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->unk_15C << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->exit_cuboid << 7)) + 0x30, (s32)buf, 0, 1);
     } else {
         buf[2] = -2.52f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->unk_158 << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->entry_cuboid << 7)) + 0x30, (s32)buf, 0, 1);
     }
-    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     arena_run_member_handlers_pal(obj);
     script_queue_keyed_request(state->request_key, state->request);
     g_arena_challenge_display_id = -1;

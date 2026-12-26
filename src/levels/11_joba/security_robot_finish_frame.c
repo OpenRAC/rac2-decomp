@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "pvars/joba_turret_enemy.h"
 #include "pvars/shot.h"
 #include "structs/moby.h"
@@ -88,14 +89,14 @@ void security_robot_finish_frame(Moby *object)
 {
     SecurityRobotVars *state = object->pvars;
 
-    func_300180((char *)state + 0x364);
+    func_300180(&state->timer_364);
     if (state->child != 0) {
         func_3362A8(object, state->child, 2, 0);
         *(u16 *)((char *)(long)state->child + 0x34) &= 0xFFFD;
     }
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, (char *)state + 0x230, 3.5f, 4, 1);
+    func_338398(object, &state->joint4_turn, 3.5f, 4, 1);
     func_32E480(object, object->position, 1.5f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
@@ -169,28 +170,28 @@ void security_robot_update_pairing(Moby *self)
     if (self->state < 4) {
         state->partner = 0;
     } else {
-        if (state->unk_366 == 1) {
-            state->unk_36A =
-                weapon_select_aim_target(self, state->unk_360, 100.0f, 100.0f, 0, 0);
+        if (state->alert_kind == 1) {
+            state->shots_left =
+                weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
             state->partner = (void *)state->aim.moby;
             return;
         } else if (arena_consume_waiting_fighter(self->parent, self->oclass)) {
-            state->unk_366 = 1;
-            state->unk_36A =
-                weapon_select_aim_target(self, state->unk_360, 100.0f, 100.0f, 0, 0);
+            state->alert_kind = 1;
+            state->shots_left =
+                weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
             state->partner = (void *)state->aim.moby;
             return;
         }
-        if (state->unk_366 == 2 && state->partner != 0) {
+        if (state->alert_kind == 2 && state->partner != 0) {
             partner = state->partner;
             partner_state = partner->pvars;
             if (partner->state != MOBY_FREE) {
                 if (partner->state != MOBY_DELETED) {
                     if (partner->behavior != 0) {
                         if (partner->behavior != 1) {
-                            if (*(s16 *)(partner_state + 0x366) == state->unk_366) {
+                            if (*(s16 *)(partner_state + 0x366) == state->alert_kind) {
                                 if (*(u8 **)(partner_state + 0x350) == self) {
-                                    state->unk_36A = 2;
+                                    state->shots_left = 2;
                                     *(s16 *)(partner_state + 0x36A) = 2;
                                     return;
                                 }
@@ -200,7 +201,7 @@ void security_robot_update_pairing(Moby *self)
                 }
             }
             state->partner = 0;
-            state->unk_366 = 0;
+            state->alert_kind = 0;
             return;
         }
         best = 0;
@@ -226,8 +227,8 @@ void security_robot_update_pairing(Moby *self)
         }
         if (best != 0) {
             state->partner = best;
-            state->unk_366 = 2;
-            state->unk_36A = 2;
+            state->alert_kind = 2;
+            state->shots_left = 2;
             best_state = best->pvars;
             *(u8 **)(best_state + 0x350) = self;
             *(s16 *)(best_state + 0x366) = 2;
@@ -235,7 +236,7 @@ void security_robot_update_pairing(Moby *self)
             return;
         }
     }
-    state->unk_366 = 0;
+    state->alert_kind = 0;
 }
 
 extern float moby_get_anim_value(char *);
@@ -270,9 +271,9 @@ void security_robot_damage_along_arm_swing(Moby *object)
         if (coll_sweep_from_object(object, closest, 0x10001,
                          fraction * 0.35f + 0.15f,
                          (float)state->info.damage, 1.0f, 0, 1, 0)
-            && state->unk_368 == 0) {
+            && state->has_fired == 0) {
             PlayMobySound(5, 0, object);
-            state->unk_368 = 1;
+            state->has_fired = 1;
         }
         coll_sweep_from_object(object, end, 0x10001, 0.5f,
                       (float)state->info.damage, 1.0f, 0, 1, 0);
@@ -307,7 +308,7 @@ void security_robot_init(Moby *object, int mode, int active) {
     int green, blue;
 
     state->reaction.flags = 0;
-    state->unk_366 = 0;
+    state->alert_kind = 0;
     state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, 0.0055555556900799274f, 0.10333333909511566f,
@@ -362,23 +363,23 @@ void security_robot_deactivate(char *object_arg)
     object->in_view = 0;
     object->collision = 0;
     state = object->pvars;
-    if (state->unk_366 == 1)
+    if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
-    state->unk_366 = 0;
+    state->alert_kind = 0;
     *(s32 *)&state->partner = 0;
     if (state->child != 0) {
         item_pos = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item(object, &item_pos);
     }
-    if (state->unk_2B1 != 0) {
+    if (state->part_2B0.attached != 0) {
         f32 unit = 1.0f;
 
-        state->unk_2B2 = 0;
-        state->unit_2D8 = unit;
-        state->unit_2D4 = unit;
-        state->unit_2D0 = unit;
-        func_323688(object, (char *)state + 0x2B0);
-        FastMemSet((char *)state + 0x2B0, 0, 0x40);
+        state->part_2B0.scale_on = 0;
+        state->part_2B0.scale[2] = unit;
+        state->part_2B0.scale[1] = unit;
+        state->part_2B0.scale[0] = unit;
+        func_323688(object, &state->part_2B0);
+        FastMemSet(&state->part_2B0, 0, 0x40);
     }
 }
 
@@ -400,23 +401,23 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
     float tiny;
 
     *(s32 *)&state->info.health = 0;
-    if (state->unk_366 == 1)
+    if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
-    state->unk_366 = 0;
+    state->alert_kind = 0;
     *(s32 *)&state->partner = 0;
     if (state->child != 0) {
         burst_dir = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item(object, &burst_dir);
     }
-    if (state->unk_2B1 == 0) {
-        rig = (char *)state + 0x2B0;
+    if (state->part_2B0.attached == 0) {
+        rig = &state->part_2B0;
         FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
         tiny = 1.0e-4f;
-        state->unk_2B2 = 1;
-        state->unit_2D8 = tiny;
-        state->unit_2D4 = tiny;
-        state->unit_2D0 = tiny;
+        state->part_2B0.scale_on = 1;
+        state->part_2B0.scale[2] = tiny;
+        state->part_2B0.scale[1] = tiny;
+        state->part_2B0.scale[0] = tiny;
         vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, 0.0500000045f);
         part_spawn_masked_debris(object, 0x20, (char *)&burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
@@ -444,7 +445,7 @@ void smasher_robot_finish_frame(Moby *object)
 
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, (char *)state + 0x4E0, 4.0f, 7, 1);
+    func_338398(object, &state->joint7_turn, 4.0f, 7, 1);
     func_32E480(object, object->position, 1.3f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
@@ -462,26 +463,26 @@ void smasher_robot_update_pairing(Moby *object) {
     SmasherRobotVars *state = object->pvars;
 
     if (object->state < 4) {
-        state->unk_490 = 0;
+        state->target_moby = 0;
         goto done;
     }
 
-    if (state->unk_4CA == 1) {
-        state->unk_4C8 =
-            weapon_select_aim_target(object, state->unk_4C4, 100.0f, 100.0f, 0, 0);
-        state->unk_490 = (s32)state->aim.moby;
+    if (state->alert_kind == 1) {
+        state->hits_left =
+            weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
+        state->target_moby = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)object->parent, object->oclass) == 0)
             goto done;
-        state->unk_4CA = 1;
-        state->unk_4C8 =
-            weapon_select_aim_target(object, state->unk_4C4, 100.0f, 100.0f, 0, 0);
-        state->unk_490 = (s32)state->aim.moby;
+        state->alert_kind = 1;
+        state->hits_left =
+            weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
+        state->target_moby = (s32)state->aim.moby;
     }
     return;
 
 done:
-    state->unk_4CA = 0;
+    state->alert_kind = 0;
 }
 /*W23E*/
 
@@ -550,10 +551,10 @@ void smasher_robot_deactivate(Moby *object) {
     char **slot;
     int i;
 
-    if (state->unk_4CA == 1)
+    if (state->alert_kind == 1)
         arena_add_waiting_fighter((int)object->parent, 0xDCF /* moby class 3535 */);
-    state->unk_4CA = 0;
-    state->unk_490 = 0;
+    state->alert_kind = 0;
+    state->target_moby = 0;
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0, 0x1E, 5, 5, 5, 0x2D, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);
@@ -562,7 +563,7 @@ void smasher_robot_deactivate(Moby *object) {
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)((char *)state + 0x4A0);
+    slot = (char **)(state->child_parts);
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) |= 1;
@@ -586,7 +587,7 @@ void smasher_robot_start_turn_around(Moby *object)
 {
     SmasherRobotVars *state = object->pvars;
 
-    state->unk_4CC = object->state;
+    state->last_state = object->state;
     state->sub_state = object->behavior;
     func_32C9E0(object, 6, 4);
 }
@@ -612,13 +613,13 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         qcopy(vars, velocity);
         vars->life_scale = life_scale;
         vars->owner = owner;
-        vars->unk_18 = math_random_angle();
-        vars->unk_1C = math_random_float_range(0.20943954586982727f, 0.6283186078071594f);
+        vars->angle = math_random_angle();
+        vars->spin_speed = math_random_float_range(0.20943954586982727f, 0.6283186078071594f);
         vars->unk_20 = 0.15f;
         projectile->alpha = 0x80;
         projectile->flags |= MOBY_OWN_MATRIX;
         projectile->scale = math_random_float_range(0.005f, 0.00625f);
-        vars->unk_24 = 0;
+        vars->frames = 0;
         projectile->flags |= 0x200;
         size = math_random_float_range(2.0f, 4.0f);
         projectile->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
@@ -629,12 +630,12 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
-void vec_l11_scale_four(char *vectors, float scale)
+void vec_l11_scale_four(WorldQuad *vectors, float scale)
 {
     func_00282D30_2(vectors, vectors, scale);
-    func_00282D30_2(vectors + 16, vectors + 16, scale);
-    func_00282D30_2(vectors + 32, vectors + 32, scale);
-    func_00282D30_2(vectors + 48, vectors + 48, scale);
+    func_00282D30_2(vectors->corners[1], vectors->corners[1], scale);
+    func_00282D30_2(vectors->corners[2], vectors->corners[2], scale);
+    func_00282D30_2(vectors->corners[3], vectors->corners[3], scale);
 }
 
 /* func_L11_00451178 is in L11_00451178-gu-g8.c. */
@@ -648,7 +649,7 @@ void flamethrower_robot_finish_frame(Moby *object)
 
     if (object->state_time < 0xFFFF)
         object->state_time = object->state_time + 1;
-    func_338398(object, (char *)state + 0x2E0, 4.0f, 5, 1);
+    func_338398(object, &state->joint5_turn, 4.0f, 5, 1);
     func_32E480(object, object->position, 1.3f, 1.0f, 1.0f, 0x4000000, 0, 1, 0);
 }
 
@@ -672,7 +673,7 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
 
     state->info.morph = 1;
     state->reaction.flags = 0;
-    state->unk_2D2 = 1;
+    state->was_hit = 1;
     state->info.health = state->info.max_health;
     state->active = active;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
@@ -710,8 +711,8 @@ void flamethrower_robot_deactivate(Moby *object) {
     JobaTurretEnemyVars *state = object->pvars;
     float direction[4];
 
-    state->unk_2D2 = 0;
-    *(int *)&state->unk_2C4 = 0;
+    state->was_hit = 0;
+    *(int *)&state->target = 0;
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0, 5, 5, 25, 20, 10, 1,
                      0.5f, 0.0f, 1, 0, 0, 0);

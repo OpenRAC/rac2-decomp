@@ -262,8 +262,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
         if (!loopVars->finished) {
             int otherLap=loopVars->lap, playerLap=g_current_lap;
             if (playerLap>=otherLap) {
-                if (!(my_distance<=otherTime)) goto skipRank;
-                if (otherLap!=playerLap) goto skipRank;
+                if (!(my_distance<=otherTime) || otherLap!=playerLap) goto skipRank;
             }
         }
         state->rank++;

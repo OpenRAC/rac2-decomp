@@ -47,22 +47,22 @@ void joba_place_child_mobys_pal(u8 *moby) {
     FastVecAdd(spawn_point, spawn_point, parent->position);
 
     if ((u8 *)vars->child_10 != 0) {
-        *(f32 *)((u8 *)vars->child_10 + 0x10) = spawn_point[0] - 2.0f;
-        *(f32 *)((u8 *)vars->child_10 + 0x14) = spawn_point[1];
-        *(f32 *)((u8 *)vars->child_10 + 0x18) = spawn_point[2];
-        *(f32 *)((u8 *)vars->child_10 + 0x1C) = spawn_point[3];
+        vars->child_10->position[0] = spawn_point[0] - 2.0f;
+        vars->child_10->position[1] = spawn_point[1];
+        vars->child_10->position[2] = spawn_point[2];
+        vars->child_10->position[3] = spawn_point[3];
     }
     if ((u8 *)vars->child_14 != 0) {
-        *(f32 *)((u8 *)vars->child_14 + 0x10) = spawn_point[0];
-        *(f32 *)((u8 *)vars->child_14 + 0x14) = spawn_point[1] + 1.0f;
-        *(f32 *)((u8 *)vars->child_14 + 0x18) = spawn_point[2];
-        *(f32 *)((u8 *)vars->child_14 + 0x1C) = spawn_point[3];
+        vars->child_14->position[0] = spawn_point[0];
+        vars->child_14->position[1] = spawn_point[1] + 1.0f;
+        vars->child_14->position[2] = spawn_point[2];
+        vars->child_14->position[3] = spawn_point[3];
     }
     if ((u8 *)vars->child_18 != 0) {
-        *(f32 *)((u8 *)vars->child_18 + 0x10) = spawn_point[0];
-        *(f32 *)((u8 *)vars->child_18 + 0x14) = spawn_point[1] - 1.0f;
-        *(f32 *)((u8 *)vars->child_18 + 0x18) = spawn_point[2];
-        *(f32 *)((u8 *)vars->child_18 + 0x1C) = spawn_point[3];
+        vars->child_18->position[0] = spawn_point[0];
+        vars->child_18->position[1] = spawn_point[1] - 1.0f;
+        vars->child_18->position[2] = spawn_point[2];
+        vars->child_18->position[3] = spawn_point[3];
     }
 
     hero = &g_hero;

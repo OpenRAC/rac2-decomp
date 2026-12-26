@@ -65,10 +65,10 @@ int vaporizer_update_joint_chain(Moby *moby)
     float value;
 
     state = moby->pvars;
-    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->unk_1A);
-    index = state->unk_18;
+    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->weapon_slot);
+    index = state->point_index;
     base = *(char **)(table + index * 4);
-    count = state->unk_20;
+    count = state->length;
     if (count > 0) {
         rec = base;
         do {
@@ -88,7 +88,7 @@ int vaporizer_update_joint_chain(Moby *moby)
     if (g_vaporizer_chain_phase <= -4.0f) {
         g_vaporizer_chain_phase = g_vaporizer_chain_phase + 4.0f;
     }
-    return FastDecTimer((char *)state + 0x22) == 0;
+    return FastDecTimer(&state->timer_22) == 0;
 }
 
 /* func_L00_003EFA98 and func_L00_003EFD00: two 64-face quad renderers. Each builds a textured
@@ -263,18 +263,18 @@ typedef struct {
 void vaporizer_add_chain_joint(Moby *object, char *position)
 {
     VaporizerBoltVars *state = object->pvars;
-    char **table = (char **)level_get_slot_body(0xc04, state->unk_1A);
-    short index = state->unk_20;
+    char **table = (char **)level_get_slot_body(0xc04, state->weapon_slot);
+    short index = state->length;
     char **entry;
     int offset = index * 0x30;
-    entry = (char **)((state->unk_18 << 2) + (int)table);
+    entry = (char **)((state->point_index << 2) + (int)table);
     qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
     ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * 0.017453294f * g_vaporizer_joint_angle_step);
     ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * 0.017453294f;
     ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
     ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * 0.016666668f;
     vaporizer_set_chain_joint_offset(*entry, index);
-    ((unsigned short)state->unk_20)++;
+    ((unsigned short)state->length)++;
 }
 
 /* BEGIN v2340 func_L00_003F0CC8 */

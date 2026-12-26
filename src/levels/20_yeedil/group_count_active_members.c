@@ -123,10 +123,10 @@ void falling_l20_debris_update(Moby *moby) {
     YeedilFallingDebrisVars *state = moby->pvars;
 
     FastVecAdd(position, position, state);
-    state->unk_08 = state->unk_08 - state->unk_14;
-    FastVecScale(state, state, state->unk_10);
+    state->fall_speed = state->fall_speed - state->gravity;
+    FastVecScale(state, state, state->drag);
     coll_sweep_from_object(moby->parent, position, 0x10001, 0,
-                  state->unk_18, 3.0f, 1.0f, 1, 0);
+                  state->damage, 3.0f, 1.0f, 1, 0);
     if (fast_dec_word_timer((char *)state + 0x1C) != 0) {
         DeleteMoby(moby);
     }
@@ -242,7 +242,7 @@ extern void func_0039BDF0(char *, char *, int, int);
 /* Sets up the linked child moby at the target and returns it, or returns nothing if it is busy. */
 char *moby_activate_linked_child(Moby *moby, char *target) {
     YeedilBossVars *state = moby->pvars;
-    unsigned int child_address = g_group_l20_member_table + (state->unk_238 << 8);
+    unsigned int child_address = g_group_l20_member_table + (state->child_index << 8);
 
     if (func_L20_00449AC8((char *)child_address) != 0) {
         moby_start_path_movement((char *)child_address, moby, target);
@@ -264,7 +264,7 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     YeedilBossVars *state = moby->pvars;
     short class_id;
 
-    if (func_0033E808(candidate->position, state->unk_220) == 0) {
+    if (func_0033E808(candidate->position, state->aim_target) == 0) {
         goto ret0;
     }
     class_id = candidate->oclass;
@@ -353,7 +353,7 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
     yeedil_boss_compute_shot_launch(moby, (char *)&origin, (char *)&direction, &spread);
     spread_copy = spread;
     lifetime = math_random_int_range(0x12C, 0x258);
-    return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.unk_15[1]);
+    return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.attack_damage[1]);
 }
 
 /* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */
@@ -388,7 +388,7 @@ void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
     } else if (angle < -1.0471977f) {
         angle = -1.0471977f;
     }
-    state->angle = angle;
+    state->joint0_turn.goal[2] = angle;
 }
 
 /* func_L20_00444B48 is defined in L20_00444B48-g8.c. */
@@ -436,7 +436,7 @@ void switch_platform_update(Moby *moby) {
     }
     goto *jtbl_002B5960[sel];
 c0:
-    state->unk_10 = moby->position[0];
+    state->start_x = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -447,13 +447,13 @@ c1:
     goto out;
 c2:
     if (flag_set_first_pending(moby) != 0) {
-        state->unk_14 = 0;
+        state->velocity = 0;
         PlayMobySound(0, 0, moby);
     }
-    math_step_value_toward_target(moby->position, &state->unk_14,
-                  state->unk_10 - state->unk_00,
+    math_step_value_toward_target(moby->position, &state->velocity,
+                  state->start_x - state->distance,
                   state->acceleration, state->acceleration,
-                  state->unk_0C);
+                  state->slide_acceleration);
     goto out;
 c3:
     if (flag_is_third_pending_set(moby) == 0) {
@@ -464,11 +464,11 @@ c3:
 c4:
     if (flag_set_first_pending(moby) != 0) {
         PlayMobySound(0, 0, moby);
-        state->unk_14 = 0;
+        state->velocity = 0;
     }
-    math_step_value_toward_target(moby->position, &state->unk_14, state->unk_10,
+    math_step_value_toward_target(moby->position, &state->velocity, state->start_x,
                   state->acceleration, state->acceleration,
-                  state->unk_0C);
+                  state->slide_acceleration);
     goto out;
 end:
 out:
@@ -503,7 +503,7 @@ void switch_platform_quiet_update(Moby *moby) {
     }
     goto *jtbl_002B5980[sel];
 c0:
-    state->unk_10 = moby->position[0];
+    state->start_x = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -514,12 +514,12 @@ c1:
     goto out;
 c2:
     if (flag_set_first_pending(moby) != 0) {
-        state->unk_14 = 0;
+        state->velocity = 0;
     }
-    math_step_value_toward_target(moby->position, &state->unk_14,
-                  state->unk_10 - state->unk_00,
+    math_step_value_toward_target(moby->position, &state->velocity,
+                  state->start_x - state->distance,
                   state->acceleration, state->acceleration,
-                  state->unk_0C);
+                  state->slide_acceleration);
     goto out;
 c3:
     if (flag_is_third_pending_set(moby) == 0) {
@@ -529,11 +529,11 @@ c3:
     goto out;
 c4:
     if (flag_set_first_pending(moby) != 0) {
-        state->unk_14 = 0;
+        state->velocity = 0;
     }
-    math_step_value_toward_target(moby->position, &state->unk_14, state->unk_10,
+    math_step_value_toward_target(moby->position, &state->velocity, state->start_x,
                   state->acceleration, state->acceleration,
-                  state->unk_0C);
+                  state->slide_acceleration);
     goto out;
 end:
 out:
@@ -557,30 +557,30 @@ void elevator_l20_update(Moby *moby) {
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        state->unk_5C |= 1;
+        state->ride.flags |= 1;
         {
-            float target=state->unk_60;
+            float target=state->upper_y;
             float start=moby->position[1];
             state->acceleration = 0.0011666667f;
-            state->unk_64 = start;
-            state->unk_70 = (start+target)*0.5f;
+            state->lower_y = start;
+            state->middle_y = (start+target)*0.5f;
         }
-        if (state->unk_78 == 0) state->unk_74=0;
-        else state->unk_74=1;
+        if (state->is_allowed == 0) state->is_moving=0;
+        else state->is_moving=1;
         moby_set_state(moby,1,-1);
         break;
     case 1:
         if (flag_is_third_pending_set(moby)) {
-            if (hero_is_current_selected_id(moby) || (moby->position[1]-state->unk_70)*(g_hero.motion.pos[1]-state->unk_70) < 0.0f) {
-                if (state->unk_74==0) moby_set_state(moby,2,-1);
+            if (hero_is_current_selected_id(moby) || (moby->position[1]-state->middle_y)*(g_hero.motion.pos[1]-state->middle_y) < 0.0f) {
+                if (state->is_moving==0) moby_set_state(moby,2,-1);
                 else moby_set_state(moby,3,-1);
                 if (!snd_is_voice_playing_for_owner(moby,state->slot_index)) state->slot_index=PlayMobySound(0,4,moby);
             }
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) state->unk_68=0;
-        if (math_fabs(state->unk_60-moby->position[1]) < 0.03f) {
+        if (flag_set_first_pending(moby)) state->speed=0;
+        if (math_fabs(state->upper_y-moby->position[1]) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
                 VoicePoolRow *slot = VOICE_ROW(slot_index);
@@ -588,15 +588,15 @@ void elevator_l20_update(Moby *moby) {
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
-                state->unk_74=1;
-                moby->position[1]=state->unk_60;
+                state->is_moving=1;
+                moby->position[1]=state->upper_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->unk_68,state->unk_60,state->acceleration,state->acceleration,0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,0.20000002f);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) state->unk_68=0;
-        if (math_fabs(moby->position[1]-state->unk_64) < 0.03f) {
+        if (flag_set_first_pending(moby)) state->speed=0;
+        if (math_fabs(moby->position[1]-state->lower_y) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
                 VoicePoolRow *slot = VOICE_ROW(slot_index);
@@ -604,15 +604,15 @@ void elevator_l20_update(Moby *moby) {
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
-                state->unk_74=0;
-                moby->position[1]=state->unk_64;
+                state->is_moving=0;
+                moby->position[1]=state->lower_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->unk_68,state->unk_64,state->acceleration,state->acceleration,0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->lower_y,state->acceleration,state->acceleration,0.20000002f);
         break;
     }
     FastVecSub(&delta,moby->position,&pos);
-    mat_combine_and_store((char *)state+0x20,&delta,&rot,moby->rot);
+    mat_combine_and_store(&state->ride,&delta,&rot,moby->rot);
 }
 
 extern void moby_set_flag_bit(char *, int);
@@ -629,14 +629,14 @@ void cycling_platform_update(Moby *moby) {
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        qcopy(state->unk_60, moby->position);
-        state->unk_5C |= 1;
+        qcopy(state->start_position, moby->position);
+        state->ride.flags |= 1;
         moby_set_flag_bit(moby, 1);
         moby_set_state((int)moby, 4, -1);
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
-            state->unk_88 = 0;
+            state->velocity = 0;
             state->timer = state->duration;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -645,15 +645,15 @@ void cycling_platform_update(Moby *moby) {
         {
             int duration = state->duration;
             float speed = state->speed;
-            float start = state->unk_60[2] + speed;
+            float start = state->start_position[2] + speed;
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(&moby->position[2], &state->unk_88, start, accel,
+            math_step_value_toward_target(&moby->position[2], &state->velocity, start, accel,
                           accel, accel * (float)duration);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby) != 0) {
-            state->timer = state->unk_78;
+            state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 3, -1);
@@ -661,8 +661,8 @@ void cycling_platform_update(Moby *moby) {
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            state->unk_88 = 0;
-            state->timer = state->unk_7C;
+            state->velocity = 0;
+            state->timer = state->lower_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 4, -1);
@@ -670,15 +670,15 @@ void cycling_platform_update(Moby *moby) {
         {
             int duration = state->duration;
             float speed = state->speed;
-            float start = state->unk_60[2];
+            float start = state->start_position[2];
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(&moby->position[2], &state->unk_88, start, accel,
+            math_step_value_toward_target(&moby->position[2], &state->velocity, start, accel,
                           accel, accel * (float)duration);
         }
         break;
     case 4:
         if (flag_set_first_pending(moby) != 0) {
-            state->timer = state->unk_80;
+            state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 1, -1);
@@ -686,13 +686,13 @@ void cycling_platform_update(Moby *moby) {
         break;
     }
     if (flag_is_third_pending_set(moby) == 0) {
-        if (0.0f < state->unk_8C) {
+        if (0.0f < state->target_z) {
             yeedil_destroy_group_protopets(moby);
-            state->unk_8C = -1000.0f;
+            state->target_z = -1000.0f;
         }
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store((char *)state + 0x20, &delta, &rot, moby->rot);
+    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
 }
 
 /* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
@@ -725,12 +725,12 @@ void debris_l20_update(Moby *moby) {
     char bounce[0x10];
 
     velocity_z = state->velocity_z;
-    state->velocity_z = velocity_z - (velocity_z > 0.0f ? state->unk_20 * 4.0f : state->unk_20);
+    state->velocity_z = velocity_z - (velocity_z > 0.0f ? state->gravity * 4.0f : state->gravity);
 
     FastVecAdd(moby->position, moby->position, state);
-    moby->rot[0] = FastAddRotations(moby->rot[0], state->unk_10[0]);
-    moby->rot[1] = FastAddRotations(moby->rot[1], state->unk_10[1]);
-    moby->rot[2] = FastAddRotations(moby->rot[2], state->unk_10[2]);
+    moby->rot[0] = FastAddRotations(moby->rot[0], state->spin[0]);
+    moby->rot[1] = FastAddRotations(moby->rot[1], state->spin[1]);
+    moby->rot[2] = FastAddRotations(moby->rot[2], state->spin[2]);
 
     if (coll_test_point(moby->position, 0, moby, 1.5f) != 0) {
         char *hit_info = g_debris_hit_info;

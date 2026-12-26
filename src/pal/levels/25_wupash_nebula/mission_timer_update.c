@@ -112,10 +112,10 @@ void mission_timer_update_pal(Moby *moby)
         g_mission_moby=moby;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
-        *(unsigned short *)((u8 *)moby + 0x32)=0x1ff; moby->update_dist=0xff; moby->state=1;
-        vars->timer_2C=125; vars->unk_30=250;
-        vars->unk_38=150; vars->timer_34=600; vars->unk_24=0;
-        mission->health=(float *)vars->unk_00;
+        moby->draw_dist=0x1ff; moby->update_dist=0xff; moby->state=1;
+        vars->timer_2C=125; vars->time_left=250;
+        vars->warning_time=150; vars->timer_34=600; vars->is_warning=0;
+        mission->health=(float *)vars->health_source;
         mission->enabled=1;
         g_mission_timer_reset_value=450;
         mission->owner=moby;
@@ -129,7 +129,7 @@ void mission_timer_update_pal(Moby *moby)
         active = 1;
         level_select_random_object();
         level_store_pair_with_increment(label_y(moby, -224.0f, g_hud_screen_scale, 0.5f, 1),2);
-        qcopy(moby->position,(void *)((vars->unk_20<<8) + g_mission_entity_base + 0x10));
+        qcopy(moby->position,(void *)((vars->entity_index<<8) + g_mission_entity_base + 0x10));
         if (g_pad_held_flags&0x10) snd_play_from_class_bank(0,0,moby,0xeee);
         if (g_hud_l25_resource_base && !g_mission_timer_active) {
             level_store_value_pair_pal(0,DrawWupashCombatHud);

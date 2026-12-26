@@ -77,9 +77,9 @@ void part_l00_update_fading_effect(char *particle)
     func_00282CC0_2(second_position, second_position, velocity);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(second_position, second_position);
-    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 12)) << 24);
+    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
     *(int *)(particle + 4) = color;
-    *(int *)(particle + 12) = color;
+    *(int *)(particle + 0xC) = color;
     if (color < 0)
         func_002B9180_2(particle);
 }
@@ -108,8 +108,8 @@ void part_update_decaying_effect(char *particle)
 
     func_00282D30_2(velocity, velocity, 0.975f);
     func_00282CC0_3(base + 16, base + 16, velocity);
-    *(float *)(base + 12) = *(float *)(base + 12) + 14700.0f;
-    *(u8 *)(base + 8) = *(u8 *)(base + 8) + *(u8 *)(velocity + 16);
+    *(float *)(base + 0xC) = *(float *)(base + 0xC) + 14700.0f;
+    *(u8 *)(base + 8) = *(u8 *)(base + 8) + *(u8 *)(velocity + 0x10);
     color = *(int *)(base + 4) + 0xFE000000;
     *(int *)(base + 4) = color;
     if (color < 0) {

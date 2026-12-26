@@ -9,7 +9,7 @@ void part_free_when_expired_pal(void *param_1)
 {
   int lVar1;
 
-  lVar1 = FastDecTimer((short *)((char *)param_1 + 10));
+  lVar1 = FastDecTimer((short *)((char *)param_1 + 0xA));
   if (lVar1 != 0) {
     part_kill(param_1);
   }

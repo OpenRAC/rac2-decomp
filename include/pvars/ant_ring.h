@@ -9,7 +9,7 @@
  */
 typedef struct AntRingVars {
     /* 0x00 */ s32 active;
-    /* 0x04 */ f32 unk_04;
+    /* 0x04 */ f32 turn_speed;
     /* 0x08 */ s32 sound;
     /* 0x0C */ u8 pad_0C[0x4];
 } AntRingVars;

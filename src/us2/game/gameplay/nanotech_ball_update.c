@@ -1,22 +1,21 @@
-/* func_US2_003144C8, the USA v2.00 copy of func_003136D0: the same C, where rename func_0029B720 becomes func_US2_0029C510. */
 #include "common.h"
 #include "structs/hero.h"
-#include "structs/vector.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /*
- * func_US2_003144C8, the nanotech ball update (RAC1 nanotech_ball_update). It has a unit of its own
+ * func_003136D0, the nanotech ball update (RAC1 nanotech_ball_update_us2). It has a unit of its own
  * because PAL and USA v2.00 have func_003146C0 but not this function, and its jump table must not
  * reach their .rodata.
  *
- * Eight initial values below are overwritten before they are read: both `owner = moby`, `i = 0` in the
- * state 2 block, `spawn_rate = 5`, `part = 0`, `slot_part = 0`, `old_health = 0` and `effect = 0` in the fly-in arm. Each is
+ * Eight initial values below are overwritten before they are read: both `c = m`, `i = 0` in the
+ * state 2 block, `n = 5`, `e = 0`, `p = 0`, `old_health = 0` and `n = 0` in the fly-in arm. Each is
  * a value that local really holds at some point. They bring the function to 1024 RTL insns at gcse,
- * which sizes the PRE hash table at 513: that is what puts the four PRE registers of &vec_b, &vec_c,
- * &vars->v20 and &moby->rot_row2 into retail's spill slots 0x7C-0x88. 988-1003 or 1024-1039 insns all fit.
+ * which sizes the PRE hash table at 513: that is what puts the four PRE registers of &v10, &v20,
+ * &d->v20 and &m->rot_row2 into retail's spill slots 0x7C-0x88. 988-1003 or 1024-1039 insns all fit.
  * Without them the code is the same apart from those four slots.
  */
-/* Adapted from RAC1 nanotech_ball_update (OpenRAC/rac1-decomp, GPL-3.0). */
+/* Adapted from RAC1 nanotech_ball_update_us2 (OpenRAC/rac1-decomp, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V_2D9EA0;
 typedef struct Part {
@@ -34,25 +33,25 @@ typedef struct Ext {
         Vec3f a;
     } u;
     Vec3f b;
-    short h1C;
-    short h1E;
+    short flight_duration;
+    short frames_left;
 } Ext;
 typedef struct D_2D9EA0 {
-    float f0;
-    float f4;
+    float bob_offset;
+    float bob_phase;
     short h8;
     unsigned char hA;
-    unsigned char pending;
+    unsigned char pending_heals;
     Moby *owner;
     V_2D9EA0 pos;
     V_2D9EA0 v20;
     Part *slots[8];
     int f50;
-    short h54;
-    unsigned char h56;
-    unsigned char special;
-    short h58[4];
-    float f60[4];
+    short flight_timer;
+    unsigned char collected;
+    unsigned char is_purple;
+    short pair_timers[4];
+    float pair_angles[4];
     char p70[0xC];
     int f7C;
 } D_2D9EA0;
@@ -118,37 +117,40 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 extern float IntToFloat(int);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 
-/* Updates a nanotech ball: it follows its owner, keeps its glowing particle slots moving, and when the hero needs health it flies in and heals (v2.00 copy). */
+/* Updates a nanotech ball. It floats around its crate, then flies to the player to heal them and disappears. */
 void nanotech_ball_update_us2(Moby *moby) {
-    V_2D9EA0 vec_a, vec_b, vec_c, vec_d, vec_e, vec_f, vec_g;
-    D_2D9EA0 *vars = (D_2D9EA0 *)moby->pvars;
+    V_2D9EA0 v0, v10, v20, v30, v40, v50, v60;
+    D_2D9EA0 *ball = (D_2D9EA0 *)moby->pvars;
 
     switch (moby->state) {
+    /* States: 0 sets up, 1 rides on the crate, 2 floats free once the crate is gone, 3 flies to
+       the player and heals. In the header note above, c is crate, m is moby, d is ball, e is
+       particle and p is slot_particle. */
     case 0: {
-        Moby *owner = moby;
+        Moby *crate = moby;
         int i;
         moby->state = 1;
         moby->flags |= 0x41;
         moby->collision = 0;
-        moby->unk_BC = 0;
-        owner = moby->parent;
-        qcopy_nc((Vec *)moby->position, (Vec *)owner->position);
-        qcopy_nc((Vec *)moby->rot, (Vec *)owner->rot);
-        vec_scale_to_length(&vars->pos, (Vec *)moby->rot_rows[2], 0.5f);
-        FastVecAdd(&vars->pos, &vars->pos, (Vec *)moby->position);
-        *(int *)&vars->f0 = 0;
-        vars->h8 = 0;
-        vars->f4 = math_random_float_range(vars->f0, 3.1415927f);
-        vars->h56 = 0;
-        vars->owner = 0;
-        for (i = 0; i < 4; i++) vars->f60[i] = (float)math_random_int_below(0xFF);
-        for (i = 0; i < 4; i++) vars->h58[i] = g_nanotech_duration;
-        for (i = 0; i < 8; i++) vars->slots[i] = 0;
+        moby->command = 0;
+        crate = moby->parent;
+        qcopy_nc((Vec *)moby->position, (Vec *)crate->position);
+        qcopy_nc((Vec *)moby->rot, (Vec *)crate->rot);
+        vec_scale_to_length(&ball->pos, (Vec *)moby->rot_rows[2], 0.5f);
+        FastVecAdd(&ball->pos, &ball->pos, (Vec *)moby->position);
+        *(int *)&ball->bob_offset = 0;
+        ball->h8 = 0;
+        ball->bob_phase = math_random_float_range(ball->bob_offset, 3.1415927f);
+        ball->collected = 0;
+        ball->owner = 0;
+        for (i = 0; i < 4; i++) ball->pair_angles[i] = (float)math_random_int_below(0xFF);
+        for (i = 0; i < 4; i++) ball->pair_timers[i] = g_nanotech_duration;
+        for (i = 0; i < 8; i++) ball->slots[i] = 0;
         if (g_nanotech_ball_moby == 0) {
             euler_rotation_basis((Vec *)moby->rot_rows[0], (Vec *)moby->rot);
             g_nanotech_ball_moby = moby;
             moby->update_dist = 0xFF;
-            vars->pending = 0;
+            ball->pending_heals = 0;
             vec_scale_to_length(g_nanotech_ball_axes, (Vec *)moby->rot_rows[0], g_nanotech_base_length);
             qcopy_nc(g_nanotech_ball_basis_vectors, (Vec *)moby->rot_rows[2]);
             vec_scale_to_length(&g_nanotech_ball_axes[1], (Vec *)moby->rot_rows[1], g_nanotech_base_length);
@@ -172,34 +174,34 @@ void nanotech_ball_update_us2(Moby *moby) {
             FastVecCross(&g_nanotech_ball_basis_vectors[7], &g_nanotech_ball_axes[7], (Vec *)moby->rot_rows[2]);
         }
         {
-            float angle;
-            angle = math_random_float_range(0.0f, 6.2831855f);
-            vec_build_spherical_offset(&vars->v20, 1.0f, angle, math_random_float_range(-1.5707964f, 1.5707964f));
+            float a;
+            a = math_random_float_range(0.0f, 6.2831855f);
+            vec_build_spherical_offset(&ball->v20, 1.0f, a, math_random_float_range(-1.5707964f, 1.5707964f));
         }
-        vars->v20.w = math_random_signed_float_range(0.785398006f, 1.5707964f);
+        ball->v20.w = math_random_signed_float_range(0.785398006f, 1.5707964f);
     }
     case 1: {
-        Moby *owner = moby;
+        Moby *crate = moby;
         qcopy_nc((Vec *)moby->position, (Vec *)moby->parent->position);
-        qcopy_nc(&vars->pos, (Vec *)moby->parent->position);
-        gravity_offset_position((Vec *)moby->position, &vars->pos, &vars->pos, -0.5f);
-        owner = moby->parent;
-        if ((signed char)owner->state < 0 || moby_is_state_six(owner) || owner == moby) {
+        qcopy_nc(&ball->pos, (Vec *)moby->parent->position);
+        gravity_offset_position((Vec *)moby->position, &ball->pos, &ball->pos, -0.5f);
+        crate = moby->parent;
+        if ((signed char)crate->state < 0 || moby_is_state_six(crate) || crate == moby) {
             moby->state = 2;
-            vars->f50 = 0;
+            ball->f50 = 0;
         }
     }
     case 2:
         if (moby->state == 2) {
             int i = 0;
-            qcopy_nc(&vars->pos, (Vec *)moby->position);
-            gravity_offset_position((Vec *)moby->position, &vars->pos, &vars->pos, -0.5f);
+            qcopy_nc(&ball->pos, (Vec *)moby->position);
+            gravity_offset_position((Vec *)moby->position, &ball->pos, &ball->pos, -0.5f);
             moby_ground_snapped_update(moby);
             for (i = 0; i < 8; i++) {
-                if (vars->slots[i] != 0) {
-                    Ext *ext = (Ext *)(vars->slots[i] + 1);
-                    ext->u.s.scale = g_nanotech_scale_wobble * FastSin(ext->u.s.ang) + g_nanotech_base_length;
-                    ext->u.s.ang = FastAddRotations(ext->u.s.ang, D_001AF180_gp[i]);
+                if (ball->slots[i] != 0) {
+                    Ext *particle_vars = (Ext *)(ball->slots[i] + 1);
+                    particle_vars->u.s.scale = g_nanotech_scale_wobble * FastSin(particle_vars->u.s.ang) + g_nanotech_base_length;
+                    particle_vars->u.s.ang = FastAddRotations(particle_vars->u.s.ang, D_001AF180_gp[i]);
                 }
             }
         }
@@ -208,108 +210,108 @@ void nanotech_ball_update_us2(Moby *moby) {
             int max_health = g_player_stats;
             if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
             if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && hero->health.hp != 0
-                && (hero->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < max_health || (g_cheat_flags[2] != 0 && hero->invulnerable_frames == 0))
-                && (vars->slots[0] || vars->slots[1] || vars->slots[2] || vars->slots[3] || vars->slots[4] || vars->slots[5] || vars->slots[6] || vars->slots[7])
+                && (hero->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending_heals < max_health || (g_cheat_flags[2] != 0 && hero->invulnerable_frames == 0))
+                && (ball->slots[0] || ball->slots[1] || ball->slots[2] || ball->slots[3] || ball->slots[4] || ball->slots[5] || ball->slots[6] || ball->slots[7])
                 && fast_vec_dist((Vec *)moby->position, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
                 int i;
                 moby->state = 3;
-                ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending++;
+                ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending_heals++;
                 if (g_cheat_flags[2] != 0) g_hero.invulnerable_frames = 0x258;
-                vars->h54 = g_nanotech_timer_init;
-                FastVecScale(&vec_d, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_offset);
-                FastVecAdd(&vec_d, g_hero.motion.pos, &vec_d);
-                FastVecScale(&vec_a, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_push);
-                FastVecSub(&vec_c, &vec_d, (Vec *)moby->position);
-                gravity_offset_position((Vec *)moby->position, &vec_c, &vec_c, 0.5f);
-                FastVecCross(&vec_e, &vec_c, &vec_a);
-                FastVecCross(&vec_a, &vec_e, &vec_c);
-                math_apply_axis_rotation_to_quat(&vec_a, &vec_a, -1.5707964f, &vec_c);
-                vec_scale_to_length(&vec_a, &vec_a, g_nanotech_hero_push);
-                FastVecScale(&vec_f, &vec_c, 0.5f);
+                ball->flight_timer = g_nanotech_timer_init;
+                FastVecScale(&v30, g_hero.gravity_dir, -g_nanotech_hero_offset);
+                FastVecAdd(&v30, g_hero.motion.pos, &v30);
+                FastVecScale(&v0, g_hero.gravity_dir, -g_nanotech_hero_push);
+                FastVecSub(&v20, &v30, (Vec *)moby->position);
+                gravity_offset_position((Vec *)moby->position, &v20, &v20, 0.5f);
+                FastVecCross(&v40, &v20, &v0);
+                FastVecCross(&v0, &v40, &v20);
+                math_apply_axis_rotation_to_quat(&v0, &v0, -1.5707964f, &v20);
+                vec_scale_to_length(&v0, &v0, g_nanotech_hero_push);
+                FastVecScale(&v50, &v20, 0.5f);
                 for (i = 0; i < 8; i++) {
-                    if (vars->slots[i] != 0) {
-                        Ext *ext = (Ext *)(vars->slots[i] + 1);
-                        math_apply_axis_rotation_to_quat(&vec_b, &vec_a, (float)i * 0.44854968786239624f, &vec_c);
-                        FastVecAdd(&vec_g, &vec_f, &vec_b);
+                    if (ball->slots[i] != 0) {
+                        Ext *particle_vars = (Ext *)(ball->slots[i] + 1);
+                        math_apply_axis_rotation_to_quat(&v10, &v0, (float)i * 0.44854968786239624f, &v20);
+                        FastVecAdd(&v60, &v50, &v10);
                         {
-                            Vec3f *dst = &ext->u.a;
-                            dst->x = vec_g.x;
-                            dst->y = vec_g.y;
-                            dst->z = vec_g.z;
+                            Vec3f *dst = &particle_vars->u.a;
+                            dst->x = v60.x;
+                            dst->y = v60.y;
+                            dst->z = v60.z;
                         }
                         {
-                            Vec3f *dst = &ext->b;
-                            Vec3f *src = (Vec3f *)&vars->slots[i]->pos;
+                            Vec3f *dst = &particle_vars->b;
+                            Vec3f *src = (Vec3f *)&ball->slots[i]->pos;
                             dst->x = src->x;
                             dst->y = src->y;
                             dst->z = src->z;
                         }
-                        ext->h1E = ext->h1C = math_random_int_range(g_nanotech_life_min, g_nanotech_life_max);
+                        particle_vars->frames_left = particle_vars->flight_duration = math_random_int_range(g_nanotech_life_min, g_nanotech_life_max);
                     }
                 }
             }
         }
-        vars->f0 = g_nanotech_pulse_amp * FastSin(vars->f4);
-        vars->f4 = FastAddRotations(vars->f4, g_nanotech_spin_step);
+        ball->bob_offset = g_nanotech_pulse_amp * FastSin(ball->bob_phase);
+        ball->bob_phase = FastAddRotations(ball->bob_phase, g_nanotech_spin_step);
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
-        qcopy(&vec_a, (Vec *)moby->position);
-        gravity_offset_position((Vec *)moby->position, &vec_a, &vec_a, -0.5f);
-        vec_a.w = 1.0f;
-        if (fast_bsphere_check(&vec_a, 64.0f) >= 0) {
+        qcopy(&v0, (Vec *)moby->position);
+        gravity_offset_position((Vec *)moby->position, &v0, &v0, -0.5f);
+        v0.w = 1.0f;
+        if (fast_bsphere_check(&v0, 64.0f) >= 0) {
             int i;
-            int spawn_rate = 5;
+            int n = 5;
             gfx_register_world_draw_callback(draw_nanotech_ball, moby);
-            if (10.0f < vec_distance_xy((Vec *)moby->position, g_camera_l00_position)) spawn_rate = 5;
-            else spawn_rate = 40;
+            if (10.0f < vec_distance_xy((Vec *)moby->position, g_camera_l00_position)) n = 5;
+            else n = 40;
             for (i = 0; i < 8; i++) {
-                Part *part = 0;
-                Part *slot_part = 0;
-                emitter_get_slot_position(moby, &vec_b, i);
-                part = part_spawn_bluish_fade(&vec_b, spawn_rate, 2, 0);
-                if (part != 0) {
-                    Ext *ext = (Ext *)(part + 1);
-                    qcopy(&vec_c, (Vec *)moby->position);
-                    qzero_nc(&vec_d);
-                    if (moby->state == 1) moby_transform_point_by_attachment(moby, moby->parent, (Vec *)moby->position, &vec_d);
-                    else if (vars->owner) {
-                        moby_transform_point_by_attachment(moby, vars->owner, (Vec *)moby->position, &vec_d);
-                        FastVecSub(&vec_c, &vec_c, &vec_d);
+                Part *particle = 0;
+                Part *slot_particle = 0;
+                emitter_get_slot_position(moby, &v10, i);
+                particle = part_spawn_bluish_fade(&v10, n, 2, 0);
+                if (particle != 0) {
+                    Ext *particle_vars = (Ext *)(particle + 1);
+                    qcopy(&v20, (Vec *)moby->position);
+                    qzero_nc(&v30);
+                    if (moby->state == 1) moby_transform_point_by_attachment(moby, moby->parent, (Vec *)moby->position, &v30);
+                    else if (ball->owner) {
+                        moby_transform_point_by_attachment(moby, ball->owner, (Vec *)moby->position, &v30);
+                        FastVecSub(&v20, &v20, &v30);
                     }
-                    FastVecAdd(&vec_b, &vec_b, &vec_d);
-                    ext->b.x = part->pos.x - vec_c.x;
-                    ext->b.y = part->pos.y - vec_c.y;
-                    ext->b.z = part->pos.z - vec_c.z;
-                    if (moby->state == 2) ext->u.s.owner = moby;
-                    else ext->u.s.owner = moby->parent;
-                    if (vars->special) part->f4 = g_nanotech_special_phase;
-                    else part->f4 = g_nanotech_slot_phase;
-                    part->fC = g_nanotech_slot_scale;
+                    FastVecAdd(&v10, &v10, &v30);
+                    particle_vars->b.x = particle->pos.x - v20.x;
+                    particle_vars->b.y = particle->pos.y - v20.y;
+                    particle_vars->b.z = particle->pos.z - v20.z;
+                    if (moby->state == 2) particle_vars->u.s.owner = moby;
+                    else particle_vars->u.s.owner = moby->parent;
+                    if (ball->is_purple) particle->f4 = g_nanotech_special_phase;
+                    else particle->f4 = g_nanotech_slot_phase;
+                    particle->fC = g_nanotech_slot_scale;
                 }
-                slot_part = vars->slots[i];
-                if (slot_part == 0) {
-                    vars->slots[i] = part_spawn_bluish_fade(&vec_b, 0, 1, 0);
-                    if (vars->slots[i] != 0) {
-                        Ext *ext = (Ext *)(vars->slots[i] + 1);
-                        ext->u.s.scale = g_nanotech_base_length;
-                        ext->u.s.ang = 0.0f;
-                        vars->slots[i]->fC = g_nanotech_slot_scale_alt;
-                        if (vars->special) vars->slots[i]->f4 = g_nanotech_special_phase;
-                        else vars->slots[i]->f4 = g_nanotech_slot_phase;
+                slot_particle = ball->slots[i];
+                if (slot_particle == 0) {
+                    ball->slots[i] = part_spawn_bluish_fade(&v10, 0, 1, 0);
+                    if (ball->slots[i] != 0) {
+                        Ext *particle_vars = (Ext *)(ball->slots[i] + 1);
+                        particle_vars->u.s.scale = g_nanotech_base_length;
+                        particle_vars->u.s.ang = 0.0f;
+                        ball->slots[i]->fC = g_nanotech_slot_scale_alt;
+                        if (ball->is_purple) ball->slots[i]->f4 = g_nanotech_special_phase;
+                        else ball->slots[i]->f4 = g_nanotech_slot_phase;
                     }
                 } else {
-                    qcopy_nc(&slot_part->pos, &vec_b);
-                    slot_part->b8 += g_nanotech_phase_step;
+                    qcopy_nc(&slot_particle->pos, &v10);
+                    slot_particle->b8 += g_nanotech_phase_step;
                 }
             }
-        } else if (g_turret_target_moby || vars->owner) {
+        } else if (g_turret_target_moby || ball->owner) {
             int i;
-            for (i = 0; i < 8; i++) if (vars->slots[i]) qcopy_nc(&vars->slots[i]->pos, (Vec *)moby->position);
+            for (i = 0; i < 8; i++) if (ball->slots[i]) qcopy_nc(&ball->slots[i]->pos, (Vec *)moby->position);
         }
         break;
     case 3:
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
-        if (vars->h56 != 0) {
+        if (ball->collected != 0) {
             FastVecScale((Vec *)moby->position, g_hero.gravity_dir, -g_nanotech_hero_offset);
             FastVecAdd((Vec *)moby->position, g_hero.motion.pos, (Vec *)moby->position);
             moby->rot[3] = 0.523598849773407f;
@@ -320,35 +322,35 @@ void nanotech_ball_update_us2(Moby *moby) {
             int max_health = g_player_stats;
             if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
             if (hero->health.hp == max_health && hero->invulnerable_frames != 0 && g_cheat_flags[2] != 0) {
-                int random_value = g_nanotech_random_value;
-                if (vars->h54 < random_value) {
+                int r = g_nanotech_random_value;
+                if (ball->flight_timer < r) {
                     int i;
-                    vars->h54 = random_value;
-                    for (i = 0; i < 4; i++) vars->h58[i]++;
+                    ball->flight_timer = r;
+                    for (i = 0; i < 4; i++) ball->pair_timers[i]++;
                 }
             }
         }
-        if (FastDecTimer(&vars->h54)) {
+        if (FastDecTimer(&ball->flight_timer)) {
             int i;
             for (i = 0; i < 8; i++) {
-                if (vars->slots[i] != 0) {
-                    part_kill(vars->slots[i]);
-                    vars->slots[i] = 0;
+                if (ball->slots[i] != 0) {
+                    part_kill(ball->slots[i]);
+                    ball->slots[i] = 0;
                 }
             }
             if (g_nanotech_ball_moby == moby) moby->state = 4;
             else DeleteMoby(moby);
         } else {
             int i;
-            FastVecScale(&vec_c, g_hero.gravity_dir, -g_nanotech_hero_offset);
-            FastVecAdd(&vec_c, g_hero.motion.pos, &vec_c);
+            FastVecScale(&v20, g_hero.gravity_dir, -g_nanotech_hero_offset);
+            FastVecAdd(&v20, g_hero.motion.pos, &v20);
             for (i = 0; i < 8; i++) {
-                Part *part = vars->slots[i];
-                Ext *ext;
-                if (part == 0) continue;
-                ext = (Ext *)(part + 1);
-                if (FastDecTimer(&ext->h1E)) {
-                    if (vars->h56 == 0) {
+                Part *particle = ball->slots[i];
+                Ext *particle_vars;
+                if (particle == 0) continue;
+                particle_vars = (Ext *)(particle + 1);
+                if (FastDecTimer(&particle_vars->frames_left)) {
+                    if (ball->collected == 0) {
                         Hero *hero = &g_hero;
                         int max_health = g_player_stats;
                         int old_health = 0;
@@ -357,72 +359,72 @@ void nanotech_ball_update_us2(Moby *moby) {
                         if (hero->health.hp != 0) {
                             int amount = 1;
                             if (g_extras_unlocked_flag) amount = g_nanotech_amount_alt;
-                            if (vars->special) {
-                                int new_health = hero->health.hp + amount * 4;
-                                hero->health.hp = (max_health < new_health) ? max_health : new_health;
+                            if (ball->is_purple) {
+                                int t = hero->health.hp + amount * 4;
+                                hero->health.hp = (max_health < t) ? max_health : t;
                             } else {
-                                int new_health = hero->health.hp + amount;
-                                hero->health.hp = (max_health < new_health) ? max_health : new_health;
+                                int t = hero->health.hp + amount;
+                                hero->health.hp = (max_health < t) ? max_health : t;
                             }
                             if (old_health != g_hero.health.hp) level_forward_value_b_us2(0x168);
                         }
                         {
-                            D_2D9EA0 *ball_vars = (D_2D9EA0 *)g_nanotech_ball_moby->pvars;
-                            ball_vars->pending--;
-                            if ((signed char)ball_vars->pending < 0) ball_vars->pending = 0;
+                            D_2D9EA0 *o = (D_2D9EA0 *)g_nanotech_ball_moby->pvars;
+                            o->pending_heals--;
+                            if ((signed char)o->pending_heals < 0) o->pending_heals = 0;
                         }
-                        if (vars->special) snd_play_from_class_bank(1, 0x20, moby, 0x200);
-                        else snd_play_from_class_bank(1, 0x20, moby, 0x1F5);
-                        vars->h56 = 1;
+                        if (ball->is_purple) snd_play_from_class_bank(1, 0x20, moby, MOBY_CLASS_PURPLE_NANOTECH_CRATE);
+                        else snd_play_from_class_bank(1, 0x20, moby, MOBY_CLASS_NANOTECH_CRATE);
+                        ball->collected = 1;
                     }
-                    part_kill(part);
-                    vars->slots[i] = 0;
+                    part_kill(particle);
+                    ball->slots[i] = 0;
                 } else {
-                    float inv_k;
-                    float ratio;
-                    Part *effect = 0;
-                    V_2D9EA0 *mid = &vec_e;
+                    float t;
+                    float time_left_fraction;
+                    Part *n = 0;
+                    V_2D9EA0 *trail_end = &v40;
                     {
-                        qcopy(mid, &part->pos);
+                        qcopy(trail_end, &particle->pos);
                     }
-                    ratio = IntToFloat(ext->h1C);
-                    ratio = (float)ext->h1E / ratio;
+                    time_left_fraction = IntToFloat(particle_vars->flight_duration);
+                    time_left_fraction = (float)particle_vars->frames_left / time_left_fraction;
                     {
-                        Vec3f *src = &ext->b;
-                        vec_b.x = src->x;
-                        vec_b.y = src->y;
-                        vec_b.z = src->z;
+                        Vec3f *src = &particle_vars->b;
+                        v10.x = src->x;
+                        v10.y = src->y;
+                        v10.z = src->z;
                     }
-                    vec_b.w = 0.0f;
-                    inv_k = 1.0f - ratio;
-                    vec_a.x = vec_b.x - ext->u.a.x;
-                    vec_a.y = vec_b.y - ext->u.a.y;
-                    vec_a.z = vec_b.z - ext->u.a.z;
-                    vec_d.x = vec_c.x - ext->u.a.x;
-                    vec_d.y = vec_c.y - ext->u.a.y;
-                    vec_d.z = vec_c.z - ext->u.a.z;
-                    part->pos.x = cubic_hermite_scalar(vec_a.x, vec_b.x, vec_c.x, vec_d.x, inv_k);
-                    part->pos.y = cubic_hermite_scalar(vec_a.y, vec_b.y, vec_c.y, vec_d.y, inv_k);
-                    part->pos.z = cubic_hermite_scalar(vec_a.z, vec_b.z, vec_c.z, vec_d.z, inv_k);
-                    vec_f.x = math_random_signed_float_range(0.0f, 0.00999999978f) + part->pos.x;
-                    vec_f.y = math_random_signed_float_range(0.0f, 0.00999999978f) + part->pos.y;
-                    vec_f.z = math_random_signed_float_range(0.0f, 0.00999999978f) + part->pos.z;
-                    effect = part_spawn_bluish_fade(&vec_f, 0x14, 0, 0);
-                    if (effect != 0) {
-                        if (vars->special) effect->f4 = g_nanotech_special_phase;
-                        else effect->f4 = g_nanotech_slot_phase;
-                        effect->fC = g_nanotech_slot_scale;
+                    v10.w = 0.0f;
+                    t = 1.0f - time_left_fraction;
+                    v0.x = v10.x - particle_vars->u.a.x;
+                    v0.y = v10.y - particle_vars->u.a.y;
+                    v0.z = v10.z - particle_vars->u.a.z;
+                    v30.x = v20.x - particle_vars->u.a.x;
+                    v30.y = v20.y - particle_vars->u.a.y;
+                    v30.z = v20.z - particle_vars->u.a.z;
+                    particle->pos.x = cubic_hermite_scalar(v0.x, v10.x, v20.x, v30.x, t);
+                    particle->pos.y = cubic_hermite_scalar(v0.y, v10.y, v20.y, v30.y, t);
+                    particle->pos.z = cubic_hermite_scalar(v0.z, v10.z, v20.z, v30.z, t);
+                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + particle->pos.z;
+                    n = part_spawn_bluish_fade(&v50, 0x14, 0, 0);
+                    if (n != 0) {
+                        if (ball->is_purple) n->f4 = g_nanotech_special_phase;
+                        else n->f4 = g_nanotech_slot_phase;
+                        n->fC = g_nanotech_slot_scale;
                     }
-                    FastVecAdd(&vec_e, &part->pos, &vec_e);
-                    FastVecScale(&vec_e, &vec_e, 0.5f);
-                    vec_f.x = math_random_signed_float_range(0.0f, 0.00999999978f) + vec_e.x;
-                    vec_f.y = math_random_signed_float_range(0.0f, 0.00999999978f) + vec_e.y;
-                    vec_f.z = math_random_signed_float_range(0.0f, 0.00999999978f) + vec_e.z;
-                    effect = part_spawn_bluish_fade(&vec_f, 0x14, 0, 0);
-                    if (effect != 0) {
-                        if (vars->special) effect->f4 = g_nanotech_special_phase;
-                        else effect->f4 = g_nanotech_slot_phase;
-                        effect->fC = g_nanotech_slot_scale;
+                    FastVecAdd(&v40, &particle->pos, &v40);
+                    FastVecScale(&v40, &v40, 0.5f);
+                    v50.x = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.x;
+                    v50.y = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.y;
+                    v50.z = math_random_signed_float_range(0.0f, 0.00999999978f) + v40.z;
+                    n = part_spawn_bluish_fade(&v50, 0x14, 0, 0);
+                    if (n != 0) {
+                        if (ball->is_purple) n->f4 = g_nanotech_special_phase;
+                        else n->f4 = g_nanotech_slot_phase;
+                        n->fC = g_nanotech_slot_scale;
                     }
                 }
             }

@@ -1,11 +1,12 @@
 #include "include_asm.h"
+
+
 #include "common.h"
 #include "pvars/projectile4.h"
+#include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 
-/* Matched in its own unit: the timer test needs an int-returning func_00282948, which
-   L09_002B7238.c declares void. */
 extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float scale);
@@ -22,59 +23,60 @@ extern void projectile_update_orientation(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
-void projectile_l09_update(Moby *moby)
+void projectile_l09_update(Moby *object)
 {
-    Projectile4Vars *vars = moby->pvars;
-    float previous_position[4] __attribute__((aligned(16)));
-    float view_dir[4] __attribute__((aligned(16)));
-    float start_position[4] __attribute__((aligned(16)));
+    Projectile4Vars *data = object->pvars;
+    float old[4] __attribute__((aligned(16)));
+    float scratch[4] __attribute__((aligned(16)));
+    float start[4] __attribute__((aligned(16)));
     HitInfo hit __attribute__((aligned(16)));
 
-    qcopy(previous_position, moby->position);
-    gravity_get_up_direction(moby->position, view_dir, 1);
-    qcopy(start_position, moby->position);
-    if (moby->state == 0) {
-        FastVecAdd(moby->position, moby->position, vars->unk_30);
-        hit.source = moby;
+    qcopy(old, object->position);
+    gravity_get_up_direction(object->position, scratch, 1);
+    qcopy(start, object->position);
+    if (object->state == 0) {
+        FastVecAdd(object->position, object->position, data->velocity);
+        hit.source = object;
         hit.flags = 0x10001;
-        hit.damage = vars->damage;
+        hit.damage = data->damage;
         hit.has_push = 1;
-        qcopy(hit.push.f, vars->unk_30);
-        vec_scale_to_length(hit.push.f, hit.push.f, vars->unk_60);
+        qcopy(hit.push.f, data->velocity);
+        vec_scale_to_length(hit.push.f, hit.push.f, data->push_strength);
         hit.push.f[3] = HIT_PUSH_MARK;
-        hit.kind = vars->unk_64;
-        hit.strength = vars->unk_68;
-        hit.source_class = (u16)moby->oclass;
-        if (CollLine(start_position, moby->position, 0, vars->unk_40, &hit)
-            || coll_test_point(0.2f, moby->position, 0, vars->unk_40)) {
-            int effect_count_a, effect_count_b, effect_count_c;
+        hit.kind = data->hit_kind;
+        hit.strength = data->hit_strength;
+        hit.source_class = (u16)object->oclass;
+        if (CollLine(start, object->position, 0, data->owner, &hit)
+            || coll_test_point(0.2f, object->position, 0, data->owner)) {
+            int r, g, b;
 
-            PlayMobySound(0, 0, moby);
-            effect_count_a = FloatToInt(vars->unk_50 * 5.0f);
-            effect_count_b = FloatToInt(vars->unk_50 * 4.0f);
-            effect_count_c = FloatToInt(vars->unk_50 * 10.0f);
-            SpawnExplosionEffects(moby, vars->unk_30, 0, 0.0f, 0.0f, effect_count_a, effect_count_b, effect_count_c, 0.0f, 0.0f, 9.0f, vars->unk_50,
+            PlayMobySound(0, 0, object);
+            r = FloatToInt(data->blast_radius * 5.0f);
+            g = FloatToInt(data->blast_radius * 4.0f);
+            b = FloatToInt(data->blast_radius * 10.0f);
+            SpawnExplosionEffects(object, data->velocity, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, data->blast_radius,
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
-            coll_process_hit(moby->position, 16, vars->unk_40, &hit, 1.0f);
-            DeleteMoby(moby);
+            coll_process_hit(object->position, 16, data->owner, &hit, 1.0f);
+            DeleteMoby(object);
             return;
         }
     }
-    if (fast_dec_word_timer((char *)vars + 0x48)) {
-        int effect_count_a, effect_count_b, effect_count_c;
+    if (fast_dec_word_timer(&data->timer_48)) {
+        int r, g, b;
 
-        effect_count_a = FloatToInt(vars->unk_50 * 5.0f);
-        effect_count_b = FloatToInt(vars->unk_50 * 4.0f);
-        effect_count_c = FloatToInt(vars->unk_50 * 10.0f);
-        SpawnExplosionEffects(moby, vars->unk_30, 0, 2.0f, vars->damage, effect_count_a, effect_count_b, effect_count_c, 0.0f, 0.0f, 9.0f, vars->unk_50,
+        r = FloatToInt(data->blast_radius * 5.0f);
+        g = FloatToInt(data->blast_radius * 4.0f);
+        b = FloatToInt(data->blast_radius * 10.0f);
+        SpawnExplosionEffects(object, data->velocity, 0, 2.0f, data->damage, r, g, b, 0.0f, 0.0f, 9.0f, data->blast_radius,
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
-        DeleteMoby(moby);
+        DeleteMoby(object);
         return;
     }
-    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f || moby->position[1] < 2.0f
-        || moby->position[1] > 1021.0f || moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
-        DeleteMoby(moby);
+    if (object->position[0] < 2.0f || object->position[0] > 1021.0f || object->position[1] < 2.0f
+        || object->position[1] > 1021.0f || object->position[2] < 2.0f || object->position[2] > 1021.0f) {
+        DeleteMoby(object);
         return;
     }
-    projectile_update_orientation(moby);
+    projectile_update_orientation(object);
 }
+

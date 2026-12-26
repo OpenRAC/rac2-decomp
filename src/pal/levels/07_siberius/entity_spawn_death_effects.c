@@ -29,7 +29,7 @@ void entity_spawn_death_effects_pal(Moby *moby)
     vars = moby->pvars;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby->collision = 0;
-    group_destroy_attached_parts(moby, &vars->unk_330);
+    group_destroy_attached_parts(moby, &vars->first_blade);
     SetDeathBits_pal(moby, 0, 3);
     local_pos[0] = 0;
     ((float *)local_pos)[2] = 0.75f;

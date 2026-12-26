@@ -11,12 +11,12 @@ struct Moby;
  */
 typedef struct HomingProjectileVars {
     /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 velocity_w;
     /* 0x10 */ struct Moby *owner;
     /* 0x14 */ f32 speed;
     /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x20 */ f32 size;
+    /* 0x24 */ s32 frames;
 } HomingProjectileVars;
 
 #endif /* PVARS_HOMING_PROJECTILE_H */

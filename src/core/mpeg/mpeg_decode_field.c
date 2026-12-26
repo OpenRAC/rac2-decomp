@@ -87,17 +87,14 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
   result = 0;
   if (has_reference != 0)
   {
-    if (should_decode == 0)
-    {
-      goto out;
-    }
-    status = r1_func_00129530(decoder);
-    if (status != 0)
-    {
-      result = 1;
+    if (should_decode != 0) {
+        status = r1_func_00129530(decoder);
+        if (status != 0)
+        {
+          result = 1;
+        }
     }
   }
-  out:
   r1_func_00129600(decoder, decoder->frame_count, decoder->held_pictures);
 
   decoder->second_field = 0;

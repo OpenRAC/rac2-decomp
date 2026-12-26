@@ -26,21 +26,21 @@ void wall_arc_effect_update(Moby *moby) {
     Vec4 p,a,b,burst_offset_min,burst_offset_max,burst_velocity_min,burst_velocity_max;
     switch(moby->state) {
     case 0:
-        if(!vars->unk_04) {
+        if(!vars->is_quiet) {
             /* One beam on each side; a and b are its two ends. */
             vec_local_offset_to_world(moby,&a,12,-10,20);
             vec_local_offset_to_world(moby,&b,12,-25,20);
             a.f[3]=0.5f; b.f[3]=1.5f;
-            moby_create_configured(&a,&b,0x50285050,moby,5,vars->unk_08!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->has_light!=0);
             vec_local_offset_to_world(moby,&a,-12,-10,20);
             vec_local_offset_to_world(moby,&b,-12,-25,20);
-            moby_create_configured(&a,&b,0x50285050,moby,5,vars->unk_08!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->has_light!=0);
         }
-        if(vars->unk_00) g_arc_effect_count--;
+        if(vars->unbreakable) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !vars->unk_00) {
+        if(moby_get_hit(moby,0x4010000,0) && !vars->unbreakable) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;

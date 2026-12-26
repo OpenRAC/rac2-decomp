@@ -13,11 +13,11 @@ void moby_store_attached_pos(Moby *moby, u8 *in_pos)
     SiberiusBossVars *vars = moby->pvars;
 
     if (moby->behavior == 0) {
-        u8 *result = vars->unk_400;
+        u8 *result = vars->platform_offset;
 
-        FastVecSub(result, in_pos, ((u8 *)(void *)vars->target) + 0x10);
+        FastVecSub(result, in_pos, vars->target->position);
         vec_transform_by_object_or_given((void *)vars->target, result, result, 0);
         return;
     }
-    qcopy(vars->unk_400, in_pos);
+    qcopy(vars->platform_offset, in_pos);
 }

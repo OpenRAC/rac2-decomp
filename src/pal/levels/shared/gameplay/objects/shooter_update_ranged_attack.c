@@ -43,7 +43,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
     int changed = 0;
     switch (moby->oclass) {
     case 0xEC0: /* moby class 3776 */
-        if (moby->unk_BC != 1) {
+        if (moby->command != 1) {
             if (vec_distance_xy(moby->position, vars->target) < g_shooter_attack_distance)
                 moby_step_at_own_position_pal(moby);
             else moby_l01_turn_toward_target_pal(moby, vars->target);
@@ -58,7 +58,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
         }
         enemy_aim_at_target(moby);
         if ((short)vars->cooldown == 0) {
-            if (moby->unk_BC != 1) {
+            if (moby->command != 1) {
                 moby_apply_pending_speed_limits_pal(moby);
                 changed = 1;
                 vars->delay = (g_shooter_cooldown_reset * 5 + 2) / 6;
@@ -69,7 +69,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
         break;
     case 0xED4: /* moby class 3796 */
     case MOBY_CLASS_RECEIVER_BOT:
-        if (moby->unk_BC != 1) {
+        if (moby->command != 1) {
             u8 *target = vars->unk_230;
             moby_step_at_own_position_factor_pal(moby, fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
                                              *(float *)(target + 0x14) - moby->position[1]));
@@ -98,7 +98,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
                 fast_dec_byte_timer((u8 *)vars + 0x39D);
             }
             {
-                int controlled = moby->unk_BC;
+                int controlled = moby->command;
                 if (controlled == 1) {
                     changed = (g_pad_pressed_flags[0] & 0x80) ? changed : controlled;
                 } else if (((u8 *)vars)[0x39D] == 0) moby_start_or_forward_anim_pal(moby, 12, 0, 10.0f);

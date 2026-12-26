@@ -32,9 +32,9 @@ void EmitLayeredSparks_pal(Moby *moby)
     int first_style;
     int first_kind, first_alpha, second_kind, second_alpha;
     float size;
-    if (!moby->unk_BC)
+    if (!moby->command)
         return;
-    fast_dec_byte_timer(&moby->unk_BC);
+    fast_dec_byte_timer(&moby->command);
     first_style = 7;
     first_kind = 2;
     first_alpha = 127;
@@ -52,11 +52,11 @@ void EmitLayeredSparks_pal(Moby *moby)
         if (particle) {
             char *sub;
             sub = particle + 0x20;
-            *(short *)(particle + 10) = first_style;
+            *(short *)(particle + 0xA) = first_style;
             *(unsigned char *)(particle + 9) = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(int *)(sub + 4) = first_kind;
-            *(unsigned char *)(sub + 10) = first_alpha;
-            *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(sub + 0xA) = first_alpha;
+            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
         }
     }
     rotation = 16;
@@ -71,12 +71,12 @@ void EmitLayeredSparks_pal(Moby *moby)
             int brightness;
             sub = particle + 0x20;
             brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(short *)(particle + 10) = style;
+            *(short *)(particle + 0xA) = style;
             *(unsigned char *)(particle + 9) = brightness;
             *(unsigned char *)(particle + 8) = math_random_int_below(255);
             *(int *)(sub + 4) = second_kind;
-            *(unsigned char *)(sub + 10) = second_alpha;
-            *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
+            *(unsigned char *)(sub + 0xA) = second_alpha;
+            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
         }
         rotation = -rotation;
         style <<= 1;
@@ -100,7 +100,7 @@ void weapon_spawn_muzzle_effect_pal(Moby *moby)
 
     vars = (int)moby->pvars;
     func_0029FCC0_1(moby, 0, buf);
-    effect = projectile_spawn_targeted(moby, buf, vars->target, g_default_vector, vars->unk_18, 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, buf, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         *(int *)&effect->parent = moby;
     }

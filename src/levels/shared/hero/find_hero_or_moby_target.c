@@ -1,6 +1,7 @@
 /* The -G8 sibling of L04_002CC748.c for the target search: the moby list count is read through
    $gp as well as through its absolute address. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #define WBYTE(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define WSHORT(p,o) (*(short *)((char *)(p)+(o)))
@@ -18,10 +19,10 @@ extern float vec_distance_xy(void *, void *);
 /* Picks the hero, or the closest listed moby of class 0xCB or 0x76C in state 3 that lies within
    distance and passes the area (or region) tests, and fills out with its position and motion.
    Returns 0 for the hero, 1 for a moby and 2 when neither qualifies. */
-int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count, void *region,
+int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count, void *region,
                       int regionCount, float distance)
 {
-    char *best = g_hero.moby;
+    Moby *best = g_hero.moby;
     int result = 0;
     char *velocity, *previous, *next;
     int i, j, valid;
@@ -66,7 +67,7 @@ int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count,
         if (m && (WSHORT(m, 0xAA) == MOBY_CLASS_DECOY || WSHORT(m, 0xAA) == 0x76C /* moby class 1900 */) && WBYTE(m, 0x20) != 0xFE
             && WBYTE(m, 0x20) != 0xFD && WBYTE(m, 0x20) == 3) {
             valid = 1;
-            d = vec_distance_xy(source + 0x10, m + 0x10);
+            d = vec_distance_xy(source->position, m + 0x10);
             if (distance <= d) {
                 valid = 0;
             } else if (count > 0) {
@@ -88,8 +89,8 @@ int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count,
     }
     if (best) {
         out->moby = best;
-        qcopy(out, best + 0x10);
-        qcopy(velocity, best + 0xF0);
+        qcopy(out, best->position);
+        qcopy(velocity, best->rot);
         if (best == g_hero.moby) {
             qcopy(previous, g_hero.motion.near_ground_point);
             qcopy(next, g_hero.motion.body_center);

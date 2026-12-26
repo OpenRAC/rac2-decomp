@@ -37,11 +37,11 @@ void effect_l17_spawner_update_pal(s32 moby_ref)
         if ((u16)v != 0)
             return;
     }
-    packed = p->unk_0C << 24;
-    packed |= p->unk_08 << 16;
-    packed |= p->unk_04 << 8;
-    packed |= p->unk_00;
-    scale = p->unk_10 * 210000.0f;
+    packed = p->alpha << 24;
+    packed |= p->blue << 16;
+    packed |= p->green << 8;
+    packed |= p->red;
+    scale = p->scale * 210000.0f;
     r = FloatToInt((g_effect_spawner_seconds * 300.0f + 2.0f) * 0.16666667f);
     if (part_l17_spawn_fading(scale, obj, packed, r) != 0)
         obj->state_time = FloatToInt((g_effect_spawner_seconds * 300.0f + 2.0f) * 0.16666667f);

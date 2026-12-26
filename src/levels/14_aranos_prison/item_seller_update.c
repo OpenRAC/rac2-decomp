@@ -177,8 +177,8 @@ void item_seller_update(Moby *obj) {
     }
 
     if (obj->state == 1 || obj->state == 2 || obj->state == 6) {
-        if (!obj->next_seq && fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_11C))
-            ((ItemSellerVars *)data)->unk_11C = FloatToInt(math_random_float_range(1200.f, 2400.f));
+        if (!obj->next_seq && fast_dec_word_timer((int)&((ItemSellerVars *)data)->idle_delay))
+            ((ItemSellerVars *)data)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
         else if ((obj->anim_flags & 2) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
     }
@@ -187,20 +187,20 @@ void item_seller_update(Moby *obj) {
     if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
         && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                      g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
-        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) ((ItemSellerVars *)data)->unk_114 = 120;
-        else fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_114);
-    } else if (((ItemSellerVars *)data)->unk_114) {
-        ((ItemSellerVars *)data)->unk_114 = 0;
+        if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)data)->look_frames = 120;
+        else fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_frames);
+    } else if (((ItemSellerVars *)data)->look_frames) {
+        ((ItemSellerVars *)data)->look_frames = 0;
         qcopy((void *)((ItemSellerVars *)data)->unk_100, (Vec4 *)g_hero.motion.body_center);
     }
-    if (fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_118)) {
-        ((ItemSellerVars *)data)->unk_118 = FloatToInt(math_random_float_range(180.f, 300.f));
+    if (fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_delay)) {
+        ((ItemSellerVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
         ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
         pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
         vec_build_spherical_offset((int)((ItemSellerVars *)data)->unk_100, 6.f, ang, pitch);
         FastVecAdd((int)((ItemSellerVars *)data)->unk_100, (int)((ItemSellerVars *)data)->unk_100, (int)obj->position);
     }
-    if (((ItemSellerVars *)data)->unk_114) {
+    if (((ItemSellerVars *)data)->look_frames) {
         qcopy(&target, (Vec4 *)g_hero.motion.body_center);
         speed = .04f;
     } else {
@@ -216,10 +216,10 @@ void item_seller_update(Moby *obj) {
     if (pitch > .52359885f) pitch = .52359885f;
     else if (pitch < -.017453294f) pitch = -.017453294f;
     ((ItemSellerVars *)data)->pitch = pitch;
-    ((ItemSellerVars *)data)->unk_068 = yaw * .5f;
-    ((ItemSellerVars *)data)->unk_0E8 = yaw * .3f;
+    ((ItemSellerVars *)data)->head_yaw = yaw * .5f;
+    ((ItemSellerVars *)data)->neck_yaw = yaw * .3f;
     if (((ItemSellerVars *)data)->existing) moby_copy_joint_transform_to_object(obj, ((ItemSellerVars *)data)->existing, 2, 0);
-    if (g_unlocked_item_flags) ((ItemSellerVars *)data)->unk_070 = 2.75f;
+    if (g_unlocked_item_flags) ((ItemSellerVars *)data)->talk_distance = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

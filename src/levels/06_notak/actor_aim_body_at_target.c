@@ -20,13 +20,13 @@ void actor_aim_body_at_target(Moby *moby)
     float ground_height, angle;
 
     gfx_update_color_fade(moby, (char *)vars + 0x50);
-    FastDecTimer(&vars->unk_24A);
+    FastDecTimer(&vars->attack_delay);
     if (moby->state_time <= 0xFFFE)
         ++moby->state_time;
     ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (math_fabs(moby->position[2] - ground_height) < 10.0f) {
         math_spring_float_to_goal(&moby->position[2], ground_height, 0.00083333341171965f,
-                      0.010000000707805157f, 0.18000000715255737f, (char *)vars + 0x49C);
+                      0.010000000707805157f, 0.18000000715255737f, &vars->turn_velocity);
         if (moby->position[2] < ground_height)
             moby->position[2] = ground_height;
     }
@@ -42,10 +42,10 @@ void actor_aim_body_at_target(Moby *moby)
             angle = 1.396263599395752f;
         else if (angle < -1.396263599395752f)
             angle = -1.396263599395752f;
-        vars->unk_588 = angle * 0.75f;
-        vars->unk_508 = angle * 0.4f;
-        moby_update_eased_node(moby, (char *)vars + 0x4A0, 1, 0.02f, 0.3f);
-        moby_update_eased_node(moby, (char *)vars + 0x520, 2, 0.02f, 0.3f);
-        value_set_and_smooth(moby, (char *)vars + 0x4A0, 2.5f, 1, 1);
+        vars->joint2_turn.goal[2] = angle * 0.75f;
+        vars->joint1_turn.goal[2] = angle * 0.4f;
+        moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.02f, 0.3f);
+        moby_update_eased_node(moby, &vars->joint2_turn, 2, 0.02f, 0.3f);
+        value_set_and_smooth(moby, &vars->joint1_turn, 2.5f, 1, 1);
     }
 }

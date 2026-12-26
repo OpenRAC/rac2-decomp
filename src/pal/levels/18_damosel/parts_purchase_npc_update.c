@@ -77,7 +77,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
     int active;
 
     moby_reset_matching_effects(obj);
-    switch ((*((u8 *)((u8 *)obj) + 0x20))) {
+    switch ((*(&obj->state))) {
     case 0:
         if (g_mover_trigger_flag)
             goto remove_object;
@@ -97,13 +97,13 @@ void parts_purchase_npc_update_pal(Moby *obj)
     case 2:
         g_door_trigger_flags[1] = 1;
         if (g_game_l18_mode_state == 2) {
-            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+            (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             hero_reset_position_and_direction(g_waypoint_table + state->cuboid_index * 128 + 0x30,
                               g_waypoint_table + state->cuboid_index * 128 + 0x70, 0, 1);
-            (*((u8 *)((u8 *)obj) + 0x31)) = 1;
+            (*(&obj->in_view)) = 1;
             obj->flags &= 0xFFFE;
             g_door_trigger_flags[1] = 0;
             moby_set_state(obj, 3, -1);
@@ -147,13 +147,13 @@ void parts_purchase_npc_update_pal(Moby *obj)
             if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
-                moby_mark_table_entry_flagged((*((u8 *)((u8 *)obj) + 0xB0)));
+                moby_mark_table_entry_flagged((*(&obj->mission)));
             }
         }
         break;
     case 6:
         if (g_game_l18_mode_state == 2) {
-            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+            (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
         {
@@ -164,7 +164,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
                 g_door_trigger_flags[1] = 1;
                 if (!game_is_either_mode_two()) {
                     g_door_trigger_flags[1] = 0;
-                    (*((u8 *)((u8 *)obj) + 0x31)) = 1;
+                    (*(&obj->in_view)) = 1;
                     obj->flags &= 0xFFFE;
                     if (!g_mover_trigger_flag) {
                         g_player_bolts -= (&g_weapon_l18_table[g_purchase_level_index])->price;
@@ -175,7 +175,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
                         moby_handle_request_slot_state(55);
                     }
                     moby_set_state(obj, 7, -1);
-                    (*((u8 *)((u8 *)obj) + 0x31)) = 0;
+                    (*(&obj->in_view)) = 0;
                     obj->flags |= 1;
                 }
             }
@@ -188,7 +188,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
         if (elapsed >= 34) {
             value_set_entry_by_index(0x1231, -1);
             subtitle_request_voice_line(0xA11, 0x68);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 16);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             MemcardSave(0, -1);
         remove_object:
             DeleteMoby(obj);
@@ -197,31 +197,31 @@ void parts_purchase_npc_update_pal(Moby *obj)
         break;
     }
     }
-    if ((*((u8 *)((u8 *)obj) + 0x20))) {
-        if (!(*((u8 *)((u8 *)obj) + 0x43)) && FastDecTimer(&state->timer_11E)) {
+    if ((*(&obj->state))) {
+        if (!(*(&obj->next_seq)) && FastDecTimer(&state->timer_11E)) {
             state->timer_11E = FloatToInt((math_random_float_range(1200, 2400) * 5 + 2) * 0.16666667f);
-            if ((*((u8 *)((u8 *)obj) + 0x43)) != 1)
+            if ((*(&obj->next_seq)) != 1)
                 anim_start_blended(obj, 1, 0, 8);
-        } else if (((*((u8 *)((u8 *)obj) + 0x60)) & 2) && (*((u8 *)((u8 *)obj) + 0x43))) {
+        } else if (((*(&obj->anim_flags)) & 2) && (*(&obj->next_seq))) {
             anim_start_blended(obj, 0, 0, 8);
         }
     }
     speed = 0.02f;
     blend = 0.3f;
     active = 0;
-    if (!(*((u8 *)((u8 *)obj) + 0x43))) {
+    if (!(*(&obj->next_seq))) {
         active = 1;
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],
                           fast_arc_tan(((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->x - obj->position[0],
                                         ((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->y - obj->position[1])) < 1.5707965f) {
-            if (FastVecLength((char *)&g_hero + 0x110) > 0.01f)
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 state->timer_114 = 100;
             else
                 fast_dec_word_timer(&state->timer_114);
         } else if (state->timer_114) {
             state->timer_114 = 0;
-            qcopy_nc(state->unk_100, ((char *)&g_hero + 0x80) + 0x60);
+            qcopy_nc(state->unk_100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&state->timer_118)) {
             state->timer_118 = FloatToInt((math_random_float_range(180, 300) * 5 + 2) * 0.16666667f);
@@ -231,7 +231,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
             FastVecAdd(state->unk_100, state->unk_100, obj->position);
         }
         if (state->timer_114) {
-            qcopy_nc(target, ((char *)&g_hero + 0x80) + 0x60);
+            qcopy_nc(target, g_hero.motion.body_center);
             speed = 0.04f;
             blend = 0.3f;
         } else {

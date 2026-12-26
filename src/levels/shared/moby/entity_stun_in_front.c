@@ -135,14 +135,14 @@ extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern void func_002A0F48(u8 *);
 
 /* Computes two points on opposite sides of the object, one along its direction and one against it. */
-void moby_compute_opposite_points(u8 *obj, u8 *outA, u8 *outB) {
+void moby_compute_opposite_points(Moby *obj, u8 *outA, u8 *outB) {
     Local16 dirA;
     Local16 dirB;
 
-    vec_scale_to_length(dirA.b, obj + 0xC0, g_moby_opposite_point_distance);
+    vec_scale_to_length(dirA.b, obj->rot_rows, g_moby_opposite_point_distance);
     FastVecScale(dirB.b, dirA.b, -1.0f);
-    FastVecAdd(outA, dirA.b, obj + 0x10);
-    FastVecAdd(outB, dirB.b, obj + 0x10);
+    FastVecAdd(outA, dirA.b, obj->position);
+    FastVecAdd(outB, dirB.b, obj->position);
 }
 
 /* Moves the attached child object to a fixed spot, runs its callback if it has one, then refreshes it. */
@@ -153,7 +153,7 @@ void moby_update_attached_child(Moby *obj) {
     vec_scale_to_length(child->position, g_moby_basis_matrix, g_attached_child_speed);
     FastVecAdd(child->position, child->position, g_moby_basis_matrix - 0x230);
     if ((u32)child->update != 0)
-        (*(void (**)(u8 *))(((u8 *)(void *)vars->child) + 0x64))(child);
+        (vars->child->update)(child);
     func_002A0F48((void *)vars->child);
 }
 
@@ -177,9 +177,9 @@ extern f32 g_moby_point_ahead_scale __attribute__((sda));
 extern f32 g_point_ahead_length __attribute__((sda));
 
 /* Places a point at the object's position plus its direction scaled by a fixed amount. */
-void moby_compute_point_ahead_scaled(u8 *obj, u8 *out) {
-    FastVecScale(out, obj + 0xC0, g_moby_point_ahead_scale);
-    FastVecAdd(out, out, obj + 0x10);
+void moby_compute_point_ahead_scaled(Moby *obj, u8 *out) {
+    FastVecScale(out, obj->rot_rows, g_moby_point_ahead_scale);
+    FastVecAdd(out, out, obj->position);
 }
 
 /* The same body with func_00282F20 and 1.0f. */
@@ -199,17 +199,17 @@ extern void DeleteMoby(u8 *);
    releases the entity when its 0xBC countdown runs out. */
 void entity_age_and_blend(Moby *obj) {
     FallingDebrisVars *vars = obj->pvars;
-    u8 *owner = obj->pclass;
+    MobyClass *owner = obj->pclass;
 
-    obj->scale = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
-    vars->unk_08 = vars->unk_08 - 0.0041666669f;
+    obj->scale = owner->scale * g_moby_hit_radius_scale;
+    vars->velocity_z = vars->velocity_z - 0.0041666669f;
     FastVecAdd(obj->position, obj->position, vars);
-    FastVecAdd(obj->rot, obj->rot, vars->unk_10);
-    obj->rot[0] = FastAddRotations(obj->rot[0], vars->unk_10[0]);
-    obj->rot[1] = FastAddRotations(obj->rot[1], vars->unk_10[1]);
-    obj->rot[2] = FastAddRotations(obj->rot[2], vars->unk_10[2]);
-    obj->unk_BC = obj->unk_BC - 1;
-    if (obj->unk_BC == 0)
+    FastVecAdd(obj->rot, obj->rot, vars->spin);
+    obj->rot[0] = FastAddRotations(obj->rot[0], vars->spin[0]);
+    obj->rot[1] = FastAddRotations(obj->rot[1], vars->spin[1]);
+    obj->rot[2] = FastAddRotations(obj->rot[2], vars->spin[2]);
+    obj->command = obj->command - 1;
+    if (obj->command == 0)
         DeleteMoby(obj);
 }
 

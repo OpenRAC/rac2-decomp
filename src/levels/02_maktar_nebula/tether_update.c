@@ -48,19 +48,19 @@ extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
 void tether_update(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *target = g_moby_l02_pool + state->unk_00 * 0x100;
+    Moby *target = g_moby_l02_pool + state->linked_moby * 0x100;
     float effect_point[4] __attribute__((aligned(16)));
     switch (actor->state) {
     case 0:
-        state->unk_48 = actor->rot[2];
-        if (state->unk_00 != -1) {
+        state->yaw_goal = actor->rot[2];
+        if (state->linked_moby != -1) {
             moby_set_state(actor, 1, -1);
-            if (*(short *)(g_moby_l02_pool + state->unk_00 * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
+            if (*(short *)(g_moby_l02_pool + state->linked_moby * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
                 char *effect = CreateMoby(0xA61 /* moby class 2657 */);
-                state->unk_54 = effect;
+                state->effect_moby = effect;
                 if (effect) {
                     moby_init_child_from_parent(effect, actor);
-                    *(unsigned short *)(((char *)state->unk_54) + 0x34) |= 2;
+                    *(unsigned short *)(((char *)state->effect_moby) + 0x34) |= 2;
                 }
             }
         } else {
@@ -71,7 +71,7 @@ void tether_update(Moby *actor) {
         if ((target->flags & MOBY_IS_TARGET) && g_hero.lock_moby == target &&
             vec_distance_xy(target->position, actor->position) < g_tether_capture_distance) {
             moby_set_flag_bit(target, 1);
-            vec_clear_128(state->unk_10);
+            vec_clear_128(state->velocity);
             moby_set_state(actor, 2, -1);
             break;
         }
@@ -87,7 +87,7 @@ void tether_update(Moby *actor) {
                 angle = FastAddRotations(angle, 3.1415927f);
             turnStep = g_tether_turn_step * 0.0000048481375f;
             turnLimit = g_tether_turn_limit * 0.00029088825f;
-            math_approach_target_with_direction_mode(&actor->rot[2], &state->unk_40, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
+            math_approach_target_with_direction_mode(&actor->rot[2], &state->turn_speed, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
             tether_pull_entity(actor);
             separation = vec_distance_xy(actor->position, g_hero.motion.pos);
             if (g_hero.lock_moby != target || separation > g_tether_break_separation) {
@@ -114,27 +114,27 @@ void tether_update(Moby *actor) {
         break;
     case 3:
         if (flag_set_first_pending(actor)) {
-            qzero_nc(state->unk_10);
+            qzero_nc(state->velocity);
             PlayMobySound(0, 0, actor);
         }
         if (tether_swing_entity(actor)) {
             moby_set_flag_bit(target, 0);
             if (target->oclass == 0x9BC /* moby class 2492 */) {
-                path_enemy_start_fall(target, state->unk_10);
+                path_enemy_start_fall(target, state->velocity);
                 g_tether_link_id = 0xFFFF;
             } else {
-                platform_start_fall(target, state->unk_10);
+                platform_start_fall(target, state->velocity);
             }
             moby_set_state(actor, 1, -1);
         }
         break;
     }
-    if (math_fabs(state->unk_40) > 0.004363324f) {
+    if (math_fabs(state->turn_speed) > 0.004363324f) {
         VoicePoolRow *slot = VOICE_ROW(state->sound);
         if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
             state->sound = PlayMobySound(1, 4, actor);
         if (actor->state != 2)
-            state->unk_40 = 0;
+            state->turn_speed = 0;
     } else {
         int index = state->sound;
         if (index != -1) {
@@ -144,11 +144,11 @@ void tether_update(Moby *actor) {
         }
         state->sound = -1;
     }
-    if (state->unk_54) {
+    if (state->effect_moby) {
         matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
-        FastVecAdd(((char *)state->unk_54) + 0x10, effect_point, actor->position);
-        *(float *)(((char *)state->unk_54) + 0xF8) = actor->rot[2];
-        *(float *)(((char *)state->unk_54) + 0x2C) = *(float *)(*(char **)(((char *)state->unk_54) + 0x24) + 0x24) * g_tether_strand_params[3];
+        FastVecAdd(((char *)state->effect_moby) + 0x10, effect_point, actor->position);
+        *(float *)(((char *)state->effect_moby) + 0xF8) = actor->rot[2];
+        *(float *)(((char *)state->effect_moby) + 0x2C) = *(float *)(*(char **)(((char *)state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))
         gfx_add_draw_callback_first(DrawMirroredRibbons, actor);

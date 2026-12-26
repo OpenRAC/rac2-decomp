@@ -12,9 +12,9 @@ typedef struct JobaSlidingDoorVars {
     /* 0x20 */ u8 pad_20[0x3C];
     /* 0x5C */ u32 unk_5C;
     /* 0x60 */ s32 cuboid_index;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ s32 unk_6C;
+    /* 0x64 */ s32 delay;
+    /* 0x68 */ f32 distance;
+    /* 0x6C */ s32 linked_moby;
     /* 0x70 */ s32 sound;
     /* 0x74 */ u8 pad_74[0xC];
 } JobaSlidingDoorVars;

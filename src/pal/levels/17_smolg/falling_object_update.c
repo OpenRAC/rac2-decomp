@@ -34,14 +34,14 @@ void falling_l17_object_update_pal(Moby *self) {
     position = self->position;
     old_position.q = *(VecQuad *)self->position;
     if (self->state == 0) {
-        if (data->unk_90 != -1) {
+        if (data->respawn_group != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
-            data->unk_9C = g_aim_hit_result;
+            data->hit_moby = g_aim_hit_result;
             if (ground < self->position[2]) {
-                data->unk_98 += g_falling_object_rate * 0.00040000002f;
-                self->position[2] -= data->unk_98;
+                data->fall_speed += g_falling_object_rate * 0.00040000002f;
+                self->position[2] -= data->fall_speed;
             } else {
-                data->unk_98 = 0;
+                data->fall_speed = 0;
                 self->position[2] = ground;
             }
             if (platform_is_player_inside_footprint(self)) {
@@ -52,7 +52,7 @@ void falling_l17_object_update_pal(Moby *self) {
         }
     }
     if (g_flash_frame_counter >= 31) {
-        if (data->unk_A4 == 0 && data->unk_A8 >= 43 &&
+        if (data->is_falling == 0 && data->shake_frames >= 43 &&
             fast_vec_dist(position, g_hero.motion.pos) < 15.0f && self->state == 0) {
             part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
             PlayMobySound(0, 0, self);
@@ -60,13 +60,13 @@ void falling_l17_object_update_pal(Moby *self) {
             self->collision = 0;
             self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             return;
-        } else if (data->unk_A4) {
-            data->unk_A4 = 0;
-            data->unk_A8 = 0;
+        } else if (data->is_falling) {
+            data->is_falling = 0;
+            data->shake_frames = 0;
         } else {
-            data->unk_A8 += 1;
+            data->shake_frames += 1;
         }
     }
     FastVecSub(&delta, position, &old_position);
-    mat_combine_and_store((char *)data + 0x50, &delta, self->rot, self->rot);
+    mat_combine_and_store(&data->ride, &delta, self->rot, self->rot);
 }

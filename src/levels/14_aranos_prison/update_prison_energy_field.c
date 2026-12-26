@@ -159,7 +159,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             field->timer = field->activeTime;
             self->color = 0x80008000;
         }
-        if ((hero_is_current_selected_id(self) && !field->contact) || (g_hero.unk_294 == self && field->contact)) {
+        if ((hero_is_current_selected_id(self) && !field->contact) || (g_hero.wall_moby == self && field->contact)) {
             linked_entity = field->linked;
             if (linked_entity != 0 && linked_entity->oclass == 0xAFE /* moby class 2814 */) {
                 *(int *)(linked_entity->pvars + 0x80) = 1;

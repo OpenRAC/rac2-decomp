@@ -24,19 +24,19 @@ void scrolling_l09_texture_update(Moby *object) {
         object->state = 1;
         break;
     case 1:
-        if (state->unk_04 > 0.0f) {
-            g_scrolling_l09_texture_entries[state->unk_00].f30 += state->unk_04 * (1.0f / 60.0f);
-            while (g_scrolling_l09_texture_entries[state->unk_00].f30 > 1.0f)
-                g_scrolling_l09_texture_entries[state->unk_00].f30 -= 1.0f;
-            while (g_scrolling_l09_texture_entries[state->unk_00].f30 < -1.0f)
-                g_scrolling_l09_texture_entries[state->unk_00].f30 += 1.0f;
+        if (state->speed_u > 0.0f) {
+            g_scrolling_l09_texture_entries[state->texture_index].f30 += state->speed_u * (1.0f / 60.0f);
+            while (g_scrolling_l09_texture_entries[state->texture_index].f30 > 1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].f30 -= 1.0f;
+            while (g_scrolling_l09_texture_entries[state->texture_index].f30 < -1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].f30 += 1.0f;
         }
-        if (state->unk_08 > 0.0f) {
-            g_scrolling_l09_texture_entries_gp[state->unk_00].f34 += state->unk_08 * (1.0f / 60.0f);
-            while (g_scrolling_l09_texture_entries_gp[state->unk_00].f34 > 1.0f)
-                g_scrolling_l09_texture_entries_gp[state->unk_00].f34 -= 1.0f;
-            while (g_scrolling_l09_texture_entries[state->unk_00].f34 < 1.0f)
-                g_scrolling_l09_texture_entries[state->unk_00].f34 += 1.0f;
+        if (state->speed_v > 0.0f) {
+            g_scrolling_l09_texture_entries_gp[state->texture_index].f34 += state->speed_v * (1.0f / 60.0f);
+            while (g_scrolling_l09_texture_entries_gp[state->texture_index].f34 > 1.0f)
+                g_scrolling_l09_texture_entries_gp[state->texture_index].f34 -= 1.0f;
+            while (g_scrolling_l09_texture_entries[state->texture_index].f34 < 1.0f)
+                g_scrolling_l09_texture_entries[state->texture_index].f34 += 1.0f;
         }
         break;
     }

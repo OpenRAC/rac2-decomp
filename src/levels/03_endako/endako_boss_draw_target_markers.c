@@ -26,12 +26,12 @@ void endako_boss_draw_target_markers(Moby *moby) {
     int i, j, k;
     float scale;
 
-    for (i = 0; i < vars->unk_3BC; i++) {
+    for (i = 0; i < vars->shot_count; i++) {
         Moby *target = *(u8 **)((u8 *)vars + 0x340 + i * 4);
         if (!target || target->oclass != 0xA72 /* moby class 2674 */ || target->state == MOBY_FREE || target->state == MOBY_DELETED)
             endako_boss_remove_target(moby, i);
     }
-    if (vars->unk_3BC == 0)
+    if (vars->shot_count == 0)
         return;
     gfx_init_quad_packet_state(&packet, 5, 1, 0x80);
     for (j = 0; j < 4; j++) {
@@ -41,7 +41,7 @@ void endako_boss_draw_target_markers(Moby *moby) {
         packet.uv[j][1] = g_endako_marker_quad_uv_v[j * 2];
     }
     scale = g_endako_marker_scale * 0.01666666753590107f;
-    for (k = 0; k < vars->unk_3BC; k++) {
+    for (k = 0; k < vars->shot_count; k++) {
         Moby *target = *(u8 **)((u8 *)vars + 0x340 + k * 4);
         u8 *target_vars = target->pvars;
         qcopy(&frame.pos, target->position);

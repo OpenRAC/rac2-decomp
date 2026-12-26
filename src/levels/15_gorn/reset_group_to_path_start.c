@@ -66,7 +66,7 @@ void ResetGroupToPathStart(Moby *self) {
         state = g_moby_base[0][id].pvars;
         owner = moby_get_motion_data(&g_moby_base[0][id]);
         g_moby_base[0][id].parts_left = 0x3F;
-        GornCopyQuad((char *)&g_moby_base[0][id] + 0x10, state + 0x430);
+        GornCopyQuad(g_moby_base[0][id].position, state + 0x430);
         set_identity_rotation_rows(((float *)g_moby_base[0][id].rot_rows[0]));
         *(int *)(state + 0x27C) = 0;
         vec_clear_128(state + 0x400);
@@ -75,12 +75,12 @@ void ResetGroupToPathStart(Moby *self) {
         g_moby_base[0][id].state = 1;
         path = (GornPath *)g_path_l15_table[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;
-        GornCopyQuad((char *)&g_moby_base[0][id] + 0x10, path->points);
+        GornCopyQuad(g_moby_base[0][id].position, path->points);
         *(int *)&g_moby_base[0][id].position[3] = 0;
         follower_set_state(&g_moby_base[0][id], 2);
         velocity = owner + 0x90;
         follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);
-        FastVecSub(velocity, owner + 0x60, (char *)&g_moby_base[0][id] + 0x10);
+        FastVecSub(velocity, owner + 0x60, g_moby_base[0][id].position);
         vec_scale_to_length(velocity, velocity, 0.016666668f);
         *(int *)(owner + 0x130) = 2000000;
         *(int *)(state + 0x450) = 0;

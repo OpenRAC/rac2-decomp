@@ -47,7 +47,7 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
 
     if (g_hero_state_base.not_locked_on_frames < 17)
         return;
-    if (g_hero_state_base.item_anim_active || (int)g_hero_state_base.unk_BF8) {
+    if (g_hero_state_base.item_anim_active || (int)g_hero_state_base.aim_target) {
         hero_clear_slot_records();
         cam_set_limits_fourth(0.0432f, 0.28800002f);
         cam_set_limits_second(0.0432f, 0.28800002f);

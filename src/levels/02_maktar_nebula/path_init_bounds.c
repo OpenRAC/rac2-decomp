@@ -20,7 +20,7 @@ extern int FloatToInt(float);
 /* Works out the middle and size of a path of points, plus two timing counts, when the actor is set up. */
 void path_init_bounds(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
-    char *entry = g_route_polygons[state->unk_000];
+    char *entry = g_route_polygons[state->path];
     float pointSum[4];
     int i;
     int j;

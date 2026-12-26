@@ -39,7 +39,7 @@ int shooter_entity_base_update_pal(Moby *moby)
     if (!moby->state) {
         vars->info.look_range=FloatToInt(15.0f);
         vars->info.look_height=FloatToInt(9.6f);
-        qcopy(vars->unk_2F0,moby->position);
+        qcopy(vars->target_offset,moby->position);
         if (math_random_int_below(2)) moby->flags|=0x8000;
         else moby->flags&=0x7FFF;
         vars->reaction.state=8;
@@ -58,9 +58,9 @@ int shooter_entity_base_update_pal(Moby *moby)
         vars->move.weave_min_frames=((s32)(g_shooter_timer_init) * 5 + 2) / 6;
         vars->move.weave_max_frames=((s32)(g_shooter_timer_table[0]) * 5 + 2) / 6;
         vars->info.morph=1;
-        func_L07_003EA2D8(moby,&vars->unk_330,0,2);
+        func_L07_003EA2D8(moby,&vars->first_blade,0,2);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
-            vars->unk_350=1;
+            vars->needed_cutscene=1;
             moby->update_dist=255;
         }
         moby->position[2]+=0.5f;
@@ -75,7 +75,7 @@ int shooter_entity_base_update_pal(Moby *moby)
             moby->flags=(moby->flags|0x41)&0xEFFF;
             moby_set_state(moby,11,4);
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
-        } else if (vars->unk_2B8==-1) {
+        } else if (vars->watched_group==-1) {
             moby_set_state(moby,1,0);
             if (moby->next_seq!=2) anim_start_blended_pal(moby,2,0,0);
         } else {
@@ -104,8 +104,8 @@ int shooter_entity_base_update_pal(Moby *moby)
         if (g_cutscene_l07_active_flag) vars->reaction.min_height=0;
     }
     if (vars->info.morph==2) {
-        if ((unsigned char *)&vars->unk_330)
-            func_L07_003EA498(moby,&vars->unk_330);
+        if ((unsigned char *)&vars->first_blade)
+            func_L07_003EA498(moby,&vars->first_blade);
         return 1;
     }
     *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);

@@ -33,7 +33,7 @@ extern char g_str_water_surface_debug[];
 /* Updates an object that sits on the water: it waits until water is present, then bobs along and reacts when the camera gets close. */
 void water_surface_update(Moby *moby)
 {
-    char *moby_bytes = (char *)moby;
+    Moby *moby_bytes = (char *)moby;
     OwnedData *vars = moby->pvars;
     VecQuad frame[2];
 
@@ -41,15 +41,15 @@ void water_surface_update(Moby *moby)
         func_002A6CF0(g_str_water_surface_debug, moby->oclass, moby->uid);
         return;
     }
-    qcopy(frame, moby_bytes + 0x10);
-    qcopy(&frame[1], moby_bytes + 0xF0);
+    qcopy(frame, moby_bytes->position);
+    qcopy(&frame[1], moby_bytes->rot);
     switch (moby->state) {
     case 0:
-        if (level_get_water_height(moby_bytes + 0x10) > 0.0f) {
+        if (level_get_water_height(moby_bytes->position) > 0.0f) {
             vars->f120 = math_random_angle();
             vars->f124 = math_random_angle();
             vars->f128 = 0.02f;
-            qcopy(&vars->f130, moby_bytes + 0xF0);
+            qcopy(&vars->f130, moby_bytes->rot);
             qzero(&vars->f140);
             moby_set_state(moby, 1, -1);
         }
@@ -57,7 +57,7 @@ void water_surface_update(Moby *moby)
         moby_init_controller_params(moby, (char *)vars + 0x60, 0, 0, &g_water_surface_param_a, 0, 0, 0, &g_water_surface_param_b, &g_water_surface_param_c, 0);
         return;
     case 1:
-        if (moby->in_view != 0 && vec_distance_xy(moby_bytes + 0x10, g_camera_l01_position) < 32.0f) {
+        if (moby->in_view != 0 && vec_distance_xy(moby_bytes->position, g_camera_l01_position) < 32.0f) {
             vars->f68 = level_get_water_height() + g_water_surface_height_offset;
             moby_update_sway(moby, (char *)vars + 0x60, 0);
         }

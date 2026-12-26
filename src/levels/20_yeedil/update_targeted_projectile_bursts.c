@@ -73,29 +73,29 @@ void UpdateTargetedProjectileBursts(Moby *moby)
             }
             angle = FastAddRotations(g_hero_l20_extra_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
             radius = math_random_float_range(5.0f, 15.0f);
-            savedHeight = state->unk_190[2];
-            state->unk_190[0] = FastCos(angle) * radius;
-            state->unk_190[1] = FastSin(angle) * radius;
-            state->unk_190[2] = 0.0f;
-            FastVecAdd(state->unk_190, state->unk_190, aim);
+            savedHeight = state->goal[2];
+            state->goal[0] = FastCos(angle) * radius;
+            state->goal[1] = FastSin(angle) * radius;
+            state->goal[2] = 0.0f;
+            FastVecAdd(state->goal, state->goal, aim);
             if (g_hero.ground_point[2] != 0.0f) {
                 g_hero.ground_point[2] += math_random_float_range(1.5f, 2.5f);
-                state->unk_190[2] = g_hero.ground_point[2];
-            } else state->unk_190[2] = savedHeight;
+                state->goal[2] = g_hero.ground_point[2];
+            } else state->goal[2] = savedHeight;
         }
         if (turret_move_toward_target((char *)moby) < 0.1f) moby_set_state(moby, 5, -1);
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 15);
-            if ((int)state->selected) state->unk_1B4 = 0.0f;
-            else state->unk_1B4 = -math_random_float_range(4.0f, 6.0f);
+            if ((int)state->selected) state->extra_distance = 0.0f;
+            else state->extra_distance = -math_random_float_range(4.0f, 6.0f);
             PlayMobySound(1, 0, (char *)moby);
         }
         if ((g_frame_l20_counter & 15) == (((int)moby >> 8) & 15)) {
             FastVecSub(target, state->aim.position, moby->position);
             target[2] = 0.0f;
-            distance = vec_length_xy(target) + state->unk_1B4;
+            distance = vec_length_xy(target) + state->extra_distance;
             if (distance < 1.0f) distance = 1.0f;
             vec_set_length_xy(target, target, distance);
             FastVecAdd(target, target, moby->position);
@@ -106,9 +106,9 @@ void UpdateTargetedProjectileBursts(Moby *moby)
             FastVecSub(velocity, target, origin);
             vec_scale_to_length(velocity, velocity, g_turret_l20_shot_speed * 0.016666668f);
             projectile_l20_spawn(moby, origin, velocity, (float)state->info.damage);
-            ApproachValue(&state->unk_1B4, 4.0f, 1.0f);
+            ApproachValue(&state->extra_distance, 4.0f, 1.0f);
         }
-        if (state->unk_1B4 >= 4.0f) moby_set_state(moby, 4, -1);
+        if (state->extra_distance >= 4.0f) moby_set_state(moby, 4, -1);
         break;
     }
     turret_update_bob_aim((char *)moby);

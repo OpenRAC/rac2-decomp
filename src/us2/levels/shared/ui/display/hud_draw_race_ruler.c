@@ -289,7 +289,7 @@ s32 hud_draw_race_ruler_us2(void)
     }
     n20 = 1;
     vars = controller->pvars;
-    if (controller->unk_BC == n20)
+    if (controller->command == n20)
         menu_draw_box_two_labels();
     if (g_race_banner_timer > 0) {
         DrawRaceTimerHud(controller);
@@ -326,7 +326,7 @@ s32 hud_draw_race_ruler_us2(void)
         if ((u16)((u16)context->secondary.state - 6) >= 2)
             context->secondary.state = STREAM_STOP;
     }
-    if ((u32)(controller->unk_BC - 1) < 4 || g_race_time_ticks < 0x3C)
+    if ((u32)(controller->command - 1) < 4 || g_race_time_ticks < 0x3C)
         hud_draw_race_banner(controller);
     if (g_popup_resource_table != 0) {
         { float q = FastSin(0.56217057f) / FastCos(0.56217057f); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
@@ -485,7 +485,7 @@ s32 hud_draw_race_ruler_us2(void)
             if (ne != none) {
                 e = g_moby_l04_pool + (ne << 8);
                 o = e->pvars;
-                if (e->state == 2 || controller->unk_BC == one2 || controller->unk_BC == 3) {
+                if (e->state == 2 || controller->command == one2 || controller->command == 3) {
                     FastVecSub(&vec_e0, e->position, g_route_frame_origin);
                     transform_vector(&vec_d0, &vec_e0, m);
                     sy = (int)(vec_d0.f[0] + vec_d0.f[0]) + 0x183;

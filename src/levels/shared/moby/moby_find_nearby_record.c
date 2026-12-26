@@ -27,7 +27,7 @@ void moby_find_nearby_record(Moby *object)
     euler_rotation_basis(frame.rotation, object->rot);
     matrix_from_basis_rows(frame.transposed, frame.rotation);
     copy_matrix3x4(frame.inverse, frame.transposed);
-    index = state->unk_B0;
+    index = state->target_index;
     if (index != -1 && index < g_record_list_count) {
         list = g_record_lists[index];
         if (list) {
@@ -40,8 +40,8 @@ void moby_find_nearby_record(Moby *object)
                     state->unk_7C = 1;
                     state->unk_7A = 1;
                     state->unk_70 = 0;
-                    FastVecSub(state->unk_60, record + 0x30, object->position);
-                    matrix_mul_vec3(state->unk_60, state->unk_60, frame.inverse);
+                    FastVecSub(state->local_offset, record + 0x30, object->position);
+                    matrix_mul_vec3(state->local_offset, state->local_offset, frame.inverse);
                     multiply_matrix3x3((char *)state + 0x30, frame.inverse, record);
                     break;
                 }

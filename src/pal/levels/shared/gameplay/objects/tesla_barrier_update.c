@@ -146,7 +146,7 @@ void tesla_barrier_update_pal(Moby *self)
     if(self->oclass==0xa5c) ctx->colour=FastTweenColor(ratio,g_tesla_barrier_color_a,g_tesla_barrier_color_b);
     else ctx->colour=FastTweenColor(ratio,g_tesla_barrier_alt_color_a,g_tesla_barrier_alt_color_b);
     FastDecTimer(&ctx->timer);
-    FastVecScale(offset,((char *)g_hero.moby)+0xe0,0.75f);
+    FastVecScale(offset,g_hero.moby->rot_rows[2],0.75f);
     FastVecAdd(self->position,(&g_hero.motion),offset);
     moby_transform_joint_to_world(g_hero.moby,10,origin);
     for(i=0;i<8;i++) {

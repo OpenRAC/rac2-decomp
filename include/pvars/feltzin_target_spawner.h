@@ -13,9 +13,9 @@ typedef struct FeltzinTargetSpawnerVars {
     /* 0x180 */ HitReaction reaction;
     /* 0x230 */ TargetInfo info;
     /* 0x260 */ u8 pad_260[0x4];
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
+    /* 0x264 */ s32 is_done;
+    /* 0x268 */ s32 count;
+    /* 0x26C */ s32 delay;
 } FeltzinTargetSpawnerVars;
 
 typedef char FeltzinTargetSpawnerVarsSizeCheck[(sizeof(FeltzinTargetSpawnerVars) == 0x270) ? 1 : -1];

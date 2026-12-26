@@ -56,8 +56,8 @@ void spinning_effect_update_alt(Moby *moby) {
         scratch_vector[2] = 0.018907736986875534f;
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
         multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch.early.matrix);
-        gravity_get_up_direction(moby->position, pvars->unk_10, 0);
-        vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
+        gravity_get_up_direction(moby->position, pvars->direction, 0);
+        vec_negate_and_forward(moby->rot_rows, pvars->direction, 0);
     }
     else {
         qzero(scratch_vector);
@@ -103,16 +103,16 @@ void spinning_effect_update_alt(Moby *moby) {
         }
         if (moby->state == 16) {
             qcopy(moby->position, g_hero.motion.pos);
-            gravity_get_up_direction(moby->position, pvars->unk_10, 0);
-            vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
-            vec_scale_to_length(scratch.early.a, pvars->unk_10, -((float)moby->state_time * step) * 7.5f);
+            gravity_get_up_direction(moby->position, pvars->direction, 0);
+            vec_negate_and_forward(moby->rot_rows, pvars->direction, 0);
+            vec_scale_to_length(scratch.early.a, pvars->direction, -((float)moby->state_time * step) * 7.5f);
             FastVecAdd(moby->position, moby->position, scratch.early.a);
         }
         else {
             qcopy(moby->position, g_spin_effect_target_moby + 0x10);
-            gravity_get_up_direction(moby->position, pvars->unk_10, 0);
-            vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
-            vec_scale_to_length(scratch.early.a, pvars->unk_10, -((float)moby->state_time * step) * 7.5f);
+            gravity_get_up_direction(moby->position, pvars->direction, 0);
+            vec_negate_and_forward(moby->rot_rows, pvars->direction, 0);
+            vec_scale_to_length(scratch.early.a, pvars->direction, -((float)moby->state_time * step) * 7.5f);
             FastVecAdd(moby->position, moby->position, scratch.early.a);
         }
     }
@@ -120,8 +120,8 @@ void spinning_effect_update_alt(Moby *moby) {
     if (age <= 65534) moby->state_time = age + 1;
     else moby->state_time = 0;
     if (pvars->staggered != 0 && (moby->state_time & 31) == 0) {
-        FastVecScale(scratch_vector, pvars->unk_10, 6.0f);
-        FastVecScale(scratch.late.trace, pvars->unk_10, -3.0f);
+        FastVecScale(scratch_vector, pvars->direction, 6.0f);
+        FastVecScale(scratch.late.trace, pvars->direction, -3.0f);
         FastVecAdd(scratch_vector, scratch_vector, moby->position);
         FastVecAdd(scratch.late.trace, scratch.late.trace, moby->position);
         if (CollLine(scratch.late.trace, scratch_vector, 18, 0, 0)) return;
@@ -136,8 +136,8 @@ void spinning_effect_update_alt(Moby *moby) {
             FastVecAdd(moby->position, moby->position, scratch.late.random);
         }
         arena_push_point_out(moby->position, 0.0f);
-        FastVecScale(scratch.late.a, pvars->unk_10, 3.0f);
-        FastVecScale(scratch.late.b, pvars->unk_10, -3.0f);
+        FastVecScale(scratch.late.a, pvars->direction, 3.0f);
+        FastVecScale(scratch.late.b, pvars->direction, -3.0f);
         FastVecAdd(scratch.late.a, scratch.late.a, moby->position);
         FastVecAdd(scratch.late.b, scratch.late.b, moby->position);
         if (CollLine(scratch.late.b, scratch.late.a, 18, 0, 0))

@@ -46,7 +46,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
     if (g_hero.vehicle_mode == 4)
         return;
     (((Moby *)g_hero.moby))->flags |= 0x400;
-    if (g_hero_locked_flag || ((*(float *)((char *)((Moby *)g_hero.moby) + 0xe8)) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
+    if (g_hero_locked_flag || ((((Moby *)g_hero.moby)->rot_rows[2][2]) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
         (((Moby *)g_hero.moby))->shadow_light = 255;
         /* Locked to a surface or not upright: a single ray along the moby's up axis; the
            vertical center comes from the hit and the radius from the moby's scale. */
@@ -55,8 +55,8 @@ void UpdateHeroMobyProbedHeightBounds(void)
         FastVecAdd(ray_start, direction, ray_start);
         if (CollLine(direction, ray_start, 34, 0, 0)) {
             FastVecSub(ray_end, g_hero_l00_position, (((Moby *)g_hero.moby))->position);
-            (*(float *)((char *)((Moby *)g_hero.moby) + 0x70)) = FastVecDot(ray_end, (((Moby *)g_hero.moby))->rot_rows[2]);
-            (*(float *)((char *)((Moby *)g_hero.moby) + 0x74)) = (*(float *)((char *)((Moby *)g_hero.moby) + 0xc)) * 0.000244140625f;
+            (((Moby *)g_hero.moby)->height_min) = FastVecDot(ray_end, (((Moby *)g_hero.moby))->rot_rows[2]);
+            (((Moby *)g_hero.moby)->height_max) = (((Moby *)g_hero.moby)->bsphere[3]) * 0.000244140625f;
         } else {
             (*(int *)((char *)((Moby *)g_hero.moby) + 0x70)) = 0;
             (*(int *)((char *)((Moby *)g_hero.moby) + 0x74)) = 0;
@@ -112,7 +112,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
 
         for (i = 3; i >= 0; ray_height_offset++, i--, ray_turn_offset++) {
             float scale, ray_angle, step, cosine, distance;
-            scale = (*(float *)((char *)((Moby *)g_hero.moby) + 0xc)) * 0.0009765625f;
+            scale = (((Moby *)g_hero.moby)->bsphere[3]) * 0.0009765625f;
             FastVecScale(probeStart, g_hero.moby, 0.0009765625f);
             ray_angle = FastAddRotations(heading, *ray_turn_offset);
             cosine = FastCos(ray_angle);
@@ -128,17 +128,17 @@ void UpdateHeroMobyProbedHeightBounds(void)
                 highest = math_max_float(highest, g_collision_result.height);
             }
         }
-        (*(float *)((char *)((Moby *)g_hero.moby) + 0x70)) = (lowest + highest) * 0.5f - (*(float *)((char *)((Moby *)g_hero.moby) + 0x18));
-        (*(float *)((char *)((Moby *)g_hero.moby) + 0x74)) = (highest - lowest) * 0.5f + 0.12f;
+        (((Moby *)g_hero.moby)->height_min) = (lowest + highest) * 0.5f - (((Moby *)g_hero.moby)->position[2]);
+        (((Moby *)g_hero.moby)->height_max) = (highest - lowest) * 0.5f + 0.12f;
         {
-            float radius = (*(float *)((char *)((Moby *)g_hero.moby) + 0x74));
+            float radius = (((Moby *)g_hero.moby)->height_max);
             if (radius > 1.0f) {
-                (*(float *)((char *)((Moby *)g_hero.moby) + 0x74)) = 1.0f;
-                (*(float *)((char *)((Moby *)g_hero.moby) + 0x70)) += (radius - 1.0f) * 0.5f;
+                (((Moby *)g_hero.moby)->height_max) = 1.0f;
+                (((Moby *)g_hero.moby)->height_min) += (radius - 1.0f) * 0.5f;
             }
         }
     } else {
-        (*(float *)((char *)((Moby *)g_hero.moby) + 0x70)) = ground_height - (*(float *)((char *)((Moby *)g_hero.moby) + 0x18));
-        (*(float *)((char *)((Moby *)g_hero.moby) + 0x74)) = 0.18f;
+        (((Moby *)g_hero.moby)->height_min) = ground_height - (((Moby *)g_hero.moby)->position[2]);
+        (((Moby *)g_hero.moby)->height_max) = 0.18f;
     }
 }

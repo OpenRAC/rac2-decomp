@@ -92,19 +92,20 @@ void joba_menu_draw_selection_panel(Moby *moby) {
     window_height=hud_coord((float)g_selection_panel_height, g_hud_label_y_param, 0.5f);
     FontSetWindow(window,window_x,window_y,g_selection_panel_window_arg_a,g_selection_panel_window_arg_b,g_selection_panel_window_arg_d,window_height,g_selection_panel_window_arg_c,3);
     header_color=g_selection_panel_header_color; text_draw_window_large(window,header_color,text,func_001157AC(text));
-    if(SEL==0 && !g_game_flag_table[arena_get_challenge_flag_index(0)]) goto counts;
-    if(SEL==one && !g_game_flag_table[arena_get_challenge_flag_index(one)]) goto counts;
-    {
-        do {
-            text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=func_L11_00442958(SEL);
-            if(value<10000) { sprintf(buffer,g_str_count_line_format,text,value,unit); line_text=buffer; goto draw1; }
-            sprintf(buffer,g_str_challenge_label_format,text,value);
-        } while(0);
-        line_text=buffer;
-    draw1:
-        value_y=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); value_color=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,value_y,value_color,line_text,func_001157AC(line_text));
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(0)]) {
+        if (SEL != one || g_game_flag_table[arena_get_challenge_flag_index(one)]) {
+            {
+                do {
+                    text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=func_L11_00442958(SEL);
+                    if(value<10000) { sprintf(buffer,g_str_count_line_format,text,value,unit); line_text=buffer; goto draw1; }
+                    sprintf(buffer,g_str_challenge_label_format,text,value);
+                } while(0);
+                line_text=buffer;
+            draw1:
+                value_y=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); value_color=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,value_y,value_color,line_text,func_001157AC(line_text));
+            }
+        }
     }
-counts:
     if(g_game_flag_table[arena_get_challenge_flag_index(SEL)]) {
         label_text=((char *)GetLocalizedString(0x2f3e));
         sprintf(buffer,g_str_challenge_label_format,label_text,g_game_flag_table[arena_get_challenge_flag_index(SEL)]); line_text=buffer;

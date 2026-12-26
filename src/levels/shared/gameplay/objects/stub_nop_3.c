@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/miniturret.h"
 #include "structs/weapon_row.h"
@@ -344,25 +345,25 @@ void moby_l00_follow_source_position(void *object)
     Moby *base = (char *)object;
     MiniturretVars *state;
     Moby *source;
-    char *kind;
+    MobyClass *kind;
     char *extra;
 
     input.w = 0.0f;
     state = base->pvars;
-    input.x = state->unk_74;
-    input.y = state->unk_78;
-    input.z = state->unk_7C;
+    input.x = state->last_x;
+    input.y = state->last_y;
+    input.z = state->last_z;
     source = state->attached;
     func_00282CF0_11(&output,
         (const Vec4f *)source->position, &input);
     func_00282CC0_23((Vec4f *)base->position, &output,
         (Vec4f *)base->position);
     source = state->attached;
-    state->unk_74 = source->position[0];
-    state->unk_78 = source->position[1];
-    state->unk_7C = source->position[2];
+    state->last_x = source->position[0];
+    state->last_y = source->position[1];
+    state->last_z = source->position[2];
     kind = source->pclass;
-    if (*(short *)(kind + 0x46) == 0x12) {
+    if (kind->type == 0x12) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             base->state = 7;
@@ -376,11 +377,11 @@ void moby_l00_advance_child_blend(Owner *self)
 {
     Worker *child = self->child;
 
-    mat_build_rotation_toward_vector((char *)child + 48, (char *)child + 16, (char *)child + 32, 0,
+    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    moby_l00_place_part_from_direction(self, (char *)child + 48);
+    moby_l00_place_part_from_direction(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -420,34 +421,34 @@ void state_l00_apply_shared_reset_words(void)
 
 /* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
-void gfx_l00_init_default_block(char *block)
+void gfx_l00_init_default_block(WorldQuad *block)
 {
-    *(long long *)(block + 112) = 0LL;
-    *(int *)(block + 80) = 0;
-    *(int *)(block + 84) = 0;
-    *(float *)(block + 88) = 1.0f;
-    *(int *)(block + 92) = 0;
-    *(int *)(block + 96) = 0;
-    *(float *)(block + 100) = 1.0f;
-    *(float *)(block + 104) = 1.0f;
-    *(float *)(block + 108) = 1.0f;
-    *(float *)(block + 8) = -2.0f;
-    *(float *)(block + 24) = 2.0f;
-    *(float *)(block + 40) = -2.0f;
-    *(float *)(block + 56) = 2.0f;
-    *(float *)(block + 4) = -2.0f;
-    *(float *)(block + 36) = 2.0f;
-    *(int *)(block + 0) = 0;
-    *(int *)(block + 16) = 0;
-    *(int *)(block + 32) = 0;
-    *(int *)(block + 48) = 0;
-    *(float *)(block + 12) = 1.0f;
-    *(float *)(block + 28) = 1.0f;
-    *(float *)(block + 44) = 1.0f;
-    *(long long *)(block + 128) = 0x0000FF9000000260LL;
-    *(float *)(block + 20) = -2.0f;
-    *(float *)(block + 52) = 2.0f;
-    *(float *)(block + 60) = 1.0f;
+    block->clamp = 0LL;
+    *(int *)((char *)block + 0x50) = 0;
+    *(int *)((char *)block + 0x54) = 0;
+    block->uv[1][0] = 1.0f;
+    *(int *)((char *)block + 0x5C) = 0;
+    *(int *)((char *)block + 0x60) = 0;
+    block->uv[2][1] = 1.0f;
+    block->uv[3][0] = 1.0f;
+    block->uv[3][1] = 1.0f;
+    block->corners[0][2] = -2.0f;
+    block->corners[1][2] = 2.0f;
+    block->corners[2][2] = -2.0f;
+    block->corners[3][2] = 2.0f;
+    block->corners[0][1] = -2.0f;
+    block->corners[2][1] = 2.0f;
+    *(int *)((char *)block + 0) = 0;
+    *(int *)((char *)block + 0x10) = 0;
+    *(int *)((char *)block + 0x20) = 0;
+    *(int *)((char *)block + 0x30) = 0;
+    block->corners[0][3] = 1.0f;
+    block->corners[1][3] = 1.0f;
+    block->corners[2][3] = 1.0f;
+    block->tex1 = 0x0000FF9000000260LL;
+    block->corners[1][1] = -2.0f;
+    block->corners[3][1] = 2.0f;
+    block->corners[3][3] = 1.0f;
 }
 
 /* func_L00_00388490 is defined in L00_00388490.c. */
@@ -477,7 +478,7 @@ void moby_l00_follow_source_position_2(void *object)
     Moby *base = (char *)object;
     char *state;
     Moby *source;
-    char *kind;
+    MobyClass *kind;
     char *extra;
 
     input.w = 0.0f;
@@ -495,7 +496,7 @@ void moby_l00_follow_source_position_2(void *object)
     *(float *)(state + 0x78) = source->position[1];
     *(float *)(state + 0x7c) = source->position[2];
     kind = source->pclass;
-    if (*(short *)(kind + 0x46) == 0x12) {
+    if (kind->type == 0x12) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             base->state = 7;
@@ -509,11 +510,11 @@ void moby_l00_advance_child_blend_2(Owner *self)
 {
     Worker *child = self->child;
 
-    mat_build_rotation_toward_vector((char *)child + 48, (char *)child + 16, (char *)child + 32, 0,
+    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             math_ease_out_quad(child->field54));
 
     child->field54 = child->field54 + child->field58;
-    moby_l00_place_part_from_direction_2(self, (char *)child + 48);
+    moby_l00_place_part_from_direction_2(self, (char *)child + 0x30);
 
     if (child->field54 > 0.9f)
         child->field50 = 1;
@@ -551,34 +552,34 @@ void state_l00_apply_shared_reset_words_2(void)
 
 /* shared native body of family a04928c6 */
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
-void gfx_l00_init_default_block_2(char *block)
+void gfx_l00_init_default_block_2(WorldQuad *block)
 {
-    *(long long *)(block + 112) = 0LL;
-    *(int *)(block + 80) = 0;
-    *(int *)(block + 84) = 0;
-    *(float *)(block + 88) = 1.0f;
-    *(int *)(block + 92) = 0;
-    *(int *)(block + 96) = 0;
-    *(float *)(block + 100) = 1.0f;
-    *(float *)(block + 104) = 1.0f;
-    *(float *)(block + 108) = 1.0f;
-    *(float *)(block + 8) = -2.0f;
-    *(float *)(block + 24) = 2.0f;
-    *(float *)(block + 40) = -2.0f;
-    *(float *)(block + 56) = 2.0f;
-    *(float *)(block + 4) = -2.0f;
-    *(float *)(block + 36) = 2.0f;
-    *(int *)(block + 0) = 0;
-    *(int *)(block + 16) = 0;
-    *(int *)(block + 32) = 0;
-    *(int *)(block + 48) = 0;
-    *(float *)(block + 12) = 1.0f;
-    *(float *)(block + 28) = 1.0f;
-    *(float *)(block + 44) = 1.0f;
-    *(long long *)(block + 128) = 0x0000FF9000000260LL;
-    *(float *)(block + 20) = -2.0f;
-    *(float *)(block + 52) = 2.0f;
-    *(float *)(block + 60) = 1.0f;
+    block->clamp = 0LL;
+    *(int *)((char *)block + 0x50) = 0;
+    *(int *)((char *)block + 0x54) = 0;
+    block->uv[1][0] = 1.0f;
+    *(int *)((char *)block + 0x5C) = 0;
+    *(int *)((char *)block + 0x60) = 0;
+    block->uv[2][1] = 1.0f;
+    block->uv[3][0] = 1.0f;
+    block->uv[3][1] = 1.0f;
+    block->corners[0][2] = -2.0f;
+    block->corners[1][2] = 2.0f;
+    block->corners[2][2] = -2.0f;
+    block->corners[3][2] = 2.0f;
+    block->corners[0][1] = -2.0f;
+    block->corners[2][1] = 2.0f;
+    *(int *)((char *)block + 0) = 0;
+    *(int *)((char *)block + 0x10) = 0;
+    *(int *)((char *)block + 0x20) = 0;
+    *(int *)((char *)block + 0x30) = 0;
+    block->corners[0][3] = 1.0f;
+    block->corners[1][3] = 1.0f;
+    block->corners[2][3] = 1.0f;
+    block->tex1 = 0x0000FF9000000260LL;
+    block->corners[1][1] = -2.0f;
+    block->corners[3][1] = 2.0f;
+    block->corners[3][3] = 1.0f;
 }
 
 /* func_L00_0038AAD0 is defined in L00_0038AAD0.c. */
@@ -651,7 +652,7 @@ extern int pickup_check_stock_increase(char *value);
  * 0x13 is then handed to func_003022A0, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 /* Looks for a nearby object to act on and stops after the first one that responds. */
-void moby_trigger_nearby_response(char *object)
+void moby_trigger_nearby_response(Moby *object)
 {
     Node *node;
     float limit;
@@ -675,7 +676,7 @@ void moby_trigger_nearby_response(char *object)
         if (mode == 0xFD)
             return;
         if (node != 0 && (kind = node->kind) != 0 && kind->type == 0x13) {
-            value = fast_vec_dist((char *)node + 0x10, object + 0x10);
+            value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 value = func_002A7878_1(-30.0f, 30.0f);
                 result = pickup_start_fly_to_target((char *)node, (int)g_hero.moby, value * step, 0.0f);
@@ -688,7 +689,7 @@ void moby_trigger_nearby_response(char *object)
                 node = node->next;
                 goto next;
             }
-            value = fast_vec_dist((char *)node + 0x10, object + 0x10);
+            value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 result = pickup_check_stock_increase((char *)node);
             } else {
@@ -745,7 +746,7 @@ void turning_fading_moby_update(char *object)
 
     switch (mode) {
     case 0:
-        if (vars->unk_14 != 0) {
+        if (vars->fade_frames != 0) {
             projectile_bouncing_update(moby);
         } else {
             projectile_falling_update(moby);
@@ -864,7 +865,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
     part_create_explosion(object,object->position,direction,29,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
     *child = 0;
-    object->unk_BC = 0;
+    object->command = 0;
     if ((V1306Current()->flag != 0)) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
     { ScalarTransitionPulseView *camera = &g_camera_l00_state;

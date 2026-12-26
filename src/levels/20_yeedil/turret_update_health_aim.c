@@ -35,9 +35,9 @@ void turret_update_health_aim(Moby *moby) {
         moby_set_state(moby, 1, -1);
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby->collision = 0;
-        qcopy(state->unk_180, moby->position);
+        qcopy(state->last_position, moby->position);
         moby->scale =
-            *(float *)((u32)((u8 *)moby->pclass) + 0x24) * g_turret_health_aim_scale;
+            moby->pclass->scale * g_turret_health_aim_scale;
         state->voice_index = -1;
     }
     if (moby->state == 1) {
@@ -75,7 +75,7 @@ void turret_update_health_aim(Moby *moby) {
         return;
     }
     }
-    weapon_select_aim_target(moby, state->unk_160, 0, 0, 1024.0f, 37.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0, 0, 1024.0f, 37.0f);
     if ((u32)state->aim.moby != 0) {
         return;
     }

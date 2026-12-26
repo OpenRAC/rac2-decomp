@@ -49,7 +49,7 @@ extern int moby_get_busy_flag(void *);
 /* Finds a nearby target in front of the object and aims at it; returns 1 if one was found. */
 s32 AimAtGroupEntityInCone(Moby *obj)
 {
-    AimState *state = *(AimState **)((u8 *)obj + 0x68);
+    AimState *state = obj->pvars;
     float pos_copy[4];
     float aim_point[4];
     u16 *id_ptr;

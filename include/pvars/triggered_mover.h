@@ -8,17 +8,17 @@
  * Its update: triggered_l04_mover_update.
  */
 typedef struct TriggeredMoverVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 first_target;
+    /* 0x04 */ s32 second_target;
     /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20;
+    /* 0x0C */ void *target;
+    /* 0x10 */ f32 start_position[4];
+    /* 0x20 */ f32 last_goal;
     /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
+    /* 0x28 */ f32 base_z;
     /* 0x2C */ u8 pad_2C[0x8];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
+    /* 0x34 */ s32 sound;
+    /* 0x38 */ s32 mode;
     /* 0x3C */ u8 pad_3C[0x4];
 } TriggeredMoverVars;
 

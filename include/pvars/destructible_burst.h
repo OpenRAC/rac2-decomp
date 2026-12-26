@@ -8,7 +8,7 @@
  * Its update: destructible_burst_update.
  */
 typedef struct DestructibleBurstVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ s32 timer;
     /* 0x08 */ u8 pad_08[0x8];
 } DestructibleBurstVars;

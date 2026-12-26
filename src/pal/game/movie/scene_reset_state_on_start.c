@@ -24,9 +24,9 @@ void scene_reset_state_on_start_pal(void)
     func_002B72E8_1(0);
 
     q = g_scene_music_state;
-    v = *(unsigned short *)(q + 114);
+    v = *(unsigned short *)(q + 0x72);
     if ((unsigned short)(v - 6) >= 2) {
-        *(unsigned short *)(q + 114) = 5;
+        *(unsigned short *)(q + 0x72) = 5;
     }
     UpdateSoundVoices();
     subtitle_clear_state();

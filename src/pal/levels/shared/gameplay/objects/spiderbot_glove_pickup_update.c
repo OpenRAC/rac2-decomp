@@ -48,18 +48,18 @@ void spiderbot_glove_pickup_update_pal(Moby *moby) {
         if (hero->items[0].state == HERO_ITEM_RELEASED)
             g_active_pickup_object = 0;
         moby_transform_joint_to_world(moby, 0, pos);
-        vars->unk_2C = 0;
+        vars->is_shown = 0;
         sweep = sweep_storage;
         height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
         CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.16000001f, 0.0044f);
     }
-    vars->unk_24 = coll_trace_projectile_to_impact_pal(pos, sweep, vars, vars->normal, moby, &hit, &aux, 0.0044f);
+    vars->has_hit = coll_trace_projectile_to_impact_pal(pos, sweep, vars, vars->normal, moby, &hit, &aux, 0.0044f);
     weapon_group = weapon_get_group(aux);
     if (g_game_l00_mode || g_input_lock_state != -2)
-        vars->unk_2C = 1;
-    if (g_hero_action_blocked_flag && vars->unk_08 < 462.42999267578125f)
-        vars->unk_2C = 1;
-    if (weapon_group || !vars->unk_24 || !vars->unk_28)
+        vars->is_shown = 1;
+    if (g_hero_action_blocked_flag && vars->hero_distance < 462.42999267578125f)
+        vars->is_shown = 1;
+    if (weapon_group || !vars->has_hit || !vars->is_valid)
         goto blocked;
     {
         Hero *hero = &g_hero;
@@ -78,7 +78,7 @@ void spiderbot_glove_pickup_update_pal(Moby *moby) {
     if (!(FastVecDot(vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
-    vars->unk_2C = 1;
+    vars->is_shown = 1;
 timer:
     {
         Hero *hero = &g_hero;
@@ -94,14 +94,14 @@ timer:
     case 0:
         g_active_pickup_object = (OBJ2 *)moby;
         moby->state = 1;
-        vars->unk_28 = 1;
-        vars->unk_24 = 0;
+        vars->is_valid = 1;
+        vars->has_hit = 0;
         /* falls through */
     case 1: {
         Hero *hero = &g_hero;
 
         if ((g_pad_held_flags & hero->items[0].button_mask) && !hero->item_use_locked &&
-            !vars->unk_2C && ready) {
+            !vars->is_shown && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 hero->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
@@ -109,7 +109,7 @@ timer:
                 start_equipped_item_animation_pal();
                 moby->state = 2;
                 vars->timer = 10;
-                vars->unk_28 = 0;
+                vars->is_valid = 0;
             } else
                 PlayMobySound(0, 0, moby);
         }

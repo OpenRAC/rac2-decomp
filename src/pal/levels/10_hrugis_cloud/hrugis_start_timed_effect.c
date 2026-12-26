@@ -35,11 +35,11 @@ void hrugis_start_timed_effect_pal(Moby *moby) {
     u8 *motion = (u8 *)func_0037BA88(moby);
     if (motion == 0) return;
     if (*(s32 *)(motion + 0x120) == 0) return;
-    if (state->unk_268 != 0) return;
+    if (state->sound != 0) return;
     func_0037BD88(moby, 0x60000080, 1, 0, 0, -1, 0, 0.8f, 2.0f, 1.0f, 1.3f);
     if (func_003351C0(3) != 0) {
         func_003737B8(1, 0, moby, 0xF8E);
     }
-    state->unk_268 = 0x19;
+    state->sound = 0x19;
 }
 

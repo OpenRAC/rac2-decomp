@@ -57,7 +57,7 @@ extern int snd_play_from_global_bank(int, int, void *);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
     int off = i << 1;
-    s16 *flags = (s16 *)((u8 *)state + 0xA0);
+    s16 *flags = (s16 *)(state->group_flags);
     return (s16 *)((u8 *)flags + off);
 }
 static __inline__ s32 *StateSlot(u8 *state, int i, int base)
@@ -156,7 +156,7 @@ void group_trigger_controller_update_us2(Moby *object)
                     moby_handle_request_slot_state(5);
                     value_set_entry_by_index_us2(0x129F, -1);
                 }
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                 MemcardSave(0, -1);
             }
         }
@@ -242,7 +242,7 @@ void group_trigger_controller_update_us2(Moby *object)
         }
     }
     if (!(g_moby_group_flags[(*(s32 *)(state + 0xB8)) + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
-        object->unk_BC = 1;
+        object->command = 1;
         object->pending_flags &= 0xFB;
         moby_mark_table_entry_flagged((*(s32 *)(state + 0xB8)));
         ref_L19_003DD9D8_02(0);
@@ -258,8 +258,8 @@ void group_trigger_controller_update_us2(Moby *object)
             ((u8 *)(((*(s32 *)(state + 0xC0)) << 8) + (s32)g_moby_l19_array[0]))[0xBC] = 1;
         }
     }
-    if (object->unk_BC && (g_moby_group_flags[(*(s32 *)(state + 0xBC)) + g_current_map_index[0] * 16] & 0x80)) {
-        object->unk_BC = 0;
+    if (object->command && (g_moby_group_flags[(*(s32 *)(state + 0xBC)) + g_current_map_index[0] * 16] & 0x80)) {
+        object->command = 0;
         if ((*(s32 *)(state + 0xC8)) != -1) {
             u8 *base = g_moby_l19_array[0];
             (*(u16 *)((((u8 *)(((*(s32 *)(state + 0xC8)) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;

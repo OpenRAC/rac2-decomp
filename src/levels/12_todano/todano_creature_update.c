@@ -110,8 +110,8 @@ void todano_creature_update(Moby *moby) {
         vars->f560 = 3.14159012f;
         vars->f588 |= 1;
         moby_set_controller_speed_limits(moby, 0.00333333341f, 0.100000009f, 0.00349065894f, 0.209439546f);
-        qcopy((u8 *)vars + 0x760, (u8 *)moby + 0x10);
-        FastVecSub((u8 *)vars + 0x770, (u8 *)moby + 0x10, g_path_waypoint_table[0] + (vars->f518 << 7) + 0x30);
+        qcopy((u8 *)vars + 0x760, moby->position);
+        FastVecSub((u8 *)vars + 0x770, moby->position, g_path_waypoint_table[0] + (vars->f518 << 7) + 0x30);
         matrix_mul_vec3((u8 *)vars + 0x770, (u8 *)vars + 0x770, g_path_waypoint_table[0] + (vars->f518 << 7) + 0x40);
         vars->f598 = (u8 *)vars + 0x6C0;
         vars->f59C = (u8 *)vars + 0x640;
@@ -122,7 +122,7 @@ void todano_creature_update(Moby *moby) {
         if (moby->next_seq)anim_start_blended(moby, 0, 0, 0);
         g_tourist_wait_counter = 0;
     }
-    if (moby->in_view && fast_vec_dist((u8 *)moby + 0x10, g_hero_prev_position) < 24) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_hero_prev_position) < 24) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }

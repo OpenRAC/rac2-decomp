@@ -361,10 +361,10 @@ void hoverbike_race_update_us2(Moby *moby)
         }
         moby->state = 2;
         if (g_race_voice_pending != 0) {
-            moby->unk_BC = 2;
+            moby->command = 2;
         } else {
             level_store_value_pair_us2(0, race_draw_results_panel);
-            moby->unk_BC = 0;
+            moby->command = 0;
         }
         g_race_voice_busy_flag = 0;
         I(vars, 0x394) = 150;
@@ -403,7 +403,7 @@ void hoverbike_race_update_us2(Moby *moby)
             g_race_end_request = 0;
             return;
         }
-        switch (moby->unk_BC) {
+        switch (moby->command) {
         case 0:
             g_level_l04_event_flag = 0;
             race_selection_menu_update_us2(moby, vars);
@@ -413,7 +413,7 @@ void hoverbike_race_update_us2(Moby *moby)
             hoverbike_update_rider_entry_state(moby, vars);
             if (*(u8 *)&g_pad_held_flags != 0) {
                 snd_play_from_global_bank(4, 0, 0);
-                moby->unk_BC = 3;
+                moby->command = 3;
             }
             return;
         case 2:
@@ -447,17 +447,17 @@ void hoverbike_race_update_us2(Moby *moby)
             g_hero.hide_hero = 1;
             I(P((char *)&g_hero, 0x2290), 0x98) = 0;
             if (g_race_voice_pending != 0) {
-                moby->unk_BC = 1;
+                moby->command = 1;
                 H(moby, 0x96) = 120;
                 g_race_voice_pending = 0;
                 return;
             }
-            moby->unk_BC = 3;
+            moby->command = 3;
         case 3:
             g_race_mode_active_flag = 0;
             racer_activate_linked(moby);
             part_refresh_active_records(moby);
-            moby->unk_BC = 4;
+            moby->command = 4;
         case 4:
             hoverbike_update_rider_entry_state(moby, vars);
             if (I(vars, 0x394) < 120 && g_race_warning_stage == 0) {
@@ -478,7 +478,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 return;
             }
             PlayMobySound(0xE, 0, moby);
-            moby->unk_BC = 5;
+            moby->command = 5;
             if (g_pad_pressed_flags & 0x40) {
                 g_race_l04_state_flag_c_2 = 0;
             } else {
@@ -498,7 +498,7 @@ void hoverbike_race_update_us2(Moby *moby)
             gfx_add_draw_callback_third(racer_draw_glow_effects, moby);
             if (F(moby, 0x18) < F(vars, 0x26C) || racer_is_in_jump_window(I(vars, 0x314), I(vars, 0x318), F(moby, 0x18)) != 0) {
                 racer_release_sound_handles(moby, vars);
-                moby->unk_BC = 6;
+                moby->command = 6;
                 H(moby, 0x96) = 1;
             }
             if (g_race_voice_state == 0) {
@@ -588,7 +588,7 @@ void hoverbike_race_update_us2(Moby *moby)
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;
                 }
             }
-            moby->unk_BC = 5;
+            moby->command = 5;
             moby->update_dist = 0xFF;
             H(moby, 0x34) |= 0x400;
             return;

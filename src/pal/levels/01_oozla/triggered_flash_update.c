@@ -22,7 +22,7 @@ void triggered_flash_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->stays_on == 0) {
             ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }

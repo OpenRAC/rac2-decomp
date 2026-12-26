@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern float vec_get_heading_angle(char *a0, float *src, char *third);
@@ -8,7 +9,7 @@ extern void multiply_matrix3x3(char *a0, char *a1, void *a2);
 extern float math_fabs(float f);
 
 /* Turns the object toward a direction and returns how much it turned. */
-float moby_turn_toward_direction(char *moby, char *params, char *direction, char *extra)
+float moby_turn_toward_direction(Moby *moby, char *params, char *direction, char *extra)
 {
     char scratch[0x50];
     float f;
@@ -20,6 +21,6 @@ float moby_turn_toward_direction(char *moby, char *params, char *direction, char
     *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(params + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
-    multiply_matrix3x3(moby + 0xC0, moby + 0xC0, scratch + 0x10);
+    multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch + 0x10);
     return math_fabs(f) - math_fabs(*(float *)(params + 0xB4));
 }

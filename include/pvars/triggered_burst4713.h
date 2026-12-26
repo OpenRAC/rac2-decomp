@@ -8,7 +8,7 @@
  * Its update: triggered_l20_burst_update_2.
  */
 typedef struct TriggeredBurst4713Vars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ u8 pad_04[0xC];
 } TriggeredBurst4713Vars;
 

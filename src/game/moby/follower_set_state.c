@@ -37,11 +37,11 @@ unsigned int follower_get_state(unsigned char *owner)
 
 extern int coll_is_point_inside_unit_sphere(unsigned char *a, int b);
 extern void moby_release_motion_slot(unsigned char *owner);
-extern void follower_start_push_from_target(char *owner);
+extern void follower_start_push_from_target(Moby *owner);
 extern int g_moby_motion_state_words[];
 
 /* Checks if the follower touches one of the listed hazard spots; if so, it dies and switches to state 13. */
-void follower_check_hazard_contact(unsigned char *owner)
+void follower_check_hazard_contact(Moby *owner)
 {
     int i;
     unsigned int state;
@@ -56,7 +56,7 @@ void follower_check_hazard_contact(unsigned char *owner)
     if (state == 0xD)
         follower_set_state(owner, 1);
     for (i = 0; i < g_moby_motion_state_words[36]; i++) {
-        if (coll_is_point_inside_unit_sphere(owner + 0x10, g_moby_motion_state_words[39 + i])) {
+        if (coll_is_point_inside_unit_sphere(owner->position, g_moby_motion_state_words[39 + i])) {
             moby_release_motion_slot(owner);
             follower_set_state(owner, 0xD);
             follower_start_push_from_target((char *)owner);
@@ -95,7 +95,7 @@ void follower_start_random_push(Moby *owner)
 }
 
 /* Calls randX callee with the object, returns when it fails, otherwise fills randX 16-byte workspace from the object at +192 with 8.0f, hands it to randX second callee through +96, calls randX third, then stores 300 at +304. */
-void follower_start_push_from_target(char *owner)
+void follower_start_push_from_target(Moby *owner)
 {
     VecQuad pushVec;
     char *vars;
@@ -103,10 +103,10 @@ void follower_start_push_from_target(char *owner)
     vars = func_002ED688_1(owner);
     if (vars == 0)
         return;
-    func_00282F20_10(&pushVec, owner + 192, 8.0f);
-    func_00282CC0_26(vars + 96, &pushVec, owner + 16);
+    func_00282F20_10(&pushVec, owner->rot_rows, 8.0f);
+    func_00282CC0_26(vars + 96, &pushVec, owner->position);
     follower_clamp_push_vector(owner);
-    *(int *)(vars + 304) = 300;
+    *(int *)(vars + 0x130) = 300;
 }
 
 /* func_002EE920 is matched in 002EE920.c (built with -frac2-qcopy). */

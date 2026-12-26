@@ -145,7 +145,7 @@ void UpdateTargetedHeroLauncher(Moby *object)
             else {
                 object->alpha=128;
                 moby_set_state(object,1,-1);
-                object->collision=*(int *)((u8 *)object->pclass + 0x10);
+                object->collision=object->pclass->collision;
             }
         }
         break;

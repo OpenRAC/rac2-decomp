@@ -193,7 +193,7 @@ void three_part_turret_init_update(Moby *moby)
                 }
                 /* The last entry of the list is negative. */
                 if (*(s16 *)member++ < 0) {
-                    goto group_done_0;
+                    break;
                 }
             }
         group_done_0:;
@@ -221,7 +221,7 @@ void three_part_turret_init_update(Moby *moby)
                 }
                 /* The last entry of the list is negative. */
                 if (*(s16 *)member++ < 0) {
-                    goto group_done_1;
+                    break;
                 }
             }
         group_done_1:;

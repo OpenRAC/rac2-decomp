@@ -1,5 +1,3 @@
-#include "include_asm.h"
-
 #include "common.h"
 #include "pvars/projectile3.h"
 #include "structs/voice.h"
@@ -33,137 +31,136 @@ extern void spawn_actor_puff_pal(void *);
 extern void part_spawn_trail_at_owner(void *);
 extern char *g_hit_l02_result;
 
-/* Updates a projectile: flies it forward, plays its sound, hits what it touches, spawns trail puffs and
-   removes itself at the map edge (PAL: 50 Hz timings). */
-void projectile_l02_update_pal(Moby *obj)
+/* Update for a projectile moby. It flies along its direction, leaves a trail of points, hits things or leaves the map, then removes itself. */
+void projectile_l02_update_pal(Moby *moby)
 {
-    float old[4] __attribute__((aligned(16)));
+    float old_position[4] __attribute__((aligned(16)));
     union {
         VecQuad q;
         float f[4];
-    } point;
+    } tail_point;
     float step[4] __attribute__((aligned(16)));
-    char packet[48] __attribute__((aligned(16)));
+    char hit_packet[48] __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
-    Projectile3Vars *vars = obj->pvars;
-    char *hit, *info;
+    Projectile3Vars *pvars = moby->pvars;
+    char *hit_moby, *info;
     int i;
 
-    point.q = 0;
-    point.f[0] = -0.3f;
-    point.f[3] = 1.0f;
-    switch ((unsigned char)obj->state) {
+    tail_point.q = 0;
+    tail_point.f[0] = -0.3f;
+    tail_point.f[3] = 1.0f;
+    switch ((unsigned char)moby->state) {
     case 0: {
         int random;
-        moby_set_state(obj, 1, -1);
+        moby_set_state(moby, 1, -1);
         random = func_001163B0();
-        vars->unk_60 = 0;
-        vars->sound_id = -1;
-        vars->unk_74 = random & 1;
-        obj->rot[2] = fast_arc_tan(vars->unk_00, vars->unk_04);
-        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), vars->unk_08);
-        euler_rotation_basis(obj->rot_rows, obj->rot);
-        matrix_mul_vec3(&point, &point, obj->rot_rows);
-        FastVecAdd(&point, &point, obj->position);
-        vec_scale_to_length((char *)&step, (char *)&point, 0.01f);
-        qcopy(vars->unk_20, &point);
+        pvars->fade = 0;
+        pvars->sound_id = -1;
+        pvars->side = random & 1;
+        moby->rot[2] = fast_arc_tan(pvars->velocity_x, pvars->velocity_y);
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->velocity_z);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
+        FastVecAdd(&tail_point, &tail_point, moby->position);
+        vec_scale_to_length((char *)&step, (char *)&tail_point, 0.01f);
+        qcopy(pvars->last_trail_points, &tail_point);
         for (i = 0; i < 3; i++) {
-            FastVecAdd((unsigned char *)vars + 0x30 + i * 16, ((unsigned char *)vars->unk_20) + i * 16, &step);
+            FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, ((unsigned char *)pvars->last_trail_points) + i * 16, &step);
         }
-        vars->unk_79 = 2;
+        pvars->trail_delay = 2;
     }
     /* Fall through to the first movement update. */
     case 1: {
-        VoicePoolRow *p;
-        int voice_id;
-        obj->rot[2] = fast_arc_tan(vars->unk_00, vars->unk_04);
-        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), vars->unk_08);
-        vars->unk_60 -= 0.1f;
-        if (vars->unk_60 <= -8.0f) {
-            vars->unk_60 += 8.0f;
+        VoicePoolRow *sound_slot;
+        int sound_id;
+        moby->rot[2] = fast_arc_tan(pvars->velocity_x, pvars->velocity_y);
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->velocity_z);
+        pvars->fade -= 0.1f;
+        if (pvars->fade <= -8.0f) {
+            pvars->fade += 8.0f;
         }
-        matrix_mul_vec3(&point, &point, obj->rot_rows);
-        FastVecAdd(&point, &point, obj->position);
-        qcopy(&old, obj->position);
-        FastVecAdd(obj->position, obj->position, vars);
-        voice_id = vars->sound_id;
-        p = VOICE_ROW(voice_id);
-        if ((char *)p->voice.moby != obj || !p->voice.state) {
-            vars->sound_id = PlayMobySound(0, 4, obj);
+        matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
+        FastVecAdd(&tail_point, &tail_point, moby->position);
+        qcopy(&old_position, moby->position);
+        FastVecAdd(moby->position, moby->position, pvars);
+        sound_id = pvars->sound_id;
+        sound_slot = VOICE_ROW(sound_id);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state) {
+            pvars->sound_id = PlayMobySound(0, 4, moby);
         }
-        if (CollLine(&old, obj->position, 0, (int)obj->parent, 0)) {
-            hit = g_hit_l02_result;
-            if (hit) {
-                make_hit_descriptor(packet, obj, 0x10001, vars, vars->damage);
-                packet[0x18] = 5;
-                packet[0x19] = 3;
-                *(unsigned short *)(packet + 0x1a) = (u16)obj->oclass;
-                QueueMobyImpact(hit, packet);
-                PlayMobySound(1, 0, obj);
-                info = moby_get_private_value_0(hit);
+        if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
+            hit_moby = g_hit_l02_result;
+            if (hit_moby) {
+                make_hit_descriptor(hit_packet, moby, 0x10001, pvars, pvars->damage);
+                hit_packet[0x18] = 5;
+                hit_packet[0x19] = 3;
+                *(unsigned short *)(hit_packet + 0x1a) = (u16)moby->oclass;
+                QueueMobyImpact(hit_moby, hit_packet);
+                PlayMobySound(1, 0, moby);
+                info = moby_get_private_value_0(hit_moby);
                 if (info) {
-                    moby_forward_position_call(hit, &step, 1);
+                    moby_forward_position_call(hit_moby, &step, 1);
                     FastVecScale(&impact, &step, *(float *)(info + 0x10));
-                    FastVecAdd(&impact, &impact, hit + 0x10);
+                    FastVecAdd(&impact, &impact, hit_moby + 0x10);
                 }
             } else {
-                PlayMobySound(1, 0, obj);
+                PlayMobySound(1, 0, moby);
             }
-            moby_update_effect_by_class_pal(obj);
-            obj->state = 2;
-            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            moby_update_effect_by_class_pal(moby);
+            moby->state = 2;
+            moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
-        if (fast_dec_word_timer(&vars->unk_70) ||
-            obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
-            obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
-            obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
-            obj->state = 2;
-            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            qcopy(obj->position, &old);
+        if (fast_dec_word_timer(&pvars->life) ||
+            moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
+            moby->state = 2;
+            moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            qcopy(moby->position, &old_position);
             break;
         }
-        if (!vars->unk_7A) {
-            FastVecSub((float *)&step, vars->unk_10, (float *)vars);
-            if (vars->approach_rate < FastVecLength(&step)) {
-                vec_scale_to_length((char *)&step, (char *)&step, vars->approach_rate);
+        if (!pvars->spark_delay) {
+            FastVecSub((float *)&step, pvars->trail_points, (float *)pvars);
+            if (pvars->approach_rate < FastVecLength(&step)) {
+                vec_scale_to_length((char *)&step, (char *)&step, pvars->approach_rate);
             } else {
-                vars->unk_7A = 1;
+                pvars->spark_delay = 1;
             }
-            FastVecAdd(vars, vars, &step);
+            FastVecAdd(pvars, pvars, &step);
         }
-        if (!(unsigned char)vars->interval) {
-            spawn_actor_puff_pal(obj);
-            vars->interval = vars->unk_78;
+        if (!(unsigned char)pvars->interval) {
+            spawn_actor_puff_pal(moby);
+            pvars->interval = pvars->start_interval;
         } else {
-            vars->interval--;
+            pvars->interval--;
         }
-        if (!(unsigned char)vars->unk_79) {
+        if (!(unsigned char)pvars->trail_delay) {
             for (i = 3; i > 0; i--) {
-                qcopy(((unsigned char *)vars->unk_20) + i * 16, ((unsigned char *)vars->unk_10) + i * 16);
+                qcopy(((unsigned char *)pvars->last_trail_points) + i * 16, ((unsigned char *)pvars->trail_points) + i * 16);
             }
-            qcopy(vars->unk_20, &point);
-            vars->unk_79 = 2;
+            qcopy(pvars->last_trail_points, &tail_point);
+            pvars->trail_delay = 2;
         } else {
-            vars->unk_79--;
+            pvars->trail_delay--;
         }
         break;
     }
     case 2: {
-        VoicePoolRow *p;
-        int voice_id;
-        voice_id = vars->sound_id;
-        if (voice_id != -1) {
-            p = VOICE_ROW(voice_id);
-            if ((char *)p->voice.moby == obj && p->voice.state) {
-                snd_stop_voice(voice_id);
+        VoicePoolRow *sound_slot;
+        int sound_id;
+        sound_id = pvars->sound_id;
+        if (sound_id != -1) {
+            sound_slot = VOICE_ROW(sound_id);
+            if ((char *)sound_slot->voice.moby == moby && sound_slot->voice.state) {
+                snd_stop_voice(sound_id);
             }
         }
-        vars->sound_id = -1;
-        DeleteMoby(obj);
+        pvars->sound_id = -1;
+        DeleteMoby(moby);
         return;
     }
     }
-    if (obj->state == 1) {
-        gfx_add_draw_callback_third(part_spawn_trail_at_owner, obj);
+    if (moby->state == 1) {
+        gfx_add_draw_callback_third(part_spawn_trail_at_owner, moby);
     }
 }

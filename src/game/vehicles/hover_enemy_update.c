@@ -179,7 +179,9 @@ void hover_enemy_update(Moby *moby)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *pvars = moby->pvars;
-    char *dive_target, *shot_target, *volley_target;
+    char *dive_target;
+    Moby *volley_target;
+    Moby *shot_target;
     f32 *aim_point;
     s32 *path;
     int sound_id;
@@ -196,7 +198,7 @@ void hover_enemy_update(Moby *moby)
             moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         alert_when_waiting = pvars->aim.found;
         if (alert_when_waiting == 1 && pvars->is_alert != 0) {
-            if (fast_dec_word_timer((u8 *)pvars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(&pvars->alert_delay) != 0) {
                 moby_set_state(moby, HOVER_ENEMY_NOTICES, HOVER_ENEMY_FIGHTS);
                 if (moby->next_seq != alert_when_waiting)
                     anim_start_blended(moby, 1, 0, 4);
@@ -425,9 +427,9 @@ void hover_enemy_update(Moby *moby)
             } else {
                 if (shot_target == 0)
                     break;
-                qcopy(target_pos, shot_target + 0x10);
+                qcopy(target_pos, shot_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(shot_target + 0xC) * 0.0009765625f;
+                target_pos[2] += shot_target->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, aim_point, muzzle_pos);
@@ -511,9 +513,9 @@ void hover_enemy_update(Moby *moby)
             } else {
                 if (volley_target == 0)
                     break;
-                qcopy(target_pos, volley_target + 0x10);
+                qcopy(target_pos, volley_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(volley_target + 0xC) * 0.0009765625f;
+                target_pos[2] += volley_target->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(aim_dir, aim_point, muzzle_pos);
             vec_scale_to_length(aim_dir, aim_dir, 0.33333334f);

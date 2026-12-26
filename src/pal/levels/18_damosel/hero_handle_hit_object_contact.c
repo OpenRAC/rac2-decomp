@@ -92,7 +92,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     }
     g_hero.damage_source_moby = entry->f20;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        g_hero.unk_6C4 = entry;
+        g_hero.hurt_moby = entry;
         g_hero.grind_hit = 1;
         return 0;
     }
@@ -209,20 +209,14 @@ void hero_l18_update_speed_targets_pal(void) {
         }
     }
 
-    if (g_hero.wall_hit == 0)
-        goto slow;
-    if (g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE)
-        goto slow;
+    if (g_hero.wall_hit == 0 || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE) goto slow;
     if (g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE)
         goto slow;
     if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         if (g_hero.capsule_bottom < 0.53f)
             goto slow;
     }
-    if (g_hero.state.control_mode == HERO_MODE_SWIM)
-        goto slow;
-    if (g_hero.in_water != 0)
-        goto slow;
+    if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
     dist = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
     if (dist > g_hero.capsule_radius * 0.5f)

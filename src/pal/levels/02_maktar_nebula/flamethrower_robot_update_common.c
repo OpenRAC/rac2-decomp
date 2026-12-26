@@ -55,7 +55,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         turn_rate = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
         if (math_random_int_below(2) != 0)
             turn_rate = -turn_rate;
-        vars->unk_2D8 = turn_rate;
+        vars->turn_direction = turn_rate;
         if (math_random_int_below(2) == 1)
             moby->flags = moby->flags | MOBY_MIRRORED;
         vars->reaction.state = 8;
@@ -81,12 +81,12 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
             moby->shadow_range = 0x16;
         }
     }
-    moby_transform_joint_to_world(moby, 1, (u8 *)vars + 0x290);
-    track = &vars->unk_2B0;
-    moby_transform_joint_to_world(moby, 2, (u8 *)vars + 0x2A0);
+    moby_transform_joint_to_world(moby, 1, vars->joint1_pos);
+    track = &vars->glow_size;
+    moby_transform_joint_to_world(moby, 2, vars->joint2_pos);
     moby_transform_joint_point(moby, 3, matrix);
     vec_clear_128(track);
-    vars->unk_2B0 = 0.25f;
+    vars->glow_size = 0.25f;
     vars->unk_2B8 = 0;
     transform_vector(track, track, matrix);
     FastVecAdd(track, track, matrix + 12);
@@ -106,8 +106,8 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         }
         if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out_pal(moby);
-        vars->unk_2E0 = weapon_select_aim_target(moby, vars->unk_2DC, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&vars->unk_2D4 = (s32)vars->aim.moby;
+        vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
+        *(s32 *)&vars->target = (s32)vars->aim.moby;
     }
 }
 

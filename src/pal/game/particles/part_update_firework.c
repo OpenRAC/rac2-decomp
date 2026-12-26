@@ -23,7 +23,7 @@ void part_update_firework_pal(char *p)
         FastVecScale(q,q,(q[0x19]&2)?0.6f:0.8f);
         timer = p + 56;
         remaining = (short *)(p + 10);
-        if(*(short *)(p+10)==FloatToInt((unsigned char)q[0x1b]*0.85f) && (unsigned char)q[0x1a]<2) {
+        if(*(short *)(p+0xA)==FloatToInt((unsigned char)q[0x1b]*0.85f) && (unsigned char)q[0x1a]<2) {
             if(!(q[0x19]&4)) {
                 int i, life, style;
                 float size;
@@ -33,7 +33,7 @@ void part_update_firework_pal(char *p)
                     life=FloatToInt((unsigned char)q[0x1b]*math_random_float_range(0.9f,1.1f));
                     style=(unsigned char)q[0x18];
                     size=math_random_float_range(0.85f,1.0f);
-                    part_spawn_firework_spark(p+16,q,*(int *)(q+16),*(int *)(q+20),life,style,(unsigned char)q[0x1a]+1,*(float *)(q+28),(unsigned char)q[0x19],*(float *)(q+12)*size);
+                    part_spawn_firework_spark(p+16,q,*(int *)(q+0x10),*(int *)(q+0x14),life,style,(unsigned char)q[0x1a]+1,*(float *)(q+0x1C),(unsigned char)q[0x19],*(float *)(q+0xC)*size);
                 }while(i>=0);
             }
         }
@@ -41,44 +41,44 @@ void part_update_firework_pal(char *p)
             if(!(q[0x19]&4)) {
                 float size, duration, linear, quadratic, root, first, second, b;
                 float scaled8, scaled3, y;
-                size = *(float *)(q + 28);
+                size = *(float *)(q + 0x1C);
                 duration = IntToFloat((unsigned char)q[0x1b]);
 scaled8 = size * 8.0f;
 scaled3 = size * 3.0f;
 linear = (duration * 8.0f - duration * scaled3) / (size * scaled8 + scaled8);
 quadratic = duration * 3.0f;
                 quadratic += linear * scaled8; quadratic /= size * -8.0f;
-                duration -= IntToFloat(*(short *)(p + 10));
+                duration -= IntToFloat(*(short *)(p + 0xA));
                 duration *= 4.0f;
                 y = quadratic * duration;
                 root = square_root(linear * linear - y);
                 first = (-linear + root) / (quadratic + quadratic);
 second = (-linear - root) / (quadratic + quadratic);
-*(float *)(p + 12) = first > second ? first : second;
+*(float *)(p + 0xC) = first > second ? first : second;
                 b=fast_vec_dist(p+16,g_camera_eye_state);
-                if(b<10.0f) *(float *)(p+12)*=b*0.075f+0.25f;
+                if(b<10.0f) *(float *)(p+0xC)*=b*0.075f+0.25f;
             }
         }
-        if(q[0x19]&2) *(int *)(p+4)=FastTweenColor(*(int *)(q+16),0x0fffffff,(float)*(short *)(p+10)/(unsigned char)q[0x1b]);
-        else *(int *)(p+4)=FastTweenColor(*(int *)(q+20),*(int *)(q+16),(float)*(short *)(p+10)/(unsigned char)q[0x1b]);
+        if(q[0x19]&2) *(int *)(p+4)=FastTweenColor(*(int *)(q+0x10),0x0fffffff,(float)*(short *)(p+0xA)/(unsigned char)q[0x1b]);
+        else *(int *)(p+4)=FastTweenColor(*(int *)(q+0x14),*(int *)(q+0x10),(float)*(short *)(p+0xA)/(unsigned char)q[0x1b]);
         fast_dec_byte_timer(timer);
         if(FastDecTimer(remaining)) {
             unsigned int flags = (unsigned char)q[0x19];
             if(flags&2) {
                 float size;
-                q[0x1b] = (*(short *)(p+10) = (unsigned char)q[0x1b]*3);
+                q[0x1b] = (*(short *)(p+0xA) = (unsigned char)q[0x1b]*3);
                 q[0x19]=(q[0x19]&0xfd)|4;
                 size=math_random_float_range(1.6f,2.0f);
-                vec_scale_to_length(q,q,*(float *)(q+12)*size);
+                vec_scale_to_length(q,q,*(float *)(q+0xC)*size);
             } else {
                 int life;
-*(int *)(q+16)=*(int *)(q+20);
-*(int *)(q+20)=((unsigned char)p[3]==0x48)?0:0x0f2f3f3f;
+*(int *)(q+0x10)=*(int *)(q+0x14);
+*(int *)(q+0x14)=((unsigned char)p[3]==0x48)?0:0x0f2f3f3f;
 flags|=1; q[0x19]=flags;
 life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
                 if(q[0x19]&8) life*=5;
                 q[0x1b]=life;
-                *(short *)(p+10)=(unsigned char)life;
+                *(short *)(p+0xA)=(unsigned char)life;
             }
         }
     } else {
@@ -88,9 +88,9 @@ life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
         *(float *)(q+8)+=0.00120000001f;
         FastVecAdd(p+16,p+16,q);
         FastVecScale(q,q,0.98f);
-        if(i<*(short *)(p+10)) *(int *)(p+4)=FastTweenColor(*(int *)(q+20),*(int *)(q+16),(float)(*(short *)(p+10)-i)/life);
-        else if((unsigned char)p[3]==0x48) *(short *)(p+10)=0;
-        else *(int *)(p+4)=(*(int *)(p+4)&0xffffff)|((*(short *)(p+10)*15/i)<<24);
+        if(i<*(short *)(p+0xA)) *(int *)(p+4)=FastTweenColor(*(int *)(q+0x14),*(int *)(q+0x10),(float)(*(short *)(p+0xA)-i)/life);
+        else if((unsigned char)p[3]==0x48) *(short *)(p+0xA)=0;
+        else *(int *)(p+4)=(*(int *)(p+4)&0xffffff)|((*(short *)(p+0xA)*15/i)<<24);
         remaining = (short *)(p + 10);
         if(g_frame_time_scale>1.0f) FastDecTimer(remaining);
         if(FastDecTimer(remaining)) part_kill(p);
@@ -119,22 +119,22 @@ char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float l
         *(int *)(p + 4) = color;
         p[9] = FloatToInt(4.0f) + 64;
         p[3] = 0x48;
-        *(float *)(p + 12) = size;
+        *(float *)(p + 0xC) = size;
         p[1] = 0;
         p[8] = 0;
         p[2] = g_part_tex_flash[0];
-        *(float *)(p + 16) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(p + 20) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(p + 24) += math_random_signed_float_range(0.0f, spread);
-        *(short *)(p + 10) = 8;
+        *(float *)(p + 0x10) += math_random_signed_float_range(0.0f, spread);
+        *(float *)(p + 0x14) += math_random_signed_float_range(0.0f, spread);
+        *(float *)(p + 0x18) += math_random_signed_float_range(0.0f, spread);
+        *(short *)(p + 0xA) = 8;
         *(int *)(q + 4) = 0;
         if (math_random_int_below(2))
             *(int *)(q + 8) = spin;
         else
             *(int *)(q + 8) = -spin;
-        *(int *)(q + 20) = color & 0xffffff;
-        *(float *)(q + 12) = math_random_float_range(low, high);
-        *(float *)(q + 16) = accel;
+        *(int *)(q + 0x14) = color & 0xffffff;
+        *(float *)(q + 0xC) = math_random_float_range(low, high);
+        *(float *)(q + 0x10) = accel;
     }
     return p;
 }
@@ -153,27 +153,27 @@ void part_update_flash_pal(char *p)
     float f;
 
     *(unsigned char *)(p + 8) = *(unsigned char *)(p + 8) + *(unsigned char *)(q + 8);
-    *(float *)(p + 24) = *(float *)(p + 24) + *(float *)(q + 16);
-    *(float *)(p + 12) = *(float *)(p + 12) * *(float *)(q + 12);
+    *(float *)(p + 0x18) = *(float *)(p + 0x18) + *(float *)(q + 0x10);
+    *(float *)(p + 0xC) = *(float *)(p + 0xC) * *(float *)(q + 0xC);
     if (*(int *)(q + 4) == 0) {
         r = Fd1c348f5_FUN_00282978(p + 10);
         if (r != 0) {
             *(int *)(q + 4) = 1;
-            *(short *)(p + 10) = 25;
-            *(int *)(p + 4) = *(int *)(q + 20) | 0x7f000000;
+            *(short *)(p + 0xA) = 25;
+            *(int *)(p + 4) = *(int *)(q + 0x14) | 0x7f000000;
         } else {
-            f = (float)(8 - *(short *)(p + 10)) * 12.0f;
+            f = (float)(8 - *(short *)(p + 0xA)) * 12.0f;
             v = Fd1c348f5_FUN_00283CF0(f);
-            *(int *)(p + 4) = ((v + 32) << 24) | *(int *)(q + 20);
+            *(int *)(p + 4) = ((v + 32) << 24) | *(int *)(q + 0x14);
         }
     } else {
         r = Fd1c348f5_FUN_00282978(p + 10);
         if (r != 0) {
             Fd1c348f5_FUN_002B9180(p);
         } else {
-            f = (float)*(short *)(p + 10) * 5.08f;
+            f = (float)*(short *)(p + 0xA) * 5.08f;
             v = Fd1c348f5_FUN_00283CF0(f);
-            *(int *)(p + 4) = (v << 24) | *(int *)(q + 20);
+            *(int *)(p + 4) = (v << 24) | *(int *)(q + 0x14);
         }
     }
 }

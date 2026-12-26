@@ -75,42 +75,42 @@ void hero_update_stat_trackers(void)
         stick_magnitude=math_fabs(stick[0]);
         is_negative=stick[0]<0.0f;
         hero_state=&g_hero;
-        switch(hero_state->unk_780) {
+        switch(hero_state->stick_sway_step) {
         case 0:
             if(stick_magnitude>0.8f) {
-                hero_state->unk_784=is_negative;
-                hero_state->unk_780=1;
-                *(int *)((char *)(u8 *)hero_state + 0x788)=0;
-                hero_state->unk_78C=0;
+                hero_state->stick_sway_left=is_negative;
+                hero_state->stick_sway_step=1;
+                hero_state->stick_sway_hold_frames=0;
+                hero_state->stick_sway_frames=0;
             }
             break;
         case 1:
-            ++*(int *)((char *)(u8 *)hero_state + 0x788);
+            ++hero_state->stick_sway_hold_frames;
             if(stick_magnitude<0.2f) {
-                if(*(int *)((char *)(u8 *)hero_state + 0x788)>=11) { hero_state->unk_78C=0; hero_state->unk_780=2; } else
-                hero_state->unk_780=0;
-            } else if(hero_state->unk_784!=is_negative) {
-                if(*(int *)((char *)(u8 *)hero_state + 0x788)>=11) { hero_state->unk_78C=0; hero_state->unk_780=3; } else
-                hero_state->unk_780=0;
+                if(hero_state->stick_sway_hold_frames>=11) { hero_state->stick_sway_frames=0; hero_state->stick_sway_step=2; } else
+                hero_state->stick_sway_step=0;
+            } else if(hero_state->stick_sway_left!=is_negative) {
+                if(hero_state->stick_sway_hold_frames>=11) { hero_state->stick_sway_frames=0; hero_state->stick_sway_step=3; } else
+                hero_state->stick_sway_step=0;
             }
             break;
         case 2:
-            ++hero_state->unk_78C;
-            if(stick_magnitude>0.8f && is_negative!=hero_state->unk_784) {
-                hero_state->unk_78C=0; hero_state->unk_780=3;
+            ++hero_state->stick_sway_frames;
+            if(stick_magnitude>0.8f && is_negative!=hero_state->stick_sway_left) {
+                hero_state->stick_sway_frames=0; hero_state->stick_sway_step=3;
                 break;
             }
-            if(g_hero.unk_78C>120) g_hero.unk_780=0;
+            if(g_hero.stick_sway_frames>120) g_hero.stick_sway_step=0;
             break;
         case 3:
-            ++hero_state->unk_78C;
-            if(hero_state->unk_78C>40 && hero_state->unk_78C>*(int *)((char *)(u8 *)hero_state + 0x788)+20) {
+            ++hero_state->stick_sway_frames;
+            if(hero_state->stick_sway_frames>40 && hero_state->stick_sway_frames>hero_state->stick_sway_hold_frames+20) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
                 if(g_frame_counter>g_progress_statistics.f1e4) g_progress_statistics.f1e4=g_frame_counter;
                 { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000u; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
-                hero_state->unk_780=0;
-            } else if(stick_magnitude<0.2f || is_negative==g_hero.unk_784) g_hero.unk_780=0;
+                hero_state->stick_sway_step=0;
+            } else if(stick_magnitude<0.2f || is_negative==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
             break;
         }
     }
@@ -141,9 +141,9 @@ void hero_update_stat_trackers(void)
         }
         if(g_current_map_index==5) g_subtitle_history.f444=65535;
     }
-    if(!g_hero.locked_on) g_hero.unk_220=0;
-    else if(g_hero.state.current) ++g_hero.unk_220;
-    if(g_hero.unk_220>90) {
+    if(!g_hero.locked_on) g_hero.locked_on_frames=0;
+    else if(g_hero.state.current) ++g_hero.locked_on_frames;
+    if(g_hero.locked_on_frames>90) {
         if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
         if(g_frame_counter>g_progress_statistics.f1c0) g_progress_statistics.f1c0=g_frame_counter;
         { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000u; }

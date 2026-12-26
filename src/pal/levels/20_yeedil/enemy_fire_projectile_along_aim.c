@@ -86,7 +86,7 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, &aim_angle);
     spread = aim_angle;
     frames = (((int)(math_random_int_range(0x12C, 0x258)) * 5 + 2) / 6);
-    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->info.unk_15[1]);
+    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->info.attack_damage[1]);
 }
 
 /* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */

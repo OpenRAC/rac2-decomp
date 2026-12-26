@@ -7,12 +7,12 @@ extern void widget_set_position(char *, float, float, float, float);
 
 /* Offsets the record position by the two resident biases and hands it to the
    shared spawn helper with no rotation. */
-void circle_menu_position_label_us2(UiCircleMenu *a0)
+void circle_menu_position_label_us2(UiCircleMenu *menu)
 {
-    if (a0->enabled != 0) {
-        float *position = a0->position;
+    if (menu->enabled != 0) {
+        float *position = menu->position;
 
-        widget_set_position(&a0->label, position[0] + g_circle_menu_label_offset_x,
+        widget_set_position(&menu->label, position[0] + g_circle_menu_label_offset_x,
                       position[1] + g_circle_menu_label_offset_y, 0.0f, 0.0f);
     }
 }
@@ -118,44 +118,45 @@ extern void sprite_init(void *, void *, void *);
 extern void sprite_set_image(void *, void *, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 
-void circle_menu_init_entries_us2(UiCircleMenu *obj, int *arr, char *third)
+/* Builds the circle menu's four icon sprites from the list of label ids, clears the entry modes and stores the entry table (PAL: PAL field offsets). */
+void circle_menu_init_entries_us2(UiCircleMenu *menu, int *label_ids, char *entries)
 {
-    char *p = (char *)obj->sprites;
-    int *q = (int *)&g_circle_menu_icon_colors;
+    char *sprite = (char *)menu->sprites;
+    int *colors = (int *)&g_circle_menu_icon_colors;
     int i;
-    int n;
-    int *out;
-    int off;
+    int count;
+    int *modes;
+    int offset;
 
     for (i = 3; i >= 0; i--) {
-        if (*arr != 0) {
-            sprite_init(p, g_circle_menu_icon_data, (int)obj->pool);
-            *(int *)widget_get_colors(p) = *q;
-            sprite_set_image(p, g_ui[0]->images, *arr);
+        if (*label_ids != 0) {
+            sprite_init(sprite, g_circle_menu_icon_data, (int)menu->pool);
+            *(int *)widget_get_colors(sprite) = *colors;
+            sprite_set_image(sprite, g_ui[0]->images, *label_ids);
         } else {
-            sprite_set_image(p, g_ui[0]->images, 0);
-            widget_set_visible(p, 0);
+            sprite_set_image(sprite, g_ui[0]->images, 0);
+            widget_set_visible(sprite, 0);
         }
-        p += 76;
-        q += 1;
-        arr += 1;
+        sprite += 76;
+        colors += 1;
+        label_ids += 1;
     }
-    obj->count = 0;
-    *(int *)&obj->entries = (int)third;
-    n = 0;
-    if (*(int *)(third + 4) != -1) {
+    menu->count = 0;
+    *(int *)&menu->entries = (int)entries;
+    count = 0;
+    if (*(int *)(entries + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant
            in the preheader, where the retail body has it. */
         int minus = -1;
-        off = 0;
-        out = (int *)obj->modes;
+        offset = 0;
+        modes = (int *)menu->modes;
         do {
-            *out++ = 0;
-            off += 0x18;
-            obj->count = obj->count + 1;
-            n++;
-            if (*(int *)(off + (int)(int)obj->entries + 4) == minus)
+            *modes++ = 0;
+            offset += 0x18;
+            menu->count = menu->count + 1;
+            count++;
+            if (*(int *)(offset + (int)(int)menu->entries + 4) == minus)
                 break;
-        } while (n < 16);
+        } while (count < 16);
     }
 }

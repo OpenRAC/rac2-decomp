@@ -42,7 +42,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
         st->turning = 1;
     } else {
         StepAngleTowardTarget(&obj->rot[2], 0, st->yaw, st->turn_speed);
-        if (FastDecTimer((u8 *)st + 0x2A) != 0)
+        if (FastDecTimer(&st->turn_timer) != 0)
             st->turning = 0;
     }
     pos = (VecQuad *)obj->position;

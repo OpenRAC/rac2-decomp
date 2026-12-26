@@ -33,7 +33,7 @@ extern int moby_get_busy_flag(void *);
 /* Same as AimAtGroupEntityInCone_pal, with the second set of range and cone limits. */
 s32 enemy_aim_at_group_entity_in_cone_b_pal(Moby *obj)
 {
-    AimState *state = *(AimState **)((u8 *)obj + 0x68);
+    AimState *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *p;

@@ -58,7 +58,7 @@ void electric_orb_draw_ball(Moby *object)
     FastVecScale(basis,basis,g_electric_ball_basis_scale);
     FastVecScale(&basis[1],&basis[1],g_electric_ball_basis_scale);
     FastVecScale(&basis[2],&basis[2],g_electric_ball_basis_scale);
-    rgba=FloatToInt((float)g_electric_ball_alpha * *(f32 *)&state->unk_14);
+    rgba=FloatToInt((float)g_electric_ball_alpha * *(f32 *)&state->intensity);
     packet.color[0]=packet.color[1]=packet.color[2]=packet.color[3]=(rgba&0xffffff)|state->rgb;
     VU1_addGSregister(6,GetEffectTextureDescriptor(g_electric_ball_texture));
     VU1_addGSregister(0x42,0x8000000044ULL);
@@ -78,7 +78,7 @@ void electric_orb_draw_ball(Moby *object)
     part_draw_glint_effect(36,g_electric_orb_transformed_verts[254],colors+254,g_electric_orb_glint_uvs[254],1);
     packet.texture=GetEffectTextureDescriptor(11);
     packet.flags=0x8000000048ULL;
-    rgba=FloatToInt(*(f32 *)&state->unk_14*64.0f);
+    rgba=FloatToInt(*(f32 *)&state->intensity*64.0f);
     packet.color[0]=packet.color[1]=(rgba<<24)|state->rgb;
     packet.color[3]=0;packet.color[2]=0;
     wide=g_electric_ball_narrow_size*g_electric_ball_wide_ratio;

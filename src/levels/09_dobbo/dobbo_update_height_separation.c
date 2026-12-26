@@ -35,7 +35,7 @@ void dobbo_update_height_separation(Moby *obj)
     f32 limit, current, len, weight;
     f32 height;
 
-    state->unk_288 = obj->position[2];
+    state->start_z = obj->position[2];
     if (obj->state != 9 && obj->state != 4) {
         height = state->height - 0.033333335f;
         state->height = height;
@@ -44,17 +44,17 @@ void dobbo_update_height_separation(Moby *obj)
         ground = (void *)state->move.ground_moby;
         if (ground == 0 || (ground != g_hero.moby && ground->oclass != 0xD57 /* moby class 3415 */ &&
                        ground->pclass->type >= 11)) {
-            limit = state->unk_288 + g_dobbo_height_base_offset;
+            limit = state->start_z + g_dobbo_height_base_offset;
             current = state->height;
             if (current < limit)
                 state->height = current + (limit - current) * g_dobbo_height_blend_up;
         }
-        limit = state->unk_264 + g_dobbo_height_base_offset;
+        limit = state->height_limit + g_dobbo_height_base_offset;
         current = state->height;
         if (current < limit)
             state->height = current + (limit - current) * g_dobbo_height_blend_up;
         if (obj->state >= 6 && obj->state <= 8) {
-            limit = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) + g_dobbo_height_limit_offset;
+            limit = state->aim.moby->position[2] + g_dobbo_height_limit_offset;
             current = state->height;
             if (current < limit)
                 state->height = current + (limit - current) * g_dobbo_height_blend_down;
@@ -81,8 +81,8 @@ void dobbo_update_height_separation(Moby *obj)
             FastVecAdd(push_sum, push_sum, offset);
         }
         FastVecAdd(obj->position, obj->position, push_sum);
-        math_update_wrapped_angle_offset(obj, (u8 *)state + 0x278, (u8 *)state + 0x27C, 0.1f, 0.087266475f, obj->position[2]);
-        moby_scale_owner_words_by_angles(obj, (u8 *)state + 0x280, (u8 *)state + 0x284, 0.13962635f, 0.026179943f, 0.026179943f);
+        math_update_wrapped_angle_offset(obj, &state->bob_phase, &state->bob_offset, 0.1f, 0.087266475f, obj->position[2]);
+        moby_scale_owner_words_by_angles(obj, &state->roll_phase, &state->pitch_phase, 0.13962635f, 0.026179943f, 0.026179943f);
     } else {
         state->height = obj->position[2];
     }

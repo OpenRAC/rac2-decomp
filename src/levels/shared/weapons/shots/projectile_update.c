@@ -54,30 +54,30 @@ void projectile_l02_update(Moby *moby)
         int random;
         moby_set_state(moby, 1, -1);
         random = func_001163B0();
-        pvars->unk_60 = 0;
+        pvars->fade = 0;
         pvars->sound_id = -1;
-        pvars->unk_74 = random & 1;
-        moby->rot[2] = fast_arc_tan(pvars->unk_00, pvars->unk_04);
-        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->unk_08);
+        pvars->side = random & 1;
+        moby->rot[2] = fast_arc_tan(pvars->velocity_x, pvars->velocity_y);
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->velocity_z);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
         FastVecAdd(&tail_point, &tail_point, moby->position);
         vec_scale_to_length((char *)&step, (char *)&tail_point, 0.01f);
-        qcopy(pvars->unk_20, &tail_point);
+        qcopy(pvars->last_trail_points, &tail_point);
         for (i = 0; i < 3; i++) {
-            FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, ((unsigned char *)pvars->unk_20) + i * 16, &step);
+            FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, ((unsigned char *)pvars->last_trail_points) + i * 16, &step);
         }
-        pvars->unk_79 = 2;
+        pvars->trail_delay = 2;
     }
     /* Fall through to the first movement update. */
     case 1: {
         VoicePoolRow *sound_slot;
         int sound_id;
-        moby->rot[2] = fast_arc_tan(pvars->unk_00, pvars->unk_04);
-        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->unk_08);
-        pvars->unk_60 -= 0.1f;
-        if (pvars->unk_60 <= -8.0f) {
-            pvars->unk_60 += 8.0f;
+        moby->rot[2] = fast_arc_tan(pvars->velocity_x, pvars->velocity_y);
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->velocity_z);
+        pvars->fade -= 0.1f;
+        if (pvars->fade <= -8.0f) {
+            pvars->fade += 8.0f;
         }
         matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
         FastVecAdd(&tail_point, &tail_point, moby->position);
@@ -110,7 +110,7 @@ void projectile_l02_update(Moby *moby)
             moby->state = 2;
             moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
-        if (fast_dec_word_timer(&pvars->unk_70) ||
+        if (fast_dec_word_timer(&pvars->life) ||
             moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
             moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
             moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
@@ -119,29 +119,29 @@ void projectile_l02_update(Moby *moby)
             qcopy(moby->position, &old_position);
             break;
         }
-        if (!pvars->unk_7A) {
-            FastVecSub((float *)&step, pvars->unk_10, (float *)pvars);
+        if (!pvars->spark_delay) {
+            FastVecSub((float *)&step, pvars->trail_points, (float *)pvars);
             if (pvars->approach_rate < FastVecLength(&step)) {
                 vec_scale_to_length((char *)&step, (char *)&step, pvars->approach_rate);
             } else {
-                pvars->unk_7A = 1;
+                pvars->spark_delay = 1;
             }
             FastVecAdd(pvars, pvars, &step);
         }
         if (!(unsigned char)pvars->interval) {
             SpawnActorPuff(moby);
-            pvars->interval = pvars->unk_78;
+            pvars->interval = pvars->start_interval;
         } else {
             pvars->interval--;
         }
-        if (!(unsigned char)pvars->unk_79) {
+        if (!(unsigned char)pvars->trail_delay) {
             for (i = 3; i > 0; i--) {
-                qcopy(((unsigned char *)pvars->unk_20) + i * 16, ((unsigned char *)pvars->unk_10) + i * 16);
+                qcopy(((unsigned char *)pvars->last_trail_points) + i * 16, ((unsigned char *)pvars->trail_points) + i * 16);
             }
-            qcopy(pvars->unk_20, &tail_point);
-            pvars->unk_79 = 2;
+            qcopy(pvars->last_trail_points, &tail_point);
+            pvars->trail_delay = 2;
         } else {
-            pvars->unk_79--;
+            pvars->trail_delay--;
         }
         break;
     }

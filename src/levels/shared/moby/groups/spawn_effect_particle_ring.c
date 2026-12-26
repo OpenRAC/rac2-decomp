@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 struct Pair { float a, b; };
 /* The effect's tuning block: a member at its start is read as an absolute macro load, which is
@@ -25,7 +26,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
 extern void FastVecScale(void *, void *, float);
 
 /* Spawns the effect's burst: 32 pairs of particles in a ring around the object. */
-void SpawnEffectParticleRing(char *obj)
+void SpawnEffectParticleRing(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     struct Pair speed, range;
@@ -33,7 +34,7 @@ void SpawnEffectParticleRing(char *obj)
     int i, alpha, color;
     float angle, zero, r, t;
 
-    qcopy(pos, obj + 0x10);
+    qcopy(pos, obj->position);
     t = 0.5f;
     pos[2] += t;
     angle = zero = 0.0f;

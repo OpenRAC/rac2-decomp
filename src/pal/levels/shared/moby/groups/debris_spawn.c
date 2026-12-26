@@ -59,7 +59,7 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
         } else qcopy((vars + 0x10), spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float size_factor;
-            qcopy(vec, (((u8 *)moby->pclass) + 0x30));
+            qcopy(vec, (moby->pclass->bsphere));
             size_factor = moby->scale * 0.0009765625f;
             FastVecScale(vec, vec, size_factor);
             vec[3] = vec[3] * size_factor;

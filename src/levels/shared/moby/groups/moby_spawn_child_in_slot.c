@@ -27,10 +27,10 @@ char *moby_spawn_child_in_slot(Moby *object, char *direction, char *position, in
         g_child_slot_used[index] = 1;
         child_vars = child->pvars;
         qcopy(child_vars, direction);
-        child_vars->unk_38 = 0xF0;
-        child_vars->unk_3C = object;
+        child_vars->life = 0xF0;
+        child_vars->owner = object;
         child_vars->distance = speed;
-        child_vars->unk_48 = index;
+        child_vars->trail_slot = index;
         child_vars->sound_slot = -1;
         child->rot[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
         flat_length = vec_length_xy(direction);

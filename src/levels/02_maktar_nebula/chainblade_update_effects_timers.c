@@ -92,11 +92,11 @@ void chainblade_update_effects_timers(Moby *self) {
     }
     if (g_hero.damage_source_moby != 0 &&
         (g_hero.damage_source_moby == self || g_hero.damage_source_moby->oclass == MOBY_CLASS_CHAINBLADE)) {
-        state->unk_32A = -1;
+        state->throw_frames = -1;
     }
-    state->unk_32A = (unsigned short)state->unk_32A + 1;
+    state->throw_frames = (unsigned short)state->throw_frames + 1;
     state->timer = *(u16 *)&state->timer + 1;
-    value_set_and_smooth(self, (char *)state + 0x340, 6, 1, 2.5f);
+    value_set_and_smooth(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 
 /* func_L02_003D47B0 is matched in L02_003D47B0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
@@ -105,7 +105,7 @@ void chainblade_update_effects_timers(Moby *self) {
 void chainblade_reset_to_idle(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if ((int)state->unk_2A0 != 0) {
+    if ((int)state->links != 0) {
         chainblade_free_chain_links(self);
     }
     anim_start_blended(self, 0, 0, 3);
@@ -128,21 +128,21 @@ void chainblade_set_helper(Moby *self, int helper) {
 void chainblade_advance_health_phase(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if (state->unk_318 != 0)
+    if (state->was_hit != 0)
         return;
-    (state->unk_31A)++;
+    (state->phase)++;
     while (state->info.health <
-           (float)state->info.max_health * (3.0f - (float)state->unk_31A) * 0.33333334f)
-        (state->unk_31A)++;
-    state->unk_318 = 1;
+           (float)state->info.max_health * (3.0f - (float)state->phase) * 0.33333334f)
+        (state->phase)++;
+    state->was_hit = 1;
 }
 
 /* Clears the flag that says a health phase change just happened. */
 void chainblade_clear_phase_flag(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if (state->unk_318 != 0) {
-        state->unk_318 = 0;
+    if (state->was_hit != 0) {
+        state->was_hit = 0;
     }
 }
 
@@ -160,7 +160,7 @@ int chainblade_is_helper_ready(Moby *self) {
                 if (helperState >= 3) {
                     if (state->info.health <
                         (float)state->info.max_health *
-                            (3.0f - (float)state->unk_31A) * 0.33333334f) {
+                            (3.0f - (float)state->phase) * 0.33333334f) {
                         hit = 1;
                     }
                 }
@@ -180,14 +180,14 @@ int chainblade_should_take_off(Moby *self) {
         return 0;
     }
     if (timer < 0x1F5) {
-        delta = 0x1F4 - state->unk_32A;
+        delta = 0x1F4 - state->throw_frames;
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;
             }
         }
     }
-    state->unk_32A = 0;
+    state->throw_frames = 0;
     state->timer = 0;
     return 1;
 }
@@ -213,9 +213,9 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
     func_321E78(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, 1.5000001f);
     func_322330(&self->rot[2], &state->move.turn_velocity, heading, 0.003490659f, 0.003490659f,
                 0.22107507f, 0);
-    func_322330(&self->rot[1], (char *)state + 0x2F0, tilt, state->move.turn_accel,
+    func_322330(&self->rot[1], &state->pitch_velocity, tilt, state->move.turn_accel,
                 state->move.turn_braking, state->move.max_turn_speed, 0);
-    func_327620(self, &state->random_angle, &state->unk_304, 0.5f, 0.087266475f, -1.0f);
+    func_327620(self, &state->random_angle, &state->orbit_speed, 0.5f, 0.087266475f, -1.0f);
 }
 
 /* func_L02_003D5118 is matched in L02_003D5118.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
@@ -253,21 +253,21 @@ void chainblade_start_chain_throw(Moby *self, int side) {
     int i;
 
     if (side == 1) {
-        state->side = side;
-        state->unk_288 = 0.0001f;
-        state->unk_284 = 0.0001f;
-        state->unk_280 = 0.0001f;
+        state->right_block.scale_on = side;
+        state->right_block.scale[2] = 0.0001f;
+        state->right_block.scale[1] = 0.0001f;
+        state->right_block.scale[0] = 0.0001f;
     } else {
-        state->unk_222 = 1;
-        state->unk_248 = 0.0001f;
-        state->unk_244 = 0.0001f;
-        state->unk_240 = 0.0001f;
+        state->left_block.scale_on = 1;
+        state->left_block.scale[2] = 0.0001f;
+        state->left_block.scale[1] = 0.0001f;
+        state->left_block.scale[0] = 0.0001f;
     }
-    state->unk_320 = 0;
+    state->has_hit = 0;
     {
         unsigned char one = 1;
 
-        slots = (char **)&state->unk_2A0;
+        slots = (char **)&state->links;
         for (i = 4; i >= 0; i--) {
             if (slots[0] != 0) {
                 *(unsigned short *)(slots[0] + 0x34) =
@@ -295,15 +295,15 @@ void chainblade_end_chain_throw(Moby *self) {
         chainblade_free_effect_trail(trail);
         *(int *)&state->child = 0;
     }
-    state->unk_222 = 0;
-    state->unk_248 = 1.0f;
-    state->unk_244 = 1.0f;
-    state->unk_240 = 1.0f;
-    state->unk_288 = 1.0f;
-    state->unk_284 = 1.0f;
-    state->unk_280 = 1.0f;
-    state->side = 0;
-    slots = (char **)&state->unk_2A0;
+    state->left_block.scale_on = 0;
+    state->left_block.scale[2] = 1.0f;
+    state->left_block.scale[1] = 1.0f;
+    state->left_block.scale[0] = 1.0f;
+    state->right_block.scale[2] = 1.0f;
+    state->right_block.scale[1] = 1.0f;
+    state->right_block.scale[0] = 1.0f;
+    state->right_block.scale_on = 0;
+    slots = (char **)&state->links;
     for (i = 4; i >= 0; i--) {
         node = slots[0];
         if (node != 0) {
@@ -326,8 +326,8 @@ void chainblade_free_chain_links(Moby *self) {
         chainblade_free_effect_trail(trail);
         *(int *)&state->child = 0;
     }
-    leftBlock = (char *)state + 0x220;
-    slots = (char **)&state->unk_2A0;
+    leftBlock = &state->left_block;
+    slots = (char **)&state->links;
     for (i = 4; i >= 0; i--) {
         if (slots[0] != 0) {
             DeleteMoby(slots[0]);
@@ -335,10 +335,10 @@ void chainblade_free_chain_links(Moby *self) {
         }
         slots++;
     }
-    if (state->unk_261 != 0) {
-        moby_detach_manipulator(self, (char *)state + 0x260);
+    if (state->right_block.attached != 0) {
+        moby_detach_manipulator(self, &state->right_block);
     }
-    if (state->unk_221 != 0) {
+    if (state->left_block.attached != 0) {
         moby_detach_manipulator(self, leftBlock);
     }
     FastMemSet(leftBlock, 0, 0x40);
@@ -366,15 +366,15 @@ void chainblade_free_effect_trail(char *node) {
 
 /* Draws all the glow effects of the Chainblade for the current phase and animation. */
 void chainblade_draw_glows(char *self) {
-    char *state = self;
+    Moby *state = self;
     unsigned char mode;
 
     chainblade_draw_blade_flares(state);
-    mode = *(unsigned char *)(state + 0x95);
+    mode = state->behavior;
     if (mode == 2) {
         chainblade_draw_arm_glows(state);
     }
-    mode = *(unsigned char *)(state + 0x42);
+    mode = state->seq;
     if (mode == 2) {
         gfx_draw_curved_path_segments(state);
     }
@@ -506,20 +506,20 @@ void turret_update_linked_object(Moby *self) {
     BrawlerLegsVars *state = self->pvars;
     int red, green, blue;
 
-    gfx_update_color_fade(self, &state->unk_140);
-    if (state->unk_140 == 0) {
-        if (state->unk_27E == 0) {
-            set_moby_color(self, state->unk_270,
-                          state->unk_274, state->unk_278);
-            state->unk_27E = 1;
+    gfx_update_color_fade(self, &state->flash);
+    if (state->flash == 0) {
+        if (state->is_started == 0) {
+            set_moby_color(self, state->color,
+                          state->color_2, state->color_3);
+            state->is_started = 1;
         }
     } else {
-        state->unk_27E = 0;
+        state->is_started = 0;
     }
     get_moby_color(self, &red, &green, &blue);
     set_moby_color(
         (char *)(g_moby_l02_pool +
-                 (((BrawlerLegsVars *)self->pvars)->unk_244 << 8)),
+                 (((BrawlerLegsVars *)self->pvars)->body << 8)),
         red, green, blue);
     gfx_add_draw_callback_third(heavy_lancer_update, self);
     if (self->in_view != 0) {
@@ -579,7 +579,7 @@ void turret_spawn_beam_hits(Moby *self) {
     float one;
 
     if (state->body_part != 0) {
-        obj = (char *)((state->unk_244 << 8) + g_moby_l02_pool);
+        obj = (char *)((state->body << 8) + g_moby_l02_pool);
         one = 1.0f;
         saved = *(int *)(obj + 0x98);
         *(int *)(obj + 0x98) = 0;
@@ -598,14 +598,14 @@ void turret_spawn_beam_hits(Moby *self) {
             FastVecScale(perp, perp, 2.0f);
             perp[2] = one;
             perp[3] = HIT_PUSH_MARK;
-            make_hit_descriptor(&rec, self, 0x10001, perp, (float)state->info.unk_15[0]);
+            make_hit_descriptor(&rec, self, 0x10001, perp, (float)state->info.attack_damage[0]);
             rec.b18 = 0;
             rec.b19 = 1;
             rec.h1a = (u16)self->oclass;
             coll_process_hit(0.65f, hit, 0, self, &rec);
             coll_process_hit(0.95f, jointEnd, 0, self, &rec);
         }
-        *(int *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = saved;
+        *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool + 0x98) = saved;
     }
 }
 

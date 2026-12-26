@@ -60,7 +60,7 @@ void tetrabomb_l00_gun_update_pal(Moby *object) {
 
     moby_init_private_data(object);
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
-    if (g_hero.lock_target != 0) g_hero.unk_BF8 = g_hero.lock_target;
+    if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 5, 0);
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation_pal();

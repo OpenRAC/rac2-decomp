@@ -38,13 +38,13 @@ void spinning_object_move_along_ground_pal(Moby *object)
     matrix_mul_vec3(&local.velocity,&local.velocity,object->rot_rows);
     alignment=FastVecDot(&local.previous,g_hero.motion.move_dir);
     if (g_hero.stick_magnitude>0.5f && alignment>0.5f)
-        ApproachValue(&vars->unk_30,alignment*0.10000001f,0.002f);
-    else ApproachValue(&vars->unk_30,0.0f,0.002f);
-    if (vars->unk_30!=0.0f) {
-        vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,vars->unk_30);
+        ApproachValue(&vars->roll_speed,alignment*0.10000001f,0.002f);
+    else ApproachValue(&vars->roll_speed,0.0f,0.002f);
+    if (vars->roll_speed!=0.0f) {
+        vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,vars->roll_speed);
         FastVecAdd(&local.velocity,&local.velocity,&local.lateral);
-        vars->unk_34+=vars->unk_30/(vars->unk_08*6.28318548f);
-        if (vars->unk_34>1.0f) vars->unk_34=1.0f;
+        vars->roll+=vars->roll_speed/(vars->radius*6.28318548f);
+        if (vars->roll>1.0f) vars->roll=1.0f;
     }
     FastVecAdd(&local.velocity,&local.velocity,object->position);
     FastMemZero16(g_hero.motion.velocity,0xa0);

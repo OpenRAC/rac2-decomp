@@ -41,5 +41,5 @@ void swing_update_yaw(Moby *moby, f32 turn_step) {
     vars->swing_angle = swing_angle;
     yaw = g_swing_yaw_amplitude * (ref_L07_003F68F0_01(swing_angle) * 0.017453294f);
     moby->rot[2] = yaw;
-    moby->rot[2] = ref_L07_003F68F0_02(yaw, vars->unk_60);
+    moby->rot[2] = ref_L07_003F68F0_02(yaw, vars->start_yaw);
 }

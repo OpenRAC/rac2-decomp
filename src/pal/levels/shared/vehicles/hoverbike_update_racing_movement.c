@@ -87,43 +87,43 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
     flag = 0;
     height = object->position[2] - ground;
     rider = ((TrackTarget *)bike->target)->rider;
-    if (GetCollHitMaterial() == 7 && bike->unk_0A5 == 0)
-        bike->unk_244 = 1;
+    if (GetCollHitMaterial() == 7 && bike->in_air == 0)
+        bike->near_hero = 1;
     else
-        bike->unk_244 = 0;
-    if (bike->unk_1C0 > 0) {
+        bike->near_hero = 0;
+    if (bike->route_frames > 0) {
         float cap;
         set_identity_matrix(m[0].f);
-        matrix_from_basis_rows(m, (u8 *)bike->target + 0xC0);
-        FastVecSub(delta.f, object->position, (float *)((u8 *)bike->target + 0x10));
+        matrix_from_basis_rows(m, bike->target->rot_rows);
+        FastVecSub(delta.f, object->position, (float *)(bike->target->position));
         transform_vector(vE0.f, delta.f, m[0].f);
         side = math_fabs(vE0.f[0]);
-        if (bike->unk_1F0 == 0 && bike->unk_1E4 >= 1.0f && side < 1.5f && math_fabs(vE0.f[1]) >= 1.0f) {
-            bike->unk_1F0 = 1;
-            bike->unk_1E8 = 0.05f;
+        if (bike->boost_mode == 0 && bike->boost >= 1.0f && side < 1.5f && math_fabs(vE0.f[1]) >= 1.0f) {
+            bike->boost_mode = 1;
+            bike->boost_target = 0.05f;
             bike->rate_scale = 2.0f;
             if (vE0.f[1] > 0.0f) bike->target_roll = 0.3490659f;
             else bike->target_roll = -0.3490659f;
         }
-        bike->unk_2B0 = 0.0f;
-        if (bike->unk_1F0 == 1 && *(s16 *)(rider + 0x274) == 0) {
-            bike->unk_2B0 = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), object->rot[2]) * 0.9f;
-            if (bike->unk_2B0 > 1.5707964f) bike->unk_2B0 = 1.5707964f;
-            if (bike->unk_2B0 < -1.5707964f) bike->unk_2B0 = -1.5707964f;
-            if (bike->unk_178 > 0) bike->unk_2B0 = bike->unk_2B0 * 0.45f;
-            math_step_value_toward_target((float *)&bike->unk_1E4, (float *)((u8 *)bike + 0x1EC), bike->unk_1E8, 0.0036000002f, 0.0036000002f, 0.24000001f);
-            if (bike->unk_1E8 == 1.0f && bike->unk_1E4 >= 1.0f) {
-                bike->unk_1E8 = 1.0f;
-                bike->unk_1F0 = 0;
+        bike->child_turn.goal[0] = 0.0f;
+        if (bike->boost_mode == 1 && *(s16 *)(rider + 0x274) == 0) {
+            bike->child_turn.goal[0] = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), object->rot[2]) * 0.9f;
+            if (bike->child_turn.goal[0] > 1.5707964f) bike->child_turn.goal[0] = 1.5707964f;
+            if (bike->child_turn.goal[0] < -1.5707964f) bike->child_turn.goal[0] = -1.5707964f;
+            if (bike->knock_frames > 0) bike->child_turn.goal[0] = bike->child_turn.goal[0] * 0.45f;
+            math_step_value_toward_target((float *)&bike->boost, (float *)(&bike->boost_velocity), bike->boost_target, 0.0036000002f, 0.0036000002f, 0.24000001f);
+            if (bike->boost_target == 1.0f && bike->boost >= 1.0f) {
+                bike->boost_target = 1.0f;
+                bike->boost_mode = 0;
             }
         } else {
-            math_step_value_toward_target((float *)&bike->unk_1E4, (float *)((u8 *)bike + 0x1EC), bike->unk_1E8, 0.00040000002f, 0.00040000002f, 0.16000001f);
+            math_step_value_toward_target((float *)&bike->boost, (float *)(&bike->boost_velocity), bike->boost_target, 0.00040000002f, 0.00040000002f, 0.16000001f);
         }
         if (vE0.f[1] > 0.0f)
-            FastVecScale(delta.f, (float *)((u8 *)bike->target + 0xD0), bike->unk_1E4);
+            FastVecScale(delta.f, (float *)(bike->target->rot_rows[1]), bike->boost);
         else
-            FastVecScale(delta.f, (float *)((u8 *)bike->target + 0xD0), -bike->unk_1E4);
-        FastVecAdd(vC0.f, (float *)((u8 *)bike->target + 0x10), delta.f);
+            FastVecScale(delta.f, (float *)(bike->target->rot_rows[1]), -bike->boost);
+        FastVecAdd(vC0.f, (float *)(bike->target->position), delta.f);
         FastVecScale(delta.f, (float *)(rider + 0x290), 5.0f);
         FastVecAdd(vC0.f, vC0.f, delta.f);
         set_identity_matrix(m[0].f);
@@ -147,80 +147,80 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
         }
         t = bike->cap * (rate * 0.03f);
         bike->cap = bike->cap + t;
-        if (math_fabs(bike->unk_1D4) > 1.04719758f || *(int *)(rider + 0x3A4) > 0 ||
+        if (math_fabs(bike->steer) > 1.04719758f || *(int *)(rider + 0x3A4) > 0 ||
             FastVecDot(&vE0, &vE0) > 121.0f || bike->cap < 0.120000005f) {
-            bike->unk_1C0 = 0;
-            bike->unk_1F0 = 5;
+            bike->route_frames = 0;
+            bike->boost_mode = 5;
         }
-        if (bike->unk_2D0 > 0.0f) {
+        if (bike->extra_speed > 0.0f) {
             cap = bike->speed_2D4 * 0.020000001f;
             if (cap < bike->cap) bike->cap = cap;
         }
-        math_spring_float_to_goal((float *)&bike->speed_138, (float *)((u8 *)bike + 0x158), bike->cap, 0.03888f, 0.28800002f, 0.008f);
+        math_spring_float_to_goal((float *)&bike->speed_138, (float *)(&bike->speed_velocity), bike->cap, 0.03888f, 0.28800002f, 0.008f);
         if (vD0.f[0] < 5.0f) vD0.f[0] = 5.0f;
         matrix_mul_vec3(delta.f, vD0.f, object->rot_rows);
-        FastVecScale((float *)bike->unk_0D0, delta.f, bike->speed_138 / FastVecLength(delta.f));
-        bike->unk_0D0[2] = bike->unk_0E0[2];
-        math_approach_with_velocity(&object->rot[2], *(float *)((u8 *)bike->target + 0xF8), (float *)&bike->unk_130, 0.0432f, 0.43200004f, 0.08726648f, 0);
-        if (--bike->unk_1C0 <= 0) hoverbike_select_route_point(object, bike, 0);
+        FastVecScale((float *)bike->velocity, delta.f, bike->speed_138 / FastVecLength(delta.f));
+        bike->velocity[2] = bike->gravity[2];
+        math_approach_with_velocity(&object->rot[2], bike->target->rot[2], (float *)&bike->turn_speed, 0.0432f, 0.43200004f, 0.08726648f, 0);
+        if (--bike->route_frames <= 0) hoverbike_select_route_point(object, bike, 0);
     } else {
         int idle = 1;
-        bike->unk_2B0 = 0.0f;
-        bike->unk_2B4 = 0;
-        bike->unk_2B8 = 0;
+        bike->child_turn.goal[0] = 0.0f;
+        bike->child_turn.goal[1] = 0;
+        bike->child_turn.goal[2] = 0;
         *(s32 *)&bike->target_roll = 0;
-        if (bike->unk_144 != 0 && bike->unk_0A5 == 0) {
+        if (bike->ground_hit != 0 && bike->in_air == 0) {
             ApproachValue((float *)&bike->speed_138, 0.060000002f, 0.0044f);
             idle = 0;
-        } else if (GetCollHitMaterial() == 0 && bike->unk_0A5 == 0) {
+        } else if (GetCollHitMaterial() == 0 && bike->in_air == 0) {
             float z;
             if (bike->speed_138 > 0.23000002f) {
                 ApproachValue((float *)&bike->speed_138, 0.23000002f, 0.0046f);
                 idle = 0;
             }
-            bike->unk_140 = 0;
+            bike->skid_frames = 0;
             z = ground - 0.25f;
             m[0].q = *(VecQuad *)object->position;
             m[0].f[2] = z;
-            part_spawn_impact_smoke_and_sparks(m, 2, 0, z, bike->speed_138 + bike->unk_13C);
+            part_spawn_impact_smoke_and_sparks(m, 2, 0, z, bike->speed_138 + bike->effect_speed);
         }
         if (idle) {
-            if (g_race_time_ticks < 200 && bike->unk_09C >= 11)
+            if (g_race_time_ticks < 200 && bike->start_boost >= 11)
                 rate = 0.0162000004f;
             else
-                rate = (float)(bike->unk_1A8 / 10) * 0.05f + 0.027f;
-            math_spring_float_to_goal((float *)&bike->speed_138, (float *)((u8 *)bike + 0x158), bike->cap,
-                          rate * (bike->unk_244 != 0 ? 0.72f : 1.44f), 0.28800002f,
-                          bike->unk_244 != 0 ? 0.004f : 0.008f);
+                rate = (float)(bike->difficulty / 10) * 0.05f + 0.027f;
+            math_spring_float_to_goal((float *)&bike->speed_138, (float *)(&bike->speed_velocity), bike->cap,
+                          rate * (bike->near_hero != 0 ? 0.72f : 1.44f), 0.28800002f,
+                          bike->near_hero != 0 ? 0.004f : 0.008f);
         }
         if (((u8 *)bike->target)[0x20] == 2 && (u32)(((u8 *)bike->target)[0xBC] - 3) < 2) {
             bike->speed_138 = 0.0f;
             speed = bike->speed_138;
         } else {
             float damping, heading, factor;
-            speed = bike->speed_138 + bike->unk_13C;
-            if (bike->unk_1F0 == 5 && bike->speed_138 >= 0.3987f) bike->unk_1F0 = 0;
-            if (bike->unk_1F0 == 4 && bike->unk_168 == 0) bike->unk_1F0 = 0;
+            speed = bike->speed_138 + bike->effect_speed;
+            if (bike->boost_mode == 5 && bike->speed_138 >= 0.3987f) bike->boost_mode = 0;
+            if (bike->boost_mode == 4 && bike->can_boost == 0) bike->boost_mode = 0;
             side = 1.0f;
             damping = 0.0432f;
             limit = 0.0f;
-            heading = fast_arc_tan(bike->unk_0F0[0] - object->position[0], bike->unk_0F0[1] - object->position[1]);
+            heading = fast_arc_tan(bike->route_target[0] - object->position[0], bike->route_target[1] - object->position[1]);
             t = bike->speed_138 * 2.2573361f;
             if (t > side) t = side;
             if (vec_apply_scaled_value(object, IntToFloat(object->draw_dist)) < 0) t = limit;
             limit = math_lerp_float(0.08726648f, 0.04188791f, t);
             factor = (side - t) + side;
             if (factor > 1.9f) factor = 1.9f;
-            if (bike->unk_244 != 0) {
+            if (bike->near_hero != 0) {
                 limit = limit * 1.25f;
                 factor = 2.75f;
             }
             damping = factor * damping;
             if (limit < 3.4906592e-05f) limit = 3.4906592e-05f;
-            math_approach_with_velocity(&object->rot[2], heading, (float *)&bike->unk_130, damping, 0.43200004f, limit, 0);
+            math_approach_with_velocity(&object->rot[2], heading, (float *)&bike->turn_speed, damping, 0.43200004f, limit, 0);
         }
         if (*(u8 **)(rider + 0x730) == object) speed = *(float *)(rider + 0x30C) + *(float *)(rider + 0x27C);
-        if (bike->unk_2D0 > 0.0f) {
+        if (bike->extra_speed > 0.0f) {
             float cap = bike->speed_2D4 * 0.020000001f;
             if (cap < speed) speed = cap;
         }
@@ -228,33 +228,33 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
         delta.f[0] = FastCos(t) * speed;
         delta.f[1] = FastSin(t) * speed;
         delta.i[2] = 0;
-        if (bike->unk_244 != 0) {
-            if (bike->unk_178 != 0 && bike->unk_248 != 0) {
-                FastVecScale(delta.f, (float *)bike->unk_100, (float)bike->unk_178 * 0.030303031f);
-                FastVecSub((float *)bike->unk_0D0, (float *)bike->unk_0D0, delta.f);
-                bike->unk_248 = 0;
+        if (bike->near_hero != 0) {
+            if (bike->knock_frames != 0 && bike->can_crash != 0) {
+                FastVecScale(delta.f, (float *)bike->knock_direction, (float)bike->knock_frames * 0.030303031f);
+                FastVecSub((float *)bike->velocity, (float *)bike->velocity, delta.f);
+                bike->can_crash = 0;
             }
             FastVecScale(delta.f, delta.f, 0.025f);
-            FastVecAdd((float *)bike->unk_0D0, (float *)bike->unk_0D0, delta.f);
-            vec_clamp_length((float *)bike->unk_0D0, speed);
+            FastVecAdd((float *)bike->velocity, (float *)bike->velocity, delta.f);
+            vec_clamp_length((float *)bike->velocity, speed);
         } else {
-            *(VecQuad *)bike->unk_0D0 = (VecQuad)delta.q;
+            *(VecQuad *)bike->velocity = (VecQuad)delta.q;
         }
     }
-    if (g_unlocked_item_flags[7] != 0) bike->unk_2C0 = 2.5f;
-    else bike->unk_2C0 = 1.0f;
-    if ((u8 *)bike->child != 0) moby_update_eased_node((u8 *)bike->child, (u8 *)bike + 0x250, 0, 0.115200005f, 0.72f);
-    if (!fast_dec_word_timer(&bike->unk_178)) {
-        FastVecScale(delta.f, (float *)bike->unk_100, (float)bike->unk_178 * 0.030303031f);
-        FastVecAdd((float *)bike->unk_0D0, (float *)bike->unk_0D0, delta.f);
-        bike->unk_248 = 1;
+    if (g_unlocked_item_flags[7] != 0) bike->child_turn.scale = 2.5f;
+    else bike->child_turn.scale = 1.0f;
+    if ((u8 *)bike->child != 0) moby_update_eased_node((u8 *)bike->child, &bike->child_turn, 0, 0.115200005f, 0.72f);
+    if (!fast_dec_word_timer(&bike->knock_frames)) {
+        FastVecScale(delta.f, (float *)bike->knock_direction, (float)bike->knock_frames * 0.030303031f);
+        FastVecAdd((float *)bike->velocity, (float *)bike->velocity, delta.f);
+        bike->can_crash = 1;
     }
-    if (bike->unk_148 >= 7) {
-        bike->unk_0D0[2] = bike->unk_0E0[2] + 0.0048f;
+    if (bike->land_frames >= 7) {
+        bike->velocity[2] = bike->gravity[2] + 0.0048f;
     } else if (height > 0.3f) {
         float extra;
-        if (((int)ref_L04_00400EE0_00 == 0x28 || g_current_map_index == 4) && bike->unk_0A5 != 0 && bike->anim_id == -1 && bike->anim_frame >= 476) {
-            t = bike->unk_13C * 8.333333f;
+        if (((int)ref_L04_00400EE0_00 == 0x28 || g_current_map_index == 4) && bike->in_air != 0 && bike->anim_id == -1 && bike->anim_frame >= 476) {
+            t = bike->effect_speed * 8.333333f;
             if (t > 1.0f) t = 1.0f;
             else if (t < 0.0f) t = 0.0f;
             extra = t * 3.0f + 1.5f;
@@ -264,105 +264,105 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
         t = ((height - 0.2f) + 0.1f) * 3.33333325f;
         if (t > 1.0f) t = 1.0f;
         if (t < 0.0f) t = 0.0f;
-        bike->unk_0D0[2] = bike->unk_0E0[2] - (extra + 12.0f) * t * 0.00040000002f;
+        bike->velocity[2] = bike->gravity[2] - (extra + 12.0f) * t * 0.00040000002f;
     } else {
         t = ((0.2f - height) + 0.1f) * 5.0f;
         if (t > 1.0f) t = 1.0f;
         if (t < 0.0f) t = 0.0f;
         t *= 0.23f;
-        bike->unk_0D0[2] = bike->unk_0E0[2] + t * 0.0048f;
+        bike->velocity[2] = bike->gravity[2] + t * 0.0048f;
     }
     if (height > 0.44f) {
-        bike->unk_0A5 = 1;
-        bike->unk_0A6 = bike->unk_0A6 + 1;
+        bike->in_air = 1;
+        bike->air_frames = bike->air_frames + 1;
     } else {
-        if (bike->unk_0A5 != 0 && *(s16 *)&bike->unk_0A6 >= 11 && bike->sink < 0.0f) {
+        if (bike->in_air != 0 && *(s16 *)&bike->air_frames >= 11 && bike->sink < 0.0f) {
             if (GetCollHitMaterial() == 0) {
-                if (*(s16 *)&bike->unk_0A6 >= 38) {
+                if (*(s16 *)&bike->air_frames >= 38) {
                     float z = ground - 0.25f;
                     m[0].q = *(VecQuad *)object->position;
                     m[0].f[2] = z;
-                    part_spawn_impact_smoke_and_sparks(m, 10, 1, z, bike->speed_138 + bike->unk_13C);
+                    part_spawn_impact_smoke_and_sparks(m, 10, 1, z, bike->speed_138 + bike->effect_speed);
                 }
             } else {
-                if (*(s16 *)&bike->unk_0A6 >= 38) {
-                    FastVecScale(hit.f, (float *)bike->unk_0E0, 0.75f);
+                if (*(s16 *)&bike->air_frames >= 38) {
+                    FastVecScale(hit.f, (float *)bike->gravity, 0.75f);
                     add_vectors(m[0].f, hit.f, object->position);
-                    v30.q = *(VecQuad *)bike->unk_0E0;
+                    v30.q = *(VecQuad *)bike->gravity;
                     hit.f[2] = object->position[2];
                     v30.f[2] = 0.020000001f;
                     FastVecScale(v30.f, v30.f, 0.85f);
                     part_l04_spawn_burst_pal(&hit, &v30, 8, 1);
                 }
-                if (bike->unk_0A4 == 0 && GetCollHitMaterial() != 5) {
+                if (bike->ramp_phase == 0 && GetCollHitMaterial() != 5) {
                     float sink;
                     if (bike->sink > -0.05f) bike->sink = -0.05f;
                     sink = bike->sink;
                     t = 1.0f - (sink + 0.35f) * 2.85714293f;
                     if (t > 1.0f) t = 1.0f;
                     if (t < 0.0f) t = 0.0f;
-                    bike->unk_148 = (((int)(t * 5.0f) + 15) * 5 + 2) / 6;
+                    bike->land_frames = (((int)(t * 5.0f) + 15) * 5 + 2) / 6;
                     if (t < 0.5f) t = 0.5f;
-                    bike->unk_0A4 = 1;
-                    bike->unk_14C = t * 0.06f;
-                    bike->unk_0E0[2] = sink * -0.3f;
+                    bike->ramp_phase = 1;
+                    bike->land_tilt = t * 0.06f;
+                    bike->gravity[2] = sink * -0.3f;
                 }
             }
         }
-        bike->unk_0A5 = 0;
-        bike->unk_0A6 = 0;
+        bike->in_air = 0;
+        bike->air_frames = 0;
     }
     {
         t = object->rot[0];
-        if (bike->unk_0A4 != 0) {
-            object->rot[1] = object->rot[1] + bike->unk_14C;
-            fast_dec_word_timer(&bike->unk_148);
-            if (bike->unk_148 == 0) bike->unk_0A4 = 0;
-        } else if (bike->unk_0A5 == 0) {
+        if (bike->ramp_phase != 0) {
+            object->rot[1] = object->rot[1] + bike->land_tilt;
+            fast_dec_word_timer(&bike->land_frames);
+            if (bike->land_frames == 0) bike->ramp_phase = 0;
+        } else if (bike->in_air == 0) {
             vec_scale_to_length(v40.f, g_scratch_direction_quad, 1.0f);
-            mat_aim_with_spring(object->rot_rows, object->rot, (u8 *)bike + 0x12C, &v40, 0.03f, 0.3f, 0.0f);
+            mat_aim_with_spring(object->rot_rows, object->rot, &bike->up_velocity, &v40, 0.03f, 0.3f, 0.0f);
         } else {
             vec_build_spherical_offset(v40.f, 1.0f, FastAddRotations(object->rot[2], 3.14159274f), 0.87266469f);
-            mat_aim_with_spring(object->rot_rows, object->rot, (u8 *)bike + 0x12C, &v40, 0.03f, 0.3f, 0.0f);
+            mat_aim_with_spring(object->rot_rows, object->rot, &bike->up_velocity, &v40, 0.03f, 0.3f, 0.0f);
         }
         object->rot[0] = t;
     }
     {
         float wobble;
-        bike->unk_150 = FastAddRotations(bike->unk_150, 0.15f);
-        wobble = FastCos(bike->unk_150) * 0.004f;
-        object->rot[1] = object->rot[1] + FastSin(bike->unk_150) * 0.004f;
+        bike->wobble_phase = FastAddRotations(bike->wobble_phase, 0.15f);
+        wobble = FastCos(bike->wobble_phase) * 0.004f;
+        object->rot[1] = object->rot[1] + FastSin(bike->wobble_phase) * 0.004f;
         object->rot[0] = object->rot[0] + wobble;
     }
-    *(VecQuad *)bike->unk_0E0 = *(VecQuad *)bike->unk_0D0;
-    bike->sink = bike->unk_0E0[2];
-    result = resolve_vehicle_movement_collisions_pal(object, object->position, bike->unk_0D0, bike->unk_0E0, &hit, &v60, &v40, &bike->unk_144, 0, &flag,
+    *(VecQuad *)bike->gravity = *(VecQuad *)bike->velocity;
+    bike->sink = bike->gravity[2];
+    result = resolve_vehicle_movement_collisions_pal(object, object->position, bike->velocity, bike->gravity, &hit, &v60, &v40, &bike->ground_hit, 0, &flag,
                                speed, limit, bike->cap, bike->height, bike->radius);
-    if (result != 0 && bike->unk_244 != 0) FastVecScale((float *)bike->unk_0D0, (float *)bike->unk_0D0, 0.85f);
+    if (result != 0 && bike->near_hero != 0) FastVecScale((float *)bike->velocity, (float *)bike->velocity, 0.85f);
     if (flag != 0)
-        bike->unk_1AC = bike->unk_1AC + 1;
+        bike->crash_count = bike->crash_count + 1;
     else
-        bike->unk_1AC = 0;
-    if (object->position[2] < bike->unk_098 || racer_is_in_jump_window(bike->anim_id, bike->anim_frame, object->position[2])) result = 2;
+        bike->crash_count = 0;
+    if (object->position[2] < bike->bounce_z || racer_is_in_jump_window(bike->anim_id, bike->anim_frame, object->position[2])) result = 2;
     if (moby_get_hit(object, -1, 0)) {
         result = 2;
-        v60.q = *(VecQuad *)bike->unk_0D0;
+        v60.q = *(VecQuad *)bike->velocity;
     }
     object->hit_slot = 0xFF;
-    if (bike->unk_1AC >= 2 && bike->unk_1C0 > 0 && bike->unk_178 > 0 && bike->unk_1BC >= 4) result = 2;
+    if (bike->crash_count >= 2 && bike->route_frames > 0 && bike->knock_frames > 0 && bike->spin_frames >= 4) result = 2;
     if ((u32)(((u8 *)bike->target)[0xBC] - 5) < 2) {
         FastVecSub(delta.f, object->position, start.f);
         delta.i[2] = 0;
         if (FastVecDot(&delta, &delta) < 0.01f) {
-            if (++bike->unk_24C >= 22) result = 2;
+            if (++bike->wall_frames >= 22) result = 2;
         } else {
-            bike->unk_24C = 0;
+            bike->wall_frames = 0;
         }
     }
     switch (result) {
     case 1: {
         float a = FastAddRotations(fast_arc_tan(hit.f[0] - object->position[0], hit.f[1] - object->position[1]), 3.14159274f);
-        math_approach_with_velocity(&object->rot[2], a, (float *)&bike->unk_130, 0.015840001f, 0.43200004f, 6.0f, 0);
+        math_approach_with_velocity(&object->rot[2], a, (float *)&bike->turn_speed, 0.015840001f, 0.43200004f, 6.0f, 0);
         if ((u8 *)bike->child != 0) {
             int dir;
             a = fast_subtract_rotations(object->rot[2], fast_arc_tan(hit.f[0] - object->position[0], hit.f[1] - object->position[1]));
@@ -370,26 +370,26 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
             else if (a < -0.52359885f && a > -2.61799407f) dir = 1;
             else if (math_fabs(a) < 0.52359885f) dir = 4;
             else dir = 3;
-            if (bike->unk_17E != 0 && bike->hit_side == dir) {
-                bike->unk_17E = 25;
+            if (bike->was_bumped != 0 && bike->hit_side == dir) {
+                bike->was_bumped = 25;
             } else {
-                bike->unk_17E = 25;
+                bike->was_bumped = 25;
                 bike->hit_side = dir;
                 anim_start_blended_pal((u8 *)bike->child, dir, 3, 2);
             }
         }
         if (hit.f[2] > 0.0f) {
             hit.f[2] = object->position[2] + 0.05f;
-            part_l04_spawn_burst_pal(&hit, bike->unk_0D0, 4, 0);
+            part_l04_spawn_burst_pal(&hit, bike->velocity, 4, 0);
         }
         break;
     }
     case 2: {
-        FastVecAdd(m[0].f, object->position, (float *)bike->unk_0D0);
+        FastVecAdd(m[0].f, object->position, (float *)bike->velocity);
         object->state_time = 0;
         object->state = 3;
-        bike->unk_244 = 0;
-        if (bike->unk_1C0 > 0) hoverbike_select_route_point(object, bike, 1);
+        bike->near_hero = 0;
+        if (bike->route_frames > 0) hoverbike_select_route_point(object, bike, 1);
         object->flags &= 0xEFFF;
         object->collision = 0;
         FastVecScale(v60.f, v60.f, math_random_float_range(0.7f, 1.0f));
@@ -410,7 +410,7 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
         debris_spawn_pal(object, 0xB40, m, object->rot, 0, 0, 0.0f, &m[1], g_effect_default_params, 0.1f, g_effect_default_params);
         object->flags = (object->flags | 0x41) & 0xFBFF;
         SpawnExplosion_pal(m, 0, 4, 4, 4, 8, 4, 0, 0.42f, 20.0f, 1, 0, 0, 0);
-        if ((u8 *)bike->child != 0) *(u16 *)((u8 *)bike->child + 0x34) |= 0x41;
+        if ((u8 *)bike->child != 0) bike->child->flags |= 0x41;
         break;
     }
     }

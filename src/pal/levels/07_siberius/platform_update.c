@@ -32,7 +32,7 @@ void platform_update_pal(Moby *moby)
     case 0:
         moby->flags |= MOBY_IS_TARGET;
         vars->unk_088 = 9.0f;
-        vars->unk_0DC |= 1;
+        vars->ride.flags |= 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -48,5 +48,5 @@ void platform_update_pal(Moby *moby)
         moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
     }
     FastVecSub(delta, moby->position, old_position);
-    mat_combine_and_store((u8 *)vars + 0xA0, delta, old_rotation, moby->rot);
+    mat_combine_and_store(&vars->ride, delta, old_rotation, moby->rot);
 }

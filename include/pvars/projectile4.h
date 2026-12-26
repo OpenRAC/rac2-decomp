@@ -9,17 +9,19 @@
  */
 typedef struct Projectile4Vars {
     /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad_44[0xC];
-    /* 0x50 */ f32 unk_50;
+    /* 0x30 */ f32 velocity[4];
+    /* 0x40 */ s32 owner;
+    /* 0x44 */ u8 pad_44[0x4];
+    /* 0x48 */ s32 timer_48;
+    /* 0x4C */ u8 pad_4C[0x4];
+    /* 0x50 */ f32 blast_radius;
     /* 0x54 */ f32 damage;
     /* 0x58 */ u8 pad_58[0x4];
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 unk_64;
+    /* 0x5C */ f32 angle;
+    /* 0x60 */ f32 push_strength;
+    /* 0x64 */ u8 hit_kind;
     /* 0x65 */ u8 pad_65[0x3];
-    /* 0x68 */ u8 unk_68;
+    /* 0x68 */ u8 hit_strength;
 } Projectile4Vars;
 
 #endif /* PVARS_PROJECTILE4_H */

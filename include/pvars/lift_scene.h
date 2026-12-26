@@ -9,9 +9,11 @@
  */
 typedef struct LiftSceneVars {
     /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ void *unk_14;
-    /* 0x18 */ u8 pad_18[0x20];
-    /* 0x38 */ s32 unk_38;
+    /* 0x14 */ void *searchlight;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ s32 cuboids[4];
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ s32 group_list;
     /* 0x3C */ u8 pad_3C[0x54];
 } LiftSceneVars;
 

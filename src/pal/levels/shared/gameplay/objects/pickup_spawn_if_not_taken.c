@@ -38,9 +38,9 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;
         moby->in_view = 1;
-        vars->unk_00 = kind;
-        qcopy(vars->unk_10, moby->position);
-        vars->unk_10[3] = moby->rot[2];
+        vars->flag_index = kind;
+        qcopy(vars->base_position, moby->position);
+        vars->base_position[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
@@ -54,9 +54,9 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         x *= 0.0003490659f;
         y *= 0.0003490659f;
         z *= 0.0003490659f;
-        vars->unk_60 = z;
-        vars->unk_68 = x;
-        vars->unk_64 = y;
+        vars->spin_z = z;
+        vars->spin_x = x;
+        vars->spin_y = y;
         moby->state = 1;
         moby_init_randomized_vars_pal(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);

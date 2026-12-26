@@ -8,11 +8,11 @@
  * Its update: bobbing_update.
  */
 typedef struct BobbingVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
+    /* 0x00 */ f32 turn_speed;
+    /* 0x04 */ f32 start_z;
+    /* 0x08 */ f32 phase;
+    /* 0x0C */ f32 phase_speed;
+    /* 0x10 */ f32 height;
     /* 0x14 */ u8 pad_14[0xC];
 } BobbingVars;
 

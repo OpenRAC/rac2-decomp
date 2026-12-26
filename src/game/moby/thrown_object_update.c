@@ -247,7 +247,7 @@ void thrown_object_update(Moby *object)
     case 6: {
         DamageNearbyMobys(object);
         *(float *)&data->unk_24 += g_thrown_object_speed * (1.0f / 60.0f);
-        if (fast_dec_word_timer((char *)data + 0x20) && !data->unk_28) object->state = 8;
+        if (fast_dec_word_timer(&data->timer) && !data->unk_28) object->state = 8;
         break;
     }
     case 7: {

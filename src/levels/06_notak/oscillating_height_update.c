@@ -26,21 +26,21 @@ void oscillating_height_update(Moby *moby)
     if (moby->state == 0) {
         anim_start_immediate(moby, 0, 0);
         *(int *)&moby->anim_speed = 0;
-        vars->unk_0C = vars->unk_04;
+        vars->phase = vars->start_phase;
         moby->state = 1;
-        vars->unk_08 = moby->position[2];
+        vars->base_z = moby->position[2];
     }
     advance = 1;
-    if (vars->unk_00 > 0) {
-        parent = g_moby_l06_table + (vars->unk_00 << 8);
+    if (vars->linked_moby > 0) {
+        parent = g_moby_l06_table + (vars->linked_moby << 8);
         if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }
-    if (FastDiffRots(vars->unk_0C, 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||
-        FastDiffRots(vars->unk_0C, 3.14159297943115234375f) < g_oscillation_speed * 0.00029088824521750211716f)
+    if (FastDiffRots(vars->phase, 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||
+        FastDiffRots(vars->phase, 3.14159297943115234375f) < g_oscillation_speed * 0.00029088824521750211716f)
         PlayMobySound(0, 0, moby);
     if (advance)
-        vars->unk_0C = FastAddRotations(vars->unk_0C, g_oscillation_speed * 0.00029088824521750211716f);
-    wave = FastSin(vars->unk_0C);
-    moby->position[2] = (vars->unk_08 - 2.0f) + (wave + wave);
+        vars->phase = FastAddRotations(vars->phase, g_oscillation_speed * 0.00029088824521750211716f);
+    wave = FastSin(vars->phase);
+    moby->position[2] = (vars->base_z - 2.0f) + (wave + wave);
 }

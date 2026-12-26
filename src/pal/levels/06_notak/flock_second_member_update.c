@@ -39,11 +39,11 @@ void flock_second_member_update_pal(Moby *object)
     int i;
     float distance;
     object->glow_color = 0x80808080;
-    fast_dec_byte_timer((unsigned char *)state + 0x1b);
+    fast_dec_byte_timer(&state->cooldown);
     qcopy(&work.old_position, object->position);
     switch (object->state) {
     case 0:
-        object->scale += (*(float *)((char *)object->pclass + 0x24) - object->scale) * 0.060000002f;
+        object->scale += (object->pclass->scale - object->scale) * 0.060000002f;
         FastVecAdd(object->position, object->position, state);
         vec_scale_to_length(&work.probe, state, 0.2f);
         FastVecAdd(&work.probe, &work.probe, object->position);
@@ -110,11 +110,11 @@ void flock_second_member_update_pal(Moby *object)
                 }
             }
         }
-        if (FastDecTimer((unsigned char *)state + 0x18))
+        if (FastDecTimer(&state->timeout))
             object->state = 2;
         object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
-        object->collision = *(int *)((char *)object->pclass + 0x10);
+        object->collision = object->pclass->collision;
         *(int *)(state->owner + 0x98) = *(int *)(*(char **)(state->owner + 0x24) + 0x10);
         state->velocity.f[2] -= 0.00392f;
         object->rot[0] += 0.012f;
@@ -133,7 +133,7 @@ void flock_second_member_update_pal(Moby *object)
         successor = state->successor;
         if (successor != 0 && state->handoff != 0)
             successor->scale += (successor->pclass->scale - successor->scale) * 0.060000002f;
-        if (object->scale < *(float *)((char *)object->pclass + 0x24) * 0.060000002f) {
+        if (object->scale < object->pclass->scale * 0.060000002f) {
             object->scale = 0.0001f;
             successor = state->successor;
             if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= successor->pclass->scale - 0.01f)
@@ -142,7 +142,7 @@ void flock_second_member_update_pal(Moby *object)
         break;
     }
     }
-    part_queue_ground_shadow(object, (object->scale * 0.3f) / *(float *)((char *)object->pclass + 0x24));
+    part_queue_ground_shadow(object, (object->scale * 0.3f) / object->pclass->scale);
     if (object->position[2] < 5.0f || object->position[2] > 500.0f) {
         flock_release_second_member(object, (char *)state);
     } else {

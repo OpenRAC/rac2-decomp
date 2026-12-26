@@ -48,24 +48,24 @@ void small_projectile_update_pal(Moby *object)
 
     switch (object->state) {
     case 0:
-        data->unk_18 = FastAddRotations(data->unk_18, data->unk_1C);
+        data->spin = FastAddRotations(data->spin, data->spin_speed);
         vec_clear_128(scale);
-        scale[1] = data->unk_18 * 0.25f;
-        scale[0] = data->unk_18 * 0.5f;
-        scale[2] = data->unk_18;
+        scale[1] = data->spin * 0.25f;
+        scale[0] = data->spin * 0.5f;
+        scale[2] = data->spin;
         euler_rotation_basis(object->rot_rows, scale);
         FastVecAdd(next, object->position, data);
-        make_hit_descriptor(query, data->owner, 1, data, data->unk_14);
+        make_hit_descriptor(query, data->owner, 1, data, data->damage);
         *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (g_hit_l00_result) {
                 if (g_hit_l00_result != data->owner) {
-                    coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->unk_14, 0, 0, 1, 0);
+                    coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->damage, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
                 }
             } else {
-                coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->unk_14, 0, 0, 1, 0);
+                coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->damage, 0, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }
@@ -77,25 +77,25 @@ void small_projectile_update_pal(Moby *object)
             moby_transform_point_by_attachment(object, data->platform, object->position, pos);
             FastVecAdd(velocity, velocity, pos);
         }
-        size0 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
+        size0 = math_random_float_range(1.0f, 1.5f) * (data->size * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(object->position, velocity, 5, g_small_projectile_particle_color, 3, 0x4f, 0, size0,
-                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
+                      spread * (data->size * 210000.0f), 0.0f, 0);
         qcopy(pos, object->position);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size1 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
+        size1 = math_random_float_range(1.0f, 1.5f) * (data->size * 210000.0f);
         spread = math_random_float_range(0.1f, 0.3f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 7, 0x5f, 0, size1,
-                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
+                      spread * (data->size * 210000.0f), 0.0f, 0);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size2 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
+        size2 = math_random_float_range(1.0f, 1.5f) * (data->size * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 12, 0x7f, 0, size2,
-                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
+                      spread * (data->size * 210000.0f), 0.0f, 0);
         if (data->platform) {
             moby_transform_point_and_rotation_by_parent(object, data->platform, object->position, object->rot, object->position, object->rot);
             moby_get_parent_transformed_point(object, data->platform, data, data);
@@ -107,8 +107,8 @@ void small_projectile_update_pal(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if (data->unk_20 < 1.0f)
-        data->unk_20 += 0.025f;
-    object->scale = math_random_float_range(0.01f, 0.0125f) * data->unk_20;
+    if (data->size < 1.0f)
+        data->size += 0.025f;
+    object->scale = math_random_float_range(0.01f, 0.0125f) * data->size;
     gfx_add_draw_callback_third(part_spawn_bursts_at_moby, object);
 }

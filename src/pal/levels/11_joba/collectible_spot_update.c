@@ -72,13 +72,13 @@ void collectible_spot_update_pal(Moby *moby) {
         int bits;
         if (!g_level_flags.flags[(short)id]) {
             bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
-            if (((u16)moby->uid & 1)
+            if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0
-                : (bits & 7) != 0) goto cleanup;
-            return;
+                : (bits & 7) != 0)) {
+                return;
+            }
         }
     }
-cleanup:
     for (count = 0; count < 8; count++) {
         if (((int *)vars)[count] != -1) DeleteMoby(g_moby_l11_table + ((int *)vars)[count] * 0x100);
     }

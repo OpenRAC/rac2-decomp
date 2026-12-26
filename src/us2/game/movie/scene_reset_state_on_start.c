@@ -17,15 +17,15 @@ void scene_reset_state_on_start_us2(void)
     char *q;
     unsigned short v;
 
-    if (*(int *)(p + 9420) <= 0) {
-        *(int *)(p + 9420) = 1;
+    if (*(int *)(p + 0x24CC) <= 0) {
+        *(int *)(p + 0x24CC) = 1;
     }
     func_002B72E8_1(0);
 
     q = g_scene_music_state;
-    v = *(unsigned short *)(q + 114);
+    v = *(unsigned short *)(q + 0x72);
     if ((unsigned short)(v - 6) >= 2) {
-        *(unsigned short *)(q + 114) = 5;
+        *(unsigned short *)(q + 0x72) = 5;
     }
     UpdateSoundVoices();
     subtitle_clear_state();

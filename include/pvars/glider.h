@@ -10,7 +10,7 @@
 typedef struct GliderVars {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ s32 cuboid_index;
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 cuboid;
     /* 0x0C */ u8 pad_0C[0x4];
 } GliderVars;
 

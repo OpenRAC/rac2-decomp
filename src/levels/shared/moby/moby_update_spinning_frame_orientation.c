@@ -18,17 +18,17 @@ void moby_update_spinning_frame_orientation(Moby *moby) {
     float buf[4];
     BeamEndpointAndParticlesVars *vars = moby->pvars;
     char *mobyPos = moby->position;
-    char *frame = &vars->unk_10;
+    char *frame = &vars->half_size;
 
-    func_002F2270(buf, vars->unk_40, 1.0f);
+    func_002F2270(buf, vars->velocity, 1.0f);
     func_00322F98(buf, buf, vars->angle);
-    func_002F1FF8(frame, vars, vars->unk_60);
+    func_002F1FF8(frame, vars, vars->progress);
     func_00324C28(frame, frame, buf);
-    vars->unk_20[0] = -vars->unk_10;
-    vars->unk_20[1] = -vars->unk_14;
-    vars->unk_20[2] = -vars->unk_18;
+    vars->start[0] = -vars->half_size;
+    vars->start[1] = -vars->unk_14;
+    vars->start[2] = -vars->unk_18;
     func_002F1F70(frame, mobyPos, frame);
-    func_002F1F70(vars->unk_20, mobyPos, vars->unk_20);
+    func_002F1F70(vars->start, mobyPos, vars->start);
     vars->angle =
         func_002F3048(vars->angle, g_spinning_moby_rot_rate * 0.000290888245f);
     func_002EA180(gfx_draw_beam_effect_passes, moby);

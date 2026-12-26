@@ -107,7 +107,7 @@ void hoverboard_update_rider_physics(Moby *object, u8 *st)
         { int h = I(0x3BC); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x3BC) = -1; }
     }
     if (object->state == 3) hoverbike_update_route_steering(object, st);
-    if (object->unk_BC == 5) {
+    if (object->command == 5) {
         if (object->state != 3) {
             pad_clamp_stick_to_unit_range(&scratch, st + 0x2C0, 0.12f);
             g_hero.motion.move_yaw = FastAddRotations(CFG->f158,
@@ -217,7 +217,7 @@ void hoverboard_update_rider_physics(Moby *object, u8 *st)
         turn_limit = turn_limit * *(float *)(st + 0x63C);
     }
     damping = damping_factor * damping;
-    if (object->unk_BC == 5) {
+    if (object->command == 5) {
         if (object->state != 3) turn_limit = turn_limit * g_hero.stick_magnitude;
         if (turn_limit < 0.000029088826f) turn_limit = 0.000029088826f;
         math_approach_with_velocity(&object->rot[2], (g_hero.motion.move_yaw), (float *)(st + 0x308), damping, 0.3f, turn_limit, 0);
@@ -384,7 +384,7 @@ void hoverboard_update_rider_physics(Moby *object, u8 *st)
                     SpawnExplosion(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.666f, 20.0f, 1, 1, 0, 0);
                     level_release_slot_list(st + 0x4E0);
                     PlayMobySound(3, 0, object);
-                    object->unk_BC = 6;
+                    object->command = 6;
                     object->flags = (object->flags | 0x41) & 0xFBFF;
                     object->state_time = 0x64;
                     FastVecScale(&v50, &v50, math_random_float_range(0.1f, 0.2f));

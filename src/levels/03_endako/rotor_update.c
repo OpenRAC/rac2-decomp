@@ -25,7 +25,7 @@ void rotor_update(char *moby)
 
     switch (self->state) {
     case 0:
-        self->scale = *(f32 *)((s32)((u8 *)self->pclass) + 0x24) * state->scale;
+        self->scale = self->pclass->scale * state->scale;
         moby_set_state(self, 1, -1);
         self->flags |= MOBY_HIDDEN;
         self->in_view = 0;

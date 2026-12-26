@@ -118,15 +118,16 @@ void joba_menu_draw_selection_panel_pal(Moby *object) {
     FontSetWindow(box,bx,by,g_selection_panel_window_arg_a,g_selection_panel_window_arg_b,g_selection_panel_window_arg_d,bh,g_selection_panel_window_arg_c,3);
     if(pal_language_at_least_two()) { c1=g_selection_panel_header_color; text_draw_window_small(box,c1,text,func_001157AC(text)); }
     else { c1=g_selection_panel_header_color; text_draw_window_large(box,c1,text,func_001157AC(text)); }
-    if(SEL==0 && !g_game_flag_table[arena_get_challenge_flag_index(0)]) goto counts;
-    if(SEL==1 && !g_game_flag_table[arena_get_challenge_flag_index(1)]) goto counts;
-    {
-        text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=func_L11_00442958(SEL);
-        if(value<10000) { sprintf(buffer,g_str_count_line_format,text,(u64)value,unit); str=buffer; }
-        else { sprintf(buffer,g_str_challenge_label_format,text,(u64)value); str=buffer; }
-        y2=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); c2=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,y2,c2,str,func_001157AC(str));
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_flag_index(0)]) {
+        if (SEL != 1 || g_game_flag_table[arena_get_challenge_flag_index(1)]) {
+            {
+                text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=func_L11_00442958(SEL);
+                if(value<10000) { sprintf(buffer,g_str_count_line_format,text,(u64)value,unit); str=buffer; }
+                else { sprintf(buffer,g_str_challenge_label_format,text,(u64)value); str=buffer; }
+                y2=hud_coord((float)g_selection_panel_value_y, g_hud_label_y_param, 0.5f); c2=g_selection_panel_value_color; text_draw_medium(g_selection_panel_value_x,y2,c2,str,func_001157AC(str));
+            }
+        }
     }
-counts:
     if(g_game_flag_table[arena_get_challenge_flag_index(SEL)]) {
         text=((char *)GetLocalizedString(0xE63));
         sprintf(buffer,g_str_challenge_label_format,text,g_game_flag_table[arena_get_challenge_flag_index(SEL)]); str=buffer;

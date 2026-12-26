@@ -47,13 +47,13 @@ s32 snivelak_boss_update_pal(Moby *moby)
     if (moby->state == 0) {
         if (g_current_map_index[0] == 0x10
             && (moby->uid == 0x27 || moby->uid == 0x114))
-            vars->unk_2AC = 1;
-        if (vars->unk_2AC != 0)
-            vars->unk_28C = moby->position[2] + 300.0f;
+            vars->third_part_lost = 1;
+        if (vars->third_part_lost != 0)
+            vars->highest_z = moby->position[2] + 300.0f;
         vars->reaction.state = 8;
         vars->reaction.behavior = 3;
         vars->reaction.bounce = 0.15000001f;
-        vars->unk_2A4 = 0;
+        vars->path_point = 0;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         if (vars->info.max_health == 0) {
@@ -85,7 +85,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
             moby->shadow_range = 0x16;
         }
     }
-    math_update_wrapped_angle_offset(moby, (u8 *)vars + 0x284, (u8 *)vars + 0x278, g_snivelak_angle_limit,
+    math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.0003490659f, -1.0f);
     gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);
     effect_slot = moby_get_hit(moby, 0x10000, 0);
@@ -114,7 +114,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         return 1;
     }
     zero = 0.0f;
-    vars->unk_260 = weapon_select_aim_target(moby, vars->unk_250, vars->unk_254, zero, 0, 0);
-    vars->unk_2B4 = weapon_select_aim_target(moby, vars->unk_2B0, zero, zero, 0, 0);
+    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, vars->attack_range, zero, 0, 0);
+    vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target_2, zero, zero, 0, 0);
     return 0;
 }

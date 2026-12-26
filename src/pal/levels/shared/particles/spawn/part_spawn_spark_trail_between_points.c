@@ -70,7 +70,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
         particle = part_spawn_cloud_pal(&point, &vel, (life * 5 + 2) / 6, alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
         FastVecAdd(&point, &point, &step);
         if (particle) {
-            particle[2] = **(unsigned char **)(effect_defs + 92);
+            particle[2] = **(unsigned char **)(effect_defs + 0x5C);
             if (alpha == 64)
                 particle[3] = 72;
             else
@@ -86,8 +86,8 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
         life = math_random_int_range(25, 37);
         puff = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
         if (puff) {
-            *(float *)(puff + 44) = 0.0024f;
-            puff[2] = **(unsigned char **)(g_part_tex_l00_by_type + 212);
+            *(float *)(puff + 0x2C) = 0.0024f;
+            puff[2] = **(unsigned char **)(g_part_tex_l00_by_type + 0xD4);
         }
     }
 }

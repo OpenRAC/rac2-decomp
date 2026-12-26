@@ -132,33 +132,32 @@ void falling_l12_spark_update_pal(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0xF1)
-                    goto finish;
-                reread = &g_collision_result;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
+                    reread = &g_collision_result;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                        moby->command = 1;
+                        qcopy(moby->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    moby->command = 1;
+                    qcopy(moby->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
     }
@@ -211,37 +210,36 @@ void thrown_l12_shard_update_pal(Moby *moby) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0xF2)
-                goto finish;
-            reread = &g_collision_result;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
-                goto finish;
-            moby->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = moby->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
+                reread = &g_collision_result;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                    moby->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = moby->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_collision_result;
-            if (collision->count <= 0)
-                goto finish;
-            moby->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                moby->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
@@ -410,7 +408,7 @@ void todano_crate_update_pal(Moby *moby)
                 crate_drop_loot_pal(moby);
                 break;
             }
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->state = 5;
             break;
         }
@@ -423,9 +421,9 @@ void todano_crate_update_pal(Moby *moby)
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
                 moby->state = 5;
                 if (hit->flags & 0x20000) {
-                    moby->unk_BC = 1;
+                    moby->command = 1;
                 } else {
-                    moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+                    moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 }
                 vars->saved_color = (long long)moby->light;
                 do_hit = 0;
@@ -438,7 +436,7 @@ void todano_crate_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (--moby->unk_BC == 255) {
+        if (--moby->command == 255) {
             moby->hit_slot = 255;
             moby->state = 1;
         }
@@ -528,30 +526,30 @@ void todano_crate_update_pal(Moby *moby)
         }
         goto done;
     case 5:
-        if (moby->unk_BC == 0) {
-            moby->unk_BC = 149;
+        if (moby->command == 0) {
+            moby->command = 149;
             vars->saved_color = (long long)moby->light;
-        } else if (moby->unk_BC >= 13 && hit != 0) {
-            moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        } else if (moby->command >= 13 && hit != 0) {
+            moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
         }
-        if (moby->unk_BC % 50 == 47 || moby->unk_BC == 11) {
+        if (moby->command % 50 == 47 || moby->command == 11) {
             PlayMobySound(1, 32, moby);
         }
-        if (moby->unk_BC % 50 > 33 || moby->unk_BC < 12) {
+        if (moby->command % 50 > 33 || moby->command < 12) {
             set_moby_color(moby, 200, 64, 64);
         } else {
             moby->light = vars->saved_color;
         }
-        if (moby->unk_BC == 1 || g_hero.state.control_mode == 22) {
+        if (moby->command == 1 || g_hero.state.control_mode == 22) {
             moby->light = vars->saved_color;
             DestroyCrate_pal(moby, 1, 0);
             crate_drop_loot_pal(moby);
         }
         moby->hit_slot = 255;
-        moby->unk_BC--;
+        moby->command--;
         break;
     case 4:
-        if (fast_dec_byte_timer(&moby->unk_BC)) {
+        if (fast_dec_byte_timer(&moby->command)) {
             moby->state = 1;
             moby->flags &= 0xFFFE;
         }

@@ -48,7 +48,7 @@ void hrugis_beam_update(Moby *moby) {
             return;
         }
         hrugis_beam_init(moby);
-        if (vars->unk_268 != 0) {
+        if (vars->is_leaving != 0) {
             level_append_object(moby, moby_l00_update_empty_3, 0, 0);
         }
         vars->angle = math_random_angle();
@@ -58,7 +58,7 @@ void hrugis_beam_update(Moby *moby) {
         right = moby->rot_rows[1];
         *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
         angle = func_00309B38(vars->angle, 0.011635531f);
-        target = g_moby_pool_base[0] + (vars->unk_260 << 8);
+        target = g_moby_pool_base[0] + (vars->linked_moby << 8);
         vars->angle = angle;
         moby_transform_joint_point(target, vars->joint_index, joint_matrix);
         vec_scale_to_length(new_position, joint_matrix[1], 50.0f);

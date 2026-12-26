@@ -46,11 +46,11 @@ void part_fire_blend_particles_pal(Moby *moby) {
     u8 *spark_data;
     u8 *spark_data2;
 
-    fast_dec_word_timer(&state->unk_34C);
-    FastDecTimer(&state->unk_330);
+    fast_dec_word_timer(&state->attack_delay);
+    FastDecTimer(&state->look_delay);
     FastDecTimer(&state->timer);
-    moby_update_eased_node(moby, (u8 *)state + 0x220, 0, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, (u8 *)state + 0x2A0, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
@@ -90,7 +90,7 @@ void part_fire_blend_particles_pal(Moby *moby) {
         spark_data2[0xB] = particle_a[0xA];
     }
     if (moby->in_view != 0)
-        value_set_and_smooth_pal(moby, (float *)((u8 *)state + 0x360), 2.5f, 5, 1);
+        value_set_and_smooth_pal(moby, (float *)(&state->joint5_turn), 2.5f, 5, 1);
 }
 
 extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2, int z, void *local,
@@ -103,8 +103,8 @@ void rivet_bot_mark_stream_pal(Moby *moby) {
     u8 *cursor;
     u8 *record_base;
 
-    state->unk_336 = 1;
-    state->unk_330 = 0xC8;
+    state->was_hit = 1;
+    state->look_delay = 0xC8;
     if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_entity_id_lists[moby->group];

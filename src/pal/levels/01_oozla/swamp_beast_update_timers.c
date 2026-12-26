@@ -14,8 +14,8 @@ void swamp_beast_update_timers_pal(Moby *moby) {
     OozlaSwampBeastVars *state = moby->pvars;
     u16 flags;
 
-    if (state->unk_350 != 0) {
-        state->unk_350 = 0;
+    if (state->glow_effect != 0) {
+        state->glow_effect = 0;
         if (state->timer < 167) {
             state->timer = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
         }
@@ -26,8 +26,8 @@ void swamp_beast_update_timers_pal(Moby *moby) {
     if (flags < 65534)
         moby->state_time = flags + 1;
     fast_dec_word_timer(&state->handle);
-    fast_dec_word_timer((u8 *)state + 0x334);
-    value_set_and_smooth_pal(moby, (u8 *)state + 0x250, 6, 1, 4.0f);
+    fast_dec_word_timer(&state->timer_334);
+    value_set_and_smooth_pal(moby, &state->joint6_turn, 6, 1, 4.0f);
 }
 
 

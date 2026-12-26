@@ -159,15 +159,15 @@ void moby_pulse_axis_scale(Moby *object)
 
     data = object->pvars;
     func_002833F0_1(object->rot_rows, object->rot);
-    x = func_00283198_1(data->unk_04) * 0.15f + 0.35000002f;
-    y = func_00283198_1(data->unk_08) * 0.15f + 0.35000002f;
-    z = func_00283198_1(data->unk_0C) * 0.15f + 0.35000002f;
+    x = func_00283198_1(data->angle) * 0.15f + 0.35000002f;
+    y = func_00283198_1(data->angle_2) * 0.15f + 0.35000002f;
+    z = func_00283198_1(data->angle_3) * 0.15f + 0.35000002f;
     func_00282D30_3(object->rot_rows, object->rot_rows, x);
     func_00282D30_3(object->rot_rows[1], object->rot_rows[1], y);
     func_00282D30_3(object->rot_rows[2], object->rot_rows[2], z);
-    data->unk_04 = func_00283B98_3(data->unk_04, 0.5f);
-    data->unk_08 = func_00283B98_3(data->unk_08, 0.5f);
-    data->unk_0C = func_00283B98_3(data->unk_0C, 0.5f);
+    data->angle = func_00283B98_3(data->angle, 0.5f);
+    data->angle_2 = func_00283B98_3(data->angle_2, 0.5f);
+    data->angle_3 = func_00283B98_3(data->angle_3, 0.5f);
 }
 
 /* calls two guards and returns 1 only when both succeed and the object's float field is not positive */
@@ -355,31 +355,31 @@ void part_respawn_owner_particles(char *owner_moby)
 void gfx_init_quad_packet_block(char *entry)
 {
     *(long long *)(entry + 112) = 0LL;
-    *(int *)(entry + 80) = 0;
-    *(int *)(entry + 84) = 0;
-    *(float *)(entry + 88) = 1.0f;
-    *(int *)(entry + 92) = 0;
-    *(int *)(entry + 96) = 0;
-    *(float *)(entry + 100) = 1.0f;
-    *(float *)(entry + 104) = 1.0f;
-    *(float *)(entry + 108) = 1.0f;
+    *(int *)(entry + 0x50) = 0;
+    *(int *)(entry + 0x54) = 0;
+    *(float *)(entry + 0x58) = 1.0f;
+    *(int *)(entry + 0x5C) = 0;
+    *(int *)(entry + 0x60) = 0;
+    *(float *)(entry + 0x64) = 1.0f;
+    *(float *)(entry + 0x68) = 1.0f;
+    *(float *)(entry + 0x6C) = 1.0f;
     *(float *)(entry + 8) = -1.0f;
-    *(float *)(entry + 24) = 1.0f;
-    *(float *)(entry + 40) = -1.0f;
-    *(float *)(entry + 56) = 1.0f;
+    *(float *)(entry + 0x18) = 1.0f;
+    *(float *)(entry + 0x28) = -1.0f;
+    *(float *)(entry + 0x38) = 1.0f;
     *(float *)(entry + 4) = -1.0f;
-    *(float *)(entry + 36) = 1.0f;
-    *(float *)(entry + 52) = 1.0f;
+    *(float *)(entry + 0x24) = 1.0f;
+    *(float *)(entry + 0x34) = 1.0f;
     *(int *)(entry + 0) = 0;
-    *(int *)(entry + 16) = 0;
-    *(int *)(entry + 32) = 0;
-    *(int *)(entry + 48) = 0;
-    *(float *)(entry + 12) = 1.0f;
-    *(float *)(entry + 28) = 1.0f;
-    *(float *)(entry + 44) = 1.0f;
+    *(int *)(entry + 0x10) = 0;
+    *(int *)(entry + 0x20) = 0;
+    *(int *)(entry + 0x30) = 0;
+    *(float *)(entry + 0xC) = 1.0f;
+    *(float *)(entry + 0x1C) = 1.0f;
+    *(float *)(entry + 0x2C) = 1.0f;
     *(long long *)(entry + 128) = 280993940374112LL;
-    *(float *)(entry + 20) = -1.0f;
-    *(float *)(entry + 60) = 1.0f;
+    *(float *)(entry + 0x14) = -1.0f;
+    *(float *)(entry + 0x3C) = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -439,10 +439,10 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
 
     *(long long *)(packet + 136) = ((long long)flag_bits << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color_base + (alpha << 24);
-    *(int *)(packet + 72) = color_base + (alpha << 24);
-    *(int *)(packet + 68) = color_base + (alpha << 24);
-    *(int *)(packet + 64) = color_base + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_base + (alpha << 24);
+    *(int *)(packet + 0x48) = color_base + (alpha << 24);
+    *(int *)(packet + 0x44) = color_base + (alpha << 24);
+    *(int *)(packet + 0x40) = color_base + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture_key;
 
@@ -481,31 +481,31 @@ void lightning_burst_clear_active_flag(void)
 void gfx_init_quad_packet_block_copy(char *entry)
 {
     *(long long *)(entry + 112) = 0LL;
-    *(int *)(entry + 80) = 0;
-    *(int *)(entry + 84) = 0;
-    *(float *)(entry + 88) = 1.0f;
-    *(int *)(entry + 92) = 0;
-    *(int *)(entry + 96) = 0;
-    *(float *)(entry + 100) = 1.0f;
-    *(float *)(entry + 104) = 1.0f;
-    *(float *)(entry + 108) = 1.0f;
+    *(int *)(entry + 0x50) = 0;
+    *(int *)(entry + 0x54) = 0;
+    *(float *)(entry + 0x58) = 1.0f;
+    *(int *)(entry + 0x5C) = 0;
+    *(int *)(entry + 0x60) = 0;
+    *(float *)(entry + 0x64) = 1.0f;
+    *(float *)(entry + 0x68) = 1.0f;
+    *(float *)(entry + 0x6C) = 1.0f;
     *(float *)(entry + 8) = -1.0f;
-    *(float *)(entry + 24) = 1.0f;
-    *(float *)(entry + 40) = -1.0f;
-    *(float *)(entry + 56) = 1.0f;
+    *(float *)(entry + 0x18) = 1.0f;
+    *(float *)(entry + 0x28) = -1.0f;
+    *(float *)(entry + 0x38) = 1.0f;
     *(float *)(entry + 4) = -1.0f;
-    *(float *)(entry + 36) = 1.0f;
-    *(float *)(entry + 52) = 1.0f;
+    *(float *)(entry + 0x24) = 1.0f;
+    *(float *)(entry + 0x34) = 1.0f;
     *(int *)(entry + 0) = 0;
-    *(int *)(entry + 16) = 0;
-    *(int *)(entry + 32) = 0;
-    *(int *)(entry + 48) = 0;
-    *(float *)(entry + 12) = 1.0f;
-    *(float *)(entry + 28) = 1.0f;
-    *(float *)(entry + 44) = 1.0f;
+    *(int *)(entry + 0x10) = 0;
+    *(int *)(entry + 0x20) = 0;
+    *(int *)(entry + 0x30) = 0;
+    *(float *)(entry + 0xC) = 1.0f;
+    *(float *)(entry + 0x1C) = 1.0f;
+    *(float *)(entry + 0x2C) = 1.0f;
     *(long long *)(entry + 128) = 280993940374112LL;
-    *(float *)(entry + 20) = -1.0f;
-    *(float *)(entry + 60) = 1.0f;
+    *(float *)(entry + 0x14) = -1.0f;
+    *(float *)(entry + 0x3C) = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -540,10 +540,10 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
 
     *(long long *)(packet + 136) = ((long long)flag_bits << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color_base + (alpha << 24);
-    *(int *)(packet + 72) = color_base + (alpha << 24);
-    *(int *)(packet + 68) = color_base + (alpha << 24);
-    *(int *)(packet + 64) = color_base + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_base + (alpha << 24);
+    *(int *)(packet + 0x48) = color_base + (alpha << 24);
+    *(int *)(packet + 0x44) = color_base + (alpha << 24);
+    *(int *)(packet + 0x40) = color_base + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture_key;
 
@@ -629,10 +629,10 @@ void color_l00_fade_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars->unk_08 = vars->unk_08 * 0.017453294f;
-        vars->unk_04 = vars->unk_04 * 0.00029088825f;
-        vars->target_14 = vars->unk_22 << 16 | vars->unk_21 << 8 | vars->unk_20;
-        vars->target_18 = vars->unk_25 << 16 | vars->unk_24 << 8 | vars->unk_23;
+        vars->angle_limit = vars->angle_limit * 0.017453294f;
+        vars->angle_speed = vars->angle_speed * 0.00029088825f;
+        vars->target_14 = vars->blue_a << 16 | vars->green_a << 8 | vars->red_a;
+        vars->target_18 = vars->blue_b << 16 | vars->green_b << 8 | vars->red_b;
         if (vars->stamp != 0) {
             stamp = *(unsigned char *)&vars->stamp;
             moby->update_dist = stamp;
@@ -640,21 +640,21 @@ void color_l00_fade_update(Moby *moby)
             stamp = 0xFF;
             moby->update_dist = stamp;
         }
-        if (vars->unk_1C != 0) {
+        if (vars->is_active != 0) {
             moby->state = 1;
             return;
         }
-        color_a = vars->unk_29 << 24 | vars->unk_28 << 16;
-        color_a |= vars->unk_27 << 8;
-        color_a |= vars->unk_26;
+        color_a = vars->glow_alpha_a << 24 | vars->glow_blue_a << 16;
+        color_a |= vars->glow_green_a << 8;
+        color_a |= vars->glow_red_a;
         vars->color_a = color_a;
-        color_b = vars->unk_2D << 24 | vars->unk_2C << 16;
-        color_b |= vars->unk_2B << 8;
-        color_b |= vars->unk_2A;
+        color_b = vars->glow_alpha_b << 24 | vars->glow_blue_b << 16;
+        color_b |= vars->glow_green_b << 8;
+        color_b |= vars->glow_red_b;
         vars->color_b = color_b;
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
-            vars->unk_6C = 1;
+            vars->is_started = 1;
         ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         moby->state = 2;
         return;
@@ -663,12 +663,12 @@ void color_l00_fade_update(Moby *moby)
             if (IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) == 0)
                 return;
         }
-        angle = FastAddRotations(vars->angle, vars->unk_04);
+        angle = FastAddRotations(vars->angle, vars->angle_speed);
         prev = vars->red;
         vars->angle = angle;
-        if (vars->unk_08 != 0.0f) {
+        if (vars->angle_limit != 0.0f) {
             target = vars->target_14;
-            if (angle > vars->unk_08)
+            if (angle > vars->angle_limit)
                 target = vars->target_18;
             vars->red = FastTweenColor(prev, target, 0.1f);
         } else {
@@ -939,18 +939,18 @@ int vaporizer_update_timed_records(int *moby)
     char *timer;
 
     entry = ((Moby *)moby)->pvars;
-    base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(entry + 26));
-    base = base + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(entry + 26)) + 4);
+    base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(entry + 0x1A));
+    base = base + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(entry + 0x1A)) + 4);
     timer = base + 16;
     entry = base;
 
     for (i = 119; i >= 0; i--) {
-        if (*(short *)(entry + 18) != 0) {
+        if (*(short *)(entry + 0x12) != 0) {
             if (FastDecTimer(timer) != 0) {
-                *(short *)(entry + 18) = 0;
+                *(short *)(entry + 0x12) = 0;
             } else {
                 count++;
-                *(float *)(entry + 24) = FastAddRotations(*(float *)(entry + 24), *(float *)(entry + 28));
+                *(float *)(entry + 0x18) = FastAddRotations(*(float *)(entry + 0x18), *(float *)(entry + 0x1C));
             }
         }
         timer += 64;
@@ -974,11 +974,11 @@ void follow_target_update(Moby *moby)
 {
     EmitExplosionParticlesVars *vars = moby->pvars;
 
-    if (vars->unk_3C != 0) {
-        moby_transform_point_and_rotation_by_parent(moby, vars->unk_3C, moby->position, moby->rot, moby->position, moby->rot);
+    if (vars->target != 0) {
+        moby_transform_point_and_rotation_by_parent(moby, vars->target, moby->position, moby->rot, moby->position, moby->rot);
     }
     if (FastDecTimer(vars) == 0) {
-        FastDecTimer((char *)vars + 4);
+        FastDecTimer(&vars->timer);
         ref_L00_003F71E8_01((void *)ref_L00_003F71E8_00, moby);
     } else {
         DeleteMoby(moby);

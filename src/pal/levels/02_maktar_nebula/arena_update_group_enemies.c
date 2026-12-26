@@ -58,8 +58,8 @@ void arena_update_group_enemies_pal(Moby *moby) {
             continue;
         if (member->flags & MOBY_NO_UPDATE)
             continue;
-        if (coll_point_inside_record_volume(member->position, state->unk_080) == 0 &&
-            coll_point_inside_record_volume(member->position, state->unk_07C) != 0)
+        if (coll_point_inside_record_volume(member->position, state->outside_volume) == 0 &&
+            coll_point_inside_record_volume(member->position, state->arena_volume) != 0)
             continue;
         switch (member->oclass) {
         case 0x9CA:
@@ -79,7 +79,7 @@ void arena_update_group_enemies_pal(Moby *moby) {
             break;
         }
     }
-    if (coll_point_inside_record_volume(&g_hero.motion, state->unk_07C) == 0)
+    if (coll_point_inside_record_volume(&g_hero.motion, state->arena_volume) == 0)
         hero_record_play_counters();
 }
 
@@ -107,21 +107,21 @@ void arena_cancel_challenge_menu_pal(Moby *moby) {
 
     arena_start_announcer_message(moby, math_random_int_below(2) + 0x25);
     moby_set_state(moby, 1, -1);
-    if (vars->unk_0C0 != 0) {
-        cam_end_override(vars->unk_0C0);
-        *(s32 *)&vars->unk_0C0 = 0;
+    if (vars->camera != 0) {
+        cam_end_override(vars->camera);
+        *(s32 *)&vars->camera = 0;
     }
     if (g_arena_l02_active_flag != 0)
         load_scene_chunk(0, vars->request_key);
     vec_clear_128(facing);
     if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
         facing[2] = -1.59f;
-        hero_reset_position_and_direction(g_hero_position_records + vars->unk_074 * 128 + 0x30, facing, 0, 1);
+        hero_reset_position_and_direction(g_hero_position_records + vars->entry_cuboid * 128 + 0x30, facing, 0, 1);
     } else {
         facing[2] = 2.16f;
-        hero_reset_position_and_direction(g_matrix_l02_record_table + vars->unk_078 * 128 + 0x30, facing, 0, 1);
+        hero_reset_position_and_direction(g_matrix_l02_record_table + vars->exit_cuboid * 128 + 0x30, facing, 0, 1);
     }
-    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     arena_reset_group_enemies(moby);
     arena_match_active_count_a(moby, 0);
     arena_match_active_count_b(moby, 0);

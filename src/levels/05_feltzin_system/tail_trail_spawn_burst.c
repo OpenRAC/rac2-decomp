@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -15,7 +16,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 /* Takes a point 0.8 units behind the object (along its own axes), makes three copies with small
    random offsets and spawns one particle of each of three kinds from them, each with a random
    negative speed in the first velocity component. */
-void tail_trail_spawn_burst(char *object)
+void tail_trail_spawn_burst(Moby *object)
 {
     float local_offset[4];
     float velocity[4];
@@ -30,9 +31,9 @@ void tail_trail_spawn_burst(char *object)
     *(VecQuad *)velocity = 0;
     local_offset[0] = -0.8f;
     local_offset[3] = 1.0f;
-    matrix_mul_vec3(origin, local_offset, object + 0xC0);
+    matrix_mul_vec3(origin, local_offset, object->rot_rows);
     half = 0.5f;
-    FastVecAdd(origin, origin, object + 0x10);
+    FastVecAdd(origin, origin, object->position);
     origin[3] = 0.0f;
     *(VecQuad *)spawn_a = *(VecQuad *)origin;
     *(VecQuad *)spawn_b = *(VecQuad *)origin;

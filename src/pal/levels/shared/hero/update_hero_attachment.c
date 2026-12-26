@@ -119,18 +119,18 @@ void UpdateHeroAttachment_pal(void)
         (unsigned)(g_hero.state.current - 23) < 2) {
         if (((((Hero4140 *)&g_hero)->platform_flags ^ 1) & 1)) {
             if ((unsigned)(g_hero.state.current - 23) < 2) {
-                qcopy(delta, (Vec4 *)g_hero.unk_550);
+                qcopy(delta, (Vec4 *)g_hero.ledge_pull_pos);
                 delta[0] += FastCos(FastAddRotations(g_hero.ledge_normal_yaw,
                         3.1415925f)) * 0.45f;
                 delta[1] += FastSin(FastAddRotations(g_hero.ledge_normal_yaw,
                         3.1415925f)) * 0.45f;
                 delta[2] -= -1.43f;
                 moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby,
-                        (Vec4 *)g_hero.unk_550, (Vec4 *)g_hero.motion.rot, next, hero_pos);
+                        (Vec4 *)g_hero.ledge_pull_pos, (Vec4 *)g_hero.motion.rot, next, hero_pos);
                 moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, delta,
                         (Vec4 *)g_hero.motion.rot, delta, hero_pos);
                 moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby,
-                        (Vec4 *)g_hero.unk_550, (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x350),
+                        (Vec4 *)g_hero.ledge_pull_pos, (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x350),
                         hero_pos);
                 moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby, delta,
                         (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x370), hero_pos);
@@ -183,7 +183,7 @@ void UpdateHeroAttachment_pal(void)
         } else if ((int)g_hero.platform_moby) {
             moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
                     (Vec4 *)g_hero.motion.rot, local_pos, local_rot);
-            if (g_hero.unk_226 == 0)
+            if (g_hero.grapple_pull_timer == 0)
                 *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
             FastVecSub(delta, local_pos, (Vec4 *)g_hero.motion.pos);
             qcopy((Vec4 *)((char *)&g_hero + 0x390), delta);
@@ -193,7 +193,7 @@ void UpdateHeroAttachment_pal(void)
     } else if (mode == 1) {
         moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
                 (Vec4 *)g_hero.motion.rot, local_pos, local_rot);
-        if (g_hero.unk_226 == 0)
+        if (g_hero.grapple_pull_timer == 0)
             *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
         FastVecSub(delta, local_pos, (Vec4 *)g_hero.motion.pos);
         qcopy((Vec4 *)((char *)&g_hero + 0x390), delta);
@@ -204,7 +204,7 @@ void UpdateHeroAttachment_pal(void)
                 (Vec4 *)((char *)&g_hero + 0x360), anchor_pos, anchor_rot);
         coll_apply_push_to_object((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)((char *)&g_hero + 0x370),
                 (Vec4 *)((char *)&g_hero + 0x360), anchor2_pos, anchor2_rot);
-        if (g_hero.unk_226 == 0) {
+        if (g_hero.grapple_pull_timer == 0) {
             if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) &&
                 g_hero.hide_hero)
                 g_hero.motion.rot[2] = hero_rot[2];
@@ -220,7 +220,7 @@ void UpdateHeroAttachment_pal(void)
                 FastVecAdd(offset, offset, anchor2_pos);
                 offset[2] += -1.43f;
                 FastVecSub(delta, hero_pos, (Vec4 *)g_hero.motion.pos);
-                qcopy((Vec4 *)g_hero.unk_550, offset);
+                qcopy((Vec4 *)g_hero.ledge_pull_pos, offset);
                 g_hero.ledge_normal_yaw = fast_arc_tan(anchor_pos[0] - anchor2_pos[0],
                         anchor_pos[1] - anchor2_pos[1]);
             } else {
@@ -236,7 +236,7 @@ void UpdateHeroAttachment_pal(void)
                     *(int *)((char *)&g_hero + 0x3A4) &= ~2;
                     *(int *)((char *)&g_hero + 0x3A4) &= ~1;
                 }
-                FastVecAdd((Vec4 *)g_hero.unk_550, (Vec4 *)g_hero.unk_550, delta);
+                FastVecAdd((Vec4 *)g_hero.ledge_pull_pos, (Vec4 *)g_hero.ledge_pull_pos, delta);
                 FastVecSub(offset, delta, (Vec4 *)g_hero.motion.platform_carry);
                 if (FastVecLength(offset) > 0.1f)
                     ((Hero4140 *)&g_hero)->platform_flags &= ~1;

@@ -9,12 +9,12 @@
  */
 typedef struct TimedChildEffectsVars {
     /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ void *unk_10;
+    /* 0x0C */ f32 blend;
+    /* 0x10 */ void *child_moby;
     /* 0x14 */ u8 pad_14[0xC];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 saved_flags;
     /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 handle;
 } TimedChildEffectsVars;
 
 #endif /* PVARS_TIMED_CHILD_EFFECTS_H */

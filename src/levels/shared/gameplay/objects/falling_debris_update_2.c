@@ -42,15 +42,15 @@ void falling_l01_debris_update(Moby *moby) {
     position_ptr = moby->position;
     vars = moby->pvars;
     moby->scale = moby->pclass->scale * g_001B1B24;
-    vars->unk_08 = vars->unk_08 - 0.0041666668839752674103f;
+    vars->velocity_z = vars->velocity_z - 0.0041666668839752674103f;
     ref_L01_0041C890_00(position_ptr, position_ptr, vars);
     rotation_ptr = moby->rot;
-    ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars->unk_10);
-    moby->rot[0] = ref_L01_0041C890_01(moby->rot[0], vars->unk_10[0]);
-    moby->rot[1] = ref_L01_0041C890_01(moby->rot[1], vars->unk_10[1]);
-    moby->rot[2] = ref_L01_0041C890_01(moby->rot[2], vars->unk_10[2]);
-    countdown = moby->unk_BC - 1;
-    moby->unk_BC = countdown;
+    ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars->spin);
+    moby->rot[0] = ref_L01_0041C890_01(moby->rot[0], vars->spin[0]);
+    moby->rot[1] = ref_L01_0041C890_01(moby->rot[1], vars->spin[1]);
+    moby->rot[2] = ref_L01_0041C890_01(moby->rot[2], vars->spin[2]);
+    countdown = moby->command - 1;
+    moby->command = countdown;
     if ((countdown & 0xFF) == 0) {
         ref_L01_0041C890_02(moby);
     }

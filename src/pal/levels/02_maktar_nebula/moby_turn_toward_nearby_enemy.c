@@ -29,11 +29,11 @@ int moby_turn_toward_nearby_enemy_pal(Moby *self) {
     float turn_angle;
     char *axis;
 
-    if ((*(int *)((u8 *)state + 0x4E0)) == -1)
+    if ((state->group) == -1)
         return 0;
-    for (entry = g_entity_group_lists[(*(int *)((u8 *)state + 0x4E0))];
-         ((*(int *)((u8 *)state + 0x4E0)) & 0xFF) != 0xFF && (*(int *)((u8 *)state + 0x4E0)) <= g_group_max_index && entry != 0 &&
-         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[(*(int *)((u8 *)state + 0x4E0))]);
+    for (entry = g_entity_group_lists[(state->group)];
+         ((state->group) & 0xFF) != 0xFF && (state->group) <= g_group_max_index && entry != 0 &&
+         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[(state->group)]);
          entry++) {
         e = (char *)D_L02_001B359C_1[0] + ((*entry & 0x7FFF) << 8);
         if (e == 0)

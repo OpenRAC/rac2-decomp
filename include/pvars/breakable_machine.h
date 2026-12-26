@@ -10,15 +10,12 @@
 typedef struct BreakableMachineVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x7];
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xE];
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ s32 unk_80;
+    /* 0x50 */ ColorFade fade;
+    /* 0x60 */ u8 pad_60[0x8];
+    /* 0x68 */ f32 roll_speed;
+    /* 0x6C */ f32 ground_z;
+    /* 0x70 */ f32 velocity[4];
+    /* 0x80 */ s32 is_broken;
     /* 0x84 */ u8 pad_84[0xC];
 } BreakableMachineVars;
 

@@ -50,13 +50,13 @@ void dobbo_tick_timers_age(char *moby) {
     Moby *self = moby;
     DobboPathEnemyVars *vars = self->pvars;
     u16 age;
-    if (vars->unk_270 != 0
+    if (vars->was_hit != 0
         || (vars->aim.found == 1 && vars->dobbo_timer < g_dobbo_timer_value.w / 2)) {
         vars->dobbo_timer = g_dobbo_timer_value.h;
-        vars->unk_270 = 0;
+        vars->was_hit = 0;
     }
     func_2EA110(&vars->dobbo_timer);
-    func_2EA110((char *)vars + 0x26E);
+    func_2EA110(&vars->timer_26E);
     age = self->state_time;
     if (age < 0xFFFF) {
         self->state_time = age + 1;
@@ -93,7 +93,7 @@ void record_release_rebuild_effect(Moby *moby) {
         }
         group_flag_peers(moby);
     }
-    func_326368(moby, vars->unk_448, 0, 0, 0.0f, 0.0f);
+    func_326368(moby, vars->wake_sound, 0, 0, 0.0f, 0.0f);
 }
 
 /* The same resident mode word, read here as an ordinary global (lui + lw) rather than
@@ -143,7 +143,7 @@ void dobbo_update_release_record(char *moby) {
         }
     }
     if (self->behavior != 3 && self->behavior != 4) {
-        vars->unk_334 = weapon_select_aim_target(self, vars->unk_230, 0, 0, 16.0f, 0.0f);
+        vars->sees_target = weapon_select_aim_target(self, vars->aim_target, 0, 0, 16.0f, 0.0f);
     }
 }
 
@@ -180,7 +180,7 @@ void dobbo_update_large_release_record(char *moby) {
         }
     }
     dobbo_alert_group_wake_first(self, hit_level);
-    weapon_select_aim_target(self, vars->unk_28C, 0, 0, vars->range, 0.0f);
+    weapon_select_aim_target(self, vars->aim_target, 0, 0, vars->range, 0.0f);
 }
 
 /* The walks below read the group table of id lists absolute. The group count and the entity base
@@ -252,7 +252,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
-    if (state->unk_350 != g_frame_l09_counter) {
+    if (state->last_frame != g_frame_l09_counter) {
         for (id_ptr = g_track_entry_table[moby->group];
              moby->group != 0xFF && moby->group <= g_max_l09_group_id && id_ptr != 0 &&
              ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_track_entry_table[moby->group]);
@@ -389,10 +389,10 @@ void dobbo_update_item_indicator(Moby *moby) {
             || (flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)],
                 (item_id & 1) ? (flags >> 4) & 7 : flags & 7) != 0)) {
         *(float *)((*(s32 *)(linked_vars + 0x70) << 7) + (int)g_dobbo_point_table[0] + 0x38) = 325.25f;
-        func_317B40(vars->unk_04C, 1, 1, 1);
+        func_317B40(vars->first_group, 1, 1, 1);
     } else {
         *(float *)((*(s32 *)(linked_vars + 0x70) << 7) + (int)g_dobbo_point_table[0] + 0x38) = 325.0f;
-        func_317B40(vars->unk_04C, 0, 0, 0);
+        func_317B40(vars->first_group, 0, 0, 0);
     }
 }
 
@@ -410,8 +410,8 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
 
     if (g_hero.state.current == HERO_STATE_RIDE)
         return 0;
-    if (vars->unk_02C != -1) {
-        Moby *linked = (char *)((vars->unk_02C << 8) + (s32)g_moby_record_table);
+    if (vars->first_linked_moby != -1) {
+        Moby *linked = (char *)((vars->first_linked_moby << 8) + (s32)g_moby_record_table);
         if (linked->state != 0xFE) {
             if (linked->state != 0xFD) {
                 if (g_level_progress_flags[*(s32 *)linked->pvars + (g_current_map_index << 2)] == 0)
@@ -419,8 +419,8 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
             }
         }
     }
-    if (vars->unk_07C != -1) {
-        Moby *linked = (char *)((vars->unk_07C << 8) + (s32)g_moby_record_table);
+    if (vars->second_linked_moby != -1) {
+        Moby *linked = (char *)((vars->second_linked_moby << 8) + (s32)g_moby_record_table);
         if (linked->state != 0xFE) {
             if (linked->state != 0xFD) {
                 if (*(u8 *)(*(s32 *)linked->pvars + (s32)g_collection_progress_flags) == 0)

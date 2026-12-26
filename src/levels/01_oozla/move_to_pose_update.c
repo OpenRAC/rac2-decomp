@@ -61,7 +61,7 @@ void move_to_pose_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->unk_BC || p->link == -1 ||
+        if (moby->command || p->link == -1 ||
             g_moby_l01_table[p->link].data[0x20] == 0xfe ||
             g_moby_l01_table[p->link].data[0x20] == 0xfd ||
             !g_hero_input_enabled[0] || g_hero_override_flag[0])

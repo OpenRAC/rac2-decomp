@@ -1,14 +1,15 @@
-#include "include_asm.h"
+#include "structs/moby.h"
 
-#include "common.h"
-extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
+extern Moby *SpawnExplosion_pal(void *position, int shake_camera, int puff_count, int puff_count_2, int puff_count_3,
+                            int spark_count, int trail_count, int orient, float size, float distance,
+                            int has_shockwave, int extra, int flags, void *owner);
 
-/* Spawns a small burst effect just above the object (PAL). */
-void part_spawn_small_burst_pal(char *moby, float height_offset)
+/* Makes a small explosion some way above a moby. */
+void part_spawn_small_burst_pal(Moby *moby, float height_offset)
 {
-    float v[4];
-    qcopy(v, moby + 0x10);
-    v[2] += height_offset;
-    SpawnExplosion_pal(v, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.5f, 20.0f, 1, 0, 0, 0);
-}
+    float position[4];
 
+    qcopy(position, moby->position);
+    position[2] += height_offset;
+    SpawnExplosion_pal(position, 0, 25, 20, 20, 20, 45, 1, 0.5f, 20.0f, 1, 0, 0, 0);
+}

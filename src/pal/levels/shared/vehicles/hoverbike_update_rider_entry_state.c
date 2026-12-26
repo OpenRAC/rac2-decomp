@@ -29,10 +29,10 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     int none;
 
     if (ref_L04_00418A58_00 != 0 && ref_L04_00418A58_01 < 10 && (g_pad_pressed_flags[0] & 0x40)) {
-        aux->unk_278 = 200;
+        aux->start_delay = 200;
         aux->unk_650 = 200;
-        if (ref_L04_00418A58_02(obj, aux->unk_714) == 0) {
-            aux->unk_714 = ref_L04_00418A58_03(15, 4, obj);
+        if (ref_L04_00418A58_02(obj, aux->crash_effect) == 0) {
+            aux->crash_effect = ref_L04_00418A58_03(15, 4, obj);
         }
         ref_L04_00418A58_00 = 0;
     }
@@ -40,11 +40,11 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     ref_L04_00418A58_04[0] = 0;
     g_hero.item_select_blocked = 1;
     g_hero.hide_hero = 1;
-    FLD((char *)g_hero.moby, int, 0x98) = 0;
+    (g_hero.moby->collision) = 0;
     g_hero.quick_drops = 1;
-    obj->scale = FLD((char *)obj->pclass, float, 0x24) * 0.25f;
+    obj->scale = (obj->pclass->scale) * 0.25f;
     rec = g_hero.moby;
-    rec->scale = FLD((char *)rec->pclass, float, 0x24) * 0.25f;
+    rec->scale = (rec->pclass->scale) * 0.25f;
     ref_L04_00418A58_05(obj, aux);
     ref_L04_00418A58_06(obj, aux);
     ref_L04_00418A58_07(obj);
@@ -53,7 +53,7 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
     if (obj->state == 3) {
         none = -1;
         ref_L04_00418A58_10(obj);
-        for (slot = (int *)((char *)aux + 0x1E4), i = 20; i >= 0; i--) {
+        for (slot = (int *)(aux->slots_1E4), i = 20; i >= 0; i--) {
             if (*slot != none) {
                 char *entry = (char *)g_hoverbike_linked_moby_pool + (*slot << 8);
                 e = FLD(entry, char *, 0x68);

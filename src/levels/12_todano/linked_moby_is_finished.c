@@ -79,7 +79,7 @@ s32 path_find_visible_point(Moby *object)
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
     TodanoPathWanderingVars *state = object->pvars;
-    s32 *list = g_path_zone_table[state->unk_298];
+    s32 *list = g_path_zone_table[state->zone];
     s32 i;
 
     qcopy(from, object->position);
@@ -105,7 +105,7 @@ extern f32 vec_distance_xy(void *, void *);
 void path_find_nearby_point_at_hero_height(Moby *self) {
     TodanoPathWanderingVars *state = self->pvars;
     s32 i = state->target + 1;
-    u32 *entry = g_path_zone_table[state->unk_298];
+    u32 *entry = g_path_zone_table[state->zone];
 
     while (i < *(s32 *)entry) {
         if (math_fabs(*(f32 *)((u8 *)entry + (i * 16 + 0x18)) - *(f32 *)((u8 *)entry + 0x18)) < 2.0f) {
@@ -160,13 +160,13 @@ void part_spawn_three_sparks(Moby *self)
     u8 *spark2;
 
     qcopy(pos, self->position);
-    pos[2] = state->unk_7C;
+    pos[2] = state->floor_height;
     math_random_planar_offset(velocity, 0.5f);
     velocity[2] = 0.083333336f;
     spark1 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (spark1) {
         u8 *payload = spark1 + 0x20;
-        *(u16 *)(spark1 + 10) = 10;
+        *(u16 *)(spark1 + 0xA) = 10;
         spark1[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
@@ -178,7 +178,7 @@ void part_spawn_three_sparks(Moby *self)
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (spark1) {
         u8 *payload = spark2 + 0x20;
-        *(u16 *)(spark2 + 10) = 10;
+        *(u16 *)(spark2 + 0xA) = 10;
         spark2[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
@@ -190,7 +190,7 @@ void part_spawn_three_sparks(Moby *self)
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (spark1) {
         u8 *payload = spark2 + 0x20;
-        *(u16 *)(spark2 + 10) = 10;
+        *(u16 *)(spark2 + 0xA) = 10;
         spark2[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;

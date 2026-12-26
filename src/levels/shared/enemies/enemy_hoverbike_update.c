@@ -66,16 +66,16 @@ void enemy_hoverbike_update(Moby *bike)
         if ((((u8 *)(void *)vars->target))[0x20] == 1 || (((u8 *)(void *)vars->target))[0x20] == 4 || (((u8 *)(void *)vars->target))[0x20] == 0)
             return;
         if ((((u8 *)(void *)vars->target))[0x20] == 2 && (u8)((((u8 *)(void *)vars->target))[0xBC] - 5) < 2)
-            (vars->unk_1B8)++;
+            (vars->place_penalty)++;
     }
     switch (bike->state) {
     case 0:
         if (coll_test_point(bike->position, 4, bike, vars->radius))
             *(VecQuad *)bike->position = g_collision_quad;
-        *(VecQuad *)vars->unk_0B0 = *(VecQuad *)bike->position;
-        *(VecQuad *)vars->unk_0C0 = *(VecQuad *)bike->rot;
-        dst = ((u8 *)vars->unk_200);
-        phases = (f32 *)((u8 *)vars + 0x184);
+        *(VecQuad *)vars->saved_position = *(VecQuad *)bike->position;
+        *(VecQuad *)vars->saved_rotation = *(VecQuad *)bike->rot;
+        dst = ((u8 *)vars->left_trail);
+        phases = (f32 *)(vars->phases);
         racer_compute_route_lengths(bike);
         bike->state = 1;
         *(s32 *)&vars->info.aim_height = 0;
@@ -114,10 +114,10 @@ void enemy_hoverbike_update(Moby *bike)
             nearest_point = FindNearestRoutePointIndex(bike, vars->route, 1);
             *(VecQuad *)bike->position = *(VecQuad *)(((u8 *)vars->route) + nearest_point * 16 + 0x10);
             target_distance = IntToFloat(nearest_point) * *(f32 *)(((u8 *)vars->route) + 0x1C) +
-                (vars->unk_244 != 0 ? 15.0f : 5.0f);
+                (vars->near_hero != 0 ? 15.0f : 5.0f);
             vars->target_distance = target_distance;
             anim_sample_key_track(target_distance, *(f32 *)(((u8 *)vars->route) + 0x1C), vars->route,
-                          &vars->old_index, (u8 *)vars + 0x118, vars->unk_0F0);
+                          &vars->old_index, &vars->route_node, vars->route_target);
         }
         if (bike->state_time >= 300 && (leader = (void *)vars->target) != 0) {
             pos = bike->position;
@@ -127,8 +127,8 @@ void enemy_hoverbike_update(Moby *bike)
                 bike->collision = bike->pclass->collision;
                 bike->flags = (bike->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400;
                 if ((void *)vars->child != 0)
-                    *(u16 *)(((u8 *)(void *)vars->child) + 0x34) &= 0xFFBE;
-                FindNearestRoutePoint(bike, leader_vars, &vars->anim_id, &vars->anim_frame, &vars->unk_11C, (void *)vars->mode);
+                    vars->child->flags &= 0xFFBE;
+                FindNearestRoutePoint(bike, leader_vars, &vars->anim_id, &vars->anim_frame, &vars->race_distance, (void *)vars->mode);
                 bike->state = 2;
             }
         }

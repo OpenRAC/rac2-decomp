@@ -33,7 +33,7 @@ void breakable_object_update_burst_pal(Moby *arg)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -60,10 +60,10 @@ void breakable_object_update_burst_pal(Moby *arg)
             retiring->collision = 0;
             count = active_abs;
             retiring->flags = flags | 1;
-            vars->unk_04 = 0x64;
+            vars->burst_delay = 0x64;
             active_abs = count + 1;
         }
-        if (fast_dec_word_timer(&vars->unk_04) != 0) {
+        if (fast_dec_word_timer(&vars->burst_delay) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(moby);
         }

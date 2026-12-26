@@ -57,7 +57,7 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         } else qcopy((debris_vars + 0x10), spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float scale_factor;
-            qcopy(scratch, (((u8 *)debris->pclass) + 0x30));
+            qcopy(scratch, (debris->pclass->bsphere));
             scale_factor = debris->scale * 0.0009765625f;
             FastVecScale(scratch, scratch, scale_factor);
             scratch[3] = scratch[3] * scale_factor;

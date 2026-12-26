@@ -255,7 +255,7 @@ void hero_steer_reference_point(void)
     delta[2] = 0.0f;
     ((State9598 *)&g_hero)->f400 = FastVecDot(delta, desired);
     desired_length = FastVecLength(desired);
-    if (desired_length > 0.0f) *(float *)((char *)&g_hero + 0x400) /= desired_length * 0.09833333641290665f;
+    if (desired_length > 0.0f) g_hero.run_blend /= desired_length * 0.09833333641290665f;
     ref_L00_002B9598_0(0);
     if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
         func_00282D30_4((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
@@ -298,7 +298,7 @@ int hero_play_sound(int index, int flags)
 void hero_queue_delayed_event(int event_id, int delay, int event_arg)
 {
     Hero *hero = &g_hero;
-    short *entry = (short *)((char *)(u8 *)hero + 0x23EC);
+    short *entry = (short *)(hero->delayed_sounds);
     int i;
 
     for (i = 0; i < 8; i++, entry += 4) {
@@ -400,18 +400,18 @@ typedef struct {
 void hero_reset_position_and_direction(void *position, void *direction, int sound, int refresh)
 {
     ResidentState_9D60 *res;
-    char *hero = &g_hero.motion;
+    HeroMotion *hero = &g_hero.motion;
 
     qcopy(hero, position);
-    res = (ResidentState_9D60 *)(hero - 0x80);
+    res = (ResidentState_9D60 *)((char *)hero - 0x80);
     qcopy(res->object + 0x10, position);
-    qcopy(hero + 0x10, direction);
+    qcopy(hero->rot, direction);
 
-    func_00283410_1(res, hero + 0x10);
-    func_002833F0_1(res->object + 0xC0, hero + 0x10);
+    func_00283410_1(res, hero->rot);
+    func_002833F0_1(res->object + 0xC0, hero->rot);
     hero_reset_speeds_and_vectors();
-    level_release_slot_list(hero + 0x1860);
-    level_release_slot_list(hero + 0x19B0);
+    level_release_slot_list((char *)hero + 0x1860);
+    level_release_slot_list((char *)hero + 0x19B0);
 
     res->flags3A4 &= ~1;
     res->flags3A4 &= ~2;
@@ -434,8 +434,8 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
 
     hero_l00_update_ground_contact();
 
-    if (func_00282E48_1(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x250) < 1.0f)
-        qcopy(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250);
+    if (func_00282E48_1(&g_hero.motion, g_hero.ground_point) < 1.0f)
+        qcopy(g_hero.motion.pos, g_hero.ground_point);
 
     tracked_moby_set_state(0, 0);
     global_object_start(0, 0);
@@ -456,16 +456,16 @@ int hero_probe_ground_slope_ahead(void)
     Hero *hero;
     float angle;
 
-    func_002AF000_1(buf, 10.0f, *(float *)(view + 344), -*(float *)(view + 340));
+    func_002AF000_1(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
     func_00282CC0_18(buf, buf, view + 320);
     hero = &g_hero;
     if (func_002761F8_1(view + 320, buf, 4, (int)hero->moby, 0)) {
         func_L00_002D36E0_1(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         func_00282CF0_8(buf + 32, g_hero_l00_position, buf + 16);
-        angle = func_00283248_5(*(float *)(buf + 32), *(float *)(buf + 36));
+        angle = func_00283248_5(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
         hero->aim_yaw = angle;
         angle = func_00282E20_3(buf + 32);
-        hero->aim_pitch = func_00283248_5(angle, *(float *)(buf + 40));
+        hero->aim_pitch = func_00283248_5(angle, *(float *)(buf + 0x28));
         return 1;
     }
     return 0;
@@ -559,9 +559,9 @@ void hero_setup_attached_object_transform(void)
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.38333335518836975f;
     if (g_hero.motion.platform_speed < 0.3333333432674408f) {
-        level_init_pending_slot(object, ((u8 *)((char *)&g_hero + 0x1A30)));
-        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 48, 3, 0.0f);
-        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 23, 5, 0.0f);
+        level_init_pending_slot(object, ((u8 *)(&g_hero.wrench_trail)));
+        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
+        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
     }
     anim_start_blended(object, 6, 0, 5);
 }

@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 extern char *moby_get_motion_data(unsigned char *);
 extern float FastVecLength(void *);
@@ -28,7 +29,7 @@ extern float g_follower_max_scale __attribute__((sda));
 extern char *g_camera_state_ptr NOT_SDA;
 
 /* Tilts an object to lean into its turns, based on how it is moving. */
-void UpdateBankedOrientation(unsigned char *owner)
+void UpdateBankedOrientation(Moby *owner)
 {
     ObjectView *obj = (ObjectView *)moby_get_motion_data(owner);
     Vec000 old;
@@ -56,18 +57,18 @@ void UpdateBankedOrientation(unsigned char *owner)
             else if (obj->rot[0] < -1.4137166738510132f)
                 obj->rot[0] = -1.4137166738510132f;
             mat_build_rotation_from_angles(temp, obj->rot);
-            quaternion_to_rotation_basis(temp, owner + 0xC0);
+            quaternion_to_rotation_basis(temp, owner->rot_rows);
         } else {
             mat_build_rotation_from_angles(temp, obj->rot);
             quaternion_nlerp(obj->smooth_rot, obj->smooth_rot, temp, 0.0125f);
-            quaternion_to_rotation_basis(obj->smooth_rot, owner + 0xC0);
+            quaternion_to_rotation_basis(obj->smooth_rot, owner->rot_rows);
         }
     } else {
         char *p = g_camera_state_ptr;
 
-        vec_scale_to_length(owner + 0xC0, p + 0x10, obj->axis_scale);
-        vec_scale_to_length(owner + 0xE0, p, -1.0f);
-        vec_scale_to_length(owner + 0xD0, p + 0x20, -1.0f);
+        vec_scale_to_length(owner->rot_rows, p + 0x10, obj->axis_scale);
+        vec_scale_to_length(owner->rot_rows[2], p, -1.0f);
+        vec_scale_to_length(owner->rot_rows[1], p + 0x20, -1.0f);
     }
 }
 

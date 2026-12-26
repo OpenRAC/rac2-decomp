@@ -80,7 +80,7 @@ void alloc_effect_slot_pal(void *owner, char *object, int duration)
         info = moby_get_private_value_0(object);
         if (info != 0) {
             gravity_get_dir_at_object(object, displacement, 1);
-            FastVecScale(displacement, displacement, *(float *)(info + 16));
+            FastVecScale(displacement, displacement, *(float *)(info + 0x10));
             FastVecAdd(effect->position, displacement, object + 16);
         } else {
             char *source = object + 16;

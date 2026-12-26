@@ -41,38 +41,39 @@ void flying_enemy_update_states_pal(Moby *moby) {
         vars->move.max_slope=1.5707964897155762f;
         vars->move.walk_angle=1.5533431768417358f;
         moby_set_controller_speed_limits(moby,0.0096f,0.24000001f,0.0025132746f,0.25132746f);
-        vars->unk_288=0; vars->unk_28C=1; moby->collision=0;
+        vars->ship_mode=0; vars->has_crashed=1; moby->collision=0;
         moby->flags=(moby->flags|0x41)&0xefff;
         moby_set_state(moby,1,4);
     } else if (state == 1) {
-        if (!g_space_ship_owner_moby) goto finish;
-        moby_set_state(moby,6,4);
-        if (math_random_int_below(2)) {
-            vars->reaction.flags=0;
-            moby->flags=(moby->flags&0xffbe)|0x1000;
-            moby->collision=moby->pclass->collision;
-            lane_pick_random_point_away_from_ship(moby->position,1,7.2f);
-            if (coll_test_point(moby->position,1,0,3.0f) && *(short *)((u8 *)g_collision_l22_hit + 0xaa)==0xedd && *(unsigned char *)((u8 *)g_collision_l22_hit + 0x20)!=6) {
-                char *axis=(char *)moby+0xc0+16*math_random_int_below(2);
-                float scale;
-                if (math_random_int_below(2)) scale=g_enemy_random_scale;
-                else scale=-g_enemy_random_scale;
-                FastVecScale(&offset,axis,scale);
-                FastVecAdd(moby->position,moby->position,&offset);
-                arena_push_point_out(moby->position,7.2f);
-            }
-            qcopy(vars->target,moby->position);
-            vars->unk_284=0;
-            moby_set_state(moby,2,0);
-            if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
-        } else vars->unk_284=state;
+        if (g_space_ship_owner_moby) {
+            moby_set_state(moby,6,4);
+            if (math_random_int_below(2)) {
+                vars->reaction.flags=0;
+                moby->flags=(moby->flags&0xffbe)|0x1000;
+                moby->collision=moby->pclass->collision;
+                lane_pick_random_point_away_from_ship(moby->position,1,7.2f);
+                if (coll_test_point(moby->position,1,0,3.0f) && *(short *)((u8 *)g_collision_l22_hit + 0xaa)==0xedd && *(unsigned char *)((u8 *)g_collision_l22_hit + 0x20)!=6) {
+                    char *axis=(char *)moby+0xc0+16*math_random_int_below(2);
+                    float scale;
+                    if (math_random_int_below(2)) scale=g_enemy_random_scale;
+                    else scale=-g_enemy_random_scale;
+                    FastVecScale(&offset,axis,scale);
+                    FastVecAdd(moby->position,moby->position,&offset);
+                    arena_push_point_out(moby->position,7.2f);
+                }
+                qcopy(vars->target,moby->position);
+                vars->mode=0;
+                moby_set_state(moby,2,0);
+                if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
+            } else vars->mode=state;
+        }
     } else if (g_space_ship_mode==2) {
         if ((*(unsigned short *)((u8 *)g_space_ship_owner_moby + 0x34)^1)&1) {
             float distance;
             if (state == 6) goto respawn;
             {
                 distance=fast_vec_dist(g_flying_enemy_target_point,moby->position);
-                if (moby->state!=6 && distance<55.0f) vars->unk_288=g_space_ship_mode;
+                if (moby->state!=6 && distance<55.0f) vars->ship_mode=g_space_ship_mode;
             }
             if (moby->state==6 || distance>55.0f) {
 respawn:
@@ -84,16 +85,15 @@ respawn:
                     qcopy(moby->position,g_flying_enemy_home_point);
                     moby_set_state(moby,8,5);
                     g_flying_enemy_spawn_blocked=(((int)(g_flyer_default_state) * 5 + 2) / 6);
-                    vars->unk_288=g_space_ship_mode;
+                    vars->ship_mode=g_space_ship_mode;
                 }
             }
         }
     }
-finish:
     if (moby->state!=6) {
         moby->scale=moby->pclass->scale*0.4f;
         moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0);
-        gravity_get_up_direction(moby->position,vars->unk_290,0);
-        vec_negate_and_forward(moby->rot_rows,vars->unk_290,0);
+        gravity_get_up_direction(moby->position,vars->up,0);
+        vec_negate_and_forward(moby->rot_rows,vars->up,0);
     }
 }

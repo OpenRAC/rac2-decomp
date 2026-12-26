@@ -85,7 +85,7 @@ void race_selection_menu_update_us2(Moby *moby, char *racer)
         if ((g_race_challenge_table.entry[g_selected_race_index].flags&0x10000000) || (g_selected_race_index>0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
             snd_play_from_global_bank(4,0,0); done=1;
             g_current_race_index=g_selected_race_index;
-            moby->unk_BC=2;
+            moby->command=2;
         } else snd_play_from_global_bank(5,0,0);
     } else if ((int)g_pad_state.pressed_unmasked&PAD_TRIANGLE) {
         snd_play_from_global_bank(4,0,0);done=1;

@@ -34,7 +34,7 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF202020,0);
         if(particle) {
             u8 *data=particle+0x20;
-            *(u16 *)(particle+10)=8;
+            *(u16 *)(particle+0xA)=8;
             particle[9]=FloatToInt(4.0f)+0x70;
             *(s32 *)(data+4)=2;
             data[10]=0xDF;
@@ -47,7 +47,7 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF208080,0);
         if(particle) {
             u8 *data=particle+0x20;
-            *(u16 *)(particle+10)=8;
+            *(u16 *)(particle+0xA)=8;
             particle[9]=FloatToInt(4.0f)+0x70;
             *(s32 *)(data+4)=2;
             data[10]=0xDF;
@@ -60,7 +60,7 @@ void part_spawn_driver_spark_bursts_pal(Moby *self)
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF808080,0);
         if(particle) {
             u8 *data=particle+0x20;
-            *(u16 *)(particle+10)=8;
+            *(u16 *)(particle+0xA)=8;
             particle[9]=FloatToInt(4.0f)+0x70;
             *(s32 *)(data+4)=2;
             data[10]=0xDF;

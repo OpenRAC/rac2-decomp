@@ -14,7 +14,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
 
 /* Pushes the object out of another solid object it has moved into and returns 1 if it had to move it. */
-int coll_resolve_object(char *self, MoveController *ctl)
+int coll_resolve_object(Moby *self, MoveController *ctl)
 {
     Vec4 hitPoint;
     char *position;
@@ -23,7 +23,7 @@ int coll_resolve_object(char *self, MoveController *ctl)
     id = ctl->area_path;
     if (id == -1) return 0;
     if (ctl->inner_flags & 1) return 0;
-    position = self + 0x10;
+    position = self->position;
     hitPoint.q = *(VecQuad *)position;
     if (path_push_point_away(id, &hitPoint, position, *(float *)ctl) != 0) {
         FastVecSub(ctl->wall_point, &hitPoint, position);

@@ -99,7 +99,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_l02_prompt_color_a, g_help_l02_prompt_color_b, pulse);
     if (enabled) {
-        if (state->unk_118 != 0) {
+        if (state->selected_challenge != 0) {
             label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4b);
             k3 = 1;
             x3 = (float)g_help_prompt_button_x;
@@ -107,7 +107,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, k3);
             gfx_draw_scaled_object_two_axes(label, x3, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
-        for (i = state->unk_118 + 1; i < 14; i++) {
+        for (i = state->selected_challenge + 1; i < 14; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
             if (i >= 12 && !flag_is_byte_set()) continue;
             if (i == 7) {

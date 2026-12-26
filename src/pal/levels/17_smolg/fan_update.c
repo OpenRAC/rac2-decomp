@@ -26,7 +26,7 @@ void fan_l17_update_pal(Moby *obj)
     VecQuad here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
-    vars->unk_08 = g_fan_var_value;
+    vars->full_speed = g_fan_var_value;
     switch (obj->state) {
     case 0:
         obj->position[2] = obj->position[2] - 0.05f;
@@ -48,7 +48,7 @@ void fan_l17_update_pal(Moby *obj)
             break;
         }
         obj->state = 3;
-        vars->unk_0C = 0;
+        vars->speed = 0;
         /* fall through */
     case 3:
         if (g_hero.grounded_frames != 0) {
@@ -57,12 +57,12 @@ void fan_l17_update_pal(Moby *obj)
         }
         here = *(VecQuad *)&g_hero.motion;
         if (coll_is_point_inside_bounds(obj, &here, 60.0f, 2.5f)) {
-            ApproachValue(&vars->unk_0C, vars->unk_08 * (0.020000001f), vars->unk_08 * 0.0015584417f);
+            ApproachValue(&vars->speed, vars->full_speed * (0.020000001f), vars->full_speed * 0.0015584417f);
         } else {
-            ApproachValue(&vars->unk_0C, 0.0f, vars->unk_08 * 0.0007894737f);
+            ApproachValue(&vars->speed, 0.0f, vars->full_speed * 0.0007894737f);
         }
-        dir[0] = FastCos(obj->rot[2]) * vars->unk_0C;
-        dir[1] = FastSin(obj->rot[2]) * vars->unk_0C;
+        dir[0] = FastCos(obj->rot[2]) * vars->speed;
+        dir[1] = FastSin(obj->rot[2]) * vars->speed;
         dir[2] = 0;
         add_vectors(&here, g_hero.motion.platform_delta, dir);
         break;

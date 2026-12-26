@@ -10,7 +10,7 @@
 typedef struct BreakablePickupSpawnerVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x10];
+    /* 0x50 */ ColorFade fade;
 } BreakablePickupSpawnerVars;
 
 typedef char BreakablePickupSpawnerVarsSizeCheck[(sizeof(BreakablePickupSpawnerVars) == 0x60) ? 1 : -1];

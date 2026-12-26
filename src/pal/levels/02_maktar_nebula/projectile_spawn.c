@@ -35,19 +35,19 @@ u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float d
         step = g_projectile_l02_speed * 0.020000001f;
         vars = projectile->pvars;
         vars->speed = damage;
-        vec_scale_to_length(vars->unk_40, direction, step);
+        vec_scale_to_length(vars->velocity, direction, step);
         *(VecQuad *)projectile->position = *(VecQuad *)position;
-        *(VecQuad *)projectile->rot_rows = *(VecQuad *)vars->unk_40;
+        *(VecQuad *)projectile->rot_rows = *(VecQuad *)vars->velocity;
         FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], -1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);
         step = g_projectile_l02_speed * 0.020000001f;
         frame_count = (((int)(FloatToInt(g_projectile_range / step)) * 5 + 2) / 6);
         vars->timer = frame_count;
-        vars->unk_5C = 1.0f / IntToFloat(frame_count);
+        vars->step = 1.0f / IntToFloat(frame_count);
         *(int *)&vars->owner = target_id;
         projectile->state = 0;
-        vars->unk_60 = g_projectile_start_value;
+        vars->progress = g_projectile_start_value;
         moby_rebuild_frame_from_transform(projectile);
         PlayMobySound(1, 0, projectile);
     }

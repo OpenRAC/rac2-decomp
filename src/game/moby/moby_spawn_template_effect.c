@@ -22,7 +22,7 @@ char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
         obj->in_view = 1;
         d = obj->pvars;
         obj->state = 0;
-        obj->unk_BC = 0;
+        obj->command = 0;
         qcopy(obj->position, pos);
         if (origin != 0)
             qcopy(d, origin);

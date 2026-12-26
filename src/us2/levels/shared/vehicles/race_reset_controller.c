@@ -48,7 +48,7 @@ void race_reset_controller_us2(Moby *moby,int hidden)
     F((char *)&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
         char *hidden_moby;
-        moby->unk_BC=0;
+        moby->command=0;
         moby->flags|=0x41;
         level_store_value_pair_us2(0,0);
         if (F(vars,int,0x1dc)!=-1) {
@@ -71,5 +71,5 @@ void race_reset_controller_us2(Moby *moby,int hidden)
             }
         }
         }
-    } else moby->unk_BC=2;
+    } else moby->command=2;
 }

@@ -41,7 +41,7 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
     pvars = moby->pvars;
     probe.a = *(VecQuad *)position;
     FastVecSub(probe.b, (float *)position, g_hero.motion.pos);
-    piece_ids = (char *)pvars + 0x230;
+    piece_ids = pvars->path_ids;
     best_distance = 30000.0f;
     vec_scale_to_length((char *)probe.b, (char *)probe.b, 4.0f);
     FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);
@@ -58,7 +58,7 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
             if (distance < best_distance) {
                 best_distance = distance;
                 mothership_push_path_history(moby, i);
-                pvars->unk_396 = k;
+                pvars->path_point = k;
             }
         }
     }

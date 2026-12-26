@@ -8,7 +8,7 @@
  * Its update: effect_l02_spawner_update.
  */
 typedef struct EffectSpawner2724Vars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ u8 pad_04[0x8C];
 } EffectSpawner2724Vars;
 

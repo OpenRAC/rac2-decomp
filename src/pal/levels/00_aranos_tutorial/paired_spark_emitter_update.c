@@ -66,7 +66,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (glow_a) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_a + 0x20);
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -77,7 +77,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
             if (glow_b) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_b + 0x20);
                 /* Retail updates the glow_a particle's header again here. */
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -89,7 +89,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(glow_c + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(glow_c + 10) = 17;
+                *(short *)(glow_c + 0xA) = 17;
                 glow_c[9] = brightness + 112;
                 glow_c[8] = math_random_int_below(255);
                 tail->mode = 2;
@@ -104,7 +104,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (glow_a) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_a + 0x20);
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -115,7 +115,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
             if (glow_b) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_b + 0x20);
                 /* Retail updates the glow_a particle's header again here. */
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -127,7 +127,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(glow_c + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(glow_c + 10) = 17;
+                *(short *)(glow_c + 0xA) = 17;
                 glow_c[9] = brightness + 112;
                 glow_c[8] = math_random_int_below(255);
                 tail->mode = 2;
@@ -158,7 +158,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (glow_a) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_a + 0x20);
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -169,7 +169,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
             if (glow_b) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_b + 0x20);
                 /* Retail updates the glow_a particle's header again here. */
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -182,7 +182,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_c + 0x20);
                 brightness = FloatToInt(4.0f);
                 glow_c[9] = brightness + 112;
-                *(short *)(glow_c + 10) = 17;
+                *(short *)(glow_c + 0xA) = 17;
                 glow_c[8] = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -196,7 +196,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (glow_a) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_a + 0x20);
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -207,7 +207,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
             if (glow_b) {
                 ExhaustTail *tail = (ExhaustTail *)(glow_b + 0x20);
                 /* Retail updates the glow_a particle's header again here. */
-                *(short *)(glow_a + 10) = 17;
+                *(short *)(glow_a + 0xA) = 17;
                 glow_a[9] = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
@@ -219,7 +219,7 @@ void paired_spark_emitter_update_pal(Moby *moby) {
                 int brightness;
                 ExhaustTail *tail = (ExhaustTail *)(glow_c + 0x20);
                 brightness = FloatToInt(4.0f);
-                *(short *)(glow_c + 10) = 17;
+                *(short *)(glow_c + 0xA) = 17;
                 glow_c[9] = brightness + 112;
                 glow_c[8] = math_random_int_below(255);
                 tail->mode = 2;

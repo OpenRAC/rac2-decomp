@@ -151,7 +151,7 @@ void EmitMuseumExplosionParticles_pal(Moby *obj) {
             particle = part_spawn_trail_2(obj->position,velocity,(math_random_int_range(20,35) * 5 + 2) / 6,0.00584f);
             if (particle) {
                 int alpha = 0x7F000000;
-                *(int *)(particle+12) = *(int *)(particle+4) = state->color|alpha;
+                *(int *)(particle+0xC) = *(int *)(particle+4) = state->color|alpha;
             }
         }
     }
@@ -178,7 +178,7 @@ void EmitMuseumExplosionParticles_pal(Moby *obj) {
         particle = SpawnSpinningSparkParticle(position,0.0f,1.0f,1.01f,sign,velocity,state->scale*315000.0f,state->color|0x7F0000,0);
         if (particle) {
             char *sub = particle + 0x20;
-            *(short *)(particle+10) = (math_random_int_range(40,70) * 5 + 2) / 6;
+            *(short *)(particle+0xA) = (math_random_int_range(40,70) * 5 + 2) / 6;
             particle[9] = FloatToInt(4.0f)+64;
             *(int *)(sub+4) = 3;
             *(float *)(sub+0x1C) = IntToFloat((math_random_int_range(1,10) * 5 + 2) / 6);

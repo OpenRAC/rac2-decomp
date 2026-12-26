@@ -54,16 +54,17 @@ void ApplyHeroMotionAndResolveCollisions(void) {
             }
         }
     } else {
-        if (g_hero.state.control_mode == HERO_MODE_GRAPPLE) goto integrate;
-        if (g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING) goto integrate;
-        if (g_hero.state.current == 68) goto integrate;
-        if (g_hero.collision_off_frames != 0) goto integrate;
-        if (FastVecLength(g_hero.motion.velocity) > g_hero.capsule_radius - 0.02f) {
-            vec_scale_to_length((float *)g_hero.motion.velocity, (float *)g_hero.motion.velocity,
-                          g_hero.capsule_radius - 0.02f);
+        if (g_hero.state.control_mode != HERO_MODE_GRAPPLE) {
+            if (g_hero.state.control_mode != HERO_MODE_GRAPPLE_SWING) {
+                if (g_hero.state.current != 68 && g_hero.collision_off_frames == 0) {
+                    if (FastVecLength(g_hero.motion.velocity) > g_hero.capsule_radius - 0.02f) {
+                        vec_scale_to_length((float *)g_hero.motion.velocity, (float *)g_hero.motion.velocity,
+                                      g_hero.capsule_radius - 0.02f);
+                    }
+                }
+            }
         }
     }
-integrate:
     FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.motion.velocity);
     FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.move_impulse);
     vec_clear_128(g_hero.move_impulse);

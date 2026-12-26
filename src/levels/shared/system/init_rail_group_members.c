@@ -114,7 +114,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
         data->u76 = math_random_int_range(g_spin_time_range[0], g_spin_time_range[1]);
         data->f68 = math_random_angle();
         data->f6c = math_random_signed_float_range(g_spin_rate_range[0], g_spin_rate_range[1]) * 0.0002908882452175021f;
-        scale = object->scale / *(float *)(((char *)object->pclass) + 0x24);
+        scale = object->scale / object->pclass->scale;
         data->i18 = -1;
         data->i1c = 0;
         data->i88 = 0;

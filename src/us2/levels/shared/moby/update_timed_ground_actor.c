@@ -260,7 +260,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
     case 6:
         QueueRadialMobyImpacts(actor);
         vars->radius_64 += g_ridden_vehicle_rate * 0.016666668f;
-        if (fast_dec_word_timer(&vars->timer) && !vars->unk_68)
+        if (fast_dec_word_timer(&vars->timer) && !vars->keeps_alive)
             (actor->state) = 8;
         break;
     case 7:
@@ -273,9 +273,9 @@ void UpdateTimedGroundActor_us2(Moby *actor)
         if (*(short *)(g_camera_state_ptr + 0x86) == 27)
             ref_US2_L00_004010A0_00();
         table_clear_entry_flag(update_handle);
-        slot_free(vars->unk_6C);
-        slot_free(vars->unk_70);
-        slot_free(vars->unk_74);
+        slot_free(vars->first_light);
+        slot_free(vars->second_light);
+        slot_free(vars->third_light);
         g_hud_timer_b_state = 0;
         level_store_value_pair_us2(0, 0);
         DeleteMoby(actor);

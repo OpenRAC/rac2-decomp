@@ -87,7 +87,7 @@ void beam_target_update_pal(Moby *obj)
             if (vars->hit->group != 255) {
                 moby_set_entry_list_flag_byte(vars->hit->group, 25);
             }
-            ratio = IntToFloat(vars->hit->unk_BC);
+            ratio = IntToFloat(vars->hit->command);
             ratio /= IntToFloat(target->maximum);
             vars->fraction = ratio;
             if (target->reverse) {

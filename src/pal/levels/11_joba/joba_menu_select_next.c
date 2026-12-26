@@ -36,9 +36,9 @@ void joba_menu_select_next_pal(Moby *object) {
         hero_l11_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(0x40, 0x32, 0) != 0) {
         moby_set_state(object, 7, -1);
-        state->unk_1E8 = *(u16 *)&state->unk_1F0;
-        g_game_flag_table[0x49] = *(u8 *)&state->unk_1E8;
-        for (i = state->unk_1E8 + 1; i < 0xD; i++) {
+        state->selected_challenge = *(u16 *)&state->challenge;
+        g_game_flag_table[0x49] = *(u8 *)&state->selected_challenge;
+        for (i = state->selected_challenge + 1; i < 0xD; i++) {
             if (g_game_flag_table[arena_get_challenge_flag_index(*(s32 *)(g_joba_menu_challenge_table[i] + 8))] == 0)
                 continue;
             if (i >= 0xB && flag_is_byte_set() == 0)
@@ -48,8 +48,8 @@ void joba_menu_select_next_pal(Moby *object) {
                 if (record->f4 == 0)
                     continue;
             }
-            state->unk_1E8 = i;
-            g_game_flag_table[0x49] = *(u8 *)&state->unk_1E8;
+            state->selected_challenge = i;
+            g_game_flag_table[0x49] = *(u8 *)&state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {

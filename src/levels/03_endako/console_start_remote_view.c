@@ -145,7 +145,7 @@ void ant_ring_update(char *moby)
     switch (self->state) {
     case 0:
         func_31B920(self, 1, -1);
-        vars->unk_04 = func_31BAE8(60.0f, 90.0f) * 0.000290888245f;
+        vars->turn_speed = func_31BAE8(60.0f, 90.0f) * 0.000290888245f;
         vars->sound = -1;
         break;
     case 1: {
@@ -158,7 +158,7 @@ void ant_ring_update(char *moby)
                 vars->sound = func_360A80(0, 4, self);
         }
         self->rot[2] = func_2F0000(self->rot[2],
-            vars->unk_04);
+            vars->turn_speed);
         break;
     }
     }
@@ -184,11 +184,11 @@ void attached_effect_update(Moby *moby)
     switch (moby->state) {
     case 0:
         vars->unk_05C |= 1;
-        func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        func_32C010(moby, &vars->sway, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_32C328(moby, (char *)vars + 0x60, 0);
+        func_32C328(moby, &vars->sway, 0);
         break;
     }
 }
@@ -305,15 +305,15 @@ u8 *object_spawn_and_init(char *owner, void *position, void *velocity, void *sec
         object->state = 0;
         pvars = object->pvars;
         qcopy(pvars, velocity);
-        qcopy(pvars->unk_10, second_velocity);
+        qcopy(pvars->trail_points, second_velocity);
         pvars->approach_rate = z;
         pvars->count_min = a;
         pvars->count_max = b;
         pvars->interval = c;
-        pvars->unk_78 = c;
+        pvars->start_interval = c;
         pvars->unk_68 = y;
         pvars->damage = x;
-        pvars->unk_70 = 0x10E;
+        pvars->life = 0x10E;
         func_002A0F48(object);
     }
     return object;

@@ -29,7 +29,7 @@ extern void vec_scale_to_length(void *, void *, f32);
 void hrugis_update_scene_markers(void) {
     f32 tmp[4] __attribute__((aligned(16)));
     s32 low, high, slot, i, j;
-    u8 *target;
+    Moby *target;
     u8 *dst, *src;
 
     if (g_current_map_index != 10) {
@@ -65,8 +65,8 @@ void hrugis_update_scene_markers(void) {
             src = g_scene_marker_data;
             for (j = 0; j < 4; j++) {
                 u8 *point = dst + j * 16;
-                matrix_mul_vec3(point, src + j * 16, target + 0xC0);
-                FastVecAdd(point, point, target + 0x10);
+                matrix_mul_vec3(point, src + j * 16, target->rot_rows);
+                FastVecAdd(point, point, target->position);
                 FastVecSub(tmp, g_view_origin_vec, point);
                 vec_scale_to_length(tmp, tmp, 0.15f);
                 FastVecAdd(point, point, tmp);

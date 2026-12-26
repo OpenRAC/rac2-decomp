@@ -237,21 +237,21 @@ void talking_npc_update_pal(Moby *obj) {
             }
         } else if (data->timer_110) {
             data->timer_110 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (FastDecTimer(&data->timer_112)) {
             data->timer_112 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
             random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
-            vec_build_spherical_offset(data->unk_100, 6.0f, random_yaw, pitch);
-            FastVecAdd(data->unk_100, data->unk_100, obj->position);
+            vec_build_spherical_offset(data->look_target, 6.0f, random_yaw, pitch);
+            FastVecAdd(data->look_target, data->look_target, obj->position);
         }
         if (data->timer_110) {
             qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
             rate = 0.3f;
         } else {
-            qcopy(target, data->unk_100);
+            qcopy(target, data->look_target);
         }
     }
     if (active) {
@@ -271,12 +271,12 @@ void talking_npc_update_pal(Moby *obj) {
             pitch = -0.52359885f;
         }
         data->pitch = pitch;
-        data->unk_068 = yaw * 0.6f;
-        data->unk_0E8 = yaw * 0.4f;
+        data->head_yaw = yaw * 0.6f;
+        data->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_unlocked_item_flags) {
         data->unk_070 = 2.75f;
     }
     updateJoint(obj, data, 0, speed, rate);
-    updateJoint(obj, (char *)data + 0x80, 1, speed, rate);
+    updateJoint(obj, &data->head_turn, 1, speed, rate);
 }

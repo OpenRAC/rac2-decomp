@@ -38,7 +38,7 @@ char *flock_create_member(char *owner, VecQuad *position, VecQuad *motion, int f
         member->draw_dist = 0x40;
         member->in_view = 1;
         member->state = 0;
-        angle = *(float *)((int)((u8 *)member->pclass) + 0x24) * 0.3f;
+        angle = member->pclass->scale * 0.3f;
         member->scale = angle;
         vars->slot_byte = byte1c;
         vars->kind_byte = byte1a;

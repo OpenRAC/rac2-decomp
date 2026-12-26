@@ -72,19 +72,19 @@ void ship_run_sequence_events(Moby *moby)
         switch(i) {
         case 0:
             if(g_ship_sequence_event_states[i]==0) {
-                if(moby_count_group_not_in_state(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)vars->unk_0F4) + 0x68) + 0x94),-1)==0) {
-                    snd_play_from_class_bank(1,0,vars->unk_0F4,0x11d9);
+                if(moby_count_group_not_in_state(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68) + 0x94),-1)==0) {
+                    snd_play_from_class_bank(1,0,vars->ship_part,0x11d9);
                     g_ship_sequence_event_states[i]=1;
-                } else if((g_frame_l07_counter[0]&7)==(((int)vars->unk_0F4>>8)&7)) {
-                    FastVecSub(&pos,g_ship_checkpoint_states,((u8 *)vars->unk_0F4)+0x10);
-                    vec_transform_by_object_or_given(vars->unk_0F4,&pos,&pos,0);
+                } else if((g_frame_l07_counter[0]&7)==(((int)vars->ship_part>>8)&7)) {
+                    FastVecSub(&pos,g_ship_checkpoint_states,((u8 *)vars->ship_part)+0x10);
+                    vec_transform_by_object_or_given(vars->ship_part,&pos,&pos,0);
                     if(pos.f[0]<-14.0f) {
-                        snd_play_from_class_bank(1,0,vars->unk_0F4,0x11d9);
+                        snd_play_from_class_bank(1,0,vars->ship_part,0x11d9);
                         g_ship_sequence_event_states[i]=1;
                     }
                 }
             } else {
-                part_vars=*(u8 **)((u8 *)((u8 *)vars->unk_0F4) + 0x68);
+                part_vars=*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68);
                 math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
@@ -103,7 +103,7 @@ void ship_run_sequence_events(Moby *moby)
             break;
         case 1:
             if(g_ship_sequence_event_states[i]==0) {
-                part_vars=*(u8 **)((u8 *)((u8 *)(void *)vars->target_F8) + 0x68);
+                part_vars=vars->target_F8->pvars;
                 if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x94),-1)<3) {
                     moby_set_flag_bit(g_moby_l07_array[0]+(*(int *)((u8 *)part_vars + 0xb8)<<8),1);
                     g_ship_sequence_event_states[i]=2;
@@ -112,17 +112,17 @@ void ship_run_sequence_events(Moby *moby)
             break;
         case 3:
             if(g_ship_sequence_event_states[i]==0) {
-                part_vars=*(u8 **)((u8 *)((u8 *)(void *)vars->target_F8) + 0x68);
+                part_vars=vars->target_F8->pvars;
                 if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
-                    entity_set_state_five(g_moby_l07_array[0]+(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)(void *)vars->target_F8) + 0x68) + 0xb8)<<8));
-                    boss_start_move_tier(g_moby_l07_array[0]+(vars->unk_0C4<<8),(void *)vars->target_F8,0);
+                    entity_set_state_five(g_moby_l07_array[0]+(*(int *)((u8 *)vars->target_F8->pvars + 0xb8)<<8));
+                    boss_start_move_tier(g_moby_l07_array[0]+(vars->linked_moby<<8),(void *)vars->target_F8,0);
                     g_ship_sequence_event_states[i]=2;
                 } else if((g_frame_l07_counter[0]&7)==(((int)(void *)vars->target_F8>>8)&7)) {
-                    FastVecSub(&pos,g_ship_checkpoint_states,((u8 *)(void *)vars->target_F8)+0x10);
+                    FastVecSub(&pos,g_ship_checkpoint_states,vars->target_F8->position);
                     vec_transform_by_object_or_given((void *)vars->target_F8,&pos,&pos,0);
                     if(pos.f[0]<-12.0f) {
-                        entity_set_state_five(sibEntities+(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)(void *)vars->target_F8) + 0x68) + 0xb8)<<8));
-                        boss_start_move_tier(g_moby_l07_array[0]+(vars->unk_0C4<<8),(void *)vars->target_F8,0);
+                        entity_set_state_five(sibEntities+(*(int *)((u8 *)vars->target_F8->pvars + 0xb8)<<8));
+                        boss_start_move_tier(g_moby_l07_array[0]+(vars->linked_moby<<8),(void *)vars->target_F8,0);
                         g_ship_sequence_event_states[i]=2;
                     }
                 }
@@ -130,13 +130,13 @@ void ship_run_sequence_events(Moby *moby)
             break;
         case 4:
             if(g_ship_sequence_event_states[i]==0) {
-                if(boss_get_attack_mode(g_moby_l07_array[0]+(vars->unk_0C4<<8))==1) {
+                if(boss_get_attack_mode(g_moby_l07_array[0]+(vars->linked_moby<<8))==1) {
                     g_ship_sequence_event_states[i]=1;
                     break;
                 }
                 if(g_ship_sequence_event_states[3]==2) moby_steer_aim_yaw(moby);
             } else {
-                Motion *motion=(Motion *)*(u8 **)((u8 *)((u8 *)vars->unk_0F4) + 0x68);
+                Motion *motion=(Motion *)*(u8 **)((u8 *)((u8 *)vars->ship_part) + 0x68);
                 path=g_path_l07_table[motion->path];
                 cursor=motion->distance;
                 for(j=0;j<3;j++,cursor++) {
@@ -154,59 +154,59 @@ void ship_run_sequence_events(Moby *moby)
             break;
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
-                part_vars=*(u8 **)((u8 *)((u8 *)vars->unk_0FC) + 0x68);
+                part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
                 math_approach_target_with_direction_mode(part_vars+0x110,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
                 if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 6:
-            if(g_ship_sequence_event_states[i]==0 && g_lift_state.riding==vars->unk_0FC && g_lift_state.ridingFlag) {
-                moby_set_group_enabled(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)vars->unk_0FC) + 0x68) + 0x94),1);
+            if(g_ship_sequence_event_states[i]==0 && g_lift_state.riding==vars->lift_moby && g_lift_state.ridingFlag) {
+                moby_set_group_enabled(*(int *)((u8 *)*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68) + 0x94),1);
                 g_ship_sequence_event_states[i]=2;
             }
             break;
         case 7:
             if(g_ship_sequence_event_states[i]==0) {
-                part_vars=*(u8 **)((u8 *)((u8 *)vars->unk_0FC) + 0x68);
+                part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
                 if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0xa0),-1)==0) {
-                    *(int *)((u8 *)part_vars + 0x16cc)=snd_play_from_class_bank(2,4,vars->unk_0FC,0x11d9);
+                    *(int *)((u8 *)part_vars + 0x16cc)=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
                     g_ship_sequence_event_states[i]=2; *(float *)((u8 *)part_vars + 0x16c8)=6.0f;
                 }
             }
             break;
         case 8:
             if(g_ship_sequence_event_states[i]==0) {
-                part_vars=*(u8 **)((u8 *)((u8 *)vars->unk_0FC) + 0x68);
+                part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
                 if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
                     g_ship_sequence_event_states[i]=1;
-                    snd_play_from_class_bank(1,0,vars->unk_0FC,0x11d9);
-                } else if((g_frame_l07_counter[0]&7)==(((int)vars->unk_0FC>>8)&7)) {
-                    FastVecSub(&pos,g_ship_checkpoint_states,((u8 *)vars->unk_0FC)+0x10);
-                    vec_transform_by_object_or_given(vars->unk_0FC,&pos,&pos,0);
+                    snd_play_from_class_bank(1,0,vars->lift_moby,0x11d9);
+                } else if((g_frame_l07_counter[0]&7)==(((int)vars->lift_moby>>8)&7)) {
+                    FastVecSub(&pos,g_ship_checkpoint_states,((u8 *)vars->lift_moby)+0x10);
+                    vec_transform_by_object_or_given(vars->lift_moby,&pos,&pos,0);
                     if(pos.f[0]<-14.0f) {
                         g_ship_sequence_event_states[i]=1;
-                        snd_play_from_class_bank(1,0,vars->unk_0FC,0x11d9);
+                        snd_play_from_class_bank(1,0,vars->lift_moby,0x11d9);
                     }
                 }
             } else {
-                part_vars=*(u8 **)((u8 *)((u8 *)vars->unk_0FC) + 0x68);
+                part_vars=*(u8 **)((u8 *)((u8 *)vars->lift_moby) + 0x68);
                 math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,0.0017453294713050127f,0.0017453294713050127f,0.10471977f);
                 if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 9:
             if(g_ship_sequence_event_states[i]==0 && g_lift_state.ridingFlag && g_lift_state.riding==(void *)vars->target_100) {
-                FastVecSub(&pos,&g_lift_state.position,((u8 *)(void *)vars->target_100)+0x10);
+                FastVecSub(&pos,&g_lift_state.position,vars->target_100->position);
                 vec_transform_by_object_or_given((void *)vars->target_100,&pos,&pos,0);
                 if(pos.f[2]>5.8f) {
-                    boss_start_move_tier(sibEntities+(vars->unk_0C4<<8),(void *)vars->target_100,1);
+                    boss_start_move_tier(sibEntities+(vars->linked_moby<<8),(void *)vars->target_100,1);
                     g_ship_sequence_event_states[i]=2;
                 }
             }
             break;
         case 10:
             if(g_ship_sequence_event_states[i]==0) {
-                target=g_moby_l07_array[0]+(vars->unk_0C4<<8);
+                target=g_moby_l07_array[0]+(vars->linked_moby<<8);
                 if(boss_get_attack_mode(target)==2 && target->state_time>=121 && g_hero.state.control_mode!=HERO_MODE_DYING && g_hero.state.control_mode!=HERO_MODE_HURT) g_ship_sequence_event_states[i]=1;
                 else if(g_ship_sequence_event_states[9]==2) moby_steer_aim_yaw(moby);
             } else if(g_ship_sequence_event_states[i]==1) {
@@ -218,7 +218,7 @@ void ship_run_sequence_events(Moby *moby)
                     rot.q=0; rot.f[2]=g_hero_reset_offset_z[0]; pos.q=(VecQuad)rot.q;
                     hero_reset_position_and_direction(&g_hero_l07_reset_position,&pos,0,1);
                     level_capture_checkpoint_state(g_ship_checkpoint_states,&g_ship_checkpoint_states[1]);
-                    cam_reset_entry(vars->unk_0D8);
+                    cam_reset_entry(vars->camera);
                     {
                         u8 *child=(void *)vars->target_100;
                         int mode=vars->mode;

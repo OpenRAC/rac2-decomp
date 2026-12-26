@@ -114,10 +114,10 @@ void flying_l23_shot_update(Moby *moby) {
     VecQuad vecB[1];
     L23Probe missProbe;
 
-    if (moby->unk_BC == 0) {
+    if (moby->command == 0) {
         vars->frames += 1;
         if (vars->frames > 0xF0) {
-            if (moby->unk_BC == 0) {
+            if (moby->command == 0) {
                 moby_set_state(moby, 1, -1);
             }
         }
@@ -128,14 +128,14 @@ void flying_l23_shot_update(Moby *moby) {
             rayProbe.id = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point.f);
-                u8 *player = g_hero.moby;
+                Moby *player = g_hero.moby;
                 s32 isPlayer = (u8 *)g_last_ray_hit.moby == player;
 
                 if (isPlayer || dist < g_flying_shot_hit_distance) {
                     VecQuad posCopy;
                     s32 radius;
 
-                    FastVecScale(vecA, player + 0xE0, 3.5f);
+                    FastVecScale(vecA, player->rot_rows[2], 3.5f);
                     FastVecAdd(vecA, vecA, (&g_hero.motion));
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
@@ -145,7 +145,7 @@ void flying_l23_shot_update(Moby *moby) {
                     if (isPlayer) {
                         snd_start_in_slot(0x20, 0, 0);
                     }
-                    if (moby->unk_BC == 0) {
+                    if (moby->command == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                 } else {
@@ -157,13 +157,13 @@ void flying_l23_shot_update(Moby *moby) {
                     missProbe.b19 = 1;
                     missProbe.id = (u16)moby->oclass;
                     missProbe.b18 = 0;
-                    if (moby->unk_BC == 0) {
+                    if (moby->command == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                 }
                 return;
             }
-            if (moby->unk_BC == 0) {
+            if (moby->command == 0) {
                 *(VecQuad *)moby->position = target[0];
             }
             FastVecScale(vecA, vars, -0.5f);

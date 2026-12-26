@@ -20,31 +20,31 @@ void sliding_l18_door_update_pal(Moby *moby) {
  SlidingDoor4526Vars *state=moby->pvars;
  switch(moby->state) {
  case 0:
-  qcopy(state->unk_40,moby->position);
-  state->unk_6C=(int)(state->unk_60/(state->unk_64*0.020000001f));
-  vec_scale_to_length(state->unk_50,state->unk_30,state->unk_60/(float)state->unk_6C);
+  qcopy(state->home,moby->position);
+  state->total_frames=(int)(state->distance/(state->speed*0.020000001f));
+  vec_scale_to_length(state->step,state->direction,state->distance/(float)state->total_frames);
   moby_set_state(moby,1,-1);
-  state->unk_68=0; state->unk_74=0;
+  state->frames_open=0; state->is_open=0;
   break;
  case 1:
-  if(state->unk_68>=2) {
-   FastVecSub(moby->position,moby->position,state->unk_50);
-   state->unk_68--;
-  } else if(state->unk_68>0) {
-   qcopy_nc(moby->position,state->unk_40); state->unk_68--;
+  if(state->frames_open>=2) {
+   FastVecSub(moby->position,moby->position,state->step);
+   state->frames_open--;
+  } else if(state->frames_open>0) {
+   qcopy_nc(moby->position,state->home); state->frames_open--;
   }
   if(!(g_frame_l18_counter[0]&15)) {
-   if(door_check_open_condition(moby,state->unk_70!=-1?g_moby_l18_table+(state->unk_70<<8)+0x10:&g_hero.motion))
+   if(door_check_open_condition(moby,state->linked_moby!=-1?g_moby_l18_table+(state->linked_moby<<8)+0x10:&g_hero.motion))
     moby_set_state(moby,2,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,2,-1); }
   break;
  case 2:
-  if(state->unk_68<state->unk_6C) {
-   FastVecAdd(moby->position,moby->position,state->unk_50); state->unk_68++;
+  if(state->frames_open<state->total_frames) {
+   FastVecAdd(moby->position,moby->position,state->step); state->frames_open++;
   }
   if(!(g_frame_l18_counter[0]&15)) {
-   if(door_check_close_condition(moby,state->unk_70!=-1?g_moby_l18_table+(state->unk_70<<8)+0x10:&g_hero.motion))
+   if(door_check_close_condition(moby,state->linked_moby!=-1?g_moby_l18_table+(state->linked_moby<<8)+0x10:&g_hero.motion))
     moby_set_state(moby,1,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,1,-1); }

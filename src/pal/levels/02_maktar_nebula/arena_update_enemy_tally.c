@@ -46,8 +46,8 @@ void arena_update_enemy_tally_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
     u16 *group_start;
 
-    if (state->unk_040 != 0xFF) {
-        group_start = (u16 *)g_entity_group_lists[state->unk_040];
+    if (state->crowd_list != 0xFF) {
+        group_start = (u16 *)g_entity_group_lists[state->crowd_list];
         if (group_start != 0) {
             u16 *entry_ptr = group_start;
             Moby *member;
@@ -83,8 +83,8 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                 f32 hero_avg;
 
                 actor_pick_idle_message_pal(moby, state->alive_count - count, state->health_sum - sum,
-                                  state->unk_068 - (f32) hero->health.hp);
-                if (state->unk_068 - (f32) hero->health.hp > 0.0f)
+                                  state->round_health - (f32) hero->health.hp);
+                if (state->round_health - (f32) hero->health.hp > 0.0f)
                     snd_start_in_slot(0x17, 0, 0);
                 if (count < state->alive_count)
                     *(s32 *)((char *)state + ((s16) state->unwrapped_index << 4)) +=
@@ -95,15 +95,15 @@ void arena_update_enemy_tally_pal(Moby *moby) {
 
                     *field_ptr += state->health_sum - sum;
                 }
-                if ((f32) hero->health.hp < state->unk_068) {
+                if ((f32) hero->health.hp < state->round_health) {
                     char *b8 = (char *)state + 8;
                     f32 *field_ptr = (f32 *)(b8 + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += state->unk_068 - (f32) hero->health.hp;
+                    *field_ptr += state->round_health - (f32) hero->health.hp;
                 }
                 state->health_sum = sum;
                 state->alive_count = count;
-                state->unk_068 = (f32) hero->health.hp;
+                state->round_health = (f32) hero->health.hp;
                 count_avg = 0.0f;
                 sum_avg = 0.0f;
                 hero_avg = 0.0f;
@@ -118,7 +118,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                     count_avg += weight * (f32) * (s32 *)((char *)state + (slot << 4));
                     hero_avg += weight * *(f32 *)(b8 + (slot << 4));
                 }
-                state->unk_06C =
+                state->score_now =
                     g_arena_tally_sum_weight * sum_avg + g_arena_tally_count_weight * count_avg + g_arena_tally_hero_weight * hero_avg;
                 {
                     char *timer = &state->reload_time;

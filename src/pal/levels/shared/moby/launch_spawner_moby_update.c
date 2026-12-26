@@ -150,7 +150,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
             /* Read through an int-pointer view, as in func_L06_003F3800;
              * vars->targets[i] here gives different registers and stack slots. */
             for (i = 0; i < 4; i++) {
-                int id = ((int *)((unsigned char *)vars + 0x90))[i];
+                int id = ((int *)(vars->targets))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
                     distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);

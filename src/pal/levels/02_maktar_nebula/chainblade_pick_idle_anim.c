@@ -50,7 +50,7 @@ void chainblade_pick_idle_anim_pal(Moby *self, int previous) {
                 anim_start_blended_pal(self, 19, 0, 8);
         }
     }
-    state->unk_324 = self->state;
-    state->unk_326 = self->behavior;
+    state->previous_state = self->state;
+    state->previous_behavior = self->behavior;
     moby_set_state(self, 10, self->behavior);
 }

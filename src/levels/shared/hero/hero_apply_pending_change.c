@@ -24,13 +24,13 @@ void hero_apply_pending_change(void)
     int newValue;
     int altValue;
 
-    if (g_hero.unk_2538 == 0)
+    if (g_hero.item_change_pending == 0)
         return;
     altValue = g_menu_choice_table;
     newValue = g_current_item_slot;
     if (g_hero.items[0].item_id == ITEM_WRENCH)
         newValue = altValue;
-    g_hero.unk_2538 = 0;
+    g_hero.item_change_pending = 0;
     if (newValue == 0)
         return;
     if (g_hero.items[0].item_id == g_current_item_slot)

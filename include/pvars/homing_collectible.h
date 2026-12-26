@@ -8,7 +8,7 @@
  * Its update: UpdateHomingCollectible.
  */
 typedef struct HomingCollectibleVars {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 anim_speed;
     /* 0x04 */ void *linked;
 } HomingCollectibleVars;
 

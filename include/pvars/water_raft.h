@@ -9,15 +9,18 @@
  */
 typedef struct WaterRaftVars {
     /* 0x00 */ MobyBlocks blocks;
-    /* 0x20 */ u8 pad_20[0x40];
+    /* 0x20 */ MobyRide ride;
     /* 0x60 */ f32 rotation_b[4];
-    /* 0x70 */ u8 pad_70[0x10];
+    /* 0x70 */ f32 tilt_velocity[2];
+    /* 0x78 */ u8 pad_78[0x8];
     /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
+    /* 0x84 */ f32 highest_z;
     /* 0x88 */ u8 pad_88[0x4];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x10];
-    /* 0xA0 */ s32 unk_A0;
+    /* 0x8C */ s32 linked_moby;
+    /* 0x90 */ f32 roll_phase;
+    /* 0x94 */ f32 pitch_phase;
+    /* 0x98 */ u8 pad_98[0x8];
+    /* 0xA0 */ s32 is_in_water;
     /* 0xA4 */ u8 pad_A4[0xC];
 } WaterRaftVars;
 

@@ -31,7 +31,7 @@ void breakable_pickup_update_pal(Moby *moby) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
-        if(hit && !vars->unk_00) {
+        if(hit && !vars->unbreakable) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
@@ -46,9 +46,9 @@ void breakable_pickup_update_pal(Moby *moby) {
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
-        if((unsigned)vars->unk_04>=8 || (((g_breakable_pickup_mask>>vars->unk_04)^1)&1)) {
+        if((unsigned)vars->pickup_bit>=8 || (((g_breakable_pickup_mask>>vars->pickup_bit)^1)&1)) {
             part_explode_object_into_pieces_pal(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,16,254,255,0);
-            if((unsigned)vars->unk_04<8) g_game_flag_table.bits |= 1<<vars->unk_04;
+            if((unsigned)vars->pickup_bit<8) g_game_flag_table.bits |= 1<<vars->pickup_bit;
         } else part_explode_object_into_pieces_pal(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,0,254,255,0);
         SpawnExplosion_pal(moby->position,0,5,5,5,5,5,0,moby->scale*10.0f,20.0f,1,0,1,0);
         DeleteMoby(moby);

@@ -127,7 +127,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
                 qcopy_nc(&random, shape + 16);
                 FastVecAdd(&center, &center, &random);
                 FastVecScale(&center, &center, object->scale);
-                radius = *(float *)(shape + 12) * object->scale;
+                radius = *(float *)(shape + 0xC) * object->scale;
             }
             radius = radius * (1.0f / 1024.0f);
             divide_vector_xyz(&center, &center, 1024.0f);
@@ -174,7 +174,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f 
             FastVecScale(&delta, &delta, value);
             FastVecAdd(&point, &delta, &center);
             divide_vector_xyz(&point, &point, 1024.0f);
-            radius = *(float *)(shape + 12) * object->scale;
+            radius = *(float *)(shape + 0xC) * object->scale;
             radius *= 1.0f / 1024.0f;
             negative = -radius;
             do {

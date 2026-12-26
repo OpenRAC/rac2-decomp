@@ -31,12 +31,12 @@ void arena_update_loss_history_pal(Moby *object)
     u8 *energies;
     u8 *motions;
     Hero *player;
-    if (state->unk_0C0 == 255) return;
-    groupList = (short *)g_group_id_lists[state->unk_0C0];
+    if (state->crowd_list == 255) return;
+    groupList = (short *)g_group_id_lists[state->crowd_list];
     if (groupList == 0) return;
     list = groupList;
-    if (object->state == 9 && object->unk_BC == 0) return;
-    state->unk_200 = 0;
+    if (object->state == 9 && object->command == 0) return;
+    state->frames = 0;
     active=0; total=0.0f;
     members=g_moby_l11_table;
     do {
@@ -66,7 +66,7 @@ void arena_update_loss_history_pal(Moby *object)
             } else if (kind == 0xd37) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
-                state->unk_200++;
+                state->frames++;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xd4a) {
                 MemberHealth *hp = member->pvars;
@@ -84,36 +84,36 @@ void arena_update_loss_history_pal(Moby *object)
         }
     } while (*list++ >= 0);
     player = &g_hero;
-    joba_boss_start_random_action_pal(object, state->active-active, state->unk_144-total,
-        state->unk_148-(float)player->health.hp);
-    if (state->unk_148-(float)player->health.hp > 0.0f)
+    joba_boss_start_random_action_pal(object, state->active-active, state->round_energy-total,
+        state->round_health-(float)player->health.hp);
+    if (state->round_health-(float)player->health.hp > 0.0f)
         snd_start_in_slot(0x17,0,0);
     if (active < state->active)
-        ((struct StateHistory *)state)->history[state->unk_1EC].count += state->active-active;
-    if (total < state->unk_144)
-        ((struct StateHistory *)state)->history[state->unk_1EC].energy += state->unk_144-total;
-    if ((float)player->health.hp < state->unk_148)
-        ((struct StateHistory *)state)->history[state->unk_1EC].motion += state->unk_148-(float)player->health.hp;
-    state->unk_144 = total;
+        ((struct StateHistory *)state)->history[state->round].count += state->active-active;
+    if (total < state->round_energy)
+        ((struct StateHistory *)state)->history[state->round].energy += state->round_energy-total;
+    if ((float)player->health.hp < state->round_health)
+        ((struct StateHistory *)state)->history[state->round].motion += state->round_health-(float)player->health.hp;
+    state->round_energy = total;
     state->active = active;
-    state->unk_148 = (float)player->health.hp;
+    state->round_health = (float)player->health.hp;
     weights=0.0f; energy=0.0f; motion=0.0f;
     for (i=4;i>0;i--) {
         float countTerm, energyTerm, motionTerm;
         float denominator = 5.0f-(float)i;
-        float weight = 1.0f / denominator; energyTerm = weight*((struct StateHistory *)state)->history[(state->unk_1EC+i)%4].energy;
-        countTerm = weight*(float)((struct StateHistory *)state)->history[(state->unk_1EC+i)%4].count;
-        motionTerm = weight*((struct StateHistory *)state)->history[(state->unk_1EC+i)%4].motion;
+        float weight = 1.0f / denominator; energyTerm = weight*((struct StateHistory *)state)->history[(state->round+i)%4].energy;
+        countTerm = weight*(float)((struct StateHistory *)state)->history[(state->round+i)%4].count;
+        motionTerm = weight*((struct StateHistory *)state)->history[(state->round+i)%4].motion;
         energy += energyTerm;
         motion += motionTerm;
         weights += countTerm;
     }
-    state->unk_14C = energy*0.2f + weights + motion * -2.0f;
+    state->score_now = energy*0.2f + weights + motion * -2.0f;
     if (FastDecTimer((short *)&state->timer_1EE)) {
-        state->unk_1EC = (short)((unsigned short)state->unk_1EC+1)%4;
-        ((struct StateHistory *)state)->history[state->unk_1EC].count=0;
-        ((struct StateHistory *)state)->history[state->unk_1EC].energy=0;
-        ((struct StateHistory *)state)->history[state->unk_1EC].motion=0;
+        state->round = (short)((unsigned short)state->round+1)%4;
+        ((struct StateHistory *)state)->history[state->round].count=0;
+        ((struct StateHistory *)state)->history[state->round].energy=0;
+        ((struct StateHistory *)state)->history[state->round].motion=0;
         state->timer_1EE=500;
     }
 }

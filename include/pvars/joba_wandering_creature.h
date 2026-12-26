@@ -10,17 +10,19 @@
 typedef struct JobaWanderingCreatureVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ MoveController move;
-    /* 0x110 */ f32 unk_110[4];
+    /* 0x110 */ f32 home[4];
     /* 0x120 */ f32 target[4];
-    /* 0x130 */ s32 unk_130;
-    /* 0x134 */ f32 unk_134;
+    /* 0x130 */ s32 start_state;
+    /* 0x134 */ f32 turn_angle;
     /* 0x138 */ f32 radius;
-    /* 0x13C */ u8 pad_13C[0x4];
-    /* 0x140 */ s32 unk_140;
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ u8 pad_148[0x8];
-    /* 0x150 */ s32 unk_150;
-    /* 0x154 */ u8 pad_154[0x8C];
+    /* 0x13C */ f32 turn_velocity;
+    /* 0x140 */ s32 path;
+    /* 0x144 */ s32 path_point;
+    /* 0x148 */ f32 bob_phase;
+    /* 0x14C */ f32 bob_offset;
+    /* 0x150 */ s32 is_calm;
+    /* 0x154 */ u8 pad_154[0xC];
+    /* 0x160 */ JointTurn joint0_turn;
 } JobaWanderingCreatureVars;
 
 typedef char JobaWanderingCreatureVarsSizeCheck[(sizeof(JobaWanderingCreatureVars) == 0x1E0) ? 1 : -1];

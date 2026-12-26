@@ -146,22 +146,22 @@ void moby_apply_hit_damage(Moby *object)
 
     fast_dec_word_timer((int *)&vars->timer_28);
     fast_dec_word_timer((int *)&vars->timer_2C);
-    if (hit != 0 && (*(int *)(hit + 0x20) != vars->unk_34 ||
+    if (hit != 0 && (*(int *)(hit + 0x20) != vars->last_attacker ||
                      vars->timer_28 == 0)) {
-        vars->unk_34 = *(int *)(hit + 0x20);
+        vars->last_attacker = *(int *)(hit + 0x20);
         vars->timer_28 = 30;
         if (vars->timer_2C == 0) {
-            if (*(unsigned short *)(hit + 0x28) == 0x101 && vars->unk_30 == 0) {
+            if (*(unsigned short *)(hit + 0x28) == 0x101 && vars->is_shocked == 0) {
                 vars->timer_2C = 100;
-                vars->unk_30 = 1;
+                vars->is_shocked = 1;
             } else {
-                vars->unk_30 = 0;
+                vars->is_shocked = 0;
             }
         }
         PlayMobySound(0, 0, object);
-        vars->unk_24 -= *(float *)(hit + 0x2C);
+        vars->hits_left -= *(float *)(hit + 0x2C);
         gfx_start_color_fade(object, vars);
-        if (vars->unk_24 < 0.0f) {
+        if (vars->hits_left < 0.0f) {
             vec_add_random_offset(direction, 0.5f);
             SpawnExplosionEffects(object, direction, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);

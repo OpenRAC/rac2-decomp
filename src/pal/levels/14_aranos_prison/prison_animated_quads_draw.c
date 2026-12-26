@@ -36,7 +36,7 @@ void prison_animated_quads_draw_pal(Moby *moby)
         gfx_draw_rotated_billboard(moby->position, *(int *)(vars+0x1c), color, 1, scale, *(float *)(vars+0x80)*0.5f, angle + -3.1415927f);
     }
     *(float *)vars = FastAddRotations(*(float *)vars, 0.007f);
-    gfx_draw_rotated_billboard(moby->position, *(int *)(vars+4), *(int *)(vars+12), 1,
+    gfx_draw_rotated_billboard(moby->position, *(int *)(vars+4), *(int *)(vars+0xC), 1,
         *(float *)(vars+8)* *(float *)(vars+0x80), *(float *)(vars+0x80)*0.5f, *(float *)vars);
     part_draw_spark_quads_pal(moby);
 }

@@ -15,7 +15,7 @@ void moby_mark_nearby_creatures_active(char *actor)
         if (kind == 0x942 || kind == 0x962 || kind == MOBY_CLASS_MUTANT_SANDFLY || kind == MOBY_CLASS_DESERT_DUNE_MONSTER) {
             float distance = vec_distance_xy(actor + 0x10, item->position);
             if (distance < g_creature_activate_distance) {
-                item->unk_BC |= 2;
+                item->command |= 2;
                 if ((float)item->update_dist < distance)
                     item->update_dist = FloatToInt(distance + 5.0f);
                 if ((float)item->draw_dist < distance)

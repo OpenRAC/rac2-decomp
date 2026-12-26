@@ -67,9 +67,9 @@ void swamp_monster_release_attack_slot(Moby *moby)
 {
     SwampMonsterArmVars *vars = moby->pvars;
 
-    if (moby->group != 0xFF && vars->unk_0DC != 0)
-        fast_dec_word_timer(vars->unk_0D8);
-    vars->unk_0DC = 0;
+    if (moby->group != 0xFF && vars->is_first_frame != 0)
+        fast_dec_word_timer(vars->shared_delay);
+    vars->is_first_frame = 0;
 }
 
 /* func_L01_003CBFF0 is defined in a sibling -g8.c unit. */
@@ -82,11 +82,11 @@ void swamp_monster_release_arm_timers(u8 *moby)
     SwampMonsterArmVars *vars = moby_alias->pvars;
 
     if (vars->aim.found == 0)
-        fast_dec_word_timer(&vars->unk_0C0);
+        fast_dec_word_timer(&vars->rest_delay);
     if (moby_alias->state_time < 0xFFFE)
         moby_alias->state_time = moby_alias->state_time + 1;
-    fast_dec_word_timer(&vars->unk_0BC);
-    fast_dec_word_timer((u8 *)vars + 0xC4);
+    fast_dec_word_timer(&vars->attack_delay);
+    fast_dec_word_timer(&vars->timer_C4);
     FastDecTimer(&vars->info.hit_timer);
 }
 
@@ -128,7 +128,7 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
     vars = moby->pvars;
     if (moby->behavior == 6)
         return 0;
-    part_ids = (s32 *)&vars->unk_A0;
+    part_ids = (s32 *)&vars->first_arm;
     for (i = 0; i < 2; i++) {
         if (part_ids[i] == -1)
             continue;
@@ -139,9 +139,9 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
         if (part->behavior == 8)
             continue;
         shared_value = *(s32 *)(part_vars + 0xC0);
-        if (shared_value < vars->unk_BC)
-            shared_value = vars->unk_BC;
-        vars->unk_BC = shared_value;
+        if (shared_value < vars->has_goal)
+            shared_value = vars->has_goal;
+        vars->has_goal = shared_value;
         *(s32 *)(part_vars + 0xC0) = shared_value;
         if (vars->info.health <= 0.0f) {
             if (moby->next_seq != 5)
@@ -153,11 +153,11 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             part->behavior = 8;
             moby_set_state(moby, 0, 6);
         }
-        qcopy(vars->unk_80, part_vars + 0x60);
-        path_table = g_path_l01_table[vars->unk_A8];
-        math_closest_point_on_polygon_edge(vars->unk_70, part_vars + 0x60, path_table + 0x10, *(s32 *)path_table);
+        qcopy(vars->target_position, part_vars + 0x60);
+        path_table = g_path_l01_table[vars->area_path];
+        math_closest_point_on_polygon_edge(vars->goal, part_vars + 0x60, path_table + 0x10, *(s32 *)path_table);
     }
-    return vars->unk_BC;
+    return vars->has_goal;
 }
 
 /* Sends the timer string and steps the 0x2E/0x28/0x2A state fields of the owner. */
@@ -175,25 +175,25 @@ void swamp_monster_init_linked_body_part(Moby *moby)
 
     vars->info.look_range = FloatToInt(30.0f);
     vars->info.look_height = FloatToInt(24.0f);
-    moby->scale = *(f32 *)((u8 *)moby->pclass + 0x24);
-    qcopy(vars->unk_60, moby->position);
+    moby->scale = moby->pclass->scale;
+    qcopy(vars->start_position, moby->position);
     vars->info.weight = 3;
     vars->info.morph = 3;
     vars->info.aim_height = 3.0f;
-    vars->unk_B4 = 0;
+    vars->blink_delay = 0;
     vars->unk_C0 = -1;
     vars->info.radius = 8;
-    if (vars->unk_CC != -1) {
-        u8 *linked_part = (u8 *)((vars->unk_CC << 8) + (s32)D_L01_001B255C_sda[0]);
+    if (vars->linked_index != -1) {
+        u8 *linked_part = (u8 *)((vars->linked_index << 8) + (s32)D_L01_001B255C_sda[0]);
 
         if (*(u8 *)(linked_part + 0x20) != 0xFE) {
             if (*(u8 *)(linked_part + 0x20) != 0xFD)
                 *(f32 *)(linked_part + 0x18) = moby->position[2];
         }
     }
-    if (vars->unk_A8 != -1)
-        path_l01_compute_segment_lengths(g_path_l01_table[vars->unk_A8]);
-    if (vars->unk_AC != 0) {
+    if (vars->area_path != -1)
+        path_l01_compute_segment_lengths(g_path_l01_table[vars->area_path]);
+    if (vars->glow_effect != 0) {
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
         *(u32 *)&moby->anim_speed = 0;
@@ -213,8 +213,8 @@ void swamp_monster_release_timers(Moby *moby)
 
     if (moby->state_time < 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    fast_dec_word_timer(&vars->unk_BC);
-    fast_dec_word_timer(&vars->unk_B4);
+    fast_dec_word_timer(&vars->has_goal);
+    fast_dec_word_timer(&vars->blink_delay);
     FastDecTimer(&vars->info.hit_timer);
 }
 
@@ -263,7 +263,7 @@ void swamp_monster_apply_damage(Moby *moby)
             hit_source = 0;
         damage = moby_update_aim_target_strength(moby, hit_source);
         if (hit_source != 0 && 0.0f < damage) {
-            if (moby->group != 0xFF && state->unk_A0 != -1) {
+            if (moby->group != 0xFF && state->first_arm != -1) {
                 class_id = *(u16 *)(*(u8 **)(hit_source + 0x20) + 0xAA);
                 hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
                 for (member_list = g_group_list_table[moby->group];
@@ -289,9 +289,9 @@ void swamp_monster_apply_damage(Moby *moby)
         }
         moby->hit_slot = 0xFF;
         if (state->info.health < 0.0f) {
-            if (state->unk_CC != -1)
-                DeleteMoby(D_L01_001B255C_sda[0] + (state->unk_CC << 8));
-            state->unk_CC = -1;
+            if (state->linked_index != -1)
+                DeleteMoby(D_L01_001B255C_sda[0] + (state->linked_index << 8));
+            state->linked_index = -1;
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
             state->info.health = 0.0f;
@@ -299,18 +299,18 @@ void swamp_monster_apply_damage(Moby *moby)
             moby->flags = moby->flags & 0xEFFF;
         } else {
             if (1.0f <= damage) {
-                state->unk_BC = 0xF0;
+                state->has_goal = 0xF0;
                 if (moby->next_seq != 4)
                     anim_start_blended(moby, 4, 0, 3);
                 moby->flags = moby->flags & 0xEFFF;
                 moby_set_state(moby, 0, 6);
             }
             if (0.1f < damage) {
-                FastVecSub((u8 *)state + 0x90, moby->position, g_hero.motion.pos);
+                FastVecSub(state->push, moby->position, g_hero.motion.pos);
                 push_strength = (damage + damage + 3.0f) * 0.016666668f;
                 if (0.20000002f < push_strength)
                     push_strength = 0.20000002f;
-                vec_scale_to_length((u8 *)state + 0x90, (u8 *)state + 0x90, push_strength);
+                vec_scale_to_length(state->push, state->push, push_strength);
                 state->unk_98 = 0;
             }
         }
@@ -376,8 +376,8 @@ void cutscene_trigger_update(Moby *moby)
         moby_handle_request_slot_state(0x24);
         value_set_entry_by_index(0x1225, -1);
         MemcardSave(0, -1);
-        if (*(int *)(vars + 12) != -1) {
-            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 12) << 8) + 0x68);
+        if (*(int *)(vars + 0xC) != -1) {
+            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);
             if (!*(int *)(vars + 0x3C)) {
                 cam_lock_entry(*(int *)(vars + 0x38));
                 *(int *)(vars + 0x3C) = 1;

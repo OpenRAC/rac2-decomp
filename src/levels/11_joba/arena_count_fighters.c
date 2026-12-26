@@ -12,13 +12,13 @@ extern u8 *g_group_id_lists[];
 /* Counts the arena fighters of the known kinds and adds up their health at the start of a wave. */
 void arena_count_fighters(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_0C0;
+    s32 index = state->crowd_list;
     u16 *cursor;
     u8 *base;
-    u8 *list;
+    Hero *list;
 
     state->active = 0;
-    state->unk_144 = 0.0f;
+    state->round_energy = 0.0f;
     if (index == 0xFF) {
         return;
     }
@@ -38,12 +38,12 @@ void arena_count_fighters(Moby *obj) {
             if (id == 0xD98 /* Joba security robot */ || id == 0xDCF /* Joba smasher robot */ || id == 0xDF4 /* moby class 3572 */ || id == 0xDF7 /* moby class 3575 */ ||
                 id == 0xDF9 /* Joba fighter */ || id == 0xD37 /* moby class 3383 */ || id == 0xD4A /* moby class 3402 */ || id == MOBY_CLASS_ARACHNOID) {
                 state->active += 1;
-                state->unk_144 += *(f32 *)((u32)record->pvars + 0x20);
+                state->round_energy += *(f32 *)((u32)record->pvars + 0x20);
             }
         }
     } while (*(s16 *)cursor++ >= 0);
     list = &g_hero;
-    state->unk_148 = (f32)*(s32 *)(list + 0x24CC);
+    state->round_health = (f32)list->health.hp;
 }
 
 extern s32 arena_place_and_start_fighter(u8 *obj, u8 *record);
@@ -54,7 +54,7 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
 /* Wakes up the first sleeping fighter of the asked kind and sends it into the arena. */
 s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_0C0;
+    s32 index = state->crowd_list;
     u16 *cursor;
     Moby *record;
     u8 *base;

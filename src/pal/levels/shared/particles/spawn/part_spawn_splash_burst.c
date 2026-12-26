@@ -41,6 +41,6 @@ void part_spawn_splash_burst_pal(void *unused, void *position)
         vector[2] = g_splash_burst_data + 0.05f;
         effect = part_spawn_random_tinted_effect((char *)vector, g_effect_vector, (int)data, math_random_float_range(0.7f, 1.0f), i == 0 ? 2.0f : -2.0f);
         if (effect != 0)
-            *(short *)(effect + 10) = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
+            *(short *)(effect + 0xA) = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
     }
 }

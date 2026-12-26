@@ -193,7 +193,7 @@ void effect_update_spark_slots(Moby *owner)
         }
         if (func_00282948_8(&slot->life)) {
             slot->owner = 0;
-            --ctx->unk_54;
+            --ctx->delay;
         }
     }
 }

@@ -34,7 +34,7 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
 
     params.flags = 0x810000;
     params.source = object;
-    if (state->unk_24)
+    if (state->is_large)
         params.damage = g_impact_spark_scale_b;
     else
         params.damage = g_impact_spark_scale_a;
@@ -45,7 +45,7 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
     params.kind = 3;
     params.strength = 2;
     params.source_class = (u16)object->oclass;
-    coll_process_hit(pos, state->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
+    coll_process_hit(pos, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, (char *)state->target, &params);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;
@@ -119,7 +119,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->state = 0;
-        vars->unk_3C = i;
+        vars->slot = i;
         qcopy(moby->position, pos);
         moby->position[3] = 1.0f;
         qcopy(moby->rot_rows, parent + 0xC0);
@@ -145,7 +145,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
-            vars->unk_04 = 0x15;
+            vars->delay = 0x15;
             vars->unk_10 = 0.04761905f;
             if (fast_vec_dist(pos, g_camera_l05_state + 0x140) < 48.0f && flag != 0) {
                 u8 *ref = g_camera_l05_state;
@@ -164,7 +164,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
                 }
             }
         } else {
-            vars->unk_04 = 0;
+            vars->delay = 0;
             vars->unk_18 = 0;
         }
         part_spawn_blue_explosion_pal(moby);

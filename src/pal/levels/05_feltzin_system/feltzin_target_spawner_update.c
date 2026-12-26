@@ -45,16 +45,16 @@ void feltzin_target_spawner_update_pal(Moby *moby)
         if (state_get_stored_pointer_value(moby) == 0)
             return;
         feltzin_target_spawner_init_pal(moby);
-        if (vars->unk_264 == 0)
+        if (vars->is_done == 0)
             return;
         level_append_object(moby, 0, 0, 0);
         return;
     }
 
     moby_process_collision_hit(moby, 0, 1, 1);
-    if (vars->unk_264 == 0)
+    if (vars->is_done == 0)
         return;
-    if (fast_dec_word_timer(&vars->unk_26C) == 0)
+    if (fast_dec_word_timer(&vars->delay) == 0)
         return;
     target = 0;
     list_count = list_count_ready_objects(moby);
@@ -81,5 +81,5 @@ found:
 done:
     if (target != 0)
         feltzin_target_spawn_random_pal(target);
-    vars->unk_26C = 0x64;
+    vars->delay = 0x64;
 }

@@ -35,7 +35,7 @@ void spark_l06_effect_update(Moby *moby) {
         /* fall through */
     }
     case 1:
-        if (func_0035CBA0(moby, 0x4010000, 0) && vars->unk_00 == 0) moby_set_state(moby, 2, -1);
+        if (func_0035CBA0(moby, 0x4010000, 0) && vars->stays_on == 0) moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:

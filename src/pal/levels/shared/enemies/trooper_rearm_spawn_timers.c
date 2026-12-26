@@ -25,7 +25,7 @@ void trooper_rearm_spawn_timers_pal(Moby *object) {
     }
     if (FastDecTimer(&frame->alert_timer) == 0)
         frame->look_timer = ((s32)(g_trooper_rearm_timer_init) * 5 + 2) / 6;
-    FastDecTimer(&frame->unk_2E2);
+    FastDecTimer(&frame->attack_delay);
     FastDecTimer(&frame->rest_timer);
     FastDecTimer((u16 *)&frame->look_timer);
     if (object->state_time <= 0xFFFE)

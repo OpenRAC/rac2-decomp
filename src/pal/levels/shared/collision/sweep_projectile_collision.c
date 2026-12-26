@@ -172,20 +172,20 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     if (collided) {
         collision = &g_probe_hit;
         if (collision->moby) {
-            if (collision->moby == vars->ignored)
-                goto done;
-            projectile->fBC = 2;
-            hit_moby = collision->moby;
-            if (hit_moby->oClass == 0xA1F)
-                qcopy(pos, &projectile->position);
-            else
-                qcopy(pos, &hit_moby->position);
-            FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
-            vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
-            result = projectile;
-            reflect_vector(response, direction, &g_spark_origin_quad.normal);
-            vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
-            vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
+            if (collision->moby != vars->ignored) {
+                projectile->fBC = 2;
+                hit_moby = collision->moby;
+                if (hit_moby->oClass == 0xA1F)
+                    qcopy(pos, &projectile->position);
+                else
+                    qcopy(pos, &hit_moby->position);
+                FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
+                vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
+                result = projectile;
+                reflect_vector(response, direction, &g_spark_origin_quad.normal);
+                vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
+                vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
+            }
         } else if (collision->count > 0) {
             *(VecQuad *)forward = *(VecQuad *)direction;
             func_001290E0(&collision->hit.normal, &collision->hit.normal);
@@ -210,7 +210,6 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             }
         }
     }
-done:
     *(VecQuad *)position = *(VecQuad *)pos;
     return result;
 }

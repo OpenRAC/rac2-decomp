@@ -46,7 +46,7 @@ void banner_update_pal(Moby *moby) {
 
     if (moby->state == 0) {
         vars->phase = math_random_angle();
-        *(VecQuad *)vars->unk_140 = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->position = *(VecQuad *)moby->position;
         ribbon_init_emitters_pal(moby);
         moby_set_state(moby, 1, -1);
     }
@@ -60,7 +60,7 @@ void banner_update_pal(Moby *moby) {
         rise = FastCos(phase);
         banner_x = g_banner_x;
         banner_y = g_banner_y;
-        vars->unk_158 = rise * 0.5f + 0.5f;
+        vars->progress = rise * 0.5f + 0.5f;
         color_a = PulseColor(banner_x, banner_y, phase);
         color_b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
         FastVecSub(to_camera, g_camera_l18_position, moby->position);
@@ -74,5 +74,5 @@ void banner_update_pal(Moby *moby) {
         gfx_add_draw_callback_first(probe_place_at_height, moby);
         gfx_add_draw_callback_first(part_emit_fade_burst, moby);
     }
-    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)((u8 *)vars + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->unk_140[2]);
+    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)(&vars->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->position[2]);
 }

@@ -47,27 +47,27 @@ void path_wandering_enemy_update(Moby *self)
     TodanoPathWanderingVars *st = self->pvars;
     s32 *path;
     s32 was0=0, was1=0;
-    u16 id=*(u16 *)((u8 *)self + 0xb2);
+    u16 id=self->uid;
     if (g_object_flags.flags[(s16)id]) { DeleteMoby(self); return; }
     { s32 flags=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
     flags = ((id & 1) ? flags >> 4 : flags) & 7;
     if(flags) { DeleteMoby(self); return; } }
-    path=g_path_zone_table[st->unk_298];
-    if (helper_has_live_object(g_moby_list_start+(st->unk_2C4<<8))) was0=1;
-    if (helper_has_live_object(g_moby_list_start+(st->unk_2C8<<8))) was1=1;
-    if (st->unk_2C4!=-1) beam_restore_child_collision(g_moby_list_start+(st->unk_2C4<<8));
-    if (st->unk_2C8!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->unk_2C8<<8));
-    *(f32 *)((u8 *)self + 0x2c)=*(f32 *)((u8 *)self->pclass + 0x24)*g_wanderer_speed_scale;
+    path=g_path_zone_table[st->zone];
+    if (helper_has_live_object(g_moby_list_start+(st->linked_moby<<8))) was0=1;
+    if (helper_has_live_object(g_moby_list_start+(st->linked_moby_2<<8))) was1=1;
+    if (st->linked_moby!=-1) beam_restore_child_collision(g_moby_list_start+(st->linked_moby<<8));
+    if (st->linked_moby_2!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->linked_moby_2<<8));
+    self->scale=self->pclass->scale*g_wanderer_speed_scale;
     qcopy(oldpos,self->position);
     if (self->in_view && fast_vec_dist(self->position,g_hero_prev_position)<24.0f) {
         moby_update_ground_check(self); self->shadow_range=22;
     }
     if (!self->behavior) {
         if (self==g_hero.lock_moby) {
-            moby_set_state(self,5,1); qcopy(st->unk_150,self->position);
+            moby_set_state(self,5,1); qcopy(st->home,self->position);
         } else {
-            if (vec_distance_xy(self->position,g_hero.motion.pos)<st->unk_178) *(u16 *)((u8 *)self + 0x34)|=0x1000;
-            else *(u16 *)((u8 *)self + 0x34)&=0xefff;
+            if (vec_distance_xy(self->position,g_hero.motion.pos)<st->target_distance) self->flags|=0x1000;
+            else self->flags&=0xefff;
         }
     }
     switch(self->state) {
@@ -76,16 +76,16 @@ void path_wandering_enemy_update(Moby *self)
         st->info.health=1.0f; st->info.aim_height=1.5f; st->move.arrive_distance=0.05f;
         st->move.clearance=0.2f; st->move.radius=0.825f; st->move.max_step_up=0.4f; st->move.max_step_down=0.4f;
         st->move.max_slope=1.5707964897155762f; st->move.walk_angle=0.523598849773407f;
-        st->move.flags|=1; st->move.body_turns[1]=(u8 *)st+0x190;
+        st->move.flags|=1; st->move.body_turns[1]=&st->joint_turn;
         st->number=0; qcopy(self->position,(u8 *)path+0x10);
-        self->state=1; self->update_dist=128; *(u16 *)((u8 *)self + 0x34)|=0x1000;
+        self->state=1; self->update_dist=128; self->flags|=0x1000;
         break;
     case 1:
         if (flag_set_first_pending(self)) {
             s32 anim=self->next_seq; if(anim!=math_random_int_below(2)) anim_start_blended(self,math_random_int_below(2),0,10);
-            st->unk_2B8=vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>24.0f?30:180;
+            st->wait_frames=vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>24.0f?30:180;
         }
-        if (st->unk_2B8<*(u16 *)((u8 *)self + 0x96)) {
+        if (st->wait_frames<self->state_time) {
             if (st->number<st->target && vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>20.0f)
                 moby_set_state(self,4,-1);
             else moby_set_state(self,2,-1);
@@ -112,9 +112,9 @@ void path_wandering_enemy_update(Moby *self)
             { s32 next=path_pick_random_visible_point(self,1);
             f32 rate=g_wanderer_slow_move_rate*0.016666668f; st->number=next;
             moby_set_controller_speed_limits(self,0.0011111111380159855f,rate,0.0008726647356525064f,0.10471977f); }
-            st->unk_2B8=vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>24.0f?900:300;
+            st->wait_frames=vec_distance_xy(self->position,(st->target*16+0x10)+(u8 *)path)>24.0f?900:300;
         }
-        if((moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path)&128)||*(u16 *)((u8 *)self + 0x96)>=300) moby_set_state(self,1,-1);
+        if((moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path)&128)||self->state_time>=300) moby_set_state(self,1,-1);
         break;
     case 3:
         if(flag_set_first_pending(self)) {
@@ -124,7 +124,7 @@ void path_wandering_enemy_update(Moby *self)
             moby_set_controller_speed_limits(self,0.003888889f,rate,0.0034906589426100254f,0.4188791f); }
         }
         if(moby_l01_turn_toward_target(self,(st->number*16+0x10)+(u8 *)path)&128) st->number=path_pick_random_visible_point(self,1);
-        if(*(u16 *)((u8 *)self + 0x96)>=420) moby_set_state(self,1,-1);
+        if(self->state_time>=420) moby_set_state(self,1,-1);
         break;
     case 5: {
         f32 dot;
@@ -132,16 +132,16 @@ void path_wandering_enemy_update(Moby *self)
             if(self->next_seq!=7) anim_start_blended(self,7,0,10);
             st->timer=0;
         }
-        dot=FastVecDot(self->rot_rows,st->unk_140);
+        dot=FastVecDot(self->rot_rows,st->push_velocity);
         if(dot< -0.033333335f) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
         else if(dot>0.033333335f) { if(self->next_seq!=9) anim_start_blended(self,9,0,10); }
         else { if(self->next_seq!=7) anim_start_blended(self,7,0,10); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-*(f32 *)((u8 *)self + 0x10),g_hero.motion.pos[1]-*(f32 *)((u8 *)self + 0x14)));
-        if(helper_has_live_object(g_moby_list_start+(st->unk_2C4<<8))) was0=1;
-        if(helper_has_live_object(g_moby_list_start+(st->unk_2C8<<8))) was1=1;
-        if(st->unk_2C4!=-1) beam_restore_child_collision(g_moby_list_start+(st->unk_2C4<<8));
-        if(st->unk_2C8!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->unk_2C8<<8));
-        pushable_moby_update(self,st->unk_140,0.7f,0.5f,0.1f,st->extent);
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
+        if(helper_has_live_object(g_moby_list_start+(st->linked_moby<<8))) was0=1;
+        if(helper_has_live_object(g_moby_list_start+(st->linked_moby_2<<8))) was1=1;
+        if(st->linked_moby!=-1) beam_restore_child_collision(g_moby_list_start+(st->linked_moby<<8));
+        if(st->linked_moby_2!=-1) beam_restore_child_collision(D_L12_001B2E9C_gp+(st->linked_moby_2<<8));
+        pushable_moby_update(self,st->push_velocity,0.7f,0.5f,0.1f,st->extent);
         spark_timer_restart_sound(self);
         if(flag_is_third_pending_set(self)) moby_set_state(self,6,-1);
         else if(self!=g_hero.lock_moby) { moby_set_state(self,3,0); goto choose_path; }
@@ -149,7 +149,7 @@ void path_wandering_enemy_update(Moby *self)
     }
     case 6:
         if(flag_set_first_pending(self)) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-*(f32 *)((u8 *)self + 0x10),g_hero.motion.pos[1]-*(f32 *)((u8 *)self + 0x14)));
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
         spark_timer_restart_sound(self);
         break;
     case 8:
@@ -158,13 +158,13 @@ void path_wandering_enemy_update(Moby *self)
             if(p) {
                 TimedChildEffectsVars *ps;
                 p->parent=self; p->update_dist=255; qcopy(p->position,self->position);
-                ps=p->pvars; ps->unk_10=self;
-                ps->unk_20=*(u16 *)((u8 *)self + 0x34); ps->unk_30=moby_pack_handle(self);
-                *(s32 *)((u8 *)self + 0x98)=0; *(u16 *)((u8 *)self + 0x34)=(*(u16 *)((u8 *)self + 0x34)|0x41)&0xefff;
+                ps=p->pvars; ps->child_moby=self;
+                ps->saved_flags=self->flags; ps->handle=moby_pack_handle(self);
+                self->collision=0; self->flags=(self->flags|0x41)&0xefff;
             }
         }
-        *(s32 *)((u8 *)self + 0x98)=0; *(u16 *)((u8 *)self + 0x34)=(*(u16 *)((u8 *)self + 0x34)|0x41)&0xefff;
-        if(*(u16 *)((u8 *)self + 0x96)>60) {
+        self->collision=0; self->flags=(self->flags|0x41)&0xefff;
+        if(self->state_time>60) {
             g_wanderer_flag_table.flags[self->uid]=self->mission+2;
             { s32 saveid=self->mission;
             if(saveid==255 || (!(g_collected_item_flags[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(D_001A79F0_gp<<4)]&128)))
@@ -173,39 +173,39 @@ void path_wandering_enemy_update(Moby *self)
         }
         break;
     case 7:
-        FastVecAdd(self->position,self->position,st->unk_2A0);
-        st->unk_2A0[2]-=g_wanderer_timer_rate*0.00027777778f;
+        FastVecAdd(self->position,self->position,st->bounce_velocity);
+        st->bounce_velocity[2]-=g_wanderer_timer_rate*0.00027777778f;
         spark_timer_restart_sound(self);
         if(IsPointInCuboid(self->position,st->cuboid_index)) {
-            f32 len=vec_length_xy(st->unk_2A0);
+            f32 len=vec_length_xy(st->bounce_velocity);
             if(len>0.016666668f) len=0.016666668f;
-            vec_set_length_xy(st->unk_2A0,st->unk_2A0,len);
+            vec_set_length_xy(st->bounce_velocity,st->bounce_velocity,len);
         }
         qcopy(from,self->position); from[2]+=0.5f;
         if(coll_test_point(from,0,self,0.5f)) {
-            qcopy(self->position,g_wanderer_ground_hit); *(f32 *)((u8 *)self + 0x18)-=0.5f;
+            qcopy(self->position,g_wanderer_ground_hit); self->position[2]-=0.5f;
             vec_scale_to_length(g_wanderer_ground_hit+0x10,g_wanderer_ground_hit+0x10,1.0f);
-            if(FastVecDot(g_wanderer_ground_hit+0x10,st->unk_2A0)<0.0f) {
-                reflect_vector(st->unk_2A0,st->unk_2A0,g_wanderer_ground_hit+0x10);
-                FastVecScale(st->unk_2A0,st->unk_2A0,0.5f);
+            if(FastVecDot(g_wanderer_ground_hit+0x10,st->bounce_velocity)<0.0f) {
+                reflect_vector(st->bounce_velocity,st->bounce_velocity,g_wanderer_ground_hit+0x10);
+                FastVecScale(st->bounce_velocity,st->bounce_velocity,0.5f);
             }
             if(*(f32 *)((u8 *)g_wanderer_ground_hit + 0x18)>=0.95f) {
-                *(u16 *)((u8 *)self + 0x34)|=0x1000; moby_set_state(self,1,0);
-                qcopy(st->unk_150,self->position); vec_clear_128(st->unk_140);
+                self->flags|=0x1000; moby_set_state(self,1,0);
+                qcopy(st->home,self->position); vec_clear_128(st->push_velocity);
             choose_path:
                 st->number=path_find_visible_point(self);
             }
         }
         break;
     }
-    if(st->unk_2C4!=-1 && !was0) helper_clear_states(g_moby_list_start+(st->unk_2C4<<8));
-    if(st->unk_2C8!=-1 && !was1) helper_clear_states(g_moby_list_start+(st->unk_2C8<<8));
+    if(st->linked_moby!=-1 && !was0) helper_clear_states(g_moby_list_start+(st->linked_moby<<8));
+    if(st->linked_moby_2!=-1 && !was1) helper_clear_states(g_moby_list_start+(st->linked_moby_2<<8));
     if(!(g_frame_l12_counter&15)) path_find_nearby_point_at_hero_height(self);
     if(self->in_view) {
         st->phase=FastAddRotations(st->phase,g_wanderer_spin_rate*0.00029088825f);
-        *(s32 *)((u8 *)self + 0x78)=PulseColor(g_wanderer_pulse_colors[0],g_wanderer_pulse_colors[1],st->phase);
+        self->glow_color=PulseColor(g_wanderer_pulse_colors[0],g_wanderer_pulse_colors[1],st->phase);
     }
-    (*(u16 *)((u8 *)self + 0x96))++;
-    qcopy(st->unk_2D0,self->position);
-    value_set_and_smooth(self,(f32 *)((u8 *)st+0x2e0),g_wanderer_smooth_target,2,1);
+    (self->state_time)++;
+    qcopy(st->last_position,self->position);
+    value_set_and_smooth(self,(f32 *)(&st->joint2_turn),g_wanderer_smooth_target,2,1);
 }

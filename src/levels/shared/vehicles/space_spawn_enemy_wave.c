@@ -31,9 +31,9 @@ void space_spawn_enemy_wave(Moby *obj)
         }
         list = *(unsigned char **)(list + 0x28);
     }
-    entry = g_linked_point_table + (info->unk_00 << 7);
+    entry = g_linked_point_table + (info->start_point << 7);
     *(float *)(entry + 0x3C) = 1.0f;
-    for (i = 0; i < info->unk_0E; i++) {
+    for (i = 0; i < info->third_count; i++) {
         ref_L05_003D0728_00(buf, entry);
         ref_L05_003D0728_01(obj, buf, 0x956);
     }
@@ -45,11 +45,11 @@ void space_spawn_enemy_wave(Moby *obj)
         }
         list = *(unsigned char **)(list + 0x28);
     }
-    for (i = 0; i < info->unk_0C; i++) {
+    for (i = 0; i < info->second_count; i++) {
         ref_L05_003D0728_00(buf, entry);
         ref_L05_003D0728_01(obj, buf, 0x953);
     }
-    for (i = 0; i < info->unk_08; i++) {
+    for (i = 0; i < info->first_count; i++) {
         ref_L05_003D0728_00(buf, entry);
         ref_L05_003D0728_01(obj, buf, 0x954);
     }

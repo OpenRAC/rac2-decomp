@@ -76,7 +76,7 @@ void guard_l13_update_pal(Moby *moby)
     case 0: {
         s32 flag;
         flag = vars->target_near;
-        if (flag == 1 && fast_dec_word_timer((u8 *)vars + 0x248) != 0) {
+        if (flag == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
             if (vars->on_vehicle == 0 || g_hero.magnet_mode == flag) {
                 vars->has_noticed = flag;
                 moby_set_state(moby, 0x18, 2);
@@ -192,7 +192,7 @@ void guard_l13_update_pal(Moby *moby)
             }
         } else {
             flag = vars->target_near;
-            if (flag == 1 && fast_dec_word_timer((u8 *)vars + 0x248) != 0) {
+            if (flag == 1 && fast_dec_word_timer(&vars->start_delay) != 0) {
                 vars->has_noticed = flag;
                 if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 8);
@@ -208,7 +208,7 @@ void guard_l13_update_pal(Moby *moby)
                 moby->collision = moby->pclass->collision;
                 moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
             } else {
-                flag = moby->unk_BC;
+                flag = moby->command;
                 if (flag == 1) {
                     vars->has_noticed = flag;
                     if (moby->next_seq != 5) {

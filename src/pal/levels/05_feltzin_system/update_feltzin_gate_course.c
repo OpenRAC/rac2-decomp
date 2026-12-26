@@ -98,7 +98,7 @@ void UpdateFeltzinGateCourse_pal(Moby *actor)
         entry_init_all_registered();
         g_feltzin_record_c = 0;
         hero_set_state_value_b(1);
-        g_feltzin_challenge_state.path = state->unk_20;
+        g_feltzin_challenge_state.path = state->path;
         hero_set_state_value_a(0);
         objects = level_get_object_list();
         found = level_get_saved_value();
@@ -107,7 +107,7 @@ void UpdateFeltzinGateCourse_pal(Moby *actor)
                 entry_spawn_list_objects_with_flag_pal(objects[i], 1);
             }
         }
-        path = g_gate_l05_path_table[state->unk_20];
+        path = g_gate_l05_path_table[state->path];
         while ((!g_feltzin_record_a || !g_feltzin_record_b) && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
                 gate = CreateMoby(0x114A);
@@ -158,7 +158,7 @@ void UpdateFeltzinGateCourse_pal(Moby *actor)
     if (++*(s32 *)g_feltzin_timer < 2) {
         return;
     }
-    player = g_feltzin_target_mobys + (state->unk_24 << 8);
+    player = g_feltzin_target_mobys + (state->owner << 8);
     qcopy(&vecs.pos, g_camera_l05_position);
     FastVecSub(&vecs.away, &vecs.pos, &g_feltzin_record_a->position);
     vec_scale_to_length(&vecs.away, &vecs.away, 1.0f);
@@ -168,7 +168,7 @@ void UpdateFeltzinGateCourse_pal(Moby *actor)
     dot_other = FastVecDot(&g_feltzin_record_a->forward, &vecs.away);
     if ((dot_player != g_feltzin_best_dot_player && dot_player > 0)
         || (dot_other != g_feltzin_best_dot_other && dot_other > 0)) {
-        path = g_gate_l05_path_table[state->unk_20];
+        path = g_gate_l05_path_table[state->path];
         if (fast_vec_dist(&vecs.pos, &g_feltzin_record_a->position) <= 1.25f
             || fast_vec_dist(player + 0x10, &g_feltzin_record_a->position) <= 1.25f) {
             hero_add_clamped_stat(0.5f);

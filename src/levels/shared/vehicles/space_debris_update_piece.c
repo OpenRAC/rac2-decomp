@@ -30,25 +30,25 @@ void space_debris_update_piece(Moby *obj)
         moby_randomize_reach_and_angles(obj);
     case 2:
     case 3:
-        FastVecAdd(obj->position, obj->position, s->unk_10);
-        FastVecScale(s->unk_10, s->unk_10, (g_burst_velocity_scale - 1.0f) + 1.0f);
+        FastVecAdd(obj->position, obj->position, s->velocity);
+        FastVecScale(s->velocity, s->velocity, (g_burst_velocity_scale - 1.0f) + 1.0f);
         if ((unsigned char)obj->state != 2) {
-            if (fast_dec_float_timer(&s->unk_0C) && (unsigned char)obj->in_view == 0) {
+            if (fast_dec_float_timer(&s->life) && (unsigned char)obj->in_view == 0) {
                 DeleteMoby(obj);
                 return;
             }
         } else {
-            if (math_fabs(s->unk_10[0]) < 0.01f &&
-                math_fabs(s->unk_10[1]) < 0.01f &&
-                math_fabs(s->unk_10[2]) < 0.01f)
+            if (math_fabs(s->velocity[0]) < 0.01f &&
+                math_fabs(s->velocity[1]) < 0.01f &&
+                math_fabs(s->velocity[2]) < 0.01f)
                 obj->state = 1;
         }
     case 1:
         kind = moby_class_id_to_table_index(obj->oclass);
         obj->scale = obj->pclass->scale * g_shot_reach_table[kind];
-        obj->rot[0] = FastAddRotations(s->unk_00, obj->rot[0]);
-        obj->rot[1] = FastAddRotations(s->unk_04, obj->rot[1]);
-        obj->rot[2] = FastAddRotations(s->unk_08, obj->rot[2]);
+        obj->rot[0] = FastAddRotations(s->spin_x, obj->rot[0]);
+        obj->rot[1] = FastAddRotations(s->spin_y, obj->rot[1]);
+        obj->rot[2] = FastAddRotations(s->spin_z, obj->rot[2]);
         cam_shake_if_object_near(obj);
         if (space_debris_emit_on_hit(obj) || obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
             obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||

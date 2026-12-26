@@ -18,9 +18,9 @@ void robot_pick_random_walk_target(Moby *moby, float *target) {
     angle = angle + math_random_float_range(-0.7853982448577881f, 0.7853982448577881f);
     distance = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     vars = moby->pvars;
-    qcopy(vars->unk_2C0, target);
+    qcopy(vars->flame_goal, target);
     offset_x = distance * FastCos(angle);
-    vars->unk_2C0[0] = vars->unk_2C0[0] + offset_x;
+    vars->flame_goal[0] = vars->flame_goal[0] + offset_x;
     cos_angle = FastSin(angle);
-    vars->unk_2C0[1] = vars->unk_2C0[1] + distance * cos_angle;
+    vars->flame_goal[1] = vars->flame_goal[1] + distance * cos_angle;
 }

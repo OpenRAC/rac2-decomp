@@ -56,15 +56,15 @@ void UpdateTodanoShuttlePlatform(Moby *self)
     f32 speed, oldSpeed, angle;
     s32 *node_ids, i;
 
-    vars->unk_070|=2;
+    vars->push.flags|=2;
     qcopy(oldPos, self->position);
     qcopy(oldRot, self->rot);
     switch (self->state) {
     case 0:
         self->flags|=MOBY_IS_TARGET;
-        vars->unk_0DC|=1;
+        vars->ride.flags|=1;
         self->state=1;
-        vars->unk_140=vars->unk_13C=g_speed_gate_limit;
+        vars->braking=vars->acceleration=g_speed_gate_limit;
         break;
     case 1:
         {
@@ -73,8 +73,8 @@ void UpdateTodanoShuttlePlatform(Moby *self)
             /* The compiler retains this short delay and pads its loop. */
             for (delay = 0; delay < 2; delay++) {}
         }
-        pushable_moby_update(self, (u8 *)vars + 0x50, 1.5f, 1.5f, 0.1f, vars->extent);
-        node_ids=(s32 *)((u8 *)vars + 0xE0);
+        pushable_moby_update(self, &vars->push, 1.5f, 1.5f, 0.1f, vars->extent);
+        node_ids=(s32 *)(vars->node_ids);
         for (i = 0; i < 2; i++, node_ids++) {
             if (*node_ids != -1)
                 moby_update_empty_alt(D_L12_001B2E9C_gp + (*node_ids << 8));
@@ -83,12 +83,12 @@ void UpdateTodanoShuttlePlatform(Moby *self)
             vars->timer=60;
             moby_set_state(self, 3,-1);
             self->flags&=~MOBY_IS_TARGET;
-            vars->unk_130=1.0f;
+            vars->direction=1.0f;
         }
         break;
     case 2:
         temp.q = 0;
-        temp.f[0]=vars->unk_130;
+        temp.f[0]=vars->direction;
         motion.q=temp.q;
         matrix_mul_vec3(&motion, &motion, &g_path_waypoint_table[vars->cuboid_index]);
         FastVecAdd(&motion, &motion,(u8 *)&g_path_waypoint_table[vars->cuboid_index]+0x30);
@@ -97,15 +97,15 @@ void UpdateTodanoShuttlePlatform(Moby *self)
             FastVecSub(&temp, self->position, &motion);
             angle=FastVecDot(&temp, g_hero.motion.displacement);
             if (math_fabs(angle)<vars->speed*0.9f) {
-                if (vars->unk_13C>3.0f) vars->unk_13C-=0.5f;
-                if (vars->unk_140<9.0f) vars->unk_140+=0.5f;
+                if (vars->acceleration>3.0f) vars->acceleration-=0.5f;
+                if (vars->braking<9.0f) vars->braking+=0.5f;
             } else {
-                if (vars->unk_13C<9.0f) vars->unk_13C+=0.5f;
-                if (vars->unk_140>3.0f) vars->unk_140-=0.5f;
+                if (vars->acceleration<9.0f) vars->acceleration+=0.5f;
+                if (vars->braking>3.0f) vars->braking-=0.5f;
             }
         }
         oldSpeed=vars->speed;
-        math_approach_target_with_braking(&vars->speed, speed, vars->unk_13C*0.00027777778f, vars->unk_140*0.00027777778f, g_speed_gate_braking*0.016666668f);
+        math_approach_target_with_braking(&vars->speed, speed, vars->acceleration*0.00027777778f, vars->braking*0.00027777778f, g_speed_gate_braking*0.016666668f);
         FastVecSub(delta, &motion, self->position);
         delta[2]=0;
         vec_scale_to_length(delta, delta, vars->speed);
@@ -131,7 +131,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         FastVecAdd(self->position, self->position, delta);
         if (speed<0.01f) {
             vars->timer=60;
-            vars->unk_130=-vars->unk_130;
+            vars->direction=-vars->direction;
             moby_set_state(self, 3,-1);
         }
         break;
@@ -155,5 +155,5 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         }
     }
     FastVecSub(delta, self->position, oldPos);
-    mat_combine_and_store((u8 *)vars + 0xA0, delta, oldRot, self->rot);
+    mat_combine_and_store(&vars->ride, delta, oldRot, self->rot);
 }

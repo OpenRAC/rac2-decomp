@@ -31,23 +31,22 @@ int hero_try_start_ledge_move(void)
     }
     base = &g_hero;
     if (base->dive_lockout != 0)
-        goto fail;
+        return 0;
     object = base->moby;
     if (*(int *)((u8 *)object->pclass + 0x134) == 0)
-        goto fail;
+        return 0;
     if (base->state.control_mode != HERO_MODE_WATER_SURFACE)
-        goto fail;
+        return 0;
     qcopy(&start, base->motion.pos);
     start.f[2] = base->water_surface_z + 0.01f;
     qcopy(&end, &start);
     end.f[2] += 0.3f;
-    if (CollLine(&start, &end, 2, object, 0) == 0)
-        goto fail;
-    if (base->pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)
-        hero_l00_set_move_state(HERO_STATE_HYDRO_PACK_DASH, 1);
-    else
-        hero_l00_set_move_state(HERO_STATE_SWIM, 1);
-    return 1;
-fail:
+    if (CollLine(&start, &end, 2, object, 0) != 0) {
+        if (base->pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)
+            hero_l00_set_move_state(HERO_STATE_HYDRO_PACK_DASH, 1);
+        else
+            hero_l00_set_move_state(HERO_STATE_SWIM, 1);
+        return 1;
+    }
     return 0;
 }

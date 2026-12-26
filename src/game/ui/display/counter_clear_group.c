@@ -72,15 +72,15 @@ void gfx_write_clear_color_packets(void)
     *(int *)(g_clear_color_packet_cursor + 0) = 0x30000013;
     *(char **)(g_clear_color_packet_cursor + 4) = g_gfx_clear_color_packet;
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 12) = 0x50000013;
+    *(int *)(g_clear_color_packet_cursor + 0xC) = 0x50000013;
     {
         char *cursor = g_clear_color_packet_cursor;
         g_clear_color_packet_cursor = cursor + 16;
-        *(int *)(cursor + 16) = 0x3000000B;
+        *(int *)(cursor + 0x10) = 0x3000000B;
     }
     *(char **)(g_clear_color_packet_cursor + 4) = g_gs_draw_env_regs;
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 12) = 0x5000000B;
+    *(int *)(g_clear_color_packet_cursor + 0xC) = 0x5000000B;
     {
         char *view = g_view_params;
         int red = *(int *)(view + 0x230);

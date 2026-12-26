@@ -13,7 +13,7 @@ typedef struct SparkShot4707Vars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ struct Moby *owner;
     /* 0x14 */ u8 pad_14[0x8];
-    /* 0x1C */ f32 unk_1C;
+    /* 0x1C */ f32 height;
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ s32 unk_28;

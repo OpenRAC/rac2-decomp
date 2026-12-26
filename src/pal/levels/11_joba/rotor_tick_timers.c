@@ -14,7 +14,7 @@ void rotor_tick_timers_pal(Moby *obj)
     int i;
 
     for (i = 0; i < 10; i++) {
-        u8 *armed = (u8 *)((char *)state + 0x380 + i);
+        u8 *armed = (u8 *)(state->joints_on + i);
         f32 *timer = (f32 *)((char *)state + 0x2F0 + 4 * i);
         if (*armed == 1) {
             f32 left = *timer - g_rotor_timer_step * 0.020000001f;
@@ -65,7 +65,7 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     random_value = math_random_int_below(5) + 5;
     direction[2] = (float)random_value * (0.020000001f);
 
-    strength = 1.0f - ((float)state->unk_378 - 4.0f) * (1.0f / 6.0f);
+    strength = 1.0f - ((float)state->links_hit - 4.0f) * (1.0f / 6.0f);
     if (strength > 1.0f)
         strength = 1.0f;
     if (strength < 0.0f)
@@ -79,7 +79,7 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
             + 0xB8) = (int)obj->parent;
     record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
-    state->unk_364 = record;
+    state->attacker = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);
     else

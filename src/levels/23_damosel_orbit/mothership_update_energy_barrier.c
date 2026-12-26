@@ -90,7 +90,7 @@ void mothership_update_energy_barrier(Moby *object) {
     MothershipVars *state = object->pvars;
     float x, y, z, random;
     int i, j, contactIndex;
-    if (state->unk_5B0 == 0) {
+    if (state->has_started == 0) {
         g_energy_barrier_level = g_barrier_energy_reset;
         g_barrier_energy_delta = math_fabs(g_barrier_energy_delta);
         g_energy_barrier_timer = g_beam_frame_count;
@@ -112,22 +112,22 @@ void mothership_update_energy_barrier(Moby *object) {
     if (g_barrier_energy_max * 0.5f < g_energy_barrier_level) {
         char *joint;
         if (g_mothership_barrier_light != -1) gfx_free_point_light(g_mothership_barrier_light);
-        joint = state->unk_3E0;
+        joint = state->aim_start;
         x = math_random_float_range(0.0f, 0.5f) + 0.7f;
         y = math_random_float_range(0.0f, 0.5f) + 1.0f;
         z = math_random_float_range(0.0f, 0.55f) + 1.0f;
         g_mothership_barrier_light = part_l00_alloc_effect_slot_2(joint, 35.0f, 0.0f, x, y, z);
     }
-    state->unk_5B0 = 1;
+    state->has_started = 1;
     qcopy_nc(&g_energy_barrier_origin,object->position);
     mothership_project_point_onto_surface((char *)&g_energy_barrier_origin, g_barrier_surface_radius);
     qcopy_nc(local.axes,object->rot_rows);
     qcopy_nc(&local.axes[1],object->rot_rows[1]);
     qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
-    state->unk_380 = FastAddRotations(state->unk_380, g_barrier_random_turn_degrees * random * 0.00029088825f);
+    state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * 0.00029088825f);
     qzero_nc(&local.euler);
-    ((float *)&local.euler)[2] = state->unk_380;
+    ((float *)&local.euler)[2] = state->wander_angle;
     euler_rotation_basis((char *)local.matrix, (char *)&local.euler);
     multiply_matrix3x3((char *)local.axes, (char *)local.axes, (char *)local.matrix);
     qcopy_nc(local.scaled,local.axes);
@@ -172,7 +172,7 @@ void mothership_update_energy_barrier(Moby *object) {
     }
     if (g_energy_barrier_level != g_barrier_energy_max) return;
     if (fast_vec_dist((char *)(VecQuad *)g_hero.motion.pos, (char *)&g_boss_target_pos_a) < g_boss_arena_radius) {
-        if ((state->unk_5C0 < g_barrier_timer_threshold) && !state->timer_5C4) {
+        if ((state->target_height < g_barrier_timer_threshold) && !state->timer_5C4) {
             FastVecScale((char *)&local.blast, g_hero.moby->rot_rows[2], 3.0f);
             FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)(VecQuad *)g_hero.motion.pos);
             SpawnExplosion(&local.blast, 1, 35, 20, 20, 15, 25, 1, 2.5f, 20.0f, 0, 1, 0, 0);

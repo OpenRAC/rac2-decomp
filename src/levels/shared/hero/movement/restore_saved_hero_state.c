@@ -45,7 +45,7 @@ void RestoreSavedHeroState(void) {
     Moby *entity;
     int kind;
     int i;
-    g_hero.unk_22C6 = 15;
+    g_hero.last_area_mission = 15;
     if (g_controller_level_state.active == 0) {
         FastMemSet(g_level_work_area, 0, 0xC70);
         return;

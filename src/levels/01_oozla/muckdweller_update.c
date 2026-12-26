@@ -75,7 +75,7 @@ void muckdweller_update(Moby *obj)
             obj->collision = 0;
             obj->in_view = 0;
         }
-        if (state->aim.found == 1 && FastDecTimer((u8 *)state + 0x3D4)) {
+        if (state->aim.found == 1 && FastDecTimer(&state->timer_3D4)) {
             if (state->unk_3D0) {
                 muckdweller_find_farthest_anchor(obj, pos);
                 FastVecSub(delta, pos, obj->position);
@@ -98,8 +98,8 @@ void muckdweller_update(Moby *obj)
                 obj->flags &= ~MOBY_HIDDEN;
                 moby_set_state(obj, 0, 2);
             } else {
-                if (state->unk_41C != -1)
-                    state->unk_3F8 = state->unk_41C;
+                if (state->path_c != -1)
+                    state->aim_target = state->path_c;
                 if (obj->next_seq != 7)
                     anim_start_blended(obj, 7, 0, math_random_int_range(7, 12));
                 moby_set_state(obj, 3, 3);
@@ -127,14 +127,14 @@ void muckdweller_update(Moby *obj)
                 if (obj->next_seq != 6)
                     anim_start_blended(obj, 6, 0, 10);
                 obj->anim_speed = 1;
-                state->unk_3DC = math_random_signed_float_range(20, 45) * 0.01745329424738884f;
-                if (state->unk_41C != -1)
-                    state->unk_3F8 = state->unk_41C;
+                state->turn_offset = math_random_signed_float_range(20, 45) * 0.01745329424738884f;
+                if (state->path_c != -1)
+                    state->aim_target = state->path_c;
                 if (state->unk_3D3)
                     moby_set_state(obj, 2, 3);
                 else {
-                    if (state->unk_3C0 != -1)
-                        state->move.area_path = state->unk_3C0;
+                    if (state->chase_path != -1)
+                        state->move.area_path = state->chase_path;
                     moby_set_state(obj, 3, 3);
                 }
             }
@@ -155,11 +155,11 @@ void muckdweller_update(Moby *obj)
             moby_move_keeping_transform_alt(obj, state->target_2B0);
             if (!obj->frame) {
                 if ((state->aim.found == 1 || state->timer_3D6) &&
-                    (state->unk_408 != -1 || (*((s32 *)state->unk_400) == obj->uid && !state->timer_404))) {
-                    if (state->unk_3C0 != -1)
-                        state->move.area_path = state->unk_3C0;
+                    (state->linked_moby != -1 || (*((s32 *)state->target_uid) == obj->uid && !state->timer_404))) {
+                    if (state->chase_path != -1)
+                        state->move.area_path = state->chase_path;
                     state->timer_3D6 = 360;
-                    if (state->unk_408 != -1) {
+                    if (state->linked_moby != -1) {
                         if (obj->next_seq != 7)
                             anim_start_blended(obj, 7, 0, math_random_int_range(7, 12));
                         moby_set_state(obj, 3, -1);
@@ -173,12 +173,12 @@ void muckdweller_update(Moby *obj)
 
                     if (state->timer_3D8)
                         break;
-                    if (!state->timer_3D6 && state->unk_408 == -1) {
+                    if (!state->timer_3D6 && state->linked_moby == -1) {
                         state->timer_3D8 = 120;
                         if (obj->next_seq != (func_001163B0() & 1))
                             anim_start_blended(obj, func_001163B0() & 1, 0, 12);
                         moby_set_state(obj, 1, 3);
-                    } else if (!timer.value && state->unk_408 == -1) {
+                    } else if (!timer.value && state->linked_moby == -1) {
                         if (obj->next_seq != (func_001163B0() & 1) + 4)
                             anim_start_blended(obj, (func_001163B0() & 1) | 4, 0, 12);
                         moby_set_state(obj, 1, 3);
@@ -192,8 +192,8 @@ void muckdweller_update(Moby *obj)
             moby_move_keeping_transform(obj, state->target_390);
             distance = vec_distance_xy(obj->position, state->target_390);
             if (obj->anim_flags & MOBY_ANIM_ENDED) {
-                if ((*(s16 *)(((u8 *)(void *)state->aim.moby) + 0xAA) != 0xB1A && distance <= 3) ||
-                    (*(s16 *)(((u8 *)(void *)state->aim.moby) + 0xAA) == 0xB1A && distance < 1)) {
+                if ((state->aim.moby->oclass != 0xB1A && distance <= 3) ||
+                    (state->aim.moby->oclass == 0xB1A && distance < 1)) {
                     state->timer_404 = 180;
                     state->distance = 0.3f;
                     *(s32 *)&state->particle = 0;
@@ -201,7 +201,7 @@ void muckdweller_update(Moby *obj)
                         anim_start_blended(obj, 8, 0, math_random_int_range(4, 7));
                     moby_set_state(obj, 0, 4);
                 }
-                if (state->aim.found != 1 && !state->timer_3D6 && state->unk_408 == -1 && !math_random_int_below(39)) {
+                if (state->aim.found != 1 && !state->timer_3D6 && state->linked_moby == -1 && !math_random_int_below(39)) {
                     if (!math_random_int_below(3)) {
                         state->timer_404 = 180;
                         state->distance = 0.3f;
@@ -257,11 +257,11 @@ void muckdweller_update(Moby *obj)
             muckdweller_fire_spit_shot(obj, 1);
         }
         if (obj->seq == 8 && distance >= 25) {
-            state->unk_380 = FastCos(obj->rot[2]) * 3.25f;
-            state->unk_384 = FastSin(obj->rot[2]) * 3.25f;
-            state->unk_388 = 0;
-            FastVecAdd(&state->unk_380, &state->unk_380, obj->position);
-            *(f32 *)&state->unk_388 = coll_probe_ground_height_below(&state->unk_380, 0, 0.5f) + 0.025f;
+            state->mouth_x = FastCos(obj->rot[2]) * 3.25f;
+            state->mouth_y = FastSin(obj->rot[2]) * 3.25f;
+            state->mouth_z = 0;
+            FastVecAdd(&state->mouth_x, &state->mouth_x, obj->position);
+            *(f32 *)&state->mouth_z = coll_probe_ground_height_below(&state->mouth_x, 0, 0.5f) + 0.025f;
             part_spawn_puffs_around_point(obj, 1);
         }
         if (obj->anim_flags & MOBY_ANIM_ENDED) {
@@ -276,12 +276,12 @@ void muckdweller_update(Moby *obj)
         if (result & 1)
             moby_set_state(obj, 0, 6);
         else if (result & 2) {
-            state->unk_410 = -1;
+            state->group_index = -1;
             part_spawn_moving_bubbles(obj);
-            if (state->unk_3C0 != -1)
-                state->move.area_path = state->unk_3C0;
-            if (state->unk_41C != -1)
-                state->unk_3F8 = state->unk_41C;
+            if (state->chase_path != -1)
+                state->move.area_path = state->chase_path;
+            if (state->path_c != -1)
+                state->aim_target = state->path_c;
             state->timer_3D6 = 600;
             state->timer_3D8 = 30;
             if (obj->next_seq != (func_001163B0() & 1) + 4)
@@ -326,9 +326,9 @@ void muckdweller_update(Moby *obj)
         else if (pitch < -0.69813179969787597656f)
             pitch = -0.69813179969787597656f;
         math_approach_target_with_direction_mode(&obj->rot[1], angle, 0.0017453294713050127f, 0.0017453294713050127f,
-                      0.10471977293491363525f, (u8 *)state + 0x3EC, 0);
+                      0.10471977293491363525f, &state->pitch_velocity, 0);
         math_approach_target_with_direction_mode(obj->rot, pitch, 0.0017453294713050127f, 0.0017453294713050127f,
-                      0.10471977293491363525f, (u8 *)state + 0x3E8, 0);
+                      0.10471977293491363525f, &state->yaw_velocity, 0);
     }
     muckdweller_tick_timers(obj);
 }

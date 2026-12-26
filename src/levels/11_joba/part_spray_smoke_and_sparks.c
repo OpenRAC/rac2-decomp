@@ -257,15 +257,15 @@ void joba_effect_prepare_offsets(Moby *moby)
     JobaBeamShotVars *vars = moby->pvars;
     float rotation[4];
 
-    vec_scale_to_length((char *)rotation, vars->unk_40, 1.0f);
+    vec_scale_to_length((char *)rotation, vars->direction, 1.0f);
     math_build_axis_angle_quat(rotation, rotation, vars->angle);
-    FastVecScale(vars->unk_10, vars, vars->unk_60);
-    vec_rotate_by_quaternion(vars->unk_10, vars->unk_10, rotation);
-    vars->unk_20[0] = -vars->unk_10[0];
-    vars->unk_20[1] = -vars->unk_10[1];
-    vars->unk_20[2] = -vars->unk_10[2];
-    FastVecAdd(vars->unk_10, moby->position, vars->unk_10);
-    FastVecAdd(vars->unk_20, moby->position, vars->unk_20);
+    FastVecScale(vars->beam_start, vars, vars->progress);
+    vec_rotate_by_quaternion(vars->beam_start, vars->beam_start, rotation);
+    vars->beam_end[0] = -vars->beam_start[0];
+    vars->beam_end[1] = -vars->beam_start[1];
+    vars->beam_end[2] = -vars->beam_start[2];
+    FastVecAdd(vars->beam_start, moby->position, vars->beam_start);
+    FastVecAdd(vars->beam_end, moby->position, vars->beam_end);
     vars->angle = fast_subtract_rotations(vars->angle,
                                          g_effect_offset_angle * 0.000290888245f);
     gfx_add_draw_callback_first(joba_effect_update_particles, moby);
@@ -297,10 +297,10 @@ void joba_effect_spawn_quad(Moby *moby)
     parity = func_001163B0();
     *(long long *)(pkt + 136) = ((long long)((parity % 2) + 1) << 2) | 0x8000000040LL;
     alpha_shift = math_random_int_range(0x40, 0x7F) << 24;
-    *(int *)(pkt + 76) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 72) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 68) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 64) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x4C) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x48) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x44) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x40) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(g_camera_l11_state.x_140 - point[0], g_camera_l11_state.y_144 - point[1]);
@@ -321,10 +321,10 @@ void joba_effect_spawn_quad(Moby *moby)
     FastVecScale(pkt + 48, pkt + 48, scale);
     draw_world_quad(pkt, matrix, 0);
 
-    *(int *)(pkt + 76) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 72) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 68) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
-    *(int *)(pkt + 64) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x4C) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x48) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x44) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
+    *(int *)(pkt + 0x40) = (g_joba_quad_color_base & 0xFFFFFF) + alpha_shift;
 
     FastVecScale(pkt, pkt, 0.5f);
     FastVecScale(pkt + 16, pkt + 16, 0.5f);
@@ -357,12 +357,12 @@ void drone_launcher_update_state(Moby *moby)
         vars->slot = -1;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(12.0f);
-        vars->unk_1D0 =
-            math_random_float_range(-vars->unk_1D0, vars->unk_1D0) *
+        vars->sway =
+            math_random_float_range(-vars->sway, vars->sway) *
             0.01745329424738884f;
         moby->update_dist = 0x80;
         vars->unk_1D4 = 1;
-        vars->unk_1D8 *= 0.01666666753590107f;
+        vars->speed *= 0.01666666753590107f;
         moby_set_controller_speed_limits(moby, 0.02777777798473835f, 1.6666667461395264f,
                       0.0011635529808700085f, 0.10471977293491364f);
         vars->move.flags |= 4;
@@ -373,7 +373,7 @@ void drone_launcher_update_state(Moby *moby)
         vars->move.max_slope = 1.134464144706726f;
         vars->move.walk_angle = 0.523598849773407f;
         vars->move.gravity = 0.0027777778450399637f;
-        get_moby_color(moby, &vars->unk_1F0, &vars->unk_1F4, &vars->unk_1F8);
+        get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
         *(s32 *)&vars->info.aim_height = 0;
         vars->unk_1EC = 0;
@@ -445,16 +445,16 @@ void drone_launcher_update_state(Moby *moby)
             }
             FastVecAdd(vars->move.velocity, vars->move.velocity, vec0);
             vec_random_direction(vec1, 0.0017453294713050127f, 0.006981317885220051f);
-            vars->unk_1B0[0] = FastAddRotations(vars->unk_1B0[0], vec1[0]);
-            vars->unk_1B0[1] = FastAddRotations(vars->unk_1B0[1], vec1[1]);
-            vars->unk_1B0[2] = FastAddRotations(vars->unk_1B0[2], vec1[2]);
-            gfx_start_color_fade(moby, &vars->unk_050);
+            vars->spin[0] = FastAddRotations(vars->spin[0], vec1[0]);
+            vars->spin[1] = FastAddRotations(vars->spin[1], vec1[1]);
+            vars->spin[2] = FastAddRotations(vars->spin[2], vec1[2]);
+            gfx_start_color_fade(moby, &vars->flash);
             moby_set_state(moby, 0xD, 4);
         }
     }
     if (vars->mode != 0) {
-        matrix_from_basis_rows((char *)vars + 0x170, moby->rot_rows);
-        gravity_get_up_direction(moby->position, (char *)vars + 0x1A0, 0);
+        matrix_from_basis_rows(vars->inverse_rot, moby->rot_rows);
+        gravity_get_up_direction(moby->position, vars->up, 0);
         if (arena_is_point_in_inner_zone(moby->parent, (u8 *)moby->position) == 0) {
             vars->info.health = 0;
             moby_set_state(moby, 0xE, 4);
@@ -491,7 +491,7 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
     int flags_word;
 
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-    flags_word = *(int *)((char *)moby->pclass + 0x10);
+    flags_word = moby->pclass->collision;
     moby->flags &= 0xEFFF;
     moby->collision = flags_word;
     moby->update_dist = 0xFF;

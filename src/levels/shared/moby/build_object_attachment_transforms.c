@@ -32,7 +32,7 @@ typedef struct {
    and rotation relative to it (and, when a jointed moby is given, relative to its closest
    joint). A group of -1 is left out; period makes ties update only every few frames, staggered,
    and a negative period never. */
-void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int capacity,
+void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int capacity,
                      int moby_group, int tie_group, int shrub_group,
                      int period, Moby *attachment)
 {
@@ -54,10 +54,10 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
         attachment->in_view = 0;
         attachment->flags |= 1;
     }
-    euler_rotation_basis(work.matrix, object + 0xF0);
+    euler_rotation_basis(work.matrix, object->rot);
     matrix_from_basis_rows(transpose, work.matrix);
     copy_matrix3x4(inverse, transpose);
-    qcopy(work.matrix, object + 0x10);
+    qcopy(work.matrix, object->position);
     count = 0;
     if (moby_group != -1 && moby_group < g_moby_l00_group_count && g_turn_state_table[moby_group]) {
         Moby *moby_item;
@@ -129,7 +129,7 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
         do {
             int id = *shrub_ids & 0x7FFF;
             shrub_item = g_shrub_matrix_table + id * 64;
-            if (count >= capacity) goto finish;
+            if (count >= capacity) break;
             entries[count].type = 2;
             entries[count].end = 2;
             entries[count].offset = 0;

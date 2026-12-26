@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 
 extern int g_counter_list_head;
@@ -115,7 +116,7 @@ extern int g_frame_l00_counter __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_l00_class_table[];
 /* Moves linked objects, lights and similar items to follow an object using a list of attachment entries. */
-void moby_update_attached_transforms(char *parent, AttachedTransformEntry *entries)
+void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entries)
 {
     char matrix[64] __attribute__((aligned(16)));
     char temp[64] __attribute__((aligned(16)));
@@ -124,10 +125,10 @@ void moby_update_attached_transforms(char *parent, AttachedTransformEntry *entri
     float width_scale, height_scale;
     int packed_width, packed_height, active;
     if (!entries->end) return;
-    if (entries->copy_matrix) FastMemCopy(matrix, parent + 0xC0, 48);
-    else euler_rotation_basis(matrix, parent + 0xF0);
-    qcopy_nc(matrix + 48, parent + 0x10);
-    *(int *)(matrix + 60) = 0;
+    if (entries->copy_matrix) FastMemCopy(matrix, parent->rot_rows, 48);
+    else euler_rotation_basis(matrix, parent->rot);
+    qcopy_nc(matrix + 48, parent->position);
+    *(int *)(matrix + 0x3C) = 0;
     i = 0;
     do {
         if (entries[i].attachment) {

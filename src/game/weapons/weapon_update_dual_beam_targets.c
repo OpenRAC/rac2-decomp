@@ -215,8 +215,8 @@ void weapon_update_dual_beam_targets(Moby *actor) {
         }
         if (g_frame_counter > g_progress_statistics[26].maximum) g_progress_statistics[26].maximum = g_frame_counter;
         g_progress_statistics[26].levels = (g_progress_statistics[26].levels | (1u << g_current_map_index)) | 0x80000000u;
-        if (g_hero.item_anim_frames < 30) (g_hero.unk_22C5)++;
-        else g_hero.unk_22C5 = 0;
+        if (g_hero.item_anim_frames < 30) (g_hero.short_beam_count)++;
+        else g_hero.short_beam_count = 0;
         beam->target = 0;
         beam->secondary = 0;
         beam->targetReady = 0;

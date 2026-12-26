@@ -18,8 +18,8 @@ void sheepinator_trail_update_pal(Moby *actor) {
     SheepinatorTrailVars *state = actor->pvars;
     Moby *owner;
     char *owner_state;
-    state->unk_04 += (g_aim_target_range + g_aim_target_range) * 0.020000001f;
-    if (fast_dec_word_timer((int *)((char *)state + 8)) || g_aim_target_range * 1.1f <= state->unk_04) {
+    state->distance += (g_aim_target_range + g_aim_target_range) * 0.020000001f;
+    if (fast_dec_word_timer((int *)(&state->timer)) || g_aim_target_range * 1.1f <= state->distance) {
         DeleteMoby(actor);
         return;
     }
@@ -30,11 +30,11 @@ void sheepinator_trail_update_pal(Moby *actor) {
     }
     owner_state = owner->pvars;
     vec_clear_128((VecQuad *)actor->position);
-    actor->position[1] = -state->unk_04;
-    matrix_mul_vec3(actor->position, actor->position, (char *)state->owner + 0xC0);
+    actor->position[1] = -state->distance;
+    matrix_mul_vec3(actor->position, actor->position, state->owner->rot_rows);
     FastVecAdd(actor->position, actor->position, owner_state);
-    *(VecQuad *)actor->rot = *(VecQuad *)((char *)state->owner + 0xF0);
-    if (state->unk_04 > g_aim_target_range)
-        actor->alpha = FloatToInt((1.0f - (state->unk_04 - g_aim_target_range) * 10.0f) * 127.0f);
-    actor->scale = state->unk_0C * 0.1f + (state->unk_0C * state->unk_04) / g_aim_target_range;
+    *(VecQuad *)actor->rot = *(VecQuad *)state->owner->rot;
+    if (state->distance > g_aim_target_range)
+        actor->alpha = FloatToInt((1.0f - (state->distance - g_aim_target_range) * 10.0f) * 127.0f);
+    actor->scale = state->start_scale * 0.1f + (state->start_scale * state->distance) / g_aim_target_range;
 }

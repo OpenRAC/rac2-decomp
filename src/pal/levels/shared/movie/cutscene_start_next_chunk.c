@@ -13,7 +13,7 @@ int cutscene_start_next_chunk_pal(int index)
     int j = index + 1;
     int *d = g_tutorial_probe_context;
     int *b = g_copy_setup_data;
-    int *t = (int *)((char *)b + 16040);
+    int *t = (int *)((char *)b + 0x3EA8);
     int n = d[12] * 332;
     int hold = d[28];
     int j4 = j * 4;

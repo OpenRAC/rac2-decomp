@@ -25,7 +25,7 @@ void meter_update_experience(UiMeter *meter)
   int screen_y;
   int mode;
   widget_set_visible(&meter->experience,1);
-  range.c=0;range.a=g_hero.unk_2530;range.b=g_hero.unk_252C;
+  range.c=0;range.a=g_hero.level_experience;range.b=g_hero.next_level_experience;
   if(!range.a)stub_empty_31(&range.a,&range.b,&range.c);
   bar_set_max(&meter->experience,range.b-range.a);
   bar_set_value(&meter->experience,(g_experience_points>>5)-range.a);

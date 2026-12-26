@@ -49,7 +49,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
         anim_start_blended_pal(object, 1, 0, 0);
         vec_clear_128((char *)&buf);
         object->anim_speed = math_random_float_range(0.9f, 1.1f);
-        if (state->unk_264 != 0) {
+        if (state->is_leaving != 0) {
             char *base;
             int *rec_owner;
             int i;
@@ -76,15 +76,15 @@ void feltzin_enemy_c_update_pal(Moby *object)
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 64.0f);
         if (motion->mode == one) {
-            if (state->unk_260 != -1) {
+            if (state->target != -1) {
                 motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + state->unk_260 * 256;
+                motion->target = g_feltzin_target_mobys + state->target * 256;
             }
             if (motion->x108 != 0 && motion->x104 != 0)
                 beam_fire_burst_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            fast_dec_word_timer(&state->unk_268);
+            fast_dec_word_timer(&state->delay);
             qcopy(&buf, object->position);
             buf.f[3] = object->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check((char *)&buf, 100.0f) != -1)

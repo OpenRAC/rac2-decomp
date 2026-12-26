@@ -32,7 +32,7 @@ extern void ref_L00_003E2180_22(void);
 extern void ref_L00_003E2180_23(char *);
 
 /* Creates a moving effect aimed at a target or along the player direction. */
-char *CreateTargetedMovingEffect(char *pos, Moby *parent, char *target, float scale)
+char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float scale)
 {
     float point[4], offset[4];
     Moby *object = ref_L00_003E2180_00(0xbfe /* moby class 3070 */);
@@ -52,10 +52,10 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, char *target, float sc
         if (g_moving_effect_hero_state.mode == 1) {
             ref_L00_003E2180_04(state + 0x20, parent->rot_rows[1], -speed);
         } else if (target) {
-            qcopy(point, target + 0x10);
+            qcopy(point, target->position);
             data = ref_L00_003E2180_05(target);
             if (data) {
-                ref_L00_003E2180_06(target + 0x10, offset, 1);
+                ref_L00_003E2180_06(target->position, offset, 1);
                 ref_L00_003E2180_07(offset, offset, *(float *)(data + 0x10));
                 ref_L00_003E2180_08(point, point, offset);
             }
@@ -89,7 +89,7 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, char *target, float sc
         object->rot[2] = ref_L00_003E2180_15();
         *(float *)(state + 4) = ref_L00_003E2180_15();
         *(float *)(state + 8) = ref_L00_003E2180_15();
-        *(float *)(state + 12) = ref_L00_003E2180_15();
+        *(float *)(state + 0xC) = ref_L00_003E2180_15();
         *(int *)(state + 0x14) = ((LancerVars *)parent->pvars)->owner_index;
         *(int *)(state + 0x18) = parent->oclass;
         valid = ref_L00_003E2180_16(*(int *)(state + 0x18), *(int *)(state + 0x14));

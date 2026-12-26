@@ -63,11 +63,11 @@ Moby *cloud_spawn_object(int arg)
             }
         }
         if (cloud->oclass == 0x1315 /* moby class 4885 */)
-            cloud->scale = *(float *)(((char *)cloud->pclass) + 0x24) * 1.5f;
+            cloud->scale = cloud->pclass->scale * 1.5f;
         else if (cloud->oclass == 0x1328 /* moby class 4904 */)
-            cloud->scale = *(float *)(((char *)cloud->pclass) + 0x24);
+            cloud->scale = cloud->pclass->scale;
         else if (cloud->oclass == 0x1327 /* moby class 4903 */)
-            cloud->scale = *(float *)(((char *)cloud->pclass) + 0x24) * 1.5f;
+            cloud->scale = cloud->pclass->scale * 1.5f;
         return cloud;
     }
     return 0;

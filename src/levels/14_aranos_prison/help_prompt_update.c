@@ -800,21 +800,21 @@ void group_marker_alert_guards(Moby *self)
 void actor_update_walk_motion(Moby *self) {
     ClimbingEnemyVars *state = self->pvars;
     float delta[4] __attribute__((aligned(16)));
-    fast_dec_word_timer(&state->unk_30C);
-    fast_dec_word_timer((unsigned char *)state + 0x310);
+    fast_dec_word_timer(&state->attack_delay);
+    fast_dec_word_timer(&state->timer_310);
     if (self->state_time < 65535)
         ++self->state_time;
-    group_sync_counter(self, (unsigned char *)state + 0x308);
-    FastVecSub(delta, self->position, state->unk_2D0);
-    qcopy(state->unk_2D0, self->position);
+    group_sync_counter(self, &state->group_glow_time);
+    FastVecSub(delta, self->position, state->start_position);
+    qcopy(state->start_position, self->position);
     if (self->behavior == 1) {
-        state->unk_2FC = FastAddRotations(state->unk_2FC, 0.2094395459f);
-        enemy_attach_turn_child_parts(self, &state->unk_300, 1, delta, state->unk_2FC);
+        state->parts_angle = FastAddRotations(state->parts_angle, 0.2094395459f);
+        enemy_attach_turn_child_parts(self, &state->body_parts, 1, delta, state->parts_angle);
     } else {
-        state->unk_2FC = FastAddRotations(state->unk_2FC, 0.01163553074002266f);
-        enemy_attach_turn_child_parts(self, &state->unk_300, 0, delta, state->unk_2FC);
+        state->parts_angle = FastAddRotations(state->parts_angle, 0.01163553074002266f);
+        enemy_attach_turn_child_parts(self, &state->body_parts, 0, delta, state->parts_angle);
     }
-    value_set_and_smooth(self, (unsigned char *)state + 0x230, 7, 1, 2.0f);
+    value_set_and_smooth(self, &state->joint7_turn, 7, 1, 2.0f);
 }
 
 extern void *func_801234F0(float scale);
@@ -843,7 +843,7 @@ void hud_init_display_width_value(Moby *self)
     result = func_80131430(0x4000000000000000LL);
     result = func_80122B00(result, 0x4090000000000000LL);
     result = func_80122DA8(operand, result);
-    vars->unk_10 = func_80123298(result);
+    vars->width = func_80123298(result);
     func_80321F58(self, 1, -1);
 }
 
@@ -1047,8 +1047,8 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     cos_angle = FastCos(angle);
     sin_angle = FastSin(angle);
     /* Walk the whole packet so the final cursors remain within its storage. */
-    v_cursor = (char *)&quad + 0x54;
-    u_cursor = (char *)&quad + 0x50;
+    v_cursor = &quad.uv[0][1];
+    u_cursor = quad.uv;
     for (i = 3; i >= 0; i--) {
         centered_uv[0] = *(float *)u_cursor - 0.5f;
         centered_uv[1] = *(float *)v_cursor - 0.5f;
@@ -1128,11 +1128,11 @@ void ambient_sound_surface_update(Moby *object)
             if (vars->sound != -1 && (void *)g_sound_state.voices[vars->sound].moby == object && g_sound_state.voices[vars->sound].state)
                 snd_stop_voice(vars->sound);
             vars->sound = -1;
-            vars->unk_0C = math_random_int_range(vars->unk_00, vars->unk_04);
+            vars->delay = math_random_int_range(vars->delay_min, vars->delay_max);
         }
         if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
             vars->sound = prisonStartSound(0, 4, object);
-        if (fast_dec_word_timer((int *)&vars->unk_0C))
+        if (fast_dec_word_timer((int *)&vars->delay))
             moby_set_state(object, 1, -1);
         break;
     case 3:
@@ -1140,11 +1140,11 @@ void ambient_sound_surface_update(Moby *object)
             if (vars->sound != -1 && (void *)g_sound_state.voices[vars->sound].moby == object && g_sound_state.voices[vars->sound].state)
                 snd_stop_voice(vars->sound);
             vars->sound = -1;
-            vars->unk_0C = math_random_int_range(vars->unk_00, vars->unk_04);
+            vars->delay = math_random_int_range(vars->delay_min, vars->delay_max);
         }
         if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
             vars->sound = prisonStartSound(1, 4, object);
-        if (fast_dec_word_timer((int *)&vars->unk_0C))
+        if (fast_dec_word_timer((int *)&vars->delay))
             moby_set_state(object, 1, -1);
         break;
     }

@@ -31,8 +31,8 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
     float scale;
     float rate;
     state = moby->pvars;
-    fast_dec_word_timer(&state->unk_238);
-    FastDecTimer((u8 *)state + 0x23C);
+    fast_dec_word_timer(&state->call_delay);
+    FastDecTimer(&state->timer_23C);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
     moby_transform_joint_to_world(moby, 0, joint_pos);
     if (moby->state != 4) {
@@ -42,19 +42,19 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
         target[2] = 0.0f;
         FastVecAdd(target, target, origin);
         FastVecSub(joint_pos, target, joint_pos);
-        state->unk_2B8 = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), moby->rot[2]);
+        state->joint0_turn.goal[2] = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), moby->rot[2]);
         moby_transform_joint_to_world(moby, 1, joint_pos);
         FastVecSub(joint_pos, target, joint_pos);
         value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), moby->rot[1]);
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
-        state->unk_334 = value;
+        state->joint1_turn.goal[1] = value;
         scale = 0.5f;
     } else {
-        state->unk_2B8 = FastAddRotations(state->unk_298, 0.523598849773407f);
+        state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], 0.523598849773407f);
         scale = 0.085f;
     }
     rate = scale * 1.44f;
-    moby_update_eased_node(moby, (u8 *)state + 0x250, 0, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
-    moby_update_eased_node(moby, (u8 *)state + 0x2D0, 1, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
+    moby_update_eased_node(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
+    moby_update_eased_node(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
 }

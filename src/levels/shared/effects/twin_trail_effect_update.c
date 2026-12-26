@@ -20,7 +20,7 @@ void twin_trail_effect_update(Moby *self)
 {
     Vec4 leftDir;
     Vec4 rightDir;
-    char *parent;
+    MobyClass *parent;
     float scaleRatio;
     float trailFade;
     float trailLength;
@@ -34,7 +34,7 @@ void twin_trail_effect_update(Moby *self)
         return;
     }
     parent = self->pclass;
-    scaleRatio = self->scale / *(float *)(parent + 0x24);
+    scaleRatio = self->scale / parent->scale;
     trailLength = 243600.0f;
     trailFade = 0.1f;
     angle = FastAddRotations(self->rot[1], 0.05235988646745682f);

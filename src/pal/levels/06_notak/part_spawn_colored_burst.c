@@ -59,9 +59,9 @@ void actor_choose_idle_anim_pal(Moby *moby)
 {
     PatrolShooterVars *state = moby->pvars;
 
-    if (state->unk_5A0 == 1) {
-        if (state->unk_23C == -1) {
-            if (fast_dec_word_timer((char *)state + 0x25C)) {
+    if (state->is_firing == 1) {
+        if (state->path == -1) {
+            if (fast_dec_word_timer(&state->alert_timer)) {
                 moby_set_state(moby, 7, 2);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
@@ -77,8 +77,8 @@ void actor_choose_idle_anim_pal(Moby *moby)
             state->info.look_range = FloatToInt(20.0f);
             state->info.look_height = FloatToInt(24.0f);
         }
-    } else if (state->unk_492 != 0 && fast_dec_word_timer((char *)state + 0x25C)) {
-        state->unk_492 = 0;
+    } else if (state->is_alert != 0 && fast_dec_word_timer(&state->alert_timer)) {
+        state->is_alert = 0;
         moby_set_state(moby, 7, 2);
         if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
@@ -93,7 +93,7 @@ void actor_choose_idle_anim_pal(Moby *moby)
             state->info.look_range = FloatToInt(20.0f);
             state->info.look_height = FloatToInt(24.0f);
         }
-    } else if (state->unk_492 == 0 && fast_dec_word_timer((char *)state + 0x25C)) {
+    } else if (state->is_alert == 0 && fast_dec_word_timer(&state->alert_timer)) {
         moby_set_state(moby, 9, 2);
         if (moby->next_seq != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);

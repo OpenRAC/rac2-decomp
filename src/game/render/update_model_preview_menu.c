@@ -118,7 +118,7 @@ default_rotation:
             preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], dy);
         }
         type = ((unsigned char *)preview_obj)[0xbc];
-        preview_obj->scale = *(float *)((u8 *)((char *)preview_obj->pclass) + 0x24);
+        preview_obj->scale = preview_obj->pclass->scale;
         if ((type == 0 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x30) ||
             (type == 1 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x40) ||
             (type == 2 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x180) ||

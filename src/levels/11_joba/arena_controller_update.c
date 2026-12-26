@@ -282,7 +282,7 @@ void arena_controller_update(u8 *obj) {
     f32 raised_height;
     f32 lowered_height;
     u8 *camera_entry;
-    u8 *lamp_bytes;
+    Moby *lamp_bytes;
     s32 moby_slot;
     s32 clear_idx;
     s32 k2;
@@ -750,7 +750,7 @@ void arena_controller_update(u8 *obj) {
             if (light_rise->height < 421.266f) {
                 raised_height = light_rise->height + 0.008333334f;
                 light_rise->height = raised_height;
-                *(f32 *)(lamp_bytes + 0x18) = raised_height;
+                lamp_bytes->position[2] = raised_height;
             }
             if (g_hero.ground_moby == (void *)lamp_bytes && g_hero.grounded_frames != 0 &&
                 (g_hero.state.current == HERO_STATE_JUMP || OBJ->timer >= 0x12D)) {

@@ -35,8 +35,8 @@ typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision
 /* End of a shot's flight: the optional burst, then the object is removed. */
 static __inline__ void ShotEndFlight(char *object, Projectile4482Vars *state)
 {
-    if (state->unk_2C) {
-        if (state->unk_24)
+    if (state->has_trail) {
+        if (state->is_large)
             moby_spawn_large_explosion_pal(object + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
         space_explosion_allocate_slot(object + 0x10, 0, 0);
     }
@@ -65,9 +65,9 @@ void UpdateProjectile_pal(Moby *object)
     qcopy(old, object->position);
     FastVecAdd(object->position, object->position, state);
     object->scale += 0.07f;
-    if (object->scale > *(float *)(((u8 *)object->pclass) + 0x24))
+    if (object->scale > object->pclass->scale)
         object->scale = object->pclass->scale;
-    if (fast_dec_word_timer(&state->unk_18)) {
+    if (fast_dec_word_timer(&state->frames_left)) {
         DeleteMoby(object);
         return;
     }
@@ -79,9 +79,9 @@ void UpdateProjectile_pal(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if (fast_dec_word_timer(&state->unk_28)) {
+    if (fast_dec_word_timer(&state->spawn_delay)) {
         hit = 0;
-        radius = state->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
+        radius = state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
         if (coll_test_point(object->position, 16, (void *)state->target, radius)) {
             hit = 1;
             qcopy(object->position, g_projectile_pos_scratch);
@@ -102,7 +102,7 @@ void UpdateProjectile_pal(Moby *object)
     if (GetCollHitMaterial() != 6) {
         hit = 0;
         radius = 1.0f;
-        if (state->unk_24)
+        if (state->is_large)
             radius = 1.5f;
         if (coll_test_point(object->position, 16, (void *)state->target, radius)) {
             hit = 1;
@@ -124,7 +124,7 @@ void UpdateProjectile_pal(Moby *object)
         value = math_random_angle();
         angle = math_random_angle();
         vec_build_spherical_offset(random, 0.015000001f, value, angle);
-        if (state->unk_24) {
+        if (state->is_large) {
             particle = part_spawn_trailing_spark(pos, random, 0x4FFF0040, 0x1FFF0040, 8, 1, 30000.0f);
             if (particle)
                 particle[2] = g_part_tex_l05_by_type[97][7];

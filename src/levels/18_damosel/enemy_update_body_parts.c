@@ -286,23 +286,23 @@ extern float fast_arc_tan(float, float);
 /* Picks the aim mode (1 or 2) and stores the angle from the object to the given point. */
 void extermibot_set_aim_toward_point(Moby *moby, float *target, s32 flag) {
     ExtermibotVars *vars = moby->pvars;
-    vars->unk_808 = (flag != 0) ? 2 : 1;
-    vars->unk_7A4 = fast_arc_tan(target[0] - moby->position[0],
+    vars->walk_mode = (flag != 0) ? 2 : 1;
+    vars->aim_yaw = fast_arc_tan(target[0] - moby->position[0],
                                            target[1] - moby->position[1]);
 }
 
 extern float vec_distance_xy(u8 *arg0);
 
 /* Returns 1 when the object's position vector is shorter than 3.8. */
-s32 extermibot_is_position_short(u8 *moby) {
-    if (vec_distance_xy(moby + 0x10) < 3.8f) return 1;
+s32 extermibot_is_position_short(Moby *moby) {
+    if (vec_distance_xy(moby->position) < 3.8f) return 1;
     return 0;
 }
 
 /* Returns the length of the object's position vector, less 30 or less 10 depending on a flag. */
 float extermibot_get_position_length_offset(Moby *moby) {
     float length = vec_distance_xy(moby->position);
-    if (((ExtermibotVars *)moby->pvars)->unk_7FC != 0) return length - 30.0f;
+    if (((ExtermibotVars *)moby->pvars)->cable_state != 0) return length - 30.0f;
     return length - 10.0f;
 }
 
@@ -319,7 +319,7 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
     Moby *target;
     float angle;
 
-    if (vars->unk_7FC != 0) {
+    if (vars->cable_state != 0) {
         target = (void *)vars->target_7C0;
         angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
         angle = func_003099E8(target->rot[2], angle);
@@ -344,8 +344,8 @@ s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
 s32 extermibot_is_cooldown_finished(Moby *moby) {
     ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
     s32 result = 0;
-    if (vars->unk_7FC != 0) {
-        if (vars->unk_804 < 0x97) goto done;
+    if (vars->cable_state != 0) {
+        if (vars->cable_frames < 0x97) goto done;
     }
     result = 1;
 done:
@@ -357,11 +357,11 @@ s32 extermibot_is_facing_point(Moby *moby, float *point) {
     float angle = func_00308FB0(point[0] - moby->position[0],
                             point[1] - moby->position[1]);
     ExtermibotVars *vars = moby->pvars;
-    if (vars->unk_7FC != 0) {
-        return func_003099E8(*(float *)(((u8 *)(void *)vars->target_7C0) + 0xF8), angle) <
+    if (vars->cable_state != 0) {
+        return func_003099E8(vars->target_7C0->rot[2], angle) <
                0.03490658849477768f;
     }
-    return func_003099E8(*(float *)(((u8 *)(void *)vars->target_7C0) + 0xF8), angle) <
+    return func_003099E8(vars->target_7C0->rot[2], angle) <
            0.00872664712369442f;
 }
 
@@ -385,13 +385,13 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
     float nearest_distance;
     float distance;
 
-    if (state->unk_7B4 == -1)
+    if (state->condition_list == -1)
         return 0;
     nearest = 0;
     nearest_distance = 1000.0f;
-    for (id_entry = g_condition_target_lists[state->unk_7B4];
-         (state->unk_7B4 & 0xFF) != 0xFF && state->unk_7B4 <= g_max_l18_group_index[0] &&
-         id_entry != 0 && ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[state->unk_7B4]);
+    for (id_entry = g_condition_target_lists[state->condition_list];
+         (state->condition_list & 0xFF) != 0xFF && state->condition_list <= g_max_l18_group_index[0] &&
+         id_entry != 0 && ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[state->condition_list]);
          id_entry++) {
         entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
@@ -442,11 +442,12 @@ void extermibot_destroy_piece_and_parts(Moby *moby) {
     voiceSlot = vars->voice_slot;
     if (voiceSlot != -1) {
         u8 *voice = g_data_block_base - 0x79A0 + voiceSlot * 0x70;
-        if (*(u32 *)(voice + 0x88) != (u32)moby) goto end;
-        if (voice[0x74] == 0) goto end;
-        snd_stop_voice(voiceSlot);
+        if (*(u32 *)(voice + 0x88) == (u32)moby) {
+            if (voice[0x74] != 0) {
+                snd_stop_voice(voiceSlot);
+            }
+        }
     }
-end:
     vars->voice_slot = -1;
     SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
@@ -472,7 +473,7 @@ void extermibot_release_group_piece(Moby *moby) {
     vars = moby->pvars;
     moby_set_state(moby, 6, 1);
     moby_set_state(moby, 5, -1);
-    vars->unk_7FA = 0;
+    vars->has_fired = 0;
 }
 
 /* Shrinks a piece and its three linked parts to half size, turns off their collision, and puts the piece in state 2. */
@@ -528,7 +529,7 @@ void extermibot_advance_piece_to_state(Moby *moby) {
     vars = moby->pvars;
     moby_set_state(moby, 3, 1);
     moby->flags = moby->flags | 0x1000;
-    vars->unk_7FA = 0;
+    vars->has_fired = 0;
 }
 
 /* Calls extermibot_release_group_piece on every entity in the moby's group (the group number is
@@ -555,11 +556,9 @@ void extermibot_release_all_group_pieces(Moby *moby)
 s32 extermibot_is_in_attack_state(Moby *moby) {
     s32 state = moby->state;
     s32 result = 0;
-    if ((state & 0xFF) == 8) goto one;
-    if ((state & 0xFF) == 13) goto one;
-    if ((u32)(state - 9) >= 4) goto done;
-    if (moby->prev_state != 8) goto done;
-one:
+    if ((state & 0xFF) != 8 && (state & 0xFF) != 13) {
+        if ((u32)(state - 9) >= 4 || moby->prev_state != 8) goto done;
+    }
     result = 1;
 done:
     return result;
@@ -574,12 +573,12 @@ void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
         func_00335388(moby, animId, a2, a3);
     }
     if ((void *)vars->target_7C0 != 0) {
-        if (*(u8 *)(((u8 *)(void *)vars->target_7C0) + 0x43) != animId) {
+        if (vars->target_7C0->next_seq != animId) {
             func_00335388((void *)vars->target_7C0, animId, a2, a3);
         }
     }
     if ((void *)vars->child_7C4 != 0) {
-        if (*(u8 *)(((u8 *)(void *)vars->child_7C4) + 0x43) != animId) {
+        if (vars->child_7C4->next_seq != animId) {
             func_00335388((void *)vars->child_7C4, animId, a2, a3);
         }
     }
@@ -595,7 +594,7 @@ void extermibot_update_linked_parts(Moby *moby) {
     ExtermibotVars *vars = moby->pvars;
     if ((void *)vars->target_7C0 != 0) {
         part_spawn_spark_first_bone_alt(moby);
-        if ((*(u16 *)(((u8 *)(void *)vars->target_7C0) + 0x7C) & 2) != 0) {
+        if ((vars->target_7C0->parts_left & 2) != 0) {
             part_spawn_spark_first_bone(moby);
         }
     }
@@ -616,9 +615,9 @@ void extermibot_fire_shot_at_target(Moby *moby)
     int colorSeed;
     float launchHeight;
 
-    if (vars->unk_7FC == 0)
+    if (vars->cable_state == 0)
         return;
-    vars->unk_804 = 0;
+    vars->cable_frames = 0;
     moby_transform_joint_to_world((s32)(void *)vars->child_7C8, 0, pos);
     colorSeed = math_random_int_below(255);
     particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x808080, colorSeed, 127, 16,
@@ -629,18 +628,18 @@ void extermibot_fire_shot_at_target(Moby *moby)
                             127, 16, 840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
         particle[2] = g_particle_template_table[0][0];
-    FastVecSub(delta, vars->unk_760, pos);
+    FastVecSub(delta, vars->cable_goal, pos);
     vec_scale_to_length(delta, delta, 0.3f);
     FastVecAdd(pos, pos, delta);
     vec_scale_to_length(delta, delta, 3.0f);
-    FastVecSub(end, vars->unk_760, delta);
+    FastVecSub(end, vars->cable_goal, delta);
     launchHeight = weapon_compute_shot_launch_speed(pos, end, 0, 0.25f, -0.0019444444915279746f);
     FastVecSub(vel, end, pos);
     vel[2] = 0.0f;
     vec_scale_to_length(vel, vel, 0.25f);
     vel[2] = launchHeight;
     shot = fireball_spawn(moby, pos, vel, 30, 0.0019444444915279746f,
-                         (float)vars->info.unk_15[0]);
+                         (float)vars->info.attack_damage[0]);
     PlayMobySound(7, 0, moby);
     *(float *)(shot + 0x2C) = 0.005f;
 }
@@ -648,14 +647,14 @@ void extermibot_fire_shot_at_target(Moby *moby)
 /* Starts the attack timer by clearing one counter and setting another to 1. */
 void extermibot_start_attack_timer(Moby *moby) {
     ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
-    if (vars->unk_7FC != 0) return;
-    vars->unk_804 = 0;
-    vars->unk_806 = 1;
+    if (vars->cable_state != 0) return;
+    vars->cable_frames = 0;
+    vars->cable_phase = 1;
 }
 
 /* Clears the attack counters. */
 void extermibot_clear_attack_counters(Moby *moby) {
     ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
-    vars->unk_804 = 0;
-    vars->unk_806 = 0;
+    vars->cable_frames = 0;
+    vars->cable_phase = 0;
 }

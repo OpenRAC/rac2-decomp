@@ -68,8 +68,8 @@ void spin_shrink_update_pal(Moby *obj) {
         rot[2] = 0.022689285f;
         euler_rotation_basis(scratch.transform.mat, rot);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
-        gravity_get_up_direction(obj->position, ctl->unk_10, 0);
-        vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
+        gravity_get_up_direction(obj->position, ctl->direction, 0);
+        vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
     } else {
         qzero_nc(rot);
         rot[2] = ((37.0f - (f32)obj->state_time) * 22.0f + 155.0f) * 0.0003490659f;
@@ -112,23 +112,23 @@ void spin_shrink_update_pal(Moby *obj) {
         }
         if (obj->state == 0x10) {
             qcopy(obj->position, g_hero.motion.pos);
-            gravity_get_up_direction(obj->position, ctl->unk_10, 0);
-            vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl->unk_10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            gravity_get_up_direction(obj->position, ctl->direction, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
+            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * 0.027027028f) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         } else {
             qcopy(obj->position, g_spin_shrink_target_moby + 0x10);
-            gravity_get_up_direction(obj->position, ctl->unk_10, 0);
-            vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl->unk_10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            gravity_get_up_direction(obj->position, ctl->direction, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl->direction, 0);
+            vec_scale_to_length(scratch.transform.start, ctl->direction, -((f32)obj->state_time * 0.027027028f) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         }
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
     if (ctl->staggered != 0 && (obj->state_time & 31) == 0) {
-        FastVecScale(rot, ctl->unk_10, 6.0f);
-        FastVecScale(scratch.collision.mat, ctl->unk_10, -3.0f);
+        FastVecScale(rot, ctl->direction, 6.0f);
+        FastVecScale(scratch.collision.mat, ctl->direction, -3.0f);
         FastVecAdd(rot, rot, obj->position);
         FastVecAdd(scratch.collision.mat, scratch.collision.mat, obj->position);
         if (CollLine(scratch.collision.mat, rot, 0x12, 0, 0) == 0) {
@@ -138,8 +138,8 @@ void spin_shrink_update_pal(Moby *obj) {
                 math_random_int_below(2) ? g_spin_shrink_side_offset_positive : -g_spin_shrink_side_offset_negative);
             FastVecAdd(obj->position, obj->position, scratch.collision.move);
             arena_push_point_out(obj->position, 0.0f);
-            FastVecScale(scratch.collision.start, ctl->unk_10, 3.0f);
-            FastVecScale(scratch.collision.end, ctl->unk_10, -3.0f);
+            FastVecScale(scratch.collision.start, ctl->direction, 3.0f);
+            FastVecScale(scratch.collision.end, ctl->direction, -3.0f);
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);

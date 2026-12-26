@@ -188,7 +188,7 @@ extern float func_002F8938(char *, char *);
 extern int g_current_map_index __attribute__((section(".sdata")));
 
 /* Walks an object along a path toward its goal point and says when it has arrived. */
-int AdvancePathWaypoint(char *obj, char *path)
+int AdvancePathWaypoint(Moby *obj, char *path)
 {
     Walk *w = ref_L13_00409840_00(obj);
 
@@ -198,7 +198,7 @@ int AdvancePathWaypoint(char *obj, char *path)
         path_set_follower_nodes(obj, path, -1, 0);
     if (g_current_map_index == 0x45) {
         creature_move_along_ground(obj, path + (w->cur * 16 + 0x10));
-        if (vec_distance_xy(obj + 0x10, path + (w->cur * 16 + 0x10)) <= 0.5f) {
+        if (vec_distance_xy(obj->position, path + (w->cur * 16 + 0x10)) <= 0.5f) {
             if (w->goal == w->cur)
                 return 1;
             if (w->goal < w->cur)
@@ -208,7 +208,7 @@ int AdvancePathWaypoint(char *obj, char *path)
         }
     } else {
         creature_move_along_ground(obj, path + (w->goal * 16 + 0x10));
-        if (vec_distance_xy(obj + 0x10, path + (w->goal * 16 + 0x10)) <= 0.5f) {
+        if (vec_distance_xy(obj->position, path + (w->goal * 16 + 0x10)) <= 0.5f) {
             if (w->goal == w->cur)
                 return 1;
             if (w->goal < w->cur)
@@ -222,18 +222,18 @@ int AdvancePathWaypoint(char *obj, char *path)
 
 
 /* Moves an object along with the moving thing it stands on. */
-void moby_follow_platform(char *object, MoveController *state)
+void moby_follow_platform(Moby *object, MoveController *state)
 {
     if ((int)state->ground_moby != 0) {
-        if (moby_transform_point_and_rotation_by_parent(object, (int)state->ground_moby, object + 0x10, object + 0xF0, object + 0x10,
-                         object + 0xF0) != 0) {
+        if (moby_transform_point_and_rotation_by_parent(object, (int)state->ground_moby, object->position, object->rot, object->position,
+                         object->rot) != 0) {
             state->result |= 0x40;
         }
     }
 }
 
 /* Looks at the ground below an object and records how high it is and what it is standing on. */
-void moby_probe_ground(char *object, MoveController *state)
+void moby_probe_ground(Moby *object, MoveController *state)
 {
     float up[4];
     float top[4];
@@ -242,11 +242,11 @@ void moby_probe_ground(char *object, MoveController *state)
     char *hit;
     char *record;
 
-    gravity_get_up_direction(object + 0x10, (char *)up, 1);
+    gravity_get_up_direction(object->position, (char *)up, 1);
     vec_scale_to_length((char *)top, (char *)up, state->max_step_up + 0.1f);
     vec_scale_to_length((char *)bottom, (char *)up, -state->max_step_down - 0.1f);
-    FastVecAdd((char *)top, (char *)top, object + 0x10);
-    FastVecAdd((char *)bottom, (char *)bottom, object + 0x10);
+    FastVecAdd((char *)top, (char *)top, object->position);
+    FastVecAdd((char *)bottom, (char *)bottom, object->position);
     if (CollLine(top, bottom, 0, object, 0) != 0) {
         hit = g_collision_l13_result + 0x20;
         height = gravity_get_center_distance(hit);
@@ -274,7 +274,7 @@ extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Works out how an object moves this frame, including turning, speed and falling. */
-void creature_compute_motion(char *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+void creature_compute_motion(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
@@ -287,7 +287,7 @@ void creature_compute_motion(char *object, MoveController *data, void *target, V
         vec_clear_128(&desired.q);
     } else {
         float gap;
-        distance = fast_vec_dist(object + 0x10, target);
+        distance = fast_vec_dist(object->position, target);
         data->target_distance = distance;
         gap = data->arrive_distance;
         if (distance <= gap) {
@@ -309,7 +309,7 @@ void creature_compute_motion(char *object, MoveController *data, void *target, V
     FastVecAdd(data->velocity, data->velocity, &change);
     data->speed = vec_get_horizontal_offset_length(object, data->velocity, transform);
     if (!(data->flags & 4)) {
-        height = gravity_get_center_distance(object + 0x10);
+        height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
             moby_mix_on_inner_data((u8 *)object, data->velocity, data->velocity, data->gravity);
             if (data->ground_frames == 0)
@@ -331,13 +331,13 @@ extern int creature_push_out_of_coll(char *, char *);
 extern void vec_transform_and_scale(char *, char *, char *, float, char *);
 extern void vec_add_transformed_point(char *, char *, float, float, float);
 /* Pushes an object away from walls and obstacles near it. */
-void creature_push_from_walls(char *obj, MoveController *data, char *target, char *unused, char *transform)
+void creature_push_from_walls(Moby *obj, MoveController *data, char *target, char *unused, char *transform)
 {
     VecQuad old;
     int any, hit, i;
     float height, speed;
-    FastVecAdd(obj + 0x10, obj + 0x10, data->velocity);
-    qcopy(&old, obj + 0x10);
+    FastVecAdd(obj->position, obj->position, data->velocity);
+    qcopy(&old, obj->position);
     *(int *)&data->wall_moby = 0;
     qzero(data->wall_point);
     any = 0; hit = 0;
@@ -347,21 +347,21 @@ void creature_push_from_walls(char *obj, MoveController *data, char *target, cha
         if (!hit) break;
     }
     if (any) {
-        FastVecSub(data->velocity, obj + 0x10, target);
+        FastVecSub(data->velocity, obj->position, target);
         speed = vec_get_horizontal_offset_length(obj, data->velocity, transform);
         if (data->speed < speed)
             vec_transform_and_scale(obj, data->velocity, data->velocity, data->speed, transform);
         else data->speed = speed;
-        height = gravity_get_center_distance(obj + 0x10);
+        height = gravity_get_center_distance(obj->position);
         if (height <= data->ground_height) {
-            vec_add_transformed_point(obj, obj + 0x10, 0.0f, 0.0f, data->ground_height - height);
+            vec_add_transformed_point(obj, obj->position, 0.0f, 0.0f, data->ground_height - height);
             vec_transform_and_set_height(obj, data->velocity, data->velocity, 0.0f, transform);
         }
         if (data->speed < data->max_speed * 0.5f)
             (data->blocked_frames)++;
         else data->blocked_frames = 0;
     } else data->blocked_frames = 0;
-    FastVecSub(data->last_step, obj + 0x10, &old);
+    FastVecSub(data->last_step, obj->position, &old);
 }
 
 /* func_L13_0040A0A0 is defined in L13_0040A0A0.c. */
@@ -383,10 +383,10 @@ extern float func_002F86B0(float);
 
 
 /* Turns an object to face the hero. */
-void moby_turn_toward_hero(char *object)
+void moby_turn_toward_hero(Moby *object)
 {
     char tmp[16];
-    FastVecSub(tmp, g_hero.motion.pos, object + 0x10);
+    FastVecSub(tmp, g_hero.motion.pos, object->position);
     creature_turn_toward_target(object, (void *)ref_L13_0040A480_00(object), tmp, 0);
 }
 
@@ -397,7 +397,7 @@ void guard_update_hit_timer(Moby *object)
     u16 frame_count;
 
     fast_dec_word_timer(&vars->alert_timer);
-    fast_dec_word_timer(&vars->unk_244);
+    fast_dec_word_timer(&vars->voice_delay);
     frame_count = object->state_time;
     if (frame_count <= 0xFFFEu) {
         object->state_time = frame_count + 1;
@@ -583,7 +583,7 @@ void guard_alt_update_hit_timer(Moby *object)
     u16 frame_count;
 
     fast_dec_word_timer(&vars->alert_timer);
-    fast_dec_word_timer(&vars->unk_244);
+    fast_dec_word_timer(&vars->voice_delay);
     frame_count = object->state_time;
     if (frame_count <= 0xFFFEu) {
         object->state_time = frame_count + 1;
@@ -678,7 +678,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
             if (state->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l13_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l13_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l13_state.matrix));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else

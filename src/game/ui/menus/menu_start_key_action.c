@@ -52,7 +52,7 @@ int title_page_update(void)
             char *entry = (char *)small_list_menu_get_selected_record(ref_L00_002D55E0_00 + 0x3e430);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             if ((g_save_menu_screen == 6 || g_save_menu_screen == 13) && request.id == 5) {
                 g_save_menu_screen = 12;
                 g_save_menu_flags &= ~2;

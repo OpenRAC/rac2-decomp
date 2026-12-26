@@ -41,7 +41,7 @@ void grelbin_lift_update_pal(Moby *moby)
         if (lift->time > 1.0f) {
             lift->time = 0;
             moby->position[2] = lift->height;
-            moby->unk_BC = 1;
+            moby->command = 1;
             moby_set_state(moby, 3, -1);
         } else {
             float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
@@ -55,7 +55,7 @@ void grelbin_lift_update_pal(Moby *moby)
         if (lift->time > 1.0f) {
             lift->time = 0;
             moby->rot[2] = lift->angle;
-            moby->unk_BC = 2;
+            moby->command = 2;
             moby_set_state(moby, 4, -1);
         } else {
             float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
@@ -65,7 +65,7 @@ void grelbin_lift_update_pal(Moby *moby)
     case 4:
         if (!lift->other || lift->other[0x20] == 0xFE || lift->other[0x20] == 0xFD ||
             vec_distance_xy(moby->position, lift->other + 0x10) > g_lift_trigger_distance) {
-            moby->unk_BC = 3;
+            moby->command = 3;
             lift->other = 0;
             lift->time = 1.0f;
             moby_set_state(moby, 5, -1);
@@ -88,7 +88,7 @@ void grelbin_lift_update_pal(Moby *moby)
         if (lift->time <= 0.0f) {
             float height = lift->height - g_lift_travel_height;
             lift->time = 0;
-            moby->unk_BC = 0;
+            moby->command = 0;
             moby->position[2] = height;
             moby_set_state(moby, 1, -1);
         } else {

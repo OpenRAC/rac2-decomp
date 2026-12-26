@@ -19,6 +19,6 @@ void moby_draw_marker_sprite(Moby *object)
 
     qcopy(&frame, object->position);
     frame.v[2] = frame.v[2] + g_marker_sprite_height_offset;
-    effect_create_timed(&frame, object, state->unk_10 + 2,
+    effect_create_timed(&frame, object, state->effect_kind + 2,
                       g_marker_sprite_texture, g_marker_sprite_size, 0x20, 2, 0xFF);
 }

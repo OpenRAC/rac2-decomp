@@ -118,9 +118,9 @@ void endako_boss_start_area_objects(Moby *entity) {
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (p = (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)];
-         (*(s32 *)((u8 *)state + 0x80) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0x80) <= g_object_group_count[0] &&
-         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)]);
+    for (p = (u16 *)g_entity_id_lists[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_object_group_count[0] &&
+         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_id_lists[state->group]);
          p++) {
         e = g_moby_record_base + ((*p & 0x7FFF) << 8);
         if (e == 0)
@@ -151,7 +151,7 @@ void endako_boss_update_helpers(Moby *entity) {
     endako_boss_update_attachment(entity);
     if (entity->behavior >= 2)
         func_2FD088(5, 0, state->info.health / func_2F0148(state->info.max_health));
-    if (state->unk_3BC != 0)
+    if (state->shot_count != 0)
         func_2E77F0(endako_boss_draw_target_markers, entity);
     if (entity->in_view != 0)
         func_2E77F0(gfx_draw_beam_quad_packets, entity);
@@ -187,17 +187,17 @@ void endako_boss_blend_parts(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
 
     if (state->unk_0D1 == 0) func_312550(entity, 7, (u8 *)state + 0xD0);
-    func_2EFD00((u8 *)state + 0xE0, 2, state->unk_338);
-    state->unk_338 = func_2F0048(state->unk_338, 0.41597018f);
-    func_324210(entity, (u8 *)state + 0x110, 0, 0.03f, 0.3f);
-    func_324210(entity, (u8 *)state + 0x190, 1, 0.03f, 0.3f);
+    func_2EFD00((u8 *)state + 0xE0, 2, state->rotor_angle);
+    state->rotor_angle = func_2F0048(state->rotor_angle, 0.41597018f);
+    func_324210(entity, &state->joint0_turn, 0, 0.03f, 0.3f);
+    func_324210(entity, &state->joint1_turn, 1, 0.03f, 0.3f);
 }
 
 /* Passes each object in the boss's linked group to the engine. */
 /* hands every record of the stream at slot 0xAC to func_3A2F48 */
 void endako_boss_process_group(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
-    s32 index = state->unk_0AC;
+    s32 index = state->wake_list;
     StreamEntry *entry;
 
     if (index == -1) return;
@@ -257,7 +257,7 @@ void endako_boss_start_voice_line(Moby *entity, s32 requested) {
     voice->queued_volume = 0;
     voice->queued_secondary_track = (slotWord & 0x3FFF) + 0x7D0;
     *(u8 *)(slot + 0x410) = 1;
-    vars->unk_408 = 0x258;
+    vars->voice_delay = 0x258;
     vars->slot_index = slotIndex;
 }
 
@@ -330,7 +330,7 @@ u32 path_check_point_reached(Moby *entity) {
  * advances the path blend nearby, and maintains its movement sound. */
 void rivet_bot_move_along_path(Moby *entity) {
     EndakoPathActorVars *state = entity->pvars;
-    u8 *entry = (u8 *)g_path_l03_entry_table[state->unk_210];
+    u8 *entry = (u8 *)g_path_l03_entry_table[state->path];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
     float side;
@@ -345,7 +345,7 @@ void rivet_bot_move_along_path(Moby *entity) {
     distance = func_2EF0A0(delta, across);
     if (distance > state->distance) distance = state->distance;
     else if (distance < -state->distance) distance = -state->distance;
-    func_2EEFF8(point, entry + 0x10, entry + 0x20, state->unk_340);
+    func_2EEFF8(point, entry + 0x10, entry + 0x20, state->path_distance);
     func_2EF298(scaled, across, distance);
     func_2EEFB0(point, point, scaled);
     func_2EEFE0(delta, state->aim.position, point);
@@ -353,7 +353,7 @@ void rivet_bot_move_along_path(Moby *entity) {
     side = func_2EF0A0(delta, along);
     if (func_2EF190(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
-        func_31EBA8(&state->unk_340, target, 0.016666668f);
+        func_31EBA8(&state->path_distance, target, 0.016666668f);
     }
     if (func_2EF158(entity->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;
@@ -387,11 +387,11 @@ void robot_update_timers(Moby *entity) {
     u32 timer;
 
     func_320318(entity, (u8 *)state + 0x50);
-    func_2EEC20((u8 *)state + 0x320);
-    func_2EEC20((u8 *)state + 0x322);
+    func_2EEC20(&state->timer_320);
+    func_2EEC20(&state->timer_322);
     timer = entity->state_time;
     if (timer <= 0xFFFE) entity->state_time = (u16)(timer + 1);
-    func_326730(entity, (u8 *)state + 0x200, 0, 1, 2.0f);
+    func_326730(entity, &state->joint0_turn, 0, 1, 2.0f);
 }
 
 /* Switches the entity to state 6 and stores a value in its private data. */

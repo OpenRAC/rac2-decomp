@@ -152,10 +152,10 @@ int menu_handle_page_input_b (char *page, int buttons)
   int discarded;
 
   prompt_bar_update (page + 8);
-  position = *(float **) (page + 684);
+  position = *(float **) (page + 0x2AC);
   func_L00_00430948_1 (page + 8, position[0], position[1]);
 
-  if ((buttons & 0x40) && *(int *) (page + 680) == 0)
+  if ((buttons & 0x40) && *(int *) (page + 0x2A8) == 0)
     {
       discarded = func_002E5E58_1 (4, 0, 0);
       (void) discarded;
@@ -183,19 +183,19 @@ int menu_handle_page_input_c(char *page, int buttons)
     int row;
 
     func_0033AE28_1(prompt_bar);
-    position = *(float **)(page + 684);
+    position = *(float **)(page + 0x2AC);
     func_L00_00430948_2(prompt_bar, position[0], position[1]);
     if (buttons & 0x1000) {
         func_002E5E58_2(3, 0, 0);
-        row = *(int *)(page + 680);
-        *(int *)(page + 680) = (row + 1) % 2;
+        row = *(int *)(page + 0x2A8);
+        *(int *)(page + 0x2A8) = (row + 1) % 2;
     } else if (buttons & 0x4000) {
         func_002E5E58_2(3, 0, 0);
-        row = *(int *)(page + 680);
-        *(int *)(page + 680) = (row + 1) % 2;
+        row = *(int *)(page + 0x2A8);
+        *(int *)(page + 0x2A8) = (row + 1) % 2;
     } else if (buttons & 0x40) {
         func_002E5E58_2(4, 0, 0);
-        switch (*(int *)(page + 680)) {
+        switch (*(int *)(page + 0x2A8)) {
         case 0:
             D_001A7BB2_1 = D_001A7BB2_1 == 0;
             break;

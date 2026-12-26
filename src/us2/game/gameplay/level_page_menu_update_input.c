@@ -76,7 +76,7 @@ int mission_list_update_us2(PageMenu *menu)
     PageMap *map;
 
     previous_page = ((PageMap *)g_map_overlay_state)->page;
-    if (*(PageMenu **)((s32)g_menu_system.current + 0xE8) != menu) {
+    if (g_menu_system.current->focus != menu) {
         if (((PageMap *)g_map_overlay_state)->page < 28)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;

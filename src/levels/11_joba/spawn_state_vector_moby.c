@@ -135,11 +135,11 @@ char *SpawnStateVectorMoby(Moby *obj, void *first_vector, void *second_vector, f
         vars = moby->pvars;
         *(unsigned long long *)&moby->light = obj->light;
         qcopy(moby->position, vars);
-        *(VecQuad *)vars->unk_00 = vectors[0];
-        qcopy(vars->unk_20, saved);
-        vars->unk_3C = value;
-        *(int *)&vars->unk_38 = 0;
-        *(int *)&vars->unk_34 = 0;
+        *(VecQuad *)vars->start_velocity = vectors[0];
+        qcopy(vars->direction, saved);
+        vars->grow = value;
+        *(int *)&vars->frames = 0;
+        *(int *)&vars->speed = 0;
     }
     return moby;
 }
@@ -229,15 +229,15 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
 void sliding_part_update(Moby *moby)
 {
     SlidingPartVars *state = moby->pvars;
-    char *parent = (char *)(g_moby_l11_table + (state->unk_08 << 8));
+    char *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
     float offset[4];
 
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        state->unk_0C = 3.1415927f;
-        state->unk_10 = 0;
-        qcopy(state->unk_20, moby->position);
+        state->wave_phase = 3.1415927f;
+        state->phase = 0;
+        qcopy(state->home, moby->position);
         moby->flags |= 0x800;
     case 1:
         if (*(unsigned char *)(parent + 0x20) == 2) {
@@ -246,21 +246,21 @@ void sliding_part_update(Moby *moby)
             if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
-            state->unk_0C = 3.1415927f;
-            state->unk_10 = 0;
+            state->wave_phase = 3.1415927f;
+            state->phase = 0;
         } else {
             stop_owned_sound(state, moby);
         }
         break;
     case 2:
-        state->unk_10 += 0.026179943f;
-        state->unk_0C = FastAddRotations(state->unk_0C, 0.026179943f);
-        if (state->unk_10 >= 3.1415927f) {
+        state->phase += 0.026179943f;
+        state->wave_phase = FastAddRotations(state->wave_phase, 0.026179943f);
+        if (state->phase >= 3.1415927f) {
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->unk_0C) + 1.0f) * 5.0f);
-            FastVecAdd(moby->position, (char *)offset, state->unk_20);
+            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+            FastVecAdd(moby->position, (char *)offset, state->home);
         }
         break;
     case 3:
@@ -276,17 +276,17 @@ void sliding_part_update(Moby *moby)
         break;
     case 4:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 6.0f) {
-            state->unk_10 += 0.026179943f;
-            state->unk_0C = FastAddRotations(state->unk_0C, 0.026179943f);
-            if (state->unk_10 >= 6.2831855f) {
+            state->phase += 0.026179943f;
+            state->wave_phase = FastAddRotations(state->wave_phase, 0.026179943f);
+            if (state->phase >= 6.2831855f) {
                 stop_owned_sound(state, moby);
                 moby->state = 1;
-                state->unk_0C = 3.1415927f;
-                state->unk_10 = 0;
-                qcopy(moby->position, state->unk_20);
+                state->wave_phase = 3.1415927f;
+                state->phase = 0;
+                qcopy(moby->position, state->home);
             } else {
-                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->unk_0C) + 1.0f) * 5.0f);
-                FastVecAdd(moby->position, (char *)offset, state->unk_20);
+                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+                FastVecAdd(moby->position, (char *)offset, state->home);
             }
         }
         break;
@@ -315,7 +315,7 @@ void enemy_count_frames_draw_glow(Moby *obj)
     FastVecAdd((char *)tmp, obj->position, (char *)tmp2);
     if (obj->state_time <= 0xFFFE)
         obj->state_time = obj->state_time + 1;
-    func_338398(obj, (char *)state + 0x290, 2.5f, 1, 1);
+    func_338398(obj, &state->joint1_turn, 2.5f, 1, 1);
     func_32E480(obj, obj->position, 0x4000000, 1.0f, 1.0f, 1.0f, 0, 1, 0);
 }
 
@@ -328,26 +328,26 @@ void enemy_update_target_lock(Moby *moby) {
     JobaEnemy3Vars *state = moby->pvars;
 
     if (moby->state < 4) {
-        state->unk_270 = 0;
+        state->target = 0;
         goto done;
     }
 
-    if (state->unk_282 == 1) {
+    if (state->is_dying == 1) {
         state->unk_280 =
             func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
-        state->unk_270 = (s32)state->aim.moby;
+        state->target = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
-        state->unk_282 = 1;
+        state->is_dying = 1;
         state->unk_280 =
             func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
-        state->unk_270 = (s32)state->aim.moby;
+        state->target = (s32)state->aim.moby;
     }
     return;
 
 done:
-    state->unk_282 = 0;
+    state->is_dying = 0;
 }
 
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
@@ -361,7 +361,7 @@ extern int moby_spawn_linked(char *, int, float, float);
 void enemy_init_state(Moby *object, int mode, int active) {
     JobaEnemyInitVars *state = object->pvars;
     unsigned short flags;
-    char *definition;
+    MobyClass *definition;
     int cache;
 
     state->unk_282 = 0;
@@ -372,7 +372,7 @@ void enemy_init_state(Moby *object, int mode, int active) {
                   0.006981317885220051f, 0.20943954586982727f);
     flags = object->flags;
     definition = object->pclass;
-    cache = *(int *)(definition + 0x10);
+    cache = definition->collision;
     object->flags = (flags | 0x1000) & 0xFFB9;
     object->collision = cache;
     object->unk_7F = 0;
@@ -416,13 +416,13 @@ void enemy_reset_to_idle(Moby *obj)
 {
     JobaEnemy3Vars *state = obj->pvars;
 
-    if (state->unk_282 == 1) {
+    if (state->is_dying == 1) {
         arena_add_waiting_fighter(obj->parent, 0xD37 /* moby class 3383 */);
-        state->unk_270 = 0;
+        state->target = 0;
     } else {
-        state->unk_270 = 0;
+        state->target = 0;
     }
-    state->unk_282 = 0;
+    state->is_dying = 0;
     if (obj->in_view) {
         SpawnExplosion(obj->position, 0, 0, 0x1E, 5, 0, 0x32, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, obj, 0xDF7);
@@ -473,7 +473,7 @@ void chain_creature_update_body(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         (moby->state_time)++;
     }
-    func_80338398(moby, (char *)vars + 0x80, 1, 1, 2.5f);
+    func_80338398(moby, &vars->joint1_turn, 1, 1, 2.5f);
 }
 
 /* Walks the ten measured indices, clearing each record selected through 0x330. */
@@ -598,9 +598,9 @@ void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float 
     FastVecCross((char *)m[2], (char *)m[1], (char *)m[0]);
     vec_scale_to_length((char *)m[2], (char *)m[2], 1.0f);
     mat_get_euler_angles((char *)m[0], (char *)out);
-    math_approach_target_with_direction_mode(obj->rot, (char *)state + 0x2A0, 0, out[0], rate1, rate2, rate3);
-    math_approach_target_with_direction_mode(&obj->rot[1], (char *)state + 0x2A4, 0, out[1], rate1, rate2, rate3);
-    math_approach_target_with_direction_mode(&obj->rot[2], (char *)state + 0x2A8, 0, out[2], rate1, rate2, rate3);
+    math_approach_target_with_direction_mode(obj->rot, state->rot_velocity, 0, out[0], rate1, rate2, rate3);
+    math_approach_target_with_direction_mode(&obj->rot[1], &state->rot_velocity[1], 0, out[1], rate1, rate2, rate3);
+    math_approach_target_with_direction_mode(&obj->rot[2], &state->rot_velocity[2], 0, out[2], rate1, rate2, rate3);
 }
 
 /* Record `index` of the level's 256-byte record table. */
@@ -787,13 +787,13 @@ int chain_creature_follow_path(Moby *object)
         if ((char *)entry->voice.moby != object || !entry->voice.state)
             state->sound = PlayMobySound(0, 4, object);
     }
-    qcopy(target, (char *)state->path + state->unk_370 * 16 + 16);
-    speed = IntToFloat(state->unk_378);
+    qcopy(target, (char *)state->path + state->path_point * 16 + 16);
+    speed = IntToFloat(state->links_hit);
     duration = IntToFloat(8);
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
-    ApproachValue(&state->unk_32C, speed * (1.0f / 60.0f), 1.0f / 180.0f);
+    ApproachValue(&state->speed, speed * (1.0f / 60.0f), 1.0f / 180.0f);
     FastVecSub(direction, target, object->position);
-    vec_scale_to_length((char *)direction, (char *)direction, state->unk_32C);
+    vec_scale_to_length((char *)direction, (char *)direction, state->speed);
     FastVecAdd(object->position, object->position, (char *)direction);
     FastVecSub(old, state->aim.position, object->position);
     vec_scale_to_length((char *)old, (char *)old, 1.0f);
@@ -808,8 +808,8 @@ int chain_creature_follow_path(Moby *object)
                          0.006981317885220051f, 0.41887909173965454f);
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
-        (state->unk_370)++;
-    if (state->unk_370 < *(int *)state->path - 1)
+        (state->path_point)++;
+    if (state->path_point < *(int *)state->path - 1)
         return 0;
     state->path = 0;
     if (state->sound != -1) {
@@ -858,20 +858,20 @@ void chain_creature_clear_sound_flags(Moby *obj)
         state->sound = -1;
     }
     records = (char *)g_moby_l11_table;
-    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x2;
-    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x4;
-    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x40;
-    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) &= 0xEFFF;
-    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x1;
-    *(unsigned char *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x31) = 0;
-    *(int *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)((char *)g_moby_l11_table)) + 0x98) = 0;
+    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x2;
+    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x4;
+    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x40;
+    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) &= 0xEFFF;
+    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x1;
+    *(unsigned char *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x31) = 0;
+    *(int *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)((char *)g_moby_l11_table)) + 0x98) = 0;
 }
 
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 /* Returns the next movement state: 3 when the object has a parent holding it, otherwise 4. */
 int chain_creature_pick_move_state(Moby *moby)
 {
-        if (((ChainCreatureVars *)moby->pvars)->unk_364)
+        if (((ChainCreatureVars *)moby->pvars)->attacker)
         return 3;
     return 4;
 }
@@ -922,7 +922,7 @@ void drone_setup_and_hits(Moby *object) {
     if (object->state >= 3 &&
         state->info.morph == 2)
         drone_kill_with_effects(object);
-    state->unk_2D8 = weapon_select_aim_target(object, state->unk_2E8,
+    state->sees_target = weapon_select_aim_target(object, state->aim_target,
                                          0, 0, 255.0f, 255.0f);
     if (object->in_view != 0) {
         if (fast_vec_dist(object->position, g_camera_l11_position) < 48.0f) {
@@ -990,10 +990,10 @@ void drone_kill_with_effects(Moby *obj)
     obj->collision = 0;
     obj->flags = (flags & 0xEFFF) | 0x47;
 
-    if (state->unk_221)
-        moby_detach_manipulator(obj, (char *)state + 0x220);
-    if (state->unk_261)
-        moby_detach_manipulator(obj, (char *)state + 0x260);
+    if (state->part_220.attached)
+        moby_detach_manipulator(obj, &state->part_220);
+    if (state->part_260.attached)
+        moby_detach_manipulator(obj, &state->part_260);
 }
 
 extern float fast_arc_tan(float, float);

@@ -73,7 +73,7 @@ void UpdateSlotMachine_pal(Moby *moby) {
     init_state->reel[2] = zero;
     init_state->reel[1] = zero;
     init_state->reel[0] = zero;
-    rate = (float *)((char *)state + 0x84);
+    rate = (float *)(state->rates);
     for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * 0.020000001f;
     if (math_random_int_below(2)) moby->flags |= MOBY_MIRRORED;
     else moby->flags &= ~MOBY_MIRRORED;
@@ -133,7 +133,7 @@ void UpdateSlotMachine_pal(Moby *moby) {
     PlayMobySound(0, 0, moby);
     part_spawn_slot_machine_debris_pal(moby);
     moby->flags = (moby->flags & ~MOBY_TAKES_HITS) | MOBY_NO_UPDATE;
-    if (state->unk_A4) {
+    if (state->has_started) {
         moby_compute_local_point(moby, point, 0.0f, 0.0f, 1.5f);
         part_init_effect_record(&hit, moby, 0x810001, 2.0f);
         hit.kind = 2;

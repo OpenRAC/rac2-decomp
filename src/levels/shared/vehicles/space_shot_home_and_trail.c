@@ -39,19 +39,19 @@ void space_shot_home_and_trail(Moby *obj)
     float length;
     qcopy(&old, obj->position);
     if ((void *)data->target && *(int *)(moby_get_motion_data((void *)data->target)+0x110)==1) {
-        if (data->timer<FloatToInt(1.0f / data->unk_1C)-4) {
+        if (data->timer<FloatToInt(1.0f / data->step)-4) {
             length=FastVecLength(data);
-            FastVecSub(data,((char *)(void *)data->target)+0x10,obj->position);
+            FastVecSub(data,data->target->position,obj->position);
             vec_scale_to_length(data,data,length);
         } else {
             float turn = g_turn_rate;
-            if (data->unk_24) {
-                FastVecSub(&temp, ((char *)(void *)data->target) + 0x10, obj->position);
+            if (data->is_large) {
+                FastVecSub(&temp, data->target->position, obj->position);
                 length = FastVecLength(data);
                 vec_scale_to_length(data, &temp, length);
             } else {
                 moby_build_timer_vectors_from_matrix(obj->position, data, (void *)data->target,
-                                   (char *)data + 0x14, turn, g_turn_l05_limit, 0.0f);
+                                   &data->turn_velocity, turn, g_turn_l05_limit, 0.0f);
             }
         }
         temp.q = 0;
@@ -62,13 +62,13 @@ void space_shot_home_and_trail(Moby *obj)
         FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
     }
     FastVecAdd(obj->position,obj->position,data);
-    if (data->unk_24) {
+    if (data->is_large) {
         obj->scale+=0.025f;
         if (obj->scale>obj->pclass->scale*0.75f)
             obj->scale=obj->pclass->scale*0.75f;
     } else {
         obj->scale+=0.05f;
-        if (obj->scale>*(float *)(((u8 *)obj->pclass)+0x24))
+        if (obj->scale>obj->pclass->scale)
             obj->scale=obj->pclass->scale;
     }
     if (fast_dec_word_timer(&data->timer)) goto destroy;
@@ -78,11 +78,11 @@ void space_shot_home_and_trail(Moby *obj)
             obj->position[2]<2.0f || obj->position[2]>1021.0f) goto destroy;
         if (GetCollHitMaterial()!=6) {
             collision = 0;
-            if (coll_test_point(obj->position,16,data->unk_20,data->unk_24?g_collision_radius_alt:g_collision_radius_normal)) {
+            if (coll_test_point(obj->position,16,data->owner,data->is_large?g_collision_radius_alt:g_collision_radius_normal)) {
                 collision = 1;
                 qcopy(obj->position, g_projectile_pos_scratch);
             }
-            if (collision || CollLine(&old,obj->position,16,data->unk_20,0)) goto impact;
+            if (collision || CollLine(&old,obj->position,16,data->owner,0)) goto impact;
         }
     }
     goto emit;
@@ -106,7 +106,7 @@ emit:
         a = math_random_angle();
         b = math_random_angle();
         vec_build_spherical_offset(&velocity,0.01250000111758709f,a,b);
-        if (data->unk_24) {
+        if (data->is_large) {
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4fff0040,0x1fff0040,10,1,30000.0f);
             if (effect)
                 effect[2] = g_part_tex_l05_by_type[97][7];

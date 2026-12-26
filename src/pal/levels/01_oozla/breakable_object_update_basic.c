@@ -33,7 +33,7 @@ void breakable_object_update_basic_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unbreakable == 0) {
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }

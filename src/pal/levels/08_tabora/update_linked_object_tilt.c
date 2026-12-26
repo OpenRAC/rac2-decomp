@@ -23,22 +23,24 @@ void UpdateLinkedObjectTilt_pal(Moby *object) {
     switch ((unsigned char)(s8)object->state) {
     case 0:
         state->previous_tilt = 0;
-        if (state->unk_14 != -1) {
-            char *part = (char *)(((unsigned int)state->unk_14 << 8) + (unsigned int)g_moby_array);
+        if (state->first_end != -1) {
+            char *part = (char *)(((unsigned int)state->first_end << 8) + (unsigned int)g_moby_array);
             int status = (unsigned char)part[0x20];
-            if (status == 0xFE) goto first_done;
-            if (status == 0xFD) goto first_done;
-            state->beam_end_00 = part;
+            if (status != 0xFE) {
+                if (status != 0xFD) {
+                    state->beam_end_00 = part;
+                }
+            }
         }
-    first_done:
-        if (state->unk_18 != -1) {
-            char *part = (char *)(((unsigned int)state->unk_18 << 8) + (unsigned int)g_moby_array);
+        if (state->second_end != -1) {
+            char *part = (char *)(((unsigned int)state->second_end << 8) + (unsigned int)g_moby_array);
             int status = (unsigned char)part[0x20];
-            if (status == 0xFE) goto second_done;
-            if (status == 0xFD) goto second_done;
-            state->beam_end_04 = part;
+            if (status != 0xFE) {
+                if (status != 0xFD) {
+                    state->beam_end_04 = part;
+                }
+            }
         }
-    second_done:
         state->linked_on = seesaw_is_linked_switched_on(state->moby_index);
         object->state = 1;
         break;

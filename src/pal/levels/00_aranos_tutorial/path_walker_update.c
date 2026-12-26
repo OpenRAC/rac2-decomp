@@ -57,24 +57,24 @@ void path_walker_update_pal(Moby *self)
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
-        if (vars->unk_258==1 && fast_dec_word_timer((char *)vars+0x2A4) && vars->unk_2AC) {
-            if (vars->unk_294==-1) {
+        if (vars->sees_target==1 && fast_dec_word_timer(&vars->timer_2A4) && vars->can_attack) {
+            if (vars->launch_path==-1) {
                 moby_set_state(self,6,2);
                 self->position[2]=vars->unk_28C;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             } else moby_set_state(self,4,2);
-        } else if (vars->unk_276) {
+        } else if (vars->was_hit) {
             moby_set_state(self,3,1);
-            vars->unk_276=0;
-            if (vars->unk_270<250) vars->unk_270=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
+            vars->was_hit=0;
+            if (vars->call_delay<250) vars->call_delay=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 1:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
-        if ((vars->unk_258==1 || vars->unk_25C==1) && vars->unk_2AC) {
-            if (vars->unk_294!=-1) moby_set_state(self,4,2);
+        if ((vars->sees_target==1 || vars->sees_target_2==1) && vars->can_attack) {
+            if (vars->launch_path!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
                 self->position[2]=vars->unk_28C;
@@ -86,10 +86,10 @@ void path_walker_update_pal(Moby *self)
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
-        if (vars->unk_258!=1 && vars->unk_25C!=1 && self->state!=4) {
+        if (vars->sees_target!=1 && vars->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended_pal(self,0,0,17);
-            vars->unk_270=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+            vars->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
         }
         break;
     case 3:
@@ -108,13 +108,13 @@ void path_walker_update_pal(Moby *self)
             return;
         }
         if (flags&2) {
-            if (vars->unk_258==1 || vars->unk_25C==1) {
+            if (vars->sees_target==1 || vars->sees_target_2==1) {
                 moby_set_state(self,5,2);
                 if (self->next_seq) anim_start_blended_pal(self,0,0,4);
-                if (vars->unk_294!=-1) moby_set_state(self,4,2);
+                if (vars->launch_path!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                vars->unk_270=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+                vars->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
             }
         }
         break;
@@ -132,18 +132,18 @@ void path_walker_update_pal(Moby *self)
         }
         break;
     case 4:
-        path=g_launch_path_table[vars->unk_294];
-        if (vars->unk_298>=*(int *)(path + 0)) {
-            vars->unk_294=-1;
+        path=g_launch_path_table[vars->launch_path];
+        if (vars->path_point>=*(int *)(path + 0)) {
+            vars->launch_path=-1;
             vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+vars->unk_298*16);
+            qcopy(target,path+0x10+vars->path_point*16);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (vars->unk_298)++;
-            if (vars->unk_298>=*(int *)(path + 0)-6 && vars->move.speed>=0.120000005f)
+            if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
+            if (vars->path_point>=*(int *)(path + 0)-6 && vars->move.speed>=0.120000005f)
                 vars->move.speed-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
@@ -154,9 +154,9 @@ void path_walker_update_pal(Moby *self)
         break;
     case 5:
         saved_height=self->position[2];
-        moby_turn_toward_target_and_step_pal(self,vars->aim.position,vars->unk_290);
+        moby_turn_toward_target_and_step_pal(self,vars->aim.position,vars->turn_speed);
         self->position[2]=saved_height;
-        if (vec_distance_xy(self->position,(char *)vars->aim.moby+0x10)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,vars->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 6:
@@ -168,9 +168,9 @@ void path_walker_update_pal(Moby *self)
     case 8:
         height=1.75f;
         self->anim_speed=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,vars->unk_2B0,1,1.0f,0,1,0);
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,vars->hit_damage,1,1.0f,0,1,0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self->position,(char *)vars->aim.moby+0x10)>1.3f && (float)self->state_time>120.0f) {
+        if (vec_distance_xy(self->position,vars->aim.moby->position)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,12);
             moby_set_state(self,5,-1);
             self->anim_speed=1.0f;

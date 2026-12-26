@@ -35,12 +35,12 @@ void endako_breakable_update_pal(Moby *moby) {
         vec_scale_to_length(a, moby->rot_rows[2], moby->scale*20.0f);
         part_spawn_object_following_effect(a, moby, 0x28208080, -1, 0, -1, 0, 0x60, 367500.0f, 0.0f);
         part_spawn_object_following_effect(a, moby, 0x20208080, -1, 1, -1, 0, 0x60, 325500.0f, 0.75f);
-        if (state->unk_00)
+        if (state->unbreakable)
             --g_arc_effect_count;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !state->unk_00) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !state->unbreakable) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }

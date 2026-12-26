@@ -22,20 +22,20 @@ void UpdateJobaPulseController(Moby *moby)
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        vars->unk_00 = 0x1000000;
-        vars->unk_08 = 1;
-        vars->unk_04 = 1;
+        vars->color = 0x1000000;
+        vars->fade = 1;
+        vars->fade_step = 1;
         break;
     case 1:
         if (moby->state_time >= 0x2D) {
             moby->state_time = 0;
-            vars->unk_04 = -vars->unk_04;
+            vars->fade_step = -vars->fade_step;
         }
-        fade = vars->unk_08 + vars->unk_04;
+        fade = vars->fade + vars->fade_step;
         old = g_pulse_last_value[0];
         current = g_arena_progress_level[0];
-        vars->unk_00 = fade << 24;
-        vars->unk_08 = fade;
+        vars->color = fade << 24;
+        vars->fade = fade;
         if (old != current) {
             g_pulse_last_value[0] = current;
             gfx_add_draw_callback_first(gfx_draw_spinning_glow_sprites, moby);

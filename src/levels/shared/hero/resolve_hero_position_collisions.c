@@ -71,7 +71,7 @@ int ResolveHeroPositionCollisions(int reason)
             if (g_hero.gravity_mode || grounded) {
                 hit = coll_test_point(g_hero.capsule_radius, &g_hero.motion, 0x24,
                                     (s32)g_hero.moby) |
-                      (g_hero.unk_1E6 ? 0 : coll_process_triangles(g_hero.capsule_radius,
+                      (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.capsule_radius,
                                                            &g_hero.motion));
             } else {
                 float height = g_hero.capsule_top - g_hero.capsule_bottom;
@@ -80,7 +80,7 @@ int ResolveHeroPositionCollisions(int reason)
                     height = 0.05f;
                 hit = func_L00_002E0200(g_hero.capsule_radius, height, &g_hero.motion, 0x24,
                                         (s32)g_hero.moby) |
-                      (g_hero.unk_1E6 ? 0 : coll_process_triangles(g_hero.capsule_radius,
+                      (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.capsule_radius,
                                                            &g_hero.motion));
             }
             if (!hit)

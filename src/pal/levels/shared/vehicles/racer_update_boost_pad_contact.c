@@ -101,21 +101,21 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
                 transform_vector(&delta, &delta, &inverse);
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
                     contact = nearby->pvars;
-                    if (state->unk_140 == 0 && ((unsigned char *)state->target)[0x20] != 3)
+                    if (state->skid_frames == 0 && ((unsigned char *)state->target)[0x20] != 3)
                         PlayMobySound(0, 0, (char *)nearby);
-                    state->unk_140 = *(unsigned short *)contact;
+                    state->skid_frames = *(unsigned short *)contact;
                 }
             }
         }
         GetNextMobyInGroup(&nearby, nearby, 0, 0);
     }
-    if (state->unk_140 != 0) {
+    if (state->skid_frames != 0) {
         state->unk_142 = 1;
-        ApproachValue((float *)&state->unk_13C, 0.120000005f, 0.008f);
-        if (state->unk_140) FastDecTimer((short *)&state->unk_140);
+        ApproachValue((float *)&state->effect_speed, 0.120000005f, 0.008f);
+        if (state->skid_frames) FastDecTimer((short *)&state->skid_frames);
     } else {
         state->unk_142 = 0;
-        ApproachValue((float *)&state->unk_13C, 0.0f, 0.004f);
+        ApproachValue((float *)&state->effect_speed, 0.0f, 0.004f);
     }
 }
 

@@ -124,10 +124,10 @@ void orbiting_moby_update(Moby *object) {
         multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
         if ((g_frame_l26_counter & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);
         if (fast_dec_word_timer((int *)&private->timer)) {
-            selection = (object->unk_BC + 1) & 1;
-            object->unk_BC = selection;
-            object->glow_color = g_orbit_object_values[object->unk_BC];
-            private->timer = g_orbit_private_values[object->unk_BC];
+            selection = (object->command + 1) & 1;
+            object->command = selection;
+            object->glow_color = g_orbit_object_values[object->command];
+            private->timer = g_orbit_private_values[object->command];
         }
         trail_advance_samples(object);
         break;

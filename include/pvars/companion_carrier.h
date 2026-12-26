@@ -11,12 +11,12 @@ struct Moby;
  */
 typedef struct CompanionCarrierVars {
     /* 0x00 */ s32 cuboid_index;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x04 */ s32 cuboid;
+    /* 0x08 */ s32 is_free;
+    /* 0x0C */ s32 linked_moby;
     /* 0x10 */ struct Moby *child;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
+    /* 0x14 */ f32 bob_phase;
+    /* 0x18 */ f32 bob_offset;
     /* 0x1C */ u8 pad_1C[0x4];
 } CompanionCarrierVars;
 

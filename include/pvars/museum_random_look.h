@@ -8,8 +8,9 @@
  * Its update: museum_random_look_update.
  */
 typedef struct MuseumRandomLookVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0x8];
+    /* 0x00 */ s32 look;
+    /* 0x04 */ f32 bob_phase;
+    /* 0x08 */ f32 bob_offset;
     /* 0x0C */ f32 height;
 } MuseumRandomLookVars;
 

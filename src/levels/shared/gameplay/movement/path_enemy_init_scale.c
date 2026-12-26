@@ -20,8 +20,8 @@ void path_enemy_init_scale(Moby *moby) {
     if (moby->state == 0) {
         moby->update_dist = 0xC8;
         moby->draw_dist = 0xC8;
-        qcopy(state->unk_210, moby->position);
-        state->unk_210[3] = moby->rot[2];
+        qcopy(state->last_position, moby->position);
+        state->last_position[3] = moby->rot[2];
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(moby, 1, 0);

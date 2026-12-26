@@ -12,11 +12,11 @@ struct Moby;
 typedef struct SpaceShotVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ struct Moby *target;
-    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x14 */ f32 turn_velocity;
     /* 0x18 */ s32 timer;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x1C */ f32 step;
+    /* 0x20 */ void *owner;
+    /* 0x24 */ s32 is_large;
 } SpaceShotVars;
 
 #endif /* PVARS_SPACE_SHOT_H */

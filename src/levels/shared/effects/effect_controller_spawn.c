@@ -30,18 +30,18 @@ void effect_controller_spawn(void) {
         g_effect_slot_small_table[i].active = 0;
     for (i = 127; i >= 0; i--)
         g_effect_slot_large_table[i].active = 0;
-    state->unk_10 = part_l00_alloc_effect_slot_2(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    state->light = part_l00_alloc_effect_slot_2(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     state->child_08 = CreateMoby(0xCEB);
     state->child_0C = CreateMoby(0xCEC);
     if ((unsigned char *)state->child_08) {
         **(int **)((unsigned char *)state->child_08 + 0x68) = 0;
         ((unsigned char *)state->child_08)[0x30] = 0xFF;
-        *(short *)((unsigned char *)state->child_08 + 0x32) = 0xFF;
+        state->child_08->draw_dist = 0xFF;
     }
     if ((unsigned char *)state->child_0C) {
         **(int **)((unsigned char *)state->child_0C + 0x68) = 0;
         ((unsigned char *)state->child_0C)[0x30] = 0xFF;
-        *(short *)((unsigned char *)state->child_0C + 0x32) = 0xFF;
+        state->child_0C->draw_dist = 0xFF;
     }
     g_lightning_burst_object = object;
 }

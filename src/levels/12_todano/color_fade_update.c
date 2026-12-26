@@ -15,15 +15,15 @@ void color_l12_fade_update(Moby *moby)
     ColorFadeSyncVars *pvars = moby->pvars;
     switch (moby->state) {
     case 0:
-        pvars->unk_00 *= 0.017453294f;
+        pvars->phase *= 0.017453294f;
         moby->state = 1;
         break;
     case 1: {
         s32 color, alpha;
         s32 r, g, b;
         u32 packed_color;
-        pvars->unk_00 = FastAddRotations(pvars->unk_00, g_fade_speed * 0.000290888245f);
-        color = FastTweenColor(g_fade_color_a, g_fade_color_b, FastSin(pvars->unk_00) * 0.5f + 0.5f);
+        pvars->phase = FastAddRotations(pvars->phase, g_fade_speed * 0.000290888245f);
+        color = FastTweenColor(g_fade_color_a, g_fade_color_b, FastSin(pvars->phase) * 0.5f + 0.5f);
         b = (color >> 16) & 255;
         g = (color >> 8) & 255;
         r = color & 255;

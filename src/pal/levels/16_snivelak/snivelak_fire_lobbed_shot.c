@@ -33,7 +33,7 @@ void snivelak_fire_lobbed_shot_pal(Moby *moby)
     FastVecAdd(muzzle, muzzle, rand_dir);
     FastVecScale(target, rand_dir, 3.0f);
     target[2] = 0.0f;
-    FastVecAdd(target, target, ((char *)(void *)state->target) + 0x10);
+    FastVecAdd(target, target, state->target->position);
     rate = g_snivelak_lobbed_launch_rate * 0.020000001f;
     angle = math_random_float_range(g_snivelak_lobbed_angle_min, g_snivelak_lobbed_angle_max[0]) * 0.00040000002f;
     FastVecSub(velocity, target, muzzle);
@@ -41,5 +41,5 @@ void snivelak_fire_lobbed_shot_pal(Moby *moby)
     vec_scale_to_length(velocity, velocity, rate);
     velocity[2] = weapon_compute_shot_launch_speed(muzzle, target, 0, g_snivelak_lobbed_launch_rate * 0.020000001f, -angle);
     SpawnExplosion_pal(muzzle, 0, 0x19, 0x14, 1.0f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0);
-    part_spawn_spinning_fragment((s32)state->body, muzzle, velocity, 0, angle, (float)state->info.unk_15[1]);
+    part_spawn_spinning_fragment((s32)state->body, muzzle, velocity, 0, angle, (float)state->info.attack_damage[1]);
 }

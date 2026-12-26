@@ -12,7 +12,7 @@ extern char *g_follow_camera_object;
 extern Keyed *g_camera_def_table;
 
 /* Tries to claim the camera request slot. A new request wins if the current owner has a lower priority; returns -1 if the camera is not in the normal mode. */
-int cam_claim_request_slot(char *request)
+int cam_claim_request_slot(Camera *request)
 {
     Camera *camera = g_follow_camera_object;
     FollowCameraState *state;
@@ -30,8 +30,8 @@ int cam_claim_request_slot(char *request)
     if (current == request) {
         return 1;
     }
-    if (*(unsigned char *)(g_camera_def_table[*(short *)(current + 132)].owner_1c + 28) <
-        *(unsigned char *)(g_camera_def_table[*(short *)(request + 132)].owner_1c + 28)) {
+    if (*(unsigned char *)(g_camera_def_table[*(short *)(current + 0x84)].owner_1c + 28) <
+        *(unsigned char *)(g_camera_def_table[request->def_index].owner_1c + 28)) {
         *(char * *)&state->control.volume = request;
         return 1;
     }

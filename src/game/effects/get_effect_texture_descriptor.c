@@ -57,22 +57,22 @@ TextureBits GetEffectTextureDescriptor(int id)
             *(int *)(g_dma_tag_write_cursor + 0) = 0x10000003;
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
-            *(int *)(g_dma_tag_write_cursor + 12) = 0x50000003;
-            *(int *)(g_dma_tag_write_cursor + 16) = 0x8001;
-            *(int *)(g_dma_tag_write_cursor + 20) = 0x20000000;
-            *(int *)(g_dma_tag_write_cursor + 24) = 0xEE;
-            *(int *)(g_dma_tag_write_cursor + 28) = 0;
-            *(TextureBits *)(g_dma_tag_write_cursor + 32) = frame;
-            *(int *)(g_dma_tag_write_cursor + 40) = 0x4D;
-            *(int *)(g_dma_tag_write_cursor + 44) = 0;
-            *(TextureBits *)(g_dma_tag_write_cursor + 48) =
+            *(int *)(g_dma_tag_write_cursor + 0xC) = 0x50000003;
+            *(int *)(g_dma_tag_write_cursor + 0x10) = 0x8001;
+            *(int *)(g_dma_tag_write_cursor + 0x14) = 0x20000000;
+            *(int *)(g_dma_tag_write_cursor + 0x18) = 0xEE;
+            *(int *)(g_dma_tag_write_cursor + 0x1C) = 0;
+            *(TextureBits *)(g_dma_tag_write_cursor + 0x20) = frame;
+            *(int *)(g_dma_tag_write_cursor + 0x28) = 0x4D;
+            *(int *)(g_dma_tag_write_cursor + 0x2C) = 0;
+            *(TextureBits *)(g_dma_tag_write_cursor + 0x30) =
                 (g_vram_display_address >> 8) | 0x24020000UL | (0xC800UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 56) = 7;
-            *(int *)(g_dma_tag_write_cursor + 60) = 0;
-            *(int *)(g_dma_tag_write_cursor + 64) = 0x3000002F;
-            *(char **)(g_dma_tag_write_cursor + 68) = g_gfx_clear_packet_c;
-            *(int *)(g_dma_tag_write_cursor + 72) = 0;
-            *(int *)(g_dma_tag_write_cursor + 76) = 0x5000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x38) = 7;
+            *(int *)(g_dma_tag_write_cursor + 0x3C) = 0;
+            *(int *)(g_dma_tag_write_cursor + 0x40) = 0x3000002F;
+            *(char **)(g_dma_tag_write_cursor + 0x44) = g_gfx_clear_packet_c;
+            *(int *)(g_dma_tag_write_cursor + 0x48) = 0;
+            *(int *)(g_dma_tag_write_cursor + 0x4C) = 0x5000002F;
             g_screen_copy_256_tex0 = result;
             g_dma_tag_write_cursor += 80;
             return result;
@@ -90,22 +90,22 @@ TextureBits GetEffectTextureDescriptor(int id)
             *(int *)(g_dma_tag_write_cursor + 0) = 0x10000003;
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
-            *(int *)(g_dma_tag_write_cursor + 12) = 0x50000003;
-            *(int *)(g_dma_tag_write_cursor + 16) = 0x8002;
-            *(int *)(g_dma_tag_write_cursor + 20) = 0x10000000;
-            *(int *)(g_dma_tag_write_cursor + 24) = 0xEE;
-            *(int *)(g_dma_tag_write_cursor + 28) = 0;
-            *(TextureBits *)(g_dma_tag_write_cursor + 32) = frame;
-            *(int *)(g_dma_tag_write_cursor + 40) = 0x4D;
-            *(int *)(g_dma_tag_write_cursor + 44) = 0;
-            *(TextureBits *)(g_dma_tag_write_cursor + 48) =
+            *(int *)(g_dma_tag_write_cursor + 0xC) = 0x50000003;
+            *(int *)(g_dma_tag_write_cursor + 0x10) = 0x8002;
+            *(int *)(g_dma_tag_write_cursor + 0x14) = 0x10000000;
+            *(int *)(g_dma_tag_write_cursor + 0x18) = 0xEE;
+            *(int *)(g_dma_tag_write_cursor + 0x1C) = 0;
+            *(TextureBits *)(g_dma_tag_write_cursor + 0x20) = frame;
+            *(int *)(g_dma_tag_write_cursor + 0x28) = 0x4D;
+            *(int *)(g_dma_tag_write_cursor + 0x2C) = 0;
+            *(TextureBits *)(g_dma_tag_write_cursor + 0x30) =
                 (g_vram_display_address >> 8) | 0x24020000UL | (0xC800UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 56) = 7;
-            *(int *)(g_dma_tag_write_cursor + 60) = 0;
-            *(int *)(g_dma_tag_write_cursor + 64) = 0x3000002F;
-            *(char **)(g_dma_tag_write_cursor + 68) = g_gfx_clear_packet_d;
-            *(int *)(g_dma_tag_write_cursor + 72) = 0;
-            *(int *)(g_dma_tag_write_cursor + 76) = 0x5000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x38) = 7;
+            *(int *)(g_dma_tag_write_cursor + 0x3C) = 0;
+            *(int *)(g_dma_tag_write_cursor + 0x40) = 0x3000002F;
+            *(char **)(g_dma_tag_write_cursor + 0x44) = g_gfx_clear_packet_d;
+            *(int *)(g_dma_tag_write_cursor + 0x48) = 0;
+            *(int *)(g_dma_tag_write_cursor + 0x4C) = 0x5000002F;
             g_screen_copy_64_tex0 = result;
             g_dma_tag_write_cursor += 80;
             return result;
@@ -144,9 +144,9 @@ TextureBits GetEffectTextureDescriptor(int id)
                 *(short *)(upload + 6) = palette;
                 *(short *)(upload + 4) = 0;
                 *(unsigned int *)(g_effect_texture_upload_queue + (count << 4) + 8) = (unsigned int)(g_effect_texture_data_base + (entry->first_offset << 4));
-                *(unsigned char *)(upload + 12) = entry->width_shift;
-                *(unsigned char *)(upload + 13) = entry->height_shift;
-                *(short *)(upload + 14) = texture;
+                *(unsigned char *)(upload + 0xC) = entry->width_shift;
+                *(unsigned char *)(upload + 0xD) = entry->height_shift;
+                *(short *)(upload + 0xE) = texture;
                 g_effect_texture_upload_count = count + 1;
             }
         }

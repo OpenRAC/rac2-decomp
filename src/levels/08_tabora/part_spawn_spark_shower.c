@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -13,7 +14,7 @@ extern int FloatToInt(float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Shoots a shower of small yellow sparks out of a point, moving along with the given speed. */
-void part_l08_spawn_spark_shower(char *moby, char *baseVelocity) {
+void part_l08_spawn_spark_shower(Moby *moby, char *baseVelocity) {
     float position[4];
     float velocity[4];
     float accel[4];
@@ -24,7 +25,7 @@ void part_l08_spawn_spark_shower(char *moby, char *baseVelocity) {
     float rise;
     int startColor;
     int endColor;
-    char *src = moby + 0x10;
+    char *src = moby->position;
 
     for (burst = 0; burst < 20; burst++) {
         *(VecQuad *)position = *(VecQuad *)src;

@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "names.h"
 
 extern void VU1_addGSregister(int, long long);
@@ -13,9 +14,9 @@ extern int D_L00_001B2BA0_1[];
 /* Puts the object in its 0x3C-tick state: a sound, two tinted texts and a
  * last sound, but only when the object is not already in it. */
 /* Draws the Meteor Gun glow when the gun is visible. */
-void meteor_gun_draw_glow(char *p)
+void meteor_gun_draw_glow(Moby *p)
 {
-    if (*(unsigned char *)(p + 0x31) == 0)
+    if (p->in_view == 0)
         return;
 
     VU1_addGSregister(0x47, 0x53001LL);

@@ -18,14 +18,14 @@ void path_puzzle_animate_turn_pal(Moby *moby)
 {
     f32 quaternion[4] __attribute__((aligned(16)));
     TimedPathPuzzleVars *vars = moby->pvars;
-    math_step_value_toward_target(&vars->unk_4C, (u8 *)vars + 0x48, 1.0f,
+    math_step_value_toward_target(&vars->blend_speed, &vars->blend_accel, 1.0f,
                  g_path_puzzle_turn_rate_a * 0.00040000002f,
                  g_path_puzzle_turn_rate_b * 0.00040000002f,
                  g_path_puzzle_turn_speed * 0.020000001f);
     quaternion_nlerp(quaternion, g_puzzle_rotation_quat, g_puzzle_target_quat,
-                 vars->unk_4C);
+                 vars->blend_speed);
     quaternion_to_rotation_basis(quaternion, moby->rot_rows);
-    if (1.0f <= vars->unk_4C) {
+    if (1.0f <= vars->blend_speed) {
         vars->unk_56 = 1;
         qcopy(g_puzzle_rotation_quat, g_puzzle_target_quat);
     }

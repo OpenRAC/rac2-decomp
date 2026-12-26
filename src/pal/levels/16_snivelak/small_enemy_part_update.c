@@ -57,7 +57,7 @@ void small_enemy_part_update_pal(Moby *moby)
             anim_start_blended_pal(moby, 0, 0, 0);
         state->info.look_range = FloatToInt(18.0f);
         state->info.look_height = FloatToInt(16.0f);
-        state->unk_358 = moby->position[2];
+        state->base_z = moby->position[2];
     }
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
@@ -65,7 +65,7 @@ void small_enemy_part_update_pal(Moby *moby)
     }
     if (moby_apply_damage_to_object_pal(moby, &state->reaction.fade.timer, 0))
         group_wake_members(moby);
-    state->unk_240 = weapon_select_aim_target(moby, state->unk_230, state->unk_234, 0.0f, 0, 0);
-    state->unk_354 = weapon_select_aim_target(moby, state->unk_350, 0.0f, 0.0f, 0, 0);
-    moby->position[2] = state->unk_358;
+    state->sees_target = weapon_select_aim_target(moby, state->aim_target, state->attack_range, 0.0f, 0, 0);
+    state->sees_target_2 = weapon_select_aim_target(moby, state->aim_target_2, 0.0f, 0.0f, 0, 0);
+    moby->position[2] = state->base_z;
 }

@@ -17,15 +17,7 @@ s32 group_count_live_members(s32 group) {
     s32 group_byte = group & 0xFF;
     s32 count = 0;
 
-    if (group_byte == 0xFF) {
-        goto end;
-    }
-    if (g_group_count < group) {
-        goto end;
-    }
-    if (id_list == 0) {
-        goto end;
-    }
+    if (group_byte == 0xFF || g_group_count < group || id_list == 0) goto end;
     for (;;) {
         char *member = g_group_l20_member_table + ((*(u16 *)id_list & 0x7FFF) << 8);
 
@@ -36,15 +28,7 @@ s32 group_count_live_members(s32 group) {
             count++;
         }
         id_list += 2;
-        if ((group & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count < group) {
-            goto end;
-        }
-        if (id_list == 0) {
-            goto end;
-        }
+        if ((group & 0xFF) == 0xFF || g_group_count < group || id_list == 0) goto end;
         if (*(s16 *)(id_list - 2) >= 0) {
             continue;
         }

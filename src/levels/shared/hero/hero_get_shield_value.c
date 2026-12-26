@@ -5,7 +5,8 @@ extern E g_chain_slot_records[];
 /* Returns the value of the active slot of kind 6, or 0. */
 int hero_get_shield_value(void) {
     int slot = slot_find_active_in_chain(6);
-    if (slot < 0) goto z;
-    return g_chain_slot_records[slot].value;
-z:  return 0;
+    if (slot >= 0) {
+        return g_chain_slot_records[slot].value;
+    }
+return 0;
 }

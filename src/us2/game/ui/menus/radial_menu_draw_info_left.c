@@ -2,21 +2,6 @@
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 
-/* func_US2_003413A8, the USA v2.00 copy of func_00340498: the same C. */
-
-
-
-/* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
-typedef struct {
-    unsigned int label;
-    int state;
-    char reserved08[16];
-    int item;
-} RecentSlot;
-
-
-extern WeaponRow g_weapon_table[];
-extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 extern void *sprite_construct(void *);
@@ -24,6 +9,7 @@ extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* func_0033F218 is in 0033F030-radial-g8.c. */
+
 
 /* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
    o + 0x17C set up by func_00336390 just before f[10] takes it. */
@@ -37,9 +23,10 @@ extern UiState *g_ui __attribute__((sda));
 extern void sprite_set_image(void *, void *, int);
 extern void DrawItemGrid(int *);
 
-static __inline__ void initDescriptor_340498(int *desc) { desc[20] = 0; desc[21] = 1; }
+/* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
+static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
-/* Draws the left info grid of the radial menu (USA v2.00 layout). */
+/* Draws the item description panel on the left side of the radial menu. */
 void quick_select_screen_draw_weapon_grid_us2(UiQuickSelectScreen *menu)
 {
     Word2 q0 = g_radial_info_left_word_pair_a;
@@ -47,65 +34,43 @@ void quick_select_screen_draw_weapon_grid_us2(UiQuickSelectScreen *menu)
     Word2 q2 = g_radial_info_left_word_pair_a;
     Word2 q3 = g_radial_info_left_word_pair_c;
     Word2 q4 = g_radial_info_shared_word_pair;
-    int desc[23];
-    UiSprite *child;
+    int descriptor[23];
+    UiSprite *title_widget;
 
-    initDescriptor_340498(desc);
-    desc[19] = menu->in_ring;
-    desc[21] = menu->selected == 0;
-    desc[3] = menu->column;
-    desc[4] = menu->row;
-    desc[16] = (int)menu->name;
-    desc[9] = (int)&q4;
-    desc[1] = 4;
-    desc[2] = 6;
-    desc[0] = (int)g_menu_item_table_first;
-    desc[17] = (int)&menu->name_label;
-    desc[13] = (int)&menu->bar;
-    desc[14] = 0;
-    child = &menu->panel;
-    sprite_set_image(child, g_ui->images, 0x23);
-    desc[10] = (int)child;
-    desc[12] = (int)&menu->cursor;
-    desc[11] = (int)&menu->backdrop;
-    desc[15] = (int)&menu->icon;
-    desc[18] = (int)menu->position;
-    desc[8] = (int)&q3;
-    desc[7] = (int)&q2;
-    desc[6] = (int)&q1;
-    desc[5] = (int)&q0;
-    desc[22] = 0;
-    DrawItemGrid(desc);
+    initDescriptor_340498(descriptor);
+    descriptor[19] = menu->in_ring;
+    descriptor[21] = menu->selected == 0;
+    descriptor[3] = menu->column;
+    descriptor[4] = menu->row;
+    descriptor[16] = (int)menu->name;
+    descriptor[9] = (int)&q4;
+    descriptor[1] = 4;
+    descriptor[2] = 6;
+    descriptor[0] = (int)g_menu_item_table_first;
+    descriptor[17] = (int)&menu->name_label;
+    descriptor[13] = (int)&menu->bar;
+    descriptor[14] = 0;
+    title_widget = &menu->panel;
+    sprite_set_image(title_widget, g_ui->images, 0x23);
+    descriptor[10] = (int)title_widget;
+    descriptor[12] = (int)&menu->cursor;
+    descriptor[11] = (int)&menu->backdrop;
+    descriptor[15] = (int)&menu->icon;
+    descriptor[18] = (int)menu->position;
+    descriptor[8] = (int)&q3;
+    descriptor[7] = (int)&q2;
+    descriptor[6] = (int)&q1;
+    descriptor[5] = (int)&q0;
+    descriptor[22] = 0;
+    DrawItemGrid(descriptor);
 }
+
 
 /* func_003407F8 follows the menu types below. */
 
-/* a menu's table entry: ten bytes, the value a signed short at offset six */
-typedef struct {
-    char reserved00[6];
-    short value;
-    char reserved08[2];
-} MenuEntry;
 
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
-typedef struct {
-    char reserved00[0x814];
-    int column;
-    int page;
-    int flag;
-    int value;
-} MenuState;
 
-/* the table, in the memory a program replaces from 0x1A7C80 on: every program has
-   its own copy of it at that address */
-extern MenuEntry D_001FCE0[];
-extern void quick_select_screen_add_item(MenuState *, MenuEntry *, int);
-/* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
-   that already holds it, and calls func_002E5E58 with 4. An item that is 0, has no flag in
-   D_001A7AF8 or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
-   index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
-   where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
-void quick_select_screen_add_item(MenuState *self, MenuEntry *table, int columns);
 
 /* Moves the selection of a menu's table: the buttons 0x1000 and 0x4000 move the page,
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
@@ -125,4 +90,5 @@ extern void *icon_construct(void *);
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
 /* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
+
 

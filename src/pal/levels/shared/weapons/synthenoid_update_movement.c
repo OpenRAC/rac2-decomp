@@ -36,11 +36,11 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
     ref_L00_003EBC68_00(difference, state, object->position);
     distance = ref_L00_003EBC68_01(object->position, &g_hero.motion);
     ref_L00_003EBC68_01(object->position, state);
-    switch (object->unk_BC) {
+    switch (object->command) {
     case 0:
         ref_L00_003EBC68_02(object, state, &state->unk_30,
                            0.0025132746f, 0.0012566373f, 0.2303835f);
-        object->unk_BC = 2;
+        object->command = 2;
         break;
     case 2:
         target = (char *)state->target;
@@ -83,15 +83,15 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
         }
         break;
     default:
-        object->unk_BC = 0;
-        if (distance > 1.3f) object->unk_BC = 2;
+        object->command = 0;
+        if (distance > 1.3f) object->command = 2;
         break;
     }
-    state->unk_54 = ref_L00_003EBC68_11(state->unk_54, g_synthenoid_turn_limit);
+    state->radius = ref_L00_003EBC68_11(state->radius, g_synthenoid_turn_limit);
     ref_L00_003EBC68_03(offset, object->rot_rows[2], *(float *)&state->unk_50);
     ref_L00_003EBC68_00(object->position, object->position, offset);
-    *(float *)&state->unk_50 = ref_L00_003EBC68_10(state->unk_54) * g_synthenoid_turn_scale;
+    *(float *)&state->unk_50 = ref_L00_003EBC68_10(state->radius) * g_synthenoid_turn_scale;
     ref_L00_003EBC68_03(offset, object->rot_rows[2], *(float *)&state->unk_50);
     ref_L00_003EBC68_04(object->position, object->position, offset);
-    ref_L00_003EBC68_12(object, &state->unk_48, &state->unk_4C, g_synthenoid_move_param, g_synthenoid_move_param_b, g_synthenoid_move_param_c);
+    ref_L00_003EBC68_12(object, &state->height, &state->speed, g_synthenoid_move_param, g_synthenoid_move_param_b, g_synthenoid_move_param_c);
 }

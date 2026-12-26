@@ -34,10 +34,10 @@ int menu_update_two_part_flags_a(char *page, int buttons)
     float *position;
 
     prompt_bar_update(page + 8);
-    position = *(float **)(page + 684);
+    position = *(float **)(page + 0x2AC);
     func_L00_00430948_1(page + 8, position[0], position[1]);
 
-    if ((buttons & 0x40) && *(int *)(page + 680) == 0) {
+    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = func_002E5E58_1(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);
@@ -61,10 +61,10 @@ int menu_update_two_part_flags_b(char *page, int buttons)
     float *position;
 
     prompt_bar_update(page + 8);
-    position = *(float **)(page + 684);
+    position = *(float **)(page + 0x2AC);
     func_L00_00430948_1(page + 8, position[0], position[1]);
 
-    if ((buttons & 0x40) && *(int *)(page + 680) == 0) {
+    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = func_002E5E58_1(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);
@@ -88,10 +88,10 @@ int menu_update_two_part_flags_c(char *page, int buttons)
     float *position;
 
     prompt_bar_update(page + 8);
-    position = *(float **)(page + 684);
+    position = *(float **)(page + 0x2AC);
     func_L00_00430948_1(page + 8, position[0], position[1]);
 
-    if ((buttons & 0x40) && *(int *)(page + 680) == 0) {
+    if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = func_002E5E58_1(4, 0, 0);
         (void)discarded;
         g_option_toggle_b = (g_option_toggle_b < 1);

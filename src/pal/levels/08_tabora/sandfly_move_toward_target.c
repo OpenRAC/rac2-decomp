@@ -27,9 +27,9 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     float heading, distance, acceleration, speed, limit, height, pitch;
     float scaled_distance;
     int result = 0;
-    heading=fast_arc_tan(state->unk_160-object->position[0],
-                          state->unk_164-object->position[1]);
-    FastVecSub(delta,&state->unk_160,object->position);
+    heading=fast_arc_tan(state->offset_x-object->position[0],
+                          state->offset_y-object->position[1]);
+    FastVecSub(delta,&state->offset_x,object->position);
     distance = vec_length_xy(delta);
     distance -= stop;
     if (distance < 0)
@@ -51,7 +51,7 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     else if (speed < -limit)
         speed = -limit;
     MobySpringTurn(object,heading,turn*6.981318e-06f,
-                  turn_accel*6.981318e-06f,turn_damp*0.0003490659f,(char *)state+0x1C4);
+                  turn_accel*6.981318e-06f,turn_damp*0.0003490659f,&state->turn_velocity);
     point[0]=FastCos(heading)*speed*10.0f;
     point[1]=FastSin(heading)*speed*10.0f;
     point[2]=0;
@@ -59,8 +59,8 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     height=state->height;
     if ((unsigned char)(s8)object->state == 8)
         height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
-    point[2]=coll_find_ground_height((Quad *)point,state->unk_150[2]+3.0f,
-                              state->unk_150[2]-10.0f,height,state->unk_1D0);
+    point[2]=coll_find_ground_height((Quad *)point,state->goal[2]+3.0f,
+                              state->goal[2]-10.0f,height,state->ground_offset);
     if (vec_distance_xy(object->position,g_hero.motion.pos)<5.0f && point[2]>g_hero.motion.pos[2])
         point[2]=g_hero.motion.pos[2];
     point[2]+=rise;
@@ -69,10 +69,10 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     object->position[2]+=0.4f;
     result |= moby_move_and_collide(object,state->movement,0,0.0f,0.75f,0.0f);
     object->position[2]-=0.4f;
-    object->rot[1]=math_turn_angle_toward_target((char *)state+0x1C8,object->rot[1],pitch,
+    object->rot[1]=math_turn_angle_toward_target(&state->pitch_velocity,object->rot[1],pitch,
                                           0.0025132746f,0.0012566373f,0.0012566373f);
     if (result&7) MobySpringTurn(object,heading,turn*2.0943955e-05f,
-                                turn_accel*6.981318e-06f,turn_damp*0.0010471977f,(char *)state+0x1C4);
+                                turn_accel*6.981318e-06f,turn_damp*0.0010471977f,&state->turn_velocity);
     state->speed=speed;
     return result;
 }

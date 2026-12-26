@@ -11,7 +11,7 @@ typedef struct SlidingObjectVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ HitReaction reaction;
     /* 0x0D0 */ TargetInfo info;
-    /* 0x100 */ f32 unk_100[4];
+    /* 0x100 */ f32 home[4];
     /* 0x110 */ u8 pad_110[0xF0];
 } SlidingObjectVars;
 

@@ -86,9 +86,9 @@ void hero_setup_attached_object_transform_pal(void)
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.46000004f;
     if (g_hero.motion.platform_speed < 0.40000004f) {
-        level_init_pending_slot(object, ((u8 *)((char *)&g_hero + 0x1A30)));
-        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 48, 3, 0.0f);
-        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 23, 5, 0.0f);
+        level_init_pending_slot(object, ((u8 *)(&g_hero.wrench_trail)));
+        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
+        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
     }
     anim_start_blended_pal(object, 6, 0, 4);
 }

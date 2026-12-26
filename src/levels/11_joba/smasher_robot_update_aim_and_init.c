@@ -45,7 +45,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
         state->reaction.big_land_time = -1;
         state->reaction.death_top_time = -1;
         state->move.max_step_up = 0.4f;
-        state->unk_4AC = 8.0f;
+        state->turn_degrees = 8.0f;
         state->reaction.state = 10;
         state->reaction.behavior = 5;
         state->reaction.height = 0.8f;
@@ -58,21 +58,21 @@ void smasher_robot_update_aim_and_init(Moby *object)
         state->move.gravity = 0.0055555556900799274f;
         state->info.weight = 3;
         state->angle = 0;
-        enemy_spawn_child_parts(object, (char *)state + 0x4A0, 0, 1);
-        state->unk_4CA = 0;
+        enemy_spawn_child_parts(object, state->child_parts, 0, 1);
+        state->alert_kind = 0;
         smasher_robot_deactivate(object);
     }
-    if (state->unk_4D2 == 0 && object->state != 11 && !g_enemy_ai_frozen) {
+    if (state->can_turn == 0 && object->state != 11 && !g_enemy_ai_frozen) {
         object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
     } else object->flags &= ~MOBY_HAS_SHADOW;
-    angle = FastAddRotations(state->angle, state->unk_4AC * 0.01745329424738884f);
+    angle = FastAddRotations(state->angle, state->turn_degrees * 0.01745329424738884f);
     state->angle = angle;
-    enemy_attach_turn_child_parts(object, (char *)state + 0x4A0, 1, g_identity_l11_matrix, angle);
-    group_sync_counter(object, (char *)state + 0x4BC);
+    enemy_attach_turn_child_parts(object, state->child_parts, 1, g_identity_l11_matrix, angle);
+    group_sync_counter(object, &state->group_glow_time);
     if (object->state >= 3) {
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit && (other = *(char **)(hit + 0x20)) && !object->in_view) {
@@ -84,9 +84,9 @@ void smasher_robot_update_aim_and_init(Moby *object)
             state->reaction.spin[1] = 0.8377581834793091f;
         }
         smasher_robot_update_pairing(object);
-        if (state->unk_4D2) {
-            matrix_from_basis_rows(state->unk_230, object->rot_rows);
-            gravity_get_up_direction(object->position, (char *)state + 0x260, 0);
+        if (state->can_turn) {
+            matrix_from_basis_rows(state->last_target, object->rot_rows);
+            gravity_get_up_direction(object->position, state->up, 0);
             if (!arena_is_point_in_inner_zone((int)object->parent, object->position)) {
                 *(s32 *)&state->info.health = 0;
                 moby_set_state(object, 11, 5);

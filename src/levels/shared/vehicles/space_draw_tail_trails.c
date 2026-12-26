@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 #include "structs/vector.h"
 
@@ -16,7 +17,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 
 /* Spawns three trail marks at the object's tail unless the game is in state 2. */
 /* Leaves three small trail marks behind the object's tail unless the game is in a paused mode. */
-void space_draw_tail_trails(char *obj)
+void space_draw_tail_trails(Moby *obj)
 {
     Vec4 dir, drift, tail, mark1, mark2, mark3;
     float k;
@@ -26,8 +27,8 @@ void space_draw_tail_trails(char *obj)
     dir.f[0] = -0.3f;
     dir.f[3] = 1.0f;
     drift.q = 0;
-    matrix_mul_vec3(&tail, &dir, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     k = 0.4f;
     tail.i[3] = 0;
     qcopy(&mark1, &tail);

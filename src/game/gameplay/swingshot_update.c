@@ -339,7 +339,7 @@ have:
         swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.39999998f;
         swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
         if (swingshot_vars->wave_amplitude < 0.16800001f) {
-            g_hero.unk_B1C = 1;
+            g_hero.pull_hook_landed = 1;
             moby->state = 0x12;
         }
         break;

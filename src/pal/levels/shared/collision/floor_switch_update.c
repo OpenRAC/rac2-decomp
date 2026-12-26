@@ -66,7 +66,7 @@ activate:
         {
             int id;
             trigger->state = 2;
-            trigger->unk_BC = 1;
+            trigger->command = 1;
             trigger->glow_color = 0x80208020;
             PlayMobySound(0, 0, trigger);
             id = (u16)trigger->uid;
@@ -98,7 +98,7 @@ proximity:
                     if ((*counts & 7) != 7) ++*counts;
                 }
                 trigger->state = 2;
-                trigger->unk_BC = 1;
+                trigger->command = 1;
                 trigger->glow_color = 0x80208020;
                 PlayMobySound(0, 0, trigger);
             }

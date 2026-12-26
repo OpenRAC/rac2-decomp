@@ -27,11 +27,11 @@ void part_scatter_around_camera_pal(Moby *moby)
         FastVecAdd(spawn_pos, spawn_pos, g_hero_position_block);
         FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
         FastVecAdd(spawn_pos, ahead, spawn_pos);
-        math_random_planar_offset(spawn_vel, vars->unk_00 * 0.020000001f);
-        spawn_vel[2] = -(vars->unk_04 * 0.020000001f) * math_random_float_range(0.8f, 1.2f);
+        math_random_planar_offset(spawn_vel, vars->drift_speed * 0.020000001f);
+        spawn_vel[2] = -(vars->fall_speed * 0.020000001f) * math_random_float_range(0.8f, 1.2f);
         part_spawn_snow_pal(spawn_pos, spawn_vel, 0, 1);
     }
     FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
-    FastVecAdd(vars->unk_60, ahead, g_hero_position_block);
+    FastVecAdd(vars->center, ahead, g_hero_position_block);
 }
 

@@ -75,8 +75,8 @@ void cutscene_trigger_update_pal(Moby *moby)
         moby_handle_request_slot_state(0x24);
         value_set_entry_by_index(0x1225, -1);
         MemcardSave(0, -1);
-        if (*(int *)(vars + 12) != -1) {
-            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 12) << 8) + 0x68);
+        if (*(int *)(vars + 0xC) != -1) {
+            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);
             if (!*(int *)(vars + 0x3C)) {
                 cam_lock_entry(*(int *)(vars + 0x38));
                 *(int *)(vars + 0x3C) = 1;

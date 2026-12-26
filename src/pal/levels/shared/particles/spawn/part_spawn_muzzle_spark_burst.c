@@ -41,10 +41,10 @@ void part_spawn_muzzle_spark_burst_pal(void *unused, void *position, void *direc
         if (spark != 0) {
             char *ext = spark + 32;
 
-            *(short *)(spark + 10) = 100;
+            *(short *)(spark + 0xA) = 100;
             *(int *)(ext + 4) = 2;
-            *(char *)(ext + 10) = 127;
-            *(char *)(ext + 11) = *(unsigned char *)(spark + 10);
+            *(char *)(ext + 0xA) = 127;
+            *(char *)(ext + 0xB) = *(unsigned char *)(spark + 0xA);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);

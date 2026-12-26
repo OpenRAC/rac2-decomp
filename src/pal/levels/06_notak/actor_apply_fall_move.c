@@ -13,8 +13,8 @@ void actor_apply_fall_move_pal(Moby *moby, Moby4070Vars *vars, float f, float g,
     char position[16];
     char *q = vars;
 
-    if (*(float *)(vars->unk_11C) - 0.3f < moby->position[2]) {
-        vars->unk_0C0[2] -= 0.19600002f;
+    if (*(float *)(vars->ceiling) - 0.3f < moby->position[2]) {
+        vars->drift[2] -= 0.19600002f;
     }
     qcopy(position, moby->position);
     math_step_value_toward_target(position + 8, q + 0xC8, *(float *)(q + 0x128), f, g, h);

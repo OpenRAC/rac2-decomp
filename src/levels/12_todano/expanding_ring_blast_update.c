@@ -146,7 +146,7 @@ void expanding_ring_blast_update(Moby *self)
         if (g_ring_blast_max_radius < vars->radius) {
             if (g_ring_blast_spark_enabled) {
                 self->flags = (self->flags & 0xEFBE) | 0x1000;
-                self->collision = *(s32 *)(((u8 *)self->pclass) + 0x10);
+                self->collision = self->pclass->collision;
                 qcopy((V *)self->position, &vars->origin);
                 self->state = 1;
                 vars->angularSpeed = 0;

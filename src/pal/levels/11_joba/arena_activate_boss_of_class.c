@@ -18,7 +18,7 @@ extern void rotor_reset_group(u8 *);
    hands it to the object and starts it. */
 u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_0C0;
+    s32 index = state->crowd_list;
     u16 *cursor;
     Moby *record;
     u8 *list;
@@ -41,11 +41,11 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
             switch (id) {
             case 0xD4A:
                 rotor_reset_group(record);
-                state->unk_118 += 1;
+                state->count_7 += 1;
                 return record;
             case MOBY_CLASS_ARACHNOID:
                 joba_rail_reset_pal(record);
-                state->unk_11C += 1;
+                state->count_8 += 1;
                 return record;
             }
         }

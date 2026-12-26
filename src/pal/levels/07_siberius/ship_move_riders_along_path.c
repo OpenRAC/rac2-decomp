@@ -52,7 +52,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
  path=g_path_l07_table[path_id];
  target=ship_state->target;
  speed=ship_state->speed;
- ApproachValue(&vars->unk_11C,target,speed);
+ ApproachValue(&vars->fly_height,target,speed);
  sound_slot=VOICE_ROW(vars->sound);
  if((u8 *)sound_slot->voice.moby!=moby || !sound_slot->voice.state) vars->sound=PlayMobySound(2,12,moby);
  sound_id=vars->sound;
@@ -69,7 +69,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   child->position[2]+=g_ship_rider_height_step;
   path_compute_heading_and_tilt(path,ship_state->pathpos[i],child->rot,bend);
   func_002A0F48(child);
-  ship_state->pathpos[i]+=vars->unk_11C;
+  ship_state->pathpos[i]+=vars->fly_height;
   if(ship_state->pathpos[i]>=(f32)path[0]) ship_state->pathpos[i]-=(f32)path[0];
   step=g_ship_rider_turn_step*0.0003490659f;
   for(wheel=0;wheel<8;wheel++) *(f32 *)(child_vars+0x15b4+wheel*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+wheel*0x20),step);

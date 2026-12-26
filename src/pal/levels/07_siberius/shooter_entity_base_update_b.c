@@ -61,10 +61,10 @@ void shooter_entity_base_update_b_pal(Moby *moby)
             if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
             else vars->move.area_path=-1;
         }
-        qcopy(vars->unk_2E0,moby->position);
+        qcopy(vars->home,moby->position);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
             moby->update_dist=255;
-            vars->unk_320=1;
+            vars->needed_cutscene=1;
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
@@ -78,7 +78,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
             moby->flags=(moby->flags|0x41)&0xEFFF;
             moby_set_state(moby,11,4);
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
-        } else if (vars->unk_2B8==-1) {
+        } else if (vars->watched_group==-1) {
             moby_set_state(moby,1,0);
             if (moby->next_seq!=2) anim_start_blended_pal(moby,2,0,0);
         } else {
@@ -109,5 +109,5 @@ void shooter_entity_base_update_b_pal(Moby *moby)
             return;
         }
     }
-    vars->unk_2DC=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
+    vars->mood=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
 }

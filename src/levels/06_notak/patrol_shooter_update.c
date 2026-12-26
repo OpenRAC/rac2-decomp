@@ -52,37 +52,37 @@ void patrol_shooter_update(Moby *moby)
     int i;
 
     actor_init_and_check_hits(moby);
-    path_data = g_path_list[vars->unk_23C];
+    path_data = g_path_list[vars->path];
     switch (moby->behavior) {
     case 0:
-        if (vars->unk_228 == 1) {
-            if (vars->unk_5C8) {
-                vars->unk_5C8 = 0;
+        if (vars->is_turning_left == 1) {
+            if (vars->is_startled) {
+                vars->is_startled = 0;
                 PlayMobySound(11, 0, moby);
             }
             actor_choose_idle_anim(moby);
-            if (vars->unk_5C0) {
-                vars->unk_238 = vars->unk_234;
-                vars->unk_220 = vars->unk_224;
+            if (vars->has_ground) {
+                vars->last_record = vars->start_record;
+                vars->near_record = vars->far_record;
             }
-        } else if (vars->unk_258) {
+        } else if (vars->was_hit) {
             actor_choose_idle_anim(moby);
         }
         break;
     case 1:
-        if (vars->unk_228 == 1 || vars->unk_22C == 1)
+        if (vars->is_turning_left == 1 || vars->is_turning_right == 1)
             actor_choose_idle_anim(moby);
-        else if (vars->unk_24A == 0)
+        else if (vars->attack_delay == 0)
             moby->behavior = 0;
-        vars->unk_258 = 0;
+        vars->was_hit = 0;
         break;
     case 2:
-        if (vars->unk_228 != 1 && vars->unk_22C != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
-            if (vars->unk_23C != -1)
-                vars->unk_478 = path_data[0] - 1;
-            vars->unk_494 = 2.0f;
+        if (vars->is_turning_left != 1 && vars->is_turning_right != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
+            if (vars->path != -1)
+                vars->path_point = path_data[0] - 1;
+            vars->alert_scale = 2.0f;
             moby_set_state(moby, 14, 4);
-            vars->unk_24A = math_random_int_range(580, 600);
+            vars->attack_delay = math_random_int_range(580, 600);
         }
         break;
     case 3:
@@ -93,7 +93,7 @@ void patrol_shooter_update(Moby *moby)
             return;
         }
         if (hit_flags & 2) {
-            if (vars->unk_228 == 1 || vars->unk_22C == 1) {
+            if (vars->is_turning_left == 1 || vars->is_turning_right == 1) {
                 if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
@@ -110,7 +110,7 @@ void patrol_shooter_update(Moby *moby)
                     vars->info.look_height = FloatToInt(24.0f);
                 }
             } else {
-                vars->unk_24A = math_random_int_range(580, 600);
+                vars->attack_delay = math_random_int_range(580, 600);
                 moby_set_state(moby, 5, 1);
                 if (moby->next_seq != 18)
                     anim_start_blended(moby, 18, 0, 20);
@@ -120,9 +120,9 @@ void patrol_shooter_update(Moby *moby)
         }
         break;
     case 4:
-        if (vars->unk_494 <= 0.0f) {
+        if (vars->alert_scale <= 0.0f) {
             vars->goal_yaw = math_random_angle();
-            qcopy(vars->goal, vars->unk_460);
+            qcopy(vars->goal, vars->home);
             vars->timer = 270;
             moby_set_state(moby, 4, -1);
             if (moby->next_seq != 6)
@@ -135,13 +135,13 @@ void patrol_shooter_update(Moby *moby)
     }
     switch (moby->state) {
     case 1:
-        if (FastDecTimer(&vars->timer) && vars->unk_492 == 0) {
+        if (FastDecTimer(&vars->timer) && vars->is_alert == 0) {
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, 20);
             vars->timer = math_random_int_range(900, 1200);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
-        } else if (((s8)moby->anim_flags & MOBY_ANIM_ENDED) && vars->unk_492 == 0) {
+        } else if (((s8)moby->anim_flags & MOBY_ANIM_ENDED) && vars->is_alert == 0) {
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 5);
             vars->info.look_range = FloatToInt(20.0f);
@@ -165,7 +165,7 @@ void patrol_shooter_update(Moby *moby)
         break;
     case 4:
         if (actor_steer_toward_goal(moby, vars->goal, vars->goal_yaw, 4.0f,
-                              0.25f, vars->unk_47C) ||
+                              0.25f, vars->turn_speed) ||
             FastDecTimer(&vars->timer)) {
             moby_set_state(moby, 5, -1);
             if (moby->next_seq != 7)
@@ -181,8 +181,8 @@ void patrol_shooter_update(Moby *moby)
                 anim_start_blended(moby, 18, 0, 20);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
-            vars->unk_5A0 = 0;
-        } else if (vars->unk_5C4) {
+            vars->is_firing = 0;
+        } else if (vars->is_guard) {
             frame = moby_get_anim_value(moby);
             if ((unsigned char)(s8)moby->seq == (unsigned char)(s8)moby->next_seq &&
                 frame >= 4.0f && frame <= 22.0f) {
@@ -237,23 +237,23 @@ void patrol_shooter_update(Moby *moby)
         }
         break;
     case 8:
-        if (vars->unk_23C != -1) {
-            char *waypoint = (char *)(path_data + 4) + vars->unk_478 * 16;
+        if (vars->path != -1) {
+            char *waypoint = (char *)(path_data + 4) + vars->path_point * 16;
             actor_steer_toward_goal(moby, waypoint,
                 fast_arc_tan(vars->aim.position[0] - moby->position[0],
                             vars->aim.position[1] - moby->position[1]),
                 8.0f, 0.25f, 0.0f);
-            if (vec_distance_xy(moby->position, (char *)(path_data + 4) + vars->unk_478 * 16) < 1.5f)
-                ++vars->unk_478;
+            if (vec_distance_xy(moby->position, (char *)(path_data + 4) + vars->path_point * 16) < 1.5f)
+                ++vars->path_point;
             {
                 int count = path_data[0];
-                if (vars->unk_478 >= count) {
-                    vars->unk_5A0 = 0;
-                    vars->unk_478 = count - 1;
+                if (vars->path_point >= count) {
+                    vars->is_firing = 0;
+                    vars->path_point = count - 1;
                     if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
-                        qcopy(vars->unk_460, moby->position);
+                        qcopy(vars->home, moby->position);
                         moby_set_state(moby, 10, -1);
                         if (moby->next_seq != 21)
                             anim_start_blended(moby, 21, 0, 16);
@@ -268,11 +268,11 @@ void patrol_shooter_update(Moby *moby)
         break;
     case 9:
         if (moby->state_time < 2)
-            vars->unk_47C = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
+            vars->turn_speed = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
         if (actor_steer_toward_goal(moby, vars->aim.position,
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                         vars->aim.position[1] - moby->position[1]),
-            8.0f, 16.0f, vars->unk_47C)) {
+            8.0f, 16.0f, vars->turn_speed)) {
             if (FastDiffRots(moby->rot[2],
                 fast_arc_tan(vars->aim.position[0] - moby->position[0],
                             vars->aim.position[1] - moby->position[1])) < 0.4363323450088501f) {
@@ -317,18 +317,18 @@ void patrol_shooter_update(Moby *moby)
             qcopy(target, vars->aim.position);
             FastVecSub((char *)direction, (char *)target, (char *)pos);
             vec_scale_to_length((char *)direction, (char *)direction, 0.1666666716337204f);
-            vars->unk_498 = -1;
+            vars->child_slot = -1;
             for (i = 0; i < 6; i++) {
                 if (!g_child_slot_used[i]) {
-                    vars->unk_498 = i;
+                    vars->child_slot = i;
                     break;
                 }
             }
-            if (vars->unk_498 != -1) {
+            if (vars->child_slot != -1) {
                 part_spawn_colored_burst(pos, 10);
-                moby_spawn_child_in_slot(moby, direction, pos, vars->unk_498,
-                                  (float)vars->info.unk_15[0]);
-                vars->unk_498 = -1;
+                moby_spawn_child_in_slot(moby, direction, pos, vars->child_slot,
+                                  (float)vars->info.attack_damage[0]);
+                vars->child_slot = -1;
             }
             vars->reaction.ignores_small = 0;
         }
@@ -354,7 +354,7 @@ void patrol_shooter_update(Moby *moby)
     case 13:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
             if ((unsigned char)(s8)moby->behavior == 4) {
-                vars->unk_494 -= 1.0f;
+                vars->alert_scale -= 1.0f;
                 moby_set_state(moby, 14, -1);
             } else {
                 moby_set_state(moby, 9, -1);

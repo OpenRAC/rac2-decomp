@@ -14,13 +14,13 @@ void falling_l00_debris_update_pal(Moby *object) {
     u8 *config = object->pclass;
 
     object->scale = *(f32 *)(config + 0x24) * g_moby_hit_radius_scale;
-    vars->unk_08 = vars->unk_08 - 0.006f;
+    vars->velocity_z = vars->velocity_z - 0.006f;
     FastVecAdd(object->position, object->position, vars);
-    FastVecAdd(object->rot, object->rot, vars->unk_10);
-    object->rot[0] = FastAddRotations(object->rot[0], vars->unk_10[0]);
-    object->rot[1] = FastAddRotations(object->rot[1], vars->unk_10[1]);
-    object->rot[2] = FastAddRotations(object->rot[2], vars->unk_10[2]);
-    object->unk_BC = object->unk_BC - 1;
-    if (object->unk_BC == 0)
+    FastVecAdd(object->rot, object->rot, vars->spin);
+    object->rot[0] = FastAddRotations(object->rot[0], vars->spin[0]);
+    object->rot[1] = FastAddRotations(object->rot[1], vars->spin[1]);
+    object->rot[2] = FastAddRotations(object->rot[2], vars->spin[2]);
+    object->command = object->command - 1;
+    if (object->command == 0)
         DeleteMoby(object);
 }

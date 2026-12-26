@@ -51,7 +51,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
     int oldCursor;
     int buttons;
 
-    if (*(SaveMenu **)((s32)g_menu_system.current + 0xE8) != menu)
+    if (g_menu_system.current->focus != menu)
         return 0;
     oldCursor = menu->cursor;
     if (g_ui != 0)
@@ -127,7 +127,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
         else if (g_menu_panel_flag == 0) {
-            int parentScreen = *(int *)((s32)g_menu_system.current + 0xE0);
+            int parentScreen = ((int)g_menu_system.current->back);
             int result;
             if (parentScreen != 0)
                 g_menu_system.next = parentScreen;

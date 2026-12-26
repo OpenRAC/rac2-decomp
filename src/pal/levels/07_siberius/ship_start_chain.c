@@ -40,13 +40,13 @@ void ship_start_chain_pal(Moby *moby)
     inv_length = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
     fast = inv_length * 0.020000001f * g_ship_chain_fast_scale;
     slow = inv_length * 0.00040000002f * g_ship_chain_slow_scale;
-    *(s32 *)&vars->unk_11C = 0;
-    vars->unk_0F4 = moby;
-    vars->unk_05C |= 2;
+    *(s32 *)&vars->fly_height = 0;
+    vars->ship_part = moby;
+    vars->draw_flags |= 2;
     vars->unk_0E0 = 0;
     vars->unk_1A4 = slow;
     vars->unk_1A0 = fast;
-    *(VecQuad *)vars->unk_040 = *(VecQuad *)moby->rot;
+    *(VecQuad *)vars->start_rotation = *(VecQuad *)moby->rot;
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;

@@ -109,7 +109,7 @@ void scrolling_stream_update(Moby *actor)
         }
     }
     }
-    if (*(int *)(*(char **)(g_feltzin_target_mobys + (state->unk_1C << 8) + 0x68) + 0x34) != 0) {
+    if (*(int *)(*(char **)(g_feltzin_target_mobys + (state->target_index << 8) + 0x68) + 0x34) != 0) {
         g_stream_speed_current = math_step_spring_damper_clamped(&g_stream_speed_velocity, g_stream_speed_current, g_stream_speed_target_b, 0.02f, 0.2f, 0.0f);
         g_stream_scroll_u_speed = math_step_spring_damper_clamped(&g_stream_scroll_u_velocity, g_stream_scroll_u_speed, g_stream_scroll_u_target_b, 0.02f, 0.2f, 0.0f);
         g_stream_scroll_v_speed = math_step_spring_damper_clamped(&g_stream_scroll_v_velocity, g_stream_scroll_v_speed, g_stream_scroll_v_target_b, 0.02f, 0.2f, 0.0f);

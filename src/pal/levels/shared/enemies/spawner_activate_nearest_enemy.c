@@ -34,7 +34,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
     u8 *cand_vars;
     float dist;
 
-    if (*(s32 *)vars->unk_378 == -1) {
+    if (*(s32 *)vars->path_index == -1) {
         if (vars->jump_points == -1) {
             STUB_printf(g_str_spawner_debug, moby->uid, g_frame_l18_counter);
         } else {
@@ -42,7 +42,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
             found_path_point = 1;
         }
     } else {
-        *(VecQuad *)target_pos = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->unk_378] + 0x10);
+        *(VecQuad *)target_pos = *(VecQuad *)(g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
     }
 
     group_list = (u16 *)g_condition_target_lists[moby->group];
@@ -70,11 +70,11 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
         *(int *)(best_vars + 0x36C) = vars->start_path;
         *(int *)(best_vars + 0x370) = vars->entry_path;
         *(int *)(best_vars + 0x374) = vars->fight_path;
-        *(int *)(best_vars + 0x378) = *(s32 *)vars->unk_378;
+        *(int *)(best_vars + 0x378) = *(s32 *)vars->path_index;
         *(int *)(best_vars + 0x360) = vars->sight_area;
         *(int *)(best_vars + 0x364) = vars->alert_sight_area;
         *(u16 *)(best_vars + 0x390) = ((s32)(timer_max) * 5 + 2) / 6;
-        *(int *)(best_vars + 0x38C) = *(s32 *)vars->unk_378;
+        *(int *)(best_vars + 0x38C) = *(s32 *)vars->path_index;
         best_vars[0x39A] = 1;
         best_vars[0x399] = 2;
         *(u16 *)(best_vars + 0x392) = vars->notice_delay;

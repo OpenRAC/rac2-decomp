@@ -14,9 +14,9 @@ void enemy_reset_calm(Moby *moby) {
     vars->reaction.flags = 0;
     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
-    *(unsigned short *)(((char *)vars->unk_2A0) + 0x34) &= 0xFFBE;
-    *(unsigned short *)(((char *)vars->unk_2A0) + 0x34) |= 0x1000;
-    *(int *)(((char *)vars->unk_2A0) + 0x98) = *(int *)(*(char **)(((char *)vars->unk_2A0) + 0x24) + 0x10);
+    *(unsigned short *)(((char *)vars->target_moby) + 0x34) &= 0xFFBE;
+    *(unsigned short *)(((char *)vars->target_moby) + 0x34) |= 0x1000;
+    *(int *)(((char *)vars->target_moby) + 0x98) = *(int *)(*(char **)(((char *)vars->target_moby) + 0x24) + 0x10);
     vars->allow_mode = 0;
     vars->unk_25C = 0;
     vars->info.hit_timer = 2;
@@ -28,7 +28,7 @@ void enemy_reset_calm(Moby *moby) {
 
         vars->info.max_health = d;
         vars->info.health = f;
-        vars->unk_2A4 = 0;
+        vars->was_hit = 0;
         vars->reaction.big_hit = 150.0f / f;
         vars->reaction.small_hit = 40.0f / f;
     }

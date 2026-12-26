@@ -22,11 +22,11 @@ char *part_spawn_spinning_fragment(s32 owner, char *position, char *velocity, s3
         euler_rotation_basis(obj->rot_rows, obj->rot);
         st = obj->pvars;
         obj->flags |= MOBY_OWN_MATRIX;
-        vec_random_direction(st->unk_10, 1.0f, 1.0f);
-        vec_set_direction_with_complement(st->unk_10, st->unk_10, math_random_signed_float_range(180.0f, 360.0f) * 0.01745329424738884f);
-        *(VecQuad *)st->unk_00 = *(VecQuad *)velocity;
+        vec_random_direction(st->side, 1.0f, 1.0f);
+        vec_set_direction_with_complement(st->side, st->side, math_random_signed_float_range(180.0f, 360.0f) * 0.01745329424738884f);
+        *(VecQuad *)st->velocity = *(VecQuad *)velocity;
         st->speed = speed;
-        st->unk_20 = kind;
+        st->kind = kind;
         st->life = life;
         obj->scale = obj->pclass->scale * 0.2f;
         moby_set_light_color(obj, 0x800000C0);

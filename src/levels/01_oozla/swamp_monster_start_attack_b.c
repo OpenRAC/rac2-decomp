@@ -173,12 +173,12 @@ void debris_l01_piece_update(Moby *moby)
         moby->alpha = FloatToInt((float)vars->timer * 12.8f);
         break;
     }
-    vars->unk_40 = FastAddRotations(vars->unk_40, 0.034906592f);
+    vars->sway_phase = FastAddRotations(vars->sway_phase, 0.034906592f);
     moby->rot[2] = FastAddRotations(moby->rot[2],
-                                           vars->unk_18 * FastSin(vars->unk_40));
-    moby->rot[0] += (vars->unk_44 - moby->rot[0]) * 0.02f;
+                                           vars->sway * FastSin(vars->sway_phase));
+    moby->rot[0] += (vars->target_pitch - moby->rot[0]) * 0.02f;
     if (moby->state != 2) {
-        tilt = FastCos(vars->unk_40) * 0.17453295f;
+        tilt = FastCos(vars->sway_phase) * 0.17453295f;
         drift_scale = g_debris_drift_scale;
         moby->rot[1] = tilt;
         saved_height = vars->height;
@@ -186,9 +186,9 @@ void debris_l01_piece_update(Moby *moby)
         FastVecScale(vars, vars, drift_scale);
         vars->height = saved_height;
         FastVecAdd(moby->position, moby->position, vars);
-        vars->height -= vars->unk_38;
-        if (vars->height < vars->unk_3C)
-            vars->height = vars->unk_3C;
+        vars->height -= vars->fall_speed;
+        if (vars->height < vars->floor_height)
+            vars->height = vars->floor_height;
     } else {
         moby->rot[1] += (0.17453295f - moby->rot[1]) * 0.1f;
     }
@@ -197,8 +197,8 @@ void debris_l01_piece_update(Moby *moby)
         qcopy(moby->position, g_coll_line_hit_point);
         /* qzero(state + 8): retail passes a misaligned pointer here (original bug; sq ignores the low four address bits). Allowed by owner ruling (2026-11-09). */
         qzero(&vars->height);
-        vars->unk_38 = 0;
-        qzero((char *)vars + 0x10);
+        vars->fall_speed = 0;
+        qzero(vars->velocity_10);
         if (moby->state != 2) {
             moby->state = 2;
             vars->timer = FloatToInt(10.0f);

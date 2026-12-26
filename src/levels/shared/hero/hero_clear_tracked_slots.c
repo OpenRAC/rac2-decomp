@@ -74,10 +74,10 @@ void hero_clear_tracked_slots(void) {
         }
         if (is_active == 0) {
             *slot_ptr = none;
-            goto L_inc;
+        } else {
+            ref_L00_002A6708_00(slot_index, owner);
+            *slot_ptr = none;
         }
-        ref_L00_002A6708_00(slot_index, owner);
-        *slot_ptr = none;
     L_inc:
         slot_ptr += 1;
         remaining -= 1;

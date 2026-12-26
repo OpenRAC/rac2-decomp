@@ -41,8 +41,8 @@ void projectile_l16_update(Moby *object)
 {
     ProjectileWorkspace local;
     Projectile5Vars *state=object->pvars;
-    (state->unk_24)++;
-    if (state->unk_24>240) {
+    (state->frames)++;
+    if (state->frames>240) {
         coll_sweep_from_object(object,0.6f,object->position,0x10003,state->speed,0.0f,0,1,0);
         moby_set_state((unsigned char *)object,1,-1);
     }

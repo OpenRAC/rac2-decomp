@@ -40,7 +40,7 @@ void rivet_bot_init_check_hit(Moby *self) {
         st->info.weight = 3;
         st->move.ground_material = -1;
         st->slot = -1;
-        if (st->unk_210 == -1) {
+        if (st->path == -1) {
             DeleteMoby(self);
             return;
         }
@@ -59,5 +59,5 @@ void rivet_bot_init_check_hit(Moby *self) {
     st->move.braking = g_rivet_bot_rate_b * 0.00027777778450399637f;
     if (moby_apply_damage_to_object(self, &st->reaction.fade.timer, 0))
         rivet_bot_mark_stream(self);
-    weapon_select_aim_target(self, st->unk_214, 0, 0, 16.0f, 0.0f);
+    weapon_select_aim_target(self, st->aim_target, 0, 0, 16.0f, 0.0f);
 }

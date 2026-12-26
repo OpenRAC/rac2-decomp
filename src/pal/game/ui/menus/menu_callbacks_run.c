@@ -31,30 +31,29 @@ void menu_callbacks_run_pal(void)
     if (g_skip_frame_updates[0] != 0)
         return;
 
-    if (g_ui[0] == 0)
-        goto states;
-    UpdateMissionSelectionMenu_pal();
-    fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
-    if (fn != 0) {
-        if (fn() != 0)
+    if (g_ui[0] != 0) {
+        UpdateMissionSelectionMenu_pal();
+        fn = (Fn)((Sub *)(g_ui[0] + 0x38000))->update_hook;
+        if (fn != 0) {
+            if (fn() != 0)
+                return;
+        }
+        result = 0;
+        for (i = 0; i < 4; i++) {
+            sub = (Sub *)(g_ui[0] + 0x38000);
+            if (sub->hooks[i].update != 0)
+                result |= ((Fn *)(g_ui[0] + 0x3FAA8))[i * 2]();
+        }
+        if (result != 0)
+            return;
+        for (i = 0; i < 2; i++) {
+            sub = (Sub *)(g_ui[0] + 0x38000);
+            if (sub->late_hooks[i].update != 0)
+                result |= ((Fn *)(g_ui[0] + 0x3FAC8))[i * 2]();
+        }
+        if (result != 0)
             return;
     }
-    result = 0;
-    for (i = 0; i < 4; i++) {
-        sub = (Sub *)(g_ui[0] + 0x38000);
-        if (sub->hooks[i].update != 0)
-            result |= ((Fn *)(g_ui[0] + 0x3FAA8))[i * 2]();
-    }
-    if (result != 0)
-        return;
-    for (i = 0; i < 2; i++) {
-        sub = (Sub *)(g_ui[0] + 0x38000);
-        if (sub->late_hooks[i].update != 0)
-            result |= ((Fn *)(g_ui[0] + 0x3FAC8))[i * 2]();
-    }
-    if (result != 0)
-        return;
-states:
     if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
         if (g_current_game_mode[0] == 4) {
             if (level_get_word_a() != 7)

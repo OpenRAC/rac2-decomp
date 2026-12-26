@@ -40,7 +40,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
     if (actor) {
         state = actor->pvars;
         g_cinematic_phase_flag[0] = 1;
-        g_hero.unk_2280 = actor;
+        g_hero.visibomb_missile = actor;
         ((Moby *)actor)->update_dist = 0xFF;
         ((Moby *)actor)->in_view = 1;
         ((Moby *)actor)->state = 1;
@@ -54,8 +54,8 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         }
         actor->rot[0] = 0;
         actor->rot[3] = 0;
-        state->matrix24 = ((float *)((char *)&g_hero + 0x2200));
-        state->matrix28 = ((float *)((char *)&g_hero + 0x2240));
+        state->matrix24 = ((float *)(g_hero.visibomb_fins));
+        state->matrix28 = ((float *)(g_hero.visibomb_fins[1]));
         state->owner = owner;
         qcopy(actor->position, position);
         state->field08 = 0;
@@ -90,7 +90,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         *(VecQuad *)(start) = *(VecQuad *)owner->position;
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
-            actor->unk_BC = 1;
+            actor->command = 1;
             qcopy(actor->position, g_hero_l00_position);
         }
         g_visibomb_phase_flag[0] = 1;

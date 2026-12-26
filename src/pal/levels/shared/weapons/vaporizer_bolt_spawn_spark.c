@@ -35,10 +35,10 @@ extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
 void vaporizer_bolt_spawn_spark_pal(Moby *object, Vec4 *position) {
     VaporizerBoltVars *state = object->pvars;
-    char *base = level_get_slot_body(0xC04, state->unk_1A);
+    char *base = level_get_slot_body(0xC04, state->weapon_slot);
     EffectRecord64 *record;
     int i;
-    base += *(int *)(level_get_slot_header(0xC04, state->unk_1A) + 4);
+    base += *(int *)(level_get_slot_header(0xC04, state->weapon_slot) + 4);
     record = (EffectRecord64 *)base;
     for (i = 0; i < 120; i++, record++) {
         if (record->active == 0) {

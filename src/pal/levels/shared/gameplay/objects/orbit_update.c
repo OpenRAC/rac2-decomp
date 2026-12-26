@@ -28,8 +28,8 @@ void orbit_update_pal(Moby *moby, int new_state, int state_arg1, int state_arg2,
     float value_b;
 
     if (flags & 1) {
-        if (vars->unk_34E == 0) {
-            vars->unk_3EC = obj->next_seq;
+        if (vars->is_on_path == 0) {
+            vars->last_seq = obj->next_seq;
             if (new_state == 11) {
                 p0 = g_orbit_param_c * 0.00040000002f;
                 p1 = g_orbit_param_d * 0.020000001f;
@@ -59,7 +59,7 @@ void orbit_update_pal(Moby *moby, int new_state, int state_arg1, int state_arg2,
             }
         }
     }
-    if (vars->unk_34C != 0) {
+    if (vars->was_hit != 0) {
         return;
     }
     if (obj->next_seq < 11 || obj->next_seq > 12) {

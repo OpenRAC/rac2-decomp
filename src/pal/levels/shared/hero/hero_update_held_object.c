@@ -37,7 +37,7 @@ void hero_update_held_object_pal(void) {
 
     if (((HeroView *)&g_hero)->p1860 == 0) {
         obj = CreateMoby(0x47A);
-        *(u8 * *)((char *)&g_hero + 0x1860) = obj;
+        g_hero.clank_pack_moby = obj;
         if (obj == 0) {
             return;
         }
@@ -48,8 +48,8 @@ void hero_update_held_object_pal(void) {
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x31) = 1;
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x30) = 0;
         *(u16 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x34) = 0;
-        func_002A0F48(*(u8 * *)((char *)&g_hero + 0x1860));
-        if (*(u8 * *)((char *)&g_hero + 0x1860) == 0) {
+        func_002A0F48(g_hero.clank_pack_moby);
+        if (g_hero.clank_pack_moby == 0) {
             return;
         }
     }
@@ -57,7 +57,7 @@ void hero_update_held_object_pal(void) {
         u8 *held;
 
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
-        held = *(u8 * *)((char *)&g_hero + 0x1860);
+        held = g_hero.clank_pack_moby;
         qcopy(held + 0x10, s.matrix[3]);
         func_002A0F48(held);
         vec_clear_128(s.euler);
@@ -68,12 +68,12 @@ void hero_update_held_object_pal(void) {
         *(u64 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x38) = g_hero.moby->light;
         if (g_hero.state.current == HERO_STATE_CLANK_GLIDE) {
             if (*(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x43) != 1) {
-                anim_start_blended_pal(*(u8 * *)((char *)&g_hero + 0x1860), 1, 0, 0x8);
+                anim_start_blended_pal(g_hero.clank_pack_moby, 1, 0, 0x8);
             }
         } else {
-            p = *(u8 * *)((char *)&g_hero + 0x1860);
+            p = g_hero.clank_pack_moby;
             if (*(u8 *)(p + 0x43) != 0) {
-                anim_start_blended_pal(*(u8 * *)((char *)&g_hero + 0x1860), 0, 0, 0xE);
+                anim_start_blended_pal(g_hero.clank_pack_moby, 0, 0, 0xE);
             }
         }
     }

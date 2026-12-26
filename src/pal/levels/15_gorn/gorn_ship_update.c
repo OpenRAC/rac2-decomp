@@ -46,9 +46,9 @@ void gorn_ship_update_pal(Moby *object) {
         object->update_dist = 0xFF;
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init_pal((char *)object);
-        if (state->unk_264)
+        if (state->is_leaving)
             level_append_object(object, gorn_ships_reset_pal, 0, 0);
-        qcopy(state->unk_430, object->position);
+        qcopy(state->last_position, object->position);
         break;
     case 1:
         gorn_ship_update_flight_pal(object, 0);
@@ -96,14 +96,14 @@ void gorn_ship_update_pal(Moby *object) {
         point[0] = object->position[0] + math_random_float_range(-3.0f, 3.0f);
         point[1] = object->position[1] + math_random_float_range(-3.0f, 3.0f);
         point[2] = object->position[2] + math_random_float_range(-3.0f, 3.0f);
-        if (state->unk_278 == 0) {
+        if (state->has_crashed == 0) {
             moby_spawn_large_explosion_pal(point, 1, 24, 24, 24, 24, 24, 0, 3.0f, 1, 1, 1);
-            state->unk_278 = 1;
+            state->has_crashed = 1;
         }
         if (math_random_int_below(12) == 0 && object->position[2] > 350.0f)
             moby_spawn_large_explosion_pal(point, 0, 4, 4, 4, 4, 4, 0, 1.5f, 0, 0, 0);
-        object->position[2] -= state->unk_27C;
-        state->unk_27C += 0.00080000004f;
+        object->position[2] -= state->fall_speed;
+        state->fall_speed += 0.00080000004f;
         state->angles[1] = FastAddRotations(state->angles[1], 0.0017453296f);
         euler_rotation_basis(object->rot_rows, state->angles);
         gorn_ship_spawn_damage_effects(object);
@@ -113,8 +113,8 @@ void gorn_ship_update_pal(Moby *object) {
             moby_reset_action_state(object);
         break;
     case 7:
-        FastVecAdd(object->position, state->unk_410, object->position);
-        state->unk_410[2] -= 0.0044f;
+        FastVecAdd(object->position, state->velocity, object->position);
+        state->velocity[2] -= 0.0044f;
         state->angles[1] = FastAddRotations(state->angles[1], 0.031415932f);
         euler_rotation_basis(object->rot_rows, state->angles);
         if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
@@ -125,5 +125,5 @@ void gorn_ship_update_pal(Moby *object) {
         }
         break;
     }
-    fast_dec_word_timer(&state->unk_450);
+    fast_dec_word_timer(&state->fire_delay);
 }

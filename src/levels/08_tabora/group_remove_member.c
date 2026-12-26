@@ -21,10 +21,10 @@ void group_remove_member(Moby *object)
     func_00328C40(&cursor, object->group, 0, 0);
     while (cursor != 0) {
         DesertDuneMonsterVars *q = object->pvars;
-        if (q->unk_20D >= state->unk_20D)
-            q->unk_20D = q->unk_20D - 1;
+        if (q->turn_in_group >= state->turn_in_group)
+            q->turn_in_group = q->turn_in_group - 1;
         func_00328D28(&cursor, cursor, 0, 0);
     }
-    *(s32 *)(state->unk_1FC) = *(s32 *)(state->unk_1FC) - 1;
+    *(s32 *)(state->group_size) = *(s32 *)(state->group_size) - 1;
     group_advance_turn(object);
 }

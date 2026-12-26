@@ -179,14 +179,14 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
     float dx, dy;
 
     func_L00_003D6FB8_1(pkt);
-    *(int *)(pkt + 80) = 0;
-    *(float *)(pkt + 92) = 1.0f;
-    *(float *)(pkt + 96) = 1.0f;
-    *(float *)(pkt + 104) = 1.0f;
-    *(float *)(pkt + 108) = 1.0f;
-    *(int *)(pkt + 84) = 0;
-    *(int *)(pkt + 88) = 0;
-    *(int *)(pkt + 100) = 0;
+    *(int *)(pkt + 0x50) = 0;
+    *(float *)(pkt + 0x5C) = 1.0f;
+    *(float *)(pkt + 0x60) = 1.0f;
+    *(float *)(pkt + 0x68) = 1.0f;
+    *(float *)(pkt + 0x6C) = 1.0f;
+    *(int *)(pkt + 0x54) = 0;
+    *(int *)(pkt + 0x58) = 0;
+    *(int *)(pkt + 0x64) = 0;
     r = func_002E67A0_2(11);
     *(long long *)(pkt + 112) = 0;
     *(long long *)(pkt + 120) = r;
@@ -194,10 +194,10 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
     *(long long *)(pkt + 136) = 0x8000000048LL;
     dx = g_camera_l00_state.x_140 - *(float *)pos;
     dy = g_camera_l00_state.y_144 - *(float *)(pos + 4);
-    *(int *)(pkt + 76) = color + first;
-    *(int *)(pkt + 72) = color + first;
-    *(int *)(pkt + 68) = color + first;
-    *(int *)(pkt + 64) = color + first;
+    *(int *)(pkt + 0x4C) = color + first;
+    *(int *)(pkt + 0x48) = color + first;
+    *(int *)(pkt + 0x44) = color + first;
+    *(int *)(pkt + 0x40) = color + first;
     quat[3] = 0;
     quat[2] = func_802EE7A8_1(dx, dy);
     quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
@@ -215,10 +215,10 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
     func_002EE178_1(pkt + 32, pkt + 32, scale);
     func_002EE178_1(pkt + 48, pkt + 48, scale);
     func_802EAC30_1(pkt, m, 0);
-    *(int *)(pkt + 76) = color + second;
-    *(int *)(pkt + 72) = color + second;
-    *(int *)(pkt + 68) = color + second;
-    *(int *)(pkt + 64) = color + second;
+    *(int *)(pkt + 0x4C) = color + second;
+    *(int *)(pkt + 0x48) = color + second;
+    *(int *)(pkt + 0x44) = color + second;
+    *(int *)(pkt + 0x40) = color + second;
     func_002EE178_1(pkt, pkt, 0.5f);
     func_002EE178_1(pkt + 16, pkt + 16, 0.5f);
     func_002EE178_1(pkt + 32, pkt + 32, 0.5f);
@@ -397,10 +397,10 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color_rgb + (alpha << 24);
-    *(int *)(packet + 72) = color_rgb + (alpha << 24);
-    *(int *)(packet + 68) = color_rgb + (alpha << 24);
-    *(int *)(packet + 64) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture;
 
@@ -437,10 +437,10 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     func_L00_003DC820_1(packet);
     texture = func_0027C878_1(texture_id);
 
-    *(int *)(packet + 76) = color_rgb + (alpha << 24);
-    *(int *)(packet + 72) = color_rgb + (alpha << 24);
-    *(int *)(packet + 68) = color_rgb + (alpha << 24);
-    *(int *)(packet + 64) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -624,10 +624,10 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color_rgb + (alpha << 24);
-    *(int *)(packet + 72) = color_rgb + (alpha << 24);
-    *(int *)(packet + 68) = color_rgb + (alpha << 24);
-    *(int *)(packet + 64) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture;
 
@@ -704,10 +704,10 @@ void gfx_draw_directional_sprite_b(char *pos, int color_rgb, int alpha, char *te
     func_L00_003E0CE8_1(packet);
     texture = func_0027C878_1(texture_id);
 
-    *(int *)(packet + 76) = color_rgb + (alpha << 24);
-    *(int *)(packet + 72) = color_rgb + (alpha << 24);
-    *(int *)(packet + 68) = color_rgb + (alpha << 24);
-    *(int *)(packet + 64) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -745,10 +745,10 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
 
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color_rgb + (alpha << 24);
-    *(int *)(packet + 72) = color_rgb + (alpha << 24);
-    *(int *)(packet + 68) = color_rgb + (alpha << 24);
-    *(int *)(packet + 64) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
+    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture;
 

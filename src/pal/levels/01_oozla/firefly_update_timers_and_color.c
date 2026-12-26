@@ -27,8 +27,8 @@ void firefly_update_timers_and_color_pal(Moby *moby)
     unsigned int target;
     int color;
 
-    if (moby->unk_BC != 0) {
-        moby->unk_BC = 0;
+    if (moby->command != 0) {
+        moby->command = 0;
         if (state->timer238 < 167) {
             state->timer238 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
         }

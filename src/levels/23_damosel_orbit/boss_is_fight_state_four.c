@@ -325,7 +325,7 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
         g_charged_shot_flag[0] = 0;
         g_screen_effect[0] = 0;
         payload->unk_10 = 0;
-        payload->unk_2C = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->light = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;

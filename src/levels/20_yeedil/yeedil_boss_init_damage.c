@@ -27,7 +27,7 @@ extern char g_request_l20_queue[];
 /* Sets up the big enemy when it first appears and handles its health. It reacts to hits, switches phase at low health and starts the death sequence. */
 void yeedil_boss_init_damage(Moby *moby) {
  YeedilBossVars *pvars=moby->pvars;
- char *other;
+ Moby *other;
  float health, damage;
  if (moby->state==0) {
   pvars->sound=-1;
@@ -38,9 +38,9 @@ void yeedil_boss_init_damage(Moby *moby) {
   pvars->move.clearance=0.5f; pvars->move.radius=4.0f;
   pvars->move.ground_height=coll_probe_ground_height_below(moby->position,0,0.5f);
   pvars->move.max_step_up=2.0f; pvars->move.max_step_down=2.0f;
-  pvars->move.max_slope=3.1415927f; pvars->unk_184C=15;
+  pvars->move.max_slope=3.1415927f; pvars->attack_mask=15;
   health=IntToFloat(pvars->info.max_health);
-  pvars->unk_1828=(2.0f-(float)pvars->unk_182C)*(health*0.33333f);
+  pvars->next_health=(2.0f-(float)pvars->stage)*(health*0.33333f);
   yeedil_boss_init_group(moby); yeedil_boss_disable_hazards(moby,0);
   moby->position[2]+=5.0f;
   moby->position[2]=coll_probe_ground_height_below(moby->position,0,0.5f);
@@ -50,37 +50,37 @@ void yeedil_boss_init_damage(Moby *moby) {
   pvars->info.look_range=FloatToInt(15.0f);
   pvars->info.look_height=FloatToInt(12.8f);
   moby->flags|=MOBY_IS_TARGET;
-  qcopy(pvars->unk_17E0,moby->position);
+  qcopy(pvars->home,moby->position);
  }
  if (moby->behavior==6) return;
  moby->scale=moby->pclass->scale*g_yeedil_boss_scale;
  pvars->info.aim_height=g_yeedil_boss_init_value;
  other=moby_get_hit(moby,0x10000,0);
- if(other && (other=*(char **)(other+0x20))) {
-  switch (*(short *)(other+0xAA)) { case 0x5DE: case 0x3A6: case MOBY_CLASS_MEGACORP_TROOPER_LEGS: moby->hit_slot=MOBY_NO_HIT; }
+ if(other && (other=*(char **)(((char *)other)+0x20))) {
+  switch (other->oclass) { case 0x5DE: case 0x3A6: case MOBY_CLASS_MEGACORP_TROOPER_LEGS: moby->hit_slot=MOBY_NO_HIT; }
  }
  damage=moby_update_aim_target_strength(moby,moby_get_hit(moby,0x10000,0));
  ApproachValue(&pvars->info.health,0.0f,damage); moby->hit_slot=MOBY_NO_HIT;
  health=pvars->info.health;
  if(health<=0.0f || pvars->info.morph==2) {
   pvars->info.health=0.0f;
-  if(!req_push_queue(g_request_l20_queue,0xA1)) goto done;
-  if(pvars->info.morph!=2) SetDeathBits(moby,0,3);
-  req_push_queue(g_request_l20_queue,0xA0); req_launch_queued(g_request_l20_queue);
-  moby_set_state(moby,17,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
- } else if(health<=pvars->unk_1828) {
-  moby_set_state(moby,15,5); ++pvars->unk_182C;
+  if (req_push_queue(g_request_l20_queue,0xA1)) {
+      if(pvars->info.morph!=2) SetDeathBits(moby,0,3);
+      req_push_queue(g_request_l20_queue,0xA0); req_launch_queued(g_request_l20_queue);
+      moby_set_state(moby,17,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
+  }
+ } else if(health<=pvars->next_health) {
+  moby_set_state(moby,15,5); ++pvars->stage;
   health=IntToFloat(pvars->info.max_health);
-  pvars->unk_1804=0.0f; pvars->tilt=0.0f;
-  pvars->unk_1828=(2.0f-(float)pvars->unk_182C)*(health*0.33333f);
-  if(pvars->unk_182C==2) group_activate_waiting_members(pvars->group_244,-1.0f);
- } else if(damage!=0.0f && (other=(void *)pvars->info.attacker) && *(short *)(other+0xAA)==0x12D3) {
-  moby_set_state(moby,15,5); pvars->unk_1804=0.0f; pvars->tilt=0.0f; moby->unk_BC=1;
+  pvars->grab_turn=0.0f; pvars->tilt=0.0f;
+  pvars->next_health=(2.0f-(float)pvars->stage)*(health*0.33333f);
+  if(pvars->stage==2) group_activate_waiting_members(pvars->group_244,-1.0f);
+ } else if(damage!=0.0f && (other=(void *)pvars->info.attacker) && other->oclass==0x12D3) {
+  moby_set_state(moby,15,5); pvars->grab_turn=0.0f; pvars->tilt=0.0f; moby->command=1;
  }
-done:
  pvars->info.morph=1;
- weapon_select_aim_target(moby,pvars->unk_220,64.0f,0.0f,0,0);
- qcopy(moby->position,pvars->unk_17E0);
+ weapon_select_aim_target(moby,pvars->aim_target,64.0f,0.0f,0,0);
+ qcopy(moby->position,pvars->home);
  if(moby->rot[0]!=0.0f || moby->rot[1]!=0.0f) {
   moby->rot[1]=0.0f; moby->rot[0]=0.0f; euler_rotation_basis(moby->rot_rows,moby->rot);
  }

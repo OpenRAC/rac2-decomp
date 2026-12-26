@@ -22,12 +22,12 @@ void gfx_start_color_fade_pal(int first, char *object)
 
     if (old_timer != 0 && *(short *)(state + 2) == 0)
         return;
-    total = ((s32)(*(short *)(state + 12)) * 5 + 2) / 6;
+    total = ((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6;
     *(short *)(state + 2) = 0;
     *(short *)(state + 0) = total;
     if (old_timer != 0) {
-        limit = IntToFloat(((s32)(*(short *)(state + 14)) * 5 + 2) / 6);
-        result = FloatToInt((float)(((s32)(*(short *)(state + 12)) * 5 + 2) / 6) * ((float)old_timer / limit));
+        limit = IntToFloat(((s32)(*(short *)(state + 0xE)) * 5 + 2) / 6);
+        result = FloatToInt((float)(((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6) * ((float)old_timer / limit));
         *(short *)(state + 0) = (short)result;
         if ((short)result <= 0)
             *(short *)(state + 0) = 1;

@@ -78,7 +78,7 @@ void bot_update(Moby *object)
 {
     Vec4 point, other, delta;
     BotVars *state = object->pvars;
-    u8 *target;
+    Moby *target;
     Moby *parent;
     u8 *member, *pos, *mtx, *rot;
     u32 dispatch;
@@ -265,7 +265,7 @@ void bot_update(Moby *object)
                 if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
                 break;
             }
-            bot_move_toward_waypoint(object, (int)(target + 0x10), 0);
+            bot_move_toward_waypoint(object, (int)(target->position), 0);
             if ((g_frame_l03_counter & 3) == (((int)object >> 8) & 3)) {
                 qcopy(&point, object->position); point.f[2] += 0.2f;
                 vec_scale_to_length(&other, object->rot_rows, 0.3330000042915344f);

@@ -24,20 +24,20 @@ void rise_slam_object_update_pal(Moby *moby)
     RiseSlamVars *vars=moby->pvars;
     switch(moby->state) {
     case 0:
-        vars->unk_0C=0;
-        vars->unk_10=0.55f;
-        vars->unk_14=0.01f;
+        vars->velocity=0;
+        vars->fall_acceleration=0.55f;
+        vars->rise_speed=0.01f;
         vars->acceleration=0.05f;
-        vars->timer=((vars->unk_5C+60)*5+2)/6;
+        vars->timer=((vars->start_delay+60)*5+2)/6;
         vars->unk_20=50;
-        vars->unk_24=0;
-        vars->unk_28=1.0f;
-        vars->unk_2C=3;
-        vars->unk_30=105000.0f;
-        vars->unk_34=0x80803C14;
-        vars->unk_38=0x60400000;
-        vars->unk_3C=10;
-        vars->unk_40=55;
+        vars->burst_amount=0;
+        vars->rise_height=1.0f;
+        vars->burst_kinds=3;
+        vars->spread=105000.0f;
+        vars->color_end=0x80803C14;
+        vars->color_start=0x60400000;
+        vars->last_kind=10;
+        vars->burst_life=55;
         vars->unk_44=1;
         vars->unk_48=210000.0f;
         vars->unk_4C=0x80808080;
@@ -52,13 +52,13 @@ void rise_slam_object_update_pal(Moby *moby)
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);
         if (fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
-        vars->unk_24+=(float)(60-vars->timer)*0.25f;
+        vars->burst_amount+=(float)(60-vars->timer)*0.25f;
         break;
     case 3:
-        if (moby->position[2]<vars->unk_08) moby_set_state(moby,4,-1);
-        vars->unk_24+=1.5f;
-        math_step_value_toward_target(&moby->position[2],&vars->unk_0C,
-            vars->unk_08-20.0f,vars->unk_14,99999.0f,vars->unk_10);
+        if (moby->position[2]<vars->base_z) moby_set_state(moby,4,-1);
+        vars->burst_amount+=1.5f;
+        math_step_value_toward_target(&moby->position[2],&vars->velocity,
+            vars->base_z-20.0f,vars->rise_speed,99999.0f,vars->fall_acceleration);
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
@@ -67,10 +67,10 @@ void rise_slam_object_update_pal(Moby *moby)
             g_hero_l19_state_block.shake_duration=20;
             g_hero_l19_state_block.shake_timer=0;
         }
-        if (math_fabs((moby->position[2]-vars->unk_08)+vars->unk_28)<0.03f)
+        if (math_fabs((moby->position[2]-vars->base_z)+vars->rise_height)<0.03f)
             moby_set_state(moby,5,-1);
-        math_step_value_toward_target(&moby->position[2],&vars->unk_0C,
-            vars->unk_08-vars->unk_28,99999.0f,vars->acceleration,vars->unk_10);
+        math_step_value_toward_target(&moby->position[2],&vars->velocity,
+            vars->base_z-vars->rise_height,99999.0f,vars->acceleration,vars->fall_acceleration);
         break;
     case 5:
         break;

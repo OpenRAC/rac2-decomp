@@ -20,15 +20,15 @@ void megacorp_vendor_logo_update_pal(Moby *moby)
     case 0:
         moby->state = 1;
         moby->metal_dist = 0x20;
-        vars->unk_40 = math_random_angle();
+        vars->angle = math_random_angle();
         AttachManipulator(moby, 1, vars);
         break;
     case 1: {
         float spin = g_vendor_logo_spin_speed * 0.0003490659f;
 
         moby->rot[2] = FastAddRotations(moby->rot[2], spin);
-        vars->unk_40 = FastAddRotations(vars->unk_40, spin * -2.0f);
-        build_axis_rotation_quaternion((char *)vars + 0x10, 2, vars->unk_40);
+        vars->angle = FastAddRotations(vars->angle, spin * -2.0f);
+        build_axis_rotation_quaternion(vars->joint.quat, 2, vars->angle);
         break;
     }
     }

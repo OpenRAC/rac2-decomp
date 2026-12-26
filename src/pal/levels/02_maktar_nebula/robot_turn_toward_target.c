@@ -30,11 +30,11 @@ int robot_turn_toward_target_pal(Moby *self) {
     float turn_angle;
     char *axis;
 
-    if ((*(int *)((u8 *)state + 0x2D0)) == -1)
+    if ((state->group) == -1)
         return 0;
-    for (id_ptr = g_entity_group_lists[(*(int *)((u8 *)state + 0x2D0))];
-         ((*(int *)((u8 *)state + 0x2D0)) & 0xFF) != 0xFF && (*(int *)((u8 *)state + 0x2D0)) <= g_group_max_index && id_ptr != 0 &&
-         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_entity_group_lists[(*(int *)((u8 *)state + 0x2D0))]);
+    for (id_ptr = g_entity_group_lists[(state->group)];
+         ((state->group) & 0xFF) != 0xFF && (state->group) <= g_group_max_index && id_ptr != 0 &&
+         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_entity_group_lists[(state->group)]);
          id_ptr++) {
         e = (char *)D_L02_001B359C_1[0] + ((*id_ptr & 0x7FFF) << 8);
         if (e == 0)

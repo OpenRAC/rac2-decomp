@@ -91,14 +91,14 @@ void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
     if (target->oclass == 0xEDD || target->oclass == 0xE0B) {
         return;
     }
-    if (target == g_hero.moby && !(vars->unk_1C < 50.0f)) {
+    if (target == g_hero.moby && !(vars->damage < 50.0f)) {
         return;
     }
-    if (vars->unk_1C >= 50.0f) {
-        vars->unk_1C = 50.1f;
+    if (vars->damage >= 50.0f) {
+        vars->damage = 50.1f;
     }
     vec_scale_to_length(vec, vars, 1.0f);
-    make_hit_descriptor(ev, moby, 0x8B0003, vec, vars->unk_1C);
+    make_hit_descriptor(ev, moby, 0x8B0003, vec, vars->damage);
     ev[0x18] = 5;
     ev[0x19] = 3;
     *(u16 *)(ev + 0x1A) = (u16)moby->oclass;

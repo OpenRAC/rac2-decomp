@@ -62,7 +62,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     base[3] = 1.0f;
     matrix_mul_vec3(base, base, moby->rot_rows[0]);
     FastVecAdd(origin, moby->position, base);
-    moby->unk_BC = 6;
+    moby->command = 6;
     math_apply_axis_rotation_to_quat(base, g_hero.aim, g_hero.aim_side, 0.3490659f /* 20 degrees */);
     qcopy(direction, base);
     for (i = 0; i < STREAK_COUNT; i++) {

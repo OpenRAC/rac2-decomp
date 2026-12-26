@@ -9,7 +9,7 @@
  */
 typedef struct VisibombMissileVars {
     /* 0x000 */ u8 pad_000[0x140];
-    /* 0x140 */ s32 unk_140;
+    /* 0x140 */ s32 frames;
     /* 0x144 */ u8 pad_144[0xC];
 } VisibombMissileVars;
 

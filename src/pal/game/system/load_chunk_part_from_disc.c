@@ -12,7 +12,7 @@ int load_chunk_part_from_disc_pal(int index)
     int next_index = index + 1;
     int *disc_state = F46b43b72_D_001B8840;
     int *disc_data = F46b43b72_D_0014B540;
-    int *toc = (int *)((char *)disc_data + 25416);
+    int *toc = (int *)((char *)disc_data + 0x6348);
     int len = disc_state[12] * 332;
     int hold = disc_state[28];
     int next_offset = next_index * 4;

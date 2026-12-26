@@ -50,14 +50,14 @@ void triggered_l20_burst_update(char *moby_arg) {
         value = moby_get_hit(moby, 0x04010000, 0);
         if (value == 0) {
             value = 0xFF;
-        } else if (vars->unk_00 != 0) {
+        } else if (vars->is_loop != 0) {
             value = 0xFF;
         } else {
             func_0032F5B0(moby, 2, -1);
             break;
         }
         moby->hit_slot = value;
-        value = vars->unk_04;
+        value = vars->start_delay;
         if (value <= 0) {
             break;
         }
@@ -67,10 +67,11 @@ void triggered_l20_burst_update(char *moby_arg) {
         }
         {
             s32 mode = *(u8 *)(value + 0x20);
-            if (mode == 0xFE) goto changeState;
-            if (mode == 0xFD) goto changeState;
-            if (mode != 3) break;
-        changeState:
+            if (mode != 0xFE) {
+                if (mode != 0xFD) {
+                    if (mode != 3) break;
+                }
+            }
             func_0032F5B0(moby, 2, -1);
         }
         break;
@@ -95,9 +96,9 @@ void triggered_l20_burst_update(char *moby_arg) {
             moby->flags |= MOBY_HIDDEN;
             moby->collision = 0;
             moby->in_view = 0;
-            vars->unk_08 = 0x78;
+            vars->burst_delay = 0x78;
         }
-        if (fast_dec_word_timer(&vars->unk_08) != 0) {
+        if (fast_dec_word_timer(&vars->burst_delay) != 0) {
             DeleteMoby(moby);
         }
         break;

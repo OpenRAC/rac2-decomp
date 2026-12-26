@@ -81,7 +81,7 @@ int old_options_page_update(void)
             char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             menu_start_action((int)&request);
         }
     }

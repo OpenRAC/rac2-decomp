@@ -27,13 +27,13 @@ void swinging_l20_arm_update(Moby *moby) {
     Vec4 up_offset, side_offset;
     unsigned int arm_state;
     SwingingArmVars *state = moby->pvars;
-    char *linked = g_group_l20_member_table + (state->unk_00 << 8);
+    char *linked = g_group_l20_member_table + (state->linked_index << 8);
 
     arm_state = moby->state;
     if (arm_state >= 8) goto c7;
     goto *jtbl_002B5940[arm_state];
     c0:
-        if (state->unk_08>=0) state->tank=(char *)(g_group_l20_member_table+(state->unk_08<<8));
+        if (state->tank_index>=0) state->tank=(char *)(g_group_l20_member_table+(state->tank_index<<8));
         else state->tank=0;
         moby_set_state(moby, 1, -1); goto c7;
     c1:
@@ -47,30 +47,30 @@ void swinging_l20_arm_update(Moby *moby) {
         }
         goto c7;
     c2:
-        math_step_value_toward_target(moby->rot, &state->unk_04, -1.57079649f, 0.000533295097f, 174.532944f, 290.888275f);
+        math_step_value_toward_target(moby->rot, &state->velocity, -1.57079649f, 0.000533295097f, 174.532944f, 290.888275f);
         if (moby->rot[0]<=-0.785398245f) {
             char *tank=state->tank;
             if (tank && *(short *)(tank + 0xAA)==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)tank[0x20]!=0xFE && (unsigned char)tank[0x20]!=0xFD)
                 moby_destroy_with_explosion(tank);
         }
-        if (moby->rot[0]<=-1.57079649f) { state->unk_04=0; moby_set_state(moby, 3, -1); PlayMobySound(1, 0, moby); }
+        if (moby->rot[0]<=-1.57079649f) { state->velocity=0; moby_set_state(moby, 3, -1); PlayMobySound(1, 0, moby); }
         goto c7;
     c3:
-        math_step_value_toward_target(moby->rot, &state->unk_04, -1.30899704f, 0.0174532942f, 0.000436332368f, 0.87266475f);
-        if (moby->rot[0]>=-1.30899704f) { state->unk_04=0; moby_set_state(moby, 4, -1); }
+        math_step_value_toward_target(moby->rot, &state->velocity, -1.30899704f, 0.0174532942f, 0.000436332368f, 0.87266475f);
+        if (moby->rot[0]>=-1.30899704f) { state->velocity=0; moby_set_state(moby, 4, -1); }
         goto c7;
     c4:
-        math_step_value_toward_target(moby->rot, &state->unk_04, -1.57079649f, 0.000436332368f, 0.17453295f, 2.90888262f);
-        if (moby->rot[0]<=-1.57079649f) { state->unk_04=0; moby_set_state(moby, 5, -1); PlayMobySound(1, 0, moby); }
+        math_step_value_toward_target(moby->rot, &state->velocity, -1.57079649f, 0.000436332368f, 0.17453295f, 2.90888262f);
+        if (moby->rot[0]<=-1.57079649f) { state->velocity=0; moby_set_state(moby, 5, -1); PlayMobySound(1, 0, moby); }
         goto c7;
     c5:
-        math_step_value_toward_target(moby->rot, &state->unk_04, -1.48353004f, 0.0174532942f, 0.000436332368f, 0.87266475f);
-        if (moby->rot[0]>=-1.48353004f) { state->unk_04=0; moby_set_state(moby, 6, -1); }
+        math_step_value_toward_target(moby->rot, &state->velocity, -1.48353004f, 0.0174532942f, 0.000436332368f, 0.87266475f);
+        if (moby->rot[0]>=-1.48353004f) { state->velocity=0; moby_set_state(moby, 6, -1); }
         goto c7;
     c6:
         if (flag_set_first_pending(moby)) yeedil_wake_group_troopers(moby);
-        math_step_value_toward_target(moby->rot, &state->unk_04, -1.57079649f, 0.000436332368f, 0.17453295f, 2.90888262f);
-        if (moby->rot[0]<=-1.57079649f) { state->unk_04=0; moby_set_state(moby, 7, -1); PlayMobySound(1, 0, moby); }
+        math_step_value_toward_target(moby->rot, &state->velocity, -1.57079649f, 0.000436332368f, 0.17453295f, 2.90888262f);
+        if (moby->rot[0]<=-1.57079649f) { state->velocity=0; moby_set_state(moby, 7, -1); PlayMobySound(1, 0, moby); }
         goto c7;
     c7:
     {

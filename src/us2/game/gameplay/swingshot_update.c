@@ -1,17 +1,23 @@
-#include "include_asm.h"
-
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+
+/* func_0030F7B0: follower state machine (22 states) chasing the hero's
+ * targets at 0xAA4/0xAD4/0xB10.  -g gives the pre-div.s nop pair (line
+ * label floor); the 5/7 divisor is a conditional move after the call. */
+
+
 typedef struct {
     u8 pad0[0x14];
-    u8 *target;
-    f32 f18;
+    u8 *hook;
+    f32 wave_phase;
     f32 f1C;
-    f32 f20;
+    f32 wave_amplitude;
 } FollowVars;
+
 extern u32 g_pad_pressed_flags;
+
 extern unsigned int stub_empty(int);
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_12(int, int, float);
@@ -28,27 +34,30 @@ extern int PlayMobySound(int, int, char *);
 extern s32 swingshot_hook_spawn(s32 arg0, f32 fparg0);
 extern void gfx_draw_wavy_link_strip(char *);
 
-/* Runs the swingshot's grapple hook: spawns the hook object, fires it at the target, and reels or releases it as the hero swings (v2.00 copy). */
+
+/* Updates the Swingshot each frame. Its hook follows the hero's target, flies out to it, pulls the hero along, and lets go when the swing ends. */
 void swingshot_update_us2(Moby *moby)
 {
-    FollowVars *follow;
-    u8 *vars;
+    FollowVars *swingshot_vars;
+    u8 *hook_vars;
     f32 dist;
-    f32 vec_a[4];
-    f32 vec_b[4];
+    f32 v1[4];
+    f32 v2[4];
 
     if (g_hero.state.current == HERO_STATE_LOOK)
         stub_empty_8(0x1D, 1);
-    follow = moby->pvars;
-    if (follow == 0)
+    swingshot_vars = moby->pvars;
+    if (swingshot_vars == 0)
         return;
-    vars = 0;
-    if (follow->target == 0) {
-        follow->target = (u8 *)swingshot_hook_spawn((s32)moby, 0.8000001f);
-        if (follow->target == 0)
+    /* The float at offset 4 of the hook's private data is the speed it travels at, in world
+       units per frame. */
+    hook_vars = 0;
+    if (swingshot_vars->hook == 0) {
+        swingshot_vars->hook = (u8 *)swingshot_hook_spawn((s32)moby, 0.8000001f);
+        if (swingshot_vars->hook == 0)
             goto have;
     }
-    vars = *(u8 **)(follow->target + 0x68);
+    hook_vars = *(u8 **)(swingshot_vars->hook + 0x68);
 have:
     if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 2) {
         hud_add_moby_marker(moby, 1.0f, 0xFF0000FF, 0, 0x24, 0.0f, -1, 90.0f, 4);
@@ -66,46 +75,46 @@ have:
                 anim_start_blended(moby, 1, 0, 10);
             moby->state = 1;
         }
-        if (follow->target != 0) {
+        if (swingshot_vars->hook != 0) {
             u8 *hook;
-            moby_transform_joint_to_world(moby, 0, follow->target + 0x10);
-            hook = follow->target;
+            moby_transform_joint_to_world(moby, 0, swingshot_vars->hook + 0x10);
+            hook = swingshot_vars->hook;
             *(VecQuad *)(hook + 0xC0) = *(VecQuad *)moby->rot_rows;
             *(VecQuad *)(hook + 0xD0) = *(VecQuad *)moby->rot_rows[1];
             *(VecQuad *)(hook + 0xE0) = *(VecQuad *)moby->rot_rows[2];
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SHOOT || (g_hero.state.control_mode == HERO_MODE_GRIND && g_hero.grind_hook_flying != 0)) {
-            if (vars != 0) {
-                follow->f20 = 0.28f;
-                follow->f1C = 1.0f;
-                follow->f18 = 0.0f;
-                *(f32 *)(vars + 4) = 0.8000001f;
+            if (hook_vars != 0) {
+                swingshot_vars->wave_amplitude = 0.28f;
+                swingshot_vars->f1C = 1.0f;
+                swingshot_vars->wave_phase = 0.0f;
+                *(f32 *)(hook_vars + 4) = 0.8000001f;
                 if (moby->next_seq != 3)
                     anim_start_blended(moby, 3, 0, 10);
                 PlayMobySound(0, 0, (char *)moby);
                 moby->state = 2;
             }
         } else if (g_hero.state.current == HERO_STATE_PULL_SHOOT) {
-            if (vars != 0) {
-                follow->f20 = 0.28f;
-                follow->f1C = 1.0f;
-                follow->f18 = 0.0f;
-                *(f32 *)(vars + 4) = 0.8000001f;
+            if (hook_vars != 0) {
+                swingshot_vars->wave_amplitude = 0.28f;
+                swingshot_vars->f1C = 1.0f;
+                swingshot_vars->wave_phase = 0.0f;
+                *(f32 *)(hook_vars + 4) = 0.8000001f;
                 if (moby->next_seq != 3)
                     anim_start_blended(moby, 3, 0, 10);
                 PlayMobySound(0, 0, (char *)moby);
                 moby->state = 0xF;
             }
         } else if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING) {
-            if (vars != 0) {
-                f32 hook_dist = fast_vec_dist(g_hero.swing_target_moby->position, follow->target + 0x10);
-                int step_count = 7;
+            if (hook_vars != 0) {
+                f32 target_distance = fast_vec_dist(g_hero.swing_target_moby->position, swingshot_vars->hook + 0x10);
+                int flight_frames = 7;
                 if (g_hero.items[0].ready_frames <= 0x1D)
-                    step_count = 5;
-                *(f32 *)(vars + 4) = hook_dist / (f32)step_count;
-                follow->f20 = 0.28f;
-                follow->f1C = 1.0f;
-                follow->f18 = 0.0f;
+                    flight_frames = 5;
+                *(f32 *)(hook_vars + 4) = target_distance / (f32)flight_frames;
+                swingshot_vars->wave_amplitude = 0.28f;
+                swingshot_vars->f1C = 1.0f;
+                swingshot_vars->wave_phase = 0.0f;
                 if (moby->next_seq != 3)
                     anim_start_blended(moby, 3, 0, 10);
                 PlayMobySound(0, 0, (char *)moby);
@@ -117,17 +126,17 @@ have:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        FastVecSub(vec_a, g_hero.grapple_target->position, follow->target + 0x10);
-        dist = *(f32 *)(vars + 4);
+        FastVecSub(v1, g_hero.grapple_target->position, swingshot_vars->hook + 0x10);
+        dist = *(f32 *)(hook_vars + 4);
         dist += FastVecLength(g_hero.motion.platform_carry);
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
             dist += g_hero.grind_speed;
         } else if ((g_hero.state.prev_control_mode == HERO_MODE_JUMP || g_hero.state.prev_control_mode == HERO_MODE_FALL) && g_hero.ground_distance > 2.0f) {
             dist = 0.8000001f;
         }
-        qcopy(vec_b, g_hero.motion.pos);
-        vec_b[2] += 0.5f;
-        if (CollLine(vec_b, g_hero.grapple_target->position, 2, 0, 0) != 0) {
+        qcopy(v2, g_hero.motion.pos);
+        v2[2] += 0.5f;
+        if (CollLine(v2, g_hero.grapple_target->position, 2, 0, 0) != 0) {
             if (g_hero.ground_distance > 0.5f) {
                 stub_empty_8(6, 1);
             } else {
@@ -135,25 +144,25 @@ have:
                 stub_empty_12(stub_empty(0), 0, 14.0f);
             }
             moby->state = 6;
-        } else if (dist < fast_vec_dist(follow->target + 0x10, g_hero.grapple_target->position)) {
-            vec_scale_to_length(vec_a, vec_a, dist);
-            FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_a);
+        } else if (dist < fast_vec_dist(swingshot_vars->hook + 0x10, g_hero.grapple_target->position)) {
+            vec_scale_to_length(v1, v1, dist);
+            FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v1);
         } else {
-            qcopy(follow->target + 0x10, g_hero.grapple_target->position);
+            qcopy(swingshot_vars->hook + 0x10, g_hero.grapple_target->position);
             moby->state = 3;
         }
         break;
     case 3:
         PlayMobySound(1, 0, (char *)moby);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        qcopy(follow->target + 0x10, g_hero.grapple_target->position);
+        qcopy(swingshot_vars->hook + 0x10, g_hero.grapple_target->position);
         moby->state = 4;
         break;
     case 4:
-        moby_transform_joint_to_world(moby, 0, vec_a);
-        qcopy(vec_a, g_hero.motion.pos);
-        vec_a[2] += 0.5f;
-        if (CollLine(vec_a, g_hero.grapple_target->position, 2, 0, 0) != 0) {
+        moby_transform_joint_to_world(moby, 0, v1);
+        qcopy(v1, g_hero.motion.pos);
+        v1[2] += 0.5f;
+        if (CollLine(v1, g_hero.grapple_target->position, 2, 0, 0) != 0) {
             if (g_hero.air_frames != 0) {
                 stub_empty_8(6, 1);
             } else {
@@ -164,11 +173,11 @@ have:
             if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
                 anim_start_blended(moby, 4, 0, 10);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-            follow->f20 = follow->f20 * 0.9f;
-            follow->f18 = follow->f18 + 0.6981318f;
-            if (follow->f20 < 0.16800001f) {
+            swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.9f;
+            swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
+            if (swingshot_vars->wave_amplitude < 0.16800001f) {
                 g_hero.grind_hook_flying = 0;
-                if (follow->target != 0 && fast_vec_dist(follow->target + 0x10, g_hero.motion.pos) > 3.5f) {
+                if (swingshot_vars->hook != 0 && fast_vec_dist(swingshot_vars->hook + 0x10, g_hero.motion.pos) > 3.5f) {
                     if ((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) {
                         g_hero.swingshot_released = 1;
                         stub_empty_8(0, 0);
@@ -191,31 +200,31 @@ have:
         }
         break;
     case 5:
-        qcopy(follow->target + 0x10, g_hero.grapple_target->position);
+        qcopy(swingshot_vars->hook + 0x10, g_hero.grapple_target->position);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        follow->f20 = follow->f20 * 0.9f;
-        follow->f18 = follow->f18 + 0.6981318f;
+        swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.9f;
+        swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if (g_hero.state.current != HERO_STATE_GRAPPLE_PULL && g_hero.state.current != HERO_STATE_GRAPPLE_HANG)
             moby->state = 6;
         break;
     case 6:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        *(f32 *)(vars + 4) = 1.3333334f;
+        *(f32 *)(hook_vars + 4) = 1.3333334f;
         moby->state = 7;
         break;
     case 7:
-        moby_transform_joint_to_world(moby, 0, vec_b);
-        FastVecSub(vec_a, vec_b, follow->target + 0x10);
-        dist = *(f32 *)(vars + 4);
+        moby_transform_joint_to_world(moby, 0, v2);
+        FastVecSub(v1, v2, swingshot_vars->hook + 0x10);
+        dist = *(f32 *)(hook_vars + 4);
         dist += FastVecLength(g_hero.motion.platform_carry);
-        if (dist < fast_vec_dist(follow->target + 0x10, vec_b)) {
-            vec_scale_to_length(vec_a, vec_a, dist);
-            FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_a);
+        if (dist < fast_vec_dist(swingshot_vars->hook + 0x10, v2)) {
+            vec_scale_to_length(v1, v1, dist);
+            FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v1);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         } else {
-            qcopy(follow->target + 0x10, vec_b);
+            qcopy(swingshot_vars->hook + 0x10, v2);
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 10);
             moby->state = 1;
@@ -225,12 +234,12 @@ have:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        FastVecSub(vec_a, g_hero.swing_target_moby->position, follow->target + 0x10);
-        if (*(f32 *)(vars + 4) < FastVecLength(vec_a)) {
-            vec_scale_to_length(vec_a, vec_a, *(f32 *)(vars + 4));
-            FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_a);
+        FastVecSub(v1, g_hero.swing_target_moby->position, swingshot_vars->hook + 0x10);
+        if (*(f32 *)(hook_vars + 4) < FastVecLength(v1)) {
+            vec_scale_to_length(v1, v1, *(f32 *)(hook_vars + 4));
+            FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v1);
         } else {
-            qcopy(follow->target + 0x10, g_hero.swing_target_moby->position);
+            qcopy(swingshot_vars->hook + 0x10, g_hero.swing_target_moby->position);
             moby->state = 0xB;
             PlayMobySound(1, 0, (char *)moby);
         }
@@ -243,20 +252,20 @@ have:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        follow->f20 = follow->f20 * 0.39999998f;
-        follow->f18 = follow->f18 + 0.6981318f;
-        if (follow->f20 < 0.16800001f) {
+        swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.39999998f;
+        swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
+        if (swingshot_vars->wave_amplitude < 0.16800001f) {
             g_hero.swing_hooked = 1;
             moby->state = 0xC;
         }
         break;
     case 12:
         if (g_hero.swing_target_moby != 0)
-            qcopy(follow->target + 0x10, g_hero.swing_target_moby->position);
+            qcopy(swingshot_vars->hook + 0x10, g_hero.swing_target_moby->position);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        follow->f20 = follow->f20 * 0.39999998f;
-        follow->f18 = follow->f18 + 0.6981318f;
+        swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.39999998f;
+        swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if (g_hero.state.current != HERO_STATE_GRAPPLE_SWING)
             moby->state = 0xD;
@@ -265,29 +274,29 @@ have:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        *(f32 *)(vars + 4) = 1.3333334f;
+        *(f32 *)(hook_vars + 4) = 1.3333334f;
         moby->state = 0xE;
         break;
     case 14:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        moby_transform_joint_to_world(moby, 0, vec_b);
-        FastVecSub(vec_a, vec_b, follow->target + 0x10);
-        if (*(f32 *)(vars + 4) < fast_vec_dist(follow->target + 0x10, vec_b)) {
-            vec_scale_to_length(vec_a, vec_a, *(f32 *)(vars + 4));
-            FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_a);
+        moby_transform_joint_to_world(moby, 0, v2);
+        FastVecSub(v1, v2, swingshot_vars->hook + 0x10);
+        if (*(f32 *)(hook_vars + 4) < fast_vec_dist(swingshot_vars->hook + 0x10, v2)) {
+            vec_scale_to_length(v1, v1, *(f32 *)(hook_vars + 4));
+            FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v1);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         } else {
-            qcopy(follow->target + 0x10, vec_b);
+            qcopy(swingshot_vars->hook + 0x10, v2);
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 10);
             moby->state = 1;
         }
-        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING && vars != 0) {
-            *(f32 *)(vars + 4) = fast_vec_dist(g_hero.swing_target_moby->position, follow->target + 0x10) * 0.1f;
-            follow->f1C = 1.0f;
-            follow->f20 = 0.0f;
-            follow->f18 = 0.0f;
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING && hook_vars != 0) {
+            *(f32 *)(hook_vars + 4) = fast_vec_dist(g_hero.swing_target_moby->position, swingshot_vars->hook + 0x10) * 0.1f;
+            swingshot_vars->f1C = 1.0f;
+            swingshot_vars->wave_amplitude = 0.0f;
+            swingshot_vars->wave_phase = 0.0f;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 10);
             moby->state = 9;
@@ -297,9 +306,9 @@ have:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        qcopy(vec_a, g_hero.motion.pos);
-        vec_a[2] += 0.5f;
-        if (CollLine(vec_a, g_hero.pull_target->position, 2, 0, 0) != 0) {
+        qcopy(v1, g_hero.motion.pos);
+        v1[2] += 0.5f;
+        if (CollLine(v1, g_hero.pull_target->position, 2, 0, 0) != 0) {
             if (g_hero.ground_distance > 0.5f) {
                 stub_empty_8(6, 1);
             } else {
@@ -308,12 +317,12 @@ have:
             }
             moby->state = 0x13;
         } else {
-            FastVecSub(vec_b, g_hero.pull_target->position, follow->target + 0x10);
-            if (*(f32 *)(vars + 4) < FastVecLength(vec_b)) {
-                vec_scale_to_length(vec_b, vec_b, *(f32 *)(vars + 4));
-                FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_b);
+            FastVecSub(v2, g_hero.pull_target->position, swingshot_vars->hook + 0x10);
+            if (*(f32 *)(hook_vars + 4) < FastVecLength(v2)) {
+                vec_scale_to_length(v2, v2, *(f32 *)(hook_vars + 4));
+                FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v2);
             } else {
-                qcopy(follow->target + 0x10, g_hero.pull_target->position);
+                qcopy(swingshot_vars->hook + 0x10, g_hero.pull_target->position);
                 moby->state = 0x11;
                 PlayMobySound(1, 0, (char *)moby);
             }
@@ -327,20 +336,20 @@ have:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        follow->f20 = follow->f20 * 0.39999998f;
-        follow->f18 = follow->f18 + 0.6981318f;
-        if (follow->f20 < 0.16800001f) {
-            g_hero.unk_B1C = 1;
+        swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.39999998f;
+        swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
+        if (swingshot_vars->wave_amplitude < 0.16800001f) {
+            g_hero.pull_hook_landed = 1;
             moby->state = 0x12;
         }
         break;
     case 18:
         if (g_hero.pull_target != 0)
-            qcopy(follow->target + 0x10, g_hero.pull_target->position);
+            qcopy(swingshot_vars->hook + 0x10, g_hero.pull_target->position);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        follow->f20 = follow->f20 * 0.39999998f;
-        follow->f18 = follow->f18 + 0.6981318f;
+        swingshot_vars->wave_amplitude = swingshot_vars->wave_amplitude * 0.39999998f;
+        swingshot_vars->wave_phase = swingshot_vars->wave_phase + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         if (g_hero.state.control_mode != HERO_MODE_PULL)
             moby->state = 0x13;
@@ -349,29 +358,29 @@ have:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
-        *(f32 *)(vars + 4) = 1.3333334f;
+        *(f32 *)(hook_vars + 4) = 1.3333334f;
         moby->state = 0x14;
         break;
     case 20:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 10);
-        moby_transform_joint_to_world(moby, 0, vec_b);
-        FastVecSub(vec_a, vec_b, follow->target + 0x10);
-        if (*(f32 *)(vars + 4) < fast_vec_dist(follow->target + 0x10, vec_b)) {
-            vec_scale_to_length(vec_a, vec_a, *(f32 *)(vars + 4));
-            FastVecAdd(follow->target + 0x10, follow->target + 0x10, vec_a);
+        moby_transform_joint_to_world(moby, 0, v2);
+        FastVecSub(v1, v2, swingshot_vars->hook + 0x10);
+        if (*(f32 *)(hook_vars + 4) < fast_vec_dist(swingshot_vars->hook + 0x10, v2)) {
+            vec_scale_to_length(v1, v1, *(f32 *)(hook_vars + 4));
+            FastVecAdd(swingshot_vars->hook + 0x10, swingshot_vars->hook + 0x10, v1);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)moby);
         } else {
-            qcopy(follow->target + 0x10, vec_b);
+            qcopy(swingshot_vars->hook + 0x10, v2);
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 10);
             moby->state = 1;
         }
-        if (g_hero.state.control_mode == HERO_MODE_PULL && vars != 0) {
-            *(f32 *)(vars + 4) = fast_vec_dist(g_hero.pull_target->position, follow->target + 0x10) * 0.1f;
-            follow->f1C = 1.0f;
-            follow->f20 = 0.0f;
-            follow->f18 = 0.0f;
+        if (g_hero.state.control_mode == HERO_MODE_PULL && hook_vars != 0) {
+            *(f32 *)(hook_vars + 4) = fast_vec_dist(g_hero.pull_target->position, swingshot_vars->hook + 0x10) * 0.1f;
+            swingshot_vars->f1C = 1.0f;
+            swingshot_vars->wave_amplitude = 0.0f;
+            swingshot_vars->wave_phase = 0.0f;
             if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 10);
             moby->state = 0xF;

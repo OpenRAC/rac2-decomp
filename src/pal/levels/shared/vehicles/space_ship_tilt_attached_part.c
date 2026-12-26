@@ -46,7 +46,7 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
         func_PAL_002A0F68((void *)vars->child);
         *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
         func_002A0F48((void *)vars->child);
-        FastVecScale(dir, vars->unk_200, -1.0f);
+        FastVecScale(dir, vars->ship_up, -1.0f);
         mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir, 0);
         vars->space_ship_tilt = ((s32)(g_space_ship_tilt_value) * 5 + 2) / 6;
         return;
@@ -76,7 +76,7 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
             func_PAL_002A0F68((void *)vars->child);
             *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
             func_002A0F48((void *)vars->child);
-            FastVecScale(dir2, vars->unk_200, -1.0f);
+            FastVecScale(dir2, vars->ship_up, -1.0f);
             mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir2, 0);
             FastDecTimer((short *)&vars->space_ship_tilt);
         }

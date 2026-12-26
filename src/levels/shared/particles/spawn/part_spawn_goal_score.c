@@ -54,7 +54,7 @@ void part_spawn_goal_hit(Moby *moby, void *position)
     unsigned int *colors = g_goal_hit_particle_table;
     void *moby_velocity = moby->pvars;
     int life = (u8)math_random_int_range(g_goal_hit_state_min, g_goal_hit_state_max);
-    unsigned int *color = colors + moby->unk_BC * 2;
+    unsigned int *color = colors + moby->command * 2;
     int spin = (u8)math_random_int_below(255);
 
     part_spawn_hero_relative(position, moby_velocity, color[0], life, spin, 0, g_goal_hit_float_a);
@@ -62,7 +62,7 @@ void part_spawn_goal_hit(Moby *moby, void *position)
     {
         int second_life = (u8)math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max);
         /* KEPT: the offset by hand, for the or: colors[unk_BC * 2 + 1]. */
-        unsigned int *second_color = (unsigned int *)((char *)colors + ((moby->unk_BC << 3) | 4));
+        unsigned int *second_color = (unsigned int *)((char *)colors + ((moby->command << 3) | 4));
         int second_spin = (u8)math_random_int_below(255);
 
         part_spawn_hero_relative(position, velocity, second_color[0], second_life, second_spin, 0, g_goal_hit_float_b);

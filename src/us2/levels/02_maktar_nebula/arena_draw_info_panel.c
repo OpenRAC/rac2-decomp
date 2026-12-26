@@ -74,7 +74,7 @@ void arena_draw_info_panel_us2(Moby *moby) {
     r3 = scaled_coord(g_text_l02_window_coord_b_2, s, half, one);
     FontSetWindow(buf1, r1, r2, g_font_l02_window_param_a_2, g_font_l02_window_param_b_2, g_font_l02_window_flags_a_2, r3,
                   g_font_l02_window_param_c_2, 3);
-    if (state->unk_118 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2DDC);
         text_draw_window_large(buf1, g_text_l02_window_large_param_2, text, func_001157AC(text));
     } else {

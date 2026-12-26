@@ -50,9 +50,9 @@ void spark_lane_update_pal(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)((u8 *)vars + 0x10);
-            rate = (float *)((u8 *)vars + 0x30);
-            offset = (float *)((u8 *)vars + 0x20);
+            radius = (float *)(vars->radii);
+            rate = (float *)(vars->rates);
+            offset = (float *)(vars->offsets);
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * 0.020000001f;
@@ -65,7 +65,7 @@ void spark_lane_update_pal(Moby *obj)
         SubtitleHistory *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
-            g_hero_action_float_param[0] = vars->unk_00;
+            g_hero_action_float_param[0] = vars->lane_speed;
         player = &g_hero;
         if (player->state.current == HERO_STATE_BOUNCE_JUMP && player->state_timer == state)
             PlayMobySound(0, 0, (char *)obj);
@@ -105,9 +105,9 @@ void spark_lane_update_pal(Moby *obj)
     }
     if (obj->in_view) {
         float pulse;
-        vars->unk_04 = FastAddRotations(vars->unk_04,
+        vars->phase = FastAddRotations(vars->phase,
                                             g_spark_angle_scale[0] * 0.0003490659f);
-        pulse = FastSin(vars->unk_04);
+        pulse = FastSin(vars->phase);
         pulse = pulse * pulse;
         pulse = pulse * pulse;
         obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);

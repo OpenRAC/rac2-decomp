@@ -128,7 +128,7 @@ void mothership_mark_held(Moby *moby) {
 
     if (g_boss_part_was_active == 0 && g_mothership_boss_moby != 0)
         PlayMobySound(0x10, 0, g_mothership_boss_moby);
-    vars->unk_604 = 1;
+    vars->was_active = 1;
 }
 
 /* Clears the measured slot of the four state pointers and of the argument state. */
@@ -181,7 +181,7 @@ extern void gfx_register_final_draw_callback(void (*)(void), int);
 
 /* Releases the held handle, makes a new one from jittered values when the difference has low bits set, then registers the callback. */
 /* Replaces the running beam effect with a new one with slightly random settings and hooks up its per-frame callback. */
-void mothership_restart_beam_effect(char *moby) {
+void mothership_restart_beam_effect(Moby *moby) {
     char offset[16];
     int frameDiff;
     float jitter;
@@ -193,7 +193,7 @@ void mothership_restart_beam_effect(char *moby) {
     if (g_mothership_beam_light != -1)
         gfx_free_point_light(g_mothership_beam_light);
     if ((frameDiff & 3) != 0) {
-        FastVecAdd(offset, moby + 0x10, g_hero.motion.pos);
+        FastVecAdd(offset, moby->position, g_hero.motion.pos);
         FastVecScale(offset, offset, 0.5f);
         mothership_project_point_onto_surface(offset, 5.0f);
         jitter = math_random_float_range(0.0f, g_mothership_beam_param_a * 0.33333334f);
@@ -383,12 +383,12 @@ void mothership_ease_value_to_target(Moby *moby) {
 
     if (vars->unk_5DC != 0)
         return;
-    math_step_value_toward_target(&vars->unk_5C8, &vars->unk_5CC, vars->unk_5D0,
+    math_step_value_toward_target(&vars->speed_now, &vars->speed_change, vars->speed_goal,
                   g_ease_angle_start_degrees * 0.00027777778f, g_ease_angle_end_degrees * 0.00027777778f,
                   g_ease_time_scale * 0.016666668f);
-    if (math_fabs(vars->unk_5C8 - vars->unk_5D0) < 0.1f) {
+    if (math_fabs(vars->speed_now - vars->speed_goal) < 0.1f) {
         vars->unk_5DC = 1;
-        vars->unk_5CC = 0;
+        vars->speed_change = 0;
     }
 }
 
@@ -426,7 +426,7 @@ void mothership_release_effect_handles(char *boss) {
         gfx_free_point_light(g_mothership_barrier_light);
         g_mothership_barrier_light = -1;
     }
-    if (vars->unk_5B0 != 0) {
+    if (vars->has_started != 0) {
         vars->timer_5C4 = 0;
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
@@ -450,7 +450,7 @@ void mothership_release_effect_handles(char *boss) {
                 }
             }
         }
-        vars->unk_5B0 = 0;
+        vars->has_started = 0;
     }
 }
 

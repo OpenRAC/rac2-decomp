@@ -91,7 +91,7 @@ void actor_tear_down_pal(Moby *moby) {
     if (state->unk_4EA == 1)
         IncrementMaktarTypeCounter((int)moby->parent, 0xB22);
     state->unk_4EA = 0;
-    *(s32 *)&state->unk_4B0 = 0;
+    *(s32 *)&state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
     if (moby->in_view != 0) {
@@ -102,7 +102,7 @@ void actor_tear_down_pal(Moby *moby) {
         part_spawn_masked_debris_pal(moby, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {
-        char **slot = (char **)((char *)state + 0x4C0);
+        char **slot = (char **)(&state->target_4C0);
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {

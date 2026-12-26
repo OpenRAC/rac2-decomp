@@ -93,10 +93,10 @@ void level_copy_data_blocks_to_objects(char *table)
         char *record_cursor = table + 4;
 
         do {
-            Moby *owner = record_find_by_id(*(short *)(record_cursor + 14), *(short *)(record_cursor + 12));
+            Moby *owner = record_find_by_id(*(short *)(record_cursor + 0xE), *(short *)(record_cursor + 0xC));
             if (owner != 0) {
                 char *dest;
-                if (*(short *)(record_cursor + 10) == absolute_flag)
+                if (*(short *)(record_cursor + 0xA) == absolute_flag)
                     dest = (char *)(*(int *)record_cursor + (int)owner);
                 else
                     dest = (char *)(*(int *)record_cursor + (int)owner->pvars);
@@ -145,8 +145,8 @@ int snd_start_in_slot(int index, int flags, int moby)
     slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, moby, 0, 1024);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
-        *(int *)(record + 136) = moby;
-        *(short *)(record + 126) = index;
+        *(int *)(record + 0x88) = moby;
+        *(short *)(record + 0x7E) = index;
     }
     return slot;
 }
@@ -168,8 +168,8 @@ int snd_start_from_table_entry(int index, int flags, int emitter, int volume)
         slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, 0, emitter + 0x40, volume);
         if (slot >= 0) {
             record = g_sound_slots + slot * 112;
-            *(int *)(record + 140) = emitter;
-            *(short *)(record + 126) = index;
+            *(int *)(record + 0x8C) = emitter;
+            *(short *)(record + 0x7E) = index;
         }
         return slot;
     }
@@ -195,8 +195,8 @@ int snd_start_from_weights(int set_index, int pair_index, int variant, int flags
     slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, moby, 0, volume);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
-        *(int *)(record + 136) = moby;
-        *(short *)(record + 126) = index;
+        *(int *)(record + 0x88) = moby;
+        *(short *)(record + 0x7E) = index;
     }
     return slot;
 }
@@ -362,7 +362,7 @@ int cutscene_start_next_chunk(int index)
     int next_index = index + 1;
     int *sequence = g_tutorial_probe_context;
     int *base = g_copy_setup_data;
-    int *table = (int *)((char *)base + 16040);
+    int *table = (int *)((char *)base + 0x3EA8);
     int row_offset = sequence[12] * 332;
     int hold = sequence[28];
     int next_offset = next_index * 4;

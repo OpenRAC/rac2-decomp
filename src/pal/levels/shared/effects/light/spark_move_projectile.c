@@ -74,12 +74,12 @@ char *spark_move_projectile_pal(Moby *self)
     euler_rotation_basis(self->rot_rows, self->rot);
     qcopy(saved, self->position);
     FastVecAdd(self->position, ctx, self->position);
-    part_steer_effect_direction(ctx->unk_50, ctx, 0);
+    part_steer_effect_direction(ctx->effect_slot, ctx, 0);
     vec_transform_or_copy(self->position, self->position);
     shop_trigger_current_state_effect(ctx, ctx);
-    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->unk_20) != 0.0f)
-        mat_build_rotation_toward_vector(ctx, ctx, ctx->unk_20, 0, 0.075f);
-    if (coll_test_point(self->position, 0, self, ctx->unk_4C)) {
+    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->velocity) != 0.0f)
+        mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
+    if (coll_test_point(self->position, 0, self, ctx->radius)) {
         collided = g_hit_l00_result;
         if (collided && collided != g_hero.moby && collided->oclass != 0x5CA)
             hit = (collided->flags & MOBY_IS_TARGET) ? collided : 0;
@@ -92,7 +92,7 @@ char *spark_move_projectile_pal(Moby *self)
         func_802EE138_1(remainder, (float *)ctx, (char *)projection);
         func_002EE178_1(ctx, (char *)projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
-        func_002EE178_1(ctx->unk_20, ctx->unk_20, 0.95f);
+        func_002EE178_1(ctx->velocity, ctx->velocity, 0.95f);
         part_l00_spawn_spark_burst_2_pal(g_collision_position - 0x10, normal, 6, 0x72FF);
         part_l00_spawn_spark_burst_2_pal(g_collision_position - 0x10, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, self);
@@ -117,7 +117,7 @@ char *spark_move_projectile_pal(Moby *self)
         qcopy(self->position, saved);
         self->state = 3;
     }
-    if (ctx->unk_58 < 8)
+    if (ctx->trail_count < 8)
         spark_spawn_orbit(self, (((int)((char *)func_002A7820_1(8, 20)) * 5 + 2) / 6));
     return hit;
 }

@@ -25,7 +25,7 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         vars = moby->pvars;
         position = moby->position;
         moby->update_dist = 0x40;
-        moby->unk_BC = 0;
+        moby->command = 0;
         moby->behavior = 0;
         moby->state = 0;
         *(u32 *)(vars + 0x18) = (u32)owner;

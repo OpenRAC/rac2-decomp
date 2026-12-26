@@ -15,5 +15,5 @@ void lens_flare_reset_light_position(Moby *object) {
     point.f[1]=-70000.0f;
     point.f[2]=140000.0f;
     point.f[3]=1.0f;
-    *(VecQuad *)state->unk_30=(VecQuad)point.q;
+    *(VecQuad *)state->hint_position=(VecQuad)point.q;
 }

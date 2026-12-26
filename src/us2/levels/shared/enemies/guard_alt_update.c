@@ -71,7 +71,7 @@ void guard_alt_update_us2(Moby *moby)
     case 0: {
         s32 r;
         r = st->target_near;
-        if (r == 1 && fast_dec_word_timer((u8 *)st + 0x248) != 0) {
+        if (r == 1 && fast_dec_word_timer(&st->start_delay) != 0) {
             if (st->on_vehicle == 0 || g_hero.magnet_mode == r) {
                 st->has_noticed = r;
                 moby_set_state(moby, 0x17, 2);
@@ -101,7 +101,7 @@ void guard_alt_update_us2(Moby *moby)
                     *(u8 **)(((u8 *)e->pvars) + 0xC) = moby;
                 }
             }
-        } else if (*(s64 *)&st->target_in_patrol_area == 1 && fast_dec_word_timer((u8 *)st + 0x248) != 0) {
+        } else if (*(s64 *)&st->target_in_patrol_area == 1 && fast_dec_word_timer(&st->start_delay) != 0) {
             if (st->patrol_path != -1) {
                 moby_set_state(moby, 0xE, -1);
                 if (moby->next_seq != 3) {
@@ -174,7 +174,7 @@ void guard_alt_update_us2(Moby *moby)
             }
         } else {
             r = st->target_near;
-            if (r == 1 && fast_dec_word_timer((u8 *)st + 0x248) != 0) {
+            if (r == 1 && fast_dec_word_timer(&st->start_delay) != 0) {
                 st->has_noticed = r;
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, 0xA);
@@ -192,7 +192,7 @@ void guard_alt_update_us2(Moby *moby)
                 st->weapon->collision = st->weapon->pclass->collision;
                 moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
             } else {
-                r = moby->unk_BC;
+                r = moby->command;
                 if (r == 1) {
                     st->has_noticed = r;
                     if (moby->next_seq != 5) {

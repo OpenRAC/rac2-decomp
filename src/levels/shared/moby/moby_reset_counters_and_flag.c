@@ -40,7 +40,7 @@ extern int part_l00_alloc_effect_slot_2(void *p, float, float, float, float, flo
 extern int g_wobbling_light_slot __attribute__((sda));
 
 /* Starts a light effect a few units in front of the object. */
-void moby_start_forward_light(char *moby)
+void moby_start_forward_light(Moby *moby)
 {
     float position[4];
     float one = 1.0f;
@@ -48,8 +48,8 @@ void moby_start_forward_light(char *moby)
     vec_clear_128(position);
     position[0] = 4.0f;
     position[2] = one;
-    matrix_mul_vec3(position, position, moby + 0xC0);
-    FastVecAdd(position, position, moby + 0x10);
+    matrix_mul_vec3(position, position, moby->rot_rows);
+    FastVecAdd(position, position, moby->position);
     g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, one, 0.0f);
 }
 
@@ -101,11 +101,9 @@ void space_pickup_home_and_reward_a(Moby *moby)
         distance = fast_vec_dist((void *)(g_glow_effect_target_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->velocity,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
-            goto check_scale;
-        }
-        if (distance < 60.0f) {
+        } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
             float size = class_data[9] * 0.02222222276031971f * distance;
 
@@ -116,10 +114,9 @@ void space_pickup_home_and_reward_a(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->velocity,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
-check_scale:
         if (distance < 0.5f) {
             slot_add_value_clamped(2, 10);
             resident_msg_box_init_localized(0x1288, 10, -1);
@@ -150,11 +147,9 @@ void space_pickup_home_and_reward_b(Moby *moby)
         distance = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->velocity,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
-            goto check_scale;
-        }
-        if (distance < 60.0f) {
+        } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
             float size = class_data[9] * 0.02222222276031971f * distance;
 
@@ -165,10 +160,9 @@ void space_pickup_home_and_reward_b(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->velocity,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
-    check_scale:
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             slot_add_value_clamped(1, 10);
@@ -192,11 +186,9 @@ void space_pickup_home_and_reward_c(Moby *moby)
         distance = fast_vec_dist((void *)(g_glow_ring_follow_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->velocity,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
-            goto check_scale;
-        }
-        if (distance < 60.0f) {
+        } else if (distance < 60.0f) {
             float *class_data = moby->pclass;
             float size = class_data[9] * 0.02222222276031971f * distance;
 
@@ -207,10 +199,9 @@ void space_pickup_home_and_reward_c(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->unk_40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->velocity,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
-check_scale:
         if (distance < 0.5f) {
             slot_add_value_clamped(3, 10);
             resident_msg_box_init_localized(0x1287, 10, -1);
@@ -235,23 +226,23 @@ void space_pickup_home_and_reward_d(Moby *moby)
 
     if (g_glow_ring_draw_target_moby != 0) {
         char *position = moby->position;
-        char *class_data;
+        MobyClass *class_data;
         float size;
         float min_size;
 
         distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, position);
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->unk_40,
+            vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->velocity,
                           0.008888889f, 0.0033333333f, 1.0666667f);
         } else {
             if (distance < 60.0f) {
                 class_data = moby->pclass;
-                size = *(float *)(class_data + 0x24) * 0.022222222f * distance;
+                size = class_data->scale * 0.022222222f * distance;
                 moby->scale = size;
-                min_size = *(float *)(class_data + 0x24) * 0.3f;
+                min_size = class_data->scale * 0.3f;
                 if (min_size > size)
                     moby->scale = min_size;
-                vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->unk_40,
+                vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->velocity,
                               0.0055555556f, 0.0016666667f, 0.5f);
             }
         }
@@ -301,7 +292,7 @@ void UpdateFeltzinProjectile(Moby *moby)
 
     qcopy(&previous_position, moby->position);
     stub_l05_empty(moby);
-    FastVecAdd(moby->position, moby->position, pvars->unk_10);
+    FastVecAdd(moby->position, moby->position, pvars->velocity);
     if (fast_dec_word_timer(pvars) != 0) {
         DeleteMoby(moby);
         return;
@@ -309,34 +300,34 @@ void UpdateFeltzinProjectile(Moby *moby)
     if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
         moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
         moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
-        if (pvars->unk_38 == 0) {
+        if (pvars->owner_kind == 0) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (pvars->unk_38 != 0) {
+    if (pvars->owner_kind != 0) {
         if (vec_distance_xy(moby->position, g_camera_l05_state + 0x140) < 2.0f) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (pvars->unk_38 != 0)
+    if (pvars->owner_kind != 0)
         goto finish;
     impact.source = moby;
     impact.flags = 0x110000;
-    if (pvars->unk_30 != 0)
+    if (pvars->kind != 0)
         impact.damage = 3.0f;
     else
         impact.damage = 1.0f;
     impact.has_push = 1;
-    qcopy(impact.push.f, pvars->unk_10);
+    qcopy(impact.push.f, pvars->velocity);
     vec_scale_to_length(impact.push.f, impact.push.f, 1.0f);
     impact.kind = 1;
     impact.strength = 1;
     impact.push.f[3] = HIT_PUSH_MARK;
     impact.source_class = (u16)moby->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
-    pvars->unk_3C += pvars->unk_40;
+    pvars->speed += pvars->acceleration;
     if (CollLine(&previous_position, moby->position, 0, (void *)pvars->owner, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
@@ -344,7 +335,7 @@ void UpdateFeltzinProjectile(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (*(s16 *)(((u8 *)(void *)pvars->owner) + 0xAA) != 0xFBF) {
+    if (pvars->owner->oclass != 0xFBF) {
         coll_project_point_on_segment(&point, &previous_position, moby->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
@@ -359,7 +350,6 @@ void UpdateFeltzinProjectile(Moby *moby)
             return;
         }
         goto finish;
-destroy:
         DeleteMoby(moby);
         return;
     }
@@ -370,11 +360,12 @@ destroy:
         for (i = 0; i < hit_count; i++) {
             coll_project_point_on_segment(&closest, &previous_position, moby->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
-            if (FastVecLength(&delta) < pvars->unk_3C) {
+            if (FastVecLength(&delta) < pvars->speed) {
                 snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
                 part_spawn_sprite_pair_burst(&closest, 20, pvars->color_24, moby);
                 QueueMobyImpact(g_nearby_l05_mobys[i], &impact);
-                goto destroy;
+                DeleteMoby(moby);
+                return;
             }
         }
     }
@@ -399,12 +390,12 @@ extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
-static __inline__ void ShotEndFlight(char *object, Projectile4482Vars *state)
+static __inline__ void ShotEndFlight(Moby *object, Projectile4482Vars *state)
 {
-    if (state->unk_2C) {
-        if (state->unk_24)
-            part_spawn_shockwave_burst(object + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
-        space_explosion_allocate_slot(object + 0x10, 0, 0);
+    if (state->has_trail) {
+        if (state->is_large)
+            part_spawn_shockwave_burst(object->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
+        space_explosion_allocate_slot(object->position, 0, 0);
     }
     DeleteMoby(object);
 }
@@ -431,9 +422,9 @@ void UpdateProjectile(Moby *moby)
     qcopy(previous_position, moby->position);
     FastVecAdd(moby->position, moby->position, pvars);
     moby->scale += 0.07f;
-    if (moby->scale > *(float *)(((u8 *)moby->pclass) + 0x24))
+    if (moby->scale > moby->pclass->scale)
         moby->scale = moby->pclass->scale;
-    if (fast_dec_word_timer(&pvars->unk_18)) {
+    if (fast_dec_word_timer(&pvars->frames_left)) {
         DeleteMoby(moby);
         return;
     }
@@ -445,9 +436,9 @@ void UpdateProjectile(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (fast_dec_word_timer(&pvars->unk_28)) {
+    if (fast_dec_word_timer(&pvars->spawn_delay)) {
         hit = 0;
-        radius = pvars->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
+        radius = pvars->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
         if (coll_test_point(moby->position, 16, (void *)pvars->target, radius)) {
             hit = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
@@ -468,7 +459,7 @@ void UpdateProjectile(Moby *moby)
     if (GetCollHitMaterial() != 6) {
         hit = 0;
         radius = 1.0f;
-        if (pvars->unk_24)
+        if (pvars->is_large)
             radius = 1.5f;
         if (coll_test_point(moby->position, 16, (void *)pvars->target, radius)) {
             hit = 1;
@@ -490,7 +481,7 @@ void UpdateProjectile(Moby *moby)
         value = math_random_angle();
         angle = math_random_angle();
         vec_build_spherical_offset(trail_velocity, 0.012500001f, value, angle);
-        if (pvars->unk_24) {
+        if (pvars->is_large) {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF0040, 0x1FFF0040, 10, 1, 30000.0f);
             if (particle)
                 particle[2] = g_part_tex_l05_by_type[97][7];

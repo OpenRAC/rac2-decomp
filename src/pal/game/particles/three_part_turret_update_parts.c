@@ -33,35 +33,35 @@ void three_part_turret_update_parts_pal(Moby *object)
             char *target;
             target = (void *)state->target_270;
             math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
-            { char *row = ((char *)(void *)state->target_270) + 0xC0;
+            { char *row = state->target_270->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = ((char *)(void *)state->target_270) + 0xD0;
+            { char *row = state->target_270->rot_rows[1];
                 vec_rotate_by_quaternion(row, row, axis); }
             target = (void *)state->target_274;
             math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
-            { char *row = ((char *)(void *)state->target_274) + 0xC0;
+            { char *row = state->target_274->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = ((char *)(void *)state->target_274) + 0xD0;
+            { char *row = state->target_274->rot_rows[1];
                 vec_rotate_by_quaternion(row, row, axis); }
             target = (void *)state->target_278;
             math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
-            { char *row = ((char *)(void *)state->target_278) + 0xC0;
+            { char *row = state->target_278->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = ((char *)(void *)state->target_278) + 0xD0;
+            { char *row = state->target_278->rot_rows[1];
                 vec_rotate_by_quaternion(row, row, axis); }
         }
         /* Each snapshot is consumed by the immediately following opaque call;
          * no C memory access crosses the non-clobbering transfer. */
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, ((char *)(void *)state->target_270) + 0x10);
+            qcopy_nc(axis, state->target_270->position);
             part_spawn_spark_pairs_pal(axis, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, ((char *)(void *)state->target_274) + 0x10);
+            qcopy_nc(axis, state->target_274->position);
             part_spawn_spark_pairs_pal(axis, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, ((char *)(void *)state->target_278) + 0x10);
+            qcopy_nc(axis, state->target_278->position);
             part_spawn_spark_pairs_pal(axis, 1);
         }
         if (!snd_is_voice_playing_for_owner((void *)state->target_278, state->sound))

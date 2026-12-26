@@ -46,12 +46,12 @@ void UpdateWaterSheet(Moby *moby)
     float rate,divisor;
     if(moby->state==0) {
         moby->state=1; moby->update_dist=255;
-        state->unk_00=0x80103030; state->unk_04=0x800c1006;
-        state->unk_0C=0x50106060; state->unk_10=0x106060;
+        state->color_a=0x80103030; state->color_b=0x800c1006;
+        state->color_c=0x50106060; state->color_d=0x106060;
         state->unk_28=224.0f;
         for(i=0;i<2;i++) { g_water_uv_offsets[i].u=0.0f; g_water_uv_offsets[i].v=0.0f; }
         qcopy(&g_ocean_origin_quad, g_camera_l01_position);
-        g_water_l01_base_height=state->unk_14;
+        g_water_l01_base_height=state->base_height;
         return;
     }
     blocked=0;
@@ -63,14 +63,14 @@ void UpdateWaterSheet(Moby *moby)
                 blocked=1; break;
             }
             if(IsPointInCuboid(&g_hero.motion,((OceanContacts *)state)->contacts[i])) {
-                *(short *)(((char *)&g_hero + 0x80) + 0x17e)=0;
+                g_hero.dive_lockout=0;
                 blocked=1; break;
             }
         }
     }
     if(blocked) return;
-    g_water_l01_base_height=state->unk_14;
-    regions=(int *)((u8 *)state+0x40);
+    g_water_l01_base_height=state->base_height;
+    regions=(int *)(state->regions);
     for(i=0;i<8;i++) {
         if(regions[i]==-1) continue;
         if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid(g_camera_l01_position,regions[i])) {
@@ -85,10 +85,10 @@ void UpdateWaterSheet(Moby *moby)
     g_hero.dive_lockout=2;
     FastVecSub(delta,g_camera_l01_position,&g_ocean_origin_quad);
     qcopy(&g_ocean_origin_quad, g_camera_l01_position);
-    if(!(state->unk_20<*(float *)(g_camera_l01_position + 8))) return;
+    if(!(state->lowest_camera_z<*(float *)(g_camera_l01_position + 8))) return;
     for(i=0;i<2;i++) {
         rate=g_wave_layer_uv_scales.speed[i]+g_wave_layer_uv_scales.speed[i];
-        divisor=state->unk_18*5.0f;
+        divisor=state->wave_size*5.0f;
         rate=rate/divisor;
         FastVecScale(scaled,delta,rate);
         if(1.0f<scaled[0] || scaled[0]<1.0f) scaled[0]-=IntToFloat(FloatToInt(scaled[0]));

@@ -56,7 +56,7 @@ int title_options_page_update_us2(void)
             char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             menu_start_action((int)&request);
         }
     }

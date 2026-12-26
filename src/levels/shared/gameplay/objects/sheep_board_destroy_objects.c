@@ -9,7 +9,7 @@ extern void DeleteMoby(void *arg);
 /* Removes the two Synthenoids and the 24 sheep that the board created. */
 void sheep_board_destroy_objects(Moby *owner)
 {
-    void **slot = (void **)&((GoalControllerVars *)owner->pvars)->unk_48;
+    void **slot = (void **)&((GoalControllerVars *)owner->pvars)->first_part;
     int remaining = 1;
     do {
         int object = (int)*slot;

@@ -293,33 +293,32 @@ void debris_l14_update(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
-                    goto finish;
-                reread = &g_projectile_l14_collision;
-                model = reread->hit;
-                if (*(int *)(model + 0x64) == g_debris_l14_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &reread->point);
-                reflect_vector(&frame.velocity, vars, &reread->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                    reread = &g_projectile_l14_collision;
+                    model = reread->hit;
+                    if (*(int *)(model + 0x64) != g_debris_l14_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                        moby->command = 1;
+                        qcopy(moby->position, &reread->point);
+                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    }
+                }
             } else {
-                if (collision->count < 1)
-                    goto finish;
-                moby->unk_BC = 1;
-                qcopy(moby->position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
-                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                if (collision->count >= 1) {
+                    moby->command = 1;
+                    qcopy(moby->position, &collision->point);
+                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
@@ -365,37 +364,36 @@ void projectile_l14_update(Moby *moby) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
-                goto finish;
-            reread = &g_projectile_l14_collision;
-            model = reread->hit;
-            if (*(int *)(model + 0x64) == g_debris_l14_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
-                goto finish;
-            moby->unk_BC = 1;
-            {
-                void *source = &reread->point;
-                void *dest = moby->position;
-                qcopy(dest, source);
+            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+                reread = &g_projectile_l14_collision;
+                model = reread->hit;
+                if (*(int *)(model + 0x64) != g_debris_l14_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    moby->command = 1;
+                    {
+                        void *source = &reread->point;
+                        void *dest = moby->position;
+                        qcopy(dest, source);
+                    }
+                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                }
             }
-            reflect_vector(&frame.velocity, vars, &reread->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
             collision = &g_projectile_l14_collision;
-            if (collision->count <= 0)
-                goto finish;
-            moby->unk_BC = 1;
-            qcopy(position, &collision->point);
-            reflect_vector(&frame.velocity, vars, &collision->normal);
-            vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-            vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            if (collision->count > 0) {
+                moby->command = 1;
+                qcopy(position, &collision->point);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
+                vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
+                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+            }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
-        moby->unk_BC = 1;
+        moby->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
-finish:
-    if (moby->unk_BC) {
+    if (moby->command) {
         table_clear_entry_flag(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
@@ -495,7 +493,7 @@ void lift_clamp_group_riders_wide(Moby *self) {
 
 /* Counts how many of the four child slots are in use. */
 int moby_count_used_child_slots(Moby *moby) {
-    int *slot = (int *)((u8 *)((SwingingMoverVars *)moby->pvars) + 0xE0);
+    int *slot = (int *)(((SwingingMoverVars *)moby->pvars)->children);
     int count = 0;
     int i;
 
@@ -519,8 +517,8 @@ extern float func_324F78(float a, float b, float c);
 void moby_place_from_group_matrices(Moby *self, float angle_step) {
     char buf[16];
     SwingingMoverVars *vars = self->pvars;
-    char *mB0 = (char *)vars->unk_0B0;
-    char *mC0 = (char *)vars->unk_0C0;
+    char *mB0 = (char *)vars->pivot;
+    char *mC0 = (char *)vars->swing_axis;
     char *m10 = self->position;
     char *mD0 = self->rot_rows[1];
     char *mE0 = self->rot_rows[2];
@@ -529,10 +527,10 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
 
     func_2F5C68(buf, m10, mB0);
     func_328340(buf, buf, mC0, angle_step);
-    f0 = vars->unk_080 + angle_step;
-    vars->unk_080 = f0;
+    f0 = vars->swing_time + angle_step;
+    vars->swing_time = f0;
     func_2F5F18(buf, buf,
-                func_324F78(vars->unk_084, vars->unk_088, f0 * 0.63661977f));
+                func_324F78(vars->second_length, vars->first_length, f0 * 0.63661977f));
     func_2F5C38(m10, mB0, buf);
     func_2F5F18(mD0, mC0, 1.0f);
     func_2F5F18(mE0, buf, -1.0f);
@@ -545,7 +543,7 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
 
 /* Wakes every child object that has a non-zero value in its state block. */
 void moby_wake_children(Moby *moby) {
-    char **slot = (char **)((u8 *)((SwingingMoverVars *)moby->pvars) + 0xE0);
+    char **slot = (char **)(((SwingingMoverVars *)moby->pvars)->children);
     int i;
 
     for (i = 3; i >= 0; i--) {
@@ -583,28 +581,28 @@ void lift_l14_update(Moby *moby)
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        state->unk_5C |= 1;
+        state->ride.flags |= 1;
         {
-            float target = state->unk_64;
+            float target = state->upper_z;
             float start = moby->position[2];
             state->sound = -1;
             state->acceleration = 0.0011666667f;
-            state->unk_68 = start;
+            state->lower_z = start;
             state->unk_70 = 0;
-            state->unk_80 = (start + target) * 0.5f;
+            state->middle_z = (start + target) * 0.5f;
         }
         if (state->unk_60 == 0) state->unk_6C = 0;
         else state->unk_6C = 1;
         moby->state = 1;
         break;
     case 1:
-        if (g_hero.vehicle_mode == HERO_AS_CLANK && state->unk_84) {
+        if (g_hero.vehicle_mode == HERO_AS_CLANK && state->only_for_clank) {
             if (state->unk_6C == 1) {
                 moby_set_state(moby, 2, -1);
                 state->sound = PlayMobySound(0, 4, moby);
             }
         } else if (hero_is_current_selected_id(moby)
-                   || ((moby->position[2] - state->unk_80) * (g_hero.motion.pos[2] - state->unk_80) < 0.0f
+                   || ((moby->position[2] - state->middle_z) * (g_hero.motion.pos[2] - state->middle_z) < 0.0f
                        && state->unk_70)) {
             if (state->unk_6C == 0) {
                 moby_set_state(moby, 3, -1);
@@ -619,10 +617,10 @@ void lift_l14_update(Moby *moby)
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            state->unk_78 = 0.0f;
+            state->speed = 0.0f;
             (state->unk_70)++;
         }
-        if (state->unk_64 - moby->position[2] < 0.03f) {
+        if (state->upper_z - moby->position[2] < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
                 VoicePoolRow *voice = VOICE_ROW(sound);
@@ -631,17 +629,17 @@ void lift_l14_update(Moby *moby)
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->unk_6C = 0;
-                moby->position[2] = state->unk_64;
+                moby->position[2] = state->upper_z;
                 moby_set_state(moby, 1, -1);
             }
-        } else math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_64, state->acceleration, state->acceleration, 0.10000001f);
+        } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, 0.10000001f);
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            state->unk_78 = 0.0f;
+            state->speed = 0.0f;
             (state->unk_70)++;
         }
-        if (moby->position[2] - state->unk_68 < 0.03f) {
+        if (moby->position[2] - state->lower_z < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
                 VoicePoolRow *voice = VOICE_ROW(sound);
@@ -650,19 +648,19 @@ void lift_l14_update(Moby *moby)
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->unk_6C = 1;
-                moby->position[2] = state->unk_68;
+                moby->position[2] = state->lower_z;
                 moby_set_state(moby, 1, -1);
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
             int away = IsPointInCuboid((Vec4 *)&g_hero.motion, state->cuboid_index) == 0;
             if (ridden || away)
-                math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_68, state->acceleration, state->acceleration, 0.10000001f);
+                math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.10000001f);
         }
         break;
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store((char *)state + 0x20, &delta, &rot, moby->rot);
+    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
 }
 
 /* Tells whether the object is in state 2 or state 3, which means it is moving. */
@@ -719,9 +717,9 @@ void lift_clamp_group_riders(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(inverse_basis, self->rot_rows);
-    for (id_entry = g_group_entity_lists[vars->unk_68];
-         (vars->unk_68 & 0xFF) != 0xFF && vars->unk_68 <= g_group_link_limit &&
-         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_68]);
+    for (id_entry = g_group_entity_lists[vars->group_list];
+         (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
+         id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_list]);
          id_entry++) {
         entity = g_moby_l14_pool + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
@@ -784,7 +782,7 @@ void moby_forward_transform_to_handler(Moby *moby, char *target) {
     FlyingAwayVars *vars = moby->pvars;
 
     func_2F5C38(buf, moby->rot_rows, moby->position);
-    func_4209A0(vars->unk_00, buf, target);
+    func_4209A0(vars->link, buf, target);
 }
 
 /* Makes the object bob up and down smoothly around its start height. */
@@ -794,15 +792,15 @@ void bobbing_update(Moby *moby) {
 
     switch (state) {
     case 0:
-        vars->unk_04 = moby->position[2];
-        vars->unk_08 = 0;
+        vars->start_z = moby->position[2];
+        vars->phase = 0;
         func_321F58(moby, 1, -1);
         break;
     case 1:
-        moby->rot[2] = func_2F6C80(moby->rot[2], vars->unk_00);
-        vars->unk_08 = func_2F6C80(vars->unk_08, vars->unk_0C);
-        moby->position[2] = vars->unk_04
-                                  + vars->unk_10 * func_2F6240(vars->unk_08);
+        moby->rot[2] = func_2F6C80(moby->rot[2], vars->turn_speed);
+        vars->phase = func_2F6C80(vars->phase, vars->phase_speed);
+        moby->position[2] = vars->start_z
+                                  + vars->height * func_2F6240(vars->phase);
         break;
     }
 }
@@ -950,12 +948,12 @@ void keyed_group_update(Moby *self)
             if (entity->oclass == 0xB19 /* moby class 2841 */) {
                 unsigned char *member_vars = entity->pvars;
 
-                *(unsigned short *)(member_vars + 0x40) = (unsigned short)vars->unk_40;
+                *(unsigned short *)(member_vars + 0x40) = (unsigned short)vars->red_a;
                 *(unsigned short *)(member_vars + 0x42) = (unsigned short)vars->green_bits_42;
-                *(unsigned short *)(member_vars + 0x44) = (unsigned short)vars->unk_44;
-                *(unsigned short *)(member_vars + 0x46) = (unsigned short)vars->unk_46;
+                *(unsigned short *)(member_vars + 0x44) = (unsigned short)vars->blue_a;
+                *(unsigned short *)(member_vars + 0x46) = (unsigned short)vars->red_b;
                 *(unsigned short *)(member_vars + 0x48) = (unsigned short)vars->green_bits_48;
-                *(unsigned short *)(member_vars + 0x4A) = (unsigned short)vars->unk_4A;
+                *(unsigned short *)(member_vars + 0x4A) = (unsigned short)vars->blue_b;
             }
         }
         moby_store_pos_lookup_links((char *)self);
@@ -1038,14 +1036,14 @@ void moby_send_colors_to_linked(Moby *moby) {
     if (linked != 0) {
         char *linked_vars = *(char **)(linked + 0x68);
 
-        *(int *)(linked_vars + 0x48) = ((unsigned int)vars->unk_44 << 16)
+        *(int *)(linked_vars + 0x48) = ((unsigned int)vars->blue_a << 16)
                               | ((unsigned int)vars->green_bits_42 << 8)
-                              | (unsigned int)vars->unk_40;
-        *(int *)(linked_vars + 0x4C) = ((unsigned int)vars->unk_4A << 16)
+                              | (unsigned int)vars->red_a;
+        *(int *)(linked_vars + 0x4C) = ((unsigned int)vars->blue_b << 16)
                               | ((unsigned int)vars->green_bits_48 << 8)
-                              | (unsigned int)vars->unk_46;
+                              | (unsigned int)vars->red_b;
         *(int *)(linked_vars + 0x3C) = 1;
-        *(int *)(linked_vars + 0x34) = vars->unk_18;
+        *(int *)(linked_vars + 0x34) = vars->key;
     }
 }
 
@@ -1065,9 +1063,9 @@ void moby_set_child_fade_colors(Moby *moby) {
             *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;
             *(int *)(child_vars + 0x18) = start_key - end_key;
             green_bits = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->unk_44 << 16) | green_bits | vars->unk_40;
+            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green_bits | vars->red_a;
             green_bits = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->unk_4A << 16) | green_bits | vars->unk_46;
+            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green_bits | vars->red_b;
             *(float *)(child_vars + 0xC) = 1.0f;
         }
         child = (void *)vars->child_2C;
@@ -1076,9 +1074,9 @@ void moby_set_child_fade_colors(Moby *moby) {
             *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;
             *(int *)(child_vars + 0x18) = start_key - end_key;
             green_bits = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->unk_44 << 16) | green_bits | vars->unk_40;
+            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green_bits | vars->red_a;
             green_bits = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->unk_4A << 16) | green_bits | vars->unk_46;
+            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green_bits | vars->red_b;
             *(float *)(child_vars + 0xC) = 1.0f;
         }
     }
@@ -1096,26 +1094,26 @@ void scrolling_l14_texture_update(Moby *moby) {
     ScrollingTextureVars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        vars->unk_10 = 1;
+        vars->has_started = 1;
         gfx_set_clamped_view_distance(2048.0f);
         moby->state = 1;
     }
-    vars->unk_00 = vars->unk_00 + vars->unk_04;
-    vars->unk_08 = vars->unk_08 + vars->unk_0C;
-    if (vars->unk_00 >= 8.0f) {
-        vars->unk_00 = vars->unk_00 - 8.0f;
+    vars->offset_u = vars->offset_u + vars->step_u;
+    vars->offset_v = vars->offset_v + vars->step_v;
+    if (vars->offset_u >= 8.0f) {
+        vars->offset_u = vars->offset_u - 8.0f;
     }
-    if (vars->unk_08 >= 8.0f) {
-        vars->unk_08 = vars->unk_08 - 8.0f;
+    if (vars->offset_v >= 8.0f) {
+        vars->offset_v = vars->offset_v - 8.0f;
     }
     if (flag_is_third_pending_set(self) != 0) {
-        vars->unk_10 = 0;
+        vars->has_started = 0;
     }
-    if (vars->unk_10 != 0) {
+    if (vars->has_started != 0) {
         gfx_add_draw_callback_third(moby_bind_small_data_words, self);
     }
-    vars->unk_04 = math_random_float_range(0.003f, 0.005f);
-    vars->unk_0C = math_random_float_range(0.001f, 0.0025f);
+    vars->step_u = math_random_float_range(0.003f, 0.005f);
+    vars->step_v = math_random_float_range(0.001f, 0.0025f);
 }
 
 /* Resets the record: the four axis pairs, the flags and the packed word. */

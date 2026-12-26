@@ -34,10 +34,10 @@ extern float func_2F91F0(float, float);
 void tether_update_glow(Moby *moby) {
     DamoselEnemy2Vars *state = moby->pvars;
 
-    if (state->unk_371 == 0)
-        func_31AF00((s32)state->unk_2A0, 2, (char *)state + 0x370);
-    func_2F8EA8((char *)state + 0x380, 2, state->unk_3B0);
-    state->unk_3B0 = func_2F91F0(state->unk_3B0,
+    if (state->joint2_part.attached == 0)
+        func_31AF00((s32)state->target_moby, 2, &state->joint2_part);
+    func_2F8EA8(state->joint2_part.quat, 2, state->spin);
+    state->spin = func_2F91F0(state->spin,
                                             g_tether_glow_angle_degrees * 0.000290888245f);
 }
 

@@ -15,7 +15,7 @@ void PutDrawBufferSmall(void)
     *(u32 *)(g_small_draw_packet_cursor + 4) =
         (g_draw_buffer_packet_base + 0xc0u) & 0x0fffffffu;
     *(u32 *)(g_small_draw_packet_cursor + 8) = 0;
-    *(u32 *)(g_small_draw_packet_cursor + 12) = 0x50000009u;
+    *(u32 *)(g_small_draw_packet_cursor + 0xC) = 0x50000009u;
     g_small_draw_packet_cursor += 16;
 }
 

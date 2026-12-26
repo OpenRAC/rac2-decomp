@@ -34,10 +34,10 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
 
     state->info.health = (float)state->info.max_health;
     randomAngle = math_random_float_range(0.0f, 1.5707965f);
-    state->unk_304 = 0.0f;
-    state->unk_32C = 0;
+    state->orbit_speed = 0.0f;
+    state->is_blocked = 0;
     *(int *)&state->child = 0;
-    state->unk_32A = 0;
+    state->throw_frames = 0;
     state->reaction.flags = 0;
     state->random_angle = randomAngle;
     moby_set_state(self, 2, 1);
@@ -61,8 +61,8 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     self->rot[2] = fast_arc_tan(hero->motion.pos[0] - self->position[0],
                                             hero->motion.pos[1] - self->position[1]);
     *(int *)&state->boss = 0;
-    state->unk_318 = 0;
-    state->unk_31A = 0;
+    state->was_hit = 0;
+    state->phase = 0;
     chainblade_spawn_chain_links(self);
     if (state->reaction.fade.timer != 0) {
         state->reaction.fade.timer = 0;

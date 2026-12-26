@@ -15,6 +15,6 @@ void moby_store_ground_height(Moby *moby) {
     CrawlerVars *vars = moby->pvars;
     float base_height;
     qcopy(&position, moby->position);
-    base_height = vars->unk_3E0[2];
-    vars->unk_434 = coll_find_ground_height_between(&position, base_height + 3.0f, base_height - 20.0f);
+    base_height = vars->target_position[2];
+    vars->ground_z = coll_find_ground_height_between(&position, base_height + 3.0f, base_height - 20.0f);
 }

@@ -23,14 +23,14 @@ void group_advance_turn(Moby *moby) {
         return;
     }
     vars = moby->pvars;
-    if (vars->unk_20D == *(s32 *)(vars->unk_1F8)) {
-        *(s32 *)(vars->unk_1F8) = vars->unk_20D + 1;
+    if (vars->turn_in_group == *(s32 *)(vars->attack_turn)) {
+        *(s32 *)(vars->attack_turn) = vars->turn_in_group + 1;
     }
-    groupSize = *(s32 *)(vars->unk_1FC);
+    groupSize = *(s32 *)(vars->group_size);
     if (groupSize > 0) {
-        *(s32 *)(vars->unk_1F8) = *(s32 *)(vars->unk_1F8) % groupSize;
+        *(s32 *)(vars->attack_turn) = *(s32 *)(vars->attack_turn) % groupSize;
     } else {
-        *(s32 *)(vars->unk_1F8) = 0;
+        *(s32 *)(vars->attack_turn) = 0;
     }
 }
 
@@ -47,13 +47,13 @@ void creature_release_sounds(Moby *moby) {
     if (moby->group != 0xFF) {
         func_328A38(moby->group, 1);
     }
-    if (vars->unk_224 != -1) {
-        func_328A38(vars->unk_224, 1);
+    if (vars->dig_sound != -1) {
+        func_328A38(vars->dig_sound, 1);
     }
-    if (vars->unk_228 != -1) {
-        func_328A38(vars->unk_224, 1);
+    if (vars->dig_effect != -1) {
+        func_328A38(vars->dig_sound, 1);
     }
-    moby->unk_BC = 1;
+    moby->command = 1;
 }
 
 /* Returns 1 when the moby with this handle is missing or gone, otherwise 0. */
@@ -114,17 +114,17 @@ void creature_pick_random_target(Moby *moby) {
     f32 angle;
 
     angle = math_random_float_range(minAngle, maxAngle);
-    vars->unk_180[0] = FastCos(angle) * (f32)vars->unk_20F;
+    vars->wander_point[0] = FastCos(angle) * (f32)vars->wander_radius;
     angle = math_random_float_range(minAngle, maxAngle);
-    vars->unk_180[1] = FastSin(angle) * (f32)vars->unk_20F;
-    vars->unk_180[2] = 0.0f;
-    FastVecAdd(vars->unk_180, vars->unk_180, vars->unk_170);
-    vars->unk_180[2] = vars->unk_180[2] + 6.5f;
-    if (vars->unk_1B6 != 0) {
-        FastVecSub(local, vars->unk_180, g_hero.motion.pos);
+    vars->wander_point[1] = FastSin(angle) * (f32)vars->wander_radius;
+    vars->wander_point[2] = 0.0f;
+    FastVecAdd(vars->wander_point, vars->wander_point, vars->spawn_position);
+    vars->wander_point[2] = vars->wander_point[2] + 6.5f;
+    if (vars->claim_frames != 0) {
+        FastVecSub(local, vars->wander_point, g_hero.motion.pos);
         *(s32 *)&local[2] = 0;
         vec_scale_to_length(local, local, 3.0f);
-        FastVecAdd(vars->unk_180, vars->unk_180, local);
+        FastVecAdd(vars->wander_point, vars->wander_point, local);
     }
     UpdateTaboraSwingTarget(moby);
 }
@@ -146,42 +146,42 @@ void creature_compute_aim_point(Moby *moby) {
     f32 ownOffset[4];
     f32 sideways[4];
     f32 bend[4];
-    char *self = moby;
+    Moby *self = moby;
     DesertDuneMonsterVars *vars = moby->pvars;
     s32 idx;
 
     idx = vars->handle_1E8;
     if (idx == -1) {
-        FastVecSub(offset, self + 0x10, vars->unk_120);
+        FastVecSub(offset, self->position, vars->search_center);
         vec_scale_to_length(offset, offset, 15.0f);
         offset[2] = 0.0f;
-        FastVecAdd(vars->unk_180, offset, vars->unk_120);
+        FastVecAdd(vars->wander_point, offset, vars->search_center);
     } else {
         s32 base = g_moby_array + (idx << 8);
 
-        FastVecSub(offset, (char *)base + 0x10, vars->unk_120);
+        FastVecSub(offset, (char *)base + 0x10, vars->search_center);
         offset[2] = 0.0f;
         if (FastVecLength(offset) < 9.0f) {
-            FastVecSub(ownOffset, self + 0x10, vars->unk_120);
+            FastVecSub(ownOffset, self->position, vars->search_center);
             ownOffset[2] = 0.0f;
             vec_scale_to_length(ownOffset, ownOffset, 15.0f);
-            FastVecAdd(vars->unk_180, ownOffset, vars->unk_120);
+            FastVecAdd(vars->wander_point, ownOffset, vars->search_center);
             FastVecCross(sideways, offset, ownOffset);
             FastVecCross(bend, offset, sideways);
             vec_scale_to_length(bend, bend, 1.0f);
-            FastVecAdd(vars->unk_180, vars->unk_180, bend);
+            FastVecAdd(vars->wander_point, vars->wander_point, bend);
         } else {
             vec_scale_to_length(offset, offset, 15.0f);
-            FastVecAdd(vars->unk_180, offset, vars->unk_120);
+            FastVecAdd(vars->wander_point, offset, vars->search_center);
         }
     }
-    idx = vars->unk_1E4;
+    idx = vars->patrol_path;
     if (idx != -1) {
         int *list = g_path_list_table[idx];
 
-        math_closest_point_on_polygon_edge(vars->unk_180, vars->unk_180, (char *)list + 0x10, *list);
+        math_closest_point_on_polygon_edge(vars->wander_point, vars->wander_point, (char *)list + 0x10, *list);
     }
-    vars->unk_180[2] = vars->unk_1C8;
+    vars->wander_point[2] = vars->target_z;
 }
 
 /* func_L08_00425AA8 is isolated in L08_00425AA8.c. */
@@ -229,7 +229,7 @@ void creature_update_hit_reaction(Moby *moby) {
         float push[4];
 
         FastVecSub(push, moby->position, g_hero.motion.pos);
-        vec_scale_to_length(vars->unk_1A0, push, 0.16666667f);
+        vec_scale_to_length(vars->push, push, 0.16666667f);
     } else {
         if (hitResult == 4) {
             vars->reaction.no_motion = 0;

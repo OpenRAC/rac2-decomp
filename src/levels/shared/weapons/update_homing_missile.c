@@ -62,8 +62,8 @@ void UpdateHomingMissile(Moby *missile)
     float length, speed, scale;
     int random_value, i;
 
-    if (!save_is_record_value(vars->unk_18, vars->unk_14)) {
-        table_clear_entry_flag(vars->unk_34);
+    if (!save_is_record_value(vars->save_record, vars->save_index)) {
+        table_clear_entry_flag(vars->effect_slot);
         DeleteMoby(missile);
         return;
     }
@@ -72,11 +72,10 @@ void UpdateHomingMissile(Moby *missile)
     target = (void *)vars->target;
     if (target) {
         if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD) goto clear_target;
-        if (moby_is_health_empty(target)) goto clear_target;
+        if (target->state == 0xFD || moby_is_health_empty(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)(void *)vars->target) + 0x10, missile->position);
+            FastVecSub(t, vars->target->position, missile->position);
             tracking_delta = t;
             info = moby_get_private_value_0((void *)vars->target);
             if (info) {
@@ -89,9 +88,9 @@ void UpdateHomingMissile(Moby *missile)
             } }
             if (length == 0.0f) goto clear_target;
             {
-                speed = vars->unk_20[3];
-                FastVecScale(vars->unk_20, (char *)tracking_delta, speed / length);
-                vars->unk_20[3] = speed;
+                speed = vars->velocity[3];
+                FastVecScale(vars->velocity, (char *)tracking_delta, speed / length);
+                vars->velocity[3] = speed;
             }
         }
     }
@@ -101,18 +100,18 @@ clear_target:
 target_done:
     switch (missile->state) {
     case 0:
-        part_steer_effect_direction(vars->unk_34, vars->unk_20, 0);
-        FastVecAdd(missile->position, missile->position, vars->unk_20);
+        part_steer_effect_direction(vars->effect_slot, vars->velocity, 0);
+        FastVecAdd(missile->position, missile->position, vars->velocity);
         vec_transform_or_copy(missile->position, missile->position);
-        missile->rot[0] = FastAddRotations(missile->rot[0], vars->unk_44);
-        missile->rot[1] = FastAddRotations(missile->rot[1], vars->unk_48);
-        missile->rot[2] = FastAddRotations(missile->rot[2], vars->unk_4C);
+        missile->rot[0] = FastAddRotations(missile->rot[0], vars->roll_speed);
+        missile->rot[1] = FastAddRotations(missile->rot[1], vars->pitch_speed);
+        missile->rot[2] = FastAddRotations(missile->rot[2], vars->yaw_speed);
         moby_update_pulsating_scale(missile);
         *(char **)(damage_info + 0x10) = missile;
         *(int *)(damage_info + 0x14) = 0x10000;
         *(float *)(damage_info + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
         *(int *)(damage_info + 0x20) = 1;
-        qcopy(damage_info, vars->unk_20);
+        qcopy(damage_info, vars->velocity);
         vec_scale_to_length(damage_info, damage_info, 1.0f);
         *(float *)(damage_info + 0xC) = HIT_PUSH_MARK;
         *(short *)(damage_info + 0x1A) = (u16)missile->oclass;
@@ -163,7 +162,7 @@ target_done:
         break;
     case 1:
         if (fast_dec_word_timer(&vars->timer)) {
-            table_clear_entry_flag(vars->unk_34);
+            table_clear_entry_flag(vars->effect_slot);
             DeleteMoby(missile);
             return;
         }
@@ -173,7 +172,7 @@ target_done:
     if (missile->position[0] < 2.0f || missile->position[0] > 1021.0f ||
         missile->position[1] < 2.0f || missile->position[1] > 1021.0f ||
         missile->position[2] < 2.0f || missile->position[2] > 1021.0f) {
-        table_clear_entry_flag(vars->unk_34);
+        table_clear_entry_flag(vars->effect_slot);
         DeleteMoby(missile);
     }
 }

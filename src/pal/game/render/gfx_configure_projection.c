@@ -1,66 +1,64 @@
 #include "include_asm.h"
-#include "common.h"
+#include "names.h"
 
-/* func_PAL_0027B6E0, the PAL copy of func_0027B2F8: the same C, without the stores of 32.0f to fA0
-   and 1048576.0f to fA4. */
-
+/* func_US2_0027B858, the v2.00 copy of func_0027B2F8: the same C without the unk_A0 and unk_A4 stores. */
 extern float IntToFloat(int);
+extern void UpdateViewContext(void);
+extern void gfx_apply_display_config(void);
+
 /* Partial view of the shared screen/render state. */
 typedef struct {
     char pad[0xA0];
-    float fA0, fA4;
+    float unk_A0, unk_A4;
     char gap[8];
-    float fB0;
+    float projection_scale;
     char gapB4[0x14C];
-    float f200, f204, f208, f20C;
+    float center_x, center_y, center_x4, center_y4;
     char gap210[8];
-    float f218, f21C;
+    float unk_218, unk_21C;
     char gap220[8];
-    float f228, f22C;
-    int color[3];
+    float unk_228, unk_22C;
 } ScreenState;
 extern ScreenState g_view_params;
-extern void UpdateViewContext(void);
 
 typedef struct {
     int width, height, half_width, half_height;
     int left, top, right, bottom;
 } ScreenExtent;
 extern ScreenExtent g_screen_width __attribute__((sda));
-
 typedef struct { char pad[0x150]; short width, height; } ScreenDimensions;
 extern ScreenDimensions g_screen_adjust_offsets;
-extern void gfx_apply_display_config(void);
 
-void gfx_configure_projection_pal(int width, int height, float proj_scale, float param_a, float param_b, float param_c, float param_d)
+/* Sets up the screen size and view limits from the given values, then applies them (USA v2.00). */
+void gfx_configure_projection_pal(int width, int height, float scale, float limit_a, float limit_b, float limit_c, float limit_d)
 {
-    ScreenState *view = &g_view_params;
-    int half_width = width >> 1;
-    int half_height = height >> 1;
+    ScreenState *context = &g_view_params;
+    int half_w = width >> 1;
+    int half_h = height >> 1;
     float half_height_f;
     g_screen_width.width = width;
     g_screen_width.height = height;
-    g_screen_width.half_width = half_width;
-    g_screen_width.half_height = half_height;
-    g_screen_width.left = (2048 - half_width) << 4;
-    g_screen_width.top = (2048 - half_height) << 4;
-    g_screen_width.right = (half_width + 2048) << 4;
-    g_screen_width.bottom = (half_height + 2048) << 4;
-    view->fB0 = proj_scale;
-    view->f200 = IntToFloat(width) * 0.5f;
+    g_screen_width.half_width = half_w;
+    g_screen_width.half_height = half_h;
+    g_screen_width.left = (2048 - half_w) << 4;
+    g_screen_width.top = (2048 - half_h) << 4;
+    g_screen_width.right = (half_w + 2048) << 4;
+    g_screen_width.bottom = (half_h + 2048) << 4;
+    context->projection_scale = scale;
+    context->center_x = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(height) * 0.5f;
-    view->f204 = half_height_f;
-    view->f208 = view->f200 * 4.0f;
-    view->f20C = half_height_f * 4.0f;
-    view->f218 = param_a;
-    view->f21C = param_b;
-    view->f228 = param_c;
-    view->f22C = param_d;
+    context->center_y = half_height_f;
+    context->center_x4 = context->center_x * 4.0f;
+    context->center_y4 = half_height_f * 4.0f;
+    context->unk_218 = limit_a;
+    context->unk_21C = limit_b;
+    context->unk_228 = limit_c;
+    context->unk_22C = limit_d;
     UpdateViewContext();
 }
 
-/* func_PAL_0027B810, the PAL copy of func_0027A9F0: the same C, without the stores to fA0, fA4,
-   f218, f21C, f228 and f22C, and with a call of func_00279FF0 at the end. */
+/* func_US2_0027B988, the v2.00 copy of func_0027A9F0: the unk_A0 and unk_A4 stores go, and a call replaces the last four. */
+/* Sets the default screen size and view limits from the display adjust offsets, then applies the display config. */
 void gfx_init_view_context_pal(void)
 {
     ScreenDimensions *dimensions = &g_screen_adjust_offsets;
@@ -80,11 +78,11 @@ void gfx_init_view_context_pal(void)
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
 
-    view->fB0 = 0.62f;
-    view->f200 = IntToFloat(width) * 0.5f;
+    view->projection_scale = 0.62f;
+    view->center_x = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(dimensions->height) * 0.5f;
-    view->f204 = half_height_f;
-    view->f208 = view->f200 * 4.0f;
-    view->f20C = half_height_f * 4.0f;
+    view->center_y = half_height_f;
+    view->center_x4 = view->center_x * 4.0f;
+    view->center_y4 = half_height_f * 4.0f;
     gfx_apply_display_config();
 }

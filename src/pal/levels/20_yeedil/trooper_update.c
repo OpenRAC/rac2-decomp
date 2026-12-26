@@ -77,7 +77,7 @@ void trooper_update_pal(Moby *object) {
     code = object->state;
     switch (code) {
     case 6:
-        goto finished;
+        return;
     case 2:
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 3, -1);
         break;
@@ -95,12 +95,12 @@ void trooper_update_pal(Moby *object) {
             if (FastDiffRots(object->rot[2], angle) < 0.05235988274216652f)
                 moby_set_state(object, 4, -1);
         } else {
-            moby_l01_turn_toward_target_pal((char *)object, &state->unk_260);
+            moby_l01_turn_toward_target_pal((char *)object, &state->side_x);
         }
         break;
     case 4:
         if (flag_set_first_pending(object)) trooper_play_anim_with_torso((char *)object, 10, 17, 0.0f);
-        state->unk_284 = fast_arc_tan(state->aim.position[0] - object->position[0],
+        state->gun_yaw = fast_arc_tan(state->aim.position[0] - object->position[0],
                                                 state->aim.position[1] - object->position[1]);
         tick = object->state_time % 20;
         if (tick == 0 || tick == 10) {
@@ -118,6 +118,5 @@ void trooper_update_pal(Moby *object) {
     trooper_update_body_pal((char *)object);
     child = (void *)state->child_254;
     if (child) child->collision = child->pclass->collision;
-finished:
     return;
 }

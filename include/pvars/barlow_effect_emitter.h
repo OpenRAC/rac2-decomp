@@ -10,7 +10,7 @@ struct Moby;
  * Its update: barlow_effect_emitter_update.
  */
 typedef struct BarlowEffectEmitterVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ struct Moby *child;
     /* 0x08 */ u8 pad_08[0x8];
 } BarlowEffectEmitterVars;

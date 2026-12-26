@@ -41,7 +41,7 @@ void FireAlternatingMuzzleShot(Moby *self) {
 
     if (!fast_dec_word_timer(&vars->timer)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
-    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[vars->unk_088], self->rot_rows);
+    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[vars->gun_side], self->rot_rows);
     FastVecAdd(muzzle, muzzle, self->position);
     matrix_mul_vec3(aim, D_L16_001B1AF0_gp, self->rot_rows);
     FastVecAdd(aim, aim, self->position);
@@ -62,5 +62,5 @@ void FireAlternatingMuzzleShot(Moby *self) {
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;
     SpawnEA7Moby(self, velocity, muzzle, 0, speed);
     vars->timer = g_turret_aim_init_word;
-    vars->unk_088 = (vars->unk_088 + 1) & 1;
+    vars->gun_side = (vars->gun_side + 1) & 1;
 }

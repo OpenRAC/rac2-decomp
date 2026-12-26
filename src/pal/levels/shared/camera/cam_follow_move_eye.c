@@ -1,6 +1,3 @@
-#include "names.h"
-/* func_PAL_L00_0042B1E8, the PAL copy of func_L00_00425CD0: the same C, where func_L00_00425A98
-   becomes func_PAL_L00_0042AFB0. */
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
@@ -17,93 +14,94 @@ extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),Fa
 extern float math_step_spring_damper_clamped(void *,float,float,float,float,float),math_step_spring_damper_stored(void *,float,float,float,float,float);
 extern int coll_test_point(void *,int,int,float);
 extern void cam_follow_get_ease_speeds_pal(char *,float *,float *);
-/* Moves the follow camera eye: springs its distance and both turn angles toward the wanted vector, then
-   pushes the eye out of walls and shifts the camera blocks by the same step (PAL: 50 Hz values). */
-void cam_follow_move_eye_pal(char *moby)
+/* Moves the camera eye toward its wanted spot and pushes it out of walls so it never clips into the level. */
+void cam_follow_move_eye_pal(char *camera_moby)
 {
-    FollowCameraState *base=*(char **)((u8 *)moby + 112);
-    FollowCameraOrbit *move=&base->orbit;
-    FollowCameraTarget *pos=&base->target;
-    CameraFollow *camera=g_camera_move_state;
-    char along1[16],flat1[16],along2[16],flat2[16],cross[16],dir[16],height_off[16],base_pos[16],saved[16],delta[16];
-    float out1,out2;
-    float len1,len2,vert1,angle1,angle2,dot2,len,angle,turn;
-    int changed,i;
+    FollowCameraState *vars=*(char **)((u8 *)camera_moby + 0x70);
+    FollowCameraOrbit *rates=&vars->orbit;
+    FollowCameraTarget *follow=&vars->target;
+    CameraFollow *view=g_camera_move_state;
+    char wanted_vertical[16],wanted_flat[16],current_vertical[16],current_flat[16],side[16],direction[16],height_offset[16],pivot[16],unpushed_position[16],push[16];
+    float spring,damping;
+    float wanted_length,length,wanted_up,wanted_elevation,elevation,dot2,len,yaw_step,eased_elevation;
+    int pushed,i;
     float ratio, sign;
-    FastVecAdd(base,base->target.origin,move);
-    len1=FastVecLength(move);
-    len2=FastVecLength(move->eased_offset);
-    angle2=0.0f;
-    cam_follow_get_ease_speeds_pal(moby,&out1,&out2);
-    len2=math_step_spring_damper_clamped(&move->dist_vel,len2,len1,out1,out2,angle2);
-    vert1=FastVecDot(move,camera->up);
-    if(math_fabs(len1)<0.0001f) angle1=0.0f;
+    FastVecAdd(vars,vars->target.origin,rates);
+    wanted_length=FastVecLength(rates);
+    length=FastVecLength(rates->eased_offset);
+    elevation=0.0f;
+    cam_follow_get_ease_speeds_pal(camera_moby,&spring,&damping);
+    length=math_step_spring_damper_clamped(&rates->dist_vel,length,wanted_length,spring,damping,elevation);
+    wanted_up=FastVecDot(rates,view->up);
+    if(math_fabs(wanted_length)<0.0001f) wanted_elevation=0.0f;
     else {
-        ratio=vert1/len1;
+        ratio=wanted_up/wanted_length;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        angle1=FastArcSin(ratio);
+        wanted_elevation=FastArcSin(ratio);
     }
-    len1=FastVecDot(move->eased_offset,camera->up);
-    if(math_fabs(len2)<0.0001f) angle2=0.0f;
+    /* From here this holds the current offset's component along the up axis. */
+    wanted_length=FastVecDot(rates->eased_offset,view->up);
+    if(math_fabs(length)<0.0001f) elevation=0.0f;
     else {
-        ratio=len1/len2;
+        ratio=wanted_length/length;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        angle2=FastArcSin(ratio);
+        elevation=FastArcSin(ratio);
     }
-    turn=math_step_spring_damper_stored(&move->pitch_vel,angle2,angle1,g_cam_eye_turn_spring_stiffness,g_cam_eye_turn_spring_damping,0.0f);
-    FastVecScale(along1,camera->up,vert1);
-    FastVecSub(flat1,move,along1);
-    FastVecScale(along2,camera->up,len1);
-    FastVecSub(flat2,move->eased_offset,along2);
-    vert1=FastVecDot(flat1,flat2);
-    len=FastVecLength(flat1);
-    len*=FastVecLength(flat2);
+    eased_elevation=math_step_spring_damper_stored(&rates->pitch_vel,elevation,wanted_elevation,g_cam_eye_turn_spring_stiffness,g_cam_eye_turn_spring_damping,0.0f);
+    FastVecScale(wanted_vertical,view->up,wanted_up);
+    FastVecSub(wanted_flat,rates,wanted_vertical);
+    FastVecScale(current_vertical,view->up,wanted_length);
+    FastVecSub(current_flat,rates->eased_offset,current_vertical);
+    /* Reused: now the dot product of the two flattened offsets. */
+    wanted_up=FastVecDot(wanted_flat,current_flat);
+    len=FastVecLength(wanted_flat);
+    len*=FastVecLength(current_flat);
     {
-        float raw;
-        if(len<0.0001f) raw=0.0f;
-        else raw=1.5707963705062866f-FastArcSin(vert1/len);
-        angle=math_step_spring_damper_stored(&move->yaw_vel,0.0f,raw,g_cam_eye_spring_stiffness,g_cam_eye_spring_damping,0.0f);
+        float yaw_difference;
+        if(len<0.0001f) yaw_difference=0.0f;
+        else yaw_difference=1.5707963705062866f-FastArcSin(wanted_up/len);
+        yaw_step=math_step_spring_damper_stored(&rates->yaw_vel,0.0f,yaw_difference,g_cam_eye_spring_stiffness,g_cam_eye_spring_damping,0.0f);
     }
-    FastVecCross(cross,flat2,camera->up);
-    dot2=FastVecDot(cross,flat1);
+    FastVecCross(side,current_flat,view->up);
+    dot2=FastVecDot(side,wanted_flat);
     sign=-1.0f;
     if(dot2>=0.0f) sign=1.0f;
-    math_apply_axis_rotation_to_quat(dir,flat2,camera->up,angle*sign);
-    FastVecCross(cross,camera->up,dir);
-    math_apply_axis_rotation_to_quat(dir,dir,cross,turn);
-    vec_scale_to_length(move->eased_offset,dir,len2);
-    FastVecScale(height_off,camera->up,move->height);
-    FastVecAdd(base_pos,height_off,pos->eased);
-    FastVecAdd(moby+48,base_pos,move->eased_offset);
-    qcopy(saved,moby+48);
-    changed=0;
+    math_apply_axis_rotation_to_quat(direction,current_flat,view->up,yaw_step*sign);
+    FastVecCross(side,view->up,direction);
+    math_apply_axis_rotation_to_quat(direction,direction,side,eased_elevation);
+    vec_scale_to_length(rates->eased_offset,direction,length);
+    FastVecScale(height_offset,view->up,rates->height);
+    FastVecAdd(pivot,height_offset,follow->eased);
+    FastVecAdd(camera_moby+48,pivot,rates->eased_offset);
+    qcopy(unpushed_position,camera_moby+48);
+    pushed=0;
     if(g_current_map_index==13 && *(float *)((u8 *)((char *)g_hero.moby) + 24)<120.0f) {
         int j=0;
         while(j<3) {
-            if(coll_test_point(moby+48,54,0,0.3f)) {
-                changed=1;
-                qcopy(moby+48,g_collision_position);
+            if(coll_test_point(camera_moby+48,54,0,0.3f)) {
+                pushed=1;
+                qcopy(camera_moby+48,g_collision_position);
                 j++;
             } else break;
         }
     } else {
         i=0;
         do {
-            if(!coll_test_point(moby+48,54,0,0.25f)) break;
-            FastVecSub(delta,g_hero_l00_position,moby+48);
-            vec_scale_to_length(delta,delta,1.0f);
-            if(math_fabs(FastVecDot(moby+32,delta))<=0.5f) break;
-            changed=1;
-            qcopy(moby+48,g_collision_position);
+            if(!coll_test_point(camera_moby+48,54,0,0.25f)) break;
+            FastVecSub(push,g_hero_l00_position,camera_moby+48);
+            vec_scale_to_length(push,push,1.0f);
+            if(math_fabs(FastVecDot(camera_moby+32,push))<=0.5f) break;
+            pushed=1;
+            qcopy(camera_moby+48,g_collision_position);
         } while(++i<3);
     }
-    if(changed) {
-        FastVecSub(delta,moby+48,saved);
-        FastVecAdd(pos,pos,delta);
-        FastVecAdd(pos->eased,pos->eased,delta);
-        FastVecAdd(pos->eased_look,pos->eased_look,delta);
-        FastVecAdd(pos->move_to,pos->move_to,delta);
+    if(pushed) {
+        FastVecSub(push,camera_moby+48,unpushed_position);
+        FastVecAdd(follow,follow,push);
+        FastVecAdd(follow->eased,follow->eased,push);
+        FastVecAdd(follow->eased_look,follow->eased_look,push);
+        FastVecAdd(follow->move_to,follow->move_to,push);
     }
 }

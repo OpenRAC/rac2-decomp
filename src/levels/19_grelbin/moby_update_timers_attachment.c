@@ -19,7 +19,7 @@ void moby_update_timers_attachment(char *moby)
     Moby *moby_ptr = moby;
     YetiVars *vars_addr = (int)moby_ptr->pvars;
 
-    func_2EB590((int)&vars_addr->unk_230);
+    func_2EB590((int)&vars_addr->hit_delay);
     func_2EB590((int)vars_addr + 0x234);
     if (moby_ptr->state_time < 0xFFFF) {
         moby_ptr->state_time += 1;
@@ -98,7 +98,7 @@ void warp_trigger_update(Moby *moby)
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     func_30FC48(id);
-                func_356928(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                func_356928(&g_hero.motion, g_hero.motion.rot);
                 func_309FB8(0, -1);
             } else {
                 func_309FB8(0, -1);
@@ -150,25 +150,25 @@ void UpdateHomingCollectible(Moby *object)
     case 1:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < g_warp_trigger_radius &&
             math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
-            vars->unk_00 = g_warp_trigger_reset_value;
+            vars->anim_speed = g_warp_trigger_reset_value;
             if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-            object->anim_speed = vars->unk_00 + vars->unk_00;
+            object->anim_speed = vars->anim_speed + vars->anim_speed;
             object->state = 2;
         }
         if (object->in_view) EmitGrelbinGlowSprites(object);
         break;
     case 2:
         if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
-        vars->unk_00 += (1.0f - vars->unk_00) * g_warp_trigger_blend_rate;
-        object->anim_speed = vars->unk_00 + vars->unk_00;
+        vars->anim_speed += (1.0f - vars->anim_speed) * g_warp_trigger_blend_rate;
+        object->anim_speed = vars->anim_speed + vars->anim_speed;
         FastVecSub(direction, g_hero.motion.pos, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
         if (g_hero.state.current != HERO_STATE_RIDE)
-            movement = g_warp_trigger_speed_in * (vars->unk_00 * 0.016666668f);
+            movement = g_warp_trigger_speed_in * (vars->anim_speed * 0.016666668f);
         else {
-            movement = g_warp_trigger_speed_out * (vars->unk_00 * 0.016666668f);
+            movement = g_warp_trigger_speed_out * (vars->anim_speed * 0.016666668f);
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);

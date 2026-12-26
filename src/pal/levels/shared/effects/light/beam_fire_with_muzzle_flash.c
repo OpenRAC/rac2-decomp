@@ -41,23 +41,23 @@ void beam_fire_with_muzzle_flash_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 0, (char *)origin);
         vec_scale_to_length(velocity, (g_hero.facing), speed);
     }
-    state->unk_10 = gfx_add_point_light(origin, 15.0f, 0.0f, 0x7F608060);
+    state->muzzle_light = gfx_add_point_light(origin, 15.0f, 0.0f, 0x7F608060);
     state->unk_14 = 25;
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
         math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, 0.34906590f);
-    } else if (g_hero.unk_BF8) {
-        vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, speed);
+    } else if (g_hero.aim_target) {
+        vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, speed);
     }
     if (g_active_tether_object) {
         char *target = (void *)state->target;
-        if ((target && g_hero.item_mode) || (g_hero.unk_BF8 && !g_hero.item_mode)) {
+        if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
                 qcopy(target_position, (target + 0x10));
             else
                 /* lq ignores the low four address bits: this reads the quadword holding +0xBF8. */
-                qcopy(target_position, &g_hero.unk_BF8);
+                qcopy(target_position, &g_hero.aim_target);
             FastVecSub(delta, target_position, origin);
             mode = 2;
             vec_scale_to_length(unit, velocity, 1.0f);

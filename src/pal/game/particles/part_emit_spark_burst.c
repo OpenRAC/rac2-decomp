@@ -79,7 +79,7 @@ void hero_check_under_falling_object_pal(Moby *self)
                 if (mode != 2)
                     SampleSurfaceHeightMap(surface_point, unused_hit, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(surface_point, unused_hit, state->unk_20[0], state->unk_20[1], state->unk_20[2]);
+                    SampleSurfaceHeightMap(surface_point, unused_hit, state->wave_position[0], state->wave_position[1], state->wave_position[2]);
                 object_vars = object->pvars;
                 if (self->position[2] > surface_point[0] && *(float *)(object_vars + 0xC) == 0.0f) {
                     state->player = object;
@@ -89,19 +89,19 @@ void hero_check_under_falling_object_pal(Moby *self)
                 if (obj_state[0x14] == 0) {
                     RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
-                        object->unk_BC += 1;
-                        if (object->unk_BC >= 25) {
+                        object->command += 1;
+                        if (object->command >= 25) {
                             music = &g_music_state;
                             if (music->secondary.state == STREAM_READY && music->secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (object->group != MOBY_NO_GROUP)
-                            moby_set_byte_on_group(object->group, object->unk_BC);
+                            moby_set_byte_on_group(object->group, object->command);
                     }
                 }
-                state->unk_44 = 0;
+                state->has_burst = 0;
             } else {
-                state->unk_44 = 1;
+                state->has_burst = 1;
             }
         } else {
             STUB_printf(g_str_hero_under_falling_debug, object->oclass);

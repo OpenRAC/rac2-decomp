@@ -19,18 +19,18 @@ void part_update_scaling_pal(char *part)
     int time_left;
     float f;
 
-    lifetime = *(int *)(data + 28);
-    time_left = *(short *)(part + 10);
-    scaled = *(short *)(data + 24) * (lifetime - time_left) / lifetime + *(short *)(data + 26);
+    lifetime = *(int *)(data + 0x1C);
+    time_left = *(short *)(part + 0xA);
+    scaled = *(short *)(data + 0x18) * (lifetime - time_left) / lifetime + *(short *)(data + 0x1A);
 
     f = Fe617c30b_FUN_00283CE0(scaled) * 1000.0f;
-    *(float *)(part + 12) = f;
+    *(float *)(part + 0xC) = f;
     Fe617c30b_FUN_00282D30(data, data, 0.976f);
     Fe617c30b_FUN_00282CC0(part + 16, part + 16, data);
     *(unsigned char *)(part + 8) = *(unsigned char *)(part + 8) + 1;
-    f = Fe617c30b_FUN_00283CE0(*(int *)(data + 28));
-    *(int *)(part + 4) = Fe617c30b_FUN_002A9568(*(int *)(data + 20), *(int *)(data + 16),
-                               (float)*(short *)(part + 10) / f);
+    f = Fe617c30b_FUN_00283CE0(*(int *)(data + 0x1C));
+    *(int *)(part + 4) = Fe617c30b_FUN_002A9568(*(int *)(data + 0x14), *(int *)(data + 0x10),
+                               (float)*(short *)(part + 0xA) / f);
     if (Fe617c30b_FUN_00282978(part + 10) != 0)
         Fe617c30b_FUN_002B9180(part);
 }
@@ -77,9 +77,9 @@ void part_update_growing_fade_out_pal(char *part)
         Fb77d67f1_FUN_002B9180(part);
         return;
     }
-    *(float *)(part + 12) = *(float *)(part + 12) + *(float *)(data + 4);
-    if (*(int *)(part + 32) < 5)
+    *(float *)(part + 0xC) = *(float *)(part + 0xC) + *(float *)(data + 4);
+    if (*(int *)(part + 0x20) < 5)
         *(int *)(part + 4) = (*(int *)(part + 4) & 0xFFFFFF)
-                         | ((*(int *)(part + 32) * 127 / 5) << 24);
+                         | ((*(int *)(part + 0x20) * 127 / 5) << 24);
 }
 

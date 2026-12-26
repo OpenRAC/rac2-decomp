@@ -35,38 +35,38 @@ void boss_drift_along_path(Moby *obj) {
     float x, mid, dev;
     int side, flip, step, slot;
 
-    mothership_project_point_onto_surface(state->unk_3A0, state->height_offset);
+    mothership_project_point_onto_surface(state->path_goal, state->height_offset);
     mid = g_boss_timer_value;
-    x = state->unk_5B8;
+    x = state->target_distance;
     if (mid + g_boss_path_half_width <= x || x <= mid - g_boss_path_half_width) {
         flip = 0;
         if (mid - g_boss_path_half_width < x) {
             side = 3;
             dev = math_fabs(x - mid);
-            if ((u32)state->unk_5F0 >= 2) {
+            if ((u32)state->attack_kind >= 2) {
                 flip = 1;
-                state->unk_392 = -state->unk_392;
+                state->path_step = -state->path_step;
             }
-            state->unk_5F0 = 1;
+            state->attack_kind = 1;
         } else {
             side = 2;
             dev = math_fabs(x - mid);
-            if (state->unk_5F0 != 0 && state->unk_5F0 != 2) {
+            if (state->attack_kind != 0 && state->attack_kind != 2) {
                 flip = 1;
-                state->unk_392 = -state->unk_392;
+                state->path_step = -state->path_step;
             }
-            state->unk_5F0 = 2;
+            state->attack_kind = 2;
         }
-        if (flip != 0 || fast_vec_dist(obj->position, state->unk_3A0) < g_boss_path_target_distance) {
-            step = state->unk_396 + state->unk_392;
+        if (flip != 0 || fast_vec_dist(obj->position, state->path_goal) < g_boss_path_target_distance) {
+            step = state->path_point + state->path_step;
             if (step < 0) {
-                char *ids = (char *)state + 0x230;
+                char *ids = state->path_ids;
 
-                SelectMaskedEncounterTarget(obj, *(u64 *)(g_path_end_masks + (*(int *)(ids + (state->unk_394 << 2)) << 4)), side, 1);
+                SelectMaskedEncounterTarget(obj, *(u64 *)(g_path_end_masks + (*(int *)(ids + (state->path_slot << 2)) << 4)), side, 1);
             } else {
-                char *ids = (char *)state + 0x230;
+                char *ids = state->path_ids;
 
-                slot = *(int *)(ids + (state->unk_394 << 2));
+                slot = *(int *)(ids + (state->path_slot << 2));
                 list = g_path_lists[slot];
                 if (step >= *list) {
                     char *masks = g_path_end_masks;
@@ -74,13 +74,13 @@ void boss_drift_along_path(Moby *obj) {
 
                     SelectMaskedEncounterTarget(obj, *(u64 *)(second + (slot << 4)), side, 1);
                 } else
-                    state->unk_396 = step;
+                    state->path_point = step;
             }
-            slots = (char *)state + 0x230;
-            qcopy(state->unk_3A0, (char *)g_path_lists[*(int *)(slots + (state->unk_394 << 2))] + state->unk_396 * 16 + 0x10);
-            mothership_project_point_onto_surface(state->unk_3A0, state->height_offset);
+            slots = state->path_ids;
+            qcopy(state->path_goal, (char *)g_path_lists[*(int *)(slots + (state->path_slot << 2))] + state->path_point * 16 + 0x10);
+            mothership_project_point_onto_surface(state->path_goal, state->height_offset);
         }
-        FastVecSub((char *)&vec, state->unk_3A0, obj->position);
+        FastVecSub((char *)&vec, state->path_goal, obj->position);
         dev = dev * 0.0625f;
         if (g_boss_path_max_deviation < dev)
             dev = g_boss_path_max_deviation;

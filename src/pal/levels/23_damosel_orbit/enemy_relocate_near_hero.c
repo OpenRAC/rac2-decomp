@@ -88,7 +88,7 @@ tail:
     FastVecAdd((char *)v, (char *)v, (char *)&v[1]);
     boss_find_nearest_path_point(moby->position, (char *)v, 1);
     mothership_project_point_onto_surface(moby->position, 0.0f);
-    *(VecQuad *)vars->unk_290 = *(VecQuad *)moby->position;
+    *(VecQuad *)vars->start_position = *(VecQuad *)moby->position;
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x11, 3, 1.0f);

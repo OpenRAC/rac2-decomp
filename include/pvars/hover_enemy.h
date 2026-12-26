@@ -37,12 +37,12 @@ typedef struct HoverEnemyVars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ AimTarget aim;
     /* 0x040 */ TargetInfo info;
-    /* 0x070 */ u8 unk_070[0x10];
+    /* 0x070 */ u8 flash_2[0x10];
     /* 0x080 */ HitReaction reaction;
     /* 0x130 */ MoveController move;
     /* 0x220 */ u8 unk_220[0x60];
     /* 0x280 */ s16 walk_timer;
-    /* 0x282 */ u8 unk_282[0x4];
+    /* 0x282 */ u8 attack_delay[0x4];
     /* 0x286 */ s16 sees_target;
     /* 0x288 */ u8 unk_288[0x4];
     /* 0x28C */ s32 keeps_aiming; /* (assumed) */

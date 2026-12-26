@@ -114,7 +114,7 @@ void guard_update_common_pal(Moby *moby)
             }
         }
         vars->f324 = math_random_float_range(1.0f, 1.333f);
-        moby->scale = *(float *)((u8 *)moby->pclass + 0x24) * vars->f324;
+        moby->scale = moby->pclass->scale * vars->f324;
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(6.4f);
         vars->i98 = 3;

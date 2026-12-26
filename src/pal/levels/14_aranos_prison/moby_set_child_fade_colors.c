@@ -21,9 +21,9 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
             *(int *)(child_vars + 0x14) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
             *(int *)(child_vars + 0x18) = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
             green = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->unk_44 << 16) | green | vars->unk_40;
+            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->unk_4A << 16) | green | vars->unk_46;
+            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green | vars->red_b;
             *(float *)(child_vars + 0xC) = 1.0f;
         }
         child = (void *)vars->child_2C;
@@ -32,9 +32,9 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
             *(int *)(child_vars + 0x14) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
             *(int *)(child_vars + 0x18) = ((s32)(height_a) * 5 + 2) / 6 - ((s32)(height_b) * 5 + 2) / 6;
             green = (vars->green_bits_42 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->unk_44 << 16) | green | vars->unk_40;
+            *(int *)(child_vars + 0x30) = *(int *)(child_vars + 0x38) = (vars->blue_a << 16) | green | vars->red_a;
             green = (vars->green_bits_48 << 8) | 0x80000000;
-            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->unk_4A << 16) | green | vars->unk_46;
+            *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->blue_b << 16) | green | vars->red_b;
             *(float *)(child_vars + 0xC) = 1.0f;
         }
     }
@@ -53,24 +53,24 @@ void scrolling_l14_texture_update_pal(Moby *moby) {
     ScrollingTextureVars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        vars->unk_10 = 1;
+        vars->has_started = 1;
         gfx_set_clamped_view_distance(2048.0f);
         moby->state = 1;
     }
-    vars->unk_00 = vars->unk_00 + vars->unk_04 * 1.2f;
-    vars->unk_08 = vars->unk_08 + vars->unk_0C * 1.2f;
-    if (vars->unk_00 >= 8.0f) {
-        vars->unk_00 = vars->unk_00 - 8.0f;
+    vars->offset_u = vars->offset_u + vars->step_u * 1.2f;
+    vars->offset_v = vars->offset_v + vars->step_v * 1.2f;
+    if (vars->offset_u >= 8.0f) {
+        vars->offset_u = vars->offset_u - 8.0f;
     }
-    if (vars->unk_08 >= 8.0f) {
-        vars->unk_08 = vars->unk_08 - 8.0f;
+    if (vars->offset_v >= 8.0f) {
+        vars->offset_v = vars->offset_v - 8.0f;
     }
     if (flag_is_third_pending_set(moby_copy) != 0) {
-        vars->unk_10 = 0;
+        vars->has_started = 0;
     }
-    if (vars->unk_10 != 0) {
+    if (vars->has_started != 0) {
         gfx_add_draw_callback_third(moby_bind_small_data_words, moby_copy);
     }
-    vars->unk_04 = math_random_float_range(0.003f, 0.005f);
-    vars->unk_0C = math_random_float_range(0.001f, 0.0025f);
+    vars->step_u = math_random_float_range(0.003f, 0.005f);
+    vars->step_v = math_random_float_range(0.001f, 0.0025f);
 }

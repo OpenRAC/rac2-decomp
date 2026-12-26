@@ -135,7 +135,7 @@ void museum_exhibit_update(Moby *moby) {
         g_hero.motion.platform_delta[2]=0;
         vec_clamp_length((g_hero.motion.platform_delta),0.012500001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(moby->rot[2],3.1415927f),0.017453296f);
-        g_hero.unk_222=3;
+        g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(moby,1,-1);
         matrix_mul_vec3(camera_pos,D_L30_001B1FD0_gp,((Hero *)&g_hero));
@@ -154,7 +154,7 @@ void museum_exhibit_update(Moby *moby) {
             g_museum_angle_scale=0.017453294f;
             cam_set_value_target(30,1,0.017453294f,0.005f,0.2f,0.0f);
         }
-        g_hero.unk_222=3;
+        g_hero.gadget_hold_timer=3;
         if ((AdvanceMuseumTimer(moby)<21)) break;
         ApproachValue(&exhibit->fade,1.0f,0.116666675f);
         elapsed=moby->state_time;

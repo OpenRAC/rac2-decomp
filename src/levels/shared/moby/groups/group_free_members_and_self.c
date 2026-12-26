@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -52,7 +53,7 @@ void group_free_members_and_self(char *obj)
 
 /* Finds the object the list of ids names, and hands the object its place: the two objects
    swap their first two words, and the found one is emptied while the other is filled in. */
-void group_swap_with_free_member(char *obj)
+void group_swap_with_free_member(Moby *obj)
 {
     unsigned short *p;
     int *child;
@@ -63,10 +64,10 @@ void group_swap_with_free_member(char *obj)
     short t;
 
     addr = 0;
-    if (g_spawn_list_table[*(unsigned char *)(obj + 0x21)] == 0)
+    if (g_spawn_list_table[obj->group] == 0)
         return;
     parent = (int *)moby_get_motion_data(obj);
-    p = g_spawn_list_table[*(unsigned char *)(obj + 0x21)];
+    p = g_spawn_list_table[obj->group];
     do {
         off = (*p & 0x7FFF) << 8;
         child = (int *)moby_get_motion_data((char *)(g_feltzin_target_mobys + off));

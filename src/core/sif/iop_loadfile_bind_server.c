@@ -50,28 +50,25 @@ extern int sceSifLoadModuleBuffer(int arg0, int arg1, int arg2, void *arg3);
 int iop_loadfile_bind_server(void) {
     int i;
 
-    if (r1_D_0012FDB0 >= 0)
-        goto done;
+    if (r1_D_0012FDB0 < 0) {
+        for (;;) {
+            char *slot = r1_D_00158500;
 
-    for (;;) {
-        char *slot = r1_D_00158500;
+            if (r1_func_0011B2F8(slot, 0x80000006, 0) < 0)
+                return -1;
 
-        if (r1_func_0011B2F8(slot, 0x80000006, 0) < 0)
-            return -1;
+            if (*(int *)(slot + 0x24) != 0) {
+                r1_D_0012FDB0 = 0;
+                if (r1_func_0011B4C8(slot, 0xFF, 0, 0, 0, r1_D_00158300, 4, 0, 0) < 0)
+                    return 0xFFFEFFFF;
+                memcpy(r1_D_00158528, r1_D_00158300, 4);
+                return 0;
+            }
 
-        if (*(int *)(slot + 0x24) != 0) {
-            r1_D_0012FDB0 = 0;
-            if (r1_func_0011B4C8(slot, 0xFF, 0, 0, 0, r1_D_00158300, 4, 0, 0) < 0)
-                return 0xFFFEFFFF;
-            memcpy(r1_D_00158528, r1_D_00158300, 4);
-            return 0;
+            for (i = 0x100000; i != -1; i--)
+                ;
         }
-
-        for (i = 0x100000; i != -1; i--)
-            ;
     }
-
-done:
     return 0;
 }
 extern int iop_loadfile_buffers_equal(void);

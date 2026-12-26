@@ -8,8 +8,8 @@
  * Its update: triggered_push_update.
  */
 typedef struct TriggeredPushVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 cuboid;
+    /* 0x04 */ s32 push_count;
     /* 0x08 */ u8 pad_08[0x8];
 } TriggeredPushVars;
 

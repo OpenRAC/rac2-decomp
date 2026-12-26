@@ -198,7 +198,7 @@ void update_commanded_moby_pal(Moby *object)
         vars->turn_step = 0.008f;
         moby_set_state(object, 1, 0);
         if (mob->animation)
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 0);
+            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 0);
         if (mob->type == MOBY_CLASS_BRIDGEBOT) {
             for (i = 0; i < 8; i++) {
                 u16 *ids;
@@ -301,7 +301,7 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             moby_set_state(object, 4, 1);
             if (mob->animation == 0) return;
-            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
+            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
         }
         break;
     case 3:
@@ -314,13 +314,13 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             moby_set_state(object, 11, 2);
             if (mob->animation != 0)
-                anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
+                anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
         }
         break;
     case 2:
         if (mob->mode != 0) {
             moby_set_state(object, 2, 0);
-            if (mob->animation) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
+            if (mob->animation) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 8);
             vars->tilt_timer = ((s32)(math_random_int_range(60, 120)) * 5 + 2) / 6;
             vars->tilt_pitch = 0;
             vars->tilt_yaw = 0;

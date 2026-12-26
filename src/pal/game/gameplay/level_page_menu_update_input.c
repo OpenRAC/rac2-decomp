@@ -1,55 +1,9 @@
-#include "names.h"
-/* func_PAL_002D82D8, the PAL copy of func_002D7698: the same C. */
+#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
+#include "structs/ui_pal.h"
 #include "structs/pad.h"
 
-/* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
-typedef struct {
-    int state;              /* -1: empty slot */
-    int score;
-    int extra;
-    int ticks;              /* play time, 60 per second */
-    unsigned char pad[4];
-    unsigned char date[4];
-    int unknown;
-} SaveRow;
-
-extern SaveRow g_save_slot_rows[];
-
-/* GP-relative layout coefficients of the save-slot panel. */
- /* line height */
- /* slot gap */
-extern int g_save_slot_icon_y_table[] MACRO_ADDR;
-extern int g_save_slot_icon_size_table[] MACRO_ADDR;
-/* Format strings. */
-extern char g_str_save_slot_time_fmt[] NOT_SDA;
-extern char g_str_save_slot_score_fmt[] NOT_SDA;
-extern char g_str_save_slot_thousands_fmt[] NOT_SDA;
-extern char g_str_save_slot_score_millions_fmt[] NOT_SDA;
-extern char g_str_save_slot_date_fmt[] NOT_SDA;
-
-/* The game state at D_001F2840, as far as the page menu uses it. */
-typedef struct {
-    u8 pad0[8];
-    int field8;             /* 0x08 */
-    u8 padC[8];
-    u8 *owner;              /* 0x14: active menu screen */
-    int current;            /* 0x18 */
-    u8 pad1C[0xC];
-    int saved;              /* 0x28 */
-    u8 pad2C[0xAF];
-    u8 active;              /* 0xDB */
-    u8 padDC[0x18];
-    int page;               /* 0xF4 */
-    u8 padF8[8];
-    u8 *saved_owner;         /* 0x100 */
-    int saved_current;       /* 0x104 */
-    u8 pad108[0x2C];
-    int lock;               /* 0x134 */
-    u8 pad138[8];
-    int saved_mode;          /* 0x140 */
-} PageRoot;
 
 typedef struct {
     u8 pad[0x230];
@@ -92,13 +46,13 @@ extern void menu_restore_saved_screen_image(int);
 extern int req_push_queue(char *, int);
 extern int req_launch_queued(char *);
 
-/* Level page menu input: changes the shown page, moves the row selection, goes back and opens the page's special screen. */
+/* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update_pal(PageMenu *menu)
 {
     int previous, count, old, next, mapped;
 
     previous = ((PageMap *)g_map_overlay_state)->page;
-    if (*(PageMenu **)((s32)g_menu_system.current + 0xE8) != menu) {
+    if (g_menu_system.current->focus != menu) {
         if (((PageMap *)g_map_overlay_state)->page < 28)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;

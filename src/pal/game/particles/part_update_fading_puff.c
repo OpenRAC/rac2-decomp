@@ -19,17 +19,17 @@ void part_update_fading_puff_pal(char *p)
  int color, rgb, alpha;
  p[8]=(unsigned char)p[8]+(unsigned char)q[8];
  FastVecAdd(pos,pos,p+48);
- if (*(float *)(p+28)!=0.0f) {
-  if (*(float *)(p+28)==2.0f) vec_transform_or_copy(pos,pos);
-  *(float *)(p+28)=2.0f;
+ if (*(float *)(p+0x1C)!=0.0f) {
+  if (*(float *)(p+0x1C)==2.0f) vec_transform_or_copy(pos,pos);
+  *(float *)(p+0x1C)=2.0f;
  }
- *(float *)(p+12) *= 1.0f+(((*(float *)(q+12)-1.0f)) * 1.2f);
+ *(float *)(p+0xC) *= 1.0f+(((*(float *)(q+0xC)-1.0f)) * 1.2f);
  if (*(int *)(q+4)==0) {
   if (FastDecTimer(p+10)) {
-   *(int *)(q+4)=1; *(short *)(p+10)=17;
+   *(int *)(q+4)=1; *(short *)(p+0xA)=17;
    color=*(int *)q|0x7f000000;
   } else {
-   alpha=FloatToInt((float)(8-*(short *)(p+10))*12.0f);
+   alpha=FloatToInt((float)(8-*(short *)(p+0xA))*12.0f);
    rgb=*(int *)q;
    color=((alpha+32)<<24)|rgb;
   }
@@ -37,21 +37,21 @@ void part_update_fading_puff_pal(char *p)
   if (FastDecTimer(p+10)) { part_kill(p); return; }
   else {
    denom=IntToFloat((unsigned char)q[11]);
-   color=(FloatToInt((float)(unsigned char)q[10] * ParticleLifetimeFraction((float)*(short *)(p+10),denom))<<24)|(*(int *)q&0xffffff);
+   color=(FloatToInt((float)(unsigned char)q[10] * ParticleLifetimeFraction((float)*(short *)(p+0xA),denom))<<24)|(*(int *)q&0xffffff);
   }
  } else if (*(int *)(q+4)==3) {
   FastDecTimer(p+10);
-  f=IntToFloat((unsigned char)q[11]-*(short *)(p+10))/ *(float *)(q+28);
+  f=IntToFloat((unsigned char)q[11]-*(short *)(p+0xA))/ *(float *)(q+0x1C);
   if (f>1.0f) f=1.0f;
   *(int *)(p+4)=(FloatToInt((float)(unsigned char)q[10]*f)<<24)|(*(int *)q&0xffffff);
-  if ((unsigned char)q[11]-*(short *)(p+10)>=FloatToInt(*(float *)(q+28))) {
-   alpha=FloatToInt(*(float *)(q+28));
+  if ((unsigned char)q[11]-*(short *)(p+0xA)>=FloatToInt(*(float *)(q+0x1C))) {
+   alpha=FloatToInt(*(float *)(q+0x1C));
    *(int *)(q+4)=2; q[11]=(unsigned char)q[11]-alpha;
   }
   return;
  } else {
   if (FastDecTimer(p+10)) { part_kill(p); return; }
-  else color=(FloatToInt((float)*(short *)(p+10)*7.470588f)<<24)|*(int *)q;
+  else color=(FloatToInt((float)*(short *)(p+0xA)*7.470588f)<<24)|*(int *)q;
  }
  *(int *)(p+4)=color;
 }

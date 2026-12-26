@@ -24,19 +24,19 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
     u8 *moby_table = g_moby_l11_table;
     Moby *platform = moby;
     PulsingPlatformLinkedVars *state = platform->pvars;
-    u8 *target = moby_table + state->unk_68 * 256;
+    u8 *target = moby_table + state->target_index * 256;
     switch (platform->state) {
     case 0:
-        state->unk_5C |= 4;
+        state->ride.flags |= 4;
         platform->state = 1;
-        state->unk_6C = 3.1415927410125732f;
-        *(s32 *)&state->unk_70 = 0;
+        state->wave_phase = 3.1415927410125732f;
+        *(s32 *)&state->phase = 0;
         g_pulsing_platform_linked_counter = 0;
-        qcopy(state->unk_80, platform->position);
+        qcopy(state->home, platform->position);
         /* fall through */
     case 1: {
         VoicePoolRow *sound_slot;
-        if (state->unk_60 && *(u8 *)(target + 0x20) == 2) {
+        if (state->has_target && *(u8 *)(target + 0x20) == 2) {
             sound_slot = VOICE_ROW(state->sound);
             if ((u8 *)sound_slot->voice.moby == platform) {
                 if (!sound_slot->voice.state)
@@ -45,16 +45,16 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
                 state->sound = PlayMobySound(0, 4, platform);
             }
             platform->state = 2;
-            state->unk_6C = 3.1415927410125732f;
-            *(s32 *)&state->unk_70 = 0;
+            state->wave_phase = 3.1415927410125732f;
+            *(s32 *)&state->phase = 0;
         }
         break;
     }
     case 2: {
         VoicePoolRow *sound_slot;
-        state->unk_70 += 0.062831864f;
-        state->unk_6C = FastAddRotations(state->unk_6C, 0.062831864f);
-        if (state->unk_70 >= 3.1415927410125732f) {
+        state->phase += 0.062831864f;
+        state->wave_phase = FastAddRotations(state->wave_phase, 0.062831864f);
+        if (state->phase >= 3.1415927410125732f) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == platform && sound_slot->voice.state)
@@ -63,8 +63,8 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
             state->sound = -1;
             platform->state = 3;
         } else {
-            vec_scale_to_length(offset, platform->rot_rows[1], -(FastCos(state->unk_6C) + 1.0f) * 4.0f);
-            FastVecAdd(platform->position, offset, state->unk_80);
+            vec_scale_to_length(offset, platform->rot_rows[1], -(FastCos(state->wave_phase) + 1.0f) * 4.0f);
+            FastVecAdd(platform->position, offset, state->home);
         }
         break;
     }
@@ -84,9 +84,9 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
     }
     case 4: {
         VoicePoolRow *sound_slot;
-        state->unk_70 += 0.062831864f;
-        state->unk_6C = FastAddRotations(state->unk_6C, 0.062831864f);
-        if (state->unk_70 >= 6.2831854820251465f) {
+        state->phase += 0.062831864f;
+        state->wave_phase = FastAddRotations(state->wave_phase, 0.062831864f);
+        if (state->phase >= 6.2831854820251465f) {
             if (state->sound != -1) {
                 sound_slot = VOICE_ROW(state->sound);
                 if ((u8 *)sound_slot->voice.moby == platform && sound_slot->voice.state)
@@ -94,15 +94,15 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
             }
             state->sound = -1;
             platform->state = 1;
-            state->unk_6C = 3.1415927410125732f;
-            *(s32 *)&state->unk_70 = 0;
-            qcopy(platform->position, state->unk_80);
+            state->wave_phase = 3.1415927410125732f;
+            *(s32 *)&state->phase = 0;
+            qcopy(platform->position, state->home);
         } else {
-            vec_scale_to_length(offset, platform->rot_rows[1], -(FastCos(state->unk_6C) + 1.0f) * 4.0f);
-            FastVecAdd(platform->position, offset, state->unk_80);
+            vec_scale_to_length(offset, platform->rot_rows[1], -(FastCos(state->wave_phase) + 1.0f) * 4.0f);
+            FastVecAdd(platform->position, offset, state->home);
         }
         break;
     }
     }
-    mat_combine_and_store((u8 *)state + 0x20, &g_identity_l11_matrix, platform->rot, platform->rot);
+    mat_combine_and_store(&state->ride, &g_identity_l11_matrix, platform->rot, platform->rot);
 }

@@ -8,6 +8,6 @@ extern void func_002A0F48(u8 *p);
 void moby_place_at_stored_transform(Moby *moby) {
     VehicleHandleVars *vars = moby->pvars;
     qcopy(moby->position, vars);
-    qcopy(moby->rot, vars->unk_10);
+    qcopy(moby->rot, vars->turn_speed);
     func_002A0F48(moby);
 }

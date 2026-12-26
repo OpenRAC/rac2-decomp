@@ -30,45 +30,45 @@ void swaying_effect_update(Moby *moby) {
     switch ((unsigned char)moby->state) {
     case 0:
         moby->flags |= 0x800;
-        moby->rot[2]=fast_arc_tan(vars->unk_20[0],vars->unk_20[1]);
+        moby->rot[2]=fast_arc_tan(vars->velocity[0],vars->velocity[1]);
         moby->rot[1]=3.1415927f;
         moby_set_state(moby,1,-1);
         break;
     case 1:
         if(flag_set_first_pending(moby)) vars->timer=math_random_int_range(20,40);
-        add_vectors(tmp,moby->position,vars->unk_20);
-        scale_vector_xyz_in_place(tmp,vars->unk_20,0.92f);
+        add_vectors(tmp,moby->position,vars->velocity);
+        scale_vector_xyz_in_place(tmp,vars->velocity,0.92f);
         if(fast_dec_word_timer((int *)&vars->timer)) {
-            FastVecScale(tmp,vars->unk_10,-vars->height);
+            FastVecScale(tmp,vars->direction,-vars->height);
             FastVecAdd(vars,tmp,moby->position);
-            vars->unk_08-=vars->height*0.5f;
-            vars->unk_3C=3.1415927f/(vars->unk_34+vars->unk_34);
-            vars->unk_40=1.5707965f;
+            vars->z-=vars->height*0.5f;
+            vars->sway_time=3.1415927f/(vars->sway_speed+vars->sway_speed);
+            vars->tilt=1.5707965f;
             moby_set_state(moby,2,-1);
         }
         break;
     case 2:
         if(flag_set_first_pending(moby)) {
             vars->timer=900;
-            vars->unk_48=coll_probe_ground_height_below(moby->position,0,0.5f)+0.1f;
+            vars->floor_z=coll_probe_ground_height_below(moby->position,0,0.5f)+0.1f;
         }
-        vars->unk_08-=vars->unk_44;
-        phase=math_wrap_angle_to_pi(vars->unk_3C*vars->unk_34);
+        vars->z-=vars->fall_speed;
+        phase=math_wrap_angle_to_pi(vars->sway_time*vars->sway_speed);
         wave=FastSin(phase);
         height=vars->height;
         {
             float offset;
             bend=wave*3.0f;
             bend=height*(wave>=0.0f ? square_root(wave)+bend : bend-square_root(-wave))*0.25f;
-            offset=vars->height*wave*wave*0.6366197f*vars->unk_40*0.5f;
-            moby->rot[1]=-(vars->unk_40*wave+1.5707965f);
+            offset=vars->height*wave*wave*0.6366197f*vars->tilt*0.5f;
+            moby->rot[1]=-(vars->tilt*wave+1.5707965f);
             FastVecScale(tmp,g_sway_direction_vec,offset);
         }
         FastVecAdd(moby->position,tmp,vars);
-        FastVecScale(tmp,vars->unk_10,bend);
+        FastVecScale(tmp,vars->direction,bend);
         FastVecAdd(moby->position,tmp,moby->position);
-        if(math_fabs(phase)<0.1f) vars->unk_40=math_random_float_range(30.0f,60.0f)*0.017453294f;
-        if(moby->position[2]<vars->unk_48 || fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
+        if(math_fabs(phase)<0.1f) vars->tilt=math_random_float_range(30.0f,60.0f)*0.017453294f;
+        if(moby->position[2]<vars->floor_z || fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(moby)) vars->timer=60;
@@ -77,6 +77,6 @@ void swaying_effect_update(Moby *moby) {
         if(fast_dec_word_timer((int *)&vars->timer)) {DeleteMoby(moby);return;}
         break;
     }
-    vars->unk_3C+=1.0f;
+    vars->sway_time+=1.0f;
 }
 

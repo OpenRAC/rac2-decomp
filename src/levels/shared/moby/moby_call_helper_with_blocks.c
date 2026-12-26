@@ -65,9 +65,9 @@ extern unsigned char g_hero_l11_state_data[];
 /* func_L11_002CDE10 lives in L11_002CDE10-motion.c. */
 
 /* Passes the object and two data blocks inside it (at +0x10 and +0xC0) to a shared helper. */
-int moby_call_helper_with_blocks(char *moby)
+int moby_call_helper_with_blocks(Moby *moby)
 {
-    return coll_update_controller(moby, moby + 0x10, moby + 0xC0);
+    return coll_update_controller(moby, moby->position, moby->rot_rows);
 }
 
 /* func_L11_00397C08 lives in L11_00397C08-helpers.c. */
@@ -264,10 +264,10 @@ extern void gfx_draw_aimed_packet(void *, int, int, int, int, float, float, floa
 
 /* Draws two glow effects at the moby's position, each with a random brightness and angle and its
    own color. */
-void part_spawn_two_glow_effects(void *moby)
+void part_spawn_two_glow_effects(Moby *moby)
 {
   float one;
-  char *position = ((char *) moby) + 0x10;
+  char *position = moby->position;
   int brightness = math_random_int_range(0x2F, 0x3F);
   int second_roll;
   float angle;

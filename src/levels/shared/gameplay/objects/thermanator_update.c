@@ -87,7 +87,7 @@ void thermanator_l24_update(Moby *moby)
             if (pvars->hit->group != 255) {
                 moby_set_entry_list_flag_byte(pvars->hit->group, 25);
             }
-            ratio = IntToFloat(pvars->hit->unk_BC);
+            ratio = IntToFloat(pvars->hit->command);
             ratio /= IntToFloat(target->maximum);
             pvars->fraction = ratio;
             if (target->reverse) {

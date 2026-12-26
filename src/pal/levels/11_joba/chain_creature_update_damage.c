@@ -48,7 +48,7 @@ void chain_creature_update_damage_pal(Moby *obj)
         }
         chain_creature_clear_sound_flags(obj);
     }
-    if (obj->state>=3 && !state->unk_364) {
+    if (obj->state>=3 && !state->attacker) {
         consumed=0;
         for (i=0;i<10;i++) {
             if (!((ChildSlots *)state)->flags[i]) {
@@ -66,13 +66,13 @@ void chain_creature_update_damage_pal(Moby *obj)
                         moby_set_state(obj,5,-1);
                     }
                 }
-                if (state->unk_378>=4) {
-                    state->unk_360+=damage;
-                    if (!consumed && state->unk_360>10.0f) {
+                if (state->links_hit>=4) {
+                    state->damage_taken+=damage;
+                    if (!consumed && state->damage_taken>10.0f) {
                         char *records=(char *)g_moby_l11_table;
-                        state->info.health-=state->unk_360;
-                        (state->unk_378)--;
-                        state->unk_360=0;
+                        state->info.health-=state->damage_taken;
+                        (state->links_hit)--;
+                        state->damage_taken=0;
                         consumed=1;
                         part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)obj->pvars)->children[i]<<8)+0x10);
                         rotor_aim_at_entry_pal(obj,i,1);
@@ -94,7 +94,7 @@ void chain_creature_update_damage_pal(Moby *obj)
                 vec_scale_to_length((char *)direction,hit+0x10,scale*0.8f);
                 FastVecAdd(((Moby *)obj)->position,((Moby *)obj)->position,(char *)direction);
             }
-            if (state->unk_378>=4) state->unk_360+=damage;
+            if (state->links_hit>=4) state->damage_taken+=damage;
             else state->info.health-=damage;
         }
         obj->hit_slot=255;
@@ -104,10 +104,10 @@ void chain_creature_update_damage_pal(Moby *obj)
     } else {
         obj->hit_slot=255;
         for (j=0;j<10;j++) if (!((ChildSlots *)state)->flags[j]) *(unsigned char *)((((ChildSlots *)obj->pvars)->children[j]<<8)+g_moby_l11_table+0xA8)=255;
-        state->unk_360=0;
+        state->damage_taken=0;
     }
-    if ((char *)state->unk_364 && *(unsigned char *)((char *)state->unk_364+0x20)<2) {
-        state->unk_364=0;
+    if ((char *)state->attacker && *(unsigned char *)((char *)state->attacker+0x20)<2) {
+        state->attacker=0;
         arena_set_boss_owner((char *)obj->parent,obj);
     }
     if (obj->state>=2 && state->info.morph==2) {
@@ -115,13 +115,13 @@ void chain_creature_update_damage_pal(Moby *obj)
         chain_creature_clear_sound_flags(obj);
         FastVecSub(direction,(float *)g_camera_l11_position,(float *)obj->position);
         vec_scale_to_length((char *)direction,(char *)direction,0.6f);
-        qcopy(vec,state->unk_100);
+        qcopy(vec,state->points);
         part_spawn_blast_burst_pal(obj,(char *)vec);
         vec_random_direction(random,0.040000003f,0.080000006f);
         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
         for (k=0;k<10;k++) {
             if (!((ChildSlots *)state)->flags[k]) {
-                qcopy(pos,((char *)state->unk_100)+k*16);
+                qcopy(pos,((char *)state->points)+k*16);
                 vec_random_direction(random,0.20000002f,0.40000004f);
                 FastVecAdd((char *)velocity,(char *)direction,(char *)random);
                 part_spawn_masked_debris_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[k] << 8))),3,velocity,3,6,3,6,255);
@@ -130,7 +130,7 @@ void chain_creature_update_damage_pal(Moby *obj)
             }
         }
     }
-    state->unk_328=weapon_select_aim_target(obj,state->unk_36C,0,0,255,255);
+    state->sees_target=weapon_select_aim_target(obj,state->aim_target,0,0,255,255);
     if (obj->in_view && fast_vec_dist(((Moby *)obj)->position,g_camera_l11_position)<48.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range=45;
@@ -168,6 +168,6 @@ void chain_creature_update_body_pal(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         (moby->state_time)++;
     }
-    func_80338398(moby, (char *)state + 0x80, 1, 1, 2.5f);
+    func_80338398(moby, &state->joint1_turn, 1, 1, 2.5f);
 }
 

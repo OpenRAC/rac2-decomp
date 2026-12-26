@@ -197,15 +197,15 @@ void moby_update_pulsating_scale(Moby *moby)
 
     vars = moby->pvars;
     func_002833F0_1(moby->rot_rows, moby->rot);
-    scale_x = func_00283198_1(vars->unk_04) * 0.15f + 0.35000002f;
-    scale_y = func_00283198_1(vars->unk_08) * 0.15f + 0.35000002f;
-    scale_z = func_00283198_1(vars->unk_0C) * 0.15f + 0.35000002f;
+    scale_x = func_00283198_1(vars->spin_x) * 0.15f + 0.35000002f;
+    scale_y = func_00283198_1(vars->spin_y) * 0.15f + 0.35000002f;
+    scale_z = func_00283198_1(vars->spin_z) * 0.15f + 0.35000002f;
     func_00282D30_3(moby->rot_rows[0], moby->rot_rows[0], scale_x);
     func_00282D30_3(moby->rot_rows[1], moby->rot_rows[1], scale_y);
     func_00282D30_3(moby->rot_rows[2], moby->rot_rows[2], scale_z);
-    vars->unk_04 = func_00283B98_3(vars->unk_04, 0.5f);
-    vars->unk_08 = func_00283B98_3(vars->unk_08, 0.5f);
-    vars->unk_0C = func_00283B98_3(vars->unk_0C, 0.5f);
+    vars->spin_x = func_00283B98_3(vars->spin_x, 0.5f);
+    vars->spin_y = func_00283B98_3(vars->spin_y, 0.5f);
+    vars->spin_z = func_00283B98_3(vars->spin_z, 0.5f);
 }
 
 /* Whether a moby outside the special classes has a first value that is not above 0. If that value is its health, it is

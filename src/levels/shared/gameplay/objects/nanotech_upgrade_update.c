@@ -73,9 +73,9 @@ void nanotech_upgrade_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        moby->unk_BC = 0;
+        moby->command = 0;
         moby->scale = moby->pclass->scale * 1.1f;
-        if (g_collection_progress_flags[vars->unk_00] == 1) {
+        if (g_collection_progress_flags[vars->flag_index] == 1) {
             DeleteMoby(moby);
             return;
         }
@@ -105,11 +105,11 @@ void nanotech_upgrade_update(Moby *moby) {
                 moby->state = 2;
         }
         pos0 = posPtrCopy;
-        vars->unk_50[0] = FastAddRotations(vars->unk_50[0], g_nanotech_spin_rate * 0.00029088825f);
-        vars->unk_50[1] = FastAddRotations(vars->unk_50[1], g_nanotech_spin_rates[0] * 0.00029088825f);
-        vars->unk_50[2] = FastAddRotations(vars->unk_50[2], g_nanotech_spin_rates[1] * 0.00029088825f);
-        vars->unk_50[3] = FastAddRotations(vars->unk_50[3], g_nanotech_spin_rates[2] * 0.00029088825f);
-        euler_rotation_basis(matrix, vars->unk_50);
+        vars->spin[0] = FastAddRotations(vars->spin[0], g_nanotech_spin_rate * 0.00029088825f);
+        vars->spin[1] = FastAddRotations(vars->spin[1], g_nanotech_spin_rates[0] * 0.00029088825f);
+        vars->spin[2] = FastAddRotations(vars->spin[2], g_nanotech_spin_rates[1] * 0.00029088825f);
+        vars->spin[3] = FastAddRotations(vars->spin[3], g_nanotech_spin_rates[2] * 0.00029088825f);
+        euler_rotation_basis(matrix, vars->spin);
         src = (f32 (*)[4])&g_nanotech_offset_matrix;
         i = 3;
         do {
@@ -124,13 +124,13 @@ void nanotech_upgrade_update(Moby *moby) {
             part_spawn_fading_drift(pos, dir, g_nanotech_particle_size, 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         } while (i >= 0);
-        moby->rot[0] = FastCos(vars->unk_50[3]) * g_nanotech_bob_scale;
-        moby->rot[1] = FastSin(vars->unk_50[3]) * g_nanotech_bob_scale;
+        moby->rot[0] = FastCos(vars->spin[3]) * g_nanotech_bob_scale;
+        moby->rot[1] = FastSin(vars->spin[3]) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites(moby);
         return;
     case 2:
-        g_collection_progress_flags[vars->unk_00] = 1;
-        if (vars->unk_00 == 0)
+        g_collection_progress_flags[vars->flag_index] = 1;
+        if (vars->flag_index == 0)
             g_nanotech_upgrade_flag = 1;
         if (g_nanotech_upgrade_flag_2 == 0)
             hud_queue_hint_message(0xA31, 0x88);

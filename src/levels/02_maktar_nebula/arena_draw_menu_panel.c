@@ -95,18 +95,18 @@ void arena_draw_menu_panel(Moby *moby) {
     box_height=hud_coord((float)g_arena_panel_box_height, g_hud_label_scale, 0.5f);
     FontSetWindow(window,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
     title_color=g_arena_panel_title_color; text_draw_window_large(window,title_color,text,func_001157AC(text));
-    if(SEL==0 && !g_game_flag_table[arena_get_challenge_save_index(0)]) goto counts;
-    {
-        do {
-            text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=moby_compute_scaled_entry_value(SEL);
-            if(value<10000) { sprintf(buffer,g_str_arena_panel_format,text,value,unit); str=buffer; goto draw1; }
-            sprintf(buffer,g_str_arena_value_format,text,value);
-        } while(0);
-        str=buffer;
-    draw1:
-        score_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,func_001157AC(str));
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
+        {
+            do {
+                text=((char *)GetLocalizedString(0x2f44)); unit=((char *)GetLocalizedString(0x2f5e)); value=moby_compute_scaled_entry_value(SEL);
+                if(value<10000) { sprintf(buffer,g_str_arena_panel_format,text,value,unit); str=buffer; goto draw1; }
+                sprintf(buffer,g_str_arena_value_format,text,value);
+            } while(0);
+            str=buffer;
+        draw1:
+            score_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,func_001157AC(str));
+        }
     }
-counts:
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
         text=((char *)GetLocalizedString(0x2f3e));
         sprintf(buffer,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); str=buffer;

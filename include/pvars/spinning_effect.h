@@ -14,7 +14,7 @@ typedef struct SpinningEffectVars {
     /* 0x2A */ s16 staggered;
     /* 0x2C */ f32 dist;
     /* 0x30 */ u8 pad_30[0x1C];
-    /* 0x4C */ f32 unk_4C;
+    /* 0x4C */ f32 angle;
 } SpinningEffectVars;
 
 #endif /* PVARS_SPINNING_EFFECT_H */

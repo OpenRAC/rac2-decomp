@@ -10,10 +10,10 @@ void moby_show_with_linked_parts(Moby *moby)
 {
     int i;
     char **part_slot;
-    char *moby_class;
+    MobyClass *moby_class;
 
     moby_class = moby->pclass;
-    moby->collision = *(unsigned int *)(moby_class + 0x10);
+    moby->collision = moby_class->collision;
     moby->flags &= ~MOBY_HIDDEN;
     part_slot = (char **)(((char *)moby->pvars) + 0x14);
     moby->in_view = 1;

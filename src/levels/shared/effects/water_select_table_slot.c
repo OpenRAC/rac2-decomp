@@ -19,5 +19,5 @@ void water_select_table_slot(Moby *moby, Entry *entries, s32 *table)
         *(s32 **)&moby->collision = &table[entries[*(s32 *)(vars + 0x1C)].first];
     else
         *(s32 **)&moby->collision = &table[entries[*(s32 *)(vars + 0x1C)].second];
-    *(s32 *)((u8 *)moby->pclass + 0x10) = 0;
+    moby->pclass->collision = 0;
 }

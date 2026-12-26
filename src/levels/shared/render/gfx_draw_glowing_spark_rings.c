@@ -107,7 +107,7 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring, ring_color, angle_byte, g_spark_ring_particle_param, g_spark_fade_param, 2, 0,
                       (IntToFloat(ring_index) + base_size)
-                          * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
+                          * (moby->scale / moby->pclass->scale));
         FastVecAdd(&ring, &ring, &ring_step);
     }
 }

@@ -59,23 +59,22 @@ void homing_l00_shot_update_2(Moby *obj)
     target = (void *)state->target;
     if (target) {
         if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD) goto clear_target;
-        if (weapon_can_target_object(target)) goto clear_target;
+        if (target->state == 0xFD || weapon_can_target_object(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)(void *)state->target) + 0x10, obj->position);
+            FastVecSub(t, state->target->position, obj->position);
             tracking_delta = t; }
             info = moby_get_private_value_0((void *)state->target);
             if (info) {
-                FastVecScale((char *)temp, ((char *)(void *)state->target) + 0xE0, *(float *)(info + 0x10));
+                FastVecScale((char *)temp, state->target->rot_rows[2], *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
             }
             length = FastVecLength(tracking_delta);
             if (length == 0.0f) goto clear_target;
             {
-                speed = state->unk_20[3];
-                FastVecScale(state->unk_20, (char *)tracking_delta, speed / length);
-                state->unk_20[3] = speed;
+                speed = state->velocity[3];
+                FastVecScale(state->velocity, (char *)tracking_delta, speed / length);
+                state->velocity[3] = speed;
             }
         }
     }
@@ -85,17 +84,17 @@ clear_target:
 target_done:
     switch (obj->state) {
     case 0:
-        FastVecAdd(obj->position, obj->position, state->unk_20);
+        FastVecAdd(obj->position, obj->position, state->velocity);
         vec_transform_or_copy(obj->position, obj->position);
-        obj->rot[0] = FastAddRotations(obj->rot[0], state->unk_44);
-        obj->rot[1] = FastAddRotations(obj->rot[1], state->unk_48);
-        obj->rot[2] = FastAddRotations(obj->rot[2], state->unk_4C);
+        obj->rot[0] = FastAddRotations(obj->rot[0], state->roll_speed);
+        obj->rot[1] = FastAddRotations(obj->rot[1], state->pitch_speed);
+        obj->rot[2] = FastAddRotations(obj->rot[2], state->yaw_speed);
         moby_pulse_axis_scale(obj);
         *(char **)(hit + 0x10) = obj;
         *(int *)(hit + 0x14) = 0x10000;
         *(float *)(hit + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
         *(int *)(hit + 0x20) = 1;
-        qcopy(hit, state->unk_20);
+        qcopy(hit, state->velocity);
         vec_scale_to_length(hit, hit, 1.0f);
         *(float *)(hit + 0xC) = HIT_PUSH_MARK;
         *(short *)(hit + 0x1A) = (u16)obj->oclass;

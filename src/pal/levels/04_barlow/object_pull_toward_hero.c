@@ -40,7 +40,7 @@ int object_pull_toward_hero_pal(Moby *moby) {
         target = g_hero_l04_moby + 0x10;
         moby->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, moby->position);
-        delta[2] -= vars->unk_220;
+        delta[2] -= vars->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -57,24 +57,23 @@ int object_pull_toward_hero_pal(Moby *moby) {
         }
         decay = IntToFloat((((int)(g_pull_decay_value) * 5 + 2) / 6));
         minimum = g_pull_min_value;
-        moby->scale -= vars->unk_230 / decay;
+        moby->scale -= vars->full_scale / decay;
         if (moby->scale < minimum)
             moby->scale = minimum;
-        ratio = moby->scale / vars->unk_230;
+        ratio = moby->scale / vars->full_scale;
         if (ratio > 1.0f)
             ratio = 1.0f;
         scale = g_pull_base_scale + (vars->info.aim_height - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_hero_l04_moby;
-            vars->unk_220 = scale;
+            vars->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else
                 result = 0;
-            goto done;
+            return result;
         }
     }
     result = 1;
-done:
     return result;
 }

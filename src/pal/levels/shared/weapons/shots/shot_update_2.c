@@ -33,8 +33,8 @@ void shot_l11_update_pal(Moby *object) {
     Vec4 backward, light;
     ShotVars *data = object->pvars;
     float size, growth, size2, growth2;
-    data->unk_24 += 1;
-    if (data->unk_24 > 240) {
+    data->frames += 1;
+    if (data->frames > 240) {
         coll_sweep_from_object(object, 0.6f, object->position, 0x10001, data->life_scale, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }

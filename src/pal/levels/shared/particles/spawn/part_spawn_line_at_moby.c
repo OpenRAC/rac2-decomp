@@ -30,7 +30,7 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
     int i;
 
     vars = moby->pvars;
-    { float *p = (float *)((char *)vars + 0x14);
+    { float *p = (float *)(vars->values_14);
     a[0] = p[0];
     a[1] = p[1];
     a[2] = p[2]; }

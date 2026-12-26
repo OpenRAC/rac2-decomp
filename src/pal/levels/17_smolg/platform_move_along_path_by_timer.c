@@ -22,12 +22,12 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
     float weight, part, phase;
     int index;
     float delta[4];
-    if (data->unk_0CC != -1 && data->unk_0AC == 1 &&
-        func_003221C8(&g_hero.motion, data->unk_0CC) &&
+    if (data->cuboid != -1 && data->needs_hero == 1 &&
+        func_003221C8(&g_hero.motion, data->cuboid) &&
         g_hero.motion.pos[2] <= self->position[2] + 0.05f &&
-        func_002EF0B0(self->position, g_linked_moby_base + data->unk_0CC * 128 + 0x30) <= g_platform_path_reach_dist) {
+        func_002EF0B0(self->position, g_linked_moby_base + data->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
         data->phase -= 1.0f;
-        goto done;
+        return;
     }
     phase = (data->phase * 3.141593f) / ((duration * 300.0f + 2.0f) * 0.16666667f);
     weight = (1.0f - func_002EF4C8(phase)) * 0.5f;
@@ -40,5 +40,4 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
         func_002EEF40(delta, delta, part);
         func_002EEEB8(self->position, delta, (char *)path + (index * 16 + 0x10));
     }
-done:;
 }

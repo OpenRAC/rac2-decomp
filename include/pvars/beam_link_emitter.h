@@ -16,17 +16,17 @@ typedef struct BeamLinkEmitterVars {
     /* 0x78 */ u8 pad_78[0x8];
     /* 0x80 */ f32 max_distance;
     /* 0x84 */ u8 pad_84[0x8];
-    /* 0x8C */ s32 unk_8C;
+    /* 0x8C */ s32 color;
     /* 0x90 */ u8 pad_90[0x2];
     /* 0x92 */ s16 timer;
     /* 0x94 */ f32 radius;
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ u16 unk_9C;
-    /* 0x9E */ u16 unk_9E;
-    /* 0xA0 */ s16 unk_A0;
-    /* 0xA2 */ s16 unk_A2;
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ s32 unk_A8;
+    /* 0x98 */ f32 speed;
+    /* 0x9C */ u16 on_frames;
+    /* 0x9E */ u16 off_frames;
+    /* 0xA0 */ s16 delay_step;
+    /* 0xA2 */ s16 delay_start;
+    /* 0xA4 */ s32 on_color;
+    /* 0xA8 */ s32 off_color;
     /* 0xAC */ u8 pad_AC[0x4];
 } BeamLinkEmitterVars;
 

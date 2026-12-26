@@ -27,17 +27,17 @@ void UpdateMuseumProjectile(Moby *moby) {
     Vec4 velocity;
     struct Packet query;
     MuseumProjectile4586Vars *vars = moby->pvars;
-    if (!moby->unk_BC) {
-        if (++vars->unk_24 > 240) {
-            if (!moby->unk_BC) {
-                coll_sweep_from_object(moby, 0.6f, moby->position, vars->unk_14, 0x10003, 0.0f, 0, 1, 0);
+    if (!moby->command) {
+        if (++vars->frames > 240) {
+            if (!moby->command) {
+                coll_sweep_from_object(moby, 0.6f, moby->position, vars->damage, 0x10003, 0.0f, 0, 1, 0);
                 moby_set_state(moby, 1, -1);
             }
         }
         switch (moby->state) {
         case 0: {
             FastVecAdd(pos, moby->position, vars);
-            make_hit_descriptor(&packet, moby, 3, vars->unk_14, vars);
+            make_hit_descriptor(&packet, moby, 3, vars->damage, vars);
             packet.id = (u16)moby->oclass;
             if (CollLine(moby->position, pos, 0, moby, &packet) || coll_test_point(moby->position, 0, moby, 0.3f)) {
                 /* Two full copies of the response: cross-jumping merges their tails after reload,
@@ -48,28 +48,28 @@ void UpdateMuseumProjectile(Moby *moby) {
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;
                     velocity.f[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
+                    make_hit_descriptor(&query, moby, 0x10003, vars->damage, &velocity);
                     query.active = 1;
                     query.id = (u16)moby->oclass;
                     query.kind = 0;
                     coll_process_hit(moby->position, 0.6f, 0, moby, &query);
-                    if (!moby->unk_BC) moby_set_state(moby, 1, -1);
+                    if (!moby->command) moby_set_state(moby, 1, -1);
                     return;
                 }
                 qcopy(&velocity, vars);
                 FastVecScale(&velocity, &velocity, 3.0f);
                 velocity.f[2] = 1.0f;
                 velocity.f[3] = HIT_PUSH_MARK;
-                make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
+                make_hit_descriptor(&query, moby, 0x10003, vars->damage, &velocity);
                 query.active = 1;
                 query.id = (u16)moby->oclass;
                 query.kind = 0;
                 coll_process_hit(moby->position, 0.6f, 0, moby, &query);
-                if (!moby->unk_BC) moby_set_state(moby, 1, -1);
+                if (!moby->command) moby_set_state(moby, 1, -1);
                 return;
             }
 move:
-            if (!moby->unk_BC) qcopy(moby->position, pos);
+            if (!moby->command) qcopy(moby->position, pos);
             FastVecScale(&velocity, vars, -0.5f);
             vec_clear_128(&query);
             break;

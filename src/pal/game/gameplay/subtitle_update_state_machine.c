@@ -176,18 +176,17 @@ void subtitle_update_state_machine_pal(void)
         if (g_subtitle_state.timer < 4)
             return;
         subtitles = g_is_pal_video[4];
-        if (g_subtitle_entries[0][g_subtitle_state.entry].id != -1 && g_copy_setup_data.audio[g_subtitle_entries[0][g_subtitle_state.entry].id] &&
-            g_subtitle_entries[0][g_subtitle_state.entry].id != g_music_state.secondary.track - 6000 && subtitles)
-            goto next_phase;
-        if (g_subtitle_entries[0][g_subtitle_state.entry].id != -1 && g_copy_setup_data.audio[g_subtitle_entries[0][g_subtitle_state.entry].id] &&
-            (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
-            return;
-        if (subtitles && g_subtitle_entries[0][g_subtitle_state.entry].id == g_music_state.secondary.track - 6000)
-            snd_resume_music_stream();
-        g_subtitle_state.state = 5;
-        g_subtitle_state.timer = 0;
-        break;
-    next_phase:
+        if (!(g_subtitle_entries[0][g_subtitle_state.entry].id != -1 && g_copy_setup_data.audio[g_subtitle_entries[0][g_subtitle_state.entry].id] &&
+            g_subtitle_entries[0][g_subtitle_state.entry].id != g_music_state.secondary.track - 6000 && subtitles)) {
+            if (g_subtitle_entries[0][g_subtitle_state.entry].id != -1 && g_copy_setup_data.audio[g_subtitle_entries[0][g_subtitle_state.entry].id] &&
+                (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
+                return;
+            if (subtitles && g_subtitle_entries[0][g_subtitle_state.entry].id == g_music_state.secondary.track - 6000)
+                snd_resume_music_stream();
+            g_subtitle_state.state = 5;
+            g_subtitle_state.timer = 0;
+            break;
+        }
         g_subtitle_state.timer = 0;
         g_subtitle_state.state = 5;
         break;

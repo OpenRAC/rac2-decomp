@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 typedef struct {
@@ -26,7 +27,7 @@ extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
 
 /* Draws a flat tiled textured quad facing the camera at the object's position. */
-void gfx_draw_tiled_ground_quad(char *object)
+void gfx_draw_tiled_ground_quad(Moby *object)
 {
     Vec4 position, offset;
     DrawPacket packet;
@@ -35,13 +36,13 @@ void gfx_draw_tiled_ground_quad(char *object)
 
     VU1_addGSregister(0x47, 0x53001UL);
     {
-        float x = *(float *)(object + 0x10), y = *(float *)(object + 0x14), z = *(float *)(object + 0x18);
+        float x = object->position[0], y = object->position[1], z = object->position[2];
         position.f[2] = z;
         position.f[0] = x;
         position.f[1] = y;
     }
     position.f[3] = 1.0f;
-    FastVecScale(&offset, object + 0xC0, g_ground_quad_offset_scale);
+    FastVecScale(&offset, object->rot_rows, g_ground_quad_offset_scale);
     FastVecAdd(&position, &position, &offset);
     gfx_init_quad_packet_state(&packet, g_ground_quad_texture, 2, 0x80);
     packet.extra.q = 0;

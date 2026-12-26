@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
@@ -19,7 +20,7 @@ extern float FastVecLength(void *);
 /* One step of a follower: it is pulled towards its target and kept at its ride
    height, with the speed clamped, then moved. */
 /* Moves a follower toward its target and keeps it at a good height, with a speed limit. */
-void follower_move_toward_target(char *owner)
+void follower_move_toward_target(Moby *owner)
 {
     char *vars = moby_get_motion_data(owner);
     char *vel;
@@ -35,7 +36,7 @@ void follower_move_toward_target(char *owner)
     pull = vars + 0x80;
     pos = vars + 0x90;
     vec_clear_128(vel);
-    FastVecSub(pull, vars + 0x60, owner + 0x10);
+    FastVecSub(pull, vars + 0x60, owner->position);
     vec_scale_to_length(temp, pull, g_follower_pull_speed);
     FastVecAdd(vel, temp, vel);
     qcopy(temp, pos);

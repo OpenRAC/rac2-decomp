@@ -9,9 +9,9 @@
  */
 typedef struct MuseumExhibitSelectorVars {
     /* 0x000 */ u8 pad_000[0xF8];
-    /* 0x0F8 */ s32 unk_0F8;
+    /* 0x0F8 */ s32 exhibit;
     /* 0x0FC */ u8 pad_0FC[0x28];
-    /* 0x124 */ s32 unk_124;
+    /* 0x124 */ s32 selected_exhibit;
     /* 0x128 */ u8 pad_128[0x18];
     /* 0x140 */ s32 cuboid_index;
     /* 0x144 */ s32 slot;

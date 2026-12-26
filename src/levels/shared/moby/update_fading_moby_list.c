@@ -41,8 +41,8 @@ void UpdateFadingMobyList(void) {
                 void (**callback)(char *) = (void (**)(char *))(i * 32 + callbacks);
                 if (*callback) {
                     set_moby_color(fade_object, entry->rgb[0], entry->rgb[1], entry->rgb[2]);
-                    *(unsigned char *)(fade_object + 35) = 128;
-                    *(unsigned short *)(fade_object + 52) &= ~2;
+                    *(unsigned char *)(fade_object + 0x23) = 128;
+                    *(unsigned short *)(fade_object + 0x34) &= ~2;
                     (*callback)(fade_object);
                 } else DeleteMoby(fade_object);
                 {

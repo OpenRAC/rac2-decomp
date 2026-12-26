@@ -417,13 +417,13 @@ void hero_release_item_slot(int slot, int value)
     {
         char *slotBase = g_hero_state_slot_chars + slot * 80;
 
-        *(int *)(slotBase + 4660) = value;
-        if (*(int *)(slotBase + 4676) != 3) {
-            *(int *)(slotBase + 4676) = 3;
-            entry = *(char **)(slotBase + 4640);
+        *(int *)(slotBase + 0x1234) = value;
+        if (*(int *)(slotBase + 0x1244) != 3) {
+            *(int *)(slotBase + 0x1244) = 3;
+            entry = *(char **)(slotBase + 0x1220);
             if (entry != 0) {
-                if (*(unsigned char *)(entry + 32) != 254) {
-                    if (*(unsigned char *)(entry + 32) != 253) {
+                if (*(unsigned char *)(entry + 0x20) != 254) {
+                    if (*(unsigned char *)(entry + 0x20) != 253) {
                         callback = *(void (**)(char *))(entry + 100);
                         if (callback != 0)
                             callback(entry);
@@ -435,17 +435,17 @@ void hero_release_item_slot(int slot, int value)
     {
         char *slotBase = g_hero_state_slot_chars + slot * 80;
 
-        entry = *(char **)(slotBase + 4640);
-        *(int *)(slotBase + 4676) = 0;
-        *(int *)(slotBase + 4680) = 0;
+        entry = *(char **)(slotBase + 0x1220);
+        *(int *)(slotBase + 0x1244) = 0;
+        *(int *)(slotBase + 0x1248) = 0;
         if (entry != 0) {
             func_0029F338_1(entry);
-            *(char **)(slotBase + 4640) = 0;
+            *(char **)(slotBase + 0x1220) = 0;
         }
-        entry = *(char **)(slotBase + 4644);
+        entry = *(char **)(slotBase + 0x1224);
         if (entry != 0 && slot != 3) {
             func_0029F338_1(entry);
-            *(char **)(slotBase + 4644) = 0;
+            *(char **)(slotBase + 0x1224) = 0;
         }
     }
 }
@@ -639,9 +639,9 @@ void hero_reset_speeds_and_vectors(void)
     func_00282C88_4(block + 96);
     func_00282C88_4(block - 96);
     block = block - 256;
-    *(int *)(block + 420) = 0;
-    *(int *)(block + 376) = 0;
-    *(int *)(block + 368) = 0;
+    *(int *)(block + 0x1A4) = 0;
+    *(int *)(block + 0x178) = 0;
+    *(int *)(block + 0x170) = 0;
     pad_clear_port_state();
 }
 
@@ -713,9 +713,9 @@ void hero_record_play_counters(void)
 
 /* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
 /* Tells whether a game object exists and is of class 71. */
-s32 moby_is_class_71(u8 *object) {
+s32 moby_is_class_71(Moby *object) {
  if(object==0) return 0;
- return *(short *)(object+0xaa)==71 /* moby class 71 */;
+ return object->oclass==71 /* moby class 71 */;
 }
 
 extern int g_pad_pressed_flags[];
@@ -821,7 +821,7 @@ void hero_steer_heading_special(int index, float first, float second, float thir
     transform_vector(offsetXY, block, block - 336);
     angleToTarget = func_00283248_1(offsetXY[0], offsetXY[1]);
     turnOut = 0.0f;
-    *(float *)(block + 24) = math_approach_with_velocity(&turnOut, angleToTarget, block + 20, first, second, third, index);
+    *(float *)(block + 0x18) = math_approach_with_velocity(&turnOut, angleToTarget, block + 20, first, second, third, index);
     func_L00_002B3DC0_1(0.0f, 0.0f, turnOut);
 }
 

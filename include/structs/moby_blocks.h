@@ -34,7 +34,7 @@ typedef struct TargetInfo {
     /* 0x0F */ u8 unk_0F;
     /* 0x10 */ f32 aim_height; /* how far above Moby.position to aim */
     /* 0x14 */ u8 damage; /* that it does when it hits (assumed) */
-    /* 0x15 */ u8 unk_15[2];
+    /* 0x15 */ u8 attack_damage[2]; /* what its two attacks take from the hero (assumed) */
     /* 0x17 */ u8 hit_kind; /* which weapon hit it last, a slot of g_item_slot_to_record */
     /* 0x18 */ Moby *attacker; /* who hit it last */
     /* 0x1C */ s16 attack_time; /* frames since then, 0: none */
@@ -248,11 +248,87 @@ typedef struct BreakableParts {
     /* 0x10 */ f32 last_health;
 } BreakableParts;
 
+/* MobyRide.flags */
+#define RIDE_LEDGE 1 /* the hero can hang from its edge (rac1-decomp's meaning, assumed) */
+#define RIDE_KEEPS_ROT 2 /* last_rot is kept (mat_combine_and_store) */
+#define RIDE_FULL_STEP 4 /* what hangs on it moves with the whole step */
+#define RIDE_USES_ANGLES 0x40 /* it is turned by Moby.rot, not by rot_rows (coll_apply_push_to_object) */
+
+/* How a moby moved and turned in this frame, for what stands on it (mat_combine_and_store). */
+typedef struct MobyRide {
+    /* 0x00 */ f32 turn[4];
+    /* 0x10 */ f32 step[4];
+    /* 0x20 */ f32 last_rot[4];
+    /* 0x30 */ u8 unk_30[0xC];
+    /* 0x3C */ s32 flags; /* RIDE_* */
+} MobyRide;
+
+/* A moby that the hero pushes or drags (pushable_moby_update). */
+typedef struct MobyPush {
+    /* 0x00 */ f32 velocity[4];
+    /* 0x10 */ u8 unk_10[0x10];
+    /* 0x20 */ s32 flags; /* 2: no gravity */
+    /* 0x24 */ u8 unk_24[0xC];
+    /* 0x30 */ s32 cuboid; /* it stays inside, -1: none */
+    /* 0x34 */ f32 hold_distance; /* from the hero, 0: 4 */
+    /* 0x38 */ f32 use_distance; /* the hero can use it from this close */
+    /* 0x3C */ u8 unk_3C[4];
+    /* 0x40 */ s32 sound;
+    /* 0x44 */ u8 unk_44[0xC];
+} MobyPush;
+
+/* Swings like a spring around a place, when something pushes it (moby_update_sway). */
+typedef struct MobySway {
+    /* 0x00 */ f32 anchor[4];
+    /* 0x10 */ f32 offset[4];
+    /* 0x20 */ f32 rotation[4];
+    /* 0x30 */ f32 position[3];
+    /* 0x3C */ f32 velocity[3];
+    /* 0x48 */ f32 spring[3];
+    /* 0x54 */ f32 damping[3];
+    /* 0x60 */ f32 limit[3];
+    /* 0x6C */ f32 scale[3];
+    /* 0x78 */ f32 kick[3];
+    /* 0x84 */ f32 phase[3];
+    /* 0x90 */ f32 speed[3];
+    /* 0x9C */ f32 amplitude[3];
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ s32 timer;
+} MobySway;
+
+/* MobyFall.phase */
+enum MobyFallPhase { FALL_RISES = 0, FALL_FALLS = 1, FALL_ON_GROUND = 2 };
+
+/* How a thing falls, lands and slides along walls (mine_fall). */
+typedef struct MobyFall {
+    /* 0x00 */ f32 velocity[4]; /* per frame */
+    /* 0x10 */ f32 gravity;
+    /* 0x14 */ f32 drag; /* over the ground */
+    /* 0x18 */ u8 unk_18[4];
+    /* 0x1C */ f32 max_rise_speed;
+    /* 0x20 */ s32 radius; /* of the ball that it is for collisions, in 1024ths */
+    /* 0x24 */ s32 flags; /* 4: it does not turn; 0x10: it stops at an edge */
+    /* 0x28 */ f32 height; /* of the middle of that ball */
+    /* 0x2C */ u8 unk_2C[2];
+    /* 0x2E */ u8 makes_sparks;
+    /* 0x2F */ u8 spark_kind;
+    /* 0x30 */ u8 unk_30[0xE];
+    /* 0x3E */ s16 phase; /* FALL_* */
+    /* 0x40 */ f32 yaw; /* it turns to this */
+    /* 0x44 */ f32 turn_velocity;
+    /* 0x48 */ f32 max_turn_speed;
+    /* 0x4C */ f32 end_speed; /* over the ground, that drag brings it to */
+    /* 0x50 */ f32 top_anim_time; /* frame of its animation at the top, -1: none */
+    /* 0x54 */ f32 land_anim_time;
+    /* 0x58 */ u8 unk_58[4];
+    /* 0x5C */ f32 water_frames; /* since it fell in water, 0: it did not */
+} MobyFall;
+
 /* The start of the pvars of a moby with MOBY_HAS_BLOCKS. 0: it has none of that kind. */
 typedef struct MobyBlocks {
     /* 0x00 */ TargetInfo *info;
     /* 0x04 */ void *unk_04;
-    /* 0x08 */ void *unk_08;
+    /* 0x08 */ MobyRide *ride;
     /* 0x0C */ AimTarget *aim;
     /* 0x10 */ HitReaction *reaction;
     /* 0x14 */ void *unk_14;
@@ -263,6 +339,7 @@ typedef struct MobyBlocks {
 /* Compiles only while the blocks keep their sizes. */
 typedef char MobyBlocksSizeCheck[(sizeof(ColorFade) == 0x10 && sizeof(TargetInfo) == 0x30 && sizeof(HitReaction) == 0xB0
                                   && sizeof(JointTurn) == 0x80 && sizeof(MoveController) == 0xF0
-                                  && sizeof(AimTarget) == 0x20 && sizeof(WanderState) == 0x30 && sizeof(MobyBlocks) == 0x20) ? 1 : -1];
+                                  && sizeof(AimTarget) == 0x20 && sizeof(WanderState) == 0x30 && sizeof(MobyRide) == 0x40
+                                  && sizeof(MobyPush) == 0x50 && sizeof(MobySway) == 0xB0 && sizeof(MobyFall) == 0x60 && sizeof(MobyBlocks) == 0x20) ? 1 : -1];
 
 #endif /* STRUCTS_MOBY_BLOCKS_H */

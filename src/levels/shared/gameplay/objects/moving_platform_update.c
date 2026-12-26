@@ -34,7 +34,7 @@ void moving_platform_update(Moby *moby)
         qcopy(&platform->rot,moby->rot);
         if(*(float *)((u8 *)((u8 *)platform) + 0x68)<*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x38)) platform->side=0; else platform->side=1;
         platform->progress=0;
-        moby->unk_BC=0;
+        moby->command=0;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -42,14 +42,14 @@ void moving_platform_update(Moby *moby)
         dist_to_end=math_fabs(*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x38)-g_hero.motion.pos[2]);
         if (((!platform->trigger || FloatToInt(platform->progress)==platform->side) && (int)g_hero.ground_moby==(int)moby && g_hero.grounded_frames!=0) ||
             (platform->progress<0.1f && dist_to_end<dist_to_start) || (platform->progress>0.9f && dist_to_start<dist_to_end)) {
-            moby->unk_BC^=1;
+            moby->command^=1;
             moby_set_state(moby,2,-1);
         }
         break;
     case 2:
         if((int)g_sound_state.voices[platform->sound].moby!=(int)moby || !g_sound_state.voices[platform->sound].state)
             platform->sound=PlayMobySound(0,4,moby);
-        if(moby->unk_BC) platform->progress+=1.0f/platform->duration;
+        if(moby->command) platform->progress+=1.0f/platform->duration;
         else platform->progress-=1.0f/platform->duration;
         if(platform->progress>1.0f) platform->progress=1.0f;
         else if(platform->progress<0.0f) platform->progress=0.0f;
@@ -60,7 +60,7 @@ void moving_platform_update(Moby *moby)
         ((EMob*)moby)->rz=math_move_angle_toward_target(*(float *)((u8 *)((u8 *)platform) + 0x78),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x78),blend);
         ((EMob*)moby)->ry=math_move_angle_toward_target(*(float *)((u8 *)((u8 *)platform) + 0x74),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x74),blend);
         ((EMob*)moby)->rx=math_move_angle_toward_target(*(float *)((u8 *)platform + 0x70),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x70),blend);
-        if(moby->unk_BC ? platform->progress>=1.0f : platform->progress<=0.0f) {
+        if(moby->command ? platform->progress>=1.0f : platform->progress<=0.0f) {
             int i=platform->sound;
             if(i!=-1 && (int)g_sound_state.voices[i].moby==(int)moby && g_sound_state.voices[i].state) snd_stop_voice(i);
             platform->sound=-1;

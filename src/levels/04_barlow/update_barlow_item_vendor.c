@@ -78,7 +78,7 @@ void UpdateBarlowItemVendor(Moby *object)
             char *other;
             unsigned index;
             int save;
-            other = g_moby_l04_pool[0] + vars->unk_124*256;
+            other = g_moby_l04_pool[0] + vars->linked_moby*256;
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
@@ -92,7 +92,7 @@ void UpdateBarlowItemVendor(Moby *object)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (vars->unk_12C != -1) DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
+            if (vars->moby_to_delete != -1) DeleteMoby(g_moby_l04_pool[0] + vars->moby_to_delete*256);
             DeleteMoby(object);
             return;
         }
@@ -105,7 +105,7 @@ void UpdateBarlowItemVendor(Moby *object)
         child = (void *)vars->child;
         if (child) {
             (((char *)(void *)vars->child))[0x30] = (s8)object->update_dist;
-            *(u16 *)((u8 *)((char *)(void *)vars->child) + 0x32) = *(u16 *)((u8 *)object + 0x32);
+            vars->child->draw_dist = object->draw_dist;
             (((char *)(void *)vars->child))[0x31] = 1;
             func_002A0F48((void *)vars->child);
             hero_copy_field_to_moby((u8 *)(void *)vars->child);
@@ -114,17 +114,17 @@ void UpdateBarlowItemVendor(Moby *object)
         if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
             moby_set_state(object,4,-1);
-            if (vars->unk_12C != -1)
-                DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
+            if (vars->moby_to_delete != -1)
+                DeleteMoby(g_moby_l04_pool[0] + vars->moby_to_delete*256);
         }
         break;
     }
     case 1: {
-        char *other = g_moby_l04_pool[0] + vars->unk_12C*256;
+        char *other = g_moby_l04_pool[0] + vars->moby_to_delete*256;
         if (hero_is_reachable_for_count((u8 *)object,10,4.0f) &&
             (!other || (u8)other[0x20] == 254 || (u8)other[0x20] == 253)) {
             g_level_event_flag = 1;
-            *(float *)((u8 *)object + 0x48) = 1.0f;
+            object->anim_speed = 1.0f;
             level_apply_index_for_key((int)object);
             req_push_queue((u8 *)g_request_l04_queue,59);
             req_launch_queued(g_request_l04_queue);
@@ -136,7 +136,7 @@ void UpdateBarlowItemVendor(Moby *object)
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
             object->in_view = 0;
-            *(u16 *)((u8 *)object + 0x34) |= 1;
+            object->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -147,7 +147,7 @@ void UpdateBarlowItemVendor(Moby *object)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             object->in_view = 1;
-            *(u16 *)((u8 *)object + 0x34) &= 0xfffe;
+            object->flags &= 0xfffe;
             if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
             if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
             else moby_set_state(object,4,-1);
@@ -183,7 +183,7 @@ void UpdateBarlowItemVendor(Moby *object)
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
             object->in_view = 0;
-            *(u16 *)((u8 *)object + 0x34) |= 1;
+            object->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -194,7 +194,7 @@ void UpdateBarlowItemVendor(Moby *object)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             object->in_view = 1;
-            *(u16 *)((u8 *)object + 0x34) &= 0xfffe;
+            object->flags &= 0xfffe;
             if (((u8 *)object)[0x21] != 255) moby_set_byte_on_group(((u8 *)object)[0x21],1);
             if (!g_skill_point_zone_flag) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price;
@@ -203,8 +203,8 @@ void UpdateBarlowItemVendor(Moby *object)
                 moby_handle_request_slot_state(39);
                 value_set_entry_by_index(0x122a,-1);
             }
-            if (vars->unk_128 != -1) g_moby_l04_pool[0][vars->unk_128*256+0xbc] = 1;
-            other = g_moby_l04_pool[0] + vars->unk_124*256;
+            if (vars->moby_to_switch_on != -1) g_moby_l04_pool[0][vars->moby_to_switch_on*256+0xbc] = 1;
+            other = g_moby_l04_pool[0] + vars->linked_moby*256;
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
@@ -229,14 +229,14 @@ void UpdateBarlowItemVendor(Moby *object)
     smoothing = 0.02f;
     facing = 0;
     if ((u8)(s8)object->state >= 2) {
-        *(float *)((u8 *)object + 0xf0) = 0.0f;
+        object->rot[0] = 0.0f;
         if (((u8 *)object)[0x43] == 1) {
             float distance, angle;
             facing = 1;
             distance = vec_distance_xy(object->position,(&g_hero.motion));
             if (distance < 8.0f) {
-                angle = fast_arc_tan(g_hero.motion.body_center[0]-*(float *)((u8 *)object + 0x10),g_hero.motion.body_center[1]-*(float *)((u8 *)object + 0x14));
-                if (FastDiffRots(*(float *)((u8 *)object + 0xf8),angle) < 1.5707964897155762f) {
+                angle = fast_arc_tan(g_hero.motion.body_center[0]-object->position[0],g_hero.motion.body_center[1]-object->position[1]);
+                if (FastDiffRots(object->rot[2],angle) < 1.5707964897155762f) {
                     if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 120;
                     else fast_dec_word_timer((int *)&vars->timer_114);
                 } else goto stopTracking;
@@ -244,42 +244,42 @@ void UpdateBarlowItemVendor(Moby *object)
 stopTracking:
                 if (vars->timer_114) {
                     vars->timer_114 = 0;
-                    qcopy(vars->unk_100, ((g_hero.motion.body_center)));
+                    qcopy(vars->look_target, ((g_hero.motion.body_center)));
                 }
             }
             if (fast_dec_word_timer((int *)&vars->timer_118)) {
                 float turn = 0.01745329424738884f;
                 vars->timer_118 = FloatToInt(math_random_float_range(180.0f,300.0f));
-                angle = FastAddRotations(*(float *)((u8 *)object + 0xf8),math_random_float_range(-90.0f,90.0f)*turn);
-                vec_build_spherical_offset(vars->unk_100,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
-                FastVecAdd(vars->unk_100,vars->unk_100,object->position);
+                angle = FastAddRotations(object->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
+                vec_build_spherical_offset(vars->look_target,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
+                FastVecAdd(vars->look_target,vars->look_target,object->position);
             }
             if (vars->timer_114 != 0) {
                 qcopy(&target, ((g_hero.motion.body_center)));
                 smoothing = 0.04f;
-            } else qcopy(&target, vars->unk_100);
+            } else qcopy(&target, vars->look_target);
         }
     } else {
-        *(float *)((u8 *)object + 0x48) = 0.0f;
-        *(float *)((u8 *)object + 0xf0) = -0.0872664749622345f;
+        object->anim_speed = 0.0f;
+        object->rot[0] = -0.0872664749622345f;
     }
     if (facing) {
         float yaw, pitch;
         qcopy(&rotation, object->position);
         rotation.f[2] += 2.0f;
         FastVecSub(&difference,&target,&rotation);
-        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),*(float *)((u8 *)object + 0xf8));
+        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),object->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&difference),difference.f[2]);
         if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f) pitch = -0.523598849773407f;
         vars->pitch = pitch;
-        vars->unk_068 = yaw*0.6f;
-        vars->unk_0E8 = yaw*0.4f;
+        vars->head_yaw = yaw*0.6f;
+        vars->head_turn.goal[2] = yaw*0.4f;
     }
-    if (g_unlocked_item_flags) vars->unk_070 = 2.75f;
+    if (g_unlocked_item_flags) vars->talk_distance = 2.75f;
     moby_update_eased_node(object,vars,0,smoothing,blend);
-    moby_update_eased_node(object,(char *)vars+0x80,1,smoothing,blend);
+    moby_update_eased_node(object,&vars->head_turn,1,smoothing,blend);
     if ((int)(void *)vars->child) moby_copy_joint_transform_to_object(object,(void *)vars->child,2,0);
 }

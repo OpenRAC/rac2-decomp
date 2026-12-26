@@ -51,7 +51,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
     case 0:
         vars->blocks.move = &vars->move.radius;
         moby->scale *= 1.5f;
-        qcopy(vars->unk_110, moby->position);
+        qcopy(vars->home, moby->position);
         vars->move.clearance = vars->move.radius = 0.4f;
         vars->move.arrive_distance = 0.25f;
         vars->move.max_step_down = vars->move.max_step_up = 0.6f;
@@ -59,14 +59,14 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         vars->move.gravity = 0.002f;
         moby_set_controller_speed_limits(moby, 0.00080000004f, 0.020000001f, 0.0016755164f, 0.12566373f);
         math_random_planar_offset(vars->target, 4.0f);
-        FastVecAdd(vars->target, vars->target, vars->unk_110);
-        moby_set_state(moby, vars->unk_130, -1);
+        FastVecAdd(vars->target, vars->target, vars->home);
+        moby_set_state(moby, vars->start_state, -1);
         moby->update_dist = 255;
         start_frame = math_random_int_below(8);
         blend_time = math_random_int_below(18);
         anim_start_blended_pal(moby, 0, start_frame, ((s32)blend_time * 5 + 2) / 6);
-        vars->unk_144 = 0;
-        if (vars->unk_140 != -1 && vars->unk_130 != 8) {
+        vars->path_point = 0;
+        if (vars->path != -1 && vars->start_state != 8) {
             moby->scale *= 1.5f;
             if (moby->next_seq != 4) {
                 start_frame = math_random_int_below(3);
@@ -83,8 +83,8 @@ void wandering_l11_creature_update_pal(Moby *moby) {
             break;
         }
         if (g_hero.items[0].item_id != ITEM_WRENCH && g_hero.items[0].item_id != ITEM_SWINGSHOT && (g_pad_held_flags & 0x20)) {
-            if (!(vec_distance_xy(moby->position, g_hero.motion.pos) < 64.0f) || vars->unk_150) break;
-            vars->unk_134 = (float)math_random_int_range(170, 190);
+            if (!(vec_distance_xy(moby->position, g_hero.motion.pos) < 64.0f) || vars->is_calm) break;
+            vars->turn_angle = (float)math_random_int_range(170, 190);
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
             vars->radius = 0.10000001f;
             moby_set_state(moby, 6, -1);
@@ -92,7 +92,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         break;
     case 4:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            vars->unk_134 = (float)math_random_int_range(170, 190);
+            vars->turn_angle = (float)math_random_int_range(170, 190);
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
             vars->radius = 0.040000003f;
             moby_set_state(moby, 5, -1);
@@ -102,23 +102,23 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         vars->radius += 0.012f;
         if (vars->radius > 0.14000001f) vars->radius = 0.14000001f;
         qcopy(previous, moby->position);
-        angle = FastAddRotations(moby->rot[2], vars->unk_134 * 0.017453294f);
+        angle = FastAddRotations(moby->rot[2], vars->turn_angle * 0.017453294f);
         vec_build_spherical_offset(motion, vars->radius, angle, 2.96706009f);
         hero_set_control_motion_and_step((char *)moby, motion);
         if (vec_distance_xy(moby->position, previous) < vars->radius) {
             angle = FastAddRotations(moby->rot[2], 3.141593f);
-            MobySpringTurn(moby, (float *)((u8 *)vars + 0x13C), angle, 0.000199999995f, 0.00200000009f, 0.04f);
+            MobySpringTurn(moby, (float *)(&vars->turn_velocity), angle, 0.000199999995f, 0.00200000009f, 0.04f);
         }
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 64.0f) {
             DeleteMoby(moby);
             return;
         }
-        math_update_wrapped_angle_offset((float *)moby, (float *)((u8 *)vars + 0x148), (float *)((u8 *)vars + 0x14C), g_wander_angle_param, g_wander_angle_speed * 0.0003490659f, -1.0f);
+        math_update_wrapped_angle_offset((float *)moby, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.0003490659f, -1.0f);
         break;
     case 6:
         vars->radius += 0.012f;
         if (vars->radius > 0.50000006f) vars->radius = 0.50000006f;
-        angle = FastAddRotations(moby->rot[2], vars->unk_134 * 0.017453294f);
+        angle = FastAddRotations(moby->rot[2], vars->turn_angle * 0.017453294f);
         vec_build_spherical_offset(motion, vars->radius, angle, 2.96706009f);
         FastVecAdd(moby->position, moby->position, motion);
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 64.0f) {
@@ -127,21 +127,21 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         }
         break;
     case 7:
-        path = g_path_l11_table[vars->unk_140];
-        distance = vec_distance_xy(moby->position, path + 4 + vars->unk_144 * 4);
-        point = (float *)((u8 *)path + vars->unk_144 * 16);
+        path = g_path_l11_table[vars->path];
+        distance = vec_distance_xy(moby->position, path + 4 + vars->path_point * 4);
+        point = (float *)((u8 *)path + vars->path_point * 16);
         angle = fast_arc_tan(distance, point[6] - moby->position[2]);
         vec_build_spherical_offset(motion, 0.14000001f, moby->rot[2], angle);
-        point = (float *)((u8 *)path + vars->unk_144 * 16);
+        point = (float *)((u8 *)path + vars->path_point * 16);
         angle = fast_arc_tan(point[4] - moby->position[0], point[5] - moby->position[1]);
-        MobySpringTurn(moby, (float *)((u8 *)vars + 0x13C), angle, 9.99999975e-05f, 0.00100000005f, 0.02f);
+        MobySpringTurn(moby, (float *)(&vars->turn_velocity), angle, 9.99999975e-05f, 0.00100000005f, 0.02f);
         FastVecAdd(moby->position, moby->position, motion);
         if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
-        if (vec_distance_xy(moby->position, path + 4 + vars->unk_144 * 4) < 0.6f) {
-            ++vars->unk_144;
-            if (vars->unk_144 >= *path - 1) vars->unk_144 = *path - 1;
+        if (vec_distance_xy(moby->position, path + 4 + vars->path_point * 4) < 0.6f) {
+            ++vars->path_point;
+            if (vars->path_point >= *path - 1) vars->path_point = *path - 1;
         }
-        math_update_wrapped_angle_offset((float *)moby, (float *)((u8 *)vars + 0x148), (float *)((u8 *)vars + 0x14C), g_wander_angle_param, g_wander_angle_speed * 0.0003490659f, -1.0f);
+        math_update_wrapped_angle_offset((float *)moby, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.0003490659f, -1.0f);
         break;
     case 8:
         if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 8);
@@ -150,7 +150,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
             moby->state_time = 0;
             vars->move.blocked_frames = 0;
             math_random_planar_offset(vars->target, 4.0f);
-            FastVecAdd(vars->target, vars->target, vars->unk_110);
+            FastVecAdd(vars->target, vars->target, vars->home);
             if (math_random_int_below(4) == 1) {
                 if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
                 moby_set_state(moby, 9, -1);
@@ -189,6 +189,6 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         ++g_creature_burst_count;
         DeleteMoby(moby);
     } else {
-        value_set_and_smooth_pal(moby, (float *)((u8 *)vars + 0x160), 2.5f, 0, 1);
+        value_set_and_smooth_pal(moby, (float *)(&vars->joint0_turn), 2.5f, 0, 1);
     }
 }

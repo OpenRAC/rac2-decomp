@@ -57,8 +57,8 @@ void endako_boss_ease_view_angle_pal(Moby *entity) {
     arg_d = 0.25132746f;
     local = angle;
     arg_a = 0.0f;
-    math_approach_target_with_direction_mode(&local, &state->unk_0CC, arg_a, arg_b, arg_c, arg_d, 0);
+    math_approach_target_with_direction_mode(&local, &state->lean, arg_a, arg_b, arg_c, arg_d, 0);
 
     *(f32 *)(parts + 0x1C) = 1.0f;
-    *(f32 *)(parts + 0x14) = -state->unk_0CC;
+    *(f32 *)(parts + 0x14) = -state->lean;
 }

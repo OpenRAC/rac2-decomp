@@ -19,7 +19,7 @@ void cam_update_shake(CameraShake *shake, int mode)
 {
     float buf[4], matrix[12];
     float ratio, cube, frequency, elapsed, ramp;
-    if (g_active_camera.current != 0 && *(short *)(((char *)g_active_camera.current) + 0x86) == 6) {
+    if (g_active_camera.current != 0 && g_active_camera.current->id == 6) {
         shake->frames = 0;
         shake->longest = 0;
     } else if (shake->frames != 0) {

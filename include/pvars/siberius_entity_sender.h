@@ -13,8 +13,8 @@ typedef struct SiberiusEntitySenderVars {
     /* 0x08 */ u8 pad_08[0x8];
     /* 0x10 */ s32 platform;
     /* 0x14 */ s32 timer;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
+    /* 0x18 */ f32 fade;
+    /* 0x1C */ f32 spin;
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ u8 pad_24[0xC];
 } SiberiusEntitySenderVars;

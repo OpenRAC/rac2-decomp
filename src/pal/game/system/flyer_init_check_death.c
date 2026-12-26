@@ -48,12 +48,12 @@ int flyer_init_check_death_pal(Moby *self)
         data->voice = -1;
         data->info.look_range = FloatToInt(10.0f);
         data->info.look_height = FloatToInt(8.0f);
-        if (data->unk_290 == -1.0f)
-            data->unk_290 = 0.01745329424738884f * math_random_signed_float_range(25.0f, 100.0f);
+        if (data->turn_speed == -1.0f)
+            data->turn_speed = 0.01745329424738884f * math_random_signed_float_range(25.0f, 100.0f);
         else
-            data->unk_290 *= 0.01745329424738884f;
+            data->turn_speed *= 0.01745329424738884f;
         self->update_dist = 48;
-        data->move.speed = data->unk_29C * 0.020000001f;
+        data->move.speed = data->walk_speed * 0.020000001f;
         /* The -1 bytes between 0x9C and 0x110 keep the 0.85..25.13 constants live one
            insn longer than 0.4 before local-alloc, which gives retail's $f3..$f7. */
         data->reaction.state = 11;
@@ -68,7 +68,7 @@ int flyer_init_check_death_pal(Moby *self)
         data->move.max_step_up = 0.75f;
         data->move.max_slope = 1.134464144706726f;
         data->move.walk_angle = 25.13274383544922f;
-        data->unk_298 = 1;
+        data->path_point = 1;
         data->reaction.behavior = 3;
         data->reaction.small_anim = 0; data->reaction.big_anim = 0; data->reaction.death_anim = 0; data->reaction.tumble_anim = 0;
         data->reaction.radius = 0.5f; data->reaction.height = 0.5f;
@@ -78,14 +78,14 @@ int flyer_init_check_death_pal(Moby *self)
         *(s32 *)&data->move.gravity = 0;
         data->move.flags |= 0x10;
         moby_set_controller_speed_limits(self, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
-        qcopy(data->unk_200, self->position);
+        qcopy(data->home, self->position);
         data->info.weight = 3; data->info.morph = 1;
         data->unk_210 = 1.0f;
         data->unk_21C = 5.0f;
         data->unk_220 = 10.0f;
-        data->unk_2B0 = (unsigned char)*(char *)&data->info.damage;
+        data->hit_damage = (unsigned char)*(char *)&data->info.damage;
         data->info.aim_height -= 0.5f;
-        data->unk_272 = math_random_int_below(10);
+        data->idle_frames = math_random_int_below(10);
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0);
     }
@@ -113,7 +113,7 @@ int flyer_init_check_death_pal(Moby *self)
         }
     }
     if (is_dead) { flyer_alert_group_on_death_pal(self); return 1; }
-    data->unk_258 = weapon_select_aim_target(self, data->unk_250, 0, data->force_268, 10.0f, 0);
-    data->unk_25C = weapon_select_aim_target(self, data->unk_254, 0, data->force_26C, 10.0f, 0);
+    data->sees_target = weapon_select_aim_target(self, data->aim_target, 0, data->force_268, 10.0f, 0);
+    data->sees_target_2 = weapon_select_aim_target(self, data->aim_target_2, 0, data->force_26C, 10.0f, 0);
     return 0;
 }

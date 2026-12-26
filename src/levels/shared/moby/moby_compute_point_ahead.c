@@ -20,10 +20,10 @@ extern void func_2EEFB0(unsigned char *, unsigned char *, unsigned char *);
 /* Finds a point in front of an object: its facing direction scaled by a level constant, added to its position. */
 void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
     unsigned char *point = outPoint;
-    unsigned char *self = object;
+    Moby *self = object;
 
-    func_2EF020(point, self + 0xC0, g_point_ahead_distance);
-    func_2EEFB0(point, point, self + 0x10);
+    func_2EF020(point, self->rot_rows, g_point_ahead_distance);
+    func_2EEFB0(point, point, self->position);
 }
 
 extern int g_random_vector_frame __attribute__((sda));

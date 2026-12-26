@@ -49,7 +49,7 @@ void path_update_hero_heading_pal(Moby *moby) {
     hero_state = *(char **)(hero + 0x70);
     cam_state = hero_state + 0x1C0;
     hero_dir = (float *)(hero_state + 0x160);
-    path = g_route_polygons[state->unk_000];
+    path = g_route_polygons[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;

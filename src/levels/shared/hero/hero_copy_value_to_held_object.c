@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/world_quad.h"
 #include "common.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
@@ -532,23 +533,23 @@ void part_start_effect_if_active(unsigned char *effect) {
 
 /* Sets up an effect record with the same value in its first four slots and default scales. */
 void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b, int fill_value) {
-    unsigned char *record = effect;
+    WorldQuad *record = effect;
     int value = fill_value;
 
     func_2ECA50(effect, param_a, param_b, 0x80);
-    *(int *)(record + 0x4C) = value;
-    *(int *)(record + 0x48) = value;
-    *(int *)(record + 0x44) = value;
-    *(int *)(record + 0x40) = value;
-    *(int *)(record + 0x50) = 0;
-    *(int *)(record + 0x54) = 0;
-    *(int *)(record + 0x58) = 0;
-    *(float *)(record + 0x5C) = 1.0f;
-    *(float *)(record + 0x60) = 1.0f;
-    *(int *)(record + 0x64) = 0;
-    *(float *)(record + 0x68) = 1.0f;
-    *(float *)(record + 0x6C) = 1.0f;
-    *(long long *)(record + 0x70) = 5;
+    record->colors[3] = value;
+    record->colors[2] = value;
+    record->colors[1] = value;
+    record->colors[0] = value;
+    *(int *)((char *)record + 0x50) = 0;
+    *(int *)((char *)record + 0x54) = 0;
+    *(int *)((char *)record + 0x58) = 0;
+    record->uv[1][1] = 1.0f;
+    record->uv[2][0] = 1.0f;
+    *(int *)((char *)record + 0x64) = 0;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->clamp = 5;
 }
 
 extern void vec_average_list(void *, void *, int);
@@ -738,7 +739,7 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
             if (entity->state == 0xFD)
                 continue;
             if (entity->flags & 0x1000) {
-                if (*(short *)((unsigned char *)entity->pclass + 0x46) == 5) {
+                if (entity->pclass->type == 5) {
                     if (math_fabs(object->position[2] - entity->position[2]) < 1.5f) {
                         if (route_check_points(vars->ref220, object->position, entity->position)) {
                             distance = vec_distance_xy(object->position, entity->position);

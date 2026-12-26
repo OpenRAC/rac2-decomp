@@ -69,21 +69,21 @@ void DrawTargetReticle_pal(void)
     long x;
     long y;
 
-    if (!g_hero.lock_target && g_hero.unk_1484 == 0.0f) {
+    if (!g_hero.lock_target && g_hero.reticle_fade == 0.0f) {
         return;
     }
-    if (g_hero.lock_target != g_hero.unk_1480) {
-        ApproachValue(&g_hero.unk_1484, 0.0f, g_target_fade_speed * (0.020000001f));
-        if (g_hero.unk_1484 <= 0.0f) {
-            g_hero.unk_1480 = g_hero.lock_target;
+    if (g_hero.lock_target != g_hero.reticle_target) {
+        ApproachValue(&g_hero.reticle_fade, 0.0f, g_target_fade_speed * (0.020000001f));
+        if (g_hero.reticle_fade <= 0.0f) {
+            g_hero.reticle_target = g_hero.lock_target;
         }
-    } else if (g_hero.lock_target && g_hero.unk_1484 < 1.0f) {
-        ApproachValue(&g_hero.unk_1484, 1.0f, g_target_fade_speed * (0.020000001f));
-        g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0003490659f);
+    } else if (g_hero.lock_target && g_hero.reticle_fade < 1.0f) {
+        ApproachValue(&g_hero.reticle_fade, 1.0f, g_target_fade_speed * (0.020000001f));
+        g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0003490659f);
     }
-    g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0003490659f);
-    obj = g_hero.unk_1480;
-    if (!obj || g_hero.unk_1484 == 0.0f) {
+    g_hero.reticle_spin = FastAddRotations(g_hero.reticle_spin, g_target_spin_speed * 0.0003490659f);
+    obj = g_hero.reticle_target;
+    if (!obj || g_hero.reticle_fade == 0.0f) {
         return;
     }
     health = 0.0f;
@@ -115,10 +115,10 @@ void DrawTargetReticle_pal(void)
     for (i = 0; i < 3; i++) {
         switch (i) {
         case 0:
-            angle = g_hero.unk_1488;
+            angle = g_hero.reticle_spin;
             break;
         case 1:
-            angle = -g_hero.unk_1488;
+            angle = -g_hero.reticle_spin;
             break;
         case 2:
         default:
@@ -126,8 +126,8 @@ void DrawTargetReticle_pal(void)
             break;
         }
         texture = GetEffectTextureDescriptor(i + 0x33);
-        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero.unk_1484);
-        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.unk_1484) + 1.0f) * scale;
+        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero.reticle_fade);
+        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.reticle_fade) + 1.0f) * scale;
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, angle, 64, 64, texture, 0xFFFFF3, color,
                       0, 0, 0.0f, 0.0f);
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, 1.57079637f), 64, 64,
@@ -143,7 +143,7 @@ void DrawTargetReticle_pal(void)
         uv[2] = g_target_uv_table[2];
         uv[3] = g_target_uv_table[3];
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.unk_1484);
+            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.reticle_fade);
         x = FloatToInt(screen[0]);
         y = FloatToInt(screen[1]);
         bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, max_health);
@@ -152,7 +152,7 @@ void DrawTargetReticle_pal(void)
         height = FloatToInt(scale * (float)g_target_height);
         DrawTexturedArc(x, y, width, height, colors, uv, g_target_arc_param, 16, bar, edge);
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.unk_1484);
+            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.reticle_fade);
         edge = bar - (bar + bar) * (health / max_health);
         width2 = FloatToInt(scale * (float)g_target_width);
         height2 = FloatToInt(scale * (float)g_target_height);

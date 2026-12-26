@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int FloatToInt(float);
 extern void VU1_addGSregister(unsigned int reg, unsigned long value);
 extern void gfx_draw_colored_rectangle(int a, int b, int c, int d, unsigned long e);
 extern short g_screen_adjust_offsets[];
 
 /* Draws a gray flash over the whole screen that fades out as time passes. */
-void gfx_draw_screen_flash_fade(char *arg)
+void gfx_draw_screen_flash_fade(Moby *arg)
 {
-    int *vars = *(int **)(arg + 104);
+    int *vars = arg->pvars;
     short *display;
     int gray;
     int rgba;

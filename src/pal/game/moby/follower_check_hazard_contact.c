@@ -79,6 +79,6 @@ void follower_start_push_from_target_pal(char *follower)
     func_00282F20_10(&buf, follower + 192, 8.0f);
     func_00282CC0_26(motion + 96, &buf, follower + 16);
     follower_clamp_push_vector(follower);
-    *(int *)(motion + 304) = 250;
+    *(int *)(motion + 0x130) = 250;
 }
 

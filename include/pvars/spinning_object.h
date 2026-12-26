@@ -9,22 +9,22 @@
  */
 typedef struct SpinningObjectVars {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
+    /* 0x04 */ s32 linked_moby;
+    /* 0x08 */ f32 radius;
     /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ f32 unk_40;
+    /* 0x10 */ f32 last_position[4];
+    /* 0x20 */ f32 rotation[4];
+    /* 0x30 */ f32 roll_speed;
+    /* 0x34 */ f32 roll;
+    /* 0x38 */ f32 ground_pitch;
+    /* 0x3C */ s32 hop_delay;
+    /* 0x40 */ f32 swing_speed;
     /* 0x44 */ f32 ground;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ s32 unk_50;
+    /* 0x48 */ f32 bounce_speed;
+    /* 0x4C */ f32 grow;
+    /* 0x50 */ s32 grow_speed;
     /* 0x54 */ u8 pad_54[0x4];
-    /* 0x58 */ s32 unk_58;
+    /* 0x58 */ s32 line_kind;
     /* 0x5C */ u8 pad_5C[0x4];
 } SpinningObjectVars;
 

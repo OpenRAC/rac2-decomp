@@ -55,10 +55,10 @@ void hero_create_item_slot_objects_pal(int inhibit, int request)
         if (object) {
             g_hero_state_target_view.pending = 0;
             *(int *)(object + 8) = 0;
-            *(char **)(object + 56) = g_item_matrix_buffers[i].first;
-            *(char **)(object + 60) = g_item_matrix_buffers[i].second;
+            *(char **)(object + 0x38) = g_item_matrix_buffers[i].first;
+            *(char **)(object + 0x3C) = g_item_matrix_buffers[i].second;
             ref_L00_002AF3D8_1(g_hero_state_target_view.resource, object, id, 0, 12, 1);
-            *(float *)(object + 40) = 1.0f;
+            *(float *)(object + 0x28) = 1.0f;
         }
     }
 }

@@ -79,13 +79,13 @@ void held_platform_move_by_input(Moby *moby)
     }
     FastVecAdd(((u8 *)vars + 0xE0),((u8 *)vars + 0xE0),b);
     FastVecAdd(moby->position,moby->position,((u8 *)vars + 0xE0));
-    path_push_point_away(vars->unk_000,moby->position,moby->position,1.25f);
+    path_push_point_away(vars->wall_path,moby->position,moby->position,1.25f);
     moby_transform_joint_to_world(moby,2,c);
     qcopy(scratch.m,c);
     scratch.m[2]+=20.0f;
     qcopy(scratch.v.d,c);
     scratch.v.d[2]+=0.5f;
-    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) vars->unk_0F4=g_collision_hit_height;
+    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) vars->hang_z=g_collision_hit_height;
     moby_update_ground_check(moby);
     moby->shadow_light=g_held_platform_state_byte;
 }

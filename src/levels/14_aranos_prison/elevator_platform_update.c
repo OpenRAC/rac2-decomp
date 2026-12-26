@@ -45,7 +45,7 @@ void elevator_platform_update(Moby *self) {
         }
         {
             float originalHeight = self->position[2];
-            vars->unk_7C = 0;
+            vars->goes_up = 0;
             vars->original_height = originalHeight;
         }
         gfx_draw_moby_edge_lines(self, 0);
@@ -55,7 +55,7 @@ void elevator_platform_update(Moby *self) {
         active = 0;
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             lift_clamp_group_riders(self);
-            if (!vars->unk_6C || group_is_linked_to_owner(self) || group_is_misaligned(self)) {
+            if (!vars->is_powered || group_is_linked_to_owner(self) || group_is_misaligned(self)) {
                 TryClaimNotice(4, 0x279A, 1);
                 {
                     int flags = g_pad_held_flags & 0x10;
@@ -65,7 +65,7 @@ void elevator_platform_update(Moby *self) {
         } else {
             /* Keeping the distance guard in each height case lets the
              * compiler share the floating-point branch, as retail does. */
-            if (vars->unk_7C) {
+            if (vars->goes_up) {
                 if (g_hero.motion.pos[2] - vars->original_height > -0.25f) {
                     if (vec_distance_xy((&g_hero.motion), self->position) < 24.0f)
                         active = 1;
@@ -80,42 +80,42 @@ void elevator_platform_update(Moby *self) {
         }
         if (active) {
             func_321F58(self, 2, -1);
-            vars->unk_7C = (vars->unk_7C + 1) & 1;
+            vars->goes_up = (vars->goes_up + 1) & 1;
             gfx_draw_moby_edge_lines(self, 1);
         }
         break;
     case 2:
-        if (vars->unk_7C)
+        if (vars->goes_up)
             target = D_L14_001B268C_gp[vars->cuboid_index].height;
         else
             target = vars->original_height;
         speed = 0.00111111114f;
         blocked = 0;
-        if (vars->unk_7C && g_hero.motion.pos[2] < self->position[2] - 1.0f &&
+        if (vars->goes_up && g_hero.motion.pos[2] < self->position[2] - 1.0f &&
             IsPointInCuboid((&g_hero.motion), vars->cuboid_index)) {
             blocked = 1;
             target += 1.5f;
             speed = 0.00222222228f;
         }
-        if (!blocked && math_fabs(self->position[2] - target) <= vars->unk_74) {
+        if (!blocked && math_fabs(self->position[2] - target) <= vars->speed) {
             self->position[2] = target;
-            vars->unk_74 = 0.0f;
+            vars->speed = 0.0f;
             func_321F58(self, 1, -1);
             gfx_draw_moby_edge_lines(self, 0);
             {
-                char *collision = (char *)vars + 0x20;
+                char *collision = &vars->ride;
                 func_328DA8(collision, g_identity_l14_matrix, self->rot, self->rot);
             }
         } else {
-            math_step_value_toward_target(&self->position[2], &vars->unk_74, target, 0.00055555557f, speed, 0.166666672f);
+            math_step_value_toward_target(&self->position[2], &vars->speed, target, 0.00055555557f, speed, 0.166666672f);
             velocity.q = 0;
-            velocity.f[2] = vars->unk_74;
+            velocity.f[2] = vars->speed;
             move_delta.q = velocity.q;
-            func_328DA8((char *)vars + 0x20, &move_delta, self->rot, self->rot);
+            func_328DA8(&vars->ride, &move_delta, self->rot, self->rot);
         }
         break;
     }
-    if (math_fabs(vars->unk_74) > 0.01f) {
+    if (math_fabs(vars->speed) > 0.01f) {
         VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
         if ((char *)sound_entry->voice.moby != self || !sound_entry->voice.state)
             vars->sound = PlayMobySound(0, 4, self);

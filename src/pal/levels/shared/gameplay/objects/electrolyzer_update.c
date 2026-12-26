@@ -51,11 +51,11 @@ void electrolyzer_update_pal(Moby *object)
         euler_rotation_basis(matrix,angles.f);
         if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-0.8000001f,0.0028000001f);
         else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,0.8000001f,0.0028000001f);
-        vec_scale_to_length(&movement,matrix,state->unk_00);
+        vec_scale_to_length(&movement,matrix,state->speed);
         FastVecAdd(&position,&position,&movement);
         step=g_electrolyzer_turn_step*6.981318e-06f;
         if(g_hero.stick_magnitude>0.1f)step*=g_hero.stick_magnitude;
-        ApproachValue(&state->unk_04,-g_hero.stick_x*0.062831864f,step);
+        ApproachValue(&state->turn,-g_hero.stick_x*0.062831864f,step);
         ApproachValue(&state->pitch,-g_hero.stick_y*0.062831864f,step);
         gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
@@ -63,9 +63,9 @@ void electrolyzer_update_pal(Moby *object)
         if(g_hero_locked_flag) {
             distance=fast_vec_dist(&position,&g_camera_offset_vector);
             projection=math_fabs(FastVecDot(&forward,&movement));
-            pitch=state->pitch+fast_arc_tan(distance,state->unk_00-projection);
+            pitch=state->pitch+fast_arc_tan(distance,state->speed-projection);
         }
-        vec_set_direction_with_complement(&turn,&forward,state->unk_04*0.5f);
+        vec_set_direction_with_complement(&turn,&forward,state->turn*0.5f);
         vec_set_direction_with_complement(&cross,&cross,pitch*0.5f);
         quaternion_to_rotation_basis(&turn,rotation);
         multiply_matrix3x3(matrix,rotation,matrix);

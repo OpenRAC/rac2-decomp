@@ -52,10 +52,10 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     linked3 = vars->linked;
     euler_rotation_basis(linked3 + 0xC0, linked3 + 0xF0);
     linked4 = vars->linked;
-    scale = vars->unk_58;
+    scale = vars->fade;
     FastVecScale(linked4 + 0xE0, linked4 + 0xE0, scale);
-    scale = vars->unk_58;
-    color = FastTweenColor(0x800000FF, *(s32 *)&vars->unk_54, scale);
+    scale = vars->fade;
+    color = FastTweenColor(0x800000FF, *(s32 *)&vars->color_red, scale);
     set_moby_color(vars->linked, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
     func_002A10E8(vars->linked);
 }
@@ -141,7 +141,7 @@ void triggered_effect_update(Moby *moby)
         func_33B9B0(moby, 1, -1);
         break;
     case 1:
-        if (func_33E6B0(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0)
+        if (func_33E6B0(moby, 0x4010000, 0) != 0 && vars->stays_on == 0)
             func_33B9B0(moby, 2, -1);
         moby->hit_slot = 0xFF;
         break;

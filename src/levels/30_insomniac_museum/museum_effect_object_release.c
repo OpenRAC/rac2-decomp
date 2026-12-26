@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -217,8 +218,8 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     if (moby->position[3] >= 45.0f) {
         int color;
         *(int *)&moby->position[3] = 0;
-        color = (*(int *)(vars + 40) << 16) | (*(int *)(vars + 36) << 8) | *(int *)(vars + 32);
-        *(char **)vars = museum_explosion_spawn(moby->position, *(float *)(vars + 4), *(int *)(vars + 8), *(int *)(vars + 12), *(int *)(vars + 16), *(int *)(vars + 20), *(int *)(vars + 24), *(int *)(vars + 28), *(int *)(vars + 48), *(int *)(vars + 52), *(int *)(vars + 56), color);
+        color = (*(int *)(vars + 0x28) << 16) | (*(int *)(vars + 0x24) << 8) | *(int *)(vars + 0x20);
+        *(char **)vars = museum_explosion_spawn(moby->position, *(float *)(vars + 4), *(int *)(vars + 8), *(int *)(vars + 0xC), *(int *)(vars + 0x10), *(int *)(vars + 0x14), *(int *)(vars + 0x18), *(int *)(vars + 0x1C), *(int *)(vars + 0x30), *(int *)(vars + 0x34), *(int *)(vars + 0x38), color);
     }
     moby->position[3] += 1.0f;
 }
@@ -322,19 +323,19 @@ void UpdateMuseumParticleTester(Moby *moby) {
 /* Draws a screen flash and fades a light near the end of a countdown. */
 void museum_draw_countdown_effect(Moby *moby) {
     MuseumVars *vars = moby->pvars;
-    if (vars->unk_02 - *(short *)vars < 2 && vars->unk_04) {
-        if (vars->unk_1C) {
+    if (vars->fade_end - *(short *)vars < 2 && vars->is_fading) {
+        if (vars->has_glow) {
             VU1_addGSregister(0x42, 0x48);
             gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.y, 0, g_screen_adjust_offsets.x, (unsigned long)(int)0x80808080);
         }
     }
-    if (vars->unk_18) {
-        if (vars->unk_02 - *(short *)vars < 10) {
-            float blend = (vars->unk_02 - *(short *)vars) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+    if (vars->has_light) {
+        if (vars->fade_end - *(short *)vars < 10) {
+            float blend = (vars->fade_end - *(short *)vars) * 0.1f;
+            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         } else if ((unsigned short)(*(unsigned short *)vars - 0x2E) < 4) {
             float blend = (*(short *)vars - 0x2D) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->unk_08 + (vars->unk_0C - vars->unk_08) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, vars->start_size + (vars->end_size - vars->start_size) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         }
     }
 }
@@ -345,10 +346,10 @@ extern void screen_flash_and_glow_draw(char *);
 
 /* Runs the next step once the first check passes, otherwise removes this object. */
 void museum_run_follow_up_step(Moby *moby) {
-    char *vars = moby->pvars;
+    PartL16SpawnExplosionBurstVars *vars = moby->pvars;
 
     if (func_2F4B08(vars) == 0) {
-        func_2F4B08(vars + 4);
+        func_2F4B08(&vars->delay);
         func_2EDD78((void *)screen_flash_and_glow_draw, moby);
     } else {
         func_316DB8(moby);

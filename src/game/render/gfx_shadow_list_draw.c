@@ -32,7 +32,7 @@ void gfx_shadow_list_draw(RenderDFBB0 *data) {
     *(int *)g_dma_packet_cursor = 0x30000007;
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_shadow_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0x13000000;
-    *(int *)(g_dma_packet_cursor + 12) = 0x50000007;
+    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000007;
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     while (current->count) {
         next = next + 1;

@@ -17,18 +17,18 @@ extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, 
 void sub_object_update_turn_ramps_pal(unsigned char *moby) {
     Moby *self = moby;
     PatrolDroneVars *vars = self->pvars;
-    math_update_wrapped_angle_offset(moby, &vars->unk_3C0, &vars->unk_3C4, 0.25f, 0.06f, -1.0f);
-    moby_scale_owner_words_by_angles(self, &vars->unk_3C8, &vars->unk_3CC, 0.15f, 0.05f, 0.025f);
+    math_update_wrapped_angle_offset(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
+    moby_scale_owner_words_by_angles(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
     if (self->state != 1)
         return;
-    if (FastDecTimer((unsigned short *)&vars->unk_3D4) != 0) {
+    if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {
         float turn = 2.0943954f;
-        vars->unk_3D4 = 0xD9;
+        vars->turn_delay = 0xD9;
         if (math_random_int_below(2) != 0)
             turn = -turn;
-        vars->unk_3D0 = FastAddRotations(self->rot[2], turn);
+        vars->yaw_goal = FastAddRotations(self->rot[2], turn);
     }
-    math_spring_float_to_goal(&self->rot[2], &vars->unk_3D8, vars->unk_3D0, 0.003f, 0.2f,
+    math_spring_float_to_goal(&self->rot[2], &vars->yaw_speed, vars->yaw_goal, 0.003f, 0.2f,
                   0.02f);
 }
 

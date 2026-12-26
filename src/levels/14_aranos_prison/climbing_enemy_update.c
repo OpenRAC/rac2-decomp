@@ -52,9 +52,9 @@ void climbing_enemy_update(Moby *self)
         return;
     }
     {
-        switch (*(u8 *)((u8 *)self + 0x95)) {
+        switch (self->behavior) {
         case 0:
-            if (vars->unk_2F0 == 1 && *(u8 *)((u8 *)self + 0x20) == 1)
+            if (vars->sees_target == 1 && self->state == 1)
                 moby_set_state(self, 5, 1);
             break;
         case 1:
@@ -64,9 +64,9 @@ void climbing_enemy_update(Moby *self)
                     g_climbing_enemy_rate_b * 0.0166666675359f,
                     g_climbing_enemy_rate_c * 4.848137450608192e-06f,
                     g_climbing_enemy_rate_d * 0.0002908882452175021f);
-            if (vars->unk_2F0 != 1) {
+            if (vars->sees_target != 1) {
                 moby_set_state(self, 1, 0);
-                vars->unk_30C = math_random_int_range(580, 600);
+                vars->attack_delay = math_random_int_range(580, 600);
             }
             break;
         case 2:
@@ -77,107 +77,107 @@ void climbing_enemy_update(Moby *self)
                 return;
             }
             if (result & 2) {
-                if (vars->unk_2F0 == 1)
+                if (vars->sees_target == 1)
                     moby_set_state(self, 5, 1);
                 else {
                     moby_set_state(self, 1, 0);
-                    vars->unk_30C = math_random_int_range(580, 600);
+                    vars->attack_delay = math_random_int_range(580, 600);
                 }
             }
             break;
         }
     }
 
-    switch (*(u8 *)((u8 *)self + 0x20)) {
+    switch (self->state) {
     case 1:
-        if (flag_set_first_pending(self) && *(u8 *)((u8 *)self + 0x43) != 6)
+        if (flag_set_first_pending(self) && self->next_seq != 6)
             anim_start_blended(self, 6, 0, 20);
-        if (*(u8 *)((u8 *)self + 0x60) & 2) {
+        if (self->anim_flags & 2) {
             __builtin_memcpy(scratch.choices, g_climbing_enemy_choices, 16);
-            if (*(u8 *)((u8 *)self + 0x43) != scratch.choices[math_random_int_below(4)])
+            if (self->next_seq != scratch.choices[math_random_int_below(4)])
                 anim_start_blended(self, scratch.choices[math_random_int_below(4)], 0, 20);
         }
-        if (vars->unk_2B8 != -1)
+        if (vars->linked_moby != -1)
             moby_step_at_own_position(self);
         if ((g_frame_tick_counter & 15) == (((int)self >> 8) & 15)) {
-            if (vars->unk_2B8 == -1)
+            if (vars->linked_moby == -1)
                 break;
-            if (vars->unk_31C && g_hero.motion.pos[2] + 2.0f < *(float *)((u8 *)self + 0x18) &&
+            if (vars->hero_is_above && g_hero.motion.pos[2] + 2.0f < self->position[2] &&
                 vec_distance_xy(self->position, ((&g_hero.motion))) < 16.0f) {
                 moby_set_state(self, 2, -1);
                 break;
             }
-            if (!vars->unk_31C && *(float *)((u8 *)self + 0x18) < g_hero.motion.pos[2] - 2.0f &&
+            if (!vars->hero_is_above && self->position[2] < g_hero.motion.pos[2] - 2.0f &&
                 vec_distance_xy(self->position, ((&g_hero.motion))) < 8.0f)
                 moby_set_state(self, 3, -1);
         } else {
-            angle = fast_arc_tan(g_hero.motion.pos[0] - *(float *)((u8 *)self + 0x10),
-                                 g_hero.motion.pos[1] - *(float *)((u8 *)self + 0x14));
-            if (FastDiffRots(*(float *)((u8 *)self + 0xF8), angle) > 0.7853982449f)
+            angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
+                                 g_hero.motion.pos[1] - self->position[1]);
+            if (FastDiffRots(self->rot[2], angle) > 0.7853982449f)
                 moby_set_state(self, 4, -1);
         }
         break;
     case 4:
-        if (flag_set_first_pending(self) && *(u8 *)((u8 *)self + 0x43) != 8)
+        if (flag_set_first_pending(self) && self->next_seq != 8)
             anim_start_blended(self, 8, 0, 20);
-        angle = fast_arc_tan(g_hero.motion.pos[0] - *(float *)((u8 *)self + 0x10),
-                             g_hero.motion.pos[1] - *(float *)((u8 *)self + 0x14));
+        angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
+                             g_hero.motion.pos[1] - self->position[1]);
         moby_start_effect_from_entry(self, angle);
-        if (FastDiffRots(*(float *)((u8 *)self + 0xF8), angle) < 0.05235988274f)
+        if (FastDiffRots(self->rot[2], angle) < 0.05235988274f)
             moby_set_state(self, 1, -1);
         break;
     case 2:
         if (flag_set_first_pending(self)) {
-            if (*(u8 *)((u8 *)self + 0x43) != 8)
+            if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(g_moby_l14_pool + vars->unk_2B8 * 256, 0);
+            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
         }
-        if (moby_l01_turn_toward_target(self, g_moby_l14_pool + vars->unk_2B8 * 256 + 0x10) & 128) {
-            moby_l14_set_state_value(g_moby_l14_pool + vars->unk_2B8 * 256, 1);
-            vars->unk_31C = 0;
+        if (moby_l01_turn_toward_target(self, g_moby_l14_pool + vars->linked_moby * 256 + 0x10) & 128) {
+            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 1);
+            vars->hero_is_above = 0;
             moby_set_state(self, 1, -1);
         }
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            if (*(u8 *)((u8 *)self + 0x43) != 8)
+            if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(g_moby_l14_pool + vars->unk_2B8 * 256, 0);
+            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
         }
-        if (moby_l01_turn_toward_target(self, vars->unk_2E0) & 128) {
-            vars->unk_31C = 1;
+        if (moby_l01_turn_toward_target(self, vars->goal) & 128) {
+            vars->hero_is_above = 1;
             moby_set_state(self, 1, -1);
         }
         break;
     case 5:
-        if (flag_set_first_pending(self) && *(u8 *)((u8 *)self + 0x43) != 16)
+        if (flag_set_first_pending(self) && self->next_seq != 16)
             anim_start_blended(self, 16, 7, 7);
         anim_time = moby_get_anim_value(self);
         if (anim_time < 19.0f) {
-            angle = fast_arc_tan(vars->aim.position[0] - *(float *)((u8 *)self + 0x10),
-                                 vars->aim.position[1] - *(float *)((u8 *)self + 0x14));
+            angle = fast_arc_tan(vars->aim.position[0] - self->position[0],
+                                 vars->aim.position[1] - self->position[1]);
             moby_start_effect_from_entry(self, angle);
-            vars->unk_320 = 1;
-        } else if (anim_time <= 22.0f && vars->unk_320) {
-            coll_sweep_from_object(self, ((char *)vars->unk_300) + 0x10,
+            vars->has_attacked = 1;
+        } else if (anim_time <= 22.0f && vars->has_attacked) {
+            coll_sweep_from_object(self, ((char *)vars->body_parts) + 0x10,
                           0.57f, 2.0f, 1, 1.5f, 0, 1, 0);
-            coll_sweep_from_object(self, ((char *)vars->unk_304) + 0x10,
+            coll_sweep_from_object(self, ((char *)vars->weapon) + 0x10,
                           0.57f, 2.0f, 1, 1.5f, 0, 1, 0);
             moby_transform_joint_to_world(self, 6, scratch.pos);
             result = coll_sweep_from_object(self, scratch.pos, 0.57f, 2.0f, 1, 2.0f, 0, 1, 0);
             for (i = 0; i < result; i++)
                 if (*(short *)(g_climbing_enemy_moby_list[i] + 0xAA) == MOBY_CLASS_GADGEBOT)
-                    vars->unk_320 = 0;
+                    vars->has_attacked = 0;
         }
         break;
     case 7:
-        if (coll_point_inside_region(((&g_hero.motion)), vars->unk_2BC))
+        if (coll_point_inside_region(((&g_hero.motion)), vars->wake_region))
             moby_set_state(self, 8, -1);
         break;
     case 8:
-        if (flag_set_first_pending(self) && *(u8 *)((u8 *)self + 0x43) != 1)
+        if (flag_set_first_pending(self) && self->next_seq != 1)
             anim_start_blended(self, 1, 0, 2);
-        if (*(u8 *)((u8 *)self + 0x60) & 2)
+        if (self->anim_flags & 2)
             moby_set_state(self, 1, 0);
         break;
     }

@@ -8,8 +8,8 @@
  * Its update: meteor_gun_update.
  */
 typedef struct MeteorGunVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 charge;
+    /* 0x04 */ s32 shot_slot;
     /* 0x08 */ void *buffer;
     /* 0x0C */ s32 unk_0C;
 } MeteorGunVars;

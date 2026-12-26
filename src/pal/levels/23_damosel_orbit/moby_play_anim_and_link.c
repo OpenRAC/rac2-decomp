@@ -11,6 +11,6 @@ void moby_play_anim_and_link_pal(Moby *moby, int anim, int unused_2, int unused_
     if (mask & 1)
         func_323FF0(moby, anim, 0, 3);
     if (mask & 2)
-        func_323FF0(vars->unk_2A0, anim, 0, 3);
+        func_323FF0(vars->target_moby, anim, 0, 3);
 }
 

@@ -13,16 +13,16 @@ void yeedil_boss_choose_attack(Moby *moby) {
     int mask, i, start_index, forced_choice;
 
     forced_choice = g_yeedil_forced_attack;
-    vars->unk_1838 = 50.0f;
+    vars->attack_angle = 50.0f;
     if (forced_choice) {
-        vars->unk_1834 = g_yeedil_attack_delay_table[forced_choice - 1];
-        if (vars->unk_1834 == 10)
-            vars->unk_1838 = 30.0f;
-    } else if (vars->unk_183C == 0x12D3) {
-        vars->unk_1834 = 11;
+        vars->next_state = g_yeedil_attack_delay_table[forced_choice - 1];
+        if (vars->next_state == 10)
+            vars->attack_angle = 30.0f;
+    } else if (vars->target_class == 0x12D3) {
+        vars->next_state = 11;
     } else {
         mask = 0;
-        switch (vars->unk_182C) {
+        switch (vars->stage) {
         case 0:
             mask = 1;
             break;
@@ -33,26 +33,26 @@ void yeedil_boss_choose_attack(Moby *moby) {
             mask = 15;
             break;
         }
-        if (vars->unk_184C & mask)
-            mask = vars->unk_184C & mask;
+        if (vars->attack_mask & mask)
+            mask = vars->attack_mask & mask;
         start_index = func_0032F680(4);
         for (i = 0; i < 4; i++) {
             int bit = 1 << ((start_index + i) % 4);
 
             if (bit & mask) {
-                vars->unk_184C &= ~bit;
+                vars->attack_mask &= ~bit;
                 switch (bit) {
                 case 1:
-                    vars->unk_1834 = 7;
+                    vars->next_state = 7;
                     break;
                 case 2:
-                    vars->unk_1834 = 10;
+                    vars->next_state = 10;
                     break;
                 case 4:
-                    vars->unk_1834 = 9;
+                    vars->next_state = 9;
                     break;
                 case 8:
-                    vars->unk_1834 = 8;
+                    vars->next_state = 8;
                     break;
                 }
                 break;

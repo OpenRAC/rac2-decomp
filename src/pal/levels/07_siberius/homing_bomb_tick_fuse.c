@@ -65,7 +65,7 @@ void homing_bomb_move_to_target_pal(Moby *moby, float *target)
     math_step_value_toward_target(&moby->position[2], (float *)((u8 *)vars + 0x5C), vars->rest_yaw, rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
     rotation_input.q = 0;
-    rotation_input.f[2] = vars->unk_64;
+    rotation_input.f[2] = vars->turn_speed;
     angles.q = (VecQuad)rotation_input.q;
     euler_rotation_basis(matrix, &angles);
     matrix_mul_vec3(&velocity, &velocity, matrix);

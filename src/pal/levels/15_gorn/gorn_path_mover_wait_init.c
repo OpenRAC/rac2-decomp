@@ -148,11 +148,11 @@ void gorn_path_mover_init_pal(char *object) {
     moby->draw_dist = 0x1FF;
     moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = 0.20000000298023224f;
-    vars->unk_278 = 12.0f;
-    vars->unk_26C = 0;
+    vars->target_distance = 12.0f;
+    vars->point_index = 0;
     vars->unk_270 = 0;
-    vars->unk_274 = 0;
-    *(int *)(motion + 0x154) = (int)&vars->unk_278;
+    vars->fire_delay = 0;
+    *(int *)(motion + 0x154) = (int)&vars->target_distance;
     level_set_object_state_field((int)moby, 0xFFFF);
 }
 

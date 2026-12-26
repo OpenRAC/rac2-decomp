@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern s32 level_is_resident_flag_clear(void);
@@ -39,7 +40,8 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],enddelta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
     f32 spacing,previous,advance,height,half,angleStep,weight,wave,twist,sway,sway_amount,twist_cos,random_value,index_f,k_f;
-    char *effect,*data,*owner,*light_data,*light_data2;
+    char *effect, *data, *light_data, *light_data2;
+    Moby *owner;
     f32 (*strip_row)[4],(*strip2Row)[4];
     s32 index=slot;
 
@@ -73,7 +75,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         if(i>0){
             height=coll_probe_ground_height_below(point,0,0.5f)+g_ground_probe_height_offset;
             owner=g_hero.ship_moby;
-            if(owner && g_collision_l08_result.owner==owner) height=*(f32 *)(owner+0x18);
+            if(owner && g_collision_l08_result.owner==owner) height=owner->position[2];
             height=point[2]-height;
             if(previous+half<height) height=previous+half;
             else if(height>0) height=(height+previous)*0.5f;
@@ -129,12 +131,12 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         FastVecAdd(temp,temp,g_slot_pane_matrices[index][3]);
         effect=part_spawn_short_lived(temp,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+10)=4;
-            *(f32 *)(effect+12)=120000.0f;
+            *(s16 *)(effect+0xA)=4;
+            *(f32 *)(effect+0xC)=120000.0f;
             data=effect+32;
-            *(f32 *)(data+16)=1.0f/IntToFloat(4);
-            *(s32 *)(data+24)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+22)=1;
+            *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
+            *(s32 *)(data+0x18)=0x7F7F7F;
+            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=1;
         }
     }
     math_random_float_range(0.01f,0.05f);
@@ -143,12 +145,12 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     if(!math_random_int_below(3)){
         effect=part_spawn_short_lived(end,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+10)=4;
-            *(f32 *)(effect+12)=120000.0f;
+            *(s16 *)(effect+0xA)=4;
+            *(f32 *)(effect+0xC)=120000.0f;
             data=effect+32;
-            *(f32 *)(data+16)=1.0f/IntToFloat(4);
-            *(s32 *)(data+24)=0x7F7F7F;
-            if(g_beam_modes[index]==1) *(s16 *)(data+22)=2;
+            *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
+            *(s32 *)(data+0x18)=0x7F7F7F;
+            if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=2;
         }
     }
     if(g_beam_light_masks[index]){
@@ -159,8 +161,8 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             light=g_beam_start_light_ids[index];
             if(light>=0){
                 light_data=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(light_data+16)=*(VecQuad *)(temp);
-                *(f32 *)(light_data+28)=g_beam_light_radius;
+                *(VecQuad *)(light_data+0x10)=*(VecQuad *)(temp);
+                *(f32 *)(light_data+0x1C)=g_beam_light_radius;
             }
         }
         if(g_beam_light_masks[index]&2){
@@ -169,8 +171,8 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             light=g_beam_end_light_ids[index];
             if(light>=0){
                 light_data2=g_effect_l08_light_table+light*32;
-                *(VecQuad *)(light_data2+16)=*(VecQuad *)(end);
-                *(f32 *)(light_data2+28)=g_beam_light_radius;
+                *(VecQuad *)(light_data2+0x10)=*(VecQuad *)(end);
+                *(f32 *)(light_data2+0x1C)=g_beam_light_radius;
             }
         }
     }

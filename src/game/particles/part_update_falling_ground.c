@@ -27,7 +27,8 @@ void part_update_falling_ground(Particle *particle)
     if ((particle->position[0] < 0.0f) || (particle->position[1] < 0.0f) ||
         (particle->position[0] > FALL_AREA_MAX) || (particle->position[1] > FALL_AREA_MAX) ||
         (particle->position[2] < floor)) {
-        goto expired;
+        part_kill(particle);
+        return;
     }
     step.q = *(VecQuad *)velocity;
     step.f[3] = 0.0f;
@@ -45,11 +46,11 @@ void part_update_falling_ground(Particle *particle)
             floor = g_particle_min_floor_height;
         }
         if (particle->position[2] < floor) {
-            goto expired;
+            part_kill(particle);
+            return;
         }
     }
     goto update;
-expired:
     part_kill(particle);
     return;
 update:

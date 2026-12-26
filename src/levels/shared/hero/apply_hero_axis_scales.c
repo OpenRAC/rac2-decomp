@@ -18,9 +18,9 @@ void ApplyHeroAxisScales(void) {
     int row, column;
     if (player->scale_sequence_step == 0) return;
     set_identity_rotation_rows(&scale);
-    vec_scale_to_length(scale.row, scale.row, *(float *)((char *)(u8 *)player + 0x2020));
-    vec_scale_to_length(&scale.row[1], &scale.row[1], *(float *)((char *)(u8 *)player + 0x2024));
-    vec_scale_to_length(&scale.row[2], &scale.row[2], *(float *)((char *)(u8 *)player + 0x2028));
+    vec_scale_to_length(scale.row, scale.row, player->body_scale[0]);
+    vec_scale_to_length(&scale.row[1], &scale.row[1], player->body_scale[1]);
+    vec_scale_to_length(&scale.row[2], &scale.row[2], player->body_scale[2]);
     multiply_matrix3x3(&transformed, &scale, (Matrix3 *)player->inv_rot_matrix);
     multiply_matrix3x3(&transformed, (Matrix3 *)player, &transformed);
     {
@@ -45,15 +45,15 @@ void ApplyHeroAxisScales(void) {
     }
     {
         Hero *tail = &g_hero;
-        if (*(float *)((char *)&g_hero + 0x2020) == 1.0f &&
-            *(float *)((char *)&g_hero + 0x2024) == 1.0f &&
-            *(float *)((char *)&g_hero + 0x2028) == 1.0f)
+        if (g_hero.body_scale[0] == 1.0f &&
+            g_hero.body_scale[1] == 1.0f &&
+            g_hero.body_scale[2] == 1.0f)
             tail->scale_sequence_step = 0;
         {
             Hero *tail = &g_hero;
-            *(float *)((char *)(u8 *)tail + 0x2020) = 1.0f;
-            *(float *)((char *)(u8 *)tail + 0x2024) = 1.0f;
-            *(float *)((char *)(u8 *)tail + 0x2028) = 1.0f;
+            tail->body_scale[0] = 1.0f;
+            tail->body_scale[1] = 1.0f;
+            tail->body_scale[2] = 1.0f;
         }
     }
 }

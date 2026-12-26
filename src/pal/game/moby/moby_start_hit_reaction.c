@@ -100,7 +100,7 @@ play:
             break;
         }
         valid = 0;
-        goto update;
+        break;
     case 5:
         *(u8 *)((u8 *)state + 7) = 255;
         *(u16 *)((u8 *)state + 0x38) |= 2;
@@ -121,53 +121,51 @@ play:
         *(float *)((u8 *)state + 0x94) = 0.5026549f;
         break;
     }
-update:
     gfx_start_color_fade_pal(object, state);
     if (reaction == 1)
-        goto done;
-    if (!valid)
-        goto done;
-    if (g_ground_check_inhibit) {
-        length = vec_get_vertical_offset(object, vector, 0);
-        if (length < 1.0f)
-            length = 1.0f;
-        gravity_get_up_direction(object->position, forward, 0);
-        vec_scale_to_length(backward, vector, -1.0f);
-        vec_pack_to_word(backward, state + 0x64);
-        {
-            float dot = FastVecDot(forward, vector);
-            vec_scale_to_length(projected, forward, dot);
+        return 0;
+    if (valid) {
+        if (g_ground_check_inhibit) {
+            length = vec_get_vertical_offset(object, vector, 0);
+            if (length < 1.0f)
+                length = 1.0f;
+            gravity_get_up_direction(object->position, forward, 0);
+            vec_scale_to_length(backward, vector, -1.0f);
+            vec_pack_to_word(backward, state + 0x64);
+            {
+                float dot = FastVecDot(forward, vector);
+                vec_scale_to_length(projected, forward, dot);
+            }
+            FastVecSub(vector, vector, projected);
+            if (FastVecLength(vector) < 1.0f)
+                vec_scale_to_length(vector, vector, 1.0f);
+            FastVecScale(state + 0x80, vector, horizontal);
+            vec_scale_to_length(projected, forward, -vertical * length);
+            FastVecAdd(state + 0x80, state + 0x80, projected);
+        } else {
+            moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
+            if (vec_length_xy(vector) < 1.0f)
+                vec_set_length_xy(vector, vector, 1.0f);
+            if (vector[2] < 1.0f)
+                vector[2] = 1.0f;
+            *(float *)((u8 *)state + 0x80) = vector[0] * horizontal;
+            *(float *)((u8 *)state + 0x84) = vector[1] * horizontal;
+            *(float *)((u8 *)state + 0x88) = vector[2] * vertical;
+            *(float *)((u8 *)state + 0x64) = FastAddRotations(fast_arc_tan(vector[0], vector[1]), 3.14159f);
         }
-        FastVecSub(vector, vector, projected);
-        if (FastVecLength(vector) < 1.0f)
-            vec_scale_to_length(vector, vector, 1.0f);
-        FastVecScale(state + 0x80, vector, horizontal);
-        vec_scale_to_length(projected, forward, -vertical * length);
-        FastVecAdd(state + 0x80, state + 0x80, projected);
-    } else {
-        moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
-        if (vec_length_xy(vector) < 1.0f)
-            vec_set_length_xy(vector, vector, 1.0f);
-        if (vector[2] < 1.0f)
-            vector[2] = 1.0f;
-        *(float *)((u8 *)state + 0x80) = vector[0] * horizontal;
-        *(float *)((u8 *)state + 0x84) = vector[1] * horizontal;
-        *(float *)((u8 *)state + 0x88) = vector[2] * vertical;
-        *(float *)((u8 *)state + 0x64) = FastAddRotations(fast_arc_tan(vector[0], vector[1]), 3.14159f);
+        if (*(u8 *)((u8 *)state + 0x76) && reaction < 4) {
+            *(float *)((u8 *)state + 0x4c) = 0.0f;
+            *(float *)((u8 *)state + 0x50) = 0.0f;
+            *(float *)((u8 *)state + 0x54) = -1.0f;
+            *(float *)((u8 *)state + 0x60) = -1.0f;
+        } else {
+            *(float *)((u8 *)state + 0x54) = value_a;
+            *(float *)((u8 *)state + 0x60) = value_b;
+            *(float *)((u8 *)state + 0x4c) = duration;
+            *(float *)((u8 *)state + 0x50) = delay;
+            *(float *)((u8 *)state + 0x2c) = scale;
+        }
+        return 1;
     }
-    if (*(u8 *)((u8 *)state + 0x76) && reaction < 4) {
-        *(float *)((u8 *)state + 0x4c) = 0.0f;
-        *(float *)((u8 *)state + 0x50) = 0.0f;
-        *(float *)((u8 *)state + 0x54) = -1.0f;
-        *(float *)((u8 *)state + 0x60) = -1.0f;
-    } else {
-        *(float *)((u8 *)state + 0x54) = value_a;
-        *(float *)((u8 *)state + 0x60) = value_b;
-        *(float *)((u8 *)state + 0x4c) = duration;
-        *(float *)((u8 *)state + 0x50) = delay;
-        *(float *)((u8 *)state + 0x2c) = scale;
-    }
-    return 1;
-done:
     return 0;
 }

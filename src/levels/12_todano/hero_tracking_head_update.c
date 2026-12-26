@@ -43,7 +43,7 @@ void hero_tracking_head_update(Moby *moby) {
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 30);
         }
-        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unk_110)
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unbreakable)
             moby_set_state(moby, 3, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
@@ -58,7 +58,7 @@ void hero_tracking_head_update(Moby *moby) {
             if (moby->next_seq != 0)
                 anim_start_blended(moby, 0, 0, 30);
         }
-        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unk_110)
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unbreakable)
             moby_set_state(moby, 3, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
@@ -80,7 +80,7 @@ void hero_tracking_head_update(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if (math_fabs(fast_subtract_rotations(yaw, vars->unk_100)) > g_tracking_head_max_yaw * 0.017453294f) {
+    if (math_fabs(fast_subtract_rotations(yaw, vars->yaw)) > g_tracking_head_max_yaw * 0.017453294f) {
         VoicePoolRow *effect = VOICE_ROW(vars->effect_id);
 
         if ((u8 *)effect->voice.moby != moby || !effect->voice.state)
@@ -97,17 +97,17 @@ void hero_tracking_head_update(Moby *moby) {
         vars->effect_id = -1;
     }
     acceleration = 0.03f;
-    math_approach_target_with_direction_mode(&vars->unk_100, yaw, (u8 *)vars + 0x108, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
+    math_approach_target_with_direction_mode(&vars->yaw, yaw, &vars->yaw_velocity, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
     damping = 0.3f;
-    math_approach_target_with_direction_mode(&vars->unk_104, pitch, (u8 *)vars + 0x10C, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
-    half_pitch = vars->unk_104 * 0.5f;
-    half_yaw = vars->unk_100 * 0.5f;
+    math_approach_target_with_direction_mode(&vars->pitch, pitch, &vars->pitch_velocity, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
+    half_pitch = vars->pitch * 0.5f;
+    half_yaw = vars->yaw * 0.5f;
     vars->unk_068 = half_yaw;
     vars->unk_060 = half_pitch;
-    vars->unk_0E0 = half_pitch;
-    vars->unk_0E8 = half_yaw;
+    vars->head_turn.goal[0] = half_pitch;
+    vars->head_turn.goal[2] = half_yaw;
     moby_update_eased_node(moby, vars, 0, acceleration, damping);
-    moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, acceleration, damping);
+    moby_update_eased_node(moby, &vars->head_turn, 1, acceleration, damping);
     func_002A0F48(moby);
     moby->bsphere[3] = g_tracking_head_value;
 }

@@ -8,10 +8,10 @@
  * Its update: rising_l13_platform_update.
  */
 typedef struct RisingPlatform3826Vars {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x00 */ u32 trigger_index;
+    /* 0x04 */ f32 goal_z;
+    /* 0x08 */ f32 base_z;
+    /* 0x0C */ f32 rise_velocity;
 } RisingPlatform3826Vars;
 
 typedef char RisingPlatform3826VarsSizeCheck[(sizeof(RisingPlatform3826Vars) == 0x10) ? 1 : -1];

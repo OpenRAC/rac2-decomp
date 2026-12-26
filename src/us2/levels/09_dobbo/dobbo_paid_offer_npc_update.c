@@ -230,7 +230,7 @@ void dobbo_paid_offer_npc_update_us2(u8 *obj)
         if (obj[0xb0] != 0xff) {
             if (!(g_moby_group_flags[obj[0xb0] + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj[0xb0]);
-            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);
         break;

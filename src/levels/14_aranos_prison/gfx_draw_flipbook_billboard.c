@@ -35,7 +35,7 @@ void gfx_draw_flipbook_billboard(Moby *self) {
     float *vertex, *tex_coord, *uv_table, *u_table;
     frame = moby_get_count_in_state_two(g_moby_l14_pool[0] + (*(int *)(self->pvars + 4) << 8));
     copy_matrix_rotation(mtx, self->rot_rows);
-    func_L03_002EFB60(mtx, mtx, self->scale / *(float *)(((u8 *)self->pclass) + 0x24));
+    func_L03_002EFB60(mtx, mtx, self->scale / self->pclass->scale);
     qcopy(mtx + 12, self->position);
     mtx[15] = 1.0f;
     gfx_init_quad_packet_state(packet.pos, g_flipbook_quad_flags, 0, 0x80);

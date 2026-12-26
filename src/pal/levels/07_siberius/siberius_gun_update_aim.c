@@ -34,26 +34,26 @@ void siberius_gun_update_aim_pal(Moby *moby)
     gfx_update_color_fade_pal(moby, (u8 *)vars + 0x160);
     if (moby->behavior < 2) hud_start_overlay(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
     (moby->state_time)++;
-    fast_dec_word_timer(&vars->unk_42C);
+    fast_dec_word_timer(&vars->hit_delay);
     matrix_mul_vec3(position, g_gun_muzzle_offset, moby->rot_rows);
     FastVecAdd(position, position, moby->position);
     FastVecSub(delta, vars->aim.position, position);
     vec_transform_by_object_or_given(moby, delta, delta, 0);
     angle = fast_arc_tan(delta[0], delta[1]);
     switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, 3.14159274f); break; }
-    value_set_and_smooth_pal(moby, (u8 *)vars + 0x360, 2, 0, 2.5f);
+    value_set_and_smooth_pal(moby, &vars->joint2_turn, 2, 0, 2.5f);
     if (angle > 0.785398244f) angle = 0.785398244f;
     else if (angle < -0.785398244f) angle = -0.785398244f;
-    vars->unk_3C8 = angle * 0.5f;
-    moby_update_eased_node(moby, (u8 *)vars + 0x360, 2, 0.0432f, 0.43200004f);
+    vars->joint2_turn.goal[2] = angle * 0.5f;
+    moby_update_eased_node(moby, &vars->joint2_turn, 2, 0.0432f, 0.43200004f);
     if ((u32)(moby->next_seq - 2) < 2) {
         pitch = fast_arc_tan(vec_length_xy(delta), delta[2]) * g_gun_aim_pitch_scale;
         limit = g_gun_pitch_limit * 0.0174532942f;
         if (pitch > limit) pitch = limit;
         else if (pitch < -limit) pitch = -limit;
-        FastVecScale(vars->unk_340, g_gun_aim_vector, pitch);
-        vars->unk_2C8 = angle * 0.5f;
+        FastVecScale(vars->joint3_turn.goal, g_gun_aim_vector, pitch);
+        vars->joint1_turn.goal[2] = angle * 0.5f;
     }
-    moby_update_eased_node(moby, (u8 *)vars + 0x2E0, 3, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, (u8 *)vars + 0x260, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint3_turn, 3, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.0432f, 0.43200004f);
 }

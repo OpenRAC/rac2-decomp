@@ -58,9 +58,9 @@ void homing_l00_shot_update_4(Moby *obj)
     float length, speed, scale;
     int work, i;
 
-    if (!save_is_record_value((int)state->unk_18, state->shot_age)) {
+    if (!save_is_record_value((int)state->save_record, state->shot_age)) {
         DeleteMoby(obj);
-        table_clear_entry_flag(state->unk_34);
+        table_clear_entry_flag(state->effect_slot);
         return;
     }
     vec_transform_or_copy(obj->position, obj->position);
@@ -69,15 +69,14 @@ void homing_l00_shot_update_4(Moby *obj)
     target = (void *)state->target;
     if (target) {
         if (target->state == 0xFE) goto clear_target;
-        if (target->state == 0xFD) goto clear_target;
-        if (moby_is_target_dead(target)) goto clear_target;
+        if (target->state == 0xFD || moby_is_target_dead(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)(void *)state->target) + 0x10, obj->position);
+            FastVecSub(t, state->target->position, obj->position);
             tracking_delta = t;
             info = moby_get_private_value_0((void *)state->target);
             if (info) {
-                FastVecScale((char *)temp, ((char *)(void *)state->target) + 0xE0, *(float *)(info + 0x10));
+                FastVecScale((char *)temp, state->target->rot_rows[2], *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
                 length = FastVecLength(tracking_delta);
             } else {
@@ -86,9 +85,9 @@ void homing_l00_shot_update_4(Moby *obj)
             } }
             if (length == 0.0f) goto clear_target;
             {
-                speed = state->unk_20[3];
-                FastVecScale(state->unk_20, (char *)tracking_delta, speed / length);
-                state->unk_20[3] = speed;
+                speed = state->velocity[3];
+                FastVecScale(state->velocity, (char *)tracking_delta, speed / length);
+                state->velocity[3] = speed;
             }
         }
     }
@@ -98,13 +97,13 @@ clear_target:
 target_done:
     switch (obj->state) {
     case 0:
-        part_steer_effect_direction(state->unk_34, state->unk_20, 0);
-        FastVecAdd(obj->position, obj->position, state->unk_20);
+        part_steer_effect_direction(state->effect_slot, state->velocity, 0);
+        FastVecAdd(obj->position, obj->position, state->velocity);
         *(char **)(hit + 0x10) = obj;
         *(int *)(hit + 0x14) = 0x10000;
         *(float *)(hit + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
         *(int *)(hit + 0x20) = 1;
-        qcopy(hit, state->unk_20);
+        qcopy(hit, state->velocity);
         vec_scale_to_length(hit, hit, 1.0f);
         *(float *)(hit + 0xC) = HIT_PUSH_MARK;
         *(short *)(hit + 0x1A) = (u16)obj->oclass;
@@ -159,7 +158,7 @@ target_done:
         break;
     case 1:
         if (fast_dec_word_timer(&state->timer)) {
-            table_clear_entry_flag(state->unk_34);
+            table_clear_entry_flag(state->effect_slot);
             DeleteMoby(obj);
             return;
         }
@@ -169,7 +168,7 @@ target_done:
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
         obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
         obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
-        table_clear_entry_flag(state->unk_34);
+        table_clear_entry_flag(state->effect_slot);
         DeleteMoby(obj);
     }
 }

@@ -126,20 +126,20 @@ s32 path_follow_points(Moby *moby)
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     SnivelakAimingAndDebrisVars *state = moby->pvars;
-    u8 *path = g_path_l16_table[state->unk_294];
+    u8 *path = g_path_l16_table[state->path];
 
-    if (state->unk_2A4 >= *(s32 *)path)
+    if (state->path_point >= *(s32 *)path)
         return 1;
-    qcopy(point, path + 16 + state->unk_2A4 * 16);
+    qcopy(point, path + 16 + state->path_point * 16);
     FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.20000002f);
     hero_set_control_motion_and_step(moby, step);
-    if (state->unk_2AC != 0) {
+    if (state->third_part_lost != 0) {
         if (fast_vec_dist(moby->position, point) < 0.5f)
-            (state->unk_2A4)++;
+            (state->path_point)++;
     } else {
         if (vec_distance_xy(moby->position, point) < 0.5f)
-            (state->unk_2A4)++;
+            (state->path_point)++;
     }
     return 0;
 }
@@ -198,7 +198,7 @@ void small_enemy_part_update(Moby *moby)
             anim_start_blended(moby, 0, 0, 0);
         state->info.look_range = FloatToInt(18.0f);
         state->info.look_height = FloatToInt(16.0f);
-        state->unk_358 = moby->position[2];
+        state->base_z = moby->position[2];
     }
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
@@ -206,9 +206,9 @@ void small_enemy_part_update(Moby *moby)
     }
     if (moby_apply_damage_to_object(moby, &state->reaction.fade.timer, 0))
         group_wake_members(moby);
-    state->unk_240 = weapon_select_aim_target(moby, state->unk_230, state->unk_234, 0.0f, 0, 0);
-    state->unk_354 = weapon_select_aim_target(moby, state->unk_350, 0.0f, 0.0f, 0, 0);
-    moby->position[2] = state->unk_358;
+    state->sees_target = weapon_select_aim_target(moby, state->aim_target, state->attack_range, 0.0f, 0, 0);
+    state->sees_target_2 = weapon_select_aim_target(moby, state->aim_target_2, 0.0f, 0.0f, 0, 0);
+    moby->position[2] = state->base_z;
 }
 
 /* func_L16_0040CF98 is defined in L16_00403900-g8.c. */
@@ -259,7 +259,7 @@ void snivelak_copy_position_pair_after_setup(Moby *moby)
 
     vars = moby->pvars;
     snivelak_find_closest_path_point(moby, moby->position);
-    vars->previous_220 = vars->unk_1F4;
+    vars->previous_220 = vars->next_target;
     vars->previous_224 = vars->neighbor_1F8;
 }
 
@@ -294,7 +294,7 @@ void path_pick_new_slot(Moby *moby)
     best = -1;
     state = moby->pvars;
     bestf = 1024.0f;
-    table = base[state->unk_170];
+    table = base[state->path];
     target = turret_get_model_index((void *)state->target);
     p = table + 0x10;
     do {
@@ -347,7 +347,7 @@ void moby_bob_along_sine_wave(Moby *moby)
     if (moby2->state == 0xD || moby2->state == 0xF || moby2->state == 0xE || moby2->state == 0x11)
         wave = 25.0f;
     wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(&moby2->position[2], &vars->unk_268, vars->initial_height + wave,
+    math_step_value_toward_target(&moby2->position[2], &vars->rise_speed, vars->initial_height + wave,
                   0.0083333338f, 0.0027777778f, 0.16666667f);
     snivelak_emit_fire_burst(moby2);
 }
@@ -364,7 +364,7 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
     SnivelakVars *vars;
 
     vars = moby->pvars;
-    if (vars->unk_26C == 0) {
+    if (vars->has_started == 0) {
         if (moby->next_seq != animation)
             anim_start_blended(moby, animation, (s32)frame, duration);
     } else {
@@ -409,7 +409,7 @@ void RequestVoiceLine(Moby *moby, s32 idx)
 
     vars = moby->pvars;
     if (voice->secondary.handle == 0) {
-        if (voice->queued_secondary_track == -1 && idx != vars->unk_354) {
+        if (voice->queued_secondary_track == -1 && idx != vars->last_voice_line) {
             if (idx < 20) {
                 s32 line_key = *(s32 *)((u8 *)vars + (idx << 2) + 0x280);
                 voice->queued_volume = 0;
@@ -421,8 +421,8 @@ void RequestVoiceLine(Moby *moby, s32 idx)
             }
             func_002A6170(g_snivelak_anim_params);
             *(u8 *)((u8 *)vars + idx + 0x310) = 1;
-            vars->unk_350 = 0x384;
-            vars->unk_354 = idx;
+            vars->voice_delay = 0x384;
+            vars->last_voice_line = idx;
         }
     }
 }
@@ -443,7 +443,7 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
     span = end - start + 1;
     pick = func_313EA0(span);
     for (i = 0; i < span; i++) {
-        u8 *played = (u8 *)vars + 0x310;
+        u8 *played = vars->speech_played;
 
         if (played[start + pick] == 0) {
             RequestVoiceLine(moby, start + pick);
@@ -466,11 +466,11 @@ void snivelak_finish_boss_intro_state(Moby *moby)
     u8 *table;
 
     vars = moby->pvars;
-    if (vars->unk_1BC != 0) {
+    if (vars->was_hit != 0) {
         s32 h = vars->effect_id;
         s32 m = vars->effect_arg;
 
-        vars->unk_1BC = 0;
+        vars->was_hit = 0;
         part_start_record_effect_by_index(h, m);
         slot = vars->slot << 7;
         table = g_beam_definition_table[0];
@@ -483,9 +483,9 @@ void snivelak_finish_boss_intro_state(Moby *moby)
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (vars->unk_190 << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (vars->unk_198 << 7) + 0x30,
-                  g_beam_definition_table[0] + (vars->unk_198 << 7) + 0x70);
+    moby_set_flag_bit(g_moby_instance_table[0] + (vars->linked_moby << 8), 1);
+    level_capture_checkpoint_state(g_beam_definition_table[0] + (vars->checkpoint_index << 7) + 0x30,
+                  g_beam_definition_table[0] + (vars->checkpoint_index << 7) + 0x70);
     snd_play_unplayed_voice_line(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
@@ -500,7 +500,7 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (vars->unk_190 << 8), 0.0f);
     part_start_record_effect_by_index(vars->unk_188, vars->unk_18C);
-    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
     if (vars->unk_1F0 != 0)
         DeleteMoby((void *)vars->unk_1F0);

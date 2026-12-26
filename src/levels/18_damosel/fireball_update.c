@@ -58,7 +58,7 @@ extern int g_fireball_ring_spark_count __attribute__((sda));
    vars+0x24 (probably the one that fired), so the fireball ignores it. */
 static inline int same_group(FireballVars *st) {
     int same=0;
-    if(COLL->p[6] && (u8 *)st->owner) same=*(short *)((u8 *)(COLL->p[6]) + 0xaa)==*(short *)((u8 *)((u8 *)st->owner) + 0xaa);
+    if(COLL->p[6] && (u8 *)st->owner) same=*(short *)((u8 *)(COLL->p[6]) + 0xaa)==st->owner->oclass;
     return same;
 }
 /* Limits a speed to the range low to high. */
@@ -80,9 +80,9 @@ void fireball_update(u8 *obj) {
     switch(mode) {
     case 0: case 1:
         if(flag_set_first_pending(obj)) PlayMobySound(1,0,obj);
-        FastVecAdd((char *)delta,(char *)obj+0x10,((FireballVars *)st)->unk_10);
-        ((FireballVars *)st)->unk_10[2]-=((FireballVars *)st)->unk_10[3];
-        if(obj[0x20]==1 && ((FireballVars *)st)->unk_10[2]<0) moby_set_state(obj,0,-1);
+        FastVecAdd((char *)delta,(char *)obj+0x10,((FireballVars *)st)->velocity);
+        ((FireballVars *)st)->velocity[2]-=((FireballVars *)st)->velocity[3];
+        if(obj[0x20]==1 && ((FireballVars *)st)->velocity[2]<0) moby_set_state(obj,0,-1);
         FastDecTimer(&((FireballVars *)st)->life);
         {s16 life=((FireballVars *)st)->life;
         if(life) {
@@ -110,29 +110,29 @@ void fireball_update(u8 *obj) {
             if(!same_group(st)) {
                 vec_scale_to_length((char *)pos,(char *)(u8 *)&COLL->q[4],g_fireball_collision_radius);
                 FastVecAdd((char *)obj+0x10,(char *)(u8 *)&COLL->q[2],(char *)pos);
-                reflect_vector(((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10,(u8 *)&COLL->q[4]);
+                reflect_vector(((FireballVars *)st)->velocity,((FireballVars *)st)->velocity,(u8 *)&COLL->q[4]);
                 PlayMobySound(1,0,obj);
-                if(obj[0x20]!=0) goto bounce_done;
-                moby_set_state(obj,1,-1);
-                if(++((FireballVars *)st)->unk_2A==1) {
-                    vec_set_length_xy(((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10,g_fireball_normalize_speed*0.016666668f);
-                    ((FireballVars *)st)->unk_10[2]*=g_fireball_damping;
-                } else {
-                    FastVecScale(temp,((FireballVars *)st)->unk_10,g_fireball_damping);
-                    if(vec_length_xy(temp)<g_fireball_min_speed*0.016666668f) {
-                        vec_set_length_xy(((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10,g_fireball_min_speed*0.016666668f);
-                        ((FireballVars *)st)->unk_10[2]*=g_fireball_damping;
-                    } else qcopy(((FireballVars *)st)->unk_10,temp);
+                if (obj[0x20] == 0) {
+                    moby_set_state(obj,1,-1);
+                    if(++((FireballVars *)st)->bounces==1) {
+                        vec_set_length_xy(((FireballVars *)st)->velocity,((FireballVars *)st)->velocity,g_fireball_normalize_speed*0.016666668f);
+                        ((FireballVars *)st)->velocity[2]*=g_fireball_damping;
+                    } else {
+                        FastVecScale(temp,((FireballVars *)st)->velocity,g_fireball_damping);
+                        if(vec_length_xy(temp)<g_fireball_min_speed*0.016666668f) {
+                            vec_set_length_xy(((FireballVars *)st)->velocity,((FireballVars *)st)->velocity,g_fireball_min_speed*0.016666668f);
+                            ((FireballVars *)st)->velocity[2]*=g_fireball_damping;
+                        } else qcopy(((FireballVars *)st)->velocity,temp);
+                    }
                 }
-bounce_done:
-                if(((FireballVars *)st)->unk_2A>=4) {
-                    moby_set_state(obj,2,-1); ((FireballVars *)st)->unk_10[2]=0;
-                    ((FireballVars *)st)->unk_10[3]=vec_length_xy(((FireballVars *)st)->unk_10);
-                    ((FireballVars *)st)->unk_10[3]*=g_fireball_damping;
+                if(((FireballVars *)st)->bounces>=4) {
+                    moby_set_state(obj,2,-1); ((FireballVars *)st)->velocity[2]=0;
+                    ((FireballVars *)st)->velocity[3]=vec_length_xy(((FireballVars *)st)->velocity);
+                    ((FireballVars *)st)->velocity[3]*=g_fireball_damping;
                     minimum=g_fireball_min_speed*0.016666668f;
-                    if(((FireballVars *)st)->unk_10[3]<minimum) ((FireballVars *)st)->unk_10[3]=minimum;
-                    vec_scale_to_length(((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10[3]);
-                    ((FireballVars *)st)->unk_2C=1.0f/IntToFloat(((FireballVars *)st)->unk_20);
+                    if(((FireballVars *)st)->velocity[3]<minimum) ((FireballVars *)st)->velocity[3]=minimum;
+                    vec_scale_to_length(((FireballVars *)st)->velocity,((FireballVars *)st)->velocity,((FireballVars *)st)->velocity[3]);
+                    ((FireballVars *)st)->life_step=1.0f/IntToFloat(((FireballVars *)st)->frames_left);
                 }
             }
         }
@@ -140,23 +140,23 @@ bounce_done:
     /* Burnt out: slides to a stop while its color fades from white to the end color. */
     case 2:
         { typedef struct { float a,blue,c; } Triple; *(Triple *)delta=*(Triple *)g_fireball_delta_vector; }
-        fade=(float)((FireballVars *)st)->unk_20*((FireballVars *)st)->unk_2C;
+        fade=(float)((FireballVars *)st)->frames_left*((FireballVars *)st)->life_step;
         red=FloatToInt((delta[0]-255.0f)*fade+255.0f);
         green=FloatToInt(delta[1]*fade); blue=FloatToInt(delta[2]*fade);
         {u32 color=(u32)blue<<16; color|=0xff000000; color|=green<<8; color|=red; OBJ->i[0x1e]=color;}
-        {float speed=((FireballVars *)st)->unk_10[3]*((g_fireball_speed_scale-1.0f)+1.0f);
+        {float speed=((FireballVars *)st)->velocity[3]*((g_fireball_speed_scale-1.0f)+1.0f);
         minimum=g_fireball_min_speed*0.016666668f;
-        ((FireballVars *)st)->unk_10[3]=speed;
-        if(speed<minimum) ((FireballVars *)st)->unk_10[3]=minimum;}
-        vec_scale_to_length(((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10,((FireballVars *)st)->unk_10[3]);
-        FastVecAdd((char *)obj+0x10,(char *)obj+0x10,((FireballVars *)st)->unk_10);
-        if(fast_dec_word_timer(&((FireballVars *)st)->unk_20)) moby_set_state(obj,3,-1);
+        ((FireballVars *)st)->velocity[3]=speed;
+        if(speed<minimum) ((FireballVars *)st)->velocity[3]=minimum;}
+        vec_scale_to_length(((FireballVars *)st)->velocity,((FireballVars *)st)->velocity,((FireballVars *)st)->velocity[3]);
+        FastVecAdd((char *)obj+0x10,(char *)obj+0x10,((FireballVars *)st)->velocity);
+        if(fast_dec_word_timer(&((FireballVars *)st)->frames_left)) moby_set_state(obj,3,-1);
         break;
     /* Explodes, then damages whatever is inside a growing radius. */
     case 3:
         if(flag_set_first_pending(obj)) {
             part_l18_spawn_ring_of_sparks(obj+0x10,g_fireball_ring_spark_count);
-            SpawnExplosionEffects(obj,((FireballVars *)st)->unk_10,obj+0x10,0,0,3,3,5,1,0.2f,9,1,-1,0,1,1,-1,0,0x810001);
+            SpawnExplosionEffects(obj,((FireballVars *)st)->velocity,obj+0x10,0,0,3,3,5,1,0.2f,9,1,-1,0,1,1,-1,0,0x810001);
             PlayMobySound(0,0,obj);
         }
         else {
@@ -184,8 +184,8 @@ bounce_done:
     if(OBJ->u[0x4b]<65535) OBJ->u[0x4b]++;
     {
         float speed, angle;
-        if(obj[0x20]<2) speed=vec_length_xy(((FireballVars *)st)->unk_10);
-        else if(obj[0x20]==2) speed=((FireballVars *)st)->unk_10[3];
+        if(obj[0x20]<2) speed=vec_length_xy(((FireballVars *)st)->velocity);
+        else if(obj[0x20]==2) speed=((FireballVars *)st)->velocity[3];
         else return;
         speed=clamp_speed(speed,0.0033333336f,0.10000001f);
         speed-=0.0033333336f;

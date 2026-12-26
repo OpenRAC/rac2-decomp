@@ -29,7 +29,7 @@ char *trail_projectile_spawn_pal(char *parent, char *position, f32 *velocity, s3
             moby->rot[1] = angle;
             vars->timer = 0x64;
             vars->damage = damage;
-            moby->scale = *(f32 *)((u32)((u8 *)moby->pclass) + 0x24)
+            moby->scale = moby->pclass->scale
                 * scale;
         }
     }

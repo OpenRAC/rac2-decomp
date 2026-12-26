@@ -54,13 +54,13 @@ void sweeping_laser_update_pal(Moby *object)
     case 1:
         voice_a=VOICE_ROW(state->sound);
         if(((char *)((VoicePoolRow *)voice_a)->voice.moby)!=object || (((VoicePoolRow *)voice_a)->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state->target,(char *)state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
+        vec_spring_to_target(object->position,state->target,&state->velocity,0.0016000001f,0.0032000002f,0.080000006f);
         if(vec_distance_xy(object->position,state->target)<0.040000003f) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
         voice_b=VOICE_ROW(state->sound);
         if(((char *)((VoicePoolRow *)voice_b)->voice.moby)!=object || (((VoicePoolRow *)voice_b)->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state,(char *)state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
+        vec_spring_to_target(object->position,state,&state->velocity,0.0016000001f,0.0032000002f,0.080000006f);
         if(vec_distance_xy(object->position,state)<0.040000003f) moby_set_state((unsigned char *)object,1,-1);
         break;
     }

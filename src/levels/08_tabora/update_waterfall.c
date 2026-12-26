@@ -89,55 +89,55 @@ void UpdateWaterfall(char * moby) {
 
     if (!FIELD(moby, u8, 0x20)) {
         if (FIELD(moby, s16, 0xAA) == MOBY_CLASS_WATERFALL_FROZEN_3) {
-            ((WaterfallVars *)vars)->unk_04 = g_waterfall_vars_short;
-            ((WaterfallVars *)vars)->unk_1E = g_waterfall_vars_byte;
-            ((WaterfallVars *)vars)->unk_08 = IntToFloat(((WaterfallVars *)vars)->is_open);
+            ((WaterfallVars *)vars)->open_frames = g_waterfall_vars_short;
+            ((WaterfallVars *)vars)->lowest_alpha = g_waterfall_vars_byte;
+            ((WaterfallVars *)vars)->open_amount = IntToFloat(((WaterfallVars *)vars)->is_open);
             ((WaterfallVars *)vars)->child_10 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN_2, g_waterfall_frozen2_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_frozen2_piece_flag, ((WaterfallVars *)vars)->rotates);
             ((WaterfallVars *)vars)->child_14 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN, g_waterfall_frozen_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_frozen_piece_flag, ((WaterfallVars *)vars)->rotates);
             ((WaterfallVars *)vars)->child_18 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL, g_waterfall_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_piece_flag, ((WaterfallVars *)vars)->rotates);
         }
-        ((WaterfallVars *)vars)->unk_0C = moby_get_height(((WaterfallVars *)vars)->moby_index);
+        ((WaterfallVars *)vars)->top_z = moby_get_height(((WaterfallVars *)vars)->moby_index);
         FIELD(moby, float, 0x18) += g_waterfall_height_offset;
         FIELD(moby, u16, 0x34) |= 0x2008;
         ((WaterfallVars *)vars)->sound_slot = -1;
         FIELD(moby, u8, 0x20) = 1;
     }
-    FIELD(moby, float, 0x18) += ((((WaterfallVars *)vars)->unk_0C + 0.2f + g_waterfall_height_offset * (1.0f - ((WaterfallVars *)vars)->unk_08)) - FIELD(moby, float, 0x18)) * 0.1f;
+    FIELD(moby, float, 0x18) += ((((WaterfallVars *)vars)->top_z + 0.2f + g_waterfall_height_offset * (1.0f - ((WaterfallVars *)vars)->open_amount)) - FIELD(moby, float, 0x18)) * 0.1f;
     if (moby_is_linked_switched_on(((WaterfallVars *)vars)->moby_index)) {
         if (!((WaterfallVars *)vars)->is_open) {
-            ((WaterfallVars *)vars)->unk_08 += g_waterfall_level_step;
-            if (((WaterfallVars *)vars)->unk_08 > 1) {
-                ((WaterfallVars *)vars)->unk_08 = 1;
+            ((WaterfallVars *)vars)->open_amount += g_waterfall_level_step;
+            if (((WaterfallVars *)vars)->open_amount > 1) {
+                ((WaterfallVars *)vars)->open_amount = 1;
                 ((WaterfallVars *)vars)->is_open = 1;
             }
         }
     } else if (((WaterfallVars *)vars)->is_open) {
-        ((WaterfallVars *)vars)->unk_08 -= g_waterfall_level_step;
-        if (((WaterfallVars *)vars)->unk_08 < 0) {
-            ((WaterfallVars *)vars)->unk_08 = 0;
+        ((WaterfallVars *)vars)->open_amount -= g_waterfall_level_step;
+        if (((WaterfallVars *)vars)->open_amount < 0) {
+            ((WaterfallVars *)vars)->open_amount = 0;
             ((WaterfallVars *)vars)->is_open = 0;
         }
     }
-    FIELD(moby, u8, 0x23) = ((WaterfallVars *)vars)->unk_1E + FloatToInt(IntToFloat(255 - ((WaterfallVars *)vars)->unk_1E) * ((WaterfallVars *)vars)->unk_08);
-    if (((WaterfallVars *)vars)->unk_08 < 1) {
+    FIELD(moby, u8, 0x23) = ((WaterfallVars *)vars)->lowest_alpha + FloatToInt(IntToFloat(255 - ((WaterfallVars *)vars)->lowest_alpha) * ((WaterfallVars *)vars)->open_amount);
+    if (((WaterfallVars *)vars)->open_amount < 1) {
         if (((WaterfallVars *)vars)->rotates) {
-            rotationDelta = -FloatToInt(IntToFloat(((WaterfallVars *)vars)->unk_04) * (1.0f - ((WaterfallVars *)vars)->unk_08));
-            ((WaterfallVars *)vars)->unk_06 += rotationDelta;
-            if (((WaterfallVars *)vars)->unk_06 > 4096) {
-                ((WaterfallVars *)vars)->unk_06 -= 4096;
+            rotationDelta = -FloatToInt(IntToFloat(((WaterfallVars *)vars)->open_frames) * (1.0f - ((WaterfallVars *)vars)->open_amount));
+            ((WaterfallVars *)vars)->frames += rotationDelta;
+            if (((WaterfallVars *)vars)->frames > 4096) {
+                ((WaterfallVars *)vars)->frames -= 4096;
                 rotationDelta -= 4096;
-            } else if (((WaterfallVars *)vars)->unk_06 < 0) {
-                ((WaterfallVars *)vars)->unk_06 += 4096;
+            } else if (((WaterfallVars *)vars)->frames < 0) {
+                ((WaterfallVars *)vars)->frames += 4096;
                 rotationDelta += 4096;
             }
             offset_moby_class_point_pairs(FIELD(moby, void *, 0x24), 0, rotationDelta);
         }
-        if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * ((WaterfallVars *)vars)->unk_08) - 1)) {
+        if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * ((WaterfallVars *)vars)->open_amount) - 1)) {
             vec_scale_to_length(acceleration, moby + 0xC0, math_random_float_range(-g_waterfall_accel_range_a, g_waterfall_accel_range_a));
             FastVecAdd(velocity, moby + 0x10, acceleration);
             vec_scale_to_length(acceleration, moby + 0xD0, math_random_float_range(-g_waterfall_accel_range_b, g_waterfall_accel_range_b));
             FastVecAdd(velocity, velocity, acceleration);
-            velocity[2] = ((WaterfallVars *)vars)->unk_0C + g_waterfall_velocity_z_offset;
+            velocity[2] = ((WaterfallVars *)vars)->top_z + g_waterfall_velocity_z_offset;
             size_min = math_random_float_range(g_waterfall_size_min_low, g_waterfall_size_min_high);
             size_max = math_random_float_range(g_waterfall_size_max_low, g_waterfall_size_max_high);
             water_stop_effect(velocity[0], velocity[1], size_min, size_max);

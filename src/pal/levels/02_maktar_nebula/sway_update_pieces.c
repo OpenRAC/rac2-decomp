@@ -40,30 +40,30 @@ void sway_update_pieces_pal(Moby *moby) {
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(moby);
     if (fast_dec_word_timer(&state->timer) != 0) {
-        ApproachValue(&state->unk_088, state->unk_08C, 0.0012566373f);
-        if ((state->unk_088 >= state->unk_08C && state->unk_08C >= 0.0f) ||
-            (state->unk_088 <= state->unk_08C && state->unk_08C <= 0.0f)) {
+        ApproachValue(&state->turn, state->turn_limit, 0.0012566373f);
+        if ((state->turn >= state->turn_limit && state->turn_limit >= 0.0f) ||
+            (state->turn <= state->turn_limit && state->turn_limit <= 0.0f)) {
             state->timer = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
-            if (0.0f < state->unk_08C)
-                state->unk_08C =
+            if (0.0f < state->turn_limit)
+                state->turn_limit =
                     -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f);
             else
-                state->unk_08C =
+                state->turn_limit =
                     math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f;
         }
     } else {
-        ApproachValue(&state->unk_088, 0.0f, 0.0012566373f);
+        ApproachValue(&state->turn, 0.0f, 0.0012566373f);
     }
     *(VecQuad *)angle_vec = 0;
-    angle_vec[2] = state->unk_088;
+    angle_vec[2] = state->turn;
     *(VecQuad *)angle_copy = *(VecQuad *)angle_vec;
     euler_rotation_basis(matrix, angle_copy);
-    for (i = 0; i < state->unk_080; i++) {
+    for (i = 0; i < state->frames; i++) {
         char *piece_record;
         s32 is_skipped;
 
         piece_index_ptr = (s16 *)((char *)state + 0x40 + i * 2);
-        is_skipped = (((s32)state->unk_084 >> i) & 1) == 0;
+        is_skipped = (((s32)state->skipped_points >> i) & 1) == 0;
         if (is_skipped)
             continue;
         piece_record = g_sway_piece_table + *piece_index_ptr * 64;

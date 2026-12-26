@@ -38,16 +38,16 @@ void tethered_body_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
-        state->unk_84 = 7.0f;
-        state->unk_DC |= 1;
-        state->unk_88 = state->unk_E4;
+        state->push.hold_distance = 7.0f;
+        state->ride.flags |= 1;
+        state->push.use_distance = state->start_yaw;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        pushable_moby_update(moby, (char *)state + 0x50, g_tethered_body_param_a, g_tethered_body_param_b,
+        pushable_moby_update(moby, &state->push, g_tethered_body_param_a, g_tethered_body_param_b,
                           g_tethered_body_param_c, state->extent);
         break;
     }
     FastVecSub(&out, moby->position, &pos);
-    mat_combine_and_store((char *)state + 0xA0, (char *)&out, (char *)&rot, moby->rot);
+    mat_combine_and_store(&state->ride, (char *)&out, (char *)&rot, moby->rot);
 }

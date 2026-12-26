@@ -27,7 +27,7 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     float toGoal[4];
     float accelStep = accel * 0.00027777778f;
 
-    FastVecSub(toGoal, vars->unk_220, moby->position);
+    FastVecSub(toGoal, vars->goal, moby->position);
     distance = FastVecLength(toGoal);
     speed = FastVecLength(vars->movement);
     handleRecord = g_effect_target_records + vars->sound * 0x70;
@@ -46,6 +46,6 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     FastVecScale(toGoal, toGoal, 1.0f - blend);
     FastVecAdd(velocity, velocity, toGoal);
     moby_move_and_collide(moby, velocity, 0, 0.0f, 1.5f, 0.0f);
-    MobySpringTurn(moby, targetYaw, 0.0005817765f, 0.0017453294713050127f, 0.03490659222006798f, (char *)vars + 0x25C);
+    MobySpringTurn(moby, targetYaw, 0.0005817765f, 0.0017453294713050127f, 0.03490659222006798f, &vars->turn_velocity);
     return done;
 }

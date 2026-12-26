@@ -33,7 +33,7 @@ unsigned char *electric_orb_spawn_pal(unsigned char *owner, const Vec4 *position
         state->unk_00 = 4;
         state->rgb = g_electric_orb_state_color[0] & 0xFFFFFF;
         state->alpha_bits = 0;
-        state->unk_14 = 0;
+        state->intensity = 0;
         for (i = 7; i >= 0; --i) g_orb_trail_counts[i] = 0;
         x = (Vec4 *)object->rot_rows;
         z = (Vec4 *)object->rot_rows[2];

@@ -34,13 +34,13 @@ void rising_l20_platform_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         state->progress = 0.0f;
-        qcopy(state->unk_60, moby->position);
-        qcopy(state->unk_70, moby->rot);
-        if ((moby->mission != MISSION_NONE && state->unk_8C != 0
+        qcopy(state->start_position, moby->position);
+        qcopy(state->start_rotation, moby->rot);
+        if ((moby->mission != MISSION_NONE && state->needs_mission != 0
              && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (state->unk_88 != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_88) != 0)) {
-            float base = state->unk_60[2];
+            || (state->cuboid != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->cuboid) != 0)) {
+            float base = state->start_position[2];
             float rise = state->rise;
 
             moby->flags |= MOBY_NO_UPDATE;
@@ -51,22 +51,22 @@ void rising_l20_platform_update(Moby *moby) {
         }
         break;
     case 1:
-        if (moby->unk_BC != 0 || flag_is_third_pending_set(moby) != 0
-            || (moby->mission != MISSION_NONE && state->unk_8C != 0
+        if (moby->command != 0 || flag_is_third_pending_set(moby) != 0
+            || (moby->mission != MISSION_NONE && state->needs_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (state->unk_88 != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_88) != 0)) {
+            || (state->cuboid != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->cuboid) != 0)) {
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2: {
         float step, progress, amplitude, baseline;
-        step = 1.0f / state->unk_84;
+        step = 1.0f / state->move_frames;
         state->progress += step;
         if (state->progress > 1.0f) state->progress = 1.0f;
         progress = state->progress;
         amplitude = state->rise;
-        baseline = state->unk_60[2];
+        baseline = state->start_position[2];
         progress *= amplitude;
         baseline += progress;
         moby->position[2] = baseline;
@@ -77,6 +77,6 @@ void rising_l20_platform_update(Moby *moby) {
     }
     if (moby->state < 3) {
         FastVecSub(&move_delta, moby->position, &old_pos);
-        mat_combine_and_store((char *)state + 0x20, &move_delta, &old_rot, moby->rot);
+        mat_combine_and_store(&state->ride, &move_delta, &old_rot, moby->rot);
     }
 }

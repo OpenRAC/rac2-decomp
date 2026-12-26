@@ -78,8 +78,8 @@ int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
     } else if (g_pad_menu_flags.w0 & 0x8000) {
         switch (menu->selected) {
         case 0: {
-            int value = *(int *)(g_subtitles_option + 12) - 3;
-            *(int *)(g_subtitles_option + 12) = value < 0 ? 0 : value;
+            int value = *(int *)(g_subtitles_option + 0xC) - 3;
+            *(int *)(g_subtitles_option + 0xC) = value < 0 ? 0 : value;
             break;
         }
         case 1: {
@@ -91,8 +91,8 @@ int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
     } else if (g_pad_menu_flags.w0 & 0x2000) {
         switch (menu->selected) {
         case 0: {
-            int value = *(int *)(g_subtitles_option + 12) + 3;
-            *(int *)(g_subtitles_option + 12) = value > 1024 ? 1024 : value;
+            int value = *(int *)(g_subtitles_option + 0xC) + 3;
+            *(int *)(g_subtitles_option + 0xC) = value > 1024 ? 1024 : value;
             break;
         }
         case 1: {
@@ -113,7 +113,7 @@ int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
         }
     }
     bar_set_value(&menu->second_bar, *(int *)(g_subtitles_option + 8));
-    bar_set_value(&menu->first_bar, *(int *)(g_subtitles_option + 12));
+    bar_set_value(&menu->first_bar, *(int *)(g_subtitles_option + 0xC));
     snd_set_default_group_volumes();
     return (pad_flags >> 6) & 1;
 }

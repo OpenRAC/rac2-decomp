@@ -61,7 +61,7 @@ void item_l22_give_trigger_update_us2(Moby *trigger)
         }
         moby_set_state(trigger, 1, -1);
     case 1:
-        if (vars->on == 0 && flag_is_third_pending_set(trigger) == 0 && trigger->unk_BC == 0)
+        if (vars->on == 0 && flag_is_third_pending_set(trigger) == 0 && trigger->command == 0)
             break;
         vars->on = 1;
         moby_set_state(trigger, 2, -1);
@@ -170,7 +170,7 @@ void item_l22_give_trigger_update_us2(Moby *trigger)
                 char *link_moby = g_trigger_l22_link_table + (vars->link << 7);
                 level_capture_checkpoint_state(link_moby + 0x30, link_moby + 0x70);
             } else
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);

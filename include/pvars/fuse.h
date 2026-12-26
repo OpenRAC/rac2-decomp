@@ -12,9 +12,9 @@ typedef struct FuseVars {
     /* 0x20 */ TargetInfo info;
     /* 0x50 */ u8 pad_50[0x4];
     /* 0x54 */ f32 swing_angle;
-    /* 0x58 */ f32 unk_58;
+    /* 0x58 */ f32 start_z;
     /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ f32 unk_60;
+    /* 0x60 */ f32 start_yaw;
     /* 0x64 */ u8 pad_64[0x2C];
 } FuseVars;
 

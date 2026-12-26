@@ -40,7 +40,7 @@ s32 enemy_aim_at_target(Moby *moby) {
     if (moby->seq == 0xA) {
         ref_L18_00428338_00(moby, 2, attach_point_a);
         ref_L18_00428338_00(moby, 3, attach_point_b);
-        return ref_L18_00428338_01(moby, attach_point_a, attach_point_b, (moby->unk_BC ^ 1) == 0 ? 0x4010000 : 0x4000001, 2, 3, 0, (f32) vars->info.damage, ref_L18_00428338_02);
+        return ref_L18_00428338_01(moby, attach_point_a, attach_point_b, (moby->command ^ 1) == 0 ? 0x4010000 : 0x4000001, 2, 3, 0, (f32) vars->info.damage, ref_L18_00428338_02);
     }
     return 0;
 }

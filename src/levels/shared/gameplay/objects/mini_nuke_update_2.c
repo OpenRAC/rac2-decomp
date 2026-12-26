@@ -77,12 +77,12 @@ void mini_l04_nuke_update(Moby *moby) {
     }
     CalculateAimedLaunchVelocity(&config, &position, aimTarget, 0, g_nuke_launch_param_a, g_nuke_launch_param_b,
                    g_nuke_launch_height * 0.016666668f, g_nuke_l04_launch_speed * 0.00027777778f);
-    vars->unk_24 = coll_trace_projectile_to_impact(&position, &config, vars, vars->normal, moby, 0, 0,
+    vars->has_hit = coll_trace_projectile_to_impact(&position, &config, vars, vars->normal, moby, 0, 0,
                                           g_nuke_l04_launch_speed * 0.00027777778f);
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        vars->unk_2C = -1;
+        vars->rumble = -1;
         vars->timer = 0.0f;
         vars->unk_28 = 0;
     case 1:
@@ -92,7 +92,7 @@ void mini_l04_nuke_update(Moby *moby) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_nuke_pressed_flag = 1;
                 start_equipped_item_animation();
-                vars->unk_2C = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
+                vars->rumble = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
                 mini_nuke_projectile_spawn((int)moby, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)moby);
@@ -105,9 +105,9 @@ void mini_l04_nuke_update(Moby *moby) {
                 g_nuke_pressed_flag = 0;
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
-                if (vars->unk_2C >= 0) {
-                    actuator_end_looping_waves(vars->unk_2C);
-                    vars->unk_2C = -1;
+                if (vars->rumble >= 0) {
+                    actuator_end_looping_waves(vars->rumble);
+                    vars->rumble = -1;
                 }
             }
         }

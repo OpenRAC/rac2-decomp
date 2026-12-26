@@ -47,7 +47,7 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     }
     func_0032C5E0(moby, side + 2, muzzle_pos);
     mask = 1;
-    if (!moby->unk_BC)
+    if (!moby->command)
         mask = 0x10000;
     if (func_00336F00(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)pvars->info.damage, g_shot_hit_height)) {
         hit.source = moby;
@@ -65,7 +65,7 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     } else {
         speed *= 0.016666668f;
         func_00308BD8(hit.push.f, moby->rot_rows, speed);
-        if (!moby->unk_BC) {
+        if (!moby->command) {
             float flight_frames = func_00308AD0(muzzle_pos, pvars->aim.position) / speed;
             hit.push.f[2] = (pvars->aim.position[2] - muzzle_pos[2]) / flight_frames;
         }

@@ -15,7 +15,7 @@ typedef struct Projectile5Vars {
     /* 0x14 */ f32 speed;
     /* 0x18 */ u8 pad_18[0x8];
     /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 frames;
     /* 0x28 */ u8 pad_28[0x8];
     /* 0x30 */ f32 unk_30[4];
     /* 0x40 */ s32 unk_40;

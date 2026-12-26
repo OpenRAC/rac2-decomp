@@ -267,11 +267,11 @@ ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, VecQuad *
                 data->target = 0;
             if (owner == g_hero.moby) {
                 if (data->target) {
-                    g_hero.unk_188C = &data->direction;
+                    g_hero.giant_clank_aim = &data->direction;
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     qcopy(&g_homing_projectile_aim, &owner->basis[2]);
                     ref_L22_0039CDC0_2(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
-                    g_hero.unk_188C = &g_homing_projectile_aim;
+                    g_hero.giant_clank_aim = &g_homing_projectile_aim;
                     qcopy(&data->direction, &g_homing_projectile_aim);
                     data->mode = 0;
                     data->target = (ProjectileObject *)1;

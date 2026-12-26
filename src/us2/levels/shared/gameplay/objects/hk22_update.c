@@ -57,13 +57,13 @@ void hk22_update_us2(Moby *hk22) {
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-        if (vars->unk_00 > 0.0f && get_ammo(-1))
+        if (vars->cooldown_left > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else color = 0x600FFF0F;
         hud_add_moby_marker(hk22, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
     }
     if (g_hero.lock_target)
-        g_hero.unk_BF8 = g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
     allowed = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) allowed = 0;
@@ -86,10 +86,10 @@ void hk22_update_us2(Moby *hk22) {
             target = 0;
             second = 5;
             third = 5;
-            if (g_hero.unk_BF8) {
-                vec_compute_object_to_target(g_hero.unk_BF8, (char *)&position, (char *)&velocity, speed);
+            if (g_hero.aim_target) {
+                vec_compute_object_to_target(g_hero.aim_target, (char *)&position, (char *)&velocity, speed);
                 second = 10;
-                target = g_hero.unk_BF8;
+                target = g_hero.aim_target;
                 third = 15;
             }
             spawn = effect_spawn_owned_moby_us2(&position, &velocity, hk22, target, 5);
@@ -110,7 +110,7 @@ void hk22_update_us2(Moby *hk22) {
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = hk22;
             entry = (ShotTuning *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
-            vars->unk_00 = 1.0f / entry->cooldown;
+            vars->cooldown_left = 1.0f / entry->cooldown;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)hk22);
         }

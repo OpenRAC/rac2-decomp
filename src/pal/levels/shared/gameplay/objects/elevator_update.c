@@ -43,7 +43,7 @@ void elevator_l02_l02_update_pal(Moby *obj) {
     switch (obj->state) {
     case 0:
         if (!data) { ref_L02_003EB8F8_02(obj); return; }
-        qcopy((char *)data+0x70,obj->position);
+        qcopy(data->origin,obj->position);
         ref_L02_003EB8F8_03(obj,1,-1);
         break;
     case 1:
@@ -75,7 +75,7 @@ void elevator_l02_l02_update_pal(Moby *obj) {
                 speed+=speed;
             } else target+=0.15f;
         }
-        ref_L02_003EB8F8_09(&obj->position[2],(char *)data+0x6c,target,0.0028000001f,speed,0.6f);
+        ref_L02_003EB8F8_09(&obj->position[2],&data->velocity,target,0.0028000001f,speed,0.6f);
         if (ref_L02_003EB8F8_04(obj->position[2]-target)<=data->velocity) {
             obj->position[2]=target;
             if (data->velocity!=0.0f) data->velocity=0.0f;

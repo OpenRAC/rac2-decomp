@@ -118,7 +118,7 @@ void minirocket_tube_update_pal(Moby *moby)
     if (moby->animation == moby->nextAnimation && (moby->flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if ((s32)g_hero.lock_target != 0)
-        *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (*(u16 *)(((char *)g_hero.moby) + 0x34) & 1)) {
         unsigned int color;
@@ -134,7 +134,7 @@ void minirocket_tube_update_pal(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, 1.25f, color, 0, 0x27, 0.0f, -1, 90.0f, 4);
         qcopy(&direction, g_hero.facing);
-        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
@@ -144,7 +144,7 @@ void minirocket_tube_update_pal(Moby *moby)
             FastVecScale(&direction, &moby->forward, -1.0f);
         else
             qcopy(&direction, g_hero.facing);
-        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     }
     candidate = moby_get_or_find_target(&origin, &direction, horizontal, vertical, 75.0f, horizontal, horizontal, 1);
@@ -170,7 +170,7 @@ void minirocket_tube_update_pal(Moby *moby)
             FastVecScale(&aim, &candidate->up, vars->lockHeight);
             FastVecAdd(&aim, &candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
-            g_hero.unk_BF8 = (char *)candidate;
+            g_hero.aim_target = (char *)candidate;
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {
@@ -292,7 +292,7 @@ void minirocket_tube_update_pal(Moby *moby)
             off = &offset;
         }
         FastVecAdd(pos, pos, off);
-        FastVecScale(&lift, ((char *)g_hero.moby) + 0xE0, 0.3f);
+        FastVecScale(&lift, &g_hero.moby->up, 0.3f);
         FastVecAdd(pos, pos, &lift);
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);

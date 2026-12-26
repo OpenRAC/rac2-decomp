@@ -31,13 +31,13 @@ void part_spawn_three_sparks_pal(Moby *self)
     u8 *next_spark;
 
     qcopy(pos, self->position);
-    pos[2] = vars->unk_7C;
+    pos[2] = vars->floor_height;
     math_random_planar_offset(velocity, 0.6f);
     velocity[2] = 0.10000001f;
     first_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (first_spark) {
         u8 *data = first_spark + 0x20;
-        *(u16 *)(first_spark + 10) = 8;
+        *(u16 *)(first_spark + 0xA) = 8;
         first_spark[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(data + 4) = 2;
         data[10] = 0xDF;
@@ -49,7 +49,7 @@ void part_spawn_three_sparks_pal(Moby *self)
     next_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (first_spark) {
         u8 *data = next_spark + 0x20;
-        *(u16 *)(next_spark + 10) = 8;
+        *(u16 *)(next_spark + 0xA) = 8;
         next_spark[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(data + 4) = 2;
         data[10] = 0xDF;
@@ -61,7 +61,7 @@ void part_spawn_three_sparks_pal(Moby *self)
     next_spark = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (first_spark) {
         u8 *data = next_spark + 0x20;
-        *(u16 *)(next_spark + 10) = 8;
+        *(u16 *)(next_spark + 0xA) = 8;
         next_spark[9] = FloatToInt(4.0f) + 0x70;
         *(s32 *)(data + 4) = 2;
         data[10] = 0xDF;

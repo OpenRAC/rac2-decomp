@@ -20,7 +20,7 @@ extern float fast_subtract_rotations(float,float);
 void cam_vehicle_update_turn(char *obj,float forward,float turn)
 {
     float axis[4];
-    FollowCameraState *base=*(char **)((u8 *)obj + 112);
+    FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTurn *state=&base->turn;
     FollowCameraOrbit *movement=&base->orbit;
     CameraFollow *camera=g_camera_move_state;
@@ -53,11 +53,11 @@ void cam_vehicle_update_turn(char *obj,float forward,float turn)
         if(amount<FastAddRotations(angle,g_cam_vehicle_turn_limit))
             movement->pitch_step=fast_subtract_rotations(amount,angle);
         else movement->pitch_step=g_cam_vehicle_turn_limit;
-    } else if(amount<angle && *(short *)((u8 *)*(char **)((u8 *)obj + 112) + 552)>=0) {
+    } else if(amount<angle && *(short *)((u8 *)*(char **)((u8 *)obj + 0x70) + 552)>=0) {
         if(FastAddRotations(angle,-g_cam_vehicle_turn_limit)<amount)
             movement->pitch_step=fast_subtract_rotations(amount,angle);
         else movement->pitch_step=-g_cam_vehicle_turn_limit;
     } else movement->pitch_step=0;
-    if(amount<0) *(short *)((u8 *)*(char **)((u8 *)obj + 112) + 34)=1;
+    if(amount<0) *(short *)((u8 *)*(char **)((u8 *)obj + 0x70) + 34)=1;
     math_apply_axis_rotation_to_quat(movement,movement,axis,movement->pitch_step);
 }

@@ -104,8 +104,8 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
 
     hero_l00_update_ground_contact();
 
-    if (fast_vec_dist(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250) < 1.0f)
-        qcopy(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250);
+    if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
+        qcopy(g_hero.motion.pos, g_hero.ground_point);
 
     tracked_moby_set_state_pal(0, 0);
     global_object_start_pal(0, 0);

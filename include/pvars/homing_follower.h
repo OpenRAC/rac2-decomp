@@ -9,12 +9,9 @@
  */
 typedef struct HomingFollowerVars {
     /* 0x000 */ MobyBlocks blocks;
-    /* 0x020 */ u8 pad_020[0x10];
-    /* 0x030 */ f32 unk_030[4];
-    /* 0x040 */ u8 pad_040[0x1C];
-    /* 0x05C */ u32 unk_05C;
+    /* 0x020 */ MobyRide ride;
     /* 0x060 */ u8 pad_060[0x80];
-    /* 0x0E0 */ s32 unk_0E0;
+    /* 0x0E0 */ s32 parent_index;
     /* 0x0E4 */ u8 pad_0E4[0x1C];
 } HomingFollowerVars;
 

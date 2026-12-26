@@ -22,7 +22,7 @@ void hit_l00_flash_update_pal(Moby *object) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
         hit=moby_get_hit(object,0x04010000,0);
-        if(hit && !state->unk_00) {
+        if(hit && !state->unbreakable) {
             *(VecQuad *)size=0;
             size[0]=3.5f;size[1]=3.5f;
             *(float *)(hit+0x18)=1.0f;

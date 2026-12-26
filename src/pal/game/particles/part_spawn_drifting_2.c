@@ -25,25 +25,25 @@ char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
         p[3] = 0x44;
         p[1] = 0;
         p[2] = g_part_tex_drifting_table[0][0];
-        *(float *)(p + 12) = math_random_float_range(g_drift_speed_range_low, g_drift_speed_range_high) * 105000.0f;
+        *(float *)(p + 0xC) = math_random_float_range(g_drift_speed_range_low, g_drift_speed_range_high) * 105000.0f;
         p[8] = math_random_int_below(255);
-        *(short *)(p + 10) = ((s32)(life) * 5 + 2) / 6;
+        *(short *)(p + 0xA) = ((s32)(life) * 5 + 2) / 6;
         *(int *)(p + 4) = 0x40808080;
         qcopy(p + 16, pos);
         qcopy(state, velocity);
-        *(int *)(state + 12) = 0;
-        *(float *)(state + 24) = *(float *)(p + 12) * 2;
+        *(int *)(state + 0xC) = 0;
+        *(float *)(state + 0x18) = *(float *)(p + 0xC) * 2;
         {
             int random = math_random_int_range(0, 3);
             int timer;
             float min;
             float max;
-            *(int *)(state + 20) = random;
+            *(int *)(state + 0x14) = random;
             timer = ((s32)(life / 2) * 5 + 2) / 6;
             min = g_drift_gravity_min;
             max = min + scale;
-            *(int *)(state + 16) = timer;
-            *(float *)(state + 28) = math_random_float_range(min, max) * 0.00040000002f;
+            *(int *)(state + 0x10) = timer;
+            *(float *)(state + 0x1C) = math_random_float_range(min, max) * 0.00040000002f;
         }
     }
     return p;

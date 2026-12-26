@@ -56,11 +56,11 @@ void effect_l17_spawner_update(s32 moby)
         if ((u16)remaining != 0)
             return;
     }
-    packed = vars->unk_0C << 24;
-    packed |= vars->unk_08 << 16;
-    packed |= vars->unk_04 << 8;
-    packed |= vars->unk_00;
-    scale = vars->unk_10 * 210000.0f;
+    packed = vars->alpha << 24;
+    packed |= vars->blue << 16;
+    packed |= vars->green << 8;
+    packed |= vars->red;
+    scale = vars->scale * 210000.0f;
     frames = FloatToInt(g_effect_spawner_seconds * 60.0f);
     if (part_l17_spawn_fading(scale, moby_addr, packed, frames) != 0)
         moby_addr->state_time = FloatToInt(g_effect_spawner_seconds * 60.0f);
@@ -217,7 +217,7 @@ void grulch_init_state_check_hits(Moby *obj)
     obj->alpha = 128;
     if (obj->state == 0) {
         float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
-        float radius = *(float *)((u8 *)obj->pclass + 0x24);
+        float radius = obj->pclass->scale;
 
         obj->position[2] = ground;
         obj->scale = radius;
@@ -284,7 +284,7 @@ void grulch_init_state_check_hits(Moby *obj)
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj->state = 9;
-        obj->unk_BC = 4;
+        obj->command = 4;
     }
     result = moby_apply_damage_to_object(obj, vars->ai, 0);
     if (result) {
@@ -438,7 +438,7 @@ void switch_l17_update(Moby *obj)
         level = g_current_map_index;
         obj->position[2] -= 0.35f;
         if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
-            obj->unk_BC = 2;
+            obj->command = 2;
             obj->glow_color = 0x80208020;
             obj->state = 2;
             if (vars->path != -1) {
@@ -468,7 +468,7 @@ void switch_l17_update(Moby *obj)
         if ((g_hero.ground_moby == obj && !g_hero.air_frames)
             || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
             obj->state = 2;
-            obj->unk_BC = 1;
+            obj->command = 1;
             obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
             if (vars->path != -1) {

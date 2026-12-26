@@ -30,7 +30,7 @@ void switch_platform_quiet_update_us2(Moby *moby) {
     }
     goto *jtbl_002B5980[sel];
 c0:
-    vars->unk_10 = moby->position[0];
+    vars->start_x = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -41,12 +41,12 @@ c1:
     goto out;
 c2:
     if (flag_set_first_pending(moby) != 0) {
-        vars->unk_14 = 0;
+        vars->velocity = 0;
     }
-    math_step_value_toward_target(moby->position, &vars->unk_14,
-                  vars->unk_10 - vars->unk_00,
+    math_step_value_toward_target(moby->position, &vars->velocity,
+                  vars->start_x - vars->distance,
                   vars->acceleration, vars->acceleration,
-                  vars->unk_0C);
+                  vars->slide_acceleration);
     goto out;
 c3:
     if (flag_is_third_pending_set(moby) == 0) {
@@ -56,11 +56,11 @@ c3:
     goto out;
 c4:
     if (flag_set_first_pending(moby) != 0) {
-        vars->unk_14 = 0;
+        vars->velocity = 0;
     }
-    math_step_value_toward_target(moby->position, &vars->unk_14, vars->unk_10,
+    math_step_value_toward_target(moby->position, &vars->velocity, vars->start_x,
                   vars->acceleration, vars->acceleration,
-                  vars->unk_0C);
+                  vars->slide_acceleration);
     goto out;
 end:
 out:

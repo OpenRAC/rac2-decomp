@@ -48,7 +48,7 @@ extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
 
 /* Spawn object 0xC89 at origin, aimed along the owner, at target or along the hero. */
-char *SpawnAimedShot(VecQuad *origin, Moby *owner, char *target)
+char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
 {
     VecQuad normal, position;
     Moby *object;
@@ -74,7 +74,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, char *target)
             *(VecQuad *)object->position = *origin;
         } else {
             if (target) {
-                char *point = target + 0x10;
+                char *point = target->position;
 
                 qcopy(&position, point);
                 collision = moby_get_private_value_0(target);

@@ -58,16 +58,16 @@ void hovering_object_update_pal(Moby *object)
     int mode;
     switch(object->state) {
     case 0:
-        if(effect->unk_40) g_hovering_object_count=g_hovering_object_count-1;
+        if(effect->is_counted) g_hovering_object_count=g_hovering_object_count-1;
         qcopy(effect,object->position);
-        effect->unk_10=math_random_angle();
-        effect->unk_14=math_random_angle();
-        effect->unk_18=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*0.0003490659f;
-        effect->unk_1C=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*0.0003490659f;
-        effect->unk_40=0;
-        effect->unk_4C=0.12566373f;
+        effect->angle=math_random_angle();
+        effect->angle_2=math_random_angle();
+        effect->spin_speed_a=math_random_signed_float_range(g_hovering_object_spin_range_a[0],g_hovering_object_spin_range_a[1])*0.0003490659f;
+        effect->spin_speed_b=math_random_signed_float_range(g_hovering_object_spin_range_b[0],g_hovering_object_spin_range_b[1])*0.0003490659f;
+        effect->is_counted=0;
+        effect->turn_speed=0.12566373f;
         object->frame=math_random_int_below((*(u8 **)(((u8 *)object->pclass)+0x48))[0x10]);
-        effect->unk_48=180;
+        effect->turn_delay=180;
         mode=math_random_int_below(2)+1;
         if(object->next_seq!=mode) anim_start_blended_pal(object,mode,0,5);
         moby_set_state(object,1,-1);
@@ -75,26 +75,26 @@ void hovering_object_update_pal(Moby *object)
     case 1: {
         if(object->in_view) {
             u8 *position=object->position;
-            effect->unk_10=FastAddRotations(effect->unk_10,effect->unk_18);
-            effect->unk_14=FastAddRotations(effect->unk_14,effect->unk_1C);
-            object->rot[0]=g_hovering_object_tilt_x_amplitude*FastSin(effect->unk_10);
-            object->rot[1]=g_hovering_object_tilt_y_amplitude*FastSin(effect->unk_14);
+            effect->angle=FastAddRotations(effect->angle,effect->spin_speed_a);
+            effect->angle_2=FastAddRotations(effect->angle_2,effect->spin_speed_b);
+            object->rot[0]=g_hovering_object_tilt_x_amplitude*FastSin(effect->angle);
+            object->rot[1]=g_hovering_object_tilt_y_amplitude*FastSin(effect->angle_2);
             workspace.tilt.angles.q=0;
-            workspace.tilt.angles.f[0]=effect->unk_10;
-            workspace.tilt.angles.f[2]=effect->unk_14;
+            workspace.tilt.angles.f[0]=effect->angle;
+            workspace.tilt.angles.f[2]=effect->angle_2;
             delta.q=(VecQuad)workspace.tilt.angles.q;
             euler_rotation_basis(workspace.tilt.rotation,&delta);
             FastVecScale(position,&workspace.tilt.rotation[1],g_hovering_object_sway_radius);
             FastVecAdd(position,position,effect);
         }
-        if(effect->unk_3E) {
-            Hero *player = &g_hero; if(player->ground_moby==object && player->grounded_frames) effect->unk_3E=2;
-            if(effect->unk_3E==2) {
-                effect->unk_08-=0.080000006f;
-                if(effect->unk_50 && coll_point_inside_record_volume(object->position,effect->unk_50)) moby_set_state(object,3,-1);
+        if(effect->hero_on_top) {
+            Hero *player = &g_hero; if(player->ground_moby==object && player->grounded_frames) effect->hero_on_top=2;
+            if(effect->hero_on_top==2) {
+                effect->fall_speed-=0.080000006f;
+                if(effect->area && coll_point_inside_record_volume(object->position,effect->area)) moby_set_state(object,3,-1);
             }
         }
-        if(effect->unk_40) break;
+        if(effect->is_counted) break;
         hit=moby_get_hit(object,0x4210000,0);
         if(!hit) break;
         {
@@ -105,12 +105,12 @@ void hovering_object_update_pal(Moby *object)
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);
         transform_vector(&delta,&delta,workspace.inverse);
-        effect->unk_30=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.08377582f);
-        effect->unk_34=clamp_float(delta.f[1],-1.0f,1.0f)*0.062831864f;
+        effect->tilt_speed_x=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.08377582f);
+        effect->tilt_speed_y=clamp_float(delta.f[1],-1.0f,1.0f)*0.062831864f;
         FastVecScale(&destination,effect->origin,(float)effect->timer);
         FastVecAdd(&destination,object->position,&destination);
-        if(CollLine(object->position,&destination,2,0,0)) effect->unk_3C=1;
-        if(effect->unk_3C) moby_set_state(object,3,-1);
+        if(CollLine(object->position,&destination,2,0,0)) effect->is_blocked=1;
+        if(effect->is_blocked) moby_set_state(object,3,-1);
         else moby_set_state(object,2,-1);
         }
         break;
@@ -122,13 +122,13 @@ void hovering_object_update_pal(Moby *object)
         workspace.tilt.angles.f[2]=-0.5f;
         FastVecAdd(&workspace.tilt.angles,&workspace.tilt.angles,object->position);
         if(!math_random_int_below(2)) part_l01_spawn_spark_burst_pal(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.008f,0.9f,1.04f);
-        object->rot[1]=FastAddRotations(object->rot[1],effect->unk_30);
-        object->rot[2]=FastAddRotations(object->rot[2],effect->unk_34);
+        object->rot[1]=FastAddRotations(object->rot[1],effect->tilt_speed_x);
+        object->rot[2]=FastAddRotations(object->rot[2],effect->tilt_speed_y);
         FastVecAdd(object->position,object->position,effect->origin);
         if(FastDecTimer((short *)&effect->timer)) moby_set_state(object,3,-1);
         break;
     case 3:
-        if(effect->unk_3C) vec_clear_128(effect->origin);
+        if(effect->is_blocked) vec_clear_128(effect->origin);
         SpawnExplosionEffects_pal(object,g_zero_l02_vector,object->position,0.0f,0.0f,10,5,15,0.0f,0.0f,9.0f,object->scale*10.0f,-1,0.0f,0,0,-1,0,0x810001);
         part_spawn_masked_debris_pal((char *)object,0x3FFF,effect->origin,255,3.0f,6.0f,3.0f,6.0f);
         part_spawn_scaled_bolts_pal(object,3,0.0f);

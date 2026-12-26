@@ -259,7 +259,7 @@ void RideableMobyUpdate(RideMoby *moby)
     u8 *attacker;
 
     vars = (RideVars *)moby->pvars;
-    if (fast_dec_byte_timer((u8 *)vars + 0x8B) != 0) {
+    if (fast_dec_byte_timer(&vars->hit_cooldown) != 0) {
         vars->last_attacker = 0;
     }
     if (moby->state != 0) {
@@ -380,8 +380,8 @@ void RideableMobyUpdate(RideMoby *moby)
         f32 power;
 
         moby->collision = 0;
-        FastDecTimer((u8 *)vars + 0x7C);
-        fast_dec_word_timer((u8 *)vars + 0xAC);
+        FastDecTimer(&vars->fire_cooldown);
+        fast_dec_word_timer(&vars->jump_frames);
         {
             f32 zero = 0.0f;
             turn = zero;
@@ -472,7 +472,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 }
             }
         }
-        FastVecAdd(next_position, (u8 *)moby + 0x10, vars);
+        FastVecAdd(next_position, &moby->pos, vars);
         ground = coll_probe_ground_height_below(next_position, 0, 0.5f);
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 0xB) {
             over_hazard = 1;
@@ -545,7 +545,7 @@ void RideableMobyUpdate(RideMoby *moby)
         moby->pos.q = *(VecQuad *)next_position;
         moby_transform_joint_to_world(moby, 0, work.query.position.f);
         work.query.position.f[2] += g_hover_probe_depth - g_hover_ground_height_low;
-        FastVecSub(v90, (u8 *)moby + 0x10, work.query.position.f);
+        FastVecSub(v90, &moby->pos, work.query.position.f);
         moby->collision = 0;
         {
             s32 found = coll_process_triangles(work.query.position.f, g_hover_probe_depth);
@@ -569,7 +569,7 @@ void RideableMobyUpdate(RideMoby *moby)
                     *(f32 *)(contact + 0x34) *= vars->engine_power;
                     *(f32 *)(contact + 0x30) += work.query.position.f[0];
                     *(f32 *)(contact + 0x34) += work.query.position.f[1];
-                    FastVecAdd((u8 *)moby + 0x10, contact + 0x30, v90);
+                    FastVecAdd(&moby->pos, contact + 0x30, v90);
                     FastVecCross(vB0, contact + 0x40, vars);
                     FastVecCross(vA0, vB0, contact + 0x40);
                     vec_scale_to_length(vA0, vA0, 1.0f);
@@ -694,7 +694,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 }
                 break;
             case 3:
-                FastDecTimer((u8 *)vars + 0x88);
+                FastDecTimer(&vars->indicator_frames);
                 if (vars->target_distance < g_hud_l08_bar_threshold) {
                     vars->indicator_state = 1;
                 } else if (vars->indicator_frames == 0) {
@@ -726,7 +726,7 @@ void RideableMobyUpdate(RideMoby *moby)
         gfx_add_draw_callback_third(hud_draw_health_gauge, moby);
     }
     moby->collision = *(s32 *)(moby->class_data + 0x10);
-    if (moby->x31 != 0 && fast_vec_dist((u8 *)moby + 0x10, g_hero_position_vec) < 64.0f) {
+    if (moby->x31 != 0 && fast_vec_dist(&moby->pos, g_hero_position_vec) < 64.0f) {
         moby_update_ground_check(moby);
         moby->x6F = 0x3C;
     }

@@ -35,7 +35,7 @@ void trail_advance_samples(Moby *moby) {
     u8 *member;
     float phase;
 
-    if (trail->unk_19C != g_frame_l26_counter) {
+    if (trail->last_frame != g_frame_l26_counter) {
         for (member_id = g_trail_group_id_lists[moby->group];
              moby->group != MOBY_NO_GROUP && moby->group <= g_trail_group_count && member_id != 0 &&
              ((member_id != 0 && (short)member_id[-1] >= 0) || member_id == g_trail_group_id_lists[moby->group]);
@@ -50,11 +50,11 @@ void trail_advance_samples(Moby *moby) {
     phase = (float)(g_frame_l26_counter % 8) * 0.125f;
     trail->phase = phase;
     if (phase == 0.0f) {
-        trail->unk_194 = (trail->unk_194 + 1) % 8;
-        if (trail->unk_190 < 8)
-            trail->unk_190 = trail->unk_190 + 1;
+        trail->trail_index = (trail->trail_index + 1) % 8;
+        if (trail->count < 8)
+            trail->count = trail->count + 1;
     }
     mat_get_euler_angles(moby->rot_rows, moby->rot);
-    mat_build_rotation_from_angles((u8 *)trail + 0x100 + trail->unk_194 * 16, moby->rot);
-    *(VecQuad *)((u8 *)trail + 0x80 + trail->unk_194 * 16) = *(VecQuad *)moby->position;
+    mat_build_rotation_from_angles((u8 *)trail + 0x100 + trail->trail_index * 16, moby->rot);
+    *(VecQuad *)((u8 *)trail + 0x80 + trail->trail_index * 16) = *(VecQuad *)moby->position;
 }

@@ -41,8 +41,8 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
     *(s32 *)&hero->moby = (s32)hero->own_moby;
-    level_release_slot_list((char *)(u8 *)hero + 0x18E0);
-    level_release_slot_list((char *)(u8 *)hero + 0x1A30);
+    level_release_slot_list(&hero->trail);
+    level_release_slot_list(&hero->wrench_trail);
     *(s32 *)((s32)hero->moby + 0x9C) = -1;
     if (new_mode != 4 || hero->vehicle_mode != new_mode)
         hero_set_objects_flag_bit();

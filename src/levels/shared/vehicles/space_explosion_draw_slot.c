@@ -31,14 +31,14 @@ void space_explosion_draw_slot(Moby *moby)
  float scale,angle_a,angle_b;
  if (moby->state==0) {
   part_reset_emitter_slot_effect(moby);moby->state=1;
-  timers[pvars->unk_00]=5;
-  if(func_003067D8(moby->position,g_camera_l05_position)>200.0f) pvars->unk_04=4;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>100.0f) pvars->unk_04=2;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>25.0f) pvars->unk_04=1;
-  else if(func_003067D8(moby->position,g_camera_l05_position)>0.0f) pvars->unk_04=0.5f;
+  timers[pvars->slot]=5;
+  if(func_003067D8(moby->position,g_camera_l05_position)>200.0f) pvars->detail_step=4;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>100.0f) pvars->detail_step=2;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>25.0f) pvars->detail_step=1;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>0.0f) pvars->detail_step=0.5f;
   func_003719A8(10,0,moby,0xFBF);
  }
- if(!func_003062A0(&g_effect_timers[pvars->unk_00]) && !pvars->unk_08) {
+ if(!func_003062A0(&g_effect_timers[pvars->slot]) && !pvars->is_done) {
   int i;
   void *small_ptr=&small,*position_ptr=&particle_position;
   for(i=0;i<4;i++) {
@@ -46,7 +46,7 @@ void space_explosion_draw_slot(Moby *moby)
    char *particle,*particle_data;
    float lim;
    scale=g_effect_scale_base*8.0f;
-   qcopy(&point,g_emitter_group_positions+pvars->unk_00*64+i*16);
+   qcopy(&point,g_emitter_group_positions+pvars->slot*64+i*16);
    point.f[0]+=0.1f;
    func_003068F8(small_ptr,g_unit_dir_vec,0.20000002f);
    func_003068F8(&offset,g_unit_dir_vec,0.5f);
@@ -55,9 +55,9 @@ void space_explosion_draw_slot(Moby *moby)
    lim=10.0f;
    for(j=0;(float)j<(lim=10.0f);j++) {
     particle_position.f[0]=point.f[0];particle_position.f[1]=point.f[1];particle_position.f[2]=point.f[2];
-    particle_velocity.f[0]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->unk_04;
-    particle_velocity.f[1]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->unk_04;
-    particle_velocity.f[2]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->unk_04;
+    particle_velocity.f[0]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
+    particle_velocity.f[1]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
+    particle_velocity.f[2]=(func_00332B50(0,0.1f)+ -0.05f)*pvars->detail_step;
     duration=func_00332AF8(-3,3);
     particle=func_00347040(position_ptr,duration,0,&particle_velocity,0x7F204080,0,1,1.02f,scale*210000.0f);
     if(particle) {
@@ -70,14 +70,14 @@ void space_explosion_draw_slot(Moby *moby)
     }
    }
   }
-  if(!pvars->unk_08) {
+  if(!pvars->is_done) {
    int k;
    for(k=0;k<10;k++) {
     char *particle,*particle_data;
     float lim;
-    point.f[0]=func_00332B50(-0.3f,0.3f)*pvars->unk_04;
-    point.f[1]=func_00332B50(-0.3f,0.3f)*pvars->unk_04;
-    point.f[2]=func_00332B50(-0.3f,0.3f)*pvars->unk_04;point.f[3]=0;
+    point.f[0]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;
+    point.f[1]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;
+    point.f[2]=func_00332B50(-0.3f,0.3f)*pvars->detail_step;point.f[3]=0;
     particle=func_00346748(moby->position,&point);
     if(particle) {
      particle_data=particle+0x30;
@@ -89,7 +89,7 @@ void space_explosion_draw_slot(Moby *moby)
    for(k=0;k<10;k++) {
     char *particle;
     angle_a=func_00332C18();angle_b=func_00332C18();
-    func_0033B330(&point,func_00332B50(7,10.5f)*(pvars->unk_04*0.016666668f),angle_b,angle_a);
+    func_0033B330(&point,func_00332B50(7,10.5f)*(pvars->detail_step*0.016666668f),angle_b,angle_a);
     point.f[2]+=0.050000004f;
     color1=func_00336380(0x4F007FFF,0);color2=func_00336380(0x1F00007F,0);
     duration=func_00332AF8(60,120);

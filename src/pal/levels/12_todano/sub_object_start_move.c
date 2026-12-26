@@ -33,7 +33,7 @@ void sub_object_start_move_pal(Moby *moby, u8 *target_pos, u8 *target_rot, s32 r
 
     if (moby->next_seq != 0xA)
         anim_start_blended_pal(moby, 0xA, 0, 5);
-    if (moby->unk_BC != 8)
+    if (moby->command != 8)
         moby_set_state(moby, 8, 1);
     FastVecSub(offset, target_pos, moby->position);
     vec_clamp_length(offset, 0.20000002f);

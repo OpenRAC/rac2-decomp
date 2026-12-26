@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -11,10 +12,10 @@ extern void gravity_offset_position(void *p, float *a1, float *a2, float f);
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
 /* Checks that nothing blocks the line from a nanotech ball to its target. Returns 1 when the way is clear. */
-int is_nanotech_ball_target_line_clear(char *ball)
+int is_nanotech_ball_target_line_clear(Moby *ball)
 {
     char start_point[16];
-    char *position = ball + 0x10;
+    char *position = ball->position;
 
     *(VecQuad *)start_point = *(VecQuad *)position;
     gravity_offset_position(position, (float *)start_point, (float *)start_point, -0.5f);

@@ -107,10 +107,10 @@ void sheepinator_update_beam_shape(Moby *object)
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(sag, object->rot_rows[1], -g_sheepinator_segment_length);
     if ((void *)obj->owner != 0 && (target_info = moby_get_private_value_0((void *)obj->owner)) != 0) {
-        FastVecScale(temp, ((char *)(void *)obj->owner) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, ((char *)(void *)obj->owner) + 0x10, temp);
+        FastVecScale(temp, obj->owner->rot_rows[2], *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, obj->owner->position, temp);
     } else {
-        float x = obj->unk_48, y = obj->unk_4C;
+        float x = obj->aim_x, y = obj->aim_y;
         vec_build_spherical_offset(beam_end, g_sheepinator_beam_range, x, y);
         FastVecAdd(beam_end, beam_end, obj);
     }
@@ -146,7 +146,7 @@ void sheepinator_update_beam_shape(Moby *object)
             *(int *)(disabled[disabled_index] + 0x98) = *(int *)(*(char **)(disabled[disabled_index] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(temp, obj, ((char *)(void *)obj->owner) + 0x10);
+        FastVecSub(temp, obj, obj->owner->position);
         dot = FastVecDot(g_hero.moby->rot_rows[2], temp);
         FastVecScale(edge, g_hero.moby->rot_rows[2], dot);
         FastVecSub(side, temp, edge);
@@ -164,7 +164,7 @@ void sheepinator_update_beam_shape(Moby *object)
         progress = IntToFloat(i) * g_sheepinator_beam_step_scale;
         pull = progress * -0.49999997f + 0.9f;
         if (g_sheepinator_beam_min_segments < i && (void *)obj->owner != 0) {
-            FastVecSub(temp, ((char *)(void *)obj->owner) + 0x10, &g_sheepinator_beam_points[i]);
+            FastVecSub(temp, obj->owner->position, &g_sheepinator_beam_points[i]);
             vec_scale_to_length(temp, temp, g_sheepinator_segment_length);
             lerp_vector(sag, sag, temp, 0.2f);
         }

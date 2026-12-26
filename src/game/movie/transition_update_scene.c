@@ -97,77 +97,74 @@ int transition_update_scene(void)
         snd_release_command_batches();
         snd_Pump();
     }
-    if (g_scene_playback_state.frame < g_scene_playback_state.duration) {
-        goto running;
-    }
-    /* the phase has ended */
-    for (i = 0; i < g_scene_playback_state.count; i++) {
-        AnimationObject *anim_object = (AnimationObject *)g_scene_playback_state.objects[i];
-        if (anim_object != 0) {
-            anim_object->definition->seq_count--;
-            anim_object->definition->seqs[anim_object->definition->seq_count] = 0;
-            DeleteMoby(anim_object);
-        }
-    }
-    if (g_transition_pending_sound != 0) {
-        scene_start_sequence_for_state();
-        g_transition_pending_sound = 0;
-    }
-    part_init_effect_table(g_effect_record_table_2);
-    if (g_loader_archives < 2)
-        g_hero_moby_default.phase = 0;
-    if (g_hero_moby_default.phase < 2) {
-        if (g_hero_moby_default.index != 2) {
-            snd_StopAllSounds();
-            while (snd_Pump() != 0)
-                ;
-        }
-        if (g_hero_moby_default.phase == 0) {
-            int random_step = ((func_001163B0() >> 16) % 3) + 1;
-            g_hero_moby_default.index = (g_hero_moby_default.index + random_step) & 3;
-        } else {
-            g_hero_moby_default.index = 4;
-            snd_hold_command_batches();
-            snd_UnloadBank(D_001B2130_first);
-            snd_UnloadBank(g_scene_sound_block_a[1]);
-            snd_UnloadBank(g_scene_sound_block_a[3]);
-            snd_release_command_batches();
-            while (snd_Pump() != 0)
-                ;
-            snd_ResolveBankXREFS();
-            D_001A7280_block[1] = 0;
-            scene_load_texture_block();
-        }
-        g_hero_moby_default.phase = g_hero_moby_default.phase + 1;
-        qcopy(g_transition_vec_b, g_transition_vec_a);
-        FastMemSet(&g_scene_playback_state, 0, 0x1D0);
-        {
-            int workspace_offset = g_packet_buffer_size;
-            TransitionHeader *header;
-            TransitionChunk *chunk;
-            int data_base;
-            int k;
-            g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
-            g_scene_playback_state.end = g_loader_memory.end + workspace_offset;
-            header = g_loader_memory.data;
-            data_base = (int)header + header->data_offset;
-            chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
-            for (k = 0; k < 70 && chunk->size != 0; k++) {
-                int offset = chunk->offset + 0x800;
-                g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.index] + offset;
-                chunk++;
+    if (g_scene_playback_state.frame >= g_scene_playback_state.duration) {
+        /* the phase has ended */
+        for (i = 0; i < g_scene_playback_state.count; i++) {
+            AnimationObject *anim_object = (AnimationObject *)g_scene_playback_state.objects[i];
+            if (anim_object != 0) {
+                anim_object->definition->seq_count--;
+                anim_object->definition->seqs[anim_object->definition->seq_count] = 0;
+                DeleteMoby(anim_object);
             }
         }
-        load_select_segment_update_world(0);
-        goto after;
-    } else {
-        if (D_001A7280_block[1] == 0)
+        if (g_transition_pending_sound != 0) {
+            scene_start_sequence_for_state();
+            g_transition_pending_sound = 0;
+        }
+        part_init_effect_table(g_effect_record_table_2);
+        if (g_loader_archives < 2)
+            g_hero_moby_default.phase = 0;
+        if (g_hero_moby_default.phase < 2) {
+            if (g_hero_moby_default.index != 2) {
+                snd_StopAllSounds();
+                while (snd_Pump() != 0)
+                    ;
+            }
+            if (g_hero_moby_default.phase == 0) {
+                int random_step = ((func_001163B0() >> 16) % 3) + 1;
+                g_hero_moby_default.index = (g_hero_moby_default.index + random_step) & 3;
+            } else {
+                g_hero_moby_default.index = 4;
+                snd_hold_command_batches();
+                snd_UnloadBank(D_001B2130_first);
+                snd_UnloadBank(g_scene_sound_block_a[1]);
+                snd_UnloadBank(g_scene_sound_block_a[3]);
+                snd_release_command_batches();
+                while (snd_Pump() != 0)
+                    ;
+                snd_ResolveBankXREFS();
+                D_001A7280_block[1] = 0;
+                scene_load_texture_block();
+            }
+            g_hero_moby_default.phase = g_hero_moby_default.phase + 1;
+            qcopy(g_transition_vec_b, g_transition_vec_a);
+            FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+            {
+                int workspace_offset = g_packet_buffer_size;
+                TransitionHeader *header;
+                TransitionChunk *chunk;
+                int data_base;
+                int k;
+                g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
+                g_scene_playback_state.end = g_loader_memory.end + workspace_offset;
+                header = g_loader_memory.data;
+                data_base = (int)header + header->data_offset;
+                chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
+                for (k = 0; k < 70 && chunk->size != 0; k++) {
+                    int offset = chunk->offset + 0x800;
+                    g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.index] + offset;
+                    chunk++;
+                }
+            }
+            load_select_segment_update_world(0);
+            goto after;
+        } else {
+            if (D_001A7280_block[1] == 0)
+                return 1;
+            D_001A7280_block[1] = 0;
             return 1;
-        D_001A7280_block[1] = 0;
-        return 1;
+        }
     }
-
-running:
     if (!(g_scene_playback_state.tick < 0x60)) {
         g_scene_playback_state.page = g_scene_playback_state.page + 1;
         load_select_segment_update_world(g_scene_playback_state.page);
@@ -263,7 +260,7 @@ after:
                     g_transition_scale_factor = scale_factor;
                     if (D_001B2148_first[0] != 0) {
                         Moby *entity = D_001B2148_first[0];
-                        entity->scale = *(float *)((u8 *)((char *)(int)entity->pclass) + 0x24) * scale_factor;
+                        entity->scale = entity->pclass->scale * scale_factor;
                     }
                     actor->behavior = (int)(scale_factor * 232.0f);
                     if (actor->oclass == 0xD54 /* moby class 3412 */) {

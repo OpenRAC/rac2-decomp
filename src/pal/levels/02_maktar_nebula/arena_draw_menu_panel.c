@@ -105,14 +105,14 @@ void arena_draw_menu_panel_pal(Moby *object) {
     FontSetWindow(box,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
     if(pal_language_at_least_two()) { title_color=g_arena_panel_title_color; text_draw_window_small(box,title_color,text,func_001157AC(text)); }
     else { title_color=g_arena_panel_title_color; text_draw_window_large(box,title_color,text,func_001157AC(text)); }
-    if(SEL==0 && !g_game_flag_table[arena_get_challenge_save_index(0)]) goto counts;
-    {
-        text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=moby_compute_scaled_entry_value(SEL);
-        if(value<10000) { sprintf(text_buf,g_str_arena_panel_format,text,(u64)value,unit); line=text_buf; }
-        else { sprintf(text_buf,g_str_arena_value_format,text,(u64)value); line=text_buf; }
-        line_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); line_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,line_y,line_color,line,func_001157AC(line));
+    if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
+        {
+            text=((char *)GetLocalizedString(0xE69)); unit=((char *)GetLocalizedString(0xE83)); value=moby_compute_scaled_entry_value(SEL);
+            if(value<10000) { sprintf(text_buf,g_str_arena_panel_format,text,(u64)value,unit); line=text_buf; }
+            else { sprintf(text_buf,g_str_arena_value_format,text,(u64)value); line=text_buf; }
+            line_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); line_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,line_y,line_color,line,func_001157AC(line));
+        }
     }
-counts:
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
         text=((char *)GetLocalizedString(0xE63));
         sprintf(text_buf,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); line=text_buf;

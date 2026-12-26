@@ -44,20 +44,20 @@ void surface_grid_update_heights(Moby *object) {
 
     state = (object->pvars);
     index = (state->cuboid);
-    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !(((u32)state->unk_4C) & 4)) {
+    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !(((u32)state->surface_flags) & 4)) {
         table_offset = (state->surface) << 10;
         table_ptr = (s8 *)g_surface_grid_points;
         table_ptr += 8;
         height_ptr = table_ptr + table_offset;
         noise_ptr = g_surface_grid_noise_table;
         for (index = 0; index < 0x40; index++) {
-            *(f32 *)height_ptr = (state->unk_70) + (state->unk_04);
-            flags = (state->unk_4C);
+            *(f32 *)height_ptr = (state->base_z) + (state->speed);
+            flags = (state->surface_flags);
             if (~flags & 0x10) {
                 if ((index % 8 != 0 && index % 8 != 7) || ((flags ^ 1) & 1)) {
                     row = index / 8;
-                    if ((row != 0 && row != 7) || !((state->unk_4C) & 2)) {
-                        *(f32 *)height_ptr += *(f32 *)noise_ptr * (state->unk_34);
+                    if ((row != 0 && row != 7) || !((state->surface_flags) & 2)) {
+                        *(f32 *)height_ptr += *(f32 *)noise_ptr * (state->height_scale);
                     }
                 }
             }

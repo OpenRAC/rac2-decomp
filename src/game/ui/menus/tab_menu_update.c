@@ -36,7 +36,7 @@ extern void tab_screen_position_cursor(void *a0);
 extern void ref_L00_003418C0_00(void *a0);
 
 /* Updates the tabbed menu each frame: places its parts, sets the cursor color and returns the selected entry. */
-int tab_screen_update(char *self, int arg1)
+int tab_screen_update(UiTabScreen *self, int arg1)
 {
     f32 *v;
 
@@ -55,7 +55,7 @@ int tab_screen_update(char *self, int arg1)
     tab_screen_update_list(self, arg1);
     tab_screen_position_cursor(self);
     ref_L00_003418C0_00(self);
-    return ((UiTabScreen *)self)->selected[*(int *)(self + 764)];
+    return ((UiTabScreen *)self)->selected[self->tab];
 }
 
 extern void sprite_draw(void *);

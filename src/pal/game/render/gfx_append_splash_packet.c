@@ -18,7 +18,7 @@ void gfx_append_splash_packet_pal(void)
     *(unsigned int *)(g_dma_packet_cursor + 0) = 0x10000003u;
     *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 12) = 0x50000003u;
+    *(unsigned int *)(g_dma_packet_cursor + 0xC) = 0x50000003u;
     g_dma_packet_cursor += 16;
     p = g_dma_packet_cursor;
     qcopy(p, g_qcopy_source_block);
@@ -90,14 +90,14 @@ void gfx_draw_splash_screen_frame_pal(int image_src)
 {
     char *state = g_loader_memory;
     int *data;
-    fast_decompress_pal(image_src, *(void **)(state + 20));
+    fast_decompress_pal(image_src, *(void **)(state + 0x14));
     FlushCache(0);
     gfx_reset_packet_buffer();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
     gfx_append_draw_list_buffer_tag(0);
-    data = *(int **)(state + 20);
+    data = *(int **)(state + 0x14);
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
     gfx_write_clear_color_packets();
     PutDrawBufferSmall();

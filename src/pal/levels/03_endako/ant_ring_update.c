@@ -45,7 +45,7 @@ void ant_ring_update_pal(char *moby)
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        vars->unk_04 = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
+        vars->turn_speed = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
         vars->sound = -1;
         break;
     case 1: {
@@ -58,7 +58,7 @@ void ant_ring_update_pal(char *moby)
                 vars->sound = PlayMobySound(0, 4, obj);
         }
         obj->rot[2] = FastAddRotations(obj->rot[2],
-            vars->unk_04);
+            vars->turn_speed);
         break;
     }
     }

@@ -25,7 +25,7 @@ void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
     char *hit_result;
     int hit_object;
 
-    target_rec = func_379CA0(vars->unk_50);
+    target_rec = func_379CA0(vars->target_slot);
     func_329960(object, 0, buf);
     func_306660(buf2, buf, object->position);
     if (func_2F6C50(arg1, buf, 0, object, 0) == 0)

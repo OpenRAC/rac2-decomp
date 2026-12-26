@@ -66,7 +66,7 @@ void TransferStateToNearestEligibleObject(Moby *object) {
             if (trooper_legs_count_with_value(candidate, group) >= *(int *)(candidate_data + 0x42C))
                 continue;
         }
-        if (source_data->unk_424 != 0 && source_data->unk_424 != *(int *)(candidate_data + 0x424))
+        if (source_data->squad_id != 0 && source_data->squad_id != *(int *)(candidate_data + 0x424))
             continue;
         if (distance < best_distance) {
             best_distance = distance;

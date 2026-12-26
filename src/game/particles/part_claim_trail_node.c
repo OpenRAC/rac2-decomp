@@ -34,7 +34,7 @@ void part_claim_trail_node(Moby *owner, void *position, int max_alpha)
             node->angle = math_random_angle();
             turn = math_random_signed_float_range(180.0f, 360.0f);
             node->turn_speed = turn * 0.00029088824f; /* 1/60 of a degree */
-            node_count->unk_00 += 1;
+            node_count->frames += 1;
             break;
         }
         node++;

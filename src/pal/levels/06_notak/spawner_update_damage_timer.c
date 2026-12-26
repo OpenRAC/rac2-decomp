@@ -18,12 +18,12 @@ void spawner_update_damage_timer_pal(Moby *obj, Spawner1885Vars *state)
 
         state->time_left = left;
         if (left > 0.0f) {
-            state->unk_057 = 0x5A;
+            state->fade.color[0] = 0x5A;
             gfx_start_color_fade(obj, (char *)state + 0x50);
         } else {
             SetDeathBits(obj, 0, 3);
             obj->state = 2;
-            state->unk_057 = 0x78;
+            state->fade.color[0] = 0x78;
             gfx_start_color_fade(obj, (char *)state + 0x50);
         }
     }

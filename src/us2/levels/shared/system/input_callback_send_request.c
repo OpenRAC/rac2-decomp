@@ -44,7 +44,7 @@ return_value:
             struct { short unused; unsigned short id; int value; } request;
 
             request.id = *(unsigned short *)(entry + 8);
-            request.value = *(int *)(entry + 12);
+            request.value = *(int *)(entry + 0xC);
             menu_start_action((int)&request);
         }
     }

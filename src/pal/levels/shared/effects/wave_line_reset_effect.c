@@ -11,17 +11,17 @@ void wave_line_reset_effect_pal(Moby *object)
     int i;
 
     for (i = 0; i < 10; i++) {
-        *(int *)(((char *)state->unk_00) + i * 16 + 0) = 0;
-        *(int *)(((char *)state->unk_00) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->unk_00) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->unk_00) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->point_buffer) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->point_buffer) + i * 16 + 12) = 1.0f;
     }
 
     for (i = 0; i < 20; i++) {
-        *(int *)(((char *)state->unk_04) + i * 16 + 0) = 0;
-        *(int *)(((char *)state->unk_04) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->unk_04) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->unk_04) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->state_buffer) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->state_buffer) + i * 16 + 12) = 1.0f;
     }
 
     state->unk_0C = 0;

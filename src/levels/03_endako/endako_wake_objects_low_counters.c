@@ -40,7 +40,7 @@ void endako_wake_objects_low_counters(Moby *self)
         }
     }
     if (low != 0) {
-        list = g_wake_object_lists[state->unk_0AC];
+        list = g_wake_object_lists[state->wake_list];
         if (list != 0) {
             do {
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);

@@ -216,7 +216,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         FastVecAdd(point_a, ((Blk *)g_hero.glow_pos[3]), point_a);
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
-                goto bounds;
+                break;
             vars->effect = part_l00_alloc_effect_slot_2(point_a, 10.0f, 0.0f, 1.0f, 0.1f, 0.1f);
         } else {
             vars->effect = part_l00_alloc_effect_slot_2(point_a, 10.0f, 0.0f, 0.1f, 1.0f, 0.1f);
@@ -328,7 +328,6 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         ref_L00_0040BA30_00(DrawBeamSegmentsOrRibbons, self);
         break;
     }
-bounds:
     if (self->pos[0] < 2.0f || self->pos[0] > 1021.0f ||
         self->pos[1] < 2.0f || self->pos[1] > 1021.0f ||
         self->pos[2] < 2.0f || self->pos[2] > 1021.0f)

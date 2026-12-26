@@ -13,13 +13,13 @@ extern void follow_camera_set_distance(int, float, float);
 /* Picks the follow camera's easing speeds, slowing the movement when the hero is facing toward the camera. */
 void cam_follow_get_ease_speeds(char *obj, float *out1, float *out2)
 {
-    FollowCameraState *base = *(char **)(obj + 112);
+    FollowCameraState *base = *(char **)(obj + 0x70);
     FollowCameraControl *state = &base->control;
     FollowCameraOrbit *movement = &base->orbit;
     CameraFollow *camera = g_camera_move_state;
     float blend, target, value;
     if (!state->no_pull_back && ((state->pull_back_frames && camera->side_dist==0.0f &&
-         FastVecDot(((char *)g_camera_player.moby)+192,obj)<=-0.3f) ||
+         FastVecDot(g_camera_player.moby->rot_rows,obj)<=-0.3f) ||
         (math_fabs(camera->side_dist)>0.0001f &&
          FastVecDot(camera->hero_delta_side,obj)<=-0.3f))) {
         state->pull_back_frames=120;

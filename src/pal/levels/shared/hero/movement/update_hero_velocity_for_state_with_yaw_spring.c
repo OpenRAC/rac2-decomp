@@ -176,9 +176,9 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             hero_steer_heading(0, 0.057600003f, 0.28800002f, g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {
                 g_hero.lock_yaw = old_heading;
-                qcopy((VecQuad *)g_hero.items[6].lock_dir, &local);
+                qcopy((VecQuad *)g_hero.lock_dir, &local);
                 g_hero.motion.move_yaw = old_heading;
-                qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.items[6].lock_dir);
+                qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.lock_dir);
             }
         }
         hero_build_move_impulse(0.7f, 0.0f);

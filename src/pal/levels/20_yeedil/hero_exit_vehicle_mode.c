@@ -88,13 +88,13 @@ void hero_exit_vehicle_mode_pal(s32 keep)
     current = *(u8 **)(g_hero + 0x2290);
     value = anim_copy_entry_data((char *)current, current[0x43], current[0x41], (s32)g_anim_entry_buffer_high);
     *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x5C) = value;
-    if (*(s32 *)(g_hero + 0x2294) != 0x61) goto reset;
-    switch (g_hero_vehicle_mode[0]) {
-    case 2:
-    case 6:
-        goto done;
+    if (*(s32 *)(g_hero + 0x2294) == 0x61) {
+        switch (g_hero_vehicle_mode[0]) {
+        case 2:
+        case 6:
+            goto done;
+        }
     }
-reset:
     hero_l20_set_move_state_pal(HERO_STATE_IDLE, 1);
 done:
     if (g_hero[0x22B4] == 4) cam_reset_default();

@@ -59,7 +59,7 @@ void cam_update_blend_angles_pal(void)
     if (g_hero.item_hands == 0)
         return;
 
-    if (g_hero.unk_222 != 0)
+    if (g_hero.gadget_hold_timer != 0)
         return;
 
     if (g_hero.hide_item != 0)

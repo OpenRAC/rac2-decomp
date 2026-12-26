@@ -8,9 +8,9 @@
  * Its update: megarocket_cannon_update.
  */
 typedef struct MegarocketCannonVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 slot;
     /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ f32 unk_08;
+    /* 0x08 */ f32 turn_rate;
     /* 0x0C */ u8 pad_0C[0xE];
     /* 0x1A */ s16 unk_1A;
     /* 0x1C */ u8 pad_1C[0xC];

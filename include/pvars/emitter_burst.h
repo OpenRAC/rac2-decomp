@@ -8,7 +8,7 @@
  * Its update: emitter_burst_update.
  */
 typedef struct EmitterBurstVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 unbreakable;
     /* 0x04 */ s32 child_index;
     /* 0x08 */ s32 timer;
     /* 0x0C */ u8 pad_0C[0x4];

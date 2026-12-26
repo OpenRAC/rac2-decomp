@@ -73,12 +73,12 @@ void trooper_update_body(char *moby_in) {
         trooper_count_closer_mates(moby);
     }
     turn_rate = 0.009696274995803833f;
-    angle_delta = fast_subtract_rotations(vars->unk_284, moby->rot[2]);
+    angle_delta = fast_subtract_rotations(vars->gun_yaw, moby->rot[2]);
     {
         f32 turn_rate2 = turn_rate;
-        math_approach_target_with_direction_mode(&vars->unk_288, (char *)vars + 0x28C, angle_delta, turn_rate, turn_rate2, 0.58177649974823f, 0);
+        math_approach_target_with_direction_mode(&vars->gun_turn, &vars->gun_turn_velocity, angle_delta, turn_rate, turn_rate2, 0.58177649974823f, 0);
     }
-    vars->unk_284 = moby->rot[2];
+    vars->gun_yaw = moby->rot[2];
     age = moby->state_time;
     if ((u32)age <= 0xFFFEu) {
         moby->state_time = age + 1;
@@ -156,7 +156,7 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
             part = (char *)func_00325040(0xD0E);
             if (part == 0) {
                 result = 0;
-                goto out;
+                return result;
             }
             func_0033E708(part, moby);
             *(u16 *)(part + 0x7C) = 0x3FF;
@@ -169,7 +169,7 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
                 part = (char *)func_00325040(0xD66);
                 if (part == 0) {
                     result = 0;
-                    goto out;
+                    return result;
                 }
                 func_0033E708(part, moby);
                 *(u32 *)leg_slot = (u32)part;
@@ -180,11 +180,11 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
     }
     work = (char *)func_00338198(moby);
     if ((char *)vars->child_254 != 0) {
-        func_00326528(moby, 0, (char *)vars->child_254 + 0x10);
-        *(f32 *)((char *)vars->child_254 + 0xF8) = func_00303270(moby->rot[2], vars->unk_288);
+        func_00326528(moby, 0, vars->child_254->position);
+        vars->child_254->rot[2] = func_00303270(moby->rot[2], vars->gun_turn);
         func_00327AD0((char *)vars->child_254);
         func_003381E0((char *)vars->child_254, work);
-        if (*(u8 *)((char *)vars->child_254 + 0x43) != moby->next_seq) {
+        if (vars->child_254->next_seq != moby->next_seq) {
             func_0032F2D0((char *)vars->child_254, moby->next_seq, moby->next_frame, 0xA);
         }
     }
@@ -200,7 +200,6 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
         leg_slot_ptr += 4;
     }
     result = 1;
-out:
     return result;
 }
 
@@ -243,18 +242,18 @@ void trooper_choose_stand_point(Moby *moby) {
     if ((void *)state->aim.moby == hero->moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
         angle = FastAddRotations(angle * 0.017453294f, g_hero_aim_data);
-        state->unk_260 = FastCos(angle) * dist;
-        state->unk_264 = FastSin(angle) * dist;
+        state->side_x = FastCos(angle) * dist;
+        state->side_y = FastSin(angle) * dist;
         state->unk_268 = 0;
-        FastVecAdd(&state->unk_260, &state->unk_260, hero->motion.pos);
+        FastVecAdd(&state->side_x, &state->side_x, hero->motion.pos);
     } else {
-        FastVecSub(&state->unk_260, moby->position, ((char *)(void *)state->aim.moby) + 0x10);
-        if (dist < FastVecLength(&state->unk_260)) {
-            vec_set_length_xy(&state->unk_260, &state->unk_260, dist);
+        FastVecSub(&state->side_x, moby->position, state->aim.moby->position);
+        if (dist < FastVecLength(&state->side_x)) {
+            vec_set_length_xy(&state->side_x, &state->side_x, dist);
         }
-        FastVecAdd(&state->unk_260, &state->unk_260, ((char *)(void *)state->aim.moby) + 0x10);
+        FastVecAdd(&state->side_x, &state->side_x, state->aim.moby->position);
     }
-    state->move.target_distance = vec_distance_xy(moby->position, &state->unk_260);
+    state->move.target_distance = vec_distance_xy(moby->position, &state->side_x);
 }
 
 /* func_L20_0039E5F0 is defined in L20_0039C448-g8.c (it reaches a global through $gp). */
@@ -293,7 +292,7 @@ void electric_orb_draw(char *moby) {
 
 /* Lowers every object of a group by 20 units, hides them, and remembers their old heights. */
 void group_lower_save_heights(Moby *moby) {
-    s32 index = ((ScriptedPickupVars *)moby->pvars)->unk_00;
+    s32 index = ((ScriptedPickupVars *)moby->pvars)->group;
     u16 *id_list = (u16 *)g_group_l20_id_lists[index];
 
     if (id_list != 0) {
@@ -320,7 +319,7 @@ extern float cubic_hermite_scalar(float, float, float, float, float);
 /* Lifts a group of objects back from their lowered height as a timer runs, then shows them again. */
 void group_raise_from_saved_heights(Moby *moby) {
     ScriptedPickupVars *vars = moby->pvars;
-    u16 *id_list = (u16 *)g_group_l20_id_lists[vars->unk_00];
+    u16 *id_list = (u16 *)g_group_l20_id_lists[vars->group];
     f32 *saved_z;
     char *base;
     f32 scale;
@@ -329,7 +328,7 @@ void group_raise_from_saved_heights(Moby *moby) {
         return;
     }
     {
-        f32 progress = IntToFloat(vars->unk_04) * vars->unk_08;
+        f32 progress = IntToFloat(vars->frames) * vars->step;
         scale = cubic_hermite_scalar(-1.0f, 0.0f, 1.0f, 0.0f, 1.0f - progress);
     }
     saved_z = g_group_saved_heights;

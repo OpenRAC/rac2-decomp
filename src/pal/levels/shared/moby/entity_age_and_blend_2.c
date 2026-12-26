@@ -27,7 +27,7 @@ void entity_l03_age_and_blend_pal(Moby *moby) {
     moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_10[0]);
     moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_10[1]);
     moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_10[2]);
-    moby->unk_BC = moby->unk_BC - 1;
-    if (moby->unk_BC == 0)
+    moby->command = moby->command - 1;
+    if (moby->command == 0)
         DeleteMoby(moby);
 }

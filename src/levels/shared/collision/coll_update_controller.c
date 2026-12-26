@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "structs/moby.h"
 #include "common.h"
 
 /* Per-frame update of an object's controller record (func_L00_0032C638): runs at most once per
@@ -22,7 +23,7 @@ extern void coll_update_ground_contact(char *, char *, void *, void *, void *);
 extern int g_frame_l02_counter __attribute__((sda));
 
 /* Updates one object's controller record once per frame. It resets the record when frames were skipped, then runs the move, collision and ground-check steps. Returns the record's status flags. */
-int coll_update_controller(char *object, void *target, void *input) {
+int coll_update_controller(Moby *object, void *target, void *input) {
     float inverse[16], direction[4], rotated[12];
     float previous[4], output0[4], output1[4];
     float *m;
@@ -32,15 +33,15 @@ int coll_update_controller(char *object, void *target, void *input) {
     if (g_frame_l02_counter == *(int *)(data + 0xBC))
         return *(int *)(data + 0x94);
     timer_update_ticks_per_frame();
-    matrix_from_basis_rows(inverse, object + 0xC0);
+    matrix_from_basis_rows(inverse, object->rot_rows);
     m = inverse;
-    gravity_get_up_direction(object + 0x10, (char *)direction, 0);
-    vec_negate_and_forward(object + 0xC0, direction, rotated);
+    gravity_get_up_direction(object->position, (char *)direction, 0);
+    vec_negate_and_forward(object->rot_rows, direction, rotated);
     matrix_mul_vec3(data + 0xA0, data + 0xA0, rotated);
     *(int *)(data + 0x98) = *(int *)(data + 0x94);
     *(int *)(data + 0x94) = 0;
     moby_start_attachment(object, data);
-    qcopy_nc(previous, object + 0x10);
+    qcopy_nc(previous, object->position);
     if (g_frame_l02_counter - *(int *)(data + 0xBC) >= 2 || *(int *)(data + 0xBC) == 0) {
         coll_probe_ground_ahead(object, data);
         *(int *)(data + 0x80) = 0;

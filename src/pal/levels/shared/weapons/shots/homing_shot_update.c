@@ -121,14 +121,14 @@ void homing_l00_shot_update_pal(Moby *object)
     }
     locked = 0;
     if (target != 0 && state->timer < 0x128 && (signed char)target->state >= 0
-        && state->unk_26 != 0) {
-        step[0] = state->unk_00;
-        step[1] = state->unk_04;
-        step[2] = state->unk_08;
+        && state->has_split != 0) {
+        step[0] = state->direction_x;
+        step[1] = state->direction_y;
+        step[2] = state->direction_z;
         step[3] = 0.0f;
         FastVecSub(delta, aim, step);
         distance = FastVecLength(delta);
-        FastVecAdd(lead, aim, state->unk_40);
+        FastVecAdd(lead, aim, state->lead);
         FastVecSub(offset, object->position, lead);
         length = FastVecLength(offset);
         if (length != 0.0f && distance != 0.0f) {
@@ -160,7 +160,7 @@ void homing_l00_shot_update_pal(Moby *object)
                 FastVecCross(object->rot_rows[1], object->rot_rows, forward);
                 vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
                 FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-                qcopy(state->unk_30, object->rot_rows);
+                qcopy(state->side, object->rot_rows);
             }
             if (fast_vec_dist(aim, object->position) <= state->trail_length
                 && CollLine(object->position, aim, 0x12, g_hero.moby, 0) == 0) {
@@ -171,17 +171,17 @@ void homing_l00_shot_update_pal(Moby *object)
             }
         }
     } else {
-        part_steer_effect_direction(state->unk_50, state->unk_30, 0);
-        qcopy(object->rot_rows, state->unk_30);
+        part_steer_effect_direction(state->effect_slot, state->side, 0);
+        qcopy(object->rot_rows, state->side);
         FastVecCross(object->rot_rows[1], object->rot_rows, forward);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
     }
 
     if (target != 0) {
-        state->unk_00 = aim[0];
-        state->unk_04 = aim[1];
-        state->unk_08 = aim[2];
+        state->direction_x = aim[0];
+        state->direction_y = aim[1];
+        state->direction_z = aim[2];
     }
     object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
     FastVecScale(step, object->rot_rows, state->trail_length);
@@ -199,13 +199,13 @@ void homing_l00_shot_update_pal(Moby *object)
         || object->position[1] < 2.0f || object->position[1] > 1021.0f
         || object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-        table_clear_entry_flag(state->unk_50);
+        table_clear_entry_flag(state->effect_slot);
         DeleteMoby(object);
         return;
     }
     moby_transform_offset_to_world(object, delta);
     {
-        Vector *trail = g_projectile_offset_points[state->unk_2C];
+        Vector *trail = g_projectile_offset_points[state->trail_point];
         int k;
 
         for (k = 3; k > 0; k--) {
@@ -213,7 +213,7 @@ void homing_l00_shot_update_pal(Moby *object)
         }
         qcopy(trail[0], delta);
     }
-    if (++state->unk_27 >= 4) {
+    if (++state->bounces >= 4) {
         ref_L00_003ABEC0_00(shot_save_trail_transform, object);
     }
     part_emit_shot_trail_pal(object, start);
@@ -248,8 +248,8 @@ void homing_l00_shot_update_pal(Moby *object)
     hit = &g_collision_result;
     if ((char *)hit->moby != 0) {
         if ((char *)hit->moby != g_hero.moby) {
-            if ((char *)hit->moby != state->unk_0C) {
-                object->unk_BC = 2;
+            if ((char *)hit->moby != state->owner) {
+                object->command = 2;
                 qcopy(object->position, hit->point.f);
                 owner = object;
                 if (g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
@@ -260,11 +260,11 @@ void homing_l00_shot_update_pal(Moby *object)
             }
         }
     } else if (hit->surface > 0) {
-        object->unk_BC = 1;
+        object->command = 1;
         qcopy(object->position, hit->point.f);
     }
 checked:
-    if (object->unk_BC == 0) {
+    if (object->command == 0) {
         goto far;
     }
     {
@@ -290,13 +290,13 @@ checked:
         homing_shot_spawn_explosion_pal(object, up, owner);
     }
     RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-    table_clear_entry_flag(state->unk_50);
+    table_clear_entry_flag(state->effect_slot);
     DeleteMoby(object);
     return;
 far:
     if (FastDecTimer(&state->timer) != 0 || vec_distance_xy(object->position, g_hero.motion.pos) > 75.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-        table_clear_entry_flag(state->unk_50);
+        table_clear_entry_flag(state->effect_slot);
         DeleteMoby(object);
     }
 }

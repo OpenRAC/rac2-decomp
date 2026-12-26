@@ -8,10 +8,10 @@
  * Its update: ambient_sound_surface_update.
  */
 typedef struct AmbientSoundSurfaceVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 delay_min;
+    /* 0x04 */ s32 delay_max;
     /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 delay;
     /* 0x10 */ u8 pad_10[0x18];
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;

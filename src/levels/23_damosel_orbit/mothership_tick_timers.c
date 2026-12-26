@@ -23,12 +23,12 @@ extern int FastDecTimer(char *);
 void mothership_tick_timers(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
-    fast_dec_word_timer((char *)state + 0x348);
-    FastDecTimer((char *)state + 0x34C);
+    fast_dec_word_timer(&state->timer_348);
+    FastDecTimer(&state->timer_34C);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    if (state->unk_5AC <= 0xFFFE)
-        state->unk_5AC = state->unk_5AC + 1;
+    if (state->shots_fired <= 0xFFFE)
+        state->shots_fired = state->shots_fired + 1;
 }
 
 /* func_L23_00418160 is matched in L23_00418160-g8.c. */
@@ -90,16 +90,16 @@ s32 math_get_mask_bit(u64 value, s32 shift) { return (s32)((value >> shift) & 1)
 /* Advances the three-slot ring at +0x398, storing the previous value of +0x394. */
 void mothership_push_path_history(Moby *moby, s16 newValue) {
     MothershipVars *state = moby->pvars;
-    s16 ringPos = state->unk_39E;
-    u16 oldValue = *(u16 *)&state->unk_394;
+    s16 ringPos = state->ring_position;
+    u16 oldValue = *(u16 *)&state->path_slot;
     int byteOffset;
     int nextPos;
 
     nextPos = (ringPos + 1) % 3;
     byteOffset = nextPos * 2;
-    state->unk_39E = nextPos;
+    state->ring_position = nextPos;
     *(s16 *)((char *)state + byteOffset + 0x398) = oldValue;
-    state->unk_394 = newValue;
+    state->path_slot = newValue;
 }
 
 /* func_L23_004190C8 is defined in L23_004190C8-g8.c. */
@@ -161,9 +161,9 @@ extern float math_fabs(float);
 void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
     MothershipVars *state = moby->pvars;
 
-    if (!(math_fabs(state->unk_5D0 - *newMeasure) < 0.1f)) {
-        state->unk_5D0 = *newMeasure;
-        state->unk_5CC = 0;
+    if (!(math_fabs(state->speed_goal - *newMeasure) < 0.1f)) {
+        state->speed_goal = *newMeasure;
+        state->speed_change = 0;
         state->unk_5DC = 0;
     }
 }
@@ -172,8 +172,8 @@ void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
 void mothership_clear_measure_flags(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
-    state->unk_5CC = 0;
-    *(s32 *)&state->unk_5C8 = 0;
+    state->speed_change = 0;
+    *(s32 *)&state->speed_now = 0;
     state->unk_5DC = 0;
 }
 
@@ -186,14 +186,14 @@ extern float math_step_value_toward_target(float *, float *, float, float, float
 void mothership_spring_second_measure(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
-    if (state->unk_5D8 != 0)
+    if (state->is_rising != 0)
         return;
-    math_step_value_toward_target(&state->height_offset, &state->unk_58C, state->unk_5D4,
+    math_step_value_toward_target(&state->height_offset, &state->height_speed, state->height_goal,
                   0.016666668f, 0.016666668f, 0.40833336f);
     state->move.braking *= 2.0f;
-    if (math_fabs(state->height_offset - state->unk_5D4) < 0.1f) {
-        state->unk_5D8 = 1;
-        state->unk_58C = 0;
+    if (math_fabs(state->height_offset - state->height_goal) < 0.1f) {
+        state->is_rising = 1;
+        state->height_speed = 0;
     }
 }
 
@@ -201,10 +201,10 @@ void mothership_spring_second_measure(Moby *moby) {
 void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
     MothershipVars *state = moby->pvars;
 
-    if (!(math_fabs(state->unk_5D4 - *newMeasure) < 0.1f)) {
-        state->unk_5D4 = *newMeasure;
-        state->unk_58C = 0;
-        state->unk_5D8 = 0;
+    if (!(math_fabs(state->height_goal - *newMeasure) < 0.1f)) {
+        state->height_goal = *newMeasure;
+        state->height_speed = 0;
+        state->is_rising = 0;
     }
 }
 

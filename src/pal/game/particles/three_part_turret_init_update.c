@@ -123,26 +123,26 @@ void three_part_turret_init_update_pal(Moby *self)
         }
         data->target_270 = CreateMoby(0xAA2);
         ((char *)data->target_270)[0x30] = self->update_dist;
-        *(short *)((char *)data->target_270 + 0x32) = self->draw_dist;
+        data->target_270->draw_dist = self->draw_dist;
         ((char *)data->target_270)[0x31] = 1;
         ((long long *)(char *)data->target_270)[7] = (long long)self->light;
-        *(float *)((char *)data->target_270 + 0x2C) *= g_turret_part_scale;
+        data->target_270->scale *= g_turret_part_scale;
         func_002A0F48((char *)data->target_270);
         moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
         data->target_274 = CreateMoby(0xAA2);
         ((char *)data->target_274)[0x30] = self->update_dist;
-        *(short *)((char *)data->target_274 + 0x32) = self->draw_dist;
+        data->target_274->draw_dist = self->draw_dist;
         ((char *)data->target_274)[0x31] = 1;
         ((long long *)(char *)data->target_274)[7] = (long long)self->light;
-        *(float *)((char *)data->target_274 + 0x2C) *= g_turret_part_scale;
+        data->target_274->scale *= g_turret_part_scale;
         func_002A0F48((char *)data->target_274);
         moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
         data->target_278 = CreateMoby(0xAA2);
         ((char *)data->target_278)[0x30] = self->update_dist;
-        *(short *)((char *)data->target_278 + 0x32) = self->draw_dist;
+        data->target_278->draw_dist = self->draw_dist;
         ((char *)data->target_278)[0x31] = 1;
         ((long long *)(char *)data->target_278)[7] = (long long)self->light;
-        *(float *)((char *)data->target_278 + 0x2C) *= g_turret_part_scale;
+        data->target_278->scale *= g_turret_part_scale;
         func_002A0F48((char *)data->target_278);
         moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
     }
@@ -185,7 +185,7 @@ void three_part_turret_init_update_pal(Moby *self)
                         goto group_done_0;
                     }
                 }
-                if (*(short *)member++ < 0) goto group_done_0;
+                if (*(short *)member++ < 0) break;
             }
         group_done_0:;
         }
@@ -209,7 +209,7 @@ void three_part_turret_init_update_pal(Moby *self)
                         goto group_done_1;
                     }
                 }
-                if (*(short *)member++ < 0) goto group_done_1;
+                if (*(short *)member++ < 0) break;
             }
         group_done_1:;
         }

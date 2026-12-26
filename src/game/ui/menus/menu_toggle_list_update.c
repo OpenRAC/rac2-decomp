@@ -30,12 +30,11 @@ int menu_toggle_list_update(MenuOptionList *list)
         return 0;
     {
         int *state = (int *)&g_pad_state;
-        if (!(state[0x1C4 / 4] & 0x900))
-            goto proceed;
-        if (g_menu_system.close_locked == 0)
-            return 1;
+        if (state[0x1C4 / 4] & 0x900) {
+            if (g_menu_system.close_locked == 0)
+                return 1;
+        }
     }
-proceed:
     {
         int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];

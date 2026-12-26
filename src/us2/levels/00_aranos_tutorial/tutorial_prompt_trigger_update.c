@@ -40,7 +40,7 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
             if(g_menu_choice_table==30) subtitle_request_voice_line(0x9ac,3);
             else if(g_menu_choice_table==42) subtitle_request_voice_line(0x9ad,4);
         }
-        if(IsPointInCuboid(&g_hero.motion,state->cuboid_index_0C) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(state->unk_14,-1)) {
+        if(IsPointInCuboid(&g_hero.motion,state->cuboid_index_0C) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(state->watched_group,-1)) {
             if(g_menu_choice_table==42) subtitle_request_voice_line(0x9b0,7);
             else if(g_tutorial_flag_third[0]) subtitle_request_voice_line(0x9b1,8);
             else subtitle_request_voice_line(0x9b2,9);

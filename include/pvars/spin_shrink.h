@@ -9,7 +9,7 @@
  */
 typedef struct SpinShrinkVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
+    /* 0x10 */ f32 direction[4];
     /* 0x20 */ u32 owner;
     /* 0x24 */ u8 pad_24[0x6];
     /* 0x2A */ s16 staggered;

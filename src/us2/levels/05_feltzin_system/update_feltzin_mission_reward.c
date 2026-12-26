@@ -39,7 +39,7 @@ typedef struct { u8 pad[0x270]; int id; } MissionState;
 void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
-    Moby *owner = g_feltzin_target_mobys + (state->unk_24 << 8);
+    Moby *owner = g_feltzin_target_mobys + (state->owner << 8);
     MissionState *owner_state = owner->pvars;
     int sound = owner_state->id;
     if (sound != -1) {

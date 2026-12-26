@@ -30,11 +30,11 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     float after[4];
     float delta[4];
     BrawlerLegsVars *state = self->pvars;
-    float *target = state->unk_230;
+    float *target = state->target_position;
     float distance = vec_distance_xy(self->position, target);
     float heading = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     float frame = moby_get_anim_value(self);
-    char *part = (char *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool);
+    char *part = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool);
     int saved = *(int *)(part + 0x98);
     unsigned int mode;
     float speed;
@@ -133,5 +133,5 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     }
     if (self->position[2] < arena_get_camera_point(((void *)self->parent))[2])
         self->position[2] = arena_get_camera_point(((void *)self->parent))[2];
-    *(int *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = saved;
+    *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool + 0x98) = saved;
 }

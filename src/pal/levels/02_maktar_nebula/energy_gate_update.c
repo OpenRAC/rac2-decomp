@@ -54,15 +54,15 @@ void energy_gate_update_pal(Moby *object)
             return;
         }
         state->visible = 1.0f;
-        state->unk_2C = math_random_angle();
-        state->unk_20 = 0;
+        state->angle = math_random_angle();
+        state->phase = 0;
         state->unk_24 = 0.5f;
         {
         float visible = vec_distance_xy(g_camera_l02_position, object->position) > 66.0f ? 0.0f : 1.0f;
         state->visible = visible;
         }
         i = 3;
-        phase = &state->unk_3C;
+        phase = &state->beam_4;
         do { *phase-- = 1.0f; } while (--i >= 0);
         object->update_dist = 0x65;
         moby_set_state(object, 1, -1);
@@ -95,7 +95,7 @@ void energy_gate_update_pal(Moby *object)
             moby_set_group_enabled(state->group_id, 1);
             moby_mark_table_entry_flagged(object->mission);
             {
-                u8 *record = g_matrix_l02_record_table + (state->unk_14 << 7);
+                u8 *record = g_matrix_l02_record_table + (state->cuboid << 7);
                 level_capture_checkpoint_state(record + 0x30, record + 0x70);
             }
             DeleteMoby(object);
@@ -119,13 +119,13 @@ void energy_gate_update_pal(Moby *object)
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);
         if (fast_bsphere_check(scratch[0].f, 80.0f) != -1) {
-            state->unk_2C = FastAddRotations(state->unk_2C, 0.048869226f);
-            state->unk_28 += 0.025000002f;
-            if (state->unk_28 > 1.0f)
-                state->unk_28 -= 1.0f;
+            state->angle = FastAddRotations(state->angle, 0.048869226f);
+            state->open_progress += 0.025000002f;
+            if (state->open_progress > 1.0f)
+                state->open_progress -= 1.0f;
             {
             s32 i;
-            phase = &state->unk_20;
+            phase = &state->phase;
             i = 1;
             do {
                 *phase += 0.013320001f;
@@ -153,12 +153,12 @@ void energy_gate_update_pal(Moby *object)
     out++;
     } while (--i >= 0);
     }
-    if (state->unk_34 != 0.0f && ((s32 *)scratch)[0] == 0 && ((s32 *)scratch)[1] == 0)
-        state->unk_34 = 0.0f;
-    if (state->unk_38 != 0.0f && ((s32 *)scratch)[2] == 0 && ((s32 *)scratch)[3] == 0)
-        state->unk_38 = 0.0f;
-    if (state->unk_30 != 0.0f && ((s32 *)scratch)[0] == 0)
-        state->unk_30 = 0.0f;
-    if (state->unk_3C != 0.0f && ((s32 *)scratch)[3] == 0)
-        state->unk_3C = 0.0f;
+    if (state->beam_2 != 0.0f && ((s32 *)scratch)[0] == 0 && ((s32 *)scratch)[1] == 0)
+        state->beam_2 = 0.0f;
+    if (state->beam_3 != 0.0f && ((s32 *)scratch)[2] == 0 && ((s32 *)scratch)[3] == 0)
+        state->beam_3 = 0.0f;
+    if (state->beam_1 != 0.0f && ((s32 *)scratch)[0] == 0)
+        state->beam_1 = 0.0f;
+    if (state->beam_4 != 0.0f && ((s32 *)scratch)[3] == 0)
+        state->beam_4 = 0.0f;
 }

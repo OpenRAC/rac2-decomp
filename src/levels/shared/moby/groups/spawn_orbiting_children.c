@@ -7,7 +7,7 @@ extern float FastAddRotations(float,float);
 /* Create the three orbiting children with evenly spaced headings. */
 void SpawnOrbitingChildren(Moby *object)
 {
-    u8 **slot=(u8 **)&((TeleporterVars *)object->pvars)->unk_14;
+    u8 **slot=(u8 **)&((TeleporterVars *)object->pvars)->door_moby;
     int i=0;
     do {
         *slot=CreateMoby(0xC61 /* moby class 3169 */);

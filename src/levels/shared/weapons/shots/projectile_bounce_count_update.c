@@ -71,29 +71,27 @@ void projectile_bounce_count_update(Moby *object)
     ++state->unk_14;
     if (CollLine(previous, position, 0x10, object, collision)) {
         if ((char *)g_hit_l15_result.moby) {
-            if (((char *)g_hit_l15_result.moby == g_hero.moby || *(short *)((char *)g_hit_l15_result.moby + 0xaa) == MOBY_CLASS_BOMB_GLOVE) &&
-                state->timer >= 0x122)
-                goto finished;
-            if (*(void **)((char *)g_hit_l15_result.moby + 0x64) == g_bounce_model_ptr && *(short *)((char *)g_hit_l15_result.moby + 0xaa) != 0x336 /* moby class 822 */)
-                goto finished;
-            object->unk_BC = 1;
-            qcopy(object->position, &g_hit_l15_result.point.q);
-            reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
-            vec_scale_to_length(delta, delta, 0.03333333507180214f);
-            vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
+            if (((char *)g_hit_l15_result.moby != g_hero.moby && *(short *)((char *)g_hit_l15_result.moby + 0xaa) != MOBY_CLASS_BOMB_GLOVE) || state->timer < 0x122) {
+                if (*(void **)((char *)g_hit_l15_result.moby + 0x64) != g_bounce_model_ptr || *(short *)((char *)g_hit_l15_result.moby + 0xaa) == 0x336) {
+                    object->command = 1;
+                    qcopy(object->position, &g_hit_l15_result.point.q);
+                    reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
+                    vec_scale_to_length(delta, delta, 0.03333333507180214f);
+                    vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
+                }
+            }
         } else if (g_hit_l15_result.surface > 0) {
-            object->unk_BC = 1;
+            object->command = 1;
             qcopy(position, &g_hit_l15_result.point.q);
             reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
             vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
         }
     } else if (fast_dec_word_timer((s32 *)&state->timer)) {
-        object->unk_BC = 1;
+        object->command = 1;
         FastVecAdd(delta, delta, state);
     }
-finished:
-    if ((unsigned char)object->unk_BC) {
+    if ((unsigned char)object->command) {
         table_clear_entry_flag(state->unk_1C);
         if (state->unk_14 < 20)
             part_spawn_big_explosion(object, delta, normal);

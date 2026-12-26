@@ -298,8 +298,8 @@ void enemy_turn_toward_hero(Moby *object) {
     f32 angle, negLimit, deltaX, deltaY, limit;
 
     func_340BB8(object, (u8 *)vars + 0x50);
-    func_30E9D8(&vars->unk_2FC);
-    func_30EA08((u8 *)vars + 0x302);
+    func_30E9D8(&vars->bark_delay);
+    func_30EA08(&vars->timer_302);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
     if (object->behavior == 2) {
@@ -318,17 +318,17 @@ void enemy_turn_toward_hero(Moby *object) {
         }
         if (object->flags & 0x8000)
             angle = -angle;
-        angle = func_30FE40(angle, vars->angle);
-        vars->angle = angle;
+        angle = func_30FE40(angle, vars->joint1_turn.goal[2]);
+        vars->joint1_turn.goal[2] = angle;
         if (limit < angle) {
-            vars->angle = limit;
+            vars->joint1_turn.goal[2] = limit;
         } else {
             negLimit = -limit;
             if (angle < negLimit)
-                vars->angle = negLimit;
+                vars->joint1_turn.goal[2] = negLimit;
         }
     }
-    func_348708(object, (u8 *)vars + 0x260, 1, 1, 2.5f);
+    func_348708(object, &vars->joint1_turn, 1, 1, 2.5f);
 }
 /* Defined in L04_0044D860-g8.c. */
 
@@ -391,27 +391,27 @@ int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32
     if (stopDistance < distance) {
         int collision = data->collision;
         angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, (u8 *)data + 0x340, collision, (u8 *)data + 0x550, (u8 *)data + 0x554, margin, 0.4f);
+        ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
         math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, &data->unk_558, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
-            data->unk_558 = 0.0f;
+            data->walk_speed = 0.0f;
         }
     } else {
         math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
-        ApproachValue(&data->unk_558, 0.0f, acceleration);
-        if (data->unk_558 == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+        ApproachValue(&data->walk_speed, 0.0f, acceleration);
+        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             data->brake = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, data->unk_558);
+    vec_scale_to_length(displacement, object->rot_rows, data->walk_speed);
     FastVecAdd(destination, displacement, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
-        data->unk_55C += 1;
-    if (data->unk_55C >= 30) {
-        data->unk_55C = 0;
+        data->stuck_frames += 1;
+    if (data->stuck_frames >= 30) {
+        data->stuck_frames = 0;
         done = 1;
     }
     return done;
@@ -447,7 +447,7 @@ void barlow_encounter_trigger_update(Moby *object) {
         object->state = 1;
     }
     if (object->state == 1) {
-        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (links->unk_00 << 8)))) {
+        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (links->watched_moby << 8)))) {
             moby_mark_table_entry_flagged(object->mission);
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
@@ -467,7 +467,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     u8 *record;
     if (object->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
-            record = g_linked_record_table[0] + (vars->unk_04 << 7);
+            record = g_linked_record_table[0] + (vars->cuboid << 7);
             func_2DFC18(record + 0x30, record + 0x70, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
             func_3317E8(object);
@@ -478,7 +478,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (func_342228(&g_hero.motion, vars->unk_00) != 0) {
+        if (func_342228(&g_hero.motion, vars->volume) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 func_3317E8(object);

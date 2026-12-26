@@ -44,9 +44,9 @@ void sliding_l02_platform_update_pal(Moby *self) {
         qcopy(state, self->position);
         state->child = CreateMoby(0x1172);
         if ((void *)state->child == 0) return;
-        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)(void *)state->child) + 0x30) = self->update_dist;
-        *(short *)(((char *)(void *)state->child) + 0x32) = 0;
+        state->child->flags |= 0x41;
+        state->child->update_dist = self->update_dist;
+        state->child->draw_dist = 0;
         moby_transform_joint_to_world(self, 0, (char *)position);
         matrix_mul_vec3(transformed, g_sliding_platform_local_offset, self->rot_rows);
         FastVecAdd(position, transformed, position);
@@ -57,7 +57,7 @@ void sliding_l02_platform_update_pal(Moby *self) {
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)(void *)state->child) + 0xC0);
+            VecQuad *out = (VecQuad *)(state->child->rot_rows);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -66,9 +66,9 @@ void sliding_l02_platform_update_pal(Moby *self) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)(void *)state->child) + 0xC0);
+        mat_normalize_columns(state->child->rot_rows);
         func_002A10E8((void *)state->child);
-        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 6;
+        state->child->flags |= 6;
         break;
     case 1:
         if (flag_set_first_pending(self)) state->timer_22 = 16;
@@ -143,6 +143,6 @@ void sliding_l02_platform_update_pal(Moby *self) {
         mat_normalize_columns(child_matrix + 0xC0);
         }
         func_002A10E8((void *)state->child);
-        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 6;
+        state->child->flags |= 6;
     }
 }

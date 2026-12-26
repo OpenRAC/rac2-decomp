@@ -23,7 +23,7 @@ void fragment_burst_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (vars->unk_00 == 0) {
+            if (vars->has_burst == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }

@@ -43,7 +43,7 @@ void electric_orb_update_pal(Moby *orb) {
         alpha_bits = blended & 0xFF000000;
         state->alpha_bits = alpha_bits;
         state->rgb = rgb;
-        *(f32 *)&state->unk_14 = IntToFloat(alpha_bits >> 24) * 0.00390625f;
+        *(f32 *)&state->intensity = IntToFloat(alpha_bits >> 24) * 0.00390625f;
         gfx_add_draw_callback_first(electric_orb_draw_pal, orb);
     }
 }

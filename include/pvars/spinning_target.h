@@ -10,12 +10,9 @@
 typedef struct SpinningTargetVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ u8 pad_50[0x7];
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xA];
-    /* 0x64 */ f32 unk_64;
+    /* 0x50 */ ColorFade fade;
+    /* 0x60 */ u8 pad_60[0x4];
+    /* 0x64 */ f32 spin_speed;
     /* 0x68 */ s32 sound;
     /* 0x6C */ u8 pad_6C[0x4];
 } SpinningTargetVars;

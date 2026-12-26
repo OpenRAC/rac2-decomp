@@ -189,12 +189,12 @@ ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, VecQuad *posi
             }
             if (owner == g_hero.moby) {
                 if (data->target) {
-                    g_hero.unk_188C = &data->direction;
+                    g_hero.giant_clank_aim = &data->direction;
                 } else if (g_hero.state.current == NO_TARGET_AIM_STATE) {
                     /* Straight down, seen from the owner. */
                     qcopy(&g_homing_projectile_aim, &owner->rot_rows[2]);
                     ref_L22_0039CDC0_2(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
-                    g_hero.unk_188C = &g_homing_projectile_aim;
+                    g_hero.giant_clank_aim = &g_homing_projectile_aim;
                     qcopy(&data->direction, &g_homing_projectile_aim);
                     data->mode = 0;
                     data->target = AIMS_STRAIGHT;

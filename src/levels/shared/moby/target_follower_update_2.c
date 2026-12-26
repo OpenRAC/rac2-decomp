@@ -27,19 +27,19 @@ void target_l08_follower_update(Moby *moby)
     float endpoint[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     TargetFollowerVars *vars = moby->pvars;
-    u8 *target;
+    Moby *target;
     float distance;
     float limit, scale;
     int result;
     moby->scale = moby->pclass->scale *
-        (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->unk_18);
+        (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->grow);
     moby->alpha = g_follower_moby_flag;
     target = (void *)vars->target;
-    if (!target || target[0x20]==0xFE || target[0x20]==0xFD) {
+    if (!target || (target->state)==0xFE || (target->state)==0xFD) {
         DeleteMoby(moby);
         return;
     }
-    distance = vec_distance_xy(target+0x10, vars);
+    distance = vec_distance_xy(target->position, vars);
     limit = g_follower_target_range;
     vars->follower_initial = g_follower_initial_value;
     result = fast_bsphere_check(vars,limit);
@@ -52,16 +52,16 @@ void target_l08_follower_update(Moby *moby)
     FastVecAdd(endpoint,delta,g_hero_l08_matrix-140);
     if (distance < g_follower_near_distance) UpdateNearestTarget(moby,vars);
     if (distance < g_follower_target_range && (result > 0 || distance < g_hud_l08_bar_threshold[0]))
-        vars->unk_18 += g_follower_scale_step;
-    else vars->unk_18 -= g_follower_scale_step;
-    if (vars->unk_18>1.0f) vars->unk_18=1.0f;
-    else if (vars->unk_18<0.0f) vars->unk_18=0.0f;
+        vars->grow += g_follower_scale_step;
+    else vars->grow -= g_follower_scale_step;
+    if (vars->grow>1.0f) vars->grow=1.0f;
+    else if (vars->grow<0.0f) vars->grow=0.0f;
     FastVecSub(delta,base,endpoint);
-    FastVecScale(delta,delta,vars->unk_18);
+    FastVecScale(delta,delta,vars->grow);
     FastVecAdd(moby->position,endpoint,delta);
-    moby->rot[2] = fast_arc_tan(vars->unk_00-moby->position[0],vars->unk_04-moby->position[1]);
+    moby->rot[2] = fast_arc_tan(vars->goal_x-moby->position[0],vars->goal_y-moby->position[1]);
     distance = vec_distance_xy(moby->position,vars);
-    distance = fast_arc_tan(distance,vars->unk_08-moby->position[2]);
+    distance = fast_arc_tan(distance,vars->goal_z-moby->position[2]);
     scale = g_follower_angle_degrees*0.00029088825f;
     moby->rot[1] = -distance;
     moby->rot[0] = FastAddRotations(moby->rot[0],scale);

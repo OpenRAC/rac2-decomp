@@ -67,9 +67,9 @@ void blade_ball_update_pal(Moby *object)
         return;
     state = object->pvars;
     blade_ball_update_common_pal(object);
-    if (state->unk_184) {
-        target.q = *(VecQuad *)(((u8 *)state->unk_184) + 0x10);
-        fast_arc_tan(*(float *)(((u8 *)state->unk_184) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_184) + 0x14) - object->position[1]);
+    if (state->target) {
+        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
+        fast_arc_tan(*(float *)(((u8 *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)state->target) + 0x14) - object->position[1]);
     } else {
         target.q = *(VecQuad *)(Vec4 *)&g_hero.motion;
         fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -100,11 +100,11 @@ void blade_ball_update_pal(Moby *object)
     case 3:
         if (flag_set_first_pending(object)) {
             moby_set_controller_speed_limits(object, 0.024f, 0.40000004f, 0.0016755164f, 0.12566373f);
-            object->unk_BC = 0;
+            object->command = 0;
         }
-        if (!object->unk_BC && (s32)object->state_time > state->alert_delay)
-            object->unk_BC = 1;
-        else if (object->unk_BC == 1) {
+        if (!object->command && (s32)object->state_time > state->alert_delay)
+            object->command = 1;
+        else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
                 moby_set_state(object, 7, 3);
             moby_l01_turn_toward_target_pal((char *)object, arena_get_camera_point(object->parent));
@@ -118,14 +118,14 @@ void blade_ball_update_pal(Moby *object)
         break;
     case 7:
         {
-            u8 *path = g_route_polygons[state->unk_180];
+            u8 *path = g_route_polygons[state->area];
             if (flag_set_first_pending(object)) {
                 u8 *cursor = path + 0x10;
                 s32 closest = 0;
                 s32 index;
                 float best;
                 moby_set_controller_speed_limits(object, 0.040000003f, 4.0000005f, 0.0016755164f, 0.12566373f);
-                state->unk_188 = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
+                state->height = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
                 best = vec_distance_xy(object->position, cursor);
                 for (index = 0; index < *(s32 *)path - 1; index++) {
                     float next = vec_distance_xy(object->position, cursor);
@@ -136,9 +136,9 @@ void blade_ball_update_pal(Moby *object)
                 state->unk_1B4 = math_random_int_below(2);
             } else {
                 qcopy(&point, &((Vec4 *)(path + 0x10))[state->closest]);
-                point.f[2] = state->unk_188;
+                point.f[2] = state->height;
                 FastVecSub(&velocity, &point, object->position);
-                vec_scale_to_length(&velocity, &velocity, state->unk_198);
+                vec_scale_to_length(&velocity, &velocity, state->speed);
                 FastVecAdd(object->position, object->position, &velocity);
                 if (*(s16 *)&state->unk_1B4) {
                     if (vec_distance_xy(object->position, &point) < 2.0f)
@@ -151,20 +151,20 @@ void blade_ball_update_pal(Moby *object)
                     if (state->closest >= *(s32 *)path)
                         state->closest = 0;
                 }
-                if (state->closest >= *(s32 *)path - 6 && state->unk_198 >= 0.120000005f)
-                    state->unk_198 -= 0.0036000002f;
+                if (state->closest >= *(s32 *)path - 6 && state->speed >= 0.120000005f)
+                    state->speed -= 0.0036000002f;
                 func_002A677C(object);
-                moby_turn_toward_target_and_step_pal((char *)object, point.f, state->unk_190);
-                math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->unk_188, 0.004f, 0.004f, 0.20000002f);
+                moby_turn_toward_target_and_step_pal((char *)object, point.f, state->swerve);
+                math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, 0.004f, 0.004f, 0.20000002f);
             }
-            if (*(s16 *)&state->unk_1B8) moby_set_state(object, 8, 3);
+            if (*(s16 *)&state->was_hit) moby_set_state(object, 8, 3);
         }
         break;
     case 8:
         if (flag_set_first_pending(object))
             moby_set_controller_speed_limits(object, 0.012f, 1.2f, 0.0016755164f, 0.12566373f);
         if (range >= 1.7f)
-            moby_turn_toward_target_and_step_pal((char *)object, target.f, state->unk_190);
+            moby_turn_toward_target_and_step_pal((char *)object, target.f, state->swerve);
         height = *(float *)(ground + 8) + 0.7f;
         math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, 0.004f, 0.004f, 0.20000002f);
         if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {

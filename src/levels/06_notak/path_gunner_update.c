@@ -88,55 +88,55 @@ void path_gunner_update(Moby *moby)
         switch ((unsigned char)(s8)moby->behavior) {
         case 0:
             state = (unsigned char)(s8)moby->state;
-            if (vars->unk_258 > 0) {
+            if (vars->start_behavior > 0) {
                 if (state < 3) {
                     moby_set_state(moby, 2, 1);
                 } else if (state < 8) {
                     if (IsPointInCuboid(moby->position, vars->cuboid_index)) {
-                        if (vars->unk_2A0 != -1) moby_set_state(moby, 6, 1);
+                        if (vars->cuboid != -1) moby_set_state(moby, 6, 1);
                         else moby_set_state(moby, 5, 1);
                     } else {
-                        if (vars->unk_2A0 != -1) moby_set_state(moby, 4, 1);
+                        if (vars->cuboid != -1) moby_set_state(moby, 4, 1);
                         else moby_set_state(moby, 3, 1);
                     }
                 }
             } else if (state >= 4) {
                 if (state < 8) {
                     if (IsPointInCuboid(moby->position, vars->cuboid_index)) {
-                        if (vars->unk_2A0 != -1) moby_set_state(moby, 6, 1);
+                        if (vars->cuboid != -1) moby_set_state(moby, 6, 1);
                         else moby_set_state(moby, 5, 1);
                     } else {
-                        if (vars->unk_2A0 != -1) moby_set_state(moby, 4, 1);
+                        if (vars->cuboid != -1) moby_set_state(moby, 4, 1);
                         else moby_set_state(moby, 3, 1);
                     }
                 }
             }
-            vars->unk_278 = 0;
+            vars->stuck_frames = 0;
             break;
         case 1:
-            vars->unk_278 = 0;
-            if (vars->unk_258 != 1) {
-                if (vars->unk_258 == 2) {
+            vars->stuck_frames = 0;
+            if (vars->start_behavior != 1) {
+                if (vars->start_behavior == 2) {
                     if ((unsigned int)((unsigned char)(s8)moby->state - 3) < 5) moby->behavior = 2;
                 } else if ((unsigned int)((unsigned char)(s8)moby->state - 3) < 5) {
-                    if (vars->unk_2A0 != -1) moby_set_state(moby, 4, 1);
+                    if (vars->cuboid != -1) moby_set_state(moby, 4, 1);
                     else moby_set_state(moby, 3, 1);
                 }
             }
             break;
         case 2:
-            vars->unk_278 = 0;
-            if (vars->unk_258 == 1) moby->behavior = 1;
-            else if (vars->unk_258 == 0) moby->behavior = 0;
+            vars->stuck_frames = 0;
+            if (vars->start_behavior == 1) moby->behavior = 1;
+            else if (vars->start_behavior == 0) moby->behavior = 0;
             break;
         case 3:
-            ++vars->unk_278;
+            ++vars->stuck_frames;
             hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
             if (hit_flags & 1) {
                 moby_set_state(moby, 8, -1);
             } else if (hit_flags & 2) {
                 if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
-                vars->unk_278 = 0;
+                vars->stuck_frames = 0;
                 qzero(vars->movement);
                 moby->behavior = 0;
             }
@@ -149,19 +149,19 @@ void path_gunner_update(Moby *moby)
         case 2: {
             char *path;
             if (actor_move_toward_goal(moby, 12.0f, 12.0f,
-                                 fast_arc_tan(vars->unk_220[0] - moby->position[0],
-                                             vars->unk_220[1] - moby->position[1]),
+                                 fast_arc_tan(vars->goal[0] - moby->position[0],
+                                             vars->goal[1] - moby->position[1]),
                                  0.0f, 0)) {
-                path = g_path_list[vars->unk_274];
+                path = g_path_list[vars->current_path];
                 ++vars->desired;
                 if (vars->desired >= *(int *)path) {
-                    if (vars->unk_2A0 == -1) {
+                    if (vars->cuboid == -1) {
                         vars->desired = 0;
-                        qcopy(vars->unk_220, g_path_list[vars->path] + 0x10);
-                        qcopy(vars->unk_210, vars->unk_220);
+                        qcopy(vars->goal, g_path_list[vars->path] + 0x10);
+                        qcopy(vars->path_goal, vars->goal);
                         moby_set_state(moby, 3, -1);
                     } else moby_set_state(moby, 4, -1);
-                } else qcopy(vars->unk_220, ((L06Path *)path)->points[vars->desired]);
+                } else qcopy(vars->goal, ((L06Path *)path)->points[vars->desired]);
             }
             break;
         }
@@ -218,12 +218,12 @@ void path_gunner_update(Moby *moby)
                     if (desired < 0) desired = 0;
                     if (desired < vars->desired) {
                         --vars->desired;
-                        qcopy(vars->unk_210, ((L06Path *)path)->points[vars->desired]);
+                        qcopy(vars->path_goal, ((L06Path *)path)->points[vars->desired]);
                     } else if (desired > vars->desired) {
                         ++vars->desired;
-                        qcopy(vars->unk_210, ((L06Path *)path)->points[vars->desired]);
+                        qcopy(vars->path_goal, ((L06Path *)path)->points[vars->desired]);
                     } else {
-                        qcopy(vars->unk_210, target);
+                        qcopy(vars->path_goal, target);
                         vars->desired = desired;
                     }
                     if (vars->desired > *(int *)path - 1)
@@ -241,11 +241,11 @@ void path_gunner_update(Moby *moby)
                 FastVecCross(basis2.side, basis2.direction, basis2.up);
                 offset[0] = 0.0f;
                 offset[2] = 0.0f;
-                if (offset[1] > vars->unk_29C) offset[1] = vars->unk_29C;
-                else if (offset[1] < -vars->unk_29C) offset[1] = -vars->unk_29C;
+                if (offset[1] > vars->max_side_offset) offset[1] = vars->max_side_offset;
+                else if (offset[1] < -vars->max_side_offset) offset[1] = -vars->max_side_offset;
                 matrix_mul_vec3(offset, offset, basis2.direction);
-                FastVecAdd(vars->unk_220, vars->unk_210, offset);
-                effect_create_timed(vars->unk_220, moby, 5, 0x80800080, 0x7F, 30, 255, 1.2f);
+                FastVecAdd(vars->goal, vars->path_goal, offset);
+                effect_create_timed(vars->goal, moby, 5, 0x80800080, 0x7F, 30, 255, 1.2f);
             }
             break;
         }
@@ -257,7 +257,7 @@ void path_gunner_update(Moby *moby)
                 L06Basis basis;
                 float target[4], offset[4], velocity[4], acceleration[4], shot[4], joint[4];
                 float width, height, distance, phase;
-                char *record = g_region_table + (vars->unk_2A0 << 7);
+                char *record = g_region_table + (vars->cuboid << 7);
                 FastVecSub(local, vars->aim.position, record + 0x30);
                 euler_rotation_basis(basis.direction, record + 0x70);
                 matrix_from_basis_rows(basis.inverse, basis.direction);
@@ -271,20 +271,20 @@ void path_gunner_update(Moby *moby)
                 else if (local[1] < -height) local[1] = -height;
                 local[2] = 0.0f;
                 matrix_mul_vec3(local, local, basis.direction);
-                FastVecAdd(vars->unk_220, record + 0x30, local);
-                if (vars->unk_258 == 0) {
-                    char *path = g_path_list[vars->unk_274];
-                    qcopy(vars->unk_220, ((L06Path *)path)->points[*(int *)path - 1]);
+                FastVecAdd(vars->goal, record + 0x30, local);
+                if (vars->start_behavior == 0) {
+                    char *path = g_path_list[vars->current_path];
+                    qcopy(vars->goal, ((L06Path *)path)->points[*(int *)path - 1]);
                 }
-                if (vec_distance_xy(moby->position, ((char *)(void *)vars->aim.moby) + 0x10) < 13.0f) {
+                if (vec_distance_xy(moby->position, vars->aim.moby->position) < 13.0f) {
                     target[0] = FastCos(*(float *)(record + 0x78)) * 8.0f;
                     target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, moby->position, target);
-                    *(VecQuad *)vars->unk_220 = *(VecQuad *)target;
+                    *(VecQuad *)vars->goal = *(VecQuad *)target;
                 }
-                if (vars->unk_334) qcopy(vars->unk_220, moby->position);
-                vars->unk_220[2] = *(float *)(record + 0x38) + 1.0f;
+                if (vars->holds_position) qcopy(vars->goal, moby->position);
+                vars->goal[2] = *(float *)(record + 0x38) + 1.0f;
                 if ((unsigned char)(s8)moby->state == 6)
                     fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                 vars->aim.position[1] - moby->position[1]);
@@ -297,9 +297,9 @@ void path_gunner_update(Moby *moby)
                 FastVecSub(offset, vars->aim.position, vars->aim.position);
                 FastVecScale(offset, offset, 0.0f);
                 FastVecAdd(offset, offset, vars->aim.position);
-                vars->unk_314 = fast_arc_tan(vec_distance_xy(vars->aim.position, target), target[2] - vars->aim.position[2]);
-                moby_update_eased_node(moby, (char *)vars + 0x2B0, 1, 0.03f, 0.3f);
-                if (distance < vars->unk_338 * 20.0f) {
+                vars->joint1_turn.goal[1] = fast_arc_tan(vec_distance_xy(vars->aim.position, target), target[2] - vars->aim.position[2]);
+                moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
+                if (distance < vars->blast_scale * 20.0f) {
                     if (moby->next_seq != 4) {
                         moby->anim_speed = 0.5f;
                         if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
@@ -317,12 +317,12 @@ void path_gunner_update(Moby *moby)
                             if (phase < 4.4f) {
                                 FastVecSub(shot, vars->aim.position, target);
                                 vec_scale_to_length(shot, shot, 0.3333333432674408f);
-                                part_spawn_spinning_effect_moby(moby, shot, target, 0, 0, vars->unk_2A8);
-                                vars->unk_2AC += 1.0f;
+                                part_spawn_spinning_effect_moby(moby, shot, target, 0, 0, vars->shot_speed);
+                                vars->shot_count += 1.0f;
                             }
                         }
-                        if (vars->unk_2AC == 4.0f) {
-                            vars->unk_2AC = 0.0f;
+                        if (vars->shot_count == 4.0f) {
+                            vars->shot_count = 0.0f;
                             if (moby->next_seq != 4) anim_start_blended(moby, 4, 0, 10);
                             moby->anim_speed = 0.5f;
                         }
@@ -358,13 +358,12 @@ void path_gunner_update(Moby *moby)
             }
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);
-            goto done;
+            return;
         }
         default:
             break;
         }
         actor_tick_timers_spawn_dust(moby);
     }
-done:
     return;
 }

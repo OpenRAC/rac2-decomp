@@ -176,10 +176,10 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
 /* func_L00_003AB388 is defined in L00_003AB388-hit.c. */
 
 /* Applies a state record to a 3D point when the record carries a live tag. */
-void vec_steer_toward_target(char *position, char *direction, char *target)
+void vec_steer_toward_target(char *position, char *direction, Moby *target)
 {
     if (target != 0) {
-        unsigned char kind = *(unsigned char *)(target + 0x20);
+        unsigned char kind = target->state;
 
         if (kind != 0xFE)
             if (kind != 0xFD) {
@@ -191,7 +191,7 @@ void vec_steer_toward_target(char *position, char *direction, char *target)
                 func_3251D0(position, forward, 1);
                 amount = *(float *)(func_31E7A8(target) + 0x10);
                 func_2EE178(offset, forward, amount);
-                func_2EE108(aimed, target + 0x10, offset);
+                func_2EE108(aimed, target->position, offset);
                 amount = func_2EE238(direction);
                 func_2EE138(direction, aimed, position);
                 func_2EE3D0(direction, direction, amount);
@@ -214,11 +214,11 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
         particle=SpawnSpinningSparkParticle(position, sign ? -n : n, g_default_vector, 0.04f, 1.0f, 0x7f204080, 0.9f, 50000.0f, 1);
         payload=particle+32;
         if(particle) {
-            *(short *)(particle+10)=10;
+            *(short *)(particle+0xA)=10;
             particle[9]=FloatToInt(4.0f)+64;
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(particle+10);
+            payload[11]=*(unsigned char *)(particle+0xA);
         }
     }
     { int n=16;
@@ -229,11 +229,11 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
         payload=particle+32;
         if(particle) {
             particle[9]=FloatToInt(4.0f)+64;
-            *(short *)(particle+10)=2;
+            *(short *)(particle+0xA)=2;
             particle[8]=math_random_int_below(255);
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(particle+10);
+            payload[11]=*(unsigned char *)(particle+0xA);
         }
     }
     }

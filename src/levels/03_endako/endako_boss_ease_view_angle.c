@@ -59,8 +59,8 @@ void endako_boss_ease_view_angle(Moby *moby) {
     f15 = 0.20943954586982727f;
     angle_offset = angle;
     f12 = 0.0f;
-    math_approach_target_with_direction_mode(&angle_offset, &vars->unk_0CC, f12, f13, f14, f15, 0);
+    math_approach_target_with_direction_mode(&angle_offset, &vars->lean, f12, f13, f14, f15, 0);
 
     *(f32 *)(s0 + 0x1C) = 1.0f;
-    *(f32 *)(s0 + 0x14) = -vars->unk_0CC;
+    *(f32 *)(s0 + 0x14) = -vars->lean;
 }

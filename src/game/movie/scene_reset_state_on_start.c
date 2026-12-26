@@ -37,9 +37,9 @@ void scene_reset_state_on_start(void)
     func_002B72E8_1(0);
 
     transition_data = g_scene_music_state;
-    state_value = *(unsigned short *)(transition_data + 114);
+    state_value = *(unsigned short *)(transition_data + 0x72);
     if ((unsigned short)(state_value - 6) >= 2) {
-        *(unsigned short *)(transition_data + 114) = 5;
+        *(unsigned short *)(transition_data + 0x72) = 5;
     }
     UpdateSoundVoices();
     subtitle_clear_state();

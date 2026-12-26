@@ -21,7 +21,7 @@ void moby_spawn_effect_once_pal(Moby *obj)
         return;
     if (*(int *)(r + 0x120) == 0)
         return;
-    if (s1->unk_1B8 != 0)
+    if (s1->fire_delay != 0)
         return;
     if (obj->state == 1) {
         if (g_current_map_index == 0xF)
@@ -31,5 +31,5 @@ void moby_spawn_effect_once_pal(Moby *obj)
     }
     if (math_random_int_below(3) == 0)
         snd_play_from_class_bank(0, 0, obj, 0x957);
-    s1->unk_1B8 = 0x11;
+    s1->fire_delay = 0x11;
 }

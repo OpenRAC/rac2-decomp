@@ -27,11 +27,12 @@ void extermibot_destroy_piece_and_parts_pal(Moby *moby) {
     voice_slot = vars->voice_slot;
     if (voice_slot != -1) {
         u8 *record = g_data_block_base - 0x79A0 + voice_slot * 0x70;
-        if (*(u32 *)(record + 0x88) != (u32)moby) goto end;
-        if (record[0x74] == 0) goto end;
-        snd_stop_voice(voice_slot);
+        if (*(u32 *)(record + 0x88) == (u32)moby) {
+            if (record[0x74] != 0) {
+                snd_stop_voice(voice_slot);
+            }
+        }
     }
-end:
     vars->voice_slot = -1;
     SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);

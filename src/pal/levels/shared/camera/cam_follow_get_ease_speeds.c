@@ -15,7 +15,7 @@ extern void follow_camera_set_distance(int, float, float);
    while the hero turns away from the view, and uses the slow defaults otherwise (PAL: 50 Hz values). */
 void cam_follow_get_ease_speeds_pal(char *moby, float *out1, float *out2)
 {
-    FollowCameraState *base = *(char **)(moby + 112);
+    FollowCameraState *base = *(char **)(moby + 0x70);
     FollowCameraControl *state = &base->control;
     FollowCameraOrbit *movement = &base->orbit;
     CameraFollow *camera = g_camera_move_state;

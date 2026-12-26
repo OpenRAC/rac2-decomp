@@ -34,30 +34,30 @@ void elevator_l20_update_pal(Moby *moby) {
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        state->unk_5C |= 1;
+        state->ride.flags |= 1;
         {
-            float target=state->unk_60;
+            float target=state->upper_y;
             float start=moby->position[1];
             state->acceleration = 0.0014000001f;
-            state->unk_64 = start;
-            state->unk_70 = (start+target)*0.5f;
+            state->lower_y = start;
+            state->middle_y = (start+target)*0.5f;
         }
-        if (state->unk_78 == 0) state->unk_74=0;
-        else state->unk_74=1;
+        if (state->is_allowed == 0) state->is_moving=0;
+        else state->is_moving=1;
         moby_set_state(moby,1,-1);
         break;
     case 1:
         if (flag_is_third_pending_set(moby)) {
-            if (hero_is_current_selected_id(moby) || (moby->position[1]-state->unk_70)*(g_hero.motion.pos[1]-state->unk_70) < 0.0f) {
-                if (state->unk_74==0) moby_set_state(moby,2,-1);
+            if (hero_is_current_selected_id(moby) || (moby->position[1]-state->middle_y)*(g_hero.motion.pos[1]-state->middle_y) < 0.0f) {
+                if (state->is_moving==0) moby_set_state(moby,2,-1);
                 else moby_set_state(moby,3,-1);
                 if (!snd_is_voice_playing_for_owner(moby,state->slot_index)) state->slot_index=PlayMobySound(0,4,moby);
             }
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) state->unk_68=0;
-        if (math_fabs(state->unk_60-moby->position[1]) < 0.03f) {
+        if (flag_set_first_pending(moby)) state->speed=0;
+        if (math_fabs(state->upper_y-moby->position[1]) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
                 VoicePoolRow *slot = VOICE_ROW(i);
@@ -65,15 +65,15 @@ void elevator_l20_update_pal(Moby *moby) {
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
-                state->unk_74=1;
-                moby->position[1]=state->unk_60;
+                state->is_moving=1;
+                moby->position[1]=state->upper_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->unk_68,state->unk_60,state->acceleration,state->acceleration,0.24000001f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,0.24000001f);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) state->unk_68=0;
-        if (math_fabs(moby->position[1]-state->unk_64) < 0.03f) {
+        if (flag_set_first_pending(moby)) state->speed=0;
+        if (math_fabs(moby->position[1]-state->lower_y) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
                 VoicePoolRow *slot = VOICE_ROW(i);
@@ -81,15 +81,15 @@ void elevator_l20_update_pal(Moby *moby) {
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
-                state->unk_74=0;
-                moby->position[1]=state->unk_64;
+                state->is_moving=0;
+                moby->position[1]=state->lower_y;
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(&moby->position[1],&state->unk_68,state->unk_64,state->acceleration,state->acceleration,0.24000001f);
+        } else math_step_value_toward_target(&moby->position[1],&state->speed,state->lower_y,state->acceleration,state->acceleration,0.24000001f);
         break;
     }
     FastVecSub(&delta,moby->position,&pos);
-    mat_combine_and_store((char *)state+0x20,&delta,&rot,moby->rot);
+    mat_combine_and_store(&state->ride,&delta,&rot,moby->rot);
 }
 
 extern int fast_dec_word_timer(void *);
@@ -108,18 +108,18 @@ void cycling_platform_update_pal(Moby *moby) {
     qcopy(&rot, moby->rot);
     switch (moby->state) {
     case 0:
-        qcopy(state->unk_60, moby->position);
-        state->unk_5C |= 1;
+        qcopy(state->start_position, moby->position);
+        state->ride.flags |= 1;
         state->duration = (state->duration * 5 + 2) / 6;
-        state->unk_78 = (state->unk_78 * 5 + 2) / 6;
-        state->unk_7C = (state->unk_7C * 5 + 2) / 6;
-        state->unk_80 = (state->unk_80 * 5 + 2) / 6;
+        state->start_delay = (state->start_delay * 5 + 2) / 6;
+        state->lower_delay = (state->lower_delay * 5 + 2) / 6;
+        state->upper_delay = (state->upper_delay * 5 + 2) / 6;
         moby_set_flag_bit(moby, 1);
         moby_set_state((int)moby, 4, -1);
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
-            state->unk_88 = 0;
+            state->velocity = 0;
             state->timer = state->duration;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -128,15 +128,15 @@ void cycling_platform_update_pal(Moby *moby) {
         {
             int duration = state->duration;
             float speed = state->speed;
-            float start = state->unk_60[2] + speed;
+            float start = state->start_position[2] + speed;
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(&moby->position[2], &state->unk_88, start, accel,
+            math_step_value_toward_target(&moby->position[2], &state->velocity, start, accel,
                           accel, accel * (float)duration);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby) != 0) {
-            state->timer = state->unk_78;
+            state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 3, -1);
@@ -144,8 +144,8 @@ void cycling_platform_update_pal(Moby *moby) {
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            state->unk_88 = 0;
-            state->timer = state->unk_7C;
+            state->velocity = 0;
+            state->timer = state->lower_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 4, -1);
@@ -153,15 +153,15 @@ void cycling_platform_update_pal(Moby *moby) {
         {
             int duration = state->duration;
             float speed = state->speed;
-            float start = state->unk_60[2];
+            float start = state->start_position[2];
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(&moby->position[2], &state->unk_88, start, accel,
+            math_step_value_toward_target(&moby->position[2], &state->velocity, start, accel,
                           accel, accel * (float)duration);
         }
         break;
     case 4:
         if (flag_set_first_pending(moby) != 0) {
-            state->timer = state->unk_80;
+            state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 1, -1);
@@ -169,12 +169,12 @@ void cycling_platform_update_pal(Moby *moby) {
         break;
     }
     if (flag_is_third_pending_set(moby) == 0) {
-        if (0.0f < state->unk_8C) {
+        if (0.0f < state->target_z) {
             yeedil_destroy_group_protopets_pal(moby);
-            state->unk_8C = -1000.0f;
+            state->target_z = -1000.0f;
         }
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store((char *)state + 0x20, &delta, &rot, moby->rot);
+    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
 }
 

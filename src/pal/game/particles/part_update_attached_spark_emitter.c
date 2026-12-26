@@ -29,36 +29,36 @@ extern int color_decrease_alpha(void *, int);
  * The interleaved prototype preserves each EE argument register bank. */
 void part_update_attached_spark_emitter_pal(char *p) {
  char *q=p+32; float v[4], w[4], rot[4], mat[16]; char *child;
- if(*(short *)(q+28)==0) {
-  if(color_decrease_alpha(p+4,*(short *)(q+26))) {part_kill(p);return;}
-  if(*(char **)(q+12)) {
-   v[0]=*(float *)(p+32);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
-   FastVecScale(v,v,IntToFloat(*(short *)(q+24)));
-   FastVecAdd(p+16,*(char **)(q+12)+16,(char *)v);
+ if(*(short *)(q+0x1C)==0) {
+  if(color_decrease_alpha(p+4,*(short *)(q+0x1A))) {part_kill(p);return;}
+  if(*(char **)(q+0xC)) {
+   v[0]=*(float *)(p+0x20);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
+   FastVecScale(v,v,IntToFloat(*(short *)(q+0x18)));
+   FastVecAdd(p+16,*(char **)(q+0xC)+16,(char *)v);
   }
   return;
  }
- if(FastDecTimer((short *)(p+10)) || (*(short *)(p+10)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
- if(*(short *)(q+28)==1)part_spawn_owned_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
+ if(FastDecTimer((short *)(p+10)) || (*(short *)(p+0xA)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
+ if(*(short *)(q+0x1C)==1)part_spawn_owned_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
  else {
   v[0]=*(float *)(q);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
-  child=part_spawn_owned_spark(*(int *)(q+12),p+16,0,0,8,0,*(signed char *)(p+7),v);
-  if(child) *(short *)(child+56)=*(short *)(q+24);
+  child=part_spawn_owned_spark(*(int *)(q+0xC),p+16,0,0,8,0,*(signed char *)(p+7),v);
+  if(child) *(short *)(child+0x38)=*(short *)(q+0x18);
  }
- if(*(short *)(q+28)==1) {
-  qcopy(p+16,*(char **)(q+12)+16);
-  v[0]=FastCos(*(float *)(q+16))*2.25f;
-  v[1]=FastSin(*(float *)(q+16))*2.25f;
+ if(*(short *)(q+0x1C)==1) {
+  qcopy(p+16,*(char **)(q+0xC)+16);
+  v[0]=FastCos(*(float *)(q+0x10))*2.25f;
+  v[1]=FastSin(*(float *)(q+0x10))*2.25f;
   v[2]=v[0]; v[0]=0;
-  w[0]=FastCos(*(float *)(q+20))*0.28f;
-  w[1]=FastSin(*(float *)(q+20))*0.28f;
+  w[0]=FastCos(*(float *)(q+0x14))*0.28f;
+  w[1]=FastSin(*(float *)(q+0x14))*0.28f;
   w[2]=w[0]; w[0]=0;
-  vec_clear_128(rot);rot[1]=*(float *)(q+16);
+  vec_clear_128(rot);rot[1]=*(float *)(q+0x10);
   euler_to_matrix(mat,rot);transform_vector(w,w,mat);
   FastVecAdd((char *)v,(char *)v,(char *)w);
-  matrix_mul_vec3(v,v,*(char **)(q+12)+192);
+  matrix_mul_vec3(v,v,*(char **)(q+0xC)+192);
   FastVecAdd(p+16,p+16,(char *)v);
-  *(float *)(q+16)=FastAddRotations(*(float *)(q+16),0.019198624f);
-  *(float *)(q+20)=FastAddRotations(*(float *)(q+20),0.08726648f);
+  *(float *)(q+0x10)=FastAddRotations(*(float *)(q+0x10),0.019198624f);
+  *(float *)(q+0x14)=FastAddRotations(*(float *)(q+0x14),0.08726648f);
  }
 }

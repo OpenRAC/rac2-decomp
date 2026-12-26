@@ -54,40 +54,40 @@ void swinging_mover_update_pal(Moby *self)
         self->flags |= MOBY_OWN_MATRIX;
         vars->angle_step = 0.0087266471f;
         vars->sound = -1;
-        vars->unk_05C |= 1;
-        if (vars->unk_070 != 0) {
-            qcopy(vars->unk_090, self->position);
-            qcopy(vars->unk_0A0, vars->unk_060);
-            vars->unk_080 = 1.5707964f;
+        vars->ride.flags |= 1;
+        if (vars->has_child != 0) {
+            qcopy(vars->second_end, self->position);
+            qcopy(vars->first_end, vars->start_position);
+            vars->swing_time = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars->unk_0A0, self->position);
-            qcopy(vars->unk_090, vars->unk_060);
-            vars->unk_080 = 0.0f;
+            qcopy(vars->first_end, self->position);
+            qcopy(vars->second_end, vars->start_position);
+            vars->swing_time = 0.0f;
             moby_set_state(self, 3, -1);
         }
-        qcopy(vars->unk_0B0, vars->unk_0A0);
-        vars->unk_0B0[2] = vars->unk_090[2];
-        FastVecSub(d1, vars->unk_0A0, vars->unk_0B0);
-        vars->unk_084 = FastVecLength(d1);
-        FastVecSub(d2, vars->unk_090, vars->unk_0B0);
-        vars->unk_088 = FastVecLength(d2);
-        FastVecCross(vars->unk_0C0, d2, d1);
-        ent = (char **)((char *)vars + 0xE0);
-        dist = (float *)((char *)vars + 0xF0);
+        qcopy(vars->pivot, vars->first_end);
+        vars->pivot[2] = vars->second_end[2];
+        FastVecSub(d1, vars->first_end, vars->pivot);
+        vars->second_length = FastVecLength(d1);
+        FastVecSub(d2, vars->second_end, vars->pivot);
+        vars->first_length = FastVecLength(d2);
+        FastVecCross(vars->swing_axis, d2, d1);
+        ent = (char **)(vars->children);
+        dist = (float *)(vars->child_distances);
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
             if (*(int *)(dist - 8) > 0) {
                 *ent = g_moby_l14_pool + (*(int *)(dist - 8) << 8);
-                FastVecSub(d1, *ent + 0x10, vars->unk_0B0);
+                FastVecSub(d1, *ent + 0x10, vars->pivot);
                 length = FastVecLength(d1);
                 if ((unsigned char)(s8)self->state == 4) {
                     dist[0] = length;
-                    dist[4] = vars->unk_084 - vars->unk_088 + length;
+                    dist[4] = vars->second_length - vars->first_length + length;
                 } else {
                     dist[4] = length;
-                    dist[0] = vars->unk_088 - vars->unk_084 + length;
+                    dist[0] = vars->first_length - vars->second_length + length;
                 }
             } else {
                 *ent = 0;
@@ -119,8 +119,8 @@ void swinging_mover_update_pal(Moby *self)
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
-            side = fast_vec_dist(g_hero.motion.pos, vars->unk_090) > fast_vec_dist(g_hero.motion.pos, vars->unk_0A0);
-            if ((side ^ (fast_vec_dist(self->position, vars->unk_090) > fast_vec_dist(self->position, vars->unk_0A0))) == 0) {
+            side = fast_vec_dist(g_hero.motion.pos, vars->second_end) > fast_vec_dist(g_hero.motion.pos, vars->first_end);
+            if ((side ^ (fast_vec_dist(self->position, vars->second_end) > fast_vec_dist(self->position, vars->first_end))) == 0) {
                 break;
             }
         }
@@ -136,7 +136,7 @@ void swinging_mover_update_pal(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_080 > 0.0f) {
+        if (vars->swing_time > 0.0f) {
             moby_place_from_group_matrices(self, -vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -157,7 +157,7 @@ void swinging_mover_update_pal(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_080 < 1.5707964f) {
+        if (vars->swing_time < 1.5707964f) {
             moby_place_from_group_matrices(self, vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -177,5 +177,5 @@ void swinging_mover_update_pal(Moby *self)
     }
     moby_clear_dead_linked(self);
     FastVecSub(delta, self->position, pos);
-    mat_combine_and_store((char *)vars + 0x20, delta, rot, self->rot);
+    mat_combine_and_store(&vars->ride, delta, rot, self->rot);
 }

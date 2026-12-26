@@ -45,13 +45,13 @@ void ship_start_second_phase_pal(Moby *moby, s32 group)
     moby->flags &= ~MOBY_NO_UPDATE;
     func_002A0F48(moby);
     vars = moby->pvars;
-    g_music_state.queued_secondary_track = (*(s32 *)((u8 *)vars + 0xD4) & 0x3FFF) + 3000;
+    g_music_state.queued_secondary_track = (vars->music_track & 0x3FFF) + 3000;
     g_music_state.queued_volume = 0;
-    math_approach_target_with_braking((s32 *)&vars->unk_11C, 400.0f - g_ship_second_phase_pos, 5.0f,
+    math_approach_target_with_braking((s32 *)&vars->fly_height, 400.0f - g_ship_second_phase_pos, 5.0f,
                   g_ship_approach_minutes_param * 0.00040000002f, g_ship_fade_seconds_param * 0.020000001f);
     *(s32 *)((u8 *)vars + 0x16B0) = 0;
     vars->mode = group;
-    *(f32 *)((u8 *)vars + 0x16B8) = 1.0f;
+    vars->engine_scale = 1.0f;
     *(s32 *)((u8 *)vars + 0x16BC) = 0;
     hero_reset_position_and_direction_pal(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
     *(VecQuad *)hero_pos = *(VecQuad *)&g_hero.motion;

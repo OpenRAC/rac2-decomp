@@ -30,8 +30,8 @@ void warp_pad_update(Moby *moby)
     }
     if (moby->state == 1) {
         if (hero_is_current_selected_id(moby)) {
-            if (vars->unk_08 == 0) TryClaimNotice(8, 0x27FA, 1);
-            else if (vars->unk_08 == 1) TryClaimNotice(8, 0x27FC, 1);
+            if (vars->notice_kind == 0) TryClaimNotice(8, 0x27FA, 1);
+            else if (vars->notice_kind == 1) TryClaimNotice(8, 0x27FC, 1);
             else TryClaimNotice(8, 0x27F9, 1);
             if ((g_pad_held_flags[0] & 0x10) && g_warp_state == 8 && g_hero.move_lock_timer == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
                 moby->state_time = 0;
@@ -46,10 +46,10 @@ void warp_pad_update(Moby *moby)
         waiting = timer++ < 0x20;
         moby->state_time = timer;
         if (!waiting) {
-            target = g_linked_object_table + (vars->unk_04<<7);
+            target = g_linked_object_table + (vars->target_index<<7);
             g_hero.water_surface_z = 0;
             g_hero.sink_surface_z = 0;
-            load_scene_chunk(vars->unk_00, vars->unk_10);
+            load_scene_chunk(vars->chunk, vars->chunk_state);
             hero_reset_position_and_direction(target + 0x30, target + 0x70, 0, 1);
             g_warp_pad_glow_amount = 1.0f;
             moby_set_state(moby, 3, -1);

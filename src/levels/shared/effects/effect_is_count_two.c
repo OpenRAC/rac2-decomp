@@ -144,7 +144,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     second_value = *(float *)(class_record2 + 0x70);
     part_l00_spawn_spark_shower(moby, shot, velocity);
 
-    mode = (int)g_hero.unk_BF8;
+    mode = (int)g_hero.aim_target;
     if (mode != 0)
         vec_compute_object_to_target(mode, shot, velocity, speed);
 

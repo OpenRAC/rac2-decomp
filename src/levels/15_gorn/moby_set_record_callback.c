@@ -99,7 +99,7 @@ void gorn_armed_update(Moby *moby)
     if (moby->state == 1) {
         RebuildExpiredChannelCurves(moby);
         func_802FFC98(g_gorn_armed_data, moby);
-        if (func_803068A0(&vars->unk_54) != 0) {
+        if (func_803068A0(&vars->fire_delay) != 0) {
             func_80329048(moby);
         }
     }

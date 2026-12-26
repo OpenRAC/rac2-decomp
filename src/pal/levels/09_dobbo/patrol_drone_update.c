@@ -93,7 +93,7 @@ void patrol_drone_update_pal(Moby *obj)
     }
     if (obj->state == 0) patrol_drone_init_pal(obj);
     if (data->info.morph == 2) {
-        data->unk_42C = 0;
+        data->drone_flags = 0;
         SetDeathBits_pal(obj, 0, 3);
         DeleteMoby(obj);
         return;
@@ -104,11 +104,11 @@ void patrol_drone_update_pal(Moby *obj)
             gfx_queue_draw_callback(child_objects_draw, obj);
             return;
         }
-        data->unk_42C = 0;
+        data->drone_flags = 0;
         record_release_rebuild_effect(obj);
-        if ((unsigned)(obj->state - 1) < 3) data->unk_420 = 0;
+        if ((unsigned)(obj->state - 1) < 3) data->is_falling = 0;
         switch (obj->state) {
-        case 0: goto tail;
+        case 0: break;
         case 1: {
             int live, count, i;
             obj->glow_color = 0xFFAAAAAA;
@@ -117,8 +117,8 @@ void patrol_drone_update_pal(Moby *obj)
                 if ((char *)entry->voice.moby != obj || !entry->voice.state)
                     data->sound = PlayMobySound(g_patrol_drone_sound_primary, 4, obj);
             }
-            if (data->unk_440) {
-                data->unk_440 = 0;
+            if (data->is_first_frame) {
+                data->is_first_frame = 0;
                 moby_set_state(obj, 3, -1);
                 {
                     int sound = data->sound;
@@ -135,19 +135,19 @@ void patrol_drone_update_pal(Moby *obj)
                     if ((char *)entry->voice.moby != obj || !entry->voice.state)
                         data->sound = PlayMobySound(g_patrol_drone_sound_secondary, 4, obj);
                 }
-                data->unk_412 = 500;
+                data->life = 500;
             }
             data->unk_422 = 0;
-            data->unk_420 = 1;
+            data->is_falling = 1;
             live = aim_update_at_target(obj, 1);
             sub_object_ramp_channels(obj);
             path_move_moby_smooth(obj);
             sub_object_update_turn_ramps_pal(obj);
             if (live) {
-                lerp_vector(point_a, data->unk_330, data->unk_370, 0.5f);
-                qcopy(point_b, data->unk_330);
-                count = coll_process_hit(point_a, 0, 0, 0, data->unk_434 * 0.48f);
-                if (!count) count = coll_process_hit(point_b, 0, 0, 0, data->unk_434 * 0.9f);
+                lerp_vector(point_a, data->last_target, data->aim_target, 0.5f);
+                qcopy(point_b, data->last_target);
+                count = coll_process_hit(point_a, 0, 0, 0, data->hit_radius * 0.48f);
+                if (!count) count = coll_process_hit(point_b, 0, 0, 0, data->hit_radius * 0.9f);
                 if (count) {
                     for (i = 0; i < count; i++) {
                         Moby *candidate = g_impact_l09_moby_table[i];
@@ -163,7 +163,7 @@ void patrol_drone_update_pal(Moby *obj)
                             group_flag_peers(obj);
                             candidate = g_impact_l09_moby_table[i];
                             data->target = candidate;
-                            data->unk_44C = candidate->oclass;
+                            data->target_class = candidate->oclass;
                             moby_set_state(obj, 3, -1);
                             {
                                 int sound = data->sound;
@@ -180,7 +180,7 @@ void patrol_drone_update_pal(Moby *obj)
                                 if ((char *)entry->voice.moby != obj || !entry->voice.state)
                                     data->sound = PlayMobySound(g_patrol_drone_sound_secondary, 4, obj);
                             }
-                            data->unk_412 = 500;
+                            data->life = 500;
                             if (g_impact_l09_moby_table[i] != hero->moby) break;
                         }
                     }
@@ -204,7 +204,7 @@ void patrol_drone_update_pal(Moby *obj)
                 moby_set_state(obj, 4, -1);
             } else if (obj->anim_flags & 2) {
                 if (obj->next_seq) anim_start_blended_pal(obj, 0, 0, 10);
-                data->unk_412 = 500;
+                data->life = 500;
                 moby_set_state(obj, 3, -1);
             }
             break;
@@ -212,13 +212,13 @@ void patrol_drone_update_pal(Moby *obj)
             Moby *target;
             obj->glow_color = 0xFF00FFFF;
             target = (void *)data->target;
-            if (target && target->oclass == data->unk_44C &&
+            if (target && target->oclass == data->target_class &&
                 target->state != 0xFE && target->state != 0xFD) {
                 float phase, angle1, angle2, step1, step2;
-                data->unk_420 = 1;
+                data->is_falling = 1;
                 data->unk_422 = 1;
                 aim_update_at_target(obj, 1);
-                qcopy(point_a, ((char *)(void *)data->target) + 0x10);
+                qcopy(point_a, data->target->position);
                 point_a[2] += 0.5f;
                 qcopy(point_b, point_a);
                 point_b[2] -= 4.0f;
@@ -232,22 +232,22 @@ void patrol_drone_update_pal(Moby *obj)
                 step2 = FastSin(angle2) + 1.5f;
                 point_a[0] += FastSin(angle2);
                 point_a[1] += FastCos(angle2);
-                math_spring_float_to_goal(data->point, point_a[0], &data->unk_3A0, step1 * 0.003f, 0.2f, 0.0f);
-                math_spring_float_to_goal(&data->point[1], point_a[1], &data->unk_3A4, step2 * 0.003f, 0.2f, 0.0f);
-                if (data->unk_444 != -1) {
-                    if (path_push_point_away(data->unk_444, data->point, data->point, data->unk_434 * 1.3f)) {
-                        data->unk_3A0 = data->point[0] - previous[0];
-                        data->unk_3A4 = data->point[1] - previous[1];
-                        data->unk_441 = 1;
-                    } else data->unk_441 = 0;
+                math_spring_float_to_goal(data->point, point_a[0], &data->velocity_x, step1 * 0.003f, 0.2f, 0.0f);
+                math_spring_float_to_goal(&data->point[1], point_a[1], &data->velocity_y, step2 * 0.003f, 0.2f, 0.0f);
+                if (data->wall_path != -1) {
+                    if (path_push_point_away(data->wall_path, data->point, data->point, data->hit_radius * 1.3f)) {
+                        data->velocity_x = data->point[0] - previous[0];
+                        data->velocity_y = data->point[1] - previous[1];
+                        data->is_diving = 1;
+                    } else data->is_diving = 0;
                 }
             } else {
                 Moby *replacement = (void *)data->aim.moby;
                 data->target = replacement;
                 if (replacement && replacement->state != 0xFE && replacement->state != 0xFD)
-                    data->unk_44C = replacement->oclass;
+                    data->target_class = replacement->oclass;
             }
-            find_nearest_path_point(g_path_l09_table[data->unk_314], data->point, point_a,
+            find_nearest_path_point(g_path_l09_table[data->start_path], data->point, point_a,
                              &data->save, &data->keep, 1, 20.0f, 5.0f, 0.0f);
             path_move_moby_smooth(obj);
             qcopy(point_a, obj->position);
@@ -255,15 +255,15 @@ void patrol_drone_update_pal(Moby *obj)
             if (fast_bsphere_check(point_a, IntToFloat(obj->draw_dist)) >= 0) {
                 float *dst;
                 moby_transform_joint_to_world(obj, 8, point_b);
-                dst = (float *)((char *)data + 0x3F4);
+                dst = (float *)(data->color);
                 dst[0] = point_b[0];
                 dst[1] = point_b[1];
                 dst[2] = point_b[2];
-                data->unk_42C |= 8;
+                data->drone_flags |= 8;
                 sub_object_update_turn_ramps_pal(obj);
             }
             if (data->aim.found != 1) {
-                if (data->unk_412 == 0) {
+                if (data->life == 0) {
                     int live;
 
                     moby_set_state(obj, 1, -1);
@@ -284,7 +284,7 @@ void patrol_drone_update_pal(Moby *obj)
             }
             if (data->aim.found == 1) {
                 if ((void *)data->target) data->target = (void *)data->aim.moby;
-                data->unk_42B = 1;
+                data->has_noticed = 1;
             }
             break;
         }
@@ -301,37 +301,37 @@ void patrol_drone_update_pal(Moby *obj)
                 }
             }
             data->sound = -1;
-            SpawnExplosionEffects_pal(obj, &data->unk_400, obj->position, 0.0f, 0.0f, 5, 2, 4,
+            SpawnExplosionEffects_pal(obj, &data->spin_x, obj->position, 0.0f, 0.0f, 5, 2, 4,
                          4.0f, 2.0f, 9.0f, 1.0f, 1, 15.0f, 1, 5, -1, 0, 0x810001);
             FastVecSub(point_a, obj->position, g_hero.motion.pos);
             point_a[2] = 0.0f;
             vec_scale_to_length(point_a, point_a, math_random_float_range(0.09f, 0.24000001f));
             FastVecCross(point_b, g_hero.gravity_dir, point_a);
-            math_apply_axis_rotation_to_quat(&data->unk_400, point_a, g_hero.gravity_dir, math_random_signed_float_range(0.698131799697876f, 1.2217305898666382f));
-            data->unk_408 = math_random_float_range(0.120000005f,0.24000001f);
+            math_apply_axis_rotation_to_quat(&data->spin_x, point_a, g_hero.gravity_dir, math_random_signed_float_range(0.698131799697876f, 1.2217305898666382f));
+            data->spin_z = math_random_float_range(0.120000005f,0.24000001f);
             part_spawn_masked_debris_pal(obj, 3.0f, 0x7F, 6.0f, 3.0f, g_default_particle_vec, 6.0f, 0xFF);
             obj->scale *= 0.1f;
-            data->unk_280 = 1e+01f;
-            data->unk_414 = math_random_signed_float_range(0.0f, 0.087266475f);
-            data->unk_418 = math_random_signed_float_range(0.0f, 0.0872664749622345f);
-            data->unk_41C = math_random_signed_float_range(0.0f, 0.0872664749622345f);
+            data->joint0_turn.scale = 1e+01f;
+            data->tumble_x = math_random_signed_float_range(0.0f, 0.087266475f);
+            data->tumble_y = math_random_signed_float_range(0.0f, 0.0872664749622345f);
+            data->tumble_z = math_random_signed_float_range(0.0f, 0.0872664749622345f);
             obj->rot[0] = FastAddRotations(obj->rot[0], math_random_signed_float_range(0.0f, 0.78539824f));
             obj->rot[1] = FastAddRotations(obj->rot[1], math_random_signed_float_range(0.0f, 0.78539824f));
             moby_set_state(obj, 6, -1);
             moby_rebuild_frame_if_visible(obj);
             return;
         }
-        case 5: goto tail;
+        case 5: break;
         case 6: {
             int i;
-            char *vel = &data->unk_400;
+            char *vel = &data->spin_x;
             FastVecAdd(obj->position, obj->position, vel);
-            if (math_fabs(data->unk_400) > 0.060000002f) data->unk_400 *= 0.96400005f;
-            if (math_fabs(data->unk_404) > 0.060000002f) data->unk_404 *= 0.96400005f;
-            if (data->unk_408 > 0.0f) data->unk_408 *= 0.96400005f;
-            data->unk_408 -= 0.0043200003f;
-            obj->rot[2] = FastAddRotations(obj->rot[2], data->unk_41C);
-            data->unk_280 = 10.0f;
+            if (math_fabs(data->spin_x) > 0.060000002f) data->spin_x *= 0.96400005f;
+            if (math_fabs(data->spin_y) > 0.060000002f) data->spin_y *= 0.96400005f;
+            if (data->spin_z > 0.0f) data->spin_z *= 0.96400005f;
+            data->spin_z -= 0.0043200003f;
+            obj->rot[2] = FastAddRotations(obj->rot[2], data->tumble_z);
+            data->joint0_turn.scale = 10.0f;
             if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
                 obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
                 obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
@@ -339,7 +339,7 @@ void patrol_drone_update_pal(Moby *obj)
                 return;
             }
             if (FastDecTimer(&data->timer_410) || coll_test_point(obj->position, 0, obj, 0.5f)) {
-                SpawnExplosionEffects_pal(obj, &data->unk_400, obj->position, 2.0f, 1.0f, 5, 2, 4,
+                SpawnExplosionEffects_pal(obj, &data->spin_x, obj->position, 2.0f, 1.0f, 5, 2, 4,
                              2.0f, 1.0f, 9.0f, 1.0f, 1, 15.0f, 1, 5, -1, 0, 0x810001);
                 SetDeathBits_pal(obj, 0, 3);
                 DeleteMoby(obj);
@@ -373,11 +373,10 @@ void patrol_drone_update_pal(Moby *obj)
         }
         }
     }
-tail:
     counter_tick_restart_tracks(obj);
-    moby_update_eased_node(obj, (char *)data + 0x210, 0, 0.21600002f, 0.43200004f);
+    moby_update_eased_node(obj, &data->joint0_turn, 0, 0.21600002f, 0.43200004f);
     dobbo_fire_shots_at_hero_pal(obj);
-    data->unk_2F8 = FastAddRotations(data->unk_2D8, 0.062831864f);
-    moby_update_eased_node(obj, (char *)data + 0x290, 11, 0.21600002f, 0.43200004f);
+    data->joint11_turn.goal[2] = FastAddRotations(data->joint11_turn.rot[2], 0.062831864f);
+    moby_update_eased_node(obj, &data->joint11_turn, 11, 0.21600002f, 0.43200004f);
     part_spawn_joint_sparkles_pal(obj);
 }

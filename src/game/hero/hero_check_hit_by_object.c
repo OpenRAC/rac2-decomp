@@ -150,18 +150,18 @@ void hero_check_hit_by_object(Moby *self)
     if (player_vars != 0) {
         if (*(short *)(player_vars + 0x16) == 0) {
             if (player_vars[0x14] != 0) {
-                player->unk_BC += 2;
-                if (player->unk_BC >= 25) {
+                player->command += 2;
+                if (player->command >= 25) {
                     game_state = &g_music_state;
                     if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
                         snd_resume_music_stream();
                 }
                 if (player->group != MOBY_NO_GROUP)
-                    moby_set_byte_on_group(player->group, player->unk_BC);
+                    moby_set_byte_on_group(player->group, player->command);
             }
-            vars->unk_54 = 0;
+            vars->has_landed = 0;
         } else {
-            vars->unk_54 = 1;
+            vars->has_landed = 1;
         }
     } else {
         STUB_printf(g_str_hero_hit_by_object_debug, player->oclass);
@@ -274,10 +274,10 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     F8411efa9_FUN_00328CA8(packet);
     texture_reg = F8411efa9_FUN_0027C878(texture_id);
 
-    *(int *)(packet + 76) = color + (alpha << 24);
-    *(int *)(packet + 72) = color + (alpha << 24);
-    *(int *)(packet + 68) = color + (alpha << 24);
-    *(int *)(packet + 64) = color + (alpha << 24);
+    *(int *)(packet + 0x4C) = color + (alpha << 24);
+    *(int *)(packet + 0x48) = color + (alpha << 24);
+    *(int *)(packet + 0x44) = color + (alpha << 24);
+    *(int *)(packet + 0x40) = color + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture_reg;
     *(long long *)(packet + 128) = 280993940374112LL;
@@ -416,7 +416,7 @@ void part_draw_object_particle(char *self)
 
 /* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
 /* Throws out 48 sparks from the object in random directions. */
-void part_emit_spark_burst(char *self)
+void part_emit_spark_burst(Moby *self)
 {
     float velocity[3];
     float angle;
@@ -433,7 +433,7 @@ void part_emit_spark_burst(char *self)
         velocity[2] = func_002A7878_1(0.050000004f, 1.0833334177732467651367e-01f);
         lifetime = math_random_int_range(90, 120);
         spark_type = math_random_int_below(2);
-        part_spawn_water_drop(self + 16, velocity, spark_type, lifetime);
+        part_spawn_water_drop(self->position, velocity, spark_type, lifetime);
     }
 }
 
@@ -478,7 +478,7 @@ void hero_check_under_falling_object(Moby *self)
                 if (lock_mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->unk_20[0], vars->unk_20[1], vars->unk_20[2]);
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->wave_position[0], vars->wave_position[1], vars->wave_position[2]);
                 player_vars2 = player->pvars;
                 if (self->position[2] > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
                     vars->player = player;
@@ -488,19 +488,19 @@ void hero_check_under_falling_object(Moby *self)
                 if (player_vars[0x14] == 0) {
                     RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
-                        player->unk_BC += 1;
-                        if (player->unk_BC >= 25) {
+                        player->command += 1;
+                        if (player->command >= 25) {
                             game_state = &g_music_state;
                             if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (player->group != MOBY_NO_GROUP)
-                            moby_set_byte_on_group(player->group, player->unk_BC);
+                            moby_set_byte_on_group(player->group, player->command);
                     }
                 }
-                vars->unk_44 = 0;
+                vars->has_burst = 0;
             } else {
-                vars->unk_44 = 1;
+                vars->has_burst = 1;
             }
         } else {
             STUB_printf(g_str_hero_under_falling_debug, player->oclass);
@@ -594,10 +594,10 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
 
     *(long long *)(packet + 136) = ((long long)blend_mode << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color + (alpha << 24);
-    *(int *)(packet + 72) = color + (alpha << 24);
-    *(int *)(packet + 68) = color + (alpha << 24);
-    *(int *)(packet + 64) = color + (alpha << 24);
+    *(int *)(packet + 0x4C) = color + (alpha << 24);
+    *(int *)(packet + 0x48) = color + (alpha << 24);
+    *(int *)(packet + 0x44) = color + (alpha << 24);
+    *(int *)(packet + 0x40) = color + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture_reg;
 
@@ -636,10 +636,10 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
 
     *(long long *)(packet + 136) = ((long long)blend_mode << 2) | 0x8000000040LL;
     *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 76) = color + (alpha << 24);
-    *(int *)(packet + 72) = color + (alpha << 24);
-    *(int *)(packet + 68) = color + (alpha << 24);
-    *(int *)(packet + 64) = color + (alpha << 24);
+    *(int *)(packet + 0x4C) = color + (alpha << 24);
+    *(int *)(packet + 0x48) = color + (alpha << 24);
+    *(int *)(packet + 0x44) = color + (alpha << 24);
+    *(int *)(packet + 0x40) = color + (alpha << 24);
     *(long long *)(packet + 112) = 0LL;
     *(long long *)(packet + 120) = texture_reg;
 

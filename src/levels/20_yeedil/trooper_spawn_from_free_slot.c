@@ -35,15 +35,7 @@ Moby *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
     unsigned short *p = g_group_l20_id_lists[group];
     Moby *obj;
 
-    if ((group & 0xFF) == 0xFF) {
-        goto end;
-    }
-    if (g_group_count < group) {
-        goto end;
-    }
-    if (p == 0) {
-        goto end;
-    }
+    if ((group & 0xFF) == 0xFF || g_group_count < group || p == 0) goto end;
     for (;;) {
         obj = &g_group_l20_member_table[*p & 0x7FFF];
 
@@ -56,15 +48,7 @@ Moby *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
             goto end;
         }
         p++;
-        if ((group & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count < group) {
-            goto end;
-        }
-        if (p == 0) {
-            goto end;
-        }
+        if ((group & 0xFF) == 0xFF || g_group_count < group || p == 0) goto end;
         if ((short)p[-1] >= 0) {
             continue;
         }

@@ -85,7 +85,7 @@ void level_update_glow_objects(char *object)
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = *(void * *)((char *)(u8 *)hero + 0x1368);
+        listObject = hero->items[4].moby3;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;

@@ -30,7 +30,7 @@ void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 o
         vars->width = width;
         vars->extend = extend;
         vars->curve_scale = curveScale;
-        vars->unk_0C = randRange;
+        vars->life = randRange;
         vars->angle_shift = angleShift;
         vars->base_color = baseColor;
         vars->outer_color = outerColor;
@@ -40,8 +40,8 @@ void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 o
         ribbon->update_dist = 0xFF;
         ribbon->parent = owner;
         ribbon->state = 0;
-        vars->unk_20 = targetPos;
-        vars->unk_24 = startPos;
+        vars->end_position = targetPos;
+        vars->start_position = startPos;
         *(VecQuad *)ribbon->position = *(VecQuad *)startPos;
         ribbon->rot[0] = math_random_angle();
         ribbon->rot[1] = math_random_angle();

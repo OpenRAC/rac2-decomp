@@ -47,11 +47,11 @@ void slim_cognito_button_update_pal(Moby *moby) {
  int number;
  switch(moby->state) {
  case 0:
-  if (vars->unk_00) {moby_set_state(moby,3,-1);break;}
+  if (vars->is_pressed) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
   {u8 *base=g_moby_record_base[0]; Moby *child;
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
-  child=base+(vars->unk_08<<8);
+  child=base+(vars->linked_moby<<8);
   child->collision=0; child->flags=(child->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;}
   break;
  case 1:
@@ -74,14 +74,14 @@ void slim_cognito_button_update_pal(Moby *moby) {
    vec_scale_to_length(offset,moby->rot_rows,3.0f);FastVecAdd(offset,offset,moby->position);
    angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(offset,0,angle);
   }
-  camera=*(u8 **)(((u8 *)g_hero_l03_state_alias.current)+0x70);camera_vars=camera+0x1c0;
+  camera=g_hero_l03_state_alias.current->state_buf;camera_vars=camera+0x1c0;
   *(int *)(camera_vars+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera+0x160),*(float *)(camera+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
-  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->unk_10,0,0.0013962636f,0.0013962636f,0.06981318f);
-  *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->unk_10;
+  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,0.0013962636f,0.0013962636f,0.06981318f);
+  *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->camera_turn;
   delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
-  other=g_moby_record_base[0]+(vars->unk_08<<8);
+  other=g_moby_record_base[0]+(vars->linked_moby<<8);
   if(delta>1.5707964f)moby_start_drop_pal(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
    moby_set_state(moby,1,-1);hero_start_loader_state(0);request_begin_slot(5,1,moby,0,0);
@@ -91,7 +91,7 @@ void slim_cognito_button_update_pal(Moby *moby) {
   {unsigned timer=moby->state_time,old=timer++;
   moby->state_time=timer;
   if(old>17 && !g_hero_l03_mode[0]) {
-   moby_start_drop_pal(g_moby_record_base[0]+(vars->unk_08<<8),1);request_begin_slot(5,1,moby,0,0);
+   moby_start_drop_pal(g_moby_record_base[0]+(vars->linked_moby<<8),1);request_begin_slot(5,1,moby,0,0);
   }}break;
  case 3:
   if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}

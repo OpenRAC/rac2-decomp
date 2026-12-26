@@ -44,14 +44,14 @@ typedef struct ReceiverBotVars {
     /* 0x1F0 */ WanderState wander;
     /* 0x220 */ AimTarget aim;
     /* 0x240 */ JointTurn head_turn;
-    /* 0x2C0 */ u8 unk_2C0[0xA0];
+    /* 0x2C0 */ u8 look[0xA0];
     /* 0x360 */ s32 sight_area; /* paths and areas are numbers in the tables of the level, -1: none */
     /* 0x364 */ s32 alert_sight_area;
     /* 0x368 */ s32 jump_points; /* where it may come down */
     /* 0x36C */ s32 start_path;
     /* 0x370 */ s32 entry_path;
     /* 0x374 */ s32 fight_path;
-    /* 0x378 */ u8 unk_378[0x4];
+    /* 0x378 */ u8 path_index[0x4];
     /* 0x37C */ s32 sight_area_now;
     /* 0x380 */ s32 walk_area;
     /* 0x384 */ s32 alert_walk_area;
@@ -59,13 +59,13 @@ typedef struct ReceiverBotVars {
     /* 0x38C */ s32 path; /* that it follows now */
     /* 0x390 */ s16 alert_timer;
     /* 0x392 */ s16 state_timer;
-    /* 0x394 */ u8 unk_394[0x2];
+    /* 0x394 */ u8 stuck_frames[0x2];
     /* 0x396 */ s16 take_over_timer; /* while the hero's view flies into the bot */
     /* 0x398 */ u8 notice_delay;
     /* 0x399 */ u8 wake_flags; /* 1: it waits, 2: it has been woken */
-    /* 0x39A */ u8 unk_39A;
-    /* 0x39B */ u8 unk_39B;
-    /* 0x39C */ u8 unk_39C;
+    /* 0x39A */ u8 was_hit;
+    /* 0x39B */ u8 part_kind;
+    /* 0x39C */ u8 is_linked;
     /* 0x39D */ u8 unk_39D[0x3];
     /* 0x3A0 */ f32 stop_distance;
     /* 0x3A4 */ s32 jump_area;

@@ -29,29 +29,29 @@ void object_swing_along_arc_pal(char *obj) {
     float target;
     float angle_diff;
 
-    entry = (char *)((state->unk_084 << 7) + (unsigned int)g_linked_moby_table);
+    entry = (char *)((state->home_cuboid << 7) + (unsigned int)g_linked_moby_table);
     turn = g_swing_turn_speed * 0.00040000002f;
     spin = g_swing_spin_speed * 0.020000001f;
     target = FLD(entry, float, 0x78);
-    if (state->unk_190 < 0) {
+    if (state->turn_side < 0) {
         target = FastAddRotations(target, 3.1415927f);
     }
     angle_diff = FastDiffRots(FLD(obj, float, 0xF8), target);
     if (angle_diff > 0.017453294f) {
         math_approach_target_with_direction_mode(obj + 0xF8, target, 0.0012566373f, 0.0012566373f, 0.062831864f,
-                      (char *)state + 0x19C, 0);
+                      &state->turn_velocity, 0);
     } else {
-        math_step_value_toward_target(&state->unk_194, (char *)state + 0x198, (float)state->unk_190, turn,
+        math_step_value_toward_target(&state->turn_speed, &state->turn_speed_velocity, (float)state->turn_side, turn,
                       turn, spin);
-        angle_diff = state->unk_194 * (float)state->unk_190;
+        angle_diff = state->turn_speed * (float)state->turn_side;
         if (angle_diff > 0.0f) {
-            target = math_fabs(state->unk_194);
-            if ((float)subtract_integer_with_clamp(state->unk_190) <= target) {
-                state->unk_190 = -state->unk_190;
+            target = math_fabs(state->turn_speed);
+            if ((float)subtract_integer_with_clamp(state->turn_side) <= target) {
+                state->turn_side = -state->turn_side;
             }
         }
     }
     vec_store_helper(obj + 0x10);
-    FLD(obj, float, 0x10) = state->unk_194;
-    transform_vector(obj + 0x10, obj + 0x10, g_linked_moby_table + (state->unk_084 << 7));
+    FLD(obj, float, 0x10) = state->turn_speed;
+    transform_vector(obj + 0x10, obj + 0x10, g_linked_moby_table + (state->home_cuboid << 7));
 }

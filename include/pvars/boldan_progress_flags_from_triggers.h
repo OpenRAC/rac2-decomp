@@ -12,7 +12,7 @@ typedef struct BoldanProgressFlagsFromTriggersVars {
     /* 0x04 */ s32 cuboid_index_04;
     /* 0x08 */ s32 cuboid_index_08;
     /* 0x0C */ s32 cuboid_index_0C;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 trigger_moby;
     /* 0x14 */ u8 pad_14[0xC];
 } BoldanProgressFlagsFromTriggersVars;
 

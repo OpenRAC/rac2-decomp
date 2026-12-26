@@ -52,10 +52,10 @@ void water_wave_update_pal(Moby *moby)
     float *vec;
     switch (state_id) {
     case 0:
-        wave_state->unk_00 = 0.0f;
-        wave_state->unk_04 = 0.25f;
-        wave_state->unk_08 = 0.5f;
-        wave_state->unk_0C = 0.75f;
+        wave_state->phase_a = 0.0f;
+        wave_state->phase_b = 0.25f;
+        wave_state->phase_c = 0.5f;
+        wave_state->phase_d = 0.75f;
         wave_state->unk_20 = 1.0f;
         wave_state->unk_24 = 1.25f;
         wave_state->unk_28 = 1.5f;
@@ -83,25 +83,25 @@ void water_wave_update_pal(Moby *moby)
         g_hero.dive_lockout = 5;
         g_water_wave_position[3] = 48.0f;
         g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
-        wave_state->unk_10 += ((wave_state->unk_14) * 1.2f);
-        if (wave_state->unk_10 >= 8.0f) wave_state->unk_10 -= 8.0f;
-        wave_a = FastSin(wave_state->unk_00 * 3.141590118408203125f) * 0.01f;
-        wave_b = FastSin(wave_state->unk_04 * 3.141590118408203125f) * 0.025f;
-        wave_c = FastSin(wave_state->unk_08 * 3.141590118408203125f) * 0.01f;
-        wave_d = FastSin(wave_state->unk_0C * 3.141590118408203125f) * 0.025f;
+        wave_state->offset += ((wave_state->step) * 1.2f);
+        if (wave_state->offset >= 8.0f) wave_state->offset -= 8.0f;
+        wave_a = FastSin(wave_state->phase_a * 3.141590118408203125f) * 0.01f;
+        wave_b = FastSin(wave_state->phase_b * 3.141590118408203125f) * 0.025f;
+        wave_c = FastSin(wave_state->phase_c * 3.141590118408203125f) * 0.01f;
+        wave_d = FastSin(wave_state->phase_d * 3.141590118408203125f) * 0.025f;
         g_water_wave_matrix.rows[0][2] += wave_a;
         g_water_wave_matrix.rows[1][2] += wave_b;
         g_water_wave_matrix.rows[2][2] += wave_c;
         g_water_wave_matrix.rows[3][2] += wave_d;
-        wave_state->unk_00 += 0.01f;
-        wave_state->unk_04 += 0.01f;
-        wave_state->unk_08 += 0.01f;
-        wave_state->unk_0C += 0.01f;
-        if (wave_state->unk_00 > 2.0f) wave_state->unk_00 = 0.0f;
-        if (wave_state->unk_04 > 2.0f) wave_state->unk_04 = 0.0f;
-        if (wave_state->unk_08 > 2.0f) wave_state->unk_08 = 0.0f;
-        if (wave_state->unk_0C > 2.0f) wave_state->unk_0C = 0.0f;
-        wave_state->unk_14 = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
+        wave_state->phase_a += 0.01f;
+        wave_state->phase_b += 0.01f;
+        wave_state->phase_c += 0.01f;
+        wave_state->phase_d += 0.01f;
+        if (wave_state->phase_a > 2.0f) wave_state->phase_a = 0.0f;
+        if (wave_state->phase_b > 2.0f) wave_state->phase_b = 0.0f;
+        if (wave_state->phase_c > 2.0f) wave_state->phase_c = 0.0f;
+        if (wave_state->phase_d > 2.0f) wave_state->phase_d = 0.0f;
+        wave_state->step = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 64.0f)

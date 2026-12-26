@@ -24,7 +24,7 @@ void cloud_drop_reward(Moby *object, int bonus)
     int slot;
     int chance;
 
-    if (math_random_int_below(((CloudObjectVars *)object->pvars)->unk_14) == 0 || !g_cloud_reward_dropped) {
+    if (math_random_int_below(((CloudObjectVars *)object->pvars)->drop_chance) == 0 || !g_cloud_reward_dropped) {
         slot = math_random_int_below(48);
         g_cloud_reward_dropped = 1;
         switch (slot) {

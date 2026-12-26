@@ -34,9 +34,9 @@ Particle *part_spawn_gravity_fade(const float *position, MuseumParticleTesterVar
         particle->spin = math_random_int_below(255);
         alpha_change = end_alpha - start_alpha;
         particle->texture = g_gravity_fade_particle_texture[0][0];
-        fall->velocity[0] = velocity->unk_00;
-        fall->velocity[1] = velocity->unk_04;
-        fall->velocity[2] = velocity->unk_08;
+        fall->velocity[0] = velocity->velocity_x;
+        fall->velocity[1] = velocity->velocity_y;
+        fall->velocity[2] = velocity->velocity_z;
         fall->gravity = gravity;
         fall->spin_speed = spin_speed;
         alpha_rate = alpha_change / life;

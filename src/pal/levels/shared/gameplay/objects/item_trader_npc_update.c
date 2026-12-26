@@ -205,7 +205,7 @@ void item_trader_npc_update_pal(Moby *moby)
                 data->unk_124 = -1;
             }
             if (data->unk_120 != -1)
-                g_moby_array[data->unk_120].unk_BC = 1;
+                g_moby_array[data->unk_120].command = 1;
             MemcardSave(0, -1);
             if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
                 moby_set_state(moby, 6, -1);

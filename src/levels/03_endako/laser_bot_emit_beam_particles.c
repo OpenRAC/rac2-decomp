@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 extern float fast_vec_dist(void *, void *);
 extern int fast_bsphere_check(void *, float);
@@ -27,7 +28,7 @@ extern int D_L03_001B1C60_1[] MACRO_ADDR;
 extern int g_laser_beam_type_range __attribute__((sda));
 extern float D_L03_001B1C70_1[] MACRO_ADDR;
 /* Emits two particle families along the visible segment between from and to. */
-void laser_bot_emit_beam_particles(u8 *entity, Vec4 *from, Vec4 *to, int enabled) {
+void laser_bot_emit_beam_particles(Moby *entity, Vec4 *from, Vec4 *to, int enabled) {
     Vec4 test, velocity, point, aux;
     int i, count, color, rotation;
     float life, step;
@@ -48,7 +49,7 @@ void laser_bot_emit_beam_particles(u8 *entity, Vec4 *from, Vec4 *to, int enabled
     if (enabled) {
         int j;
         count = g_laser_beam_particle_count;
-        if (entity[0x20] == 5) count = math_random_int_below(2);
+        if ((entity->state) == 5) count = math_random_int_below(2);
         step = 1.0f / (float)g_laser_beam_particle_count;
         for (j=0; j<count; j++) {
             point.q = 0;

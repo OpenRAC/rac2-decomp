@@ -11,20 +11,20 @@ struct Moby;
  */
 typedef struct HomingShotVars {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x04 */ f32 angle;
+    /* 0x08 */ f32 angle_2;
+    /* 0x0C */ f32 angle_3;
     /* 0x10 */ u8 pad_10[0xC];
     /* 0x1C */ struct Moby *target;
-    /* 0x20 */ f32 unk_20[4];
+    /* 0x20 */ f32 velocity[4];
     /* 0x30 */ f32 speed;
     /* 0x34 */ u8 pad_34[0x4];
     /* 0x38 */ s32 timer;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
+    /* 0x3C */ f32 life_step;
+    /* 0x40 */ f32 alpha;
+    /* 0x44 */ f32 roll_speed;
+    /* 0x48 */ f32 pitch_speed;
+    /* 0x4C */ f32 yaw_speed;
 } HomingShotVars;
 
 #endif /* PVARS_HOMING_SHOT_H */

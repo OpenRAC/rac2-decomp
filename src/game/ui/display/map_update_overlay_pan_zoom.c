@@ -19,7 +19,7 @@ extern int g_map_pan_origin_y __attribute__((sda));
    3000000 / zoom and clamps them to [lo, 0x10000000 - lo]. */
 int map_update_overlay_pan_zoom(void)
 {
-    char *padState;
+    PadState *padState;
     char *mapState;
     float *zoom;
     int *panX;
@@ -28,7 +28,7 @@ int map_update_overlay_pan_zoom(void)
     map_empty_stub();
     map_refresh_ready_flag();
     padState = (char *)&g_pad_state;
-    if (*(int *)(padState + 0x1C4) & 0x510) {
+    if (padState->pressed_unmasked & 0x510) {
         snd_play_from_global_bank(0x13, 0, 0);
         return 1;
     }
@@ -38,7 +38,7 @@ int map_update_overlay_pan_zoom(void)
     if (*(int *)(mapState + 0x234) < 0)
         return 0;
     zoom = (float *)(mapState + 0xB4);
-    zoom[*(int *)(mapState + 0x234)] *= 1.0f - *(float *)(padState + 0x144) * 0.02f;
+    zoom[*(int *)(mapState + 0x234)] *= 1.0f - padState->analog_unmasked[1] * 0.02f;
     if (zoom[*(int *)(mapState + 0x234)] > 4.0f)
         zoom[*(int *)(mapState + 0x234)] = 4.0f;
     if (zoom[*(int *)(mapState + 0x234)] < 0.65f)
@@ -47,8 +47,8 @@ int map_update_overlay_pan_zoom(void)
     panY = (int *)(mapState + 0x15C);
     {
         float scale = 3000000.0f / zoom[*(int *)(mapState + 0x234)];
-        panX[*(int *)(mapState + 0x234)] += (int)(*(float *)(padState + 0x148) * scale);
-        panY[*(int *)(mapState + 0x234)] += (int)(*(float *)(padState + 0x14C) * scale);
+        panX[*(int *)(mapState + 0x234)] += (int)(padState->analog_unmasked[2] * scale);
+        panY[*(int *)(mapState + 0x234)] += (int)(padState->analog_unmasked[3] * scale);
     }
     {
         float curZoom = zoom[*(int *)(mapState + 0x234)];

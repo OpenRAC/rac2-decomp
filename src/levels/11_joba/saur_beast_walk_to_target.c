@@ -57,27 +57,27 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
     if (stopDistance < distance) {
         int collision = data->collision;
         angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, (u8 *)data + 0x320, collision, (u8 *)data + 0x530, (u8 *)data + 0x534, margin, 0.4f);
+        ComputeRegionRouteHeading(object->position, target, &angle, data->route_nodes, collision, &data->route_node, &data->route_next, margin, 0.4f);
         math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, &data->unk_538, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+            math_step_value_toward_target(&frameSpeed, &data->walk_speed, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
-            data->unk_538 = 0.0f;
+            data->walk_speed = 0.0f;
         }
     } else {
         math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
-        ApproachValue(&data->unk_538, 0.0f, acceleration);
-        if (data->unk_538 == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+        ApproachValue(&data->walk_speed, 0.0f, acceleration);
+        if (data->walk_speed == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             data->brake = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, data->unk_538);
+    vec_scale_to_length(displacement, object->rot_rows, data->walk_speed);
     FastVecAdd(destination, displacement, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
-        data->unk_53C += 1;
-    if (data->unk_53C >= 30) {
-        data->unk_53C = 0;
+        data->stuck_frames += 1;
+    if (data->stuck_frames >= 30) {
+        data->stuck_frames = 0;
         done = 1;
     }
     return done;
@@ -90,26 +90,26 @@ void saur_beast_prepare_two_stage_anim(Moby *moby) {
     TribeFighterVars *vars = moby->pvars;
 
     gfx_update_color_fade(moby, (u8 *)vars + 0x50);
-    FastDecTimer(&vars->unk_260);
+    FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
-    moby_update_eased_node(moby, (u8 *)vars + 0x2A0, 0.03f, 0.3f, 4);
-    value_set_and_smooth(moby, (u8 *)vars + 0x2A0, 3.5f, 4, 1);
+    moby_update_eased_node(moby, &vars->joint4_turn, 0.03f, 0.3f, 4);
+    value_set_and_smooth(moby, &vars->joint4_turn, 3.5f, 4, 1);
 }
 
 /* Finds the Joba Tribesman and the other group member in the object's id list and alerts them; the tribesman also counts a kill when this object's health is gone. */
-void MarkGroupClassCF5CF6Members(u8 *object) {
+void MarkGroupClassCF5CF6Members(Moby *object) {
     void *list;
     u16 *id_ptr;
     Moby *record;
     u8 *owner;
     u8 *base;
 
-    if (object[0x21] == 0xFF)
+    if ((object->group) == 0xFF)
         return;
-    list = g_group_id_lists[object[0x21]];
-    object = *(u8 **)(object + 0x68);
+    list = g_group_id_lists[(object->group)];
+    object = object->pvars;
     if (list == 0)
         return;
     base = g_moby_l11_table[0];
@@ -125,7 +125,7 @@ void MarkGroupClassCF5CF6Members(u8 *object) {
             owner = record->pvars;
             *(u16 *)(owner + 0x266) = 1;
             (*(u32 *)(owner + 0x560))++;
-            if (*(f32 *)(object + 0x20) <= 0.0f)
+            if (*(f32 *)((char *)object + 0x20) <= 0.0f)
                 (*(u32 *)(owner + 0x584))++;
         }
     } while (*(s16 *)id_ptr++ >= 0);
@@ -177,9 +177,9 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
 void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
     SaurBeastVars *vars = moby->pvars;
 
-    if ((u32)vars->unk_27C != 0) {
+    if ((u32)vars->target != 0) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
-        anim_start_blended((u8 *)(u32)vars->unk_27C, owner_anim, anim_arg2, anim_arg3);
+        anim_start_blended((u8 *)(u32)vars->target, owner_anim, anim_arg2, anim_arg3);
     } else if (moby->next_seq != self_anim) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
     }
@@ -192,8 +192,8 @@ void saur_beast_step_timer_clear_flags(Moby *moby) {
     SaurBeastVars *vars = moby->pvars;
 
     gfx_update_color_fade(moby, (u8 *)vars + 0x50);
-    FastDecTimer(&vars->unk_270);
-    FastDecTimer((u8 *)vars + 0x272);
+    FastDecTimer(&vars->call_delay);
+    FastDecTimer(&vars->timer_272);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
 }

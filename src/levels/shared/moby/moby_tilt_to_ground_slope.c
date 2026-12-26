@@ -19,13 +19,13 @@ void moby_tilt_to_ground_slope(Moby *object)
     GroundRotation local;
     SpinningObjectVars *state=object->pvars;
     vec_transform_by_object_or_given(object,(char *)&local.normal,&g_hero,0);
-    state->unk_38=-fast_arc_tan(((float *)&local.normal)[0],((float *)&local.normal)[1]);
-    if (state->unk_38>0.2094395459f) {
-        state->unk_38=0.2094395459f;
-    } else if (state->unk_38<-0.2094395459f) state->unk_38=-0.2094395459f;
-    if (math_fabs(state->unk_38) <= 0.00174532947f) return;
-    vec_scale_to_length(&local.quaternion,object->rot_rows[2],FastSin(state->unk_38*0.5f));
-    ((float *)&local.quaternion)[3]=FastCos(state->unk_38*0.5f);
+    state->ground_pitch=-fast_arc_tan(((float *)&local.normal)[0],((float *)&local.normal)[1]);
+    if (state->ground_pitch>0.2094395459f) {
+        state->ground_pitch=0.2094395459f;
+    } else if (state->ground_pitch<-0.2094395459f) state->ground_pitch=-0.2094395459f;
+    if (math_fabs(state->ground_pitch) <= 0.00174532947f) return;
+    vec_scale_to_length(&local.quaternion,object->rot_rows[2],FastSin(state->ground_pitch*0.5f));
+    ((float *)&local.quaternion)[3]=FastCos(state->ground_pitch*0.5f);
     quaternion_to_rotation_basis(&local.quaternion,local.matrix);
     multiply_matrix3x3(object->rot_rows,local.matrix,object->rot_rows);
 }

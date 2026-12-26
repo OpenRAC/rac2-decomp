@@ -248,7 +248,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
     part_create_explosion(object,object->position,direction,24,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
     *child = 0;
-    object->unk_BC = 0;
+    object->command = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
     { V1439Camera *camera = &g_camera_l00_state;

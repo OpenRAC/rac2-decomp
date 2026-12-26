@@ -126,13 +126,13 @@ int chain_creature_follow_path_pal(Moby *object)
         if ((char *)entry->voice.moby != object || !entry->voice.state)
             state->sound = PlayMobySound(0, 4, object);
     }
-    qcopy(target, (char *)state->path + state->unk_370 * 16 + 16);
-    speed = IntToFloat(state->unk_378);
+    qcopy(target, (char *)state->path + state->path_point * 16 + 16);
+    speed = IntToFloat(state->links_hit);
     duration = IntToFloat(8);
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
-    ApproachValue(&state->unk_32C, speed * (0.020000001f), 0.008f);
+    ApproachValue(&state->speed, speed * (0.020000001f), 0.008f);
     FastVecSub(direction, target, object->position);
-    vec_scale_to_length((char *)direction, (char *)direction, state->unk_32C);
+    vec_scale_to_length((char *)direction, (char *)direction, state->speed);
     FastVecAdd(object->position, object->position, (char *)direction);
     FastVecSub(old, state->aim.position, object->position);
     vec_scale_to_length((char *)old, (char *)old, 1.0f);
@@ -147,8 +147,8 @@ int chain_creature_follow_path_pal(Moby *object)
                          0.010053098f, 0.5026549f);
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
-        (state->unk_370)++;
-    if (state->unk_370 < *(int *)state->path - 1)
+        (state->path_point)++;
+    if (state->path_point < *(int *)state->path - 1)
         return 0;
     state->path = 0;
     if (state->sound != -1) {

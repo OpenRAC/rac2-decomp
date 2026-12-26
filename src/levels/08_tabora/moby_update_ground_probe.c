@@ -15,11 +15,11 @@ void moby_update_ground_probe(Moby *moby)
 
     qcopy(aim, moby->position);
     aim[2] = aim[2] + 20.0f;
-    vars->height = coll_find_ground_height_floor(aim, vars->unk_170[2] + 10.0f, vars->unk_170[2] - 3.0f, vars->reaction.min_height);
+    vars->height = coll_find_ground_height_floor(aim, vars->spawn_position[2] + 10.0f, vars->spawn_position[2] - 3.0f, vars->reaction.min_height);
     if (GetCollHitMaterial() == 0)
         vars->height = vars->height + 2.0f;
     {
         float height = vars->height + 6.5f;
-        vars->unk_1C8 = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
+        vars->target_z = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     }
 }

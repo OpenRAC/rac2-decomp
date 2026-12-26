@@ -8,7 +8,7 @@
  * Its update: ship_part_pickup_update.
  */
 typedef struct ShipPartPickupVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 guard_index;
     /* 0x04 */ u8 pad_04[0xC];
 } ShipPartPickupVars;
 

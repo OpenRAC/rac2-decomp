@@ -21,12 +21,12 @@ void crawler_choose_goal(Moby *object) {
     char *other;
     CrawlerVars *state = object->pvars;
 
-    if (state->unk_44C && vec_distance_xy(object->position, g_hero.motion.pos) < 8.0f) {
+    if (state->wander_frames && vec_distance_xy(object->position, g_hero.motion.pos) < 8.0f) {
         FastVecSub(delta, object->position, g_hero.motion.pos);
         delta[2] = 0;
         vec_scale_to_length(delta, delta, 8.0f);
         FastVecAdd(state->point, object->position, delta);
-    } else if (state->unk_254 != 2 && !math_random_int_below(2)) {
+    } else if (state->mood != 2 && !math_random_int_below(2)) {
         state->point[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
         {
             float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;

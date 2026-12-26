@@ -41,7 +41,7 @@ typedef struct { char pad[48]; float offset; short timer; char gap[4]; short fla
    and resets the camera when it stays blocked. */
 void follow_camera_hide_obstructions_pal(char *obj)
 {
-    FollowCameraState *base=*(char **)((u8 *)obj + 112);
+    FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTarget *pos=&base->target;
     Move243 *move=(Move243 *)&base->orbit;
     State243 *state=(State243 *)&base->collision;
@@ -110,7 +110,7 @@ void follow_camera_hide_obstructions_pal(char *obj)
     }
     {
     char *active_camera=g_camera_l00_state.active;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 134))==4 || camera_type==81) && g_camera_l00_state.counter<8) state->timer=1417;
+    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00_state.counter<8) state->timer=1417;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

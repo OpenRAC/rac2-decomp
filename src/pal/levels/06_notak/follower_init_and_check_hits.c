@@ -26,7 +26,7 @@ int follower_init_and_check_hits_pal(Moby *obj)
     int hit, old_alert_state;
     if (obj->state == 0) {
         if ((g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80) && state->unk_33C) return 1;
-        *(s32 *)&state->unk_2AC = 0;
+        *(s32 *)&state->shot_count = 0;
         obj->flags |= 0x800;
         state->sound = -1;
         state->reaction.behavior = 3;
@@ -40,26 +40,26 @@ int follower_init_and_check_hits_pal(Moby *obj)
         state->reaction.bounce = .4f;
         state->reaction.small_top_time = 4; state->reaction.small_land_time = 8; state->reaction.big_top_time = 4; state->reaction.big_land_time = 8;
         state->reaction.death_top_time = 4; state->reaction.death_land_time = 8; state->reaction.unk_74 = 0; state->reaction.no_motion = 1;
-        state->unk_2A8 = state->info.damage;
+        state->shot_speed = state->info.damage;
         state->info.weight = 3;
-        *(s32 *)&state->info.aim_height = 0; state->unk_258 = 0; state->desired = 0;
+        *(s32 *)&state->info.aim_height = 0; state->start_behavior = 0; state->desired = 0;
         qzero(state->movement);
-        qcopy(state->unk_220, g_path_list[state->unk_274] + 0x10);
+        qcopy(state->goal, g_path_list[state->current_path] + 0x10);
         moby_set_state((char *)obj, 1, 0);
         if (obj->next_seq != 1) anim_start_blended_pal((char *)obj, 1, 0, 0);
         obj->update_dist = 0x80; obj->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_path_list[state->unk_274]);
+        path_l01_compute_segment_lengths(g_path_list[state->current_path]);
         path_l01_compute_segment_lengths(g_path_list[state->path]);
-        FastMemSet((char *)state + 0x2B0, 0, 0x80);
+        FastMemSet(&state->joint1_turn, 0, 0x80);
     }
-    state->unk_258 = actor_choose_path_goal((char *)obj);
+    state->start_behavior = actor_choose_path_goal((char *)obj);
     obj->scale = obj->pclass->scale;
     old_alert_state = obj->behavior;
     hit = moby_apply_damage_to_object_pal((char *)obj, &state->reaction.fade.timer, 0);
     if (hit) {
         trigger_linked_object((char *)obj);
         if (hit < 4) PlayMobySound(2, 0, (char *)obj);
-        if (old_alert_state == 1) state->unk_24C = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
+        if (old_alert_state == 1) state->attack_delay = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
         if ((unsigned int)(hit - 4) < 2) moby_set_state((char *)obj, 8, -1);
     }
     if (state->reaction.flags & 3) obj->collision = 0;

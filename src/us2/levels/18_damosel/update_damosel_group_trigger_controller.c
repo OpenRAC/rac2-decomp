@@ -57,7 +57,7 @@ extern int snd_play_from_global_bank(int, int, void *);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
     int off = i << 1;
-    s16 *flags = (s16 *)((u8 *)state + 0xA0);
+    s16 *flags = (s16 *)(state->group_flags);
     return (s16 *)((u8 *)flags + off);
 }
 static __inline__ s32 *StateSlot(u8 *state, int i, int base)
@@ -103,28 +103,28 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 owner_set_word(entity, object);
             }
         }
-        (state->unk_0A8) = 1;
+        (state->is_started) = 1;
         object->state = 1;
         (state->mode) = -1;
-        (state->unk_0AA) = math_random_int_below(g_state_random_range);
-        (state->unk_0AE) = -1;
-        (state->unk_0AC) = 0;
+        (state->random_delay) = math_random_int_below(g_state_random_range);
+        (state->chosen) = -1;
+        (state->is_active) = 0;
         protopet_reset_group_members(object);
-        if ((state->unk_0C4) != -1) {
+        if ((state->first_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = 0;
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if ((state->unk_0C8) != -1) {
+        if ((state->second_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = 0;
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80)) {
+        if ((g_moby_group_flags[(state->done_mission) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->group_flag) + g_current_map_index[0] * 16] & 0x80)) {
             state_set_flag_one();
-            hero_reset_position_and_direction((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xE4)) << 8)) + 0x10, (g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xE4)) << 8)) + 0xF0, 0, 1);
+            hero_reset_position_and_direction((g_moby_l18_table[0] + ((state->placed_moby) << 8)) + 0x10, (g_moby_l18_table[0] + ((state->placed_moby) << 8)) + 0xF0, 0, 1);
         }
         if (g_game_flag_table[0x9F]) {
             state_set_flag_one();
@@ -157,7 +157,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                     moby_handle_request_slot_state(5);
                     value_set_entry_by_index_us2(0x129F, -1);
                 }
-                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                 MemcardSave(0, -1);
             }
         }
@@ -167,9 +167,9 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                     if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x30)))
                         *StreamFlag(state, i) = 1;
                 } else if (*StreamFlag(state, i) > 0) {
-                    if (FastDecTimer((s16 *)&state->unk_0AA) &&
+                    if (FastDecTimer((s16 *)&state->random_delay) &&
                         SelectGroupMembersAndTarget(object, i))
-                        (state->unk_0AA) = math_random_int_below(g_state_random_range);
+                        (state->random_delay) = math_random_int_below(g_state_random_range);
                 }
             }
         }
@@ -199,7 +199,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             break;
         }
         moby_set_color_effect(object, mode);
-        if (state->unk_0AC) {
+        if (state->is_active) {
             part_update_timed_sequence(object);
         } else {
             int i;
@@ -208,7 +208,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                     ((u32)i >= 8 || (((g_game_flag_table[0x94] >> i) ^ 1) & 1)) &&
                     IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x90))) {
                     *StateSlot(state, i, 0x90) = -1;
-                    (state->unk_0AE) = i;
+                    (state->chosen) = i;
                     part_start_timed_sequence(object);
                     if ((u32)i < 8) g_game_flag_table[0x94] |= 1 << i;
                 }
@@ -216,67 +216,67 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
         }
     }
     gfx_add_draw_callback_third(DrawSegmentedBeams, object);
-    if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xBC)) + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB0)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80))) {
-        if ((state->unk_0C8) != -1 && (state->unk_0CC) != -1) {
+    if ((g_moby_group_flags[(state->start_mission) + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[(state->mission) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->done_mission) + g_current_map_index[0] * 16] & 0x80))) {
+        if ((state->second_actor) != -1 && (state->third_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            if (((*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) & 1) && (((*(u16 *)((((u8 *)(((state->unk_0CC) << 8) + (s32)base))) + 0x34)) ^ 1) & 1)) {
-                (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-                (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-                (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C8) << 8) + (s32)base)) + 0x24)) + 0x10));
-                if ((state->unk_0CC) != -1) (*(u16 *)((((u8 *)(((state->unk_0CC) << 8) + (s32)base))) + 0x34)) |= 2;
+            if (((*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) & 1) && (((*(u16 *)((((u8 *)(((state->third_actor) << 8) + (s32)base))) + 0x34)) ^ 1) & 1)) {
+                (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+                (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+                (*(s32 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->second_actor) << 8) + (s32)base)) + 0x24)) + 0x10));
+                if ((state->third_actor) != -1) (*(u16 *)((((u8 *)(((state->third_actor) << 8) + (s32)base))) + 0x34)) |= 2;
                 {
                     u8 *next_base = g_moby_l18_table[0];
-                    (*(u16 *)(((u8 *)(((state->unk_0CC) << 8) + (s32)next_base)) + 0x34)) |= 1;
-                    (*(s32 *)(((u8 *)(((state->unk_0CC) << 8) + (s32)next_base)) + 0x98)) = 0;
+                    (*(u16 *)(((u8 *)(((state->third_actor) << 8) + (s32)next_base)) + 0x34)) |= 1;
+                    (*(s32 *)(((u8 *)(((state->third_actor) << 8) + (s32)next_base)) + 0x98)) = 0;
                 }
             }
         }
     }
-    if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80)) {
+    if ((g_moby_group_flags[(state->done_mission) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->group_flag) + g_current_map_index[0] * 16] & 0x80)) {
         u8 *base = g_moby_l18_table[0];
-        if ((state->unk_0C8) != -1) {
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = 0;
-            protopet_clear_link_minus_one(base + ((state->unk_0D8) << 8));
-            protopet_clear_link_minus_one((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xDC)) << 8)));
+        if ((state->second_actor) != -1) {
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x98)) = 0;
+            protopet_clear_link_minus_one(base + ((state->protopet) << 8));
+            protopet_clear_link_minus_one((g_moby_l18_table[0] + ((state->linked_moby) << 8)));
         }
     }
-    if (!(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
-        object->unk_BC = 1;
+    if (!(g_moby_group_flags[(state->group_flag) + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
+        object->command = 1;
         object->pending_flags &= 0xFB;
-        moby_mark_table_entry_flagged((state->unk_0B8));
+        moby_mark_table_entry_flagged((state->group_flag));
         hero_detach_from_object_us2(0);
-        if ((state->unk_0C4) != -1) {
+        if ((state->first_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C4) << 8) + (s32)base)) + 0x24)) + 0x10));
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+            (*(s32 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->first_actor) << 8) + (s32)base)) + 0x24)) + 0x10));
         }
-        if ((state->unk_0C0) != -1) {
-            if ((state->unk_0D0) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
-            if ((state->unk_0D4) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
-            ((u8 *)(((state->unk_0C0) << 8) + (s32)g_moby_l18_table[0]))[0xBC] = 1;
+        if ((state->moby_to_switch_on) != -1) {
+            if ((state->first_flagged) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->first_flagged) << 8)), 1);
+            if ((state->second_flagged) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->first_flagged) << 8)), 1);
+            ((u8 *)(((state->moby_to_switch_on) << 8) + (s32)g_moby_l18_table[0]))[0xBC] = 1;
         }
     }
-    if (object->unk_BC && (g_moby_group_flags[(*(s32 *)((u8 *)state + 0xBC)) + g_current_map_index[0] * 16] & 0x80)) {
-        object->unk_BC = 0;
-        if ((state->unk_0C8) != -1) {
+    if (object->command && (g_moby_group_flags[(state->start_mission) + g_current_map_index[0] * 16] & 0x80)) {
+        object->command = 0;
+        if ((state->second_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C8) << 8) + (s32)base)) + 0x24)) + 0x10));
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+            (*(u16 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+            (*(s32 *)((((u8 *)(((state->second_actor) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->second_actor) << 8) + (s32)base)) + 0x24)) + 0x10));
         }
-        if ((state->unk_0C4) != -1) {
+        if ((state->first_actor) != -1) {
             u8 *base = g_moby_l18_table[0];
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = 0;
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->first_actor) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if ((state->unk_0D0) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
-        if ((state->unk_0D4) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
-        protopet_clear_link_zero((g_moby_l18_table[0] + ((state->unk_0D8) << 8)));
-        protopet_clear_link_zero((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xDC)) << 8)));
+        if ((state->first_flagged) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->first_flagged) << 8)), 1);
+        if ((state->second_flagged) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->first_flagged) << 8)), 1);
+        protopet_clear_link_zero((g_moby_l18_table[0] + ((state->protopet) << 8)));
+        protopet_clear_link_zero((g_moby_l18_table[0] + ((state->linked_moby) << 8)));
     }
     {
         if (!g_trigger_event_flags[3]) {
@@ -284,9 +284,9 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             u16 *entry;
             Moby *entity;
             ready = 1;
-            for (entry = g_condition_target_lists[(state->unk_0E0)];
-            ((state->unk_0E0) & 255) != 255 && (state->unk_0E0) <= g_max_l18_group_index[0] && entry &&
-            ((entry && (s16)entry[-1] >= 0) || entry == g_condition_target_lists[(state->unk_0E0)]); entry++) {
+            for (entry = g_condition_target_lists[(state->condition_list)];
+            ((state->condition_list) & 255) != 255 && (state->condition_list) <= g_max_l18_group_index[0] && entry &&
+            ((entry && (s16)entry[-1] >= 0) || entry == g_condition_target_lists[(state->condition_list)]); entry++) {
                 entity = g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8);
                 if (!entity) break;
                 if (entity->state != 0xFE) {
@@ -326,7 +326,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                         value_set_entry_by_index_us2(0x1233, -1);
                         g_two_step_trigger_step[0] = 1;
                     }
-                    moby_mark_table_entry_flagged((state->unk_0E8));
+                    moby_mark_table_entry_flagged((state->flag_to_mark));
                 }
             }
         }

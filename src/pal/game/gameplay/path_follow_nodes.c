@@ -17,19 +17,19 @@ int path_follow_nodes_pal(Moby *object, char *nodes)
     follower = (char *)func_L00_0032C638_1(object, nodes);
     if (follower == 0)
         return 0;
-    if ((int)nodes != *(int *)(follower + 196))
+    if ((int)nodes != *(int *)(follower + 0xC4))
         path_set_follower_nodes(object, nodes, -1, 0);
-    heading = func_00283248_9(((T16 *)(nodes + (*(short *)(follower + 200) << 4)))[1].x - object->position[0],
-                ((T16 *)(nodes + (*(short *)(follower + 200) << 4)))[1].y - object->position[1]);
-    moby_step_controller(object, &((T16 *)nodes)[*(short *)(follower + 202) + 1], heading);
-    if (func_00282E80_4((T16 *)object->position, &((T16 *)nodes)[*(short *)(follower + 200) + 1])
-        <= *(float *)(follower + 52)) {
-        if (*(short *)(follower + 202) == *(short *)(follower + 200))
+    heading = func_00283248_9(((T16 *)(nodes + (*(short *)(follower + 0xC8) << 4)))[1].x - object->position[0],
+                ((T16 *)(nodes + (*(short *)(follower + 0xC8) << 4)))[1].y - object->position[1]);
+    moby_step_controller(object, &((T16 *)nodes)[*(short *)(follower + 0xCA) + 1], heading);
+    if (func_00282E80_4((T16 *)object->position, &((T16 *)nodes)[*(short *)(follower + 0xC8) + 1])
+        <= *(float *)(follower + 0x34)) {
+        if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
             return 1;
-        if (*(short *)(follower + 202) < *(short *)(follower + 200))
-            *(short *)(follower + 200) = (unsigned short)*(short *)(follower + 200) - 1;
+        if (*(short *)(follower + 0xCA) < *(short *)(follower + 0xC8))
+            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) - 1;
         else
-            *(short *)(follower + 200) = (unsigned short)*(short *)(follower + 200) + 1;
+            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) + 1;
     }
     return 0;
 }

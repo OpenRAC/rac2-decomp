@@ -57,8 +57,8 @@ extern float func_0031E8D0(void);
 /* func_L02_00411530 is matched in L02_00411530.c (built with -frac2-hazard-labels). */
 
 /* True while the record's state byte still says 2. */
-int moby_is_state_two(u8 *object) {
-    return *(u8 *)(object + 0x20) == 2;
+int moby_is_state_two(Moby *object) {
+    return object->state == 2;
 }
 
 /* Copies the sub-object's byte 0x40 down to its byte 0x25. */
@@ -214,9 +214,9 @@ void moby_pick_evasive_anim_state(u8 *object) {
     HoveringObjectVars *vars = self->pvars;
     int nextMode;
 
-    if (func_002F1BE0(&vars->unk_48) == 0)
+    if (func_002F1BE0(&vars->turn_delay) == 0)
         return;
-    if (vars->unk_44 != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
+    if (vars->is_idle != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
         if (self->seq != 1)
             nextMode = 1;
         else
@@ -227,5 +227,5 @@ void moby_pick_evasive_anim_state(u8 *object) {
         if (self->next_seq != 0)
             func_0031E3C0(self, 0, 0, 0x1E);
     }
-    vars->unk_48 = func_002F3158(func_0031E808(135.0f, 225.0f));
+    vars->turn_delay = func_002F3158(func_0031E808(135.0f, 225.0f));
 }

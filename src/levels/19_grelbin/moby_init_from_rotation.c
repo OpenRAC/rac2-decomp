@@ -42,7 +42,7 @@ void moby_init_from_rotation(Moby *moby) {
     vars = (moby->pvars);
     if ((moby->state) == 0) {
         value = __extendsfdf2((moby->bsphere[3]));
-        (vars->unk_10) = __truncdfsf2(__divdf3(value, __muldf3(math_sqrt_with_errno((s64)0x8000 << 47), (s64)0x8120 << 47)));
+        (vars->width) = __truncdfsf2(__divdf3(value, __muldf3(math_sqrt_with_errno((s64)0x8000 << 47), (s64)0x8120 << 47)));
         ref_L19_0041C3D8_00(moby, 1, -1);
     }
 }

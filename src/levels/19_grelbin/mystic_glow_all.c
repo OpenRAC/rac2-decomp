@@ -126,7 +126,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             break;
         if (g_glow_class_flags & 0x4000000) {
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)((u8 *)moby->pclass + 0x10);
+            moby->collision = moby->pclass->collision;
             if (g_game_flag_table[0x89]) {
                 text_sum_subtitle_lengths();
                 if (QUANTITY < 1)
@@ -141,7 +141,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)((u8 *)moby->pclass + 0x10);
+            moby->collision = moby->pclass->collision;
             if (QUANTITY < PRICE_A)
                 moby_set_state(moby, 1, -1);
             else
@@ -179,10 +179,10 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->unk_80 != -1 && g_hero_l19_mode[0] == 2) {
+        if (vars->linked_moby != -1 && g_hero_l19_mode[0] == 2) {
             companion = g_moby_l19_array;
-            *(u16 *)((u8 *)(companion + vars->unk_80 * 0x100) + 0x34) |= 1;
-            (companion + vars->unk_80 * 0x100)[0x31] = 0;
+            *(u16 *)((u8 *)(companion + vars->linked_moby * 0x100) + 0x34) |= 1;
+            (companion + vars->linked_moby * 0x100)[0x31] = 0;
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
@@ -190,9 +190,9 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
-            if (vars->unk_80 != -1) {
-                DeleteMoby(g_moby_l19_array + vars->unk_80 * 0x100);
-                vars->unk_80 = -1;
+            if (vars->linked_moby != -1) {
+                DeleteMoby(g_moby_l19_array + vars->linked_moby * 0x100);
+                vars->linked_moby = -1;
             }
             MemcardSave(0, -1);
             if ((u32)QUANTITY <= PRICE_B)

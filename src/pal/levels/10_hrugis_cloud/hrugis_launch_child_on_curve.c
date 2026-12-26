@@ -38,7 +38,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     vars->childpos = p;
     distance = g_child_curve_distance;
     best = 0;
-    for (index = (s32 *)((u8 *)vars + 0x2A0), i = 3; i >= 0; i--, index++) {
+    for (index = (s32 *)(vars->shots), i = 3; i >= 0; i--, index++) {
         p = g_curve_point_records + *index * 128;
         d = fast_vec_dist(p + 0x30, obj->position);
         if (d < distance) {
@@ -59,27 +59,27 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     FastVecCross(((u8 *)vars->childpos) + 0xE0, ((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0);
     *(s32 *)(((u8 *)vars->childpos) + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
-    qcopy_nc(vars->unk_260, ((u8 *)vars->childpos) + 0x10);
-    qcopy_nc(vars->unk_270, obj->position);
-    d = fast_vec_dist(vars->unk_260, vars->unk_270);
+    qcopy_nc(vars->segment_start, ((u8 *)vars->childpos) + 0x10);
+    qcopy_nc(vars->segment_end, obj->position);
+    d = fast_vec_dist(vars->segment_start, vars->segment_end);
     scale = math_ease_out_quad(d * 0.001953129889f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars->previous, scaled, vars->unk_260);
-    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->previous);
+    FastVecAdd(vars->previous, scaled, vars->segment_start);
+    math_closest_point_on_segment(closest, vars->segment_start, vars->segment_end, vars->previous);
     FastVecSub(correction, vars->previous, closest);
     FastVecScale(correction, correction, -1.0f);
     FastVecAdd(vars->previous, closest, correction);
-    FastVecSub(delta, target + 0x30, vars->unk_270);
+    FastVecSub(delta, target + 0x30, vars->segment_end);
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars->point, scaled, vars->unk_270);
-    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point);
+    FastVecAdd(vars->point, scaled, vars->segment_end);
+    math_closest_point_on_segment(closest, vars->segment_start, vars->segment_end, vars->point);
     FastVecSub(correction, vars->point, closest);
     FastVecScale(correction, correction, -1.0f);
     FastVecAdd(vars->point, closest, correction);
-    FastVecSub(delta, vars->unk_260, vars->unk_270);
+    FastVecSub(delta, vars->segment_start, vars->segment_end);
     vec_scale_to_length(scaled, delta, 8.0f);
-    FastVecAdd(vars->unk_270, scaled, vars->unk_270);
+    FastVecAdd(vars->segment_end, scaled, vars->segment_end);
     *(s32 *)&vars->unk_2D4 = 0;
-    vars->unk_2D8 = 0.013962637f;
+    vars->turn_speed = 0.013962637f;
     g_boss_flag_a = 1;
 }

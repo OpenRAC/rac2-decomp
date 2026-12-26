@@ -38,7 +38,7 @@ void water_sheet_update(Moby *object)
     int found;
     int *scan;
 
-    if (g_dobbo_limits[0] != state->unk_30)
+    if (g_dobbo_limits[0] != state->needed_limit)
         return;
     if (object->state == 0) {
         object->state = 1;
@@ -50,7 +50,7 @@ void water_sheet_update(Moby *object)
             }
         }
         qcopy(&g_water_sheet_prev_pos, g_camera_l09_position);
-        g_water_sheet_base_z = state->unk_14;
+        g_water_sheet_base_z = state->base_height;
         return;
     }
     found = 0;
@@ -65,8 +65,8 @@ void water_sheet_update(Moby *object)
     }
     if (found)
         return;
-    g_water_sheet_base_z = state->unk_14;
-    scan = (int *)((u8 *)state + 0x50);
+    g_water_sheet_base_z = state->base_height;
+    scan = (int *)(state->regions);
     for (i = 0; i < 4; i++) {
         if (scan[i] == -1)
             continue;
@@ -78,12 +78,12 @@ void water_sheet_update(Moby *object)
     { Hero *h = &g_hero; h->dive_lockout = 2; }
     FastVecSub(delta, g_camera_l09_position, &g_water_sheet_prev_pos);
     qcopy(&g_water_sheet_prev_pos, g_camera_l09_position);
-    if (!(state->unk_20 < *(float *)(g_camera_l09_position + 8)))
+    if (!(state->lowest_camera_z < *(float *)(g_camera_l09_position + 8)))
         return;
 
     for (i = 0; i < 2; i++) {
         float numerator = g_water_sheet_uv_scales[i] + g_water_sheet_uv_scales[i];
-        float denominator = state->unk_18 * 5.0f;
+        float denominator = state->wave_size * 5.0f;
         float scale = numerator / denominator;
         FastVecScale(scaled, delta, scale);
         /* Preserve the ordered comparisons, including the exact-1 and NaN paths. */
@@ -104,7 +104,7 @@ void water_sheet_update(Moby *object)
     }
     g_water_sheet_z = g_water_sheet_base_z +
         FastSin(IntToFloat(g_frame_l09_counter % 360) *
-                     0.017444444820284843f - 3.140000104904175f) * state->unk_34;
+                     0.017444444820284843f - 3.140000104904175f) * state->wave_height;
     for (i = 0; i < 2; i++) {
         g_water_layer_uv_offsets[i].u += g_water_sheet_u_speeds[i * 2] * g_frame_delta_scale;
         if (1.0f < g_water_layer_uv_offsets[i].u)
@@ -117,7 +117,7 @@ void water_sheet_update(Moby *object)
         if (g_water_layer_uv_offsets[i].v < -1.0f)
             g_water_layer_uv_offsets[i].v += 1.0f;
     }
-    if (state->unk_38)
+    if (state->is_shown)
         gfx_add_draw_callback_second(water_sheet_draw, object);
     else
         gfx_add_draw_callback_first(water_sheet_draw, object);

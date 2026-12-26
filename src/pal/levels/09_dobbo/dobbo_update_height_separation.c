@@ -38,7 +38,7 @@ void dobbo_update_height_separation_pal(Moby *moby)
     f32 goal_height, cur_height, len, weight;
     f32 height;
 
-    state->unk_288 = moby->position[2];
+    state->start_z = moby->position[2];
     if (moby->state != 9 && moby->state != 4) {
         height = state->height - 0.040000003f;
         state->height = height;
@@ -47,17 +47,17 @@ void dobbo_update_height_separation_pal(Moby *moby)
         target_moby = (void *)state->move.ground_moby;
         if (target_moby == 0 || (target_moby != g_hero.moby && target_moby->oclass != 0xD57 &&
                        target_moby->pclass->type >= 11)) {
-            goal_height = state->unk_288 + g_dobbo_height_base_offset;
+            goal_height = state->start_z + g_dobbo_height_base_offset;
             cur_height = state->height;
             if (cur_height < goal_height)
                 state->height = cur_height + (goal_height - cur_height) * g_dobbo_height_blend_up;
         }
-        goal_height = state->unk_264 + g_dobbo_height_base_offset;
+        goal_height = state->height_limit + g_dobbo_height_base_offset;
         cur_height = state->height;
         if (cur_height < goal_height)
             state->height = cur_height + (goal_height - cur_height) * g_dobbo_height_blend_up;
         if (moby->state >= 6 && moby->state <= 8) {
-            goal_height = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) + g_dobbo_height_limit_offset;
+            goal_height = state->aim.moby->position[2] + g_dobbo_height_limit_offset;
             cur_height = state->height;
             if (cur_height < goal_height)
                 state->height = cur_height + (goal_height - cur_height) * g_dobbo_height_blend_down;
@@ -84,8 +84,8 @@ void dobbo_update_height_separation_pal(Moby *moby)
             FastVecAdd(push, push, delta);
         }
         FastVecAdd(moby->position, moby->position, push);
-        math_update_wrapped_angle_offset(moby, (u8 *)state + 0x278, (u8 *)state + 0x27C, 0.1f, 0.10471977f, moby->position[2]);
-        moby_scale_owner_words_by_angles(moby, (u8 *)state + 0x280, (u8 *)state + 0x284, 0.13962635f, 0.031415932f, 0.031415932f);
+        math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, 0.1f, 0.10471977f, moby->position[2]);
+        moby_scale_owner_words_by_angles(moby, &state->roll_phase, &state->pitch_phase, 0.13962635f, 0.031415932f, 0.031415932f);
     } else {
         state->height = moby->position[2];
     }
