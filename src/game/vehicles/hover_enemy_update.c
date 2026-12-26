@@ -1,8 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
@@ -15,8 +18,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
 extern float g_coll_ground_height;
 
-typedef int Quadword __attribute__((mode(TI)));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
@@ -63,15 +65,9 @@ extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float
 /* One of the twelve 0xA0-byte records at *D_001B2758 that func_0031DEE8 steps for their
    owner: the boot counterpart of the level records func_L00_003BBB68 updates. */
 
-/* The 0xE0-byte class records; D_00139568 maps a class number to its record. */
-typedef struct {
-    char pad_00[0x74];
-    float f74;
-    char pad_78[0xE0 - 0x78];
-} Class;
 
-extern unsigned char g_item_slot_to_record[];
-extern Class g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
 extern float FastCos(float angle);
 extern float FastSin(float angle);
@@ -155,7 +151,6 @@ extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers(char *);
-extern unsigned char g_sound_state[];
 extern char *g_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -354,7 +349,7 @@ void hover_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
         if (flag_set_first_pending(moby) != 0) {
-            *(Quadword *)pvars->hover_place = *(Quadword *)moby->position;
+            *(VecQuad *)pvars->hover_place = *(VecQuad *)moby->position;
             if (pvars->takes_turns != 0)
                 pvars->hover_place[2] = pvars->fight_height + math_random_float_range(4.0f, 7.0f);
             else
@@ -536,16 +531,16 @@ void hover_enemy_update(Moby *moby)
 
     final_state = moby->state;
     if (final_state == 12 || final_state == 13 || final_state == 14 || final_state == 16) {
-        u8 *sound_record;
-        sound_record = pvars->hover_sound * 0x70 + g_sound_state;
-        if (*(char **)(sound_record + 0x88) != moby || sound_record[0x74] == 0)
+        VoicePoolRow *sound_record;
+        sound_record = VOICE_ROW(pvars->hover_sound);
+        if ((char *)sound_record->voice.moby != moby || sound_record->voice.state == VOICE_FREE)
             pvars->hover_sound = PlayMobySound(10, 4, moby);
     } else {
-        u8 *old_sound_record;
+        VoicePoolRow *old_sound_record;
         sound_id = pvars->hover_sound;
         if (sound_id != -1) {
-            old_sound_record = sound_id * 0x70 + g_sound_state;
-            if (*(char **)(old_sound_record + 0x88) == moby && old_sound_record[0x74] != 0)
+            old_sound_record = VOICE_ROW(sound_id);
+            if ((char *)old_sound_record->voice.moby == moby && old_sound_record->voice.state != VOICE_FREE)
                 snd_stop_voice(sound_id);
         }
         pvars->hover_sound = -1;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int ref_L00_003DD2B8_00(void *);
 extern int ref_L00_003DD2B8_01(float);
 extern void ref_L00_003DD2B8_02(void *, void *, void *);
@@ -22,19 +23,6 @@ extern void ref_L00_003DD2B8_17(void *, void *, void *);
 extern void ref_L00_003DD2B8_18(void *, void *, float);
 extern void ref_L00_003DD2B8_19(void *, void *);
 extern void ref_L00_003DD2B8_20(void *, void *);
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    unsigned char phase;
-    char pad21[2];
-    unsigned char fade;
-    char pad24[0x10];
-    unsigned short flags;
-    char pad36[0x32];
-    struct BounceState *state;
-    char pad6C[0x54];
-    float orientation[4];
-} BounceObject;
 typedef struct BounceState {
     float velocity[4];
     float spin[4];
@@ -46,28 +34,28 @@ typedef struct BounceState {
 } BounceState;
 
 /* Per-frame update of a bouncing object: runs its timed phases, then moves and bounces it. */
-void rotating_bouncing_effect_update_pal(BounceObject *object)
+void rotating_bouncing_effect_update_pal(Moby *object)
 {
     float point[4];
     float rotation[12];
     float after[4], delta[4], probe[4];
     float matrix[16], normal_step[4], axis[4];
-    BounceState *state = object->state;
+    BounceState *state = object->pvars;
     float radius, length, projection;
-    switch (object->phase) {
+    switch (object->state) {
     case 0:
         ref_L00_003DD2B8_07(object);
         return;
     case 1:
         if (ref_L00_003DD2B8_00(&state->timer)) {
-            object->phase = 3;
+            object->state = 3;
             state->timer = ref_L00_003DD2B8_01(8.666667f);
             object->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        ref_L00_003DD2B8_02(point, state->pivot, object->orientation);
+        ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
         ref_L00_003DD2B8_03(point, point, object->position);
         if (state->flags & 2) {
             ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
@@ -82,19 +70,19 @@ void rotating_bouncing_effect_update_pal(BounceObject *object)
             ref_L00_003DD2B8_07(object);
             return;
         }
-        object->fade = ref_L00_003DD2B8_01((float)state->timer * 14.76923f);
+        object->alpha = ref_L00_003DD2B8_01((float)state->timer * 14.76923f);
         break;
     }
     ref_L00_003DD2B8_08(rotation, state->spin);
-    ref_L00_003DD2B8_02(point, state->pivot, object->orientation);
-    ref_L00_003DD2B8_09(object->orientation, rotation, object->orientation);
-    ref_L00_003DD2B8_02(after, state->pivot, object->orientation);
+    ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
+    ref_L00_003DD2B8_09(object->rot_rows[0], rotation, object->rot_rows[0]);
+    ref_L00_003DD2B8_02(after, state->pivot, object->rot_rows[0]);
     ref_L00_003DD2B8_10(delta, after, point);
     ref_L00_003DD2B8_10(object->position, object->position, delta);
     ref_L00_003DD2B8_03(object->position, object->position, state->velocity);
     radius = state->radius;
     state->velocity[2] -= state->gravity;
-    ref_L00_003DD2B8_02(probe, state->pivot, object->orientation);
+    ref_L00_003DD2B8_02(probe, state->pivot, object->rot_rows[0]);
     ref_L00_003DD2B8_03(probe, probe, object->position);
     if (ref_L00_003DD2B8_11(probe, radius, 0, object)) {
         ref_L00_003DD2B8_12(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);

@@ -1,19 +1,18 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Draws two jittered, camera-facing glow quads and their larger outer layers.
  * The four-vector corner table is a measured 64-byte GP-relative object. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } GlowVector;
 typedef struct {
-    GlowVector vertex[4];
+    Vec4 vertex[4];
     unsigned color[4];
     float uv[4][2];
     unsigned long long flags, texture, mode, blend;
 } GlowPacket;
-extern GlowVector g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
-extern GlowVector g_camera_l09_position[];
+extern Vec4 g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
+extern Vec4 g_camera_l09_position[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -29,18 +28,18 @@ extern void draw_world_quad(void *, int, int);
 void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
 {
     GlowPacket packet;
-    GlowVector basis[3], position, jitter;
+    Vec4 basis[3], position, jitter;
     unsigned color = ((alpha * 255 / 100) << 24) | 0xFFFFFF;
     float scale;
     int i;
-    GlowVector *corner, *vertex;
-    qcopy(&position, &g_sound_slot_origins[slot][0]);
+    Vec4 *corner, *vertex;
+    qcopy(&position, g_sound_slot_origins[slot]);
     position.f[3] = 1.0f;
-    FastVecSub(&basis[0], g_camera_l09_position, &position);
-    vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecCross(&basis[1], &basis[0], ((GlowVector *)g_hero.gravity_dir));
+    FastVecSub(basis, g_camera_l09_position, &position);
+    vec_scale_to_length(basis, basis, 1.0f);
+    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecCross(&basis[2], &basis[1], basis);
     packet.texture = GetEffectTextureDescriptor(11);
     packet.blend = 0xFF00000044ULL;
     packet.mode = 0xFF9000000260ULL;
@@ -80,11 +79,11 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     }
     draw_world_quad(&packet, 0, 0);
     qcopy(&position, &g_sound_slot_target_positions[slot]);
-    FastVecSub(&basis[0], g_camera_l09_position, &position);
-    vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecCross(&basis[1], &basis[0], ((GlowVector *)g_hero.gravity_dir));
+    FastVecSub(basis, g_camera_l09_position, &position);
+    vec_scale_to_length(basis, basis, 1.0f);
+    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecCross(&basis[2], &basis[1], basis);
     scale = math_random_float_range(0.3f, 0.325f);
     if (!level_is_resident_flag_clear())
         scale = 0.3125f;

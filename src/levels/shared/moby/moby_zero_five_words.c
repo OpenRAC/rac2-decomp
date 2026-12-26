@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int s32;
 
 extern float func_00283180_13(float x);
 
@@ -9,9 +8,7 @@ extern float func_00283198_14(float x);
 
 extern void func_00282CC0_42(float *out, float *in, void *q);
 
-typedef unsigned char u8;
 
-typedef float f32;
 
 extern void gravity_offset_position(char *a, char *b, char *c, f32 d);
 
@@ -27,9 +24,6 @@ extern void func_00282CF0_4(char *a, char *b, char *c);
 
 #ifndef RAC2_T_V4_F4778F810
 #define RAC2_T_V4_F4778F810
-typedef struct {
-    f32 x, y, z, w;
-} V4;
 #endif
 
 #ifndef RAC2_T_SUB_F4778F810
@@ -159,16 +153,16 @@ int math_return_one_alt(void) {
    about the local pivot at pvars+0x20. */
 void moby_apply_gravity_spin(ObjectView *moby)
 {
-    V4 scratch[6];
+    Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
     gravity_offset_position((char *)moby + 0x10, (char *)pvars, (char *)pvars, pvars->gravity);
     func_00282CC0_5((char *)moby + 0x10, (char *)moby + 0x10, (char *)pvars);
-    func_00283098_1((char *)&scratch[0], (char *)pvars + 0x20, (char *)moby + 0xC0);
+    func_00283098_1((char *)scratch, (char *)pvars + 0x20, (char *)moby + 0xC0);
     quaternion_to_rotation_basis((char *)pvars + 0x10, (char *)&scratch[3]);
     multiply_matrix3x3((char *)moby + 0xC0, (char *)&scratch[3], (char *)moby + 0xC0);
     func_00283098_1((char *)&scratch[1], (char *)pvars + 0x20, (char *)moby + 0xC0);
-    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)&scratch[0]);
+    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
     func_00282CF0_4((char *)moby + 0x10, (char *)moby + 0x10, (char *)&scratch[2]);
 }
 
@@ -177,16 +171,16 @@ void moby_apply_gravity_spin(ObjectView *moby)
    about the local pivot at pvars+0x20. */
 void moby_apply_gravity_spin_alt(ObjectView *moby)
 {
-    V4 scratch[6];
+    Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
     gravity_offset_position((char *)moby + 0x10, (char *)pvars, (char *)pvars, pvars->gravity);
     func_00282CC0_5((char *)moby + 0x10, (char *)moby + 0x10, (char *)pvars);
-    func_00283098_1((char *)&scratch[0], (char *)pvars + 0x20, (char *)moby + 0xC0);
+    func_00283098_1((char *)scratch, (char *)pvars + 0x20, (char *)moby + 0xC0);
     quaternion_to_rotation_basis((char *)pvars + 0x10, (char *)&scratch[3]);
     multiply_matrix3x3((char *)moby + 0xC0, (char *)&scratch[3], (char *)moby + 0xC0);
     func_00283098_1((char *)&scratch[1], (char *)pvars + 0x20, (char *)moby + 0xC0);
-    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)&scratch[0]);
+    func_00282CF0_4((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
     func_00282CF0_4((char *)moby + 0x10, (char *)moby + 0x10, (char *)&scratch[2]);
 }
 

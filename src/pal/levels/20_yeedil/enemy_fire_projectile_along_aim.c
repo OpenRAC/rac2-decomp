@@ -1,7 +1,9 @@
 #include "names.h"
 /* func_PAL_L20_004497B8, the PAL copy of func_L20_00443D58: the same C, where rename func_L20_00443B60 becomes func_PAL_L20_004495C0; rename func_L20_00449FD0 becomes func_PAL_L20_0044FC48; scale func_002A7820(0x12C, 0x258). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilEnemyFireVars {
@@ -69,7 +71,6 @@ extern unsigned int g_group_l20_member_table __attribute__((sda));
 
 /* func_L20_00443790 is defined in L20_00443790-helpers-g8.c. */
 
-typedef int TI128 __attribute__((mode(TI)));
 /* func_L20_00443A10 lives in L20_00443A10-g8.c. */
 
 /* func_PAL_L20_004495C0 is defined in L20_00443B60-helpers.c. */
@@ -80,8 +81,8 @@ extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, flo
 /* Fires a new projectile along the enemy aim with a random lifetime. (PAL: 50 Hz timings) */
 char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     YeedilEnemyFireVars *state = moby->pvars;
-    TI128 position;
-    TI128 velocity;
+    VecQuad position;
+    VecQuad velocity;
     float aim_angle;
     float spread;
     int frames;
@@ -139,8 +140,7 @@ extern unsigned char g_moby_group_flags[];
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 extern int PlayMobySound(int, int, char *);
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } SoundSlot;
-extern SoundSlot g_sound_state[];
+extern SoundVoices g_sound_state;
 /* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
 
 /* func_L20_00447748 is defined in L20_00447748-g8.c. */

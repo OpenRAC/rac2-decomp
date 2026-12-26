@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RiderVars {
@@ -119,8 +120,6 @@ typedef struct RiderVars {
     /* 0x57C */ s32 unk_57C;
 } RiderVars;
 
-typedef unsigned int QuadWord __attribute__((mode(TI)));
-typedef union { QuadWord word; float v[4]; } Vector;
 
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled __attribute__((sda));
@@ -128,7 +127,7 @@ extern int g_arena_progress_level __attribute__((sda));
 extern char *g_moby_l11_table;
 extern int g_tribe_group_limit;
 extern unsigned short *g_group_id_lists[];
-extern Vector g_camera_l11_position;
+extern Vec4 g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
@@ -196,7 +195,7 @@ static inline int rider_kind(char *moby)
 /* Updates one Joba rider. On its first frame it sets up its fighting stats, mount and helper objects; every frame after it takes hits, calls its tribe to the fight, falls when it leaves the ground, and removes itself when it dies. */
 int joba_rider_update(Moby *moby)
 {
-    Vector hit_position;
+    Vec4 hit_position;
     RiderVars *pvars = moby->pvars;
     char *other_pvars;
     int route_node_count, kind, hit_result;

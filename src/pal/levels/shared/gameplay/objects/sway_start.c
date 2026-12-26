@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L22_003F9948, the PAL copy of func_L22_003F54B8: the same C. */
 
@@ -84,6 +85,5 @@ extern f32 FastAddRotations(f32, f32);
  * mesh is scaled, transformed by a basis built from the object's axis and
  * written to the shared vertex buffer as three strips; then 32 quads are drawn
  * from the ring's index table, the outer two corners pushed out by a factor. */
-typedef struct { f32 x, y, z; } RingVertex;
-extern RingVertex g_ring_vertices[];
+extern Vec3f g_ring_vertices[];
 extern void FastVecSub(void *, void *, void *);

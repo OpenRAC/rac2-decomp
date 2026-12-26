@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* A union keeps the vector field at a fixed stack offset without extending
  * the lifetime of a cast-derived pointer across the matrix helper calls. */
-typedef int Quad __attribute__((mode(TI)));
 extern void euler_to_matrix(void *, void *);
 extern void copy_matrix_rotation(void *, void *);
 extern void multiply_matrix(void *, void *, void *);
@@ -14,9 +14,9 @@ extern void func_002A10E8(void *);
 /* Keeps the attached piece in place next to its parent, easing its height and copying the parent's turn. */
 void tether_attach_to_parent(char *parent, char *context)
 {
-    Quad matrices[12];
-    union { Quad quad; float f[4]; } offset;
-    Quad result;
+    VecQuad matrices[12];
+    union { VecQuad quad; float f[4]; } offset;
+    VecQuad result;
     Moby *child;
     float *height;
     if (*(char **)(context+0x20)==0) return;

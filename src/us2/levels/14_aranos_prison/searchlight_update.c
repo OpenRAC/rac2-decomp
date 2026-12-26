@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 
 /* func_US2_L14_004284F4, the USA v2.00 copy of func_L14_00426F28: the same C, where both messages
@@ -27,9 +28,7 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-/* A sound slot as seen from D_00188660 plus 0x70 per slot number. */
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
@@ -75,7 +74,7 @@ void searchlight_update_us2(PrisonLight *moby)
             level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x2F53), 240);
             moby_set_state(moby, 2, -1);
         }
-        if (((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner != moby || !((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if ((void *)g_sound_state.voices[state->sound].moby != moby || !g_sound_state.voices[state->sound].state)
             state->sound = PlayMobySound(0, 4, moby);
         break;
     case 2:
@@ -93,7 +92,7 @@ void searchlight_update_us2(PrisonLight *moby)
         moby->frames = counter;
         if (previous >= 181)
             state->done = 1;
-        if (state->sound != -1 && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner == moby && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == moby && g_sound_state.voices[state->sound].state)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_004196B8 is a unit of its own: it copies 16 bytes through register addresses with
    lq/sq (-frac2-qcopy), and the copy is a scheduling barrier (-frac2-qcopy-barrier), as
@@ -7,7 +8,6 @@
 
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The level state at +0x68: the 47 list slots start at +0x230. */
 typedef struct State {
@@ -54,18 +54,18 @@ void mothership_link_touching_path_ends(Moby *moby) {
                 if (distance[k] < 1.0f) {
                     *(u64 *)(g_path_end_masks + (pvars->slot[i] << 4)) |= (u64)1 << j;
                     if (k == 0)
-                        *(TI128 *)((char *)path + 0x10) = *(TI128 *)((char *)other_path + 0x10);
+                        *(VecQuad *)((char *)path + 0x10) = *(VecQuad *)((char *)other_path + 0x10);
                     else
-                        *(TI128 *)((char *)path + 0x10) = *((TI128 *)other_path + other_path[0]);
+                        *(VecQuad *)((char *)path + 0x10) = *((VecQuad *)other_path + other_path[0]);
                 }
             }
             for (m = 2; m < 4; m++) {
                 if (distance[m] < 1.0f) {
                     *(u64 *)(g_path_end_masks + (pvars->slot[i] << 4) + 8) |= (u64)1 << j;
                     if (m == 2)
-                        *((TI128 *)path + path[0]) = *(TI128 *)((char *)other_path + 0x10);
+                        *((VecQuad *)path + path[0]) = *(VecQuad *)((char *)other_path + 0x10);
                     else
-                        *((TI128 *)path + path[0]) = *((TI128 *)other_path + other_path[0]);
+                        *((VecQuad *)path + path[0]) = *((VecQuad *)other_path + other_path[0]);
                 }
             }
         }

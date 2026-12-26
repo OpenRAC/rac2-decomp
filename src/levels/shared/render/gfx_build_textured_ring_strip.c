@@ -10,9 +10,8 @@
  * It builds with tools/compiler/transformers/l05_42b2c0_rules.py. The list names insn UIDs, so it
  * holds for this source and these flags only: any change to the function needs a new list. */
 #include "common.h"
-typedef unsigned int QBC __attribute__((mode(TI)));
-typedef union { QBC q; float v[4]; } VBC;
-extern VBC g_ring_strip_points[32];
+#include "structs/vector.h"
+extern Vec4 g_ring_strip_points[32];
 extern float g_ring_strip_positions[][3], g_ring_strip_uvs[][2], g_ring_ring_uvs[][2];
 extern unsigned g_ring_strip_colors[], g_ring_ring_colors[];
 extern int g_ring_strip_packet_flags __attribute__((sda));
@@ -53,30 +52,30 @@ extern void ref_L05_0042B2C0_07(int, void *, void *, void *, int);
 #pragma rac2_sched1_order 1496 1501 1435
 /* FAKEMATCH: the #pragma rac2_sched1_order list above fixes the pre-reload order of this function's insns */
 /* Builds and draws a textured ring-shaped strip around a point, used for the stream effect. */
-void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned color,
+void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsigned color,
  float advance, float radius, float v_step, float u_step, float start_v, float start_u)
 {
     /* FAKEMATCH: q and w are unused; they keep the pseudo register numbers, which break allocation ties */
     float *position, *q, *start_position, *w, *written, *e1, (*ee)[2];
-    VBC *ring, *ring_points;
-    VBC z_axis, center, delta, radial, rotation, inverse, rotation2, inverse2;
+    Vec4 *ring, *ring_points;
+    Vec4 z_axis, center, delta, radial, rotation, inverse, rotation2, inverse2;
     float tex_u, tex_v, next_u, next_v;
     int k, i, vertex_count, remaining, base, n, row;
 
     z_axis.q = 0;
-    z_axis.v[2] = z_axis.v[3] = 1.0f;
+    z_axis.f[2] = z_axis.f[3] = 1.0f;
     vertex_count = 0;
     tex_u = start_u;
     qcopy_nc(&center, origin);
     ref_L05_0042B2C0_00(&delta, axis, advance);
     ring = g_ring_strip_points;
     ref_L05_0042B2C0_00(&radial, &z_axis, radius);
-    radial.v[3] = 0;
+    radial.f[3] = 0;
     ref_L05_0042B2C0_01(&rotation, axis, 0.202683404f);
     ref_L05_0042B2C0_00(&inverse, &rotation, -1.0f);
-    inverse.v[3] = rotation.v[3];
+    inverse.f[3] = rotation.f[3];
 
-    ref_L05_0042B2C0_02(&ring[0], &center, &radial);
+    ref_L05_0042B2C0_02(ring, &center, &radial);
         g_ring_ring_colors[0] = color;
         g_ring_ring_uvs[0][1] = start_v;
         g_ring_ring_uvs[0][0] = tex_u;
@@ -90,7 +89,7 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         g_ring_ring_colors[k] = color;
         g_ring_ring_uvs[k][0] = start_u;
     }
-        { VBC *qs = g_ring_strip_points; VBC *qd = &g_ring_strip_points[31]; qcopy(qd, qs); }
+        { Vec4 *qs = g_ring_strip_points; Vec4 *qd = &g_ring_strip_points[31]; qcopy(qd, qs); }
         tex_u += u_step;
         g_ring_ring_uvs[31][1] = tex_v;
         g_ring_ring_uvs[31][0] = start_u;
@@ -99,10 +98,10 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         next_v = start_v + v_step;
     for (row = 1; row < 6; row++) {
         ref_L05_0042B2C0_00(&radial, &z_axis, radius);
-        radial.v[3] = 0;
+        radial.f[3] = 0;
         ref_L05_0042B2C0_01(&rotation2, axis, 0.202683404f);
         ref_L05_0042B2C0_00(&inverse2, &rotation2, -1.0f);
-        inverse2.v[3] = rotation2.v[3];
+        inverse2.f[3] = rotation2.f[3];
         {
         int first;
         tex_v = start_v;
@@ -111,24 +110,24 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         ee = g_ring_strip_uvs;
         ring_points = g_ring_strip_points;
         start_position = g_ring_strip_positions[vertex_count];
-        start_position[0] = g_ring_strip_points[0].v[0];
-        start_position[1] = g_ring_strip_points[0].v[1];
-        start_position[2] = g_ring_strip_points[0].v[2];
+        start_position[0] = g_ring_strip_points[0].f[0];
+        start_position[1] = g_ring_strip_points[0].f[1];
+        start_position[2] = g_ring_strip_points[0].f[2];
         g_ring_strip_uvs[vertex_count][0] = g_ring_ring_uvs[0][0];
         g_ring_strip_uvs[vertex_count][1] = g_ring_ring_uvs[0][1];
         g_ring_strip_colors[vertex_count] = g_ring_ring_colors[0];
         vertex_count = first;
-        g_ring_strip_positions[vertex_count][0] = center.v[0] + radial.v[0];
-        g_ring_strip_positions[vertex_count][1] = center.v[1] + radial.v[1];
-        g_ring_strip_positions[vertex_count][2] = center.v[2] + radial.v[2];
+        g_ring_strip_positions[vertex_count][0] = center.f[0] + radial.f[0];
+        g_ring_strip_positions[vertex_count][1] = center.f[1] + radial.f[1];
+        g_ring_strip_positions[vertex_count][2] = center.f[2] + radial.f[2];
         g_ring_strip_uvs[vertex_count][1] = tex_v;
         g_ring_strip_uvs[vertex_count][0] = tex_u;
         g_ring_strip_colors[vertex_count] = color;
         { float *written = g_ring_strip_positions[vertex_count]; float x = written[0], y = written[1], z = written[2];
-        g_ring_strip_points[0].v[0] = x;
-        g_ring_strip_points[0].v[1] = y;
-        g_ring_strip_points[0].v[2] = z; }
-        g_ring_strip_points[0].v[3] = 0;
+        g_ring_strip_points[0].f[0] = x;
+        g_ring_strip_points[0].f[1] = y;
+        g_ring_strip_points[0].f[2] = z; }
+        g_ring_strip_points[0].f[3] = 0;
         g_ring_ring_uvs[0][0] = tex_u;
         g_ring_ring_colors[0] = color;
         g_ring_ring_uvs[0][1] = g_ring_strip_uvs[vertex_count][1];
@@ -139,27 +138,27 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         for (i = 1; i < 31; i++) {
             e1 = &ee[0][1]; /* FAKEMATCH: loop-invariant set inside the inner loop (ee = E0 base per row): loop moves it and the 00E0 giv's add_val becomes (plus ee 4), so the giv init is retail's (out*8 + 4) + E0 instead of out*8 + (E0+4) */
             position = g_ring_strip_positions[vertex_count];
-            position[0] = ring_points[i].v[0];
-            position[1] = ring_points[i].v[1];
-            position[2] = ring_points[i].v[2];
+            position[0] = ring_points[i].f[0];
+            position[1] = ring_points[i].f[1];
+            position[2] = ring_points[i].f[2];
             g_ring_strip_colors[vertex_count] = g_ring_ring_colors[i];
             e1[vertex_count * 2 - 1] = g_ring_ring_uvs[i][0];
             e1[vertex_count * 2] = g_ring_ring_uvs[i][1];
             vertex_count++;
             ref_L05_0042B2C0_03(&radial, &rotation2, &radial);
             ref_L05_0042B2C0_03(&radial, &radial, &inverse2);
-            g_ring_strip_positions[vertex_count][0] = center.v[0] + radial.v[0];
+            g_ring_strip_positions[vertex_count][0] = center.f[0] + radial.f[0];
             e1[vertex_count * 2] = tex_v;
-            g_ring_strip_positions[vertex_count][1] = center.v[1] + radial.v[1];
+            g_ring_strip_positions[vertex_count][1] = center.f[1] + radial.f[1];
             g_ring_ring_uvs[i][1] = e1[vertex_count * 2];
             tex_v += v_step;
-            ring_points[i].v[0] = g_ring_strip_positions[vertex_count][0];
+            ring_points[i].f[0] = g_ring_strip_positions[vertex_count][0];
             written = g_ring_strip_positions[vertex_count];
-            ring_points[i].v[1] = written[1];
-            g_ring_strip_positions[vertex_count][2] = ring_points[i].v[2] = center.v[2] + radial.v[2];
+            ring_points[i].f[1] = written[1];
+            g_ring_strip_positions[vertex_count][2] = ring_points[i].f[2] = center.f[2] + radial.f[2];
             g_ring_strip_colors[vertex_count] = color;
             e1[vertex_count * 2 - 1] = tex_u;
-            ring_points[i].v[3] = 0;
+            ring_points[i].f[3] = 0;
             g_ring_ring_colors[i] = color;
             g_ring_ring_uvs[i][0] = tex_u;
             vertex_count++;
@@ -169,9 +168,9 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         float *end_position, *row_position, *close_position;
         unsigned first_color;
         end_position = g_ring_strip_positions[vertex_count];
-        end_position[0] = g_ring_strip_points[i].v[0];
-        end_position[1] = g_ring_strip_points[i].v[1];
-        end_position[2] = g_ring_strip_points[i].v[2];
+        end_position[0] = g_ring_strip_points[i].f[0];
+        end_position[1] = g_ring_strip_points[i].f[1];
+        end_position[2] = g_ring_strip_points[i].f[2];
         g_ring_strip_uvs[vertex_count][0] = g_ring_ring_uvs[i][0];
         g_ring_strip_uvs[vertex_count][1] = g_ring_ring_uvs[i][1];
         g_ring_strip_colors[vertex_count] = g_ring_ring_colors[i];
@@ -189,10 +188,10 @@ void gfx_build_textured_ring_strip(VBC *origin, VBC *axis, int texture, unsigned
         first_color = g_ring_strip_colors[first];
         g_ring_strip_colors[vertex_count] = first_color;
         { float *st = g_ring_strip_positions[vertex_count]; float end_x = st[0], end_y = st[1], end_z = st[2];
-        g_ring_strip_points[i].v[0] = end_x;
-        g_ring_strip_points[i].v[1] = end_y;
-        g_ring_strip_points[i].v[2] = end_z;
-        g_ring_strip_points[i].v[3] = 0; }
+        g_ring_strip_points[i].f[0] = end_x;
+        g_ring_strip_points[i].f[1] = end_y;
+        g_ring_strip_points[i].f[2] = end_z;
+        g_ring_strip_points[i].f[3] = 0; }
         g_ring_ring_uvs[i][0] = tex_u;
         g_ring_ring_colors[i] = first_color;
         g_ring_ring_uvs[i][1] = g_ring_strip_uvs[vertex_count][1];

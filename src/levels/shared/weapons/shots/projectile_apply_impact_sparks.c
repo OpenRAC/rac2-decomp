@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
@@ -15,24 +17,13 @@ extern int math_random_int_range(int, int);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, u32, int);
 extern int math_random_int_below(int);
 
-typedef int ImpactTI __attribute__((mode(TI)));
-typedef union { ImpactTI q; float f[4]; } ImpactVector;
-typedef struct {
-    ImpactVector pos;
-    void *owner;
-    int flags;
-    unsigned char type, subtype;
-    unsigned short id;
-    float scale;
-    int one;
-} ImpactParams;
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
 void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
 {
-    ImpactParams impact;
-    ImpactVector origin, direction;
+    HitInfo impact;
+    Vec4 origin, direction;
     int i;
     int spin;
     float angle_a, angle_b;
@@ -40,18 +31,18 @@ void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
     char *particle, *data;
 
     impact.flags = 0x810000;
-    impact.owner = object;
+    impact.source = object;
     if (*(int *)(state + 0x24))
-        impact.scale = g_impact_spark_scale_b;
+        impact.damage = g_impact_spark_scale_b;
     else
-        impact.scale = g_impact_spark_scale_a;
-    impact.one = 1;
-    qcopy(&impact.pos, state);
+        impact.damage = g_impact_spark_scale_a;
+    impact.has_push = 1;
+    qcopy(&impact.push, state);
     vec_scale_to_length(&impact, &impact, 1.0f);
-    impact.pos.f[3] = 5627.925f;
-    impact.type = 3;
-    impact.subtype = 2;
-    impact.id = (u16)object->oclass;
+    impact.push.f[3] = HIT_PUSH_MARK;
+    impact.kind = 3;
+    impact.strength = 2;
+    impact.source_class = (u16)object->oclass;
     coll_process_hit(position, *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, *(char **)(state + 0x20), &impact);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {

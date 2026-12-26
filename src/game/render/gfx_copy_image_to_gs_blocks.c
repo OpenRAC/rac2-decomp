@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/collision.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -9,11 +11,11 @@ extern void vec_scale_to_length(float *, float *, float);
 extern void set_vector_unit_z(float *);
 
 /* lot10: privately byte-gated bodies. */
-extern s32 func_00126470(u8 *, s32, s32, s32, s32, s32, s32, s32);
+extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
 
 extern void FlushCache(s32);
 
-extern s32 func_00126730(u8 *, u8 *);
+extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
 extern s32 gfx_wait_paths_idle(s32, s32);
 
@@ -76,10 +78,10 @@ void gfx_copy_image_to_gs_blocks(u8 *dest, s32 vram_addr, s32 size) {
     s32 remaining = (size + 0x3fff) & ~0x3fff;
     s32 src_offset = 0, dst_offset = 0;
     for (; remaining > 0; remaining -= 0x4000) {
-        func_00126470(image, (s32)(short)((vram_addr+src_offset)>>8), 1, 1, 0, 0, 64, 64);
+        sceGsSetDefStoreImage(image, (s32)(short)((vram_addr+src_offset)>>8), 1, 1, 0, 0, 64, 64);
         src_offset += 0x4000;
         FlushCache(0);
-        func_00126730(image,dest+dst_offset);
+        sceGsExecStoreImage(image,dest+dst_offset);
         dst_offset += 0x3000;
         gfx_wait_paths_idle(0,0);
     }
@@ -339,16 +341,8 @@ typedef struct {
 
 /* The collision queries' output: the moby hit, the contact point, the
    sphere centre at contact and the surface normal. */
-typedef struct {
-    char pad[0x18];
-    char *moby;
-    int pad1C;
-    float point[4];
-    float center[4];
-    float normal[4];
-} CollisionOutput;
 
-extern CollisionOutput g_sweep_collision_output;
+extern CollisionHit g_sweep_collision_output;
 extern void moby_get_facing_direction(void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecScale(float *, float *, float);
@@ -399,16 +393,16 @@ int CollideSweptSphere(SweptSphere *sphere)
     sphere->moby = 0;
     if (hit) {
         sphere->surface = GetCollHitMaterial();
-        moby = g_sweep_collision_output.moby;
+        moby = (char *)g_sweep_collision_output.moby;
         if (moby) {
             for (i = 0; i < sphere->ignoredCount; i++) {
                 if (moby->oclass == sphere->ignoredIds[i]) return 0;
             }
-            sphere->moby = g_sweep_collision_output.moby;
+            sphere->moby = (char *)g_sweep_collision_output.moby;
         }
-        if (hit == 1) qcopy(position, g_sweep_collision_output.center);
-        else qcopy(position, g_sweep_collision_output.point);
-        FastVecScale(sphere->normal, g_sweep_collision_output.normal, 0.0009765625f);
+        if (hit == 1) qcopy(position, g_sweep_collision_output.pushed.f);
+        else qcopy(position, g_sweep_collision_output.point.f);
+        FastVecScale(sphere->normal, g_sweep_collision_output.normal.f, 0.0009765625f);
         vec_scale_to_length(sphere->normal, sphere->normal, 1.0f);
         if (FastVecDot(facing, sphere->normal) < sphere->minFacing ||
             (sphere->moby && *(short *)(*(char **)(sphere->moby + 0x24) + 0x46) == 5 &&
@@ -422,7 +416,7 @@ int CollideSweptSphere(SweptSphere *sphere)
             FastVecScale(velocity, along, sphere->bounce);
             FastVecAdd(velocity, across, velocity);
         } else {
-            qcopy(position, g_sweep_collision_output.point);
+            qcopy(position, g_sweep_collision_output.point.f);
             result = 2;
         }
     }
@@ -543,12 +537,6 @@ void shop_setup_preview_object(void)
 /* func_002FF450 is matched in its own unit, src/game/moby/update_object_preview_sequence.c (-g). */
 
 /* The camera's eye position and view direction. */
-typedef struct {
-    char reserved00[0x140];
-    float position[4];
-    char reserved150[0x220];
-    float forward[4];
-} PreviewCameraPrefix;
 
 /* State of the object preview. Retail reaches these fields at offsets from
    the start of one small-data object: each access is an absolute two-word
@@ -563,16 +551,8 @@ typedef struct {
     unsigned char spin;
 } PreviewState;
 
-typedef struct {
-    char reserved00[0x10];
-    float position[4];
-    char reserved20[0x8A];
-    short classId;
-    char reservedAC[0x44];
-    float rotation[4];
-} PreviewObjectPrefix;
 
-extern PreviewCameraPrefix g_active_camera;
+extern CameraSystem g_active_camera;
 extern PreviewState g_object_preview_state __attribute__((sda));
 /* Distances along the preview's basis rows, separate small-data floats
    (retail loads D_001AD814 in a branch delay slot, so it is not an offset
@@ -590,29 +570,29 @@ extern void shop_spawn_preview_light_burst(void *);
    (about x when spinning, else about z) and offsets it along its own basis.
    The two spinning branches end in the same scale-and-add, which cc1's
    cross-jumping merges into one tail as in retail. */
-void PlaceObjectBeforeCamera(PreviewObjectPrefix *object)
+void PlaceObjectBeforeCamera(Moby *object)
 {
     float offset[4] __attribute__((aligned(16)));
     float basis[12] __attribute__((aligned(16)));
     float temporary[4] __attribute__((aligned(16)));
-    int special = object->classId == MOBY_CLASS_MINITURRET_GLOVE || object->classId == MOBY_CLASS_MEGATURRET_GLOVE;
+    int special = object->oclass == MOBY_CLASS_MINITURRET_GLOVE || object->oclass == MOBY_CLASS_MEGATURRET_GLOVE;
     int compact = 0;
-    if (object->classId == MOBY_CLASS_CHOPPER || object->classId == MOBY_CLASS_MULTI_STAR ||
-        object->classId == MOBY_CLASS_SPIDERBOT_GLOVE || object->classId == MOBY_CLASS_TANKBOT_GLOVE || special)
+    if (object->oclass == MOBY_CLASS_CHOPPER || object->oclass == MOBY_CLASS_MULTI_STAR ||
+        object->oclass == MOBY_CLASS_SPIDERBOT_GLOVE || object->oclass == MOBY_CLASS_TANKBOT_GLOVE || special)
         compact = 1;
     if (special) {
-        FastVecScale(offset, g_active_camera.forward, 2.5f);
+        FastVecScale(offset, g_active_camera.matrix[0], 2.5f);
     } else if (compact) {
-        FastVecScale(offset, g_active_camera.forward, 2.0f);
+        FastVecScale(offset, g_active_camera.matrix[0], 2.0f);
     } else {
-        FastVecScale(offset, g_active_camera.forward, 3.0f);
+        FastVecScale(offset, g_active_camera.matrix[0], 3.0f);
     }
-    FastVecAdd(object->position, g_active_camera.position, offset);
+    FastVecAdd(object->position, g_active_camera.pos, offset);
     if (g_object_preview_state.spin)
-        object->rotation[0] = FastAddRotations(object->rotation[0], 0.03490659f);
+        object->rot[0] = FastAddRotations(object->rot[0], 0.03490659f);
     else
-        object->rotation[2] = FastAddRotations(object->rotation[2], 0.03490659f);
-    euler_rotation_basis(basis, object->rotation);
+        object->rot[2] = FastAddRotations(object->rot[2], 0.03490659f);
+    euler_rotation_basis(basis, object->rot);
     if (g_object_preview_state.spin) {
         if (compact) {
             FastVecScale(temporary, basis + 4, g_preview_basis_scale_e);
@@ -676,10 +656,10 @@ void EmitParticlesBeforeCamera(void)
     int secondPhase;
     float size, interpolation;
     Particle_C65A0 *particle;
-    FastVecScale(offset, g_active_camera.forward, 9.0f);
-    FastVecAdd(farPoint, g_active_camera.position, offset);
-    FastVecScale(offset, g_active_camera.forward, 0.1f);
-    FastVecAdd(nearPoint, g_active_camera.position, offset);
+    FastVecScale(offset, g_active_camera.matrix[0], 9.0f);
+    FastVecAdd(farPoint, g_active_camera.pos, offset);
+    FastVecScale(offset, g_active_camera.matrix[0], 0.1f);
+    FastVecAdd(nearPoint, g_active_camera.pos, offset);
     interpolation = IntToFloat(g_object_preview_state.frames) * g_object_preview_state.rate;
     lerp_vector(position, nearPoint, farPoint, interpolation);
     size = g_preview_size_scale * 210000.0f;

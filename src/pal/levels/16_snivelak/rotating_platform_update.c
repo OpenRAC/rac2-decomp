@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotatingPlatformVars {
@@ -11,10 +13,9 @@ typedef struct RotatingPlatformVars {
     /* 0x70 */ s32 sound;
 } RotatingPlatformVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 position,angles,delta,step; } RotatingMoverWorkspace;
+typedef struct { VecQuad position,angles,delta,step; } RotatingMoverWorkspace;
 extern char *g_moby_instance_table MACRO_ADDR;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float fast_subtract_rotations(float,float);
 extern float FastAddRotations(float,float);
 extern void vec_scale_to_length(void *,void *,float);
@@ -29,7 +30,7 @@ void rotating_platform_update_pal(Moby *object)
     RotatingMoverWorkspace local;
     RotatingPlatformVars *state=object->pvars;
     char *target;
-    char *sound;
+    VoicePoolRow *sound;
     qcopy(&local.position,object->position);
     qcopy(&local.angles,object->rot);
     if(object->state==0) {
@@ -59,8 +60,8 @@ void rotating_platform_update_pal(Moby *object)
                 vec_scale_to_length(&local.step,object->rot_rows,0.052f);
                 FastVecAdd(object->position,&local.step,object->position);
                 FastVecAdd(g_moby_instance_table+state->unk_6C*0x100+0x10,&local.step,g_moby_instance_table+state->unk_6C*0x100+0x10);
-                sound=g_sound_state+0x70*state->sound;
-                if((*(char **)(sound+0x88))!=object || (*(unsigned char *)(sound+0x74))==0) state->sound=PlayMobySound(0,4,object);
+                sound=VOICE_ROW(state->sound);
+                if(((char *)sound->voice.moby)!=object || (sound->voice.state)==VOICE_FREE) state->sound=PlayMobySound(0,4,object);
             }
         } else {
             if(object->oclass==0x10fe) {

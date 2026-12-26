@@ -1,24 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
 
-typedef struct {
-    char pad[0x18];
-    float z;
-    char pad1c[4];
-    u8 state;
-    char pad21[15];
-    u8 alpha;
-    char pad31;
-    u16 flags;
-    char pad34[0x14];
-    float speed;
-    char pad4c[0x49];
-    s8 sound;
-    u16 timer;
-    char pad98[0x60];
-    float angle;
-} Object8010;
 
 typedef struct {
     int ids[4];
@@ -35,7 +20,7 @@ typedef struct {
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char g_str_debug_stub_message[];
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float moby_get_anim_value(void *);
@@ -57,7 +42,7 @@ extern void STUB_printf(void *);
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
 void UpdateRotatingObjectGroup(char *moby_ptr)
 {
-    Object8010 *obj = (Object8010 *)moby_ptr;
+    Moby *obj = (Moby *)moby_ptr;
     Private8010 *vars = *(Private8010 **)(moby_ptr + 0x68);
     unsigned char part_pos[16] __attribute__((aligned(16))),
         old_pos[16] __attribute__((aligned(16))),
@@ -66,42 +51,43 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
 
     switch (obj->state) {
     case 0: {
-        float initialZ = obj->z;
+        float initialZ = obj->position[2];
 
-        obj->alpha = 128;
-        obj->flags = 128;
+        obj->update_dist = 128;
+        obj->draw_dist = 128;
         vars->initialHeight = initialZ;
         vars->stopFrame = 30;
         vars->selected = 2;
         vars->sound = -1;
-        vars->targetAngle = FastAddRotations(obj->angle, 1.5707964897155762f);
+        vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
         if (vars->direction)
-            vars->targetAngle = fast_subtract_rotations(obj->angle, 1.5707964897155762f);
+            vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
         anim_start_blended(moby_ptr, 1, 0, 0);
         moby_set_state(moby_ptr, 1, -1);
         {
             int i;
             for (i = 0; i < 4; i++) {
-                char *part, *part_vars;
+                Moby *part;
+                char *part_vars;
                 part = g_moby_l04_pool + (vars->ids[i] << 8);
-                part_vars = *(char **)(part + 0x68);
+                part_vars = part->pvars;
                 *(int *)(part_vars + 0x5C) |= 1;
-                ((Object8010 *)part)->alpha = 128;
-                ((Object8010 *)part)->flags = 128;
+                part->update_dist = 128;
+                part->draw_dist = 128;
             }
         }
         if (vars->direction)
             anim_start_blended(moby_ptr, 2, 0, 0);
-        obj->speed = 1.0f / 3;
+        obj->anim_speed = 1.0f / 3;
         break;
     }
     case 1: {
-        char *part;
+        VoicePoolRow *part;
         float frame;
 
         frame = moby_get_anim_value(moby_ptr);
-        part = (char *)g_sound_state + vars->sound * 0x70;
-        if (*(char **)(part + 0x88) != moby_ptr || !*(u8 *)(part + 0x74))
+        part = VOICE_ROW(vars->sound);
+        if ((char *)part->voice.moby != moby_ptr || !part->voice.state)
             vars->sound = PlayMobySound(0, 4, moby_ptr);
         if (!vars->direction)
             math_approach_target_with_direction_mode(moby_ptr + 0xF8, vars->targetAngle, &vars->turnSpeed,
@@ -119,10 +105,10 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
                 /* oldPos is a separate stack vector; subsequent accesses use part. */
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
-                *(Quadword *)(part + 0x10) = *(Quadword *)part_pos;
-                *(Quadword *)rot = *(Quadword *)(part + 0xF0);
+                *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
+                *(VecQuad *)rot = *(VecQuad *)(part + 0xF0);
                 if (vars->direction)
-                    *(float *)(part + 0xF8) = FastAddRotations(obj->angle, 0.00872664712369442f);
+                    *(float *)(part + 0xF8) = FastAddRotations(obj->rot[2], 0.00872664712369442f);
                 FastVecSub(delta, part + 0x10, old_pos);
                 if (vars->selected == i && vars->direction)
                     mat_combine_and_store(part_vars + 0x20, delta, rot, part + 0xF0);
@@ -132,7 +118,7 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
         }
         if (frame == vars->stopFrame) {
             vars->timer = vars->duration;
-            obj->speed = 0;
+            obj->anim_speed = 0;
             vars->stopFrame += 30;
             if (vars->stopFrame >= 120)
                 vars->stopFrame = 0;
@@ -144,11 +130,11 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
     case 2: {
         {
             int i = vars->sound;
-            char *part;
+            VoicePoolRow *part;
 
             if (i != -1) {
-                part = (char *)g_sound_state + i * 0x70;
-                if (*(char **)(part + 0x88) == moby_ptr && *(u8 *)(part + 0x74))
+                part = VOICE_ROW(i);
+                if ((char *)part->voice.moby == moby_ptr && part->voice.state)
                     snd_stop_voice(i);
             }
             vars->sound = -1;
@@ -158,15 +144,15 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
             }
-            vars->targetAngle = FastAddRotations(obj->angle, 1.5707964897155762f);
+            vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
             if (vars->direction)
-                vars->targetAngle = fast_subtract_rotations(obj->angle, 1.5707964897155762f);
+                vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
             moby_set_state(moby_ptr, 1, -1);
-            obj->z = vars->initialHeight;
-            obj->speed = 1.0f / 3;
+            obj->position[2] = vars->initialHeight;
+            obj->anim_speed = 1.0f / 3;
         } else if (vars->timer < 25) {
-            obj->z = vars->initialHeight;
-            obj->z += -FastSin(IntToFloat(vars->timer) * 0.1256636083126068f) * 0.25f;
+            obj->position[2] = vars->initialHeight;
+            obj->position[2] += -FastSin(IntToFloat(vars->timer) * 0.1256636083126068f) * 0.25f;
         }
         {
             int i;
@@ -176,7 +162,7 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
                 part_vars = *(char **)(part + 0x68);
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
-                *(Quadword *)(part + 0x10) = *(Quadword *)part_pos;
+                *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
                 FastVecSub(delta, part + 0x10, old_pos);
                 mat_combine_and_store(part_vars + 0x20, delta, part + 0xF0, part + 0xF0);
             }
@@ -184,6 +170,6 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
         break;
     }
     }
-    if (obj->timer <= 0xFFFE)
-        ++obj->timer;
+    if (obj->state_time <= 0xFFFE)
+        ++obj->state_time;
 }

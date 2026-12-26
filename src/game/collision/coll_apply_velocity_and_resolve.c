@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 
 /* Resolve up to eight movement/collision steps, preserving the input position.
  * Shared quadword helpers express the real position snapshot and controller clear;
  * the four-float views include the complete sixteen-byte vector writes.
  */
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec4Q;
 
 
 
@@ -26,8 +25,8 @@ extern int coll_resolve_object(void *, void *);
 /* Moves the object by its speed and then pushes it out of walls and objects, trying up to eight times, and updates the speed. */
 void coll_apply_velocity_and_resolve(Moby *self, MoveController *ctl, float *target, void *unused_output)
 {
-    Vec4Q saved;
-    Quadword *position = (Quadword *)self->position;
+    Vec4 saved;
+    VecQuad *position = (VecQuad *)self->position;
     int changed, i, r;
     float len;
 

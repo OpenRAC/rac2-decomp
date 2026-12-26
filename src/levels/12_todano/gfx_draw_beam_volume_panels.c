@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoGfxDrawVars {
@@ -13,8 +14,7 @@ typedef struct TodanoGfxDrawVars {
     /* 0x44 */ f32 height;
 } TodanoGfxDrawVars;
 
-typedef int BF88Quad __attribute__((mode(TI)));
-typedef union { BF88Quad q; float f[4]; } __attribute__((aligned(16))) BF88Vector;
+typedef union { VecQuad q; float f[4]; } __attribute__((aligned(16))) BF88Vector;
 typedef struct {
     BF88Vector point[4];
     u32 color[4];
@@ -130,12 +130,12 @@ void gfx_draw_beam_volume_panels(Moby *self)
             { int i; for (i = 3; i >= 0; i--) rotated.point[i].f[0] = -g_beam_panel_half_width; }
             draw_world_quad(&rotated, matrix, 1);
             side = packet;
-            qcopy(&side.point[0], &packet.point[0]);
-            qcopy(&side.point[1], &rotated.point[0]);
+            qcopy(side.point, packet.point);
+            qcopy(&side.point[1], rotated.point);
             qcopy(&side.point[2], &packet.point[2]);
             qcopy(&side.point[3], &rotated.point[2]);
             draw_world_quad(&side, matrix, 1);
-            qcopy(&side.point[0], &packet.point[1]);
+            qcopy(side.point, &packet.point[1]);
             qcopy(&side.point[1], &rotated.point[1]);
             qcopy(&side.point[2], &packet.point[3]);
             qcopy(&side.point[3], &rotated.point[3]);
@@ -165,12 +165,12 @@ void gfx_draw_beam_volume_panels(Moby *self)
             { int i; for (i = 3; i >= 0; i--) rotated.point[i].f[0] = -g_beam_panel_half_width; }
             draw_world_quad(&rotated, matrix, 1);
             side = packet;
-            qcopy(&side.point[0], &packet.point[0]);
-            qcopy(&side.point[1], &rotated.point[0]);
+            qcopy(side.point, packet.point);
+            qcopy(&side.point[1], rotated.point);
             qcopy(&side.point[2], &packet.point[2]);
             qcopy(&side.point[3], &rotated.point[2]);
             draw_world_quad(&side, matrix, 1);
-            qcopy(&side.point[0], &packet.point[1]);
+            qcopy(side.point, &packet.point[1]);
             qcopy(&side.point[1], &rotated.point[1]);
             qcopy(&side.point[2], &packet.point[3]);
             qcopy(&side.point[3], &rotated.point[3]);

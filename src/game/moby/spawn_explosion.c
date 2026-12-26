@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
 
 typedef struct { float x,y,z,w; } EffectVector __attribute__((aligned(16)));
 extern void FastVecSub(void *, const void *, const void *);
@@ -14,18 +15,7 @@ extern float FastVecDot(void *, void *);
 extern float FastArcSin(float);
 extern void EmitExplosionParticles(char *, void *, void *, float);
 /* The camera: its position at 0x140 and the shake fields func_0032DD40 also sets. */
-typedef struct {
-    char prefix[0x140];
-    EffectVector position;
-    char gap150[0x10];
-    float shake_amplitude;
-    int unknown164;
-    int shake_duration;
-    int shake_flag;
-    char gap170[0x200];
-    EffectVector forward;
-} EffectCamera;
-extern EffectCamera g_active_camera;
+extern CameraSystem g_active_camera;
 
 
 typedef struct {
@@ -48,7 +38,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
     Moby *moby;
     EffectState *pvars;
     float angle;
-    EffectCamera *camera;
+    CameraSystem *camera;
     moby=CreateMoby(0x13A0 /* moby class 5024 */);
     if (moby) {
         moby->update_dist=255;
@@ -57,7 +47,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         pvars=moby->pvars;
         qcopy(moby->position,position);
         moby->position[3]=1.0f;
-        FastVecSub(&delta,&g_active_camera.position,moby->position);
+        FastVecSub(&delta,(EffectVector *)g_active_camera.pos,moby->position);
         vec_scale_to_length(&delta,&delta,1.0f);
         gravity_get_up_direction(moby->position,(char *)&radial,1);
         qcopy(moby->rot_rows,&delta);
@@ -86,16 +76,16 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         if (fast_bsphere_check(&sphere,128.0f)==1) {
             pvars->visible=10;
             pvars->fade=0.1f;
-            if (fast_vec_dist(position,&g_active_camera.position)<48.0f && shake_camera) {
+            if (fast_vec_dist(position,(EffectVector *)g_active_camera.pos)<48.0f && shake_camera) {
                 camera=&g_active_camera;
-                camera->shake_flag=0;
-                camera->shake_duration=40;
-                camera->shake_amplitude=0.075f;
+                camera->shake[0].frames_max=0;
+                camera->shake[0].frames=40;
+                camera->shake[0].amplitude=0.075f;
             }
             if (pvars->orient) {
-                FastVecSub(&direction,moby->position,&g_active_camera.position);
+                FastVecSub(&direction,moby->position,(EffectVector *)g_active_camera.pos);
                 vec_scale_to_length(&direction,&direction,1.0f);
-                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,&g_active_camera.forward));
+                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,(EffectVector *)g_active_camera.matrix[0]));
                 if (angle<0.45378565788269043f) pvars->orient=1;
                 else pvars->orient=0;
             }

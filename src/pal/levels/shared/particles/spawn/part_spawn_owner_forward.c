@@ -1,12 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_PAL_L00_00343940, the PAL copy of func_L00_00341410: the same C, where scale func_002A7820(minimum, maximum). */
 /* func_PAL_L00_00343940 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 typedef struct {
     unsigned char unknown_00[0x10];
-    Vector position;
+    Vec4 position;
     unsigned char unknown_20[0xA0];
     float matrix[16];
 } ParticleOwner;
@@ -16,18 +16,18 @@ extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern unsigned char *g_forward_particle_byte;
-extern void vec_clear_128(Quadword *);
+extern void vec_clear_128(VecQuad *);
 extern void matrix_mul_vec3(void *, const void *, const void *);
 extern void FastVecAdd(void *, const void *, const void *);
 extern void moby_get_facing_direction(void *, void *);
 extern void FastVecScale(void *, const void *, float);
 
-unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, Quadword *position,
+unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *position,
                               int flags, int minimum, int maximum, float scale) {
-    union { Quadword q; float f[4]; } direction;
+    union { VecQuad q; float f[4]; } direction;
     unsigned char *particle = part_alloc(0x6E);
     unsigned char *motion;
-    Vector *origin;
+    Vec4 *origin;
     int shade;
     if (particle) {
         motion = particle + 0x20;
@@ -46,7 +46,7 @@ unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, Quadword *posi
             matrix_mul_vec3(&direction, &direction, owner->matrix);
             FastVecAdd(particle + 0x10, &direction, &owner->position);
         } else {
-            *(Quadword *)(particle + 0x10) = *position;
+            *(VecQuad *)(particle + 0x10) = *position;
         }
         origin = &owner->position;
         *(float *)(particle + 0x10) += math_random_float_range(-0.015f, 0.015f);

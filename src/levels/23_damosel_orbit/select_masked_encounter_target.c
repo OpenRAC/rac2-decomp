@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 /* The level state fields the target picker reads. */
 typedef struct {
@@ -24,7 +24,7 @@ typedef struct {
     char pad20[0x68 - 0x20];
     PickState *state;
     char pad6C[0xE0 - 0x6C];
-    TI128 up;
+    VecQuad up;
 } PickMoby;
 
 /* 16-byte rows: the key tested for a hit, then the key tested for a miss. */

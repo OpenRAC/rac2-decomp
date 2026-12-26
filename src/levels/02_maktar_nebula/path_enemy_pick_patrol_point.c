@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarPathEnemyVars {
@@ -15,24 +16,20 @@ typedef struct MaktarPathEnemyVars {
 /* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
-extern Vec4 *g_route_polygons[];
+extern Vec4f *g_route_polygons[];
 extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_group_max_index __attribute__((sda));
 
-extern void lerp_vector(Vec4 *, Vec4 *, Vec4 *, float);
-extern float fast_vec_dist(Vec4 *, Vec4 *);
+extern void lerp_vector(Vec4f *, Vec4f *, Vec4f *, float);
+extern float fast_vec_dist(Vec4f *, Vec4f *);
 extern float math_random_angle(void);
 extern float FastCos(float);
 extern float FastSin(float);
-extern void FastVecAdd(char *, char *, Vec4 *);
-extern void path_clamp_move_to_area(Vec4 *, char *, char *, int, float);
-extern float math_closest_point_on_segment(Vec4 *, char *, char *, u8 *);
+extern void FastVecAdd(char *, char *, Vec4f *);
+extern void path_clamp_move_to_area(Vec4f *, char *, char *, int, float);
+extern float math_closest_point_on_segment(Vec4f *, char *, char *, u8 *);
 extern float vec_distance_xy(void *, u8 *);
 
 /* Builds the actor's target point: the path's middle point plus an offset of `len` (the distance
@@ -48,8 +45,8 @@ extern float vec_distance_xy(void *, u8 *);
 void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     MaktarPathEnemyVars *state = self->pvars;
     char *rec;
-    Vec4 *path;
-    Vec4 midPoint, toPoint;
+    Vec4f *path;
+    Vec4f midPoint, toPoint;
     u16 *idPtr;
     u8 *entity;
     float len, ang;
@@ -76,7 +73,7 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
             return;
         math_closest_point_on_segment(&toPoint, self->position, &state->unk_3A0, entity + 0x10);
         if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
-            *(TI128 *)&state->unk_3A0 = *(TI128 *)self->position;
+            *(VecQuad *)&state->unk_3A0 = *(VecQuad *)self->position;
         group = state->group;
     }
 }

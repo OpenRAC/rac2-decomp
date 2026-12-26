@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void vec_random_direction(void *, float, float);
@@ -24,7 +24,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* Spawns three small sparkles at the moby unless it is below the ground height (PAL: 50 Hz drift scale). */
 void part_spawn_sparkle_trail_above_ground_pal(Moby *moby)
 {
-    TI128 spark_pos, drift_a, drift_b;
+    VecQuad spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 

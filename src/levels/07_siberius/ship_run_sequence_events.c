@@ -2,8 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_ship.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
 typedef struct {
     u8 pad0[0x90];
     int path;
@@ -15,27 +14,27 @@ typedef struct {
 } Motion;
 extern u8 g_ship_sequence_event_states[] __attribute__((sda));
 extern int g_frame_l07_counter[] __attribute__((sda));
-extern Quad g_ship_checkpoint_states[2];
+extern VecQuad g_ship_checkpoint_states[2];
 typedef struct {
     u8 pad0[0x270];
     int phase;
     u8 pad274[0x2d0-0x274];
-    Quad position;
+    VecQuad position;
     u8 pad2e0[0x33c-0x2e0];
     u8 *riding;
     int ridingFlag;
 } Player;
 extern Player g_lift_state;
 extern u8 *g_ship_rider_vars NOT_SDA;
-extern Quad g_ship_sequence_start_pos __attribute__((sda));
-extern Quad g_ship_sequence_start_rot MACRO_ADDR;
+extern VecQuad g_ship_sequence_start_pos __attribute__((sda));
+extern VecQuad g_ship_sequence_start_rot MACRO_ADDR;
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern u8 *sibEntities SDATA(D_L07_001B22DC);
 extern int *g_path_l07_table[] NOT_SDA;
 extern float g_ship_fade_amount[] __attribute__((sda));
 extern Player g_hero_l07_state_block;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
-extern Quad g_hero_l07_reset_position __attribute__((sda));
+extern VecQuad g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern int moby_count_group_not_in_state(int,int);
 extern int snd_play_from_class_bank(int,int,void *,int);
@@ -60,7 +59,7 @@ extern void moby_set_state(void *,int,int);
 /* Runs the 16 scripted events of the Siberius ship sequence. Each event waits for its trigger, then moves from waiting to started to finished. */
 void ship_run_sequence_events(Moby *moby)
 {
-    Vec pos, rot;
+    Vec4 pos, rot;
     int i,j;
     SiberiusShipVars *vars=moby->pvars;
     u8 *part_vars;
@@ -216,7 +215,7 @@ void ship_run_sequence_events(Moby *moby)
                     g_hero_l07_state_block.phase=60;
                     g_ship_sequence_event_states[i]=2;
                     load_scene_chunk(0,0);
-                    rot.q=0; rot.f[2]=g_hero_reset_offset_z[0]; pos.q=rot.q;
+                    rot.q=0; rot.f[2]=g_hero_reset_offset_z[0]; pos.q=(VecQuad)rot.q;
                     hero_reset_position_and_direction(&g_hero_l07_reset_position,&pos,0,1);
                     level_capture_checkpoint_state(g_ship_checkpoint_states,&g_ship_checkpoint_states[1]);
                     cam_reset_entry(vars->unk_D8);

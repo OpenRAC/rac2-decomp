@@ -1,6 +1,7 @@
 /* func_PAL_L00_004033A8, the PAL copy of func_L00_003FEAC8: the same C with the 30-frame lifetime
    becomes 25; the callees are PAL's func_PAL_L00_00403480 and func_PAL_L00_003AD088. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 typedef struct {
@@ -15,7 +16,7 @@ typedef struct {
 } SpawnSlots;
 
 extern u8 g_hoverbomb_weapon_index[];
-extern TableEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern float g_linked_effect_scale __attribute__((sda));
 
 extern void ref_L00_003FEAC8_00(void *unused, void *pos, void *direction);
@@ -35,7 +36,7 @@ void part_spawn_linked_effect_with_sparks_pal(Moby *obj, char *pos, void *direct
     char *spawned;
 
     qcopy(dir, direction);
-    entry = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
+    entry = (TableEntry *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
     scale = entry->scale;
     ref_L00_003FEAC8_00(obj, pos, direction);
     length = ref_L00_003FEAC8_01(dir);

@@ -1,8 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vec;
+#include "structs/vector.h"
 typedef struct Object Object;
 typedef struct State State;
 typedef struct Anim {
@@ -10,8 +11,8 @@ typedef struct Anim {
     float scale;
 } Anim;
 struct State {
-    Vec vector0;
-    Vec velocity;
+    Vec4 vector0;
+    Vec4 velocity;
     int timer;
     char pad_24[1];
     u8 count;
@@ -31,11 +32,11 @@ struct State {
     int value50;
     float random2;
     char pad_58[8];
-    Vec last_position;
+    Vec4 last_position;
 };
 struct Object {
     char pad_0[16];
-    Vec position;
+    Vec4 position;
     u8 mode;
     char pad_21[2];
     u8 alpha;
@@ -57,20 +58,19 @@ struct Object {
     char pad_6c[62];
     s16 class_id;
     char pad_ac[20];
-    Vec axis_x;
-    Vec axis_y;
-    Vec axis_z;
+    Vec4 axis_x;
+    Vec4 axis_y;
+    Vec4 axis_z;
     float angle_x;
     float angle_y;
     float angle_z;
 };
-typedef struct { char pad[4]; u8 active; char rest[219]; } Material;
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } Slot;
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_synthenoid_fade_frames __attribute__((sda));
 extern int g_synthenoid_state_value __attribute__((sda));
 extern unsigned char g_kilonoid_weapon_index[];
-extern Material g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_sound_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_locked_flag[] MACRO_ADDR;
@@ -113,7 +113,7 @@ extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,flo
  * from the camera basis and its three stored angles. */
 void synthenoid_update_pal(Object *object)
 {
-    Vec vector, matrix;
+    Vec4 vector, matrix;
     State *state;
     Slot *entry;
     Object *camera;
@@ -131,7 +131,7 @@ void synthenoid_update_pal(Object *object)
     }
     if (state->disabled == 1)
         object->flags &= 0xFFBE;
-    if (((Material *)(g_kilonoid_weapon_index[0] * 224 + (char *)g_weapon_l00_table))->active &&
+    if (g_weapon_l00_table[g_kilonoid_weapon_index[0]].level &&
         object->mode != 2 && kilonoid_spawn(g_hero.moby, &object->position)) {
         qzero(&state->velocity);
         state->timer = g_synthenoid_fade_frames;
@@ -162,7 +162,7 @@ void synthenoid_update_pal(Object *object)
         state->count = 0;
         state->value30 = 0;
         state->value2c = ((s32)(g_synthenoid_state_value) * 5 + 2) / 6;
-        qcopy(&state->last_position, (Vec *)g_hero.motion.pos);
+        qcopy(&state->last_position, (Vec4 *)g_hero.motion.pos);
         entry = (Slot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
             state->slot = -1;
@@ -191,10 +191,10 @@ void synthenoid_update_pal(Object *object)
                 state->slot = PlayMobySound(1, 4, object);
         }
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
-            vec_dist_squared(&state->last_position, (Vec *)g_hero.motion.pos) > 400.0f) {
+            vec_dist_squared(&state->last_position, (Vec4 *)g_hero.motion.pos) > 400.0f) {
             if (g_current_map_index == 7 && g_hero.ground_moby &&
                 (((Object *)g_hero.ground_moby))->class_id == 0x11D9) {
-                FastVecSub(&vector, (Vec *)g_hero.motion.pos, &state->last_position);
+                FastVecSub(&vector, (Vec4 *)g_hero.motion.pos, &state->last_position);
                 FastVecAdd(&object->position, &object->position, &vector);
             } else {
                 if (state->slot != -1) {
@@ -213,7 +213,7 @@ void synthenoid_update_pal(Object *object)
                 return;
             }
         }
-        qcopy(&state->last_position, (Vec *)g_hero.motion.pos);
+        qcopy(&state->last_position, (Vec4 *)g_hero.motion.pos);
         if (state->timer >= 18 && (object->status & 2)) {
             if (object->anim_id != 1)
                 anim_start_blended_pal(object, 1, 0, ((s32)(math_random_int_range(7, 12)) * 5 + 2) / 6);
@@ -291,9 +291,9 @@ void synthenoid_update_pal(Object *object)
     if (object->mode) {
         if (!g_active_tether_object) {
             if (g_hero.state.current == HERO_STATE_GRIND) {
-                FastVecAdd(&object->position, &object->position, (Vec *)g_hero.motion.resolved_velocity);
+                FastVecAdd(&object->position, &object->position, (Vec4 *)g_hero.motion.resolved_velocity);
             } else {
-                FastVecAdd(&vector, &object->position, (Vec *)g_hero.motion.platform_carry);
+                FastVecAdd(&vector, &object->position, (Vec4 *)g_hero.motion.platform_carry);
                 math_blend_vector_sine_ease(&object->position, &object->position, &vector, 0.4f);
                 lerp_vector(&object->position, &object->position, &vector, 0.625f);
             }

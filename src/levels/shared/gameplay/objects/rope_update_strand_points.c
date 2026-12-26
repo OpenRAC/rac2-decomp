@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } RopeVector;
-extern RopeVector g_rope_strand_points[][16];
+extern Vec4 g_rope_strand_points[][16];
 
 typedef struct {
     unsigned char pad_0[0x28];
@@ -30,7 +29,7 @@ typedef struct {
 } RopeState;
 
 extern float (*g_path_l03_entry_table[])[4];
-extern RopeVector g_random_vector_table[];
+extern Vec4 g_random_vector_table[];
 extern float FastAddRotations(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -46,7 +45,7 @@ extern float fast_arc_tan(float, float);
 /* Updates the four rope strands: it copies or builds their points, then adds wobble and sway for drawing. */
 void rope_update_strand_points(Moby *object)
 {
-    RopeVector toward, relative, blended, tangent, radial, jitter;
+    Vec4 toward, relative, blended, tangent, radial, jitter;
     RopeState *state = object->pvars;
     int row, column;
     float segmentLength, vertical, phase, angle, magnitude;
@@ -58,7 +57,7 @@ void rope_update_strand_points(Moby *object)
         state->cycle -= 1.0f;
     for (row = 0; row < 4; row++) {
         if ((state->flags & 1) && state->groups[row] >= 0) {
-            RopeVector *source = (RopeVector *)g_path_l03_entry_table[state->groups[row]];
+            Vec4 *source = (Vec4 *)g_path_l03_entry_table[state->groups[row]];
             int limit = state->count;
             for (column = 0; column < limit; column++)
                 qcopy_nc(&g_rope_strand_points[state->pool + row][column], &source[column + 1]);
@@ -86,7 +85,7 @@ void rope_update_strand_points(Moby *object)
                 }
             }
         } else {
-            tangent.quad = 0;
+            tangent.q = 0;
             tangent.f[3] = 1.0f;
             switch (row) {
             case 0:
@@ -114,8 +113,8 @@ void rope_update_strand_points(Moby *object)
             }
         }
     }
-    FastVecSub(&tangent, &(*(RopeVector *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (1) * 16))),
-                             &(*(RopeVector *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (0) * 16))));
+    FastVecSub(&tangent, &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (1) * 16))),
+                             &(*(Vec4 *)((unsigned int)g_rope_strand_points + ((state->pool) * 256 + (0) * 16))));
     segmentLength = FastVecLength(&tangent);
     for (column = 0; column < state->count; column++) {
         vertical = 0.0f;

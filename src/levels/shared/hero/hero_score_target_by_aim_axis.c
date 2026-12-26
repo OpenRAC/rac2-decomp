@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-typedef struct { char pad[0x140]; float position[4]; float pad1; float pitch; float heading; } ScorerCamera;
-extern ScorerCamera g_camera_l00_state;
+#include "structs/camera.h"
+extern CameraSystem g_camera_l00_state;
 extern float fast_vec_dist(void *, void *);
 extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
@@ -31,7 +29,7 @@ float hero_score_target_by_aim_axis(char *object, void *axis, float range, float
     horizontal=sum;
     vertical=fast_arc_tan(vec_length_xy(delta),delta[2]);
     if(g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
-        FastVecSub(cameraDelta,object+0x10,g_camera_l00_state.position);
+        FastVecSub(cameraDelta,object+0x10,g_camera_l00_state.pos);
         transform_vector(cameraDelta,cameraDelta,matrix);
         horizontal=fast_arc_tan(cameraDelta[0],cameraDelta[1]);
         vertical=fast_arc_tan(vec_length_xy(cameraDelta),cameraDelta[2]);

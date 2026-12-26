@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/memcard.h"
 
 typedef struct {
     char b[8];
@@ -8,7 +9,7 @@ extern int sceCdReadClock(CdClock *);
 extern void clock_to_local_time(unsigned char *);
 extern void save_build_packet(int);
 extern unsigned char g_cd_clock_buffer[8] __attribute__((sda));
-extern unsigned char g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern void save_load_game_data_reset_menu(int, int);
 
 /* Clears the chosen slot, then starts saving the game into it. */
@@ -19,14 +20,14 @@ void save_clear_slot_and_start_pal(int value, int mode)
     sceCdReadClock((CdClock *)g_cd_clock_buffer);
     clock_to_local_time(g_cd_clock_buffer);
     save_build_packet(value);
-    state = g_memcard_state;
-    *(int *)(state + 0x148) = 0;
-    *(short *)(state + 0x18) = mode;
+    state = &g_memcard_state;
+    ((MemoryCardState *)state)->chosen_card = 0;
+    ((MemoryCardState *)state)->card[0].save_index = mode;
     *(int *)(state + mode * 0x1C + 0x30) = 0;
-    *(int *)(state + 0x174) = value;
-    if (*(int *)(state + 0x164) < 0) {
-        *(int *)(state + 0x168) = 0;
-        *(int *)(state + 0x164) = 0x13;
+    *(int *)&((MemoryCardState *)state)->buf = value;
+    if (((MemoryCardState *)state)->job < 0) {
+        ((MemoryCardState *)state)->job_card = 0;
+        ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
     }
 }
 

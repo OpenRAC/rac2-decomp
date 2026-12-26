@@ -5,8 +5,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float lo, float hi);
 extern float math_random_signed_float_range(float a, float b);
@@ -15,7 +15,6 @@ extern void FastVecSub(void *out, void *a, void *b);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void vec_scale_to_length(void *out, void *a, float scale);
 
-typedef union { TI128 q; float f[4]; } Vec;
 extern float FastVecLength(void *v);
 extern float IntToFloat(int n);
 extern int FloatToInt(float f);
@@ -44,16 +43,16 @@ static inline void pickSegmentAlpha(int *alpha)
 /* Spawns particles at steps of a tenth of a unit along the segment from a to b,
    each with a random size, drift, life and one of two alphas; one time in four
    it also spawns a slow puff at the object. */
-void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec *from_point, Vec *to_point)
+void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec4 *to_point)
 {
-    Vec start, end, vel, point, step, extra;
-    Vec *from = &start, *to = &end;
+    Vec4 start, end, vel, point, step, extra;
+    Vec4 *from = &start, *to = &end;
     char *vars = moby->pvars, *particle, *effect_defs;
     float length, scale, speed, drift;
     int count, alpha, life, n;
 
-    from->q = from_point->q;
-    to->q = to_point->q;
+    from->q = (VecQuad)from_point->q;
+    to->q = (VecQuad)to_point->q;
     length = FastVecLength(vars);
     count = FloatToInt(length * 10.0f);
     qcopy(&point, to);
@@ -64,7 +63,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec *from_point, Vec 
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         drift = -(math_random_float_range(0.1f, 0.2f) * 0.020000001f);
-        FastVecScale(&vel, ((Vec *)g_hero.gravity_dir), drift);
+        FastVecScale(&vel, ((Vec4 *)g_hero.gravity_dir), drift);
         life = math_random_int_range(30, 45);
         speed = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);

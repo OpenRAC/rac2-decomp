@@ -1,11 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct ChainParticle ChainParticle;
 typedef struct {
-    Vector velocity;
+    Vec4 velocity;
     ChainParticle *previous, *next;
     u32 unknown38;
     short collided;
@@ -15,31 +14,31 @@ struct ChainParticle {
     u32 unknown00, color;
     s8 rotation;
     u8 unknown09[7];
-    Vector position;
+    Vec4 position;
     ChainParticleDynamics dynamics;
 };
-extern Vector g_coll_hit_point, g_coll_hit_normal;
-extern struct { float matrix[4][4]; char unknown40[0x40]; Vector origin; } g_particle_view_transform;
-extern void vec_clear_128(Quad *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
+extern Vec4 g_coll_hit_point, g_coll_hit_normal;
+extern struct { float matrix[4][4]; char unknown40[0x40]; Vec4 origin; } g_particle_view_transform;
+extern void vec_clear_128(VecQuad *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float), reflect_vector(void *, void *, void *), transform_vector(void *, void *, void *), part_kill(void *);
 extern float FastVecLength(void *), math_fabs(float), fast_arc_tan(float, float);
 extern int coll_test_point(void *, int, void *, float), FloatToInt(float);
 
 /* Integrates a linked particle chain with collision response and projected facing. */
 void UpdateChainParticle_pal(ChainParticle *particle) {
-    Vector point, delta, force;
+    Vec4 point, delta, force;
     ChainParticle *node, *attachment;
     ChainParticleDynamics *link;
     float distance, damping, step;
     int alpha;
     ChainParticleDynamics *dynamics=&particle->dynamics;
-    Vector *velocity=&dynamics->velocity;
+    Vec4 *velocity=&dynamics->velocity;
     if (dynamics->flags != 0xFF) {
         if (((*(u32 *)&dynamics->collided >> 16) ^ 1) & 1) {
             node = dynamics->next;
             link = node ? &node->dynamics : 0;
             distance = 2; damping = 0.15f;
-            vec_clear_128(&force.quad);
+            vec_clear_128(&force.q);
             if (!dynamics->collided && node && !link->collided && !(link->flags & 1)) {
                 do {
                     float strength = 0.2f;

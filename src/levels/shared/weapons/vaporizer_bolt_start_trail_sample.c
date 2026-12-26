@@ -1,15 +1,14 @@
 /* func_L00_003F5F90: store a fresh trail sample in the source's slot (sibling of func_L00_003A8E28). */
 #include "common.h"
 #include "structs/hero.h"
-typedef int qword __attribute__((mode(TI)));
-typedef union { qword q; float f[4]; } Vec;
+#include "structs/vector.h"
 
 typedef struct {
-    Vec pos;            /* 0x00 */
-    Vec a;              /* 0x10 */
-    Vec b;              /* 0x20 */
-    Vec c;              /* 0x30 */
-    Vec d;              /* 0x40 */
+    Vec4 pos;            /* 0x00 */
+    Vec4 a;              /* 0x10 */
+    Vec4 b;              /* 0x20 */
+    Vec4 c;              /* 0x30 */
+    Vec4 d;              /* 0x40 */
     short flag;         /* 0x50 */
     short count;        /* 0x52 */
     float t;            /* 0x54 */
@@ -25,7 +24,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x10];
-    Vec pos;            /* 0x10 */
+    Vec4 pos;            /* 0x10 */
     char pad20[0x48];
     Source *source;     /* 0x68 */
 } Actor;
@@ -45,7 +44,7 @@ void vaporizer_bolt_start_trail_sample(Actor *self)
 {
     Slot *slots;
     Source *source;
-    Vec m, dir, tmp;
+    Vec4 m, dir, tmp;
     char *base;
 
     source = self->source;

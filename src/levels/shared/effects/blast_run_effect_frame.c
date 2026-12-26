@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L00_003EFA00 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq`/`sq` with register addresses for the 16-byte block copied out of the object. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int save_is_record_value(int, int);
 
@@ -36,7 +36,7 @@ void blast_run_effect_frame(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    *(TI128 *)local = *(TI128 *)obj->position;
+    *(VecQuad *)local = *(VecQuad *)obj->position;
     *(float *)(local + 0xC) = 2.0f;
     r = fast_bsphere_check(local, 100.0f);
     if (r == -1)

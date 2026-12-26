@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern u8 *g_moby_l11_table;
 extern int g_hero_l11_input_blocked;
 extern int g_arena_progress_level;
@@ -31,12 +31,12 @@ void arena_crowd_update_pal(Moby *moby) {
     float level, angle, heading, delta;
     int animation;
     if (!moby_is_state_at_least_2(g_moby_l11_table + *vars * 0x100)) return;
-    *(Quadword *)center = 0;
+    *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
     center[2] = moby->position[2];
     center[3] = 5.0f;
-    *(Quadword *)bounds = *(Quadword *)center;
+    *(VecQuad *)bounds = *(VecQuad *)center;
     if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
         moby->draw_dist = 0;
         return;

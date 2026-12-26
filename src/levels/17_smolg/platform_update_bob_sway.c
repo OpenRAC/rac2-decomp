@@ -81,11 +81,11 @@ extern s32 g_flashing_frame;
 /* Scales the level's shared word by the object's own signed halfword, takes it modulo
    sixty and paints the object with 0x80FFFFFF when the remainder is under fifteen and
    with 0x80404040 otherwise; then it sets the sub-object's two flag words. */
-void flashing_update(s32 moby)
+void flashing_update(Moby *moby)
 {
     s32 frame = g_flashing_frame;
     s32 period = 60;
-    s32 value = *(short *)(moby + 0xB2);
+    s32 value = moby->uid;
     s32 dim_color = 0x80404040;
     s32 bright_color = 0x80FFFFFF;
     s32 color;
@@ -97,9 +97,9 @@ void flashing_update(s32 moby)
         color = dim_color;
     else
         color = bright_color;
-    *(s32 *)(moby + 0x78) = color;
-    vars = *(s32 *)(moby + 0x68);
+    moby->glow_color = color;
+    vars = (s32)moby->pvars;
     *(u32 *)(vars + 0x8C) |= 1;
     *(u16 *)(vars + 0x3E) |= 8;
-    *(u8 *)(moby + 0x30) = 0;
+    moby->update_dist = 0;
 }

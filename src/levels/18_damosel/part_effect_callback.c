@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotBeamVars {
@@ -102,7 +104,7 @@ extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits(void *, int, int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
 extern int func_001163B0(void);
@@ -110,9 +112,7 @@ extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } RibbonVector;
-typedef struct RibbonQuad { RibbonVector position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
+typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void effect_reset_record(void *);
 extern void FastVecCross(void *, void *, void *);
@@ -148,7 +148,6 @@ void extermibot_update_arc_offsets(Moby *moby) {
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
-extern char g_sound_state[];
 
 extern void vec_random_direction(void *,float,float);
 extern float IntToFloat(int);
@@ -177,8 +176,8 @@ void extermibot_beam_update(Moby *moby) {
  case 0:
   qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
   if(vars->sound!=-1) {
-   u8 *entry=g_sound_state+vars->sound*0x70;
-   if(*(u8 **)((u8 *)entry + 0x88)==moby && entry[0x74])snd_stop_voice(vars->sound);
+   VoicePoolRow *entry = VOICE_ROW(vars->sound);
+   if((u8 *)entry->voice.moby==moby && entry->voice.state)snd_stop_voice(vars->sound);
   }
   vars->sound=-1;break;
  /* Charging. */
@@ -266,10 +265,10 @@ void extermibot_beam_update(Moby *moby) {
 /* func_L18_00433B70 lives in L18_00433B70.c. */
 
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */
-void gfx_l18_draw_lightning_ribbon(RibbonVector *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
-    RibbonVector basis[4];
+void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
+    Vec4 basis[4];
     RibbonQuad mainQuad, innerQuad;
-    RibbonVector template0, template1;
+    Vec4 template0, template1;
     float tex_u, next_tex_u, step;
     int i;
     mainQuad.texture = GetEffectTextureDescriptor(0x2B);
@@ -298,32 +297,32 @@ void gfx_l18_draw_lightning_ribbon(RibbonVector *points, int count, int flags, u
     template1.f[3] = 1.0f;
     template0.f[2] = width;
     template1.f[2] = width * scale;
-    FastVecSub((float *)&basis[0], (float *)&points[1], (float *)&points[0]);
-    vec_scale_to_length((char *)&basis[0], (char *)&basis[0], 1.0f);
-    FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)&points[0]);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecSub((float *)basis, (float *)&points[1], (float *)points);
+    vec_scale_to_length((char *)basis, (char *)basis, 1.0f);
+    FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)points);
+    FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
-    FastVecCross(&basis[1], &basis[0], &basis[2]);
-    qcopy(&basis[3], &points[0]);
-    qcopy(&mainQuad.position[0], &template0);
-    FastVecScale(&mainQuad.position[1], &mainQuad.position[0], -1.0f);
-    transform_vector(&mainQuad.position[0], &mainQuad.position[0], basis);
+    FastVecCross(&basis[1], basis, &basis[2]);
+    qcopy(&basis[3], points);
+    qcopy(mainQuad.position, &template0);
+    FastVecScale(&mainQuad.position[1], mainQuad.position, -1.0f);
+    transform_vector(mainQuad.position, mainQuad.position, basis);
     transform_vector(&mainQuad.position[1], &mainQuad.position[1], basis);
-    qcopy(&innerQuad.position[0], &template1);
-    FastVecScale(&innerQuad.position[1], &innerQuad.position[0], -1.0f);
-    transform_vector(&innerQuad.position[0], &innerQuad.position[0], basis);
+    qcopy(innerQuad.position, &template1);
+    FastVecScale(&innerQuad.position[1], innerQuad.position, -1.0f);
+    transform_vector(innerQuad.position, innerQuad.position, basis);
     transform_vector(&innerQuad.position[1], &innerQuad.position[1], basis);
     for (i = 1; i < count - 1; i++) {
         qcopy(&mainQuad.position[2], &template0);
         FastVecScale(&mainQuad.position[3], &mainQuad.position[2], -1.0f);
         qcopy(&innerQuad.position[2], &template1);
         FastVecScale(&innerQuad.position[3], &innerQuad.position[2], -1.0f);
-        FastVecSub((float *)&basis[0], (float *)&points[i + 1], (float *)&points[i]);
-        vec_scale_to_length((char *)&basis[0], (char *)&basis[0], 1.0f);
+        FastVecSub((float *)basis, (float *)&points[i + 1], (float *)&points[i]);
+        vec_scale_to_length((char *)basis, (char *)basis, 1.0f);
         FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)&points[i]);
-        FastVecCross(&basis[2], &basis[1], &basis[0]);
+        FastVecCross(&basis[2], &basis[1], basis);
         vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
-        FastVecCross(&basis[1], &basis[0], &basis[2]);
+        FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], &points[i]);
         transform_vector(&mainQuad.position[2], &mainQuad.position[2], basis);
         transform_vector(&mainQuad.position[3], &mainQuad.position[3], basis);
@@ -344,9 +343,9 @@ void gfx_l18_draw_lightning_ribbon(RibbonVector *points, int count, int flags, u
         }
         innerQuad.uv[0][0] = tex_u; innerQuad.uv[1][0] = tex_u;
         innerQuad.uv[2][0] = next_tex_u; innerQuad.uv[3][0] = next_tex_u;
-        qcopy(&mainQuad.position[0], &mainQuad.position[2]);
+        qcopy(mainQuad.position, &mainQuad.position[2]);
         qcopy(&mainQuad.position[1], &mainQuad.position[3]);
-        qcopy(&innerQuad.position[0], &innerQuad.position[2]);
+        qcopy(innerQuad.position, &innerQuad.position[2]);
         qcopy(&innerQuad.position[1], &innerQuad.position[3]);
     }
 }
@@ -362,7 +361,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
     float size, angle, speed;
     u8 *particle;
 
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     FastVecSub(direction, g_camera_l18_position, (float *)pos);
     direction[2] = 0.0f;
@@ -428,7 +427,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
     float size, angle, speed;
     u8 *particle;
 
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     FastVecSub(direction, g_camera_l18_position, (float *)pos);
     direction[2] = 0.0f;
@@ -578,8 +577,6 @@ void math_cubic_spline_point(float *out, float *start, float *end, float *before
 
 /* func_L18_00441050 is defined in L18_00441050-g8.c. */
 
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } DamoselSoundAnchor;
-extern char g_sound_state[];
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
@@ -608,7 +605,7 @@ void destructible_object_update(Moby *object)
         break;
     case 1:
         if (flag_set_first_pending(object)) {
-            if (state->voice_index != -1 && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->owner == object && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->active)
+            if (state->voice_index != -1 && (void *)g_sound_state.voices[state->voice_index].moby == object && g_sound_state.voices[state->voice_index].state)
                 snd_stop_voice(state->voice_index);
             state->voice_index = -1;
         }

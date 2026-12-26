@@ -3,8 +3,8 @@
 extern int r1_D_0015EDC4 __attribute__((sda));
 extern int snd_Pump(void);
 
-/* Clears a sound flag and runs the sound update. */
-void snd_clear_flag_and_update(void) {
+/* Lets the command batches go and sends them. */
+void snd_release_command_batches(void) {
     r1_D_0015EDC4 = 0;
     snd_Pump();
 }
@@ -20,10 +20,11 @@ extern int g_snd_command_space_left[2] __attribute__((sda));
 extern int *g_snd_reply_buffers[2] __attribute__((sda));
 extern int g_snd_active_buffer_index __attribute__((sda));
 extern int g_sound_rpc_client;
-extern void snd_prepare_reply_buffer(void *, int, void *);
-/* Sends the filled sound data buffer by DMA and switches to the other buffer. */
-void snd_submit_dma_buffer(void) {
-    snd_prepare_reply_buffer(g_snd_reply_buffers[g_snd_active_buffer_index], *g_snd_command_buffers[g_snd_active_buffer_index], g_snd_command_buffers[g_snd_active_buffer_index]);
+extern void snd_PrepareReturnBuffer(void *, int, void *);
+/* Sends the current batch once the IOP is free, with the buffer for its answers, and
+   goes on with the other, empty batch.*/
+void snd_SendCurrentBatch(void) {
+    snd_PrepareReturnBuffer(g_snd_reply_buffers[g_snd_active_buffer_index], *g_snd_command_buffers[g_snd_active_buffer_index], g_snd_command_buffers[g_snd_active_buffer_index]);
     while (sif_rpc_is_handle_valid(&g_sound_rpc_client)) {
         if (g_snd_quiet_flag == 0)
             printf(g_str_snd_busy_message);
@@ -46,8 +47,9 @@ extern unsigned int g_bank_rpc_result MACRO_ADDR;
 extern long g_snd_cd_read_callback_arg MACRO_ADDR;
 extern int g_bank_rpc_client MACRO_ADDR;
 extern char g_str_snd_cd_read_busy[];
-/* Starts a disc read for the sound system and remembers the function to call when it is done. */
-void snd_start_cd_read(int bank, int callback, long callback_data) {
+/* Loads the sound bank at BANK in EE memory; CALLBACK gets the loaded bank and DATA later, from
+   snd_FlushSoundCommands. Does nothing while another load or a disc read is running. */
+void snd_BankLoadFromEE_CB(int bank, int callback, long data) {
     g_snd_bank_load_status = 0;
     if (g_snd_cd_read_active != 0) {
         if (g_snd_quiet_flag != 0) return;
@@ -58,7 +60,7 @@ void snd_start_cd_read(int bank, int callback, long callback_data) {
         g_bank_rpc_arg_bank = bank;
         g_snd_cd_read_callback = callback;
         g_bank_rpc_result = -1u;
-        g_snd_cd_read_callback_arg = callback_data;
+        g_snd_cd_read_callback_arg = data;
     } while (0);
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client)) {
         if (g_snd_quiet_flag == 0) printf(g_str_snd_busy_message);

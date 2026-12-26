@@ -1,10 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 #define DEGREE 0.017453294f
 #define PER_SECOND 0.016666668f /* 1 / 60 */
@@ -138,7 +138,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
             count = 1;
         }
 
-        *(Quad *)a = 0;
+        *(VecQuad *)a = 0;
         a[2] = 1.0f;
         a[3] = 1.0f;
         FastVecCross(b, a, moby->rot_rows[0]);

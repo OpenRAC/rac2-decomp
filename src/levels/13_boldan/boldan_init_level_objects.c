@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -48,14 +49,6 @@ extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 extern u8 g_hero[];
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -63,7 +56,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList ref_L13_00306F38_00;
@@ -81,14 +74,14 @@ void boldan_init_level_objects(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < ref_L13_00306F38_00.count; i++) {
-        Mob *mob = ref_L13_00306F38_00.mobs[i];
+        Moby *mob = ref_L13_00306F38_00.mobs[i];
 
-        if (mob != 0 && mob->type == 0xE29)
+        if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54)
+        if (mob->oclass == 0xD54)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->type == 0xFA0 && mob->p68 != 0)
-            math_store_angle_update_result(mob, (unsigned char *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+        if (mob != 0 && mob->oclass == 0xFA0 && (unsigned int)mob->pvars != 0)
+            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
     }
     if (g_current_map_index == 0xD) {
         switch (ref_L13_00306F38_00.mode) {
@@ -321,7 +314,7 @@ void cam_set_value_from_trigger_boxes(Moby *moby) {
 /* The object's five states, state 0 to 4. The dispatch reads the level's own jump table
    (the five-word table in the level's data at 0x2ADD00); `cases` only keeps the labels alive. */
 extern void *D_L13_002ADD00[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];
@@ -373,8 +366,8 @@ state_wait_for_hero:
         moby_set_state(moby, 3, -1);
     soundIndex = vars->sound_index;
     if (soundIndex != -1) {
-        soundSlot = g_sound_state + soundIndex * 0x70;
-        if (*(u8 **)(soundSlot + 0x88) == moby && soundSlot[0x74] != 0)
+        soundSlot = VOICE_ROW(soundIndex);
+        if ((u8 *)((VoicePoolRow *)soundSlot)->voice.moby == moby && ((VoicePoolRow *)soundSlot)->voice.state != VOICE_FREE)
             snd_stop_voice(soundIndex);
     }
     vars->sound_index = -1;
@@ -382,7 +375,7 @@ state_wait_for_hero:
 state_switch_on:
     flag_set_first_pending(moby);
     soundId = vars->sound_index;
-    if (soundId == -1 || *(u8 **)((soundSlot = g_sound_state + soundId * 0x70) + 0x88) != moby || soundSlot[0x74] == 0)
+    if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
         vars->sound_index = snd_start_in_slot(0x13, 4, moby);
     if (fast_dec_word_timer((u8 *)vars + 0x24) != 0 && vars->unk_14 == 0) {
         for (listEntry = g_door_list_table[*(s32 *)vars];

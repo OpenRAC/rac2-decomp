@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowEffectEmitterVars {
@@ -7,8 +8,6 @@ typedef struct BarlowEffectEmitterVars {
     /* 0x04 */ void *child;
 } BarlowEffectEmitterVars;
 
-typedef int BarlowEffectQuad __attribute__((mode(TI)));
-typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
@@ -26,7 +25,7 @@ extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 /* Launches a burst of effects from the object: it spawns a stream, waits, then fires the main burst and removes itself. */
 void barlow_effect_emitter_update(Moby *object)
 {
-    BarlowEffectVector velocity, lower, upper, min_offset, max_offset;
+    Vec4 velocity, lower, upper, min_offset, max_offset;
     BarlowEffectEmitterVars *state = object->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;

@@ -4,11 +4,11 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 
 typedef struct Vec {
-    Rac2TI128 v;
+    VecQuad v;
 } Vec;
 
 typedef struct State {
@@ -145,10 +145,10 @@ void target_l02_follower_update_pal(Moby *self)
                 *(f32 *)(vars->moby + 0x2C) = *(f32 *)(*(u8 **)(vars->moby + 0x24) + 0x24) * 1.35f;
                 euler_rotation_basis(vars->moby + 0xC0, vars->moby + 0xF0);
                 if (math_fabs(*(f32 *)(vars->moby + 0xF8)) > 1.6f) {
-                    qcopy_nc(&cols[0], g_follower_color_table);
+                    qcopy_nc(cols, g_follower_color_table);
                     qcopy_nc(&cols[1], &g_follower_color_vec);
                 } else {
-                    qcopy_nc(&cols[0], &g_follower_color_vec);
+                    qcopy_nc(cols, &g_follower_color_vec);
                     qcopy_nc(&cols[1], g_follower_color_table);
                 }
                 ScatterObjectPieces_pal(vars->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);

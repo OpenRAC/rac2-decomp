@@ -2,8 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
-typedef int B971Quad __attribute__((mode(TI)));
 extern char *g_linked_record_table[] __attribute__((sda)) NOT_SDA, *g_racer_moby_list[] __attribute__((sda)) NOT_SDA, *g_moby_l04_pool[] __attribute__((sda)) NOT_SDA;
 extern char g_camera_l04_state[] NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
@@ -18,15 +18,15 @@ void race_reset_controller_us2(char *moby,int hidden)
 {
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
     char *vars=F(moby,char *,0x68), *other_moby;
-    *(B971Quad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],B971Quad,0x30);
-    *(B971Quad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],B971Quad,0x70);
+    *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x30);
+    *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x70);
     F(g_camera_l04_state,int,0x16c)=F(g_camera_l04_state,int,0x188)=F(g_camera_l04_state,int,0x180)=F(g_camera_l04_state,int,0x168)=F(g_camera_l04_state,int,0x160)=0;
     racer_release_sound_handles(moby,vars);
     racer_reset_state(moby,0);
     hoverbike_init_race_course(moby);
     hero_reset_position_and_direction(point,rotation,0x31,1);
     F(moby,unsigned char,0x20)=2;
-    F(moby,B971Quad,0x10)=*(B971Quad *)point;F(moby,B971Quad,0xf0)=*(B971Quad *)rotation;
+    F(moby,VecQuad,0x10)=*(VecQuad *)point;F(moby,VecQuad,0xf0)=*(VecQuad *)rotation;
     F(moby,unsigned short,0x34)=(F(moby,unsigned short,0x34)&0xffbe)|0x400;
     F(vars,int,0x394)=150;
     F(moby,unsigned char,0x30)=255;

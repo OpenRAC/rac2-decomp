@@ -26,7 +26,12 @@
  *     last use on D_001B16A8).
  */
 #include "common.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 typedef struct { char *data; int words[3]; } LoaderResource;
 typedef struct { int code, count, data, size; } LoaderBank;
@@ -34,35 +39,20 @@ typedef struct { int offsets[0x64 / 4]; } LoaderArchive;
 typedef struct { char pad[0x18]; LoaderArchive *archive; } LoaderMemory;
 typedef struct { char pad[0x32C]; int base; char pad330[0x20]; int offset, count; } LoaderDisc;
 
-/* The memory-card state at D_001393E0 (McState_298F00 in src/game/gameplay/mc_update_state.c). */
-typedef struct {
-    int port, slot, type, free, result, format;
-    short status, tries;
-    char pad1C[0xA0 - 0x1C];
-} BootCard;
-typedef struct {
-    BootCard card[2];
-    char pad140[0x15C - 0x140];
-    int state, sub, next_state, next_card;
-} BootMemcard;
 
-typedef struct { char pad[0x1A0]; unsigned int pressed; } LoaderPad;
 typedef struct { char pad[0x2C]; int count; } LoaderTables;
-typedef struct { char pad[7]; char flag; } LoaderSound;
 typedef struct { int active; short *sequence; } LoaderMovie;
-typedef struct { char pad[10]; unsigned char index; } LoaderSelection;
-typedef struct { char pad[4]; unsigned char mode; char rest[219]; } LoaderOption;
 typedef struct { char pad[0x18]; int format; char pad1c[0x14]; int audio; } LoaderSettings;
 
 extern LoaderMemory g_loader_memory;
 extern LoaderDisc g_copy_setup_data;
-extern BootMemcard g_memcard_state[];
-extern LoaderPad g_pad_state;
+extern MemoryCardState g_memcard_state;
+extern PadState g_pad_state;
 extern LoaderTables g_subtitle_state;
-extern LoaderSound g_music_state;
+extern MusicStreamState g_music_state;
 extern LoaderMovie g_loader_movie;
-extern LoaderSelection g_item_slot_to_record;
-extern LoaderOption g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern LoaderSettings g_hero_moby_default;
 extern char g_loader_buffer[], g_splash_screen_buffer_a[], g_splash_screen_buffer_b[];
 extern int g_pad_pressed_flags[];
@@ -86,7 +76,7 @@ extern float g_frame_time_scale MACRO_ADDR;
 extern void FlushCache(int);
 extern int sceGsSyncV(int);
 extern int snd_Pump(void);
-extern void snd_set_current_buffer_flag(void);
+extern void snd_hold_command_batches(void);
 extern void ShowSplashImage(int);
 extern void gfx_draw_splash_screen_frame(int);
 extern void menu_fill_shuffled_tile_table(unsigned short *);
@@ -95,7 +85,7 @@ extern void FadeToBlack(int);
 extern void gfx_process_screen_copy_regions(void);
 extern void raise_kernel_trap(void);
 extern float IntToFloat(int);
-extern int gfx_query_display_buffer(void);
+extern void gfx_query_display_buffer(void);
 extern void gfx_append_draw_list_header(void), PutDrawBufferSmall(void), gfx_queue_second_strip_packet(void), UpdateModalState(void);
 extern int req_push_queue(unsigned char *, int);
 extern int req_launch_queued(void *);
@@ -127,15 +117,15 @@ extern void gfx_wait_for_dma_status_bits(unsigned long long);
 extern long long tex_upload_blocks_return_setup(int, int, int, int);
 
 /* Returns a pointer to the memory-card state. */
-static inline BootMemcard *Memcard(void) { BootMemcard *mc = g_memcard_state; return mc; }
+static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }
 /* Returns the type of the first memory card. */
-static inline int CardType(BootMemcard *mc) { return mc->card[0].type; }
+static inline int CardType(MemoryCardState *mc) { return mc->card[0].type; }
 /* Returns the format value of the first memory card. */
-static inline int CardFormat(BootMemcard *mc) { return mc->card[0].format; }
+static inline int CardFormat(MemoryCardState *mc) { return mc->card[0].format; }
 /* Returns the status of the first memory card. */
-static inline int CardStatus(BootMemcard *mc) { return mc->card[0].status; }
+static inline int CardStatus(MemoryCardState *mc) { return mc->card[0].save_index; }
 /* Returns the free space of the first memory card. */
-static inline int CardFree(BootMemcard *mc) { return mc->card[0].free; }
+static inline int CardFree(MemoryCardState *mc) { return mc->card[0].free; }
 
 /* Loads the boot archive while the memory card is checked, sets up the subtitle tables, sounds
    and screens, then runs front-end frames according to the current game mode until the front end
@@ -158,12 +148,12 @@ void RunBootTitleLoop(void)
         LoaderDisc *disc = &g_copy_setup_data;
         load_start_disc_read((int)memory->archive + 0x400000, disc->offset + disc->base, disc->count);
     }
-    while (g_memcard_state->state == 2 && g_memcard_state->next_state < 0) {
+    while (((MemoryCardState *)&g_memcard_state)->state == CARD_IDLE && ((MemoryCardState *)&g_memcard_state)->job < 0) {
         mc_update_state();
         map_update_state_machine();
         sceGsSyncV(0);
     }
-    while (g_memcard_state->state != 2 || g_memcard_state->next_state >= 0) {
+    while (((MemoryCardState *)&g_memcard_state)->state != CARD_IDLE || ((MemoryCardState *)&g_memcard_state)->job >= 0) {
         mc_update_state();
         map_update_state_machine();
         sceGsSyncV(0);
@@ -173,14 +163,14 @@ void RunBootTitleLoop(void)
               || (CardFormat(Memcard()) != 0 && CardStatus(Memcard()) < -1 && CardFree(Memcard()) < 475)))
             break;
         loaded = 1;
-        if (g_memcard_state->state < 3 && g_memcard_state->next_state < 0) {
-            if (g_memcard_state->card[0].type != 2)
+        if (((MemoryCardState *)&g_memcard_state)->state < CARD_FORMAT && ((MemoryCardState *)&g_memcard_state)->job < 0) {
+            if (((MemoryCardState *)&g_memcard_state)->card[0].type != CARD_TYPE_PS2)
                 gfx_draw_splash_screen_frame((int)g_splash_screen_buffer_a);
-            else if (g_memcard_state->card[0].status != -4)
+            else if (((MemoryCardState *)&g_memcard_state)->card[0].save_index != CARD_ERROR)
                 gfx_draw_splash_screen_frame((int)g_splash_screen_buffer_b);
-            if (g_memcard_state->next_state < 0) {
-                g_memcard_state->next_state = 7;
-                g_memcard_state->next_card = 0;
+            if (((MemoryCardState *)&g_memcard_state)->job < 0) {
+                ((MemoryCardState *)&g_memcard_state)->job = CARD_LOOK_FOR_SAVES;
+                ((MemoryCardState *)&g_memcard_state)->job_card = 0;
             }
         }
         pad_poll_ports();
@@ -190,7 +180,7 @@ void RunBootTitleLoop(void)
             frames++;
         sceGsSyncV(0);
         if (frames >= 61) {
-            if (g_pad_state.pressed & 0xFFFF0FFF)
+            if (g_pad_state.held & 0xFFFF0FFF)
                 break;
         }
     }
@@ -249,13 +239,13 @@ void RunBootTitleLoop(void)
     }
     ShowSplashImage(archive->offsets[0x58 / 4] + (int)archive);
     {
-        LoaderSound *sound;
+        MusicStreamState *sound;
         g_hero.health.hp = 1;
         sound = &g_music_state;
         g_global_bank_count[0] = 20;
         g_loader_constant_flag[0] = 20;
         g_global_sound_bank_table[0] = (int)g_loader_buffer;
-        sound->flag = 0;
+        ((MusicStreamState *)sound)->updates_suspended = 0;
         g_requested_game_mode[0] = -2;
         g_current_game_mode[0] = 0;
         g_previous_game_mode[0] = 0;
@@ -275,7 +265,7 @@ void RunBootTitleLoop(void)
     g_frame_counter_3[0] = 0;
     sceGsSyncV(0);
     gfx_query_display_buffer();
-    snd_set_current_buffer_flag();
+    snd_hold_command_batches();
     g_loader_state_word = 3;
     req_push_queue((unsigned char *)&g_loader_movie, 0xB2);
     req_launch_queued(&g_loader_movie);
@@ -363,8 +353,8 @@ void RunBootTitleLoop(void)
     }
     if (g_iop_block_table[0] != g_player_state_shorts[4])
         tex_load_pack_to_vram(g_player_state_shorts[4]);
-    if (g_current_weapon_channel[0] != (g_weapon_table + g_item_slot_to_record.index)->mode)
-        LoadPackSingleTexture((g_weapon_table + g_item_slot_to_record.index)->mode);
+    if (g_current_weapon_channel[0] != g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level)
+        LoadPackSingleTexture(g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level);
     if (g_hero_moby_default.audio != (g_hero_texture_bits[0] & 31))
         LoadDiscTableTexture(g_hero_texture_bits[0] & 31);
     if (g_hero_moby_default.format != (g_equipment_bits[0] & 3))

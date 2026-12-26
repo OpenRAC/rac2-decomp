@@ -1,7 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The effect's own data. */
 typedef struct {
@@ -31,9 +32,9 @@ Moby *part_spawn_timed_effect_between_points(void *start, void *end)
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         moby->state = 1;
-        *(TI128 *)effect->end = *(TI128 *)end;
-        *(TI128 *)effect->start = *(TI128 *)start;
-        *(TI128 *)moby->position = *(TI128 *)start;
+        *(VecQuad *)effect->end = *(VecQuad *)end;
+        *(VecQuad *)effect->start = *(VecQuad *)start;
+        *(VecQuad *)moby->position = *(VecQuad *)start;
         frames = FloatToInt(math_random_float_range(6.0f, 10.0f));
         effect->timer = frames;
         effect->double_timer = frames * 2;

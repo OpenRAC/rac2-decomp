@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -83,7 +84,6 @@ typedef struct EnemyApplyVars {
     /* 0x308 */ s32 unk_308;
 } EnemyApplyVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     char b0[16];

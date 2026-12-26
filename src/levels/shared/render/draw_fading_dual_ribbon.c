@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad128 __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad[0x70];
@@ -8,7 +8,7 @@ typedef struct {
 } QuadPacket;
 
 typedef struct {
-    Quad128 vertices[4];
+    VecQuad vertices[4];
     unsigned int colors[4];
     float uv[4][2];
     long header[4];
@@ -32,13 +32,13 @@ extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l00_position[];
 
 /* Draws two fading textured ribbons along a list of weighted points. */
-void DrawFadingDualRibbon(Quad128 *points, int firstTexture, int secondTexture, int count,
+void DrawFadingDualRibbon(VecQuad *points, int firstTexture, int secondTexture, int count,
                        unsigned int firstColor, unsigned int secondColor, float unused,
                        float width, float uv)
 {
     struct {
         RibbonPacket first, second;
-        Quad128 side, offset, eye, tangent;
+        VecQuad side, offset, eye, tangent;
     } frame;
 
     int index, alpha;
@@ -47,7 +47,7 @@ void DrawFadingDualRibbon(Quad128 *points, int firstTexture, int secondTexture, 
 
     gfx_init_quad_packet_state(&frame.first.raw, firstTexture, 1, 128);
     /* Clear the template U word before capturing its float zero. */
-    *(u32 *)&frame.first.view.uv[0][0] = 0;
+    *(u32 *)frame.first.view.uv[0] = 0;
     zero = frame.first.view.uv[0][0];
     frame.first.view.colors[3] = firstColor;
     frame.first.view.colors[2] = firstColor;
@@ -80,10 +80,10 @@ void DrawFadingDualRibbon(Quad128 *points, int firstTexture, int secondTexture, 
     FastVecSub(&frame.tangent, points + 1, points);
     FastVecCross(&frame.side, &frame.tangent, &frame.eye);
     vec_scale_to_length(&frame.offset, &frame.side, ((float *)points)[3]);
-    FastVecAdd(&frame.first.view.vertices[0], points, &frame.offset);
+    FastVecAdd(frame.first.view.vertices, points, &frame.offset);
     FastVecSub(&frame.first.view.vertices[1], points, &frame.offset);
     FastVecScale(&frame.offset, &frame.offset, width);
-    FastVecAdd(&frame.second.view.vertices[0], points, &frame.offset);
+    FastVecAdd(frame.second.view.vertices, points, &frame.offset);
     FastVecSub(&frame.second.view.vertices[1], points, &frame.offset);
 
     for (index = 1; index < count; index++) {
@@ -110,9 +110,9 @@ void DrawFadingDualRibbon(Quad128 *points, int firstTexture, int secondTexture, 
         draw_world_quad(&frame.first, 0, 0);
         draw_world_quad(&frame.second, 0, 0);
 
-        qcopy(&frame.first.view.vertices[0], &frame.first.view.vertices[2]);
+        qcopy(frame.first.view.vertices, &frame.first.view.vertices[2]);
         qcopy(&frame.first.view.vertices[1], &frame.first.view.vertices[3]);
-        qcopy(&frame.second.view.vertices[0], &frame.second.view.vertices[2]);
+        qcopy(frame.second.view.vertices, &frame.second.view.vertices[2]);
         qcopy(&frame.second.view.vertices[1], &frame.second.view.vertices[3]);
         frame.first.view.colors[0] = frame.first.view.colors[2];
         frame.first.view.colors[1] = frame.first.view.colors[3];

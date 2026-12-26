@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ScrollingStreamVars {
@@ -8,7 +9,6 @@ typedef struct ScrollingStreamVars {
     /* 0x20 */ f32 span;
 } ScrollingStreamVars;
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
@@ -50,7 +50,7 @@ typedef union { float f[0x40]; int i[0x40]; u16 uh[0x80]; } Fields;
 /* Updates a stream of seven moving pieces that slide along a line and wrap around to the start, and draws them. */
 void scrolling_stream_update(Moby *actor)
 {
-    Vector position, step, rotation;
+    Vec4 position, step, rotation;
     ScrollingStreamVars *state = actor->pvars;
     if (g_stream_scroll_flags[0] != 0 || (g_moby_group_flags[actor->mission + (g_current_map_index << 4)] & 0x80)) {
         DeleteMoby(actor);

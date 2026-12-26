@@ -25,14 +25,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
+#include "structs/vector.h"
 
-typedef struct Vec3 { f32 x; f32 y; f32 z; } Vec3;
-typedef struct Vec4 { f32 x; f32 y; f32 z; f32 w; } Vec4;
 
 extern void *cam_moby_create(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
-extern void FastVecAdd(Vec3 *, Vec3 *, Vec4 *);
-extern void vec_scale_to_length(Vec4 *, void *, f32);
-extern void matrix_mul_vec3(Vec3 *, Vec3 *, void *);
+extern void FastVecAdd(Vec3f *, Vec3f *, Vec4f *);
+extern void vec_scale_to_length(Vec4f *, void *, f32);
+extern void matrix_mul_vec3(Vec3f *, Vec3f *, void *);
 extern f32 FastCos(f32);
 extern f32 FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
@@ -41,9 +40,9 @@ extern void part_update_fading_debris(void);
 extern s32 g_ground_check_inhibit;
 
 /* Throws out eight pieces of debris in random directions when the robot enemy is destroyed. */
-void robot_spawn_death_debris(void *moby) {
-    Vec4 direction;
-    Vec3 velocity;
+void robot_spawn_death_debris(Moby *moby) {
+    Vec4f direction;
+    Vec3f velocity;
     HoveringRobotVars *vars;
     void *piece;
     f32 angle;
@@ -52,7 +51,7 @@ void robot_spawn_death_debris(void *moby) {
     f32 spin_time;
     s32 i;
 
-    vars = (*(void **)((s8 *)(moby) + (0x68)));
+    vars = (moby->pvars);
     vec_scale_to_length(&direction, vars->reaction.velocity, 0.05000000447034836f);
     for (i = 0; i < 0xF; i++) {
         if (!(((0x7F8 >> i) ^ 1) & 1)) {
@@ -64,12 +63,12 @@ void robot_spawn_death_debris(void *moby) {
             velocity.y = value;
             velocity.z = math_random_float_range(3.0f, 5.0f) * 0.016666668f;
             if (g_ground_check_inhibit != 0) {
-                matrix_mul_vec3(&velocity, &velocity, (s8 *)moby + 0xC0);
+                matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
             }
             FastVecAdd(&velocity, &velocity, &direction);
             spin_time = math_random_float_range(90.0f, 270.0f);
             value = math_random_float_range(10.0f, 20.0f);
-            piece = cam_moby_create(moby, 2, (*(s16 *)((s8 *)(moby) + (0xAA))), i, (s8 *)moby + 0x10, (s8 *)moby + 0xF0, &velocity, 0xFF, spin_time, value);
+            piece = cam_moby_create(moby, 2, (moby->oclass), i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
             if ((*(s32 *)((s8 *)(vars) + (0x2B4))) != 0 && piece != 0) {
                 (*(s32 *)((s8 *)(piece) + (0x64))) = (s32)part_update_fading_debris;
             }

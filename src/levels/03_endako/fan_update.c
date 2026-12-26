@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateThreeScrollOffsetsVars {
@@ -37,7 +39,6 @@ void fan_l03_update(Moby *moby)
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_build_effect_packet(char *a0);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -68,7 +69,7 @@ void UpdateThreeScrollOffsets(Moby *moby)
         break;
     case 1: {
         f32 *dst = (f32 *)vars;
-        f32 *src = &g_fan_float_table[0];
+        f32 *src = g_fan_float_table;
         s32 i;
 
         for (i = 2; i >= 0; i--) {
@@ -126,7 +127,7 @@ extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
 extern void snd_stop_voice(s32 a0);
 extern void moby_set_state_in_list(int a0, int a1);
 extern u8  *g_moby_record_base;
-extern u8   g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -156,13 +157,13 @@ void ant_bridge_update(char *moby)
         }
         break;
     case 2: {
-        char *sound_slot;
+        VoicePoolRow *sound_slot;
 
         if (flag_is_third_pending_set(g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100) == 0) {
             break;
         }
-        sound_slot = g_sound_state + *(s32 *)(vars + 0x7C) * 0x70;
-        if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0) {
+        sound_slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+        if ((char *)sound_slot->voice.moby != self || sound_slot->voice.state == VOICE_FREE) {
             *(s32 *)(vars + 0x7C) = PlayMobySound(0, 4, self);
         }
         moby_set_state_in_list(self->group, 4);
@@ -170,7 +171,7 @@ void ant_bridge_update(char *moby)
         break;
     }
     case 3: {
-        char *sound_slot;
+        VoicePoolRow *sound_slot;
         char *anchor_pos;
         f32 angle;
         f32 rate;
@@ -182,8 +183,8 @@ void ant_bridge_update(char *moby)
         if (1.69646013f < angle) {
             if (*(s32 *)(vars + 0x78) < 5) {
                 if (*(s32 *)(vars + 0x7C) != -1) {
-                    sound_slot = g_sound_state + *(s32 *)(vars + 0x7C) * 0x70;
-                    if (*(char **)(sound_slot + 0x88) == self && *(u8 *)(sound_slot + 0x74) != 0) {
+                    sound_slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+                    if ((char *)sound_slot->voice.moby == self && sound_slot->voice.state != VOICE_FREE) {
                         snd_stop_voice(*(s32 *)(vars + 0x7C));
                     }
                 }

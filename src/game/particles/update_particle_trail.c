@@ -1,10 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/particle_trail.h"
 #include "vector_math.h"
 
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; float f[4]; } Vector;
 
 /* FastTweenColor */
 extern int color_tween(int from, int to, float amount);
@@ -16,7 +15,7 @@ extern void *part_spawn_spark(void *position, void *velocity, int color, int end
 /* Updates a spark that falls and changes its colour. One with a trail throws off a smaller spark in every second frame;
    in the others, and without a trail, it slows down. */
 void UpdateParticleTrail(Particle *particle) {
-    Vector unused_position, velocity, random;
+    Vec4 unused_position, velocity, random;
     FadingTrail *trail = (FadingTrail *)particle->data;
     float life_left, speed;
     int life;

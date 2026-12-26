@@ -7,41 +7,6 @@
 /* EE integer and FP argument banks retain their original order. */
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
-typedef struct {
-    unsigned char pad0[440];
-    int state_timer;
-    unsigned char pad1bc[148];
-    float capsule_top;
-    float capsule_bottom;
-    float top_target;
-    float bottom_target;
-    float radius_target;
-    float radius;
-    float radius_velocity;
-    unsigned char pad26c[27];
-    unsigned char wall_hit;
-    unsigned char pad288[184];
-    int field340;
-    unsigned char pad344[346];
-    unsigned char past_jump_apex;
-    unsigned char pad49f[13];
-    short takeoff_frame;
-    unsigned char pad4ae[10];
-    float field4b8;
-    unsigned char pad4bc[4054];
-    unsigned char field1492;
-    unsigned char pad1493[1];
-    unsigned char base_condition;
-    unsigned char pad1495[3583];
-    int move_state;
-    unsigned char pad2298[4];
-    int control_mode;
-    unsigned char pad22a0[4];
-    int previous_control_mode;
-    unsigned char pad22a8[8];
-    int field22b0;
-    unsigned char vehicle_mode;
-} HeroCapsuleState;
 extern float ApproachValue(float *, float, float);
 extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
@@ -93,7 +58,7 @@ void UpdateYeedilHeroCollisionCapsule_pal(void)
         g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE ||
         (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) ||
         g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water ||
-        vec_distance_xy((char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x240, (char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x80) >
+        vec_distance_xy((char *)&(*(Hero *)((u8 *)&g_hero)) + 0x240, (char *)&(*(Hero *)((u8 *)&g_hero)) + 0x80) >
             g_hero.capsule_radius * 0.5f) {
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.024f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.024f);

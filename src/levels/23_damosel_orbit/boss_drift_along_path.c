@@ -6,6 +6,7 @@
    which leaves the table base as the first operand of the addu, as in func_L23_00418FD0. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselOrbitBossDriftVars {
@@ -23,14 +24,13 @@ typedef struct DamoselOrbitBossDriftVars {
     /* 0x5F0 */ s32 unk_5F0;
 } DamoselOrbitBossDriftVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_boss_timer_value __attribute__((sda));
 extern float g_boss_path_half_width __attribute__((sda));
 extern float g_boss_path_target_distance __attribute__((sda));
 extern float g_boss_path_max_deviation __attribute__((sda));
 extern float g_boss_drift_active_flag __attribute__((sda));
-extern TI128 g_boss_drift_vector;
+extern VecQuad g_boss_drift_vector;
 extern char g_path_end_masks[];
 extern int *g_path_lists[];
 
@@ -47,7 +47,7 @@ void boss_drift_along_path(Moby *obj) {
     DamoselOrbitBossDriftVars *state = obj->pvars;
     char *slots;
     int *list;
-    TI128 vec;
+    VecQuad vec;
     float x, mid, dev;
     int side, flip, step, slot;
 

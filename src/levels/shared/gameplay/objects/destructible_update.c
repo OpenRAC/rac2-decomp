@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Aim-helper step: the shared func_002AB8C0 tail takes self + 0x50 on both paths. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, void *);
@@ -19,7 +19,7 @@ void destructible_update(Moby *self, char *state)
 {
     char *vars = state;
     char *attacker;
-    struct { TI128 in; float out[4]; } aim;
+    struct { VecQuad in; float out[4]; } aim;
     float health;
     float hitAmount;
 
@@ -33,7 +33,7 @@ void destructible_update(Moby *self, char *state)
         if (0.0f < health) {
             *(float *)(vars + 0x78) = 0.13333334028720856f;
             *(float *)(vars + 0x7C) = 0.11666667461395264f;
-            aim.in = *(TI128 *)(attacker + 0x10);
+            aim.in = *(VecQuad *)(attacker + 0x10);
             vec_resolve_direction((char *)&aim.in, (char *)aim.out, vars + 0x78, vars + 0x7C);
             moby_init_launched_object(self, vars + 0x60, 3, 1, 0, aim.out[0]);
             if (1.0f <= hitAmount) {
@@ -49,7 +49,7 @@ void destructible_update(Moby *self, char *state)
             self->state = 4;
             *(float *)(vars + 0x78) = 0.18333333730697632f;
             *(float *)(vars + 0x7C) = 0.11666667461395264f;
-            aim.in = *(TI128 *)(attacker + 0x10);
+            aim.in = *(VecQuad *)(attacker + 0x10);
             vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), vars + 0x78, vars + 0x7C);
             moby_init_launched_object(self, vars + 0x60, 3, 1, 0, aim.out[1]);
             *(float *)(vars + 0xB0) = 5.0f;

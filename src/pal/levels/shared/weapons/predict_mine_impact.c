@@ -5,36 +5,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
-typedef int ArcQuad __attribute__((mode(TI)));
-typedef struct {
-    char pad0[0x80];
-    ArcVector pos;
-    char pad90[0x80];
-    ArcVector displacement;
-    char pad120[0x21C];
-    char *ground;
-    char pad340[0x420];
-    float facingX;
-    float facingY;
-    char pad768[0x1B28];
-    char *moby;
-    int state;
-} ArcHero;
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    ArcVector point;
-    ArcVector unknown30;
-    ArcVector normal;
-} ArcCollision;
 extern int g_game_l00_mode MACRO_ADDR;
-extern ArcCollision g_collision_result;
+extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -61,20 +40,20 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
     int i;
     char *vars;
 
-    if (((ArcHero *)hero)->state == 0x6F)
+    if (((Hero *)hero)->state.current == 0x6F)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         *(int *)&position[2] = 0;
-        FastVecAdd(position, position, ((ArcHero *)hero)->pos);
+        FastVecAdd(position, position, ((Hero *)hero)->motion.pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (((ArcHero *)hero)->ground != 0 && moby_get_private_value_2(((ArcHero *)hero)->ground) != 0 && mode != 0) {
-            FastVecAdd(velocity, velocity, ((ArcHero *)hero)->displacement);
+        if (((Hero *)hero)->ground_moby != 0 && moby_get_private_value_2(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
+            FastVecAdd(velocity, velocity, ((Hero *)hero)->motion.displacement);
         }
         timer = 100;
     } else {
@@ -92,13 +71,13 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
     }
     {
         Hero *player = &g_hero;
-        Moby *moby = ((ArcHero *)player)->moby;
+        Moby *moby = ((Hero *)player)->moby;
 
-        *(ArcQuad *)probe = *(ArcQuad *)moby->position;
+        *(VecQuad *)probe = *(VecQuad *)moby->position;
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
-            if (GetCollHitMaterial() != 0 && g_collision_result.count > 0) {
-                qcopy(motion + 0x10, g_collision_result.point);
+            if (GetCollHitMaterial() != 0 && g_collision_result.surface > 0) {
+                qcopy(motion + 0x10, g_collision_result.point.f);
             }
         }
     }
@@ -113,26 +92,26 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
             continue;
         if (GetCollHitMaterial() == 0 && 0.0f < velocity[2])
             continue;
-        if (g_collision_result.count > 0) {
-            qcopy(motion + 0x10, g_collision_result.point);
+        if (g_collision_result.surface > 0) {
+            qcopy(motion + 0x10, g_collision_result.point.f);
             break;
         }
     }
     if (timer != 0) {
         if (mode == 0) {
-            if (g_collision_result.hit == 0)
+            if ((char *)g_collision_result.moby == 0)
                 return 0;
-            if (moby_get_private_value_2(g_collision_result.hit) == 0)
+            if (moby_get_private_value_2((char *)g_collision_result.moby) == 0)
                 return 0;
         }
-        if (mode != 2 || g_collision_result.hit == 0 || moby_get_private_value_2(g_collision_result.hit) == 0) {
+        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_private_value_2((char *)g_collision_result.moby) == 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_quad_pair, object);
         }
         {
             float *camera = g_camera_l00_position;
             char *impact = motion + 0x10;
 
-            *(ArcQuad *)(motion + 0x20) = *(ArcQuad *)g_collision_result.normal;
+            *(VecQuad *)(motion + 0x20) = *(VecQuad *)g_collision_result.normal.f;
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);

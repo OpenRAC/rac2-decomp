@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakActorChoose2Vars {
@@ -17,7 +18,6 @@ typedef struct NotakActorChoose2Vars {
     /* 0x338 */ f32 unk_338;
 } NotakActorChoose2Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int *g_path_list[];
 
@@ -49,14 +49,14 @@ int actor_choose_path_goal(Moby *moby)
                 else
                     vars->unk_258 = 1;
             } else {
-                *(TI128 *)goalPoint = *(TI128 *)&g_hero.motion;
+                *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
                 vars->unk_258 = 0;
             }
         } else {
             char *goalPoint = (char *)vars + 0x1C0;
 
             if (func_361728(moby, goalPoint, vars->unk_290) == 2) {
-                *(TI128 *)goalPoint = *(TI128 *)&g_hero.motion;
+                *(VecQuad *)goalPoint = *(VecQuad *)&g_hero.motion;
                 vars->unk_258 = 0;
             } else if (func_32D7C0(moby->position, goalPoint) < 8.0f) {
                 vars->unk_258 = 2;
@@ -65,7 +65,7 @@ int actor_choose_path_goal(Moby *moby)
             }
         }
     } else if (vars->unk_200 == g_hero.moby) {
-        *(TI128 *)((char *)vars + 0x1C0) = *(TI128 *)&g_hero.motion;
+        *(VecQuad *)((char *)vars + 0x1C0) = *(VecQuad *)&g_hero.motion;
     }
     func_36A798(moby, -1, 0, 0, vars->unk_338 * 20.0f, 10.0f);
     return vars->unk_258;

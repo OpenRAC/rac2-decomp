@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpawnerPalVars {
@@ -21,7 +22,6 @@ typedef struct SpawnerPalVars {
     /* 0x131 */ u8 unk_131;
 } SpawnerPalVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -59,7 +59,7 @@ typedef struct { u8 pad[0x120]; float speed; int path,object; s16 delay, timer; 
 void spawner_l08_update_pal(Moby *moby)
 {
     void *found;
-    struct { TI128 target, direction, velocity, step; } frame;
+    struct { VecQuad target, direction, velocity, step; } frame;
     SpawnerPalVars *vars=moby->pvars;
     int index;
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PairGameVars {
@@ -8,8 +9,7 @@ typedef struct PairGameVars {
     /* 0x64 */ s32 unk_64;
 } PairGameVars;
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union {TI128 q;float v[4];} Vector;
+typedef union {VecQuad q;float v[4];} Vector;
 
 /* Measured camera prefix: its position precedes the three-row basis. */
 typedef struct {

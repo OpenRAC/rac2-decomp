@@ -1,7 +1,7 @@
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
-typedef struct { TI128 pos; TI128 dir; float target[4]; int owner, kind, busy; float scale; int state, count, pad[2]; } EffectRecord;
+typedef struct { VecQuad pos; VecQuad dir; float target[4]; int owner, kind, busy; float scale; int state, count, pad[2]; } EffectRecord;
 extern EffectRecord *g_blast_effect_records;
 
 extern void vec_scale_to_length(char *a, char *b, float c);
@@ -19,7 +19,7 @@ void blast_init_effect_record(char *owner, int kind, void *target_pos, void *sta
 {
     EffectRecord *base = g_blast_effect_records;
     EffectRecord *rec;
-    TI128 local;
+    VecQuad local;
     float v;
     int i = 0;
     int j;

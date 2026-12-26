@@ -21,21 +21,22 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* KEPT: in one struct, for their places on the stack. */
 typedef struct {
     f32 velocity[3];
     s32 unk_0C;
-    Quad drift;
+    VecQuad drift;
 } BurstVectors;
 
 /* Helpers under the names of the linker; each comment says what they do here (assumed). */
-extern void ref_L04_0040BED0_00(void *out, void *a, Quad *b); /* FastVecAdd */
+extern void ref_L04_0040BED0_00(void *out, void *a, VecQuad *b); /* FastVecAdd */
 extern void ref_L04_0040BED0_01(void *out, s32 owner, s32 place); /* a vector that goes with a place on the owner */
-extern void ref_L04_0040BED0_02(Quad *out, Quad *vector, f32 scale); /* FastVecScale */
+extern void ref_L04_0040BED0_02(VecQuad *out, VecQuad *vector, f32 scale); /* FastVecScale */
 extern void ref_L04_0040BED0_03(void *out, void *vector, f32 length); /* vec_scale_to_length */
 extern s32 ref_L04_0040BED0_04(f32 value); /* FloatToInt */
 extern s32 ref_L04_0040BED0_05(s32 low, s32 high); /* math_random_int_range */
@@ -47,10 +48,10 @@ extern Moby *ref_L04_0040BED0_09(s32 owner, void *velocity, s32 life, s32 mode, 
 
 /* Throws 30 sparks, times the intensity, and unless is_quiet also 5 small pieces, times the intensity. Each spark
    changes the velocity of the one before it a little. */
-void part_spawn_spark_and_smoke_burst(s32 owner, Quad *drift, s32 is_quiet, s32 offset, f32 intensity)
+void part_spawn_spark_and_smoke_burst(s32 owner, VecQuad *drift, s32 is_quiet, s32 offset, f32 intensity)
 {
     BurstVectors vectors;
-    Quad start_drift = *drift;
+    VecQuad start_drift = *drift;
     s32 spark_index = 0;
     s32 piece_index;
     Moby *piece;

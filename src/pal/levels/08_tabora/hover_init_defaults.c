@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int FloatToInt(float);
 extern void moby_update_ground_probe(char *);
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
@@ -33,11 +33,11 @@ void hover_init_defaults_pal(Moby *moby) {
         **(int **)(vars + 0x200) = 0x4CB2F;
     }
     *(u8 *)(vars + 0x20E) = moby->update_dist;
-    *(Quad *)vec = *(Quad *)moby->position;
+    *(VecQuad *)vec = *(VecQuad *)moby->position;
     depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D0), -1, *(int *)(vars + 0x1D4), -1);
     if (depth > 0.0f) moby->update_dist = FloatToInt(depth + 2.0f);
     *(u8 *)(vars + 0x20E) = *(u8 *)(vars + 0x20F) = moby->update_dist;
-    *(Quad *)vec = *(Quad *)moby->position;
+    *(VecQuad *)vec = *(VecQuad *)moby->position;
     depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D8), *(int *)(vars + 0x1E0), *(int *)(vars + 0x1DC), -1);
     if (depth > 0.0f) *(u8 *)(vars + 0x20E) = FloatToInt(depth + 2.0f);
     if (*(int *)(vars + 0x1E4) != -1) path_l01_compute_segment_lengths(g_path_list_table[*(int *)(vars + 0x1E4)]);

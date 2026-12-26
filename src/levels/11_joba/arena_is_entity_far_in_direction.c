@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
+#include "structs/vector.h"
 
-extern TI128 g_arena_reference_dir;
+extern VecQuad g_arena_reference_dir;
 
 
 extern void FastVecSub(void *out, const void *in, const void *matrix);
@@ -18,9 +17,9 @@ extern void vec_scale_to_length(void *out, const void *in, f32 scale);
    past the level's threshold. */
 /* Tells whether a character is far enough away and on the right side of the arena. */
 s32 arena_is_entity_far_in_direction(u8 *moby) {
-    Vector reference_dir;
-    Vector unused_dir;
-    Vector hero_dir;
+    Vec4 reference_dir;
+    Vec4 unused_dir;
+    Vec4 hero_dir;
     s32 result;
 
     qcopy(&reference_dir,&g_arena_reference_dir);

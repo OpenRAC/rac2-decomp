@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -68,7 +69,7 @@ typedef struct {
     float high;
 } DobboUpdateGate;
 extern DobboUpdateGate g_dobbo_limits;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_particle_vec[] __attribute__((sda));
 extern char *g_patrol_drone_sound_primary __attribute__((sda));
 extern char *g_patrol_drone_sound_secondary __attribute__((sda));
@@ -166,8 +167,8 @@ void patrol_drone_update(Moby *obj)
             int live, count, i;
             obj->glow_color = 0xFFAAAAAA;
             {
-                char *entry = (char *)((int)g_sound_state + data->sound * 0x70);
-                if (*(char **)((u8 *)entry + 0x88) != obj || !*(u8 *)((u8 *)entry + 0x74))
+                VoicePoolRow *entry = VOICE_ROW(data->sound);
+                if ((char *)entry->voice.moby != obj || !entry->voice.state)
                     data->sound = PlayMobySound(g_patrol_drone_sound_primary, 4, obj);
             }
             if (data->unk_440) {
@@ -177,15 +178,15 @@ void patrol_drone_update(Moby *obj)
                     int sound = data->sound;
                     if (sound != -1) {
                         {
-                            char *entry = (char *)((int)g_sound_state + sound * 0x70);
-                            if (*(char **)((u8 *)entry + 0x88) == obj && *(u8 *)((u8 *)entry + 0x74)) snd_stop_voice(sound);
+                            VoicePoolRow *entry = VOICE_ROW(sound);
+                            if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(sound);
                         }
                     }
                 }
                 data->sound = -1;
                 {
-                    char *entry = (char *)((int)g_sound_state + data->sound * 0x70);
-                    if (*(char **)((u8 *)entry + 0x88) != obj || !*(u8 *)((u8 *)entry + 0x74))
+                    VoicePoolRow *entry = VOICE_ROW(data->sound);
+                    if ((char *)entry->voice.moby != obj || !entry->voice.state)
                         data->sound = PlayMobySound(g_patrol_drone_sound_secondary, 4, obj);
                 }
                 data->unk_412 = 600;
@@ -222,15 +223,15 @@ void patrol_drone_update(Moby *obj)
                                 int sound = data->sound;
                                 if (sound != -1) {
                                     {
-                                        char *entry = (char *)((int)g_sound_state + sound * 0x70);
-                                        if (*(char **)((u8 *)entry + 0x88) == obj && *(u8 *)((u8 *)entry + 0x74)) snd_stop_voice(sound);
+                                        VoicePoolRow *entry = VOICE_ROW(sound);
+                                        if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(sound);
                                     }
                                 }
                             }
                             data->sound = -1;
                             {
-                                char *entry = (char *)((int)g_sound_state + data->sound * 0x70);
-                                if (*(char **)((u8 *)entry + 0x88) != obj || !*(u8 *)((u8 *)entry + 0x74))
+                                VoicePoolRow *entry = VOICE_ROW(data->sound);
+                                if ((char *)entry->voice.moby != obj || !entry->voice.state)
                                     data->sound = PlayMobySound(g_patrol_drone_sound_secondary, 4, obj);
                             }
                             data->unk_412 = 600;
@@ -249,8 +250,8 @@ void patrol_drone_update(Moby *obj)
                 live = data->sound;
                 if (live != -1) {
                     {
-                        char *entry = (char *)((int)g_sound_state + live * 0x70);
-                        if (*(char **)((u8 *)entry + 0x88) == obj && *(u8 *)((u8 *)entry + 0x74)) snd_stop_voice(live);
+                        VoicePoolRow *entry = VOICE_ROW(live);
+                        if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(live);
                     }
                 }
                 data->sound = -1;
@@ -323,14 +324,14 @@ void patrol_drone_update(Moby *obj)
                     live = data->sound;
                     if (live != -1) {
                         {
-                            char *entry = (char *)((int)g_sound_state + live * 0x70);
-                            if (*(char **)((u8 *)entry + 0x88) == obj && *(u8 *)((u8 *)entry + 0x74)) snd_stop_voice(live);
+                            VoicePoolRow *entry = VOICE_ROW(live);
+                            if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(live);
                         }
                     }
                     data->sound = -1;
                     {
-                        char *entry = (char *)((int)g_sound_state + data->sound * 0x70);
-                        if (*(char **)((u8 *)entry + 0x88) != obj || !*(u8 *)((u8 *)entry + 0x74))
+                        VoicePoolRow *entry = VOICE_ROW(data->sound);
+                        if ((char *)entry->voice.moby != obj || !entry->voice.state)
                             data->sound = PlayMobySound(g_patrol_drone_sound_primary, 4, obj);
                     }
                 }
@@ -349,8 +350,8 @@ void patrol_drone_update(Moby *obj)
             live = data->sound;
             if (live != -1) {
                 {
-                    char *entry = (char *)((int)g_sound_state + live * 0x70);
-                    if (*(char **)((u8 *)entry + 0x88) == obj && *(u8 *)((u8 *)entry + 0x74)) snd_stop_voice(live);
+                    VoicePoolRow *entry = VOICE_ROW(live);
+                    if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(live);
                 }
             }
             data->sound = -1;

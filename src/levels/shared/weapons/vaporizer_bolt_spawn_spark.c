@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
+#include "structs/vector.h"
 
-typedef int EffectWord128 __attribute__((mode(TI)));
-typedef union { EffectWord128 word; float xyzw[4]; } EffectVector;
 typedef struct {
-    EffectVector position;
+    Vec4 position;
     short lifetime, active;
     float inverseLifetime, phase, angularSpeed;
     float u0, v0, u1, v1;
@@ -35,7 +34,7 @@ extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
 /* Adds a new spark to the bolt's pool of 120 sparks at the given position, with random life,
    spin and size. Does nothing if all slots are in use. */
-void vaporizer_bolt_spawn_spark(Moby *object, EffectVector *position) {
+void vaporizer_bolt_spawn_spark(Moby *object, Vec4 *position) {
     VaporizerBoltVars *state = object->pvars;
     char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->unk_1A);
     EffectRecord64 *record;
@@ -45,7 +44,7 @@ void vaporizer_bolt_spawn_spark(Moby *object, EffectVector *position) {
     for (i = 0; i < 120; i++, record++) {
         if (record->active == 0) {
             record->active = 1;
-            record->position.word = position->word;
+            record->position.q = (VecQuad)position->q;
             record->lifetime = math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max);
             record->inverseLifetime = 1.0f / IntToFloat(record->lifetime);
             record->phase = math_random_angle();

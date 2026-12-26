@@ -14,8 +14,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     char prefix[0x18]; u8 enabled, count, kind;
     char reserved[0x65]; u8 payload[1];
@@ -36,9 +36,9 @@ extern float g_boss_target_pos_b[4] __attribute__((sda));
 extern float g_boss_joint_world_pos[4] __attribute__((sda));
 extern float g_boss_blended_world_pos[4] __attribute__((sda));
 extern float g_camera_l23_position[];
-extern Quad g_boss_part_transform_rows[] NOT_SDA;
-extern Quad g_light_effect_table NOT_SDA;
-extern Quad g_boss_part_zero_quad NOT_SDA;
+extern VecQuad g_boss_part_transform_rows[] NOT_SDA;
+extern VecQuad g_light_effect_table NOT_SDA;
+extern VecQuad g_boss_part_zero_quad NOT_SDA;
 extern float g_boss_part_back_offset_scale __attribute__((sda));
 extern float g_boss_part_surface_radius_a __attribute__((sda));
 extern float g_boss_part_back_offset_scale_b __attribute__((sda));
@@ -270,7 +270,7 @@ state4:
             boss_update_damage_phases((char *)object);
         } else if (AGE == g_boss_fade_duration_frames / 2 - 4) {
             FadeToBlack(1);
-            qcopy(transform+0x00,&g_boss_part_transform_rows[0]);
+            qcopy(transform+0x00,g_boss_part_transform_rows);
             qcopy(transform+0x10,&g_boss_part_transform_rows[1]);
             qcopy(transform+0x20,&g_boss_part_transform_rows[2]);
             qzero_nc(transform + 0x30);
@@ -637,7 +637,7 @@ state_default:
             charged_shot_release((int)(g_hero.moby), 1);
         }
     }
-    fast_dec_word_timer((char *)&g_boss_camera_timer[0]);
+    fast_dec_word_timer((char *)g_boss_camera_timer);
     if (g_boss_camera_timer[0])
         actuator_play_pattern(0x2b);
 }

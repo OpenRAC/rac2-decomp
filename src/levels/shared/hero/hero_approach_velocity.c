@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int VelocityQuad __attribute__((mode(TI)));
 
 extern float FastCos(float);
 extern float FastSin(float);
@@ -45,12 +45,12 @@ void hero_approach_velocity(float rate) {
         FastVecSub(target_velocity,target_velocity,g_hero.motion.velocity);
         if(vec_length_xy(target_velocity)>rate) vec_set_length_xy(target_velocity,target_velocity,rate);
         FastVecAdd(g_hero.motion.velocity,g_hero.motion.velocity,target_velocity);
-        *(VelocityQuad *)source_vec=*(VelocityQuad *)g_hero.move_impulse;
+        *(VecQuad *)source_vec=*(VecQuad *)g_hero.move_impulse;
         g_hero.ground_speed=g_hero.motion.forward_speed-hero_get_speed_along_forward(source_vec);
         if(g_hero.locked_on) g_hero.ground_speed=g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(VelocityQuad *)source_vec=*(VelocityQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
+        *(VecQuad *)source_vec=*(VecQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
         cam_set_view_space_height(target_velocity,source_vec,0.0f);
         vec_scale_to_length(target_velocity,target_velocity,speed);
         cam_set_view_space_height(current_dir,g_hero.motion.velocity,0.0f);

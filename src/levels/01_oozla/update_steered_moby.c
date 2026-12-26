@@ -6,7 +6,11 @@
  * for the timer, then calls func_003355A8 and func_L01_002BEB90 and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateSteeredMobyVars {
@@ -21,7 +25,6 @@ typedef struct UpdateSteeredMobyVars {
     /* 0x54 */ f32 unk_54;
 } UpdateSteeredMobyVars;
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 extern float g_hover_turn_rate_scale __attribute__((sda));
 extern float g_hover_collision_radius __attribute__((sda));
 extern int g_hover_state_flags __attribute__((sda));
@@ -38,10 +41,8 @@ extern float g_hover_push_strength __attribute__((sda));
 extern float g_hover_max_angle_degrees __attribute__((sda));
 extern float g_debris_velocity_vector[] MACRO_ADDR;
 extern u8 g_item_slot_to_record[];
-extern char g_pad_state[];
-typedef struct { u8 pad[0x1A4]; u32 flags; } OozlaInput;
-typedef struct { u8 pad[0x50]; float speed; u8 gap[0x1C]; float material; u8 tail[0x6C]; } OozlaMaterial;
-extern OozlaMaterial g_action_table[];
+extern PadState g_pad_state;
+extern WeaponRow g_action_table[];
 extern u8 g_collision_l01_hit[];
 extern u8 g_contact_moby_list[];
 extern int g_hero_misc_flag;
@@ -118,7 +119,7 @@ void UpdateSteeredMoby(Moby *object)
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
                 state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.00029088825f));
-                maximum = ((OozlaMaterial *)((u32)g_action_table + g_item_slot_to_record[0x20]*sizeof(OozlaMaterial)))->speed*0.016666668f;
+                maximum = (&g_action_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.016666668f;
                 state->speed += (vertical*maximum-state->speed)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 object->anim_speed = speed+speed+horizontal;
@@ -131,9 +132,9 @@ void UpdateSteeredMoby(Moby *object)
                 if (state->speed < 0.0f) state->speed = -FastVecLength(velocity);
                 else state->speed = FastVecLength(velocity);
                 gfx_draw_vehicle_beam(object,state);
-                *(OozlaQuad *)angles = 0;
+                *(VecQuad *)angles = 0;
                 angles[2] = g_hover_turn_rate_scale*(horizontal*0.00029088825f);
-                *(OozlaQuad *)start = *(OozlaQuad *)angles;
+                *(VecQuad *)start = *(VecQuad *)angles;
                 qzero_nc(rotation);
                 qzero_nc(basis[0]);
                 qzero_nc(matrix);
@@ -205,11 +206,11 @@ void UpdateSteeredMoby(Moby *object)
             func_L00_002EE4D8(displacement,displacement,math_fabs(state->speed));
             matrix_mul_vec3(displacement,displacement,object->rot_rows);
             FastVecAdd(object->position,previous,displacement);
-            if (((OozlaInput *)g_pad_state)->flags & detonate) {
+            if (g_pad_state.pressed & detonate) {
                 SpawnExplosionEffects((char *)object,velocity,explosionAt,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
                 count = coll_process_hit(object->position,sphereFlags,object,sphereHit,g_hover_collision_radius);
-                *(OozlaQuad *)center = *(OozlaQuad *)object->position;
-                moby_queue_knockback_for_nodes(object,center,g_contact_moby_list,count,spared,0x830000,3,2,((OozlaMaterial *)((u32)g_action_table + g_item_slot_to_record[0x20]*sizeof(OozlaMaterial)))->material,1.0f,1.0f);
+                *(VecQuad *)center = *(VecQuad *)object->position;
+                moby_queue_knockback_for_nodes(object,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_action_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
                 state->timer = g_hover_state_flags;
                 object->collision = 0;
                 object->flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;

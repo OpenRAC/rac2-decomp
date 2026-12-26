@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 typedef struct {
     float b0[4];
@@ -151,67 +152,67 @@ void part_draw_shot_glow_sprites(Moby *moby)
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void part_reset_quad_record(char *record)
+void part_reset_quad_record(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L11_004507B0 lives in L11_004507B0-g8.c. */
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void part_reset_quad_record_b(char *record)
+void part_reset_quad_record_b(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* The 224-byte local record the level's camera update fills in. */
@@ -280,34 +281,34 @@ void part_spawn_two_glow_effects(void *moby)
 
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void part_reset_quad_record_c(char *record)
+void part_reset_quad_record_c(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L11_00460258 is defined in L11_00460258-g32.c. */
@@ -321,34 +322,34 @@ void part_reset_quad_record_c(char *record)
 /* func_L11_0046C1E0 lives in L11_002C5E80-trail-g8.c. */
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void part_reset_quad_record_d(char *record)
+void part_reset_quad_record_d(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L11_00472090 is defined in L11_00472090-curve.c. */
@@ -370,32 +371,32 @@ void hero_check_state_repeat_helper(Moby *moby)
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void part_reset_quad_record_e(char *record)
+void part_reset_quad_record_e(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }

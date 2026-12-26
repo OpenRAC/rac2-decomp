@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -21,8 +22,6 @@ typedef struct UpdateShipWeaponsVars {
     /* 0x218 */ s32 timer_218;
 } UpdateShipWeaponsVars;
 
-typedef unsigned int ShotQuad __attribute__((mode(TI)));
-typedef union { ShotQuad q; float f[4]; } ShotVector;
 extern int g_feltzin_mission_index, g_pad_pressed_flags[], g_ship_mode_words[];
 typedef struct { int upgrade; char pad[12]; int maximum, ammo; char tail[16]; } WeaponSlot;
 extern WeaponSlot g_spawn_entry_table[];
@@ -48,7 +47,7 @@ extern void snd_stop_voice(int);
 /* Fires the ship's guns when the player presses fire. This covers the twin shots, the four special weapons and the held beam with its ammo recharge. */
 void UpdateShipWeapons(Moby *moby, char *driver)
 {
-    ShotVector aim, base, muzzle_left, shot_dir, muzzle_right, kick;
+    Vec4 aim, base, muzzle_left, shot_dir, muzzle_right, kick;
     char *driverState = *(char **)((u8 *)driver + 0x70);
     UpdateShipWeaponsVars *vars = moby->pvars;
     char *shot;

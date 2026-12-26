@@ -1,13 +1,14 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) ChargeWeaponVec;
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } ChargeWeaponMaterial;
-extern ChargeWeaponMaterial g_weapon_l00_table[];
-typedef struct { char pad[0x1A0]; int pressed, released; } ChargeWeaponInput;
-extern ChargeWeaponInput g_pad_state;
+extern WeaponRow g_weapon_l00_table[];
+extern PadState g_pad_state;
 typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[16]; } ChargeWeaponEffect;
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
 extern char g_camera_l00_position[0x100];
@@ -42,21 +43,20 @@ extern char *SpawnParticlePoolMoby_pal(void *,int,void *,void *);
 extern void ref_L00_003E8180_00(void *,void *),plasma_coil_draw_beams_pal(void);
 extern float fast_subtract_rotations(float,float),FastSin(float),FastCos(float);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; ChargeWeaponVec origin; float gap, sine, gap2, cosine; } ChargeWeaponVars;
-typedef struct { char position[0x20]; unsigned char state; char pad21[0x22]; unsigned char animation; char pad44[0x1C]; unsigned char flags; char pad61[7]; ChargeWeaponVars *vars; } ChargeWeaponMoby;
 
 /* Updates the charge weapon: aims at a target, charges while the button is held, and fires a bolt when fully charged (PAL: 50 Hz timings). */
-void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
+void UpdateChargedWeapon_pal(Moby *moby) {
     ChargeWeaponVec velocity, origin, target, delta, point;
     int unused;
     char *hit = 0;
-    ChargeWeaponVars *vars = moby->vars;
-    ChargeWeaponMaterial *material = &g_weapon_l00_table[g_charged_beam_weapon_index];
+    ChargeWeaponVars *vars = moby->pvars;
+    ChargeWeaponMaterial *material = (ChargeWeaponMaterial *)&g_weapon_l00_table[g_charged_beam_weapon_index].is_weapon;
     float speed = material->speed * 0.020000001f;
     int i, enabled, count;
     switch (moby->state) {
     case 0: {
         int i;
-        if (moby->animation != 0 || (moby->flags&2)) anim_start_blended_pal(moby,1,0,0);
+        if (moby->next_seq != 0 || (moby->anim_flags&2)) anim_start_blended_pal(moby,1,0,0);
         AttachManipulator(moby,0,&vars->origin);
         vars->timer=0.36666667f;
         vars->unknown=-1;
@@ -123,7 +123,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
             }
         }
         if (fast_dec_float_timer(vars) && !g_hero.item_use_locked) {
-            if ((g_pad_state.pressed&g_hero.items[0].button_mask) && enabled && !sheepinator_is_mode_four() && g_hero.items[0].ready_frames>=19) {
+            if ((g_pad_state.held&g_hero.items[0].button_mask) && enabled && !sheepinator_is_mode_four() && g_hero.items[0].ready_frames>=19) {
                 if (weapon_spend_ammo(-1,1)) {
                     g_charge_weapon_effects.active=1;
                     PlayMobySound(2,0,moby);
@@ -135,7 +135,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
                         g_charge_weapon_state=1; vars->timer=0.5f;
                         break;
                     }
-                } else if ((g_pad_state.released&g_hero.items[0].button_mask) || g_charge_weapon_effects.active==1) {
+                } else if ((g_pad_state.pressed&g_hero.items[0].button_mask) || g_charge_weapon_effects.active==1) {
                     PlayMobySound(7,0,moby); g_charge_weapon_effects.active=0;
                 }
             }
@@ -181,7 +181,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
                     vec_scale_to_length(&velocity,&velocity,speed);
                 }
                 g_charge_weapon_moby=SpawnParticlePoolMoby_pal(moby,vars->handle,&target,&velocity);
-                if (g_charge_weapon_moby) *(ChargeWeaponMoby **)(g_charge_weapon_moby+0xB8)=moby;
+                if (g_charge_weapon_moby) *(Moby **)(g_charge_weapon_moby+0xB8)=moby;
                 g_charge_cooldown_timer=42; g_charge_weapon_state=2;
             }
             break;

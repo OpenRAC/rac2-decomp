@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EffectVars {
@@ -8,7 +11,6 @@ typedef struct EffectVars {
 } EffectVars;
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
-typedef int Rac2TI128 __attribute__((mode(TI)));
 
 extern float IntToFloat(int a);
 
@@ -27,11 +29,11 @@ extern void DrawTaperedTwoLayerRibbon(void *a0, unsigned int a1, void *a2, int a
 /* Builds a bendy lightning ribbon from eight points and draws it. The brightness depends on how far along the effect is. */
 void lightning_build_and_draw_ribbon(char *moby, char *state)
 {
-    Rac2TI128 points[8];
-    Rac2TI128 controls[3];
-    Rac2TI128 *start_control = &controls[1];
-    Rac2TI128 *end_control = &controls[2];
-    Rac2TI128 *end_offset = (Rac2TI128 *)(state + 0x10);
+    VecQuad points[8];
+    VecQuad controls[3];
+    VecQuad *start_control = &controls[1];
+    VecQuad *end_control = &controls[2];
+    VecQuad *end_offset = (VecQuad *)(state + 0x10);
     char *start_point = state + 0x20;
     char *end_point = state + 0x30;
     int i;
@@ -42,7 +44,7 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
     i = 0;
     do {
         fraction = IntToFloat(i) / IntToFloat(7);
-        *start_control = *(Rac2TI128 *)state;
+        *start_control = *(VecQuad *)state;
         *end_control = *end_offset;
         FastVecAdd(start_control, start_control, start_point);
         FastVecAdd(end_control, end_control, end_point);
@@ -64,8 +66,8 @@ void lightning_build_and_draw_ribbon(char *moby, char *state)
 typedef struct {
     float out0[4];          /* 0x00: ang0 through the two angle helpers, times amp0 */
     float out1[4];          /* 0x10: the same for ang1 */
-    Rac2TI128 start;        /* 0x20: copied from the owner's position each frame */
-    Rac2TI128 pos;          /* 0x30: follows the target */
+    VecQuad start;        /* 0x20: copied from the owner's position each frame */
+    VecQuad pos;          /* 0x30: follows the target */
     float ang0[3];          /* 0x40 */
     float rate0[3];         /* 0x4C */
     float amp0[3];          /* 0x58 */
@@ -89,8 +91,8 @@ typedef struct {
     char pad_78[0xE0 - 0x78];
 } Class;
 
-extern unsigned char g_item_slot_to_record[];
-extern Class g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern void func_00282D30_6(void *out, void *in, float scale);
 extern void func_00282CC0_6(void *out, void *in1, void *in2);
@@ -113,7 +115,7 @@ extern void part_l00_spawn_spark_burst_2(void *pos, void *direction, int count, 
 /* Returns the weapon table record at the given index. */
 static inline Class *Class3BBB68At(int index)
 {
-    return &g_weapon_l00_table[index];
+    return (Class *)&g_weapon_l00_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
@@ -143,7 +145,7 @@ void effect_update_spark_slots(Moby *owner)
         if (g_spark_slot_records[i].owner != owner)
             continue;
         slot = &g_spark_slot_records[i];
-        slot->start = *(Rac2TI128 *)owner->position;
+        slot->start = *(VecQuad *)owner->position;
         if (slot->time) {
             slot->ang0[0] = func_00283B98_8(slot->ang0[0], slot->rate0[0] * 100.0f);
             slot->ang0[1] = func_00283B98_8(slot->ang0[1], slot->rate0[1] * 100.0f);
@@ -172,7 +174,7 @@ void effect_update_spark_slots(Moby *owner)
                 func_00282D30_6(v, v, *(float *)(other + 0x10));
                 func_00282CC0_6(&slot->pos, v, slot->target + 0x10);
             } else {
-                slot->pos = *(Rac2TI128 *)(slot->target + 0x10);
+                slot->pos = *(VecQuad *)(slot->target + 0x10);
             }
             ratio = func_00283CE0_8(slot->time);
             ratio /= func_00283CE0_8(slot->duration);
@@ -183,7 +185,7 @@ void effect_update_spark_slots(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             func_00282CF0_9((char *)v, (char *)&slot->pos, (char *)&slot->start);
             func_00282F20_2(v, v, 0.033333335f);
-            func_002A8C00_8(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[0x1C])->f74);
+            func_002A8C00_8(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74);
             packet.kind = 1;
             packet.mode = 3;
             packet.id = owner->oclass;

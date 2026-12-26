@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern int grid_menu_get_selected_text_id(int x);
@@ -33,7 +33,7 @@ typedef struct {
     int fallback;
 } CallbackState;
 extern CallbackState g_pause_input_state;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern int module_l00_call_handler_with_arg_12(int);
 extern char *tab_menu_get_selected_entry(int);
 extern void menu_start_action(int);
@@ -42,7 +42,7 @@ extern void menu_start_action(int);
 int pad_update_input_callback_with_request_pal(void)
 {
     int result = 0;
-    int *state = g_pad_state;
+    int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
 
     if (flags & 0x10) {

@@ -3,6 +3,7 @@
  * equipment part loop tests each part's top bit directly and takes position x and z from D_001A7BB1
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { int id, kind, resource, value, extra, owned; } PreviewItem;
 typedef struct { int id, resource, value; } PreviewArmor;
@@ -12,11 +13,10 @@ typedef struct {
     char pad[0x10]; unsigned char frames, unused11, unused12, triggers;
     char pad14[8]; unsigned int data[1];
 } PreviewAnimation;
-typedef struct { char pad[8]; unsigned char count; char gap[0x3F]; PreviewAnimation *anim[1]; } PreviewClass;
 struct PreviewMoby {
     char pad00[0x20];
     unsigned char state, unk21, unk22, unk23;
-    PreviewClass *pclass;
+    MobyClass *pclass;
     int unk28;
     float scale;
     unsigned char opacity, render; unsigned short drawMask;
@@ -71,7 +71,7 @@ extern unsigned char g_display_mode_flag;
 typedef struct { char pad[0x370]; float x, y; } PreviewCamera;
 extern PreviewCamera g_active_camera;
 extern int g_hero_moby_default[];
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x46]; short text; char pad48[0x98]; } PreviewInfo;
 extern PreviewInfo g_weapon_table[];
 extern void shop_clear_preview(void), shop_set_message_text(char *);
@@ -143,7 +143,7 @@ void PrepareVendorSelectionPreview_us2(void)
         g_cutscene_scratch_a[9] = g_cutscene_scratch_a[8] = g_preview_float_params[0] * 0.97f;
         if (g_iop_block_table[0] < 3) {
             int i;
-            FastMemSet(&g_cutscene_scratch_state[0], 0, 0x40);
+            FastMemSet(g_cutscene_scratch_state, 0, 0x40);
             FastMemSet(&g_cutscene_scratch_state[1], 0, 0x40);
             for (i = 0; i < 2; i++) {
                 PreviewTransform *transform = &g_cutscene_scratch_state[i];
@@ -155,19 +155,19 @@ void PrepareVendorSelectionPreview_us2(void)
         }
         {
             PreviewMoby *moby = g_vendor_menu_state.objects;
-            PreviewClass *pc = moby->pclass;
-            PreviewAnimation *anim = pc->anim[moby->anim];
+            MobyClass *pc = moby->pclass;
+            PreviewAnimation *anim = pc->seqs[moby->anim];
             if (anim->data[0] & 0xF0000000) {
                 func_002A1130((char *)&anim->data[anim->frames] + anim->triggers * 4,
-                             anim->data[moby->frame], g_vendor_menu_state.animBuffers[0], pc->count);
+                             anim->data[moby->frame], g_vendor_menu_state.animBuffers[0], pc->joint_count);
                 moby->animData = g_vendor_menu_state.animBuffers[0];
             }
             {
-                PreviewClass *pc2 = moby->pclass;
-                PreviewAnimation *anim2 = pc2->anim[moby->anim2];
+                MobyClass *pc2 = moby->pclass;
+                PreviewAnimation *anim2 = pc2->seqs[moby->anim2];
                 if (anim2->data[0] & 0xF0000000) {
                     func_002A1130((char *)&anim2->data[anim2->frames] + anim2->triggers * 4,
-                                 anim2->data[moby->frame2], g_vendor_menu_state.animBuffers[1], pc2->count);
+                                 anim2->data[moby->frame2], g_vendor_menu_state.animBuffers[1], pc2->joint_count);
                     moby->animData2 = g_vendor_menu_state.animBuffers[1];
                 }
             }

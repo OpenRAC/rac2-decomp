@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Tuning words read by func_L08_003CC4B8. */
 extern float g_spark_velocity_min __attribute__((sda));
@@ -70,7 +70,7 @@ extern void water_init_object(L08SpawnBlock *);
    is the counter's low byte, doubled and/or inverted by the ring index. */
 void gfx_draw_glowing_spark_rings(Moby *moby)
 {
-    TI128 joint, velocity, step, ring, ring_step;
+    VecQuad joint, velocity, step, ring, ring_step;
     int spark_index;
     int ring_index;
     int angle_byte;

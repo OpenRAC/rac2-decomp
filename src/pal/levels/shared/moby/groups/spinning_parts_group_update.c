@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     float x, y, z, w;
     float pad[4];
@@ -47,7 +47,7 @@ void spinning_parts_group_update_pal(Moby *moby) {
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
-            *(TI128 *)v = 0;
+            *(VecQuad *)v = 0;
             v[2] = 0.00942478f;
             euler_rotation_basis(m, v);
             multiply_matrix3x3(e, e, m);

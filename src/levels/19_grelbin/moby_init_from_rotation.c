@@ -24,23 +24,24 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 __extendsfdf2(f32);
-extern s32 func_00131430(s64);
+extern s32 math_sqrt_with_errno(s64);
 extern s32 __muldf3(s32, s64);
 extern s32 __divdf3(s32, s32);
 extern f32 __truncdfsf2(s32);
 extern void ref_L19_0041C3D8_00(void *, s32, s32);
 
 /* On its first frame, works out a value from the object's turn and stores it in the object's data, then moves to state 1. */
-void moby_init_from_rotation(void *moby) {
+void moby_init_from_rotation(Moby *moby) {
     void *vars;
     s32 value;
 
-    vars = (*(void **)((char *)(moby) + (0x68)));
-    if ((*(u8 *)((char *)(moby) + (0x20))) == 0) {
-        value = __extendsfdf2((*(f32 *)((char *)(moby) + (0xC))));
-        (*(f32 *)((char *)(vars) + (0x10))) = __truncdfsf2(__divdf3(value, __muldf3(func_00131430((s64)0x8000 << 47), (s64)0x8120 << 47)));
+    vars = (moby->pvars);
+    if ((moby->state) == 0) {
+        value = __extendsfdf2((moby->bsphere[3]));
+        (*(f32 *)((char *)(vars) + (0x10))) = __truncdfsf2(__divdf3(value, __muldf3(math_sqrt_with_errno((s64)0x8000 << 47), (s64)0x8120 << 47)));
         ref_L19_0041C3D8_00(moby, 1, -1);
     }
 }

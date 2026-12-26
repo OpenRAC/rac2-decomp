@@ -6,7 +6,7 @@
  * redundant-insn search"). */
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u32 g_pad_pressed_flags;
 extern s32 g_hero_frozen_flag MACRO_ADDR;
 extern void set_hero_animation(s32, s32, float);

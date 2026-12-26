@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } GornPoint;
+#include "structs/vector.h"
 extern int g_challenge_mode;
 extern s32 g_gorn_exhaust_particle_a __attribute__((sda));
 extern s32 g_gorn_exhaust_particle_b __attribute__((sda));
@@ -16,7 +15,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 /* Spawns three jittered particles at each of four transformed exhaust points. */
 void gorn_ship_spawn_exhaust_particles_pal(char *obj)
 {
-    GornPoint dir, drift, tail, mark1, mark2, mark3, dir2, dir3, dir4;
+    Vec4 dir, drift, tail, mark1, mark2, mark3, dir2, dir3, dir4;
     float k;
 
     if (g_challenge_mode == 2) return;
@@ -28,7 +27,7 @@ void gorn_ship_spawn_exhaust_particles_pal(char *obj)
     matrix_mul_vec3(&tail, &dir, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
     k = 0.4f;
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);
@@ -48,7 +47,7 @@ void gorn_ship_spawn_exhaust_particles_pal(char *obj)
     dir2.f[3] = 1.0f;
     matrix_mul_vec3(&tail, &dir2, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);
@@ -69,7 +68,7 @@ void gorn_ship_spawn_exhaust_particles_pal(char *obj)
     dir3.f[3] = 1.0f;
     matrix_mul_vec3(&tail, &dir3, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);
@@ -90,7 +89,7 @@ void gorn_ship_spawn_exhaust_particles_pal(char *obj)
     dir4.f[3] = 1.0f;
     matrix_mul_vec3(&tail, &dir4, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TetherSwingVars {
@@ -12,7 +13,6 @@ typedef struct TetherSwingVars {
    (-frac2-qcopy), which gives retail's `lq`/`sq` with a register address. It reads $gp data,
    hence -G8. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 
@@ -77,7 +77,7 @@ int tether_swing_entity(Moby *actor) {
     FastVecSub(flatOffset, entityPos, actor->position);
     flatOffset[2] = 0;
     if (0.0f < FastVecDot(point, flatOffset)) {
-        *(TI128 *)point = *(TI128 *)wantedVel;
+        *(VecQuad *)point = *(VecQuad *)wantedVel;
         return 1;
     }
     return 0;

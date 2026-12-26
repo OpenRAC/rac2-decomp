@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
 
 extern int math_random_int_below(int);
@@ -10,11 +9,11 @@ extern void moby_init_child_from_parent(void *, void *);
 extern void anim_start_immediate(signed char *, int, int);
 extern void moby_set_light_color(void *, int);
 
-extern Vector4 g_sheep_board_work_vectors[2] __attribute__((sda));
-extern Vector4 g_sheep_board_slot_vector __attribute__((sda));
+extern Vec4 g_sheep_board_work_vectors[2] __attribute__((sda));
+extern Vec4 g_sheep_board_slot_vector __attribute__((sda));
 extern float g_shot_scale_table[2] __attribute__((sda));
 extern int g_shot_light_colors[2] __attribute__((sda));
-extern Vector4 g_sheep_board_basis __attribute__((sda));
+extern Vec4 g_sheep_board_basis __attribute__((sda));
 extern char *g_sheep_board_tiles[24];
 
 /* Create the two attached objects and the twenty-four optional table entries. */
@@ -24,7 +23,7 @@ int sheep_board_create_objects(char *owner)
     char **slot = (char **)(work + 0x48);
     int i = 0, result = 0;
     int j;
-    Vector4 *basis;
+    Vec4 *basis;
 
     FIELD(int, work, 0x68) = math_random_int_below(255);
     do {

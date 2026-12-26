@@ -1,9 +1,10 @@
+#include "common.h"
 #include "structs/debris_piece.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 
 extern void moby_get_facing_direction(void *position, void *out);
@@ -15,8 +16,8 @@ void part_claim_debris_piece(void *owner)
     DebrisPiece *piece;
     int i;
     float facing[4];
-    Quadword ahead;
-    Quadword position;
+    VecQuad ahead;
+    VecQuad position;
 
     for (i = 0; i < DEBRIS_PIECE_COUNT; i++) {
         piece = &g_debris_pieces[i];

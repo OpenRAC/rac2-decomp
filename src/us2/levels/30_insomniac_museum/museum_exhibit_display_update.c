@@ -1,44 +1,19 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct MuseumPlayer {
-    char pad00[0x40];
-    float matrix40[16];
-    float position[4];
-    char pad90[8];
-    float rotation[4];
-    char padA8[0x58];
-    float velocity[4];
-    char pad110[0x112];
-    short mode;
-    char pad224[0x118];
-    char *focus;
-    char pad340[0x8E8];
-    int flags;
-    char padC2C[0x61C];
-    int saved;
-    char pad124C[0x1044];
-    char *animation;
-    int animationId;
-    char pad2298[0x30];
-    int action;
-} MuseumPlayer;
-typedef struct MuseumInput {
-    char pad[0x1A0];
-    union { unsigned long long mask; struct { unsigned low, high; } words; } buttons;
-} MuseumInput;
-extern MuseumInput g_pad_state;
-typedef struct MuseumGameState { char pad[0x33]; unsigned char mode; } MuseumGameState;
-extern MuseumGameState g_item_slot_to_record;
+#include "structs/pad.h"
+#include "enums/item_id.h"
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
 typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
 extern char g_museum_completion[];
-typedef struct MuseumSound { char pad[0x14]; int handle; char rest[0xC8]; } MuseumSound;
-extern char g_item_l30_material_table[];
+extern WeaponRow g_item_l30_material_table[];
 extern int g_hero_focus_frame_count;
 extern char *g_moby_l30_table;
 extern char D_L30_001B1FC0_gp[] SDATA(D_L30_001B1FC0), D_L30_001B1FD0_gp[] SDATA(D_L30_001B1FD0), D_L30_001B1FE0_gp[] SDATA(D_L30_001B1FE0);
@@ -121,15 +96,15 @@ void museum_exhibit_display_update_us2(Moby *obj) {
     case 1:
         if (g_hero.ground_moby!=obj || g_hero_focus_frame_count<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x1BC9,1);
-        if (!load_is_class_cached(((MuseumSound *)g_item_l30_material_table)[g_item_slot_to_record.mode].handle)) {
-            LoadClassIntoFreeCacheSlot(((MuseumSound *)g_item_l30_material_table)[g_item_slot_to_record.mode].handle);
+        if (!load_is_class_cached((&g_item_l30_material_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_item_l30_material_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
             break;
         }
-        if (g_pad_state.buttons.words.high&0x10) {
+        if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
             st->saved=g_hero.items[0].item_id;
-            g_hero.pending_item[0]=0x33;
+            g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(obj,2,-1);
-        } else if ((g_current_map_index==21 || g_current_map_index==30) && ((g_pad_state.buttons.mask&3)==3)) moby_set_state(obj,9,-1);
+        } else if ((g_current_map_index==21 || g_current_map_index==30) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,9,-1);
         break;
     case 2: {
         unsigned int cameraState;
@@ -161,10 +136,10 @@ void museum_exhibit_display_update_us2(Moby *obj) {
         g_hero.unk_222=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(obj,1,-1);
-        matrix_mul_vec3(pos,D_L30_001B1FD0_gp,((MuseumPlayer *)&g_hero));
+        matrix_mul_vec3(pos,D_L30_001B1FD0_gp,((Hero *)&g_hero));
         FastVecAdd(pos,pos,(&g_hero.motion));
         qzero_nc(rot);
-        matrix_mul_vec3(target,D_L30_001B1FE0_gp,((MuseumPlayer *)&g_hero));
+        matrix_mul_vec3(target,D_L30_001B1FE0_gp,((Hero *)&g_hero));
         FastVecAdd(target,target,(&g_hero.motion));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
@@ -235,7 +210,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
         break;
     }
     case 8:
-        if ((g_pad_state.buttons.mask&15)==15) moby_set_state(obj,9,-1);
+        if ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15) moby_set_state(obj,9,-1);
         break;
     case 9:
         if (flag_set_first_pending(obj)) {
@@ -243,7 +218,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             MuseumTweakMenuAddItem(st->menu,&st->settings,g_str_effect_settings,0,0,10000);
             MuseumTweakMenuAddItem(st->menu,&st->duration,g_str_effect_duration,0,30,1000);
             MuseumTweakMenuAddItem(st->menu,&st->limit,g_str_effect_limit,0,15,1000);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[0],g_str_track_id_a,0,-1,3);
+            MuseumTweakMenuAddItem(st->menu,st->trackIds,g_str_track_id_a,0,-1,3);
             MuseumTweakMenuAddItem(st->menu,&st->trackIds[1],g_str_track_id_b,0,-1,3);
             MuseumTweakMenuAddItem(st->menu,&st->trackIds[2],g_str_track_id_c,0,-1,3);
             MuseumTweakMenuAddItem(st->menu,&st->trackIds[3],g_str_track_id_d,0,-1,3);

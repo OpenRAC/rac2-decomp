@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
@@ -20,8 +21,8 @@ extern void ref_L04_00418A58_10(char *);
 extern float ref_L04_00418A58_12(char *, char *, char *, char *, int, int);
 
 /* Retargets the hero's entry state (clears its cached pointer record, scales both position records by a quarter), then refreshes each of the 21 linked object slots. */
-void hoverbike_update_rider_entry_state(char *obj, char *aux) {
-    char *rec;
+void hoverbike_update_rider_entry_state(Moby *obj, char *aux) {
+    Moby *rec;
     char *e;
     int *slot;
     int i;
@@ -41,15 +42,15 @@ void hoverbike_update_rider_entry_state(char *obj, char *aux) {
     g_hero.hide_hero = 1;
     FLD((char *)g_hero.moby, int, 0x98) = 0;
     g_hero.quick_drops = 1;
-    FLD(obj, float, 0x2C) = FLD(FLD(obj, char *, 0x24), float, 0x24) * 0.25f;
+    obj->scale = FLD((char *)obj->pclass, float, 0x24) * 0.25f;
     rec = g_hero.moby;
-    FLD(rec, float, 0x2C) = FLD(FLD(rec, char *, 0x24), float, 0x24) * 0.25f;
+    rec->scale = FLD((char *)rec->pclass, float, 0x24) * 0.25f;
     ref_L04_00418A58_05(obj, aux);
     ref_L04_00418A58_06(obj, aux);
     ref_L04_00418A58_07(obj);
     ref_L04_00418A58_08();
     ref_L04_00418A58_09(obj, aux);
-    if (FLD(obj, u8, 0x20) == 3) {
+    if (obj->state == 3) {
         none = -1;
         ref_L04_00418A58_10(obj);
         for (slot = (int *)(aux + 0x1E4), i = 20; i >= 0; i--) {

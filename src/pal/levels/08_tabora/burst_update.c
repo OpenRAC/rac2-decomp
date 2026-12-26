@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -34,7 +34,7 @@ void burst_update_pal(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        *(TI128 *)vec = 0;
+        *(VecQuad *)vec = 0;
         vec[2] = 7.0f;
         FastVecAdd(vec, moby->position, vec);
         SpawnExplosion_pal(vec, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 1, 0, 0);

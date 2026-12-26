@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef struct { float x,y,z,w; } CameraVec9E;
 typedef struct {
     char pad00[0x20];
-    CameraVec9E up, target, previous, velocity, hero;
+    Vec4f up, target, previous, velocity, hero;
     char pad70[0xac-0x70];
     float yaw0, yaw1, yaw2, yaw3, yaw4;
     int c0, c4, c8, cc;
@@ -22,7 +22,7 @@ typedef struct {
     CameraFollow9E follow;
     CameraBlend9E blend;
     char pad3b4[12];
-    CameraVec9E clear;
+    Vec4f clear;
     char pad3d0[0x30];
     int frames, underwater;
 } CameraState9E;
@@ -61,7 +61,7 @@ void SetupLevelCameras(void) {
     CameraState9E *cam_state = &g_camera_l00_state;
     CameraState9E *cam_state2;
     CameraFollow9E *follow;
-    CameraVec9E *up;
+    Vec4f *up;
     Hero *hero;
     int i,slot_index;
     cam_state->frames=0;
@@ -85,7 +85,7 @@ void SetupLevelCameras(void) {
     qcopy(&follow->target,up);
     qcopy(&follow->previous,up);
     func_L00_002EE0D0(&follow->velocity);
-    qcopy(&follow->hero,(CameraVec9E *)hero->motion.pos);
+    qcopy(&follow->hero,(Vec4f *)hero->motion.pos);
     {
         float yaw=hero->motion.rot[2];
         follow->c4=0;

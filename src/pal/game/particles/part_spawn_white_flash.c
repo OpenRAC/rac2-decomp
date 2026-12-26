@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     unsigned char unk00;
     unsigned char unk01;
@@ -12,9 +11,9 @@ typedef struct {
     unsigned char unk09;
     short life;
     float size;
-    TI128 position;
+    VecQuad position;
     struct {
-        TI128 velocity;
+        VecQuad velocity;
         float scale[3];
         float alpha;
     } motion;
@@ -27,7 +26,7 @@ extern unsigned char *g_part_tex_white_flash;
 
 /* Spawns a white flash particle at position moving with velocity; growing, or
    shrinking when flag is set; a negative size picks a random one. */
-void part_spawn_white_flash_pal(TI128 *position, TI128 *velocity, int flag, float size)
+void part_spawn_white_flash_pal(VecQuad *position, VecQuad *velocity, int flag, float size)
 {
     Particle *p = part_alloc(0x19);
     typeof(p->motion) *m = &p->motion;

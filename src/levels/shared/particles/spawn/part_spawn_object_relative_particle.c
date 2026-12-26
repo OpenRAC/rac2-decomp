@@ -1,10 +1,11 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern void matrix_from_basis_rows(void *out, void *rows);
@@ -15,7 +16,7 @@ extern u8 *ref_L00_0033C0D0_00; /* the picture; this is the linker's name for it
 Particle *part_spawn_object_relative_particle(Moby *owner, void *position, float *velocity, SparkDef *def, int adds)
 {
     float offset[4];
-    Quad matrix[4];
+    VecQuad matrix[4];
     Particle *particle = part_alloc(PARTICLE_OWNER_FOLLOWING_SPARK);
 
     if (particle) {
@@ -34,7 +35,7 @@ Particle *part_spawn_object_relative_particle(Moby *owner, void *position, float
         spark->velocity[2] = velocity[2];
         FastVecSub(offset, position, owner->position);
         /* KEPT: qzero_nc, so that the address of the first row is made again for the call. */
-        qzero_nc(&matrix[0]);
+        qzero_nc(matrix);
         qzero_nc(&matrix[1]);
         qzero_nc(&matrix[2]);
         qzero_nc(&matrix[3]);

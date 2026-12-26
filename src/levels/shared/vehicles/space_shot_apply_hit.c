@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern char g_collision_l05_result[];
@@ -12,39 +13,29 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 extern int math_random_int_range(int, int);
 extern char *SpawnSpinningSparkParticle(void *, int, float, float, float, void *, int, int, float);
 extern int math_random_int_below(int);
-struct HitRecord {
-    float pos[4];
-    void *obj;
-    int flags;
-    unsigned char type, subtype;
-    unsigned short id;
-    float damage;
-    int one;
-    char pad[12];
-};
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is
    a special one. */
 void space_shot_apply_hit(Moby *moby, char *shot_pvars, float *spark_position)
 {
-    struct HitRecord impact __attribute__((aligned(16)));
+    HitInfo impact __attribute__((aligned(16)));
     float center[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     int i;
     char *collision;
     impact.flags = 0x810000;
-    impact.obj = moby;
+    impact.source = moby;
     if (*(int *)(shot_pvars + 0x24))
         impact.damage = g_hit_damage_b;
     else
         impact.damage = g_hit_damage_a;
-    impact.one = 1;
-    qcopy(impact.pos, shot_pvars);
+    impact.has_push = 1;
+    qcopy(impact.push.f, shot_pvars);
     vec_scale_to_length(&impact, &impact, 1.0f);
     collision = g_collision_l05_result;
-    impact.pos[3] = 5627.9248046875f;
-    impact.type = 3;
-    impact.subtype = 2;
-    impact.id = (u16)moby->oclass;
+    impact.push.f[3] = HIT_PUSH_MARK;
+    impact.kind = 3;
+    impact.strength = 2;
+    impact.source_class = (u16)moby->oclass;
     if (*(char **)(collision + 0x18))
         QueueMobyImpact(*(char **)(collision + 0x18), &impact);
     space_explosion_allocate_slot(moby->position, 0, 0);

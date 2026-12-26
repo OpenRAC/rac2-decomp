@@ -4,8 +4,8 @@
    pointer; declared void it swaps the two stack constants of the next call. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -39,7 +39,7 @@ void burst_update(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        *(TI128 *)vec = 0;
+        *(VecQuad *)vec = 0;
         vec[2] = 7.0f;
         FastVecAdd(vec, obj->position, vec);
         SpawnExplosion(vec, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 1, 0, 0);

@@ -2,11 +2,12 @@
 
 
 #include "common.h"
+#include "structs/weapon_row.h"
 extern char g_pause_menu_state[];
 extern short g_sequence_active_flag;
 extern int g_selected_map_index;
-extern int g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern int request_end_slot(int, int);
 extern int request_begin_slot(int, int, int, int, void *);
 extern s16 snd_pump_music_and_disc_read_pal(int);
@@ -54,7 +55,7 @@ void menu_handle_pause_fade_timer_pal(void)
         int *rec;
         snd_pump_music_and_disc_read_pal(1);
         id = ((GameState *)g_pause_menu_state)->field40;
-        rec = (int *)((char *)g_weapon_table + g_item_slot_to_record[id] * 0xE0);
+        rec = &g_weapon_table[g_item_slot_to_record[id]].is_weapon;
         LoadClassIntoFreeCacheSlot(rec[5]);
         snd_pump_music_and_disc_read_pal(1);
     }

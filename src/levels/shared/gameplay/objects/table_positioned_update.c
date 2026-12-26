@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TablePositionedVars {
@@ -12,7 +13,6 @@ typedef struct TablePositionedVars {
     /* 0x18 */ void *unk_18;
 } TablePositionedVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_positioned_entry_table[];
 extern char *g_moby_group_entries MACRO_ADDR;
@@ -33,6 +33,6 @@ void table_positioned_update(Moby *object)
     entry = g_positioned_entry_table[vars->unk_04];
     vars->unk_18 = entry;
     vars->unk_14 = 0;
-    *(TI128 *)object->position = *(TI128 *)(entry + 0x10);
+    *(VecQuad *)object->position = *(VecQuad *)(entry + 0x10);
     moby_set_state(object, 1, -1);
 }

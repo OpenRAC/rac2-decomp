@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int AimTargetQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern unsigned char *g_moby_list[];
 extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
@@ -12,15 +12,15 @@ extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 
 /* Looks through the moby list for the nearest visible enemy or bomb in front of the shooter and returns it with the angles to aim at it. */
-unsigned char *bike_find_aim_target(unsigned char *shooter, AimTargetQuad *origin, AimTargetQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)
+unsigned char *bike_find_aim_target(unsigned char *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)
 {
     float start[4], dir[4], delta[4], unit[4], target[4];
     float *startp=start, *dirp=dir;
     unsigned char *best_target=0;
     Moby *candidate;
     float distance, dot;
-    *(AimTargetQuad *)startp=*origin;
-    *(AimTargetQuad *)dir=*direction;
+    *(VecQuad *)startp=*origin;
+    *(VecQuad *)dir=*direction;
     *yaw=fast_arc_tan(dirp[0],dirp[1]);
     *pitch=-fast_arc_tan(vec_length_xy(dirp),dirp[2]);
     { int index;

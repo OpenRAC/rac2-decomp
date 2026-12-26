@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MovingBeamVars {
@@ -14,7 +15,6 @@ typedef struct MovingBeamVars {
     /* 0x30 */ f32 unk_30[4];
 } MovingBeamVars;
 
-typedef int VectorBits __attribute__((mode(TI)));
 extern int save_is_record_value(int, int);
 extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *, void *);
@@ -41,10 +41,10 @@ void moving_beam_update_pal(Moby *moby)
         return;
     }
     if (state->unk_12 == 1) {
-        *(VectorBits *)previous = *(VectorBits *)state->unk_30;
+        *(VecQuad *)previous = *(VecQuad *)state->unk_30;
         position = moby->position;
     } else {
-        *(VectorBits *)previous = *(VectorBits *)moby->position;
+        *(VecQuad *)previous = *(VecQuad *)moby->position;
         position = moby->position;
     }
     FastVecAdd(position, position, state);

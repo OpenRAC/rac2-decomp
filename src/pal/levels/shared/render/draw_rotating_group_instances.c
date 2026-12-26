@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     float vertices[4][4];
     u8 attributes[0x50];
@@ -28,7 +28,7 @@ extern int fast_bsphere_check(void *, float);
 extern void multiply_matrix(void *, void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
 extern void FillQuadPacket(void *, int, int, void *, void *, int);
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -44,13 +44,13 @@ void DrawRotatingGroupInstances_pal(u8 *object)
     Moby *other;
     float phase;
     int count = 0, pass, pair, i, j, k;
-    *(Quad *)sphere = 0;
+    *(VecQuad *)sphere = 0;
     sphere[0] = 30.0f;
     sphere[3] = 1.0f;
-    *(Quad *)projected = 0;
+    *(VecQuad *)projected = 0;
     phase = IntToFloat(g_frame_l16_counter % 1000) * 0.00083333335f;
     projected[2] = (phase + phase) * 3.1415927f - 3.1415927f;
-    *(Quad *)angles = *(Quad *)projected;
+    *(VecQuad *)angles = *(VecQuad *)projected;
     euler_to_matrix(rotation, angles);
     list = g_group_l16_id_lists[object[0x21]];
     while (object[0x21] != 255 && object[0x21] <= g_group_id_limit && list &&
@@ -78,13 +78,13 @@ void DrawRotatingGroupInstances_pal(u8 *object)
         }
         list++;
     }
-    FillQuadPacket(&packets[0], g_render_quad_color_a, g_render_quad_texture_a, g_render_quad_uv_table, g_render_quad_matrix_a, 1);
+    FillQuadPacket(packets, g_render_quad_color_a, g_render_quad_texture_a, g_render_quad_uv_table, g_render_quad_matrix_a, 1);
     FillQuadPacket(&packets[1], g_render_quad_color_b[0], g_render_quad_texture_b[0], g_render_quad_uv_table, g_render_quad_matrix_b, 1);
     *(int *)(packets[0].attributes + 12) = g_render_quad_attr_a[0];
     *(int *)(packets[1].attributes + 12) = g_render_quad_attr_b[0];
     *(int *)(packets[0].attributes + 4) = g_render_quad_attr_a[0];
     *(int *)(packets[1].attributes + 4) = g_render_quad_attr_b[0];
-    vec_clear_128((Quad *)angles);
+    vec_clear_128((VecQuad *)angles);
     angles[2] = 0.3926991f;
     euler_rotation_basis(local_rotation, angles);
     for (k = 0; k < 2; k++) {

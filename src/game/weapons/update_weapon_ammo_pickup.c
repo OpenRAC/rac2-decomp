@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Weapon-definition fields used by the ammo pickup (0xE0 bytes per entry). */
 typedef struct {
@@ -37,35 +40,16 @@ typedef struct {
 } PickupDef;
 
 /* Moby fields used by the pickup. */
-typedef struct {
-    char pad00[0x10];
-    float pos[4];
-    unsigned char state;
-    char pad21[2];
-    unsigned char alpha;
-    PickupDef *def;
-    char pad28[4];
-    float lifetime;
-    char pad30[4];
-    unsigned short flags;
-    char pad36[0x32];
-    PickupData *data;
-    char pad6c[0x3E];
-    short weaponClass;
-    char padac[0x14];
-    float basis[4];
-} PickupObject;
 
 
-extern unsigned char g_item_slot_to_record[];
-extern char g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern int g_item_ammo_counts[];
 extern int g_game_time;
 extern int g_pickup_time;
 extern int g_ground_check_inhibit;
 
 /* The weapon definition of pickup-table slot i, and the hero state. */
-#define WEAPON(i) ((PickupWeapon *)(D_00239BA0 + D_00139568[i] * sizeof(PickupWeapon)))
 
 extern void vec_store_helper(void *);
 extern void vec_clear_128(void *);
@@ -93,15 +77,14 @@ extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern int spheres_intersect(void *, void *);
 
-typedef int PickupVectorBits __attribute__((mode(TI)));
 
 /* Award ammo on collection, then move and rotate the pickup into the hero. */
-void UpdateWeaponAmmoPickup(PickupObject *object)
+void UpdateWeaponAmmoPickup(Moby *object)
 {
     float old[4], move[4], delta[4], angle[4];
     float before[4], after[4], offset[4], pivot[4], rotation[12];
     float speed, time, target;
-    PickupData *data = object->data;
+    PickupData *data = object->pvars;
     char *heroPos;
     int i, changed, allow, item, previous, count;
 
@@ -109,9 +92,9 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
     case 0:
         object->state = 1;
         for (i = 0; i < 56; i++) {
-            PickupWeapon *entry = WEAPON(i);
+            PickupWeapon *entry = ((PickupWeapon *)&g_weapon_table[g_item_slot_to_record[i]]);
 
-            if (entry->mobyClass == object->weaponClass)
+            if (entry->mobyClass == object->oclass)
                 data->weapon = i;
         }
         break;
@@ -130,22 +113,22 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
         allow = 1;
         if (data->f5C || changed) {
             if (fast_dec_word_timer(&data->f7C)) {
-                if (math_fabs(object->pos[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
-                    vec_distance_xy(object->pos, g_hero.motion.pos) > g_hero.reach_distance)
+                if (math_fabs(object->position[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
+                    vec_distance_xy(object->position, g_hero.motion.pos) > g_hero.reach_distance)
                     allow = 0;
             }
         } else {
             allow = 0;
-            if (math_fabs(object->pos[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
-                vec_distance_xy(object->pos, g_hero.motion.pos) < g_hero.reach_distance)
+            if (math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
+                vec_distance_xy(object->position, g_hero.motion.pos) < g_hero.reach_distance)
                 data->f7C = 3;
         }
-        if (g_item_ammo_counts[data->weapon] >= WEAPON(data->weapon)->capacity)
+        if (g_item_ammo_counts[data->weapon] >= g_weapon_table[g_item_slot_to_record[data->weapon]].max_ammo)
             allow = 0;
         if (g_ground_check_inhibit) {
-            if (gravity_get_center_distance(object->pos) < data->groundZ - 2.0f)
+            if (gravity_get_center_distance(object->position) < data->groundZ - 2.0f)
                 goto permit;
-        } else if (object->pos[2] < data->groundZ - 2.0f) {
+        } else if (object->position[2] < data->groundZ - 2.0f) {
             goto permit;
         }
         if (g_hero.quick_drops) {
@@ -161,8 +144,8 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
             if (g_item_ammo_counts[item] > previous) {
                 count = g_item_ammo_counts[item] - previous;
                 value_forward_three_args(count == 1 ?
-                    WEAPON(item)->messageOne :
-                    WEAPON(item)->messageMany,
+                    (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_one :
+                    (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_many,
                     count, -1);
             }
             moby_set_state(object, 2, -1);
@@ -177,37 +160,37 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
     case 2:
         /* The hero's basis vectors lie at fixed offsets around its position. */
         heroPos = &g_hero.motion;
-        FastVecSub(old, object->pos, heroPos);
+        FastVecSub(old, object->position, heroPos);
         matrix_mul_vec3(old, old, heroPos - 0x40);
         target = 8.0f;
         if (old[2] > 0.0f)
             target = 0.0f;
         ApproachValue(&data->pull, target, 0.0066666668f);
         vec_scale_to_length(move, heroPos - 0x60, data->pull);
-        FastVecAdd(object->pos, object->pos, move);
-        FastVecAdd(object->pos, object->pos, heroPos + 0xD0);
+        FastVecAdd(object->position, object->position, move);
+        FastVecAdd(object->position, object->position, heroPos + 0xD0);
         speed = FastVecLength(data);
         ApproachValue(&speed, 1.0666667f, 0.0066666668f);
-        FastVecSub(delta, heroPos + 0x60, object->pos);
+        FastVecSub(delta, heroPos + 0x60, object->position);
         time = FastVecLength(delta) / speed;
         if (time < 30.0f)
-            ApproachValue(&object->lifetime, 0.0f, object->def->fadeRate * (1.0f / 30.0f));
-        if (object->lifetime == 0.0f || time <= 1.0f) {
+            ApproachValue(&object->scale, 0.0f, ((PickupDef *)object->pclass)->fadeRate * (1.0f / 30.0f));
+        if (object->scale == 0.0f || time <= 1.0f) {
             DeleteMoby(object);
             return;
         }
         vec_scale_to_length(data, delta, speed);
-        FastVecAdd(object->pos, object->pos, data);
+        FastVecAdd(object->position, object->position, data);
         FastVecCross(angle, heroPos - 0x60, data);
         vec_set_direction_with_complement(angle, angle, 0.087266475f);
-        *(PickupVectorBits *)pivot = 0;
+        *(VecQuad *)pivot = 0;
         pivot[2] = 0.3f;
-        matrix_mul_vec3(before, pivot, object->basis);
+        matrix_mul_vec3(before, pivot, object->rot_rows[0]);
         quaternion_to_rotation_basis(angle, rotation);
-        multiply_matrix3x3(object->basis, rotation, object->basis);
-        matrix_mul_vec3(after, pivot, object->basis);
+        multiply_matrix3x3(object->rot_rows[0], rotation, object->rot_rows[0]);
+        matrix_mul_vec3(after, pivot, object->rot_rows[0]);
         FastVecSub(offset, after, before);
-        FastVecSub(object->pos, object->pos, offset);
+        FastVecSub(object->position, object->position, offset);
         break;
     }
 

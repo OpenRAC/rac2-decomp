@@ -1,23 +1,17 @@
+#include "common.h"
 #include "structs/blast_effect.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "structs/world_quad.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 #define SPARK_COUNT 20
 
-typedef int Quad __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 
 /* A moby that fades away. */
 typedef struct {
@@ -315,12 +309,12 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
 
     FastVecSub(to_camera, g_camera_l00_position, position);
     distance = FastVecLength(to_camera);
-    *(Quad *)random = 0;
+    *(VecQuad *)random = 0;
     random[0] = math_random_float_range(-1.0f, 1.0f);
     random[1] = math_random_float_range(-1.0f, 1.0f);
     random[2] = math_random_float_range(-1.0f, 1.0f);
     to_camera[2] += distance * 0.5f;
-    *(Quad *)velocity = *(Quad *)random;
+    *(VecQuad *)velocity = *(VecQuad *)random;
     vec_scale_to_length(velocity, velocity, distance * 0.0033333336f);
     vec_scale_to_length(to_camera, to_camera, (distance + distance) * 0.016666668f);
     FastVecAdd(velocity, velocity, to_camera);
@@ -525,7 +519,7 @@ void part_update_wave_offsets(int unused, ArcWave *waves, int count)
 }
 
 /* Sets points[count - 1] by going on in a straight line, with the same step, from the two points before it. */
-void vec_extend_from_neighbours(Vec16 *points, int count)
+void vec_extend_from_neighbours(Vec4f *points, int count)
 {
     char step[16];
 

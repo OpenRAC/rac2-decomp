@@ -1,6 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
 
 typedef float UpdateVector[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x54]; float rate; char rest[0x88]; } UpdateTuning;
@@ -14,14 +17,13 @@ extern float g_zoom_fov_value_c MACRO_ADDR;
 extern float g_zoom_fov_value_d MACRO_ADDR;
 extern int g_render_state_word MACRO_ADDR;
 extern int g_frame_l00_counter;
-typedef struct { UpdateVector position; char pad[0x220]; UpdateVector forward; } ScopeCamera;
-extern ScopeCamera g_camera_l00_position;
+extern CameraSystem g_camera_l00_position;
 extern u8 *g_hit_l00_result NOT_SDA;
 extern float g_fast_math_ratio NOT_SDA;
 extern int g_pad_pressed_flags NOT_SDA;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_beam_weapon_index NOT_SDA;
-extern UpdateTuning g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct { float red, green, blue, unused; UpdateVector position; } ScopeLight;
 extern ScopeLight g_light_table[];
 extern char g_vaporizer_rumble_waves[];
@@ -122,9 +124,9 @@ void vaporizer_update(Moby *object)
         if (g_frame_l00_counter & 4) {
             data->target = 0;
             data->targeting = 0;
-            vec_scale_to_length(first, g_camera_l00_position.forward, 128.0f);
-            FastVecAdd(first, first, g_camera_l00_position.position);
-            if (CollLine(g_camera_l00_position.position, first, 16, g_hero.moby, 0)) {
+            vec_scale_to_length(first, g_camera_l00_position.follow.hero_delta_up, 128.0f);
+            FastVecAdd(first, first, g_camera_l00_position.to_view[0]);
+            if (CollLine(g_camera_l00_position.to_view[0], first, 16, g_hero.moby, 0)) {
                 target = g_hit_l00_result;
                 if (target && (u8)target->in_view) {
                     health = moby_get_private_value_0(target);
@@ -219,7 +221,7 @@ void vaporizer_update(Moby *object)
         if (g_hero.item_mode) {
             if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) canFire = 0;
         } else g_hero.weapon_cooldown = 40;
-        if (g_hero.item_use_locked == 0 && (g_pad_state[0x1A4/4] &g_hero.items[0].button_mask) && canFire) {
+        if (g_hero.item_use_locked == 0 && (g_pad_state.pressed &g_hero.items[0].button_mask) && canFire) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation();
                 data->sound = actuator_play_waves(g_vaporizer_rumble_waves);
@@ -227,7 +229,7 @@ void vaporizer_update(Moby *object)
                 object->state = 2;
                 anim_start_blended(object, 2, 0, 0);
             } else PlayMobySound(1, 0, object);
-            if ((g_pad_state[0x1A0/4] &g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) break;
+            if ((g_pad_state.held &g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) break;
             if (data->sound >= 0) {
                 actuator_end_looping_waves(data->sound);
                 data->sound = -1;
@@ -239,7 +241,7 @@ void vaporizer_update(Moby *object)
         if (FastDecTimer(&data->firingDelay) || data->scoped) {
             PlayMobySound(0, 0, object);
             AimAndSpawnBeamWithMuzzleFlashes(object);
-            tuning = (UpdateTuning *)(g_beam_weapon_index * 224 + (char *)g_weapon_l00_table);
+            tuning = (UpdateTuning *)&g_weapon_l00_table[g_beam_weapon_index].is_weapon;
         data->cooldown = 1.0f / tuning->rate;
             object->state = 3;
         }

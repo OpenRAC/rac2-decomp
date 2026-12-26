@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TrailL03L03ProjectileUpdateVars {
@@ -13,17 +15,9 @@ typedef struct TrailL03L03ProjectileUpdateVars {
     /* 0x38 */ s32 unk_38;
 } TrailL03L03ProjectileUpdateVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern char g_effect_descriptor_default[] __attribute__((sda));
-typedef struct {
-    char pad[0x1C];
-    int count;
-    float pos[4];
-    char pad2[0x10];
-    float normal[4];
-} HitResult;
-extern HitResult g_hero_ground_collision;
+extern CollisionHit g_hero_ground_collision;
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
@@ -57,7 +51,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
         vec_scale_to_length(trace_end, obj->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(trace_end, trace_end, next_position);
         make_hit_descriptor(matrix, obj, 1, g_effect_descriptor_default, (float)state->unk_38);
-        *(TI128 *)(trail_position) = *(TI128 *)obj->position;
+        *(VecQuad *)(trail_position) = *(VecQuad *)obj->position;
         FastVecScale(trail_step, state, -0.2f);
         i = 4;
         do {
@@ -69,14 +63,14 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
             part_spawn_gravity_fade(particle_position, g_effect_descriptor_default, 12, 0x808080, color, 32, 0, size*210000.0f, size*42000.0f, 0.0f, 0);
             FastVecAdd(trail_position, trail_position, trail_step);
         } while (i >= 0);
-        if (CollLine(next_position, trace_end, 0, obj, matrix) && g_hero_ground_collision.count > 0) {
-            *(TI128 *)((char *)state + 0x20) = *(TI128 *)(g_hero_ground_collision.pos);
-            *(TI128 *)state->unk_10 = *(TI128 *)(g_hero_ground_collision.normal);
+        if (CollLine(next_position, trace_end, 0, obj, matrix) && g_hero_ground_collision.surface > 0) {
+            *(VecQuad *)((char *)state + 0x20) = *(VecQuad *)(g_hero_ground_collision.point.f);
+            *(VecQuad *)state->unk_10 = *(VecQuad *)(g_hero_ground_collision.normal.f);
             state->unk_34 = g_trail_projectile_trace_length;
-            part_l00_spawn_spark_burst_3_pal(g_hero_ground_collision.pos, 10, 1);
+            part_l00_spawn_spark_burst_3_pal(g_hero_ground_collision.point.f, 10, 1);
             moby_set_state(obj, 1, -1);
         }
-        *(TI128 *)obj->position = *(TI128 *)(next_position);
+        *(VecQuad *)obj->position = *(VecQuad *)(next_position);
         if (fast_dec_word_timer(&state->timer)) DeleteMoby(obj);
         break;
     }
@@ -85,7 +79,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
         float step;
         step = fast_arc_tan(vec_length_xy(state->unk_10), state->unk_10[2]);
         StepAngleTowardTarget(rotation, 0, step, 0.12566373f);
-        *(TI128 *)obj->position = *(TI128 *)((char *)state + 0x20);
+        *(VecQuad *)obj->position = *(VecQuad *)((char *)state + 0x20);
         vec_scale_to_length(next_position, obj->rot_rows, -state->unk_34);
         FastVecAdd(obj->position, obj->position, next_position);
         ApproachValue(&state->unk_34, 0.0f, 0.0060000005f);

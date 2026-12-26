@@ -1,6 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/pad.h"
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -13,11 +17,9 @@ typedef struct {
     char pad1234[0x105C]; unsigned char *moby; int mode;
     char pad2298[0x20]; unsigned char active; char pad22B9[3]; unsigned char locked;
 } ThrowHero;
-typedef struct { char pad0[0x1A0]; int buttons; } ThrowPad;
 extern ThrowHero g_hero;
-extern ThrowPad g_pad_state;
-typedef struct { char pad0[0x18]; unsigned char *moby; char pad1C[4]; float point[4]; } ThrowCollision;
-extern ThrowCollision g_collision_hit;
+extern PadState g_pad_state;
+extern CollisionHit g_collision_hit;
 extern char g_active_camera[], g_camera_eye_state[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
 typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
@@ -46,9 +48,6 @@ extern float moby_get_anim_value(void *);
 extern void thrown_item_launch(void *, void *, void *);
 extern void AddMobyToIndexList(void *, void *, int);
 extern void *thrown_item_spawn(void *, void *, void *);
-#define THROW_FLOAT(p,o) (*(float *)((char *)(p)+(o)))
-#define THROW_INT(p,o) (*(int *)((char *)(p)+(o)))
-#define THROW_PTR(p,o) (*(unsigned char **)((char *)(p)+(o)))
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_11();
 extern int stub_empty_6(int);
@@ -56,10 +55,8 @@ extern int stub_empty_6(int);
 /* Updates the hero's item thrower. It holds the item in the hand, shows the aim, and throws it when fire is pressed (PAL build). */
 void UpdateProjectileThrower_pal(unsigned char *self)
 {
-    typedef unsigned int Quad __attribute__((mode(TI)));
-    typedef union { Quad q; float f[4]; } Vec;
-    struct { Vec position, offset, grip, basis[4], launch, end;
-        char matrix[48]; char inverse[64]; Vec aim, velocity, temp; } frame;
+    struct { Vec4 position, offset, grip, basis[4], launch, end;
+        char matrix[48]; char inverse[64]; Vec4 aim, velocity, temp; } frame;
 #define position frame.position
 #define offset frame.offset
 #define grip frame.grip
@@ -79,26 +76,26 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     grip.f[0] = 0.4f;
     grip.f[1] = -0.15f;
     grip.f[2] = -0.05f;
-    data = THROW_PTR(self,0x68);
+    data = *(unsigned char **)((u8 *)self + 0x68);
     copy_matrix3x4(matrix,g_active_camera);
     matrix_from_basis_rows(inverse,matrix);
     if (!data) return;
     qcopy(&position,self+0x10);
-    FastVecScale(&basis[0],self+0xD0,-1.0f);
+    FastVecScale(basis,self+0xD0,-1.0f);
     qcopy(&basis[1],self+0xC0);
     qcopy(&basis[2],self+0xE0);
     transform_vector(&offset,&grip,basis);
     FastVecAdd(data+0x40,&position,&offset);
-    if (THROW_PTR(data,0x50)) {
-        THROW_INT(THROW_PTR(data,0x50),0x9C)=1;
+    if (*(unsigned char **)((u8 *)data + 0x50)) {
+        *(int *)((u8 *)*(unsigned char **)((u8 *)data + 0x50) + 0x9C)=1;
     }
-    if (!THROW_PTR(data,0x50) || THROW_PTR(data,0x50)[0x20]==0xFE || THROW_PTR(data,0x50)[0x20]==0xFD)
-        THROW_PTR(data,0x50)=0;
+    if (!*(unsigned char **)((u8 *)data + 0x50) || (*(unsigned char **)((u8 *)data + 0x50))[0x20]==0xFE || (*(unsigned char **)((u8 *)data + 0x50))[0x20]==0xFD)
+        *(unsigned char **)((u8 *)data + 0x50)=0;
     if (g_hero.mode==1) stub_empty_8(0x1D,1);
-    if (THROW_PTR(data,0x50) && !g_hero.locked) {
-        held_data=THROW_PTR(THROW_PTR(data,0x50),0x68);
+    if (*(unsigned char **)((u8 *)data + 0x50) && !g_hero.locked) {
+        held_data=*(unsigned char **)((u8 *)*(unsigned char **)((u8 *)data + 0x50) + 0x68);
         velocity.q=0;
-        velocity.f[0]=(g_pad_state.buttons&4)?0.120000005f:0.080000006f;
+        velocity.f[0]=(g_pad_state.held&PAD_L1)?0.120000005f:0.080000006f;
         aim.q=velocity.q;
         matrix_mul_vec3(&aim,&aim,g_hero.aimMatrix);
         launch.f[0]=FastCos(FastAddRotations(-0.3619680106639862f,fast_arc_tan(g_hero.aimX,g_hero.aimY)))*0.8590390086f;
@@ -109,19 +106,19 @@ void UpdateProjectileThrower_pal(unsigned char *self)
         fast_arc_tan(aim.f[0],aim.f[1]);
         FastVecScale(&end,&aim,5e+01f);
         FastVecAdd(&end,&end,&launch);
-        if (g_pad_state.buttons&4) {
+        if (g_pad_state.held&PAD_L1) {
             temp.q=0;
             temp.f[2]=6.0f;
             hit=0;
             velocity.q=temp.q;
             transform_vector(&velocity,&velocity,inverse);
             player=g_hero.moby;
-            fast_subtract_rotations(THROW_FLOAT(player,0xF8),fast_arc_tan(velocity.f[0],velocity.f[1]));
+            fast_subtract_rotations(((Moby *)player)->rot[2],fast_arc_tan(velocity.f[0],velocity.f[1]));
             angle=fast_arc_tan(velocity.f[0],velocity.f[1]);
             pitch=fast_arc_tan(vec_length_xy(&velocity),velocity.f[2]);
             if(pitch>0.5934119821f) pitch=0.5934119821f;
             if(pitch< -1.396263599f) pitch=-1.396263599f;
-            vec_build_spherical_offset(&velocity,(g_pad_state.buttons&4)?6.0f:4.0f,angle,pitch);
+            vec_build_spherical_offset(&velocity,(g_pad_state.held&PAD_L1)?6.0f:4.0f,angle,pitch);
             {
                 float planar_length=vec_length_xy(&velocity);
                 float z = velocity.f[2];
@@ -129,7 +126,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
                 else slope=z*100.0f;
             }
             {
-                float fall_time=square_root((g_pad_state.buttons&4)?0.01176f:0.00784f);
+                float fall_time=square_root((g_pad_state.held&PAD_L1)?0.01176f:0.00784f);
                 distance=((fall_time+fall_time)*fall_time)*(1.0f-slope)*255.10204f;
             }
             height=slope*distance;
@@ -138,8 +135,8 @@ void UpdateProjectileThrower_pal(unsigned char *self)
                 velocity.f[1]=FastSin(angle)*distance;
                 velocity.f[2]=height;
                 FastVecAdd(&temp,g_camera_eye_state,&velocity);
-                if(CollLine(g_camera_eye_state,&temp,2,self,0) && g_collision_hit.moby!=g_hero.moby) {
-                    qcopy(&end,g_collision_hit.point);
+                if(CollLine(g_camera_eye_state,&temp,2,self,0) && (unsigned char *)g_collision_hit.moby!=g_hero.moby) {
+                    qcopy(&end,g_collision_hit.point.f);
                     hit=1;
                     angle=fast_arc_tan(end.f[0]-launch.f[0],end.f[1]-launch.f[1]);
                 }
@@ -151,13 +148,13 @@ void UpdateProjectileThrower_pal(unsigned char *self)
                 }
             }
         }
-        power=(g_pad_state.buttons&4)?6.0f:4.0f;
+        power=(g_pad_state.held&PAD_L1)?6.0f:4.0f;
         moby_compute_throw_velocity(&launch,&end,held_data,0.00392f,1.0f,power);
     }
     fast_dec_float_timer(data+0x58);
     switch(self[0x20]) {
     case 0:
-        THROW_PTR(data,0x50)=0;
+        *(unsigned char **)((u8 *)data + 0x50)=0;
         if (self[0x60]&2) self[0x20]=2;
         else self[0x20]=1;
         /* Fall through. */
@@ -167,28 +164,28 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     case 2:
         if(g_hero.mode==1) stub_empty_8(0x1D,1);
         if(self[0x42]==self[0x43] && self[0x42]==3 && (self[0x60]&2)) anim_start_blended(self,1,0,2);
-        if(THROW_FLOAT(data,0x58)==0 && !g_hero.locked && (g_pad_state.buttons&g_hero.fireMask)) {
+        if(*(float *)((u8 *)data + 0x58)==0 && !g_hero.locked && (g_pad_state.held&g_hero.fireMask)) {
             if(stub_empty_5(-1,1)) {
                 stub_empty_10(4);
                 if(self[0x43]!=3) anim_start_blended(self,3,0,2);
                 self[0x20]=3;
                 {
                     ThrowClass *weapon = &((ThrowClass *)g_weapon_table)[g_throw_weapon_index];
-                    THROW_FLOAT(data,0x58) = 1.0f / weapon->speed;
+                    *(float *)((u8 *)data + 0x58) = 1.0f / weapon->speed;
                 }
             } else PlayMobySound(4,0,self);
         }
-        if(!(g_pad_state.buttons&g_hero.fireMask) || !stub_empty_6(-1)) {
+        if(!(g_pad_state.held&g_hero.fireMask) || !stub_empty_6(-1)) {
             if(g_hero.action>=8 || !g_hero.active) stub_empty_11();
         }
         break;
     case 3:
         if(self[0x42]==self[0x43] && self[0x42]==3 && moby_get_anim_value(self)>=2.0f) {
-            if(THROW_PTR(data,0x50)) {
-                thrown_item_launch(&launch,THROW_PTR(data,0x50),THROW_PTR(THROW_PTR(data,0x50),0x68));
-                AddMobyToIndexList(THROW_PTR(data,0x50),g_throw_moby_list,0x3F);
-                THROW_PTR(data,0x50)=0;
-                THROW_INT(data,0x54)=8;
+            if(*(unsigned char **)((u8 *)data + 0x50)) {
+                thrown_item_launch(&launch,*(unsigned char **)((u8 *)data + 0x50),*(unsigned char **)((u8 *)*(unsigned char **)((u8 *)data + 0x50) + 0x68));
+                AddMobyToIndexList(*(unsigned char **)((u8 *)data + 0x50),g_throw_moby_list,0x3F);
+                *(unsigned char **)((u8 *)data + 0x50)=0;
+                *(int *)((u8 *)data + 0x54)=8;
             }
             self[0x20]=2;
         }
@@ -196,13 +193,13 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     case 4: break;
     case 5: self[0x20]=6; break;
     case 6:
-        if(THROW_PTR(data,0x50)) {DeleteMoby(THROW_PTR(data,0x50));THROW_PTR(data,0x50)=0;}
+        if(*(unsigned char **)((u8 *)data + 0x50)) {DeleteMoby(*(unsigned char **)((u8 *)data + 0x50));*(unsigned char **)((u8 *)data + 0x50)=0;}
         break;
     }
     fast_dec_word_timer(data+0x54);
-    if(THROW_PTR(data,0x50)) qcopy(THROW_PTR(data,0x50)+0x10,data+0x40);
-    else if(!THROW_INT(data,0x54) && stub_empty_6(-1)) {
+    if(*(unsigned char **)((u8 *)data + 0x50)) qcopy(*(unsigned char **)((u8 *)data + 0x50)+0x10,data+0x40);
+    else if(!*(int *)((u8 *)data + 0x54) && stub_empty_6(-1)) {
         qzero_nc(&aim);
-        THROW_PTR(data,0x50)=thrown_item_spawn(self,data+0x40,&aim);
+        *(unsigned char **)((u8 *)data + 0x50)=thrown_item_spawn(self,data+0x40,&aim);
     }
 }

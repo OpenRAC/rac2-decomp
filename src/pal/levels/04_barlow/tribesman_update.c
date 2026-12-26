@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowTribesmanVars {
@@ -62,8 +63,6 @@ typedef struct BarlowTribesmanVars {
     /* 0x578 */ s32 unk_578;
 } BarlowTribesmanVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } BeastVector;
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -111,7 +110,7 @@ extern void enemy_tick_timers_blend_pal(char *);
 /* Updates the beast's rider mode, route following and close-range action states. */
 void tribesman_l04_update_pal(Moby *object)
 {
-    BeastVector offset, target, lateral;
+    Vec4 offset, target, lateral;
     BarlowTribesmanVars *state;
     u8 *other, *route;
     Moby *entity;
@@ -266,13 +265,13 @@ void tribesman_l04_update_pal(Moby *object)
     case 5:
         if (state->unk_288) moby_copy_joint_transform_to_object(object, state->unk_288, 1, 0);
         linked = state->linked;
-        *(Quad *)object->position = *(Quad *)(linked + 0x10);
-        *(Quad *)object->rot = *(Quad *)(linked + 0xF0);
+        *(VecQuad *)object->position = *(VecQuad *)(linked + 0x10);
+        *(VecQuad *)object->rot = *(VecQuad *)(linked + 0xF0);
         {
             u8 *rider = state->unk_290;
-            *(Quad *)(rider + 0x10) = *(Quad *)object->position;
-            *(Quad *)(rider + 0xF0) = *(Quad *)object->rot;
-            *(Quad *)(rider + 0x10) = *(Quad *)object->position;
+            *(VecQuad *)(rider + 0x10) = *(VecQuad *)object->position;
+            *(VecQuad *)(rider + 0xF0) = *(VecQuad *)object->rot;
+            *(VecQuad *)(rider + 0x10) = *(VecQuad *)object->position;
             *(float *)(rider + 0x18) += 0.65f;
         }
         if (state->unk_27C == 0) {
@@ -360,7 +359,7 @@ void tribesman_l04_update_pal(Moby *object)
                 offset.f[2] = 0;
                 target.f[0] = FastCos(object->rot[2] + 1.5707964897155762f) * 0.05f;
                 target.f[1] = FastSin(object->rot[2] + 1.5707964897155762f) * 0.05f;
-                target.f[2] = 0; lateral.q = *(Quad *)(pos);
+                target.f[2] = 0; lateral.q = *(VecQuad *)(pos);
                 FastVecAdd(&lateral, pos, &target);
                 FastVecAdd(&lateral, pos, &offset);
                 moby_move_over_ground(object, pos, &lateral, 0.5f, 0.55f, 0.5f, 0.523598849773407f, 0);
@@ -469,7 +468,7 @@ void tribesman_l04_update_pal(Moby *object)
             if (object->anim_flags & 2) {
                 if (object->next_seq != 22) anim_start_blended_pal(object, 22, 0, 17);
                 moby_set_state(object, 13, -1); state->unk_178 |= 0x10;
-                if (state->unk_578 != -1) *(Quad *)state->wander = *(Quad *)(g_route_path_table[state->unk_578] + 0x10);
+                if (state->unk_578 != -1) *(VecQuad *)state->wander = *(VecQuad *)(g_route_path_table[state->unk_578] + 0x10);
             }
         }
         break;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ChickenbotStateVars {
@@ -42,7 +43,6 @@ typedef struct ChickenbotStateVars {
     /* 0x33A */ s16 timer;
 } ChickenbotStateVars;
 
-typedef int Quad __attribute__((mode(TI)));
 
 
 extern int g_frame_l02_counter;
@@ -95,7 +95,7 @@ void chickenbot_state_machine_update(Moby *object)
     ChickenbotStateVars *vars = object->pvars;
     float angle, speed;
     int r;
-    Quad temp;
+    VecQuad temp;
 
     enemy_init(object);
     switch (object->behavior) {
@@ -197,7 +197,7 @@ void chickenbot_state_machine_update(Moby *object)
             vars->target[2] = 0;
             FastVecAdd(vars->target, vars->target, vars->unk_2E0);
             if (*(int *)((char *)vars + 0x218) != -1) {
-                temp = *(Quad *)vars->unk_2E0;
+                temp = *(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&temp, vars->target, vars->target, *(int *)((char *)vars + 0x218), 1.5f);
             }
         }
@@ -266,7 +266,7 @@ void chickenbot_state_machine_update(Moby *object)
             vars->target[2] = 0;
             FastVecAdd(vars->target, vars->target, vars->unk_2E0);
             if (vars->path != -1) {
-                temp = *(Quad *)vars->unk_2E0;
+                temp = *(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&temp, vars->target, vars->target, vars->path, 1.5f);
             }
         }

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 
 /* func_L02_003D4ED0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float fast_vec_dist(char *, char *);
 
@@ -27,7 +27,7 @@ void chainblade_step_follow_point(Moby *self) {
     float v[4];
 
     if (fast_vec_dist(current, goal) < 0.8333334f) {
-        *(TI128 *)current = *(TI128 *)goal;
+        *(VecQuad *)current = *(VecQuad *)goal;
     } else {
         FastVecSub(v, goal, current);
         vec_scale_to_length((char *)v, (char *)v, 0.8333334f);

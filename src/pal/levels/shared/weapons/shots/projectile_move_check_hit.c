@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecAdd(void *out, void *target, void *source);
 extern void vec_add_object_direction_scaled(void *target, void *source, float value);
 extern int CollLine(void *out, void *target, int size, void *owner, int mode);
@@ -15,7 +15,7 @@ void projectile_l00_move_check_hit_pal(Moby *owner)
     char *source = owner->pvars;
     char local[16];
 
-    *(Quadword *)local = *(Quadword *)target;
+    *(VecQuad *)local = *(VecQuad *)target;
     FastVecAdd(target, target, source);
     vec_add_object_direction_scaled(target, source, g_projectile_hit_push_scale * 4.0000003e-05f);
     if (CollLine(local, target, 0x10, owner, 0) != 0)

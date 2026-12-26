@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -25,17 +26,13 @@ extern float g_falling_part_sweep_radius __attribute__((sda));
 extern float g_hero_busy_amount_b MACRO_ADDR;
 extern float g_hero_busy_amount_a MACRO_ADDR;
 extern int g_frame_l09_counter MACRO_ADDR;
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} Quad;
 
 /* For joints 5 to 7: queries near g_hero.motion.pos when close enough, then spawns falling particles
    (two colours by the toggle word, then a third). While neither level weight is above 0.95
    and +0x31 is set, joints 3 and 4 also spawn particles along the +0xC0 vector. */
 void part_spawn_falling_pal(Moby *object) {
     PartSpawnFallingVars *data = object->pvars;
-    Quad pos, vel, zero;
+    Vec4 pos, vel, zero;
     int i, j, size, life;
 
     for (i = 5; i < 8; i++) {
@@ -50,7 +47,7 @@ void part_spawn_falling_pal(Moby *object) {
             || math_random_int_below(2)) {
             zero.q = 0;
             zero.f[2] = -(math_random_float_range(4.5f, 5.5f) * (0.020000001f));
-            vel.q = zero.q;
+            vel.q = (VecQuad)zero.q;
             if (g_frame_l09_counter & 1)
                 part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, ((s32)(math_random_int_range(18, 22)) * 5 + 2) / 6, 180, -10, 1);
             else

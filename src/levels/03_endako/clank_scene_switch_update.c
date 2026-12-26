@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
+#include "enums/item_id.h"
 
 
 typedef struct {
@@ -96,11 +97,11 @@ void clank_scene_switch_update(Moby *moby)
             /* Resident flag bytes, 8 bytes further on in USA v2.00. A symbol-plus-offset
                .sdata address is neither split nor a one-insn operand, so each store stays
                retail's lui $at/sb macro (see L00_002CAB08.c). */
-            g_item_owned_flags[2] = 1;
+            g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_item_owned_flags[0x3A] = 1;
-            g_item_owned_flags[3] = 1;
+            g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_item_owned_flags[0x3B] = 1;
-            g_item_owned_flags[4] = 1;
+            g_item_owned_flags[ITEM_HYDRO_PACK] = 1;
             g_item_owned_flags[0x3C] = 1;
             g_hero.pack_disabled = 0;
             func_31C988(vars->unk_08, 1);

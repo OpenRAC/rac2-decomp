@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* A spawned particle: header, position, then the payload its update reads. */
 typedef struct {
@@ -11,7 +11,7 @@ typedef struct {
     unsigned char seed, alpha;
     unsigned short size;
     float life;
-    union { Quad q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float payload[8];
 } Particle;
 
@@ -23,7 +23,7 @@ extern unsigned char *g_distance_faded_particle_bytes[];
 
 /* Creates a moving particle, with a higher alpha when it spawns within 80 units (measured in x
    and y) of the hero. Returns it, or 0 if no particle was free. */
-Particle *SpawnDistanceFadedParticle(Quad *position, Quad *velocity, unsigned int size,
+Particle *SpawnDistanceFadedParticle(VecQuad *position, VecQuad *velocity, unsigned int size,
                                          float life, float a, int color, float b, int value, int flag)
 {
     Particle *particle = part_alloc(0x40);

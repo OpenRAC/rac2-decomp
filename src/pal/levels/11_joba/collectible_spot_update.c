@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -10,7 +11,7 @@ extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 prefix[0x464]; u8 flags[1]; } LevelFlags;
 extern LevelFlags g_level_flags;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern int moby_is_in_selected_zone(void *);
 extern void state_set_flag_one(void);
@@ -27,7 +28,7 @@ void collectible_spot_update_pal(Moby *moby) {
     float rotation[4];
     int *vars = moby->pvars;
     int count, slot;
-    u8 *record;
+    VoicePoolRow *record;
     u8 *counter;
     if (moby->state == 0) {
         if (g_focus_lock_flag) {
@@ -53,15 +54,15 @@ void collectible_spot_update_pal(Moby *moby) {
     }
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
         if (g_current_map_index == 11) {
-            record = g_sound_state + vars[8] * 0x70;
-            if (*(int *)(record + 0x88) != (int)g_hero.moby || record[0x74] == 0)
+            record = VOICE_ROW(vars[8]);
+            if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
                 vars[8] = snd_start_in_slot(27, 6, (int)g_hero.moby);
         }
     } else {
         slot = vars[8];
         if (slot != -1) {
-            record = g_sound_state + slot * 0x70;
-            if (*(int *)(record + 0x88) == (int)g_hero.moby && record[0x74]) snd_stop_voice(slot);
+            record = VOICE_ROW(slot);
+            if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(slot);
         }
         vars[8] = -1;
     }
@@ -93,8 +94,8 @@ cleanup:
     {
         int final_slot = vars[8];
         if (final_slot != -1) {
-            record = g_sound_state + final_slot * 0x70;
-            if (*(int *)(record + 0x88) == (int)g_hero.moby && record[0x74]) snd_stop_voice(final_slot);
+            record = VOICE_ROW(final_slot);
+            if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(final_slot);
         }
         vars[8] = -1;
         DeleteMoby(moby);

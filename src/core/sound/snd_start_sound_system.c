@@ -5,6 +5,7 @@
  * the compiler's default set-side volatile rule (GCC 2.95's) leaves that slot empty, as retail
  * does, where the EE tree's rule fills it with `move $a2,$sp` (docs/build/compiler-notes.md). */
 #include "common.h"
+#include "enums/snd_command.h"
 
 /* Adapted from RAC1's GPL-3.0 989snd.c StartSoundSystem reconstruction,
  * originally from Lombyte; declarations and the eight-byte init payload
@@ -65,7 +66,9 @@ extern int sceSifBindRpc(void *, int, int);
 extern void printf(const char *, ...);
 extern int snd_SendCommandSync(int, int, void *);
 
-/* Starts the sound system: connects to the two sound servers on the IOP, resets the sound buffers and sends the first setup request. */
+/* Starts the 989snd driver: sets up the two halves of the command, return and stream buffers, connects to its two
+   services on the IOP (one for commands, one that loads banks), and tells it to start. It waits until both answer, and
+   hangs when a connection fails.*/
 int snd_StartSoundSystem(int options)
 {
     int bind_result;
@@ -132,5 +135,5 @@ int snd_StartSoundSystem(int options)
     init.read_active = g_cd_read_count;
     init.options = options;
     g_cd_read_error[0] = 0;
-    return snd_SendCommandSync(0, 8, &init);
+    return snd_SendCommandSync(SND_CMD_START_SOUND_SYSTEM, 8, &init);
 }

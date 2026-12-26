@@ -1,12 +1,12 @@
+#include "common.h"
 #include "structs/explosion.h"
-#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 #define BLAST_LIMIT 5
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
 extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
@@ -24,8 +24,8 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
                                s32 puff_count_2, s32 puff_count_3, s32 glow_count, s32 trail_count, s32 has_flash,
                                s32 has_shockwave, s32 unk_1C, s32 unk_38, s32 texture)
 {
-    Quad sphere;
-    Quad direction;
+    VecQuad sphere;
+    VecQuad direction;
     s32 i;
     Moby *moby;
     ExplosionVars *vars;

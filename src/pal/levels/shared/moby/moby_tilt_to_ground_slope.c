@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyTiltVars {
@@ -10,8 +11,7 @@ typedef struct MobyTiltVars {
     /* 0x38 */ f32 unk_38;
 } MobyTiltVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 normal, quaternion, matrix[3]; } GroundRotation;
+typedef struct { VecQuad normal, quaternion, matrix[3]; } GroundRotation;
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
 extern float fast_arc_tan(float,float);
 extern float math_fabs(float);

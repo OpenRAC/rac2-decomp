@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void *moby_get_vars_word_18(unsigned int);
 extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(int, float);
@@ -61,7 +61,7 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
         object->anim_speed = 1.0f;
     }
     if (object->anim_flags & MOBY_ANIM_ENDED) {
-        Quad *motion = (Quad *)(control + 0xa0);
+        VecQuad *motion = (VecQuad *)(control + 0xa0);
         object->position[2] = *(float *)(control + 0x90);
         qzero(motion);
         return 1;

@@ -2,8 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     float dir[4];                  
     float f10;                     
@@ -54,8 +54,8 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
     float *pp = p;
     float *dd = d;
 
-    *(Quadword *)p = *(Quadword *)pos;
-    *(Quadword *)d = *(Quadword *)dir;
+    *(VecQuad *)p = *(VecQuad *)pos;
+    *(VecQuad *)d = *(VecQuad *)dir;
     moby = CreateMoby(0x4EA /* moby class 1258 */);
     if (moby) {
         state = moby->state;

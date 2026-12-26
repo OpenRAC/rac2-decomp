@@ -23,13 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} vec4_local;
 
 extern s8 g_data_block_base[];
 f32 ref_L01_0042E0A8_00(f32);
@@ -42,8 +37,8 @@ void box_exit_trigger_update(void *moby) {
     u8 *self  = (u8 *)moby;
     s32 *state  = (*(s32 *)((s8 *)(moby) + (8)));
     f32 limit  = 1.0f;
-    vec4_local input;
-    vec4_local transformed;
+    Vec4f input;
+    Vec4f transformed;
 
     ref_L01_0042E0A8_01(&input, g_data_block_base - 0x6160, self + 0x40);
     input.w = 0.0f;

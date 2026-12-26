@@ -1,13 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_US2_L03_002FEB58, the USA v2.00 copy of func_L03_002FDE30: the same C, with quad_a
    level test (0x33) added around the 0xFA0 objects' update, and the moby list read
    through quad_a local base in byte offsets, which leaves no separate list-address add in
    the loop: loop.c then hoists 0xFA0 on its first pass and 0x33 on its second. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 /* The level's runtime block: its mode word and timer, and quad_a counted list of objects. */
 typedef struct {
@@ -25,7 +25,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four matrices of three quadwords, filled from twelve joints of one moby. */
-extern Quad g_joint_world_matrices[][3];
+extern VecQuad g_joint_world_matrices[][3];
 extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces_us2(void *);
 extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
@@ -37,7 +37,7 @@ void level_update_objects_us2(void)
     EndakoState *level_state;
     Moby *moby;
     s32 i;
-    Quad quad_a, quad_b;
+    VecQuad quad_a, quad_b;
 
     anim_start_startup_animations();
     for (i = 0; i < g_endako_state.count; i++) {
@@ -74,10 +74,10 @@ void level_update_objects_us2(void)
             for (col_index = 0; col_index < 3; col_index++)
                 moby_transform_joint_to_world(target, row_index * 3 + col_index, &g_joint_world_matrices[row_index][col_index]);
         for (i = 0; i < 4; i++) {
-            Quad (*matrices)[3] = g_joint_world_matrices;
-            qcopy(&quad_a, &matrices[i][0]);
+            VecQuad (*matrices)[3] = g_joint_world_matrices;
+            qcopy(&quad_a, matrices[i]);
             qcopy(&quad_b, &matrices[i][1]);
-            qcopy(&quad_a, &matrices[i][0]);
+            qcopy(&quad_a, matrices[i]);
             qcopy(&quad_b, &matrices[i][2]);
         }
     }

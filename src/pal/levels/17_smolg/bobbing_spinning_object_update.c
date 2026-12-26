@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* func_PAL_L17_003C7F18, the PAL copy of func_L17_003C4090: the same C, where the frame
    counts become the 50 Hz (x * 300 + 2) / 6, the 60-frame flash cycle 50 and its 15-frame
@@ -26,33 +29,8 @@ typedef struct {
     int stopped;                /* 0x40 */
 } BobberVars;
 
-typedef struct {
-    u8 pad0[0x10];
-    float position[4];          /* 0x10 */
-    u8 pad20[0x68 - 0x20];
-    BobberVars *vars;           /* 0x68 */
-    u8 pad6C[0x78 - 0x6C];
-    int color;                  /* 0x78 */
-    u8 pad7C[0xA8 - 0x7C];
-    u8 impact_slot;              /* 0xA8 */
-    u8 padA9[0xB2 - 0xA9];
-    s16 uid;                    /* 0xB2 */
-    u8 padB4[0xF0 - 0xB4];
-    float rotation[4];          /* 0xF0 */
-} Moby;
 
-/* The sound voices are 0x70-byte records after the pool's 0x70-byte header.
-   SoundVoice views voice n from record n, so its offsets include the header. */
-typedef struct {
-    u8 bytes[0x70];
-} SoundRecord;
 
-typedef struct {
-    u8 pad0[0x74];
-    u8 active;                  /* 0x74 */
-    u8 pad75[0x88 - 0x75];
-    Moby *owner;                /* 0x88 */
-} SoundVoice;
 
 /* The frame counter is an incomplete array: it keeps its absolute address
    load, while the complete tuning scalars use GP addressing. The -g profile
@@ -63,7 +41,7 @@ extern float g_motion_bob_amplitude __attribute__((sda));
 extern float g_motion_sway_amplitude __attribute__((sda));
 extern float g_motion_sway_period __attribute__((sda));
 extern float g_motion_tilt_period __attribute__((sda));
-extern SoundRecord g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_effect_color_params[] MACRO_ADDR;
 
 extern float math_random_float_range(float, float);
@@ -91,7 +69,7 @@ extern void DeleteMoby(void *);
    and is destroyed when hit. */
 void bobbing_spinning_object_update_pal(Moby *moby)
 {
-    BobberVars *vars = moby->vars;
+    BobberVars *vars = moby->pvars;
     float spin;
     float ratio;
     int color;
@@ -100,7 +78,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
     /* Flash bright for 12 frames of every 50, phased by the instance id. */
     flash = (g_flash_frame_counter[0] + moby->uid) % 50 < 12;
     color = flash ? 0x80FFFFFF : 0x80404040;
-    moby->color = color;
+    moby->glow_color = color;
     if (vars->stopped == 1)
         return;
 
@@ -180,17 +158,17 @@ void bobbing_spinning_object_update_pal(Moby *moby)
     moby_scale_owner_words_by_angles(moby, &vars->sway_phase, &vars->tilt_phase, g_motion_sway_amplitude,
                   360.0f / g_motion_sway_period * 0.0003490659f,
                   360.0f / g_motion_tilt_period * 0.0003490659f);
-    moby->rotation[2] = FastAddRotations(moby->rotation[2], vars->spin_speed);
+    moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin_speed);
 
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 80.0f) {
-        SoundVoice *voice = (SoundVoice *)&g_sound_state[vars->sound];
-        if (voice->owner != moby || !voice->active)
+        VoicePoolRow *voice = VOICE_ROW(vars->sound);
+        if (voice->voice.moby != moby || !voice->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
     } else {
         int sound = vars->sound;
         if (sound != -1) {
-            SoundVoice *voice = (SoundVoice *)&g_sound_state[sound];
-            if (voice->owner == moby && voice->active)
+            VoicePoolRow *voice = VOICE_ROW(sound);
+            if (voice->voice.moby == moby && voice->voice.state)
                 snd_stop_voice(sound);
         }
         vars->sound = -1;
@@ -202,6 +180,6 @@ void bobbing_spinning_object_update_pal(Moby *moby)
         part_spawn_scaled_bolts(moby, 9, 0);
         DeleteMoby(moby);
     } else {
-        moby->impact_slot = 255;
+        moby->hit_slot = 255;
     }
 }

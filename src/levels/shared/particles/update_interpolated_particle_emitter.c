@@ -1,5 +1,6 @@
+#include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
 
 #define PER_SECOND (1.0f / 60.0f)
@@ -34,7 +35,7 @@ typedef struct {
 extern int g_hero_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
 extern void DeleteMoby(void *moby);
@@ -111,7 +112,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
             part_spawn_emitter_pair(moby, spawn_vector, spawn_velocity);
         }
         slot = (SoundSlotView *)(beam->sound * SOUND_SLOT_SIZE);
-        slot = (SoundSlotView *)((int)slot + (int)g_sound_state);
+        slot = (SoundSlotView *)((u8 *)&g_sound_state + ((int)slot) * 1);
         if ((slot->owner != moby) || !slot->in_use) {
             beam->sound = PlayMobySound(0, 4, moby);
         }
@@ -129,7 +130,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
 
             if (sound != -1) {
                 int offset = sound * SOUND_SLOT_SIZE;
-                SoundSlotView *slot = (SoundSlotView *)(g_sound_state + offset);
+                SoundSlotView *slot = (SoundSlotView *)((u8 *)&g_sound_state + (offset) * 1);
 
                 if ((slot->owner == moby) && slot->in_use) {
                     snd_stop_voice(sound);

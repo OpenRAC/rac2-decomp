@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornShipInitVars {
@@ -28,7 +29,6 @@ extern void moby_set_record_callback(int, void *);
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
-typedef int GornQuad __attribute__((mode(TI)));
 extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);

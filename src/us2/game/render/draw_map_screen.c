@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/music.h"
+#include "structs/pad.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -25,11 +27,6 @@ typedef struct {
     char reserved138[8];
     int saved_mode;
 } MapMenu;
-typedef struct {
-    char reserved[4];
-    short mode;
-    char reserved6[0x78 - 6];
-} MapRead;
 typedef struct {
     int mask, chunks, pixels, palette, texture, layer1, layer2;
 } MapHeader;
@@ -61,9 +58,9 @@ typedef struct {
 } MapDisc;
 extern MapMenu g_pause_menu_state;
 extern MapState g_map_overlay_state;
-extern MapRead g_music_state;
+extern MusicStreamState g_music_state;
 extern MapDisc g_copy_setup_data;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern char g_level_page_root[], g_pause_page_c[], g_loader_movie[];
 extern int g_request_flag_table[];
 extern int g_vram_frame_base __attribute__((sda));
@@ -107,11 +104,11 @@ int DrawMapScreen_us2(int unused_arg)
     map_update_overlay_pan_zoom();
     if (g_pause_menu_state.current != (MapPage *)g_level_page_root) {
         previous_level = g_map_overlay_state.level;
-        if ((g_pad_state[0x1C4 / 4] & 0xD00) && !g_pause_menu_state.locked) {
+        if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_pause_menu_state.locked) {
 close_map:
             return 1;
         }
-        if (g_pad_state[0x1C4 / 4] & 0x10) {
+        if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
             int result;
             if (g_pause_menu_state.current->back)
                 g_pause_menu_state.next = g_pause_menu_state.current->back;
@@ -123,9 +120,9 @@ close_map:
 back_done:
             return result;
         }
-        if (g_pad_state[0x1C4 / 4] & 0x40)
+        if (g_pad_state.pressed_unmasked & PAD_CROSS)
             g_pause_menu_state.next = (int)g_pause_page_c;
-        if ((g_pad_state[0x1C4 / 4] & 0x20) && g_map_overlay_state.level >= 0 && !g_pause_menu_state.pending) {
+        if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0 && !g_pause_menu_state.pending) {
             if (g_map_overlay_state.level == 0)
                 mapped = 21;
             else if (g_map_overlay_state.level == 24)
@@ -154,10 +151,10 @@ back_done:
         }
         table_index = map_find_table_index(g_map_overlay_state.level);
         if (table_index >= 0) {
-            if ((g_pad_state[0x1C4 / 4] & 8) && table_index < 27) {
+            if ((g_pad_state.pressed_unmasked & PAD_R1) && table_index < 27) {
                 if (g_map_select_list[table_index + 1] || !g_current_map_index) map_set_current_and_refresh(g_map_select_list[table_index + 1]);
             }
-            if ((g_pad_state[0x1C4 / 4] & 4) && table_index) {
+            if ((g_pad_state.pressed_unmasked & PAD_L1) && table_index) {
                 if (g_map_select_list[table_index - 1] || !g_current_map_index) map_set_current_and_refresh(g_map_select_list[table_index - 1]);
             }
         }
@@ -209,13 +206,13 @@ back_done:
         g_map_overlay_state.loaded = g_map_overlay_state.level;
         map_layout_markers(g_map_overlay_state.level, 0);
     }
-    if (!g_music_state.mode && g_map_overlay_state.selected != -1) {
+    if (!g_music_state.read_state && g_map_overlay_state.selected != -1) {
         g_pause_menu_state.pending = 0;
         g_map_overlay_state.ids[g_map_overlay_state.selected] ^= 0x1000;
         g_map_overlay_state.selected = -1;
     }
     pick = -1;
-    if (g_map_overlay_state.stream && !g_music_state.mode) {
+    if (g_map_overlay_state.stream && !g_music_state.read_state) {
         pick = map_select_first_usable_slot();
         if (pick != -1) {
             next = PickNextMap();
@@ -254,7 +251,7 @@ back_done:
         }
     }
     slot = map_find_cache_slot_by_id(cache_id);
-    if (map_is_entry_available(g_map_overlay_state.level) && g_map_overlay_state.level != g_map_overlay_state.loaded && !g_music_state.mode && slot == -1 && pick == slot)
+    if (map_is_entry_available(g_map_overlay_state.level) && g_map_overlay_state.level != g_map_overlay_state.loaded && !g_music_state.read_state && slot == -1 && pick == slot)
         map_choose_slot_to_reuse();
     return 0;
 }

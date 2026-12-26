@@ -1,6 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HeroCheckVars {
@@ -45,12 +48,6 @@ typedef struct {
     float z_148;
 } BootAimVector;
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 
 typedef struct {
     u8 field00[0x14];
@@ -100,7 +97,7 @@ extern NativeObjectSearchRecord32 g_health_l00_drain_slots[];
 
 extern unsigned char *g_hit_result[];
 
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 
 extern char g_str_hero_hit_by_object_debug[];
 
@@ -168,7 +165,7 @@ void hero_check_hit_by_object(Moby *self)
     Moby *player = g_hit_result[0];
     HeroCheckVars *vars = self->pvars;
     unsigned char *player_vars;
-    char *game_state;
+    MusicStreamState *game_state;
     if (player == 0)
         return;
     if (player->pclass->type != 18)
@@ -179,8 +176,8 @@ void hero_check_hit_by_object(Moby *self)
             if (player_vars[0x14] != 0) {
                 player->unk_BC += 2;
                 if (player->unk_BC >= 25) {
-                    game_state = g_music_state;
-                    if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
+                    game_state = &g_music_state;
+                    if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
                         snd_resume_music_stream();
                 }
                 if (player->group != MOBY_NO_GROUP)
@@ -249,34 +246,34 @@ void part_update_orbiting_sparks(Moby *owner)
 /* func_00328B68 is in 00328A20.c. */
 
 /* Resets a drawing packet to a flat white square with default settings. */
-void gfx_reset_draw_packet(char *packet)
+void gfx_reset_draw_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Scales the four corner vectors of a drawing packet. */
@@ -488,7 +485,7 @@ void hero_check_under_falling_object(Moby *self)
     char *player_vars2;
     float aux_vec[4];
     float ground_vec[4];
-    char *game_state;
+    MusicStreamState *game_state;
     int lock_mode;
 
     if (hero_slot == 0) {
@@ -503,7 +500,7 @@ void hero_check_under_falling_object(Moby *self)
         player_vars = player->pvars;
         if (player_vars != 0) {
             if (*(short *)(player_vars + 0x16) == 0) {
-                *(int *)&ground_vec[0] = 0;
+                *(int *)ground_vec = 0;
                 if (lock_mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
@@ -519,8 +516,8 @@ void hero_check_under_falling_object(Moby *self)
                     if (stub_empty_30() == 0) {
                         player->unk_BC += 1;
                         if (player->unk_BC >= 25) {
-                            game_state = g_music_state;
-                            if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
+                            game_state = &g_music_state;
+                            if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (player->group != MOBY_NO_GROUP)
@@ -573,34 +570,34 @@ void math_init_random_direction_table(void)
 /* func_0032B190 is defined in 0032B190-dbg.c (-g). */
 
 /* Resets a drawing packet to a flat white square with default settings. */
-void gfx_reset_draw_packet_copy(char *packet)
+void gfx_reset_draw_packet_copy(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Scales the four corner vectors of a drawing packet. */
@@ -704,7 +701,7 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
 /* func_0032BBF0 is defined in 00316BC8-qcopy.c. */
 
 /* Adds one more point to a line by continuing it from the previous two points. */
-void gfx_extend_line_by_one_point(Vec16 *points, int index)
+void gfx_extend_line_by_one_point(Vec4f *points, int index)
 {
     char step[16];
 

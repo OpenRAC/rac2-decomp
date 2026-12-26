@@ -2,9 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -45,7 +46,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Checks whether the hero is touching something that pushes back and, if asked, shoves the hero away from it. */
 s32 hero_l12_apply_contact_push(s32 apply_response) {
-    TI16 vec;
+    VecQuad vec;
     Entry *e;
     Moby *moby;
     Moby *other;
@@ -94,7 +95,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
     hero_clear_tracked_slots();
     if (e->f30 & 1) {
         qcopy(&vec, &e->f10);
-        if (e->f1C == 5627.9248046875f) {
+        if (e->f1C == HIT_PUSH_MARK) {
             flag = 1;
         }
     } else if (e->f20 != 0) {

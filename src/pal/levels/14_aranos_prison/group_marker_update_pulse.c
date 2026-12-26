@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int FastTweenColor(int a, int b, float c);
 extern float FastAddRotations(float a, float b);
@@ -18,23 +18,10 @@ typedef struct {
     int stamp;
 } L14Cfg;
 typedef struct {
-    char pad0[0x20];
-    unsigned char kind;
-    unsigned char group;
-    char pad1[0x31 - 0x22];
-    unsigned char live;
-    char pad2[0x68 - 0x32];
-    L14Cfg *cfg;
-    char pad3[0x78 - 0x6C];
-    int tint;
-    char pad4[0xAA - 0x7C];
-    short cls;
-} L14Obj;
-typedef struct {
     int a;
     int b;
 } L14ColorPair;
-extern void group_marker_draw(L14Obj *);
+extern void group_marker_draw(Moby *);
 extern L14ColorPair g_group_marker_colors[];
 extern int g_frame_tick_counter;
 extern void moby_transform_joint_point(void *moby, int joint, void *out);
@@ -44,12 +31,12 @@ extern void gfx_add_draw_callback_first(void *, void *);
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
    func_L14_00428BA0 for the owner. */
-void group_marker_update_pulse_pal(L14Obj *moby)
+void group_marker_update_pulse_pal(Moby *moby)
 {
-    L14Cfg *vars = moby->cfg;
+    L14Cfg *vars = moby->pvars;
     L14ColorPair colors = g_group_marker_colors[0];
     unsigned short *list;
-    L14Obj *member;
+    Moby *member;
     L14Cfg *member_vars;
     float angle;
     float blend;
@@ -58,21 +45,21 @@ void group_marker_update_pulse_pal(L14Obj *moby)
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
-    moby->tint = FastTweenColor(colors.a, colors.b, blend);
+    moby->glow_color = FastTweenColor(colors.a, colors.b, blend);
     if (vars->stamp != g_frame_tick_counter) {
         for (list = g_group_entity_lists[moby->group];
              moby->group != 0xFF && moby->group <= g_group_link_limit && list != 0 &&
              ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[moby->group]);
              list++) {
-            member = (L14Obj *)(D_L14_001B259C_base[0] + ((*list & 0x7FFF) << 8));
+            member = (Moby *)(D_L14_001B259C_base[0] + ((*list & 0x7FFF) << 8));
             if (member == 0)
                 break;
-            if (member->live != 0) {
-                if (member->cls == 0x112B) {
+            if (member->in_view != 0) {
+                if (member->oclass == 0x112B) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (member->kind != 0xFE) {
-                        if (member->kind != 0xFD) {
-                            member_vars = member->cfg;
+                    if (member->state != 0xFE) {
+                        if (member->state != 0xFD) {
+                            member_vars = member->pvars;
                             moby_transform_joint_point(member, 0, &member_vars->vec);
                             member_vars->stamp = g_frame_tick_counter;
                         }

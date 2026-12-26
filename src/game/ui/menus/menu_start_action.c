@@ -1,5 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -34,7 +37,7 @@ typedef struct {
     int active;
 } CtxB6;
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 
 extern void snd_play_menu_sound_if_enabled(int, int);
 
@@ -60,7 +63,6 @@ extern void F70997ba9_FUN_0027F110(void);
 
 extern void F70997ba9_FUN_0027C660(void);
 
-typedef int s32;
 
 extern char *menu_stream_chunk_claim_free (s32);
 
@@ -110,7 +112,7 @@ void menu_start_action(int args)
   int result[4];
 
   result[0] = 0;
-  menu_process_request(*(short *)(args + 2), *(int *)(args + 4), &result[0]);
+  menu_process_request(*(short *)(args + 2), *(int *)(args + 4), result);
   return;
 }
 /* func_002D5EC0 is in 002D5E98-list-g8.c. */
@@ -120,10 +122,9 @@ void menu_start_action(int args)
 /* func_002D68D8 is in 002D5E98-g8.c. */
 
 
-typedef struct { char pad[4]; short mode; } Mode;
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern Mode g_music_state;
+extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern State g_pause_menu_state;
 extern unsigned char g_map_selection_flag;
@@ -132,7 +133,7 @@ extern void load_request_disc_read_break(void);
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
 int menu_cancel_map_selection(void)
 {
-    if (g_music_state.mode == 0) {
+    if (g_music_state.read_state == CD_READ_IDLE) {
         Map *map = &g_map_overlay_state;
         int index = map->selected;
         if (index != -1) {
@@ -141,7 +142,7 @@ int menu_cancel_map_selection(void)
             map->selected = -1;
         }
     }
-    if (g_music_state.mode != 0) {
+    if (g_music_state.read_state != CD_READ_IDLE) {
         State *state = &g_pause_menu_state;
         if (state->active != 0) {
             Map *map;
@@ -204,7 +205,6 @@ int menu_copy_settings_value(void) {
     return 0;
 }
 
-typedef struct { char pad[0x1c0]; int held; int pressed; } Pad;
 typedef struct {
     char pad00[0x30];
     unsigned int flags;
@@ -225,7 +225,7 @@ extern Settings g_is_pal_video __attribute__((sda));
 extern int *g_map_select_list __attribute__((sda));
 extern void map_set_current_and_refresh(int);
 extern void snd_set_default_group_volumes(void);
-extern void snd_send_cmd11_one_value(int);
+extern void snd_SetPlaybackMode(int);
 
 /* Sound menu input: back and close, row navigation, volume sliders and the mode toggle. */
 int SoundOptionsMenuInput(Menu *menu)
@@ -234,9 +234,9 @@ int SoundOptionsMenuInput(Menu *menu)
     int old_slider1;
     int old_slider0;
 
-    if ((((Pad *)g_pad_state)->pressed & 0x900) != 0 && ((CtxB6 *)&g_pause_menu_state)->active == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) != 0 && ((CtxB6 *)&g_pause_menu_state)->active == 0)
         return 1;
-    if ((((Pad *)g_pad_state)->pressed & 0x10) != 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) != 0) {
         int back = ((CtxB6 *)&g_pause_menu_state)->owner->back;
         int result;
 
@@ -253,9 +253,9 @@ back_done:
     }
 
     previous = menu->selection;
-    if ((((Pad *)g_pad_state)->pressed & 0x1000) != 0)
+    if ((g_pad_state.pressed_unmasked & PAD_UP) != 0)
         menu->selection = (previous + 2) % 3;
-    if ((((Pad *)g_pad_state)->pressed & 0x4000) != 0)
+    if ((g_pad_state.pressed_unmasked & PAD_DOWN) != 0)
         menu->selection = (menu->selection + 1) % 3;
     if (menu->selection != previous || ((CtxB6 *)&g_pause_menu_state)->owner->pendingFocus != 0) {
         snd_play_menu_sound_if_enabled(1, 0x11);
@@ -265,7 +265,7 @@ back_done:
 
     old_slider1 = g_is_pal_video.slider1;
     old_slider0 = g_is_pal_video.slider0;
-    if ((((Pad *)g_pad_state)->held & 0x2000) != 0) {
+    if ((g_pad_state.held_unmasked & PAD_RIGHT) != 0) {
         if (menu->selection == 0) {
             int next = g_is_pal_video.slider0 + 3;
             g_is_pal_video.slider0 = next < 1025 ? next : 1024;
@@ -275,7 +275,7 @@ back_done:
             g_is_pal_video.slider1 = next < 1025 ? next : 1024;
         }
     }
-    if ((((Pad *)g_pad_state)->held & 0x8000) != 0) {
+    if ((g_pad_state.held_unmasked & PAD_LEFT) != 0) {
         if (menu->selection == 0) {
             int next = g_is_pal_video.slider0 - 3;
             g_is_pal_video.slider0 = next >= 0 ? next : 0;
@@ -288,10 +288,10 @@ back_done:
     if (old_slider1 != g_is_pal_video.slider1 || old_slider0 != g_is_pal_video.slider0)
         snd_set_default_group_volumes();
 
-    if ((((Pad *)g_pad_state)->pressed & 0x40) != 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_CROSS) != 0) {
         if (menu->selection == 2)
             g_is_pal_video.mode = !g_is_pal_video.mode;
-        snd_send_cmd11_one_value(!g_is_pal_video.mode);
+        snd_SetPlaybackMode(!g_is_pal_video.mode);
         snd_play_menu_sound_if_enabled(0, 0x11);
     }
     return 0;
@@ -335,7 +335,7 @@ int menu_block_load_start(char *object)
         key += 2;
     }
     *(int *)(object + 0x50) = 0;
-    if (g_music_state.mode == 0) {
+    if (g_music_state.read_state == CD_READ_IDLE) {
         if (load_start_disc_read(g_block_load_disc_handle, g_copy_setup_data.start + g_copy_setup_data.offset, g_copy_setup_data.length) != 0)
             *(int *)(object + 0x50) = 1;
         else
@@ -432,10 +432,9 @@ int menu_block_loader_update(char *object)
 /* func_002D89D8 is defined in 002D5E98-listbox.c. */
 
 extern char *g_resident_data_base[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
-extern unsigned char g_weapon_table[];
-typedef struct { unsigned char reserved[0x6C]; int handle; } WidgetClass;
+extern WeaponRow g_weapon_table[];
 extern void *menu_return_object_unchanged(void *);
 extern void object_set_flag_value(unsigned char *, int);
 extern void meter_set_value(char *, int);
@@ -447,10 +446,10 @@ void menu_row_icon_draw(char *source, short *row, int first, int second, int x, 
     int index = second * *(int *)(source + 0x44) + first;
     unsigned char *widget = (unsigned char *)menu_return_object_unchanged(g_resident_data_base[0] + 0x36F28) + index * 0x48;
     object_set_flag_value(widget, 0);
-    if (((WidgetClass *)(g_item_slot_to_record[row[3]] * 0xE0 + (unsigned int)g_weapon_table))->handle != 0) {
+    if ((&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next != 0) {
         object_set_flag_value(widget, 1);
         meter_set_value((char *)widget, g_help_entry_state[row[3]] >> 5);
-        meter_set_max(widget, ((WidgetClass *)(g_item_slot_to_record[row[3]] * 0xE0 + (unsigned int)g_weapon_table))->handle);
+        meter_set_max(widget, (&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next);
     }
     radial_menu_place_item(g_resident_data_base[0] + 0x36F28, index, x, y, 0x80);
 }
@@ -734,8 +733,7 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-typedef struct { char pad0[8]; int state; char padC[0x150]; int stage; char pad160[4]; int status; } Scene;
-extern Scene g_memcard_state;
+extern MemoryCardState g_memcard_state;
 
 /* D_001F2840 seen through the fields this function reads. */
 typedef struct {
@@ -771,8 +769,8 @@ int menu_panel_draw(MenuPanel *menu)
     if (menu->active < 0 || request_is_current_slot(6)) return 0;
     if (menu->mode < 2) {
         if (!(menu->flags & 0x100)) return 1;
-        if (g_memcard_state.state == 2
-            && !(g_memcard_state.stage < 3 && g_memcard_state.status < 0 && Menu_2DA9A8.age > 10)) {
+        if (g_memcard_state.card[0].type == CARD_TYPE_PS2
+            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && Menu_2DA9A8.age > 10)) {
             SetupGifPaging(0);
             message = 0x2E00;
             if (Menu_2DA9A8.message_override) message = Menu_2DA9A8.message;
@@ -973,9 +971,9 @@ int UpdateMenuChoiceList(ChoiceMenu *menu)
 
     if (menuSystem->owner->focus != menu)
         return 0;
-    if ((((Pad *)g_pad_state)->pressed & 0x900) != 0 && menuSystem->active == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) != 0 && menuSystem->active == 0)
         return 1;
-    if ((((Pad *)g_pad_state)->pressed & 0x10) != 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) != 0) {
         CtxB6 *menus = (CtxB6 *)&g_pause_menu_state;
         int back = menus->owner->back;
 
@@ -992,9 +990,9 @@ back_done:
     }
 
     previous = menu->selected;
-    if ((((Pad *)g_pad_state)->pressed & 0x1000) != 0 && previous != 0)
+    if ((g_pad_state.pressed_unmasked & PAD_UP) != 0 && previous != 0)
         menu->selected = previous - 1;
-    if ((((Pad *)g_pad_state)->pressed & 0x4000) != 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_DOWN) != 0) {
         int selected = menu->selected;
 
         if (menu->rows[selected + 1].text != 0)
@@ -1013,7 +1011,7 @@ back_done:
                 count++;
             } while (choices[count] != 0 && count < 4);
         }
-        if ((((Pad *)g_pad_state)->pressed & 0x40) != 0) {
+        if ((g_pad_state.pressed_unmasked & PAD_CROSS) != 0) {
             unsigned char *value = row->value;
 
             if (value != 0) {
@@ -1107,7 +1105,6 @@ int menu_pick_random_table_entry(char *object) {
     return 0;
 }
 
-extern int g_pad_state[];
 extern int g_menu_list_busy_flag;
 extern void snd_play_menu_sound_if_enabled(int, int);
 
@@ -1116,7 +1113,7 @@ int menu_list_update_long(char *object)
 {
     int flags;
     {
-        int *state = g_pad_state;
+        int *state = (int *)&g_pad_state;
         if (!(state[0x1C4 / 4] & 0x900))
             goto proceed;
         if (g_menu_list_busy_flag == 0)
@@ -1124,7 +1121,7 @@ int menu_list_update_long(char *object)
     }
 proceed:
     {
-        int *state = g_pad_state;
+        int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];
     }
     if (flags & 0x10) {
@@ -1159,7 +1156,6 @@ finish:
 }
 
 
-extern int g_pad_state[];
 extern int g_menu_list_busy_flag;
 extern void snd_play_menu_sound_if_enabled(int, int);
 
@@ -1168,7 +1164,7 @@ int menu_list_update_short(char *object)
 {
     int flags;
     {
-        int *state = g_pad_state;
+        int *state = (int *)&g_pad_state;
         if (!(state[0x1C4 / 4] & 0x900))
             goto proceed;
         if (g_menu_list_busy_flag == 0)
@@ -1176,7 +1172,7 @@ int menu_list_update_short(char *object)
     }
 proceed:
     {
-        int *state = g_pad_state;
+        int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];
     }
     if (flags & 0x10) {

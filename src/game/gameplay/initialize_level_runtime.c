@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 
 /* func_002EAB18: sets up a level after its archive is read: resets the engine
@@ -52,7 +53,6 @@ typedef struct {
 } LoadBuffers;
 extern LoadBuffers loadBuffers __asm__("D_001BAEC0");
 
-typedef struct { char pad[0x17b4]; unsigned int soundState; } SoundState;
 typedef struct { char pad[0x28]; int left, right; } BankVolume;
 
 extern float g_screen_fade __attribute__((sda));
@@ -85,7 +85,7 @@ extern int g_scene_sound_block_e[] __attribute__((sda));
 extern int g_transition_matrix_init[] SDATA(D_001ABEC0);
 
 extern char g_copy_setup_data[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_tex_block_reloc_state[];
 extern char g_guard_word_block[];
 extern char g_light_environment[], g_dynamic_lights[], g_dynamic_light_states[];
@@ -104,7 +104,7 @@ extern void FastMemZero16(), FastMemCopy(), moby_init_instance(), counter_clear_
 extern int fast_decompress(), log2dim();
 extern int load_read_disc_sectors_blocking(int, int, int);
 extern int snd_CheckLoadInProgress(int);
-extern void func_00132828(void);
+extern void snd_ResolveBankXREFS(void);
 extern void FlushCache(int);
 extern void load_copy_header_relocate_pointers(void *, void *);
 extern void gfx_load_texture_upload_params(void *, int);
@@ -239,9 +239,9 @@ void InitializeLevelRuntime(void)
     g_display_buffer_size = 0x1f4000;
     load_init_random_scene();
     {
-        SoundState *sound = (SoundState *)g_sound_state;
+        SoundVoices *sound = &g_sound_state;
 
-        sound->soundState = 0xffffffffU;
+        *(unsigned int *)((u8 *)sound + 0x17B4) = 0xffffffffU;
     }
 
     bank = (BankVolume *)(base + header->sound[4] + 0x18);
@@ -260,10 +260,10 @@ void InitializeLevelRuntime(void)
     bank->left = 0xc000;
     bank->right = 0xc000;
     FlushCache(0);
-    load_run_async_and_wait(base + header->sound[4], &g_scene_sound_block_e[0]);
-    load_run_async_and_wait(base + header->sound[2], &g_scene_sound_block_c[0]);
-    load_run_async_and_wait(base + header->sound[3], &g_scene_sound_block_d[0]);
-    load_run_async_and_wait(base + header->sound[1], &g_scene_sound_block_b[0]);
-    load_run_async_and_wait(base + header->sound[0], &g_scene_sound_block_a[0]);
-    func_00132828();
+    load_run_async_and_wait(base + header->sound[4], g_scene_sound_block_e);
+    load_run_async_and_wait(base + header->sound[2], g_scene_sound_block_c);
+    load_run_async_and_wait(base + header->sound[3], g_scene_sound_block_d);
+    load_run_async_and_wait(base + header->sound[1], g_scene_sound_block_b);
+    load_run_async_and_wait(base + header->sound[0], g_scene_sound_block_a);
+    snd_ResolveBankXREFS();
 }

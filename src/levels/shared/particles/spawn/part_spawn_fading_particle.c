@@ -1,9 +1,10 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy, and -g puts a nop before a divide. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_fading_particle_params; /* the picture */
 extern void part_l00_update_fading_effect_3(Particle *particle);
@@ -16,7 +17,7 @@ Particle *part_spawn_fading_particle(float *position, float *velocity, int life,
     FadingFall *fall;
 
     if (particle) {
-        *(Quad *)particle->position = *(Quad *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         particle->color = (start_alpha << 24) | color;
         fall = (FadingFall *)particle->data;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);

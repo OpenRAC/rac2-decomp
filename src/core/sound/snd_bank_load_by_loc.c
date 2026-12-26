@@ -38,8 +38,9 @@ extern void FlushCache(int);
 extern int sif_rpc_is_handle_valid(const void *);
 extern int sceSifCallRpc(const void *, int, int, int *, int, unsigned int *, int, int, int);
 
-/* Loads a sound bank from a disc position and waits for the answer. */
-unsigned int snd_BankLoadByLoc(int loc, int offset) {
+/* Loads the sound bank at SECTOR and OFFSET of the disc and waits for it. Returns the bank, or 0
+   with a message when a load or a disc read is running or the call fails; only a failed call sets error 0x106. */
+unsigned int snd_BankLoadByLoc(int sector, int offset) {
     unsigned int reply;
     unsigned int busy;
 
@@ -54,7 +55,7 @@ unsigned int snd_BankLoadByLoc(int loc, int offset) {
             printf(g_str_snd_bank_read_busy);
         return 0;
     }
-    g_bank_rpc_arg_bank = loc;
+    g_bank_rpc_arg_bank = sector;
     g_bank_rpc_arg_offset = offset;
     g_bank_rpc_result = -1u;
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client) != 0) {

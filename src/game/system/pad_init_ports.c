@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* func_002B8548: the two-word request block at 0x1B1D70 is an sda array (assembler
  * macro stores through $at) whose address is held in a local, as retail keeps it in $s3;
  * the callees are func_001282A8, func_001288C0 and func_00128900(void *, char *), whose
@@ -10,7 +12,7 @@ typedef struct {
     int f19C;
 } State;
 
-extern State g_pad_state;
+extern PadState g_pad_state;
 extern State g_pad_device_state;
 extern int g_pad_port_request_block[2] __attribute__((sda));
 
@@ -28,9 +30,9 @@ void pad_init_ports(void *padInfo)
     pad_init_socket_table(0);
     g_pad_port_request_block[0] = portMode;
     g_pad_port_request_block[1] = 0;
-    g_pad_state.f194 = scePad2CreateSocket(requestBlock, (char *)&g_pad_state);
-    g_pad_state.f198 = 0;
-    g_pad_state.f19C = 0;
+    g_pad_state.socket = scePad2CreateSocket(requestBlock, &g_pad_state);
+    g_pad_state.profile_state = 0;
+    g_pad_state.device_state = 0;
     g_pad_port_request_block[0] = portMode;
     g_pad_port_request_block[1] = 1;
     g_pad_device_state.f194 = scePad2CreateSocket(requestBlock, (char *)&g_pad_device_state);

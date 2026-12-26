@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char p0[16];
     char timer[2];
@@ -39,7 +39,7 @@ int beam_update_particles(Moby *object)
                 scaled = local[1];
                 for (k = 0; k < 9; k++)
                     base[i].pos[k] += base[i].vel[k];
-                *(TI128 *)local[0] = 0;
+                *(VecQuad *)local[0] = 0;
                 local[0][2] = 1.0f;
                 local[0][3] = 1.0f;
                 if (g_hero_locked_flag[0] != 0)

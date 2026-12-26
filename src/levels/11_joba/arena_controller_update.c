@@ -18,7 +18,10 @@
  * - Case 9's start flags are set D_L11_001A8FF4 first, then D_L11_001A8FF0.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L11_0043E1A0: the level's scripted-encounter driver, dispatched on the object's state
    byte 0x20.  Built -G8 in its own unit: the class tables and their constants sit in the level's
@@ -91,7 +94,6 @@ typedef struct {
     u8 phase;            /* 0xBC */
 } JobaObj;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* One 26-byte class record: the six target counts, then the flag bytes. */
 typedef struct {
@@ -112,15 +114,6 @@ typedef struct {
 } JobaFlags;
 
 /* A moby record of the level's moby array (0x100 bytes). */
-typedef struct {
-    u8 pad0[0x18];
-    f32 y;
-    u8 pad1[0x31 - 0x1C];
-    u8 hidden;
-    u8 pad2[2];
-    u16 flags;
-    u8 pad3[0x100 - 0x36];
-} JobaMoby;
 
 /* A 0x40-byte record of the level's light table. */
 typedef struct {
@@ -161,7 +154,7 @@ extern f32 g_arena_spawn_delay_range[2];
 extern char g_str_count_line_format[];
 extern f32 g_arena_timer_fraction;
 extern s32 g_arena_progress_level;
-extern JobaMoby *g_moby_l11_table;
+extern Moby *g_moby_l11_table;
 extern s32 g_arena_saved_value;
 extern u8 *g_arena_camera_table;
 extern s32 g_arena_sound_handles[2];
@@ -176,7 +169,7 @@ typedef struct {
     u8 pad5[0xE0 - 5];
 } JobaChoice;
 
-extern JobaChoice g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 
 extern int sprintf(char *, const char *, ...);
 extern void FastMemSet(void *, int, int);
@@ -281,9 +274,9 @@ void arena_controller_update(u8 *obj) {
     JobaLight *light_lower;
     JobaLight *light_reset;
     JobaLight *light_end;
-    JobaMoby *lamp_reset;
-    JobaMoby *lamp_end;
-    JobaMoby *lamp_lower;
+    Moby *lamp_reset;
+    Moby *lamp_end;
+    Moby *lamp_lower;
     u8 *slot_entity;
     u8 *slot_entity_boss;
     f32 raised_height;
@@ -327,7 +320,7 @@ void arena_controller_update(u8 *obj) {
         g_hero_control_locked = 0;
         g_hero_l11_input_blocked = 0;
         g_moby_l11_table[st->door].flags |= 1;
-        g_moby_l11_table[st->door].hidden = 0;
+        g_moby_l11_table[st->door].in_view = 0;
         if (g_arena_state_flag == 2) {
             g_arena_state_flag = 0;
             moby_set_state(obj, 2, -1);
@@ -365,11 +358,11 @@ void arena_controller_update(u8 *obj) {
             arena_set_group_b_active_count(obj, 0);
             OBJ->phase = 0;
             g_moby_l11_table[st->door].flags |= 1;
-            g_moby_l11_table[st->door].hidden = 0;
+            g_moby_l11_table[st->door].in_view = 0;
             light_reset = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
             lamp_reset = &g_moby_l11_table[st->lamp];
             light_reset->height = 419.766f;
-            lamp_reset->y = 419.766f;
+            lamp_reset->position[2] = 419.766f;
         } else if (OBJ->phase == 0) {
             if (OBJ->timer < 0x1F) {
                 g_arena_timer_fraction = IntToFloat(OBJ->timer) * 0.05f < 1.0f
@@ -387,7 +380,7 @@ void arena_controller_update(u8 *obj) {
                 hero_reset_position_and_direction(camera_entry + 0x30, camera_entry + 0x70, 0x6F, 1);
                 level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
                 script_queue_keyed_request(st->music, st->volume);
-                *(TI128 *)camera_pos = *(TI128 *)(g_arena_camera_table + ((st->camera << 7) + 0x30));
+                *(VecQuad *)camera_pos = *(VecQuad *)(g_arena_camera_table + ((st->camera << 7) + 0x30));
                 camera_pos[2] += 2.0f;
                 SetCamera5Pose((char *)camera_pos, (char *)(g_arena_camera_table + (st->camera << 7) + 0x70), 1, 0, 0);
                 OBJ->phase = 2;
@@ -445,7 +438,7 @@ void arena_controller_update(u8 *obj) {
                 arena_start_challenge_result_scene((char *)obj, st->cls);
             }
             g_moby_l11_table[st->door].flags |= 1;
-            g_moby_l11_table[st->door].hidden = 0;
+            g_moby_l11_table[st->door].in_view = 0;
             arena_run_helper_on_spawn_groups(obj);
             arena_run_member_handlers(obj);
             arena_set_group_a_active_count(obj, 0);
@@ -496,7 +489,7 @@ void arena_controller_update(u8 *obj) {
             arena_start_challenge_result_scene((char *)obj, st->cls);
             OBJ->state = 5;
             g_moby_l11_table[st->door].flags |= 1;
-            g_moby_l11_table[st->door].hidden = 0;
+            g_moby_l11_table[st->door].in_view = 0;
             arena_run_helper_on_spawn_groups(obj);
             arena_run_member_handlers(obj);
             arena_set_group_a_active_count(obj, 0);
@@ -516,7 +509,7 @@ void arena_controller_update(u8 *obj) {
             selection = g_game_flag_table[0x49];
             if (selection != 0 && (g_game_flag_table[arena_get_challenge_flag_index(TABLE[selection]->id)] == 0 ||
                              (selection >= 11 && flag_is_byte_set() == 0) ||
-                             (selection == 8 && g_arena_choice_enabled[0][g_item_l11_record_table].enabled == 0))) {
+                             (selection == 8 && g_arena_choice_enabled[0][(JobaChoice *)&g_item_l11_record_table[0].is_weapon].enabled == 0))) {
                 selection = 0;
             }
             st->result = selection;
@@ -547,7 +540,7 @@ void arena_controller_update(u8 *obj) {
             g_hero.health.hp = g_player_stats;
             moby_update_class_specials((char *)obj);
             g_moby_l11_table[st->door].flags |= 1;
-            g_moby_l11_table[st->door].hidden = 0;
+            g_moby_l11_table[st->door].in_view = 0;
             if (st->cls == 7) {
                 saved_word1 = g_hero.beam_hit;
                 g_hero.beam_hit = 0;
@@ -914,7 +907,7 @@ void arena_controller_update(u8 *obj) {
                     light_end = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
                     lamp_end = &g_moby_l11_table[st->lamp];
                     light_end->height = 419.766f;
-                    lamp_end->y = 419.766f;
+                    lamp_end->position[2] = 419.766f;
                     moby_set_state(obj, 11, -1);
                     tracked_moby_set_state(1, -1);
                     global_object_start((char *)1, -1);
@@ -941,7 +934,7 @@ void arena_controller_update(u8 *obj) {
             if (light_lower->height > 419.766f) {
                 lowered_height = light_lower->height - 0.008333334f;
                 light_lower->height = lowered_height;
-                lamp_lower->y = lowered_height;
+                lamp_lower->position[2] = lowered_height;
             }
             if (st->mode == 0) {
                 st->wave++;

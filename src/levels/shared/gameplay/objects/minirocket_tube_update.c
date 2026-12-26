@@ -1,13 +1,15 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 
 typedef struct Moby Moby;
 struct Moby {
     u8 pad00[0x10];
-    Vector position;
+    Vec4 position;
     u8 state;
     u8 pad21[3];
     struct { u8 pad00[0x46]; s16 kind; } *model;
@@ -24,9 +26,9 @@ struct Moby {
     u8 pad6C[0x3E];
     s16 objectClass;
     u8 padAC[0x14];
-    Vector right;
-    Vector forward;
-    Vector up;
+    Vec4 right;
+    Vec4 forward;
+    Vec4 up;
 };
 
 typedef struct {
@@ -43,19 +45,19 @@ typedef struct {
     int sound;
 } TurretVars;
 
-typedef struct { float radius, spread, power, reserved; Vector position; } MuzzleLight;
+typedef struct { float radius, spread, power, reserved; Vec4 position; } MuzzleLight;
 typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
 typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
 extern u8 g_item_slot_to_record[];
-extern u32 g_pad_state[];
+extern PadState g_pad_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
 extern CollisionResult g_collision_result;
 extern MuzzleLight g_light_table[];
-extern WeaponEntry g_weapon_table_2[];
+extern WeaponRow g_weapon_table_2[];
 extern u8 g_minirocket_rumble_waves[];
 
 extern void EmitLayeredSparks(void *);
@@ -94,7 +96,7 @@ extern void gfx_free_point_light(int);
 void minirocket_tube_update(Moby *moby)
 {
     TurretVars *vars = moby->vars;
-    Vector direction, origin, aim, muzzle, offset, lift;
+    Vec4 direction, origin, aim, muzzle, offset, lift;
     float horizontal, vertical;
     Moby *candidate;
     int ready;
@@ -196,7 +198,7 @@ void minirocket_tube_update(Moby *moby)
         g_hero.weapon_cooldown = 0x28;
 
     if (g_game_l00_mode != 2 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->animation < 2 &&
-        (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && ready) {
+        (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && ready) {
         if (moby->nextAnimation == 0)
             anim_start_blended(moby, 1, 0, 4);
         if (weapon_spend_ammo(-1, 1)) {
@@ -249,14 +251,14 @@ void minirocket_tube_update(Moby *moby)
             anim_start_blended(moby, 2, 0, 0);
             vars->sound = actuator_play_waves(g_minirocket_rumble_waves);
             {
-                WeaponEntry *weapon = g_weapon_table_2 + g_item_slot_to_record[0x1B];
+                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
                 vars->cooldown = 1.0f / weapon->rate;
             }
-        } else if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
             PlayMobySound(1, 0, moby);
             g_minirocket_fire_held = 0;
         }
-        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
+        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
             vars->sound >= 0) {
             actuator_end_looping_waves(vars->sound);
             vars->sound = -1;
@@ -265,8 +267,8 @@ void minirocket_tube_update(Moby *moby)
 
     if (moby->animation != 2 && vars->flash > 0) {
         float alpha, width, power;
-        Vector *off;
-        Vector *pos;
+        Vec4 *off;
+        Vec4 *pos;
         if (vars->flash >= 13) {
             float scale = 1.0f / IntToFloat(3);
             alpha = IntToFloat(15 - vars->flash) * scale;

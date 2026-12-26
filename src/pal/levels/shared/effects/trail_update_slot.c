@@ -1,13 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Qword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
-    Qword pos;
-    Qword a;
-    Qword b;
-    Qword c;
-    Qword d;
+    VecQuad pos;
+    VecQuad a;
+    VecQuad b;
+    VecQuad c;
+    VecQuad d;
     short flag;
     short count;
     float t;
@@ -21,7 +21,7 @@ typedef struct {
 } TrailSource;
 typedef struct {
     char pad0[0x10];
-    Qword pos;
+    VecQuad pos;
     char pad20[0x48];
     TrailSource *source;
 } TrailActor;
@@ -41,7 +41,7 @@ int trail_update_slot_pal(TrailActor *self)
     char *base = level_get_slot_body(0x5CB, source->id);
     char *data = base + *level_get_slot_header(0x5CB, source->id);
     TrailSlot *slots = (TrailSlot *)data;
-    Qword rot[1];
+    VecQuad rot[1];
 
     if (slots[source->index].flag == 0)
         return 0;

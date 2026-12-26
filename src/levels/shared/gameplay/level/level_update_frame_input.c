@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* -G8 unit with -frac2-gcse-unsplit-edges (config/cflags.txt): retail keeps one %hi of the hero
  * and one of the pad state in saved registers and forms each block's %lo base afresh; the pad's
@@ -109,7 +110,7 @@ void level_update_game_frame_input(void)
         if ((((PadState *)g_pad_state)->pressed & 0x800) || g_pad_device_idle_flag) {
             if (g_pad_hold_frame_count < 8)
                 goto normal;
-            if (g_hero.state.current != HERO_STATE_STAND_STILL && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == 10)) {
+            if (g_hero.state.current != HERO_STATE_STAND_STILL && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == ITEM_WRENCH)) {
                 if (!blocked || g_game_l00_mode)
                     goto second;
                 if (!request_begin_slot(3, 1, 1, 0, 0)) {

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Vector __attribute__((mode(TI)));
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern void func_002A0F48(char *);
 extern void hero_queue_glow_draw_routine(void);

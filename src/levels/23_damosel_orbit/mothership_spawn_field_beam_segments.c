@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_L23_0041AFE8 is a unit of its own: it reads $gp data and needs -fno-sched-interblock
    (config/cflags.txt), which keeps the effect call's argument setup behind the handle test.
@@ -7,7 +8,6 @@
    its FP arguments ahead of the last integer register, as retail sets them up; the EE assigns
    the two banks independently, so this is the same call as func_L23_004256F0's definition. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_barrier_surface_radius __attribute__((sda));
 extern float g_energy_barrier_level;
@@ -30,14 +30,14 @@ extern void vec_scale_to_length(float *, float *, float);
 extern void *ribbon_trail_create(u8 *, u8 *, u8 *, u8, u8, short, short, float, float, float, float, int, int, int, int, int);
 
 /* Lays three beam segments between two points around the planet, creating each beam effect only once. */
-void mothership_spawn_field_beam_segments(char *obj, TI128 *p1, TI128 *p2, TI128 *out, int *handles) {
-    TI128 loc[5];
+void mothership_spawn_field_beam_segments(char *obj, VecQuad *p1, VecQuad *p2, VecQuad *out, int *handles) {
+    VecQuad loc[5];
     char *prev = g_energy_barrier_origin;
     int k;
 
-    qcopy(&loc[0], p2);
-    mothership_project_point_onto_surface((char *)&loc[0], g_barrier_surface_radius);
-    FastVecSub((float *)&loc[1], (float *)&loc[0], (float *)p1);
+    qcopy(loc, p2);
+    mothership_project_point_onto_surface((char *)loc, g_barrier_surface_radius);
+    FastVecSub((float *)&loc[1], (float *)loc, (float *)p1);
     vec_scale_to_length((float *)&loc[1], (float *)&loc[1], g_energy_barrier_level);
     qcopy(&loc[4], p1);
     qcopy(&loc[2], p1);

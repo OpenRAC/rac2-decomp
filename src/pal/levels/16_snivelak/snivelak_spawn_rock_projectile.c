@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RockProjectileVars {
@@ -11,7 +12,6 @@ typedef struct RockProjectileVars {
     /* 0x264 */ f32 unk_264;
 } RockProjectileVars;
 
-typedef int BossQuadword __attribute__((mode(TI)));
 extern u8 *g_beam_definition_table;
 extern float g_camera_l16_position[4];
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
@@ -47,7 +47,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
         moby_set_state(object, 0, -1);
         motion = object->pvars;
         if (aimed) {
-            *(BossQuadword *)object->position = *(BossQuadword *)g_camera_l16_position;
+            *(VecQuad *)object->position = *(VecQuad *)g_camera_l16_position;
             object->position[2] += 20.0f;
             angle = FastAddRotations(fast_arc_tan(*(float *)(((u8 *)state->unk_24C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_24C) + 0x14) - object->position[1]), 1.5707964f);
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
@@ -55,7 +55,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             position[2] = 0.0f;
             FastVecAdd(position, position, moby->position);
             position[2] = state->unk_264 + g_snivelak_rock_spawn_height;
-            *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)position;
+            *(VecQuad *)(motion + 0x10) = *(VecQuad *)position;
             FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = ((s32)(FloatToInt(g_snivelak_rock_flight_time * 1.2f)) * 5 + 2) / 6;
@@ -73,8 +73,8 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
             position[3] = 3.0f;
             if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
             transform_vector(target, target, g_beam_definition_table + *(int *)(scatter_state + 0x19c) * 128);
-            *(BossQuadword *)object->position = *(BossQuadword *)position;
-            *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)target;
+            *(VecQuad *)object->position = *(VecQuad *)position;
+            *(VecQuad *)(motion + 0x10) = *(VecQuad *)target;
             FastVecSub(motion, target, position);
             FastVecScale(motion, motion, 0.002f);
             *(int *)(motion + 0x30) = 500;

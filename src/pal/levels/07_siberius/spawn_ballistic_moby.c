@@ -24,21 +24,6 @@ extern float g_debris_l07_gravity __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
 extern float g_debris_l07_scale_factor __attribute__((sda));
 typedef struct {
-    char pad00[0x10];
-    float pos[4];           
-    char pad20[0x04];
-    char *pClass;           
-    char pad28[0x04];
-    float scale;            
-    char pad30[0x04];
-    unsigned short flags;   
-    char pad36[0x32];
-    char *pVars;            
-    char pad6C[0x54];
-    float mtx[12];          
-    float rot[4];           
-} F43E0Moby;
-typedef struct {
     float offset[4];        
     float vel[4];           
     char *owner;            
@@ -52,7 +37,7 @@ typedef struct {
    velocity and the offset from the owner are kept in the owner's frame. Returns the object. */
 char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *target_pos, float extra_value)
 {
-    F43E0Moby *moby = (F43E0Moby *)CreateMoby(0xE1D);
+    Moby *moby = (Moby *)CreateMoby(0xE1D);
 
     if (moby != 0) {
         F43E0Vars *vars;
@@ -60,25 +45,25 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
         float basis[16];
 
         moby_init_child_from_parent(moby, parent);
-        qcopy(moby->pos, spawn_pos);
+        qcopy(moby->position, spawn_pos);
         moby->rot[2] = math_random_angle();
         moby->rot[0] = math_random_angle();
-        euler_rotation_basis(moby->mtx, moby->rot);
+        euler_rotation_basis(((float *)moby->rot_rows[0]), moby->rot);
         moby->flags |= 0x100;
-        vars = (F43E0Vars *)moby->pVars;
-        moby->scale = *(float *)(moby->pClass + 0x24) * g_debris_l07_scale_factor;
+        vars = (F43E0Vars *)moby->pvars;
+        moby->scale = *(float *)(((char *)moby->pclass) + 0x24) * g_debris_l07_scale_factor;
         speed = g_debris_speed * (0.020000001f);
         gravity = g_debris_l07_gravity * (0.00040000002f);
         vars->owner = owner;
-        FastVecSub(vars->vel, target_pos, moby->pos);
+        FastVecSub(vars->vel, target_pos, moby->position);
         vec_set_length_xy(vars->vel, vars->vel, speed);
-        vars->vel[2] = weapon_compute_shot_launch_speed(moby->pos, (float *)target_pos, 0, speed, -gravity);
+        vars->vel[2] = weapon_compute_shot_launch_speed(moby->position, (float *)target_pos, 0, speed, -gravity);
         vars->vel[3] = gravity;
         vars->x34 = extra_value;
         if (owner != 0) {
             matrix_from_basis_rows(basis, owner + 0xC0);
             matrix_mul_vec3(vars->vel, vars->vel, basis);
-            FastVecSub(vars->offset, moby->pos, owner + 0x10);
+            FastVecSub(vars->offset, moby->position, owner + 0x10);
             matrix_mul_vec3(vars->offset, vars->offset, basis);
         }
     }

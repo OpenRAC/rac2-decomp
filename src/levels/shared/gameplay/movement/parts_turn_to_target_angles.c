@@ -42,35 +42,20 @@ extern char *g_floor_l09_switch_player;
 extern char *g_floor_l09_switch_player_2;
 
 typedef struct TriggerState { float angle; int enabled; } TriggerState;
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    u8 status;
-    char pad21[0x68 - 0x21];
-    TriggerState *state;
-    char pad6C[0x78 - 0x6C];
-    unsigned int color;
-    char pad7C[0xB0 - 0x7C];
-    u8 owner;
-    char padB1;
-    u16 id;
-    char padB4[0xBC - 0xB4];
-    u8 activated;
-} TriggerObject;
 
 /* Update for moby class 3836, a glowing floor switch. It pulses in colour and turns off once the hero steps on it. */
-void floor_l09_switch_update(TriggerObject *obj)
+void floor_l09_switch_update(Moby *obj)
 {
-    TriggerState *s = obj->state;
+    TriggerState *s = obj->pvars;
     int shade, level;
     int green, red;
     char *player;
     float pos[4] __attribute__((aligned(16)));
 
-    switch (obj->status) {
+    switch (obj->state) {
     case 0:
         s->angle = math_random_angle();
-        obj->status = 1;
+        obj->state = 1;
         obj->position[2] -= 0.35f;
         break;
     case 1:
@@ -81,14 +66,14 @@ void floor_l09_switch_update(TriggerObject *obj)
         else if (shade < 32) shade = 32;
         green = (shade << 8) | (int)0x80000000;
         red = shade << 16;
-        obj->color = (red | green) | shade;
+        obj->glow_color = (red | green) | shade;
         if (g_hero.ground_moby != (char *)obj || g_hero.air_frames) {
             /* Loaded only on this path: reorg moves it into the bne delay slot. */
             level = g_current_map_index;
-            if (!(g_moby_group_flags[obj->owner + level * 16] & 0x80) || s->enabled) {
+            if (!(g_moby_group_flags[obj->mission + level * 16] & 0x80) || s->enabled) {
                 int id;
                 if (!s->enabled) return;
-                id = obj->id;
+                id = (u16)obj->uid;
                 if (!g_dobbo_flags.spent[(short)id]) {
                     int count = g_moby_nibble_table[((short)id >> 1) + (level << 10)];
                     if (id & 1) {
@@ -101,11 +86,11 @@ void floor_l09_switch_update(TriggerObject *obj)
 activate:
         {
             int id;
-            obj->status = 2;
-            obj->activated = 1;
-            obj->color = 0x80208020;
+            obj->state = 2;
+            obj->unk_BC = 1;
+            obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
-            id = obj->id;
+            id = (u16)obj->uid;
             if (id & 1) {
                 u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
                 if (((*counts >> 4) & 7) != 7) *counts += 16;
@@ -125,7 +110,7 @@ proximity:
             qcopy(pos, obj->position);
             pos[2] += 0.35f;
             if (vec_distance_xy(obj->position, player + 0x10) < 0.5f) {
-                int id = obj->id;
+                int id = (u16)obj->uid;
                 if (id & 1) {
                     u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
                     if (((*counts >> 4) & 7) != 7) *counts += 16;
@@ -133,9 +118,9 @@ proximity:
                     u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
                     if ((*counts & 7) != 7) ++*counts;
                 }
-                obj->status = 2;
-                obj->activated = 1;
-                obj->color = 0x80208020;
+                obj->state = 2;
+                obj->unk_BC = 1;
+                obj->glow_color = 0x80208020;
                 PlayMobySound(0, 0, obj);
             }
         }

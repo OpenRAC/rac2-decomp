@@ -2,7 +2,7 @@
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(char *,char *,char *);
 extern float fast_arc_tan(float,float);
@@ -25,8 +25,8 @@ char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int va
         object[0x31] = 1;
         object[0x20] = 0;
         *(int *)(state + 0x24) = owner;
-        *(TI128 *)(object + 0x10) = *(TI128 *)position;
-        *(TI128 *)(state + 0x10) = *(TI128 *)velocity;
+        *(VecQuad *)(object + 0x10) = *(VecQuad *)position;
+        *(VecQuad *)(state + 0x10) = *(VecQuad *)velocity;
         vec_add_transformed_or_copy(state + 0x10, state + 0x10, position);
         timer = g_bouncing_explosive_timer;
         *(float *)(state + 0x1c) = scale;

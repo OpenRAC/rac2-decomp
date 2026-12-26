@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 extern void companion_update_carry_anim(void);
 extern void hero_update_effect_slot_pal(void);
@@ -32,7 +33,7 @@ extern void coll_clear_map_bits_around_pos(void *);
 extern void hero_queue_glow_draw_routine(void);
 extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(void *);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct {
     char pad0[0x11DC]; float rate;
     char pad11e0[0x12F8 - 0x11E0]; float negative_angle;
@@ -53,34 +54,34 @@ void hero_update_pal(void) {
     UpdateHeroInputAndHistory_pal();
     hero_process_action_command();
     {
-        char *hero = &g_hero;
-        if (*(u8 *)(hero + 0x22B4) == 1) {
-            hero_find_ledge_grab_pal(hero + 0x80, hero + 0x90, hero + 0x550);
+        Hero *hero = &g_hero;
+        if (hero->vehicle_mode == 1) {
+            hero_find_ledge_grab_pal(hero->motion.pos, hero->motion.rot, hero->unk_550);
             UpdateHeroMotionResponseParameters_pal();
         }
-        if (*(u8 *)(hero + 0x22B4) == 2) {
-            if (*(int *)(hero + 0x2294) == 0x5B) {
-                snd_update_slot_object(8, *(void **)(hero + 0x2290), 10);
+        if (hero->vehicle_mode == 2) {
+            if (hero->state.current == 0x5B) {
+                snd_update_slot_object(8, (void *)hero->moby, 10);
             } else {
-                int voice_index = *(int *)(hero + 0x242C);
+                int voice_index = hero->sound_slots[0];
                 if (voice_index != -1) {
-                    char *voice = g_sound_state + voice_index * 0x70;
-                    if (*(void **)(voice + 0x88) == *(void **)(hero + 0x2290) && *(u8 *)(voice + 0x74))
+                    VoicePoolRow *voice = VOICE_ROW(voice_index);
+                    if (voice->voice.moby == (void *)hero->moby && voice->voice.state)
                         snd_stop_voice(voice_index);
                 }
                 {
-                    char *hero = &g_hero;
-                    *(int *)(hero + 0x242C) = -1;
+                    Hero *hero = &g_hero;
+                    hero->sound_slots[0] = -1;
                 }
             }
             {
-                char *hero = &g_hero;
-                if (*(int *)(hero + 0x33C)) {
-                    vec_add_transformed_point(*(void **)(hero + 0x2290), joint_pos, 0, 0, 2.5f);
-                    FastVecAdd(joint_pos, joint_pos, hero + 0x80);
-                    coll_sweep_from_object(*(void **)(hero + 0x2290), joint_pos, 4, 100, 0x80000, 0, 1, 1, 0);
+                Hero *hero = &g_hero;
+                if ((int)hero->ground_moby) {
+                    vec_add_transformed_point((void *)hero->moby, joint_pos, 0, 0, 2.5f);
+                    FastVecAdd(joint_pos, joint_pos, hero->motion.pos);
+                    coll_sweep_from_object((void *)hero->moby, joint_pos, 4, 100, 0x80000, 0, 1, 1, 0);
                 }
-                if (*(short *)(hero + 0x1454) && *(float *)(hero + 0x24B8) > 0.15f && !*(u8 *)(hero + 0x1456)) {
+                if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
                     {
                         UpdateCamera *camera = &g_hero_tuning_block;
@@ -89,8 +90,8 @@ void hero_update_pal(void) {
                         camera->field1334 = 0.036000002f;
                         camera->field1338 = 0.38880002f;
                     }
-                    if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero + 0x1440, 0);
-                    else angle = fast_subtract_rotations(*(float *)(hero + 0x1458), *(float *)(hero + 0x98));
+                    if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->items[6].lock_dir, 0);
+                    else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
                     {
                         UpdateCamera *camera = &g_hero_tuning_block;
                         camera->angle = angle;
@@ -103,25 +104,25 @@ void hero_update_pal(void) {
     hero_update_actions_pal();
     RebuildRegionObjectMembership();
     {
-        char *hero = &g_hero;
-        if (!*(u8 *)(hero + 0x22B4)) return;
+        Hero *hero = &g_hero;
+        if (!hero->vehicle_mode) return;
         UpdateDelayedSounds_pal();
         attachment_update_all();
-        if (!*(u8 *)(hero + 0x22B4)) return;
+        if (!hero->vehicle_mode) return;
         hero_update_moby_from_hero();
         gfx_fade_screen_effect();
         ApplyHeroAxisScales();
-        if (*(u8 *)(hero + 0x22B4) == 1) {
+        if (hero->vehicle_mode == 1) {
             g_hero_tuning_block.rate = g_hero_update_rate;
             UpdateHeroGlowAndExtraManipulators_pal();
             UpdateHeroJointEffect_pal();
             hero_update_held_object_pal();
-            if (*(char **)(hero + 0x24E4)) {
-                PlayMobySound(*(char **)(hero + 0x24E4) + 0x10, 0, *(void **)(hero + 0x2290));
-                *(u16 *)(hero + 0x2520) = 0x2F;
-                *(u16 *)(hero + 0x2522) = *(u16 *)(hero + 0x24E4);
+            if ((char *)hero->antenna_flash_request) {
+                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, (void *)hero->moby);
+                hero->antenna_flash_timer = 0x2F;
+                hero->antenna_flash_kind = *(u16 *)&hero->antenna_flash_request;
             }
-            *(int *)(hero + 0x24E4) = 0;
+            hero->antenna_flash_request = 0;
         }
     }
     {

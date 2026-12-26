@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int HeroVector __attribute__((mode(TI)));
 typedef struct {
     char matrix[0x100];
     char pad100[0x5C];
     float heading;
     char pad160[0x30];
-    HeroVector motion;
+    VecQuad motion;
     float motionHeight;
     float motionTarget;
     char pad1A8[0x10];
@@ -34,11 +35,10 @@ typedef struct {
     int probeFlags;
     int state;
 } AimHero;
-typedef struct { char pad[0x100]; float pitch, yaw; } AimInput;
 typedef struct { char pad[0x18]; char *object; char unused[4]; float position[4]; } AimProbe;
-extern AimInput g_pad_state;
+extern PadState g_pad_state;
 extern AimProbe g_collision_result;
-typedef struct { char pad[0x158]; float height; char pad15C[0x214]; HeroVector motion; } AimCamera;
+typedef struct { char pad[0x158]; float height; char pad15C[0x214]; VecQuad motion; } AimCamera;
 extern AimCamera g_camera_l00_state;
 extern char g_cam_follow_matrix[];
 extern int g_invert_aim_option, g_hero_locked_flag;
@@ -63,8 +63,6 @@ extern void math_approach_target_with_braking(float target, float *output, float
 extern f32 ApproachValue(float *,float,float);
 extern void vec_build_spherical_offset(void *,float,float,float), mat_build_rotation_from_angles(void *,void *);
 extern void hero_steer_heading(int,float,float,float);
-#define HF(o) (*(float *)(hero + (o)))
-#define HI(o) (*(int *)(hero + (o)))
 /* Update the hero aim direction, collision-sensitive turn rates, and aim transitions. */
 void UpdateHeroAimAndTransitions(void)
 {
@@ -80,10 +78,10 @@ void UpdateHeroAimAndTransitions(void)
         if (FastVecLength(aim) == 0.0f)
             vec_scale_to_length(aim, aim - 0x14E0, 1.0f);
         hero = aim - 0x14E0;
-        if (HF(0x2C8) > -0.99f)
+        if (*(float *)(hero + 0x2C8) > -0.99f)
             matrix_mul_vec3(aim, aim, aim - 0x14A0);
-        yaw = fast_arc_tan(HF(0x14E0), HF(0x14E4));
-        pitch = fast_arc_tan(vec_length_xy(aim), HF(0x14E8));
+        yaw = fast_arc_tan(*(float *)(hero + 0x14E0), *(float *)(hero + 0x14E4));
+        pitch = fast_arc_tan(vec_length_xy(aim), *(float *)(hero + 0x14E8));
         if (hero_get_camera_params(&target, &probeRate, &probeLimit)) {
             math_approach_target_with_braking(-pitch, (float *)(aim + 0x10), probeRate, probeRate, probeLimit);
             value = fast_subtract_rotations(target, yaw);
@@ -93,39 +91,39 @@ void UpdateHeroAimAndTransitions(void)
             vec_scale_to_length(direction, g_cam_follow_matrix, 30.0f);
             hit = 0;
             FastVecAdd(direction, direction, g_cam_follow_matrix - 0x230);
-            if (CollLine(g_cam_follow_matrix - 0x230, direction, 1, HI(0x2290), 0)) {
+            if (CollLine(g_cam_follow_matrix - 0x230, direction, 1, *(int *)(hero + 0x2290), 0)) {
                 char *probeObject = g_collision_result.object;
                 if (probeObject && *(short *)(*(char **)(probeObject + 0x24) + 0x46) == 5) {
                     distance = fast_vec_dist(g_cam_follow_matrix - 0x230, g_collision_result.position);
                     hit = 1;
                 }
             }
-            yawScale = math_fabs(g_pad_state.yaw) < 1.0f ? 0.3f : 1.0f;
-            pitchScale = math_fabs(g_pad_state.pitch) < 1.0f ? 0.3f : 1.0f;
+            yawScale = math_fabs(g_pad_state.analog[1]) < 1.0f ? 0.3f : 1.0f;
+            pitchScale = math_fabs(g_pad_state.analog[0]) < 1.0f ? 0.3f : 1.0f;
             if (hit) {
                 if (yawScale > 0.6f) yawScale = 0.6f;
                 if (pitchScale > 0.6f) pitchScale = 0.6f;
             }
-            limit = -g_pad_state.pitch * 0.0002908882452175021f * g_look_sensitivity_a * pitchScale;
-            rate = g_pad_state.yaw * 0.0002908882452175021f * g_look_sensitivity_b * yawScale;
+            limit = -g_pad_state.analog[0] * 0.0002908882452175021f * g_look_sensitivity_a * pitchScale;
+            rate = g_pad_state.analog[1] * 0.0002908882452175021f * g_look_sensitivity_b * yawScale;
             if (g_invert_aim_option) rate = -rate;
             if (hit) {
                 float cap = g_look_sensitivity_b * 0.0002908882452175021f;
                 cam_set_view_space_height(local, g_hero.motion.resolved_velocity, 0.0f);
-                if (math_fabs(g_pad_state.pitch) < 1.0f) {
+                if (math_fabs(g_pad_state.analog[0]) < 1.0f) {
                     float correction = FastVecDot(local, g_cam_follow_matrix + 0x10);
                     correction = -(correction / distance) * g_aim_correction_scale;
                     if (correction > cap) correction = cap;
                     else if (correction < -cap) correction = -cap;
-                    if (g_pad_state.pitch == 0.0f) limit = correction;
+                    if (g_pad_state.analog[0] == 0.0f) limit = correction;
                     else { limit -= correction; limit *= g_aim_damping_scale; limit += correction; }
                 }
-                if (math_fabs(g_pad_state.yaw) < 1.0f) {
+                if (math_fabs(g_pad_state.analog[1]) < 1.0f) {
                     float correction = FastVecDot(local, g_cam_follow_matrix + 0x20);
                     correction = (correction / distance) * g_aim_correction_scale;
                     if (correction > cap) correction = cap;
                     else if (correction < -cap) correction = -cap;
-                    if (g_pad_state.yaw == 0.0f) rate = correction;
+                    if (g_pad_state.analog[1] == 0.0f) rate = correction;
                     else { rate -= correction; rate *= g_aim_damping_scale; rate += correction; }
                 }
             }

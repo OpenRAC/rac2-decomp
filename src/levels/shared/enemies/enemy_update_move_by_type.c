@@ -5,6 +5,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnemyVars {
@@ -46,7 +47,6 @@ typedef struct EnemyVars {
     /* 0x2A6 */ s16 unk_2A6;
 } EnemyVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
 
 extern float moby_get_anim_value(char *);
 extern int hero_set_control_motion_and_step(char *, void *);
@@ -63,12 +63,12 @@ extern int moby_turn_toward_target_and_step(char *, float *, float);
 extern void moby_set_state(unsigned char *, int, int);
 extern float func_L00_002EE290(void *);
 extern void reflect_vector(void *, void *, void *);
-extern Vector128 g_normalize_scratch_vec;
+extern VecQuad g_normalize_scratch_vec;
 
 /* Moves an enemy depending on its current move type, such as walking, turning or being knocked back. */
 void enemy_update_move_by_type(Moby *object)
 {
-    Vector128 local[1];
+    VecQuad local[1];
     EnemyVars *state = object->pvars;
     int mode;
     float scale, heading;
@@ -135,7 +135,7 @@ void enemy_update_move_by_type(Moby *object)
         char *position;
         if (object->state == 2) return;
         scale = state->unk_100;
-        local[0] = *(Vector128 *)((char *)state + 0x1A0);
+        local[0] = *(VecQuad *)((char *)state + 0x1A0);
         if (state->unk_2A6 == 0) {
             state->unk_138 |= 2;
             state->unk_100 = (scale * object->scale) / state->unk_268;

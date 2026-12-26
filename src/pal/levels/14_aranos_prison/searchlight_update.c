@@ -3,6 +3,7 @@
    0.020000001f, the period is scaled by 5/6 and read before the tick counter, and the callee is PAL's own. */
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 
 /* The light object: state byte, an update flag, the visibility flags, its state block,
@@ -28,9 +29,7 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-/* A sound slot as seen from D_00188660 plus 0x70 per slot number. */
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
@@ -76,7 +75,7 @@ void searchlight_update_pal(PrisonLight *moby)
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0xFE0), 200);
             moby_set_state(moby, 2, -1);
         }
-        if (((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner != moby || !((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if ((void *)g_sound_state.voices[state->sound].moby != moby || !g_sound_state.voices[state->sound].state)
             state->sound = PlayMobySound(0, 4, moby);
         break;
     case 2:
@@ -94,7 +93,7 @@ void searchlight_update_pal(PrisonLight *moby)
         moby->frames = counter;
         if (previous >= 151)
             state->done = 1;
-        if (state->sound != -1 && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner == moby && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == moby && g_sound_state.voices[state->sound].state)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int math_random_int_below(int);
 extern float func_002A7878_range(float,float) __asm__("func_002A7878");
 extern void vec_scale_to_length(char *,char *,float);
@@ -16,7 +16,7 @@ void moby_destroy_effects_with_burst_pal(Moby *moby,int sparks) {
     unsigned char *vars;
     unsigned char **slot;
     int i=16, j, color, sign, divisor, base_color;
-    union { Quadword q; float f[4]; } work;
+    union { VecQuad q; float f[4]; } work;
     unsigned char *spark,*spark_data;
     vars=moby->pvars;
     slot=(unsigned char **)(vars+0x1C);
@@ -25,7 +25,7 @@ void moby_destroy_effects_with_burst_pal(Moby *moby,int sparks) {
         *slot=0;
     }
     if(sparks) {
-        union { Quadword q; float f[4]; } spark_vec;
+        union { VecQuad q; float f[4]; } spark_vec;
         float *velocity=spark_vec.f;
         for(i=4;i>=0;i--) {
             spark_vec.q=0;

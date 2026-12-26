@@ -5,8 +5,9 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern int g_hero_l03_mode MACRO_ADDR;
 
 extern void ref_L03_002AD540_00(void);
@@ -59,7 +60,7 @@ void level_update_frame_us2(void) {
     int masked;
     int masked_pressed;
 
-    pad = g_pad_state;
+    pad = (char *)&g_pad_state;
     player = &g_hero;
     held = *(int *)(pad + 0x1A0);
     pressed = *(int *)(pad + 0x1A4);
@@ -96,7 +97,7 @@ void level_update_frame_us2(void) {
         else
             hero_clear_objects_flag_bit();
         {
-            char *q = g_pad_state;
+            char *q = (char *)&g_pad_state;
             *(int *)(q + 0x1A0) = held;
             *(int *)(q + 0x1A4) = pressed;
         }
@@ -125,8 +126,8 @@ void level_update_frame_us2(void) {
     hero_play_collection_voice_line_us2();
     hero_update_items_frame();
     {
-        char *q = &g_hero;
-        if (*(unsigned char *)(q + 0x22B5) != 0 || hero_is_action_allowed() != 0)
+        Hero *q = &g_hero;
+        if (q->hide_hero != 0 || hero_is_action_allowed() != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
@@ -138,19 +139,19 @@ void level_update_frame_us2(void) {
     hero_check_targeting_triggers();
     UpdateHeroAimAndTransitions();
     {
-        char *q = &g_hero;
-        if ((*(int *)(q + 0x229C) != 0x16 && *(int *)(q + 0x229C) != 0x1F
-             && *(int *)(q + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
+        Hero *q = &g_hero;
+        if ((q->state.control_mode != 0x16 && q->state.control_mode != 0x1F
+             && q->state.current != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
             coll_clear_map_bits_around_pos(&g_hero.motion);
     }
     {
-        char *q = &g_hero;
-        func_002A677C(*(int *)(q + 0x2290));
+        Hero *q = &g_hero;
+        func_002A677C((int)q->moby);
     }
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();
     {
-        char *q = g_pad_state;
+        char *q = (char *)&g_pad_state;
         *(int *)(q + 0x1A0) = held;
         *(int *)(q + 0x1A4) = pressed;
     }

@@ -2,9 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -46,9 +47,9 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Handles the hero touching a hit object: checks if the touch counts, then pushes the hero and picks the reaction animation. */
 s32 hero_handle_hit_object_contact(s32 apply_push) {
-    TI16 push_vec;
+    VecQuad push_vec;
     Entry *entry;
-    u8 *touched_moby;
+    Moby *touched_moby;
     u8 *hit_moby;
     s32 is_special;
     s32 unused_bits;
@@ -67,10 +68,10 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     }
     g_hero.damage_source_moby = 0;
     touched_moby = g_hero.moby;
-    if (touched_moby[0xA8] == 0xFF) {
+    if (touched_moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_hero_contact_table[touched_moby[0xA8]];
+    entry = &g_hero_contact_table[touched_moby->hit_slot];
     if (entry->f38 != touched_moby) {
         return 0;
     }
@@ -111,7 +112,7 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     hero_clear_tracked_slots();
     if (entry->f30 & 1) {
         qcopy(&push_vec, &entry->f10);
-        if (entry->f1C == 5627.9248046875f) {
+        if (entry->f1C == HIT_PUSH_MARK) {
             is_special = 1;
         }
     } else if (entry->f20 != 0) {

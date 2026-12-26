@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TwoVars {
@@ -60,12 +61,12 @@ after:
         break;
     }
     case 1: {
-        u8 *block = &g_hero;
-        if (*(u32 *)(block + 0x2294) == 0x3E) {
+        Hero *block = &g_hero;
+        if ((u32)block->state.current == 0x3E) {
             state->unk_08 = 0;
-        } else if (IsPointInCuboid(block + 0x80, state->cuboid_index_04) != 0) {
-            if (g_item_enabled_flags[7] == 0) {
-                g_item_enabled_flags[7] = substate;
+        } else if (IsPointInCuboid(block->motion.pos, state->cuboid_index_04) != 0) {
+            if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
+                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = substate;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_two_step_trigger_step[0] = substate;

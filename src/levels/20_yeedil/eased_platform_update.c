@@ -11,6 +11,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EasedPlatformVars {
@@ -30,13 +31,12 @@ typedef struct EasedPlatformVars {
     /* 0x98 */ s32 unk_98;
 } EasedPlatformVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
-typedef struct { u8 pad[0x30]; TI128 pos; u8 pad2[0x30]; TI128 rot; } PathPoint;
+typedef struct { u8 pad[0x30]; VecQuad pos; u8 pad2[0x30]; VecQuad rot; } PathPoint;
 extern PathPoint *g_linked_moby_table;
 
 extern int coll_point_inside_region(void *, int);
@@ -55,7 +55,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */
 void eased_platform_update(Moby *moby) {
     EasedPlatformVars *state = moby->pvars;
-    TI128 start_pos, start_rot, offset;
+    VecQuad start_pos, start_rot, offset;
 
     qcopy(&start_pos, moby->position);
     qcopy(&start_rot, moby->rot);

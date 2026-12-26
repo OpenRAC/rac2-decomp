@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_003D6570 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_single_flare_size_a __attribute__((sda));
 extern float g_single_flare_size_b __attribute__((sda));
@@ -35,13 +34,13 @@ void chainblade_draw_joint_flare(char *self, int joint) {
     unsigned int color;
 
     moby_transform_joint_to_world(self, joint, origin);
-    *(TI128 *)originCopy = *(TI128 *)origin;
+    *(VecQuad *)originCopy = *(VecQuad *)origin;
     moby_transform_joint_point(self, joint, matrix);
     transform_vector(offset, &g_single_flare_local_offset, matrix);
     FastVecAdd(origin, origin, offset);
     FastVecSub(toCamera, g_camera_l02_position, origin);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
-    *(TI128 *)facing = *(TI128 *)matrix;
+    *(VecQuad *)facing = *(VecQuad *)matrix;
     facingDot = FastVecDot(toCamera, facing);
     if (g_single_flare_facing_threshold < facingDot) {
         color = g_single_flare_color;

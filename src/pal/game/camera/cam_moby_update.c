@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s8 g_cam_mode_table[];
 extern s8 coll_convert_packed_points_to_vectors(void *, s8 *, s32);
 extern int moby_get_joint_matrix(void *, s8 *, s8 *, s16);
@@ -11,7 +12,7 @@ extern s32 stub_return_one_b(void *);
 extern s32 FastDecTimer(void *);
 extern s32 g_game_time;
 
-s32 cam_moby_update_pal(void *moby) {
+s32 cam_moby_update_pal(Moby *moby) {
     s8 loc[0x210];
     s8 *vars;
     s32 result;
@@ -20,7 +21,7 @@ s32 cam_moby_update_pal(void *moby) {
 
     static void *tgt[] = {&&case02, &&case02, &&case4, &&case5, &&case13, &&case13};
 
-    vars = (*(s8 **)((s8 *)(moby) + (0x68)));
+    vars = (moby->pvars);
     result = 0;
     sel = (*(u8 *)((s8 *)(vars) + (0x5D)));
     if (sel >= 6) {
@@ -60,15 +61,15 @@ case13:
     goto done;
 
 done:
-    coord = (*(f32 *)((s8 *)(moby) + (0x10)));
+    coord = (moby->position[0]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (*(f32 *)((s8 *)(moby) + (0x14)));
+    coord = (moby->position[1]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (*(f32 *)((s8 *)(moby) + (0x18)));
+    coord = (moby->position[2]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }

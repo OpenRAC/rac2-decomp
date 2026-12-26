@@ -16,12 +16,6 @@ typedef struct PuzzleResetLinkedPartGroupVars {
     /* 0x130 */ s32 unk_130;
 } PuzzleResetLinkedPartGroupVars;
 
-typedef struct L02ListObj {
-    char pad0[0x34];
-    unsigned short f34;
-    char pad1[0x32];
-    void *f68;
-} L02ListObj;
 typedef struct L02ListSub {
     char pad0[4];
     int f04;
@@ -29,7 +23,7 @@ typedef struct L02ListSub {
     char pad1[8];
     int f14;
     int f18;
-    L02ListObj *f1C;
+    Moby *f1C;
 } L02ListSub;
 typedef struct L02TurnSub {
     char pad0[0x0C];
@@ -60,7 +54,7 @@ typedef struct L02SpinObj {
 void puzzle_reset_linked_part_group_pal(Moby *moby)
 {
     PuzzleResetLinkedPartGroupVars *parent = moby->pvars;
-    L02ListObj **list;
+    Moby **list;
     L02TurnObj **turn;
     L02SpinObj **spin;
     int i;
@@ -69,17 +63,17 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
     (parent->unk_130) = 0x3C;
     i = 0;
     if ((parent->unk_118) > 0) {
-        list = (L02ListObj **)((char *)parent + 0xC0);
+        list = (Moby **)((char *)parent + 0xC0);
         do {
-            L02ListObj *obj = list[i];
-            L02ListSub *sub = obj->f68;
+            Moby *obj = list[i];
+            L02ListSub *sub = obj->pvars;
 
             sub->f04 = 0;
             sub->f14 = sub->f18;
             sub->f08 = 0;
             if (sub->f1C != 0)
-                sub->f1C->f34 |= 0x41;
-            list[i]->f34 &= 0xFFBE;
+                sub->f1C->flags |= 0x41;
+            list[i]->flags &= 0xFFBE;
         } while (++i < (parent->unk_118));
     }
     j = 0;

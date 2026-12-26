@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_US2_002FA630, the USA v2.00 copy of func_002F97A0: the same C, where characters 0x80..0xa7
    draw their entry 0x40 later first, in addition to the normal glyph that follows, instead of
    in its place. */
-typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 extern Shop g_vendor_menu_state;
 
 /* One font glyph: its texture cell, its top offset and its advance. */

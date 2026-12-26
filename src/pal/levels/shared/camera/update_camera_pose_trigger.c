@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TileTextureFadeDrawVars {
@@ -20,16 +21,13 @@ typedef struct TileTextureFadeDrawVars {
    tests kinds instead of the object's id. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after scheduling
    ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */
-typedef int MotionQuad __attribute__((mode(TI)));
-typedef union { float vars[4]; MotionQuad q; } MotionVec;
-typedef struct { MotionVec forward[4]; MotionVec inverse[4]; } MotionPath;
+typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern char g_camera_l01_position[];
 extern void part_flash_matching_things(void *); /* the parameter is unused */
 
-typedef int CamQuad __attribute__((mode(TI)));
 typedef struct {
-    CamQuad position, rotation;
+    VecQuad position, rotation;
     int trigger, camera, source, timer, mode, parameter;
     u8 reset, require_enabled, require_hero, lock;
 } CamVars;
@@ -69,7 +67,7 @@ extern int ref_PAL_L01_00397578_00(int, int);
 void update_camera_pose_trigger_pal(CamMoby *moby)
 {
     CamVars *vars = moby->vars;
-    CamQuad position, rotation;
+    VecQuad position, rotation;
     int saved;
     part_flash_matching_things(moby);
     switch (moby->state) {

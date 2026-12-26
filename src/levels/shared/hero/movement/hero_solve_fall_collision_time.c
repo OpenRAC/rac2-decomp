@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 extern char g_hero_l01_state_block[];
 extern void FastVecScale(void *, const void *, float);
@@ -13,7 +14,6 @@ extern int math_solve_quadratic(float *, float *, float, float, float);
 extern char g_ground_normal[];
 
 extern char g_coll_line_hit_point[];
-typedef int MotionQuad __attribute__((mode(TI)));
 
 /* Solve the forward collision time for each of the resident movement modes. */
 float hero_solve_fall_collision_time(float time, float acceleration, float height)
@@ -30,7 +30,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
             FastVecScale(end, state + 0xF0, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(MotionQuad *)direction = *(MotionQuad *)(state + 0x80);
+            *(VecQuad *)direction = *(VecQuad *)(state + 0x80);
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x322, 0, 0)) {
@@ -61,7 +61,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(MotionQuad *)start = *(MotionQuad *)(pos);
+        *(VecQuad *)start = *(VecQuad *)(pos);
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x322, 0, 0)) {
             half = acceleration * -0.5f;
@@ -87,7 +87,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(MotionQuad *)start = *(MotionQuad *)(pos);
+        *(VecQuad *)start = *(VecQuad *)(pos);
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x322, 0, 0)) {
             half = acceleration * -0.5f;

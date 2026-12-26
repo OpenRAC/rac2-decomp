@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityFinishVars {
@@ -7,7 +8,6 @@ typedef struct SiberiusEntityFinishVars {
     /* 0x2DC */ f32 smoothed_angle;
 } SiberiusEntityFinishVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int fast_dec_word_timer(char *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 extern int g_cutscene_l07_active_flag;
@@ -24,7 +24,7 @@ void entity_finish_update_pal(Moby *moby)
     SiberiusEntityFinishVars *vars;
     char *src_pos;
     char *dst_pos;
-    TI128 delta;
+    VecQuad delta;
     unsigned short frame_count;
     float angle;
 
@@ -38,7 +38,7 @@ void entity_finish_update_pal(Moby *moby)
     src_pos = moby->position;
     dst_pos = (char *)vars + 0x2E0;
     FastVecSub(&delta, src_pos, dst_pos);
-    *(TI128 *)dst_pos = *(TI128 *)src_pos;
+    *(VecQuad *)dst_pos = *(VecQuad *)src_pos;
     if (g_cutscene_l07_active_flag != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {

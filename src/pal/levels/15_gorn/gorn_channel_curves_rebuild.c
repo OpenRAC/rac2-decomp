@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornChannelCurvesRebuildVars {
@@ -12,10 +13,8 @@ typedef struct GornChannelCurvesRebuildVars {
     /* 0x40 */ f32 unk_40[4];
 } GornChannelCurvesRebuildVars;
 
-typedef int GornQuad __attribute__((mode(TI)));
-typedef union { GornQuad q; float f[4]; } GornVector;
 extern short g_part_channel_timers[] MACRO_ADDR, g_part_channel_counters[] MACRO_ADDR, g_part_channel_reload_values[] MACRO_ADDR;
-extern GornVector g_part_channel_points[4][10] NOT_SDA;
+extern Vec4 g_part_channel_points[4][10] NOT_SDA;
 extern float g_gorn_effect_jitter_small __attribute__((sda)), g_gorn_effect_jitter_large __attribute__((sda)), g_gorn_effect_tangent_length __attribute__((sda));
 extern int FastDecTimer(short *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
@@ -25,7 +24,7 @@ extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, vo
 /* For each of four channels whose timer expired: rearms it and rebuilds its jittered ten-point curves. */
 void gorn_channel_curves_rebuild_pal(Moby *moby)
 {
-    GornVector origin, tangent, point;
+    Vec4 origin, tangent, point;
     GornChannelCurvesRebuildVars *state = moby->pvars;
     int channel;
     for (channel = 0; channel < 4; channel++) {

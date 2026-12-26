@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(u8 *, int, int);
 extern void moby_set_flag_bit(u8 *, int);
 extern u8 *g_moby_record_end[3] __attribute__((sda));
@@ -45,7 +45,7 @@ void breakable_moby_update(Moby *moby) {
                 (FastSin((g_frame_l03_counter[0] % 150) * 0.04188786819577217f - 3.14159f) + 1.0f) * 0.5f);
         }
         if (moby_get_hit(moby, 0x10000, 0)) {
-            *(quadword *)burst_pos = 0; *(quadword *)burst_vel = 0;
+            *(VecQuad *)burst_pos = 0; *(VecQuad *)burst_vel = 0;
             burst_vel[2] = 0.050000004f;
             burst_pos[2] = 0.5f;
             FastVecAdd(burst_pos, burst_pos, moby->position);

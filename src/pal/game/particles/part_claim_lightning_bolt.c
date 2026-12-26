@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 typedef struct RecordView {
     unsigned char prefix_00[0x50];
     float f_50;
@@ -48,8 +47,8 @@ void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
         if (slot->w_9C != 0)
             continue;
         slot->w_9C = (int)owner;
-        *(Rac2TI128 *)((char *)slot + 0x20) = *(Rac2TI128 *)g_hero.motion.body_center;
-        *(Rac2TI128 *)((char *)slot + 0x40) = *(Rac2TI128 *)src;
+        *(VecQuad *)((char *)slot + 0x20) = *(VecQuad *)g_hero.motion.body_center;
+        *(VecQuad *)((char *)slot + 0x40) = *(VecQuad *)src;
         slot->f_50 = math_random_float_range(-3.14159274f, 3.14159274f);
         slot->f_54 = math_random_float_range(-3.14159274f, 3.14159274f);
         slot->f_58 = math_random_float_range(-3.14159274f, 3.14159274f);

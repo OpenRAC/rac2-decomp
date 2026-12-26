@@ -1,8 +1,9 @@
 /* func_PAL_L11_0043C288, the PAL copy of func_L11_00436D08: the same C, where func_L01_00321178
    becomes func_PAL_L01_00323068. */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad00[0x10];
@@ -17,16 +18,6 @@ typedef struct {
     s32 group;
 } AimState;
 
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0x48];
-    AimState *state;
-    u8 pad6C[0xE0 - 0x6C];
-    float axis[4];
-    u8 padF0[8];
-    float heading;
-} AimObject;
 
 extern u16 *g_group_id_lists[];
 extern Entity *g_moby_l11_table[] __attribute__((sda));
@@ -49,9 +40,9 @@ extern int moby_get_busy_flag(void *);
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
-s32 enemy_aim_at_group_entity_in_cone_short_pal(AimObject *obj)
+s32 enemy_aim_at_group_entity_in_cone_short_pal(Moby *obj)
 {
-    AimState *state = obj->state;
+    AimState *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *ids;
@@ -60,12 +51,12 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(AimObject *obj)
     float angle;
     float turn;
 
-    *(TI128 *)vec = 0;
+    *(VecQuad *)vec = 0;
     vec[0] = obj->position[0];
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(TI128 *)copy = *(TI128 *)vec;
+    *(VecQuad *)copy = *(VecQuad *)vec;
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -85,7 +76,7 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(AimObject *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->heading, angle) < g_enemy_l11_aim_cone_degrees * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_enemy_l11_aim_cone_degrees * 0.017453294f))
             continue;
         if (ids == 0)
             return 0;
@@ -94,8 +85,8 @@ s32 enemy_aim_at_group_entity_in_cone_short_pal(AimObject *obj)
         turn = g_enemy_aim_turn_degrees * 0.017453294f;
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        math_apply_axis_rotation_to_quat(vec, vec, obj->axis,
-                      fast_subtract_rotations(obj->heading, angle) >= 0.0f ? -turn : turn);
+        math_apply_axis_rotation_to_quat(vec, vec, obj->rot_rows[2],
+                      fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
         saved_turn_rate = state->turn_rate;

@@ -1,6 +1,5 @@
 #include "common.h"
-typedef unsigned int TurnQuad __attribute__((mode(TI)));
-typedef union { TurnQuad q; float f[4]; } TurnVector;
+#include "structs/vector.h"
 extern float FastVecDot(void *, void *);
 extern float FastArcSin(float);
 extern float math_fabs(float);
@@ -16,7 +15,7 @@ extern short g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_defau
 /* Smoothly turns the ship toward a new heading over a short time. Returns 1 while the turn is in progress. */
 int ship_update_turn_animation(char *object)
 {
- TurnVector up, first, second, third, result;
+ Vec4 up, first, second, third, result;
  char *state = *(char **)(object+0x70)+0x50;
  up.q=0;up.f[2]=1.0f;up.f[3]=1.0f;
  {

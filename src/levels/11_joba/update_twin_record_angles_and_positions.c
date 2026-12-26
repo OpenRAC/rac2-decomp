@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void vec_clear_128(void *a0);
 
@@ -13,7 +14,6 @@ extern f32 FastAddRotations(f32 a0, f32 a1);
 
 extern f32 g_joba_beam_center_length __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Swings the points of each of the two beam arms around toward their target angles, around the object. */
 void UpdateTwinRecordAnglesAndPositions(u8 *moby_arg) {
@@ -28,7 +28,7 @@ void UpdateTwinRecordAnglesAndPositions(u8 *moby_arg) {
         s32 j;
 
         arm = vars + 0xA0 + i * 0xA0;
-        vec_clear_128((TI128 *)center);
+        vec_clear_128((VecQuad *)center);
         {
             u8 *flagRecord = vars + i * 2;
             if (*(s16 *)(flagRecord + 0x278) != 1) {

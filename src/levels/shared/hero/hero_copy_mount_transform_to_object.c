@@ -1,24 +1,24 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void func_002A0F48(char *);
 
 /* The second argument is supplied by the caller but never read: the body reloads the source. */
 /* Copies the position and rotation from the hero's mount object onto this object. */
-void hero_copy_mount_transform_to_object(char *obj, Quadword *unused) {
+void hero_copy_mount_transform_to_object(char *obj, VecQuad *unused) {
     char *source = g_hero.moby;
 
-    *(Quadword *)(obj + 0x10) = *(Quadword *)(source + 0x10);
-    *(Quadword *)(obj + 0xF0) = *(Quadword *)(source + 0xF0);
+    *(VecQuad *)(obj + 0x10) = *(VecQuad *)(source + 0x10);
+    *(VecQuad *)(obj + 0xF0) = *(VecQuad *)(source + 0xF0);
     func_002A0F48(obj);
 }
 
 /* Saves the hero's current position and rotation into the given buffer, then moves this object there. */
-void hero_save_transform_snap_object(char *obj, Quadword *saved) {
-    Quadword *transform = (Quadword *)&g_hero.motion;
+void hero_save_transform_snap_object(char *obj, VecQuad *saved) {
+    VecQuad *transform = (VecQuad *)&g_hero.motion;
 
-    Quadword *src;
-    Quadword *dst;
+    VecQuad *src;
+    VecQuad *dst;
 
     saved[0] = transform[0];
     src = transform + 1;

@@ -1,8 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
+#include "structs/vector.h"
 extern s32 g_spray_piece_table_a __attribute__((sda));
 extern s32 g_spray_piece_table_b __attribute__((sda));
 extern s32 g_spray_piece_table_c __attribute__((sda));
@@ -23,7 +22,7 @@ extern void DeleteMoby(char *);
 /* Runs a three-step effect: starts a glow, waits for it to finish, then sprays a burst and removes the object. */
 void spray_effect_update(Moby *object)
 {
-    V4 origin;
+    Vec4 origin;
     s32 *vars = object->pvars;
 
     origin.q = 0;

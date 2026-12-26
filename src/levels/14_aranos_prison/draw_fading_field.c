@@ -1,16 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
 
 
 
-typedef struct {
-    float pos[4][4];
-    u32 color[4];
-    float uv[4][2];
-    char tail[24];
-    u64 regs;
-} DrawPacket;
 
 extern void get_moby_color(void *, int *, int *, int *);
 extern void set_moby_color(void *, int, int, int);
@@ -55,7 +49,7 @@ extern int g_emitter_emit_timer __attribute__((sda));
    the linked entity when that is another field (class 0xAFE). */
 /* Draws the field: a quad of four corners scaled by the fade, then an 8 x 8 grid of cells. */
 void DrawFadingField(char *self) {
-    DrawPacket packet __attribute__((aligned(16)));
+    WorldQuad packet __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));
     float side[4] __attribute__((aligned(16)));
     float up[4] __attribute__((aligned(16)));
@@ -75,15 +69,15 @@ void DrawFadingField(char *self) {
     FastVecScale(depth_offset, forward, g_spark_offset_scale);
     FastVecAdd(center, center, depth_offset);
     for (i = 0; i < 4; i++) {
-        FastVecScale(packet.pos[i], g_particle_corner_offsets[i], g_flash_spread * moby_get_state_progress(self));
+        FastVecScale(packet.corners[i], g_particle_corner_offsets[i], g_flash_spread * moby_get_state_progress(self));
         /* The four vectors starting at this one are adjacent on the stack and are read as one
            matrix. */
-        transform_vector(packet.pos[i], packet.pos[i], forward);
-        qcopy(corners[i], packet.pos[i]);
+        transform_vector(packet.corners[i], packet.corners[i], forward);
+        qcopy(corners[i], packet.corners[i]);
     }
     gfx_init_quad_packet_state(&packet, 0x3C, 1, 0x80);
-    packet.regs = 0x800000004AULL;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x80808080;
+    packet.alpha = 0x800000004AULL;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x80808080;
     packet.uv[0][0] = 0;
     packet.uv[0][1] = 0;
     packet.uv[1][0] = 0;
@@ -95,7 +89,7 @@ void DrawFadingField(char *self) {
     VU1_addGSregister(0x47, 0x31001);
     draw_world_quad(&packet, 0, 0);
     gfx_init_quad_packet_state(&packet, -1, 2, 0x80);
-    packet.regs = 0x8000000054ULL;
+    packet.alpha = 0x8000000054ULL;
     VU1_addGSregister(0x47, 0x53001);
     FastVecSub(column_edge, corners[2], corners[0]);
     FastVecSub(row_edge, corners[1], corners[0]);

@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_00429DC8 is a unit of its own: retail clears its start vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies it with the grouped quadword copy and its scheduling barrier (-frac2-qcopy
    -frac2-qcopy-barrier; config/cflags.txt). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef union { TI128 q; float f[4]; } V4;
 
 /* the globals it arms, and the list it fills */
 extern s16 g_effect_sound_handle_a __attribute__((sda));
@@ -32,7 +31,7 @@ extern void moby_set_state(void *, s32, s32);
 void effect_controller_init_link_table(Moby *moby) {
     s32 *pvars = moby->pvars;
     s32 i, j, k, m, link_count, found;
-    V4 start_position;
+    Vec4 start_position;
 
     if (moby->state == 0) {
         D_L23_001B3934_2[0] = 0;
@@ -49,7 +48,7 @@ void effect_controller_init_link_table(Moby *moby) {
         start_position.f[0] = 500.0f;
         start_position.f[1] = 500.0f;
         start_position.f[2] = 575.0f;
-        *(TI128 *)moby->position = start_position.q;
+        *(VecQuad *)moby->position = (VecQuad)start_position.q;
         moby_set_state(moby, 1, 0);
         for (i = 0; i < 0x48; i++) {
             float *ribbon_dir = g_trail_ribbon_dirs[i];

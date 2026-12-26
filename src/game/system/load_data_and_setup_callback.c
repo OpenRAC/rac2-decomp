@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/hero.h"
 
 extern char g_loader_movie[];
@@ -44,17 +45,6 @@ typedef struct {
     CutsceneMoby *mobys[1];   /* 0x18C */
 } CutsceneState;
 typedef struct { char pad[0xB0]; float fov; } CutsceneCamVars;
-typedef struct {
-    char pad0[4];
-    short active;             /* 0x04 */
-    char pad6[0x1E];
-    int id;                   /* 0x24 */
-    int flag;                 /* 0x28 */
-    char pad2C[0x40];
-    short timer;              /* 0x6C */
-    char pad6E[4];
-    short state;              /* 0x72 */
-} CutsceneHelp;
 typedef struct { char pad[0xFC]; char *moby; } CutsceneMenu;
 /* Retail never puts the moby or data load in a delay slot: both are read at an
    offset from an earlier small-data name, taken here as the word before them. */
@@ -63,7 +53,7 @@ typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 
 extern CutsceneState g_scene_playback_state;
 extern CutsceneCamVars g_view_params;
-extern CutsceneHelp g_music_state;
+extern MusicStreamState g_music_state;
 extern CutsceneMenu g_pause_menu_state;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
@@ -164,12 +154,12 @@ void cutscene_start(int cutscene_id)
         *(unsigned short *)(g_pause_menu_state.moby + 0x34) |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
-    if (g_music_state.active) {
+    if (g_music_state.read_state) {
         snd_pump_music_and_disc_read(1);
         load_chunk_part_from_disc(0);
     } else
         load_chunk_part_from_disc(0);
-    if (g_music_state.active)
+    if (g_music_state.read_state)
         snd_pump_music_and_disc_read(1);
     load_relocate_world_object_parts();
     gfx_empty_stub();
@@ -177,9 +167,9 @@ void cutscene_start(int cutscene_id)
         if (!((unsigned char)moby[0x20] & 0x80) && *(short *)(moby + 0xAA) == MOBY_CLASS_DECOY)
             *(unsigned short *)(moby + 0x34) |= 0x80;
     }
-    g_music_state.id = g_scene_playback_state.id;
-    g_music_state.flag = 0;
-    while (g_music_state.state != 3 || g_music_state.timer >= 6000) {
+    g_music_state.queued_secondary_track = g_scene_playback_state.id;
+    g_music_state.queued_volume = 0;
+    while (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000) {
         UpdateSoundVoices();
         sceGsSyncV(0);
     }
@@ -206,8 +196,8 @@ void cutscene_end(void)
     float hero_ground_z, cutscene_ground_z;
     int i;
 
-    if ((unsigned short)(g_music_state.state - 6) >= 2)
-        g_music_state.state = 5;
+    if ((unsigned short)(g_music_state.secondary.state - 6) >= 2)
+        g_music_state.secondary.state = STREAM_STOP;
     gfx_select_packet_buffer_setup();
     FadeToBlack(6);
     g_cutscene_active_flag = 0;

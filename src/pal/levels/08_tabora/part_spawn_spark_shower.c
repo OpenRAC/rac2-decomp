@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_PAL_L08_00427A58, the PAL copy of func_L08_00422578: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.16666667f becomes 0.2f, 0.0083333338f becomes 0.010000001f, 10 and 30 go
    through the 50 Hz scale and the func_002A7878(5.0f, 25.0f) value goes through its float form.
@@ -7,10 +9,7 @@
    left as a literal that pass sees 58 real insns and a threshold of about 61, less 3 per hoist, so
    0.16666667f, the third hoist, stays in the loop. w, v, m and u leave in the first pass, in retail's
    order, so 0.065f is no longer a second-pass hoist. */
-#include "include_asm.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef int s32;
 
 extern void vec_add_random_offset(float *, float);
 extern float math_random_angle(void);
@@ -37,7 +36,7 @@ void part_l08_spawn_spark_shower_pal(char *moby, char *base_velocity) {
     char *src = moby + 0x10;
 
     for (n = 0; n < 20; n++) {
-        *(TI128 *)position = *(TI128 *)src;
+        *(VecQuad *)position = *(VecQuad *)src;
         vec_add_random_offset(position, 0.25f);
         position[2] += 0.25f;
         angle = math_random_angle();
@@ -47,7 +46,7 @@ void part_l08_spawn_spark_shower_pal(char *moby, char *base_velocity) {
         velocity[0] += FastCos(angle) * 0.020000001f * r;
         velocity[1] += FastSin(angle) * 0.020000001f * r;
         velocity[2] += z * 0.020000001f;
-        *(TI128 *)acceleration = *(TI128 *)velocity;
+        *(VecQuad *)acceleration = *(VecQuad *)velocity;
         acceleration[2] -= 0.2f;
         for (i = 0; i < 10; i++) {
             float w = 0.125f;

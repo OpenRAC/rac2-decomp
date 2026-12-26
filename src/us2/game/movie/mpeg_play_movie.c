@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
 
 /* func_US2_002F6E10, the USA v2.00 copy of func_002F5FB8: the same C, where the display slot's
    width and height become bytes followed by a pixel format short at 0xE (passed to the upload
@@ -13,9 +15,7 @@ typedef struct {
 extern char g_copy_setup_data[];
 extern int cutscene_map_id_to_index(int);
 extern void gfx_reset_packet_buffer(void);
-/* The dialog voice block: v2.00 clears the queued voice id before the movie plays. */
-typedef struct { char pad[0x24]; int pending_voice; } Voice_6E10;
-extern Voice_6E10 g_music_state;
+extern MusicStreamState g_music_state;
 
 /* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
@@ -37,7 +37,7 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern int g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void msg_box_panel_init_short_us2(int, int);
 extern void req_flush_queue(void *);
@@ -54,7 +54,7 @@ extern void mc_update_state_us2(void);
 extern int load_read_disc_with_pause(char *,int,int);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int req_pop_queue(void *,int *,int *);
-extern int func_00126DC0(void *);
+extern int sceGsSyncVCallback(void *);
 extern void gfx_reset_record_list(void);
 extern int request_begin_slot(int,int,int,int,unsigned char *);
 void mpeg_play_movie_us2(void)
@@ -104,8 +104,8 @@ void mpeg_play_movie_us2(void)
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     snd_CheckLoadInProgress(0);
-    g_music_state.pending_voice = -1;
-    while (g_memcard_state[0x15C/4] >= 3 || g_memcard_state[0x164/4] >= 0) mc_update_state_us2();
+    g_music_state.queued_secondary_track = -1;
+    while (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) mc_update_state_us2();
     frame = 0;
     status = -1;
     done = 0;
@@ -145,7 +145,7 @@ void mpeg_play_movie_us2(void)
         if (done) break;
     }
     snd_CheckLoadInProgress(0);
-    func_00126DC0(g_str_movie_name);
+    sceGsSyncVCallback(g_str_movie_name);
     gfx_wait_paths_idle(0,0);
     slot = &g_movie_display_slots[texture_index];
     sceGsExecLoadImage(packet,g_movie_texture_base + slot->tex1 * 16);

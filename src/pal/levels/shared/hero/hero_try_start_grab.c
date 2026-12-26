@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef struct {
     u8 pad0[0x28];
     void *moby;
@@ -43,7 +44,7 @@ int hero_try_start_grab_pal(void)
     return 0;
 }
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern int g_input_block_flag __attribute__((section(".sdata")));
 extern s32 FastDecTimer(s32);
 extern void level_set_flag_d_true(void);
@@ -64,7 +65,7 @@ void hero_update_button_hold_timers_pal(void)
         return;
     if (g_input_block_flag != 0)
         return;
-    o = g_pad_state;
+    o = (char *)&g_pad_state;
     if (*(int *)(o + 0x1A4) & 0x10)
         *(short *)(b + 0x24F8) = 17;
     w = *(u32 *)(b + 0x24F8);

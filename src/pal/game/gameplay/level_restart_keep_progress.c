@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union RecordDE990 {
-    Quadword data[14];
+    VecQuad data[14];
     struct {
         char pad0[4];
         unsigned char kind;
@@ -32,8 +35,8 @@ extern int D_001A7AF0_gp SDATA(D_001A7AF0);
 extern unsigned char g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_help_entry_state[];
-extern RecordDE990 g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern unsigned char g_unlocked_item_flags[] MACRO_ADDR;
@@ -44,7 +47,7 @@ extern unsigned char g_game_flag_table[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_status_flag_b MACRO_ADDR;
-extern unsigned char g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern char g_save_packet_scratch[];
 extern void mem_copy_aligned(void *, void *, int);
 extern void FastMemSet(void *, int, int);
@@ -86,7 +89,7 @@ void level_restart_keep_progress_pal(int selected)
     for (j = 0; j < 56; j++) {
         saved.flags[j] = g_item_owned_flags[j];
         saved.words[j] = g_help_entry_state[j];
-        *(saved.records + j) = g_weapon_table[j];
+        *(saved.records + j) = *(RecordDE990 *)&g_weapon_table[j].is_weapon;
         saved.slots[j] = g_item_slot_to_record[j];
     }
     for (i = 0; i < 32; i++) saved_enabled[i] = g_item_enabled_flags[i];
@@ -134,9 +137,9 @@ void level_restart_keep_progress_pal(int selected)
     for (k = 0; k < 56; k++) {
         g_item_owned_flags[k] = saved.flags[k];
         g_help_entry_state[k] = saved.words[k];
-        g_weapon_table[k] = *(saved.records + k);
+        *(RecordDE990 *)&g_weapon_table[k].is_weapon = *(saved.records + k);
         g_item_slot_to_record[k] = saved.slots[k];
-        g_item_ammo_counts[k] = g_weapon_table[g_item_slot_to_record[k]].f.cost;
+        g_item_ammo_counts[k] = g_weapon_table[g_item_slot_to_record[k]].max_ammo;
     }
     for (i = 0; i < 32; i++) g_item_enabled_flags[i] = saved_enabled[i];
     for (i = 0; i < 12; i++) g_unlocked_item_flags[i] = saved_unlocked[i];
@@ -144,11 +147,11 @@ void level_restart_keep_progress_pal(int selected)
     g_subtitles_option[0] = 0;
     menu_seek_chain_entry(10, 3);
     if (g_status_flag_b) {
-        if (g_weapon_table[g_item_slot_to_record[0x10]].f.kind == 0)
+        if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0)
             menu_seek_chain_entry(16, 2);
         else
             menu_seek_chain_entry(16, 3);
-        if (g_weapon_table[g_item_slot_to_record[0x10]].f.kind == 0) {
+        if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0) {
             help_copy_record_at_depth(&first, 16, 2);
             help_copy_record_at_depth(&second, 16, 0);
             words = g_help_entry_state;
@@ -159,15 +162,15 @@ void level_restart_keep_progress_pal(int selected)
     hud->pack_disabled = 1;
     D_001A7AF0_gp = saved_equipment_bits;
     if (selected >= 0) {
-        state = g_memcard_state;
-        *(short *)(state + 0x18) = selected;
+        state = &g_memcard_state;
+        ((MemoryCardState *)state)->card[0].save_index = selected;
         *(int *)(state + selected * 28 + 0x30) = 0;
         save_build_packet(g_save_packet_scratch);
-        *(char **)(state + 0x174) = g_save_packet_scratch;
-        *(int *)(state + 0x148) = 0;
-        if (*(int *)(state + 0x164) < 0) {
-            *(int *)(state + 0x168) = 0;
-            *(int *)(state + 0x164) = 19;
+        ((MemoryCardState *)state)->buf = g_save_packet_scratch;
+        ((MemoryCardState *)state)->chosen_card = 0;
+        if (((MemoryCardState *)state)->job < 0) {
+            ((MemoryCardState *)state)->job_card = 0;
+            ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
         }
     }
 }

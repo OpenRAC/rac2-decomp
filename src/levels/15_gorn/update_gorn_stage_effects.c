@@ -1,11 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union Vec {
-    Quad q;
-    float f[4];
-} Vec;
-#define FIELD(t, p, o) (*(t *)((char *)(p) + (o)))
 
 typedef struct Stage {
     char pad[0x30];
@@ -47,10 +43,10 @@ void UpdateGornStageEffects(void)
 {
     /* The joint transform reuses the earlier effect vectors and writes 64 bytes. */
     union {
-        struct { Vec a, b, c; } effect;
-        Vec joint[4];
+        struct { Vec4 a, b, c; } effect;
+        Vec4 joint[4];
     } scratch;
-    Vec nozzle_rotation[3], nozzle_offset, velocity, particle_pos_1, particle_pos_2, particle_pos_3, particle_pos_4;
+    Vec4 nozzle_rotation[3], nozzle_offset, velocity, particle_pos_1, particle_pos_2, particle_pos_3, particle_pos_4;
     char *obj;
     int i;
     float sign;
@@ -58,16 +54,16 @@ void UpdateGornStageEffects(void)
 
     anim_start_startup_animations();
     for (i = 0; i < g_gorn_stage_state.count; i++) {
-        char *obj = g_gorn_stage_state.objects[i];
-        if (obj && FIELD(short, obj, 0xAA) == 0xE29) {
-            FIELD(unsigned short, obj, 0x34) |= 0x800;
+        Moby *obj = g_gorn_stage_state.objects[i];
+        if (obj && (obj->oclass) == 0xE29) {
+            (obj->flags) |= 0x800;
         }
-        if (FIELD(short, obj, 0xAA) == 0xD54) {
+        if ((obj->oclass) == 0xD54) {
             UpdateEquipmentPieces(obj);
         }
-        if (obj && FIELD(short, obj, 0xAA) == MOBY_CLASS_TV_SCREENS) {
-            if (FIELD(char *, obj, 0x68)) {
-                math_store_angle_update_result(obj, FIELD(char *, obj, 0x68) + 0xC,
+        if (obj && (obj->oclass) == MOBY_CLASS_TV_SCREENS) {
+            if ((obj->pvars)) {
+                math_store_angle_update_result(obj, (obj->pvars) + 0xC,
                                  0x80AAAAD2, 0x80396464, 0.061086535f);
             }
         }
@@ -78,7 +74,7 @@ void UpdateGornStageEffects(void)
 
     obj = g_gorn_stage_state.objects[2];
     if (g_gorn_stage_state.frame == 13) {
-        vec_fast_to_int_helper(FIELD(char *, obj, 0x58) + 0x10, &scratch.effect.b);
+        vec_fast_to_int_helper((*(char * *)((char *)(obj) + 0x58)) + 0x10, &scratch.effect.b);
         quaternion_to_rotation_basis(&scratch.effect.b, obj + 0xC0);
         moby_compute_local_point(obj, &scratch.effect.a, 4, 3, 5);
         part_spawn_shockwave_burst(&scratch.effect.a, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
@@ -111,9 +107,9 @@ void UpdateGornStageEffects(void)
         matrix_mul_vec3(&particle_pos_1, &nozzle_offset, nozzle_rotation);
         FastVecAdd(&particle_pos_1, &particle_pos_1, obj + 0x10);
         particle_pos_1.f[3] = 0;
-        particle_pos_2.q = particle_pos_1.q;
-        particle_pos_3.q = particle_pos_1.q;
-        particle_pos_4.q = particle_pos_1.q;
+        particle_pos_2.q = (VecQuad)particle_pos_1.q;
+        particle_pos_3.q = (VecQuad)particle_pos_1.q;
+        particle_pos_4.q = (VecQuad)particle_pos_1.q;
         vec_add_random_offset(&particle_pos_1, .3f);
         vec_add_random_offset(&particle_pos_2, .3f);
         vec_add_random_offset(&particle_pos_3, .3f);

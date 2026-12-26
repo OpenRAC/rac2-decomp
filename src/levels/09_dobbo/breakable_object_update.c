@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int DobboQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern u8 *moby_create_configured(void *, void *, int, void *, int, int);
 extern void FastVecScale(void *, void *, float);
@@ -22,7 +22,7 @@ extern float g_break_piece_params_a[2] __attribute__((sda));
 void breakable_l09_object_update(Moby *obj) {
     float offset[4], first[4], second[4], velocity[4], extra[4];
     char *data = obj->pvars;
-    *(DobboQuad *)offset = 0;
+    *(VecQuad *)offset = 0;
     offset[1] = 5.0f;
     offset[2] = 18.0f;
     switch (obj->state) {
@@ -41,15 +41,15 @@ void breakable_l09_object_update(Moby *obj) {
         break;
     case 2:
         part_explode_object_into_pieces(obj,g_break_piece_params_a,g_break_piece_params_b,g_break_piece_params_c,0xFFFF,0,g_break_group_index,0,0x87F,0xFF,0);
-        *(DobboQuad *)second = 0;
+        *(VecQuad *)second = 0;
         vec_local_offset_to_world(obj,first,offset[0],offset[1],offset[2]);
         SpawnExplosion(first,0,12,12,12,12,12,0,1,0,0,0,obj->scale,20.0f);
         SpawnExplosionEffects(obj,second,first,20,1,1,-1,0.0f,0.0f,0.0f,0.0f,0,0,-1,0,0x810001,9.0f,0.75f,0.0f);
-        *(DobboQuad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[1] = 0.0666666701f;
         matrix_mul_vec3(velocity,velocity,obj->rot_rows);
         SpawnTintedEffects(obj,first,10,1,velocity,0.25f,5.0f,0.75f,1.5f,0x7FAAAA40,0);
-        *(DobboQuad *)extra = 0;
+        *(VecQuad *)extra = 0;
         extra[1] = 0.200000018f; extra[2] = -0.0833333358f;
         part_l00_spawn_spark_burst(obj,offset,extra,60,3,obj->scale*2.0f,0.200000018f,1.0f,5.0f,1.0f);
         if (g_break_group_index >= 0) {

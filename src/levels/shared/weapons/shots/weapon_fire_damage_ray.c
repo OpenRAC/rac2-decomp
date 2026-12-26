@@ -1,7 +1,7 @@
 /* func_L00_003D2A00: aim the object at the level target and fade its alpha by distance. */
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct {
     unsigned char pad_000[0x18];
@@ -10,11 +10,6 @@ typedef struct {
     float vector_20[4];
 } L00AimState;
 
-typedef struct {
-    unsigned char pad_000[0x70];
-    float value_70;
-    unsigned char pad_074[0x6C];
-} L00AimEntry;
 
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -25,7 +20,7 @@ extern void QueueMobyImpact(int, void *);
 extern int StartAttachedEffect(int, int, char *);
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
-extern L00AimEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 /* Fires a shot from the origin toward the target and, if it hits something, damages it. Damage drops with distance. */
 int weapon_fire_damage_ray(char *source, char *origin, char *target, char *result)
@@ -44,7 +39,7 @@ int weapon_fire_damage_ray(char *source, char *origin, char *target, char *resul
         FastVecSub(offset, (char *)g_collision_result.vector_20, origin);
         large_spark_trail_create(origin, offset, (char *)g_collision_result.vector_20, 1);
         if (g_collision_result.object_18 != 0) {
-            saved = (g_weapon_l00_table + g_ray_weapon_index)->value_70;
+            saved = (&g_weapon_l00_table[g_ray_weapon_index])->damage;
             distance = fast_vec_dist((char *)g_collision_result.vector_20, origin);
             if (distance < 10.0f) {
                 *(float *)(result + 0x1C) = saved;

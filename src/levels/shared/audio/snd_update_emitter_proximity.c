@@ -1,5 +1,6 @@
 #include "common.h"
-extern char g_sound_state[];
+#include "structs/voice.h"
+extern SoundVoices g_sound_state;
 extern char g_camera_l00_position[];
 extern char *g_slot_table __attribute__((section(".sdata")));
 extern float fast_vec_dist(char *, char *);
@@ -15,21 +16,21 @@ void snd_update_emitter_proximity(char *emitter) {
     if (state[0] < 0) return;
     distance = fast_vec_dist(g_camera_l00_position, emitter + 0x40);
     if (distance < *(float *)(emitter + 0xc)) {
-        char *sound_slot;
+        VoicePoolRow *sound_slot;
         flags = 0;
         if (*(u8 *)(g_slot_table + state[0] * 32 + 0x18)) flags |= 4;
-        sound_slot = g_sound_state + state[4] * 0x70;
-        if (*(char **)(sound_slot + 0x8c) == emitter && *(u8 *)(sound_slot + 0x74)) return;
+        sound_slot = VOICE_ROW(state[4]);
+        if ((char *)sound_slot->voice.owner_context == emitter && sound_slot->voice.state) return;
         if (fast_dec_word_timer(state + 3)) {
             state[4] = snd_start_from_table_entry(state[0], flags, emitter, 0x400);
             if (state[2] > 0) state[3] = (int)((state[1] + math_random_int_below(state[2] - state[1])) * 60.0f);
         }
     } else if (*(float *)(emitter + 0xc) + 1.0f < distance) {
-        char *sound_slot;
+        VoicePoolRow *sound_slot;
         int index = state[4];
         if (index != -1) {
-            sound_slot = g_sound_state + index * 0x70;
-            if (*(char **)(sound_slot + 0x8c) == emitter && *(u8 *)(sound_slot + 0x74)) snd_stop_voice(index);
+            sound_slot = VOICE_ROW(index);
+            if ((char *)sound_slot->voice.owner_context == emitter && sound_slot->voice.state) snd_stop_voice(index);
         }
         state[4] = -1;
     }

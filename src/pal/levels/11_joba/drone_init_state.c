@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
 
@@ -69,18 +70,18 @@ extern void snd_stop_voice(int index);
 extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
                          int, int, int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
 void drone_reset_to_idle_pal(Moby *moby)
 {
     JobaDronePalVars *vars = moby->pvars;
     int voice_index = vars->slot;
-    char *voice;
+    VoicePoolRow *voice;
 
     if (voice_index != -1) {
-        voice = g_sound_state + voice_index * 0x70;
-        if (*(char **)(voice + 0x88) == moby && *(unsigned char *)(voice + 0x74) != 0)
+        voice = VOICE_ROW(voice_index);
+        if ((char *)voice->voice.moby == moby && voice->voice.state != VOICE_FREE)
             snd_stop_voice(voice_index);
     }
     vars->slot = -1;
@@ -104,21 +105,8 @@ void drone_reset_to_idle_pal(Moby *moby)
 
 
 typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 stage;
-    u8 pad21[0x10];
-    u8 active;
-    u8 pad32[0x68 - 0x32];
-    void *state;
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0xAA - 0x70];
-    s16 id;
-} JobaObject;
-typedef struct {
     u8 pad00[0x20];
-    JobaObject *object;
+    Moby *object;
     u8 pad24[8];
     s32 f2C;
 } HitRecord;
@@ -160,7 +148,7 @@ typedef struct {
     u8 pad138[0x256 - 0x138];
     s16 f256;
 } JobaActorState;
-extern JobaObject *g_damage_target_list[];
+extern Moby *g_damage_target_list[];
 extern int FloatToInt(float);
 extern HitRecord *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -174,13 +162,13 @@ extern void fighter_update_lock_on(char *);
 
 /* Sets up the actor's tuning on its first stage, handles contacts while active, and runs the
    attack-state update. */
-void fighter_update_contacts_pal(JobaObject *obj)
+void fighter_update_contacts_pal(Moby *obj)
 {
-    JobaActorState *state = obj->state;
+    JobaActorState *state = obj->pvars;
     HitRecord *hit;
-    JobaObject *other;
+    Moby *other;
 
-    if (obj->stage == 0) {
+    if (obj->state == 0) {
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(12.0f);
         state->f80 = 0.5f;
@@ -203,11 +191,11 @@ void fighter_update_contacts_pal(JobaObject *obj)
         fighter_reset_to_idle((char *)obj);
     }
 
-    if (obj->active) {
-        if (obj->stage >= 3) {
+    if (obj->in_view) {
+        if (obj->state >= 3) {
             hit = moby_get_hit(obj, 0x10000, 1);
-            if (hit && (other = hit->object) && !obj->active) {
-                if (other->id == 0xDF9 || other->id == 0xB89)
+            if (hit && (other = hit->object) && !obj->in_view) {
+                if (other->oclass == 0xDF9 || other->oclass == 0xB89)
                     hit->f2C = 0;
             }
             if (moby_apply_damage_to_object_pal(obj, state->contact, 0) == 5) {
@@ -215,13 +203,13 @@ void fighter_update_contacts_pal(JobaObject *obj)
                 state->fE4 = 1.0053098f;
             }
         }
-        if (obj->active && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
+        if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(obj);
-            obj->f6F = 22;
+            obj->shadow_range = 22;
         }
     }
 
-    if (obj->stage >= 2 && state->f2E == 2)
+    if (obj->state >= 2 && state->f2E == 2)
         fighter_reset_to_idle((char *)obj);
     fighter_update_lock_on((char *)obj);
 }

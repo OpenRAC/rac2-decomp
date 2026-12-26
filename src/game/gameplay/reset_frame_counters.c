@@ -1,21 +1,10 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 
-typedef struct {
-    unsigned char pad[12];
-    unsigned char flag;
-    unsigned char padD[3];
-    float values[4];
-} CutsceneCamKey;
-typedef struct {
-    char pad[0x38];
-    int index;
-    char pad3C[0x2C];
-    CutsceneCamKey *keys;
-} CutsceneCamCtl;
-typedef struct { char pad[0xB0]; float fov; } CutsceneCamVars;
-typedef struct { float x, y, z, w; } CameraVec;
-typedef struct { char pad[0x370]; CameraVec rows[3]; } CameraBlock;
 extern void UpdateViewContext(void);
 
 extern int g_frame_counter_a;
@@ -65,7 +54,7 @@ typedef struct {
 } PadInputView;
 #endif
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 
 extern s32 g_level_idle_frame_counts[];
 
@@ -117,7 +106,7 @@ void game_reset_frame_counters(void)
    While the pause is shorter than 900 frames it also adds the frame to the current slot's total. */
 void game_update_idle_frame_counters(void)
 {
-    PadInputView *pad = (PadInputView *)g_pad_state;
+    PadInputView *pad = (PadInputView *)&g_pad_state;
 
     if (pad->i1A0 != 0) goto mismatch;
     if (pad->f108 != 0.0f) goto mismatch;
@@ -147,24 +136,16 @@ gated:
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
 typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
-typedef struct {
-    u8 pad000[0x140];
-    f32 pos[4];
-    u8 pad150[0x370 - 0x150];
-    f32 row0[3];
-    f32 pad37C;
-    f32 row1[3];
-    f32 pad38C;
-    f32 row2[3];
-} CameraView;
 
 extern CamList g_scene_playback_state;
 extern CamView g_view_params;
-extern CameraView g_active_camera;
+extern CameraSystem g_active_camera;
 extern u8 g_unlocked_item_flags;
 extern f32 g_cutscene_camera_scale;
 extern f32 g_cutscene_camera_blend;
@@ -202,21 +183,21 @@ u8 cutscene_apply_camera_key(void)
     pad_vib_routine_f(basis, basis, key_values[0]);
     pad_vib_routine_g(basis, basis, key_values[1]);
     pad_vib_routine_e(basis, basis, key_values[2]);
-    g_active_camera.row0[0] = -basis[8];
-    g_active_camera.row1[0] = -basis[0];
-    g_active_camera.row2[0] = basis[4];
-    g_active_camera.row0[1] = -basis[9];
-    g_active_camera.row1[1] = -basis[1];
-    g_active_camera.row2[1] = basis[5];
-    g_active_camera.row0[2] = -basis[10];
-    g_active_camera.row1[2] = -basis[2];
-    g_active_camera.row2[2] = basis[6];
+    g_active_camera.matrix[0][0] = -basis[8];
+    g_active_camera.matrix[1][0] = -basis[0];
+    g_active_camera.matrix[2][0] = basis[4];
+    g_active_camera.matrix[0][1] = -basis[9];
+    g_active_camera.matrix[1][1] = -basis[1];
+    g_active_camera.matrix[2][1] = basis[5];
+    g_active_camera.matrix[0][2] = -basis[10];
+    g_active_camera.matrix[1][2] = -basis[2];
+    g_active_camera.matrix[2][2] = basis[6];
     if (g_unlocked_item_flags != 0 && (blend = g_cutscene_camera_blend) != 0.0f) {
-        qcopy(offset, g_active_camera.row0);
+        qcopy(offset, ((float *)g_active_camera.matrix[0]));
         vec_scale_to_length(offset, offset, blend);
         FastVecSub(g_active_camera.pos, g_active_camera.pos, offset);
     }
-    cam_update_shake(&g_camera_shake_states[0], 0);
+    cam_update_shake(g_camera_shake_states, 0);
     cam_update_shake(&g_camera_shake_states[4], 1);
     cam_update_shake(&g_camera_shake_states[8], 2);
     return kind;
@@ -303,7 +284,7 @@ void mpeg_start_movie_from_toc(int movie_id)
 
 extern int g_loader_state_word;
 extern int g_movie_music_stream;
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_movie_state_flags[];
 extern int g_requested_game_mode;
 extern void (*g_movie_end_callback)(int);
@@ -320,7 +301,7 @@ void mpeg_resume_after_movie(void)
     FadeToBlack(4);
     snd_start_music_stream_no_loop(g_movie_music_stream, 1, 0x400);
     music_Unpause();
-    g_sound_state[0x6B] |= 0x10;
+    g_sound_state.reverb_commands |= REVERB_ON;
     gfx_reset_packet_buffer();
     if (g_movie_end_callback != 0 && g_movie_state_flags[0] == 0) {
         if (g_requested_game_mode == 2)
@@ -357,7 +338,7 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern int g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void resident_msg_box_init_short_alt(int, int);
 extern void req_flush_queue(void *);
@@ -374,7 +355,7 @@ extern void mc_update_state(void);
 extern int load_read_disc_with_pause(char *,int,int);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int req_pop_queue(void *,int *,int *);
-extern int func_00126DC0(void *);
+extern int sceGsSyncVCallback(void *);
 extern void gfx_reset_record_list(void);
 extern int request_begin_slot(int,int,int,int,unsigned char *);
 /* Plays the movie that was set up for playback and any that follow it in the queue, then
@@ -427,7 +408,7 @@ void mpeg_play_movie(void)
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     snd_CheckLoadInProgress(0);
-    while (g_memcard_state[0x15C/4] >= 3 || g_memcard_state[0x164/4] >= 0) mc_update_state();
+    while (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) mc_update_state();
     queued_movie_id = 0;
     queue_status = -1;
     finished = 0;
@@ -467,7 +448,7 @@ void mpeg_play_movie(void)
         if (finished) break;
     }
     snd_CheckLoadInProgress(0);
-    func_00126DC0(g_str_movie_name);
+    sceGsSyncVCallback(g_str_movie_name);
     gfx_wait_paths_idle(0,0);
     slot = &g_movie_display_slots[textureIndex];
     sceGsExecLoadImage(packet,g_movie_texture_base + slot->tex1 * 16);
@@ -482,21 +463,20 @@ void mpeg_play_movie(void)
 
 extern void func_288CB0(int, int);
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
-void menu_flag_current_entry(void) { char *base = g_pad_state + 0x1260; int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } func_288CB0(0, 0); }
+void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } func_288CB0(0, 0); }
 
 
 
 /* func_002F6510: the copied records have the measured 0xE0-byte extent. */
-typedef int F6510Quad __attribute__((mode(TI)));
 typedef union {
-    F6510Quad raw[14];
+    VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
 typedef struct { int type; char pad[12]; int locked; int active; } F6510Row;
 typedef struct { char pad[0x80]; int selected; char pad84[0xBC]; F6510Row rows[1]; } F6510State;
 extern F6510State g_purchase_menu_model;
-extern unsigned char g_item_slot_to_record[];
-extern F6510Record g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int help_copy_record_at_depth(void *, int, int);
 
 /* Returns the price of the selected shop entry: a weapon upgrade's cost, or a table price. */
@@ -527,7 +507,7 @@ int GetSelectedShopItemPrice(void)
                 result = local.fields.value;
         }
     } else if (*(int *)((char *)&g_purchase_menu_model + offset + 0x150) == 0) {
-        result = g_weapon_l00_table[g_item_slot_to_record[*(int *)((char *)&g_purchase_menu_model + offset + 0x140)]].fields.value;
+        result = (&g_weapon_l00_table[g_item_slot_to_record[*(int *)((char *)&g_purchase_menu_model + offset + 0x140)]])->price;
     }
     return result;
 }
@@ -536,8 +516,7 @@ int GetSelectedShopItemPrice(void)
 extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-typedef struct { int active; char pad4[0x10]; int info; char pad18[0x80]; int channels[3]; char padA4[0x3C]; } F73Record;
-extern F73Record g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 extern int shop_row_field_matches_value(int owner, int key, int channel);
@@ -552,14 +531,14 @@ void BuildShopChannelList(void)
         int key, channel, available;
         for (key = 0; key < 56; key++) {
             int offset = g_item_slot_to_record[key] * 224;
-            if (((F73Record *)((char *)g_weapon_table + offset))->active != 0) {
+            if (*(int *)((u8 *)g_weapon_table + (offset) * 1) != 0) {
                 for (channel = 0; channel < 3; channel++) {
                     if (shop_row_field_matches_value(g_current_map_index, key, channel) != 0)
                         goto mark_available;
                     switch (channel) {
-                    case 0: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[0]; break;
-                    case 1: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[1]; break;
-                    case 2: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[2]; break;
+                    case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
+                    case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
+                    case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
                     default: available = 0; break;
                     }
                     if (!available) continue;
@@ -575,7 +554,7 @@ mark_available:
         char *entry;
         for (key = 0; key < 56; key++) {
             if (key == 0) continue;
-            if (g_weapon_table[g_item_slot_to_record[key]].active == 0) continue;
+            if ((&g_weapon_table[g_item_slot_to_record[key]])->is_weapon == 0) continue;
             if (g_item_owned_flags[key] == 0) continue;
             for (channel = 0; channel < 3; channel++) {
                 {
@@ -583,9 +562,9 @@ mark_available:
                     if (!(g_movie_channel_flags[key] & mask)) continue;
                 }
                 switch (channel) {
-                case 0: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[0]; break;
-                case 1: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[1]; break;
-                case 2: available = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[2]; break;
+                case 0: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
+                case 1: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
+                case 2: available = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
                 default: available = 0; break;
                 }
                 if (!available) continue;
@@ -597,14 +576,14 @@ mark_available:
                 {
                     int stored_value;
                     switch (channel) {
-                    case 0: stored_value = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[0]; break;
-                    case 1: stored_value = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[1]; break;
-                    case 2: stored_value = ((F73Record *)((char *)g_weapon_table + g_item_slot_to_record[key] * 224))->channels[2]; break;
+                    case 0: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[0]; break;
+                    case 1: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[1]; break;
+                    case 2: stored_value = (&g_weapon_table[g_item_slot_to_record[key]])->unk_98[2]; break;
                     default: stored_value = 0; break;
                     }
                     D_0021F240_rows.rows[D_0021F240_rows.count][2] = stored_value;
                 }
-                entry = (char *)g_weapon_table + g_item_slot_to_record[key] * 224;
+                entry = (char *)&g_weapon_table[g_item_slot_to_record[key]];
                 D_0021F240_rows.rows[D_0021F240_rows.count][1] = key;
                 D_0021F240_rows.rows[D_0021F240_rows.count][3] = *(int *)(entry + 0x14);
                 ++D_0021F240_rows.count;
@@ -621,10 +600,9 @@ extern const char g_str_shop_message_format[];
 void shop_set_message_text(void *text) { sprintf(g_shop_message_box.destination, g_str_shop_message_format, text); g_shop_message_box.clear = 0; }
 
 
-typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
-typedef struct { Quadword a, b, c; } Three;
+typedef struct { VecQuad a, b, c; } Three;
 typedef struct { int words[5]; } Five;
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
 extern Shop g_vendor_menu_state;
 extern char g_shop_saved_state[];
@@ -663,7 +641,7 @@ void shop_close_sub_menu(void)
     PlayMobySound(5, 17, shop->moby);
     if (shop->restore) {
         qcopy(g_shop_saved_state, &shop->saved);
-        { Quadword *dst = (Quadword *)(g_shop_saved_state + 0x220);
+        { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
           Three *src = &g_shop_preview_data;
           dst[0] = src->a; dst[1] = src->b; dst[2] = src->c; }
     }
@@ -720,7 +698,7 @@ void UpdateShopMenuInput(void)
     char *record;
     if (state->busy) return;
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         if ((input->buttons & 0x2000) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->scroll < 57) {
@@ -747,7 +725,7 @@ void UpdateShopMenuInput(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         ShopInput_93 *state;
         if ((input->buttons & 0x8000) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
@@ -776,7 +754,7 @@ void UpdateShopMenuInput(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         ShopInput_93 *state;
         if (((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode != 3) ||
             ((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode == 3 &&
@@ -793,7 +771,7 @@ void UpdateShopMenuInput(void)
                     {
                         int id = state->rows[state->selected].id;
                         int owned = g_item_ammo_counts[id];
-                        record = (char *)g_weapon_table + g_item_slot_to_record[id] * 224;
+                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= *(unsigned short *)(record + 0x8E)) goto rejected;
                     }
                     if ((*(int *)&g_player_bolts) < *(unsigned short *)(record + 0x88)) goto rejected;
@@ -811,7 +789,7 @@ rejected:
         }
     }
 finish:
-    if (((Input_93 *)g_pad_state)->buttons & 0x10) shop_close_sub_menu();
+    if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) shop_close_sub_menu();
 }
 
 extern void UpdateShopMenuInput(void);

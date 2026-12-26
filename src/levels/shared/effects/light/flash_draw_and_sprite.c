@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } Vector;
-typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
+typedef struct { Vec4f vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
     short current, end, active, unused06;
     float first, second, opacity;
@@ -11,7 +11,7 @@ typedef struct {
 typedef struct { unsigned char prefix[0x150]; short width, height; } Screen;
 extern Screen g_screen_adjust_offsets;
 extern int g_current_map_index __attribute__((sda));
-extern Vector g_camera_l00_position;
+extern Vec4f g_camera_l00_position;
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 extern void ref_L00_003F7268_00(void *, float, float, float, float, float, int, int);
@@ -36,7 +36,7 @@ static inline float lerp(float start, float end, float fraction)
 void flash_draw_and_sprite(Moby *object)
 {
     Packet packet;
-    Vector up, difference, unit, center, horizontal, vertical, corner;
+    Vec4f up, difference, unit, center, horizontal, vertical, corner;
     Context *context = object->pvars;
     float amount, opacity, width;
     int delta;
@@ -83,7 +83,7 @@ void flash_draw_and_sprite(Moby *object)
         FastVecCross(&vertical, &horizontal, &difference);
         vec_scale_to_length(&vertical, &vertical, width);
         FastVecAdd(&corner, &center, &vertical);
-        FastVecAdd(&packet.vertices[0], &corner, &horizontal);
+        FastVecAdd(packet.vertices, &corner, &horizontal);
         FastVecSub(&packet.vertices[1], &corner, &horizontal);
         FastVecSub(&corner, &center, &vertical);
         FastVecAdd(&packet.vertices[2], &corner, &horizontal);

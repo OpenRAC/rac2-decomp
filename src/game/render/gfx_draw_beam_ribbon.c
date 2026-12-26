@@ -1,11 +1,10 @@
 #include "common.h"
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+#include "structs/vector.h"
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
-typedef struct { float x, y, z, w; } Vec16;
 extern u64 GetEffectTextureDescriptor(int);
-extern void gfx_extend_line_by_one_point(Vec16 *, int);
+extern void gfx_extend_line_by_one_point(Vec4f *, int);
 extern void gfx_reset_draw_packet_copy(char *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -43,7 +42,7 @@ void gfx_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][4], 
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.16f;
     innerWidth.f[3] = 1.0f;
-    gfx_extend_line_by_one_point((Vec16 *)points, count);
+    gfx_extend_line_by_one_point((Vec4f *)points, count);
     gfx_reset_draw_packet_copy((char *)&outer);
     gfx_reset_draw_packet_copy((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;

@@ -2,7 +2,8 @@
 /* func_L05_0037A5F8: the HUD markers drawn over level objects (in levels 05, 10, 15, 25).
  * Own unit for -frac2-zero-ti-por (the rotation clear keeps its por + sq to 0($sp)). */
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/camera.h"
+#include "structs/vector.h"
 extern float g_hud_marker_x __attribute__((sda));
 extern float g_hud_marker_y __attribute__((sda));
 extern float g_hud_marker_size __attribute__((sda));
@@ -15,8 +16,7 @@ extern float g_screen_l05_scale[] MACRO_ADDR;
 extern u8 *g_level_object_list[] NOT_SDA;
 extern u16 *g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys[] MACRO_ADDR;
-typedef struct { float position[4]; u8 pad[0x220]; float view[12]; } L05HudCamera;
-extern L05HudCamera g_camera_l05_position;
+extern CameraSystem g_camera_l05_position;
 extern u64 GetEffectTextureDescriptor(int);
 extern void AppendSubpixelTexturedScreenQuad(float,float,float,float,int,int,int,int,u64,u64);
 extern int level_get_saved_value(void);
@@ -90,17 +90,17 @@ void hud_draw_object_markers(void)
             object = g_feltzin_target_mobys[0]+((*list&0x7FFF)<<8);
             state = (u8 *)moby_get_motion_data(object);
             if (*(int *)(state+0x110) && *(int *)(state+0x14C)) {
-                distance = fast_vec_dist(g_camera_l05_position.position,object+0x10);
+                distance = fast_vec_dist(g_camera_l05_position.to_view[0],object+0x10);
                 if (distance <= 128.0f) {
                     radius = g_marker_default_radius;
                     radius *= 0.0078125f;
-                    *(Quad *)rotation = 0;
+                    *(VecQuad *)rotation = 0;
                     rotation[2] = 1.5707964f;
                     scale = distance*radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_camera_l05_position.position);
+                    FastVecSub(offset,object+0x10,g_camera_l05_position.to_view[0]);
                     vec_scale_to_length(offset,offset,scale);
-                    invert_rotation_matrix(view,g_camera_l05_position.view);
+                    invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha = FloatToInt(math_ease_out_quad(1.0f-distance*0.0078125f)*128.0f);
@@ -117,13 +117,13 @@ void hud_draw_object_markers(void)
                     texture = GetEffectTextureDescriptor(g_marker_texture_id);
                     AppendSubpixelTexturedScreenQuad(x,y,distance,distance,0,0,g_hud_marker_u,g_marker_quad_v_end,color,texture);
                 } else if (*(int *)(state+0x158)) {
-                    *(Quad *)rotation = 0;
+                    *(VecQuad *)rotation = 0;
                     rotation[2] = 1.5707964f;
                     y = g_marker_default_radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_camera_l05_position.position);
+                    FastVecSub(offset,object+0x10,g_camera_l05_position.to_view[0]);
                     vec_scale_to_length(offset,offset,y);
-                    invert_rotation_matrix(view,g_camera_l05_position.view);
+                    invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha=128;

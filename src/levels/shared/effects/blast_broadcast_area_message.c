@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 
 typedef struct {
     float v[4];
@@ -36,7 +37,7 @@ void blast_broadcast_area_message(Moby *object)
         msg.id = (u16)object->oclass;
         msg.arg1C = 0;
         vec_clear_128(&msg);
-        msg.v[3] = 5627.9248f;
+        msg.v[3] = HIT_PUSH_MARK;
         msg.arg20 = 0;
         coll_process_hit(object->position, g_blast_message_radius, 0, g_hero.moby, &msg);
         if (g_frame_l00_counter & 1) {

@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Part2Vars {
@@ -136,34 +138,34 @@ extern L00AimVector g_camera_l00_state;
 
 /* shared native body of family a04928c6 */
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
-void gfx_init_large_sprite_packet(char *packet)
+void gfx_init_large_sprite_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Draws a two-layer glow sprite at a point, turned to face the camera. */
@@ -226,34 +228,34 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
 
 /* shared native body of family a04928c6 */
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
-void gfx_init_large_sprite_packet_b(char *packet)
+void gfx_init_large_sprite_packet_b(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 
@@ -302,7 +304,6 @@ void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *di
     qcopy(vars, unit_direction);
 }
 
-typedef int Quad640 __attribute__((mode(TI)));
 
 extern void gfx_draw_tapered_ribbon(float f12, float f13, float f14, void *pos, char *a1, int a2, int a3);
 extern int func_0031A768_1(int lo, int hi);
@@ -314,13 +315,13 @@ extern void gfx_draw_directional_sprite(char *pos, int a1, int a2, float f12, fl
 void part_l00_update_burst_effect(Moby *obj)
 {
     Part2Vars *vars = obj->pvars;
-    Quad640 pos;
+    VecQuad pos;
     float zero, scale;
     int n;
 
     switch (obj->state) {
     case 1:
-        pos = *(Quad640 *)obj->position;
+        pos = *(VecQuad *)obj->position;
         gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
         scale = obj->scale * 95.0f;
         n = func_0031A768_1(0x5F, 0x6F) >> 2;
@@ -330,7 +331,7 @@ void part_l00_update_burst_effect(Moby *obj)
         if (--vars->alpha <= 0)
             vars->alpha = 0;
         zero = 0.0f;
-        pos = *(Quad640 *)obj->position;
+        pos = *(VecQuad *)obj->position;
         gfx_draw_tapered_ribbon(zero, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
         if (vars->unk_7C == 0) {
             gfx_draw_directional_sprite(obj->position, 0x103080, vars->alpha,
@@ -343,34 +344,34 @@ void part_l00_update_burst_effect(Moby *obj)
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void gfx_init_small_sprite_packet(char *packet)
+void gfx_init_small_sprite_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -464,19 +465,6 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
 
 
 /* The moving part of a bouncing object: phase, flags and a pointer to its motion state. */
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    unsigned char phase;
-    char pad21[2];
-    unsigned char fade;
-    char pad24[0x10];
-    unsigned short flags;
-    char pad36[0x32];
-    struct BounceState *state;
-    char pad6C[0x54];
-    float orientation[4];
-} BounceObject;
 
 /* Motion state of a BounceObject: velocity, spin, pivot and the bounce timer. */
 typedef struct BounceState {
@@ -490,28 +478,28 @@ typedef struct BounceState {
 } BounceState;
 
 /* Per-frame update of a bouncing object: runs its timed phases, then moves and bounces it. */
-void UpdateRotatingBouncingEffect(BounceObject *object)
+void UpdateRotatingBouncingEffect(Moby *object)
 {
     float point[4];
     float rotation[12];
     float after[4], delta[4], probe[4];
     float matrix[16], normalStep[4], axis[4];
-    BounceState *state = object->state;
+    BounceState *state = object->pvars;
     float radius, length, projection;
-    switch (object->phase) {
+    switch (object->state) {
     case 0:
         ref_L00_003DD2B8_07(object);
         return;
     case 1:
         if (ref_L00_003DD2B8_00(&state->timer)) {
-            object->phase = 3;
+            object->state = 3;
             state->timer = ref_L00_003DD2B8_01(10.0f);
             object->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        ref_L00_003DD2B8_02(point, state->pivot, object->orientation);
+        ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
         ref_L00_003DD2B8_03(point, point, object->position);
         if (state->flags & 2) {
             ref_L00_003DD2B8_04(object, 0.3f, 10.0f, point, -1);
@@ -526,19 +514,19 @@ void UpdateRotatingBouncingEffect(BounceObject *object)
             ref_L00_003DD2B8_07(object);
             return;
         }
-        object->fade = ref_L00_003DD2B8_01((float)state->timer * 12.8f);
+        object->alpha = ref_L00_003DD2B8_01((float)state->timer * 12.8f);
         break;
     }
     ref_L00_003DD2B8_08(rotation, state->spin);
-    ref_L00_003DD2B8_02(point, state->pivot, object->orientation);
-    ref_L00_003DD2B8_09(object->orientation, rotation, object->orientation);
-    ref_L00_003DD2B8_02(after, state->pivot, object->orientation);
+    ref_L00_003DD2B8_02(point, state->pivot, object->rot_rows[0]);
+    ref_L00_003DD2B8_09(object->rot_rows[0], rotation, object->rot_rows[0]);
+    ref_L00_003DD2B8_02(after, state->pivot, object->rot_rows[0]);
     ref_L00_003DD2B8_10(delta, after, point);
     ref_L00_003DD2B8_10(object->position, object->position, delta);
     ref_L00_003DD2B8_03(object->position, object->position, state->velocity);
     radius = state->radius;
     state->velocity[2] -= state->gravity;
-    ref_L00_003DD2B8_02(probe, state->pivot, object->orientation);
+    ref_L00_003DD2B8_02(probe, state->pivot, object->rot_rows[0]);
     ref_L00_003DD2B8_03(probe, probe, object->position);
     if (ref_L00_003DD2B8_11(probe, radius, 0, object)) {
         ref_L00_003DD2B8_12(g_bounce_surface_normal, g_bounce_surface_normal, 1.0f);
@@ -582,34 +570,34 @@ void moby_activate_once(Moby *moby)
 
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void gfx_init_small_sprite_packet_b(char *packet)
+void gfx_init_small_sprite_packet_b(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -664,34 +652,34 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void gfx_init_small_sprite_packet_c(char *packet)
+void gfx_init_small_sprite_packet_c(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Scales four consecutive 16-byte XYZ vectors in place by one scalar through a vector helper. */
@@ -815,7 +803,7 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
 
     ref_L00_003E2E80_00(&core, tex1, 1, 128);
     outerPtr = &outer; /* a real pointer local, as in retail's stack layout */
-    *(int *)&core.uv[0] = 0;
+    *(int *)core.uv = 0;
     zero = core.uv[0];
     core.color[3] = color1;
     core.color[2] = color1;
@@ -848,7 +836,7 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
     ref_L00_003E2E80_01(tangent, next, points);
     ref_L00_003E2E80_02(cross, tangent, ray);
     ref_L00_003E2E80_03(offset, cross, points[3]);
-    ref_L00_003E2E80_04(&core.vertex[0], points, offset);
+    ref_L00_003E2E80_04(core.vertex, points, offset);
     ref_L00_003E2E80_01(&core.vertex[1], points, offset);
     ref_L00_003E2E80_05(offset, offset, scale);
     ref_L00_003E2E80_04(outerPtr->vertex[0], points, offset);
@@ -875,9 +863,9 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
         ref_L00_003E2E80_08(&core, 0, 0);
         ref_L00_003E2E80_08(&outer, 0, 0);
 
-        qcopy(&core.vertex[0], &core.vertex[2]);
+        qcopy(core.vertex, &core.vertex[2]);
         qcopy(&core.vertex[1], &core.vertex[3]);
-        qcopy(&outer.vertex[0], &outer.vertex[2]);
+        qcopy(outer.vertex, &outer.vertex[2]);
         qcopy(&outer.vertex[1], &outer.vertex[3]);
         core.color[0] = core.color[2];
         core.color[1] = core.color[3];

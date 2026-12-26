@@ -1,18 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
-typedef struct {
-    u8 pad00[0x20];
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x30 - 0x21];
-    u8 updateDistance;          /* 0x30 */
-    u8 pad31;
-    u16 drawDistance;           /* 0x32 */
-    u16 flags;                  /* 0x34 */
-    u8 pad36[0x68 - 0x36];
-    void *vars;                 /* 0x68: the instance data */
-    u8 pad6C[0x100 - 0x6C];
-} Moby;
 
 /* The controller's instance data. */
 typedef struct {
@@ -143,7 +132,7 @@ extern s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep);
    back to state 1. */
 void UpdateHrugisController(Moby *moby)
 {
-    ControllerVars *vars = moby->vars;
+    ControllerVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -151,8 +140,8 @@ void UpdateHrugisController(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        moby->drawDistance = 0x1FF;
-        moby->updateDistance = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
         moby->state = 1;
         g_mission_state.index = vars->index;
         g_mission_state.f30 = 8.0f;
@@ -168,8 +157,8 @@ void UpdateHrugisController(Moby *moby)
         g_hud_label_sprite_third = 0;
         g_hud_setup_done = 0;
         g_hud_state_flag = 0;
-        moby->drawDistance = 0x1FF;
-        moby->updateDistance = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
         moby->state = 1;
         vars->f34 = 0;
         g_state_frame_count = 0;

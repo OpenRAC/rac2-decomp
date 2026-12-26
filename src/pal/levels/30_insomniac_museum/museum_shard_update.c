@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
+#include "structs/vector.h"
 typedef struct {
     char pad00[0x14];
     float life;
@@ -31,7 +30,7 @@ extern void part_queue_ground_shadow(void *, float);
 void museum_shard_update_pal(Moby *obj)
 {
     Shard *st;
-    V4 from, dir, at;
+    Vec4 from, dir, at;
     Hero *game;
 
     st = obj->pvars;

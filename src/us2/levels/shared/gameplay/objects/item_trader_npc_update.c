@@ -64,16 +64,7 @@ extern void moby_update_eased_node(void *, void *, int, float, float);
 
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
-typedef struct {
-    u8 pad0[0x31];
-    u8 x31;
-    u8 pad32[2];
-    u16 x34;
-    u8 pad36[0xBC - 0x36];
-    u8 xBC;
-    u8 padBD[0x100 - 0xBD];
-} L08Moby;
-extern L08Moby *g_moby_array MACRO_ADDR;
+extern Moby *g_moby_array MACRO_ADDR;
 
 extern u8 g_player_stats[] __attribute__((sda));
 extern u8 g_mystic_state[] __attribute__((sda));
@@ -152,8 +143,8 @@ void item_trader_npc_update_us2(Moby *self)
             self->flags |= 1;
         }
         if (data->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            g_moby_array[data->unk_124].x34 |= 1;
-            g_moby_array[data->unk_124].x31 = 0;
+            g_moby_array[data->unk_124].flags |= 1;
+            g_moby_array[data->unk_124].in_view = 0;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
@@ -161,8 +152,8 @@ void item_trader_npc_update_us2(Moby *self)
             self->in_view = 1;
             self->flags &= 0xFFFE;
             if (data->unk_124 != -1) {
-                g_moby_array[data->unk_124].x34 &= 0xFFFE;
-                g_moby_array[data->unk_124].x31 = 1;
+                g_moby_array[data->unk_124].flags &= 0xFFFE;
+                g_moby_array[data->unk_124].in_view = 1;
             }
             if ((*(s16 *)(g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
@@ -217,7 +208,7 @@ void item_trader_npc_update_us2(Moby *self)
                 data->unk_124 = -1;
             }
             if (data->unk_120 != -1)
-                g_moby_array[data->unk_120].xBC = 1;
+                g_moby_array[data->unk_120].unk_BC = 1;
             MemcardSave(0, -1);
             if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
                 moby_set_state(self, 6, -1);

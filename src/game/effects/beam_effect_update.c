@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 typedef struct {
     s32 i0;
     char pad4[4];
@@ -15,18 +17,6 @@ typedef struct {
     f32 f38;
     f32 f3C;
 } V_4198;
-typedef struct {
-    char pad00[0x18];
-    f32 f18;
-    char pad1C[4];
-    u8 state;
-    char pad21[0xF];
-    u8 u30;
-    char pad31[3];
-    u16 u34;
-    char pad36[0x32];
-    V_4198 *v;
-} O_4198;
 extern s32 g_pad_pressed_flags;
 extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
 extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
@@ -34,12 +24,12 @@ extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(voi
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 /* Switches the beam effect on and off depending on what the player is doing. It grows and shrinks while it is on. */
 void beam_effect_update(void *p) {
-    O_4198 *beam_obj = (O_4198 *)p;
-    V_4198 *v = beam_obj->v;
+    Moby *beam_obj = (Moby *)p;
+    V_4198 *v = beam_obj->pvars;
     s32 want_active = 0;
     s32 hero_mode;
 
-    if (g_hero.items[3].item_id == 3 || stub_empty_29(3) == 8) {
+    if (g_hero.items[3].item_id == ITEM_THRUSTER_PACK || stub_empty_29(3) == 8) {
         if (beam_obj->state == 1 || beam_obj->state == 3) {
             hero_mode = g_hero.state.current;
             if ((u32)(hero_mode - 0xB) < 4
@@ -65,10 +55,10 @@ void beam_effect_update(void *p) {
     }
     switch (beam_obj->state) {
     case 0:
-        beam_obj->f18 += 0.5f;
+        beam_obj->position[2] += 0.5f;
         beam_obj->state = 1;
-        beam_obj->u30 = 0xFF;
-        beam_obj->u34 |= 1;
+        beam_obj->update_dist = 0xFF;
+        beam_obj->flags |= 1;
         break;
     case 1:
         if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !(s32)g_hero.items[3].moby2) {

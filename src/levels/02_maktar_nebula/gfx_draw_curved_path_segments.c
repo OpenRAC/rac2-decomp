@@ -1,18 +1,17 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_003D6A20 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
-    TI128 p0;
-    TI128 t0;
-    TI128 p1;
-    TI128 t1;
+    VecQuad p0;
+    VecQuad t0;
+    VecQuad p1;
+    VecQuad t1;
     int e0;
     int e1;
     int e2;
@@ -34,9 +33,9 @@ extern int g_curved_path_edge_color_end __attribute__((sda));
 
 extern int g_curved_path_edge_color_start __attribute__((sda));
 
-extern TI128 g_curve_tangent_rows[];
+extern VecQuad g_curve_tangent_rows[];
 
-extern TI128 g_curve_point_rows[];
+extern VecQuad g_curve_point_rows[];
 
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 
@@ -54,8 +53,8 @@ void gfx_draw_curved_path_segments(void) {
     float step;
     float fraction;
     int edgeValue;
-    TI128 *pointRows;
-    TI128 *tangentRows;
+    VecQuad *pointRows;
+    VecQuad *tangentRows;
 
     if (g_blade_trail_count >= 2) {
         gfx_init_quad_packet_state(&segment, 0x2B, 1, 0x80);

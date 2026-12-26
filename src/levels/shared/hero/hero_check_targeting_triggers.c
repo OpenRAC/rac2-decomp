@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
@@ -54,7 +56,6 @@ extern float SplitFloatFraction(float *buffer, float value);
 
 #ifndef RAC2_T_V4_FBFDC087A
 #define RAC2_T_V4_FBFDC087A
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 
@@ -307,7 +308,7 @@ float math_blend_table_entries_by_clock(float *table, int count)
 /* Turns the hero by the three angle offsets x, y and z about a pivot point given relative to
    him: the position is shifted so the pivot stays where it was, and the new orientation is
    written back as angles. */
-void hero_offset_pose_by_vector(Quadword *pivot, float x, float y, float z)
+void hero_offset_pose_by_vector(VecQuad *pivot, float x, float y, float z)
 {
     char *rotation = g_hero.motion.rot;
     float local_pivot[4];
@@ -318,7 +319,7 @@ void hero_offset_pose_by_vector(Quadword *pivot, float x, float y, float z)
     float offset_matrix[16];
     float offset_angles[4];
 
-    *(Quadword *)local_pivot = *pivot;
+    *(VecQuad *)local_pivot = *pivot;
     func_00283410_9(matrix, rotation);
     func_002830C0_8(old_pivot, local_pivot, matrix);
     offset_angles[0] = x;
@@ -592,7 +593,7 @@ s32 hero_is_slot_item_wrench(s32 index) {
 
 /* tests whether the indexed resident status equals 47 */
 s32 hero_is_slot_item_special(s32 index) {
- return hero_slot_item_id(index)==47;
+ return hero_slot_item_id(index)==ITEM_MEGACORP_HELMET;
 }
 
 /* the indexed resident status is one of four measured values */

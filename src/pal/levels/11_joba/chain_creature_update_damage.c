@@ -33,12 +33,12 @@ void chain_creature_update_damage(char *);
    and its death burst (PAL: 50 Hz timings). */
 void chain_creature_update_damage_pal(char *obj)
 {
-    char *state = *(char **)(obj+0x68);
+    char *state = ((Moby *)obj)->pvars;
     float vec[4], direction[4], velocity[4], random[4], pos[4];
     int i, j, k, consumed;
     char *hit;
     float damage, scale;
-    if (*(unsigned char *)(obj+0x20)==0) {
+    if (((Moby *)obj)->state==0) {
         *(unsigned char *)(state+0x48)=FloatToInt(15.0f);
         *(unsigned char *)(state+0x4A)=FloatToInt(4.0f);
         *(int *)(state+0x38C)=-1;
@@ -48,7 +48,7 @@ void chain_creature_update_damage_pal(char *obj)
         }
         chain_creature_clear_sound_flags(obj);
     }
-    if (*(unsigned char *)(obj+0x20)>=3 && !*(int *)(state+0x364)) {
+    if (((Moby *)obj)->state>=3 && !*(int *)(state+0x364)) {
         consumed=0;
         for (i=0;i<10;i++) {
             if (!((ChildSlots *)state)->flags[i]) {
@@ -74,12 +74,12 @@ void chain_creature_update_damage_pal(char *obj)
                         (*(short *)(state+0x378))--;
                         *(float *)(state+0x360)=0;
                         consumed=1;
-                        part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)*(char **)(obj+0x68))->children[i]<<8)+0x10);
+                        part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)((Moby *)obj)->pvars)->children[i]<<8)+0x10);
                         rotor_aim_at_entry_pal(obj,i,1);
                         moby_set_state(obj,5,-1);
                     }
                 } else *(float *)(state+0x20)-=damage;
-                *(unsigned char *)((((ChildSlots *)*(char **)(obj+0x68))->children[i]<<8)+g_moby_l11_table+0xA8)=255;
+                *(unsigned char *)((((ChildSlots *)((Moby *)obj)->pvars)->children[i]<<8)+g_moby_l11_table+0xA8)=255;
             }
         }
         hit=moby_get_hit(obj,0x10000,0);
@@ -92,28 +92,28 @@ void chain_creature_update_damage_pal(char *obj)
                 if (scale>1.0f) scale=1.0f;
                 else if (scale<0.0f) scale=0.0f;
                 vec_scale_to_length((char *)direction,hit+0x10,scale*0.8f);
-                FastVecAdd(obj+0x10,obj+0x10,(char *)direction);
+                FastVecAdd(((Moby *)obj)->position,((Moby *)obj)->position,(char *)direction);
             }
             if (*(short *)(state+0x378)>=4) *(float *)(state+0x360)+=damage;
             else *(float *)(state+0x20)-=damage;
         }
-        *(unsigned char *)(obj+0xA8)=255;
-        if (*(unsigned char *)(obj+0x20)!=6 && *(unsigned char *)(obj+0x20)!=1 &&
-            *(unsigned char *)(obj+0x20)!=7 && *(unsigned char *)(obj+0x20)!=0 && *(float *)(state+0x20)<=0.0f)
+        ((Moby *)obj)->hit_slot=255;
+        if (((Moby *)obj)->state!=6 && ((Moby *)obj)->state!=1 &&
+            ((Moby *)obj)->state!=7 && ((Moby *)obj)->state!=0 && *(float *)(state+0x20)<=0.0f)
             moby_set_state(obj,6,2);
     } else {
-        *(unsigned char *)(obj+0xA8)=255;
-        for (j=0;j<10;j++) if (!((ChildSlots *)state)->flags[j]) *(unsigned char *)((((ChildSlots *)*(char **)(obj+0x68))->children[j]<<8)+g_moby_l11_table+0xA8)=255;
+        ((Moby *)obj)->hit_slot=255;
+        for (j=0;j<10;j++) if (!((ChildSlots *)state)->flags[j]) *(unsigned char *)((((ChildSlots *)((Moby *)obj)->pvars)->children[j]<<8)+g_moby_l11_table+0xA8)=255;
         *(float *)(state+0x360)=0;
     }
     if (*(char **)(state+0x364) && *(unsigned char *)(*(char **)(state+0x364)+0x20)<2) {
         *(int *)(state+0x364)=0;
-        arena_set_boss_owner(*(char **)(obj+0xB8),obj);
+        arena_set_boss_owner((char *)((Moby *)obj)->parent,obj);
     }
-    if (*(unsigned char *)(obj+0x20)>=2 && *(unsigned char *)(state+0x2E)==2) {
+    if (((Moby *)obj)->state>=2 && *(unsigned char *)(state+0x2E)==2) {
         *(float *)(state+0x20)=0;
         chain_creature_clear_sound_flags(obj);
-        FastVecSub(direction,(float *)g_camera_l11_position,(float *)(obj+0x10));
+        FastVecSub(direction,(float *)g_camera_l11_position,(float *)((Moby *)obj)->position);
         vec_scale_to_length((char *)direction,(char *)direction,0.6f);
         qcopy(vec,state+0x100);
         part_spawn_blast_burst_pal(obj,(char *)vec);
@@ -131,9 +131,9 @@ void chain_creature_update_damage_pal(char *obj)
         }
     }
     *(int *)(state+0x328)=weapon_select_aim_target(obj,*(int *)(state+0x36C),0,0,255,255);
-    if (*(unsigned char *)(obj+0x31) && fast_vec_dist(obj+0x10,g_camera_l11_position)<48.0f) {
+    if (((Moby *)obj)->in_view && fast_vec_dist(((Moby *)obj)->position,g_camera_l11_position)<48.0f) {
         moby_update_ground_check(obj);
-        *(unsigned char *)(obj+0x6F)=45;
+        ((Moby *)obj)->shadow_range=45;
     }
 }
 

@@ -1,19 +1,18 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_002EE6A8: owner ABI/declaration review retained. */
 extern char *moby_get_motion_data(unsigned char *owner);
 
 #ifndef RAC2_T_V4_FB6552688
 #define RAC2_T_V4_FB6552688
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern char *func_002ED688_1(char *);
 
-extern void func_00282F20_10(Quadword *, char *, float);
+extern void func_00282F20_10(VecQuad *, char *, float);
 
-extern void func_00282CC0_26(char *, Quadword *, char *);
+extern void func_00282CC0_26(char *, VecQuad *, char *);
 
 extern void follower_clamp_push_vector(char *);
 
@@ -88,7 +87,7 @@ void follower_start_random_push(unsigned char *owner)
     randY = FastSin(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
     *(float *)(object + 0x68) = 0.0f;
     *(float *)(object + 0x64) = randY;
-    func_00282CC0_26(object + 0x60, (Quadword *)(table + 0x30), object + 0x60);
+    func_00282CC0_26(object + 0x60, (VecQuad *)(table + 0x30), object + 0x60);
     *(float *)(object + 0x68) = math_random_float_range(-64.0f, 64.0f) + *(float *)((char *)owner + 0x18);
     follower_clamp_push_vector((char *)owner);
     *(int *)(object + 0x130) = 300;
@@ -97,7 +96,7 @@ void follower_start_random_push(unsigned char *owner)
 /* Calls randX callee with the object, returns when it fails, otherwise fills randX 16-byte workspace from the object at +192 with 8.0f, hands it to randX second callee through +96, calls randX third, then stores 300 at +304. */
 void follower_start_push_from_target(char *owner)
 {
-    Quadword pushVec;
+    VecQuad pushVec;
     char *vars;
 
     vars = func_002ED688_1(owner);

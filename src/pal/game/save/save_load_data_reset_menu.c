@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
 
 typedef struct {
     char pad_00[0x32C];
@@ -8,14 +8,8 @@ typedef struct {
     int f340;
     int f344;
 } Table;
-typedef struct {
-    char pad_00[0x18];
-    short f18;
-    char pad_1A[0x162];
-    int f17C;
-} State;
 extern Table g_copy_setup_data;
-extern State g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern char g_is_pal_video[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_iop_block_table __attribute__((sda));
@@ -44,10 +38,10 @@ void save_load_game_data_reset_menu_pal(void)
     save_load_packet(data);
     mem_copy_aligned(g_is_pal_video, buf, 40);
     g_current_map_index = 0;
-    if (g_memcard_state.f17C != 0)
-        g_memcard_state.f17C = 0;
-    if (g_memcard_state.f18 >= 0)
-        g_memcard_state.f18 = -1;
+    if (g_memcard_state.save_requests != 0)
+        g_memcard_state.save_requests = 0;
+    if (g_memcard_state.card[0].save_index >= 0)
+        g_memcard_state.card[0].save_index = CARD_SLOT_NONE;
     g_iop_block_table = -1;
     g_save_menu_flags &= ~0x200;
     g_current_weapon_channel = -1;

@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_gun_turn_speed_degrees __attribute__((sda));
 extern void moby_transform_joint_point(char *, int, char *);
 extern void AttachManipulator(char *, int, char *);
@@ -40,7 +39,7 @@ void boss_turn_gun_toward_target_pal(char *boss) {
         FastVecSub((char *)target_dir, (char *)target_point, state + 0x3E0);
         vec_scale_to_length((char *)target_dir, (char *)target_dir, 1.0f);
         moby_transform_joint_point(boss, *(int *)(state + 0x60C) + 1, (char *)target_matrix);
-        *(TI128 *)gun_axis = *(TI128 *)(target_matrix + 4);
+        *(VecQuad *)gun_axis = *(VecQuad *)(target_matrix + 4);
         if (FastVecDot((char *)gun_axis, (char *)target_dir) < 0.95f) {
             FastVecCross((char *)turn_axis, (char *)gun_axis, (char *)target_dir);
             vec_scale_to_length((char *)state_axis, state + 0x410, 1.0f);

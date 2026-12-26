@@ -1,13 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Own unit: the branch to the padding nop after the 15.0f constant needs -frac2-hazard-labels. */
 
-#define INT_AT(p, o) (*(int *)((p) + (o)))
-#define SHORT_AT(p, o) (*(short *)((p) + (o)))
-#define FLOAT_AT(p, o) (*(float *)((p) + (o)))
-#define PTR_AT(p, o) (*(unsigned char **)((p) + (o)))
 
-typedef unsigned int PathQuad __attribute__((mode(TI)));
 
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_lap __attribute__((sda));
@@ -39,194 +36,194 @@ extern void add_vectors(void *, void *, void *);
 
 /* Paces a route follower: derives its speed from the time left and from a peer at +0x164,
    steers its lateral offset (+0x16C) and advances its point on the route at +0x110. */
-void UpdateRouteFollowerPace(unsigned char *moby, unsigned char *vars)
+void UpdateRouteFollowerPace(Moby *moby, unsigned char *vars)
 {
     float toNext[4], toPeer[4], cross[4], tmp[4];
     unsigned char *peerVars;
     float speed, distance;
     int i, neighbor, next, oldIndex;
 
-    if (INT_AT(vars, 0x180))
-        INT_AT(vars, 0x180)--;
-    if (SHORT_AT(vars, 0x17E))
-        SHORT_AT(vars, 0x17E)--;
+    if (*(int *)(vars + 0x180))
+        (*(int *)(vars + 0x180))--;
+    if (*(short *)(vars + 0x17E))
+        (*(short *)(vars + 0x17E))--;
     {
-        float extra = FLOAT_AT(vars, 0x2D0);
+        float extra = *(float *)(vars + 0x2D0);
 
         if (g_is_pal_video)
-            speed = (FLOAT_AT(vars, 0x1B4) - FLOAT_AT(vars, 0x11C))
-                    / ((FLOAT_AT(vars, 0x1B0) + extra) - (float)INT_AT(vars, 0x1B8) * 0.02f);
+            speed = (*(float *)(vars + 0x1B4) - *(float *)(vars + 0x11C))
+                    / ((*(float *)(vars + 0x1B0) + extra) - (float)*(int *)(vars + 0x1B8) * 0.02f);
         else
-            speed = (FLOAT_AT(vars, 0x1B4) - FLOAT_AT(vars, 0x11C))
-                    / ((FLOAT_AT(vars, 0x1B0) + extra) - (float)INT_AT(vars, 0x1B8) * 0.016666668f);
+            speed = (*(float *)(vars + 0x1B4) - *(float *)(vars + 0x11C))
+                    / ((*(float *)(vars + 0x1B0) + extra) - (float)*(int *)(vars + 0x1B8) * 0.016666668f);
     }
-    FLOAT_AT(vars, 0x2D4) = speed;
+    *(float *)(vars + 0x2D4) = speed;
     if (speed < 6.645f)
-        FLOAT_AT(vars, 0x2D4) = 6.645f;
-    if (INT_AT(vars, 0x1C0) > 0)
+        *(float *)(vars + 0x2D4) = 6.645f;
+    if (*(int *)(vars + 0x1C0) > 0)
         return;
 
     UpdateRacerRouteChoice(moby);
 
     if (speed < 0.0f
-        || (speed >= 22.15f && INT_AT(vars, 0x160) >= 2
-            && FLOAT_AT(vars, 0x11C) / FLOAT_AT(vars, 0x1B4) > 0.66f))
+        || (speed >= 22.15f && *(int *)(vars + 0x160) >= 2
+            && *(float *)(vars + 0x11C) / *(float *)(vars + 0x1B4) > 0.66f))
         speed = 22.15f;
     if (speed > 28.15f)
         speed = 28.15f;
     if (speed < 13.29f)
         speed = 13.29f;
-    FLOAT_AT(vars, 0x134) = speed * 0.016666668f - IntToFloat(vars[0xA2] - 1) * 0.011666667f;
+    *(float *)(vars + 0x134) = speed * 0.016666668f - IntToFloat(vars[0xA2] - 1) * 0.011666667f;
 
-    if (PTR_AT(vars, 0x164) && !vars[0xA5] && GetCollHitMaterial() != 5) {
+    if (*(unsigned char **)(vars + 0x164) && !vars[0xA5] && GetCollHitMaterial() != 5) {
         float delta;
-        unsigned char *peer = PTR_AT(vars, 0x164);
+        unsigned char *peer = *(unsigned char **)(vars + 0x164);
 
-        peerVars = PTR_AT(peer, 0x68);
-        delta = FLOAT_AT(peerVars, 0x310) - FLOAT_AT(vars, 0x11C);
+        peerVars = *(unsigned char **)(peer + 0x68);
+        delta = *(float *)(peerVars + 0x310) - *(float *)(vars + 0x11C);
         /* Re-reading the peer's state here lets jump threading skip the identical test below. */
-        if (FLOAT_AT(vars, 0x11C) + 12.0f < FLOAT_AT(peerVars, 0x310)
-            && FLOAT_AT(vars, 0x11C) > FLOAT_AT(peerVars, 0x310) - 150.0f
-            && g_current_lap >= INT_AT(vars, 0x160)
-            && PTR_AT(peerVars, 0x730) != moby
-            && PTR_AT(vars, 0x164)[0xBC] == 5)
-            FLOAT_AT(vars, 0x134) += (delta - 12.0f) * 0.0016666668234393f;
-        if (PTR_AT(vars, 0x164)[0xBC] == 5 && !INT_AT(peerVars, 0x724) && delta > 1.0f && delta < 10.0f) {
-            PTR_AT(peerVars, 0x734) = moby;
-            INT_AT(peerVars, 0x720) = 1;
+        if (*(float *)(vars + 0x11C) + 12.0f < *(float *)(peerVars + 0x310)
+            && *(float *)(vars + 0x11C) > *(float *)(peerVars + 0x310) - 150.0f
+            && g_current_lap >= *(int *)(vars + 0x160)
+            && *(unsigned char **)(peerVars + 0x730) != moby
+            && (*(unsigned char **)(vars + 0x164))[0xBC] == 5)
+            *(float *)(vars + 0x134) += (delta - 12.0f) * 0.0016666668234393f;
+        if ((*(unsigned char **)(vars + 0x164))[0xBC] == 5 && !*(int *)(peerVars + 0x724) && delta > 1.0f && delta < 10.0f) {
+            *(unsigned char **)(peerVars + 0x734) = moby;
+            *(int *)(peerVars + 0x720) = 1;
         }
-        if (INT_AT(vars, 0x168) && vars[0xA2] != 1 && math_fabs(delta) < 10.0f
-            && INT_AT(vars, 0x160) >= g_current_lap) {
+        if (*(int *)(vars + 0x168) && vars[0xA2] != 1 && math_fabs(delta) < 10.0f
+            && *(int *)(vars + 0x160) >= g_current_lap) {
             int closest;
 
-            FLOAT_AT(vars, 0x134) += (delta * 0.016666668f) + (delta * 0.016666668f);
-            if (FLOAT_AT(vars, 0x11C) > FLOAT_AT(peerVars, 0x310) && !INT_AT(vars, 0x180)
-                && !SHORT_AT(vars, 0x17E) && PTR_AT(vars, 0x8C)) {
-                float lead = FLOAT_AT(vars, 0x11C) - FLOAT_AT(peerVars, 0x310);
+            *(float *)(vars + 0x134) += (delta * 0.016666668f) + (delta * 0.016666668f);
+            if (*(float *)(vars + 0x11C) > *(float *)(peerVars + 0x310) && !*(int *)(vars + 0x180)
+                && !*(short *)(vars + 0x17E) && *(unsigned char **)(vars + 0x8C)) {
+                float lead = *(float *)(vars + 0x11C) - *(float *)(peerVars + 0x310);
 
                 if (lead < 10.0f && lead > 2.0f && !math_random_int_below(1)) {
-                    unsigned char *target = PTR_AT(vars, 0x164);
-                    float angle = fast_subtract_rotations(FLOAT_AT(moby, 0xF8),
-                                                fast_arc_tan(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
-                                                              FLOAT_AT(target, 0x14) - FLOAT_AT(moby, 0x14)));
+                    unsigned char *target = *(unsigned char **)(vars + 0x164);
+                    float angle = fast_subtract_rotations(moby->rot[2],
+                                                fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
+                                                              *(float *)(target + 0x14) - moby->position[1]));
 
                     if (angle > 0.0f)
-                        anim_start_blended(PTR_AT(vars, 0x8C), 8, 0, 12);
+                        anim_start_blended(*(unsigned char **)(vars + 0x8C), 8, 0, 12);
                     else
-                        anim_start_blended(PTR_AT(vars, 0x8C), 7, 0, 12);
-                    INT_AT(vars, 0x180) = math_random_int_range(120, 180);
-                } else if (FLOAT_AT(vars, 0x11C) - FLOAT_AT(peerVars, 0x310) > -5.0f && !math_random_int_below(3)) {
-                    unsigned char *target = PTR_AT(vars, 0x164);
-                    float angle = fast_subtract_rotations(FLOAT_AT(moby, 0xF8),
-                                                fast_arc_tan(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
-                                                              FLOAT_AT(target, 0x14) - FLOAT_AT(moby, 0x14)));
+                        anim_start_blended(*(unsigned char **)(vars + 0x8C), 7, 0, 12);
+                    *(int *)(vars + 0x180) = math_random_int_range(120, 180);
+                } else if (*(float *)(vars + 0x11C) - *(float *)(peerVars + 0x310) > -5.0f && !math_random_int_below(3)) {
+                    unsigned char *target = *(unsigned char **)(vars + 0x164);
+                    float angle = fast_subtract_rotations(moby->rot[2],
+                                                fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
+                                                              *(float *)(target + 0x14) - moby->position[1]));
 
                     if (angle > 0.0f)
-                        anim_start_blended(PTR_AT(vars, 0x8C), 5, 0, 12);
+                        anim_start_blended(*(unsigned char **)(vars + 0x8C), 5, 0, 12);
                     else
-                        anim_start_blended(PTR_AT(vars, 0x8C), 6, 0, 12);
-                    INT_AT(vars, 0x180) = math_random_int_range(120, 300);
+                        anim_start_blended(*(unsigned char **)(vars + 0x8C), 6, 0, 12);
+                    *(int *)(vars + 0x180) = math_random_int_range(120, 300);
                 } else
-                    INT_AT(vars, 0x180) = 60;
+                    *(int *)(vars + 0x180) = 60;
             }
-            *(PathQuad *)toNext = *(PathQuad *)(PTR_AT(vars, 0x164) + 0x10);
-            closest = vec_find_nearest_point_index(toNext, PTR_AT(vars, 0x110));
-            if (closest == 0 || closest == INT_AT(PTR_AT(vars, 0x110), 0) - 1)
-                FLOAT_AT(vars, 0x16C) = 0;
+            *(VecQuad *)toNext = *(VecQuad *)(*(unsigned char **)(vars + 0x164) + 0x10);
+            closest = vec_find_nearest_point_index(toNext, *(unsigned char **)(vars + 0x110));
+            if (closest == 0 || closest == *(int *)(*(unsigned char **)(vars + 0x110) + 0) - 1)
+                *(float *)(vars + 0x16C) = 0;
             else {
                 float nextDist, prevDist;
                 int prev;
 
                 next = closest + 1;
                 prev = closest - 1;
-                nextDist = fast_vec_dist(PTR_AT(vars, 0x110) + 16 + next * 16, PTR_AT(vars, 0x164) + 16);
-                prevDist = fast_vec_dist(PTR_AT(vars, 0x110) + 16 + prev * 16, PTR_AT(vars, 0x164) + 16);
+                nextDist = fast_vec_dist(*(unsigned char **)(vars + 0x110) + 16 + next * 16, *(unsigned char **)(vars + 0x164) + 16);
+                prevDist = fast_vec_dist(*(unsigned char **)(vars + 0x110) + 16 + prev * 16, *(unsigned char **)(vars + 0x164) + 16);
                 neighbor = prev;
                 if (nextDist < prevDist)
                     neighbor = next;
-                FLOAT_AT(vars, 0x16C) = math_distance_to_line(PTR_AT(vars, 0x110) + 16 + closest * 16,
-                                                          PTR_AT(vars, 0x110) + 16 + neighbor * 16,
-                                                          PTR_AT(vars, 0x164) + 16);
-                FastVecSub(tmp, PTR_AT(vars, 0x110) + 16 + next * 16, PTR_AT(vars, 0x110) + 16 + closest * 16);
-                *(PathQuad *)toNext = *(PathQuad *)tmp;
-                FastVecSub(tmp, PTR_AT(vars, 0x164) + 16, PTR_AT(vars, 0x110) + 16 + closest * 16);
-                *(PathQuad *)toPeer = *(PathQuad *)tmp;
+                *(float *)(vars + 0x16C) = math_distance_to_line(*(unsigned char **)(vars + 0x110) + 16 + closest * 16,
+                                                          *(unsigned char **)(vars + 0x110) + 16 + neighbor * 16,
+                                                          *(unsigned char **)(vars + 0x164) + 16);
+                FastVecSub(tmp, *(unsigned char **)(vars + 0x110) + 16 + next * 16, *(unsigned char **)(vars + 0x110) + 16 + closest * 16);
+                *(VecQuad *)toNext = *(VecQuad *)tmp;
+                FastVecSub(tmp, *(unsigned char **)(vars + 0x164) + 16, *(unsigned char **)(vars + 0x110) + 16 + closest * 16);
+                *(VecQuad *)toPeer = *(VecQuad *)tmp;
                 FastVecCross(cross, toNext, toPeer);
                 if (cross[2] > 0.0f)
-                    FLOAT_AT(vars, 0x16C) = -FLOAT_AT(vars, 0x16C);
-                if (FLOAT_AT(vars, 0x16C) > 1.5f)
-                    FLOAT_AT(vars, 0x16C) = 1.5f;
-                if (FLOAT_AT(vars, 0x16C) < -1.5f)
-                    FLOAT_AT(vars, 0x16C) = -1.5f;
+                    *(float *)(vars + 0x16C) = -*(float *)(vars + 0x16C);
+                if (*(float *)(vars + 0x16C) > 1.5f)
+                    *(float *)(vars + 0x16C) = 1.5f;
+                if (*(float *)(vars + 0x16C) < -1.5f)
+                    *(float *)(vars + 0x16C) = -1.5f;
             }
-            INT_AT(vars, 0x174) = -1000;
-        } else if ((float)INT_AT(vars, 0x174) < 0.0f)
-            FLOAT_AT(vars, 0x16C) = 0.0f;
-        if (FLOAT_AT(vars, 0x134) > 0.4691667f)
-            FLOAT_AT(vars, 0x134) = 0.4691667f;
-        if (FLOAT_AT(vars, 0x134) < 0.14766668f)
-            FLOAT_AT(vars, 0x134) = 0.14766668f;
+            *(int *)(vars + 0x174) = -1000;
+        } else if ((float)*(int *)(vars + 0x174) < 0.0f)
+            *(float *)(vars + 0x16C) = 0.0f;
+        if (*(float *)(vars + 0x134) > 0.4691667f)
+            *(float *)(vars + 0x134) = 0.4691667f;
+        if (*(float *)(vars + 0x134) < 0.14766668f)
+            *(float *)(vars + 0x134) = 0.14766668f;
     }
 
-    oldIndex = INT_AT(vars, 0x114);
-    distance = vec_distance_xy(vars + 0xF0, moby + 0x10);
-    if ((INT_AT(vars, 0x244) && distance < 15.0f) || (!INT_AT(vars, 0x244) && distance < 5.0f)) {
-        FLOAT_AT(vars, 0xA8) += (INT_AT(vars, 0x244) ? 15.0f : 5.0f) - distance;
-        if (FLOAT_AT(PTR_AT(vars, 0x110), 0x1C) * IntToFloat(INT_AT(PTR_AT(vars, 0x110), 0)) < FLOAT_AT(vars, 0xA8))
-            FLOAT_AT(vars, 0xA8) -= FLOAT_AT(PTR_AT(vars, 0x110), 0x1C) * IntToFloat(INT_AT(PTR_AT(vars, 0x110), 0));
-        anim_sample_key_track(FLOAT_AT(vars, 0xA8), FLOAT_AT(PTR_AT(vars, 0x110), 0x1C), PTR_AT(vars, 0x110),
+    oldIndex = *(int *)(vars + 0x114);
+    distance = vec_distance_xy(vars + 0xF0, moby->position);
+    if ((*(int *)(vars + 0x244) && distance < 15.0f) || (!*(int *)(vars + 0x244) && distance < 5.0f)) {
+        *(float *)(vars + 0xA8) += (*(int *)(vars + 0x244) ? 15.0f : 5.0f) - distance;
+        if (*(float *)(*(unsigned char **)(vars + 0x110) + 0x1C) * IntToFloat(*(int *)(*(unsigned char **)(vars + 0x110) + 0)) < *(float *)(vars + 0xA8))
+            *(float *)(vars + 0xA8) -= *(float *)(*(unsigned char **)(vars + 0x110) + 0x1C) * IntToFloat(*(int *)(*(unsigned char **)(vars + 0x110) + 0));
+        anim_sample_key_track(*(float *)(vars + 0xA8), *(float *)(*(unsigned char **)(vars + 0x110) + 0x1C), *(unsigned char **)(vars + 0x110),
                       vars + 0x114, vars + 0x118, vars + 0xF0);
     } else {
-        anim_sample_key_track(FLOAT_AT(vars, 0xA8), FLOAT_AT(PTR_AT(vars, 0x110), 0x1C), PTR_AT(vars, 0x110),
+        anim_sample_key_track(*(float *)(vars + 0xA8), *(float *)(*(unsigned char **)(vars + 0x110) + 0x1C), *(unsigned char **)(vars + 0x110),
                       vars + 0x114, vars + 0x118, vars + 0xF0);
     }
     {
-        float f = FastDiffRots(FLOAT_AT(moby, 0xF8),
-                                fast_arc_tan(FLOAT_AT(vars, 0xF0) - FLOAT_AT(moby, 0x10),
-                                              FLOAT_AT(vars, 0xF4) - FLOAT_AT(moby, 0x14)));
+        float f = FastDiffRots(moby->rot[2],
+                                fast_arc_tan(*(float *)(vars + 0xF0) - moby->position[0],
+                                              *(float *)(vars + 0xF4) - moby->position[1]));
 
         if (f > 1.047197699546814f) {
-            i = FindNearestRoutePointIndex(moby, PTR_AT(vars, 0x110), 0);
+            i = FindNearestRoutePointIndex(moby, *(unsigned char **)(vars + 0x110), 0);
             {
-                float along = IntToFloat(i) * FLOAT_AT(PTR_AT(vars, 0x110), 0x1C);
+                float along = IntToFloat(i) * *(float *)(*(unsigned char **)(vars + 0x110) + 0x1C);
 
-                f = along + (INT_AT(vars, 0x244) ? 15.0f : 5.0f);
+                f = along + (*(int *)(vars + 0x244) ? 15.0f : 5.0f);
             }
-            FLOAT_AT(vars, 0xA8) = f;
-            anim_sample_key_track(f, FLOAT_AT(PTR_AT(vars, 0x110), 0x1C), PTR_AT(vars, 0x110),
+            *(float *)(vars + 0xA8) = f;
+            anim_sample_key_track(f, *(float *)(*(unsigned char **)(vars + 0x110) + 0x1C), *(unsigned char **)(vars + 0x110),
                           vars + 0x114, vars + 0x118, vars + 0xF0);
         }
     }
-    for (i = oldIndex; i <= INT_AT(vars, 0x114); i++) {
-        unsigned char *point = PTR_AT(vars, 0x110) + i * 16;
-        float f = FLOAT_AT(point, 0x1C);
+    for (i = oldIndex; i <= *(int *)(vars + 0x114); i++) {
+        unsigned char *point = *(unsigned char **)(vars + 0x110) + i * 16;
+        float f = *(float *)(point + 0x1C);
 
         if (f >= 1000.0f) {
-            FLOAT_AT(vars, 0x16C) += math_random_float_range(-0.25f, 0.25f);
-            if (FLOAT_AT(vars, 0x16C) > 1.5f)
-                FLOAT_AT(vars, 0x16C) = 1.5f;
-            if (FLOAT_AT(vars, 0x16C) < -1.5f)
-                FLOAT_AT(vars, 0x16C) = -1.5f;
-            INT_AT(vars, 0x174) = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
+            *(float *)(vars + 0x16C) += math_random_float_range(-0.25f, 0.25f);
+            if (*(float *)(vars + 0x16C) > 1.5f)
+                *(float *)(vars + 0x16C) = 1.5f;
+            if (*(float *)(vars + 0x16C) < -1.5f)
+                *(float *)(vars + 0x16C) = -1.5f;
+            *(int *)(vars + 0x174) = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
         } else if (f <= -1000.0f) {
-            FLOAT_AT(vars, 0x16C) = 0.0f;
-            INT_AT(vars, 0x174) = -1000;
+            *(float *)(vars + 0x16C) = 0.0f;
+            *(int *)(vars + 0x174) = -1000;
         }
     }
-    if (INT_AT(vars, 0x174) > 0) {
-        INT_AT(vars, 0x174)--;
-        if (INT_AT(vars, 0x174) == -1) {
-            FLOAT_AT(vars, 0x16C) += math_random_float_range(-0.25f, 0.25f);
-            if (FLOAT_AT(vars, 0x16C) > 1.5f)
-                FLOAT_AT(vars, 0x16C) = 1.5f;
-            if (FLOAT_AT(vars, 0x16C) < -1.5f)
-                FLOAT_AT(vars, 0x16C) = -1.5f;
-            INT_AT(vars, 0x174) = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
+    if (*(int *)(vars + 0x174) > 0) {
+        (*(int *)(vars + 0x174))--;
+        if (*(int *)(vars + 0x174) == -1) {
+            *(float *)(vars + 0x16C) += math_random_float_range(-0.25f, 0.25f);
+            if (*(float *)(vars + 0x16C) > 1.5f)
+                *(float *)(vars + 0x16C) = 1.5f;
+            if (*(float *)(vars + 0x16C) < -1.5f)
+                *(float *)(vars + 0x16C) = -1.5f;
+            *(int *)(vars + 0x174) = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
         }
     }
-    distance = FLOAT_AT(vars, 0x170) + FLOAT_AT(vars, 0x16C);
-    toNext[0] = FastCos(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
-    toNext[1] = FastSin(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
+    distance = *(float *)(vars + 0x170) + *(float *)(vars + 0x16C);
+    toNext[0] = FastCos(FastAddRotations(moby->rot[2], 1.5707964897155762f)) * distance;
+    toNext[1] = FastSin(FastAddRotations(moby->rot[2], 1.5707964897155762f)) * distance;
     toNext[2] = 0.0f;
     add_vectors(toPeer, vars + 0xF0, toNext);
 }

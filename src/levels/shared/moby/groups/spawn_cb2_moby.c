@@ -1,22 +1,22 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* func_L00_003EB610 has a unit of its own, as its twin func_L00_003D3DE0 does: the four-slot
  * table is a 16-byte small-data object (-G16), and its three-row copy loop keeps retail's
  * upward counter only without the second loop pass (-fno-rerun-loop-opt, config/cflags.txt). */
-typedef int Quad __attribute__((mode(TI)));
-/* One 0xE0-byte entry of the weapon table at D_L00_00262570. */
-typedef struct { char pad[0x58]; int value; char tail[0x84]; } ClassEntry;
 extern char *g_synthenoid_slots[4] __attribute__((sda));
 /* The hero moby pointer: resident data, not small data. */
-extern unsigned char g_item_slot_to_record[];
-extern ClassEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int weapon_spend_ammo(int, int);
 
 /* Spawn the owner's companion moby into the first free one of four slots. */
-char *SpawnCB2Moby(char *owner, Quad *position)
+char *SpawnCB2Moby(char *owner, VecQuad *position)
 {
     Moby *moby;
     char *state;
@@ -57,8 +57,7 @@ char *SpawnCB2Moby(char *owner, Quad *position)
         moby->scale *= 0.1f;
         *(int *)(state + 0x38) = -1;
         *(int *)(state + 0x3C) = 0;
-        *(int *)(state + 0x40) = ((ClassEntry *)((unsigned int)g_weapon_l00_table
-                                   + g_item_slot_to_record[0x1F] * sizeof(ClassEntry)))->value;
+        *(int *)(state + 0x40) = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SYNTHENOID]])->unk_58;
         g_synthenoid_slots[slot] = moby;
         *(int *)(state + 0x38) = slot;
         moby->state = 0;

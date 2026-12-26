@@ -1,6 +1,8 @@
 /* func_PAL_L00_00376A18, the PAL copy of func_L00_00373F48: the same C, where 0x2DCB becomes
    0xBDC; 0x2DCC becomes 0xBDD; func_002FB1A0 becomes func_PAL_002FC1D0. */
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 
 typedef struct { int value; int pad[3]; } PurchaseRow;
 typedef union {
@@ -10,11 +12,10 @@ typedef union {
     struct { char prefix[0x148]; PurchaseRow rows[0]; } cost;
 } PurchaseModel;
 extern PurchaseModel g_purchase_menu_model;
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
-typedef struct { char pad[0x98]; int flag[3]; char tail[0x3C]; } Metadata;
-extern char g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_spawn_second_mode_table[] SDATA(D_L00_001AD4F0);
 extern void ref_L00_00373F48_00(void);
 extern int save_count_items_above_baseline(void);
@@ -39,10 +40,10 @@ void UpdateItemPurchaseConfirmation_pal(int *answer) {
             g_purchase_menu_model.head.state = 2;
         } else g_purchase_menu_model.head.state = 0;
     } else if (state == 2) {
-        if (*(unsigned int *)(g_pad_state + 0x1C4) & 0x10) {
+        if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
             *answer = 0;
             g_purchase_menu_model.head.state = 4;
-        } else if (*(unsigned int *)(g_pad_state + 0x1C4) & 0x40)
+        } else if (g_pad_state.pressed_unmasked & PAD_CROSS)
             g_purchase_menu_model.head.state = 3;
     } else if (state == 3) {
         *answer = 0;
@@ -66,9 +67,9 @@ void UpdateItemPurchaseConfirmation_pal(int *answer) {
             category = g_purchase_menu_model.category.rows[g_purchase_menu_model.head.index].value;
             group = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
             switch (category) {
-            case 0: enabled = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group] * 0xE0))->flag[0]; break;
-            case 1: enabled = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group] * 0xE0))->flag[1]; break;
-            case 2: enabled = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group] * 0xE0))->flag[2]; break;
+            case 0: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[0]; break;
+            case 1: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[1]; break;
+            case 2: enabled = (&g_weapon_l00_table[g_item_slot_to_record[group]])->unk_98[2]; break;
             default: enabled = 0; break;
             }
             if (enabled) { int t = (1 << (category * 2)) | g_movie_seen_flags[group]; g_movie_seen_flags[group] = t; }
@@ -77,9 +78,9 @@ void UpdateItemPurchaseConfirmation_pal(int *answer) {
             int group2 = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
             int enabled2;
             switch (category2) {
-            case 0: enabled2 = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group2] * 0xE0))->flag[0]; break;
-            case 1: enabled2 = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group2] * 0xE0))->flag[1]; break;
-            case 2: enabled2 = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[group2] * 0xE0))->flag[2]; break;
+            case 0: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[0]; break;
+            case 1: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[1]; break;
+            case 2: enabled2 = (&g_weapon_l00_table[g_item_slot_to_record[group2]])->unk_98[2]; break;
             default: enabled2 = 0; break;
             }
             if (enabled2) {

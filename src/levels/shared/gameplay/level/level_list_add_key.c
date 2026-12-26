@@ -50,14 +50,6 @@ void level_list_add_key(ObjectView *object)
     }
 }
 
-typedef struct {
-    char pad_00[0x20];        /* +0x000 */
-    unsigned char state;      /* +0x020 */
-    char pad_21[0x0F];
-    unsigned char flag;       /* +0x030 */
-    char pad_31[0x37];
-    Table *table;      /* +0x068 */
-} TriggerListMoby;
 
 extern int IsPointInCuboid(void *, int);
 extern void FadeToBlack(int);
@@ -70,9 +62,9 @@ extern void ref_L13_0038C1B8_00(int, int);
  * entry test hands to func_002ACBC8, and the map selection block g_hero sits 0x80
  * before it. */
 /* Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. */
-void trigger_list_check_hero(TriggerListMoby *moby)
+void trigger_list_check_hero(Moby *moby)
 {
-    Table *table = moby->table;
+    Table *table = moby->pvars;
     int *second_half;
     Hero *hero;
     unsigned char *hero_state;
@@ -83,7 +75,7 @@ void trigger_list_check_hero(TriggerListMoby *moby)
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        moby->flag = 0xFF;
+        moby->update_dist = 0xFF;
         break;
     case 1:
         hero = &g_hero;

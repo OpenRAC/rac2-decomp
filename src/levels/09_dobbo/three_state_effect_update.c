@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -18,16 +17,16 @@ extern float g_effect_explode_params_a __attribute__((sda));
 /* Three-state effect object: spawns its first effect, waits for the hit, then fires the closing effects and retires itself. */
 void three_state_effect_update(Moby *moby)
 {
-    EffectVector a;
-    EffectVector b;
+    Vec4 a;
+    Vec4 b;
     u8 *state = moby->pvars;
 
-    a.bits = 0;
-    a.value[1] = -0.14f;
-    a.value[2] = 0.14f;
+    a.q = 0;
+    a.f[1] = -0.14f;
+    a.f[2] = 0.14f;
     switch (moby->state) {
     case 0:
-        part_spawn_object_following_effect(a.value, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
+        part_spawn_object_following_effect(a.f, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -38,10 +37,10 @@ void three_state_effect_update(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        b.bits = 0;
-        b.value[1] = -0.05000000447034836f;
-        b.value[2] = 0.016666668f;
-        part_l00_spawn_spark_burst(moby, a.value, b.value, 25, 2, 0.2f, 0.083333336f, 1.5f, 6.0f, 0.8f);
+        b.q = 0;
+        b.f[1] = -0.05000000447034836f;
+        b.f[2] = 0.016666668f;
+        part_l00_spawn_spark_burst(moby, a.f, b.f, 25, 2, 0.2f, 0.083333336f, 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);

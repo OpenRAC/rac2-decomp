@@ -3,32 +3,11 @@
    0.040000003f; func_L00_00412928 becomes func_PAL_L00_004177A8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
 
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 
 #include "include_asm.h"
 
@@ -65,19 +44,6 @@ struct Node24 {
 };
 
 #ifndef RAC2_T_OBJ_F23626AD8
-typedef struct ObjectView {
-    unsigned char pad0[4];
-    union {
-        int f4;
-        struct {
-            unsigned char b4;
-            unsigned char b5;
-            short h6;
-        } b;
-    } u;
-    unsigned char pad8[16];
-    Node24 *f24;
-} ObjectView;
 #endif
 
 extern void gravity_get_up_direction(char *a0, void *a1, int a2);
@@ -97,7 +63,7 @@ extern void part_emit_spark_particle_pairs_pal(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed (PAL: 50 Hz hit speed). */
 void tumbling_pieces_update_pal(Moby *moby)
 {
-    Vector128 offset_vec[1];
+    VecQuad offset_vec[1];
     char hit_event[48];
     char *record, *active_record, *link_data, *current_pos, *start_pos;
     int i;

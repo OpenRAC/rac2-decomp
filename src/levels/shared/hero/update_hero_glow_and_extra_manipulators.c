@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Vector __attribute__((mode(TI)));
 /* Four additional hero manipulators, each with a 0x40-byte record. */
 typedef struct {
     unsigned char type, attached, pad2, absolute;
     unsigned char pad4[8];
     float blend;
-    Vector quat, scale, translation;
+    VecQuad quat, scale, translation;
 } Manip5840;
 typedef struct {
     unsigned char pad[0x1080];
@@ -21,9 +21,9 @@ extern Hero5840 g_hero;
 extern unsigned char g_state_flag_b;
 extern float g_glow_scale SDATA(D_L00_001A7CF8);
 extern int g_frame_l00_counter;
-extern Vector g_hero_effect_quat_table[4] SDATA(D_L00_001A7E60);
-extern Vector g_hero_effect_scale_table[4] SDATA(D_L00_001A7EA0);
-extern Vector g_hero_effect_translation_table[4] SDATA(D_L00_001A7EE0);
+extern VecQuad g_hero_effect_quat_table[4] SDATA(D_L00_001A7E60);
+extern VecQuad g_hero_effect_scale_table[4] SDATA(D_L00_001A7EA0);
+extern VecQuad g_hero_effect_translation_table[4] SDATA(D_L00_001A7EE0);
 extern int g_hero_effect_manipulator_ids[4] SDATA(D_L00_001A7F20);
 extern float g_hero_effect_blend_table[22];
 extern float ApproachValue(float *, float, float);
@@ -114,7 +114,7 @@ void UpdateHeroGlowAndExtraManipulators(void) {
                 moby_detach_manipulator((char *)object, (char *)&g_hero.effects[i]);
     } else {
         int i, j;
-        const Vector *scale = g_hero_effect_scale_table;
+        const VecQuad *scale = g_hero_effect_scale_table;
         for (i = 0; i < 4; scale++, i++) {
             if (!g_hero.effects[i].attached) {
                 AttachManipulator(object, g_hero_effect_manipulator_ids[i], (unsigned char *)&g_hero.effects[i]);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw8Vars {
@@ -13,10 +14,8 @@ typedef struct GfxDraw8Vars {
 /* The init call goes to a different copy of the same body per level
  * (02: func_L00_003DA2B0 at 0x422690, 11: func_L00_003C1D30 at 0x4336F0),
  * hence ref_L02_00422720_3. */
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
-    Vector point[4];
+    Vec4 point[4];
     unsigned int color[4];
     float uv[8];
     u64 reserved, texture, setup, state;
@@ -24,7 +23,7 @@ typedef struct {
 extern unsigned int g_beam_strips_l02_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_core_color __attribute__((sda));
-extern Vector g_camera_l02_position;
+extern Vec4 g_camera_l02_position;
 extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
 extern float math_random_float_range(float,float);
@@ -42,8 +41,8 @@ void gfx_l02_draw_beam_strips(Moby *moby)
 {
     EffectPacket middle_strip,outer_strip,core_strip;
     u64 texture;
-    Vector frame[4];
-    Vector middle_edge,outer_edge,core_edge;
+    Vec4 frame[4];
+    Vec4 middle_edge,outer_edge,core_edge;
     GfxDraw8Vars *vars=moby->pvars;
     u64 setup=0xFF9000000260ULL;
     u64 state=0x8000000048ULL;
@@ -70,22 +69,22 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     middle_strip.uv[0]=0; middle_strip.uv[1]=0; middle_strip.uv[2]=0; middle_strip.uv[3]=1; middle_strip.uv[4]=1; middle_strip.uv[5]=0; middle_strip.uv[6]=1; middle_strip.uv[7]=1;
     outer_strip.uv[0]=0; outer_strip.uv[1]=0; outer_strip.uv[2]=0; outer_strip.uv[3]=1; outer_strip.uv[4]=1; outer_strip.uv[5]=0; outer_strip.uv[6]=1; outer_strip.uv[7]=1;
     core_strip.uv[0]=0; core_strip.uv[1]=0; core_strip.uv[2]=0; core_strip.uv[3]=1; core_strip.uv[4]=1; core_strip.uv[5]=0; core_strip.uv[6]=1; core_strip.uv[7]=1;
-    FastVecSub(&frame[0],vars->unk_20,vars->unk_10);
-    vec_scale_to_length(&frame[0],&frame[0],1.0f);
+    FastVecSub(frame,vars->unk_20,vars->unk_10);
+    vec_scale_to_length(frame,frame,1.0f);
     FastVecSub(&frame[1],&g_camera_l02_position,vars->unk_10);
-    FastVecCross(&frame[2],&frame[1],&frame[0]);
+    FastVecCross(&frame[2],&frame[1],frame);
     vec_scale_to_length(&frame[2],&frame[2],1.0f);
-    FastVecCross(&frame[1],&frame[0],&frame[2]);
+    FastVecCross(&frame[1],frame,&frame[2]);
     qcopy(&frame[3], vars->unk_10);
-    qcopy(&middle_strip.point[0], &middle_edge); qcopy(&outer_strip.point[0], &outer_edge); qcopy(&core_strip.point[0], &core_edge);
-    FastVecScale(&middle_strip.point[1],&middle_strip.point[0],-1.0f);
-    FastVecScale(&outer_strip.point[1],&outer_strip.point[0],-1.0f);
-    FastVecScale(&core_strip.point[1],&core_strip.point[0],-1.0f);
-    transform_vector(&middle_strip.point[0],&middle_strip.point[0],frame);
+    qcopy(middle_strip.point, &middle_edge); qcopy(outer_strip.point, &outer_edge); qcopy(core_strip.point, &core_edge);
+    FastVecScale(&middle_strip.point[1],middle_strip.point,-1.0f);
+    FastVecScale(&outer_strip.point[1],outer_strip.point,-1.0f);
+    FastVecScale(&core_strip.point[1],core_strip.point,-1.0f);
+    transform_vector(middle_strip.point,middle_strip.point,frame);
     transform_vector(&middle_strip.point[1],&middle_strip.point[1],frame);
-    transform_vector(&outer_strip.point[0],&outer_strip.point[0],frame);
+    transform_vector(outer_strip.point,outer_strip.point,frame);
     transform_vector(&outer_strip.point[1],&outer_strip.point[1],frame);
-    transform_vector(&core_strip.point[0],&core_strip.point[0],frame);
+    transform_vector(core_strip.point,core_strip.point,frame);
     transform_vector(&core_strip.point[1],&core_strip.point[1],frame);
     qcopy(&frame[3], vars->unk_20);
     qcopy(&middle_strip.point[2], &middle_edge); qcopy(&outer_strip.point[2], &outer_edge); qcopy(&core_strip.point[2], &core_edge);

@@ -5,19 +5,11 @@
    basis. */
 
 #include "common.h"
+#include "structs/camera.h"
 
-typedef struct {
-    f32 f[4];
-} CameraRow;
 
-typedef struct {
-    u8 pad0[0x140];
-    f32 pos[3];               /* 0x140 */
-    u8 pad14C[0x370 - 0x14C];
-    CameraRow matrix[3];      /* 0x370 */
-} CameraBlock;
 
-extern CameraBlock g_active_camera;
+extern CameraSystem g_active_camera;
 extern s32 g_sway_vector;
 extern s32 g_camera_reset_word;
 
@@ -27,11 +19,11 @@ void cam_reset_active_position(void) {
     g_active_camera.pos[0] = 256.0f;
     g_active_camera.pos[2] = 64.0f;
     g_active_camera.pos[1] = 256.0f;
-    qzero_nc(&g_active_camera.matrix[0].f[0]);
+    qzero_nc(g_active_camera.matrix[0]);
     qzero_nc(&g_sway_vector);
     qzero_nc(&g_camera_reset_word);
-    g_active_camera.matrix[0].f[0] = 1.0f;
-    g_active_camera.matrix[1].f[1] = 1.0f;
-    g_active_camera.matrix[2].f[2] = 1.0f;
-    g_active_camera.matrix[2].f[3] = 1.0f;
+    g_active_camera.matrix[0][0] = 1.0f;
+    g_active_camera.matrix[1][1] = 1.0f;
+    g_active_camera.matrix[2][2] = 1.0f;
+    g_active_camera.matrix[2][3] = 1.0f;
 }

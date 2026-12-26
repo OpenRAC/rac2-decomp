@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MirroredFragmentUpdateVars {
@@ -20,9 +21,7 @@ extern void FastVecScale(void *,void *,float);
 extern int coll_test_point(void *,int,void *,float);
 extern void reflect_vector(void *,void *,void *);
 extern int fast_dec_word_timer(void *);
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern Collision g_collision_l12_result;
 extern float FastAddRotations(float,float);
 extern void DeleteMoby(void *);

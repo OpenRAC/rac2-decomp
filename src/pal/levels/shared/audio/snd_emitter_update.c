@@ -1,9 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_snd_emitter_cooldown __attribute__((sda));
 extern void platform_init(void *);
 extern void part_spawn_puff_at_moby(void *);
@@ -69,9 +70,9 @@ void snd_emitter_update_pal(char *moby)
         if (*(int *)(vars + 0xB4) != 0)
             return;
         if (*(short *)(vars + 0xC0) != -1) {
-            unsigned char *voice = g_sound_state + *(short *)(vars + 0xC0) * 0x70;
+            VoicePoolRow *voice = VOICE_ROW(*(short *)(vars + 0xC0));
 
-            if (*(int *)(voice + 0x88) == (int)moby_ref && *(unsigned char *)(voice + 0x74) != 0)
+            if ((int)voice->voice.moby == (int)moby_ref && voice->voice.state != VOICE_FREE)
                 snd_stop_voice(*(short *)(vars + 0xC0));
         }
         *(short *)(vars + 0xC0) = -1;

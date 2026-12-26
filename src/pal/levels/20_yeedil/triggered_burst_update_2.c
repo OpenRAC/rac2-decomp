@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
+#include "structs/vector.h"
 extern s32 g_burst_explode_param_c __attribute__((sda));
 extern s32 g_burst_explode_param_b __attribute__((sda));
 extern s32 g_burst_explode_param_a __attribute__((sda));
@@ -19,7 +18,7 @@ extern void DeleteMoby(char *);
 /* Three-state effect object: arms its emitter, waits for the trigger, then plays the burst and retires. */
 void triggered_l20_burst_update_2_pal(Moby *moby)
 {
-    V4 v;
+    Vec4 v;
     s32 *rec = moby->pvars;
 
     switch (moby->state) {

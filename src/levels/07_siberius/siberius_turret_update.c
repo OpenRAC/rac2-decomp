@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef float Vector[4];
 extern void fuse_tick_explode(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
@@ -22,25 +23,25 @@ void siberius_turret_update(u8 *moby)
 {
     u8 *state;
     Vector position, velocity;
-    if (moby[0x20] == 1) return;
-    state = *(u8 **)(moby + 0x68);
+    if (((Moby *)moby)->state == 1) return;
+    state = ((Moby *)moby)->pvars;
     fuse_tick_explode(moby);
-    switch (moby[0x20]) {
+    switch (((Moby *)moby)->state) {
     case 0:
-        *(f32 *)(state + 0x58) = *(f32 *)(moby + 0x18);
-        *(f32 *)(state + 0x60) = *(f32 *)(moby + 0xF8);
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        *(f32 *)(state + 0x58) = ((Moby *)moby)->position[2];
+        *(f32 *)(state + 0x60) = ((Moby *)moby)->rot[2];
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
-            if (moby[0x43]) anim_start_blended(moby, 0, 0, 1);
+            ((Moby *)moby)->flags = (((Moby *)moby)->flags & 0xFFBE) | 0x1000;
+            ((Moby *)moby)->collision = *(s32 *)((u8 *)((Moby *)moby)->pclass + 0x10);
+            if (((Moby *)moby)->next_seq) anim_start_blended(moby, 0, 0, 1);
         }
-        if (moby[0x60] & 2) {
-            if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 1);
+        if (((Moby *)moby)->anim_flags & 2) {
+            if (((Moby *)moby)->next_seq != 1) anim_start_blended(moby, 1, 0, 1);
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -50,9 +51,9 @@ void siberius_turret_update(u8 *moby)
         period = g_turret_period;
         tick = g_frame_l07_counter;
         if (tick % period == 0) {
-            matrix_mul_vec3(position, g_turret_l07_muzzle_offset, moby + 0xC0);
-            FastVecAdd(position, position, moby + 0x10);
-            vec_scale_to_length(velocity, moby + 0xC0, g_turret_l07_shot_speed * 0.0166666675359f);
+            matrix_mul_vec3(position, g_turret_l07_muzzle_offset, ((Moby *)moby)->rot_rows);
+            FastVecAdd(position, position, ((Moby *)moby)->position);
+            vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * 0.0166666675359f);
             PlayMobySound(0, 0, (char *)moby);
             spark_shot_spawn(moby, position, velocity, state[0x34]);
         }

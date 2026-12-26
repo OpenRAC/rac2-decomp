@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_US2_L01_002F3140, the USA v2.00 copy of func_L01_002F2570: the same C, where the 0xFA0
  * test also requires D_001A79F0 != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
  * lets loop.c hoist it in the first pass, past the threshold the new test's insns would miss. */
-typedef int Quadword __attribute__((mode(TI)));
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
     float target[4];
@@ -52,7 +52,7 @@ void oozla_intro_scene_update_us2(void)
     int i;
     Moby *actor;
     char *trail;
-    Quadword angle;
+    VecQuad angle;
 
     anim_start_startup_animations();
     for (i = 0; i < g_ship_trail_state.count; ++i) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JammingTrailAdvanceVars {
@@ -15,7 +16,6 @@ typedef struct JammingTrailAdvanceVars {
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_trail_group_count __attribute__((sda));
 
@@ -65,5 +65,5 @@ void trail_advance_samples(Moby *moby) {
     }
     mat_get_euler_angles(moby->rot_rows, moby->rot);
     mat_build_rotation_from_angles((u8 *)trail + 0x100 + trail->unk_194 * 16, moby->rot);
-    *(TI128 *)((u8 *)trail + 0x80 + trail->unk_194 * 16) = *(TI128 *)moby->position;
+    *(VecQuad *)((u8 *)trail + 0x80 + trail->unk_194 * 16) = *(VecQuad *)moby->position;
 }

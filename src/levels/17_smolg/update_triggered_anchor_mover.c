@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Built with -G8 and -frac2-gcse-unsplit-edges: gcse inserts the zero vector's shared %hi at
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
    check_clear (config/cflags.txt). */
 
-typedef unsigned int MotionQuad __attribute__((mode(TI)));
-typedef union { MotionQuad q; float f[4]; } MotionVec;
-typedef struct { MotionVec header, position; } MotionAnchor;
+typedef struct { Vec4 header, position; } MotionAnchor;
 typedef struct { unsigned char pad[0xBC], marked, tail[0x43]; } MotionMoby;
 typedef struct {
     char pad[0x3E];
@@ -36,12 +35,12 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    the far anchor, and stops while a forward or backward probe is blocked. */
 void UpdateTriggeredAnchorMover(Moby *obj)
 {
-    struct { MotionVec old, delta, probe1, probe2; } frame;
+    struct { Vec4 old, delta, probe1, probe2; } frame;
     MotionState *vars = obj->pvars;
     char *target;
     MotionAnchor *anchor;
 
-    frame.old.q = *(MotionQuad *)obj->position;
+    frame.old.q = *(VecQuad *)obj->position;
     fast_dec_word_timer(&vars->cooldown);
     switch (obj->state) {
     case 0:
@@ -51,9 +50,9 @@ void UpdateTriggeredAnchorMover(Moby *obj)
         obj->state = 1;
         vars->flags |= 9;
         if (vars->destination0 != -1)
-            *(MotionQuad *)obj->position = g_path_l17_table[vars->destination0]->position.q;
+            *(VecQuad *)obj->position = g_path_l17_table[vars->destination0]->position.q;
         else if (vars->destination1 != -1)
-            *(MotionQuad *)obj->position = g_path_l17_table[vars->destination1]->position.q;
+            *(VecQuad *)obj->position = g_path_l17_table[vars->destination1]->position.q;
         break;
     case 1:
         if (vars->source0 != -1 && vars->destination0 != -1) {
@@ -130,7 +129,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
     if (vars->cooldown) {
         vars->blocked = 1;
     } else if (vars->speed < 0.0f) {
-        frame.probe1.q = *(MotionQuad *)&g_hero.motion;
+        frame.probe1.q = *(VecQuad *)&g_hero.motion;
         if (platform_is_point_below(obj, &frame.probe1)) {
             if (!vars->cooldown)
                 vars->cooldown = 30;
@@ -139,7 +138,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
             goto check_clear;
     } else {
 check_clear:
-        frame.probe2.q = *(MotionQuad *)&g_hero.motion;
+        frame.probe2.q = *(VecQuad *)&g_hero.motion;
         if (!platform_is_point_below(obj, &frame.probe2))
             vars->blocked = 0;
     }

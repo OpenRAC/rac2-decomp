@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_trooper_speed_scale __attribute__((sda));
 extern float g_trooper_turn_limit __attribute__((sda));
 extern float g_trooper_turn_accel __attribute__((sda));
@@ -52,32 +53,16 @@ typedef struct {
     char pad260[0x20];
     unsigned char *p280;
 } State;
-typedef struct {
-    char pad0[0x20];
-    unsigned char b20;
-    char pad21[0x13];
-    unsigned short h34;
-    char pad36[0xD];
-    unsigned char b43;
-    char pad44[0x24];
-    State *state;
-    char pad6C[0x10];
-    short h7C;
-    char pad7E[0x1A];
-    int i98;
-    char pad9C[0xC];
-    unsigned char bA8;
-} Object;
 
 /* Sets up the trooper stats and hit settings on its first frame, then handles damage and picks where to aim. */
-void trooper_setup_stats_target_pal(Object *object) {
-    State *st = object->state;
+void trooper_setup_stats_target_pal(Moby *object) {
+    State *st = object->pvars;
     unsigned char *event;
     unsigned char *target;
     void **child;
     int count;
 
-    if (object->b20 == 0) {
+    if (object->state == 0) {
         st->damage.b10 = 5;
         st->damage.b11 = 18;
         st->damage.b12 = 17;
@@ -105,7 +90,7 @@ void trooper_setup_stats_target_pal(Object *object) {
         st->f60 = 1.5707964897155762f;
         st->f80 = 0.52359884977340698f;
         st->f84 = 0.10000000149011612f;
-        object->h7C = 15;
+        object->parts_left = 15;
         moby_set_controller_speed_limits(object, g_trooper_turn_limit * 0.00040000002f,
                      g_trooper_speed_scale * 0.020000001f,
                      g_trooper_spin_speed * 6.981318e-06f,
@@ -116,17 +101,17 @@ void trooper_setup_stats_target_pal(Object *object) {
         }
         moby_change_class_from_tables(object, 0xD0F);
         moby_set_state(object, 6, 2);
-        if (object->b43) anim_start_blended_pal(object, 0, 0, 0);
-        object->h34 = (object->h34 | 0x4000) & 0xFFFB;
+        if (object->next_seq) anim_start_blended_pal(object, 0, 0, 0);
+        object->flags = (object->flags | 0x4000) & 0xFFFB;
     }
     event = moby_get_hit(object, 0x10000, 0);
     if (event && *(unsigned char **)(event + 0x20) && *(short *)(*(unsigned char **)(event + 0x20) + 0xAA) == 0xD0F)
-        object->bA8 = 255;
+        object->hit_slot = 255;
     moby_apply_damage_to_object_pal(object, &st->damage, 0);
     if (st->b2E == 2) {
         moby_set_state(object, 6, 2);
-        object->i98 = 0;
-        object->h34 = (object->h34 | 0x41) & 0xEFFF;
+        object->collision = 0;
+        object->flags = (object->flags | 0x41) & 0xEFFF;
         child = st->children;
         for (count = 0; count < 2; count++) {
             if (*child) {

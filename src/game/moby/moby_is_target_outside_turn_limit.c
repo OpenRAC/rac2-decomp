@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad00[0x30];
@@ -13,7 +13,7 @@ typedef struct {
     Vars *vars;
 } MobyView;
 
-extern TI g_default_effect_vector MACRO_ADDR;
+extern VecQuad g_default_effect_vector MACRO_ADDR;
 
 extern float math_fabs(float);
 extern void FastVecSub(void *, void *, void *);

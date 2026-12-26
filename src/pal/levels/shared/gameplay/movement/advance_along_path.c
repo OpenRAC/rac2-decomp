@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AdvanceAlongPathVars {
@@ -11,7 +12,6 @@ typedef struct AdvanceAlongPathVars {
     /* 0x168 */ s32 point_index;
 } AdvanceAlongPathVars;
 
-typedef int qword __attribute__((mode(TI)));
 extern float g_enemy_path_speed __attribute__((sda));
 extern u8 g_path_zone_table[];
 extern void FastVecSub(float *, const float *, const float *);
@@ -42,14 +42,14 @@ int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
     if (vars->point_index > 0) {
         FastVecSub(rot, path + ((vars->point_index << 4) + 0x10),
                       path + (vars->point_index << 4));
-        *(qword *)dir = *(qword *)rot;
+        *(VecQuad *)dir = *(VecQuad *)rot;
         len = FastVecLength(dir);
         if (g_enemy_path_speed * 0.020000001f < len)
             vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);
         FastVecAdd(moby->position, moby->position, dir);
     } else {
         FastVecSub(rot, zone + 0x10, path + (*(s32 *)path << 4));
-        *(qword *)dir = *(qword *)rot;
+        *(VecQuad *)dir = *(VecQuad *)rot;
         len = FastVecLength(dir);
         if (g_enemy_path_speed * 0.020000001f < len)
             vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);

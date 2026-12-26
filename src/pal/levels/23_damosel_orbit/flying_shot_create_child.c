@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_flying_shot_child_scale __attribute__((sda));
 extern s32 g_flying_shot_spark_effect_a __attribute__((sda));
 extern s32 g_flying_shot_spark_effect_b __attribute__((sda));
@@ -21,7 +21,7 @@ extern void euler_rotation_basis(void *, void *);
 extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 
 /* Creates a child shot of the parent moving along its direction, with a ground effect trail. (PAL) */
-u8 *flying_shot_create_child_pal(u8 *parent, TI128 *dir_vec, TI128 *start_pos, s32 hit_state, float shot_damage) {
+u8 *flying_shot_create_child_pal(u8 *parent, VecQuad *dir_vec, VecQuad *start_pos, s32 hit_state, float shot_damage) {
     Moby *child = CreateMoby(0x1230);
     u8 *payload;
     float rotation_random;

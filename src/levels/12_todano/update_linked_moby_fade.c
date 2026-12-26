@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -22,7 +23,7 @@ extern void gfx_free_point_light(s32);
 extern void offset_moby_class_point_pairs(void *, s32, s32);
 
 extern char g_moby_nibble_table[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_level_event_flag_b[];
 
 typedef struct {
@@ -71,14 +72,14 @@ void UpdateLinkedMobyFade(Moby *object) {
 
 kill: {
         s32 id;
-        u8 *effect;
+        VoicePoolRow *effect;
 
         g_level_event_flag_b[0] = 1;
         INCREMENT_OBJECT_COUNTER((u8 *)object);
         id = state->sound;
         if (id != -1) {
-            effect = g_sound_state + id * 0x70;
-            if (*(u8 **)(effect + 0x88) == object && effect[0x74])
+            effect = VOICE_ROW(id);
+            if ((u8 *)effect->voice.moby == object && effect->voice.state)
                 snd_stop_voice(id);
         }
         state->sound = -1;
@@ -97,12 +98,12 @@ dispatch:
         set_moby_color(object, 0x80, 0x80, 0x80);
         break;
     case 1: {
-        u8 *effect;
+        VoicePoolRow *effect;
         u16 index;
         s32 bits;
 
-        effect = g_sound_state + state->sound * 0x70;
-        if (*(u8 **)(effect + 0x88) != object || !effect[0x74])
+        effect = VOICE_ROW(state->sound);
+        if ((u8 *)effect->voice.moby != object || !effect->voice.state)
             state->sound = PlayMobySound(0, 4, object);
         {
             s32 id = *(s32 *)state;
@@ -140,12 +141,12 @@ update:
         break;
     case 3: {
         s32 id;
-        u8 *effect;
+        VoicePoolRow *effect;
 
         id = state->sound;
         if (id != -1) {
-            effect = g_sound_state + id * 0x70;
-            if (*(u8 **)(effect + 0x88) == object && effect[0x74])
+            effect = VOICE_ROW(id);
+            if ((u8 *)effect->voice.moby == object && effect->voice.state)
                 snd_stop_voice(id);
         }
         state->sound = -1;

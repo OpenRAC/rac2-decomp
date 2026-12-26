@@ -3,8 +3,11 @@
 
 
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkSpawnVars {
@@ -23,9 +26,8 @@ extern float math_random_float_range(float, float), math_random_signed_float_ran
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
 extern char *moby_get_private_value_0(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[16] MACRO_ADDR;
-extern unsigned char g_sound_state[];
 extern void FastVecScale(void *dst, void *src, float scale);
 extern u8 *g_moby_pool_start MACRO_ADDR;
 
@@ -116,8 +118,8 @@ typedef struct {
     float f74;
     char pad_78[0xE0 - 0x78];
 } Class;
-extern unsigned char g_item_slot_to_record[];
-extern Class g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
 extern float FastCos(float angle);
 extern float FastSin(float angle);
@@ -135,7 +137,7 @@ extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern void FastVecSub(void *, void *, void *);
 static inline Class *Class31DEE8At(int index)
 {
-    return &g_weapon_table[index];
+    return (Class *)&g_weapon_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
@@ -205,7 +207,7 @@ void spark_update_targeted_pal(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(offset, slot->pos, slot->start);
             vec_scale_to_length(offset, offset, 0.040000003f);
-            damage = Class31DEE8At(g_item_slot_to_record[0x1C])->f74;
+            damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74;
             make_hit_descriptor(&packet, owner, 0x210000, offset, damage);
             packet.kind = 1;
             packet.mode = 3;

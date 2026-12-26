@@ -1,16 +1,17 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L00_00390F48, the PAL copy of func_L00_0038DE70: the same C, where rename func_00308600 becomes func_PAL_003098C8; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes func_002A7878. */
 
-typedef int V1306TI __attribute__((mode(TI)));
-typedef union { V1306TI q; float f[4]; } V1306Vec;
 typedef struct { int entry[6]; } V1306Table;
-typedef struct { V1306TI q[5]; } __attribute__((aligned(16))) V1306Packet;
+typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
-extern unsigned char g_item_slot_to_record[];
-extern V1306Material g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
@@ -33,7 +34,7 @@ extern char *part_create_explosion(char *, char *, char *, int, int, int, int, i
 extern void swap_color_channel_words(int *, int *, int *, int);
 extern int PlayMobySound(int, int, char *);
 extern char *moby_spawn_template_effect(void *, char *, int, void *);
-static inline V1306Material *V1306Current(void) { return (V1306Material *)(g_item_slot_to_record[12] * 224 + (int)g_weapon_l00_table); }
+static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
 extern int math_random_int_below(int mode);
@@ -152,7 +153,7 @@ extern void vec_scale_to_length(char *object, char *other, float value);
 void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
 {
     V1306Packet packet;
-    V1306Vec delta, temp, vector, random;
+    Vec4 delta, temp, vector, random;
     V1306Table first, second;
     int red, green, blue, red2, green2, blue2;
     int *child;
@@ -165,7 +166,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     FastVecSub((char *)&delta, g_camera_l00_position, object->position);
     length = FastVecLength((char *)&delta);
     i = coll_process_hit(object->position, 16, object, 0, scale * 0.5f);
-    vector.q = *(V1306TI *)object->position;
+    vector.q = *(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
         V1306Current()->f70, 1.0f, 1.0f);
     object->state = 1;
@@ -173,7 +174,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
         random.q = 0;
         random.f[0] = math_random_float_range(-1.0f, 1.0f);
         random.f[1] = math_random_float_range(-1.0f, 1.0f);
-        vector.q = random.q;
+        vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
         vec_scale_to_length((char *)&temp, axis, math_random_float_range(0.0f, 1.0f));
@@ -188,7 +189,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
         random.q = 0;
         random.f[0] = math_random_float_range(-1.0f, 1.0f);
         random.f[1] = math_random_float_range(-1.0f, 1.0f);
-        vector.q = random.q;
+        vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
         vec_scale_to_length((char *)&temp, axis, math_random_float_range(0.0f, 1.0f));
@@ -202,7 +203,7 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     random.f[0] = math_random_float_range(-1.0f, 1.0f);
     random.f[1] = math_random_float_range(-1.0f, 1.0f);
     random.f[2] = math_random_float_range(-1.0f, 1.0f);
-    vector.q = random.q;
+    vector.q = (VecQuad)random.q;
     delta.f[2] += length * 0.5f;
     vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.004f);
     vec_scale_to_length((char *)&delta, (char *)&delta, twice * (0.020000001f));

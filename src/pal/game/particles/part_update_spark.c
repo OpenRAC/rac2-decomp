@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
@@ -47,11 +47,11 @@ void part_update_spark_pal(char *p) {
   *(float *)(p+28)=2.0f;
  }
  if (*(short *)(q+26) && (g_game_time&1)) {
-  *(Quad *)random=0;
+  *(VecQuad *)random=0;
   random[0]=math_random_float_range(-1.0f,1.0f);
   random[1]=math_random_float_range(-1.0f,1.0f);
   random[2]=math_random_float_range(-1.0f,1.0f);
-  *(Quad *)velocity=*(Quad *)random;
+  *(VecQuad *)velocity=*(VecQuad *)random;
   speed=FastVecLength(q);
   vel=(char *)velocity;
   speed*=math_random_float_range(0.15f,0.25f);

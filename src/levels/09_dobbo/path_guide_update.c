@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboPathGuideVars {
@@ -24,7 +25,6 @@ typedef struct DobboPathGuideVars {
     /* 0x29C */ f32 unk_29C;
 } DobboPathGuideVars;
 
-typedef int Quad_Dobbo __attribute__((mode(TI)));
 typedef struct DobboAnimation {
     char pad[0x43];
     unsigned char animation;
@@ -68,7 +68,7 @@ void path_guide_update(Moby *obj)
     DobboPathGuideVars *vars = obj->pvars;
     char *glider;
     float distance, angle, inverse;
-    Quad_Dobbo target;
+    VecQuad target;
     switch (obj->state) {
     case 0: {
         DobboPath *path;

@@ -1,24 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     int active;
     int timer;
 } OozlaCountdown;
-typedef struct {
-    u8 pad_0[0x20];
-    u8 state;
-    u8 pad_21[0x10];
-    u8 field_31;
-    u16 field_32;
-    u16 flags;
-    u8 pad_36[0x32];
-    OozlaCountdown *countdown;
-    u8 pad_6c[0x2C];
-    int field_98;
-    u8 pad_9c[12];
-    u8 field_a8;
-} OozlaStateMoby;
 extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_breakable_alpha_check_a, g_breakable_alpha_check_b;
 extern int g_breakable_count MACRO_ADDR;
@@ -34,9 +21,9 @@ extern int fast_dec_word_timer(void *);
 extern void DeleteMoby(void *);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait (PAL). */
-void breakable_l01_object_update_pal(OozlaStateMoby *moby)
+void breakable_l01_object_update_pal(Moby *moby)
 {
-    OozlaCountdown *countdown = moby->countdown;
+    OozlaCountdown *countdown = moby->pvars;
 
     switch (moby->state) {
     case 0: {
@@ -50,10 +37,10 @@ void breakable_l01_object_update_pal(OozlaStateMoby *moby)
             g_oozla_intro_timer = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->field_a8 = 255;
+        moby->hit_slot = 255;
         break;
     case 2:
-        if (moby->field_31 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
+        if (moby->in_view && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
             part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, 0.080000006f);
         else
@@ -66,8 +53,8 @@ void breakable_l01_object_update_pal(OozlaStateMoby *moby)
     case 3:
         if (flag_set_first_pending(moby)) {
             moby->flags |= 1;
-            moby->field_31 = 0;
-            moby->field_98 = 0;
+            moby->in_view = 0;
+            moby->collision = 0;
             countdown->timer = 100;
             g_breakable_count++;
         }

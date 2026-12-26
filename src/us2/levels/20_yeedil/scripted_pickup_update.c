@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *);
 extern void moby_mark_table_entry_flagged(u8);
@@ -22,21 +23,12 @@ typedef struct {
     s32 target, parameter;
     u8 expected_state, flag15, exit_vehicle, flag17;
 } ScriptState;
-typedef struct {
-    u8 pad00[0x20];
-    u8 mode;
-    u8 pad21[0x68 - 0x21];
-    ScriptState *script;
-    u8 pad6C[0xB0 - 0x6C];
-    u8 channel, padB1;
-    u16 uid;
-} ScriptMoby;
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds (USA v2.00). */
-void scripted_pickup_update_us2(ScriptMoby *self) {
-    ScriptState *state = self->script;
+void scripted_pickup_update_us2(Moby *self) {
+    ScriptState *state = self->pvars;
 
-    switch (self->mode) {
+    switch (self->state) {
     case 0: {
         u16 uid;
         int bits;
@@ -45,17 +37,17 @@ void scripted_pickup_update_us2(ScriptMoby *self) {
             DeleteMoby(self);
             break;
         }
-        uid = self->uid;
+        uid = (u16)self->uid;
         if (g_collected_l20_flags_2.collected[(s16)uid]) {
-            self->mode = 3;
+            self->state = 3;
             break;
         }
         bits = g_moby_nibble_table[((s16)uid >> 1) + (g_current_map_index[0] << 10)];
         if ((uid & 1) ? (bits >> 4) & 7 : bits & 7) {
-            self->mode = 3;
+            self->state = 3;
             break;
         }
-        self->mode = 1;
+        self->state = 1;
         group_lower_save_heights(self);
         break;
     }
@@ -63,11 +55,11 @@ void scripted_pickup_update_us2(ScriptMoby *self) {
         u16 uid;
 
         if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expected_state) {
-            uid = self->uid;
+            uid = (u16)self->uid;
         } else {
             if (!state->flag15 || !flag_is_third_pending_set(self))
                 break;
-            uid = self->uid;
+            uid = (u16)self->uid;
         }
         if (uid & 1) {
             u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
@@ -81,8 +73,8 @@ void scripted_pickup_update_us2(ScriptMoby *self) {
                 ++*entry;
         }
         if (state->flag17)
-            moby_mark_table_entry_flagged(self->channel);
-        self->mode = 2;
+            moby_mark_table_entry_flagged(self->mission);
+        self->state = 2;
         state->timer = 120;
         {
             float duration = IntToFloat(120);
@@ -103,7 +95,7 @@ void scripted_pickup_update_us2(ScriptMoby *self) {
                 hero_exit_vehicle_mode_us2(0);
             if (state->flag17)
                 level_capture_checkpoint_state(&hero->motion, hero->motion.rot);
-            self->mode = 3;
+            self->state = 3;
         }
         break;
     }

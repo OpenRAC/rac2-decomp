@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 /* func_PAL_L01_003ED6B0, the PAL copy of func_L01_003E8ED8: the same C, with its timers at 50 Hz. */
 typedef struct {
     s32 area[7];
@@ -89,26 +91,7 @@ typedef struct {
     u8 pad_6e[4];
     s16 state;
 } HintScene;
-typedef struct HintMoby HintMoby;
-struct HintMoby {
-    u8 pad_00[0x10];
-    f32 position[4];
-    u8 state;
-    u8 pad_21[3];
-    u8 *classData;
-    HintMoby *next;
-    u8 pad_2c[4];
-    u8 alpha;
-    u8 pad_31[3];
-    u16 flags;
-    u8 pad_36[0x32];
-    void *pvars;
-    u8 pad_6c[0x2c];
-    s32 drawDistance;
-    u8 pad_9c[14];
-    s16 oClass;
-    u8 pad_ac[0x54];
-};
+typedef Moby HintMoby;
 typedef struct {
     u8 pad00[0x75];
     u8 flags75;
@@ -130,7 +113,7 @@ extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR, g_player_stats MACRO_ADDR;
 extern HintFlags g_game_flag_table;
 extern u8 *g_swamp_patrol_positions __attribute__((sda)), *g_moby_l01_table __attribute__((sda));
-extern HintMoby *g_hint_moby_list __attribute__((sda));
+extern Moby *g_hint_moby_list __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 math_random_int_below(s32);
 extern s32 IsPointInCuboid(void *, s32);
@@ -147,18 +130,18 @@ extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern s32 snd_resume_music_stream(void);
 /* Each frame: tests the hero's position against the cuboids listed in the moby's pvars (IsPointInCuboid)
    and, from those and the saved counters, starts the numbered messages and scene dialogues. */
-void hint_message_controller_update_pal(HintMoby *moby) {
+void hint_message_controller_update_pal(Moby *moby) {
     OozlaHints *vars = moby->pvars;
-    HintMoby *scan_moby;
+    Moby *scan_moby;
     s32 swap, i, in_dialogue_area;
 
     if (!moby->state) {
-        moby->alpha = 255;
+        moby->update_dist = 255;
         moby->state = 1;
         vars->messageTimer = 17;
         vars->messageActive = 0;
         vars->counter = 0;
-        vars->initialProgress = g_subtitle_history.fc0 | g_item_owned_flags[0x24];
+        vars->initialProgress = g_subtitle_history.fc0 | g_item_owned_flags[ITEM_DYNAMO];
         vars->dialogueIndex = 0;
         vars->departed = 0;
         vars->lastDialogue = -1;
@@ -168,33 +151,33 @@ void hint_message_controller_update_pal(HintMoby *moby) {
             vars->dialogues[1] = vars->dialogues[3];
             vars->dialogues[3] = swap;
         }
-        if (g_item_owned_flags[0x24])
+        if (g_item_owned_flags[ITEM_DYNAMO])
             vars->initialFlag = 1;
         else
             vars->initialFlag = 0;
-        if (g_item_owned_flags[0x2e] && !g_game_flag_table.flag9b && vars->cameraIndex != -1) {
+        if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && !g_game_flag_table.flag9b && vars->cameraIndex != -1) {
             u8 *camera = g_swamp_patrol_positions + (vars->cameraIndex << 7);
             hero_reset_position_and_direction_pal(camera + 0x30, camera + 0x70, 0, 1);
             state_set_flag_one();
         }
     }
     if (vars->objectIndex != -1) {
-        HintMoby *door = (HintMoby *)(g_moby_l01_table + (vars->objectIndex << 8));
+        Moby *door = (Moby *)(g_moby_l01_table + (vars->objectIndex << 8));
         if (door) {
-            HintMoby *child = *(HintMoby **)((u8 *)door->pvars + 0xc);
-            if (!g_item_owned_flags[0x13]) {
-                door->drawDistance = 0;
+            Moby *child = *(Moby **)((u8 *)door->pvars + 0xc);
+            if (!g_item_owned_flags[ITEM_GRAVITY_BOOTS]) {
+                door->collision = 0;
                 door->flags |= 0x43;
                 if (child) {
-                    child->drawDistance = 0;
+                    child->collision = 0;
                     child->flags |= 0x43;
                 }
             } else {
                 door->flags &= 0xffbc;
-                door->drawDistance = *(s32 *)(door->classData + 0x10);
+                door->collision = *(s32 *)(((u8 *)door->pclass) + 0x10);
                 if (child) {
                     child->flags &= 0xffbc;
-                    child->drawDistance = *(s32 *)(child->classData + 0x10);
+                    child->collision = *(s32 *)(((u8 *)child->pclass) + 0x10);
                 }
             }
         }
@@ -213,7 +196,7 @@ void hint_message_controller_update_pal(HintMoby *moby) {
     }
     if (IsPointInCuboid((&g_hero.motion), vars->area[4]))
         g_subtitle_history.fc0 = 0xffff;
-    if (g_item_owned_flags[0x24] && IsPointInCuboid((&g_hero.motion), vars->repeatArea) && !g_subtitle_history.fc0) {
+    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid((&g_hero.motion), vars->repeatArea) && !g_subtitle_history.fc0) {
         if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= ((s32)g_frame_counter * 5 + 2) / 6 - 2U) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 150) {
@@ -226,7 +209,7 @@ void hint_message_controller_update_pal(HintMoby *moby) {
             g_subtitle_history.fc2 = 0;
         }
     }
-    if (g_item_owned_flags[0x2e] && IsPointInCuboid((&g_hero.motion), vars->lateArea) &&
+    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid((&g_hero.motion), vars->lateArea) &&
         (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history.fe8) > 3000U)
         subtitle_request_voice_line_pal(0x9bc, 19);
     if (IsPointInCuboid((&g_hero.motion), vars->completeArea0) ||
@@ -259,7 +242,7 @@ void hint_message_controller_update_pal(HintMoby *moby) {
         trigger_subtitle_in_cuboid_pal(0x9e4, 0x3b, 1, vars->messageArg, -1);
     if (!g_subtitle_history.f48) {
         for (scan_moby = g_hint_moby_list; scan_moby; scan_moby = scan_moby->next) {
-            if (scan_moby->oClass == 0x326 && fast_vec_dist(scan_moby->position, (&g_hero.motion)) < 10.0f &&
+            if (scan_moby->oclass == 0x326 && fast_vec_dist(scan_moby->position, (&g_hero.motion)) < 10.0f &&
                 !g_hint_scene.key0 && g_hint_scene.key == -1 && !g_subtitle_history.f48 &&
                 !moby_is_state_one(scan_moby)) {
                 if (g_hero.health.hp < g_player_stats)

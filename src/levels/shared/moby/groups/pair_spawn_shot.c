@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned char u8;
 
 /* The record the level allocates: the first quadword copy lands at +0x10, the
    second in the sub-object the +0x68 field points to. */
@@ -25,7 +24,6 @@ typedef struct NODE {
 
 /* The quadword copy profile (-frac2-qcopy -frac2-qcopy-barrier) keeps both
    addresses in registers and groups the lq/sq pairs, as the retail does. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern NODE *CreateMoby(int);
 
@@ -39,14 +37,14 @@ void *pair_game_spawn_shot(char *owner, void *position, void *velocity, void *pl
     NODE *record = CreateMoby(0x88D /* moby class 2189 */);
 
     if (record != 0) {
-        TI128 *dest = (TI128 *)((char *)record + 0x10);
-        TI128 *src = (TI128 *)record->f68;
+        VecQuad *dest = (VecQuad *)((char *)record + 0x10);
+        VecQuad *src = (VecQuad *)record->f68;
 
         record->fB8 = (int)owner;
         record->f30 = 0xFF;
         record->fBC = (unsigned char)player;
-        *dest = *(TI128 *)position;
-        *src = *(TI128 *)velocity;
+        *dest = *(VecQuad *)position;
+        *src = *(VecQuad *)velocity;
         moby_set_state(record, 2, -1);
     }
     return record;

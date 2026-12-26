@@ -2,16 +2,12 @@
  * draw_scrolling_ribbon_colored, after func_L00_003973E8 in this repository.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
-typedef union {
-    Quad quad;
-    float f[4];
-} Vector;
 
 typedef struct {
-    Vector vertex[4];
+    Vec4 vertex[4];
     int color[4];
     float uv[8];
     u64 primitive;
@@ -38,11 +34,11 @@ extern int g_ribbon_l00_core_color_3 __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The core takes its colour from D_L00_001B0070 with alpha coreAlpha; the halo
  * is haloRgb with alpha haloAlpha, fading to haloRgb alone at both ends. */
-void DrawScrollingRibbonColored(Vector *points, int coreAlpha, int haloAlpha, float unused, float width,
+void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, float unused, float width,
                        float extend, int count, int haloRgb)
 {
     RibbonPacket core, halo;
-    Vector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
+    Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     int coreColor, haloColor;
@@ -91,7 +87,7 @@ void DrawScrollingRibbonColored(Vector *points, int coreAlpha, int haloAlpha, fl
     if (initialLength != 0)
         initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, g_ribbon_width_scale * initialLength);
-    FastVecAdd(&core.vertex[0], points, &normal);
+    FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
 
     for (i = 1; i < count - 1; i++) {
@@ -115,7 +111,7 @@ void DrawScrollingRibbonColored(Vector *points, int coreAlpha, int haloAlpha, fl
             core.color[0] = coreColor;
         }
         draw_world_quad(&core, 0, 0);
-        qcopy(&core.vertex[0], &core.vertex[2]);
+        qcopy(core.vertex, &core.vertex[2]);
         qcopy(&core.vertex[1], &core.vertex[3]);
     }
 
@@ -146,7 +142,7 @@ void DrawScrollingRibbonColored(Vector *points, int coreAlpha, int haloAlpha, fl
         if (haloLength != 0)
             haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(&halo.vertex[0], &first, &widthVector);
+        FastVecAdd(halo.vertex, &first, &widthVector);
         FastVecSub(&halo.vertex[1], &first, &widthVector);
         FastVecAdd(&halo.vertex[2], &last, &widthVector);
         FastVecSub(&halo.vertex[3], &last, &widthVector);

@@ -4,12 +4,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
-typedef struct {
-    unsigned char pad[0x1A0];
-    unsigned int f1A0;
-    unsigned int f1A4;
-} D00138180_Flags;
-extern D00138180_Flags g_pad_state;
+#include "structs/pad.h"
+extern PadState g_pad_state;
 extern int g_current_map_index;
 extern char *g_museum_entries __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -64,7 +60,7 @@ void museum_info_stand_update_pal(Moby *object) {
         hero = &g_hero;
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, notice_id, 1);
-            if (g_pad_state.f1A4 & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 char *entry = g_museum_entries + (*(int *)state << 8);
 
                 museum_info_stand_advance_state(entry);

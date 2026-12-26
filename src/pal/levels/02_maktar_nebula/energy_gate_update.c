@@ -6,6 +6,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaEnergyGateVars {
@@ -24,14 +25,12 @@ typedef struct MaktarNebulaEnergyGateVars {
     /* 0x3C */ f32 unk_3C;
 } MaktarNebulaEnergyGateVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float f[4]; s32 i[4]; } ControllerScratch;
 extern u8 *g_moby_l02_pool;
 extern u8 *g_matrix_l02_record_table;
 extern u8 g_camera_l02_position[];
 extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-extern TI128 g_scratch_vec;
+extern VecQuad g_scratch_vec;
 extern float g_zero_l02_vector[] __attribute__((sda));
 extern void moby_set_group_enabled(s32, s32);
 extern float math_random_angle(void);
@@ -56,7 +55,7 @@ extern void energy_gate_draw_effect(u8 *);
 /* Track the four linked actors and fade the controller's visible effect. */
 void energy_gate_update_pal(Moby *object)
 {
-    ControllerScratch scratch[2];
+    Vec4 scratch[2];
     MaktarNebulaEnergyGateVars *state = object->pvars;
     s32 *ids;
     float *phase;
@@ -122,12 +121,12 @@ void energy_gate_update_pal(Moby *object)
     }
     if (state->visible != 0.0f) {
         if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object) {
-            scratch[0].quad = *(TI128 *)g_hero.motion.body_center;
+            scratch[0].q = *(VecQuad *)g_hero.motion.body_center;
             scratch[0].f[0] = object->position[0];
             if (CollLine(g_hero.motion.body_center, scratch[0].f, 2, g_hero.moby, 0)) {
                 s32 lifetime;
                 s32 shade;
-                scratch[1].quad = g_scratch_vec;
+                scratch[1].q = g_scratch_vec;
                 scratch[1].f[2] += math_random_float_range(-0.5f, 0.5f);
                 lifetime = (u8)(((int)(math_random_int_range(30, 60)) * 5 + 2) / 6);
                 shade = (u8)math_random_int_below(255);

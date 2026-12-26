@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L05_00380258, the PAL copy of func_L05_0037DA58: the same C, where the duration is scaled
    to 50 Hz, 1.0f/60.0f becomes 0.020000001f and 0.002f becomes 0.0028800003f. */
@@ -7,7 +8,6 @@
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-typedef unsigned int Quadword __attribute__((mode(TI)));
 extern char g_camera_l05_position[];
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
@@ -23,7 +23,7 @@ void emit_particle_pair_burst_pal(float *position, int count, int color, int dur
     float size, angle;
     int sign, i;
     char *particle;
-    *(Quadword *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     FastVecSub(direction, g_camera_l05_position, position);

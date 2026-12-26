@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_L09_003FE3B0 and func_US2_L09_003E46F8 of L09_002F8BA0.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -35,18 +36,7 @@ typedef struct {
     int count;
 } RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
-typedef struct {
-    char pad00[0x20];
-    unsigned char state;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31[0x37];
-    ScanVars *vars;
-    char pad6c[0x3e];
-    short oClass;
-    char padac[0x54];
-} ScanMoby;
-extern ScanMoby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
+extern Moby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
 extern int IsPointInCuboid(void *, int);
 extern int subtitle_request_voice_line_us2(int, int);
 extern void value_set_entry_by_index_us2(int, int);
@@ -58,7 +48,7 @@ extern int snd_play_from_global_bank(int, int, void *);
 void region_scan_objects_us2(Moby *object)
 {
     RegionState *s = object->pvars;
-    ScanMoby *m;
+    Moby *m;
     int i;
 
     if (!object->state) {
@@ -78,16 +68,16 @@ void region_scan_objects_us2(Moby *object)
        (a busy 0xD30 or an 0xD0F in state 5 is skipped). A full pass that counts none sets the
        done flag once and makes the two calls. The regions below are point-in-cuboid tests on the
        player's position that play hint lines. */
-    if (g_release_busy_flag[0] && !g_item_enabled_flags[12]) {
+    if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
             m = &g_moby_record_table[s->scan];
-            if (m->oClass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oClass == 0xd57 || m->oClass == 0xd30 ||
-                m->oClass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oClass == 0xd90) {
-                if (m->oClass == 0xd30 && m->vars->busy) {
+            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == 0xd57 || m->oclass == 0xd30 ||
+                m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == 0xd90) {
+                if (m->oclass == 0xd30 && ((ScanVars *)m->pvars)->busy) {
                     s->scan++;
                     continue;
                 }
-                if (m->oClass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
+                if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
                     int state = m->state;
                     if (state == 5) {
                         s->scan++;
@@ -102,8 +92,8 @@ void region_scan_objects_us2(Moby *object)
             }
             s->scan++;
             if (&g_moby_record_table[s->scan] >= g_moby_record_table_end) {
-                if (!s->count && !g_item_enabled_flags[12]) {
-                    g_item_enabled_flags[12] = 1;
+                if (!s->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
+                    g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index_us2(0x1233, -1);
                     g_region_scan_flag[0] = 1;

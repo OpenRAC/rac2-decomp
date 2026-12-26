@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 
 
 extern char g_grab_slot_table[];
@@ -21,14 +22,13 @@ extern void hero_flatten_push_vector(void *, int, float, float);
 extern void cam_scale_view_space_height(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
-#define SI(o) (*(int *)(slot + (o)))
-#define SF(o) (*(float *)(slot + (o)))
 
 /* Checks whether the hero can grab the object it is next to and, if asked, starts the grab and pushes the hero toward it. Returns 1 when a grab is possible. */
 int hero_try_grab_object(int apply)
 {
     float push_vec[4] __attribute__((aligned(16)));
-    char *target_moby, *slot;
+    Moby *target_moby;
+    char *slot;
     Moby *other;
     int special;
     float scale;
@@ -45,21 +45,21 @@ int hero_try_grab_object(int apply)
         return 0;
     g_hero.damage_source_moby = 0;
     target_moby = g_hero.moby;
-    if ((unsigned char)target_moby[0xa8] == 255)
+    if ((unsigned char)(char)target_moby->hit_slot == 255)
         return 0;
-    slot = g_grab_slot_table + (unsigned char)target_moby[0xa8] * 64;
-    if (*(char **)(slot + 0x38) != target_moby || !(SI(0x24) & 9))
+    slot = g_grab_slot_table + (unsigned char)(char)target_moby->hit_slot * 64;
+    if (*(char **)(slot + 0x38) != target_moby || !(*(int *)(slot + 0x24) & 9))
         return 0;
-    if (SF(0x2c) != 0.0f) {
+    if (*(float *)(slot + 0x2c) != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
-        SF(0x2c) = fade_reduce_value(SF(0x2c));
-        if (SF(0x2c) == 0.0f)
+        *(float *)(slot + 0x2c) = fade_reduce_value(*(float *)(slot + 0x2c));
+        if (*(float *)(slot + 0x2c) == 0.0f)
             return 0;
     }
-    g_hero.damage_source_moby = SI(0x20);
+    g_hero.damage_source_moby = *(int *)(slot + 0x20);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         *(int *)&g_hero.unk_6C4 = (int)slot;
         g_hero.grind_hit = 1;
@@ -69,11 +69,11 @@ int hero_try_grab_object(int apply)
         return 1;
     hero_clear_tracked_slots();
     special = 0;
-    if (SI(0x30) & 1) {
+    if (*(int *)(slot + 0x30) & 1) {
         qcopy(push_vec, slot + 0x10);
-        if (SF(0x1c) == 5627.925f)
+        if (*(float *)(slot + 0x1c) == HIT_PUSH_MARK)
             special = 1;
-    } else if (SI(0x20)) {
+    } else if (*(int *)(slot + 0x20)) {
         FastVecSub(push_vec, g_hero.motion.pos,
                      *(char **)(slot + 0x20) + 0x10);
     } else {
@@ -87,7 +87,7 @@ int hero_try_grab_object(int apply)
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
-            !(SI(0x24) & 8)) {
+            !(*(int *)(slot + 0x24) & 8)) {
             other = moby_get_hit(g_hero.moby, 1, 0);
             if (other)
                 AdjustPlayerHealth(FloatToInt(other->scale));
@@ -103,7 +103,7 @@ int hero_try_grab_object(int apply)
             ref_L00_002B2CC8_0(114, 1);
         else if (g_hero.state.control_mode == HERO_MODE_SWIM)
             ref_L00_002B2CC8_0(115, 1);
-        else if (SI(0x24) & 8)
+        else if (*(int *)(slot + 0x24) & 8)
             ref_L00_002B2CC8_0(140, 1);
         else
             ref_L00_002B2CC8_0(22, 1);

@@ -20,7 +20,7 @@ extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern void set_follow_camera_orbit_clamp_mode(int);
-extern void cam_set_lock_flag(void);
+extern void follow_camera_start_slide(void);
 extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 extern char *g_route_polygons[];
@@ -89,7 +89,7 @@ void path_update_hero_heading_pal(Moby *moby) {
     *(float *)(cam_state + 0x14) = state->unk_38;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
-        cam_set_lock_flag();
+        follow_camera_start_slide();
     }
 }
 

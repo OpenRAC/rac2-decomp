@@ -2,6 +2,7 @@
  * State 1 checks the automatic height transitions after handling its trigger.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -25,7 +26,7 @@ typedef struct UpdateBoldanVerticalPlatformVars {
     /* 0xBC */ s32 unk_BC;
 } UpdateBoldanVerticalPlatformVars;
 
-extern u8 g_sound_state[] NOT_SDA;
+extern SoundVoices g_sound_state NOT_SDA;
 extern u8 *g_hit_l13_result;
 extern int g_game_l13_frame_counter MACRO_ADDR;
 extern void snd_stop_voice(int);
@@ -69,7 +70,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     case 1:
         sound_id=vars->sound_id;
         if(sound_id!=-1) {
-            u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id);
+            VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id);
         }
         vars->sound_id=-1;
         if(hero_is_current_selected_id(moby)) {
@@ -100,16 +101,16 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         if(moby->position[2]<=vars->unk_80[2]) {
             if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
             sound_id=vars->sound_id;
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
             vars->sound_id=-1;
             if(!hero_is_current_selected_id(moby)) moby->state=1;
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
             (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
-            { u8 *sound=g_sound_state+vars->sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)!=moby || !sound[0x74]) vars->sound_id=PlayMobySound(0,4,moby); }
+            { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
             math_step_value_toward_target(&moby->position[2],&vars->unk_64,vars->unk_80[2],0.00194444449f,0.00166666671f,0.100000009f);
         } else {
             sound_id=vars->sound_id;
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
             vars->sound_id=-1;
         }
         break;
@@ -118,16 +119,16 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
         if(moby->position[2]>=vars->unk_90[2]) {
             if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
             sound_id=vars->sound_id;
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
             vars->sound_id=-1;
             if(!hero_is_current_selected_id(moby)) { vars->unk_60=vars->unk_74; --vars->unk_78; moby->state=1; }
         } else {
-            { u8 *sound=g_sound_state+vars->sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)!=moby || !sound[0x74]) vars->sound_id=PlayMobySound(0,4,moby); }
+            { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
         }
         break;
     case 4:
         sound_id=vars->sound_id;
-        if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+        if(sound_id!=-1) { VoicePoolRow *sound = VOICE_ROW(sound_id); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id); }
         vars->sound_id=-1; break;
     }
     phase=(float)g_game_l13_frame_counter*(1.0f/60.0f);

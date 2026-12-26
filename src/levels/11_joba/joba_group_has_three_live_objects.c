@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SceneEffectVars {
@@ -63,7 +64,6 @@ typedef struct JobaTurretEnemyVars {
 
 /* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
@@ -168,7 +168,7 @@ void joba_submit_scene_effect_params(Moby *moby)
                 vars->unk_4B8);
 }
 
-typedef struct JobObject JobObject;
+typedef Moby JobObject;
 
 /* The record behind an object's +0x68 pointer for the kind handled by the two functions below. */
 typedef struct {
@@ -220,7 +220,7 @@ typedef struct {
     float basis[12];        /* +0x2F0 */
     float anchor[4];        /* +0x320 */
     u8 pad330[0x354 - 0x330];
-    JobObject *turret;      /* +0x354 */
+    Moby *turret;      /* +0x354 */
     float turnRate;         /* +0x358 */
     u8 pad35C[0x364 - 0x35C];
     s16 fireTimer;          /* +0x364 */
@@ -228,31 +228,12 @@ typedef struct {
     s16 f36E;
 } JobState;
 
-struct JobObject {
-    u8 pad00[0x10];
-    float position[4];      /* +0x10 */
-    u8 stage;               /* +0x20 */
-    u8 pad21[0x31 - 0x21];
-    u8 f31;
-    u8 pad32[2];
-    u16 flags;              /* +0x34 */
-    u8 pad36[0x68 - 0x36];
-    JobState *state;        /* +0x68 */
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0x95 - 0x70];
-    u8 f95;
-    u8 pad96[0xB8 - 0x96];
-    s32 fB8;
-    u8 padBC[4];
-    float rotation[12];     /* +0xC0 */
-};
 
 /* Spawns the effect at a random point around the object's anchor when its timer runs out. */
-void part_spawn_timed_effect_near_anchor(JobObject *object)
+void part_spawn_timed_effect_near_anchor(Moby *object)
 {
     float position[4], velocity[4], acceleration[4];
-    JobState *state = object->state;
+    JobState *state = object->pvars;
     float angle;
     float *base;
     int chance;
@@ -263,7 +244,7 @@ void part_spawn_timed_effect_near_anchor(JobObject *object)
         chance = g_timed_effect_chance;
         state->spawnTimer = timer;
         if (!math_random_int_below(chance)) {
-            qcopy(position, ((TI128 *)&g_hero.motion));
+            qcopy(position, ((VecQuad *)&g_hero.motion));
             FastVecSub(velocity, position, arena_get_center_point(object));
             velocity[2] = 0;
             vec_scale_to_length(velocity, velocity, g_timed_effect_radius);
@@ -277,9 +258,9 @@ void part_spawn_timed_effect_near_anchor(JobObject *object)
             position[1] = base[1] + g_timed_effect_radius * FastSin(angle);
             position[2] = arena_get_center_point(object)[2] + 5.0f;
         }
-        *(TI128 *)acceleration = 0;
+        *(VecQuad *)acceleration = 0;
         acceleration[2] = g_timed_effect_gravity * (1.0f / 60.0f);
-        *(TI128 *)velocity = *(TI128 *)acceleration;
+        *(VecQuad *)velocity = *(VecQuad *)acceleration;
         joba_swirl_effect_create(object, velocity, position, state->health, (float)state->f34, 1.0f,
                           550.0f);
     }
@@ -308,13 +289,13 @@ extern void security_robot_kill(void *, s32, s32);
    (including a random-sign turn rate of 10 to 30 degrees), then handles hits, firing, damage
    and the death sequence. The turn rate's sign is chosen in the store's own expression so the
    stored value does not cross the coin-flip call. */
-void turret_enemy_update(JobObject *object)
+void turret_enemy_update(Moby *object)
 {
-    JobState *state = object->state;
+    JobState *state = object->pvars;
     void *hit;
     float speed;
 
-    if (object->stage == 0) {
+    if (object->state == 0) {
         state->params = state->paramBlock;
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(16.0f);
@@ -347,16 +328,16 @@ void turret_enemy_update(JobObject *object)
         state->turret = 0;
         security_robot_deactivate(object);
     }
-    if (state->f36E == 0 && object->stage != 18 && !g_enemy_ai_frozen) {
+    if (state->f36E == 0 && object->state != 18 && !g_enemy_ai_frozen) {
         object->flags |= 0x400;
-        if (object->f31 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
-            object->f6F = 22;
+            object->shadow_range = 22;
         }
     } else {
         object->flags &= 0xFBFF;
     }
-    if (object->stage >= 3) {
+    if (object->state >= 3) {
         state->fFC = 1.0f;
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
@@ -365,7 +346,7 @@ void turret_enemy_update(JobObject *object)
                 state->f60 = 15;
                 moby_apply_damage_to_object(object, state->hitInfo, 1);
                 state->f60 = 16;
-                if (state->turret && state->fireTimer == 0 && object->f31) {
+                if (state->turret && state->fireTimer == 0 && object->in_view) {
                     func_L11_004493F8(state->turret->position, 2);
                     state->fireTimer = 60;
                 }
@@ -375,17 +356,17 @@ void turret_enemy_update(JobObject *object)
         } else {
             moby_apply_damage_to_object(object, state->hitInfo, 0);
         }
-        if (state->health <= 0.0f && object->f95 != 7 && object->f95 != 8)
+        if (state->health <= 0.0f && object->behavior != 7 && object->behavior != 8)
             security_robot_kill(object, 1, 0);
         if (state->f36E) {
-            matrix_from_basis_rows(state->basis, object->rotation);
+            matrix_from_basis_rows(state->basis, ((float *)object->rot_rows[0]));
             gravity_get_up_direction(object->position, state->anchor, 0);
-            if (!arena_is_point_in_inner_zone(object->fB8, object->position) && object->f95 != 8) {
+            if (!arena_is_point_in_inner_zone((s32)object->parent, object->position) && object->behavior != 8) {
                 state->health = 0;
                 moby_set_state(object, 18, 8);
             }
         }
-        if (object->stage >= 2 && state->f2E == 2)
+        if (object->state >= 2 && state->f2E == 2)
             security_robot_kill(object, 1, 1);
         security_robot_update_pairing(object);
     }

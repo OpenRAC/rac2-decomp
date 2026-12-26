@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_L01_00394240 has a unit of its own because it calls func_L01_00394148
    with the moby, which that function's (void) definition in L01_002A7248.c
@@ -8,16 +9,13 @@
    its parameter went unused. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after
    scheduling ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */
-typedef int MotionQuad __attribute__((mode(TI)));
-typedef union { float v[4]; MotionQuad q; } MotionVec;
-typedef struct { MotionVec forward[4]; MotionVec inverse[4]; } MotionPath;
+typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern char g_camera_l01_position[];
 extern void part_flash_matching_things(void *); /* the parameter is unused */
 
-typedef int CamQuad __attribute__((mode(TI)));
 typedef struct {
-    CamQuad position, rotation;
+    VecQuad position, rotation;
     int trigger, camera, source, timer, mode, parameter;
     u8 reset, requireEnabled, requireHero, lock;
 } CamVars;
@@ -55,7 +53,7 @@ extern void level_capture_checkpoint_state(void *, void *);
 void UpdateCameraPoseTrigger(CamMoby *moby)
 {
     CamVars *vars = moby->vars;
-    CamQuad position, rotation;
+    VecQuad position, rotation;
     int save_nibble;
     part_flash_matching_things(moby);
     switch (moby->state) {

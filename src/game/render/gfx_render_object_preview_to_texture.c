@@ -1,35 +1,35 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } QuadPoint;
 extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
 extern void VU1_addGSregister(unsigned int, unsigned long);
 /* Snapshot the view, render the selected object into a texture, then draw
    its four-corner world-space quad after restoring the view. */
 typedef struct {
-    QuadPoint vertices[4];
+    Vec4f vertices[4];
     unsigned int colors[4];
     float uv[4][2];
     unsigned long state[4];
 } CaptureQuad;
 typedef struct { char pad[0x34]; unsigned short flags; } CaptureMoby;
-typedef struct { QuadPoint position; float angles[4]; QuadPoint vertices[4]; float width, height; CaptureMoby *moby; } CaptureObject;
+typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; CaptureMoby *moby; } CaptureObject;
 typedef struct { char pad[0x50]; CaptureObject *capture; } CaptureState;
 extern CaptureState g_scene_playback_state;
 typedef struct {
     char reserved0[0x140];
-    QuadPoint position;
+    Vec4f position;
     char reserved150[0x370 - 0x150];
-    QuadPoint matrix[4];
+    Vec4f matrix[4];
 } CaptureCamera;
 extern CaptureCamera g_active_camera;
 typedef struct { char pad[0xB0]; float scale; } CaptureView;
 extern CaptureView g_view_params;
 extern char g_preview_camera_matrix[];
-extern QuadPoint g_preview_quad_a __attribute__((sda));
-extern QuadPoint g_preview_quad_b __attribute__((sda));
-extern QuadPoint g_preview_quad_c __attribute__((sda));
-extern QuadPoint g_preview_quad_d __attribute__((sda));
+extern Vec4f g_preview_quad_a __attribute__((sda));
+extern Vec4f g_preview_quad_b __attribute__((sda));
+extern Vec4f g_preview_quad_c __attribute__((sda));
+extern Vec4f g_preview_quad_d __attribute__((sda));
 extern float g_preview_quad_u[4] __attribute__((sda));
 extern float g_preview_quad_v[4] __attribute__((sda));
 extern unsigned long g_quad_texture[] __attribute__((sda));
@@ -52,11 +52,11 @@ extern void draw_world_quad(void *, int, int);
 void gfx_render_object_preview_to_texture(void)
 {
     CaptureObject *object = g_scene_playback_state.capture;
-    QuadPoint saved_matrix[4], saved_position, matrix[4];
+    Vec4f saved_matrix[4], saved_position, matrix[4];
     CaptureQuad quad;
     if (object) {
         CaptureMoby *moby = object->moby;
-        QuadPoint *position = &object->position;
+        Vec4f *position = &object->position;
         char *view_matrix;
         char *view_position;
         float saved_scale;

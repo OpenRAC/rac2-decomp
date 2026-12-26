@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
@@ -37,7 +38,6 @@ extern void func_0029F338_1(void *moby);
 
 #ifndef RAC2_T_V4_FA012328C
 #define RAC2_T_V4_FA012328C
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern char g_hero_vector_block[];
@@ -58,11 +58,8 @@ extern void func_L00_002D3BD8_1(int, int);
 
 extern void cam_set_view_space_height(int, int, float);
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef float f32;
 
 extern u8 g_hero_state_byte_view[];
 
@@ -70,25 +67,22 @@ typedef struct { u8 prefix[0xc38]; f32 plane; f32 depth; } GornFloatInterval64;
 
 #ifndef RAC2_T_V4_F6B9E759F
 #define RAC2_T_V4_F6B9E759F
-typedef struct {
-    f32 x, y, z, w;
-} V4;
 #endif
 
 #ifndef RAC2_T_M4_F6B9E759F
 #define RAC2_T_M4_F6B9E759F
 typedef struct {
-    V4 r[4];
+    Vec4f r[4];
 } M4;
 #endif
 
-extern V4 g_hero_position_vectors[];
+extern Vec4f g_hero_position_vectors[];
 
-extern void func_00283410_5(M4 *, V4 *);
+extern void func_00283410_5(M4 *, Vec4f *);
 
-extern void func_00283788_3(M4 *, M4 *, V4 *);
+extern void func_00283788_3(M4 *, M4 *, Vec4f *);
 
-extern void func_002AB6D8_3(M4 *, V4 *);
+extern void func_002AB6D8_3(M4 *, Vec4f *);
 
 extern void transform_vector(float *, char *, char *);
 
@@ -102,14 +96,11 @@ extern char g_hero_steer_block[];
 
 #ifndef RAC2_T_V4S_F31E44309
 #define RAC2_T_V4S_F31E44309
-typedef struct {
-    f32 x, y, z, w;
-} V4S;
 #endif
 
-extern V4S g_hero_state_vectors[];
+extern Vec4f g_hero_state_vectors[];
 
-extern void func_00282D30_6(V4S *, V4S *, f32);
+extern void func_00282D30_6(Vec4f *, Vec4f *, f32);
 
 extern void anim_start_blended(void *, int, int, int);
 typedef struct {
@@ -117,25 +108,12 @@ typedef struct {
     unsigned char flag;
 } HeroItemMobyClass;
 
-typedef struct {
-    char pad0[0x24];
-    HeroItemMobyClass *cls;
-    char pad28[9];
-    unsigned char visible;
-    short drawDistance;
-    unsigned short flags;
-    char pad36[2];
-    long long spawnFrame;
-    char pad40[0x23];
-    unsigned char mode;
-    void (*update)(char *);
-} HeroItemMoby;
 
 /* One of the hero's item slots, 0x50 bytes each. */
 typedef struct {
-    HeroItemMoby *moby;     /* 0x00 */
-    HeroItemMoby *other;    /* 0x04 */
-    HeroItemMoby *extra;    /* 0x08 */
+    Moby *moby;     /* 0x00 */
+    Moby *other;    /* 0x04 */
+    Moby *extra;    /* 0x08 */
     char pad0C[4];
     int buttonMask;         /* 0x10 */
     int respawnFrame;       /* 0x14 */
@@ -150,7 +128,7 @@ typedef struct {
     char pad0[0x1220];
     HeroItemSlot slots[5];      /* 0x1220 */
     char pad13B0[0x2290 - 0x13B0];
-    HeroItemMoby *heroMoby;     /* 0x2290 */
+    Moby *heroMoby;     /* 0x2290 */
     char pad2294[39];
     unsigned char itemFlag;     /* 0x22BB */
     char pad22BC[12];
@@ -185,7 +163,6 @@ typedef struct {
 } HeroItemDefinition;
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset(int);
-extern HeroItemMoby *CreateMoby(int);
 extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
 
@@ -203,7 +180,7 @@ void hero_update_items_frame(void) {
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
 void SpawnHeroItemMobies(void)
 {
-    HeroItemMoby *moby;
+    Moby *moby;
     int disabled;
 
     if (!HERO_ITEMS->slots[0].moby && g_ring_animation_counter[0] > HERO_ITEMS->slots[0].respawnFrame &&
@@ -225,11 +202,11 @@ void SpawnHeroItemMobies(void)
         HERO_ITEMS->slots[0].id = id;
         moby = CreateMoby(ITEM_DEF(id)->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)HERO_ITEMS->heroMoby->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             HERO_ITEMS->slots[0].state = 2;
             HERO_ITEMS->slots[0].moby = moby;
             HERO_ITEMS->slots[0].ammoFlag = 0;
@@ -260,11 +237,11 @@ void SpawnHeroItemMobies(void)
         HERO_ITEMS->slots[3].id = id;
         moby = CreateMoby(ITEM_DEF(id)->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)HERO_ITEMS->heroMoby->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             HERO_ITEMS->slots[3].state = 2;
             HERO_ITEMS->slots[3].moby = moby;
             if (HERO_ITEMS->packDisabled)
@@ -279,11 +256,11 @@ void SpawnHeroItemMobies(void)
     if (!HERO_ITEMS->slots[3].other) {
         moby = CreateMoby(ITEM_DEF(1)->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)HERO_ITEMS->heroMoby->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             HERO_ITEMS->slots[3].state = 2;
             HERO_ITEMS->slots[3].other = moby;
             if (HERO_ITEMS->packDisabled)
@@ -300,7 +277,7 @@ void SpawnHeroItemMobies(void)
         HERO_ITEMS->slots[2].moby = 0;
     }
     if (!HERO_ITEMS->slots[2].moby && !disabled) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
         int id = g_menu_choice_table[2];
 
         if (!id)
@@ -308,13 +285,13 @@ void SpawnHeroItemMobies(void)
         HERO_ITEMS->slots[2].id = id;
         slotMoby = CreateMoby(ITEM_DEF(id)->object);
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)HERO_ITEMS->heroMoby->light;
             slotMoby->flags |= 2;
             slotMoby->update = 0;
-            if (slotMoby->cls->flag)
-                slotMoby->mode = 16;
+            if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
+                slotMoby->metal_dist = 16;
             slotMoby->flags |= 0x800;
             HERO_ITEMS->slots[2].moby = slotMoby;
             HERO_ITEMS->slots[2].state = 2;
@@ -344,65 +321,65 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[1].id = 52;
         moby = CreateMoby(ITEM_DEF(HERO_ITEMS->slots[1].id)->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)HERO_ITEMS->heroMoby->light;
             moby->update = 0;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             HERO_ITEMS->slots[1].moby = moby;
             HERO_ITEMS->slots[1].state = 2;
         }
         moby = CreateMoby(ITEM_DEF(HERO_ITEMS->slots[1].id)->other);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)HERO_ITEMS->heroMoby->light;
             moby->update = 0;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             HERO_ITEMS->slots[1].other = moby;
             HERO_ITEMS->slots[1].state = 2;
         }
     }
 
     if (!HERO_ITEMS->slots[4].moby && g_player_stats[0xFD]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(5)->object);
         HERO_ITEMS->slots[4].id = 5;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
-            if (slotMoby->cls->flag)
-                slotMoby->mode = 16;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)HERO_ITEMS->heroMoby->light;
+            if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
+                slotMoby->metal_dist = 16;
             HERO_ITEMS->slots[4].moby = slotMoby;
             HERO_ITEMS->slots[4].state = 2;
         }
     }
     if (!HERO_ITEMS->slots[4].other && g_player_stats[0x12A]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(50)->object);
         HERO_ITEMS->slots[4].id = 50;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)HERO_ITEMS->heroMoby->light;
             HERO_ITEMS->slots[4].other = slotMoby;
             HERO_ITEMS->slots[4].state = 2;
         }
     }
     if (!HERO_ITEMS->slots[4].extra && g_player_stats[0xFF]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(7)->object);
         HERO_ITEMS->slots[4].id = 7;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = HERO_ITEMS->heroMoby->spawnFrame;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)HERO_ITEMS->heroMoby->light;
             HERO_ITEMS->slots[4].extra = slotMoby;
             HERO_ITEMS->slots[4].state = 2;
         }
@@ -551,7 +528,7 @@ void UpdateHeroSlotCallbacks(void)
     for (i = 0; i < 7; i++) {
         u8 *base = g_hero_state_byte_view;
         u8 *slot = base + i * 80;
-        u8 *entry = *(u8 **)(slot + 0x1220);
+        Moby *entry = *(u8 **)(slot + 0x1220);
         void (*callback)(char *);
 
         if (entry != 0) {
@@ -559,13 +536,13 @@ void UpdateHeroSlotCallbacks(void)
             case 2:
                 ++*(int *)(slot + 0x1240);
                 ApplyHeroEquipmentRequest(i);
-                if ((entry[0x60] & 2) && entry[0x43] == 0
-                    && (*(u8 **)(entry + 0x24))[0xC] >= 2)
+                if ((entry->anim_flags & 2) && entry->next_seq == 0
+                    && ((u8 *)entry->pclass)[0xC] >= 2)
                     anim_start_blended(entry, 1, 0, 2);
                 break;
             case 3:
                 ++slot[0x123B];
-                if ((entry[0x60] & 2) || i == 1 || i == 0)
+                if ((entry->anim_flags & 2) || i == 1 || i == 0)
                     hero_release_item_slot(i, g_ring_animation_counter[0] + 2);
                 break;
             }
@@ -576,8 +553,8 @@ void UpdateHeroSlotCallbacks(void)
                     && *(int *)(block + 0x1248) != 10)
                     continue;
             }
-            if (entry != 0 && entry[0x20] != 254 && entry[0x20] != 253 && i != 6) {
-                callback = *(void (**)(char *))(entry + 0x64);
+            if (entry != 0 && entry->state != 254 && entry->state != 253 && i != 6) {
+                callback = entry->update;
                 if (callback != 0)
                     callback((char *)entry);
             }
@@ -651,7 +628,7 @@ void hero_reset_speeds_and_vectors(void)
 {
     char *block;
 
-    *(volatile Quadword *)g_hero_zero_vector = 0;
+    *(volatile VecQuad *)g_hero_zero_vector = 0;
     hero_clear_speeds();
     block = g_hero_vector_block;
     func_00282C88_4(block);
@@ -820,7 +797,7 @@ void hero_clear_speeds(void)
 /* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
 /* Turns the hero matrix by a rotation given as three numbers. */
 void hero_rotate_matrix(f32 x, f32 y, f32 z) {
-    V4 rotation;
+    Vec4f rotation;
     M4 rotationMatrix;
     M4 heroMatrix;
     rotation.x = x;
@@ -913,7 +890,7 @@ void hero_build_move_impulse(float scale, float deadZone) {
 /* scales four 16-byte records of a static table in place by a scalar, then multiplies one float field of a later record by the same scalar */
 /* Scales a few saved hero vectors by the same amount. */
 void hero_scale_saved_vectors(f32 scale) {
-    V4S *vectors = &g_hero_state_vectors[17];
+    Vec4f *vectors = &g_hero_state_vectors[17];
     func_00282D30_6(vectors, vectors, scale);
     func_00282D30_6(vectors + 1, vectors + 1, scale);
     func_00282D30_6(vectors - 2, vectors - 2, scale);

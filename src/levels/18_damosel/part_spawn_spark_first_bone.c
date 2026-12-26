@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L18_003FB620 is in L18_003FB620-particles.c (-G32 settings record). */
 
@@ -51,7 +52,6 @@ void part_spawn_spark_second_bone(Moby *moby, s32 bone_index) {
     gfx_l00_draw_billboard_quad(buf, g_spark_second_quad_color, g_spark_second_quad_width, g_spark_second_quad_height);
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void func_00308DE0(void *arg0, void *arg1, void *arg2);
 extern void func_003088F0(void *arg0, void *arg1, void *arg2);

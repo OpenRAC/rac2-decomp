@@ -1,11 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#define I(p,o) (*(int *)((p)+(o)))
-#define H(p,o) (*(unsigned short *)((p)+(o)))
-#define B(p,o) (*(unsigned char *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
 extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
 extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_unlocked_item_flags;
@@ -33,22 +30,22 @@ static __inline__ void joint_step(char *obj,char *joint,int index,float speed,fl
 }
 
 /* Updates a coin-gated door: waits for the hero, asks for payment, takes the coins and opens (USA v2.00). */
-void coin_gated_door_update_us2(char *obj)
+void coin_gated_door_update_us2(Moby *obj)
 {
     float target[4], origin[4], delta[4];
-    char *s=*(char **)(obj+0x68);
+    char *s=obj->pvars;
     float speed, yaw, pitch, angle;
     int active;
-    switch(B(obj,0x20)) {
+    switch(obj->state) {
     case 0:
         if(g_door_destroy_flag) goto destroy;
         moby_reset_vars_defaults(obj);
-        if(I(s,0x124)) moby_set_state(obj,6,-1);
+        if(*(int *)(s + 0x124)) moby_set_state(obj,6,-1);
         else if(g_object_state_flags_c&0x400) moby_set_state(obj,2,-1);
         else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if(IsPointInCuboid(((char *)&g_hero.motion),I(s,0x128))) {
+        if(IsPointInCuboid(((char *)&g_hero.motion),*(int *)(s + 0x128))) {
             level_apply_index_for_key(obj);
             req_push_queue(g_request_l06_queue,0x4a);
             req_launch_queued(g_request_l06_queue);
@@ -57,10 +54,10 @@ void coin_gated_door_update_us2(char *obj)
         break;
     case 2: {
         g_coin_door_flags.flag=1;
-        if(g_coin_door_state==2) {B(obj,0x31)=0;H(obj,0x34)|=1;}
+        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
         if(game_is_either_mode_two()) break;
         g_coin_door_flags.flag=0;
-        H(obj,0x34)&=0xfffe; B(obj,0x31)=1;
+        obj->flags&=0xfffe; obj->in_view=1;
         target[0]=456.0800f;target[1]=251.2400f;target[2]=68.9200f;
         origin[2]=-2.094395399093628f;
         hero_reset_position_and_direction(target,origin,0,1);
@@ -107,10 +104,10 @@ void coin_gated_door_update_us2(char *obj)
     }
     case 5:
         g_coin_door_flags.flag=1;
-        if(g_coin_door_state==2) {B(obj,0x31)=0;H(obj,0x34)|=1;}
+        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
         if(game_is_either_mode_two()) break;
-        g_coin_door_flags.flag=0;B(obj,0x31)=1;H(obj,0x34)&=0xfffe;
-        if(B(obj,0x21)!=255) moby_set_byte_on_group(B(obj,0x21),1);
+        g_coin_door_flags.flag=0;obj->in_view=1;obj->flags&=0xfffe;
+        if(obj->group!=255) moby_set_byte_on_group(obj->group,1);
         STUB_printf(g_str_coin_door_message);
         g_coin_door_flag=1;
         if(!g_door_destroy_flag) {
@@ -125,52 +122,52 @@ void coin_gated_door_update_us2(char *obj)
             }
             module_call_table_handler(180);
         }
-        if(I(s,0x120)!=-1) B(g_moby_l06_table,(I(s,0x120)<<8)+0xbc)=1;
+        if(*(int *)(s + 0x120)!=-1) *(unsigned char *)(g_moby_l06_table + ((*(int *)(s + 0x120)<<8)+0xbc))=1;
         MemcardSave(0,-1);
         goto destroy;
     case 6:
-        if(g_coin_door_state==2) {B(obj,0x31)=0;H(obj,0x34)|=1;}
-        else {B(obj,0x31)=1;H(obj,0x34)&=0xfffe;}
+        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
+        else {obj->in_view=1;obj->flags&=0xfffe;}
         if(g_door_destroy_flag) {destroy:DeleteMoby(obj);return;}
         break;
     }
-    if(B(obj,0x20)) {
-        if(B(obj,0x43)==2 && FastDecTimer(s+0x11e)) {
-            H(s,0x11e)=FloatToInt(math_random_float_range(1200,2400));
-            if(B(obj,0x43)!=3) anim_start_blended(obj,3,0,math_random_int_range(10,20));
-        } else if(B(obj,0x60)&2) {
-            if(B(obj,0x43)!=2) anim_start_blended(obj,2,0,math_random_int_range(10,20));
-            F(obj,0x48)=math_random_float_range(0.9f,1.1f);
+    if(obj->state) {
+        if(obj->next_seq==2 && FastDecTimer(s+0x11e)) {
+            *(unsigned short *)(s + 0x11e)=FloatToInt(math_random_float_range(1200,2400));
+            if(obj->next_seq!=3) anim_start_blended(obj,3,0,math_random_int_range(10,20));
+        } else if(obj->anim_flags&2) {
+            if(obj->next_seq!=2) anim_start_blended(obj,2,0,math_random_int_range(10,20));
+            obj->anim_speed=math_random_float_range(0.9f,1.1f);
         }
     }
     speed=0.02f;
     active=0;
-    if(B(obj,0x43)==2) {
+    if(obj->next_seq==2) {
         active=1;
-        if(vec_distance_xy(obj+0x10,((char *)&g_hero.motion))<8.0f && FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero.motion.body_center[0]-F(obj,0x10),g_hero.motion.body_center[1]-F(obj,0x14)))<1.5707964897155762f) {
-            if(FastVecLength(((char *)&g_hero.motion)+0x90)>0.01f) I(s,0x114)=120;
+        if(vec_distance_xy(obj->position,((char *)&g_hero.motion))<8.0f && FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707964897155762f) {
+            if(FastVecLength(((char *)&g_hero.motion)+0x90)>0.01f) *(int *)(s + 0x114)=120;
             else fast_dec_word_timer(s+0x114);
-        } else if(I(s,0x114)) {I(s,0x114)=0;qcopy(s+0x100,g_hero.motion.body_center);}
+        } else if(*(int *)(s + 0x114)) {*(int *)(s + 0x114)=0;qcopy(s+0x100,g_hero.motion.body_center);}
         if(fast_dec_word_timer(s+0x118)) {
-            I(s,0x118)=FloatToInt(math_random_float_range(180,300));
-            angle=FastAddRotations(F(obj,0xf8),math_random_float_range(-90,90)*0.01745329424738884f);
+            *(int *)(s + 0x118)=FloatToInt(math_random_float_range(180,300));
+            angle=FastAddRotations(obj->rot[2],math_random_float_range(-90,90)*0.01745329424738884f);
             vec_build_spherical_offset(s+0x100,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
-            FastVecAdd(s+0x100,s+0x100,obj+0x10);
+            FastVecAdd(s+0x100,s+0x100,obj->position);
         }
-        if(I(s,0x114)) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
+        if(*(int *)(s + 0x114)) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
         else qcopy(target,s+0x100);
     }
     if(active) {
-        qcopy(origin,obj+0x10);origin[2]+=2;
+        qcopy(origin,obj->position);origin[2]+=2;
         FastVecSub((char *)delta,(char *)target,(char *)origin);
-        yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),F(obj,0xf8));
+        yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),obj->rot[2]);
         pitch=-fast_arc_tan(vec_length_xy((char *)delta),delta[2]);
         if(yaw>1.5707964897155762f) yaw=1.5707964897155762f;
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
-        F(s,0x64)=pitch;F(s,0x68)=yaw*0.6f;F(s,0xe8)=yaw*0.4f;
+        *(float *)(s + 0x64)=pitch;*(float *)(s + 0x68)=yaw*0.6f;*(float *)(s + 0xe8)=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) F(s,0x70)=2.75f;
+    if(g_unlocked_item_flags) *(float *)(s + 0x70)=2.75f;
     joint_step(obj,s,0,speed,0.3f);joint_step(obj,s+0x80,1,speed,0.3f);
 }

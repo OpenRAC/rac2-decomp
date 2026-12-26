@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "enums/item_id.h"
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 
@@ -282,11 +283,10 @@ void grid_menu_handle_input_single_choice(char *menu, unsigned int buttons)
 /* Per-mode lookup of the selected entry's id (the short at +0x42 of a 0xE0-byte record).
    Retail reads the mode 1 flag byte through a bare small-data symbol, so it is declared sda
    under its own name (D_001A7AFE, the byte at +6 of the D_001A7AF8 flags) in this -G0 file. */
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_starting_items_granted __attribute__((sda));
-extern unsigned char g_weapon_table[];
-typedef struct { unsigned char pad[0x42]; short field42; unsigned char rest[0xE0 - 0x44]; } Entry224;
+extern WeaponRow g_weapon_table[];
 /* The four text ids, copied from their retail data: the build keeps no compiler .rodata. */
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
@@ -302,14 +302,14 @@ int grid_menu_get_selected_text_id(DobboGridState312 *state)
     case 2: {
         int index = state->index;
         if (g_item_owned_flags[index] != 0) {
-            value = ((Entry224 *)g_weapon_table)[g_item_slot_to_record[index]].field42;
+            value = (short)g_weapon_table[g_item_slot_to_record[index]].vendor_text;
             break;
         }
         return 0;
     }
     case 1:
         if (g_starting_items_granted != 0) {
-            value = ((Entry224 *)g_weapon_table)[g_item_slot_to_record[6]].field42;
+            value = (short)g_weapon_table[g_item_slot_to_record[ITEM_COMMANDO_SUIT]].vendor_text;
             break;
         }
         return 0;

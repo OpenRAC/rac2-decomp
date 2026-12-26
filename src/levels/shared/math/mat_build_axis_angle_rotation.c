@@ -2,8 +2,8 @@
 /* The default-profile sibling of L04_002CC748.c: this body's two quadword copies
    are a separate lq and sq, not the grouped copy that file's -frac2-qcopy emits. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int L04Quad __attribute__((mode(TI)));
 
 extern void multiply_matrix(void *dst, void *a, void *b);
 extern void mat_get_euler_angles(f32 *src, f32 *out);
@@ -19,7 +19,7 @@ extern void set_identity_matrix(void *dst);
    16-byte arguments passed by value arrive. */
 /* Turns an object by an angle around an axis. */
 void mat_build_axis_angle_rotation(f32 angle, void *axis, void *rotation) {
-    union { L04Quad q; f32 f[4]; } axis_copy, rotation_copy;
+    union { VecQuad q; f32 f[4]; } axis_copy, rotation_copy;
     f32 skew[16];
     f32 square[16];
     f32 sine[16];
@@ -30,11 +30,11 @@ void mat_build_axis_angle_rotation(f32 angle, void *axis, void *rotation) {
     f32 z;
     f32 *out = rotation_copy.f;
 
-    axis_copy.q = *(L04Quad *)axis;
+    axis_copy.q = *(VecQuad *)axis;
     z = axis_copy.f[2];
     y = axis_copy.f[1];
     x = axis_copy.f[0];
-    rotation_copy.q = *(L04Quad *)rotation;
+    rotation_copy.q = *(VecQuad *)rotation;
 
     /* K, written a column at a time */
     skew[0] = 0;

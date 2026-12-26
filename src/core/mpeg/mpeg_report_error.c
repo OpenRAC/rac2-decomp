@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void mpeg_report_error(void *, void *);
@@ -15,11 +16,11 @@ extern void mpeg_fill_buffer_addresses(unsigned int *, unsigned int *, unsigned 
 /* rac1-decomp src/core/0012AC80.bufferC: func_0012C468 */
 /* Reports bufferA video error through the registered callback, or prints it if there is none. */
 void mpeg_report_error(void *mpeg, void *message) {
-    char *bytes = (char *)mpeg;
-    void *callback_owner = *(void **)(bytes + 0x858);
+    MpegDecoder *bytes = mpeg;
+    void *callback_owner = bytes->mpeg;
     /* the mpeg null test is retail's, after it has already dereferenced
        mpeg -- one of the "dead-looking guards" that must be written out */
-    if (callback_owner != 0 && mpeg != 0 && *(int *)(bytes + 0xC) != 0) {
+    if (callback_owner != 0 && mpeg != 0 && (int)bytes->handlers[0].func != 0) {
         int event[4];
         event[0] = 0;
         event[1] = (int)message;
@@ -35,11 +36,11 @@ void mpeg_report_error(void *mpeg, void *message) {
    exact under both compilers now.) */
 /* Stores a picture width and height and the same sizes counted in 16-pixel blocks. */
 int mpeg_set_picture_size(void *size_info, int width, int height) {
-    char *bytes = (char *)size_info;
-    *(int *)(bytes + 0x4) = width;
-    *(int *)(bytes + 0x8) = height;
-    *(int *)(bytes + 0xC) = width >> 4;
-    *(int *)(bytes + 0x10) = height >> 4;
+    MpegDecoder *bytes = size_info;
+    bytes->held_pictures = width;
+    bytes->started = height;
+    *(int *)&bytes->handlers[0].func = width >> 4;
+    *(int *)&bytes->handlers[0].data = height >> 4;
     return 1;
 }
 
@@ -88,27 +89,27 @@ extern char r1_D_00133100[];
  */
 /* Reads the video sequence header: picture size, bit rate and quantizer tables. */
 void mpeg_read_sequence_header(void *decoder) {
-    char *bytes = (char *)decoder;
+    MpegDecoder *bytes = decoder;
     unsigned int bits;
     int height;
     unsigned int has_matrix;
 
-    *(unsigned int *)(bytes + 0xD4) = 0;
+    bytes->first_picture_structure = 0;
 
     bits = r1_func_00128A58(bytes, 0x20);
-    *(unsigned int *)(bytes + 0x124) = bits >> 20;
+    bytes->horizontal_size = bits >> 20;
     height = (bits >> 8) & 0xFFF;
-    *(unsigned int *)(bytes + 0x128) = height;
+    bytes->vertical_size = height;
     if (height >= 0xAF1) {
         r1_func_0012C468(bytes, r1_D_00153BE8);
     }
 
     bits = r1_func_00128A58(bytes, 0x1E);
-    *(unsigned int *)(bytes + 0x134) = bits >> 12;
-    *(unsigned int *)(bytes + 0x138) = (bits >> 1) & 0x3FF;
+    bytes->bit_rate = bits >> 12;
+    bytes->vbv_buffer_size = (bits >> 1) & 0x3FF;
 
     has_matrix = r1_func_00128A58(bytes, 1);
-    *(unsigned int *)(bytes + 0x840) = has_matrix;
+    bytes->load_intra_quantiser_matrix = has_matrix;
     if (has_matrix != 0) {
         r1_func_00128590(bytes);
         r1_func_00128560(bytes, 0x50000000);
@@ -118,7 +119,7 @@ void mpeg_read_sequence_header(void *decoder) {
     }
 
     has_matrix = r1_func_00128A58(bytes, 1);
-    *(unsigned int *)(bytes + 0x844) = has_matrix;
+    bytes->load_non_intra_quantiser_matrix = has_matrix;
     if (has_matrix != 0) {
         r1_func_00128590(bytes);
         r1_func_00128560(bytes, 0x58000000);
@@ -128,43 +129,43 @@ void mpeg_read_sequence_header(void *decoder) {
     }
 
     r1_func_00128E68(bytes);
-    r1_func_0012C608(*(void **)(bytes + 0x858));
+    r1_func_0012C608(bytes->mpeg);
 }
 
 /* rac1-decomp src/core/0012AC80.c: mpeg_init_seq (func_0012C608) */
 /* Works out the picture size in blocks and sets up the picture buffers when the size changes. */
-void mpeg_init_seq(void *mpeg) {
+void mpeg_init_seq(sceMpeg *mpeg) {
     int *picture_size = (int *)mpeg;
-    char *decoder = *(char **)((char *)mpeg + 0x40);
-    int is_mpeg2 = *(int *)(decoder + 0x848);
+    MpegDecoder *decoder = mpeg->sys;
+    int is_mpeg2 = decoder->is_mpeg2;
     int mb_height, width_pixels, height_pixels;
     unsigned int buffer_size, row_size;
     unsigned int *desc0, *desc1, *desc2, *desc3, *desc4, *desc5, *desc6, *desc7, *desc8;
 
     if (is_mpeg2 == 0) {
-        *(int *)(decoder + 0x174) = 3;
-        *(int *)(decoder + 0x13C) = 1;
-        *(int *)(decoder + 0x140) = 1;
-        *(int *)(decoder + 0x188) = 1;
-        *(int *)(decoder + 0x17C) = 1;
-        *(int *)(decoder + 0x144) = 5;
+        decoder->picture_structure = 3;
+        decoder->progressive_sequence = 1;
+        decoder->chroma_format = 1;
+        decoder->progressive_frame = 1;
+        decoder->frame_pred_frame_dct = 1;
+        decoder->matrix_coefficients = 5;
     }
-    *(int *)(decoder + 0x12C) = (*(int *)(decoder + 0x124) + 0xF) >> 4;
-    if (is_mpeg2 != 0 && *(int *)(decoder + 0x13C) == 0)
-        mb_height = ((*(int *)(decoder + 0x128) + 0x1F) >> 5) << 1;
+    decoder->mb_width = (*(int *)((char *)decoder + 0x124) + 0xF) >> 4;
+    if (is_mpeg2 != 0 && decoder->progressive_sequence == 0)
+        mb_height = ((decoder->vertical_size + 0x1F) >> 5) << 1;
     else
-        mb_height = (*(int *)(decoder + 0x128) + 0xF) >> 4;
-    *(int *)(decoder + 0x130) = mb_height;
+        mb_height = (decoder->vertical_size + 0xF) >> 4;
+    decoder->mb_height = mb_height;
     height_pixels = mb_height << 4;
-    width_pixels = *(int *)(decoder + 0x12C) << 4;
+    width_pixels = decoder->mb_width << 4;
     {
     unsigned int *out_desc;
     if (width_pixels != picture_size[0]) {
-        out_desc = (unsigned int *)(decoder + 0x528);
+        out_desc = (unsigned int *)&decoder->ref_image_store[8];
     } else {
         if (height_pixels == picture_size[1])
             return;
-        out_desc = (unsigned int *)(decoder + 0x528);
+        out_desc = (unsigned int *)&decoder->ref_image_store[8];
     }
     picture_size[0] = width_pixels;
     picture_size[1] = height_pixels;
@@ -172,23 +173,23 @@ void mpeg_init_seq(void *mpeg) {
         out_desc = desc8;
     desc8 = out_desc;
     row_size = height_pixels * 0x180;
-    desc0 = (unsigned int *)(decoder + 0x1E8);
-    desc1 = (unsigned int *)(decoder + 0x250);
-    desc2 = (unsigned int *)(decoder + 0x2B8);
-    desc3 = (unsigned int *)(decoder + 0x320);
-    desc4 = (unsigned int *)(decoder + 0x388);
-    desc5 = (unsigned int *)(decoder + 0x3F0);
-    desc6 = (unsigned int *)(decoder + 0x458);
-    desc7 = (unsigned int *)(decoder + 0x4C0);
+    desc0 = (unsigned int *)decoder->ref_image_store;
+    desc1 = (unsigned int *)&decoder->ref_image_store[1];
+    desc2 = (unsigned int *)&decoder->ref_image_store[2];
+    desc3 = (unsigned int *)&decoder->ref_image_store[3];
+    desc4 = (unsigned int *)&decoder->ref_image_store[4];
+    desc5 = (unsigned int *)&decoder->ref_image_store[5];
+    desc6 = (unsigned int *)&decoder->ref_image_store[6];
+    desc7 = (unsigned int *)&decoder->ref_image_store[7];
     buffer_size = (width_pixels * row_size) >> 8;
-    mpeg_restore_counter(decoder + 0x108);
-    *(unsigned int *)(decoder + 0xFC) = mpeg_alloc_aligned(decoder, decoder + 0x108, buffer_size, 0x40);
-    *(unsigned int *)(decoder + 0x100) = mpeg_alloc_aligned(decoder, decoder + 0x108, buffer_size, 0x40);
-    *(unsigned int *)(decoder + 0x104) = mpeg_alloc_aligned(decoder, decoder + 0x108, buffer_size, 0x40);
+    mpeg_restore_counter(&decoder->heap);
+    decoder->frame_buffers[0] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
+    decoder->frame_buffers[1] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
+    decoder->frame_buffers[2] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
     mpeg_fill_buffer_addresses(desc0, desc1, desc2,
                   desc3, desc4, desc5,
                   desc6, desc7, desc8,
-                  *(int *)(decoder + 0xFC), *(int *)(decoder + 0x100), *(int *)(decoder + 0x104), width_pixels, height_pixels);
+                  decoder->frame_buffers[0], decoder->frame_buffers[1], decoder->frame_buffers[2], width_pixels, height_pixels);
     mpeg_set_picture_size(desc0, width_pixels, height_pixels);
     mpeg_set_picture_size(desc1, width_pixels, height_pixels);
     mpeg_set_picture_size(desc2, width_pixels, height_pixels);

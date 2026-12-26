@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselShotVars {
@@ -16,7 +17,6 @@ typedef struct DamoselShotVars {
    behind the copy and fill the return test's `beql` slot from the epilogue. */
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 extern void vec_scale_to_length(float *, float *, float);
 
@@ -80,7 +80,7 @@ void shot_update_hit_check(Moby *moby, void *origin) {
         }
         part_start_random_scale_effect(moby->position, 0xA, 1);
     } else {
-        *(TI16 *)&dir = *(TI16 *)moby->position;
+        *(VecQuad *)&dir = *(VecQuad *)moby->position;
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
     moby->state = 2;

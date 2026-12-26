@@ -2,22 +2,19 @@
 
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern f32 math_random_signed_float_range(f32 low, f32 high);
 extern f32 g_default_effect_vector[] __attribute__((sda));
-typedef union { TI128 quad; float v[4]; } EffectVector;
 extern unsigned char *g_particle_texture_table[];
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
 extern unsigned char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void FastVecAdd(void *, void *, void *);
-typedef int L_34730TI __attribute__((mode(TI)));
-extern L_34730TI hero_copy_vector_to_out(int, L_34730TI *);
+extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-typedef int TI __attribute__((mode(TI)));
-extern TI hero_copy_vector_to_out(int, TI *);
+extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern void FastVecAdd(void *, void *, void *);
 
 /* func_003304D8 is defined in 0032EB28-ground-g8.c. */
@@ -36,9 +33,9 @@ extern void FastVecAdd(void *, void *, void *);
 
 
 /* Spawns eight pairs of coloured puffs around a point halfway along direction (PAL: same as USA v1.01). */
-void part_spawn_spark_burst_2_pal(TI128 *position, void *direction)
+void part_spawn_spark_burst_2_pal(VecQuad *position, void *direction)
 {
-    EffectVector base;
+    Vec4 base;
     float vel[4];
     float pos[3];
     float size = 84000.0f;
@@ -52,9 +49,9 @@ void part_spawn_spark_burst_2_pal(TI128 *position, void *direction)
     i = 8;
     do {
         i--;
-        pos[0] = base.v[0] + math_random_signed_float_range(0.0f, 0.1f);
-        pos[1] = base.v[1] + math_random_signed_float_range(0.0f, 0.1f);
-        pos[2] = base.v[2] + math_random_signed_float_range(0.0f, 0.1f);
+        pos[0] = base.f[0] + math_random_signed_float_range(0.0f, 0.1f);
+        pos[1] = base.f[1] + math_random_signed_float_range(0.0f, 0.1f);
+        pos[2] = base.f[2] + math_random_signed_float_range(0.0f, 0.1f);
         rnd = math_random_int_below(0xFF);
         p = part_spawn_gravity_fade(pos, g_default_effect_vector, 8, 0x407FFF, rnd, 0x7F, 0, size, size, 0.0f, 1);
         if (p != 0)

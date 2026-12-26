@@ -1,17 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0xAA - 0x21];
-    short oClass;
-    u8 padAC[0x100 - 0xAC];
-} GrelbinMoby;
 
 extern int g_moby_array_cursor __attribute__((sda));
 extern int g_moby_spawn_counter __attribute__((sda));
-extern GrelbinMoby *g_moby_l19_array MACRO_ADDR;
-extern GrelbinMoby *g_moby_array_limit MACRO_ADDR;
+extern Moby *g_moby_l19_array MACRO_ADDR;
+extern Moby *g_moby_array_limit MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
 extern int snd_play_from_global_bank(int, int, void *);
@@ -23,20 +18,20 @@ extern void value_set_entry_by_index_us2(int, int);
 int moby_scan_award_when_cleared_us2(void)
 {
     int i;
-    GrelbinMoby *moby;
+    Moby *moby;
 
-    if (g_item_enabled_flags[6] == 0) {
+    if (g_item_enabled_flags[ITEM_COMMANDO_SUIT] == 0) {
         for (i = 0; i < 40; i++) {
             moby = g_moby_l19_array + g_moby_array_cursor;
-            if (moby->oClass == 0x11C7 || moby->oClass == 0x1266 || moby->oClass == MOBY_CLASS_ARCTIC_LEVIATHAN) {
+            if (moby->oclass == 0x11C7 || moby->oclass == 0x1266 || moby->oclass == MOBY_CLASS_ARCTIC_LEVIATHAN) {
                 if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD)
                     g_moby_spawn_counter++;
             }
             g_moby_array_cursor++;
             if (g_moby_l19_array + g_moby_array_cursor >= g_moby_array_limit) {
                 if (g_moby_spawn_counter == 0) {
-                    if (g_item_enabled_flags[6] == 0) {
-                        g_item_enabled_flags[6] = 1;
+                    if (g_item_enabled_flags[ITEM_COMMANDO_SUIT] == 0) {
+                        g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                         snd_play_from_global_bank(1, 0, 0);
                         value_set_entry_by_index_us2(0x1233, -1);
                         g_warp_triggered_flags[0] = 1;

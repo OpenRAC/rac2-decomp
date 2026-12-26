@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
 /* func_L23_00418BC8 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
    The stack vectors stay plain addresses: retail's second names for them are gcse's reaching
    registers, so a pointer local here only moves them away from retail's. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_clear_path_check_length __attribute__((sda));
 
@@ -19,23 +19,23 @@ extern void mothership_project_point_onto_surface(char *, float);
 extern int CollLine(char *, char *, int, int, int);
 
 /* Walks from one point to another over the planet surface in small steps and says whether nothing blocks the way. */
-int mothership_check_clear_path(Moby *obj, TI128 *startPos, TI128 *endPos) {
+int mothership_check_clear_path(Moby *obj, VecQuad *startPos, VecQuad *endPos) {
     MothershipVars *state = obj->pvars;
-    TI128 points[6];
+    VecQuad points[6];
     int found;
 
     if (fast_vec_dist((float *)startPos, (float *)endPos) > 70.0f)
         return 0;
     points[0] = *endPos;
-    mothership_project_point_onto_surface((char *)&points[0], state->unk_54 + state->unk_50);
-    FastVecSub((float *)&points[1], (float *)&points[0], (float *)startPos);
+    mothership_project_point_onto_surface((char *)points, state->unk_54 + state->unk_50);
+    FastVecSub((float *)&points[1], (float *)points, (float *)startPos);
     vec_scale_to_length((float *)&points[1], (float *)&points[1], g_clear_path_check_length);
     points[4] = *startPos;
     points[2] = *startPos;
     mothership_project_point_onto_surface((char *)&points[2], state->unk_54 + state->unk_50);
     found = 0;
     do {
-        float d = fast_vec_dist((float *)&points[4], (float *)&points[0]);
+        float d = fast_vec_dist((float *)&points[4], (float *)points);
 
         if (d < g_clear_path_check_length) {
             if (d < 0.0f)

@@ -1,10 +1,11 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "structs/particles/bubble.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 #define HERO_STATE_48 48 /* the hero moves near the surface (assumed) */
@@ -46,7 +47,7 @@ Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float sur
         bubble->velocity[0] = velocity[0];
         bubble->velocity[1] = velocity[1];
         bubble->velocity[2] = velocity[2];
-        *(TI128 *)particle->position = *(TI128 *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
     }
     return particle;
 }

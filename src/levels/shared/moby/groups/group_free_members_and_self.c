@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The list of ids each object holds, and the table of live objects the ids index. */
 extern unsigned short *g_spawn_list_table[];
@@ -82,7 +81,7 @@ void group_swap_with_free_member(char *obj)
         p++;
     } while (t >= 0);
     found = (int *)moby_get_motion_data((char *)addr);
-    *(TI128 *)parent = *(TI128 *)found;
+    *(VecQuad *)parent = *(VecQuad *)found;
     vec_clear_128((int)found);
     found[8] = 0;
     parent[8] = 1;

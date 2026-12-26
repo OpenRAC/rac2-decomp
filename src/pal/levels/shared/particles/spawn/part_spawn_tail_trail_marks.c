@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
+#include "structs/vector.h"
 extern s32 g_tail_marks_particle_first __attribute__((sda));
 extern s32 g_tail_marks_particle_second __attribute__((sda));
 extern s32 g_tail_marks_particle_third __attribute__((sda));
@@ -16,7 +15,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 /* Spawns three trail marks at the object's tail. */
 void part_l10_spawn_tail_trail_marks_pal(Moby *moby)
 {
-    V4 dir, drift, tail, mark1, mark2, mark3, alt;
+    Vec4 dir, drift, tail, mark1, mark2, mark3, alt;
     float scale;
 
     dir.q = 0;
@@ -34,7 +33,7 @@ void part_l10_spawn_tail_trail_marks_pal(Moby *moby)
     }
     matrix_mul_vec3(&tail, &dir, moby->rot_rows);
     FastVecAdd(&tail, &tail, moby->position);
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

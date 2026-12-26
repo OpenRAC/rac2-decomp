@@ -4,6 +4,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 typedef struct {
     float velocity[4];           
     char pad10[0x34 - 0x10];
@@ -11,18 +13,6 @@ typedef struct {
     char pad36[0x5C - 0x36];
     int spawnFrame;              
 } ThrownVars;
-typedef struct Moby {
-    char pad00[0x10];
-    float position[4];           
-    unsigned char state;         
-    char pad21[0x28 - 0x21];
-    struct Moby *next;           
-    float scale;                 
-    char pad30[0x68 - 0x30];
-    ThrownVars *vars;            
-    char pad6C[0xAA - 0x6C];
-    short oClass;                
-} Moby;
 typedef struct {
     char pad00[0x20];
     float point[4];              
@@ -46,13 +36,12 @@ extern int CollLine(void *start, void *end, int, void *moby, int);
 void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
 {
     /* Quadword unions: the clear and the copies are single 128-bit register moves. */
-    typedef unsigned int Quad __attribute__((mode(TI)));
     union {
-        Quad q;
+        VecQuad q;
         float f[4];
     } spread, random;
     float offset[4];
-    ThrownVars *vars = self->vars;
+    ThrownVars *vars = self->pvars;
     Moby *moby;
     int count;
     Moby *oldest;
@@ -77,20 +66,20 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     for (moby = g_moby_list_head; moby != 0; moby = moby->next) {
         /* Grouped to the right: left to right, the two state tests fold into a range check. */
         if (moby->state == 0xFE ||
-            (moby->state == 0xFD || (moby->oClass != self->oClass || moby == self)))
+            (moby->state == 0xFD || (moby->oclass != self->oclass || moby == self)))
             continue;
-        if (oldest == 0 || moby->vars->spawnFrame < oldestFrame) {
-            oldestFrame = moby->vars->spawnFrame;
+        if (oldest == 0 || ((ThrownVars *)moby->pvars)->spawnFrame < oldestFrame) {
+            oldestFrame = ((ThrownVars *)moby->pvars)->spawnFrame;
             oldest = moby;
         }
         count++;
     }
     if (count >= 9)
-        oldest->vars->spawnFrame = -1;
+        ((ThrownVars *)oldest->pvars)->spawnFrame = -1;
 
     qcopy(self->position, position);
     /* The line test starts at the hero, at the height of position. */
-    random.q = *(Quad *)(g_hero.moby)->position;
+    random.q = *(VecQuad *)(g_hero.moby)->position;
     random.f[2] = position[2];
     if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
         qcopy(self->position, g_collision_hit.point);

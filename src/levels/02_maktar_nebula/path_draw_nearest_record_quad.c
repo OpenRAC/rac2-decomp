@@ -1,9 +1,9 @@
 /* Picks the nearest path record during two timed windows and draws its four transformed corners. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Known prefix only; no complete game-object extent is inferred. */
 typedef struct { u8 reserved_00[0x34]; int timer; } L02_State;
@@ -37,7 +37,7 @@ void path_draw_nearest_record_quad(Moby *moby) {
         if (window == 0) {
             if (g_mob_list.timer >= 0x3B6) {
                 if (g_mob_list.timer < 0x547) {
-                    *(TI128 *)temp_vec = 0;
+                    *(VecQuad *)temp_vec = 0;
                     temp_vec[0] = 495.0f;
                     temp_vec[1] = 587.0f;
                     temp_vec[2] = 513.0f;
@@ -49,7 +49,7 @@ void path_draw_nearest_record_quad(Moby *moby) {
         if (window == 1) {
             if (g_mob_list.timer >= 0x4E2) {
                 if (g_mob_list.timer < 0x5DD) {
-                    *(TI128 *)temp_vec = 0;
+                    *(VecQuad *)temp_vec = 0;
                     temp_vec[0] = 515.0f;
                     temp_vec[1] = 596.0f;
                     temp_vec[2] = 512.0f;

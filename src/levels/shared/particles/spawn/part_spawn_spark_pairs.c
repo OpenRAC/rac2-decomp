@@ -1,8 +1,9 @@
 /* KEPT: the qcopy options (config/cflags.txt), which keep the loop count's decrement below the 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 #define SPARK_LIFE 30
 #define YELLOW 0x7F207F7F
@@ -38,7 +39,7 @@ void part_l00_spawn_spark_pairs(float *position, int count)
             pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.5358899f /* 88 degrees */);
             vec_build_spherical_offset(velocity, math_random_float_range(0.05f, 0.1f), yaw, pitch);
             /* BUG: the position is saved, but the sparks and the next pair use the moved one. */
-            *(Quad *)copy = *(Quad *)position;
+            *(VecQuad *)copy = *(VecQuad *)position;
             position[0] = position[0] + math_random_signed_float_range(0.0f, 0.15f);
             position[1] = position[1] + math_random_signed_float_range(0.0f, 0.15f);
             position[2] = position[2] + math_random_signed_float_range(0.0f, 0.15f);

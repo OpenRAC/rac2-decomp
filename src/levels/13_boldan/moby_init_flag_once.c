@@ -24,11 +24,12 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Sets a flag on the object the first time it runs, then does nothing. */
-void moby_init_flag_once(s8 *moby) {
-    if ((*(u8 *)((char *)(moby) + (0x20))) == 0) {
-        (*(u8 *)((char *)(moby) + (0x20))) = 1;
-        (*(u16 *)((char *)(moby) + (0x34))) = (u16) ((*(u16 *)((char *)(moby) + (0x34))) | 0x800);
+void moby_init_flag_once(Moby *moby) {
+    if ((moby->state) == 0) {
+        (moby->state) = 1;
+        (moby->flags) = (u16) ((moby->flags) | 0x800);
     }
 }

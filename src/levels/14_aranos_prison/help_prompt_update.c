@@ -1,7 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorPlayVars {
@@ -60,7 +64,7 @@ extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
 extern char g_hero_state_block[];
@@ -91,8 +95,7 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 extern void DeleteMoby(void *);
 
 
-typedef int PrisonQword __attribute__((mode(TI)));
-typedef struct { PrisonQword v[4]; } PrisonMatrix;
+typedef struct { VecQuad v[4]; } PrisonMatrix;
 typedef struct {
     float pos[4][4];
     int color[4];
@@ -107,7 +110,6 @@ extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, floa
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
 extern int PlayMobySound(int, int, void *);
 extern int fast_dec_word_timer(void *);
 extern void group_sync_counter(void *, void *);
@@ -132,11 +134,6 @@ typedef struct {
     unsigned int time, levels;
 } SubtitleHistory;
 
-typedef struct {
-    char pad[4];
-    unsigned char level;
-    char rest[0xDB];
-} PrisonGadget;
 
 typedef struct {
     int zone[4];
@@ -150,10 +147,10 @@ typedef struct {
 } PrisonHelpState;
 
 extern SubtitleHistory g_subtitle_history[];
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern PrisonGadget g_item_l14_materials[];
+extern WeaponRow g_item_l14_materials[];
 extern int g_shop_mode __attribute__((sda));
 extern short g_help_l14_prompt_flags[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
@@ -167,7 +164,7 @@ extern void moby_rotate_about_point(void *, void *, float, float, float);
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(void)
 {
-    int level = (g_item_l14_materials + g_item_slot_to_record[10])->level;
+    int level = g_item_l14_materials[g_item_slot_to_record[ITEM_WRENCH]].level;
 
     return level >= 2;
 }
@@ -271,12 +268,12 @@ void help_prompt_update(Moby *obj)
 
 
 /* Returns the word at offset 0x18 of the moby's pvars. */
-unsigned int moby_get_owner_vars_word(unsigned int moby)
+unsigned int moby_get_owner_vars_word(Moby *moby)
 {
     unsigned int pvars;
     unsigned int value;
 
-    pvars = *(unsigned int *)(moby + 0x68);
+    pvars = (unsigned int)moby->pvars;
     value = *(unsigned int *)(pvars + 0x18);
     return value;
 }
@@ -587,7 +584,7 @@ void lift_scene_update(Moby *moby) {
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
     unsigned char *panel = g_moby_l14_pool + state->panel * 256;
     unsigned char *guard = g_moby_l14_pool + state->guard * 256;
-    PrisonQword pos;
+    VecQuad pos;
 
     switch (moby->state) {
     case 0:
@@ -598,9 +595,9 @@ void lift_scene_update(Moby *moby) {
                 hero_reset_position_and_direction(g_platform_projection_table + state->doorCamera * 128 + 0x30,
                                   g_platform_projection_table + state->doorCamera * 128 + 0x70, 0, 1);
                 *(short *)(g_hero_position + 0x247C) = 0;
-                g_item_owned_flags[2] = 1;
+                g_item_owned_flags[ITEM_HELI_PACK] = 1;
                 g_help_unlocked_flags[2] = 1;
-                g_item_owned_flags[3] = 1;
+                g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
                 g_help_unlocked_flags[3] = 1;
             }
             if (g_moby_group_flags[state->zone60 + g_current_map_index * 16] & 0x80) {
@@ -610,9 +607,9 @@ void lift_scene_update(Moby *moby) {
             moby_set_state(moby, 7, -1);
         } else {
             *(short *)(g_hero_position + 0x247C) = 1;
-            g_item_owned_flags[2] = 0;
+            g_item_owned_flags[ITEM_HELI_PACK] = 0;
             g_help_unlocked_flags[2] = 0;
-            g_item_owned_flags[3] = 0;
+            g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
             g_help_unlocked_flags[3] = 0;
             if (g_moby_group_flags[state->text58 + g_current_map_index * 16] & 0x80) {
                 moby_activate_group_entities(moby);
@@ -713,9 +710,9 @@ void lift_scene_update(Moby *moby) {
             moby_mark_table_entry_flagged(state->text5C);
             level_capture_checkpoint_state(g_platform_projection_table + state->doorCamera * 128 + 0x30,
                           g_platform_projection_table + state->doorCamera * 128 + 0x70);
-            g_item_owned_flags[2] = 1;
+            g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_help_unlocked_flags[2] = 1;
-            g_item_owned_flags[3] = 1;
+            g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_help_unlocked_flags[3] = 1;
             *(short *)(g_hero_position + 0x247C) = 0;
             moby_set_state(moby, 7, -1);
@@ -1128,7 +1125,6 @@ extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Plays a looping ambient sound with random pauses and draws the moby's surface every frame. */
@@ -1151,24 +1147,24 @@ void ambient_sound_surface_update(Moby *object)
         break;
     case 2:
         if (flag_set_first_pending(object)) {
-            if (vars[16] != -1 && ((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner == object && ((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
+            if (vars[16] != -1 && (void *)g_sound_state.voices[vars[16]].moby == object && g_sound_state.voices[vars[16]].state)
                 snd_stop_voice(vars[16]);
             vars[16] = -1;
             vars[3] = math_random_int_range(vars[0], vars[1]);
         }
-        if (((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner != object || !((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
+        if ((void *)g_sound_state.voices[vars[16]].moby != object || !g_sound_state.voices[vars[16]].state)
             vars[16] = prisonStartSound(0, 4, object);
         if (fast_dec_word_timer(vars + 3))
             moby_set_state(object, 1, -1);
         break;
     case 3:
         if (flag_set_first_pending(object)) {
-            if (vars[16] != -1 && ((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner == object && ((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
+            if (vars[16] != -1 && (void *)g_sound_state.voices[vars[16]].moby == object && g_sound_state.voices[vars[16]].state)
                 snd_stop_voice(vars[16]);
             vars[16] = -1;
             vars[3] = math_random_int_range(vars[0], vars[1]);
         }
-        if (((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner != object || !((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
+        if ((void *)g_sound_state.voices[vars[16]].moby != object || !g_sound_state.voices[vars[16]].state)
             vars[16] = prisonStartSound(1, 4, object);
         if (fast_dec_word_timer(vars + 3))
             moby_set_state(object, 1, -1);

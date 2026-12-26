@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 
 /* Measured prefixes of the hit packet, material entry and selector. */
 typedef struct {
@@ -28,29 +31,12 @@ typedef struct {
     int light_index;
 } EffectState;
 
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    unsigned char phase;
-    char pad21[0x68 - 0x21];
-    EffectState *state;
-    char pad6C[0xAA - 0x6C];
-    unsigned short id;
-    char padAC[0xB8 - 0xAC];
-    int f_B8;
-    char padBC[0xC0 - 0xBC];
-    float f_C0[4];
-} EffectObject;
-typedef struct {
-    unsigned char prefix[0x1C];
-    unsigned char index;
-} EffectMaterialSelector;
 
 extern EffectAngles g_effect_angles;
-extern EffectMaterialSelector g_item_slot_to_record;
-extern EffectMaterialEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_effect_moby_count __attribute__((sda));
-extern char *spark_move_projectile(EffectObject *);
+extern char *spark_move_projectile(Moby *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 
@@ -77,20 +63,20 @@ extern void gfx_free_point_light(int);
 extern void DeleteMoby(void *);
 extern void effect_update_spark_slots(void *);
 extern void spark_update_orbit(void *);
-extern void ref_L00_003BAC30_00(void *, EffectObject *);
+extern void ref_L00_003BAC30_00(void *, Moby *);
 extern void spark_draw_projectile(void *);
 
 /* Updates motion and hits, then shrinks, emits particles and releases resources. */
 /* Per-frame update of the moby class 2473 effect: it hurts and pushes nearby things, fades out,
    then removes itself. */
-void UpdateMovingEffectState(EffectObject *self)
+void UpdateMovingEffectState(Moby *self)
 {
     EffectAngles angles;
     char *hits[16];
     char vector[16];
     EffectHitPacket packet;
     int hit_count;
-    EffectState *state = self->state;
+    EffectState *state = self->pvars;
     char *hit_target;
     int i;
     int light_handle;
@@ -100,7 +86,7 @@ void UpdateMovingEffectState(EffectObject *self)
     float ratio;
 
     angles = g_effect_angles;
-    switch (self->phase) {
+    switch (self->state) {
     case 0:
     case 1:
         state->intensity += (0.6f - state->intensity) * 0.125f;
@@ -108,17 +94,17 @@ void UpdateMovingEffectState(EffectObject *self)
         if (hit_target) {
             qcopy(vector, state);
             vec_scale_to_length(vector, vector, 0.033333335f);
-            class_index = g_item_slot_to_record.index;
-            class_entry = g_weapon_l00_table + class_index;
+            class_index = g_item_slot_to_record[ITEM_PLASMA_COIL];
+            class_entry = (EffectMaterialEntry *)&g_weapon_l00_table[class_index].is_weapon;
             scale = class_entry->scale;
             make_hit_descriptor(&packet, self, 0x210000, scale, vector);
             packet.field_18 = 1;
             packet.field_19 = 3;
-            packet.id = self->id;
+            packet.id = (unsigned short)self->oclass;
             QueueMobyImpact(hit_target, &packet);
-            StartAttachedEffect(hit_target, 0x3E, self->f_B8);
+            StartAttachedEffect(hit_target, 0x3E, (int)self->parent);
         }
-        SelectBestTargetInCone(self->position, 6.2831855f, self->f_C0, 6.2831855f, 15.0f, 0.0f,
+        SelectBestTargetInCone(self->position, 6.2831855f, self->rot_rows[0], 6.2831855f, 15.0f, 0.0f,
                       &hit_count, hits, 15, 0, 0.0f, 0, &angles);
         for (i = 0; i < hit_count; i++) {
             if (state->f54 < 15 && pair_is_owner_key_free(self, hits[i])) {
@@ -128,7 +114,7 @@ void UpdateMovingEffectState(EffectObject *self)
             }
         }
         if (fast_dec_word_timer(&state->timer)) {
-            self->phase = 2;
+            self->state = 2;
             state->timer = 40;
         }
         break;
@@ -143,7 +129,7 @@ void UpdateMovingEffectState(EffectObject *self)
         part_spawn_ground_effect(self->position, 0.15f, 1.5f, 60, 0x4FFF0000, 0, 2, vector, 0.0013888889225199819f, 1);
         part_spawn_ground_effect(self->position, 0.125f, 1.25f, 60, 0x7FFFFFFF, 0, 2, vector, 0.0013888889225199819f, 1);
         if (fast_dec_word_timer(&state->timer))
-            self->phase = 3;
+            self->state = 3;
         break;
     case 3:
         if (state->f54 == 0 && state->f58 == 0) {

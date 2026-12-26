@@ -1,20 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 
 /* func_L01_002B5EA0 needs -G8 (it reads D_L01_001A9030 through $gp), so it has this unit of its own.
    Its counterpart in RAC1 is Camera_ResolveBlockedView (src/overlays/l02_aridia/hero_movement.c). */
 
 
-typedef struct {
-    char pad0[0x18];
-    int moby;
-    char pad1C[4];
-    float point[4];
-    float pos[4];
-    float normal[4];
-} CollideHit;
 
-extern CollideHit g_collision_l01_hit;
+extern CollisionHit g_collision_l01_hit;
 extern int g_hero_input_lock MACRO_ADDR;
 
 extern void func_002E3438(void *);
@@ -88,9 +81,9 @@ int Camera_ResolveBlockedView(int arg)
         }
         if (!hit)
             break;
-        qcopy((&g_hero.motion), g_collision_l01_hit.pos);
-        qcopy((g_hero.wall_contact_normal), g_collision_l01_hit.normal);
-        qcopy((g_hero.wall_contact_point), g_collision_l01_hit.point);
+        qcopy((&g_hero.motion), g_collision_l01_hit.pushed.f);
+        qcopy((g_hero.wall_contact_normal), g_collision_l01_hit.normal.f);
+        qcopy((g_hero.wall_contact_point), g_collision_l01_hit.point.f);
         p->wall_hit = 1;
         *(int *)&p->coll_hit_moby = g_collision_l01_hit.moby;
     }

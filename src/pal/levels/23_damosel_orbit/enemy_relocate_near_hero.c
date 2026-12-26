@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
+
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_position[];
@@ -24,12 +24,12 @@ extern void moby_play_anim_and_link(char *, int, int, int, int, float);
 void enemy_relocate_near_hero_pal(char *moby) {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     char *vars = *(char **)(moby + 0x68);
-    TI128 v[7];
+    VecQuad v[7];
     unsigned int sel;
 
-    v[1] = *(TI128 *)g_hero_position;
+    v[1] = *(VecQuad *)g_hero_position;
     mothership_project_point_onto_surface((char *)&v[1], 0.0f);
-    FastVecScale((char *)&v[0], *(char **)(g_hero_position + 0x2210) + 0xE0, -80.0f);
+    FastVecScale((char *)v, *(char **)(g_hero_position + 0x2210) + 0xE0, -80.0f);
     sel = math_random_int_below(8);
     if (sel < 8)
         goto *D_L23_002AB170[sel];
@@ -82,11 +82,11 @@ c7: {
     FastVecScale((char *)&v[6], (char *)&v[6], 0.5f);
 }
 tail:
-    FastVecAdd((char *)&v[0], (char *)&v[0], (char *)&v[6]);
-    FastVecAdd((char *)&v[0], (char *)&v[0], (char *)&v[1]);
-    boss_find_nearest_path_point(moby + 0x10, (char *)&v[0], 1);
+    FastVecAdd((char *)v, (char *)v, (char *)&v[6]);
+    FastVecAdd((char *)v, (char *)v, (char *)&v[1]);
+    boss_find_nearest_path_point(moby + 0x10, (char *)v, 1);
     mothership_project_point_onto_surface(moby + 0x10, 0.0f);
-    *(TI128 *)(vars + 0x290) = *(TI128 *)(moby + 0x10);
+    *(VecQuad *)(vars + 0x290) = *(VecQuad *)(moby + 0x10);
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x11, 3, 1.0f);

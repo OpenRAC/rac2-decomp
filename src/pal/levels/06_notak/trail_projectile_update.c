@@ -5,7 +5,10 @@
  * local is allowed by the same owner ruling.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakTrailProjectileVars {
@@ -21,8 +24,7 @@ extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
 extern float FastAddRotations(float, float);
-typedef unsigned int NotakQuad __attribute__((mode(TI)));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_effect_vector[] __attribute__((sda));
 extern void snd_stop_voice(int);
 extern int fast_dec_word_timer(void *);
@@ -36,13 +38,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float, float);
 extern void func_00350388(char *);
-typedef struct {
-    char prefix[0x18];
-    char *hit;
-    int count;
-    float point[4];
-} NotakCollision;
-extern NotakCollision g_collision_l06_result;
+extern CollisionHit g_collision_l06_result;
 extern char g_trail_slot_table[];
 extern int g_child_slot_light_ids[] __attribute__((sda));
 extern int g_child_slot_used[];
@@ -62,16 +58,15 @@ extern void projectile_draw_trails(char *);
 /* Updates a flying projectile: it moves, leaves a twisting trail and bursts when it hits something (PAL: 50 Hz timings). */
 void trail_l06_projectile_update_pal(Moby *moby) {
     float pos[4];
-    typedef union { NotakQuad q; float f[4]; } Vec;
     NotakTrailProjectileVars *vars = moby->pvars;
     char *hit;
     float *impact;
-    char *sound_record;
+    VoicePoolRow *sound_record;
     int snd, index, row, col;
     char *slot;
     int k, j, sign;
     int count = 6;
-    typedef NotakQuad Trail[6][4];
+    typedef VecQuad Trail[6][4];
     float direction;
     float size;
     int i;
@@ -89,20 +84,20 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
             func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer((char *)vars + 0x38)) {
-            hit = g_collision_l06_result.hit;
+            hit = (char *)g_collision_l06_result.moby;
             if (hit) {
                 if (hit == vars->unk_3C) goto update_position;
                 if (*(short *)(hit + 0xAA) != 0x4E)
                     coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.5f, vars->distance, 1.0f);
                 impact = moby->position;
             } else {
-                impact = g_collision_l06_result.point;
+                impact = g_collision_l06_result.point.f;
             }
             part_emit_paired_spin(impact, 20);
             snd = vars->sound_slot;
             if (snd != -1) {
-                sound_record = g_sound_state + snd * 0x70;
-                if (*(char **)(sound_record + 0x88) == moby && *(unsigned char *)(sound_record + 0x74)) snd_stop_voice(snd);
+                sound_record = VOICE_ROW(snd);
+                if ((char *)sound_record->voice.moby == moby && sound_record->voice.state) snd_stop_voice(snd);
             }
             vars->sound_slot = -1;
             moby_set_state(moby, 1, -1);
@@ -123,7 +118,7 @@ void trail_l06_projectile_update_pal(Moby *moby) {
             g_child_slot_used[vars->unk_48] = 0;
             for (row = 0; row < 6; row++) {
                 for (col = 1; col < 4; col++)
-                    qzero_nc(&((NotakQuad *)(g_trail_vertex_buffer + vars->unk_48 * 0x180 + (row << 6)))[col]);
+                    qzero_nc(&((VecQuad *)(g_trail_vertex_buffer + vars->unk_48 * 0x180 + (row << 6)))[col]);
             }
             func_00350388(moby);
             return;
@@ -147,7 +142,7 @@ def:
     scanned:;
     }
     for (i = 0; i < count; i++) {
-        Vec velocity, axis;
+        Vec4 velocity, axis;
         short *base = g_trail_active_timers; short *t = &base[i];
         if (--*t < 0) *t = 0;
         *t = 2;

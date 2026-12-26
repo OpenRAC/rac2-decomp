@@ -1,28 +1,26 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern float FastCos(float);
 extern float FastSin(float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
-extern unsigned char *moby_spawn_scaled_effect(Vector *, float);
-extern unsigned char *part_spawn_ripple(Vector *, float *, int, float, float);
-extern unsigned char *part_spawn_water_drop_pal(Vector *, Vector *, int, int);
+extern unsigned char *moby_spawn_scaled_effect(Vec4 *, float);
+extern unsigned char *part_spawn_ripple(Vec4 *, float *, int, float, float);
+extern unsigned char *part_spawn_water_drop_pal(Vec4 *, Vec4 *, int, int);
 
 /* Emit ground dust and scattered debris around the resident player's position. */
 void part_emit_hero_dust_and_debris_pal(int dust, int debris, int model) {
-    Vector velocity;
-    Vector position;
+    Vec4 velocity;
+    Vec4 position;
     float angle, radius, size;
     int kind, life;
     if (model) {
         unsigned char *origin = &g_hero.motion;
-        velocity.q = *(Quadword *)origin;
+        velocity.q = *(VecQuad *)origin;
         velocity.f[2] = *(float *)(origin + 0x2B0);
         moby_spawn_scaled_effect(&velocity, 2.25f);
     }

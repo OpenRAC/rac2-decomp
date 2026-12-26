@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyStoreVars {
@@ -15,18 +16,17 @@ typedef struct MobyStoreVars {
     /* 0x3C */ s32 unk_3C;
 } MobyStoreVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_moby_l14_pool __attribute__((sda));
 
 /* Stores the object's position in its state and looks up the table entries it links to. */
 void moby_store_pos_lookup_links(Moby *obj, int c) {
     MobyStoreVars *state = obj->pvars;
-    TI128 *src = (TI128 *)obj->position;
+    VecQuad *src = (VecQuad *)obj->position;
     int v;
 
-    *(TI128 *)((char *)state + 0x50) = *src;
-    *(TI128 *)((char *)state + 0x60) = *src;
+    *(VecQuad *)((char *)state + 0x50) = *src;
+    *(VecQuad *)((char *)state + 0x60) = *src;
     v = state->unk_1C;
     if (v >= 0) {
         state->unk_28 = g_moby_l14_pool + (v << 8);

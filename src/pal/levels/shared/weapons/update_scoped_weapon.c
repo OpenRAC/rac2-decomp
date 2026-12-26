@@ -1,8 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
 typedef struct {
@@ -25,8 +28,8 @@ typedef struct {
 typedef struct { f32 radius, spread, power, reserved; f32 position[4]; } MuzzleLight;
 typedef struct { u8 pad[0x54]; f32 rate; u8 tail[0x88]; } WeaponEntry;
 typedef struct { u8 b[0x10]; } TargetRecord;
-extern char g_pad_state[];
-extern SoundSlot g_sound_state[];
+extern PadState g_pad_state;
+extern SoundVoices g_sound_state;
 extern u16 g_trigger_id_word[];
 extern u8 g_beam_weapon_index[];
 extern s32 g_render_state_word;
@@ -43,7 +46,7 @@ extern f32 g_fast_math_ratio[];
 extern char g_camera_l00_position[];
 extern char *g_hit_l00_result[];
 extern MuzzleLight g_light_table[];
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern TargetRecord g_scoped_weapon_rumble_waves[];
 extern void cam_set_value_target(int, int, float, float, float, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
@@ -201,17 +204,17 @@ void UpdateScopedWeapon_pal(Moby *moby)
         } else {
             g_hero.weapon_cooldown = 0x21;
         }
-        if ((s32)g_hero.lock_target != 0)
+        if (g_hero.lock_target != 0)
             *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
         if (g_hero.item_mode != 0) {
-            if ((GAME->i[0x1A0 / 4] & 8) && scope->zoom > 0.17453295f) {
-                SoundSlot *s = &g_sound_state[scope->sound];
+            if ((g_pad_state.held & PAD_R1) && scope->zoom > 0.17453295f) {
+                SoundSlot *s = VOICE_ROW(scope->sound);
                 if ((u8 *)s->p[0x88 / 4] != moby || s->b[0x74] == 0)
                     scope->sound = PlayMobySound(2, 4, moby);
                 g_trigger_id_word[0] = 0xFFFF;
                 scope->zoom -= 0.01f;
-            } else if ((GAME->i[0x1A0 / 4] & 2) && scope->zoom < scope->zoom_max) {
-                SoundSlot *s = &g_sound_state[scope->sound];
+            } else if ((g_pad_state.held & PAD_R2) && scope->zoom < scope->zoom_max) {
+                SoundSlot *s = VOICE_ROW(scope->sound);
                 if ((u8 *)s->p[0x88 / 4] != moby || s->b[0x74] == 0)
                     scope->sound = PlayMobySound(3, 4, moby);
                 g_trigger_id_word[0] = 0xFFFF;
@@ -219,7 +222,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
             } else {
                 int h = scope->sound;
                 if (h != -1) {
-                    SoundSlot *s = &g_sound_state[h];
+                    SoundSlot *s = VOICE_ROW(h);
                     if ((u8 *)s->p[0x88 / 4] == moby && s->b[0x74] != 0)
                         snd_stop_voice(h);
                 }
@@ -234,7 +237,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
         } else {
             int h = scope->sound;
             if (h != -1) {
-                SoundSlot *s = &g_sound_state[h];
+                SoundSlot *s = VOICE_ROW(h);
                 if ((u8 *)s->p[0x88 / 4] == moby && s->b[0x74] != 0)
                     snd_stop_voice(h);
             }
@@ -252,7 +255,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
         g_zoom_fov_value_b = (g_zoom_saved_param_a - 0.03f) * t + 0.03f;
         g_zoom_fov_value_c = (g_zoom_saved_param_b - 0.4f) * t + 0.4f;
         g_zoom_fov_value_a = (g_zoom_saved_param_d - 0.010471977f) * t + 0.010471977f;
-        if (g_hero.item_use_locked == 0 && (GAME->i[0x1A4 / 4] & g_hero.items[0].button_mask) && fire) {
+        if (g_hero.item_use_locked == 0 && (g_pad_state.pressed & g_hero.items[0].button_mask) && fire) {
             if (weapon_spend_ammo(-1, 1) != 0) {
                 start_equipped_item_animation_pal();
                 scope->hud = actuator_play_waves(g_scoped_weapon_rumble_waves);
@@ -263,7 +266,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
                 PlayMobySound(1, 0, moby);
             }
         }
-        if (!(GAME->i[0x1A0 / 4] & g_hero.items[0].button_mask) || get_ammo(-1) == 0 || g_hero.item_anim_active == 0) {
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || get_ammo(-1) == 0 || g_hero.item_anim_active == 0) {
             if (scope->hud >= 0) {
                 actuator_end_looping_waves(scope->hud);
                 scope->hud = -1;
@@ -272,12 +275,12 @@ void UpdateScopedWeapon_pal(Moby *moby)
         break;
     }
     case 2:
-        if ((s32)g_hero.lock_target != 0)
+        if (g_hero.lock_target != 0)
             *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
         if (FastDecTimer(&scope->fire_timer) != 0 || scope->zoomed != 0) {
             int h = scope->sound;
             if (h != -1) {
-                SoundSlot *s = &g_sound_state[h];
+                SoundSlot *s = VOICE_ROW(h);
                 if ((u8 *)s->p[0x88 / 4] == moby && s->b[0x74] != 0)
                     snd_stop_voice(h);
             }
@@ -285,7 +288,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
             PlayMobySound(0, 0, moby);
             beam_fire_with_muzzle_flash_pal(moby);
             {
-                WeaponEntry *weapon = &g_weapon_l00_table[g_beam_weapon_index[0]];
+                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
                 scope->reload = 1.0f / weapon->rate;
             }
             moby->state = 3;

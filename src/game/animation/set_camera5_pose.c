@@ -1,15 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char *moby_find_record_by_handle_id(int);
 extern void cam_switch_active(void *);
 extern int cam_compute_direction_angles(void *, void *, void *);
 extern char g_camera_eye_state[];
 
 /* Moves the camera to a new place and turning, then starts a blend or hold that lasts the given time. */
-void SetCamera5Pose(TI128 *position, TI128 *rotation, int mode, int duration, int flags) {
-    TI128 pos, rot, oldpos, oldrot;
+void SetCamera5Pose(VecQuad *position, VecQuad *rotation, int mode, int duration, int flags) {
+    VecQuad pos, rot, oldpos, oldrot;
     char *camera = moby_find_record_by_handle_id(5);
     char *state, *transition, *statepos, *staterot;
     qcopy(&pos, position);

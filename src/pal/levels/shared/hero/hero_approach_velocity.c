@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int VelocityQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float FastCos(float);
 extern float FastSin(float);
 extern float vec_length_xy(void *);
@@ -45,12 +45,12 @@ void hero_approach_velocity_pal(float rate) {
         FastVecSub(target,target,g_hero.motion.velocity);
         if(vec_length_xy(target)>rate) vec_set_length_xy(target,target,rate);
         FastVecAdd(g_hero.motion.velocity,g_hero.motion.velocity,target);
-        *(VelocityQuad *)temp=*(VelocityQuad *)g_hero.move_impulse;
+        *(VecQuad *)temp=*(VecQuad *)g_hero.move_impulse;
         g_hero.ground_speed=g_hero.motion.forward_speed-hero_get_speed_along_forward(temp);
         if(g_hero.locked_on) g_hero.ground_speed=g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(VelocityQuad *)temp=*(VelocityQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
+        *(VecQuad *)temp=*(VecQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
         cam_set_view_space_height(target,temp,0.0f);
         vec_scale_to_length(target,target,speed);
         cam_set_view_space_height(flat,g_hero.motion.velocity,0.0f);

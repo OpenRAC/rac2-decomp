@@ -5,9 +5,8 @@
  * retail: the count pointer is reloaded each iteration instead of keeping its address in a
  * saved register. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 
 typedef struct { int x, y; float z; } Record;
 extern Record *g_level_record_table_ptr __attribute__((sda));
@@ -24,12 +23,12 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void transform_vector(void *, void *, void *);
 
 /* The rotation rows are a 64-byte .lit table, read-only data. */
-typedef struct { TI128 row[4]; } Matrix64 __attribute__((aligned(16)));
+typedef struct { VecQuad row[4]; } Matrix64 __attribute__((aligned(16)));
 extern const Matrix64 g_base_transform_matrix;
 
 /* Sets up the level's table of ten records from a template and refreshes each active entry. */
 void level_init_record_table(void) {
-    Vector axis;
+    Vec4 axis;
     Record *dst = g_level_record_dest;
     float scale;
     int i;
@@ -53,8 +52,8 @@ void level_init_record_table(void) {
 }
 
 /* Builds four scaled and rotated rows and moves them by the given transform. */
-void gfx_build_transformed_rows(Vector *output, char *transform, float yScale, float zScale, float angle) {
-    Vector axis;
+void gfx_build_transformed_rows(Vec4 *output, char *transform, float yScale, float zScale, float angle) {
+    Vec4 axis;
     Matrix64 rows;
     int i;
     axis.q = 0;

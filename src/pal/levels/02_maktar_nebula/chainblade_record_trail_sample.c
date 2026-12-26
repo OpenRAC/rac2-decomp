@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Vector __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_blade_trail_count __attribute__((sda));
 extern float g_trail_sample_unit_x __attribute__((sda));
 extern float g_trail_sample_unit_y __attribute__((sda));
@@ -12,8 +12,8 @@ extern float g_trail_end_state_z;
 extern float g_trail_origin_state_x __attribute__((sda));
 extern float g_trail_origin_state_y;
 extern float g_trail_origin_state_z;
-extern Vector g_blade_trail_end_points[];
-extern Vector g_blade_trail_base_points[];
+extern VecQuad g_blade_trail_end_points[];
+extern VecQuad g_blade_trail_base_points[];
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);

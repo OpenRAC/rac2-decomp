@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/grulch.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_grulch_frame_scalar __attribute__((sda));
 typedef struct { char pad[0x18]; void *object; } Contact;
 extern Contact g_collision_l17_result;
@@ -44,7 +44,7 @@ void grulch_turn_and_fall_pal(Moby *obj) {
         MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.12566373f);
     }
     if(state->unk_420) {
-        *(Quad *)rot_out=0;
+        *(VecQuad *)rot_out=0;
         moby_transform_point_and_rotation_by_parent(obj,(void *)state->unk_420,obj->position,obj->rot,obj->position,rot_out);
         obj->rot[2]=rot_out[2];
     }
@@ -57,7 +57,7 @@ void grulch_turn_and_fall_pal(Moby *obj) {
         else if(state->unk_420) state->unk_420=0;
         obj->position[2]=ground; state->unk_424=0;
         if(state->unk_420) {
-            *(Quad *)rot=*(Quad *)obj->rot; *(Quad *)rot_out=*(Quad *)(g_rotation_template_quad);
+            *(VecQuad *)rot=*(VecQuad *)obj->rot; *(VecQuad *)rot_out=*(VecQuad *)(g_rotation_template_quad);
             mat_build_axis_angle_rotation(rot_out,rot,obj->rot[2]);
         }
     }

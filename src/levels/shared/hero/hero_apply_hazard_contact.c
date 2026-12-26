@@ -1,9 +1,11 @@
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -44,9 +46,9 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Handles the hero being touched by a hazard. It checks the hero can be hurt and, if asked, pushes the hero away and starts the hurt reaction. Returns 1 when the hit counts. */
 s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
-    TI16 push_vec;
+    VecQuad push_vec;
     PlayerContactEntry *contact_entry;
-    u8 *hero_moby;
+    Moby *hero_moby;
     u8 *other_moby;
     s32 from_above;
 
@@ -64,10 +66,10 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     }
     g_hero.damage_source_moby = 0;
     hero_moby = g_hero.moby;
-    if (hero_moby[0xA8] == 0xFF) {
+    if (hero_moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact_entry = &g_player_contact_table[hero_moby[0xA8]];
+    contact_entry = &g_player_contact_table[hero_moby->hit_slot];
     if (contact_entry->f38 != hero_moby) {
         return 0;
     }
@@ -92,7 +94,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     hero_clear_tracked_slots();
     if (contact_entry->f30 & 1) {
         qcopy(&push_vec, &contact_entry->f10);
-        if (contact_entry->f1C == 5627.9248046875f) {
+        if (contact_entry->f1C == HIT_PUSH_MARK) {
             from_above = 1;
         }
     } else if (contact_entry->f20 != 0) {

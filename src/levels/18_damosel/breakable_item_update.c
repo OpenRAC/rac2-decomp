@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 g_fireball_lifetime_frames __attribute__((sda));
 

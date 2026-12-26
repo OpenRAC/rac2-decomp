@@ -1,10 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 extern s16 g_effect_object_id MACRO_ADDR;
-extern char g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 typedef struct { u8 pad[0x1220]; s32 word; } HeroRec50;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 extern void shop_setup_preview_object(void);
@@ -36,14 +37,14 @@ char *part_spawn_mode_effect_object_pal(char *obj)
         mode = 1;
     } else {
         DeleteMoby(obj);
-        rec = g_weapon_table + id * 0xE0;
+        rec = (char *)&g_weapon_table[id].is_weapon;
         if (load_is_class_cached(*(s32 *)(rec + 0x14)) == 0) {
             LoadClassIntoFreeCacheSlot(*(s32 *)(rec + 0x14));
             snd_pump_music_and_disc_read_pal(1);
         }
         SwitchCachedDiscAsset_pal(*(s32 *)(rec + 0x14));
     }
-    rec = g_weapon_table + id * 0xE0;
+    rec = (char *)&g_weapon_table[id].is_weapon;
     spawned = part_init_shared_effect_object(*(s32 *)(rec + 0x14), mode);
     if (spawned != 0) {
         qcopy(spawned + 0x10, pos);

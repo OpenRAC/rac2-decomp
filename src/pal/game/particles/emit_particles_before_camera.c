@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/camera.h"
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern int *r1_D_00161000 MACRO_ADDR;
 typedef struct {
@@ -11,12 +12,6 @@ extern void FastVecScale(float *, float *, float);
 extern void FastVecScale(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
 typedef struct {
-    char reserved00[0x140];
-    float position[4];
-    char reserved150[0x220];
-    float forward[4];
-} PreviewCameraPrefix;
-typedef struct {
     short s00;
     short frames;
     float rate;
@@ -24,7 +19,7 @@ typedef struct {
     unsigned char phase;
     unsigned char spin;
 } PreviewState;
-extern PreviewCameraPrefix g_active_camera;
+extern CameraSystem g_active_camera;
 extern PreviewState g_object_preview_state __attribute__((sda));
 extern float g_preview_basis_scale_a SDATA(D_001AD808) __attribute__((sda));
 extern float g_preview_basis_scale_b SDATA(D_001AD80C) __attribute__((sda));
@@ -68,10 +63,10 @@ void EmitParticlesBeforeCamera_pal(void)
     int secondPhase;
     float size, interpolation;
     Particle_C65A0 *particle;
-    FastVecScale(offset, g_active_camera.forward, 9.0f);
-    FastVecAdd(farPoint, g_active_camera.position, offset);
-    FastVecScale(offset, g_active_camera.forward, 0.1f);
-    FastVecAdd(nearPoint, g_active_camera.position, offset);
+    FastVecScale(offset, g_active_camera.matrix[0], 9.0f);
+    FastVecAdd(farPoint, g_active_camera.pos, offset);
+    FastVecScale(offset, g_active_camera.matrix[0], 0.1f);
+    FastVecAdd(nearPoint, g_active_camera.pos, offset);
     interpolation = IntToFloat(g_object_preview_state.frames) * g_object_preview_state.rate;
     lerp_vector(position, nearPoint, farPoint, interpolation);
     size = g_preview_size_scale * 210000.0f;

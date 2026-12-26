@@ -1,25 +1,21 @@
-#include "include_asm.h"
-#include "names.h"
-struct vec2 {
+#include "common.h"
+#include "structs/weapon_row.h"
+
+typedef struct vec2 {
     float x;
     float y;
-};
-struct quad {
+} vec2;
+typedef struct quad {
     int v[4];
-};
-struct row224 {
-    unsigned char pad[6];
-    short id;
-    unsigned char rest[0xD8];
-};
+} quad;
 extern int g_selected_item_material __attribute__((sda));
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-extern unsigned char g_item_slot_to_record[];
-extern struct row224 g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern int g_menu_input_flags[];
-extern struct quad g_grid_menu_quad_template;
-extern struct vec2 g_grid_menu_offsets[];
+extern quad g_grid_menu_quad_template;
+extern vec2 g_grid_menu_offsets[];
 extern float g_grid_menu_cursor_x_offset __attribute__((sda));
 extern float g_grid_menu_cursor_y_offset;
 extern float g_grid_menu_icon_x_offset __attribute__((sda));
@@ -66,7 +62,7 @@ int grid_menu_update_pal(char *self, unsigned int buttons)
         break;
     }
     if (*(int *)(self + 0x4B8) == 3) {
-        struct quad table = g_grid_menu_quad_template;
+        quad table = g_grid_menu_quad_template;
         int idx = *(int *)(self + 0x4B4);
 
         g_selected_item_material = table.v[idx];
@@ -74,12 +70,12 @@ int grid_menu_update_pal(char *self, unsigned int buttons)
         int idx = *(int *)(self + 0x4B4);
 
         if (g_item_owned_flags[idx])
-            g_selected_item_material = (g_weapon_table + g_item_slot_to_record[idx])->id;
+            g_selected_item_material = g_weapon_table[g_item_slot_to_record[idx]].unk_06;
     }
     {
         float zero = 0.0f;
-        struct vec2 offset = g_grid_menu_offsets[0];
-        struct vec2 **pos = (struct vec2 **)(self + 0x4A0);
+        vec2 offset = g_grid_menu_offsets[0];
+        vec2 **pos = (vec2 **)(self + 0x4A0);
 
         object_set_first_float4(self, g_grid_menu_cursor_x_offset + (*pos)->x, g_grid_menu_cursor_y_offset + (*pos)->y, zero, zero);
         object_set_first_float4(self + 0x4C, g_grid_menu_frame_x_offset + (*pos)->x, g_grid_menu_frame_y_offset + (*pos)->y, zero, zero);

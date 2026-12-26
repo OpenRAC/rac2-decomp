@@ -4,6 +4,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
 
 /* func_L23_004402D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
@@ -47,11 +49,6 @@ typedef struct MobyView {
 } MobyView;
 
 
-typedef struct Pad {
-    u8 pad000[0x100];
-    f32 f100; /* 0x100 */
-    f32 f104; /* 0x104 */
-} Pad;
 
 typedef struct CamSub {
     u8 pad000[0x250];
@@ -65,12 +62,6 @@ typedef struct CameraView {
     s16 f86; /* 0x86 */
 } CameraView;
 
-typedef struct CameraManager {
-    u8 pad000[0x140];
-    f32 f140[4]; /* 0x140 */
-    u8 pad150[0x40];
-    CameraView *cam; /* 0x190 */
-} CameraManager;
 
 extern Entry *g_ride_entry_table;
 
@@ -80,9 +71,9 @@ extern s32 g_current_map_index;
 
 
 
-extern Pad g_pad_state;
+extern PadState g_pad_state;
 
-extern CameraManager g_camera_l22_state;
+extern CameraSystem g_camera_l22_state;
 
 extern s32 g_ride_camera_mode;
 
@@ -126,33 +117,33 @@ extern s32 IsPointInCuboid(void *, s32);
 
 extern f32 math_fabs(f32);
 
-extern void cam_set_snap_flag(void);
+extern void follow_camera_no_pull_back(void);
 
 extern void set_follow_camera_orbit_clamp_mode(s32);
 
-extern void cam_set_lock_flag(void);
+extern void follow_camera_start_slide(void);
 
-extern void cam_set_speeds_if_nonzero(f32, f32);
+extern void follow_camera_set_lateral_spring(f32, f32);
 
 extern s32 fast_dec_word_timer(void *);
 
-extern void cam_set_strength_and_steer(void *, f32, f32);
+extern void follow_camera_turn_to_direction_at(void *, f32, f32);
 
 extern f32 hero_find_collision_time(f32, f32, f32);
 
 extern s32 FloatToInt(f32);
 
-extern void cam_set_turn_speeds_if_nonzero(f32, f32);
+extern void follow_camera_set_up_spring(f32, f32);
 
 extern void moby_push_axis_to_linked_node(f32, f32);
 
-extern void cam_set_aim_offset_target(s32, f32, f32);
+extern void follow_camera_set_look_height(s32, f32, f32);
 
 extern void follow_camera_set_distance(s32, f32, f32);
 
 extern void follow_camera_set_height(f32, f32);
 
-extern void cam_set_tuning_value(f32);
+extern void follow_camera_set_auto_pitch(f32);
 
 
 /* Camera control for a ride. Once the hero flag is set it records the starting distance to the
@@ -177,9 +168,9 @@ void ride_update_camera_control(MobyView *moby)
         }
         return;
     }
-    if (g_camera_l22_state.cam->f86 != 0
+    if (((CameraView *)g_camera_l22_state.current)->f86 != 0
         || (g_hero_flag_a == 0 && (g_current_map_index != 16 || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.f140)) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.pos)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;
@@ -196,7 +187,7 @@ void ride_update_camera_control(MobyView *moby)
             break;
         }
         if (IsPointInCuboid(&g_hero.motion, pvars->cuboids[i]) != 0) {
-            cam_set_turn_speeds_if_nonzero(0.04f, 0.2f);
+            follow_camera_set_up_spring(0.04f, 0.2f);
             follow_camera_set_distance(0, pvars->near_distance, 0.003f);
             follow_camera_set_height(pvars->near_height, 0.003f);
             return;
@@ -205,50 +196,50 @@ void ride_update_camera_control(MobyView *moby)
     } while (i < 6);
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         if (g_hero.locked_on != 0 || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP
-            || math_fabs(g_pad_state.f100) >= 0.3f || math_fabs(g_pad_state.f104) >= 0.3f) {
-            cam_set_snap_flag();
+            || math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
+            follow_camera_no_pull_back();
             set_follow_camera_orbit_clamp_mode(0);
         }
     } else {
-        cam_set_snap_flag();
+        follow_camera_no_pull_back();
         set_follow_camera_orbit_clamp_mode(0);
     }
-    cam_set_lock_flag();
-    cam_set_speeds_if_nonzero(g_ride_cam_speed, 0.2f);
+    follow_camera_start_slide();
+    follow_camera_set_lateral_spring(g_ride_cam_speed, 0.2f);
     if (fast_dec_word_timer(&pvars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
-        cam_set_strength_and_steer(g_hero.moby->rot_rows, 0.0052359886f, 0.0f);
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, 0.0052359886f, 0.0f);
     }
-    if (math_fabs(g_pad_state.f100) >= 0.3f || math_fabs(g_pad_state.f104) >= 0.3f) {
+    if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
         pvars->steer_delay = 300;
     }
     if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         s32 frames_to_collision;
 
-        g_camera_l22_state.cam->f70->f250 = 2;
+        ((CameraView *)g_camera_l22_state.current)->f70->f250 = 2;
         frames_to_collision = 0;
         if (g_hero.past_jump_apex != 0) {
             frames_to_collision = FloatToInt(hero_find_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
         }
         if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP && (g_hero.past_jump_apex == 0 || frames_to_collision >= 20)) {
-            cam_set_speeds_if_nonzero(0.5f, 1.0f);
-            cam_set_turn_speeds_if_nonzero(0.05f, 0.2f);
+            follow_camera_set_lateral_spring(0.5f, 1.0f);
+            follow_camera_set_up_spring(0.05f, 0.2f);
             moby_push_axis_to_linked_node(0.04f, 0.0f);
-            cam_set_aim_offset_target(0, g_ride_cam_aim_offset_b, 0.005f);
+            follow_camera_set_look_height(0, g_ride_cam_aim_offset_b, 0.005f);
             follow_camera_set_distance(1, g_ride_cam_distance, 0.01f);
             follow_camera_set_height(g_ride_cam_height, 0.01f);
             g_ride_cam_angle_rad = g_ride_cam_angle_deg * 0.017453294f;
-            cam_set_tuning_value(g_ride_cam_tuning_deg * 0.017453294f);
+            follow_camera_set_auto_pitch(g_ride_cam_tuning_deg * 0.017453294f);
         } else {
             f32 distance_travelled;
             f32 progress;
             f32 camera_distance;
             f32 camera_height;
 
-            cam_set_aim_offset_target(0, g_ride_cam_aim_offset_a, 0.03f);
+            follow_camera_set_look_height(0, g_ride_cam_aim_offset_a, 0.03f);
             if (g_hero.state.control_mode == HERO_MODE_FALL) {
-                cam_set_turn_speeds_if_nonzero(0.04f, 0.2f);
+                follow_camera_set_up_spring(0.04f, 0.2f);
             } else {
-                cam_set_turn_speeds_if_nonzero(0.015f, 0.2f);
+                follow_camera_set_up_spring(0.015f, 0.2f);
             }
             distance_travelled = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - pvars->start_distance;
             if (g_ride_cam_max_dist < distance_travelled) {
@@ -262,28 +253,28 @@ void ride_update_camera_control(MobyView *moby)
             follow_camera_set_distance(1, camera_distance, 0.005f);
             follow_camera_set_height(camera_height, 0.005f);
         }
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.f140)) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.pos)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;
         }
     } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
-        cam_set_turn_speeds_if_nonzero(0.05f, 0.2f);
+        follow_camera_set_up_spring(0.05f, 0.2f);
         moby_push_axis_to_linked_node(0.04f, 0.0f);
         if (g_current_map_index == 16) {
-            cam_set_aim_offset_target(0, 0.5f, 0.04f);
+            follow_camera_set_look_height(0, 0.5f, 0.04f);
             follow_camera_set_distance(0, 4.0f, 0.002f);
             follow_camera_set_height(2.0f, 0.04f);
         } else {
-            cam_set_aim_offset_target(0, 1.0f, 0.04f);
+            follow_camera_set_look_height(0, 1.0f, 0.04f);
             follow_camera_set_distance(0, 2.0f, 0.002f);
             follow_camera_set_height(7.0f, 0.04f);
         }
     } else {
         if (g_hero.state.control_mode == HERO_MODE_FALL) {
-            cam_set_turn_speeds_if_nonzero(0.04f, 0.2f);
+            follow_camera_set_up_spring(0.04f, 0.2f);
         } else {
-            cam_set_turn_speeds_if_nonzero(0.015f, 0.2f);
+            follow_camera_set_up_spring(0.015f, 0.2f);
         }
         if (g_hero.state.control_mode == HERO_MODE_GLIDE) {
             follow_camera_set_distance(0, 4.0f, 0.003f);

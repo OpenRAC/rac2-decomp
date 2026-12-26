@@ -2,6 +2,8 @@
 /* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateFeltzinProjectileVars {
@@ -30,11 +32,6 @@ extern void DeleteMoby(void *);
 /* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
-typedef struct {
-    float direction[4]; void *attacker; int flags; u8 kind, mode; u16 object_class;
-    float damage; int enabled; float field24;
-} Impact;
 extern void stub_l05_empty_pal(void *);
 extern int fast_dec_word_timer(void *);
 extern float vec_distance_xy(void *, void *);
@@ -47,7 +44,7 @@ extern void lerp_vector(void *, void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void QueueMobyImpact(void *, Impact *);
+extern void QueueMobyImpact(void *, HitInfo *);
 extern void light_spot_add_nearby_object(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
@@ -58,9 +55,9 @@ extern float g_equipment_trigger_radius __attribute__((sda));
 /* Updates the shot: moves it, removes it when it leaves the world or expires, tests for hits on the hero and other objects, and queues its draw callback. */
 void UpdateFeltzinProjectile_pal(Moby *actor)
 {
-    Vector previous;
-    Impact impact __attribute__((aligned(16)));
-    Vector point, delta, closest;
+    Vec4 previous;
+    HitInfo impact __attribute__((aligned(16)));
+    Vec4 point, delta, closest;
     UpdateFeltzinProjectileVars *state = actor->pvars;
     int count, i;
 
@@ -87,19 +84,19 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
     }
     if (state->unk_38 != 0)
         goto finish;
-    impact.attacker = actor;
+    impact.source = actor;
     impact.flags = 0x110000;
     if (state->unk_30 != 0)
         impact.damage = 3.0f;
     else
         impact.damage = 1.0f;
-    impact.enabled = 1;
-    qcopy(impact.direction, state->unk_10);
-    vec_scale_to_length(impact.direction, impact.direction, 1.0f);
+    impact.has_push = 1;
+    qcopy(impact.push.f, state->unk_10);
+    vec_scale_to_length(impact.push.f, impact.push.f, 1.0f);
     impact.kind = 1;
-    impact.mode = 1;
-    impact.direction[3] = 5627.9248046875f;
-    impact.object_class = (u16)actor->oclass;
+    impact.strength = 1;
+    impact.push.f[3] = HIT_PUSH_MARK;
+    impact.source_class = (u16)actor->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     state->unk_3C += state->unk_40;
     if (CollLine(&previous, actor->position, 0, state->unk_04, &impact) != 0 &&

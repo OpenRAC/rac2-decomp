@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BoltPickupVars {
@@ -19,13 +20,11 @@ typedef struct BoltPickupVars {
 /* -frac2-qcopy -frac2-qcopy-barrier: the grouped lq/sq copies with their barrier.
    `slot` holds the parent link address, then the final add's origin. */
 
-typedef int ParticleWord __attribute__((mode(TI)));
-typedef union { ParticleWord word; float f[4]; } ParticleVector;
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
 extern char *moby_get_private_value_2(u8 *);
-extern void vec_clear_128(ParticleWord *);
+extern void vec_clear_128(VecQuad *);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void euler_rotation_basis(void *, void *);
@@ -37,8 +36,8 @@ extern void FastVecScale(void *, void *, float);
 void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
 {
     BoltPickupVars *state=object->pvars;
-    ParticleVector spinMatrix[3], anchorMatrix[3];
-    ParticleVector rotation, offset, position, angles;
+    Vec4 spinMatrix[3], anchorMatrix[3];
+    Vec4 rotation, offset, position, angles;
     char *parent;
     float step, tilt, radius, lift;
     int detach;
@@ -59,7 +58,7 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
         else if (!coll_test_point(object->position,0x22,object,0.25f)) detach=1;
         if (detach) {
             object->state=1;
-            vec_clear_128((ParticleWord *)state->unk_30);
+            vec_clear_128((VecQuad *)state->unk_30);
             state->unk_30[3]=1.0f;
             parent=(char *)moby_get_private_value_2((u8 *)state->parent);
             slot = &state->parent;
@@ -67,7 +66,7 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
                 qcopy(state->unk_20, parent+0x10);
                 *(char **)slot=0;
             } else {
-                vec_clear_128((ParticleWord *)state->unk_20);
+                vec_clear_128((VecQuad *)state->unk_20);
                 *(char **)slot=0;
             }
         }

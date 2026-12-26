@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
@@ -14,9 +16,8 @@ extern float g_homing_target_height_offset __attribute__((sda));
 /* The unsized macro-address view keeps the absolute load tied to its address register. */
 extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
-extern char g_weapon_l00_table[][224];
-typedef struct { char pad[0x1F]; unsigned char selected; } Selection;
-extern Selection g_item_slot_to_record;
+extern WeaponRow g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
@@ -101,8 +102,8 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
             homing_l00_shot_spawn(muzzle_position, moby, found);
             PlayMobySound(0, 0, moby);
             {
-                int selected = g_item_slot_to_record.selected;
-                entry = g_weapon_l00_table[selected];
+                int selected = g_item_slot_to_record[ITEM_SYNTHENOID];
+                entry = (char *)&g_weapon_l00_table[selected].is_weapon;
             }
             dot = math_random_float_range(0.0f, 0.17f);
             state->cooldown = 1.0f / *(float *)(entry + 0x54) + dot;

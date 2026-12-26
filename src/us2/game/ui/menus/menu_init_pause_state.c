@@ -16,7 +16,7 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
 extern int mode_get_global_value_a_us2(void);
 extern int menu_get_mode(void);
-extern void snd_send_cmd22(int);
+extern void snd_PauseAllSoundsInGroup(int);
 extern void music_Pause(int);
 extern int snd_Pump(void);
 extern void ConfigureMenuChoiceList_us2(void);
@@ -57,7 +57,7 @@ void menu_init_pause_state_us2(int mode)
     if (mode_get_global_value_a_us2() != 4 || menu_get_mode() != 8)
         ((State *)g_pause_menu_state)->f1F4 = 0;
     if (!((State *)g_pause_menu_state)->f1F4) {
-        snd_send_cmd22(0x5D);
+        snd_PauseAllSoundsInGroup(0x5D);
         music_Pause(0);
     }
     ((State *)g_pause_menu_state)->byteDB = 0;

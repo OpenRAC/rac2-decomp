@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern void moby_start_forward_light(void *);
 extern void vec_clear_128(char *);
@@ -74,22 +75,13 @@ typedef struct {
     int f27C;
 } EquipmentHolderVars;
 
-typedef struct {
-    char pad0[0x10];
-    char pos[0x10];
-    unsigned char state;
-    char pad21[0x13];
-    unsigned short modeBits;
-    char pad36[0x32];
-    EquipmentHolderVars *pVar;
-} ObjectView;
 
 /* State 0 spawns the equipment parts chosen by the D_001A7AF0 selector bits; state 1 updates timers and the
  * position copy. */
 /* Updates the equipment holder object (moby class 4031). On its first frame it creates the player's equipment parts; after that it keeps its sound, timers and light going. */
-void equipment_holder_update(ObjectView *object)
+void equipment_holder_update(Moby *object)
 {
-    EquipmentHolderVars *vars = object->pVar;
+    EquipmentHolderVars *vars = object->pvars;
     int phase = object->state;
     int part_class;
     unsigned int selector;
@@ -116,13 +108,13 @@ void equipment_holder_update(ObjectView *object)
         vars->f26C = 0;
         vars->f27C = 0;
         object->state = 1;
-        object->modeBits |= 0x100;
+        object->flags |= 0x100;
         moby_start_forward_light(object);
         vec_clear_128(g_light_spot_sum);
         g_hero.ship_moby = object;
         selector = g_equipment_bits & 3;
         g_light_spot_count = 0;
-        object->modeBits |= 0x41;
+        object->flags |= 0x41;
         vars->f40 = equipment_spawn_part_moby(object, 0.05f, 0, g_equipment_part_class_a[selector]);
         if (vars->f40) *(int *)(vars->f40 + 0x98) = 0;
         selector = (g_equipment_bits >> 2) & 3;
@@ -183,7 +175,7 @@ void equipment_holder_update(ObjectView *object)
         }
         if (!snd_is_voice_playing_for_owner(object, vars->f30)) vars->f30 = PlayMobySound(0, 4, object);
         wobbling_light_update(object);
-        qcopy(g_light_spot_position, object->pos);
+        qcopy(g_light_spot_position, ((char *)object->position));
         load_forward_resident_address(object);
         break;
     }

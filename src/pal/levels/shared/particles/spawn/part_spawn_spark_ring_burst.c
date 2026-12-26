@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int u128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_spark_burst_start_colors[6] __attribute__((sda));
 extern int g_spark_burst_end_colors[6] __attribute__((sda));
 extern u8 g_spark_burst_first_ring_red __attribute__((sda));
@@ -31,7 +31,7 @@ void part_spawn_spark_ring_burst_pal(char *obj, char *pos)
     int i, index, first, last, life;
     char *spark;
 
-    *(u128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     velocity[2] = 0.16000001f;
     damage = 2.0f;
     scale = 1.0f;

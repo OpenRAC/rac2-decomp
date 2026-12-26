@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int ControllerQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern unsigned int ref_L13_004095F8_00(unsigned int);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
@@ -10,7 +10,7 @@ extern void moby_rotate_away_from_dir(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_follow_platform(char *, char *);
 extern void moby_probe_ground(char *, char *);
-extern void creature_compute_motion_pal(char *, char *, void *, ControllerQuad *, void *, void *, char *);
+extern void creature_compute_motion_pal(char *, char *, void *, VecQuad *, void *, void *, char *);
 extern void creature_push_from_walls(char *, char *, void *, void *, char *);
 extern void creature_resolve_ground_coll(char *, char *, char *, char *, char *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -54,7 +54,7 @@ int creature_move_along_ground_pal(char *object, char *target)
         qzero(data + 0xa0);
     }
     *(int *)(data + 0xbc) = g_game_l13_frame_counter;
-    creature_compute_motion_pal(object, data, target, (ControllerQuad *)difference, reserved0, reserved1, transform);
+    creature_compute_motion_pal(object, data, target, (VecQuad *)difference, reserved0, reserved1, transform);
     creature_push_from_walls(object, data, previous, reserved1, transform);
     creature_resolve_ground_coll(object, data, target, (char *)previous, transform);
     vec_scale_to_length(start, object + 0xe0, 0.1f);

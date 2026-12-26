@@ -1,7 +1,9 @@
 #include "names.h"
 /* Draws the menu panel: header box, value line, count line and labels. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "enums/item_id.h"
 extern void arena_draw_menu_help_prompts(char *,int);
 extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int), moby_compute_scaled_entry_value(int);
 extern char *GetLocalizedString(int);
@@ -19,8 +21,7 @@ extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
-typedef struct { unsigned char pad[4]; unsigned char enabled; unsigned char rest[0xdb]; } MenuRecord;
-extern unsigned char g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
 extern int g_arena_panel_box_height __attribute__((sda));
@@ -115,8 +116,8 @@ counts:
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
-        if(i==7 && !((MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x1e] * 0xe0))->enabled) continue;
-        if(i==8 && !((MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0))->enabled) continue;
+        if(i==7 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
         text=((char *)GetLocalizedString(0x2f41)); h=0.5f; note_y=scaled_coord(g_arena_panel_note_y, g_hud_label_scale, h, 1); note_color=g_arena_panel_note_color; text_draw_small(g_arena_panel_note_x,note_y,note_color,text,func_001157AC(text)); break;
     }
     half=0.5f;

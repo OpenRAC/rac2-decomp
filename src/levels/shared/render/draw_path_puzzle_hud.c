@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L03_003E3A00 draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
@@ -10,7 +11,6 @@
    outranks the node index in global allocation and takes $a3 instead of $t0 (+0xF8). */
 
 typedef struct { int x[4]; } Vec;
-typedef struct { f32 x, y, z, w; } PuzzleNode;
 typedef struct { f32 m[12]; } Matrix;
 
 typedef struct {
@@ -47,7 +47,7 @@ extern float g_path_puzzle_label_scale_y __attribute__((sda));
 extern float g_path_puzzle_label_corner_table[8] __attribute__((sda, section(".sdata")));
 extern float g_screen_l03_scale[] __attribute__((sda));
 extern float D_L03_001B3284_1 __attribute__((sda));
-extern PuzzleNode g_puzzle_node_directions[14];
+extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern u8 *g_menu_data_base;
 extern int g_frame_l03_counter;
@@ -137,7 +137,7 @@ void DrawPathPuzzleHud(Moby *moby)
 
     {
         int i, j;
-        PuzzleNode tip, axis;
+        Vec4f tip, axis;
         Matrix rotation;
 
         if (vars->mode == g_path_puzzle_step_count)

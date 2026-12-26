@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int color_tween(int from, int to, float amount);
 extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
@@ -35,11 +35,11 @@ void part_update_trailing_spark(Particle *particle)
     qcopy(unused_position, particle->position);
     if ((spark->has_trail != 0) && (g_game_time & 1)) {
         /* KEPT: qzero here, and qcopy for the copy below, give other code. */
-        *(Quad *)random = 0;
+        *(VecQuad *)random = 0;
         random[0] = math_random_float_range(-1.0f, 1.0f);
         random[1] = math_random_float_range(-1.0f, 1.0f);
         random[2] = math_random_float_range(-1.0f, 1.0f);
-        *(Quad *)trail_velocity = *(Quad *)random;
+        *(VecQuad *)trail_velocity = *(VecQuad *)random;
         speed = FastVecLength(spark->velocity);
         vec_scale_to_length(trail_velocity, trail_velocity, speed * math_random_float_range(0.21f, 0.25f));
         FastVecAdd(trail_velocity, trail_velocity, spark->velocity);

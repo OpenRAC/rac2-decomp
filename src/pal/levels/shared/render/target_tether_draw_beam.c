@@ -9,12 +9,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
 
 typedef struct {
     unsigned char pad0[0x10];
@@ -43,7 +40,7 @@ typedef struct {
 } Packet;
 
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -157,7 +154,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
     packet.col[3] = g_tether_vertex_color;
     packet.col[2] = g_tether_vertex_color;
     packet.col[1] = g_tether_vertex_color;
-    on = (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) != 0;
+    on = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
     packet.col[0] = g_tether_vertex_color;
     packet.q88 = alpha0;
     packet.uv[0] = g_tether_uv_offset;
@@ -204,7 +201,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
     if (control->f40 > g_tether_segment_length + g_tether_segment_length) {
         control->f40 = control->f40 - (g_tether_segment_length + g_tether_segment_length);
     }
-    a.bits = 0;
+    a.q = 0;
     a.f[0] = 1.0f;
     vec_scale_to_length(&b, &control->dir, -1.0f);
     b.f[2] = -b.f[2];
@@ -255,7 +252,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
             red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
             green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
             blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
-            if ((g_pad_state[0x1A0 / 4] & 8) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
                 alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * 3.1415927f), 2));
                 if (x < control->f44 * 0.5f) {
                     alpha = FloatToInt(flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
@@ -282,28 +279,28 @@ void target_tether_draw_beam_pal(MobyView *moby)
             vec_scale_to_length(&vy, &a, w);
             vec_scale_to_length(&vz, &c, w);
             FastVecSub(&p, &control->pos, &vx);
-            packet.m[3].bits = p.bits;
+            packet.m[3].q = (VecQuad)p.q;
             FastVecAdd(&p, &packet.m[3], &vz);
-            packet.m[1].bits = p.bits;
+            packet.m[1].q = (VecQuad)p.q;
             FastVecSub(&p, &packet.m[1], &vy);
-            packet.m[0].bits = p.bits;
+            packet.m[0].q = (VecQuad)p.q;
             FastVecSub(&p, &packet.m[3], &vy);
-            packet.m[2].bits = p.bits;
+            packet.m[2].q = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
             FastVecAdd(&p, &packet.m[1], &vy);
-            packet.m[0].bits = p.bits;
+            packet.m[0].q = (VecQuad)p.q;
             FastVecAdd(&p, &packet.m[3], &vy);
-            packet.m[2].bits = p.bits;
+            packet.m[2].q = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
             FastVecSub(&p, &packet.m[3], &vz);
-            packet.m[1].bits = p.bits;
+            packet.m[1].q = (VecQuad)p.q;
             FastVecSub(&p, &packet.m[2], &vz);
-            packet.m[0].bits = p.bits;
+            packet.m[0].q = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
             FastVecSub(&p, &packet.m[1], &vy);
-            packet.m[0].bits = p.bits;
+            packet.m[0].q = (VecQuad)p.q;
             FastVecSub(&p, &packet.m[3], &vy);
-            packet.m[2].bits = p.bits;
+            packet.m[2].q = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
             if (flag) {
                 packet.q88 = alpha1;

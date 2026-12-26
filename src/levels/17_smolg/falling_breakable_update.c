@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingBreakableVars {
@@ -20,15 +21,14 @@ extern int func_002EEAF8(void *);
 extern void func_00310EC8(void *);
 extern void func_002EEEE8(void *, void *, void *);
 extern void func_00323370(void *, void *, void *, void *);
-typedef unsigned int StateQuad __attribute__((mode(TI)));
 /* Updates an object that falls to the ground. When it is hit it turns into its next form and
    later disappears. */
 void falling_breakable_update(Moby *moby) {
-    union { StateQuad q; float f[4]; } old_position, delta;
+    union { VecQuad q; float f[4]; } old_position, delta;
     FallingBreakableVars *vars = moby->pvars;
     float ground;
     unsigned char model_index;
-    old_position.q = *(StateQuad *)moby->position;
+    old_position.q = *(VecQuad *)moby->position;
     switch (moby->state) {
     case 0:
         if (vars->unk_90 != -1) {

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
 
 int menu_process_request_pal(short request, int param_2, int *param_3);
 
@@ -9,14 +9,13 @@ void menu_start_action_pal(int request)
   int result[4];
 
   result[0] = 0;
-  menu_process_request_pal(*(short *)(request + 2), *(int *)(request + 4), &result[0]);
+  menu_process_request_pal(*(short *)(request + 2), *(int *)(request + 4), result);
   return;
 }
 
-typedef struct { char pad[4]; short mode; } Mode;
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern Mode g_music_state;
+extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern State g_pause_menu_state;
 extern unsigned char g_map_selection_flag;
@@ -26,7 +25,7 @@ extern void load_request_disc_read_break(void);
 /* Cancels the pending map selection: toggles its flag, or stops the disc read when a level load was started (PAL). */
 int menu_cancel_map_selection_pal(void)
 {
-    if (g_music_state.mode == 0) {
+    if (g_music_state.read_state == CD_READ_IDLE) {
         Map *map = &g_map_overlay_state;
         int index = map->selected;
         if (index != -1) {
@@ -35,7 +34,7 @@ int menu_cancel_map_selection_pal(void)
             map->selected = -1;
         }
     }
-    if (g_music_state.mode != 0) {
+    if (g_music_state.read_state != CD_READ_IDLE) {
         State *state = &g_pause_menu_state;
         if (state->active != 0) {
             Map *map;

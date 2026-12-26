@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char *g_route_polygons[];
 extern void FastMemZero16(void *, int);
 extern int g_route_node_count __attribute__((sda));
@@ -18,7 +18,7 @@ typedef struct L02RegionLink {
     unsigned char neighbors[4];
     unsigned char edges[4];
     int unused;
-    TI128 center;
+    VecQuad center;
 } L02RegionLink;
 
 /* Builds the route nodes reachable from polygon START: a breadth-first walk over the
@@ -32,7 +32,7 @@ typedef struct L02RegionLink {
 int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int capacity) {
     unsigned char visited[256];
     struct {
-        TI128 center;
+        VecQuad center;
         int edgeA, edgeB, connectionA, connectionB;
     } scratch;
     int count = 0, depth = 1, changed, i, j;

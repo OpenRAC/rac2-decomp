@@ -2,12 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
 
 extern float g_cam_target_offset[];
-typedef struct { u8 pad[0x140]; V4 pos; u8 pad150[8]; float yaw; } CamView;
+typedef struct { u8 pad[0x140]; Vec4 pos; u8 pad150[8]; float yaw; } CamView;
 extern CamView g_camera_l00_state;
 
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -22,10 +22,10 @@ extern void vec_transform_or_copy(void *, void *);
 
 /* Camera follow step for a target object: aims at a point offset from the target and
    adjusts the orbit by the hero's distance; returns 0 on the easing path, else 1. */
-int cam_follow_update_target(char *self, Moby *target)
+int cam_follow_update_target(Camera *self, Moby *target)
 {
-    V4 offset, pos;
-    char *cam = *(char **)(self + 0x70);
+    Vec4 offset, pos;
+    char *cam = self->state_buf;
     float *orbit = (float *)(cam + 0x64);
     char *info;
     float angle;
@@ -40,7 +40,7 @@ int cam_follow_update_target(char *self, Moby *target)
         matrix_mul_vec3(&offset, &offset, target->rot_rows);
         FastVecAdd(&pos, target->position, &offset);
         if (*(int *)(info + 0x10) == -1) {
-            vec_copy5_blend_first(orbit, self + 0x50, 0.0f);
+            vec_copy5_blend_first(orbit, &self->type_data[16], 0.0f);
             orbit[2] = 6.0f;
             orbit[1] = orbit[3];
             orbit[3] = 0.0f;
@@ -52,9 +52,9 @@ int cam_follow_update_target(char *self, Moby *target)
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos.f[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.yaw);
-            d = vec_distance_xy((V4 *)g_hero.motion.pos, &g_camera_l00_state.pos) <
+            d = vec_distance_xy((Vec4 *)g_hero.motion.pos, &g_camera_l00_state.pos) <
                         vec_distance_xy(g_hero.items[0].moby->position, &g_camera_l00_state.pos)
-                    ? vec_distance_xy((V4 *)g_hero.motion.pos, &g_camera_l00_state.pos)
+                    ? vec_distance_xy((Vec4 *)g_hero.motion.pos, &g_camera_l00_state.pos)
                     : vec_distance_xy(g_hero.items[0].moby->position, &g_camera_l00_state.pos);
             if (d < 0.77f) {
                 if (angle < 1.5707965f) {

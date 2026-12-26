@@ -1,15 +1,15 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* D_L05_001B34E0 is read both ways: its first float through $gp (the _gp view, also the address passed to
    func_002833F0), the other fields absolutely. */
 typedef struct { float x, y, z; int flags; } Rotation;
-typedef struct { float x, y, z, w; } Vector;
-typedef struct { Vector rows[3]; } Matrix;
+typedef struct { Vec4f rows[3]; } Matrix;
 extern int g_wobbling_light_slot __attribute__((sda));
 extern char g_wobbling_light_table[];
 extern Rotation g_wobbling_light_rotation;
 extern Rotation D_L05_001B34E0_gp SDATA(D_L05_001B34E0);
-extern Vector g_light_spot_sum;
+extern Vec4f g_light_spot_sum;
 extern float g_light_spot_count;
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);
@@ -23,7 +23,7 @@ extern void vec_scale_to_length(void *, void *, float);
 /* Moves a small light next to the object with a wobble. When other objects have added to the shared light spot it also places a brighter, larger light there. */
 void wobbling_light_update(char *object)
 {
-    Vector value;
+    Vec4f value;
     Matrix rotation;
     char *entry = g_wobbling_light_table + g_wobbling_light_slot * 32;
     char *position = object + 0x10;

@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
-typedef unsigned char u8;
-typedef float f32;
 
 typedef struct {
     s32 count;
@@ -42,12 +39,6 @@ typedef struct {
     s32 switching;
 } RouteState;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    RouteState *state;
-} RouteObject;
 
 typedef struct {
     s32 value;
@@ -76,10 +67,10 @@ extern void FastVecSub(void *, void *, void *);
 extern f32 func_L00_002EE290(void *);
 
 /* Selects linked routes near the object and returns completed routes to the main route. */
-void UpdateLinkedRouteSelection(RouteObject *object)
+void UpdateLinkedRouteSelection(Moby *object)
 {
     f32 delta[4] __attribute__((aligned(16)));
-    RouteState *state = object->state;
+    RouteState *state = object->pvars;
     Route *route;
     s32 allowed = 1, i;
     f32 amount;
@@ -98,7 +89,7 @@ void UpdateLinkedRouteSelection(RouteObject *object)
             state->pathTimer = -1000;
         }
         if (!state->switching && state->f314 == -1 && state->animFrame >= 44 && state->animFrame < 51) {
-            if (((RouteObject *)(g_racer_route_moby_base + (state->objectIndex << 8)))->state->f14 == 0) {
+            if (((RouteState *)((Moby *)(g_racer_route_moby_base + (state->objectIndex << 8)))->pvars)->f14 == 0) {
                 state->route = g_route_path_table[state->links[1]];
                 amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->f1C;
                 state->routeSpeed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
@@ -121,7 +112,7 @@ void UpdateLinkedRouteSelection(RouteObject *object)
 
     if (g_current_map_index == 4) {
         if (state->route == g_route_path_table[state->homeRoute] && state->animFrame >= 426 &&
-            state->animFrame < 432 && state->f70C >= 6 && IsPointInCuboid(object->pos, state->f1A0)) {
+            state->animFrame < 432 && state->f70C >= 6 && IsPointInCuboid(object->position, state->f1A0)) {
             state->route = g_route_path_table[state->f708];
             state->pathPoint = 0;
             state->pathOffset = 0;

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
@@ -38,7 +40,6 @@ extern float func_00283180_8(float x);
 
 #ifndef RAC2_T_V4_F876460D6
 #define RAC2_T_V4_F876460D6
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern void func_00282C88_3(char *p);
@@ -359,15 +360,15 @@ void math_build_axis_angle_quat(void *quaternion, int axis, float angle)
    the z and then the y rotation before reading the x one. */
 void mat_get_euler_angles(float *source, float *angles)
 {
-    Quadword unrotate[4];
+    VecQuad unrotate[4];
     float work[16];
     float step_angles[4];
     float angle_z, angle_y, angle_x;
 
-    *(Quadword *)(work + 0) = *(Quadword *)(source + 0);
-    *(Quadword *)(work + 4) = *(Quadword *)(source + 4);
-    *(Quadword *)(work + 8) = *(Quadword *)(source + 8);
-    *(Quadword *)(work + 12) = *(Quadword *)(source + 12);
+    *(VecQuad *)(work + 0) = *(VecQuad *)(source + 0);
+    *(VecQuad *)(work + 4) = *(VecQuad *)(source + 4);
+    *(VecQuad *)(work + 8) = *(VecQuad *)(source + 8);
+    *(VecQuad *)(work + 12) = *(VecQuad *)(source + 12);
     func_00282C88_3((char *)(work + 12));
     work[15] = 1.0f;
     angle_z = func_00283248_6(work[0], work[1]);
@@ -763,7 +764,7 @@ void moby_mark_flag_and_append_to_list(int index)
 
 extern u8 g_item_slot_to_record[];
 typedef struct { u8 before[0x14]; s32 kind; u8 after[0xE0 - 0x18]; } KindRecord;
-extern KindRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */
 s32 moby_get_kind_slot(Moby *moby) {
@@ -807,7 +808,7 @@ s32 moby_get_kind_slot(Moby *moby) {
         return g_hero.items[0].item_id;
     }
     for (i = 0; i < 0x38; i++) {
-        KindRecord *record = &g_weapon_table[g_item_slot_to_record[i]];
+        KindRecord *record = (KindRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
         s32 type = record->kind;
 
         if (moby->oclass == type) {

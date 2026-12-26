@@ -2,14 +2,14 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int UiQuadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *g_trail_owner __attribute__((sda));
 extern unsigned char g_voice_bank_index[];
 extern char *g_sound_bank_table[];
 extern int g_trail_point_counts[] MACRO_ADDR;
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
-extern UiQuadword g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR, g_trail_side_vectors MACRO_ADDR,
+extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR, g_trail_side_vectors MACRO_ADDR,
     D_L00_001B2930 MACRO_ADDR;
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
@@ -35,7 +35,7 @@ typedef struct {
 } OwnerState;
 typedef struct {
     char pad00[0x10];
-    UiQuadword position;
+    VecQuad position;
     unsigned char status;
     char pad21[0x30 - 0x21];
     unsigned char group;
@@ -57,18 +57,18 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
     OwnerState *state;
     float *up;
     float *side;
-    UiQuadword *position;
+    VecQuad *position;
     short *entries;
     int *words;
 
     if (g_trail_owner != 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28) + 0x80,
-                      0, 0, ((UiQuadword *)&g_hero.motion), 0x400);
+                      0, 0, ((VecQuad *)&g_hero.motion), 0x400);
         return 0;
     }
     if (weapon_spend_ammo(45, 1) == 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28),
-                      0, 0, ((UiQuadword *)&g_hero.motion), 0x400);
+                      0, 0, ((VecQuad *)&g_hero.motion), 0x400);
         return 0;
     }
 
@@ -118,7 +118,7 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
 
         fade_set_level(mode);
         state->f00 = fade_get_value();
-        qcopy(position, ((UiQuadword *)&g_hero.motion));
+        qcopy(position, ((VecQuad *)&g_hero.motion));
         state->f0C = -1;
         state->f10 = 0;
         state->countdown = 25;

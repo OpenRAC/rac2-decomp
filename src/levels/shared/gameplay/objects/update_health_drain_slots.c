@@ -2,13 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 /* The impact record handed to QueueMobyImpact (func_002A8E20) and one of the 30 slots of the
    level's attached-effect table (D_L00_002533B0): the effect's two colours, its pulse phase, the
    damage it deals each frame, the moby it is attached to, its owner and a hold counter. */
-typedef struct { Vec vector; int owner, flags; u8 kind, active; unsigned short id; int pad; int enabled; } Impact;
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 
 extern Slot g_health_l00_drain_slots[30];
@@ -33,8 +32,8 @@ extern void SpawnHealthDrainSparks(char *);
    schedules func_L00_003F9040 for the object. */
 void UpdateHealthDrainSlots(Moby *object)
 {
-    Vec direction;
-    Impact impact;
+    Vec4 direction;
+    HitInfo impact;
     int i;
 
     qcopy(object->position, &g_hero);
@@ -58,12 +57,12 @@ void UpdateHealthDrainSlots(Moby *object)
                     vec_scale_to_length(&impact, &impact, 0.0016666668f);
                     *(int *)&object->parent = record->owner;
                     make_hit_descriptor(&impact, object, 0x810000, 0.001f, &direction);
-                    impact.vector.q = direction.q;
-                    impact.vector.f[3] = 5627.925f;
-                    impact.enabled = 1;
+                    impact.push.q = (VecQuad)direction.q;
+                    impact.push.f[3] = HIT_PUSH_MARK;
+                    impact.has_push = 1;
                     impact.kind = 5;
-                    impact.active = 1;
-                    impact.id = *(unsigned short *)(record->object + 0xAA);
+                    impact.strength = 1;
+                    impact.source_class = *(unsigned short *)(record->object + 0xAA);
                     QueueMobyImpact(record->object, &impact);
                     remove = 1;
                 }

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *moby_get_private_value_4(void *);
 extern void moby_init_child_from_parent(void *, void *);
 extern void moby_set_light_color(void *, unsigned int);
@@ -34,7 +34,7 @@ char *cam_moby_create(Moby *parent, int mode, int type, int index,
         moby_init_child_from_parent(obj, parent);
         if (packed)
             moby_set_light_color(obj, packed);
-        *(Quad *)(obj + 0x10) = *(Quad *)position;
+        *(VecQuad *)(obj + 0x10) = *(VecQuad *)position;
         {
             void *orientation = obj + 0xf0;
             qcopy(orientation, rotation);

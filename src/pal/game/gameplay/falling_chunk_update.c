@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingChunkVars {
@@ -19,10 +21,8 @@ typedef struct FallingChunkVars {
     /* 0x48 */ s32 unk_48;
 } FallingChunkVars;
 
-typedef int EffectVector __attribute__((mode(TI)));
-typedef struct { char pad[0x10]; EffectVector position; } EffectObject;
-typedef struct { char pad[0x24]; int kind; char *object; char pad2[0x3C]; int active; } EffectWorld;
-extern EffectWorld g_music_state;
+typedef struct { char pad[0x10]; VecQuad position; } EffectObject;
+extern MusicStreamState g_music_state;
 extern float g_falling_chunk_random_range SDATA(D_001B0228);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -65,9 +65,9 @@ void falling_chunk_update_pal(Moby *self)
         state->unk_40=0;
         state->unk_38=0;
         state->unk_48=0;
-        if (!g_music_state.active && g_music_state.kind==-1) {
-            g_music_state.object=self;
-            g_music_state.kind=0xDB8;
+        if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
+            *(char **)&g_music_state.queued_volume=self;
+            g_music_state.queued_secondary_track=0xDB8;
         }
     case 1:
         qcopy(old, self->position);
@@ -91,7 +91,7 @@ void falling_chunk_update_pal(Moby *self)
             else {
                 if (state->unk_38) {
                     self->position[2]+=1;
-                    *(EffectVector *)velocity = ((EffectObject *)self)->position;
+                    *(VecQuad *)velocity = ((EffectObject *)self)->position;
                     part_spawn_ground_impact_effect(velocity);
                     self->position[2]-=1;
                     SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
@@ -114,7 +114,7 @@ void falling_chunk_update_pal(Moby *self)
             self->state=3;
             state->timer=67;
             self->position[2]+=1;
-            *(EffectVector *)position = ((EffectObject *)self)->position;
+            *(VecQuad *)position = ((EffectObject *)self)->position;
             part_spawn_ground_impact_effect(position);
             self->position[2]-=1;
             SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);

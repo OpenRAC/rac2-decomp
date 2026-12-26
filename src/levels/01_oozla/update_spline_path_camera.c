@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 typedef float RouteVector[4] __attribute__((aligned(16)));
 typedef struct { short idx[8]; float angle[8]; float roll; } PathKeys;
 typedef struct { char pad0[0x20]; int path; int look; int target; float offset[3]; char pad38; unsigned char finished; char pad3a[2]; float speed; char pad40[0x18]; int lock; } CameraPath;
@@ -28,11 +30,11 @@ extern s32 SetHeroMoveState(int, int);
    advances along a second spline, with an angle (probably roll) blended between keyed segments.
    The first call only places and aims the camera; when the path ends or is stopped it hands
    control back over 4 frames. */
-void UpdateSplinePathCamera(unsigned char *camera)
+void UpdateSplinePathCamera(Camera *camera)
 {
     RouteVector old, up, direction, target;
-    unsigned char *camera_vars = *(unsigned char **)(camera + 0x70);
-    CameraPath *config = *(CameraPath **)(g_camera_path_configs + *(short *)(camera + 0x84) * 32 + 0x1c);
+    unsigned char *camera_vars = camera->state_buf;
+    CameraPath *config = *(CameraPath **)(g_camera_path_configs + camera->def_index * 32 + 0x1c);
     PathMotion *motion = (PathMotion *)(camera_vars + 0x40);
     unsigned char *path;
     PathKeys *keys = (PathKeys *)(camera_vars + 0x58);
@@ -43,7 +45,7 @@ void UpdateSplinePathCamera(unsigned char *camera)
         unsigned char *look = g_path_l01_table[config->look];
         if (config->lock) g_camera_lock_flag = 1;
         motion->started = 1;
-        qcopy(camera + 0x30, start + 0x10);
+        qcopy(camera->pos, start + 0x10);
         target_index = config->target;
         if (target_index >= 0) {
             float *src = config->offset;
@@ -52,25 +54,25 @@ void UpdateSplinePathCamera(unsigned char *camera)
             *(int *)&up[3] = 0;
             matrix_mul_vec3(up, up, g_water_view_matrix);
             FastVecAdd(direction, entity + 0x10, up);
-            FastVecSub(old, direction, camera + 0x30);
-        } else FastVecSub(old, look + 0x10, camera + 0x30);
+            FastVecSub(old, direction, camera->pos);
+        } else FastVecSub(old, look + 0x10, camera->pos);
         FastVecScale(up, g_hero.gravity_dir, -1.0f);
         vec_scale_to_length(camera, old, 1.0f);
-        FastVecCross(camera + 0x10, camera, up);
-        vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
-        FastVecCross(camera + 0x20, camera + 0x10, camera);
+        FastVecCross(camera->basis[1], camera, up);
+        vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+        FastVecCross(camera->basis[2], camera->basis[1], camera);
         return;
     }
     path = g_path_l01_table[config->path];
-    qcopy(old, camera + 0x30);
-    done = Spline_AdvanceByDistance(path, camera + 0x30, &motion->segment, camera_vars + 0x44, 0, config->speed * 0.016666668f);
+    qcopy(old, camera->pos);
+    done = Spline_AdvanceByDistance(path, camera->pos, &motion->segment, camera_vars + 0x44, 0, config->speed * 0.016666668f);
     if (motion->stop && FastDecTimer(camera_vars + 0x56)) done = 1;
     if (config->finished) done = 1;
     if (done) {
         config->finished = 1;
         cam_set_value_target(0, 3, keys->roll, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
-        *(short *)(camera + 0x7e) = 4;
+        camera->transition_state = CAMERA_TRANSITION_CUT;
         if (config->lock) D_L01_001B1FA8_gp = 0;
         SetHeroMoveState(0, 1);
         return;
@@ -86,7 +88,7 @@ void UpdateSplinePathCamera(unsigned char *camera)
                 keys->angle[i + 1], span_travelled / span_length) * 0.017453294f, 0.005f, 0.2f, 0);
         }
     }
-    motion->travelled += fast_vec_dist(old, camera + 0x30);
+    motion->travelled += fast_vec_dist(old, camera->pos);
     target_index = config->target;
     if (target_index >= 0) {
         float *src = config->offset;
@@ -95,16 +97,16 @@ void UpdateSplinePathCamera(unsigned char *camera)
         *(int *)&direction[3] = 0;
         matrix_mul_vec3(direction, direction, g_water_view_matrix);
         FastVecAdd(target, entity + 0x10, direction);
-        FastVecSub(up, target, camera + 0x30);
+        FastVecSub(up, target, camera->pos);
     } else {
         float progress = motion->travelled / motion->length * motion->scale;
         local_segment = 0; local_distance = 0;
         Spline_AdvanceByDistance(g_path_l01_table[config->look], direction, &local_segment, &local_distance, 0, progress);
-        FastVecSub(up, direction, camera + 0x30);
+        FastVecSub(up, direction, camera->pos);
     }
     FastVecScale(direction, g_hero.gravity_dir, -1.0f);
     vec_scale_to_length(camera, up, 1.0f);
-    FastVecCross(camera + 0x10, camera, direction);
-    vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
-    FastVecCross(camera + 0x20, camera + 0x10, camera);
+    FastVecCross(camera->basis[1], camera, direction);
+    vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+    FastVecCross(camera->basis[2], camera->basis[1], camera);
 }

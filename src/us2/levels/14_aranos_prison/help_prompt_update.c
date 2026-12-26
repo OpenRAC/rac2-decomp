@@ -1,7 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_US2_L14_003F64DC, the USA v2.00 copy of func_L14_003F4F98: the same C, where the gadget
    level limit 2 becomes limit = func_00288D58() ? 5 : 2, and the two-armed func_00287FF8 call
@@ -25,11 +27,6 @@ typedef struct {
     unsigned int time, levels;
 } SubtitleHistory;
 
-typedef struct {
-    char pad[4];
-    unsigned char level;
-    char rest[0xDB];
-} PrisonGadget;
 
 typedef struct {
     int zone[4];
@@ -43,10 +40,10 @@ typedef struct {
 } PrisonHelpState;
 
 extern SubtitleHistory g_subtitle_history[];
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern PrisonGadget g_item_l14_materials[];
+extern WeaponRow g_item_l14_materials[];
 extern int g_shop_mode __attribute__((sda));
 extern short g_help_l14_prompt_flags[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
@@ -55,7 +52,7 @@ extern int g_current_map_index __attribute__((sda));
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(int limit)
 {
-    int level = (g_item_l14_materials + g_item_slot_to_record[10])->level;
+    int level = g_item_l14_materials[g_item_slot_to_record[ITEM_WRENCH]].level;
 
     return level >= limit;
 }

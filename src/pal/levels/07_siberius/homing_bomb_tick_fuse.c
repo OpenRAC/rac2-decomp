@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/homing_bomb.h"
+#include "structs/vector.h"
 extern void *moby_get_hit(u8 *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(u8 *, s32);
 extern f32 ApproachValue(f32 *, f32, f32);
@@ -35,8 +36,6 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
     moby->hit_slot = MOBY_NO_HIT;
 }
 
-typedef int SibQuad __attribute__((mode(TI)));
-typedef union { SibQuad quad; float value[4]; } SibVector;
 extern float g_bomb_rate __attribute__((sda));
 extern float g_bomb_elapsed_param __attribute__((sda));
 extern void FastVecSub(void *, void *, void *);
@@ -51,7 +50,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* Steers the homing bomb toward the target point: eases its speed and turns it flat toward the target (PAL: 50 Hz timings). */
 void homing_bomb_move_to_target_pal(Moby *moby, float *target)
 {
-    SibVector offset, velocity, delta, angles, rotation_input;
+    Vec4 offset, velocity, delta, angles, rotation_input;
     float matrix[12] __attribute__((aligned(16)));
     HomingBombVars *vars;
     u8 *movement;
@@ -62,16 +61,16 @@ void homing_bomb_move_to_target_pal(Moby *moby, float *target)
     rate = g_bomb_rate * (0.00040000002f);
     elapsed = g_bomb_elapsed_param * (0.020000001f);
     movement = (u8 *)vars + 0x50;
-    offset.value[2] = 0.0f;
+    offset.f[2] = 0.0f;
     math_step_value_toward_target(&moby->position[2], (float *)((u8 *)vars + 0x5C), vars->rest_yaw, rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
-    rotation_input.quad = 0;
-    rotation_input.value[2] = vars->unk_64;
-    angles.quad = rotation_input.quad;
+    rotation_input.q = 0;
+    rotation_input.f[2] = vars->unk_64;
+    angles.q = (VecQuad)rotation_input.q;
     euler_rotation_basis(matrix, &angles);
     matrix_mul_vec3(&velocity, &velocity, matrix);
     FastVecSub(&delta, &velocity, movement);
-    vec_clamp_length(delta.value, rate);
+    vec_clamp_length(delta.f, rate);
     FastVecAdd(movement, movement, &delta);
     FastVecAdd(position, position, movement);
 }

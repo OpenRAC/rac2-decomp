@@ -2,10 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/miniturret_glove.h"
+#include "structs/pad.h"
 
 extern void miniturret_glove_draw(char *);
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, char *, int, int, float);
 extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
@@ -36,7 +37,7 @@ void miniturret_l00_glove_update(Moby *self)
         vars->unk_24 = 0;
         /* Fall through. */
     case 1:
-        if ((*(int *)(g_pad_state + 0x1A4) &g_hero.items[0].button_mask) &&
+        if ((g_pad_state.pressed &g_hero.items[0].button_mask) &&
             !g_hero.item_use_locked && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation();

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoCamComputeVars {
@@ -8,7 +9,6 @@ typedef struct EndakoCamComputeVars {
     /* 0x04 */ s32 unk_04;
 } EndakoCamComputeVars;
 
-typedef int L03_2518Quad __attribute__((mode(TI)));
 
 /* The camera's 128-byte matrices, reloaded through an absolute macro access each time. */
 extern char *g_linked_effect_records[] __attribute__((sda));
@@ -42,7 +42,7 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
         x = 1.0f;
     else if (x < -1.0f)
         x = -1.0f;
-    *(L03_2518Quad *)tilt = 0;
+    *(VecQuad *)tilt = 0;
     tilt[0] = x;
     tilt[3] = 1.0f;
     transform_vector(aim, tilt, g_linked_effect_records[0] + state->unk_04 * 128);

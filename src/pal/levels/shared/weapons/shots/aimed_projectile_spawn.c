@@ -2,9 +2,10 @@
 /* func_PAL_L00_0040E9F0, the PAL copy of func_L00_00409E48: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern char *CreateMoby(int);
@@ -26,12 +27,7 @@ extern int part_alloc_effect_slot(void *, int, float, float, float);
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
-typedef struct ScaleRecord {
-    char pad00[0x50];
-    float value;
-    char pad54[0x8c];
-} ScaleRecord;
-extern ScaleRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
@@ -72,16 +68,6 @@ typedef struct ProjectileObject {
     /* 0xE0 */ Vector up;
 } ProjectileObject;
 
-typedef struct PlayerState {
-    /* 0x0000 */ char pad0000[0x750];
-    /* 0x0750 */ Vector up;
-    /* 0x0760 */ Vector forward;
-    /* 0x0770 */ char pad0770[0x1b20];
-    /* 0x2290 */ char *object;
-    /* 0x2294 */ int mode;
-    /* 0x2298 */ char pad2298[0x254];
-    /* 0x24EC */ short orientation;
-} PlayerState;
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
 extern float g_camera_l00_position[4];    /* camera position */
@@ -110,7 +96,7 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
             g_shot_record_next_index = 0;
         state->index = g_shot_record_next_index;
         g_shot_record_next_index = (g_shot_record_next_index + 1) % 32;
-        scale = (g_weapon_l00_table + g_targeted_weapon_index)->value * (0.020000001f);
+        scale = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (0.020000001f);
         qcopy(projectile->position, position);
         if (target) {
             FastVecScale(offset, target + 0xe0, height);
@@ -119,7 +105,7 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
             qzero(aim);
         }
 
-        if (((PlayerState *)&g_hero)->mode == 29) {
+        if (((Hero *)&g_hero)->state.current == 29) {
             qcopy(projectile->forward, g_cam_follow_matrix[0]);
             qcopy(projectile->right, g_cam_follow_matrix[1]);
             qcopy(projectile->up, g_cam_follow_matrix[2]);
@@ -133,33 +119,33 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
             if (target) {
                 FastVecSub(projectile->forward, aim, projectile->position);
                 vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             } else {
                 FastVecScale(trace_end, g_cam_follow_matrix[0], 30.0f);
                 FastVecAdd(trace_end, g_camera_l00_position, trace_end);
-                if (CollLine(g_camera_l00_position, trace_end, 0, ((PlayerState *)&g_hero)->object, 0))
+                if (CollLine(g_camera_l00_position, trace_end, 0, ((Hero *)&g_hero)->moby, 0))
                     qcopy(trace_end, g_hero_l00_position);
                 FastVecSub(trace_direction, trace_end, projectile->position);
                 vec_scale_to_length(projectile->forward, trace_direction, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             }
-        } else if (((PlayerState *)&g_hero)->orientation == 1) {
+        } else if (((Hero *)&g_hero)->item_near_wall == 1) {
             vec_scale_to_length(projectile->forward, owner + 0xd0, -1.0f);
             FastVecScale(projectile->right, owner + 0xc0, -1.0f);
             qcopy(projectile->up, owner + 0xe0);
         } else if (target) {
             FastVecSub(projectile->forward, aim, projectile->position);
             vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-            FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
+            FastVecCross(projectile->right, projectile->forward, ((char *)((Hero *)&g_hero)->moby) + 0xe0);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         } else {
-            qcopy(projectile->forward, ((PlayerState *)&g_hero)->forward);
-            FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->up);
+            qcopy(projectile->forward, ((Hero *)&g_hero)->facing);
+            FastVecCross(projectile->right, projectile->forward, ((Hero *)&g_hero)->basis[2]);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         }
@@ -196,9 +182,9 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(Quadword *)offset = *(Quadword *)(owner + 0x10);
+        *(VecQuad *)offset = *(VecQuad *)(owner + 0x10);
         offset[2] = ((float *)position)[2];
-        if (CollLine(offset, position, 0, ((PlayerState *)&g_hero)->object, 0)) {
+        if (CollLine(offset, position, 0, ((Hero *)&g_hero)->moby, 0)) {
             projectile->hit = 1;
             qcopy(projectile->position, g_hero_l00_position);
         }

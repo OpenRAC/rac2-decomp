@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyEaseTurnAnglesVars {
@@ -10,7 +11,6 @@ typedef struct MobyEaseTurnAnglesVars {
     /* 0x344 */ f32 unk_344;
 } MobyEaseTurnAnglesVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float FastAddRotations(float a, float b);
 extern void math_update_wrapped_angle_offset(char *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14);
 extern void moby_scale_owner_words_by_angles(char *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14);
@@ -18,8 +18,8 @@ extern void moby_scale_owner_words_by_angles(char *a0, void *a1, void *a2, f32 f
 /* Saves the moby position and eases its turn angles (PAL: 50 Hz rates). */
 void moby_ease_turn_angles_pal(Moby *object) {
     MobyEaseTurnAnglesVars *frame = object->pvars;
-    TI128 *src = (TI128 *)object->position;
-    TI128 *dst = (TI128 *)((char *)frame + 0x330);
+    VecQuad *src = (VecQuad *)object->position;
+    VecQuad *dst = (VecQuad *)((char *)frame + 0x330);
 
     *dst = *src;
     math_update_wrapped_angle_offset(object, (char *)frame + 0x360, (char *)frame + 0x364, 0.2f, 0.010471977f,

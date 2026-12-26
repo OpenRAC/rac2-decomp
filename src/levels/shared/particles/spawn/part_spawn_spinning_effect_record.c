@@ -1,9 +1,10 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/spark_emitting.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_particle_record_byte_ptr; /* the picture */
 
@@ -13,10 +14,10 @@ void part_spawn_spinning_effect_record(void *position, void *velocity, u32 life,
 {
     Particle *particle = part_alloc(PARTICLE_SPARK_EMITTING);
     SparkEmitting *emitter;
-    Quad velocity_copy;
+    VecQuad velocity_copy;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *(Quad *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         emitter = (SparkEmitting *)particle->data;
         particle->color = 0x50502010;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.5f, 4);
@@ -26,8 +27,8 @@ void part_spawn_spinning_effect_record(void *position, void *velocity, u32 life,
         particle->size = full_size * (PARTICLE_SIZE_ONE * 0.5f);
         particle->spin = math_random_int_below(255);
         particle->timer = life;
-        velocity_copy = *(Quad *)velocity;
-        *(Quad *)emitter->velocity = velocity_copy;
+        velocity_copy = *(VecQuad *)velocity;
+        *(VecQuad *)emitter->velocity = velocity_copy;
         emitter->velocity[3] = IntToFloat((s16)life);
         emitter->scale = 0.5f;
         emitter->full_size = full_size;

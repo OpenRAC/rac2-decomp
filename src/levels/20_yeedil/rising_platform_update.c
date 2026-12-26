@@ -9,6 +9,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilRisingPlatformVars {
@@ -22,7 +23,6 @@ typedef struct YeedilRisingPlatformVars {
     /* 0x90 */ f32 progress;
 } YeedilRisingPlatformVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_current_map_index __attribute__((sda));
 
@@ -40,7 +40,7 @@ extern void FastVecSub(void *, void *, void *);
 /* Update handler for moby class 4739: lifts the object upward when it is triggered, then holds it at the top. */
 void rising_l20_platform_update(Moby *moby) {
     YeedilRisingPlatformVars *state = moby->pvars;
-    TI128 old_pos, old_rot, move_delta;
+    VecQuad old_pos, old_rot, move_delta;
 
     qcopy(&old_pos, moby->position);
     qcopy(&old_rot, moby->rot);

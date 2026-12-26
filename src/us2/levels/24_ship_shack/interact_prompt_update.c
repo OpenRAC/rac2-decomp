@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef struct { float x,y,z,w; } Point;
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
@@ -34,7 +34,7 @@ void interact_prompt_update_us2(Moby *object)
         if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
             if (g_hero.state.control_mode != HERO_MODE_RUN) permitted = 0;
         }
-        if (vec_distance_xy(object->position, (Point *)g_hero.motion.pos) > 3.0f ||
+        if (vec_distance_xy(object->position, (Vec4f *)g_hero.motion.pos) > 3.0f ||
             math_fabs(g_hero.motion.pos[2] - object->position[2]) > 0.7f)
             permitted = 0;
         if (FastDiffRots(g_hero.motion.rot[2],

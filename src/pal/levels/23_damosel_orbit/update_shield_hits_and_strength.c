@@ -3,10 +3,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI16 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_l23_blast_timer __attribute__((sda));
-extern TI16 g_boss_effect_position;
+extern VecQuad g_boss_effect_position;
 extern void FastVecAdd(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern float math_random_float_range(float, float);

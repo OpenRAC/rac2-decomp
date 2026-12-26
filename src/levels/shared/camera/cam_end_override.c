@@ -1,11 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef float f32;
 
 extern void cam_set_value_target(f32, f32, f32, f32, s32, s32);
 
@@ -27,20 +25,20 @@ extern void UpdateViewContext(void);
 /* Initialize the shared blend fields and the quotient of the two helper results. */
 /* Sets up the starting camera blend values when a level begins. */
 void cam_l00_init_blend_values(void) {
-    u8 *camState = (u8 *)g_camera_l00_state;
+    CameraSystem *camState = g_camera_l00_state;
     float blendValue = 1.1243411f;
     float angle = 0.56217057f;
     float first, second;
 
-    camState[0x3E9] = 0;
-    *(float *)(camState + 0x3D4) = blendValue;
-    *(float *)(camState + 0x3D8) = blendValue;
+    ((u8 *)camState)[0x3E9] = 0;
+    camState->unk_3D4 = blendValue;
+    camState->unk_3D8 = blendValue;
     first = FastSin(angle);
     second = FastCos(angle);
     g_fast_math_ratio = first / second;
     UpdateViewContext();
-    *(float *)(camState + 0x3DC) = 0.005f;
-    *(float *)(camState + 0x3E0) = 0.2f;
-    *(int *)(camState + 0x3D0) = 0;
-    *(int *)(camState + 0x3E4) = 0;
+    camState->unk_3DC = 0.005f;
+    camState->unk_3E0 = 0.2f;
+    camState->unk_3D0 = 0;
+    camState->unk_3E4 = 0;
 }

@@ -1,6 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 
 extern void DeleteMoby(void *moby);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -9,22 +10,9 @@ typedef struct {
     unsigned char flag;
 } HeroItemMobyClass;
 typedef struct {
-    char pad0[0x24];
-    HeroItemMobyClass *cls;
-    char pad28[9];
-    unsigned char visible;
-    short drawDistance;
-    unsigned short flags;
-    char pad36[2];
-    long long spawnFrame;
-    char pad40[0x23];
-    unsigned char mode;
-    void (*update)(char *);
-} HeroItemMoby;
-typedef struct {
-    HeroItemMoby *moby;      
-    HeroItemMoby *other;     
-    HeroItemMoby *extra;     
+    Moby *moby;      
+    Moby *other;     
+    Moby *extra;     
     char pad0C[4];
     int buttonMask;          
     int respawnFrame;        
@@ -38,7 +26,7 @@ typedef struct {
     char pad0[0x1220];
     HeroItemSlotView slots[5];       
     char pad13B0[0x2290 - 0x13B0];
-    HeroItemMoby *heroMoby;      
+    Moby *heroMoby;      
     char pad2294[39];
     unsigned char itemFlag;      
     char pad22BC[12];
@@ -50,7 +38,7 @@ typedef struct {
     char pad22F4[520];
     short packDisabled;          
 } HeroItemsCreateState;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_item_ammo_counts[];
@@ -72,16 +60,15 @@ typedef struct {
 } HeroItemDefinition;
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset_pal(int);
-extern HeroItemMoby *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
-#define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
 extern int g_ring_animation_counter[] __attribute__((sda));
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
 void SpawnHeroItemMobies_pal(void)
 {
-    HeroItemMoby *moby;
+    Moby *moby;
     int disabled;
 
     if (!g_hero.items[0].moby && g_ring_animation_counter[0] > g_hero.items[0].respawn_frame &&
@@ -95,23 +82,23 @@ void SpawnHeroItemMobies_pal(void)
             else
                 id = saved;
         }
-        SwitchCachedDiscAsset_pal(ITEM_DEF(id)->object);
+        SwitchCachedDiscAsset_pal((&g_weapon_l00_table[g_item_slot_to_record[id]])->object);
         for (i = 0; i < 3; i++) {
             FastMemSet(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
             g_hero_item_ease_table[i].joint = -1;
         }
         g_hero.items[0].item_id = id;
-        moby = CreateMoby(ITEM_DEF(id)->object);
+        moby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[id]])->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)(((Moby *)g_hero.moby))->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             g_hero.items[0].state = HERO_ITEM_READY;
             g_hero.items[0].moby = moby;
             *(unsigned char *)&g_hero.items[0].timer = 0;
-            if (ITEM_DEF(id)->ammo && !g_item_ammo_counts[id])
+            if ((&g_weapon_l00_table[g_item_slot_to_record[id]])->ammo && !g_item_ammo_counts[id])
                 *(unsigned char *)&g_hero.items[0].timer = 255;
             if (id == 10) {
                 g_hero.items[0].button_mask = 128;
@@ -120,7 +107,7 @@ void SpawnHeroItemMobies_pal(void)
             } else {
                 g_hero.items[0].button_mask = 32;
             }
-            g_hero.item_hands = ITEM_DEF(g_hero.items[0].item_id)->flag;
+            g_hero.item_hands = (&g_weapon_l00_table[g_item_slot_to_record[g_hero.items[0].item_id]])->flag;
         }
     }
 
@@ -136,18 +123,18 @@ void SpawnHeroItemMobies_pal(void)
             }
         }
         g_hero.items[3].item_id = id;
-        moby = CreateMoby(ITEM_DEF(id)->object);
+        moby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[id]])->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)(((Moby *)g_hero.moby))->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             g_hero.items[3].state = HERO_ITEM_READY;
             g_hero.items[3].moby = moby;
             if (g_hero.pack_disabled)
                 moby->flags |= 0x41;
-            if (!g_hero.pack_disabled && (g_hero.items[3].item_id == 3 || g_hero.items[3].item_id == 8)) {
+            if (!g_hero.pack_disabled && (g_hero.items[3].item_id == ITEM_THRUSTER_PACK || g_hero.items[3].item_id == ITEM_LEVITATOR)) {
                 tether_create_holder(0);
                 tether_create_holder(1);
             }
@@ -155,13 +142,13 @@ void SpawnHeroItemMobies_pal(void)
     }
 
     if (!g_hero.items[3].moby2) {
-        moby = CreateMoby(ITEM_DEF(1)->object);
+        moby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[ITEM_PLAIN_PACK]])->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)(((Moby *)g_hero.moby))->light;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             g_hero.items[3].state = HERO_ITEM_READY;
             g_hero.items[3].moby2 = moby;
             if (g_hero.pack_disabled)
@@ -178,21 +165,21 @@ void SpawnHeroItemMobies_pal(void)
         g_hero.items[2].moby = 0;
     }
     if (!g_hero.items[2].moby && !disabled) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
         int id = g_menu_choice_table[2];
 
         if (!id)
             id = 47;
         g_hero.items[2].item_id = id;
-        slotMoby = CreateMoby(ITEM_DEF(id)->object);
+        slotMoby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[id]])->object);
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
             slotMoby->flags |= 2;
             slotMoby->update = 0;
-            if (slotMoby->cls->flag)
-                slotMoby->mode = 16;
+            if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
+                slotMoby->metal_dist = 16;
             slotMoby->flags |= 0x800;
             g_hero.items[2].moby = slotMoby;
             g_hero.items[2].state = HERO_ITEM_READY;
@@ -219,69 +206,69 @@ void SpawnHeroItemMobies_pal(void)
         else
             g_hero.items[1].item_id = g_menu_choice_table[1];
         if (!g_hero.items[1].item_id)
-            g_hero.items[1].item_id = 52;
-        moby = CreateMoby(ITEM_DEF(g_hero.items[1].item_id)->object);
+            g_hero.items[1].item_id = ITEM_GRINDBOOTS_52;
+        moby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[g_hero.items[1].item_id]])->object);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)(((Moby *)g_hero.moby))->light;
             moby->update = 0;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             g_hero.items[1].moby = moby;
             g_hero.items[1].state = HERO_ITEM_READY;
         }
-        moby = CreateMoby(ITEM_DEF(g_hero.items[1].item_id)->other);
+        moby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[g_hero.items[1].item_id]])->other);
         if (moby) {
-            moby->drawDistance = 32;
-            moby->visible = 1;
-            moby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
+            moby->draw_dist = 32;
+            moby->in_view = 1;
+            moby->light = (long long)(((Moby *)g_hero.moby))->light;
             moby->update = 0;
-            if (moby->cls->flag)
-                moby->mode = 16;
+            if (((HeroItemMobyClass *)moby->pclass)->flag)
+                moby->metal_dist = 16;
             g_hero.items[1].moby2 = moby;
             g_hero.items[1].state = HERO_ITEM_READY;
         }
     }
 
     if (!g_hero.items[4].moby && g_player_stats[0xFD]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
-        slotMoby = CreateMoby(ITEM_DEF(5)->object);
-        g_hero.items[4].item_id = 5;
+        slotMoby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[ITEM_MAPPER]])->object);
+        g_hero.items[4].item_id = ITEM_MAPPER;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
-            if (slotMoby->cls->flag)
-                slotMoby->mode = 16;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
+            if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
+                slotMoby->metal_dist = 16;
             g_hero.items[4].moby = slotMoby;
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }
     if (!g_hero.items[4].moby2 && g_player_stats[0x12A]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
-        slotMoby = CreateMoby(ITEM_DEF(50)->object);
-        g_hero.items[4].item_id = 50;
+        slotMoby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOX_BREAKER]])->object);
+        g_hero.items[4].item_id = ITEM_BOX_BREAKER;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
             g_hero.items[4].moby2 = slotMoby;
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }
     if (!((HeroItemsCreateState *)&g_hero)->slots[4].extra && g_player_stats[0xFF]) {
-        HeroItemMoby *slotMoby;
+        Moby *slotMoby;
 
-        slotMoby = CreateMoby(ITEM_DEF(7)->object);
-        g_hero.items[4].item_id = 7;
+        slotMoby = CreateMoby((&g_weapon_l00_table[g_item_slot_to_record[ITEM_ARMOR_MAGNETIZER]])->object);
+        g_hero.items[4].item_id = ITEM_ARMOR_MAGNETIZER;
         if (slotMoby) {
-            slotMoby->drawDistance = 32;
-            slotMoby->visible = 1;
-            slotMoby->spawnFrame = (((HeroItemMoby *)g_hero.moby))->spawnFrame;
-            *(HeroItemMoby * *)((char *)&g_hero + 0x1368) = slotMoby;
+            slotMoby->draw_dist = 32;
+            slotMoby->in_view = 1;
+            slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
+            *(Moby * *)((char *)&g_hero + 0x1368) = slotMoby;
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }

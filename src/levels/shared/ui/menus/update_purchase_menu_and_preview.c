@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/pad.h"
 
 /* Partial layouts measured from the menu, controller and resource accesses. */
 typedef struct {
@@ -57,26 +59,15 @@ extern PurchaseMenuState g_purchase_menu_model[];
 #define MENU ((char *)D_L00_0022F7C0)
 extern float g_shop_blend_factor __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
-typedef struct {
-    int pad[0x140 / 4];
-    float x, y;
-    char pad148[0x78];
-    int held, pressed;
-} PurchaseMenuInput;
-extern PurchaseMenuInput g_pad_state[];
+extern PadState g_pad_state;
 typedef struct {
     int pad[0x4B40 / 4];
     struct { int value; char pad[16]; } entries[0];
 } MenuResourceTable;
 extern MenuResourceTable g_copy_setup_data[];
 extern short g_load_entry_index NOT_SDA;
-extern unsigned char g_item_slot_to_record[];
-typedef struct {
-    char prefix[0x3C];
-    unsigned short value;
-    char tail[0xE0 - 0x3E];
-} MenuShopClass;
-extern char g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern void module_l00_call_handler_with_arg_2(int);
 extern s16 snd_pump_music_and_disc_read(int);
 extern void LoadClassIntoFreeCacheSlot(int);
@@ -153,11 +144,11 @@ void UpdatePurchaseMenuAndPreview(void)
         game_update_idle_frame_counters();
         break;
     case 1:
-        if (g_pad_state[0].held & 0x8000)
+        if (g_pad_state.held_unmasked & PAD_LEFT)
             g_frame_counter_first++;
         else
             g_frame_counter_first = 0;
-        if (g_pad_state[0].held & 0x2000)
+        if (g_pad_state.held_unmasked & PAD_RIGHT)
             g_frame_counter_second++;
         else
             g_frame_counter_second = 0;
@@ -189,8 +180,8 @@ void UpdatePurchaseMenuAndPreview(void)
                 if (g_purchase_menu_model[0].f50 != 2) {
                     m->rot[2] = FastAddRotations(m->rot[2], func_L00_002EDCF0(0.01f));
                 } else {
-                    x = g_pad_state[0].x * stickScale;
-                    y = g_pad_state[0].y * stickScale;
+                    x = g_pad_state.analog_unmasked[0] * stickScale;
+                    y = g_pad_state.analog_unmasked[1] * stickScale;
                     if (g_purchase_menu_model[0].fa4 <= 0) {
                         g_purchase_menu_model[0].fb4 = FastAddRotations(g_purchase_menu_model[0].fb4,
                             (g_purchase_menu_model[0].fa8 - g_purchase_menu_model[0].fb4) * 0.006666667f);
@@ -237,14 +228,14 @@ void UpdatePurchaseMenuAndPreview(void)
         g_purchase_menu_model[0].f04++;
         menu_dispatch_by_mode();
         shop_dispatch_purchase_confirm();
-        g_previous_pad_pressed = g_pad_state[0].pressed;
+        g_previous_pad_pressed = (int)g_pad_state.pressed_unmasked;
         if (g_purchase_menu_model[0].f50 == 0 &&
             *(int *)(MENU + 0x144 + g_purchase_menu_model[0].f80 * 24) == 1) {
             module_l00_call_handler_with_arg_3(*(int *)(MENU + 0x140 + g_purchase_menu_model[0].f80 * 24));
             {
                 int selected = *(int *)(MENU + 0x140 + g_purchase_menu_model[0].f80 * 24);
                 unsigned int classIndex = g_item_slot_to_record[selected];
-                module_l00_call_handler_with_arg(((MenuShopClass *)g_weapon_l00_table)[classIndex].value, 10);
+                module_l00_call_handler_with_arg(g_weapon_l00_table[classIndex].icon, 10);
             }
         } else {
             module_l00_call_handler_with_arg_3(0);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawEmitterParticlesVars {
@@ -29,12 +30,10 @@ typedef struct DrawEmitterParticlesVars {
  * D_L04_002AB860 box for particles flagged in D_L04_0023D158, a fading sprite
  * otherwise. Last it draws the emitter's own six-face box. Its $gp tables need -G8,
  * so it has a unit of its own instead of its place in L04_002CC748.c. */
-typedef unsigned int EQ __attribute__((mode(TI)));
-typedef union { EQ q; float f[4]; } EVec;
 typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
 extern char *g_linked_record_table;
 extern char g_camera_l04_position[];
-extern EVec g_particle_positions[];
+extern Vec4 g_particle_positions[];
 extern float g_particle_speeds[],g_particle_sizes[];
 extern u8 g_particle_mirror_flags[],g_particle_sprite_flags[];
 extern float g_particle_uv_offsets[],g_particle_life_rates[];
@@ -43,7 +42,7 @@ extern float g_particle_l04_opacity_scale_2,g_particle_fade_scale;
 extern u16 g_particle_delay_reload __attribute__((sda));
 extern int g_particle_base_opacity __attribute__((sda));
 extern float g_particle_l04_opacity_scale __attribute__((sda));
-extern EVec g_particle_quad_vertices[] SDATA(D_L04_001AF340);
+extern Vec4 g_particle_quad_vertices[] SDATA(D_L04_001AF340);
 extern u8 g_particle_color_weights[] SDATA(D_L04_001AF380);
 extern float g_particle_l04_uv_u_table[] SDATA(D_L04_001AF388);
 extern float g_particle_l04_uv_v_table[] MACRO_ADDR;
@@ -67,14 +66,14 @@ extern void VU1_addGSregister(int,u64);
 extern void part_init_from_ranges(void *,int);
 
 /* Transforms a vertex in place by the given matrix. */
-static inline void TransformVertex(RPoint *vertex, EVec *matrix)
+static inline void TransformVertex(RPoint *vertex, Vec4 *matrix)
 {
     transform_vector(vertex, vertex, matrix);
 }
 /* Render callback for a particle emitter: draws each particle in the emitter's range facing the
    camera, as a two-faced sprite or a fading quad, then the emitter's own six-face box. */
 void DrawEmitterParticles(Moby *moby) {
-    EVec position,up,basis[4],mirrored_basis[4];
+    Vec4 position,up,basis[4],mirrored_basis[4];
     struct {
         RPoint vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
@@ -90,18 +89,18 @@ void DrawEmitterParticles(Moby *moby) {
     qcopy(&position,moby->position);
     up.q=0;
     position.f[3]=1.0f; up.f[2]=1.0f;
-    FastVecSub(&basis[0],g_camera_l04_position,&position);
-    vec_scale_to_length(&basis[0],&basis[0],1.0f);
-    FastVecCross(&basis[1],&basis[0],&up);
+    FastVecSub(basis,g_camera_l04_position,&position);
+    vec_scale_to_length(basis,basis,1.0f);
+    FastVecCross(&basis[1],basis,&up);
     vec_scale_to_length(&basis[1],&basis[1],1.0f);
-    FastVecCross(&basis[2],&basis[1],&basis[0]);
+    FastVecCross(&basis[2],&basis[1],basis);
     qcopy(&basis[3],&position);
     /* The mirrored basis, for particles flagged in D_L04_0023D090. */
     do {
-        FastVecScale(&mirrored_basis[0],&basis[0],-1.0f);
-        FastVecCross(&mirrored_basis[1],&mirrored_basis[0],&up);
+        FastVecScale(mirrored_basis,basis,-1.0f);
+        FastVecCross(&mirrored_basis[1],mirrored_basis,&up);
         vec_scale_to_length(&mirrored_basis[1],&mirrored_basis[1],1.0f);
-        FastVecCross(&mirrored_basis[2],&mirrored_basis[1],&mirrored_basis[0]);
+        FastVecCross(&mirrored_basis[2],&mirrored_basis[1],mirrored_basis);
         qcopy(&mirrored_basis[3],&basis[3]);
     } while (0);
     packet.giftag[1]=GetEffectTextureDescriptor(pvars->unk_54+0x3F);
@@ -109,7 +108,7 @@ void DrawEmitterParticles(Moby *moby) {
     packet.giftag[0]=0;
     VU1_addGSregister(0x4A,0); VU1_addGSregister(0x47,0x51001);
     for(i=pvars->unk_00;i<end;i++) {
-        EVec *transform,*chosen;
+        Vec4 *transform,*chosen;
         uv_scroll=g_particle_uv_offsets[i]-g_particle_life_rates[i];
         chosen=g_particle_mirror_flags[i] ? mirrored_basis : basis;
         transform=chosen;

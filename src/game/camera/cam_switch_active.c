@@ -1,11 +1,7 @@
 #include "common.h"
-typedef int CameraQuad __attribute__((mode(TI)));
-typedef union {
-    CameraQuad q;
-    float f[4];
-} CameraVector;
+#include "structs/vector.h"
 typedef struct {
-    CameraVector rows[3], pos;
+    Vec4 rows[3], pos;
     char pad40[0x24];
     float prevpos[3];
     char *buffer;
@@ -30,7 +26,7 @@ typedef struct {
 } CameraDefinition;
 typedef struct {
     char prefix[0x140];
-    CameraVector pos;
+    Vec4 pos;
     char pad150[0x40];
     Camera *current, *previous;
     char pad198[0xf8];
@@ -61,7 +57,7 @@ void cam_switch_active(char *camera)
     CameraInfo *info;
     int kind = 0;
     int state;
-    CameraVector *pos;
+    Vec4 *pos;
     float *prevpos;
     info = g_camera_definition_table[next->index].info;
     prev = g_active_camera.current;
@@ -95,7 +91,7 @@ void cam_switch_active(char *camera)
             g_active_camera.phase = 2;
     } else if (state == 3 || state == 5 || kind == 3 || kind == 6) {
         qcopy(&next->pos, &prev->pos);
-        qcopy(&next->rows[0], &prev->rows[0]);
+        qcopy(next->rows, prev->rows);
         qcopy(&next->rows[1], &prev->rows[1]);
         qcopy(&next->rows[2], &prev->rows[2]);
         next->handoff = 2;

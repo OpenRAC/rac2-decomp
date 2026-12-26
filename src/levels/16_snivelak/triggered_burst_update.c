@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void moby_set_state(char *, s32, s32);
 extern void *moby_get_hit(char *, u32, s32);
@@ -11,7 +12,6 @@ extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
 extern void matrix_mul_vec3(char *, char *, char *);
 extern void part_l01_spawn_spark_burst(f32, f32, f32, char *, char *, s32, u32, s32);
 extern void DeleteMoby(char *);
-typedef int effect_quad __attribute__((mode(TI)));
 
 /* Waits for activation, emits a burst and removes the spent object. */
 void triggered_l16_burst_update(Moby *self) {
@@ -30,7 +30,7 @@ void triggered_l16_burst_update(Moby *self) {
         part_spawn_masked_debris(1.0f, 3.0f, 3.0f, 7.0f, self, 0x5F, g_particle_template, 255);
         PlayMobySound(0, 0, self);
         part_spawn_scaled_bolts(self, 1, 0.0f);
-        *(effect_quad *)direction = 0;
+        *(VecQuad *)direction = 0;
         *(f32 *)(direction + 8) = 0.05000000447034836f;
         vec_local_offset_to_world(self, position, 0.0f, 0.0f, self->scale * 20.0f);
         matrix_mul_vec3(direction, direction, self->rot_rows);

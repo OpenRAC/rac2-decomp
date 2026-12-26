@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef s32 Quadword __attribute__((mode(__TI__)));
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void vec_local_offset_to_world(void *, void *, f32, f32, f32);
 extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
@@ -42,7 +42,7 @@ void big_burst_spark_emitter_update(Moby *self) {
         break;
     case 2:
         if (fast_dec_word_timer(st + 1) || st[1] >= 91) {
-            *(Quadword *)vec = 0;
+            *(VecQuad *)vec = 0;
             vec[1] = -0.0166666675f;
             vec[2] = 0.0500000045f;
             matrix_mul_vec3(vec, vec, self->rot_rows);

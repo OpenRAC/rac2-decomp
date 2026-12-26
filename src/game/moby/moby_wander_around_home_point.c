@@ -2,10 +2,10 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 #ifndef RAC2_T_V4_002AE8C0
 #define RAC2_T_V4_002AE8C0
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern int math_random_int_range(int, int);
@@ -30,7 +30,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
 {
     Moby *obj = objectPtr;
     WanderState *st = statePtr;
-    Quadword *pos;
+    VecQuad *pos;
     float nextPos[4];
     float distance;
     float limit;
@@ -45,8 +45,8 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
         if (FastDecTimer((u8 *)st + 0x2A) != 0)
             st->turning = 0;
     }
-    pos = (Quadword *)obj->position;
-    *(Quadword *)nextPos = *pos;
+    pos = (VecQuad *)obj->position;
+    *(VecQuad *)nextPos = *pos;
     nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * st->speed;
     nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * st->speed;
     moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, 0, speed, st->height, slopeLimit, 0.52359885f);

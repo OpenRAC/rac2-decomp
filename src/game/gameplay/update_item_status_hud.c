@@ -2,9 +2,9 @@
  * 13 November 2026; config/fakematch.tsv): three marked sites below. It builds with the switches of
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 typedef unsigned int UIWord;
 typedef union { UIWord word; unsigned char bytes[4]; } UIColor;
@@ -45,8 +45,8 @@ typedef struct {
 } Hud;
 
 extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
-extern ItemRecord g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern int g_help_entry_state[], g_item_ammo_counts[];
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
@@ -77,7 +77,6 @@ extern int sprintf(char *, const char *, ...);
 extern int func_001157AC(const char *);
 extern float fade_reset_amount(void *);
 extern int fade_swap_field_28(void *, int);
-#define ITEM(n) (&D_00239BA0[D_00139568[n]])
 
 /* Updates the item and bolt HUD every frame: slot icons and colors, the selected weapon and its ammo, fades and the bolt count. */
 void UpdateItemStatusHud(Hud *self)
@@ -119,13 +118,13 @@ void UpdateItemStatusHud(Hud *self)
             meter_set_max(widget, 100);
             meter_set_value(widget, 100);
             {
-                ItemRecord *rec = ITEM(g_radial_menu_pages[0]->slots[i].item);
+                ItemRecord *rec = ((ItemRecord *)&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]]);
                 if (rec->present) {
                     int enabled = rec->enabled != 0;
                     int capacity = rec->capacity;
                     if (capacity || enabled) {
                         meter_set_max(widget, capacity);
-                        if (ITEM(g_radial_menu_pages[0]->slots[i].item)->capacity > 0)
+                        if ((&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]])->xp_next > 0)
                             meter_set_value(widget, g_help_entry_state[g_radial_menu_pages[0]->slots[i].item] >> 5);
                     }
                 }
@@ -135,15 +134,15 @@ void UpdateItemStatusHud(Hud *self)
     if (self->selectionMode) selected = self->selected;
     else selected = weapon_get_usable_selected();
     selX = 0; selY = 0; selColor = 0;
-    present = ITEM(selected)->present;
+    present = (&g_weapon_table[g_item_slot_to_record[selected]])->is_weapon;
     shop_choose_item_colors(selected, &selX, &selY, &selColor);
     object_get_fourth_field(&self->selectedIcon)->word = selColor;
     if (selected && present) {
-        hud_set_widget_value_pair(&self->selectedIcon, ITEM(selected)->icon, 0);
+        hud_set_widget_value_pair(&self->selectedIcon, (&g_weapon_table[g_item_slot_to_record[selected]])->icon, 0);
         if (!self->selectionMode)
-        menu_set_screen_value_restart_fades(self, ITEM(selected)->icon, 10);
+        menu_set_screen_value_restart_fades(self, (&g_weapon_table[g_item_slot_to_record[selected]])->icon, 10);
     }
-    anim_step_morph(&self->ammoWidgets[0]);
+    anim_step_morph(self->ammoWidgets);
     anim_step_morph(&self->ammoWidgets[1]);
     anim_step_morph(&self->ammoWidgets[2]);
     anim_update_keyframe(&self->middleWidget, 1);
@@ -160,13 +159,13 @@ heroFallback:
         }
     }
     meter_screen_update(self->meter);
-    anim_update_keyframe(&self->hideWidgets[0], 1);
+    anim_update_keyframe(self->hideWidgets, 1);
     anim_update_keyframe(&self->hideWidgets[1], 1);
     anim_update_keyframe(&self->hideWidgets[2], 1);
     anim_update_keyframe(&self->hideWidgets[3], 1);
     anim_update_keyframe(&self->hideWidgets[4], 1);
     {
-        UIWord w = object_get_fourth_field(&self->slots[0])->word;
+        UIWord w = object_get_fourth_field(self->slots)->word;
         {
             int i;
             for (i = 1; i < 8; i++) {
@@ -176,7 +175,7 @@ heroFallback:
         }
     }
     anim_update_keyframe(&self->hideWidgets[5], 1);
-    slotWord = object_get_fourth_field(&self->slotColors[0])->word;
+    slotWord = object_get_fourth_field(self->slotColors)->word;
     {
         int i;
         for (i = 0; i < 8; i++) {
@@ -187,7 +186,7 @@ heroFallback:
                 MenuSlot *slot = &g_radial_menu_pages[0]->slots[i];
                 ItemRecord *rec;
                 item = slot->item;
-                rec = ITEM(item);
+                rec = ((ItemRecord *)&g_weapon_table[g_item_slot_to_record[item]]);
                 if (rec->present && !g_item_ammo_counts[item] && rec->flags) {
                     Ui4C *w = &self->slotColors[previous];
                     /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail */
@@ -231,12 +230,12 @@ heroFallback:
             c->word = (c->word & 0xFFFFFF) | alpha2;
         }
     }
-    bolt = &self->boltWidgets[0];
+    bolt = self->boltWidgets;
     anim_step_morph(bolt);
     anim_step_morph(&self->boltWidgets[1]);
     anim_step_morph(&self->boltWidgets[2]);
     anim_step_morph(&self->boltWidgets[3]);
-    if (self->ammoTimer && --self->ammoTimer == 0) { Ui94 *firstAmmoWidget; if (!((firstAmmoWidget = &self->ammoWidgets[0])->state)) {
+    if (self->ammoTimer && --self->ammoTimer == 0) { Ui94 *firstAmmoWidget; if (!((firstAmmoWidget = self->ammoWidgets)->state)) {
         fade_start_backward(firstAmmoWidget, 0);
         fade_start_backward(&self->ammoWidgets[1], 0);
         fade_start_backward(&self->ammoWidgets[2], 0);
@@ -254,13 +253,13 @@ heroFallback:
     if (self->hideTimer && --self->hideTimer == 0 && self->hidden != 1) {
         self->hidden = 1;
         object_set_flag_value(&self->prompt, 0);
-        fade_start_direction(&self->hideWidgets[0], -1);
+        fade_start_direction(self->hideWidgets, -1);
         fade_start_direction(&self->hideWidgets[1], -1);
         fade_start_direction(&self->hideWidgets[2], -1);
         fade_start_direction(&self->hideWidgets[3], -1);
         fade_start_direction(&self->hideWidgets[4], -1);
         fade_start_direction(&self->hideWidgets[5], -1);
-        fade_set_speed(&self->hideWidgets[0], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
+        fade_set_speed(self->hideWidgets, g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
         fade_set_speed(&self->hideWidgets[1], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
         fade_set_speed(&self->hideWidgets[2], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
         fade_set_speed(&self->hideWidgets[3], g_is_pal_video[0] ? 0.14f : 0.11666667461395264f);
@@ -269,8 +268,8 @@ heroFallback:
     }
     if (selected && present) {
         int count;
-        if (ITEM(selected)->capacity > 0) {
-            width = (float)(g_help_entry_state[selected] >> 5) / (float)ITEM(selected)->capacity;
+        if ((&g_weapon_table[g_item_slot_to_record[selected]])->xp_next > 0) {
+            width = (float)(g_help_entry_state[selected] >> 5) / (float)(&g_weapon_table[g_item_slot_to_record[selected]])->xp_next;
             scale = g_hud_ammo_scale_factor * (0.5f - width * 0.5f);
             width *= 30.0f;
             scale = scale > 1.0f ? scale : 1.0f;
@@ -284,7 +283,7 @@ heroFallback:
             int max;
             self->ammo = ammo;
             low = 1;
-            max = ITEM(selected)->maxAmmo;
+            max = (&g_weapon_table[g_item_slot_to_record[selected]])->max_ammo;
             self->maxAmmo = max;
             sprintf(self->ammoText, g_str_hud_ammo_format, ammo, max);
         }
@@ -294,20 +293,20 @@ heroFallback:
         width = (float)count;
         *object_get_field_a(self) = width;
         *object_get_field_a(&self->ammoDigits[1]) = width;
-        threshold = (int)((float)ITEM(selected)->maxAmmo * 0.1f);
+        threshold = (int)((float)(&g_weapon_table[g_item_slot_to_record[selected]])->max_ammo * 0.1f);
         if (!threshold) threshold = 1;
         if (threshold < g_item_ammo_counts[selected]) low = 0;
         if (!g_item_ammo_counts[selected]) {
-            fade_reset_amount(&self->warningWidgets[0]);
+            fade_reset_amount(self->warningWidgets);
             fade_reset_amount(&self->warningWidgets[1]);
         }
         if (low) {
-            fade_swap_field_28(&self->warningWidgets[0], 1);
+            fade_swap_field_28(self->warningWidgets, 1);
             fade_swap_field_28(&self->warningWidgets[1], 1);
         } else {
-            fade_swap_field_28(&self->warningWidgets[0], 0);
+            fade_swap_field_28(self->warningWidgets, 0);
             fade_swap_field_28(&self->warningWidgets[1], 0);
-            ammoWidgetA = &self->ammoWidgets[0];
+            ammoWidgetA = self->ammoWidgets;
             if (!ammoWidgetA->state) {
                 Ui94 *ammoWidgetB = &self->ammoWidgets[1];
                 ammoWidgetA->value = 1.0f;
@@ -319,9 +318,9 @@ heroFallback:
             }
         }
     }
-    anim_update_keyframe(&self->warningWidgets[0], 1);
+    anim_update_keyframe(self->warningWidgets, 1);
     anim_update_keyframe(&self->warningWidgets[1], 1);
-    {Ui94 *ammoWidget0 = &self->ammoWidgets[0];
+    {Ui94 *ammoWidget0 = self->ammoWidgets;
     if (ammoWidget0->state || !present) {
         UIWord alpha, alpha2;
         alpha = object_get_fourth_field(self)->word & 0xFF000000;
@@ -345,7 +344,7 @@ heroFallback:
         if (count > 6) count = 6;
         if (count < 0) count = 0;
         width = (float)count;
-        *object_get_field_a(&self->boltDigits[0]) = width;
+        *object_get_field_a(self->boltDigits) = width;
         *object_get_field_a(&self->boltDigits[1]) = width;
     }
     meter_screen_update(self->meter);

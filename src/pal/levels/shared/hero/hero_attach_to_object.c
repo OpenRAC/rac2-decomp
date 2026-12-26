@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct SmallSlotReset128Owner {
     unsigned char prefix_00[0x120]; void *slots_120[10]; int count_148; int active_14c;
 } SmallSlotReset128Owner;
@@ -32,7 +32,7 @@ extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 void hero_attach_to_object_pal(s32 mode, s32 index, u8 *object)
 {
     Hero *base = &g_hero;
-    u8 *current;
+    Moby *current;
     cancel_hero_item_animation_pal();
     base->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
@@ -50,15 +50,15 @@ void hero_attach_to_object_pal(s32 mode, s32 index, u8 *object)
     g_hero.capsule_top = g_hero.capsule_top_target;
     g_hero.capsule_bottom = g_hero.capsule_bottom_target;
     current = g_hero.moby;
-    *(u16 *)(current + 0x34) |= 6;
+    current->flags |= 6;
     g_hero.anim_speed = 1.0f;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     func_002A677C(g_hero.moby);
     g_hero.condition_anim = index;
     if (mode == 4) {
-        *(VectorBits *)&g_hero.motion = *(VectorBits *)(object + 0x10);
-        *(VectorBits *)g_hero.motion.rot = *(VectorBits *)(object + 0xF0);
+        *(VecQuad *)&g_hero.motion = *(VecQuad *)(object + 0x10);
+        *(VecQuad *)g_hero.motion.rot = *(VecQuad *)(object + 0xF0);
         g_hero.health.saved_hp = *(u16 *)&g_hero.health.hp;
         g_hero.health.hp = 3;
     }

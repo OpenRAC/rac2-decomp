@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_003EAA68 is a unit of its own: it needs the opt-in quadword-copy profile with its
    scheduling barrier and the clear's barrier (-frac2-qcopy -frac2-qcopy-barrier
@@ -10,7 +11,6 @@
    D_L02_001B359C and D_L02_001B35B8 are `sda` arrays of unknown size read as [0]: bare-symbol
    loads, and the `$gp` form in the delay slot of the first walk's `beq`. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned short *g_entity_group_lists[];
 extern char *g_moby_l02_pool[] __attribute__((sda));
@@ -35,7 +35,7 @@ void swing_platform_init_group(Moby *actor) {
         return;
     first = 0;
     state = actor->pvars;
-    *(TI128 *)center = 0;
+    *(VecQuad *)center = 0;
     for (listEntry = g_entity_group_lists[actor->group];
          actor->group != MOBY_NO_GROUP && actor->group <= g_group_max_index[0] && listEntry != 0 &&
          ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
@@ -46,7 +46,7 @@ void swing_platform_init_group(Moby *actor) {
         if (entity->oclass == 0xAB0 /* moby class 2736 */) {
             char *entityVars = entity->pvars;
 
-            *(TI128 *)(entityVars + 0x30) = *(TI128 *)entity->position;
+            *(VecQuad *)(entityVars + 0x30) = *(VecQuad *)entity->position;
             *(float *)(entityVars + 0x3C) = actor->rot[2];
             *(char **)(entityVars + 0x28) = state + 0x24;
             if (*(int *)entityVars != 0) {

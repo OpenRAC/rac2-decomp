@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 typedef struct {
     char reserved00[0x14];
@@ -79,18 +79,13 @@ int menu_preview_helper_init_pal(void)
     return 0;
 }
 
-typedef struct {
-    char reserved00[0x1C0];
-    int message;
-    int flags;
-} MenuGameState;
-extern MenuGameState g_pad_state;
+extern PadState g_pad_state;
 extern int resident_item_menu_update(int);
 
 /* Handles input for a menu page: confirms or closes, otherwise passes the buttons and message on (PAL). */
 int menu_page_update_pass_message_pal(void)
 {
-    int flags = g_pad_state.flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int result = 0;
     if (flags & 0x10) {
         int value = *(int *)(g_pause_menu_state.source + 0xE0);
@@ -107,7 +102,7 @@ return_value:
     if (flags & 0x900)
         result = 1;
     else
-        resident_item_menu_update(g_pad_state.message);
+        resident_item_menu_update((int)g_pad_state.held_unmasked);
     return result;
 }
 

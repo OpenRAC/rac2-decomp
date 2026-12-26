@@ -2,7 +2,7 @@
 /* func_PAL_L22_00402258, the PAL copy of func_L22_003FD958: the same C, where 0.016666668f becomes
    0.020000001f and the second argument of both func_002C2210 calls gets the 50 Hz scale. */
 #include "common.h"
-typedef int BurstVector __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float,float), math_random_signed_float_range(float,float), math_random_angle(void);
 extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
@@ -33,7 +33,7 @@ void part_emit_spark_burst_alt_pal(float *position, float *direction, int count)
         tilt = math_random_float_range(0.6981318f, 1.5358899f);
         speed = math_random_float_range(g_spark_burst_alt_speed_min * 0.020000001f, g_spark_burst_alt_speed_max * 0.020000001f);
         vec_build_spherical_offset(velocity, speed, yaw, tilt);
-        *(BurstVector *)scaled = *(BurstVector *)direction;
+        *(VecQuad *)scaled = *(VecQuad *)direction;
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         add_vectors(difference, velocity, scaled);
         qcopy(point, position);

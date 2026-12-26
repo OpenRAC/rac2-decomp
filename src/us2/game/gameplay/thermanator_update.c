@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern struct {
     char pad0[0x1230];
     int input;
@@ -35,17 +36,6 @@ typedef struct TargetClass {
     char pad0[0x46];
     s16 type;
 } TargetClass;
-typedef struct Target {
-    char pad0[0x20];
-    u8 state;
-    u8 slot;
-    char pad22[2];
-    TargetClass *class;
-    char pad28[0x40];
-    void *vars;
-    char pad6C[0x50];
-    u8 progress;
-} Target;
 typedef struct TargetVars {
     char pad0[0x14];
     u8 reverse;
@@ -62,7 +52,7 @@ typedef struct BeamVars {
     float smoothed;
     float fraction;
     float fade;
-    Target *hit;
+    Moby *hit;
     int countdown;
     int reverse;
     int disabled;
@@ -70,10 +60,10 @@ typedef struct BeamVars {
 extern void stub_empty_10(void);
 
 /* Updates the Thermanator beam: traces the shot to its impact, fires chunks at a target while the button is held, and shows the gauge (v2.00 copy). */
-void thermanator_update_us2(Target *moby)
+void thermanator_update_us2(Moby *moby)
 {
-    BeamVars *vars = moby->vars;
-    Target *hit;
+    BeamVars *vars = moby->pvars;
+    Moby *hit;
     float *pos;
     float dir[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
@@ -92,13 +82,13 @@ void thermanator_update_us2(Target *moby)
     coll_trace_projectile_to_impact(pos, dir, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0030555558f);
     hit = vars->hit;
     if (hit != 0) {
-        if (hit->class->type == 18) {
-            TargetVars *target = hit->vars;
+        if (((TargetClass *)hit->pclass)->type == 18) {
+            TargetVars *target = hit->pvars;
             target->maximum = 25;
-            if (vars->hit->slot != 255) {
-                moby_set_entry_list_flag_byte(vars->hit->slot, 25);
+            if (vars->hit->group != 255) {
+                moby_set_entry_list_flag_byte(vars->hit->group, 25);
             }
-            ratio = IntToFloat(vars->hit->progress);
+            ratio = IntToFloat(vars->hit->unk_BC);
             ratio /= IntToFloat(target->maximum);
             vars->fraction = ratio;
             if (target->reverse) {

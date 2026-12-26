@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
@@ -32,7 +32,7 @@ int menu_page_text_init_first_us2(void)
     return 0;
 }
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern char g_pause_menu_state[];
 extern int resident_list_menu_update_alt(int);
 extern int list_menu_get_selected_record(unsigned char *);
@@ -42,7 +42,7 @@ extern void menu_start_action(int);
 int menu_page_handle_input_confirm_us2(void)
 {
     int result = 0;
-    int *state = g_pad_state;
+    int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
     if (flags & 0x10) {
         char *root = g_pause_menu_state;

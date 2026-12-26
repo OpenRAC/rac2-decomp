@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BladeBallPalVars {
@@ -33,8 +34,6 @@ typedef struct BladeBallPalVars {
     /* 0x1BA */ s16 alert_delay;
 } BladeBallPalVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float f[4]; u32 word[4]; } PatrolVector;
 extern u8 *g_route_polygons[];
 extern float g_blade_ball_turn_rate_x __attribute__((sda));
 extern float g_blade_ball_turn_rate_y[] __attribute__((sda));
@@ -83,9 +82,9 @@ extern void blade_ball_update_hit_reaction(u8 *);
 /* Follow the patrol path, handle landing and contact states, then emit the trail. */
 void blade_ball_update_pal(Moby *object)
 {
-    PatrolVector target;
-    PatrolVector point;
-    PatrolVector velocity;
+    Vec4 target;
+    Vec4 point;
+    Vec4 velocity;
     BladeBallPalVars *state;
     u8 *ground;
     float range;
@@ -97,10 +96,10 @@ void blade_ball_update_pal(Moby *object)
     state = object->pvars;
     blade_ball_update_common_pal(object);
     if (state->unk_184) {
-        target.quad = *(TI128 *)(((u8 *)state->unk_184) + 0x10);
+        target.q = *(VecQuad *)(((u8 *)state->unk_184) + 0x10);
         fast_arc_tan(*(float *)(((u8 *)state->unk_184) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_184) + 0x14) - object->position[1]);
     } else {
-        target.quad = *(TI128 *)(PatrolVector *)&g_hero.motion;
+        target.q = *(VecQuad *)(Vec4 *)&g_hero.motion;
         fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
     }
     range = vec_distance_xy(object->position, &target);
@@ -164,7 +163,7 @@ void blade_ball_update_pal(Moby *object)
                 state->closest = closest;
                 state->unk_1B4 = math_random_int_below(2);
             } else {
-                qcopy(&point, &((PatrolVector *)(path + 0x10))[state->closest]);
+                qcopy(&point, &((Vec4 *)(path + 0x10))[state->closest]);
                 point.f[2] = state->unk_188;
                 FastVecSub(&velocity, &point, object->position);
                 vec_scale_to_length(&velocity, &velocity, state->unk_198);

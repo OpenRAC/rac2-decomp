@@ -23,12 +23,12 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 extern void ref_L22_0040DD20_00(void *a, void *b);
 
 /* Calls a helper on the object with a zeroed 16-byte vector. */
 void moby_call_with_zero_vector(void *moby) {
-    TI zero_vec = 0;
+    VecQuad zero_vec = 0;
     ref_L22_0040DD20_00(moby, &zero_vec);
 }

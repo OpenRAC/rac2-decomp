@@ -1,17 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
-typedef int VectorBits __attribute__((mode(TI)));
-typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } WeaponEntry;
+#include "structs/vector.h"
 typedef struct {
     char pad00[0x10];
     short frames, mode;
     float rate;
     short slot, handle;
     char *target;
-    VectorBits velocity, origin;
+    VecQuad velocity, origin;
 } BeamState;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];
@@ -48,7 +48,7 @@ char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)
         moby->state = 0;
         state->mode = mode;
         vec_add_transformed_or_copy(state, velocity, position);
-        speed = (g_weapon_l00_table + g_beam_weapon_index[0])->speed * (1.0f / 60.0f);
+        speed = (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed * (1.0f / 60.0f);
         state->frames = FloatToInt(128.0f / speed);
         state->rate = 1.0f / IntToFloat(state->frames);
         state->handle = handle;

@@ -1,17 +1,19 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } HeroView;
 #define PAD ((HeroView *)D_00138180)
-extern u8 g_pad_state[];
+extern PadState g_pad_state;
 extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
 typedef struct { char prefix[0x54]; float fireRate; char tail[0x88]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern void ReleaseDeadOrExpiredSlots(void *);
 extern s32 hero_l00_set_move_state_pal(int, int);
@@ -56,7 +58,7 @@ void seeker_gun_update_pal(Moby *moby)
     } else
         g_hero.weapon_cooldown = 33;
     if (fast_dec_float_timer(cooldown) && !g_hero.item_use_locked &&
-        (PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames > 18 && ready) {
+        (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames > 18 && ready) {
         if (weapon_spend_ammo(-1, 1)) {
             char *effect;
             g_seeker_gun_fire_held = 1;
@@ -66,12 +68,12 @@ void seeker_gun_update_pal(Moby *moby)
             effect = hero_fire_effect_from_facing_pal(position, moby);
             if (effect)
                 *(char **)(effect + 0xB8) = moby;
-        } else if ((PAD->u[0x1A4 / 4] & g_hero.items[0].button_mask) || g_seeker_gun_fire_held == 1) {
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_seeker_gun_fire_held == 1) {
             PlayMobySound(0, 0, moby);
             g_seeker_gun_fire_held = 0;
         }
         {
-            WeaponEntry *entry = &g_weapon_l00_table[g_seeker_weapon_index[0]];
+            WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
             *cooldown = 1.0f / entry->fireRate;
         }
     }

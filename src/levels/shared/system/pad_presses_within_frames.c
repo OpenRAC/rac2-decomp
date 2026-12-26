@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern int PadPressedWithin(int, int, int *);
 
@@ -17,7 +17,6 @@ extern int func_00282978_11();
 
 extern void func_002B9180_17();
 
-typedef unsigned char u8;
 
 extern void func_00282D30_2(void *, void *, float);
 
@@ -41,23 +40,16 @@ int pad_presses_within_frames(int first_buttons, int second_buttons, int window_
 }
 
 
-typedef struct {
-    char gap_L00_0032F038[0x18E];
-    short head;
-    int count;
-    char gap2_L00_0032F038[0xC4];
-    float v[30];
-} Table;
 
-extern Table g_pad_state;
+extern PadState g_pad_state;
 
 /* Returns the float n entries back from the head of a 30-entry history ring (n capped at the
    ring's count); RAC1's read_pad_float_history. */
 float ReadPadFloatHistory(int n)
 {
-    if (g_pad_state.count < n)
-        n = g_pad_state.count;
-    return g_pad_state.v[(g_pad_state.head - n + 30) % 30];
+    if (g_pad_state.hist_count < n)
+        n = g_pad_state.hist_count;
+    return g_pad_state.hist_ang[(g_pad_state.hist_idx - n + 30) % 30];
 }
 
 

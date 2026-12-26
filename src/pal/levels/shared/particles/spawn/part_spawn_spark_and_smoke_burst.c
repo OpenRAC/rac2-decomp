@@ -1,18 +1,17 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int rc2_qword __attribute__((mode(TI)));
-typedef int TI __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     f32 f0;
     f32 f4;
     f32 f8;
     s32 padC;
-    TI vec_10;
+    VecQuad vec_10;
 } Stack;
-extern void ref_L04_0040BED0_00(void *, void *, TI *);
+extern void ref_L04_0040BED0_00(void *, void *, VecQuad *);
 extern void ref_L04_0040BED0_01(void *, s32, s32);
-extern void ref_L04_0040BED0_02(TI *, TI *, f32);
+extern void ref_L04_0040BED0_02(VecQuad *, VecQuad *, f32);
 extern void ref_L04_0040BED0_03(void *, void *, f32);
 extern s32 ref_L04_0040BED0_04(f32);
 extern s32 ref_L04_0040BED0_05(s32, s32);
@@ -23,9 +22,9 @@ extern void *ref_L04_0040BED0_09(s32, void *, s32, s32, s32);
 
 /* Spawns a burst of sparks around a point, and unless skip_smoke is set a few smoke puffs too;
    scale sets how many (PAL: 50 Hz-tuned counts). */
-void part_spawn_spark_and_smoke_burst_pal(s32 owner, rc2_qword *position, s32 skip_smoke, s32 offset, f32 scale) {
+void part_spawn_spark_and_smoke_burst_pal(s32 owner, VecQuad *position, s32 skip_smoke, s32 offset, f32 scale) {
     Stack spark;
-    TI copy_value  = *(TI *)position;
+    VecQuad copy_value  = *(VecQuad *)position;
     s32 spark_i = 0;
     s32 smoke_i;
     void *smoke;

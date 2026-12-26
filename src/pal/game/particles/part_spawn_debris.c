@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     unsigned char unk00;
     unsigned char unk01;
@@ -12,7 +11,7 @@ typedef struct {
     unsigned char unk09;
     short life;
     float size;
-    TI128 position;
+    VecQuad position;
     struct {
         float velocity[4];
         unsigned char mode;
@@ -37,7 +36,7 @@ extern unsigned char *g_part_tex_burst_ember_table;
 
 /* Spawns a debris particle at position: modes 0 and 1 sit still for life frames,
    mode 2 flies off at a random speed and direction for life1 frames. */
-Particle *part_spawn_debris_pal(TI128 *position, unsigned char mode, unsigned char life,
+Particle *part_spawn_debris_pal(VecQuad *position, unsigned char mode, unsigned char life,
                                  unsigned char arg3, unsigned char arg4, unsigned char life1, int arg6,
                                  float arg7, float speed)
 {

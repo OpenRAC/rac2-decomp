@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowEnemyVars {
@@ -77,10 +78,9 @@ typedef struct BarlowEnemyVars {
     /* 0x300 */ s16 unk_300;
 } BarlowEnemyVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     char pad[0x30];
-    TI128 position;
+    VecQuad position;
     char tail[0x40];
 } PositionRecord;
 
@@ -168,7 +168,7 @@ int barlow_enemy_update_core(Moby *moby)
         if (vars->unk_2F0 != -1) {
             moby->scale = moby->pclass->scale * 0.4f;
             ((unsigned char *)vars)[0x306] = 0;
-            *(TI128 *)((unsigned char *)vars + 0x280) = *(TI128 *)moby->position =
+            *(VecQuad *)((unsigned char *)vars + 0x280) = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->unk_2F0].position;
             object_set_linked_states(moby, 1, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 10);

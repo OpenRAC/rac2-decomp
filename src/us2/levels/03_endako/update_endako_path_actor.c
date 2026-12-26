@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateEndakoPathActorUs2Vars {
@@ -36,7 +37,6 @@ typedef struct UpdateEndakoPathActorUs2Vars {
     /* 0x356 */ s16 unk_356;
 } UpdateEndakoPathActorUs2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *), part_fire_blend_particles(void *);
 extern int flag_set_second_pending(void *), flag_set_first_pending(void *);
@@ -221,7 +221,7 @@ void UpdateEndakoPathActor_us2(Moby *moby)
             vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.016666668f);
             coll_sweep_from_object(moby, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)((u8 *)vars)[0x34], 1.0f);
             trail_projectile_spawn(moby, spawnPosition, direction, ((u8 *)vars)[0x34]);
-            *(Quad *)effectPosition = 0;
+            *(VecQuad *)effectPosition = 0;
             effectPosition[0] = 2.5f;
             effectPosition[2] = 0.5f;
             matrix_mul_vec3(effectPosition, effectPosition, moby->rot_rows);

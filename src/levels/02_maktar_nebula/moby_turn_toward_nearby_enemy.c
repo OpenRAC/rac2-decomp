@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
@@ -19,7 +20,7 @@ extern float vec_distance_xy(char *, void *);
 
 /* Looks for a nearby enemy in front of the moby, and turns toward it, offset by a small angle. Returns 1 if one was found. */
 int moby_turn_toward_nearby_enemy(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = ((Moby *)moby)->pvars;
     float aim_target[4];
     u16 *group_entry;
     char *target_moby;
@@ -42,18 +43,18 @@ int moby_turn_toward_nearby_enemy(char *moby) {
             return 0;
         if (moby_get_busy_flag(target_moby) == 0)
             continue;
-        if (!(vec_distance_xy(moby + 0x10, target_moby + 0x10) < g_moby_turn_max_distance))
+        if (!(vec_distance_xy(((Moby *)moby)->position, target_moby + 0x10) < g_moby_turn_max_distance))
             continue;
-        if (!(FastDiffRots(*(float *)(moby + 0xF8), ANGLE()) < g_moby_turn_max_angle_deg * 0.017453294f))
+        if (!(FastDiffRots(((Moby *)moby)->rot[2], ANGLE()) < g_moby_turn_max_angle_deg * 0.017453294f))
             continue;
         if (group_entry == 0)
             return 0;
 
-        FastVecSub(aim_target, (float *)(moby + 0x10), (float *)(target_moby + 0x10));
-        up_axis = moby + 0xE0;
+        FastVecSub(aim_target, (float *)((Moby *)moby)->position, (float *)(target_moby + 0x10));
+        up_axis = ((char *)((Moby *)moby)->rot_rows[2]);
         turn_angle = g_moby_turn_angle_deg * 0.017453294f;
         math_apply_axis_rotation_to_quat(aim_target, aim_target, up_axis,
-                      0.0f <= fast_subtract_rotations(*(float *)(moby + 0xF8), ANGLE()) ? -turn_angle : turn_angle);
+                      0.0f <= fast_subtract_rotations(((Moby *)moby)->rot[2], ANGLE()) ? -turn_angle : turn_angle);
         FastVecAdd(aim_target, aim_target, target_moby + 0x10);
         saved_turn_rate = *(float *)(vars + 0x144);
         *(float *)(vars + 0x144) = 0.0001f;

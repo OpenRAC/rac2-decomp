@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  * 
@@ -22,15 +21,16 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The type's own data, at Particle.data. */
 typedef struct {
-    TI128 *rotation; /* three rows: the axes it circles in */
+    VecQuad *rotation; /* three rows: the axes it circles in */
     f32 alpha; /* 0 to 1 */
     f32 turn; /* 1 is a whole turn */
     f32 alpha_direction; /* its sign changes when the alpha is full */
@@ -44,8 +44,8 @@ typedef struct {
     f32 target_position[4];
     f32 offset[4];
     f32 circle_offset[4];
-    TI128 rotation[3];
-    TI128 unk_60;
+    VecQuad rotation[3];
+    VecQuad unk_60;
 } SpiralWork;
 
 #define ALPHA_STEP 0.011f
@@ -60,7 +60,7 @@ void part_update_spiral_fade(Particle *particle)
     SpiralWork work;
 
     if (spiral->radius != 0.0f) {
-        TI128 *rotation = spiral->rotation;
+        VecQuad *rotation = spiral->rotation;
         f32 *position = particle->position;
 
         work.rotation[0] = rotation[0];

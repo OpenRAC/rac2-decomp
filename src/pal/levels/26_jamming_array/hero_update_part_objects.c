@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
     char pad[0x30];
     int mode, timer;
@@ -12,7 +12,6 @@ typedef struct {
     char *parts[0];
 } Hero;
 extern Hero g_hero_part_state;
-typedef struct { char pad[0x34]; unsigned short flags; char gap[0xAA - 0x36]; short id; } Object;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 extern float g_part_acceleration_params[] __attribute__((sda));
@@ -40,10 +39,10 @@ extern int math_random_int_range(int, int);
    the offset form keeps those absolute macro loads out of call delay slots, and a local for -1 moves
    the stack argument's store after the register moves. */
 void hero_update_part_objects_pal(void) {
-    Vec transform[4];
-    Vec position;
-    Vec velocity;
-    Vec acceleration;
+    Vec4 transform[4];
+    Vec4 position;
+    Vec4 velocity;
+    Vec4 acceleration;
     Hero *hero;
     char **slot;
     char *object;
@@ -59,10 +58,10 @@ void hero_update_part_objects_pal(void) {
         hero = &g_hero_part_state;
         slot = &hero->parts[i];
         object = *slot;
-        if (object && ((Object *)object)->id == 0xE29) {
-            ((Object *)object)->flags |= 0x800;
+        if (object && ((Moby *)object)->oclass == 0xE29) {
+            ((Moby *)object)->flags |= 0x800;
         }
-        if (((Object *)object)->id == 0xD54) update_equipment_pieces_pal(object);
+        if (((Moby *)object)->oclass == 0xD54) update_equipment_pieces_pal(object);
         if (object && *(short *)(object + 0xAA) == 4000 && g_current_map_index[0] != 51 && *(char **)(object + 0x68))
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);

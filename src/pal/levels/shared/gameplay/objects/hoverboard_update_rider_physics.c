@@ -20,14 +20,15 @@
  *    flag, which gives retail's absolute read there.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; int i[4]; } Vec;
-extern u8 g_sound_state[];
+#include "structs/vector.h"
+typedef union { VecQuad q; float f[4]; int i[4]; } Vec;
+extern SoundVoices g_sound_state;
 extern u8 g_hover_config[];
 extern u8 g_hover_target_buffer[];
-extern Quad g_hover_debug_quad;
+extern VecQuad g_hover_debug_quad;
 extern int g_pad_pressed_flags NOT_SDA;
 extern int g_hoverboard_debug_flag __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
@@ -83,12 +84,11 @@ extern float vec_length_xy(void *);
 extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
 extern float FastVecLength(void *);
-extern void Hero_ProbeGround(Quad);
+extern void Hero_ProbeGround(VecQuad);
 typedef struct { u8 pad000[0x158]; float unk_158; u8 pad15C[4]; float unk_160; u8 pad164[4]; int unk_168; int unk_16C;
                  u8 pad170[0x10]; float unk_180; u8 pad184[4]; int unk_188; } L04_HoverCfg;
 typedef struct { u8 pad00[0x40]; float v[4]; } L04_HoverTarget;
 #define I(o) (*(s32 *)(st + (o)))
-#define SND_STOP(field) { int h = I(field); if (h != -1) { u8 *e = D_00188660 + h * 0x70; if (*(u8 **)(e + 0x88) == object && e[0x74] != 0) func_002E59F8(h); } I(field) = -1; }
 
 #define SPAWN(id, a, b) { float r = func_002A7940(); func_002AF000(dir->f, 0.10000001f, r, func_002A7878(0.78539824f, 1.5707965f)); func_00282CD8(&vec_80, dir, &vec_50); func_PAL_L04_0040B520(object, id, (Vec *)((u8 *)object + 0x10), (u8 *)object + 0xF0, 0, 0, dir, tag, tag, a, b); }
 
@@ -100,11 +100,11 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
     float ground, height, limit, speed, grip, factor, damping, x;
 
     flag = 0;
-    start.q = *(Quad *)object->position;
+    start.q = *(VecQuad *)object->position;
     ground = coll_probe_ground_height_below(object->position, 0, 0.5f);
     height = object->position[2] - ground;
     if ((GetCollHitMaterial() != 0 || *(s16 *)(st + 0x274) != 0) && snd_is_voice_playing_for_owner(object, I(0x3BC)) != 0) {
-        SND_STOP(0x3BC)
+        { int h = I(0x3BC); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x3BC) = -1; }
     }
     if (object->state == 3) hoverbike_update_route_steering_pal(object, st);
     if (object->unk_BC == 5) {
@@ -185,8 +185,8 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
             if (snd_is_voice_playing_for_owner(object, I(0x74C)) == 0) I(0x74C) = PlayMobySound(0x13, 4, object);
             g_race_bike_mode = 1;
         } else {
-            SND_STOP(0x748)
-            SND_STOP(0x74C)
+            { int h = I(0x748); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x748) = -1; }
+            { int h = I(0x74C); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x74C) = -1; }
             g_race_bike_mode = 0;
         }
         if (idle) {
@@ -258,14 +258,14 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
             if (*(s16 *)(st + 0x276) >= 38) {
                 FastVecScale(&vec_30, (st + 0x2A0), 0.75f);
                 add_vectors(&vec_70, &vec_30, object->position);
-                vec_40.q = *(Quad *)(st + 0x2A0);
+                vec_40.q = *(VecQuad *)(st + 0x2A0);
                 vec_30.f[2] = object->position[2];
                 vec_40.f[2] = 0.020000001f;
                 FastVecScale(&vec_40, &vec_40, 0.85f);
                 part_spawn_spark_and_smoke_burst_pal(&vec_30, &vec_40, 0, object, *(float *)(st + 0x30C));
                 part_l04_spawn_burst_pal(&vec_30, &vec_40, 8, 1);
                 if (object->state != 3) {
-                    SND_STOP(0x328)
+                    { int h = I(0x328); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x328) = -1; }
                     I(0x328) = PlayMobySound(4, 4, object);
                     I(0x32C) = 4;
                     I(0x324) = 12;
@@ -302,7 +302,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
     }
     object->rot[0] = x;
     math_step_angle_offset(object, st, 0.15f, 0.004f);
-    *(Quad *)(st + 0x2A0) = *(Quad *)(st + 0x290);
+    *(VecQuad *)(st + 0x2A0) = *(VecQuad *)(st + 0x290);
     *(float *)(st + 0x358) = *(float *)(st + 0x2A8);
     {
     int result = resolve_vehicle_movement_collisions_pal(object, object->position, (st + 0x290), (st + 0x2A0), &vec_30, &vec_50, (st + 0x2B0), &flag, 1, &flag2,
@@ -337,7 +337,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
             case 0:
                 if (object->state != 3) {
                     if (I(0x32C) != 4) {
-                        SND_STOP(0x328)
+                        { int h = I(0x328); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x328) = -1; }
                         I(0x328) = PlayMobySound(4, 4, object);
                         I(0x32C) = 4;
                         I(0x324) = 12;
@@ -349,7 +349,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
             case 1:
                 if (object->state != 3) {
                     if (I(0x32C) != 5) {
-                        SND_STOP(0x328)
+                        { int h = I(0x328); if (h != -1) { VoicePoolRow *e = VOICE_ROW(h); if ((u8 *)e->voice.moby == object && e->voice.state != VOICE_FREE) snd_stop_voice(h); } I(0x328) = -1; }
                         I(0x328) = PlayMobySound(5, 4, object);
                         I(0x32C) = 5;
                         I(0x324) = 12;
@@ -395,7 +395,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
                     SPAWN(0xB40, 0.0f, 0.05f)
                     SPAWN(0xB40, 0.0f, 0.05f)
                     if (I(0x1DC) != -1) {
-                        vec_90.q = *(Quad *)object->position;
+                        vec_90.q = *(VecQuad *)object->position;
                         vec_90.f[2] = vec_90.f[2] + 0.25f;
                         vec_80.f[0] = FastCos(object->rot[2]);
                         vec_80.f[1] = FastSin(object->rot[2]);
@@ -425,9 +425,9 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
     *(float *)(st + 0x280) = FastVecLength(&vec_20);
     if (*(float *)(st + 0x280) < 0.01f) I(0x750) = I(0x750) + 1;
     {
-        Quad q = *(Quad *)object->position;
-        *(Quad *)&g_hero.motion = q;
-        *(Quad *)g_hero.motion.rot = *(Quad *)object->rot;
+        VecQuad q = *(VecQuad *)object->position;
+        *(VecQuad *)&g_hero.motion = q;
+        *(VecQuad *)g_hero.motion.rot = *(VecQuad *)object->rot;
         Hero_ProbeGround(q);
     }
 }

@@ -10,17 +10,17 @@
  */
 #include "common.h"
 #include "structs/moby.h"
-typedef struct { float x,y,z,w; } ControllerVector;
-typedef struct { ControllerVector rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
+#include "structs/vector.h"
+typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
-    ControllerVector goals[2];
+    Vec4f goals[2];
     unsigned char gap20[0x28];
     char *targets[2];
     unsigned char gap50[0x10];
     int scores[2];
 } ControllerOwnerState;
 typedef struct {
-    ControllerVector position;
+    Vec4f position;
     unsigned char gap10[0x220];
     ControllerMatrix basis;
 } ControllerCamera;
@@ -62,7 +62,7 @@ extern void matrix_from_basis_rows(void *,void *),matrix_mul_vec3(void *,void *,
 /* Update the two-player goal controller and its moving scoring objects. */
 void goal_l01_controller_update_pal(Moby *object)
 {
-    struct { ControllerVector local; ControllerMatrix inverse; } workspace;
+    struct { Vec4f local; ControllerMatrix inverse; } workspace;
     ControllerOwnerState *owner;
     char *position;
     int index;

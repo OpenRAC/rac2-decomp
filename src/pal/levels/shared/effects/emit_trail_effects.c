@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TrailVector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int values[5]; } TrailParticleTypes;
 typedef struct { float values[10]; } TrailParticleSizes;
 extern TrailParticleTypes g_trail_particle_types;
@@ -34,7 +34,7 @@ void emit_trail_effects_pal(Moby *owner, void *pos, void *dir, float length)
     float chance, angle, inc, magnitude;
     int count, type, i;
 
-    *(TrailVector128 *)origin = *(TrailVector128 *)pos;
+    *(VecQuad *)origin = *(VecQuad *)pos;
     frame.types = g_trail_particle_types;
     frame.sizes = g_trail_particle_sizes;
     chance = math_random_float_range(0.0f, 1.0f);

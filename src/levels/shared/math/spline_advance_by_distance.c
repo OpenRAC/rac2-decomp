@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { int count; int reserved[3]; Vector points[0]; } Path;
+typedef struct { int count; int reserved[3]; Vec4 points[0]; } Path;
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
@@ -10,8 +9,8 @@ extern void FastVecAdd(void *, const void *, const void *);
 /* rac1-decomp src/overlays/shared/moby_ground_collision.c: Spline_AdvanceByDistance.
  * Moves a distance along the path from segment *index at offset *offset, updates both and
  * writes the point reached to out; returns 1 when an end was passed. */
-int Spline_AdvanceByDistance(const Path *path, Vector *out, int *index, float *offset, int wrap, float step) {
-    Vector delta;
+int Spline_AdvanceByDistance(const Path *path, Vec4 *out, int *index, float *offset, int wrap, float step) {
+    Vec4 delta;
     int reached = 0;
     int direction = 1;
     int i;
@@ -63,7 +62,7 @@ int Spline_AdvanceByDistance(const Path *path, Vector *out, int *index, float *o
     if (i == path->count - 1 && !wrap) {
         if (direction == -1) {
             *index = 0;
-            qcopy_nc(out, &path->points[0]);
+            qcopy_nc(out, path->points);
             *offset = 0.0f;
         }
         return 1;

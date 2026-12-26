@@ -3,26 +3,25 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern void FastVecScale(void *, void *, float);
-extern void part_spawn_spark_effect_pal(Vector *, void *, float);
-extern unsigned char *part_spawn_bubble_pal(Vector *, Vector *, float, float);
+extern void part_spawn_spark_effect_pal(Vec4 *, void *, float);
+extern unsigned char *part_spawn_bubble_pal(Vec4 *, Vec4 *, float, float);
 
 /* Joint branches and velocity copy follow RAC1 emit_hero_randomized_motion_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */
 /* Emit particles either around the player or alternately from selected joints. */
 void EmitHeroRandomizedMotionEffects_pal(int count, int sourceMode, int sparks) {
-    Vector position;
-    Vector velocity;
+    Vec4 position;
+    Vec4 velocity;
     Hero *player;
-    Vector *inheritedVelocity;
+    Vec4 *inheritedVelocity;
     int index;
     float size;
     for (index = 0; index < count; ++index) {
         player = &g_hero;
-        inheritedVelocity = (Vector *)player->motion.displacement;
+        inheritedVelocity = (Vec4 *)player->motion.displacement;
         if (sourceMode == 0) {
             position.f[0] = player->motion.pos[0] + math_random_float_range(-0.1f, 0.1f);
             position.f[1] = player->motion.pos[1] + math_random_float_range(-0.1f, 0.1f);
@@ -63,15 +62,15 @@ extern float FastCos(float);
 extern float FastSin(float);
 extern int FloatToInt(float);
 extern int math_random_int_range(int, int);
-extern void part_spawn_white_flash_pal(Vector *, Vector *, int, float);
+extern void part_spawn_white_flash_pal(Vec4 *, Vec4 *, int, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern unsigned char *part_spawn_scaling(Vector *, Vector *, unsigned int, unsigned int, int, int, int, int);
+extern unsigned char *part_spawn_scaling(Vec4 *, Vec4 *, unsigned int, unsigned int, int, int, int, int);
 
 /* Timer-relative views and copy lifetimes follow RAC1 emit_hero_timed_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */
 /* Update two timers that emit falling motes and a burst of colored particles. */
 void EmitHeroTimedEffects_pal(void) {
-    Vector position, velocity;
+    Vec4 position, velocity;
     unsigned int color;
     int alpha, index, firstLife, secondLife;
     float angle, speed, fade, firstAngle, secondAngle;

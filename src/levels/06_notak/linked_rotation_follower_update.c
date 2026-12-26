@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -46,7 +47,7 @@ extern int g_facing_effect_kind_b __attribute__((sda));
 extern int g_facing_effect_odds __attribute__((sda));
 
 extern u8 *g_moby_l06_table MACRO_ADDR;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void func_003514C8(void *, int, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern float FastVecLength(void *);
@@ -109,8 +110,8 @@ void linked_rotation_follower_update(Moby *moby) {
                             vars->voice_index = func_003A0948(0, 4, moby);
                     } else if (snd_is_voice_playing_for_owner(moby, vars->voice_index)) {
                         if (vars->voice_index != -1) {
-                        char *sound = g_sound_state + vars->voice_index * 0x70;
-                        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74)) snd_stop_voice(vars->voice_index);
+                        VoicePoolRow *sound = VOICE_ROW(vars->voice_index);
+                        if ((char *)sound->voice.moby == moby && sound->voice.state) snd_stop_voice(vars->voice_index);
                         }
                         vars->voice_index = -1;
                     }

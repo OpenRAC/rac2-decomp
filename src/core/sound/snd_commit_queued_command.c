@@ -28,8 +28,8 @@ extern s32 snd_Pump();
 extern s32 g_snd_command_buffers __attribute__((sda));
 extern s32 g_snd_active_buffer_index __attribute__((sda));
 
-/* Counts one more queued sound command and then runs the sound update. */
-void snd_commit_queued_command(void) {
+/* Counts one more message in the current batch and sends the batches. */
+void snd_PostMessage(void) {
     s32 *count_ptr;
 
     count_ptr = *(s32 *)((s32) ((s8 *) ((g_snd_active_buffer_index * 4)) + (s32) (&g_snd_command_buffers)));

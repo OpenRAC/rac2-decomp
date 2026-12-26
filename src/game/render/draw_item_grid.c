@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
@@ -113,11 +114,11 @@ void DrawItemGrid(Grid *grid)
                     int item = grid->cells[index].item;
                     if (item == 55) {
                         hud_set_widget_value_pair(grid->sprite, WEAPON_AT(item)->icon, 0);
-                        if (!g_item_owned_flags[55]) *(int *)object_get_fourth_field(grid->sprite) = disabledColor;
+                        if (!g_item_owned_flags[ITEM_HYPNOMATIC]) *(int *)object_get_fourth_field(grid->sprite) = disabledColor;
                     } else if (item == 7) {
                         int icon = 0xEA9A;
-                        if (!g_item_owned_flags[7]) {
-                            if (g_item_owned_flags[49]) icon = WEAPON_AT(49)->icon;
+                        if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
+                            if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) icon = WEAPON_AT(49)->icon;
                             else object_set_flag_value(grid->sprite, 0);
                         }
                         hud_set_widget_value_pair(grid->sprite, icon, 0);
@@ -135,7 +136,7 @@ void DrawItemGrid(Grid *grid)
                     hud_set_widget_field_b((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->textId));
                     if (hud_get_widget_value_int(grid->sprite) == WEAPON(49)->icon)
                         hud_set_widget_field_b((int)grid->label, GetLocalizedString(WEAPON(49)->textId));
-                    if (hud_get_widget_value_int(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[55]) {
+                    if (hud_get_widget_value_int(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
                         count = !!g_game_flag_table[0x84] + !!g_game_flag_table[0x86] + !!g_game_flag_table[0x89];
                         if (count > 0) {
                             GridLabels labels = *(GridLabels *)g_grid_labels;

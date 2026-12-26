@@ -1,11 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* Manual retail reconstruction, 2026-10-24. */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef long s64;
-typedef unsigned long long u64;
-typedef int QuadWord __attribute__((mode(TI)));
 /* Two signed 32-bit register words and four complete 64-bit coordinates.
  * Scope refs: boot001B22A8 cursor and boot001AC880 actual16-byte descriptor.
  * The source writes coordinates in the measured0,2,1,3 order, no omitted quad.
@@ -18,7 +14,7 @@ typedef int QuadWord __attribute__((mode(TI)));
 typedef struct { u32 tag, address, vif0, vif1; } DmaTag;
 typedef union { DmaTag *tag; int *words; u8 *bytes; int address; } PacketCursor;
 extern PacketCursor ref_0027EA28_00;
-extern QuadWord ref_0027EA28_01;
+extern VecQuad ref_0027EA28_01;
 /* Adds a plain colour quad with four corners to the draw list. */
 void gfx_append_flat_quad_packet(const s64 *vertices, const int *registers)
 {
@@ -30,7 +26,7 @@ void gfx_append_flat_quad_packet(const s64 *vertices, const int *registers)
     ref_0027EA28_00.words[3] = 0x50000005;
     tag = ref_0027EA28_00.words;
     ref_0027EA28_00.words = tag + 4;
-    *(QuadWord *)(tag + 4) = ref_0027EA28_01;
+    *(VecQuad *)(tag + 4) = ref_0027EA28_01;
     packet = (u64 *)(tag + 8);
     ref_0027EA28_00.words = tag + 8;
     packet[0] = 0x4C;

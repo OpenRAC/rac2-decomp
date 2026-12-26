@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw6Vars {
@@ -7,7 +8,6 @@ typedef struct GfxDraw6Vars {
     /* 0x60 */ f32 unk_60;
 } GfxDraw6Vars;
 
-typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,texture,setup,state; } QuadPacket;
 extern void ref_L02_00422BB8_00(char *);
 extern u64 GetEffectTextureDescriptor(int);
 extern int math_random_int_range(int,int);
@@ -26,19 +26,19 @@ extern u32 g_beam_spark_color __attribute__((sda));
 /* Submit one billboarding flare at the object's current endpoint. */
 void gfx_draw_beam_end_flare(Moby *object)
 {
-    QuadPacket packet;
+    WorldQuad packet;
     float transform[16];
     float rotation[4];
     GfxDraw6Vars *state=object->pvars;
     float size;
     u32 color;
     ref_L02_00422BB8_00((char *)&packet);
-    packet.texture=GetEffectTextureDescriptor(11);
-    packet.setup=0xFF9000000260ULL;
-    packet.state=0x8000000048ULL;
-    packet.reserved=0;
+    packet.tex0=GetEffectTextureDescriptor(11);
+    packet.tex1=0xFF9000000260ULL;
+    packet.alpha=0x8000000048ULL;
+    packet.clamp=0;
     color=(g_beam_spark_color&0xFFFFFF)+(math_random_int_range(32,48)<<24);
-    packet.color[3]=color; packet.color[2]=color; packet.color[1]=color; packet.color[0]=color;
+    packet.colors[3]=color; packet.colors[2]=color; packet.colors[1]=color; packet.colors[0]=color;
     rotation[3]=0;
     rotation[2]=fast_arc_tan(g_camera_l02_state.position[0]-object->position[0],g_camera_l02_state.position[1]-object->position[1]);
     rotation[1]=-fast_arc_tan(vec_distance_xy(object->position,g_camera_l02_state.position),g_camera_l02_state.position[2]-object->position[2]);
@@ -46,9 +46,9 @@ void gfx_draw_beam_end_flare(Moby *object)
     euler_to_matrix(transform,rotation);
     transform[12]=object->position[0]; transform[13]=object->position[1]; transform[14]=object->position[2]; transform[15]=1;
     size=math_random_float_range(0.35f,0.45f)*state->unk_60;
-    FastVecScale(packet.vertex[0],packet.vertex[0],size);
-    FastVecScale(packet.vertex[1],packet.vertex[1],size);
-    FastVecScale(packet.vertex[2],packet.vertex[2],size);
-    FastVecScale(packet.vertex[3],packet.vertex[3],size);
+    FastVecScale(packet.corners[0],packet.corners[0],size);
+    FastVecScale(packet.corners[1],packet.corners[1],size);
+    FastVecScale(packet.corners[2],packet.corners[2],size);
+    FastVecScale(packet.corners[3],packet.corners[3],size);
     draw_world_quad(&packet,transform,0);
 }

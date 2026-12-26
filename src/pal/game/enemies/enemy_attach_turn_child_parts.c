@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec;
+#include "structs/vector.h"
 extern void euler_rotation_basis(void *, void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -13,8 +12,8 @@ extern void part_spawn_drifting_puff_pair_pal(void *, int, void *);
 void enemy_attach_turn_child_parts_pal(float angle, char *parent, char **children, int randomize, void *effect)
 {
     char rotation[0x30] __attribute__((aligned(16)));
-    Vec euler;
-    Vec position;
+    Vec4 euler;
+    Vec4 position;
     int i;
 
     euler.q = 0;

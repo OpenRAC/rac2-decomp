@@ -1,9 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int BossQuadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     u8 reserved00[0x20];
     float health;
@@ -58,9 +59,8 @@ typedef struct {
     u8 prefix[0x30];
     int field30, field34, field38, field3c, field40, field44;
 } BarlowUtilityQueueView;
-typedef int HeroTI __attribute__((mode(TI)));
 extern u8 g_game_flag_table[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern BarlowUtilityQueueView g_request_l16_queue;
 extern int g_snivelak_state;
 extern u8 *g_snivelak_target __attribute__((sda));
@@ -360,8 +360,8 @@ void snivelak_update_pal(Moby *moby)
         if (FastDiffRots(angle, moby->rot[2]) < 0.087266475f) {
             ApproachValue(&state->aim_time, 0.0f, g_snivelak_aim_decay_rate * 0.020000001f);
             ApproachValue(&state->aim_blend, 1.0f, 0.080000006f);
-            attack_rec = g_sound_state + state->attack_sound * 112;
-            if (*(u8 **)(attack_rec + 0x88) != state->body || !attack_rec[0x74])
+            attack_rec = VOICE_ROW(state->attack_sound);
+            if ((u8 *)((VoicePoolRow *)attack_rec)->voice.moby != state->body || !((VoicePoolRow *)attack_rec)->voice.state)
                 state->attack_sound = PlayMobySound(2, 4, (char *)state->body);
             gfx_add_draw_callback_first(snivelak_draw_laser_beam_pal, moby);
         }
@@ -369,8 +369,8 @@ void snivelak_update_pal(Moby *moby)
             moby_set_state(moby, 3, 1);
             attack_end_sound = state->attack_sound;
             if (attack_end_sound != -1) {
-                attack_end_rec = g_sound_state + attack_end_sound * 112;
-                if (*(u8 **)(attack_end_rec + 0x88) == state->body && attack_end_rec[0x74]) snd_stop_voice(attack_end_sound);
+                attack_end_rec = VOICE_ROW(attack_end_sound);
+                if ((u8 *)((VoicePoolRow *)attack_end_rec)->voice.moby == state->body && ((VoicePoolRow *)attack_end_rec)->voice.state) snd_stop_voice(attack_end_sound);
             }
             state->attack_sound = -1;
         }
@@ -456,14 +456,14 @@ void snivelak_update_pal(Moby *moby)
             if (state->vertical_speed < 0.0f) state->vertical_speed = 0.0f;
             death_attack_sound = state->attack_sound;
             if (death_attack_sound != -1) {
-                death_attack_rec = g_sound_state + death_attack_sound * 112;
-                if (*(u8 **)(death_attack_rec + 0x88) == state->body && death_attack_rec[0x74]) snd_stop_voice(death_attack_sound);
+                death_attack_rec = VOICE_ROW(death_attack_sound);
+                if ((u8 *)((VoicePoolRow *)death_attack_rec)->voice.moby == state->body && ((VoicePoolRow *)death_attack_rec)->voice.state) snd_stop_voice(death_attack_sound);
             }
             state->attack_sound = -1;
             death_body_sound = state->body_sound;
             if (death_body_sound != -1) {
-                death_body_rec = g_sound_state + death_body_sound * 112;
-                if (*(u8 **)(death_body_rec + 0x88) == moby && death_body_rec[0x74]) snd_stop_voice(death_body_sound);
+                death_body_rec = VOICE_ROW(death_body_sound);
+                if ((u8 *)((VoicePoolRow *)death_body_rec)->voice.moby == moby && ((VoicePoolRow *)death_body_rec)->voice.state) snd_stop_voice(death_body_sound);
             }
             state->body_sound = -1;
         }
@@ -471,13 +471,13 @@ void snivelak_update_pal(Moby *moby)
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
         math_approach_target_with_direction_mode(death_heading, angle, 0.0025132746f, 0.0025132746f, 0.12566373f, &state->turn_velocity, 0);
         if ((g_frame_l16_counter & 15) == (((int)moby >> 8) & 15)) {
-            *(BossQuadword *)work.vectors.offset = 0;
+            *(VecQuad *)work.vectors.offset = 0;
             work.vectors.offset[0] = math_random_signed_float_range(0.0f, 6.0f);
             work.vectors.offset[1] = math_random_signed_float_range(0.0f, 6.0f);
             work.vectors.offset[2] = math_random_float_range(5.0f, 20.0f);
             {
-                BossQuadword q = *(BossQuadword *)work.vectors.offset;
-                *(BossQuadword *)work.vectors.position = q;
+                VecQuad q = *(VecQuad *)work.vectors.offset;
+                *(VecQuad *)work.vectors.position = q;
             }
             FastVecAdd(work.vectors.position, work.vectors.position, moby->position);
             FastVecSub(work.vectors.offset, g_camera_l16_position, work.vectors.position);
@@ -527,14 +527,14 @@ void snivelak_update_pal(Moby *moby)
     snivelak_part_update(moby);
     snivelak_copy_bones_to_children(moby);
     if (state->body_mode) {
-        body_rec = g_sound_state + state->body_sound * 112;
-        if (*(u8 **)(body_rec + 0x88) != moby || !body_rec[0x74])
+        body_rec = VOICE_ROW(state->body_sound);
+        if ((u8 *)((VoicePoolRow *)body_rec)->voice.moby != moby || !((VoicePoolRow *)body_rec)->voice.state)
             state->body_sound = PlayMobySound(10, 4, (char *)moby);
     } else {
         body_stop_sound = state->body_sound;
         if (body_stop_sound != -1) {
-            body_stop_rec = g_sound_state + body_stop_sound * 112;
-            if (*(u8 **)(body_stop_rec + 0x88) == moby && body_stop_rec[0x74])
+            body_stop_rec = VOICE_ROW(body_stop_sound);
+            if ((u8 *)((VoicePoolRow *)body_stop_rec)->voice.moby == moby && ((VoicePoolRow *)body_stop_rec)->voice.state)
                 snd_stop_voice(body_stop_sound);
         }
         state->body_sound = -1;

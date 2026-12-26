@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
 
 /* A moby class header, as far as func_L10_00417CE0 writes it. */
 typedef struct {
@@ -64,7 +66,6 @@ extern void moby_transform_joint_to_world(Moby *moby, s32 joint, f32 *position);
 extern void AttachManipulator(Moby *moby, s32 joint, Manipulator *manip);
 extern void func_002A0F48(Moby *moby);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *moby_get_motion_data(u8 *);
 extern f32 FastSin(f32);
@@ -131,7 +132,7 @@ extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
 extern u8 g_mission_state[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32 g_unused_sda_word_a __attribute__((sda));
 extern s32 g_unused_sda_word_b __attribute__((sda));
 
@@ -282,7 +283,7 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
         set_identity_rotation_rows(moby->rotation);
 
         if (side) {
-            first = &parentVars->manips[0];
+            first = parentVars->manips;
             second = &parentVars->manips[1];
         } else {
             first = &parentVars->manips[2];
@@ -377,8 +378,8 @@ void hanging_object_aim_joints(u8 *moby) {
     u8 *hero_info;
     u8 *manip_a, *manip_b;
     f32 angle, dot_value;
-    *(TI128 *)x_axis = 0; *(TI128 *)y_axis = 0; *(TI128 *)z_axis = 0;
-    *(TI128 *)quat_a = 0; *(TI128 *)quat_b = 0;
+    *(VecQuad *)x_axis = 0; *(VecQuad *)y_axis = 0; *(VecQuad *)z_axis = 0;
+    *(VecQuad *)quat_a = 0; *(VecQuad *)quat_b = 0;
     x_axis[0]=1.0f; y_axis[2]=1.0f; z_axis[1]=1.0f; quat_a[2]=1.0f; quat_b[1]=1.0f;
     hero_info = (u8 *)moby_get_motion_data(*(u8 **)(state + 0x10));
     if (*(s32 *)(state + 0x14)) {
@@ -429,7 +430,7 @@ void cloud_puff_update(u8 *moby) {
     u8 *self = moby;
     u8 *vars = *(u8 **)(self + 0x68);
     u8 state_byte = self[0x20];
-    u8 *record;
+    VoicePoolRow *record;
 
     switch (state_byte) {
     case 0:
@@ -445,8 +446,8 @@ void cloud_puff_update(u8 *moby) {
         part_spawn_large_tail_trail(self);
         break;
     }
-    record = g_sound_state + *(s32 *)(vars + 0x268) * 0x70;
-    if (*(u8 **)(record + 0x88) == self && record[0x74] != 0)
+    record = VOICE_ROW(*(s32 *)(vars + 0x268));
+    if ((u8 *)record->voice.moby == self && record->voice.state != VOICE_FREE)
         return;
     *(s32 *)(vars + 0x268) = snd_play_from_class_bank(0, 6, self, 0xF8D);
 }

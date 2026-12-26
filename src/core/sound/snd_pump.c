@@ -44,12 +44,14 @@ extern volatile long g_snd_cd_read_callback_arg MACRO_ADDR;
 extern unsigned int g_bank_rpc_result MACRO_ADDR;
 extern int g_sound_rpc_reply[] MACRO_ADDR;                         /* reply buffer */
 
-extern int snd_poll_rpc_done(void);
+extern int snd_GotReturns(void);
 extern void FlushCache(int);
-extern void snd_submit_dma_buffer(void);
+extern void snd_SendCurrentBatch(void);
 extern int snd_CheckLoadInProgress(int);
 
-/* Runs the sound system once per call: finishes the pending sound requests, runs their callbacks, sends the next batch and handles disc reads. Returns nonzero while work is still going on. */
+/* Moves everything on. When the answers of the last batch are there, runs its callbacks;
+   finishes a load of a bank; sends the next batch unless they are held back; and looks whether a disc read has ended.
+   Returns whether something is still on its way.*/
 int snd_Pump(void)
 {
     int i;
@@ -57,7 +59,7 @@ int snd_Pump(void)
     SndCallback fn;
     long arg;
 
-    if (g_snd_rpc_reply_ptr != 0 && snd_poll_rpc_done() != 0) {
+    if (g_snd_rpc_reply_ptr != 0 && snd_GotReturns() != 0) {
         if (g_snd_return_pending != 0) {
             if (g_snd_return_callback != 0)
                 g_snd_return_callback(g_sound_rpc_reply[1], g_snd_return_callback_arg);
@@ -87,7 +89,7 @@ int snd_Pump(void)
     }
     if (g_snd_rpc_reply_ptr == 0) {
         if (*g_snd_command_buffers[g_snd_active_buffer_index] != 0 && g_snd_dma_busy == 0)
-            snd_submit_dma_buffer();
+            snd_SendCurrentBatch();
     }
     if (g_snd_stop_requested != 0) {
         snd_CheckLoadInProgress(1);

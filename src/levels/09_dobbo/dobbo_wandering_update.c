@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WanderingVars {
@@ -41,7 +42,6 @@ typedef struct WanderingVars {
     /* 0x35C */ s32 timer;
 } WanderingVars;
 
-typedef int DobboQuad __attribute__((mode(TI)));
 extern int g_dobbo_wander_disabled __attribute__((sda));
 extern float g_dobbo_slow_move_speed __attribute__((sda));
 extern float g_dobbo_wander_range __attribute__((sda));
@@ -84,7 +84,7 @@ extern void dobbo_update_pulsing_tint(char *);
 /* Per-frame update of the wandering Dobbo creature (moby class 3472): it walks about, turns to the hero, spits and bursts when hit. */
 void dobbo_wandering_update(Moby *obj)
 {
-    DobboQuad position;
+    VecQuad position;
     WanderingVars *data;
     char *target;
     int flags;
@@ -166,7 +166,7 @@ void dobbo_wandering_update(Moby *obj)
             data->unk_318=0;
             FastVecAdd(&data->unk_310,&data->unk_310,data->target_300);
             if (*(s32 *)((char *)data + 0x234)!=-1) {
-                position=*(DobboQuad *)data->target_300;
+                position=*(VecQuad *)data->target_300;
                 path_clamp_move_to_area(&position,&data->unk_310,&data->unk_310,*(s32 *)((char *)data + 0x234),1.5f);
             }
         }
@@ -219,7 +219,7 @@ void dobbo_wandering_update(Moby *obj)
             data->unk_318=0;
             FastVecAdd(&data->unk_310,&data->unk_310,data->target_300);
             if (data->path!=-1) {
-                position=*(DobboQuad *)data->target_300;
+                position=*(VecQuad *)data->target_300;
                 path_clamp_move_to_area(&position,&data->unk_310,&data->unk_310,data->path,1.5f);
             }
         }

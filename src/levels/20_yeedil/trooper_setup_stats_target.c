@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: func_L20_0039D340 reads four settings floats through $gp,
    declared as separate sda scalars like the sibling units' D_L20_001AED00..0C. */
@@ -58,32 +59,16 @@ typedef struct {
     unsigned char *p280;
 } State;
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char b20;
-    char pad21[0x13];
-    unsigned short h34;
-    char pad36[0xD];
-    unsigned char b43;
-    char pad44[0x24];
-    State *state;
-    char pad6C[0x10];
-    short h7C;
-    char pad7E[0x1A];
-    int i98;
-    char pad9C[0xC];
-    unsigned char bA8;
-} Object;
 
 /* Sets up the trooper stats and hit settings on its first frame, then handles damage and picks where to aim. */
-void trooper_setup_stats_target(Object *object) {
-    State *st = object->state;
+void trooper_setup_stats_target(Moby *object) {
+    State *st = object->pvars;
     unsigned char *event;
     unsigned char *target;
     void **child;
     int count;
 
-    if (object->b20 == 0) {
+    if (object->state == 0) {
         st->damage.b10 = 5;
         st->damage.b11 = 18;
         st->damage.b12 = 17;
@@ -111,7 +96,7 @@ void trooper_setup_stats_target(Object *object) {
         st->f60 = 1.5707964897155762f;
         st->f80 = 0.52359884977340698f;
         st->f84 = 0.10000000149011612f;
-        object->h7C = 15;
+        object->parts_left = 15;
         moby_set_controller_speed_limits(object, g_trooper_turn_limit * 0.00027777778f,
                      g_trooper_speed_scale * 0.016666668f,
                      g_trooper_spin_speed * 4.8481375e-06f,
@@ -122,17 +107,17 @@ void trooper_setup_stats_target(Object *object) {
         }
         moby_change_class_from_tables(object, 0xD0F);
         moby_set_state(object, 6, 2);
-        if (object->b43) anim_start_blended(object, 0, 0, 0);
-        object->h34 = (object->h34 | 0x4000) & 0xFFFB;
+        if (object->next_seq) anim_start_blended(object, 0, 0, 0);
+        object->flags = (object->flags | 0x4000) & 0xFFFB;
     }
     event = moby_get_hit(object, 0x10000, 0);
     if (event && *(unsigned char **)(event + 0x20) && *(short *)(*(unsigned char **)(event + 0x20) + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
-        object->bA8 = 255;
+        object->hit_slot = 255;
     moby_apply_damage_to_object(object, &st->damage, 0);
     if (st->b2E == 2) {
         moby_set_state(object, 6, 2);
-        object->i98 = 0;
-        object->h34 = (object->h34 | 0x41) & 0xEFFF;
+        object->collision = 0;
+        object->flags = (object->flags | 0x41) & 0xEFFF;
         child = st->children;
         for (count = 0; count < 2; count++) {
             if (*child) {

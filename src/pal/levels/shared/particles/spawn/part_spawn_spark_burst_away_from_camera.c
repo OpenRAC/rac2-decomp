@@ -1,7 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003B7608, the PAL copy of func_L00_003B3C40: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale D_L00_001AF904; wrap D_L00_001AF908 / func_00283CE0(angle) (({e}) * 1.2f). */
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -24,7 +24,7 @@ extern int g_spark_second_alpha __attribute__((sda));
  * timings) */
 void part_spawn_spark_burst_away_from_camera_pal(char *object)
 {
-    union { Quad q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float to_camera[4], offset[4], spawn_pos[4], velocity[4];
     int angle;
     int spin;

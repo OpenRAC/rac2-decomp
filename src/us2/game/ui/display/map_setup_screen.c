@@ -3,6 +3,7 @@
  * the map screen setup, with the same flags. The allocator's source-line arguments are
  * 8 higher, and func_0029D4D0 is v2.00's own func_US2_0029E308. */
 #include "common.h"
+#include "enums/item_id.h"
 extern unsigned int save_test_flag_bit(int);
 extern int g_map_overlay_state[];
 extern int g_current_map_index_small[] __attribute__((sda));
@@ -86,16 +87,16 @@ void map_setup_screen_us2(void)
         D_001A9428_gp[i].by = sy;
         D_001A9428_gp[i].ay = v0 - sy * y0;
     } }
-    if ((((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[5])
-        || (((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[5])) {
+    if ((((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
+        || (((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {
         g_map_overlay_state[0x28 / 4] = 1;
-        if (g_item_owned_flags[5])
+        if (g_item_owned_flags[ITEM_MAPPER])
             bytes = ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size << 7;
         else
             bytes = ((MapToc *)g_copy_setup_data_bytes)->files0[g_map_overlay_state[0x230 / 4]].size << 7;
         scratch = g_map_scratch_buffer;
         packed = scratch + 0x9A800;
-        if (g_item_owned_flags[5]) {
+        if (g_item_owned_flags[ITEM_MAPPER]) {
             load_read_disc_with_pause(packed, ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].sector + ((MapToc *)g_copy_setup_data_bytes)->base, ((MapToc *)g_copy_setup_data_bytes)->files1[g_map_overlay_state[0x230 / 4]].size);
             g_map_overlay_state[0x23C / 4] = 1;
         } else {

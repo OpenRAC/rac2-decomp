@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern float g_list_menu_input_threshold __attribute__((sda));
 extern float square_root(float);
 extern float fast_arc_tan(float, float);
@@ -18,7 +18,7 @@ int UpdateDirectionSelection_pal(char *object)
     if (--*(int *)(object + 0x154) < 0)
         *(int *)(object + 0x154) = 0;
     if (*(int *)(object + 0x154) == 0) {
-        pad = g_pad_state;
+        pad = (char *)&g_pad_state;
         x = *(float *)(pad + 0x148);
         y = *(float *)(pad + 0x14C);
         magnitude = square_root(x*x + y*y);

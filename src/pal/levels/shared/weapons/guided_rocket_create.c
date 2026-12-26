@@ -1,13 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct {
-    char pad0[4];
-    u8 alt;
-    char pad5[0x4B];
-    float speed;
-    char pad54[224 - 0x54];
-} Kind;
+#include "enums/item_id.h"
 typedef struct { char pad0[0x18]; char *who; } Hit;
 typedef struct {
     float vel[4];
@@ -61,15 +56,14 @@ extern void level_init_pending_slot(void *, void *);
 extern void level_append_record_to_table(void *, int, int, float);
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-typedef struct { char pad[0x16]; u8 x16; char pad2[0x100]; } Gs;
-extern Gs g_item_slot_to_record;
+extern u8 g_item_slot_to_record[];
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
 extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern Hit g_collision_result;
-extern Kind g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct { char pad[0x150]; float v[4]; } View;
 #define VIEW (((View *)D_L00_001B8C80)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up (PAL: 50 Hz speed and shorter life). */
@@ -108,7 +102,7 @@ char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *h
     vars->flag = flag;
     moby_init_child_from_parent(rocket, owner, -1);
     ((u8 *)rocket)[0x30] = 0xFF;
-    if ((g_weapon_l00_table + g_item_slot_to_record.x16)->alt)
+    if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level)
         rocket->glow_color = 0xFFFF0A0A;
     else
         rocket->glow_color = 0xFF0A0AFF;
@@ -128,7 +122,7 @@ char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *h
     } else
         qcopy(rocket->position, pos);
     vec_clear_128(vars);
-    speed = (g_weapon_l00_table + g_item_slot_to_record.x16)->speed * 0.020000001f;
+    speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * 0.020000001f;
     if (mode) {
         g_hero.aim_yaw = VIEW[2];
         g_hero.aim_pitch = FastAddRotations(-VIEW[1], 0.12217305600643158f);

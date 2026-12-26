@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -27,7 +28,7 @@ extern int g_input_block_flag __attribute__((sda));
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_pad_held_flags __attribute__((nosda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern u8 g_game_flag_table[];
 extern char g_request_l09_queue[];
@@ -68,7 +69,7 @@ void giant_l09_clank_pad_update_pal_2(Moby *moby)
     int tex;
     int count;
     int dir;
-    char *sound_slot;
+    VoicePoolRow *sound_slot;
 
     radius = math_random_float_range(g_dust_radius_min, g_dust_radius_max);
     pos[0] = FastCos(math_random_angle()) * radius;
@@ -93,8 +94,8 @@ void giant_l09_clank_pad_update_pal_2(Moby *moby)
         vars[2] = -1;
         break;
     case 1:
-        sound_slot = g_sound_state + vars[2] * 0x70;
-        if (*(u8 **)(sound_slot + 0x88) != moby || *(u8 *)(sound_slot + 0x74) == 0)
+        sound_slot = VOICE_ROW(vars[2]);
+        if ((u8 *)sound_slot->voice.moby != moby || sound_slot->voice.state == VOICE_FREE)
             vars[2] = PlayMobySound(0, 4, moby);
         if (g_hero.ground_moby != moby || g_hero.air_frames != 0)
             break;

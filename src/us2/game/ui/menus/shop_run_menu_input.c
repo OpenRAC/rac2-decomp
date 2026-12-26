@@ -10,10 +10,10 @@ void shop_run_menu_input_us2(void)
 
 #include "common.h"
 #include "common.h"
-typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
-typedef struct { Quadword a, b, c; } Three;
+#include "structs/vector.h"
+typedef struct { VecQuad a, b, c; } Three;
 typedef struct { int words[5]; } Five;
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
 extern Shop g_vendor_menu_state;
 extern char g_shop_saved_state[];
@@ -48,7 +48,7 @@ void shop_close_sub_menu_us2(void)
     PlayMobySound(5, 17, s->moby);
     if (s->restore) {
         qcopy(g_shop_saved_state, &s->saved);
-        { Quadword *dst = (Quadword *)(g_shop_saved_state + 0x220);
+        { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
           Three *src = &g_shop_preview_data;
           dst[0] = src->a; dst[1] = src->b; dst[2] = src->c; }
     }

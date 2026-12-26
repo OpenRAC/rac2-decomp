@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawSegmentedBeamsVars {
@@ -7,13 +8,12 @@ typedef struct DrawSegmentedBeamsVars {
     /* 0x8C */ f32 unk_8C;
 } DrawSegmentedBeamsVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
 
 typedef struct { unsigned char pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
-typedef struct { Vector128 vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } QuadPayload;
+typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } QuadPayload;
 typedef union { QuadPacket raw; QuadPayload view; } BeamPacket;
-typedef struct { Vector128 start,next,ray,firstSide,secondSide,step; BeamPacket packet; Vector128 scratch; } BeamWorkspace;
-extern Vector128 g_beam_start_points[11],g_beam_end_points[11];
+typedef struct { VecQuad start,next,ray,firstSide,secondSide,step; BeamPacket packet; VecQuad scratch; } BeamWorkspace;
+extern VecQuad g_beam_start_points[11],g_beam_end_points[11];
 extern char g_camera_l18_position[];
 extern float g_beam_uv_v_coords[] MACRO_ADDR;
 extern float g_beam_l18_uv_table[4][2] __attribute__((sda));

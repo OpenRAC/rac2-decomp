@@ -1,13 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float v[4];
-} Vector;
 
 
 /* One of the things that are put around the hero. */
@@ -21,7 +17,7 @@ typedef struct {
 /* Puts an item in its place of a ring around the hero, along the three axes of the hero's moby. */
 void part_place_around_hero(void *unused, RingItem *item)
 {
-    Vector offset;
+    Vec4 offset;
     float radius = 1.2f;
     float angle = IntToFloat(item->place);
     Hero *hero;

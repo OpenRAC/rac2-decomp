@@ -5,13 +5,14 @@
    cost test and later the D_001A7A40 slot; that reuse makes the base live in two blocks, so global
    allocation puts it in $a0 as retail does. */
 #include "common.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 typedef struct { unsigned char f0; unsigned char f1; unsigned char item; unsigned char cost; } ShopEntry;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
@@ -47,7 +48,7 @@ int menu_handle_unlockable_options_input(void)
     int entry_cost;
     unsigned char *slot;
     int available = save_count_nonzero_flags();
-    int flags = g_pad_state.flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
 
     if (flags & 0x10) {
         int value, return_code;
@@ -89,11 +90,11 @@ finish:
             } while (table[next_index].cost == 100);
             g_unlockable_options_cursor = next_index;
         }
-        if (g_pad_state.flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             slot = (unsigned char *)g_unlockable_shop_table;
             entry_cost = ((ShopEntry *)slot)[g_unlockable_options_cursor].cost;
             if ((entry_cost != 0x5A && entry_cost <= available)
-                || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_item_enabled_flags[0] != 0)) {
+                || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_item_enabled_flags[ITEM_NONE] != 0)) {
                 snd_play_from_global_bank(4, 0, 0);
                 slot = &g_unlocked_item_flags[shop_entry(g_unlockable_options_cursor)->item];
                 if (*slot)

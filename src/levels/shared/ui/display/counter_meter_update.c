@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 /* the object last armed, the frame counter and the mode word */

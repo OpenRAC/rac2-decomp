@@ -1,28 +1,13 @@
 /* func_PAL_L00_002D5E90, the PAL copy of func_L00_002D5940: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_002D5E90 is here rather than in L00_002D3798.c because its tuning floats are read
    through $gp (-G8). */
 
-typedef int Quadword __attribute__((mode(TI)));
 
-typedef struct {
-    float bounds[4];            /* 0x00; [3] is the radius */
-    float position[4];          /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0x10];
-    unsigned char drawn;        /* 0x31 */
-    char pad32[0x2];
-    unsigned short modeBits;    /* 0x34 */
-    char pad36[0x2E];
-    void (*update)(void *);     /* 0x64 */
-    char pad68[0x42];
-    short oClass;               /* 0xAA */
-    char padAC[0x14];
-    float rotMatrix[3][4];      /* 0xC0 */
-    float rotation[4];          /* 0xF0 */
-} Moby5940;
 
 typedef struct {
     char pad0000[0x80];
@@ -33,10 +18,10 @@ typedef struct {
     float speed;                /* 0x0174 */
     char pad0178[0x5B8];
     float transform[12];        /* 0x0730 */
-    Quadword vector760;         /* 0x0760 */
-    Quadword vector770;         /* 0x0770 */
+    VecQuad vector760;         /* 0x0760 */
+    VecQuad vector770;         /* 0x0770 */
     char pad0780[0xAA0];
-    Moby5940 *object;           /* 0x1220 */
+    Moby *object;           /* 0x1220 */
     char pad1224[0xC];
     int flags;                  /* 0x1230 */
     char pad1234[0x8];
@@ -61,7 +46,7 @@ typedef struct {
 } Hero5940;
 
 extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
-extern Quadword g_hero_saved_vector;
+extern VecQuad g_hero_saved_vector;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
 extern unsigned char g_cheat_flags[] __attribute__((sda));
 extern int g_frame_l00_counter[] __attribute__((sda));
@@ -91,7 +76,7 @@ extern void copy_matrix3x4(void *, void *);
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
    ground probe that limits the vertical offset to [-1.5, 0]. */
 void UpdateHeroHeldObject_pal(void) {
-    Moby5940 *obj = g_hero.items[0].moby;
+    Moby *obj = g_hero.items[0].moby;
     char *mount;
     float m[16], rot[16], offset[4], temp[4], a[4], b[4];
     float turn, height, scale, target;
@@ -99,19 +84,19 @@ void UpdateHeroHeldObject_pal(void) {
 
     if (!obj)
         return;
-    if (obj->oClass == 0x47) {
+    if (obj->oclass == 0x47) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
-            obj->drawn = 0;
-            obj->modeBits |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         } else {
-            obj->drawn = 1;
-            obj->modeBits &= ~1;
+            obj->in_view = 1;
+            obj->flags &= ~1;
         }
         return;
     }
     if (hero_is_slot_item_wrench(0)) {
-        obj->modeBits |= 1;
-        obj->drawn = 0;
+        obj->flags |= 1;
+        obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
         func_002A0F48(obj);
@@ -140,9 +125,9 @@ void UpdateHeroHeldObject_pal(void) {
     if (!hero_is_action_allowed())
         FastVecAdd(obj->position, obj->position, (g_hero.motion.platform_carry));
     euler_to_matrix(rot, mount + 0x10);
-    multiply_matrix3x3(obj->rotMatrix, m, rot);
-    mat_get_euler_angles(obj->rotMatrix, obj->rotation);
-    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rotation);
+    multiply_matrix3x3(obj->rot_rows, m, rot);
+    mat_get_euler_angles(obj->rot_rows, obj->rot);
+    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rot);
 
     if (g_hero.unk_14F8 < 1.0f) {
         math_step_value_toward_target(&g_hero.unk_14F8, (float *)((char *)&g_hero + 0x14FC), 1.0f,
@@ -151,20 +136,20 @@ void UpdateHeroHeldObject_pal(void) {
         matrix_mul_vec3(temp, ((float *)((char *)&g_hero + 0x14A0)), ((Hero5940 *)&g_hero));
         FastVecAdd(temp, temp, (&g_hero.motion));
         lerp_vector(obj->position, temp, obj->position, g_hero.unk_14F8);
-        mat_build_rotation_from_angles(a, obj->rotation);
+        mat_build_rotation_from_angles(a, obj->rot);
         quaternion_nlerp(b, ((float *)((char *)&g_hero + 0x14B0)), a, g_hero.unk_14F8);
-        quaternion_to_rotation_basis(b, obj->rotMatrix);
+        quaternion_to_rotation_basis(b, obj->rot_rows);
     }
 
-    obj->drawn = 1;
-    obj->modeBits &= ~1;
+    obj->in_view = 1;
+    obj->flags &= ~1;
     func_002A0F48(obj);
 
     if ((g_frame_l00_counter[0] ^ 1) & 1) {
         scale = 0.0009765625f;
-        height = obj->bounds[3] * scale;
-        FastVecScale(temp, obj->bounds, scale);
-        vec_scale_to_length(a, obj->rotMatrix[1], height * -1.2f);
+        height = obj->bsphere[3] * scale;
+        FastVecScale(temp, obj->bsphere, scale);
+        vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, temp);
         if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
             target = (*(float *)((char *)&g_hero + 0x1508) - height) + fast_vec_dist(g_hero_l00_position, temp);
@@ -181,8 +166,8 @@ void UpdateHeroHeldObject_pal(void) {
     math_step_value_toward_target((float *)((char *)&g_hero + 0x1508), (float *)((char *)&g_hero + 0x1504), ((Hero5940 *)&g_hero)->offsetTarget,
                   0.006f, 0.006f, 0.10000001f);
     copy_matrix3x4((g_hero.basis), m);
-    qcopy_nc((Quadword *)g_hero.facing, m);
-    qcopy_nc((Quadword *)g_hero.held_pose_rot, &g_hero_saved_vector);
+    qcopy_nc((VecQuad *)g_hero.facing, m);
+    qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);
 
     state = hero_is_action_allowed();
     if (state)

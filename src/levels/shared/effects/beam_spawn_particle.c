@@ -1,7 +1,7 @@
 /* func_L00_003A8670 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_beam_particle_spin_min __attribute__((sda));
 extern float g_beam_particle_spin_max __attribute__((sda));
 extern float g_beam_particle_scale_max __attribute__((sda));
@@ -22,14 +22,14 @@ extern float IntToFloat(int);
 
 /* The pool's measured stride is 112 bytes, including both nine-float arrays. */
 typedef struct {
-    TI128 position;
+    VecQuad position;
     short duration, active;
     float angle, spin, scale, reciprocal, drift;
     float phase[9], speed[9];
 } BeamParticle;
 
 /* Starts a new beam particle at a point, using the first unused one in the pool. */
-void beam_spawn_particle(TI128 *position, int index)
+void beam_spawn_particle(VecQuad *position, int index)
 {
     char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, index);
     BeamParticle *entry;

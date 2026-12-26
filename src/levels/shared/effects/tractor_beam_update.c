@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
+#include "structs/pad.h"
 typedef struct {
-    Vector start, end;
+    Vec4 start, end;
     void *target;
     float length;
     int unknown28, timer, light, fade;
@@ -12,8 +13,8 @@ typedef struct {
     char unknown3A[6];
     int sound;
 } BeamState;
-extern char g_pad_state[] NOT_SDA;
-extern u8 g_sound_state[] NOT_SDA;
+extern PadState g_pad_state NOT_SDA;
+extern SoundVoices g_sound_state NOT_SDA;
 extern float g_beam_damping_factor NOT_SDA;
 extern float g_cam_follow_matrix[4][4];
 typedef struct { float color[4]; float pos[3]; float radius; } Light;
@@ -35,12 +36,12 @@ extern float IntToFloat(int);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 /* Per-frame update of the Tractor Beam moby. */
 void tractor_beam_update(Moby *actor) {
-    Vector offset;
+    Vec4 offset;
     BeamState *beam = actor->pvars;
     float fade;
     int stopping = g_hero.items[0].state == HERO_ITEM_RELEASED;
     int active;
-    if ((((HeroWords *)g_pad_state)->u[0x1A4 / 4] & g_hero.items[0].button_mask) && !g_hero.item_use_locked)
+    if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked)
         beam->length = 0.8f;
     g_beam_damping_factor = 0.9f;
     active = 0;
@@ -93,13 +94,13 @@ void tractor_beam_update(Moby *actor) {
     case 1:
         fast_dec_word_timer(&beam->timer);
         if (beam->sound != -1) {
-            u8 *sound = g_sound_state + beam->sound * 0x70;
-            if (*(u8 **)(sound + 0x88) == actor && sound[0x74])
+            VoicePoolRow *sound = VOICE_ROW(beam->sound);
+            if ((u8 *)sound->voice.moby == actor && sound->voice.state)
                 snd_stop_voice(beam->sound);
         }
         beam->sound = -1;
         if (active) { start_equipped_item_animation(); actor->state = 3; }
-        if ((((HeroWords *)g_pad_state)->u[0x1A4 / 4] & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             SpawnEffectBurst(actor, 20);
             if (active) { start_equipped_item_animation(); actor->state = 3; }
             else { PlayMobySound(2, 0, actor); beam->target = 0; actor->state = 1; cancel_hero_item_animation(); }
@@ -107,10 +108,10 @@ void tractor_beam_update(Moby *actor) {
         break;
     case 3:
         {
-            u8 *sound = g_sound_state + beam->sound * 0x70;
-            if (*(u8 **)(sound + 0x88) != actor || !sound[0x74]) beam->sound = PlayMobySound(0, 4, actor);
+            VoicePoolRow *sound = VOICE_ROW(beam->sound);
+            if ((u8 *)sound->voice.moby != actor || !sound->voice.state) beam->sound = PlayMobySound(0, 4, actor);
         }
-        if ((((HeroWords *)g_pad_state)->u[0x1A8 / 4] & g_hero.items[0].button_mask) || !active || g_hero.item_use_locked) {
+        if ((g_pad_state.released & g_hero.items[0].button_mask) || !active || g_hero.item_use_locked) {
             beam->target = 0; beam->length = 0;
             cancel_hero_item_animation(); actor->state = 1;
         }

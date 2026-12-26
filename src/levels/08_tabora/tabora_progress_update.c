@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProgressVars {
@@ -15,19 +17,13 @@ typedef struct ProgressVars {
     /* 0x30 */ s32 unk_30;
 } ProgressVars;
 
-typedef struct {
-    u8 pad00[0x20]; u8 state; u8 pad21[0x68-0x21];
-    void *data; u8 pad6c[0xB0-0x6c]; u8 id; u8 padB1;
-    s16 index; u8 padB4[0x100-0xB4];
-} TaboraMoby;
-extern TaboraMoby *g_moby_array;
+extern Moby *g_moby_array;
 extern u8 g_game_flag_table[], g_item_slot_to_record[];
 typedef struct { u8 pad[0x50]; int flags[2]; } TaboraProgress;
 extern TaboraProgress g_request_flag_table;
 typedef struct { int state; u8 pad[0x24]; float value; } FlareStatus;
 extern FlareStatus g_init_context;
-typedef struct { u8 pad[4]; u8 count; u8 rest[0xDB]; } StageStatus;
-extern u8 g_item_stage_records[];
+extern WeaponRow g_item_stage_records[];
 typedef struct { u8 pad[0x464]; u8 flags[1]; } TaboraLevelFlags;
 extern TaboraLevelFlags g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
@@ -72,7 +68,7 @@ static __inline__ int TaboraStageComplete(void)
     int threshold;
     if (flag_is_byte_set()) threshold = 4;
     else threshold = 1;
-    if (((StageStatus *)g_item_stage_records)[g_item_slot_to_record[0xA]].count >= threshold) return 1;
+    if (g_item_stage_records[g_item_slot_to_record[ITEM_WRENCH]].level >= threshold) return 1;
     return 0;
 }
 
@@ -80,7 +76,7 @@ static __inline__ int TaboraStageComplete(void)
 void tabora_progress_update(Moby *moby)
 {
     ProgressVars *vars = moby->pvars;
-    TaboraMoby *other;
+    Moby *other;
     int mode;
     int bits;
     unsigned int seen;
@@ -91,11 +87,11 @@ void tabora_progress_update(Moby *moby)
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
         if (vars->unk_04!=-1 && g_hero.motion.pos[2] < g_init_context.value) {
             other=(g_moby_array+vars->unk_04);
-            if (other->state || (g_moby_group_flags[other->id+(g_current_map_index<<4)]&128) ||
-                g_moby_spawn_state_flags_b.flags[other->index])
+            if (other->state || (g_moby_group_flags[other->mission+(g_current_map_index<<4)]&128) ||
+                g_moby_spawn_state_flags_b.flags[other->uid])
                 goto relocate_child;
-            bits = g_moby_nibble_table[(other->index>>1)+(g_current_map_index<<10)];
-            if (((u16)other->index & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
+            bits = g_moby_nibble_table[(other->uid>>1)+(g_current_map_index<<10)];
+            if (((u16)other->uid & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
 relocate_child:
                 STUB_printf(g_str_tabora_debug);
                 hero_reset_position_and_direction((u8 *)other+0x10,(u8 *)other+0xF0,0,1);
@@ -143,19 +139,19 @@ relocate_child:
             moby_set_state(moby,1,-1);
             moby->state_time=6;
         }
-        if (g_item_owned_flags[0x15] && vars->unk_20!=-1 &&
+        if (g_item_owned_flags[ITEM_GLIDER] && vars->unk_20!=-1 &&
             (g_moby_array+vars->unk_20)->state!=0xFE &&
             (g_moby_array+vars->unk_20)->state!=0xFD &&
             vars->unk_24!=-1 &&
             (g_moby_array+vars->unk_24)->state!=0xFE &&
             (g_moby_array+vars->unk_24)->state!=0xFD) {
             STUB_printf(g_str_tabora_progress_sixth);
-            if (!g_level_progress_flags[*(int *)g_moby_array[vars->unk_24].data+(g_current_map_index<<2)]) {
+            if (!g_level_progress_flags[*(int *)g_moby_array[vars->unk_24].pvars+(g_current_map_index<<2)]) {
                 mode=1;
                 g_tabora_progress_mode=mode;
                 STUB_printf(g_str_tabora_progress_seventh);
                 {
-                    TaboraMoby *replacement = g_moby_array + vars->unk_20;
+                    Moby *replacement = g_moby_array + vars->unk_20;
                     hero_reset_position_and_direction((u8 *)replacement+0x10,(u8 *)replacement+0xF0,0,1);
                 }
                 state_set_flag_one();
@@ -219,12 +215,12 @@ relocate_child:
             if (vars->unk_08!=-1) {
                 other=g_moby_array + vars->unk_08;
                 STUB_printf(g_str_tabora_progress_eleventh);
-                g_moby_spawn_state_flags_a.flags[other->index]=other->id+2;
+                g_moby_spawn_state_flags_a.flags[other->uid]=other->mission+2;
                 {
-                    int id = other->id;
+                    int id = other->mission;
                     if (id == 255 || (!(g_moby_state_flags[(u8)id] & 128) &&
                         (g_moby_group_flags[(u8)id + (g_current_map_index << 4)] & 128)))
-                        g_moby_spawn_state_flags_b.flags[other->index]=id+2;
+                        g_moby_spawn_state_flags_b.flags[other->uid]=id+2;
                 }
             }
             STUB_printf(g_str_tabora_progress_twelfth);

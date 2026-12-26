@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 extern int g_puff_skip_chance __attribute__((sda));
 extern float g_puff_height_offset __attribute__((sda)),g_puff_direction_length __attribute__((sda));
 extern float g_puff_origin_jitter __attribute__((sda)),g_puff_speed_min __attribute__((sda)),g_puff_speed_max __attribute__((sda));
@@ -10,13 +8,13 @@ typedef struct { void *colours; void *sizes; void *lifetimes; int kind; int coun
 extern EffectParameters24 g_puff_spawn_record __attribute__((sda));
 extern char g_camera_l02_position[];
 extern int math_random_int_below(int);
-extern void vec_clear_128(Quad *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),vec_add_random_offset(float *,float);
+extern void vec_clear_128(VecQuad *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),vec_add_random_offset(float *,float);
 extern float math_random_float_range(float,float);
 extern void *enemy_spawn_record(void *,void *,void *,void *,int);
 
 /* Sometimes spawns a smoke puff in front of the object, towards the camera (PAL: 50 Hz speed). */
 void part_spawn_puff_at_moby_pal(char *object) {
-    Vector velocity,origin,direction;
+    Vec4 velocity,origin,direction;
     float speed;
     int variant;
     if (math_random_int_below(g_puff_skip_chance)) return;

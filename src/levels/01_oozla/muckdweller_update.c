@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
+#include "structs/vector.h"
 
 extern void muckdweller_update_targeting(void *);
 extern void muckdweller_init(void *);
@@ -45,7 +46,6 @@ extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 /* A 16-bit struct stays in HImode, so a local copy loads with lhu and tests with sll. */
 typedef struct { s16 value; } Timer16;
-typedef unsigned int UpdateQuad __attribute__((mode(TI)));
 
 
 /* Runs the moby's state machine on obj[0x95]; from state 3 on, except 5, it then eases the
@@ -297,9 +297,9 @@ void muckdweller_update(Moby *obj)
         break;
     }
     if (obj->behavior != 5 && obj->behavior >= 3) {
-        *(UpdateQuad *)pos = 0;
+        *(VecQuad *)pos = 0;
         pos[2] = obj->rot[2];
-        *(UpdateQuad *)delta = *(UpdateQuad *)pos;
+        *(VecQuad *)delta = *(VecQuad *)pos;
         euler_to_matrix(matrix, delta);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(oldInverse, obj->rot_rows);

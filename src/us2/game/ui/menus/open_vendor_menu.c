@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_US2_002F8FF8, the USA v2.00 copy of func_002F8178: the same C with its callees renamed.
    func_0026F720's slot moved: it is 0x0026F728 in the boot, but in a level func_0026F728 is the
@@ -68,7 +69,7 @@ extern void shop_build_vendor_weapon_list(int);
 extern void shop_rebuild_unlocked_slot_list(void);
 extern void BuildShopChannelList(void);
 extern void shop_build_vendor_list_by_flags(void);
-extern void snd_send_cmd22(int);
+extern void snd_PauseAllSoundsInGroup(int);
 extern void music_Pause(int);
 extern int snd_Pump(void);
 extern void weapon_menu_reset(void);
@@ -173,7 +174,7 @@ void OpenVendorMenu_us2(Moby *moby)
     g_shop_color_g = 0;
     g_shop_alt_color_b = 85;
     g_shop_color_b = 0;
-    snd_send_cmd22(93);
+    snd_PauseAllSoundsInGroup(93);
     music_Pause(0);
     snd_Pump();
     if (g_vendor_menu_state.mode == 0) shop_build_vendor_weapon_list(0);
@@ -187,7 +188,7 @@ void OpenVendorMenu_us2(Moby *moby)
     g_vendor_menu_state.field6C = (visible - count / 2) * 40;
     weapon_menu_reset();
     if (g_vendor_menu_state.mode != 2) level_forward_value(0x112A880);
-    if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.slots[g_vendor_menu_state.index].kind == 1 && g_hero.items[0].item_id != 10)
+    if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.slots[g_vendor_menu_state.index].kind == 1 && g_hero.items[0].item_id != ITEM_WRENCH)
         level_forward_pair(g_vendor_menu_state.slots[g_vendor_menu_state.index].id, 0x112A880);
     g_vendor_menu_state.state = 0;
     g_vendor_menu_state.base10 = g_loader_memory.base10 + 0x60000;

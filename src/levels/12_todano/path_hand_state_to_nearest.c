@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L12_00413CE0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 *g_moby_l12_group_lists[];
 
@@ -54,7 +54,7 @@ void path_hand_state_to_nearest(Moby *moby)
     f32 distance;
 
     if (state->f2C0 != -1) {
-        *(TI128 *)origin = *(TI128 *)(g_path_zone_table[state->f2C0] + 0x10);
+        *(VecQuad *)origin = *(VecQuad *)(g_path_zone_table[state->f2C0] + 0x10);
         bestEntity = 0;
         bestDistance = 100000.0f;
         for (entry = g_moby_l12_group_lists[moby->group];

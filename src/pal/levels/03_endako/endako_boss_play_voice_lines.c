@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -19,8 +20,7 @@ extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(int, int, int, int);
 extern int snd_resume_music_stream(void);
 extern int fast_dec_word_timer(void *);
-typedef struct { u8 pad[0x6C]; short id; u8 pad2[4]; short mode; } Voice;
-extern Voice g_music_state;
+extern MusicStreamState g_music_state;
 extern float g_endako_boss_health_ratio __attribute__((sda));
 
 /* Picks which boss voice line to play from what the boss and the hero are doing and from the
@@ -57,7 +57,7 @@ void endako_boss_play_voice_lines_pal(Moby *entity) {
         }
         g_endako_boss_health_ratio = ratio;
     }
-    if (g_music_state.mode == 3 && g_music_state.id < 6000) {
+    if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000) {
         anim_start_blended_pal(state->unk_2C4, 1, 0, 8);
         snd_resume_music_stream();
     }

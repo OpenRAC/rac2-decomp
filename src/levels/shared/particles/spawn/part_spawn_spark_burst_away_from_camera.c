@@ -1,10 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern char g_camera_l00_position[];
 extern char g_default_vector[] MACRO_ADDR; /* 0, 0, 0 (assumed) */
@@ -27,7 +27,7 @@ extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float 
 void part_spawn_spark_burst_away_from_camera(Moby *moby)
 {
     union {
-        Quad q;
+        VecQuad q;
         float f[4];
     } up_offset;
     float to_camera[4], offset[4], position[4], velocity[4];

@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_add_random_offset(float *, float);
 extern float math_random_angle(void);
@@ -28,7 +27,7 @@ void part_spawn_yellow_spark_burst(char *moby, char *baseVelocity) {
     char *mobyPos = moby + 0x10;
 
     for (burst = 0; burst < 20; burst++) {
-        *(TI128 *)position = *(TI128 *)mobyPos;
+        *(VecQuad *)position = *(VecQuad *)mobyPos;
         vec_add_random_offset(position, 0.25f);
         position[2] += 0.25f;
         direction = math_random_angle();
@@ -38,7 +37,7 @@ void part_spawn_yellow_spark_burst(char *moby, char *baseVelocity) {
         velocity[0] += FastCos(direction) * 0.016666668f * speed;
         velocity[1] += FastSin(direction) * 0.016666668f * speed;
         velocity[2] += upSpeed * 0.016666668f;
-        *(TI128 *)acceleration = *(TI128 *)velocity;
+        *(VecQuad *)acceleration = *(VecQuad *)velocity;
         acceleration[2] -= 0.16666667f;
         for (spark = 0; spark < 10; spark++) {
             float sizeScale = math_random_float_range(0.5f, 1.5f);

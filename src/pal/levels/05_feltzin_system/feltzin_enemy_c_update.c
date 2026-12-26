@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinEnemyCVars {
@@ -13,8 +14,6 @@ typedef struct FeltzinEnemyCVars {
     /* 0x268 */ s32 unk_268;
 } FeltzinEnemyCVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern void vec_clear_128(char *block);
 extern float math_random_float_range(float a, float b);
 extern char *moby_get_motion_data(char *object);
@@ -49,7 +48,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
 {
     FeltzinEnemyCVars *state = object->pvars;
     Target05 *motion;
-    Vec buf;
+    Vec4 buf;
 
     if (object->state == 0) {
         object->update_dist = 0xFF;

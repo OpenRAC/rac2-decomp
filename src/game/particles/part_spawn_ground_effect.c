@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/size_alpha_tween.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_part_tex_ground_effect;
 
@@ -19,7 +20,7 @@ Particle *part_spawn_ground_effect(float end_size, float start_size, float gravi
     if (particle) {
         SizeAlphaTween *tween = (SizeAlphaTween *)particle->data;
 
-        *(TI128 *)particle->position = *(TI128 *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         particle->position[2] += 0.05f;
         /* Not 0: it moves along with what the hero stands on (assumed). */
         particle->position[3] = IntToFloat(carry);

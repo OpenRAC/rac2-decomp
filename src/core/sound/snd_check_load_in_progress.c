@@ -8,14 +8,13 @@ extern void kernel_process_request_d(void *, void *);
 extern int sceCdSyncS(int);
 extern int snd_Pump(void);
 
-/* snd_CheckLoadInProgress: poll the shared loader status, pumping when asked
- * to wait. The fallback preserves the caller's sceCdSync mode argument. */
-int snd_CheckLoadInProgress(int wait_mode) {
+/* sceCdSync that also knows about reads the IOP stream code does for us: MODE 1 does not wait. */
+int snd_CheckLoadInProgress(int mode) {
     char *status_end;
     int not_ready;
 
     if (g_snd_cmd_result == 0)
-        return sceCdSyncS(wait_mode);
+        return sceCdSyncS(mode);
 
     status_end = &g_cd_status_end;
     kernel_process_request_d(&g_cd_read_count, status_end);
@@ -23,7 +22,7 @@ int snd_CheckLoadInProgress(int wait_mode) {
     g_snd_load_ready = not_ready;
     if (not_ready == 1)
         return 0;
-    if (wait_mode == 1)
+    if (mode == 1)
         return 1;
     while (g_snd_load_ready == 0) {
         snd_Pump();

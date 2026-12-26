@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern char *g_resident_data_base;
 extern int g_popup_hidden_menu_key __attribute__((sda));
@@ -21,7 +21,7 @@ int menu_start_key_action_pal(char *page)
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern char g_pause_menu_state[];
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection(int);
@@ -32,7 +32,7 @@ extern void menu_start_action_pal(int);
 int menu_page_handle_input_close_pal(void)
 {
     int result = 0;
-    int *state = g_pad_state;
+    int *state = (int *)&g_pad_state;
     int flags;
     g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
     flags = state[0x1c4 / 4];

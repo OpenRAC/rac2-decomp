@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawIndexedRibbonSegmentsVars {
@@ -7,8 +8,6 @@ typedef struct DrawIndexedRibbonSegmentsVars {
     /* 0x10 */ s32 unk_10;
 } DrawIndexedRibbonSegmentsVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern u64 GetEffectTextureDescriptor(int);
 extern int g_blend_field_a __attribute__((sda)), g_blend_field_b __attribute__((sda)), g_blend_field_c __attribute__((sda)), g_blend_field_d __attribute__((sda)), g_blend_field_e __attribute__((sda));
 extern int g_frame_color __attribute__((sda));
@@ -28,12 +27,12 @@ extern void draw_world_quad(void *, int, int);
 void DrawIndexedRibbonSegments(Moby *obj)
 {
     struct {
-        Vec vertices[4];
+        Vec4 vertices[4];
         int color0, color1, color2, color3;
         union { float f; u32 bits; } uv[8];
         u64 primitive, texture, flags, blend;
     } frame;
-    Vec start, current, offset, delta, camera, side, world;
+    Vec4 start, current, offset, delta, camera, side, world;
     DrawIndexedRibbonSegmentsVars *state = obj->pvars;
     float along, length, amount;
     u64 texture = GetEffectTextureDescriptor(15);
@@ -65,13 +64,13 @@ void DrawIndexedRibbonSegments(Moby *obj)
         unsigned int index = state->unk_10;
         unsigned int address = index << 8;
         address += (unsigned int)g_moby_l17_pool;
-        start.q = *(Quad *)(address + 0x10);
+        start.q = *(VecQuad *)(address + 0x10);
     }
     qcopy(&current, &start);
     FastVecSub(&delta, &offset, &start);
     along = 0;
     length = FastVecLength(&delta);
-    qcopy(&frame.vertices[0], &start);
+    qcopy(frame.vertices, &start);
     qcopy(&frame.vertices[2], &start);
     while (along < length) {
         amount = 0.3f;
@@ -88,7 +87,7 @@ void DrawIndexedRibbonSegments(Moby *obj)
         FastVecSub(&frame.vertices[3], &frame.vertices[3], &side);
         draw_world_quad(&frame, 0, 1);
         qcopy(&start, &current);
-        qcopy(&frame.vertices[0], &frame.vertices[1]);
+        qcopy(frame.vertices, &frame.vertices[1]);
         qcopy(&frame.vertices[2], &frame.vertices[3]);
     }
 }

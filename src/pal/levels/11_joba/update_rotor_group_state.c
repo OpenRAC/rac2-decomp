@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/voice.h"
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);
@@ -24,7 +26,7 @@ extern int flag_set_first_pending(char *);
 extern int PlayMobySound(int, int, char *);
 extern void snd_stop_voice(int);
 extern int snd_is_voice_playing_for_owner(char *, int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
@@ -39,51 +41,51 @@ void chain_creature_update_damage_pal(char *);
    apart when it dies (PAL: 50 Hz timings). */
 void UpdateRotorGroupState_pal(char *obj)
 {
-    char *state=*(char **)(obj+0x68);
+    char *state=((Moby *)obj)->pvars;
     float target[4], pos[4], direction[4], velocity[4], random[4];
     int i, count;
     char *path;
     chain_creature_update_damage_pal(obj);
     qcopy(target,state+0x50);
-    vec_distance_xy(obj+0x10,(char *)target);
+    vec_distance_xy(((Moby *)obj)->position,(char *)target);
     { float x=target[0], y=target[1];
-      float ox=*(float *)(obj+0x10), oy=*(float *)(obj+0x14);
+      float ox=((Moby *)obj)->position[0], oy=((Moby *)obj)->position[1];
       x-=ox;
       y-=oy;
-      FastDiffRots(*(float *)(obj+0xF8),fast_arc_tan(x,y)); }
+      FastDiffRots(((Moby *)obj)->rot[2],fast_arc_tan(x,y)); }
 
-    switch (*(unsigned char *)(obj+0x95)) {
+    switch (((Moby *)obj)->behavior) {
     case 0: break;
     case 1:
         if (!snd_is_voice_playing_for_owner(obj,*(int *)(state+0x38C))) *(int *)(state+0x38C)=PlayMobySound(0,4,obj);
         break;
     }
-    switch (*(unsigned char *)(obj+0x20)) {
+    switch (((Moby *)obj)->state) {
     case 2:
         if (flag_set_first_pending(obj)) {
-            if (*(unsigned char *)(obj+0x43)!=0) anim_start_blended_pal(obj,0,0,8);
+            if (((Moby *)obj)->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
             path=*(char **)(state+0x324);
-            qcopy(obj+0x10,path+0x10);
-            *(float *)(obj+0xF8)=fast_arc_tan(*(float *)(path+0x20)-*(float *)(obj+0x10),*(float *)(path+0x24)-*(float *)(obj+0x14));
-            euler_rotation_basis(obj+0xC0,obj+0xF0);
+            qcopy(((Moby *)obj)->position,path+0x10);
+            ((Moby *)obj)->rot[2]=fast_arc_tan(*(float *)(path+0x20)-((Moby *)obj)->position[0],*(float *)(path+0x24)-((Moby *)obj)->position[1]);
+            euler_rotation_basis(((Moby *)obj)->rot_rows,((Moby *)obj)->rot);
             LayOutVerletChain(obj);
         } else if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,3,-1);
         break;
     case 3:
         if (flag_set_first_pending(obj)) {
-            if (*(unsigned char *)(obj+0x43)!=0) anim_start_blended_pal(obj,0,0,8);
+            if (((Moby *)obj)->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
         } else if (chain_creature_follow_path_pal(obj)==1)
             moby_set_state(obj,chain_creature_pick_move_state(obj),-1);
         break;
     case 4:
         if (flag_set_first_pending(obj)) {
-            if (*(unsigned char *)(obj+0x43)!=0) anim_start_blended_pal(obj,0,0,8);
+            if (((Moby *)obj)->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
         } else {
             if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,chain_creature_pick_move_state(obj),-1);
-            if (*(unsigned char *)(obj+0x31)) {
+            if (((Moby *)obj)->in_view) {
                 if (*(short *)(state+0x374)==-1) chain_creature_reset_projectile_seq(obj);
                 chain_creature_fire_projectile_pal(obj);
             }
@@ -91,26 +93,26 @@ void UpdateRotorGroupState_pal(char *obj)
         break;
     case 5:
         if (flag_set_first_pending(obj)) {
-            if (*(unsigned char *)(obj+0x43)!=4) anim_start_blended_pal(obj,4,0,8);
+            if (((Moby *)obj)->next_seq!=4) anim_start_blended_pal(obj,4,0,8);
             if (*(int *)(state+0x38C)!=-1) {
-                char *entry=g_sound_state+*(int *)(state+0x38C)*0x70;
-                if (*(char **)(entry+0x88)==obj && *(unsigned char *)(entry+0x74)) snd_stop_voice(*(int *)(state+0x38C));
+                VoicePoolRow *entry = VOICE_ROW(*(int *)(state+0x38C));
+                if ((char *)entry->voice.moby==obj && entry->voice.state) snd_stop_voice(*(int *)(state+0x38C));
             }
             *(int *)(state+0x38C)=-1;
         }
-        if (*(unsigned char *)(obj+0x60)&2) {
-            if (*(unsigned char *)(obj+0x43)!=0) anim_start_blended_pal(obj,0,0,6);
+        if (((Moby *)obj)->anim_flags&2) {
+            if (((Moby *)obj)->next_seq!=0) anim_start_blended_pal(obj,0,0,6);
         }
         if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,chain_creature_pick_move_state(obj),-1);
         break;
     case 7: break;
     case 6:
         if (flag_set_first_pending(obj)) {
-            *(unsigned short *)(obj+0x96)=0;
-            if (*(unsigned char *)(obj+0x43)!=4) anim_start_blended_pal(obj,4,0,8);
+            ((Moby *)obj)->state_time=0;
+            if (((Moby *)obj)->next_seq!=4) anim_start_blended_pal(obj,4,0,8);
         }
-        if (*(unsigned short *)(obj+0x96)>8) {
-            FastVecSub(direction,(float *)g_camera_l11_position,(float *)(obj+0x10));
+        if (((Moby *)obj)->state_time>8) {
+            FastVecSub(direction,(float *)g_camera_l11_position,(float *)((Moby *)obj)->position);
             vec_scale_to_length((char *)direction,(char *)direction,0.6f);
             qcopy(pos,state+0x100);
             part_spawn_blast_burst_pal(obj,(char *)pos);
@@ -131,7 +133,7 @@ void UpdateRotorGroupState_pal(char *obj)
                         char *records=(char *)g_moby_l11_table;
                         (*(short *)(state+0x378))--;
                         count++;
-                        part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)*(char **)(obj+0x68))->children[i]<<8)+0x10);
+                        part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)((Moby *)obj)->pvars)->children[i]<<8)+0x10);
                         rotor_aim_at_entry_pal(obj,i,0);
                     }
                 }
@@ -139,7 +141,7 @@ void UpdateRotorGroupState_pal(char *obj)
             qcopy(pos,state+0x1B0);
             vec_random_direction(random,0.40000004f,0.6f);
             FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-            part_spawn_masked_debris_pal((char *)(g_moby_l11_table+(*(int *)(*(char **)(obj+0x68)+0x358)<<8)),7,velocity,3,6,3,6,255);
+            part_spawn_masked_debris_pal((char *)(g_moby_l11_table+(*(int *)(((Moby *)obj)->pvars+0x358)<<8)),7,velocity,3,6,3,6,255);
             part_spawn_blast_burst_pal(obj,(char *)pos);
             moby_set_anim_type_three_pal(obj,0,-1);
             chain_creature_clear_sound_flags(obj);

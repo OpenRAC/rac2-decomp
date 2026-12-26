@@ -2,6 +2,7 @@
 /* func_PAL_L00_003FE110, the PAL copy of func_L00_003F9A30: the same C, with its timers and
  * per-frame rates scaled to 50 Hz and each spark id local to its own loop. */
 #include "common.h"
+#include "structs/vector.h"
 
 extern void vec_transform_or_copy(void *, void *);
 extern void cam_update_screen_fade_pal(void);
@@ -45,7 +46,6 @@ extern float g_effect_trail_speed_scale __attribute__((sda));
 extern float g_glow_radius_max __attribute__((sda));
 extern float g_glow_radius_min __attribute__((sda));
 
-typedef int EffectQuad __attribute__((mode(TI)));
 
 /* Private state of the emitter, as far as this function uses it. */
 typedef struct EffectState {
@@ -148,7 +148,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
         if (count <= 0)
             count = 1;
 
-        *(EffectQuad *)vec_a = 0;
+        *(VecQuad *)vec_a = 0;
         vec_a[2] = 1.0f;
         vec_a[3] = 1.0f;
         FastVecCross(vec_b, vec_a, self->dirC0);

@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
     int primary,secondary,key,secondaryKey,reserved10;
     u8 *children[3];
@@ -21,7 +20,7 @@ extern void hud_show_message_for_state(u8 *);
 extern void DrawAnimatedEffectQuads(u8 *);
 extern void math_store_clamped_complement(u8 *);
 extern int PlayMobySound(int,int,char *);
-extern void hero_start_target_state(Quad *,int,float);
+extern void hero_start_target_state(VecQuad *,int,float);
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
 extern int hero_get_target_state_kind(void);
 extern int hero_l00_set_move_state(int,int);
@@ -49,7 +48,7 @@ void teleporter_l02_update(Moby *object)
     OrbitState *state=object->pvars;
     u8 **slot;
     int left,answer;
-    Vector position;
+    Vec4 position;
     switch(object->state) {
     case 0:
         object->update_dist=0xFF;object->state=1;
@@ -84,7 +83,7 @@ void teleporter_l02_update(Moby *object)
             if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
                 PlayMobySound(0,0,(char *)object);
                 object->state=2;state->rateA=0;state->rateB=0;
-                hero_start_target_state((Quad *)object->position,0,object->rot[2]);
+                hero_start_target_state((VecQuad *)object->position,0,object->rot[2]);
                 coll_sweep_from_object(object,1.5f,object->position,0x10000,20.0f,1.0f,0,1,0);
             }
         }

@@ -1,9 +1,10 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/splitting_spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_split_spark_low_table; /* 8 pictures */
@@ -12,15 +13,15 @@ extern u8 *g_part_tex_split_spark_low_table; /* 8 pictures */
 
 /* Spawns a puff of grey smoke like part_spawn_smoke, but one that hardly gains speed upwards. It returns the particle,
    or 0 when none is free. */
-Particle *part_spawn_smoke_alt(Quad *position, Quad *velocity, u8 flags, Moby *owner)
+Particle *part_spawn_smoke_alt(VecQuad *position, VecQuad *velocity, u8 flags, Moby *owner)
 {
     Particle *particle = part_alloc(PARTICLE_SPLIT_SPARK_LOW_GRAVITY);
     SplittingSpark *puff = (SplittingSpark *)particle->data;
     float turn;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *position;
-        *(Quad *)puff->velocity = *velocity;
+        *(VecQuad *)particle->position = *position;
+        *(VecQuad *)puff->velocity = *velocity;
         particle->color = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->shape = 0;

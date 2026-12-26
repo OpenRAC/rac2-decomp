@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/vector.h"
 
 extern char *CreateMoby();
 extern void moby_transform_joint_to_world();
@@ -30,7 +31,6 @@ extern void set_moby_color();
 extern void func_002A0F48();
 extern void anim_start_blended();
 
-typedef int TI __attribute__((mode(TI)));
 
 /* Creates the Swingshot hook at the owner's grip, remembers its owner and follow distance, and returns it. */
 s32 swingshot_hook_spawn(s32 owner, f32 follow_distance) {
@@ -47,9 +47,9 @@ s32 swingshot_hook_spawn(s32 owner, f32 follow_distance) {
         (*(s8 *)((s8 *)(hook) + (0x31))) = 1;
         set_moby_color(hook, 0x80, 0x80, 0x80);
         moby_transform_joint_to_world(owner, 0, hook + 0x10);
-        (*(TI *)((s8 *)(hook) + (0xC0))) = (*(TI *)((s8 *)(owner) + (0xC0)));
-        (*(TI *)((s8 *)(hook) + (0xD0))) = (*(TI *)((s8 *)(owner) + (0xD0)));
-        (*(TI *)((s8 *)(hook) + (0xE0))) = (*(TI *)((s8 *)(owner) + (0xE0)));
+        (*(VecQuad *)((s8 *)(hook) + (0xC0))) = (*(VecQuad *)((s8 *)(owner) + (0xC0)));
+        (*(VecQuad *)((s8 *)(hook) + (0xD0))) = (*(VecQuad *)((s8 *)(owner) + (0xD0)));
+        (*(VecQuad *)((s8 *)(hook) + (0xE0))) = (*(VecQuad *)((s8 *)(owner) + (0xE0)));
         if ((*(u8 *)((s8 *)(hook) + (0x43))) != 0) {
             anim_start_blended(hook, 0, 0, 0xA);
         }

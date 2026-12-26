@@ -1,12 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword q;
-    float f[4];
-} Vector;
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 #define RING_COUNT 4
@@ -15,7 +11,7 @@ extern void *part_spawn_hero_relative(void *position, void *velocity, int color,
                                       int follows_hero, float size);
 extern unsigned char *part_spawn_fading(void *position, int color, int spin, int texture_type, int blends, int life,
                                         int follows_hero, float size);
-extern Vector g_camera_l01_position;
+extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage; /* a counter: its low byte turns the rings */
 extern int ref_L01_003CEB00_0; /* a counter that makes the colours pulse */
 extern float g_sparkle_l01_speed_min __attribute__((sda));

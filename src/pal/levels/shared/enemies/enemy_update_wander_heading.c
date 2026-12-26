@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_range(int, int);
 extern float math_random_signed_float_range(float, float);
 extern int moby_l01_turn_toward_target_pal(char *, float *);
@@ -34,7 +34,7 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
             *(short *)(wander + 0x28) = 0;
     }
     pos = enemy->position;
-    *(Quadword *)target = *(Quadword *)pos;
+    *(VecQuad *)target = *(VecQuad *)pos;
     dist = *(float *)(context + 0x28);
     *(float *)(context + 0x28) = *(float *)(wander + 0x14);
     target[0] = target[0] + FastCos(enemy->rot[2]) * 2.0f;

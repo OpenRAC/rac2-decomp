@@ -5,10 +5,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern f32 FastSin(f32);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
@@ -18,11 +18,11 @@ extern f32 FastCos(f32);
 extern f32 ApproachValue(void *, f32, f32);
 extern void add_vectors(void *, void *, void *);
 
-extern s32 coll_is_point_inside_bounds(u8 *obj, TI128 *a1, f32 f1, f32 f2);
+extern s32 coll_is_point_inside_bounds(u8 *obj, VecQuad *a1, f32 f1, f32 f2);
 void fan_l17_update_pal(Moby *obj)
 {
     f32 *vars = obj->pvars;
-    TI128 here __attribute__((aligned(16)));
+    VecQuad here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
     vars[2] = g_fan_var_value;
@@ -54,7 +54,7 @@ void fan_l17_update_pal(Moby *obj)
             obj->state = 1;
             break;
         }
-        here = *(TI128 *)&g_hero.motion;
+        here = *(VecQuad *)&g_hero.motion;
         if (coll_is_point_inside_bounds(obj, &here, 60.0f, 2.5f)) {
             ApproachValue(vars + 3, vars[2] * (0.020000001f), vars[2] * 0.0015584417f);
         } else {
@@ -68,8 +68,8 @@ void fan_l17_update_pal(Moby *obj)
     }
     if (obj->state != 3) {
         if (obj->position[2] <= g_hero.motion.pos[2]) {
-            *(TI128 *)dir = *(TI128 *)&g_hero.motion;
-            if (coll_is_point_inside_bounds(obj, (TI128 *)dir, vars[0], vars[1])) {
+            *(VecQuad *)dir = *(VecQuad *)&g_hero.motion;
+            if (coll_is_point_inside_bounds(obj, (VecQuad *)dir, vars[0], vars[1])) {
                 obj->state = 2;
                 return;
             }

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern void STUB_printf(const char *,...);
 extern void FastVecSub(float *,float *,float *);
@@ -23,9 +23,9 @@ extern char *g_collision_grid_data[] __attribute__((sda));
 
 /* Returns the first cell primitive intersecting the position and radius. */
 /* Looks up the collision grid cell at a position and returns the first shape that touches it. */
-float *FindIntersectingGridPrimitive(float radius, Quad *position)
+float *FindIntersectingGridPrimitive(float radius, VecQuad *position)
 {
-    union { Quad q; float f[4]; } origin;
+    union { VecQuad q; float f[4]; } origin;
     float delta[4];
     int x, y;
     float *point = origin.f;

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawShrinkingMobyRingsVars {
@@ -12,7 +13,6 @@ typedef struct DrawShrinkingMobyRingsVars {
 } DrawShrinkingMobyRingsVars;
 
 extern void FastVecSub(void *, void *, void *);
-typedef int TI __attribute__((mode(TI)));
 typedef float RingVec[4] __attribute__((aligned(16)));
 typedef struct {RingVec v[4]; unsigned c[4]; float uv[4][2]; long g[4];} RingQuad;
 extern int g_shrink_ring_bits_a __attribute__((sda));
@@ -112,7 +112,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         }
     }
     }
-    *(TI *)rot=0;rot[2]=0.19634954631328583f;
+    *(VecQuad *)rot=0;rot[2]=0.19634954631328583f;
     euler_rotation_basis(transform,rot);
     gfx_transform_and_draw_entries(quads,4,transform,32,mat);
 }

@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef u64 TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int text_measure_width_small_scaled(u8 *, int, float);
 extern u64 GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);

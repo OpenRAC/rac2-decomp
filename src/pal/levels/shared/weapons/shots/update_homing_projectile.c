@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateHomingProjectileVars {
@@ -26,15 +28,8 @@ typedef struct UpdateHomingProjectileVars {
     /* 0x7C */ f32 unk_7C;
 } UpdateHomingProjectileVars;
 
-typedef struct {
-    u8 pad0[0x18];
-    char *moby;
-    s32 count;
-    f32 pos[4];
-    f32 normal[4];
-} CollResult;
-extern CollResult g_collision_result __attribute__((aligned(16)));
-extern u8 g_sound_state[];
+extern CollisionHit g_collision_result __attribute__((aligned(16)));
+extern SoundVoices g_sound_state;
 extern void vec_transform_or_copy(void *, void *);
 extern void FastMemZero16(void *, int);
 extern int fast_dec_word_timer(void *);
@@ -90,7 +85,7 @@ void UpdateHomingProjectile_pal(Moby *moby)
     } work __attribute__((aligned(16)));
     UpdateHomingProjectileVars *state = moby->pvars;
     int moved;
-    char *hero;
+    Hero *hero;
     float magnitude;
 
     vec_transform_or_copy(moby->position, moby->position);
@@ -105,16 +100,16 @@ void UpdateHomingProjectile_pal(Moby *moby)
             }
         } else {
             char *target;
-            char *hero;
+            Hero *hero;
             SelectBestTargetInCone(moby->position, state, &work.phase.search.count, 3.14159298f, 3.14159298f, work.phase.search.list, 0x20, 0, 8.0f, 0.0f, 0.0f, 0, 0);
             work.phase.search.found = 0;
             hero = &g_hero;
-            target = pair_choose_owner_for_key(*(char **)((u8 *)hero + 0x2290), work.phase.search.list, work.phase.search.count, &work.phase.search.found, -1);
+            target = pair_choose_owner_for_key((char *)hero->moby, work.phase.search.list, work.phase.search.count, &work.phase.search.found, -1);
             state->target = target;
             if (!target)
                 goto acquired;
             if (work.phase.search.found)
-                KeyOwnerTableInsert(*(char **)((u8 *)hero + 0x2290), target, 0x11);
+                KeyOwnerTableInsert((char *)hero->moby, target, 0x11);
         }
         if (state->target) {
             moby->state = 1;
@@ -135,7 +130,7 @@ acquired:
         FastVecScale(work.phase.flight.b, work.phase.flight.dir, 0.5f);
         FastVecSub(work.phase.flight.c, moby->position, work.phase.flight.b);
         if (CollLine(work.phase.flight.a, work.phase.flight.c, 0x12, g_hero.moby, 0)) {
-            FastVecSub(work.phase.flight.d, moby->position, g_collision_result.pos);
+            FastVecSub(work.phase.flight.d, moby->position, g_collision_result.point.f);
             step = 0.5f - FastVecLength(work.phase.flight.d);
             if (step > 0.080000006f)
                 step = 0.080000006f;
@@ -156,7 +151,7 @@ acquired:
         if (!snd_is_voice_playing_for_owner(moby, state->sound))
             state->sound = PlayMobySound(0, 4, moby);
         if (FastDecTimer((char *)state + 0x18)) {
-            g_collision_result.moby = 0;
+            *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             table_clear_entry_flag(state->unk_70);
             DeleteMoby(moby);
@@ -167,7 +162,7 @@ acquired:
     case 3: {
         char *target;
         if (FastDecTimer(&state->timer_54)) {
-            g_collision_result.moby = 0;
+            *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             table_clear_entry_flag(state->unk_70);
             DeleteMoby(moby);
@@ -241,8 +236,8 @@ acquired:
                 state->timer_54 = 8;
             }
             if (state->sound != -1) {
-                u8 *slot = g_sound_state + state->sound * 0x70;
-                if (*(char **)(slot + 0x88) == moby && slot[0x74])
+                VoicePoolRow *slot = VOICE_ROW(state->sound);
+                if ((char *)slot->voice.moby == moby && slot->voice.state)
                     snd_stop_voice(state->sound);
             }
             state->sound = -1;
@@ -262,10 +257,10 @@ acquired:
     FastVecAdd(work.phase.flight.b, moby->position, work.phase.flight.b);
     if (CollLine(work.phase.flight.a, work.phase.flight.b, 0x12, moby, 0)) {
         float length, limit;
-        FastVecSub(work.phase.flight.c, work.phase.flight.a, g_collision_result.pos);
+        FastVecSub(work.phase.flight.c, work.phase.flight.a, g_collision_result.point.f);
         length = FastVecLength(work.phase.flight.c);
         if (length < 0.0001f) {
-            g_collision_result.moby = 0;
+            *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             table_clear_entry_flag(state->unk_70);
             DeleteMoby(moby);
@@ -273,7 +268,7 @@ acquired:
         }
         limit = 0.030000001f;
         FastVecScale(work.phase.flight.c, work.phase.flight.c, 1.0f / length);
-        FastVecAdd(work.phase.flight.d, g_collision_result.pos, work.phase.flight.c);
+        FastVecAdd(work.phase.flight.d, g_collision_result.point.f, work.phase.flight.c);
         FastVecSub(work.phase.flight.e, work.phase.flight.d, moby->position);
         if (FastVecDot(work.phase.flight.e, work.phase.flight.dir) > 0.0f) {
             float distance = FastVecLength(work.phase.flight.e);
@@ -309,7 +304,7 @@ acquired:
     moved = 0;
     part_queue_ground_shadow(moby, 0.2f);
     hero = &g_hero;
-    if (CollLine(work.saved, moby->position, 0x10, *(char **)((u8 *)hero + 0x2290), 0)) {
+    if (CollLine(work.saved, moby->position, 0x10, (char *)hero->moby, 0)) {
         work.hitPlayer = 1;
     } else if (moby->state == 3) {
         FastVecScale(work.phase.flight.c, work.phase.flight.dir, moby_get_private_value_0(((char *)state->target))[4]);
@@ -318,11 +313,11 @@ acquired:
         if (fast_vec_dist(work.phase.flight.e, work.phase.flight.d) <= 0.5f) {
             moved = 1;
             qcopy(moby->position, work.phase.flight.e);
-            g_collision_result.moby = state->target;
+            *(char **)&g_collision_result.moby = state->target;
         }
-    } else if (coll_test_point(moby->position, 0x10, *(char **)((u8 *)hero + 0x2290), 0.2f)) {
+    } else if (coll_test_point(moby->position, 0x10, (char *)hero->moby, 0.2f)) {
         moved = 1;
-        qcopy(moby->position, g_collision_result.normal);
+        qcopy(moby->position, g_collision_result.pushed.f);
     }
     if (moved || work.hitPlayer) {
         seeker_apply_projectile_hit_pal(moby, state, moby->position);

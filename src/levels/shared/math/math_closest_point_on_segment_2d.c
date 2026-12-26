@@ -1,6 +1,6 @@
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "common.h"
+#include "structs/vector.h"
+
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_set_length_xy(void *, const void *, float);
 extern float FastVecDot(const void *, const void *);
@@ -8,9 +8,9 @@ extern float vec_distance_xy(const void *, const void *);
 
 /* Finds the closest point to a given point on a flat line segment, and returns how far away that point is. */
 float math_closest_point_on_segment_2d(float *out, const float *point, const float *start, const float *end) {
-    Vector delta;
-    Vector normal;
-    Vector base;
+    Vec4 delta;
+    Vec4 normal;
+    Vec4 base;
     float distance;
     float endpointDistance;
     int axis;
@@ -20,7 +20,7 @@ float math_closest_point_on_segment_2d(float *out, const float *point, const flo
     normal.f[0] = -delta.f[1];
     normal.f[1] = delta.f[0];
     normal.f[2] = 0.0f;
-    base.q = *(const Quadword *)start;
+    base.q = *(const VecQuad *)start;
     base.f[2] = 0.0f;
     vec_set_length_xy(&normal, &normal, 1.0f);
     distance = FastVecDot(&normal, &base);
@@ -45,10 +45,10 @@ float math_closest_point_on_segment_2d(float *out, const float *point, const flo
     if (axis < 2) {
         endpointDistance = vec_distance_xy(out, start);
         if (endpointDistance < vec_distance_xy(out, end)) {
-            *(Quadword *)out = *(const Quadword *)start;
+            *(VecQuad *)out = *(const VecQuad *)start;
             out[2] = 0.0f;
         } else {
-            *(Quadword *)out = *(const Quadword *)end;
+            *(VecQuad *)out = *(const VecQuad *)end;
             out[2] = 0.0f;
         }
     }

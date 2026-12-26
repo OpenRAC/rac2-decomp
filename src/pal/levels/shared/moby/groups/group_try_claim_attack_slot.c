@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef int s32;
 extern s32 g_moby_list_start __attribute__((sda));
 extern s32 g_hero_l12_lock_flag __attribute__((sda));
 extern u8 g_path_shooter_state[];
@@ -15,8 +11,8 @@ extern void func_L12_0031E1D0(s32, s32, s32);
 
 /* Tries to take the shared attack slot for this group so only one member attacks at a time. */
 void group_try_claim_attack_slot_pal(s32 moby_addr) {
-    s32 moby = moby_addr;
-    s32 vars = *(u32 *)(moby + 0x68);
+    Moby *moby = moby_addr;
+    s32 vars = (u32)moby->pvars;
     s32 owner_index = *(s32 *)(*(u32 *)(vars + 0x294));
 
     if (owner_index != -1) {
@@ -28,7 +24,7 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
 
             if (state != 0xFE) {
                 if (state != 0xFD) {
-                    if (owner_index != ((moby - moby_base) >> 8))
+                    if (owner_index != (((s32)moby - moby_base) >> 8))
                         return;
                 }
             }
@@ -36,7 +32,7 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
     }
     func_L12_0031E1D0(moby, 0xF, 5);
     {
-        s32 i = (moby - g_moby_list_start) >> 8;
+        s32 i = ((s32)moby - g_moby_list_start) >> 8;
 
         *(u16 *)(vars + 0x29C) = 0xFA;
         *(s32 *)(*(u32 *)(vars + 0x294)) = i;

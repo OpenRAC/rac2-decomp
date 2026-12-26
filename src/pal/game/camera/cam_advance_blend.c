@@ -1,9 +1,8 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_camera_eye_state[];
 
@@ -23,7 +22,7 @@ int cam_advance_blend_pal(char *target, char *state)
     float *weights = (float *)state;
     float pos_ease, rot_ease;
     float x, y, z;
-    struct { TI128 vec; TI128 mat[4]; } frame;
+    struct { VecQuad vec; VecQuad mat[4]; } frame;
 
     if (weights[3] == 1.0f && weights[0] == 1.0f)
         return 1;
@@ -35,7 +34,7 @@ int cam_advance_blend_pal(char *target, char *state)
     *(float *)(state + 0x40) = x + (*(float *)(target + 0x30) - x) * pos_ease;
     *(float *)(state + 0x44) = y + (*(float *)(target + 0x34) - y) * pos_ease;
     *(float *)(state + 0x48) = z + (*(float *)(target + 0x38) - z) * pos_ease;
-    *(TI128 *)g_camera_eye_state = *(TI128 *)(state + 0x40);
+    *(VecQuad *)g_camera_eye_state = *(VecQuad *)(state + 0x40);
     mat_transform_via_copy(&frame.vec, target);
     rot_ease = math_cosine_blend(0.0f, 1.0f, weights[0]);
     quaternion_nlerp(state + 0x50, state + 0x20, &frame.vec, rot_ease);

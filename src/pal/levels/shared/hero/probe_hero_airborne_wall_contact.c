@@ -2,22 +2,20 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { float x; float y; float z; } ContactVector3;
+#include "structs/vector.h"
 typedef struct {
     unsigned char pad0[0x18];
     unsigned char *object;
     unsigned char pad1c[4];
-    Vector point;
+    Vec4 point;
     unsigned char pad30[0x10];
-    Vector normal;
+    Vec4 normal;
 } WallContactHit;
 extern WallContactHit g_collision_result;
 extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_height(Quadword *, Quadword *, float);
+extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(char *, int, float);
-extern void hero_apply_mode_transform_reversed(ContactVector3 *, ContactVector3 *, float);
+extern void hero_apply_mode_transform_reversed(Vec3f *, Vec3f *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern int hero_test_reach_blend(float *, float, float);
@@ -34,7 +32,7 @@ extern float vec_distance_xy(void *, void *);
 /* Predict the next ledge contact, then validate the two obstruction probes. */
 void ProbeHeroAirborneWallContact_pal(void)
 {
-    Vector predicted, probeEnd, localNormal;
+    Vec4 predicted, probeEnd, localNormal;
     unsigned char *state;
     int contact;
     int ticks;
@@ -56,8 +54,8 @@ void ProbeHeroAirborneWallContact_pal(void)
     FastVecAdd(&predicted, &predicted, &probeEnd);
     distance = cam_get_view_space_height(g_hero.motion.velocity);
     distance = distance * steps - g_hero.jump_gravity * steps * steps * 0.5f;
-    hero_apply_mode_transform_reversed((ContactVector3 *)&predicted,
-                     (ContactVector3 *)&predicted, distance);
+    hero_apply_mode_transform_reversed((Vec3f *)&predicted,
+                     (Vec3f *)&predicted, distance);
     if (hero_find_ledge_grab_pal(&predicted, g_hero.motion.rot, 0)) {
         g_hero.wall_jump_window = 0;
         g_hero.ledge_ahead_timer = 0x13;
@@ -87,7 +85,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
     distance = vec_distance_xy(&g_collision_result.point, &predicted);
     if (limit < distance) return;
-    *(Quadword *)g_hero.wall_plane = g_collision_result.normal.q;
+    *(VecQuad *)g_hero.wall_plane = (VecQuad)g_collision_result.normal.q;
     g_hero.wall_plane[3] = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
     if (g_hero.state.control_mode != HERO_MODE_JUMP && g_hero.state.prev_control_mode != HERO_MODE_JUMP && g_hero.state.prev2_control_mode != HERO_MODE_JUMP) return;
     if (g_hero.wall_jump_used && FastDiffRots(g_hero.wall_jump_plane[3], g_hero.wall_plane[3]) < 2.967060089111328f) return;

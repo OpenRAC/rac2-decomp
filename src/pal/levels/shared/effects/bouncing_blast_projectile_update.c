@@ -1,7 +1,11 @@
 /* func_PAL_L00_0040E248, the PAL copy of func_L00_004096B0: the same C, where rename func_0032D758 becomes func_PAL_0032F0B8; rename func_0032C700 becomes func_PAL_L00_003FB330; wrap (D_L00_001B0FA0 - 1.0f) (({e}) * 1.2f). */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingBlastProjectileUpdateVars {
@@ -13,30 +17,19 @@ typedef struct BouncingBlastProjectileUpdateVars {
     /* 0x28 */ s32 unk_28;
 } BouncingBlastProjectileUpdateVars;
 
-typedef int CollisionQuad __attribute__((mode(TI)));
-typedef union { CollisionQuad q; float f[4]; } CollisionVector;
 typedef struct { int ignored[3]; } CollisionShape;
 /* The swept sphere func_002FE9D0 takes; src/game/render/gfx_copy_image_to_gs_blocks.c names its fields. */
 typedef struct {
-    CollisionVector previous, position, velocity;
+    Vec4 previous, position, velocity;
     char *moby;
     CollisionShape *ignored;
     int ignoredCount;
     float radius, bounce, minFacing;
     int pad48, collisionFlags, slideOnCreatures, surface, useOffset;
 } CollisionQuery;
-typedef struct {
-    CollisionVector force;
-    char *owner;
-    int flags;
-    unsigned char kind, enabled;
-    short object_class;
-    float strength;
-    int count;
-} CollisionImpact;
 typedef union {
-    struct { CollisionVector point, work, delta, difference, projection, perpendicular; } math;
-    CollisionImpact impact;
+    struct { Vec4 point, work, delta, difference, projection, perpendicular; } math;
+    HitInfo impact;
 } CollisionWorkspace;
 
 extern CollisionShape g_sweep_collision_shape;
@@ -48,13 +41,8 @@ extern float g_sweep_fade_b __attribute__((sda));
 extern int g_active_tether_object __attribute__((sda));
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern char *g_area_hit_targets[];
-extern unsigned char g_item_slot_to_record[];
-typedef struct {
-    char pad00[0x74];
-    float strength;
-    char pad78[0x68];
-} CollisionWeaponInfo;
-extern CollisionWeaponInfo g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
@@ -80,7 +68,7 @@ extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern int PlayMobySound(int, int, char *);
 extern int FastDecTimer(void *);
-extern void QueueMobyImpact(void *, CollisionImpact *);
+extern void QueueMobyImpact(void *, HitInfo *);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
@@ -92,7 +80,7 @@ extern void part_queue_ground_shadow(void *, float);
  * impact response. The query and impact layouts reflect their measured fields. */
 void bouncing_blast_projectile_update_pal(Moby *object)
 {
-    CollisionVector direction, previous;
+    Vec4 direction, previous;
     CollisionShape shape[1];
     CollisionQuery query;
     CollisionWorkspace workspace;
@@ -198,17 +186,17 @@ void bouncing_blast_projectile_update_pal(Moby *object)
             math_build_axis_angle_quat(state->quaternion, &workspace.math.point, range);
             PlayMobySound(0, 0, object);
         }
-        workspace.impact.owner = object;
+        workspace.impact.source = object;
         workspace.impact.flags = 0x830000;
-        workspace.impact.strength = (g_item_slot_to_record[0x25] + g_weapon_l00_table)->strength;
-        workspace.impact.count = 1;
-        qcopy(&workspace.impact.force, state);
+        workspace.impact.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
+        workspace.impact.has_push = 1;
+        qcopy(&workspace.impact.push, state);
         triggered = 0;
-        vec_scale_to_length(&workspace.impact.force, &workspace.impact.force, 1.0f);
+        vec_scale_to_length(&workspace.impact.push, &workspace.impact.push, 1.0f);
         workspace.impact.kind = 3;
-        workspace.impact.force.f[3] = 5627.9248046875f;
-        workspace.impact.enabled = 1;
-        workspace.impact.object_class = object->oclass;
+        workspace.impact.push.f[3] = HIT_PUSH_MARK;
+        workspace.impact.strength = 1;
+        workspace.impact.source_class = object->oclass;
         range = state->range != 0 ? 8.0f : 2.0f;
         if (FastDecTimer((char *)state + 0x20) != 0 ||
             (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {

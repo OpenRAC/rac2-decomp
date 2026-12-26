@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -15,8 +16,8 @@ extern float g_turn_move_speed __attribute__((sda));
 
 /* Turns the object with its state: it stops when the state has no time left, otherwise it
    spreads the turn over the frame and lets the state and the object react to it. */
-void moby_turn_toward_move_direction_pal(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void moby_turn_toward_move_direction_pal(Moby *object) {
+    unsigned char *state = object->pvars;
     unsigned char *target;
     float value;
     float length;
@@ -30,20 +31,19 @@ void moby_turn_toward_move_direction_pal(unsigned char *object) {
         value = FastAddRotations(value, 3.14159274f);
         ref_L03_003C4240_00(object, value);
     }
-    ref_L03_003C4240_01(object, object + 0x10, 0x10, *(float *)(object + 0xF8),
+    ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * 0.020000001f,
                         g_turn_move_accel * 0.00040000002f);
-    ref_L03_003C4240_02(*(void **)(state + 0x220), object + 0x10, state + 0x368);
+    ref_L03_003C4240_02(*(void **)(state + 0x220), object->position, state + 0x368);
     target = *(unsigned char **)(state + 0x194);
     if (target != 0) {
         if (*(short *)(target + 0xAA) == 0x940 /* moby class 2368 */ || *(short *)(target + 0xAA) == 0x93C /* moby class 2364 */ ||
             *(short *)(target + 0xAA) == 0x964 /* moby class 2404 */)
-            ref_L03_003C4240_03(*(unsigned char **)(state + 0x194), object + 0x10);
+            ref_L03_003C4240_03(*(unsigned char **)(state + 0x194), object->position);
     }
 }
 
 #include "common.h"
-#include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyPushVars {
@@ -116,18 +116,6 @@ typedef struct {
     unsigned char pad1[0x378 - 0x360];
     int stamp;
 } L03State;
-typedef struct {
-    unsigned char pad0[0x21];
-    unsigned char group;
-    unsigned char pad1[0x31 - 0x22];
-    unsigned char live;
-    unsigned char pad2[0x68 - 0x32];
-    L03State *state;
-    unsigned char pad3[0x78 - 0x6C];
-    int tint;
-    unsigned char pad4[0x95 - 0x7C];
-    unsigned char kind;
-} L03Obj;
 
 /* Per object kind (object->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
@@ -136,19 +124,19 @@ typedef struct {
    func_L03_003C4800 for the object with func_L00_002E6CF0. The kind selects its arm through the
    level's jump table; `cases` only keeps the labels alive, and the labels are named after the
    kind that reaches them. */
-void moby_pulse_tint_pal(L03Obj *object) {
+void moby_pulse_tint_pal(Moby *object) {
     static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
-    L03State *state = object->state;
+    L03State *state = object->pvars;
     int pair[2];
     float scale;
     float angle;
     float wave;
     unsigned short *id_list;
-    L03Obj *other;
+    Moby *other;
     unsigned int kind;
 
-    if (object->live != 0) {
-        kind = object->kind;
+    if (object->in_view != 0) {
+        kind = object->behavior;
         if (kind < 9)
             goto *g_pulse_tint_kind_jump_table[kind];
         goto c0;
@@ -195,16 +183,16 @@ join:
         angle = FastAddRotations(state->phase, scale);
         state->phase = angle;
         wave = FastSin(angle);
-        object->tint = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
+        object->glow_color = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
         if (state->stamp != g_pulse_tint_frame_counter) {
             for (id_list = g_pulse_tint_group_id_lists[object->group];
                  object->group != 0xFF && object->group <= g_pulse_tint_group_count && id_list != 0 &&
                  ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_pulse_tint_group_id_lists[object->group]);
                  id_list++) {
-                other = (L03Obj *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
+                other = (Moby *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
                 if (other == 0)
                     break;
-                other->state->stamp = g_pulse_tint_frame_counter;
+                ((L03State *)other->pvars)->stamp = g_pulse_tint_frame_counter;
             }
             gfx_add_draw_callback_first(part_spawn_at_attachment_points, object);
         }

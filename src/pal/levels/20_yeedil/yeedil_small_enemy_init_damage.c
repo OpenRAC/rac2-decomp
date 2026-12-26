@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilSmallEnemyInitDamageVars {
@@ -56,14 +57,9 @@ typedef struct YeedilSmallEnemyInitDamageVars {
     /* 0x270 */ s32 unk_270;
 } YeedilSmallEnemyInitDamageVars;
 
-typedef int Q __attribute__((mode(TI)));
-typedef union {
-    Q q;
-    float f[4];
-} Vector;
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
-extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
+extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
 extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -84,8 +80,8 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
 void yeedil_small_enemy_init_damage_pal(Moby *moby) {
     YeedilSmallEnemyInitDamageVars *st = moby->pvars;
-    Vector offset_before;
-    Vector offset_after;
+    Vec4 offset_before;
+    Vec4 offset_after;
 
     if (moby->state == 0) {
         st->unk_170 = 0.5f;

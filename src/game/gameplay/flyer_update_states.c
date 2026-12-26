@@ -1,7 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoverEnemy3Vars {
@@ -138,8 +143,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
 extern float g_coll_ground_height;
 
-typedef int Quadword __attribute__((mode(TI)));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
@@ -211,8 +215,8 @@ typedef struct {
     char pad_78[0xE0 - 0x78];
 } Class;
 
-extern unsigned char g_item_slot_to_record[];
-extern Class g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
 extern float FastCos(float angle);
 extern float FastSin(float angle);
@@ -254,12 +258,6 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 /* The four 16-byte blocks the record carries and scales. */
@@ -351,16 +349,15 @@ extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers(Moby *);
-extern unsigned char g_sound_state[];
 extern char *g_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 /* Updates the flying enemy each frame: handles its moods, rises, follows its path and attacks. */
-void flyer_update_states(char *self)
+void flyer_update_states(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int flags, n, i;
     char *sound, *path;
     float target[4], delta[4];
@@ -372,22 +369,22 @@ void flyer_update_states(char *self)
         DeleteMoby(self);
         return;
     }
-    switch (*(unsigned char *)(self + 0x95)) {
+    switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
         if (*(int *)(vars + 0x258)==1 && fast_dec_word_timer(vars+0x2A4) && *(int *)(vars + 0x2AC)) {
             if (*(int *)(vars + 0x294)==-1) {
                 moby_set_state(self,6,2);
-                *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
-                if (*(unsigned char *)(self + 0x43)!=2) anim_start_blended(self,2,0,5);
+                self->position[2]=*(float *)(vars + 0x28C);
+                if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,4,2);
         } else if (*(short *)(vars + 0x276)) {
             moby_set_state(self,3,1);
             *(short *)(vars + 0x276)=0;
             if (*(short *)(vars + 0x270)<300) *(short *)(vars + 0x270)=math_random_int_range(480,600);
         }
-        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 1:
         if (flag_set_second_pending(self))
@@ -396,18 +393,18 @@ void flyer_update_states(char *self)
             if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
-                *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
-                if (*(unsigned char *)(self + 0x43)!=2) anim_start_blended(self,2,0,5);
+                self->position[2]=*(float *)(vars + 0x28C);
+                if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
-        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (*(int *)(vars + 0x258)!=1 && *(int *)(vars + 0x25C)!=1 && *(unsigned char *)(self + 0x20)!=4) {
+        if (*(int *)(vars + 0x258)!=1 && *(int *)(vars + 0x25C)!=1 && self->state!=4) {
             moby_set_state(self,1,1);
-            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,20);
+            if (self->next_seq) anim_start_blended(self,0,0,20);
             *(short *)(vars + 0x270)=math_random_int_range(580,600);
         }
         break;
@@ -416,11 +413,11 @@ void flyer_update_states(char *self)
         if (flags&1) {
             n=*(int *)(vars + 0x2A8);
             if (n!=-1) {
-                sound=(char *)g_sound_state+n*0x70;
-                if (*(char **)(sound + 0x88)==self && *(unsigned char *)(sound + 0x74)) snd_stop_voice(n);
+                sound=VOICE_ROW(n);
+                if ((char *)((VoicePoolRow *)sound)->voice.moby==self && ((VoicePoolRow *)sound)->voice.state) snd_stop_voice(n);
             }
             *(int *)(vars + 0x2A8)=-1;
-            SpawnExplosion(self+0x10,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
+            SpawnExplosion(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits(self,0,3);
             DeleteMoby(self);
@@ -429,7 +426,7 @@ void flyer_update_states(char *self)
         if (flags&2) {
             if (*(int *)(vars + 0x258)==1 || *(int *)(vars + 0x25C)==1) {
                 moby_set_state(self,5,2);
-                if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,5);
+                if (self->next_seq) anim_start_blended(self,0,0,5);
                 if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
@@ -438,85 +435,85 @@ void flyer_update_states(char *self)
         }
         break;
     }
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 1:
-        if (*(unsigned short *)(self + 0x96)>=26) {
-            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,5);
+        if (self->state_time>=26) {
+            if (self->next_seq) anim_start_blended(self,0,0,5);
             moby_set_state(self,2,-1);
-            *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
+            self->position[2]=*(float *)(vars + 0x28C);
         } else {
-            f=FastSin((float)*(unsigned short *)(self + 0x96)*0.12566361f)*0.02f;
-            if (*(float *)(self + 0x18)>*(float *)(vars + 0x28C)) *(float *)(self + 0x18)-=f;
-            else *(float *)(self + 0x18)+=f;
+            f=FastSin((float)self->state_time*0.12566361f)*0.02f;
+            if (self->position[2]>*(float *)(vars + 0x28C)) self->position[2]-=f;
+            else self->position[2]+=f;
         }
         break;
     case 4:
         path=g_path_table[*(int *)(vars + 0x294)];
         if (*(int *)(vars + 0x298)>=*(int *)(path + 0)) {
             *(int *)(vars + 0x294)=-1;
-            *(float *)(vars + 0x28C)=coll_probe_ground_height_below(self+0x10,0,0.5f)+0.5f;
+            *(float *)(vars + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
             qcopy(target,path+0x10+*(int *)(vars + 0x298)*16);
-            FastVecSub(delta,target,self+0x10);
+            FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,*(float *)(vars + 0x1C0));
-            FastVecAdd(self+0x10,self+0x10,delta);
-            if (vec_distance_xy(self+0x10,target)<0.5f) (*(int *)(vars + 0x298))++;
+            FastVecAdd(self->position,self->position,delta);
+            if (vec_distance_xy(self->position,target)<0.5f) (*(int *)(vars + 0x298))++;
             if (*(int *)(vars + 0x298)>=*(int *)(path + 0)-6 && *(float *)(vars + 0x1C0)>=0.10000001f)
                 *(float *)(vars + 0x1C0)-=0.0022222223f;
-            height=coll_probe_ground_height_below(self+0x10,0,0.5f)+0.5f;
-            if (*(float *)(self + 0x18)<height) *(float *)(self + 0x18)=height;
-            *(float *)(vars + 0x28C)=*(float *)(self + 0x18);
+            height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+            if (self->position[2]<height) self->position[2]=height;
+            *(float *)(vars + 0x28C)=self->position[2];
             func_002A677C(self);
         }
-        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
+        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 5:
-        savedHeight=*(float *)(self + 0x18);
+        savedHeight=self->position[2];
         moby_turn_toward_target_and_step(self,vars+0x230,*(float *)(vars + 0x290));
-        *(float *)(self + 0x18)=savedHeight;
-        if (vec_distance_xy(self+0x10,*(char **)(vars + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
-        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
+        self->position[2]=savedHeight;
+        if (vec_distance_xy(self->position,*(char **)(vars + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
+        self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 6:
-        if (*(unsigned char *)(self + 0x60)&2) {
-            if (*(unsigned char *)(self + 0x43)!=3) anim_start_blended(self,3,0,5);
+        if (self->anim_flags&2) {
+            if (self->next_seq!=3) anim_start_blended(self,3,0,5);
             changeMode3173Six(self,8,-1);
         }
         break;
     case 8:
         height=1.75f;
-        *(float *)(self + 0x48)=height;
+        self->anim_speed=height;
         for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,*(float *)(vars + 0x2B0),1,1.0f,0,1,0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self+0x10,*(char **)(vars + 0x240)+0x10)>1.3f && (float)*(unsigned short *)(self + 0x96)>120.0f) {
-            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,15);
+        if (vec_distance_xy(self->position,*(char **)(vars + 0x240)+0x10)>1.3f && (float)self->state_time>120.0f) {
+            if (self->next_seq) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
-            *(float *)(self + 0x48)=1.0f;
+            self->anim_speed=1.0f;
         }
         break;
     case 9:
-        if ((float)*(unsigned short *)(self + 0x96)>20.0f) {
+        if ((float)self->state_time>20.0f) {
             moby_set_state(self,10,-1);
-            if (*(unsigned char *)(self + 0x43)!=4) anim_start_blended(self,4,0,5);
-            *(float *)(self + 0x48)=1.0f;
+            if (self->next_seq!=4) anim_start_blended(self,4,0,5);
+            self->anim_speed=1.0f;
         }
         break;
     case 10:
-        if (*(unsigned char *)(self + 0x60)&2) {
-            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,15);
+        if (self->anim_flags&2) {
+            if (self->next_seq) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
         }
         break;
     case 7:
-        if (*(unsigned short *)(self + 0x96)>=30) {
+        if (self->state_time>=30) {
             moby_set_state(self,6,-1);
-            if (*(unsigned char *)(self + 0x43)!=1) anim_start_blended(self,1,0,2);
-            *(float *)(self + 0x48)=1.0f;
+            if (self->next_seq!=1) anim_start_blended(self,1,0,2);
+            self->anim_speed=1.0f;
         }
         break;
     }
-    if (*(unsigned char *)(self + 0x20)!=4 && *(unsigned char *)(self + 0x95)==2 && *(float *)(self + 0x18)<*(float *)(vars + 0x28C)) *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
+    if (self->state!=4 && self->behavior==2 && self->position[2]<*(float *)(vars + 0x28C)) self->position[2]=*(float *)(vars + 0x28C);
     flyer_tick_timers(self);
 }
 
@@ -777,7 +774,7 @@ unsigned int moby_get_motion_params(unsigned int moby)
     unsigned int vars;
     unsigned int result;
 
-    vars = *(unsigned int *)(moby + 0x68);
+    vars = (unsigned int)((Moby *)moby)->pvars;
     result = *(unsigned int *)(vars + 0x18);
     return result;
 }
@@ -814,34 +811,34 @@ void three_part_turret_draw_effects(Moby *self)
 }
 
 /* Resets a draw packet to a large square (size 2) with white colour. */
-void gfx_init_large_quad_packet(char *packet)
+void gfx_init_large_quad_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 
@@ -928,7 +925,7 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
 /* Returns the weapon table record at the given index. */
 static inline Class *Class31DEE8At(int index)
 {
-    return &g_weapon_table[index];
+    return (Class *)&g_weapon_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
@@ -998,7 +995,7 @@ void spark_update_targeted(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(v, slot->pos, slot->start);
             vec_scale_to_length(v, v, 0.033333335f);
-            damage = Class31DEE8At(g_item_slot_to_record[0x1C])->damage;
+            damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage;
             make_hit_descriptor(&packet, owner, 0x210000, v, damage);
             packet.kind = 1;
             packet.mode = 3;
@@ -1023,34 +1020,34 @@ void spark_update_targeted(Moby *owner)
 
 
 /* Resets a draw packet to a small square (size 1) with white colour. */
-void gfx_init_small_quad_packet(char *packet)
+void gfx_init_small_quad_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Finds a point along a smooth curve between two points, given by how far along it is (0 to 1). */
@@ -1176,7 +1173,7 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
 /* func_0031EFC8 uses the profile in 003173B0-qcopy.c. */
 
 /* Adds the next ribbon point by continuing the line of the last two points. */
-void gfx_extrapolate_ribbon_point(Vec16 *object, int index)
+void gfx_extrapolate_ribbon_point(Vec4f *object, int index)
 {
     char local[16];
 

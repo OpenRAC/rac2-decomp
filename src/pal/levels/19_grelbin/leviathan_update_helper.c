@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct GrelbinMoby {
     u8 pad0[0x10];
@@ -36,8 +37,6 @@ typedef struct GrelbinMoby {
     u8 padBD[0x3];
     float transform[4][4];
 } GrelbinMoby;
-#define I(p,o) (*(int *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
 extern int g_current_map_index __attribute__((sda));
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
@@ -45,7 +44,6 @@ extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
 extern void moby_set_state(GrelbinMoby *,int,int);
 extern void DeleteMoby(GrelbinMoby *);
 extern void *moby_get_hit(GrelbinMoby *,int,int);
-extern GrelbinMoby *CreateMoby(int);
 extern void moby_init_child_from_parent(void *,void *);
 extern int CollLine(void *,void *,int,void *,int);
 extern u8 g_hit_matrix_buf[];
@@ -131,7 +129,7 @@ typedef struct {
 int leviathan_update_helper_pal(GrelbinMoby *moby)
 {
     GrelbinUpdateState *state=moby->pvars;
-    void *other;
+    Moby *other;
     GrelbinMoby *spawn;
     u8 *data;
     int i;
@@ -209,9 +207,9 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
         spawn->state=0;spawn->bBC=0;spawn->b31=1;
         qcopy(spawn->position,state->source->position);
         spawn->position[2]+=1.f;func_002A0F48(spawn);hero_copy_field_to_moby(spawn);
-        data=spawn->pvars;F(data,0)=0.1f;
+        data=spawn->pvars;*(float *)(data + 0)=0.1f;
         anim_start_blended_pal(spawn,1,0,20);
-        { float duration=F(data,0); spawn->state=2;spawn->f48=duration+duration; }
+        { float duration=*(float *)(data + 0); spawn->state=2;spawn->f48=duration+duration; }
         goto success;
     }
     gfx_update_color_fade_pal(moby,&state->damageState);
@@ -219,10 +217,10 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     other=moby_get_hit(moby,0x10000,0);
     if(!FastDecTimer((u8 *)state+0x26)) other=0;
     if(other) {
-        float damage=F(other,0x2C);
+        float damage=other->scale;
         if(state->damageScale!=0.f) {
-            GrelbinMoby *source=*(GrelbinMoby **)(other+0x20);
-            if(source && moby->classId==source->classId) F(other,0x2C)=damage*state->damageScale;
+            GrelbinMoby *source=*(GrelbinMoby **)&other->state;
+            if(source && moby->classId==source->classId) other->scale=damage*state->damageScale;
         }
         {
             float damage=moby_update_aim_target_strength_pal(moby,other);
@@ -257,13 +255,13 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,(&g_hero.motion));
     other=g_leviathan_other_moby;
     while(other) {
-        if(((GrelbinMoby *)other)->classId==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {
+        if(other->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {
             if(moby->state==7 && moby->timer>=16) break;
-            if(vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)<16.f && vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)>15.f && ((GrelbinMoby *)other)->b95 && I(((GrelbinMoby *)other)->pvars,0x254)) {
+            if(vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)<16.f && vec_distance_xy(moby->position,((GrelbinMoby *)other)->position)>15.f && other->behavior && *(int *)((other->pvars) + 0x254)) {
                 state->target=other;state->targetSet=1;qcopy(state->targetPosition,((GrelbinMoby *)other)->position);break;
             }
         }
-        other=((GrelbinMoby *)other)->next;
+        other=(GrelbinMoby *)other->next;
     }
     }
     {

@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
-typedef struct { float x, y, z, w; } Vec16;
 
 extern u64 GetEffectTextureDescriptor(int);
 /* Levels 05, 10, 15 and 25 call a distinct copy of the point helper. */
-extern void ref_L00_003A2668_00(Vec16 *, int);
+extern void ref_L00_003A2668_00(Vec4f *, int);
 extern void gfx_reset_draw_quad(char *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -46,7 +45,7 @@ void beam_draw_ribbon(void *owner, unsigned int opacity, float points[][4], int 
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.053125f;
     innerWidth.f[3] = 1.0f;
-    ref_L00_003A2668_00((Vec16 *)points, count);
+    ref_L00_003A2668_00((Vec4f *)points, count);
     gfx_reset_draw_quad((char *)&outer);
     gfx_reset_draw_quad((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;

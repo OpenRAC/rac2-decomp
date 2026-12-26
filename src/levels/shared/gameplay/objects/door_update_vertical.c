@@ -54,14 +54,6 @@ extern void gfx_add_draw_callback_first(void (*callback)(void *), void *moby);
 typedef struct { float upper, lower, phase, rate; } DoorState;
 
 /* Retail accesses: byte +0x31, halfwords +0x32/+0x34, byte +0xb0. */
-typedef struct {
-    u8 pad0[0x31];
-    u8 drawMode;
-    short radius;
-    u16 flags;
-    u8 pad36[0x7a];
-    u8 id;
-} DoorObject;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing. */
 void door_update_vertical(Moby *moby)
@@ -126,8 +118,8 @@ void door_update_vertical(Moby *moby)
                     ((unsigned long)g_flare_tex_bits_n << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_o << 32));
         third->alpha = alpha;
-        ((DoorObject *)moby)->drawMode = 0;
-        ((DoorObject *)moby)->flags |= 1;
+        ((Moby *)moby)->in_view = 0;
+        ((Moby *)moby)->flags |= 1;
         if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
             data->phase = 3.1415927410125732f;
             moby->behavior = 3;

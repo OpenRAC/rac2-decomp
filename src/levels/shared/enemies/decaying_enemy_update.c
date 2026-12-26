@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     char pad[0xAA];
@@ -80,7 +80,7 @@ void decaying_enemy_update(char *a0)
         if (*(f32 *)(ctl + 0x20) <= 0.0f) {
             {
             f32 *v = vec;
-            *(TI128 *)v = *(TI128 *)self->position;
+            *(VecQuad *)v = *(VecQuad *)self->position;
             }
             vec_scale_to_length(tmp2, self->rot_rows[1], -2.0f);
             FastVecAdd(vec, tmp2, vec);

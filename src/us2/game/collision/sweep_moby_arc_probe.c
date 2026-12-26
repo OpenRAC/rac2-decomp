@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SweepMobyArcProbeVars {
@@ -14,21 +15,13 @@ typedef struct SweepMobyArcProbeVars {
    24-byte copy of D_001B09B0. It reads two small-data constants $gp-relative,
    so it needs -G8. */
 
-typedef struct {
-    char pad[0x18];
-    char *object;
-    int unknown;
-    float position[4];
-    float point[4];
-    float normal[4];
-} SweepHit;
 
 extern float g_ridden_vehicle_probe_lift __attribute__((sda));
 extern float g_ridden_vehicle_probe_radius __attribute__((sda));
 extern float g_vehicle_gravity_direction[4] __attribute__((sda));
 extern int g_vehicle_probe_skip;
 extern float g_coll_hit_point[4];
-extern SweepHit g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern float math_fabs(float);
 extern void vec_clear_128(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -124,12 +117,12 @@ void SweepMobyArcProbe_us2(Moby *object)
                 down = -1.0f;
                 FastVecScale(opposite, g_vehicle_gravity_direction, down);
                 unit = 0.0009765625f;
-                FastVecScale(normal, g_collision_hit.normal, unit);
+                FastVecScale(normal, g_collision_hit.normal.f, unit);
                 one = 1.0f;
                 vec_scale_to_length(normal, normal, one);
-                FastVecSub(correction, g_collision_hit.position, endpoint);
+                FastVecSub(correction, g_collision_hit.point.f, endpoint);
                 FastVecAdd(sum, sum, correction);
-                other = g_collision_hit.object;
+                other = (char *)g_collision_hit.moby;
                 if (other) {
                     info = other->pclass;
                     type = *(short *)(info + 0x46);

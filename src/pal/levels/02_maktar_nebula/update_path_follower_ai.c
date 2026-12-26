@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePathFollowerAIVars {
@@ -30,10 +31,8 @@ typedef struct UpdatePathFollowerAIVars {
     /* 0x3C4 */ s32 unk_3C4;
 } UpdatePathFollowerAIVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-extern Vector g_camera_l02_position;
-extern struct { Vector point, normal; } g_surface_hit;
+extern Vec4 g_camera_l02_position;
+extern struct { Vec4 point, normal; } g_surface_hit;
 extern char *g_route_polygons[];
 extern float g_controller_scale __attribute__((sda)), g_controller_rotate_rate __attribute__((sda)), g_controller_speed_limit_a __attribute__((sda));
 extern float g_controller_speed_limit_b __attribute__((sda)), g_controller_spin_rate __attribute__((sda));
@@ -46,9 +45,9 @@ extern int path_build_route_nodes(void *, int, void *, int), path_find_route_nod
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer_pal(char *);
 extern void pushable_moby_update_pal(char *, void *, float, float, float, int);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(Quad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
+extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
 extern int PulseColor(int, int, float);
-typedef struct { int id; u8 gap[0xC]; Vector position; } L02_PathRef;
+typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;
 typedef struct {
     u8 pad0[0x20]; float f20; u16 f24; u8 pad26[0xA]; float f30;
     u8 pad34[0x1C]; float f50, f54, f58, f5c, f60;
@@ -60,7 +59,7 @@ typedef struct {
 void UpdatePathFollowerAI_pal(Moby *self) {
     UpdatePathFollowerAIVars *state = self->pvars;
     char *path;
-    Vector point;
+    Vec4 point;
     int step, path_count;
     float slope, length;
     if (((u8 *)self)[0x31] && fast_vec_dist(self->position, &g_camera_l02_position) < 24.0f) {
@@ -69,7 +68,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     if (!((u8 *)self)[0x95]) {
         if (self == g_hero.lock_moby) {
             moby_set_state((u8 *)self, 5, 1); qcopy(state->unk_150,self->position);
-        } else if (vec_distance_xy(self->position, (Vector *)g_hero.motion.pos) < state->unk_178) self->flags |= MOBY_IS_TARGET;
+        } else if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) < state->unk_178) self->flags |= MOBY_IS_TARGET;
         else self->flags &= ~MOBY_IS_TARGET;
     }
     switch (((u8 *)self)[0x20]) {
@@ -93,7 +92,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended_pal(self, 5, 0, 17);
             moby_set_controller_speed_limits((u8 *)self, 0.0032000002f, g_controller_speed_limit_b * 0.020000001f, 0.005026549f, 0.25132746f);
         }
-        enemy_follow_path_toward_point_pal(self, (int)((Vector *)&g_hero.motion));
+        enemy_follow_path_toward_point_pal(self, (int)((Vec4 *)&g_hero.motion));
         if (state->unk_11C < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
@@ -156,7 +155,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
             if (g_surface_hit.normal.f[2] >= 0.95f) {
                 self->flags |= MOBY_IS_TARGET; moby_set_state((u8 *)self, 1, 0);
                 qzero(state->unk_F0); qcopy(state->unk_150,self->position);
-                vec_clear_128((Quad *)state->unk_140);
+                vec_clear_128((VecQuad *)state->unk_140);
             }
         }
         break;
@@ -168,7 +167,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
         step = state->unk_3C4;
         path_count = ((L02_PathState *)state)->f3b6;
-        path_find_route_node_containing_point((Vector *)&g_hero.motion, (char *)state + 0x290, path_count, &step);
+        path_find_route_node_containing_point((Vec4 *)&g_hero.motion, (char *)state + 0x290, path_count, &step);
         if (state->unk_3C4 < step) {
             path = g_route_polygons[((L02_PathState *)state)->refs[step].id];
             if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->unk_3C4 = step;

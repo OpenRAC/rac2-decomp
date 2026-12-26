@@ -1,5 +1,5 @@
 #include "names.h"
-/* func_PAL_00353D08, the PAL copy of func_00351B20: the same C, where rename func_0034FE18 becomes func_PAL_00352000; rename func_0012F950 becomes func_0012F948. */
+/* func_PAL_00353D08, the PAL copy of func_00351B20: the same C, where rename func_0034FE18 becomes func_PAL_00352000; rename mpeg_set_output_buffer becomes func_0012F948. */
 
 typedef int s32;
 

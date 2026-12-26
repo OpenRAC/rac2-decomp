@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboOrbitHomingShotVars {
@@ -13,7 +15,6 @@ typedef struct DobboOrbitHomingShotVars {
     /* 0x30 */ f32 unk_30[4];
 } DobboOrbitHomingShotVars;
 
-typedef int TI16 __attribute__((mode(TI)));
 
 extern int PlayMobySound(int, int, u8 *);
 
@@ -38,14 +39,8 @@ extern float g_homing_shot_params[] __attribute__((sda));
 extern u8 g_effect_position_params[] __attribute__((sda));
 
 /* the last hit reported by the collision query */
-typedef struct {
-    u8 pad[0x18];
-    u8 *f18;
-    s32 f1C;
-    TI16 f20;
-} L22Hit;
 
-extern L22Hit g_collision_l22_result;
+extern CollisionHit g_collision_l22_result;
 
 /* the record the collision query and the damage call read */
 typedef struct {
@@ -183,18 +178,18 @@ void homing_l22_shot_update(Moby *moby) {
     damage.b19 = 3;
     damage.h1A = (u16)moby->oclass;
     if (moby->unk_BC == 0 && CollLine(a, moby->position, 0x10, pvars->unk_10, &damage) != 0) {
-        hit_moby = g_collision_l22_result.f18;
+        hit_moby = (u8 *)g_collision_l22_result.moby;
         if (hit_moby != 0) {
             if (hit_moby != moby->parent) {
                 moby->unk_BC = 2;
-                qcopy(moby->position, &g_collision_l22_result.f20);
+                qcopy(moby->position, &g_collision_l22_result.point.q);
             }
-        } else if (g_collision_l22_result.f1C > 0) {
+        } else if (g_collision_l22_result.surface > 0) {
             moby->unk_BC = 1;
-            qcopy(moby->position, &g_collision_l22_result.f20);
+            qcopy(moby->position, &g_collision_l22_result.point.q);
         }
         played_special_sound = 0;
-        struck_moby = g_collision_l22_result.f18;
+        struck_moby = (u8 *)g_collision_l22_result.moby;
         if (struck_moby != 0) {
             struck_class = *(u16 *)(struck_moby + 0xAA);
             if (struck_class == 0xF7E || struck_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)struck_class == 0x120F) {

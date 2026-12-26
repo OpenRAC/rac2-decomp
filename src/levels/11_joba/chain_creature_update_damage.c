@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);

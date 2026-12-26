@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float FastVecDot(char *, char *);
 extern float FastVecLength(char *);
 extern float FastCos(float);
@@ -9,7 +10,7 @@ extern float FastArcSin(float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern char *FindIntersectingGridPrimitive(char *, float);
-extern void cam_set_strength_and_steer(char *, float, float);
+extern void follow_camera_turn_to_direction_at(char *, float, float);
 extern void cam_reset_default(void);
 extern int FastDecTimer(char *);
 typedef struct { char *table; } Table_b0898;
@@ -25,7 +26,6 @@ extern Global_6C78C D_0018C750_6C78;
 
 
 typedef struct { char pad[0x20]; short count, active, timer; } TransitionState;
-typedef int CameraQuad __attribute__((mode(TI)));
 /* Checks every frame whether the hero is hitting a trigger the right way. Counts the hits, and after 7 in a row it fires the trigger. It also nudges the camera while a hit is in progress. */
 int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
 {
@@ -48,7 +48,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
         if (!(otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2)) goto clear;
         ownerType = *(short *)(owner + 0x86);
         if (!(ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2)) goto clear;
-        *(CameraQuad *)scratch = *(CameraQuad *)&g_hero.motion;
+        *(VecQuad *)scratch = *(VecQuad *)&g_hero.motion;
         blocker = FindIntersectingGridPrimitive((char *)scratch, 0.25f);
         if (blocker && (*(int *)(blocker + 0x18) & 1)) return 0;
         transition->timer = 0;
@@ -61,7 +61,7 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
         scratch[0] = FastCos(g_hero.motion.rot[2]);
         scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;
-        cam_set_strength_and_steer((char *)scratch, 0.06981317698955536f, scratch[2]);
+        follow_camera_turn_to_direction_at((char *)scratch, 0.06981317698955536f, scratch[2]);
         goto timer;
 clear:
         transition->count = 0;
@@ -97,7 +97,7 @@ timer:
         scratch[0] = FastCos(g_hero.motion.rot[2]);
         scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;
-        cam_set_strength_and_steer((char *)scratch, 0.13962635397911072f, scratch[2]);
+        follow_camera_turn_to_direction_at((char *)scratch, 0.13962635397911072f, scratch[2]);
     }
     return 0;
 }

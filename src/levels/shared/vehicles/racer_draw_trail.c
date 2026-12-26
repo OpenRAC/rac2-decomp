@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerDraw2Vars {
@@ -10,9 +11,7 @@ typedef struct RacerDraw2Vars {
     /* 0x3C */ f32 unk_3C;
 } RacerDraw2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vec73E8;
-typedef struct { Vec73E8 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
+typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
 extern char g_default_quad[] __attribute__((sda));
 extern char g_camera_l04_position[];
 extern void set_identity_matrix(void *);
@@ -36,14 +35,14 @@ void racer_draw_trail(Moby *obj)
 {
     Packet73E8 pkt;
     float cam[12];
-    Vec73E8 head;
-    Vec73E8 pts[30];
-    Vec73E8 side[60];   /* [0, 30): left edge, [30, 60): right edge */
-    Vec73E8 off;
-    Vec73E8 eye;
-    Vec73E8 normal;
-    Vec73E8 tangent;
-    Vec73E8 d;
+    Vec4 head;
+    Vec4 pts[30];
+    Vec4 side[60];   /* [0, 30): left edge, [30, 60): right edge */
+    Vec4 off;
+    Vec4 eye;
+    Vec4 normal;
+    Vec4 tangent;
+    Vec4 d;
     RacerDraw2Vars *vars = obj->pvars;
     int point_count;
     int i;
@@ -55,19 +54,19 @@ void racer_draw_trail(Moby *obj)
     if (vars->point_count < 3)
         return;
     set_identity_matrix(cam);
-    head.quad = *(Quad *)g_default_quad;
+    head.q = *(VecQuad *)g_default_quad;
     point_count = vars->point_count;
     if (point_count > 30)
         point_count = 30;
-    pts[0].quad = *(Quad *)obj->position;
-    off.quad = *(Quad *)vars;
+    pts[0].q = *(VecQuad *)obj->position;
+    off.q = *(VecQuad *)vars;
     for (j = 1; j < point_count; j++) {
-        (pts + j)->quad = pts[j - 1].quad;
+        (pts + j)->q = (VecQuad)pts[j - 1].q;
         off.f[2] += vars->unk_38;
         part_compute_ribbon_point_offset(&eye, &pts[j], &off);
     }
     for (i = 0; i < point_count - 1; i++) {
-        Vec73E8 *left_point = &side[i];
+        Vec4 *left_point = &side[i];
 
         t = IntToFloat(point_count - i) / IntToFloat(point_count);
         if (t > 1.0f)
@@ -76,13 +75,13 @@ void racer_draw_trail(Moby *obj)
         if (i == 0)
             t = 0.0f;
         FastVecSub(&d, &pts[i + 1], &pts[i]);
-        tangent.quad = d.quad;
+        tangent.q = (VecQuad)d.q;
         FastVecSub(&d, g_camera_l04_position, &pts[i]);
-        eye.quad = d.quad;
+        eye.q = (VecQuad)d.q;
         FastVecCross(&normal, &eye, &tangent);
         vec_scale_to_length(left_point, &normal, t);
         FastVecSub(&d, &pts[i], left_point);
-        side[i + 30].quad = d.quad;
+        side[i + 30].q = (VecQuad)d.q;
         add_vectors(&d, left_point, &pts[i]);
     }
     pkt.texture = GetEffectTextureDescriptor(0x16);
@@ -103,15 +102,15 @@ void racer_draw_trail(Moby *obj)
         pkt.color[1] = 0x8080;
         pkt.color[2] = line_color;
         pkt.color[0] = line_color;
-        pkt.vertex[0].quad = (pts + k)->quad;
-        pkt.vertex[1].quad = (side + k)->quad;
-        pkt.vertex[2].quad = (&pts[k + 1])->quad;
-        pkt.vertex[3].quad = (&side[k + 1])->quad;
+        pkt.vertex[0].q = (VecQuad)(pts + k)->q;
+        pkt.vertex[1].q = (VecQuad)(side + k)->q;
+        pkt.vertex[2].q = (VecQuad)(&pts[k + 1])->q;
+        pkt.vertex[3].q = (VecQuad)(&side[k + 1])->q;
         draw_world_quad(&pkt, cam, 0);
-        pkt.vertex[0].quad = (pts + k)->quad;
-        pkt.vertex[1].quad = (side + k + 30)->quad;
-        pkt.vertex[2].quad = (&pts[k + 1])->quad;
-        pkt.vertex[3].quad = (&side[k + 31])->quad;
+        pkt.vertex[0].q = (VecQuad)(pts + k)->q;
+        pkt.vertex[1].q = (VecQuad)(side + k + 30)->q;
+        pkt.vertex[2].q = (VecQuad)(&pts[k + 1])->q;
+        pkt.vertex[3].q = (VecQuad)(&side[k + 31])->q;
         draw_world_quad(&pkt, cam, 0);
     }
 }

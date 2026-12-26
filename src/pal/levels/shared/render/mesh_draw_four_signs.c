@@ -7,15 +7,13 @@
  */
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int MeshQuad __attribute__((mode(TI)));
-typedef union { MeshQuad q; float v[4]; } MeshVector;
-typedef struct { float x, y, z; } MeshPoint;
+#include "structs/vector.h"
 extern float g_mesh_uv_scroll __attribute__((sda)), g_mesh_uv_scroll_rate __attribute__((sda)), g_mesh_scale __attribute__((sda));
 extern int g_mesh_effect_texture __attribute__((sda)), g_glint_effect_texture_a __attribute__((sda)), g_glint_effect_texture_b __attribute__((sda));
 extern u32 g_mesh_alpha_bits __attribute__((sda));
 extern int D_L00_001AF998_1[] __attribute__((sda)), D_L00_001AF9D0_1[] __attribute__((sda));
 extern signed char D_L00_001AF9E8_1[] __attribute__((sda));
-extern MeshVector g_camera_l00_position NOT_SDA;
+extern Vec4 g_camera_l00_position NOT_SDA;
 extern float g_effect_mesh_vertices_a[][3], g_effect_mesh_vertices_b[][3];
 extern float g_effect_mesh_uvs_a[][2], g_effect_mesh_uvs_b[][2];
 extern u32 g_effect_mesh_colors_a[], g_effect_mesh_colors_b[];
@@ -25,20 +23,20 @@ extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void part_draw_glint_effect(int,void *,int,void *,int);
-static inline void MeshStorePoint(MeshPoint *point, MeshVector *value)
+static inline void MeshStorePoint(Vec3f *point, Vec4 *value)
 {
-    point->x = value->v[0];
-    point->y = value->v[1];
-    point->z = value->v[2];
+    point->x = value->f[0];
+    point->y = value->f[1];
+    point->z = value->f[2];
 }
 /* Draws the four-sided glowing mesh that faces the camera, as eight flipped copies of two vertex
  * sets, fading with opacity. (PAL: 50 Hz timings) */
 void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
 {
-    MeshVector transform[4];
-    MeshPoint positions[148];
+    Vec4 transform[4];
+    Vec3f positions[148];
     float uv[148][2];
-    MeshVector temp;
+    Vec4 temp;
     int alpha;
     unsigned char *origin;
     g_mesh_uv_scroll += ((g_mesh_uv_scroll_rate) * 1.2f);
@@ -50,19 +48,19 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     VU1_addGSregister(8,0);
     VU1_addGSregister(0x14,0xFF9000000260ULL);
     font_queue_vu_state();
-    FastVecSub(&transform[0],&g_camera_l00_position,origin);
-    vec_scale_to_length(&transform[0],&transform[0],1.0f);
-    FastVecCross(&transform[1],&transform[0],((MeshVector *)g_hero.gravity_dir));
+    FastVecSub(transform,&g_camera_l00_position,origin);
+    vec_scale_to_length(transform,transform,1.0f);
+    FastVecCross(&transform[1],transform,((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&transform[1],&transform[1],-1.0f);
-    FastVecCross(&transform[2],&transform[1],&transform[0]);
+    FastVecCross(&transform[2],&transform[1],transform);
     qcopy(&transform[3], origin);
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.v[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        temp.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
@@ -80,10 +78,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.v[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        temp.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
@@ -101,10 +99,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.v[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        temp.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
@@ -115,10 +113,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.v[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        temp.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
@@ -129,10 +127,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.v[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        temp.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
@@ -143,10 +141,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.v[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        temp.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
@@ -157,10 +155,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.v[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        temp.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
@@ -171,10 +169,10 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.v[0] = 0.0f;
-        temp.v[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.v[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.v[3] = 1.0f;
+        temp.f[0] = 0.0f;
+        temp.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        temp.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        temp.f[3] = 1.0f;
         transform_vector(&temp,&temp,transform);
         MeshStorePoint(&positions[i], &temp);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;

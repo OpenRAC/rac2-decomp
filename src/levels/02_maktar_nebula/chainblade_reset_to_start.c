@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 
 /* func_L02_003D47B0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float);
 
@@ -53,9 +53,9 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
        inline, the source's small-data address goes into a register while the right-hand side
        is expanded, before the destination's, and the two address registers swap. */
     {
-        TI128 *dst = (TI128 *)self->position;
+        VecQuad *dst = (VecQuad *)self->position;
 
-        *dst = *(TI128 *)&g_chainblade_start_waypoint;
+        *dst = *(VecQuad *)&g_chainblade_start_waypoint;
     }
     hero = &g_hero;
     self->rot[2] = fast_arc_tan(hero->motion.pos[0] - self->position[0],

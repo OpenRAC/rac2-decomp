@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusBeamVars {
@@ -115,17 +116,8 @@ void beam_update(Moby *moby)
 }
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The object up to its flag word, its state pointer and its counter. */
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags34;
-    u8 pad36[0x68 - 0x36];
-    u8 *state;
-    u8 pad6c[0x98 - 0x6C];
-    s32 f98;
-} SibObj;
 
 /* The state record up to its two group words. */
 typedef struct {
@@ -151,7 +143,7 @@ extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 
 extern void gfx_setup_scale_record(s32 id, s32 a1);
 
 /* Switches the object to its second phase. */
-void boss_enter_second_phase(SibObj *moby)
+void boss_enter_second_phase(Moby *moby)
 {
     f32 offset_copy[4];
     f32 offset[4];
@@ -160,13 +152,13 @@ void boss_enter_second_phase(SibObj *moby)
     u16 *id_list_b;
     u8 *entry;
 
-    *(TI128 *)offset = 0;
+    *(VecQuad *)offset = 0;
     offset[2] = g_hero_reset_offset_z;
-    *(TI128 *)offset_copy = *(TI128 *)offset;
-    state = (SibGroups *)moby->state;
+    *(VecQuad *)offset_copy = *(VecQuad *)offset;
+    state = (SibGroups *)moby->pvars;
     hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
-    moby->flags34 |= 2;
-    moby->f98 = 0;
+    moby->flags |= 2;
+    moby->collision = 0;
     for (id_list = g_group_l07_id_lists[state->groupD0];
          id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->groupD0]) &&
          (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;

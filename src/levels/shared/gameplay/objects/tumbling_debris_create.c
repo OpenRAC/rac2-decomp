@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 /* Creates object 3790 with copied position/velocity and randomized rotation. */
 
-typedef int Quad __attribute__((mode(TI)));
 extern int math_random_int_range(int,int);
 extern float math_random_angle(void),math_random_float_range(float,float);
 extern void euler_rotation_basis(void *,void *),math_build_axis_angle_quat(void *,void *,float),func_002A0F48(void *);
@@ -13,7 +13,7 @@ extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_deb
 /* Spawns a tumbling debris moby (class 3790) with the given position and velocity, a random
    orientation and a random spin. The third argument is added to the base lifetime, and a nonzero
    mode selects the other scale factor. Returns the moby, or 0 if none could be created. */
-char *tumbling_debris_create(Quad *position,Quad *velocity,int extra_life,int mode)
+char *tumbling_debris_create(VecQuad *position,VecQuad *velocity,int extra_life,int mode)
 {
     Moby *object;
     char *state;
@@ -23,7 +23,7 @@ char *tumbling_debris_create(Quad *position,Quad *velocity,int extra_life,int mo
     if(object) {
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;
-        *(Quad *)object->position=*position; *(Quad *)state=*velocity;
+        *(VecQuad *)object->position=*position; *(VecQuad *)state=*velocity;
         *(short *)(state+0x20)=math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max);
         object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();

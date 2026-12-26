@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateMoby4070Vars {
@@ -31,9 +32,7 @@ typedef struct UpdateMoby4070Vars {
 } UpdateMoby4070Vars;
 
 #define NULL ((void *)0)
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { Vector pos, v30, v40, v50; void *obj; int kind; } Hit;
+typedef struct { Vec4 pos, v30, v40, v50; void *obj; int kind; } Hit;
 extern char g_hero_position[];
 extern int g_game_l06_frame_counter[] __attribute__((sda));
 extern int g_ripple_l06_disturb_y[] __attribute__((sda));
@@ -89,7 +88,7 @@ extern int group_is_member_in_state_range(void *, int, int);
 
 void UpdateMoby4070_pal(Moby *self) {
     Hit hit;
-    Vector vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
+    Vec4 vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
     UpdateMoby4070Vars *vars;
     u8 *path_data;
     float *unused_ptr;
@@ -185,7 +184,7 @@ void UpdateMoby4070_pal(Moby *self) {
             }
         }
         if (vars->unk_13C >= 1.0f) {
-            *(Quad *)g_hero_position = *(Quad *)self->position;
+            *(VecQuad *)g_hero_position = *(VecQuad *)self->position;
         }
         cur_index = vars->unk_108;
         if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) != 0) {

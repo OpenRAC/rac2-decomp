@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 
 typedef struct Moby Moby;
@@ -54,16 +55,7 @@ struct Moby {
 };
 
 
-typedef struct {
-    u8 bytes[0x70];
-} SoundRecord;
 
-typedef struct {
-    u8 pad0[0x74];
-    u8 active;                  /* 0x74 */
-    u8 pad75[0x88 - 0x75];
-    Moby *owner;                /* 0x88 */
-} SoundVoice;
 
 extern HazardPath *g_path_l17_table[];
 extern Moby *g_moby_l17_pool;
@@ -74,7 +66,7 @@ extern float g_hazard_var28_a __attribute__((sda)), g_hazard_var10_a __attribute
 extern float g_hazard_var24_b __attribute__((sda)), g_hazard_var20_b __attribute__((sda));
 extern float g_hazard_var28_b __attribute__((sda)), g_hazard_var10_b __attribute__((sda));
 extern int g_hazard_linked_flag __attribute__((sda));
-extern SoundRecord g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_effect_color_params[] MACRO_ADDR;
 extern char g_str_hazard_debug_a[], g_str_hazard_debug_b[];
 
@@ -116,14 +108,14 @@ void UpdatePathHazard(Moby *moby)
 
     if (moby->oClass == 0x8D8 || moby->oClass == 0x8AD) {
         if (moby->state == 2 && vec_distance_xy(moby->position, g_hero.motion.pos) < 80.0f) {
-            SoundVoice *voice = (SoundVoice *)&g_sound_state[vars->sound];
-            if (voice->owner != moby || !voice->active)
+            VoicePoolRow *voice = VOICE_ROW(vars->sound);
+            if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         } else {
             int sound = vars->sound;
             if (sound != -1) {
-                SoundVoice *voice = (SoundVoice *)&g_sound_state[sound];
-                if (voice->owner == moby && voice->active)
+                VoicePoolRow *voice = VOICE_ROW(sound);
+                if (voice->voice.moby == moby && voice->voice.state)
                     snd_stop_voice(sound);
             }
             vars->sound = -1;

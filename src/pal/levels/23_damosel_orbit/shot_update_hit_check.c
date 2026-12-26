@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotUpdateHitCheckVars {
@@ -8,7 +9,6 @@ typedef struct ShotUpdateHitCheckVars {
     /* 0x1C */ f32 unk_1C;
 } ShotUpdateHitCheckVars;
 
-typedef int TI16 __attribute__((mode(TI)));
 extern void vec_scale_to_length(float *, float *, float);
 typedef struct {
     u8 pad[0x18];
@@ -57,7 +57,7 @@ void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
         }
         part_start_random_scale_effect(shot->position, 0xA, 1);
     } else {
-        *(TI16 *)&dir = *(TI16 *)shot->position;
+        *(VecQuad *)&dir = *(VecQuad *)shot->position;
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
     shot->state = 2;

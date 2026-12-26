@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 #include "pvars/homing_projectile.h"
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
@@ -90,7 +91,7 @@ void homing_l16_projectile_update_pal(Moby *object)
                     qcopy(impact,state);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
-                    impact[3]=5627.9248046875f;
+                    impact[3]=HIT_PUSH_MARK;
                     make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
                     blast.active=1;
                     blast.oclass=(u16)object->oclass;
@@ -103,7 +104,7 @@ void homing_l16_projectile_update_pal(Moby *object)
                 qcopy(impact,state);
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
-                impact[3]=5627.9248046875f;
+                impact[3]=HIT_PUSH_MARK;
                 make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
                 blast.active=1;
                 blast.oclass=(u16)object->oclass;

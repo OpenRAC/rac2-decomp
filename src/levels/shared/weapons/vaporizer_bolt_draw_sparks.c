@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VaporizerBolt2Vars {
@@ -9,8 +10,7 @@ typedef struct VaporizerBolt2Vars {
     /* 0x1A */ s16 unk_1A;
 } VaporizerBolt2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; struct { float x, y, z, w; } f; } Vector;
+typedef union { VecQuad q; struct { float x, y, z, w; } f; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
     Vector position;
@@ -95,15 +95,15 @@ void vaporizer_bolt_draw_sparks(Moby *object)
             phaseSin = FastSin(particle->phase);
             pulseY = particle->heightModulation * height * phaseSin;
             matrix[3].q = particle->position.q;
-            FastVecSub(&matrix[0], &g_camera_l00_position, &matrix[3]);
-            vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
+            FastVecSub(matrix, &g_camera_l00_position, &matrix[3]);
+            vec_scale_to_length(matrix, matrix, 1.0f);
             if (g_hero_locked_flag != 0)
                 gravity_get_up_direction((char *)&matrix[3], (char *)&up, 1);
             sizeX = width + pulseX;
             height = height + pulseY;
-            FastVecCross(&matrix[1], &matrix[0], &up);
+            FastVecCross(&matrix[1], matrix, &up);
             vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
-            FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
+            FastVecCross(&matrix[2], &matrix[1], matrix);
             matrix[3].f.w = 1.0f;
             matrix[2].f.w = zero;
             matrix[1].f.w = zero;

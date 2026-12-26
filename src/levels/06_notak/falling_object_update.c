@@ -1,14 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
+#include "structs/vector.h"
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 extern int g_model_compare_value __attribute__((sda));
 extern Collision g_collision_l06_result;
-extern Material g_material_l06_table[];
+extern WeaponRow g_material_l06_table[];
 extern void FastVecAdd(void *, void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
@@ -79,14 +79,8 @@ typedef struct {
     int zone;
 } PlatformState;
 
-typedef struct {
-    unsigned char pad00[0x74];
-    unsigned char active;
-    unsigned char pad75[0x13];
-    Moby *owner;
-} SoundSlot;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
 extern int hero_is_current_selected_id(Moby *);
 extern void moby_set_state(Moby *, int, int);
@@ -118,9 +112,9 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 /* Updates a falling object: it moves, checks what it touches, and bounces or breaks when it hits something. */
 void falling_l06_object_update(char *obj) {
     struct {
-        Vec velocity, normal, old, surface;
+        Vec4 velocity, normal, old, surface;
         struct {
-            Vec vector;
+            Vec4 vector;
             char *moby;
             int flags;
             unsigned char kind, active;
@@ -148,7 +142,7 @@ void falling_l06_object_update(char *obj) {
     if (*(int *)(ctx + 0x18) < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_material_l06_table)->material;
+    frame.packet.material = (&g_material_l06_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.vector, ctx);
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
@@ -238,10 +232,10 @@ extern char g_str_falling_object_debug[];
 extern int g_game_l06_frame_counter[] __attribute__((sda));
 
 /* Allocate a child and initialize its rendering, health and parent linkage. */
-Moby *SpawnSpawnerChild(Moby *parent, Quad *position)
+Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
 {
-    Quad spawnPoint;
-    Quad *savedPoint = &spawnPoint;
+    VecQuad spawnPoint;
+    VecQuad *savedPoint = &spawnPoint;
     SpawnerState *state;
     Moby *child, *result;
     MobyPart *part;
@@ -417,7 +411,7 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
 {
     Vector oldPosition, oldRotation, movement;
     PlatformState *state = moby->state;
-    SoundSlot *sound;
+    VoicePoolRow *sound;
     int handle;
 
     qcopy(oldPosition, moby->position);
@@ -467,8 +461,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
             state->level = 0;
             handle = state->sound;
             if (handle != -1) {
-                sound = (SoundSlot *)(g_sound_state + handle * 0x70);
-                if (sound->owner == moby && sound->active)
+                sound = VOICE_ROW(handle);
+                if (sound->voice.moby == moby && sound->voice.state)
                     snd_stop_voice(handle);
             }
             state->sound = -1;
@@ -496,8 +490,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
             state->level = 1;
             handle = state->sound;
             if (handle != -1) {
-                sound = (SoundSlot *)(g_sound_state + handle * 0x70);
-                if (sound->owner == moby && sound->active)
+                sound = VOICE_ROW(handle);
+                if (sound->voice.moby == moby && sound->voice.state)
                     snd_stop_voice(handle);
             }
             state->sound = -1;
@@ -512,8 +506,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
 stop:
     handle = state->sound;
     if (handle != -1) {
-        sound = (SoundSlot *)(g_sound_state + handle * 0x70);
-        if (sound->owner == moby && sound->active)
+        sound = VOICE_ROW(handle);
+        if (sound->voice.moby == moby && sound->voice.state)
             snd_stop_voice(handle);
     }
     state->sound = -1;

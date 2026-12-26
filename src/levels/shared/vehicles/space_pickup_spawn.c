@@ -3,59 +3,45 @@
    references, so loop.c may keep the global in a register for the loop (retail's movz, the
    hoisted 0xFBF and the single store after the loop). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The parts of a moby this unit touches. */
-typedef struct MobyView {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ float position[4];
-    /* 0x20 */ char pad20[4];
-    /* 0x24 */ char *pClass;
-    /* 0x28 */ struct MobyView *pChain;
-    /* 0x2C */ float scale;
-    /* 0x30 */ unsigned char updateDist;
-    /* 0x31 */ unsigned char drawn;
-    /* 0x32 */ short drawDist;
-    /* 0x34 */ char pad34[0xAA - 0x34];
-    /* 0xAA */ short oClass;
-    /* 0xAC */ char padAC[0xF0 - 0xAC];
-    /* 0xF0 */ float rot[4];
-} MobyView;
 
 /* The moby of class 0xFBF, found once. */
-extern MobyView *g_active_effect_moby __attribute__((sda));
+extern Moby *g_active_effect_moby __attribute__((sda));
 /* The head of the moby list. */
-extern MobyView *g_moby_l05_list_head;
+extern Moby *g_moby_l05_list_head;
 
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void vec_clear_128(float *);
 extern float math_random_angle(void);
-extern void moby_init_private_vars(MobyView *);
+extern void moby_init_private_vars(Moby *);
 
 /* Spawns a moby of class 0x946 at the caller's position with a random turn, remembers the
    last moby of class 0xFBF in the list the first time, and sets up the new moby's state. */
 /* Spawns a pickup object at the caller's position with a random turn, ready to fly toward the
    player. */
-MobyView *space_pickup_spawn(MobyView *object)
+Moby *space_pickup_spawn(Moby *object)
 {
-    MobyView *moby;
-    MobyView *m;
+    Moby *moby;
+    Moby *m;
 
     moby = CreateMoby(0x946);
     if (moby != 0) {
-        moby->updateDist = 0xFF;
-        moby->drawDist = 0xFF;
-        moby->drawn = 1;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
         qcopy(moby->position, object->position);
         vec_clear_128(moby->rot);
         moby->rot[2] = math_random_angle();
         if (g_active_effect_moby == 0) {
-            for (m = g_moby_l05_list_head; m != 0; m = m->pChain) {
-                if (m->oClass == 0xFBF)
+            for (m = g_moby_l05_list_head; m != 0; m = m->next) {
+                if (m->oclass == 0xFBF)
                     g_active_effect_moby = m;
             }
         }
         moby_init_private_vars(moby);
-        moby->scale = *(float *)(moby->pClass + 0x24);
+        moby->scale = *(float *)(((char *)moby->pclass) + 0x24);
         return moby;
     }
     return 0;

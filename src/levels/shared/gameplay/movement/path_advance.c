@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Quadword copies, the spelling that reaches lq/sq. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int hero_is_current_selected_id(char *object);
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaneStoreVars {
@@ -8,7 +9,6 @@ typedef struct LaneStoreVars {
     /* 0x356 */ s16 unk_356;
 } LaneStoreVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
@@ -20,7 +20,7 @@ extern int *g_path_lists[];
 void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     extern void lane_remember_chosen();
     struct {
-        TI128 a;
+        VecQuad a;
         float b[4];
     } probe;
     char *src = moby->position;
@@ -30,7 +30,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     s32 i;
 
     vars = moby->pvars;
-    probe.a = *(TI128 *)src;
+    probe.a = *(VecQuad *)src;
     FastVecSub(probe.b, (float *)src, g_hero.motion.pos);
     lane_ids = (char *)vars + 0x2A0;
     best_distance = 30000.0f;

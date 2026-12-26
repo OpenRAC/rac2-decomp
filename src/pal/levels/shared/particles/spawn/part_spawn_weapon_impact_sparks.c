@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
+#include "structs/vector.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -16,15 +15,15 @@ extern float vec_length_xy(void *);
 extern float FastAddRotations(float,float);
 extern char *part_spawn_streak_effect(void *,void *);
 extern char *part_spawn_trailing_spark(void *,void *,unsigned int,unsigned int,int,int,float);
-extern void part_l00_spawn_spark_pairs_pal(Vector4 *,int);
-typedef struct { char pad[0x20]; Vector4 position; } CollisionResult;
+extern void part_l00_spawn_spark_pairs_pal(Vec4 *,int);
+typedef struct { char pad[0x20]; Vec4 position; } CollisionResult;
 extern CollisionResult g_collision_result;
-extern Vector4 g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 
 /* Throws a burst of sparks and puffs from the spot where the weapon hit something (PAL). */
 void part_spawn_weapon_impact_sparks_pal(char *owner)
 {
-    Vector4 velocity,position;
+    Vec4 velocity,position;
     float tilt,unused_heading,angle;
     int i;
     FastVecSub(&velocity,&g_camera_l00_position,&g_collision_result.position);

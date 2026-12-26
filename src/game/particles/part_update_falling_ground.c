@@ -1,16 +1,13 @@
+#include "common.h"
+
 /* A drop that falls to the ground and a spark that follows a moby. */
 /* KEPT: built with -mno-split-addresses, because retail reads the game mode with one lui/lw macro. */
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union {
-    f32 f[4];
-    TI128 q;
-} VecQuad;
 
 #define FALL_AREA_MAX 512.0f
 
@@ -22,7 +19,7 @@ extern float g_particle_min_floor_height;
 /* Moves a falling particle over the ground grid and removes it when it leaves the area or sinks below the ground. */
 void part_update_falling_ground(Particle *particle)
 {
-    VecQuad step, place, place_again;
+    Vec4 step, place, place_again;
     float *velocity = (float *)particle->data; /* velocity[3] is the height of the ground */
     float floor = velocity[3];
     int old_x, old_y;
@@ -32,7 +29,7 @@ void part_update_falling_ground(Particle *particle)
         (particle->position[2] < floor)) {
         goto expired;
     }
-    step.q = *(TI128 *)velocity;
+    step.q = *(VecQuad *)velocity;
     step.f[3] = 0.0f;
     old_x = (int)particle->position[0];
     old_y = (int)particle->position[1];
@@ -40,9 +37,9 @@ void part_update_falling_ground(Particle *particle)
     FastVecAdd(particle->position, particle->position, g_particle_ground_vector);
     /* The height of the ground is looked up again only over another square of the grid. */
     if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
-        place.q = *(TI128 *)particle->position;
+        place.q = *(VecQuad *)particle->position;
         if (coll_get_heightmap_height(place.f) >= g_particle_min_floor_height) {
-            place_again.q = *(TI128 *)particle->position;
+            place_again.q = *(VecQuad *)particle->position;
             floor = coll_get_heightmap_height(place_again.f);
         } else {
             floor = g_particle_min_floor_height;

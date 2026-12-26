@@ -1,15 +1,8 @@
 /* func_PAL_L01_003C3C80, the PAL copy of func_L01_003BFE48: the same C, where the f7c-f8c tuning
    values rise for 50 Hz (x1.2 for f7c and f80, x36/25 for f84-f8c) and the scale constants change. */
 #include "common.h"
+#include "structs/moby.h"
 
-typedef struct {
-    char pad0[24];
-    float f18;
-    char pad1c[24];
-    unsigned short f34;
-    char pad36[134];
-    unsigned char fbc;
-} ObjectView;
 
 typedef struct {
     char pad0[40];
@@ -96,7 +89,7 @@ extern float g_swamp_monster_limit_turn_a __attribute__((sda));
 extern float g_swamp_monster_limit_step_a __attribute__((sda));
 
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation (PAL: 50 Hz timings). */
-void swamp_monster_init_pal(ObjectView *moby)
+void swamp_monster_init_pal(Moby *moby)
 {
     State *state = *(State **)((char *)moby + 0x68);
 
@@ -131,7 +124,7 @@ void swamp_monster_init_pal(ObjectView *moby)
     state->f40 = 6.0f;
     state->f44 = 3.3f;
     state->f30 = 2.0f;
-    moby->f34 |= 0x1000;
+    moby->flags |= 0x1000;
     state->f16c = state->f2c4;
     state->f130 = 4.0f;
     state->f134 = 0.35f;
@@ -145,7 +138,7 @@ void swamp_monster_init_pal(ObjectView *moby)
                  g_swamp_monster_limit_angular_a * 6.981318e-06f,
                  g_swamp_monster_limit_turn_a * 0.0003490659f);
     state->f28 = 3;
-    moby->fbc = 0;
+    moby->unk_BC = 0;
     if (state->f2c8 != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[state->f2c8]);
     }
@@ -159,7 +152,7 @@ void swamp_monster_init_pal(ObjectView *moby)
     state->f2e1 = 1;
     state->f2e0 = 0;
     state->f2e2 = 0;
-    state->f2e8 = moby->f18;
+    state->f2e8 = moby->position[2];
     state->f2ec = g_swamp_monster_range_near;
     moby_set_state(moby, 0, 1);
     moby_set_animation_and_speed(moby, 0, 0, 2);

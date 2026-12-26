@@ -1,6 +1,7 @@
 /* func_US2_L08_003CDBA0, the USA v2.00 copy of func_L08_003CC750: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 #define F(p,T,o) (*(T *)((char *)(p)+(o)))
 typedef struct { char pad0[0x24]; char *descriptor; char pad1[4]; float scale; } ObjectView;
 extern char g_moby_group_flags[];
@@ -85,8 +86,8 @@ void orb_update_us2(char *object) {
                 }
             }
             DeleteMoby(object);
-            if (!level_get_saved_count() && !g_item_enabled_flags[5]) {
-                g_item_enabled_flags[5] = 1;
+            if (!level_get_saved_count() && !g_item_enabled_flags[ITEM_MAPPER]) {
+                g_item_enabled_flags[ITEM_MAPPER] = 1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_us2(0x1233,-1);
                 g_orb_update_flag = 1;

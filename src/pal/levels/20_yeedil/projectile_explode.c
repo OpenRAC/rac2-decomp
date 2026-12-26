@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilTurretDeathVars {
@@ -29,7 +30,6 @@ void projectile_explode_pal(Moby *moby, char *hit_kind) {
 
 
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void snd_stop_voice(int);
@@ -44,7 +44,7 @@ extern void snd_stop_voice(int);
 
 void turret_death_burst_pal(Moby *moby) {
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } v;
     YeedilTurretDeathVars *state;

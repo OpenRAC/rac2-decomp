@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* func_PAL_00335DD0, the PAL copy of func_00334160: the same C, where the timer and the effect
    value take the 50 Hz scale, 0.0016666668f becomes 0.002f, and slot->state is cleared before the
@@ -7,7 +10,6 @@
    Retail keeps the owned-flag mask 2 in a register from the first block and
    reuses it for the weapon type==2 test; the type tests are one || whose true arm jumps to a
    shared return, and D_001A7A80 is reached by an unsplit lui/addiu pair. */
-typedef int Quad341 __attribute__((mode(TI)));
 typedef struct {
     float vector[4];
     char pad10[8];
@@ -21,9 +23,9 @@ typedef struct {
 typedef struct { int active; unsigned char type; char pad[0x47]; short map; char pad2[0x92]; } Weapon1271;
 typedef struct { float cost,a; int frames; float b; } Effect1271;
 typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
-extern Weapon1271 g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern Effect1271 g_health_drain_table[2][119];
 extern Slot1271 g_health_drain_slots[30];
 typedef struct { char pad[0xb8]; int owner; } Attacker341;
@@ -43,7 +45,7 @@ static __inline__ int IsSpecial1271(int id)
 }
 static __inline__ int IsEffect1271(int id)
 {
-    Weapon1271 *weapon=&g_weapon_table[g_item_slot_to_record[id]];
+    Weapon1271 *weapon=(Weapon1271 *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
     if(weapon->active) {
         int type=weapon->type;
         if(type==2 || (type==1 && IsSpecial1271(id))) return 1;
@@ -52,7 +54,7 @@ static __inline__ int IsEffect1271(int id)
 }
 static __inline__ int IsEffect3_1271(int id)
 {
-    Weapon1271 *weapon=&g_weapon_table[g_item_slot_to_record[id]];
+    Weapon1271 *weapon=(Weapon1271 *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
     int active=0;
     if(weapon->active) active=weapon->type==3;
     return active;
@@ -64,7 +66,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
     float backwards[4] __attribute__((aligned(16)));
     Hit damage __attribute__((aligned(16)));
     int r,g,b;
-    int mapped=g_weapon_table[id].map;
+    int mapped=g_weapon_table[id].prev_row;
     int mode,result=1,i;
     int mask=2;
     if(!mapped) mapped=id;
@@ -107,8 +109,8 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                         vec_scale_to_length(damage.vector,damage.vector,0.002f);
                         g_health_drain_attacker->owner=slot->owner;
                         make_hit_descriptor(damage.vector,g_health_drain_attacker,0x810000,backwards,0.001f);
-                        *(Quad341 *)damage.vector=*(Quad341 *)backwards;
-                        damage.vector[3]=5627.9248046875f;
+                        *(VecQuad *)damage.vector=*(VecQuad *)backwards;
+                        damage.vector[3]=HIT_PUSH_MARK;
                         damage.flag=1;
                         damage.type=5;
                         damage.source=1;

@@ -3,6 +3,8 @@
    unk_70 0.116667f becomes 0.14000001f (x6/5), unk_78 0.00833333f becomes 0.012f (x36/25) and unk_74/unk_7C 0.00416667f
    becomes 0.006f (x36/25). */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
 extern int FloatToInt(float);
 extern void moby_store_ground_height(void *);
@@ -16,7 +18,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-typedef int InitVector __attribute__((mode(TI)));
 typedef struct {
     int unk_0;
     char pad4[8];
@@ -119,31 +120,11 @@ typedef struct {
     u8 pad438[0x18];
     int unk_450;
 } InitState;
-typedef struct {
-    u8 pad0[0x18];
-    float unk_18;
-    u8 pad1c[0x8];
-    char *unk_24;
-    u8 pad28[0x4];
-    float unk_2C;
-    u8 unk_30;
-    u8 unk_31;
-    u8 pad32[0x2];
-    u16 unk_34;
-    u8 pad36[0xD];
-    u8 unk_43;
-    u8 pad44[0x24];
-    InitState *unk_68;
-    u8 pad6c[0x2C];
-    int unk_98;
-    u8 pad9c[0x16];
-    u16 unk_B2;
-} InitObject;
 
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with (PAL: 50 Hz timings). */
-void herd_animal_init_pal(InitObject *object)
+void herd_animal_init_pal(Moby *object)
 {
-    InitState *state = object->unk_68;
+    InitState *state = object->pvars;
     float position[4], value;
     int handle;
     unsigned short flag;
@@ -152,14 +133,14 @@ void herd_animal_init_pal(InitObject *object)
     state->unk_4A = FloatToInt(9.6f);
     state->unk_29 = 1;
     if (g_init_context.unk_C) {
-        if (object->unk_18 < g_init_context.unk_28 && g_init_context.unk_0 == 1)
+        if (object->position[2] < g_init_context.unk_28 && g_init_context.unk_0 == 1)
             return;
-        if (object->unk_18 > g_init_context.unk_28 && g_init_context.unk_0 == 0)
+        if (object->position[2] > g_init_context.unk_28 && g_init_context.unk_0 == 0)
             return;
         if (g_init_context.unk_C == 2) {
-            if (object->unk_18 > g_init_context.unk_38 && g_init_context.unk_0 == 1)
+            if (object->position[2] > g_init_context.unk_38 && g_init_context.unk_0 == 1)
                 return;
-            if (object->unk_18 < g_init_context.unk_38 && g_init_context.unk_0 == 2)
+            if (object->position[2] < g_init_context.unk_38 && g_init_context.unk_0 == 2)
                 return;
         }
     }
@@ -172,7 +153,7 @@ void herd_animal_init_pal(InitObject *object)
             if (g_moby_spawn_state_flags_b.flags[(short)flag] ||
                 ((bits = (u8)g_moby_nibble_table[((short)flag >> 1) + (g_current_map_index << 10)]),
                  (flag & 1) ? (bits >> 4) & 7 : bits & 7)) {
-                unsigned short object_flag = object->unk_B2;
+                unsigned short object_flag = (u16)object->uid;
                 bits = (u8)g_moby_nibble_table[((short)object_flag >> 1) + (g_current_map_index << 10)];
                 if ((object_flag & 1) ? (bits >> 4) & 7 : bits & 7) {
                     DeleteMoby(object);
@@ -183,13 +164,13 @@ void herd_animal_init_pal(InitObject *object)
     }
     qcopy_nc((char *)state + 0x3E0, (char *)object + 0x10);
     moby_store_ground_height(object);
-    state->unk_408 = object->unk_30;
-    *(InitVector *)position = *(InitVector *)((char *)object + 0x10);
+    state->unk_408 = object->update_dist;
+    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
     value = coll_point_depth_in_volumes(position, state->unk_410, state->unk_418, state->unk_414, -1);
     if (value > 0)
-        object->unk_30 = FloatToInt(value + 2.0f);
-    state->unk_408 = state->unk_40A = object->unk_30;
-    *(InitVector *)position = *(InitVector *)((char *)object + 0x10);
+        object->update_dist = FloatToInt(value + 2.0f);
+    state->unk_408 = state->unk_40A = object->update_dist;
+    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
     value = coll_point_depth_in_volumes(position, state->unk_41C, state->unk_424, state->unk_420, -1);
     if (value > 0)
         state->unk_408 = FloatToInt(value + 2.0f);
@@ -232,36 +213,36 @@ void herd_animal_init_pal(InitObject *object)
     state->unk_450 = 0;
     switch (state->unk_40C) {
     case 0:
-        object->unk_18 = state->unk_434;
+        object->position[2] = state->unk_434;
         qcopy_nc((char *)state + 0x3E0, (char *)object + 0x10);
         qzero_nc((char *)state + 0x1C0);
-        if (object->unk_43 != 11)
+        if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
         moby_set_state(object, 1, -1);
-        object->unk_31 = 0;
-        object->unk_98 = 0;
-        object->unk_34 = (object->unk_34 & 0xEFFF) | 1;
+        object->in_view = 0;
+        object->collision = 0;
+        object->flags = (object->flags & 0xEFFF) | 1;
         break;
     case 1:
     case 3:
-        object->unk_18 = state->unk_434;
+        object->position[2] = state->unk_434;
         qcopy_nc((char *)state + 0x3E0, (char *)object + 0x10);
         qzero_nc((char *)state + 0x1C0);
-        if (object->unk_43 != (func_001163B0() & 1))
+        if (object->next_seq != (func_001163B0() & 1))
             anim_start_blended(object, func_001163B0() & 1, 0, 2);
         moby_set_state(object, 6, -1);
-        object->unk_31 = 1;
-        object->unk_34 = (object->unk_34 | 0x1000) & 0xFFFE;
+        object->in_view = 1;
+        object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
     case 2:
         qzero_nc((char *)state + 0x1C0);
         FastVecAdd((char *)object + 0x10, (char *)object + 0x10, (char *)state + 0xD0);
         qcopy_nc((char *)state + 0x3E0, (char *)object + 0x10);
-        if (object->unk_43 != 14)
+        if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
-        object->unk_2C = *(float *)(object->unk_24 + 0x24) * 0.5f;
-        object->unk_31 = 1;
-        object->unk_34 = (object->unk_34 | 0x1000) & 0xFFFE;
+        object->scale = *(float *)(((char *)object->pclass) + 0x24) * 0.5f;
+        object->in_view = 1;
+        object->flags = (object->flags | 0x1000) & 0xFFFE;
         moby_set_state(object, 4, -1);
         break;
     }

@@ -1,33 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct MobyClass {
-    u8 pad000[0x24];
-    f32 scale;  
-} MobyClass;
-typedef struct MobyView {
-    u8 pad000[0x10];
-    f32 pos[4];  
-    u8 state;  
-    u8 pad021[0x3];
-    MobyClass *pClass;  
-    u8 pad028[0x4];
-    f32 scale;  
-    u8 f30;  
-    u8 f31;  
-    u16 f32;  
-    u16 flags;  
-    u8 pad036[0x2];
-    u64 f38;  
-    u8 pad040[0x28];
-    struct State *pVars;  
-    u8 pad06C[0x3];
-    u8 f6F;  
-    u8 pad070[0x8];
-    s32 f78;  
-    u8 pad07C[0x44];
-    u8 fC0[0x10];  
-} MobyView;
+#include "structs/moby.h"
 typedef struct State {
     u8 pad000[0x20];
     f32 f20;  
@@ -96,7 +70,7 @@ typedef struct State {
     s16 f26E;  
     u8 pad270[0x10];
     u8 f280[0x20];  
-    struct MobyView *child;  
+    Moby *child;  
     u8 pad2A4[0x2];
     s16 f2A6;  
     f32 f2A8;  
@@ -123,23 +97,23 @@ extern s32 g_flying_enemy_active_flag __attribute__((sda));
 extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
 extern u8 g_camera_l23_position[];
-extern MobyView *CreateMoby(s32);
+extern Moby *CreateMoby(s32);
 extern void set_identity_rotation_rows(void *);
-extern void moby_reset_idle_clear_links(MobyView *);
+extern void moby_reset_idle_clear_links(Moby *);
 extern s32 FloatToInt(f32);
-extern void enemy_relocate_near_hero_pal(MobyView *);
-extern void moby_set_controller_speed_limits(MobyView *, f32, f32, f32, f32);
+extern void enemy_relocate_near_hero_pal(Moby *);
+extern void moby_set_controller_speed_limits(Moby *, f32, f32, f32, f32);
 extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(MobyView *);
-extern Found *moby_get_hit(MobyView *, s32, s32);
-extern int moby_apply_damage_to_object_pal(MobyView *, void *, s32);
+extern void moby_update_ground_check(Moby *);
+extern Found *moby_get_hit(Moby *, s32, s32);
+extern int moby_apply_damage_to_object_pal(Moby *, void *, s32);
 extern void gravity_get_up_direction(void *, void *, s32);
 extern void vec_negate_and_forward(void *, void *, s32);
 
 /* Sets up a flying enemy on its first frame, then keeps its size, child moby and facing up to date. (PAL) */
-void flying_enemy_init_and_update_pal(MobyView *moby)
+void flying_enemy_init_and_update_pal(Moby *moby)
 {
-    State *vars = moby->pVars;
+    State *vars = moby->pvars;
     f32 scale_factor;
 
     if (moby->state == 0) {
@@ -195,10 +169,10 @@ void flying_enemy_init_and_update_pal(MobyView *moby)
         vars->f28 = 3;
         vars->f26 = 50;
         vars->f88 |= 0x81;
-        moby->f32 = 0xFF;
-        moby->f30 = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->update_dist = 0xFF;
         vars->child = CreateMoby(0x7E6);
-        set_identity_rotation_rows(vars->child->fC0);
+        set_identity_rotation_rows(((unsigned char *)vars->child->rot_rows[0]));
         vars->f258 = 0;
         moby_reset_idle_clear_links(moby);
         vars->f48 = FloatToInt(12.0f);
@@ -215,22 +189,22 @@ void flying_enemy_init_and_update_pal(MobyView *moby)
     scale_factor = 1.4f;
     if (moby->state == 2)
         scale_factor = 0.7f;
-    moby->scale = moby->pClass->scale * scale_factor;
+    moby->scale = moby->pclass->scale * scale_factor;
     if (vars->child != 0) {
-        vars->child->f32 = moby->f32;
-        vars->child->f30 = moby->f30;
-        vars->child->f38 = moby->f38;
-        vars->child->f78 = moby->f78;
-        vars->child->f31 = 1;
-        vars->child->scale = vars->child->pClass->scale * scale_factor;
-        if (vars->child->f31 != 0 && fast_vec_dist(vars->child->pos, g_camera_l23_position) < 24.0f) {
+        vars->child->draw_dist = (u16)moby->draw_dist;
+        vars->child->update_dist = moby->update_dist;
+        vars->child->light = moby->light;
+        vars->child->glow_color = moby->glow_color;
+        vars->child->in_view = 1;
+        vars->child->scale = vars->child->pclass->scale * scale_factor;
+        if (vars->child->in_view != 0 && fast_vec_dist(vars->child->position, g_camera_l23_position) < 24.0f) {
             moby_update_ground_check(vars->child);
-            vars->child->f6F = 22;
+            vars->child->shadow_range = 22;
         }
     }
-    if (moby->f31 != 0 && fast_vec_dist(moby->pos, g_camera_l23_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l23_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby->f6F = 22;
+        moby->shadow_range = 22;
     }
     {
         Found *found = moby_get_hit(moby, 0x30000, 1);
@@ -241,6 +215,6 @@ void flying_enemy_init_and_update_pal(MobyView *moby)
     if (moby->state == 2)
         vars->f178 = 0;
     moby_apply_damage_to_object_pal(moby, vars->f140, 0);
-    gravity_get_up_direction(moby->pos, vars->f280, 0);
-    vec_negate_and_forward(moby->fC0, vars->f280, 0);
+    gravity_get_up_direction(moby->position, vars->f280, 0);
+    vec_negate_and_forward(((unsigned char *)moby->rot_rows[0]), vars->f280, 0);
 }

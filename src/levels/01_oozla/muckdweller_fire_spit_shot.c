@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
@@ -346,23 +347,8 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-typedef struct {
-    unsigned char pad00[0x10];
-    float position[4];              /* 0x10 */
-    unsigned char state;            /* 0x20 */
-    unsigned char pad21[0x13];
-    unsigned short flags;           /* 0x34 */
-    unsigned char pad36[0x32];
-    PoseMotion *vars;               /* 0x68 */
-    unsigned char pad6C[0x3C];
-    unsigned char hit_slot;         /* 0xA8 */
-    unsigned char padA9[0x13];
-    unsigned char command;          /* 0xBC */
-    unsigned char padBD[0x33];
-    float rotation[4];              /* 0xF0 */
-} PoseMoby;
 extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float FastCos(float);
 extern void FastVecScale(void *, void *, float);
 extern float math_move_angle_toward_target(float, float, float);
@@ -374,25 +360,25 @@ extern void snd_stop_voice(int);
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
    kept in `sound`) and eases into its table pose; at the end stops that sound
    if the slot still belongs to it and plays its sound 1. */
-void pose_ease_update(PoseMoby *m)
+void pose_ease_update(Moby *m)
 {
     float position[4], rotation[4], delta[4];
-    PoseMotion *p = m->vars;
+    PoseMotion *p = m->pvars;
     float blend;
 
     qcopy(position, m->position);
-    qcopy(rotation, m->rotation);
+    qcopy(rotation, m->rot);
     switch (m->state) {
     case 0:
         p->sound = -1;
         p->t = 0.0f;
         p->flags |= 1;
         qcopy(p->start_position, m->position);
-        qcopy(p->start_rotation, m->rotation);
+        qcopy(p->start_rotation, m->rot);
         moby_set_state(m, 1, -1);
         break;
     case 1:
-        if (m->command) {
+        if (m->unk_BC) {
             p->sound = PlayMobySound(0, 4, m);
             moby_set_state(m, 2, -1);
         }
@@ -405,14 +391,14 @@ void pose_ease_update(PoseMoby *m)
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
-        m->rotation[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
-        m->rotation[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
-        m->rotation[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
+        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
+        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
+        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
         if (p->t >= 1.0f) {
             int handle = p->sound;
             if (handle != -1) {
-                unsigned char *slot = g_sound_state + handle * 0x70;
-                if (*(void **)(slot + 0x88) == m && slot[0x74])
+                VoicePoolRow *slot = VOICE_ROW(handle);
+                if (slot->voice.moby == m && slot->voice.state)
                     snd_stop_voice(handle);
                 p->sound = -1;
             }
@@ -423,7 +409,7 @@ void pose_ease_update(PoseMoby *m)
     }
     if (m->state < 3) {
         FastVecSub(delta, m->position, position);
-        mat_combine_and_store(p->track, delta, rotation, m->rotation);
+        mat_combine_and_store(p->track, delta, rotation, m->rot);
     }
 }
 

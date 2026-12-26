@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 typedef struct CamK_72D8 { int unused[4]; float vals[9]; } CamK_72D8;
 typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
@@ -31,27 +33,27 @@ float fast_vec_dist(void *,void *);
 
 /* Adapted from RAC1 Camera19_Update, rocket_and_path_camera.c. */
 /* Runs a cinematic camera that moves along a path, fades in and out and changes zoom. When the path ends it hands the camera back. */
-void cam_path_update_cinematic(char *camera) {
+void cam_path_update_cinematic(Camera *camera) {
     float va[4];
     float v1[4];
     float v2[4];
     float v3[4];
     int aim_segment;
     float aim_progress;
-    char *vars;
-    char *follow;
+    PathCameraState *vars;
+    PathCameraRun *follow;
     CamK_72D8 *k;
     char *settings;
     char *path;
     short phase;
     float t;
 
-    vars = *(char **)(camera + 0x70);
-    follow = vars + 0x40;
-    k = (CamK_72D8 *)(vars + 0x58);
-    settings = *(char **)(g_camera_def_table + *(short *)(camera + 0x84) * 0x20 + 0x1C);
+    vars = camera->state_buf;
+    follow = &vars->run;
+    k = (CamK_72D8 *)&vars->zoom;
+    settings = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
     g_cinematic_phase_flag = 1;
-    phase = *(short *)(follow + 0x14);
+    phase = *(short *)((char *)follow + 0x14);
 
     /* Phases: 0 raises the fade (probably a screen fade) and then places the camera; 1 lowers it
        while following the path; 2 raises it again and hands control back; 3 is finished. */
@@ -65,11 +67,11 @@ void cam_path_update_cinematic(char *camera) {
         if (1.0f <= g_hero_scalar_transition_value) {
             path_points = g_launch_path_table[*(int *)(settings + 0x20)];
             aim_points = g_launch_path_table[*(int *)(settings + 0x24)];
-            position = camera + 0x30;
+            position = camera->pos;
             g_hero_scalar_transition_value = 1.0f;
             path_points = path_points + 0x10;
             g_cam_path_cinematic_flag = 1;
-            *(short *)(follow + 0x14) = 1;
+            follow->stage = PATH_CAMERA_FLY;
             qcopy(position, path_points);
             if (*(int *)(settings + 0x28) >= 0) {
                 target_moby = g_moby_array_base + (*(int *)(settings + 0x28) << 8);
@@ -86,9 +88,9 @@ void cam_path_update_cinematic(char *camera) {
             }
             FastVecScale(v1, g_hero.gravity_dir, -1.0f);
             vec_scale_to_length(camera, va, 1.0f);
-            FastVecCross(camera + 0x10, camera, v1);
-            vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
-            FastVecCross(camera + 0x20, camera + 0x10, camera);
+            FastVecCross(camera->basis[1], camera, v1);
+            vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+            FastVecCross(camera->basis[2], camera->basis[1], camera);
         }
         return;
     }
@@ -98,7 +100,7 @@ void cam_path_update_cinematic(char *camera) {
         float cosine;
         g_hero_scalar_transition_value += 0.05f;
         if (1.0f <= g_hero_scalar_transition_value) {
-            *(short *)(follow + 0x14) = 3;
+            follow->stage = PATH_CAMERA_DONE;
             g_hero_scalar_transition_value = 1.0f;
             x = k->vals[8] * 0.5f;
             sine = FastSin(x);
@@ -106,7 +108,7 @@ void cam_path_update_cinematic(char *camera) {
             UpdateViewContext();
             *(unsigned char *)(settings + 0x39) = 1;
             func_L00_002D99A0(15.0f);
-            *(short *)(camera + 0x7E) = 4;
+            camera->transition_state = CAMERA_TRANSITION_CUT;
             g_cam_path_cinematic_flag = 0;
             if (*(int *)(settings + 0x4C) == 0) {
                 hero_l00_set_move_state(HERO_STATE_IDLE, 1);
@@ -132,13 +134,13 @@ void cam_path_update_cinematic(char *camera) {
         CamKeys *fov_keys;
 
         path = g_launch_path_table[*(int *)(settings + 0x20)];
-        qcopy(va, (camera + 0x30));
-        path_done = Spline_AdvanceByDistance(path, (camera + 0x30), (int *)follow, (float *)(follow + 4), *(float *)(settings + 0x3C) * 0.01666666753590107f, 0);
-        if (*(short *)(follow + 0x16) != 0) {
-            if (FastDecTimer(follow + 0x16) != 0) {
+        qcopy(va, camera->pos);
+        path_done = Spline_AdvanceByDistance(path, camera->pos, (int *)follow, &follow->segment_dist, *(float *)(settings + 0x3C) * 0.01666666753590107f, 0);
+        if (follow->timer != 0) {
+            if (FastDecTimer((char *)follow + 0x16) != 0) {
                 path_done = 1;
             } else if (*(int *)(settings + 0x40) != 0) {
-                short frames_left = *(short *)(follow + 0x16);
+                short frames_left = follow->timer;
                 if (frames_left < FloatToInt(20.0f)) {
                     path_done = 1;
                 }
@@ -148,7 +150,7 @@ void cam_path_update_cinematic(char *camera) {
             path_done = 1;
         }
         if (path_done != 0) {
-            *(short *)(follow + 0x14) = 2;
+            follow->stage = PATH_CAMERA_FADE;
             if (*(int *)(settings + 0x40) == 0) {
                 return;
             }
@@ -159,7 +161,7 @@ void cam_path_update_cinematic(char *camera) {
             if (*(int *)follow >= fov_keys->ids[i] && *(int *)follow < fov_keys->ids[i + 1]) {
                 char *view_params;
                 float distance_into_span = 0.0f;
-                float segment_progress = *(float *)(follow + 4);
+                float segment_progress = follow->segment_dist;
                 float span_length;
                 float fov_degrees;
                 float half_fov;
@@ -183,9 +185,9 @@ void cam_path_update_cinematic(char *camera) {
             }
             i++;
         }
-        step = fast_vec_dist(va, (camera + 0x30));
-        travelled = *(float *)(follow + 0x10) + step;
-        *(float *)(follow + 0x10) = travelled;
+        step = fast_vec_dist(va, camera->pos);
+        travelled = follow->dist + step;
+        follow->dist = travelled;
         if (*(int *)(settings + 0x28) >= 0) {
             char *followed_moby = g_moby_array_base + (*(int *)(settings + 0x28) << 8);
             float *offset = (float *)(settings + 0x2C);
@@ -195,20 +197,20 @@ void cam_path_update_cinematic(char *camera) {
             v2[3] = 0.0f;
             matrix_mul_vec3(v2, v2, g_cam_follow_matrix);
             FastVecAdd(v3, followed_moby + 0x10, v2);
-            FastVecSub(v1, v3, (camera + 0x30));
+            FastVecSub(v1, v3, camera->pos);
         } else {
             char *aim_path;
-            step = (travelled / *(float *)(follow + 8)) * *(float *)(follow + 0xC);
+            step = (travelled / follow->path_length) * follow->look_path_length;
             aim_path = g_launch_path_table[*(int *)(settings + 0x24)];
             aim_segment = 0;
             aim_progress = 0.0f;
             Spline_AdvanceByDistance(aim_path, v2, &aim_segment, &aim_progress, step, 0);
-            FastVecSub(v1, v2, (camera + 0x30));
+            FastVecSub(v1, v2, camera->pos);
         }
         FastVecScale(v2, g_hero.gravity_dir, -1.0f);
         vec_scale_to_length(camera, v1, 1.0f);
-        FastVecCross(camera + 0x10, camera, v2);
-        vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
-        FastVecCross(camera + 0x20, camera + 0x10, camera);
+        FastVecCross(camera->basis[1], camera, v2);
+        vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+        FastVecCross(camera->basis[2], camera->basis[1], camera);
     }
 }

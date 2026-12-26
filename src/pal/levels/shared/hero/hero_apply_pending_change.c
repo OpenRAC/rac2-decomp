@@ -1,6 +1,7 @@
 #include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
+#include "enums/item_id.h"
 /* func_PAL_L00_002CB6A8, the PAL copy of func_L00_002CB2D8. */
 
 typedef struct {
@@ -27,7 +28,7 @@ void hero_apply_pending_change_pal(void)
         return;
     alt = g_menu_choice_table;
     v = g_current_item_slot;
-    if (g_hero.items[0].item_id == 10)
+    if (g_hero.items[0].item_id == ITEM_WRENCH)
         v = alt;
     g_hero.unk_2538 = 0;
     if (v == 0)

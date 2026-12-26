@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateRotorGroupStateVars {
@@ -19,7 +21,6 @@ typedef struct UpdateRotorGroupStateVars {
     /* 0x38C */ s32 sound;
 } UpdateRotorGroupStateVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);
@@ -49,7 +50,7 @@ extern int flag_set_first_pending(char *);
 extern int PlayMobySound(int, int, char *);
 extern void func_3739C0(int);
 extern int func_373978(char *, int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
@@ -121,8 +122,8 @@ void UpdateRotorGroupState(Moby *obj)
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=4) anim_start_blended(obj,4,0,10);
             if (vars->sound!=-1) {
-                char *entry=g_sound_state+vars->sound*0x70;
-                if (*(char **)(entry+0x88)==obj && *(unsigned char *)(entry+0x74)) func_3739C0(vars->sound);
+                VoicePoolRow *entry = VOICE_ROW(vars->sound);
+                if ((char *)entry->voice.moby==obj && entry->voice.state) func_3739C0(vars->sound);
             }
             vars->sound=-1;
         }

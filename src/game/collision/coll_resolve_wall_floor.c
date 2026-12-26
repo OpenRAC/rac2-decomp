@@ -5,9 +5,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec4Q;
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -18,17 +17,17 @@ extern char g_coll_hit_point[];
 /* Pushes the object out of a wall or floor it has moved into and returns 1 if it had to move it. */
 int coll_resolve_wall_floor(char *moby, MoveController *controller)
 {
-    Vec4Q center;
-    Vec4Q center_offset;
-    Vec4Q offset;
+    Vec4 center;
+    Vec4 center_offset;
+    Vec4 offset;
     int coll_flags;
     int hit;
-    Quadword zero = 0;
+    VecQuad zero = 0;
     char *dst;
 
     offset.q = zero;
     offset.f[2] = controller->clearance + *(float *)controller;
-    center_offset.q = offset.q;
+    center_offset.q = (VecQuad)offset.q;
     FastVecAdd(&center, moby + 0x10, &center_offset);
     coll_flags = (controller->flags & 2) ? 6 : 4;
     hit = coll_test_point(&center, coll_flags, moby, *(float *)controller);

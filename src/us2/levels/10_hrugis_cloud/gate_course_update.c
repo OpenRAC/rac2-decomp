@@ -5,6 +5,7 @@
  * (-frac2-zero-ti-por). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GateCourseUpdateVars {
@@ -15,16 +16,13 @@ typedef struct GateCourseUpdateVars {
     /* 0x50 */ s32 timer;
 } GateCourseUpdateVars;
 
-typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
-typedef int PathQuad __attribute__((mode(TI)));
-typedef union { PathQuad q; float f[4]; } PathVector;
-typedef struct { int pointCount; int pad[3]; PathVector point[1]; } PathRoute;
+typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
 extern PathPhase g_mission_state NOT_SDA;
 extern PathRoute *g_gate_l10_path_table[] NOT_SDA;
 extern int g_mission_time_value MACRO_ADDR;
 extern char *g_moby_base_table MACRO_ADDR;
-extern PathVector g_view_origin_vec NOT_SDA;
+extern Vec4 g_view_origin_vec NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), cloud_destroy_leftover_objects(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag(char *, int);
@@ -53,7 +51,7 @@ extern int g_gate_search_flag __attribute__((sda));
 extern int D_L10_001B3550_1 __attribute__((sda));
 void gate_course_update_us2(Moby *self)
 {
-    PathVector up, camera, from_hero, from_camera;
+    Vec4 up, camera, from_hero, from_camera;
     GateCourseUpdateVars *state = self->pvars;
     char *object, *hero;
     PathRoute *path;
@@ -137,7 +135,7 @@ void gate_course_update_us2(Moby *self)
         while (!g_gate_second && g_gate_l10_path_index != path->pointCount) {
             if (path->point[g_gate_l10_path_index].f[3] != -1) {
             object = CreateMoby(0x114A);
-            ((PathObject *)object)->alpha = 0xFF; ((PathObject *)object)->colour = 0x1FF; ((PathObject *)object)->flags |= 0x100;
+            ((Moby *)object)->update_dist = 0xFF; ((Moby *)object)->draw_dist = 0x1FF; ((Moby *)object)->flags |= 0x100;
             g_gate_second = object;
             if (g_gate_l10_path_index == path->pointCount - 1) {
                 FastVecSub(object + 0xC0, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);

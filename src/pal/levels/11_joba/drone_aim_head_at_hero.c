@@ -3,9 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
-typedef struct { f32 x, y, z; } V3;
-typedef struct { f32 x, y, z, w; } V4;
-typedef struct { s8 b00[0x10]; V3 v10; s32 p1c; V4 v20; V4 v30; } Fr;
+#include "structs/vector.h"
+typedef struct { s8 b00[0x10]; Vec3f v10; s32 p1c; Vec4f v20; Vec4f v30; } Fr;
 extern f32 g_drone_head_sway_limit __attribute__((sda));
 extern f32 g_drone_head_pitch_max __attribute__((sda));
 extern f32 g_drone_head_pitch_min __attribute__((sda));

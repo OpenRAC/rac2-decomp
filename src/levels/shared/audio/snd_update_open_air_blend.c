@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -11,16 +12,8 @@ extern struct {
     float pos[4];
 } D_L01_001B9380;
 
-typedef struct {
-    char prefix[0x74];
-    unsigned char active;
-    char pad[0x17];
-    char *owner;
-    float pos[4];
-    char tail[0x40];
-} TransitionSoundSlot;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_open_air_blend __attribute__((sda));
 extern float g_frame_delta_scale __attribute__((sda));
 
@@ -55,14 +48,14 @@ void snd_update_open_air_blend(char *moby)
     else if (g_open_air_blend < 0)
         g_open_air_blend = 0;
 
-    if (((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->owner == moby &&
-        ((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->active)
+    if ((char *)g_sound_state.voices[*(int *)(state + 8)].owner_context == moby &&
+        g_sound_state.voices[*(int *)(state + 8)].state)
         snd_set_slot_field(*(int *)(state + 8),
                          (int)((*(float *)(state + 4) + g_open_air_blend) /
                                (*(float *)(state + 4) + 1) * 1024));
-    qcopy_nc(((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->pos,
+    qcopy_nc(g_sound_state.voices[*(int *)(state + 8)].position.f,
              g_camera_l01_state.pos);
-    if (((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->owner != moby ||
-        !((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->active)
+    if ((char *)g_sound_state.voices[*(int *)(state + 8)].owner_context != moby ||
+        !g_sound_state.voices[*(int *)(state + 8)].state)
         *(int *)(state + 8) = snd_start_from_table_entry(*(int *)state, 0x15, moby, 0x400);
 }

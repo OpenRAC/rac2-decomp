@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LinkedPairWatcherUpdateVars {
@@ -10,7 +11,6 @@ typedef struct LinkedPairWatcherUpdateVars {
     /* 0x08 */ s32 unk_08;
 } LinkedPairWatcherUpdateVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, unsigned char, float, float, float, float);
@@ -22,7 +22,7 @@ void linked_pair_watcher_update_pal(Moby *moby) {
     LinkedPairWatcherUpdateVars *pair;
     char *linked_moby;
     unsigned int link_state;
-    union { TI128 q; float f[4]; } effect_params;
+    union { VecQuad q; float f[4]; } effect_params;
 
     pair = moby->pvars;
     switch (moby->state) {

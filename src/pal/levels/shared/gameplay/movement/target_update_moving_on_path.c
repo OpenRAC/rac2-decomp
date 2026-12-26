@@ -1,19 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
-typedef struct Ent {
-    unsigned char pad00[0x31];
-    unsigned char f31;
-    unsigned char pad32[2];
-    unsigned short f34;
-    unsigned char pad36[0x98 - 0x36];
-    int f98;
-} Ent;
 extern unsigned int g_entity_group_lists[];
 extern char *g_moby_l02_pool;
 extern int g_group_max_index __attribute__((sda));
@@ -82,9 +70,9 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));
 
-                ((Ent *)moby)->f31 = 0;
-                ((Ent *)moby)->f34 |= 1;
-                ((Ent *)moby)->f98 = 0;
+                ((Moby *)moby)->in_view = 0;
+                ((Moby *)moby)->flags |= 1;
+                ((Moby *)moby)->collision = 0;
                 g_destroyed_target_count++;
                 part_explode_object_into_pieces_pal(moby, g_explode_piece_params_a, g_explode_piece_params_b, g_explode_piece_params_c, 0x3F, 2,
                                   g_explode_color, 0, 0xFFFF, 0xFF, 0);

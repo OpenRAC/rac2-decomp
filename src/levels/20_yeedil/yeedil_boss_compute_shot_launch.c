@@ -1,17 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef union {
-    TI128 v;
+    VecQuad v;
     struct { f32 x, y, z, w; } f;
 } L20_V4;
 
 extern float math_random_float_range(float, float);
-extern void euler_rotation_basis(TI128 *, TI128 *);
-extern void multiply_matrix3x3(TI128 *, TI128 *, char *);
+extern void euler_rotation_basis(VecQuad *, VecQuad *);
+extern void multiply_matrix3x3(VecQuad *, VecQuad *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern void matrix_mul_vec3(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
@@ -23,9 +23,9 @@ void yeedil_boss_compute_shot_launch(Moby *moby, char *out_position, char *out_v
     L20_V4 throw_base;
     L20_V4 scratch;
     struct {
-        TI128 angles;
+        VecQuad angles;
         L20_V4 adjustment;
-        TI128 basis[3];
+        VecQuad basis[3];
     } transform;
     f32 random_value;
 

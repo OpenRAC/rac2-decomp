@@ -9,8 +9,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_player_stats[] __attribute__((section(".sdata")));
 extern u8 *g_tether_l18_hit_result[];
@@ -99,9 +100,9 @@ void protopet_run_state_machine_pal(Moby *object)
                 moby_set_state(object, 7, -1);
             }
         }
-        *(TI128 *)r = 0;
+        *(VecQuad *)r = 0;
         r[2] = state->unk_104 + state->reach;
-        *(TI128 *)q = *(TI128 *)r;
+        *(VecQuad *)q = *(VecQuad *)r;
         FastVecAdd(p, object->position, q);
         coll_sweep_from_object(object, p, 0x4000000, 0, 1, 0, state->reach + 0.2f, 10.0f, 1.0f);
         break;
@@ -128,9 +129,9 @@ void protopet_run_state_machine_pal(Moby *object)
         if (object->unk_BC != 1) {
             break;
         }
-        *(TI128 *)r = 0;
+        *(VecQuad *)r = 0;
         r[2] = state->unk_104 + state->reach;
-        *(TI128 *)q = *(TI128 *)r;
+        *(VecQuad *)q = *(VecQuad *)r;
         FastVecAdd(p, object->position, q);
         coll_sweep_from_object(object, p, 0x4000000, 0, 1, 0, state->reach + state->reach, 10.0f,
                       1.0f);
@@ -288,7 +289,7 @@ void protopet_run_state_machine_pal(Moby *object)
                     FastVecSub(r, e + 0x10, object->position);
                     r[2] = 0.0f;
                     vec_scale_to_length(r, r, 2.0f);
-                    r[3] = 5627.925f;
+                    r[3] = HIT_PUSH_MARK;
                     moby_queue_hit(e, object, 0x10001, e + 0x10, r, ((u8 *)state)[0x34]);
                 }
             }

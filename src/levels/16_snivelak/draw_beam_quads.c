@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
-typedef struct { BeamPacket packet; Vector128 firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
+typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
+typedef struct { BeamPacket packet; VecQuad firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
 extern float FastCos(float);
 extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);

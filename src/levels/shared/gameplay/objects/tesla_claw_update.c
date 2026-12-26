@@ -1,13 +1,15 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
 typedef struct {
-    Vector start, end;
+    Vec4 start, end;
     char *target;
     float length;
     short targetAge, secondaryAge;
@@ -17,12 +19,11 @@ typedef struct {
     int sound;
 } DualBeamState;
 
-extern u32 g_pad_state[];
-extern u8 g_sound_state[];
+extern PadState g_pad_state;
+extern SoundVoices g_sound_state;
 extern float g_beam_damping_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-typedef struct { u8 pad[4]; u8 flag; u8 rest[0xDB]; } LevelInfo;
-extern LevelInfo g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct { float color[3]; float pad; float pos[3]; float radius; } Light;
 extern Light g_light_table[];
 extern int g_tesla_claw_active __attribute__((sda)), g_tether_beam_cooldown __attribute__((sda));
@@ -45,17 +46,17 @@ extern void start_equipped_item_animation(void), cancel_hero_item_animation(void
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
 /* Per-frame update of the Tesla Claw moby. */
 void tesla_claw_update(Moby *actor) {
-    Vector direction, offset;
+    Vec4 direction, offset;
     float local[4] __attribute__((aligned(16)));
     DualBeamState *beam;
     char *entry;
-    u8 *sound;
+    VoicePoolRow *sound;
     int stopping, active, permitted, ammo, limit;
     float fade;
 
     stopping = g_hero.items[0].state == HERO_ITEM_RELEASED;
     beam = actor->pvars;
-    if ((g_pad_state[0x1A4 / 4] &g_hero.items[0].button_mask) && !g_hero.item_use_locked) beam->length = 0.8f;
+    if (((u32)g_pad_state.pressed &g_hero.items[0].button_mask) && !g_hero.item_use_locked) beam->length = 0.8f;
     g_beam_damping_factor = 0.9f;
     active = 0;
     permitted = 1;
@@ -64,7 +65,7 @@ void tesla_claw_update(Moby *actor) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) permitted = 0;
         else hud_add_moby_marker(actor, !get_ammo(-1) ? 0x600000FF : 0x600FFF0F, 0, 31, -1, 4, 1, 0, 90);
     } else g_hero.weapon_cooldown = 40;
-    if ((g_pad_state[0x1A0 / 4] &g_hero.items[0].button_mask) && (u8)(s8)actor->state != 4 && (u8)(s8)actor->state &&
+    if (((u32)g_pad_state.held &g_hero.items[0].button_mask) && (u8)(s8)actor->state != 4 && (u8)(s8)actor->state &&
         !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.items[0].ready_frames >= 23 && permitted) {
         if (!beam->timer) {
             if (ammo > 0) {
@@ -120,7 +121,7 @@ void tesla_claw_update(Moby *actor) {
                     beam->secondaryReady = 0;
                 }
             } else beam->secondaryAge = 0;
-            beam->length += (((g_weapon_l00_table + g_tesla_claw_weapon_index[0])->flag ? 18.0f : 12.0f) - beam->length) * 0.07f;
+            beam->length += ((g_weapon_l00_table[g_tesla_claw_weapon_index[0]].level ? 18.0f : 12.0f) - beam->length) * 0.07f;
             if (g_hero.item_near_wall == 1) {
                 moby_transform_joint_to_world(actor, 0, &beam->start);
                 local[0] = 0;
@@ -155,8 +156,8 @@ void tesla_claw_update(Moby *actor) {
         g_tesla_claw_active = 1;
         if (beam->fade > 0) beam->fade--;
         if (beam->sound != -1) {
-            sound = g_sound_state + beam->sound * 0x70;
-            if (*(char **)(sound + 0x88) == actor && sound[0x74]) snd_stop_voice(beam->sound);
+            sound = VOICE_ROW(beam->sound);
+            if ((char *)sound->voice.moby == actor && sound->voice.state) snd_stop_voice(beam->sound);
         }
         beam->sound = -1;
     } else {
@@ -190,7 +191,7 @@ void tesla_claw_update(Moby *actor) {
             start_equipped_item_animation();
             actor->state = 3;
         }
-        if ((g_pad_state[0x1A4 / 4] &g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
+        if (((u32)g_pad_state.pressed &g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
                 if (g_frame_counter > g_statistics_table[18].maximum) g_statistics_table[18].maximum = g_frame_counter;
@@ -209,7 +210,7 @@ void tesla_claw_update(Moby *actor) {
         }
         break;
     case 3:
-        if (!(g_pad_state[0x1A8 / 4] &g_hero.items[0].button_mask) && active && !g_hero.item_use_locked) break;
+        if (!((u32)g_pad_state.released &g_hero.items[0].button_mask) && active && !g_hero.item_use_locked) break;
         if (g_hero.item_anim_frames > 70) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }

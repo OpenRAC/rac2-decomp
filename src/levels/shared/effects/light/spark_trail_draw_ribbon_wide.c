@@ -1,8 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
-typedef int EffectVectorWord __attribute__((mode(TI)));
-typedef union { float v[4]; EffectVectorWord word; } EffectVector;
+#include "structs/vector.h"
 typedef struct {
     u8 pad[0x70];
     long f70;
@@ -13,7 +12,7 @@ typedef struct {
 typedef union {
     QuadPacket header;
     struct {
-        EffectVector vertex[4];
+        Vec4 vertex[4];
         u32 color[4];
         float uv[8];
         long control[4];
@@ -54,13 +53,13 @@ typedef struct {
 /* Draw three bands of the emitter's camera-facing ribbon. */
 
 void spark_trail_draw_ribbon_wide(Moby *object) {
-    EffectVector endpoint;
-    EffectVector origin;
+    Vec4 endpoint;
+    Vec4 origin;
     EffectPacket packet;
-    EffectVector camera_delta;
-    EffectVector segment;
-    EffectVector midpoint;
-    EffectVector normal;
+    Vec4 camera_delta;
+    Vec4 segment;
+    Vec4 midpoint;
+    Vec4 normal;
     RibbonState *state = object->pvars;
     char *position;
     float life;
@@ -70,11 +69,11 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     float *end;
 
     end = state->end;
-    endpoint.v[0] = end[0];
-    endpoint.v[1] = end[1];
-    endpoint.v[2] = end[2];
-    endpoint.v[3] = 0.0f;
-    origin.word = *(EffectVectorWord *)object->position;
+    endpoint.f[0] = end[0];
+    endpoint.f[1] = end[1];
+    endpoint.f[2] = end[2];
+    endpoint.f[3] = 0.0f;
+    origin.q = *(VecQuad *)object->position;
     life = IntToFloat(state->timer) * state->rate;
     /* Turns the remaining-life fraction into a pulse that rises and then falls (probably a
        sine). */
@@ -109,8 +108,8 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     COLORS(packet)[0] = COLORS(packet)[2];
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[2] = COLORS(packet)[3] = state->color2;
-    *(EffectVectorWord *)VERTEX(packet,0) = *(EffectVectorWord *)VERTEX(packet,2);
-    *(EffectVectorWord *)VERTEX(packet,1) = *(EffectVectorWord *)VERTEX(packet,3);
+    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
+    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

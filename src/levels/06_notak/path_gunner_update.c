@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakPathGunnerVars {
@@ -87,11 +89,10 @@ extern void actor_tick_timers_spawn_dust(void *);
 extern char g_up_vector[] MACRO_ADDR;
 extern char g_hero_l06_position[];
 extern char g_effect_vector[] MACRO_ADDR;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char *g_region_table MACRO_ADDR;
 extern int g_game_l06_frame_counter MACRO_ADDR;
 
-typedef int L06Quad __attribute__((mode(TI)));
 
 /* A level path: a count in the first quadword, then the points. */
 typedef struct {
@@ -313,7 +314,7 @@ void path_gunner_update(Moby *moby)
                     target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, moby->position, target);
-                    *(L06Quad *)vars->unk_220 = *(L06Quad *)target;
+                    *(VecQuad *)vars->unk_220 = *(VecQuad *)target;
                 }
                 if (vars->unk_334) qcopy(vars->unk_220, moby->position);
                 vars->unk_220[2] = *(float *)(record + 0x38) + 1.0f;
@@ -376,8 +377,8 @@ void path_gunner_update(Moby *moby)
             part_spawn_blast_effect_moby(moby, moby->position, direction, 5.0f);
             PlayMobySound(3, 0, moby);
             if (vars->voice_index != -1) {
-                rec = g_sound_state + vars->voice_index * 0x70;
-                if (*(char **)(rec + 0x88) == moby && *(unsigned char *)(rec + 0x74))
+                rec = VOICE_ROW(vars->voice_index);
+                if ((char *)((VoicePoolRow *)rec)->voice.moby == moby && ((VoicePoolRow *)rec)->voice.state)
                     snd_stop_voice(vars->voice_index);
             }
             vars->voice_index = -1;

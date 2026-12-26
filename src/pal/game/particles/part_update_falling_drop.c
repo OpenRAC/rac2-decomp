@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
@@ -21,7 +21,7 @@ extern GravityTable g_falling_drop_gravity;
 void part_update_falling_drop_pal(char *p)
 {
  char *q=p+32,*pos;
- struct { Quad saved; GravityTable gravity; } local;
+ struct { VecQuad saved; GravityTable gravity; } local;
  float f,d,size;
  int color,alpha,other,kind;
  local.gravity=g_falling_drop_gravity;

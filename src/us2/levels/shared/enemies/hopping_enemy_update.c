@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_random_range[] __attribute__((sda));
@@ -49,8 +50,7 @@ extern void pulsing_group_update(void *);
 void hopping_enemy_update_us2(Moby *moby) {
     HoppingEnemyVars *vars = moby->pvars;
     /* The aligned local preserves the old position or a temporary vector. */
-    typedef int Quad __attribute__((mode(TI)));
-    Quad vec;
+    VecQuad vec;
     int flags;
     float angle, speed;
     hopping_enemy_init_react(moby);
@@ -96,7 +96,7 @@ void hopping_enemy_update_us2(Moby *moby) {
         }
         break;
     case HOPPING_ENEMY_IS_HIT:
-        vec=*(Quad *)moby->position;
+        vec=*(VecQuad *)moby->position;
         flags=moby_dispatch_action_by_kind(moby,&vars->reaction);
         if (flags&1) hopping_enemy_play_death_blast(moby);
         else if (!coll_point_inside_region(moby->position,vars->area)) {
@@ -134,7 +134,7 @@ void hopping_enemy_update_us2(Moby *moby) {
             vars->goal[2]=0;
             FastVecAdd(vars->goal,vars->goal,vars->home);
             if (vars->area_path!=-1) {
-                vec=*(Quad *)vars->home;
+                vec=*(VecQuad *)vars->home;
                 path_clamp_move_to_area(&vec,vars->goal,vars->goal,vars->area_path,1.5f);
             }
         }
@@ -185,7 +185,7 @@ void hopping_enemy_update_us2(Moby *moby) {
             vars->goal[2]=0;
             FastVecAdd(vars->goal,vars->goal,vars->home);
             if (vars->area_path!=-1) {
-                vec=*(Quad *)vars->home;
+                vec=*(VecQuad *)vars->home;
                 path_clamp_move_to_area(&vec,vars->goal,vars->goal,vars->area_path,1.5f);
             }
         }

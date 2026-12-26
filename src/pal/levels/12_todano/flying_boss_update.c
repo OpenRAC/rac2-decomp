@@ -2,6 +2,8 @@
 /* func_PAL_L12_0042DB94, the PAL copy of func_L12_004285A8: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_002B0A18 becomes func_PAL_002B1588; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_00429610 becomes func_PAL_L12_0042EC00; rename func_L12_004293A0 becomes func_PAL_L12_0042E990; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_L00_00326110 becomes func_PAL_L00_003281C0; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002AB8C0 becomes func_PAL_002AC3C0. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingBossVars {
@@ -61,8 +63,7 @@ extern s32 g_flying_boss_debris_ids[4] __attribute__((sda));
 typedef struct { u8 pad[0x74]; u8 active; u8 gap[0x13]; u8 *owner; } L12Sound;
 /* Updates a boss-like flying object. It has health, takes hits, goes through a set of moves, drops down and finally breaks into pieces (PAL: 50 Hz timings). */
 void flying_boss_update_pal(Moby *self) {
-    typedef u32 Q __attribute__((mode(TI)));
-    union { Q q; f32 f[4]; } posv, vecv;
+    union { VecQuad q; f32 f[4]; } posv, vecv;
 #define pos posv.f
 #define vec vecv.f
     FlyingBossVars *vars = self->pvars;
@@ -92,8 +93,8 @@ void flying_boss_update_pal(Moby *self) {
             count=0;
             for (other=g_moby_list_start;other<g_moby_l12_list_end;other+=0x100)
                 if (*(s16 *)(other+0xaa)==self->oclass && other[0x20]<2 && other!=self) count++;
-            if (!count && !g_item_enabled_flags[9]) {
-                g_item_enabled_flags[9]=1;
+            if (!count && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
+                g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_pal(0x1233,-1);
                 g_scene_trigger_flag=1;

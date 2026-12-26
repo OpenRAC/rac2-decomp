@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -22,7 +24,7 @@ extern s32 joba_beam_pick_target_point(void *, void *, void *);
 extern void part_spawn_beam_hit_sparks_pal(void *, s32);
 extern void UpdateTwinRecordAnglesAndPositions(void *);
 extern void snd_stop_voice(s32);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32 g_arena_progress_level;
 typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1c[4]; f32 point[4]; } PathHit;
 extern PathHit g_collision_l11_result;
@@ -39,9 +41,8 @@ extern f32 g_joba_beam_dir_min_c __attribute__((sda));
 extern f32 g_joba_beam_dir_max_c __attribute__((sda));
 extern f32 g_joba_beam_dir_min_b __attribute__((sda));
 extern f32 g_joba_beam_dir_max_b __attribute__((sda));
-typedef struct { f32 x,y,z,w; } Vec4 __attribute__((aligned(16)));
-typedef struct { Vec4 pos; Vec4 end; u8 pad20[0x80]; } PathRec;
-typedef struct { u8 pad[0xA0]; PathRec path[2]; u8 pad1e0[0x10]; Vec4 target[2]; Vec4 origin[2]; Vec4 last[2]; u8 pad250[0x10]; f32 scale[2]; u8 *hit[2]; u8 pad270[4]; s16 timer[2]; u16 state[2]; s16 repeat[2]; u8 pad280[0x10]; s32 sound; } PathState;
+typedef struct { Vec4A pos; Vec4A end; u8 pad20[0x80]; } PathRec;
+typedef struct { u8 pad[0xA0]; PathRec path[2]; u8 pad1e0[0x10]; Vec4A target[2]; Vec4A origin[2]; Vec4A last[2]; u8 pad250[0x10]; f32 scale[2]; u8 *hit[2]; u8 pad270[4]; s16 timer[2]; u16 state[2]; s16 repeat[2]; u8 pad280[0x10]; s32 sound; } PathState;
 
 /* Runs the two Joba beams, one per side. Each one aims, shoots out, sparks where it hits something, and then resets (PAL: frame counts rescaled for 50 Hz). */
 void joba_beams_update_pal(Moby *object) {
@@ -164,8 +165,8 @@ void joba_beams_update_pal(Moby *object) {
                 s32 sound=((PathState *)data)->sound;
                 u8 *path;
                 if (sound!=-1) {
-                    u8 *slot=g_sound_state+sound*0x70;
-                    if (*(u8 **)((u8 *)slot + 0x88)==object && slot[0x74]) snd_stop_voice(sound);
+                    VoicePoolRow *slot = VOICE_ROW(sound);
+                    if ((u8 *)slot->voice.moby==object && slot->voice.state) snd_stop_voice(sound);
                 }
                 ((PathState *)data)->sound=-1;
                 ((PathState *)data)->timer[i]=0;

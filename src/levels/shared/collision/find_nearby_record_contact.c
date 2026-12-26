@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Retail records have a measured 0x20 stride, with a point/radius prefix.
  * The last eight bytes exist but their fields are not used by this routine. */
@@ -10,7 +11,6 @@ typedef struct {
     unsigned char unknown18[8];
 } Nearby_L11;
 
-typedef int Vec128_L11 __attribute__((mode(TI)));
 extern Nearby_L11 *g_nearby_entries;
 extern int g_nearby_entry_count;
 extern float fast_vec_dist(void *, void *);
@@ -28,7 +28,7 @@ int FindNearbyRecordContact(void *position, int **owner, float *target, int *con
     float distance;
     int i;
 
-    *(Vec128_L11 *)local = *(Vec128_L11 *)position;
+    *(VecQuad *)local = *(VecQuad *)position;
     here = local;
     for (i = 0; i < g_nearby_entry_count; i++) {
         if (excluded && g_nearby_entries[i].owner == excluded) continue;

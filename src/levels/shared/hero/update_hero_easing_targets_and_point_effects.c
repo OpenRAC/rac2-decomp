@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 /* Related hero layout and control flow adapted from OpenRAC/rac1-decomp
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     unsigned char pad0[0x320];
     float f320;
@@ -34,7 +34,7 @@ extern void part_spawn_spark_effect(void *, void *, float);
 /* Swings the hero arms and body parts as the hero moves, and makes small effects at the hands when needed. */
 void UpdateHeroEasingTargetsAndPointEffects(void)
 {
-    Quadword position;
+    VecQuad position;
     unsigned char *matrix;
     float left, right, draw;
     int index;

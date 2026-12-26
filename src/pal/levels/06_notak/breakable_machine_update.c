@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakableMachineVars {
@@ -16,7 +17,6 @@ typedef struct BreakableMachineVars {
     /* 0x80 */ s32 unk_80;
 } BreakableMachineVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
 extern char *moby_get_hit(char *,int,int);
@@ -51,8 +51,8 @@ void breakable_machine_update_pal(Moby *moby) {
  switch(moby->state) {
  case 0:
  vars->unk_24=6; vars->unk_20=6; vars->unk_80=0;
- *(Quad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
- *(Quad *)pos=*(Quad *)vec;
+ *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
+ *(VecQuad *)pos=*(VecQuad *)vec;
  func_002A0F48(moby);
  matrix_mul_vec3(vars->unk_70,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
@@ -87,7 +87,7 @@ void breakable_machine_update_pal(Moby *moby) {
  break;
  case 3:
  if(flag_set_first_pending(moby)) {
- *(Quad *)pos=0; pos[2]=0.080000006f;
+ *(VecQuad *)pos=0; pos[2]=0.080000006f;
  part_spawn_masked_debris_pal(moby,0x6FF,pos,255,3,6,3,7);
  PlayMobySound(0,0,moby);
  part_spawn_scaled_bolts_pal(moby,0,9);

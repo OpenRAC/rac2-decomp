@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartVars {
@@ -247,34 +249,34 @@ void robot_update_timers_limbs(Moby *object)
 /* func_00321FE0 is in the -G8 sibling. */
 
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
-void gfx_init_quad_packet_defaults(char *packet)
+void gfx_init_quad_packet_defaults(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* func_00322138 is in 0031F210-q.c. */
@@ -339,7 +341,6 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
 
 
 
-typedef unsigned int JointEffectQuad __attribute__((mode(TI)));
 extern void moby_transform_joint_point(char *, int, float *);
 extern void FastVecAdd(float *, float *, float *);
 extern float math_random_float_range(float, float);
@@ -390,7 +391,7 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
         gravity = math_random_signed_float_range(0.0f, 0.01f);
         part_spawn_gravity_fade(base, velocity, start, end, gravity, 7, 0x808080, 30, 127, 32, 0);
     }
-    *(JointEffectQuad *)drift = 0;
+    *(VecQuad *)drift = 0;
     drift[2] = 0.1f;
     drift[3] = 1.0f;
     FastVecAdd(drift, drift, position);
@@ -466,34 +467,34 @@ void enemy_destroy_child_cleanup_b(Moby *object)
 /* func_00325320 is in the -G8 sibling. */
 
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
-void gfx_init_quad_packet_defaults_b(char *packet)
+void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 

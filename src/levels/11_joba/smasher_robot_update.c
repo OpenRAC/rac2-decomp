@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/smasher_robot.h"
+#include "structs/vector.h"
 extern int g_enemy_ai_frozen;
-typedef int TIAfc8 __attribute__((mode(TI)));
 extern void smasher_robot_update_aim_and_init(char *);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
@@ -72,8 +72,8 @@ void smasher_robot_update(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended(object, 3, 0, 10);
         }
     }
-    if ((char *)state->unk_490) *(TIAfc8 *)target = *(TIAfc8 *)((char *)state->unk_490 + 0x10);
-    else *(TIAfc8 *)target = *(TIAfc8 *)&g_hero.motion;
+    if ((char *)state->unk_490) *(VecQuad *)target = *(VecQuad *)((char *)state->unk_490 + 0x10);
+    else *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
     if (state->unk_4D2) {
         FastVecSub(direction, target, object->position);
         position = object->position;

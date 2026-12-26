@@ -1,9 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 /* KEPT: a unit of its own, for its compiler options (config/cflags.txt). */
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* The moby's own data: the same as that of part_spawn_shockwave_ring. */
 typedef struct {
@@ -20,16 +21,16 @@ extern void func_002A0F48(void *moby);
 
 /* Creates the moby of an explosion, turned at random. It starts at size 0; its full size is scale times that of its
    class. Returns it, or 0. */
-Moby *part_create_explosion(int parent, Quad *position, Quad *velocity, int duration, unsigned char red,
+Moby *part_create_explosion(int parent, VecQuad *position, VecQuad *velocity, int duration, unsigned char red,
                             unsigned char green, unsigned char blue, unsigned char alpha, float scale)
 {
     Moby *moby = CreateMoby(MOBY_CLASS_EXPLOSION_EFFECT);
     ExplosionEffectVars *vars;
     /* KEPT: in one struct, for their places on the stack. */
     struct {
-        Quad rotation;
+        VecQuad rotation;
         union {
-            Quad quad;
+            VecQuad quad;
             float f[4];
         } random;
     } scratch;

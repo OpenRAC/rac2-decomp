@@ -2,8 +2,10 @@
 /* func_PAL_L03_003CBB00, the PAL copy of func_L03_003C7AC0: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.000277777785f becomes 0.00040000002f. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HeldPlatformVars {
@@ -15,13 +17,11 @@ typedef struct HeldPlatformVars {
     /* 0x108 */ s32 slot;
 } HeldPlatformVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-typedef struct { char pad[0x74]; u8 active; char pad75[0x13]; char *owner; } L03ControlEntry;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float FastAddRotations(float,float);
 extern void euler_rotation_basis(void *,void *);
 extern float FastVecLength(void *);
@@ -45,20 +45,20 @@ void held_platform_move_by_input_pal(Moby *moby)
     char *held;
     int id;
     if(moby->state==2) {
-        *(TI128 *)c=0;
+        *(VecQuad *)c=0;
         c[2]=FastAddRotations(g_hero_l03_aux_state,g_held_platform_turn_degrees*0.017453294f);
-        *(TI128 *)(b)=*(TI128 *)(c);
+        *(VecQuad *)(b)=*(VecQuad *)(c);
         euler_rotation_basis(scratch.m,b);
         qcopy(a,(&g_hero.stick_x));
         if(FastVecLength(a)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
-            L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+vars->slot*0x70);
-            if(entry->owner!=moby || !entry->active)
+            VoicePoolRow *entry = VOICE_ROW(vars->slot);
+            if((char *)entry->voice.moby!=moby || !entry->voice.state)
                 vars->slot=PlayMobySound(0,4,moby);
         } else {
             id=vars->slot;
             if(id!=-1) {
-                L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+id*0x70);
-                if(entry->owner==moby && entry->active) snd_stop_voice(id);
+                VoicePoolRow *entry = VOICE_ROW(id);
+                if((char *)entry->voice.moby==moby && entry->voice.state) snd_stop_voice(id);
             }
             vars->slot=-1;
         }
@@ -72,8 +72,8 @@ void held_platform_move_by_input_pal(Moby *moby)
     } else {
         id=vars->slot;
         if(id!=-1) {
-            L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+id*0x70);
-            if(entry->owner==moby && entry->active) snd_stop_voice(id);
+            VoicePoolRow *entry = VOICE_ROW(id);
+            if((char *)entry->voice.moby==moby && entry->voice.state) snd_stop_voice(id);
         }
         vars->slot=-1;
         vec_clear_128(a);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarrierPiecesVars {
@@ -52,9 +53,8 @@ extern void part_spray_height(void *), part_emit_column(void *,int);
 extern int snd_start_in_slot(int,int,int);
 extern void SpawnRandomKindAt(void *,int),ref_L22_003F45D8_13(void *,int);
 
-typedef unsigned int Qword __attribute__((mode(TI)));
 typedef struct {
-    Qword basis;
+    VecQuad basis;
     int group;
     s16 count, second_group;
     u8 *children[14];
@@ -135,9 +135,9 @@ void barrier_pieces_update(Moby *obj) {
                 if(created) {
                     qcopy(created+0x10,obj->position);
                     qcopy(created+0xf0,obj->rot);
-                    *(Qword *)(created+0xc0)=*(Qword *)obj->rot_rows;
-                    *(Qword *)(created+0xd0)=*(Qword *)obj->rot_rows[1];
-                    *(Qword *)(created+0xe0)=*(Qword *)obj->rot_rows[2];
+                    *(VecQuad *)(created+0xc0)=*(VecQuad *)obj->rot_rows;
+                    *(VecQuad *)(created+0xd0)=*(VecQuad *)obj->rot_rows[1];
+                    *(VecQuad *)(created+0xe0)=*(VecQuad *)obj->rot_rows[2];
                     vec_add_transformed_point(obj,created+0x10,0.0f,0.0f,offset);
                     offset+=4.0f;
                     FastVecScale(created+0xc0,created+0xc0,scale);
@@ -261,9 +261,9 @@ void barrier_pieces_update(Moby *obj) {
                         }
                         moby_init_child_from_parent(created,((ControllerPrefix *)ctl)->children[i]);
                         ((ControllerPrefix *)ctl)->converted[i]=created;
-                        *(Qword *)(created+0xc0)=*(Qword *)(entity);
-                        *(Qword *)(created+0xd0)=*(Qword *)(entity+0x10);
-                        *(Qword *)(created+0xe0)=*(Qword *)(entity+0x20);
+                        *(VecQuad *)(created+0xc0)=*(VecQuad *)(entity);
+                        *(VecQuad *)(created+0xd0)=*(VecQuad *)(entity+0x10);
+                        *(VecQuad *)(created+0xe0)=*(VecQuad *)(entity+0x20);
                         *(u16 *)((u8 *)created + 0x34)|=0x100;
                         *(u8 *)((u8 *)inst + 0x1e)|=4;
                     }

@@ -70,40 +70,14 @@ extern int FastTweenColor(int a, int b, float c);
    leaves a load in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 /* Sets the flag bit (+0xBE, 4) of every entity in the id list the state's group word names,
    unless the word is -1. */
-/* Overlays for an owner (L14Obj) and the state block it points to (L14Cfg); only the fields the
-   next two functions touch are named. Typed member accesses are what give retail's order of the
-   compare's two loads (the scalar global first): with `*(int *)(p + off)` casts the field load
-   is scheduled ahead of it. */
-typedef struct {
-    char pad0[0x220];
-    float vec[4];
-    char pad1[0x324 - 0x230];
-    float scale;
-    float angle;
-    float blend;
-    int stamp;
-} L14Cfg;
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char kind;
-    unsigned char group;
-    char pad1[0x31 - 0x22];
-    unsigned char live;
-    char pad2[0x68 - 0x32];
-    L14Cfg *cfg;
-    char pad3[0x78 - 0x6C];
-    int tint;
-    char pad4[0xAA - 0x7C];
-    short cls;
-} L14Obj;
 
 typedef struct {
     int a;
     int b;
 } L14ColorPair;
 
-extern void group_marker_draw(L14Obj *);
+extern void group_marker_draw(Moby *);
 extern L14ColorPair g_group_marker_colors[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
@@ -115,4 +89,4 @@ extern L14ColorPair g_group_marker_colors[];
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
    entity's size and stored position and hands it to func_L00_00325AE8 with the second colour
    pair blended by the entity's pulse. */
-void group_marker_draw(L14Obj *self);
+void group_marker_draw(Moby *self);

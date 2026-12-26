@@ -2,14 +2,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship_trace.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_below(int);
 extern void FastVecScale(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void func_L22_002F3B38(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern Quadword g_trace_axis;
+extern VecQuad g_trace_axis;
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -18,7 +18,7 @@ extern float g_planet_radius __attribute__((sda));
 
 /* Sends a short test line ahead of the ship. If it hits a surface, it works out a safe point to steer toward and returns 1. */
 int space_ship_trace_safe_point_ahead(Moby *obj) {
-    struct { Quadword start, end, axis, direction, projection, epsilon, offset, blended; } v;
+    struct { VecQuad start, end, axis, direction, projection, epsilon, offset, blended; } v;
     SpaceShipTraceVars *st = obj->pvars;
     v.end = 0;
     *(float *)((char *)&v.end + 8) = st->unk_114 + st->unk_110;

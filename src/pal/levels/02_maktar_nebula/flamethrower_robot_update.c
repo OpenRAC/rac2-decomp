@@ -6,6 +6,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlamethrowerRobotPalVars {
@@ -20,8 +21,6 @@ typedef struct FlamethrowerRobotPalVars {
     /* 0x2E8 */ s16 unk_2E8;
 } FlamethrowerRobotPalVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float f[4]; } ActorVector;
 typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
@@ -70,14 +69,14 @@ extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 /* Update the sentry's patrol, alert state and close-range flame effect. */
 void flamethrower_l02_robot_update_pal(Moby *object)
 {
-    ActorVector target;
-    ActorVector bounds[2];
-    ActorVector matrix[4];
-    ActorVector effect;
-    ActorVector near_point;
-    ActorVector far_point;
-    ActorVector velocity;
-    ActorVector particle;
+    Vec4 target;
+    Vec4 bounds[2];
+    Vec4 matrix[4];
+    Vec4 effect;
+    Vec4 near_point;
+    Vec4 far_point;
+    Vec4 velocity;
+    Vec4 particle;
     FlamethrowerRobotPalVars *state;
     float heading;
     float range;
@@ -103,10 +102,10 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             anim_start_blended_pal(object, 3, 0, 8);
     }
     if (state->unk_2D4) {
-        target.quad = *(TI128 *)(((u8 *)state->unk_2D4) + 0x10);
+        target.q = *(VecQuad *)(((u8 *)state->unk_2D4) + 0x10);
         heading = fast_arc_tan(*(float *)(((u8 *)state->unk_2D4) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_2D4) + 0x14) - object->position[1]);
     } else {
-        target.quad = *(TI128 *)&g_hero.motion;
+        target.q = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
     }
     range = vec_distance_xy(object->position, &target);
@@ -205,16 +204,16 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
             flamethrower_robot_save_state_turn(object);
         if (object->seq == 13) {
-            bounds[1].quad = 0;
+            bounds[1].q = 0;
             bounds[1].f[0] = object->position[0];
             bounds[1].f[1] = object->position[1];
             bounds[1].f[2] = object->position[2];
             bounds[1].f[3] = 2.0f;
-            bounds[0].quad = bounds[1].quad;
+            bounds[0].q = (VecQuad)bounds[1].q;
             if (fast_bsphere_check(bounds, 128.0f) > 0) {
                 s32 i;
                 s32 j;
-                ActorVector *particle_ptr;
+                Vec4 *particle_ptr;
                 moby_transform_joint_point((char *)object, 4, (char *)matrix);
                 qcopy(&bounds[1], &matrix[1]);
                 moby_transform_joint_to_world((char *)object, 4, (char *)&effect);

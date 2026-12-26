@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_vaporizer_joint_use_local_up MACRO_ADDR;
 extern float g_vaporizer_joint_offset_w __attribute__((sda));
@@ -33,7 +33,7 @@ void vaporizer_set_chain_joint_offset(L00Joint *joints, int index)
     float diff[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
 
-    *(TI128 *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     if (g_vaporizer_joint_use_local_up != 0)
         gravity_get_up_direction(up, joints[index].position, 1);

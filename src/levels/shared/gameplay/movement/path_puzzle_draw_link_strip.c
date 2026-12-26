@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 typedef float Vec[4] __attribute__((aligned(16)));
-typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef struct { Vec v[4]; u32 color[4]; float uv[4][2]; u64 regs[4]; } __attribute__((aligned(16))) Packet;
 extern int g_path_puzzle_strip_texture __attribute__((sda));
 extern float g_path_puzzle_strip_step __attribute__((sda)),g_path_puzzle_strip_width __attribute__((sda));

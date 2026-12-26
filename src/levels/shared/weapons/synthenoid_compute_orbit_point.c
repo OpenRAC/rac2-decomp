@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int OrbitQuad __attribute__((mode(TI)));
-typedef union { OrbitQuad q; float v[4]; } OrbitVector;
 
 extern float IntToFloat(int value);
 extern float FastCos(float angle);
@@ -14,7 +13,7 @@ extern void FastVecAdd(void *out, void *left, void *right);
 /* Works out where a Synthenoid should hover as it circles around the player. */
 void synthenoid_compute_orbit_point(void *unused, char *vars)
 {
-    OrbitVector offset;
+    Vec4 offset;
     float scale = 1.2f;
     float angle = IntToFloat(*(int *)(vars + 0x38));
     Hero *hero;

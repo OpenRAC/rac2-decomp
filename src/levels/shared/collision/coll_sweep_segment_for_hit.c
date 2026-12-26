@@ -1,18 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 extern float IntToFloat(int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, void *, void *, void *);
 
-typedef struct {
-    float x, y, z, w;
-} V4;
 
 /* Moves two points along two paths in small steps and checks each pair of positions for a hit. Returns 1 as soon as one is found. */
 int coll_sweep_segment_for_hit(char *startA, char *startB, char *endA, char *endB, void *hitInfoA, void *hitInfoB, int stepCount)
 {
-    V4 deltaA, deltaB, pointA, pointB;
+    Vec4f deltaA, deltaB, pointA, pointB;
     float ratio;
     float ratioStep;
     int i = 0;

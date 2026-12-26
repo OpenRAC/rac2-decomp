@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern float g_camera_l18_position[];
 extern float math_random_float_range(float, float);
 extern void FastVecSub(float *, const float *, const float *);
@@ -13,7 +14,6 @@ extern int func_001163B0(void);
 extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -29,7 +29,7 @@ void part_spawn_small_spark_smoke_pal(char *pos, int count) {
     float size, angle, speed;
     u8 *particle;
 
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     FastVecSub(direction, g_camera_l18_position, (float *)pos);
     direction[2] = 0.0f;

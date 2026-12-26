@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -14,7 +16,6 @@ extern unsigned char g_trail_slot_tail __attribute__((sda));
 
 extern void func_2EDE88();
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_moby_offset_x __attribute__((sda));
 
@@ -27,12 +28,12 @@ void moby_transform_offset_to_world(char *moby, char *out)
 {
     float rotated[4];
     float offset[4];
-    TI128 zero = 0;
+    VecQuad zero = 0;
 
-    *(TI128 *)offset = zero;
+    *(VecQuad *)offset = zero;
     offset[0] = g_moby_offset_x;
     offset[3] = 1.0f;
-    *(TI128 *)rotated = *(TI128 *)offset;
+    *(VecQuad *)rotated = *(VecQuad *)offset;
     matrix_mul_vec3(rotated, rotated, moby + 0xC0);
     FastVecAdd(out, rotated, moby + 0x10);
 }
@@ -45,14 +46,13 @@ void trail_reset_slots(void)
     func_2EDE88(g_effect_path_node_table, 0x1C00);
 }
 
-typedef int Qword __attribute__((mode(TI)));
 
 typedef struct {
-    Qword pos;
-    Qword a;
-    Qword b;
-    Qword c;
-    Qword d;
+    VecQuad pos;
+    VecQuad a;
+    VecQuad b;
+    VecQuad c;
+    VecQuad d;
     short flag;
     short count;
     float t;
@@ -68,7 +68,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x10];
-    Qword pos;
+    VecQuad pos;
     char pad20[0x48];
     TrailSource *source;
 } TrailActor;
@@ -89,7 +89,7 @@ int trail_update_slot(TrailActor *self)
     char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, source->id);
     char *data = base + *level_get_slot_header(MOBY_CLASS_PULSE_RIFLE, source->id);
     TrailSlot *slots = (TrailSlot *)data;
-    Qword rot[1];
+    VecQuad rot[1];
 
     if (slots[source->index].flag == 0)
         return 0;
@@ -179,8 +179,7 @@ extern char *g_moby_link_moby_array MACRO_ADDR;
 extern int g_moby_link_frame MACRO_ADDR;
 /* Per-row links drawn by func_L00_003ADA30: up to eight mobys and a null terminator. */
 extern char *g_moby_link_table[10][9];
-typedef struct { char pad[0x18]; char *hit; int count; float point[4]; } CollisionADEA0;
-extern CollisionADEA0 g_moby_link_line_hit;
+extern CollisionHit g_moby_link_line_hit;
 extern void raise_kernel_trap(void);
 extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -235,7 +234,7 @@ void UpdateMobyLinks(void)
             g_moby_link_table[row][n] = 0;
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
-            hit = g_moby_link_line_hit.hit;
+            hit = (char *)g_moby_link_line_hit.moby;
             if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & 0x1000))
                 continue;

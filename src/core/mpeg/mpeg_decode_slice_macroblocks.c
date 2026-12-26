@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void r1_func_0012C468(void *, void *);
@@ -43,7 +44,7 @@ extern char r1_D_00153968[];
  */
 /* Decodes the macroblocks of one picture in order. Returns 0 when done, or a nonzero code if the stream is damaged. */
 int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
-    char *dec = (char *)decoder_ptr;
+    MpegDecoder *dec = decoder_ptr;
     int mbAddr = 0;
     int mbInc = 0;
     int mb_type, motion_type, dct_type;
@@ -56,7 +57,7 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
     if (r != 0) {
         return r;
     }
-    *(int *)(dec + 0x11C) = 0;
+    dec->slice_error = 0;
 
     for (;;) {
         int mbIdx;
@@ -66,8 +67,8 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
             return 0;
         }
 
-        mbIdx = *(int *)(dec + 0x810);
-        entry = dec + mbIdx * 0x140;
+        mbIdx = dec->mb_buf_index;
+        entry = (char *)dec + mbIdx * 0x140;
         *(int *)(entry + 0x6CC) = 0;
         r = mpeg_wait_block_decode_done(dec);
         if (r == 0) {
@@ -77,17 +78,17 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
         if (mbInc == 0) {
             int peeked = mpeg_peek_bits(dec, 0x17);
             if (peeked == 0) {
-                *(int *)(dec + 0x11C) = 0;
+                dec->slice_error = 0;
                 return 3;
             }
-            if (*(int *)(dec + 0x11C) != 0) {
-                *(int *)(dec + 0x11C) = 0;
+            if (dec->slice_error != 0) {
+                dec->slice_error = 0;
                 return 3;
             }
 
             mbInc = mpeg_read_mb_address_increment(dec);
-            if (*(int *)(dec + 0x11C) != 0) {
-                *(int *)(dec + 0x11C) = 0;
+            if (dec->slice_error != 0) {
+                dec->slice_error = 0;
                 return 1;
             }
         }
@@ -101,13 +102,13 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
             r = mpeg_decode_macroblock_modes(dec, &mb_type, &motion_type, &dct_type, pmv,
                                mvfs, dmvector);
             if (r == 0) {
-                *(int *)(dec + 0x11C) = 0;
+                dec->slice_error = 0;
                 return 1;
             }
         } else {
             r = mpeg_handle_skipped_macroblock(dec, pmv, &motion_type, mvfs, &mb_type);
             if (r == 0) {
-                *(int *)(dec + 0x11C) = 0;
+                dec->slice_error = 0;
                 return 2;
             }
         }
@@ -115,17 +116,17 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
         r = r1_func_00125630(dec, mbAddr, mbInc, mb_type, motion_type, pmv,
                            mvfs, dmvector);
         if (r == 0) {
-            *(int *)(dec + 0x11C) = 0;
+            dec->slice_error = 0;
             return 2;
         }
 
         if (mbAddr != 0) {
-            int cur_slot = *(int *)(dec + 0x810);
+            int cur_slot = dec->mb_buf_index;
             r1_func_001263A8(dec, cur_slot ^ 1);
         }
 
         mbAddr = mbAddr + 1;
-        *(int *)(dec + 0x810) ^= 1;
+        dec->mb_buf_index ^= 1;
         mbInc = mbInc - 1;
     }
 }
@@ -139,35 +140,35 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
  * +0x150 == 1. The r1_func_0012C468 call takes arg0 -- the moby struct,
  * still live in $4 -- not a4/s0, which is a common trap here. */
 /* Handles a skipped macroblock by setting default motion data and clearing its intra flag. Returns 0 on a stream error. */
-int mpeg_handle_skipped_macroblock(void *decoder_ptr, int *pmv, int *motion_type, int *mvfs, int *mb_type) {
+int mpeg_handle_skipped_macroblock(MpegDecoder *decoder_ptr, int *pmv, int *motion_type, int *mvfs, int *mb_type) {
     int idx;
     char *entry;
     int ret = 1;
     int c;
     int mask;
 
-    idx = *(int *)((char *)decoder_ptr + 0x810);
-    entry = (char *)decoder_ptr + idx * 0x140;
+    idx = decoder_ptr->mb_buf_index;
+    entry = (u8 *)decoder_ptr + idx * 0x140;
     *(int *)(entry + 0x6CC) = 1;
-    *(int *)((char *)decoder_ptr + 0x1B0) = 1;
+    decoder_ptr->dc_reset = 1;
 
-    if (*(int *)((char *)decoder_ptr + 0x150) == 2) {
+    if (decoder_ptr->picture_coding_type == MPEG_PICTURE_P) {
         *(int *)((char *)pmv + 0x14) = 0;
         *(int *)((char *)pmv + 0x10) = 0;
         *(int *)((char *)pmv + 0x4) = 0;
         *(int *)((char *)pmv + 0x0) = 0;
     }
 
-    if (*(int *)((char *)decoder_ptr + 0x174) == 3) {
+    if (decoder_ptr->picture_structure == MPEG_FRAME_PICTURE) {
         *motion_type = 2;
     } else {
         *motion_type = 1;
-        c = (*(int *)((char *)decoder_ptr + 0x174) == 2);
+        c = (decoder_ptr->picture_structure == MPEG_BOTTOM_FIELD);
         mvfs[1] = c;
         *mvfs = c;
     }
 
-    if (*(int *)((char *)decoder_ptr + 0x150) == 1) {
+    if (decoder_ptr->picture_coding_type == MPEG_PICTURE_I) {
         r1_func_0012C468(decoder_ptr, r1_D_00153968);
         ret = 0;
     }

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -60,7 +61,6 @@ void part_emit_facing_pal(Moby *moby) {
     }
 }
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
 extern char *moby_get_hit(char *,int,int);
@@ -91,9 +91,9 @@ void breakable_l06_debris_update_pal(Moby *obj)
     int state = obj->state;
     int i;
 
-    *(Quad *)a = 0;
+    *(VecQuad *)a = 0;
     a[2] = obj->scale * 21.5f;
-    *(Quad *)pos = *(Quad *)a;
+    *(VecQuad *)pos = *(VecQuad *)a;
     switch (state) {
     case 0:
         part_spawn_object_following_effect(pos, obj, 0x50801420, -1, 0, -1, 0, 96, 430500.0f, 0.0f);
@@ -103,7 +103,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit && !*(int *)vars) {
-            *(Quad *)a = 0;
+            *(VecQuad *)a = 0;
             a[1] = a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;
             FastVecScale(b, hit + 0x10, math_random_float_range(6.0f, 8.0f));

@@ -4,7 +4,9 @@
    6.981318e - 06f; 0.20943954586982727f becomes 0.25132746f; 0.0002908882452175021f becomes
    0.0003490659f. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyMoveAlongPathVars {
@@ -19,11 +21,9 @@ typedef struct MobyMoveAlongPathVars {
     /* 0x108 */ f32 unk_108;
 } MobyMoveAlongPathVars;
 
-typedef int L06Qword __attribute__((mode(TI)));
-typedef union { L06Qword bits; float f[4]; } L06Vector;
 extern char *g_path_list[];
 extern u8 g_sound_flag_bytes[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_speed_scale __attribute__((sda));
 extern float g_path_pitch_rate __attribute__((sda));
@@ -47,14 +47,14 @@ extern void snd_stop_voice(int);
 /* Moves a moby along a numbered path one point at a time, turning and tilting it, and plays a hum while it moves. Returns 1 when it reaches the end. */
 int moby_move_along_path_pal(Moby *moby, int path, int *sound)
 {
-    L06Vector target, delta;
+    Vec4 target, delta;
     float height;
     char **route = &g_path_list[path];
     MobyMoveAlongPathVars *vars = moby->pvars;
     int done = 0;
     float limit, angle;
     int handle;
-    u8 *slot;
+    VoicePoolRow *slot;
     float *yaw;
     int point = vars->done;
     char *node = *route;
@@ -97,8 +97,8 @@ int moby_move_along_path_pal(Moby *moby, int path, int *sound)
     } else {
         handle = *sound;
         if (handle != -1) {
-            slot = (u8 *)g_sound_state + handle * 0x70;
-            if (*(char **)(slot + 0x88) == moby && slot[0x74]) snd_stop_voice(handle);
+            slot = VOICE_ROW(handle);
+            if ((char *)slot->voice.moby == moby && slot->voice.state) snd_stop_voice(handle);
         }
         *sound = -1;
     }

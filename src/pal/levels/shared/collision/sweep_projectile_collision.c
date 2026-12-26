@@ -8,14 +8,11 @@
 /* func_PAL_L04_003FDE38 is in L04_003FDE38-zero.c. */
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/voice.h"
+#include "structs/vector.h"
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-typedef union {
-    Quadword q;
-    float f[4];
-} Vec;
 typedef struct {
     u8 pad00[0x0F];
     u8 f0F;                      
@@ -28,7 +25,7 @@ typedef struct {
 } MobyClass;
 typedef struct Moby {
     u8 pad00[0x10];
-    Vec position;                
+    Vec4 position;                
     u8 state;                    
     u8 pad21[0x24 - 0x21];
     MobyClass *mclass;           
@@ -60,7 +57,7 @@ typedef struct Moby {
     struct Moby *parent;         
     u8 fBC;                      
     u8 padBD[0xF0 - 0xBD];
-    Vec rotation;                
+    Vec4 rotation;                
 } Moby;
 typedef struct {
     float v[4];                  
@@ -73,11 +70,11 @@ typedef struct {
     int active;                  
 } CollisionProbe;
 typedef struct {
-    Vec point;                   
+    Vec4 point;                   
     u8 pad10[0x20 - 0x10];
-    Vec normal;                  
-    Vec f30;                     
-    Vec f40;                     
+    Vec4 normal;                  
+    Vec4 f30;                     
+    Vec4 f40;                     
 } CollisionHit;
 typedef struct {
     u8 pad00[0x18];
@@ -133,7 +130,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     int line_hit;
     int collided = 0;
 
-    *(Quadword *)pos = *(Quadword *)position;
+    *(VecQuad *)pos = *(VecQuad *)position;
     probe.flags = 0x30000;
     probe.radius = 2;
     probe.owner = projectile;
@@ -190,7 +187,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
             vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
         } else if (collision->count > 0) {
-            *(Quadword *)forward = *(Quadword *)direction;
+            *(VecQuad *)forward = *(VecQuad *)direction;
             func_001290E0(&collision->hit.normal, &collision->hit.normal);
             func_001290E0(forward, forward);
             dot = FastVecDot(forward, &collision->hit.normal);
@@ -200,7 +197,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 add_vectors(target, pos, direction);
                 projectile->rotation.f[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rotation.f[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-                *(Quadword *)hit_point = collision->hit.point.q;
+                *(VecQuad *)hit_point = (VecQuad)collision->hit.point.q;
                 part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
             } else {
                 projectile->fBC = 1;
@@ -214,7 +211,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
         }
     }
 done:
-    *(Quadword *)position = *(Quadword *)pos;
+    *(VecQuad *)position = *(VecQuad *)pos;
     return result;
 }
 
@@ -247,7 +244,7 @@ unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
         state = *(unsigned char **)(moby + 0x68);
         if (target == 0) {
             ref_L04_003FA5A8_00(matrix, 0.40000004f, angle, tilt);
-            *(Quadword *)position = *(Quadword *)pos;
+            *(VecQuad *)position = *(VecQuad *)pos;
             target = ref_L04_003FA5A8_01(moby, position, matrix, &x, &y, &z,
                 0.349065899848938f, 30.0f);
         }
@@ -276,7 +273,7 @@ unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
             *(short *)(state + 0x4E) = 1;
             *(short *)(state + 0x4C) = 1;
         }
-        *(Quadword *)origin = *(Quadword *)(owner + 0x10);
+        *(VecQuad *)origin = *(VecQuad *)(owner + 0x10);
         origin[2] = pos[2];
         ref_L04_003FA5A8_02(matrix, pos, origin);
         if (target != 0 && *(short *)(target + 0xAA) != 0xBBC) {
@@ -295,13 +292,6 @@ unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
 extern int FloatToInt(float);
 typedef struct {
     unsigned char pad0[0x74];
-    unsigned char active;
-    unsigned char pad75[0x88 - 0x75];
-    void *owner;
-} L04_C678Slot;
-typedef int L04_C678Quad __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad0[0x74];
     unsigned char *owner;
     int timer;
     float age;
@@ -314,7 +304,7 @@ extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_second(void *, void *);
 extern void moby_damage_in_firing_cone_pal(unsigned char *, L04_C678Vars *);
 extern void DrawDomeEffect_pal(void);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* Updates the shield dome: follows its owner, ages, fades out and frees itself when its timer ends, and otherwise damages what is inside. */
@@ -322,16 +312,16 @@ void blast_effect_update_pal(unsigned char *moby)
 {
     L04_C678Vars *vars = *(L04_C678Vars **)(moby + 0x68);
     int sound_handle;
-    L04_C678Slot *slot;
+    VoicePoolRow *slot;
 
-    *(L04_C678Quad *)(moby + 0x10) = *(L04_C678Quad *)(vars->owner + 0x10);
+    *(VecQuad *)(moby + 0x10) = *(VecQuad *)(vars->owner + 0x10);
     StepAngleTowardTarget(moby + 0xF8, 0, *(float *)(vars->owner + 0xF8), 0.031415932f);
     vars->age = vars->age + 1.0f;
     if (vars->timer != 0 && fast_dec_word_timer(&vars->timer) != 0) {
         sound_handle = g_shield_dome_sound_handle;
         if (sound_handle != -1) {
-            slot = (L04_C678Slot *)(g_sound_state + sound_handle * 0x70);
-            if (slot->owner == vars->owner && slot->active != 0) {
+            slot = VOICE_ROW(sound_handle);
+            if (slot->voice.moby == vars->owner && slot->voice.state != VOICE_FREE) {
                 snd_stop_voice(sound_handle);
             }
         }

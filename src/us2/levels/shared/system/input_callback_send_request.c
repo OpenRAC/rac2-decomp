@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 typedef struct {
@@ -10,7 +10,7 @@ typedef struct {
     int fallback;
 } CallbackState;
 extern CallbackState g_pause_input_state;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern int level_l00_call_module_handler_with_arg_2(int);
 extern int list_page_get_selected_record(int);
 extern void menu_start_action(int);
@@ -19,7 +19,7 @@ extern void menu_start_action(int);
 int input_l00_callback_send_request_us2(void)
 {
     int result = 0;
-    int *state = g_pad_state;
+    int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
 
     if (flags & 0x10) {

@@ -14,12 +14,12 @@ extern f32 g_aim_camera_offset_z __attribute__((sda));
 extern u8 *g_camera_l08_state_ptr __attribute__((nosda));
 extern void follow_camera_set_distance(s32, f32, f32);
 extern void follow_camera_set_height(f32, f32);
-extern void cam_set_aim_offset_target(f32, s32, f32);
-extern void cam_set_tuning_value(f32);
-extern void cam_set_speeds_if_nonzero(f32, f32);
-extern void cam_set_turn_speeds_if_nonzero(f32, f32);
-extern void cam_set_snap_flag(void);
-extern void cam_set_lock_flag(void);
+extern void follow_camera_set_look_height(f32, s32, f32);
+extern void follow_camera_set_auto_pitch(f32);
+extern void follow_camera_set_lateral_spring(f32, f32);
+extern void follow_camera_set_up_spring(f32, f32);
+extern void follow_camera_no_pull_back(void);
+extern void follow_camera_start_slide(void);
 extern s32 IsPointInCuboid(void *, s32);
 extern f32 IntToFloat(s32);
 extern f32 math_ease_out_quad(f32);
@@ -36,16 +36,16 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
         *(s32 *)((u8 *)*(u8 **)((u8 *)g_camera_l08_state_ptr + 0x70) + 0x250) = 2;
     }
 
-    cam_set_aim_offset_target(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
+    follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (*(s32 *)((u8 *)owner + 0xC8) >= 0 &&
         IsPointInCuboid(&g_hero.motion, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
-        cam_set_tuning_value(0.52359885f);
+        follow_camera_set_auto_pitch(0.52359885f);
     }
 
     follow_camera_set_height(g_aim_camera_height, 0.003f);
-    cam_set_lock_flag();
+    follow_camera_start_slide();
 
     blend = IntToFloat(*counter) / IntToFloat(0x4B);
     if (blend > 1.0f)
@@ -55,9 +55,9 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     speed_b = blend * 0.8f + 0.2f;
     turn_speed = blend * 0.044999998062849045f + 0.015f;
 
-    cam_set_speeds_if_nonzero(speed_a, speed_b);
-    cam_set_turn_speeds_if_nonzero(turn_speed, 0.2f);
-    cam_set_snap_flag();
+    follow_camera_set_lateral_spring(speed_a, speed_b);
+    follow_camera_set_up_spring(turn_speed, 0.2f);
+    follow_camera_no_pull_back();
 
     if (*counter < 0x4B)
         *counter = *counter + 1;

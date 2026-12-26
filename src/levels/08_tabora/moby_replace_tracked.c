@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TaboraMobyReplaceVars {
@@ -7,7 +8,6 @@ typedef struct TaboraMobyReplaceVars {
     /* 0x2C */ s32 unk_2C;
 } TaboraMobyReplaceVars;
 
-typedef int TaboraReplacementQuad __attribute__((mode(TI)));
 extern char *g_moby_array SDATA(D_L08_001B29DC);
 extern void func_002A0F48(void *), DeleteMoby(void *);
 
@@ -31,8 +31,8 @@ void moby_replace_tracked(Moby *object)
         replacement->in_view = 1;
         ratio = numerator / denominator;
         replacement->scale = scale * ratio;
-        *(TaboraReplacementQuad *)replacement->rot = *(TaboraReplacementQuad *)source->rot;
-        *(TaboraReplacementQuad *)replacement->position = *(TaboraReplacementQuad *)source->position;
+        *(VecQuad *)replacement->rot = *(VecQuad *)source->rot;
+        *(VecQuad *)replacement->position = *(VecQuad *)source->position;
         func_002A0F48(replacement);
         if (state->unk_2C != -1)
             DeleteMoby(g_moby_array + state->unk_2C * 256);

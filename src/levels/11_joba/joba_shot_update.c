@@ -9,7 +9,10 @@
  * Owner standard of 12 November 2026; forced on everywhere they change 136 and 436 functions.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaShot2Vars {
@@ -50,7 +53,6 @@ typedef struct JobaShot2Vars {
     /* 0x170 */ s32 sound;
 } JobaShot2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
 extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
@@ -68,16 +70,15 @@ extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void joba_shot_spawn_smoke(void *);
-typedef struct { char pad0[0x18]; char *hit; int count; float point[4]; float pad30[4]; float normal[4]; } Collision;
-extern Collision g_collision_l11_result;
-extern char g_sound_state[];
+extern CollisionHit g_collision_l11_result;
+extern SoundVoices g_sound_state;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(char *hit,JobaShot2Vars *vars) {
  int same=0;
  if(hit && vars->unk_15C)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unk_15C)+0xAA);
  return same;
 }
-extern Quad g_identity_l11_matrix;
+extern VecQuad g_identity_l11_matrix;
 extern float g_joba_shot_probe_distance SDATA(D_L11_001B1F80);
 extern float g_joba_shot_speed_scale SDATA(D_L11_001B1F88);
 extern float g_joba_shot_bounce_scale SDATA(D_L11_001B1F8C);
@@ -89,8 +90,7 @@ extern float g_joba_shot_trigger_distance SDATA(D_L11_001B1F9C);
 extern int g_joba_shot_lifetime SDATA(D_L11_001B1F84);
 extern int g_joba_shot_max_bounces SDATA(D_L11_001B1F90);
 extern int g_joba_shot_duration SDATA(D_L11_001B1FA4);
-typedef struct { float x,y,z; } FadeColor;
-extern FadeColor g_joba_shot_fade_color;
+extern Vec3f g_joba_shot_fade_color;
 /* Per-frame update of a flying shot (moby class 3616): it bounces off walls, fades its colour, explodes with damage when done, and drops out if it falls below the floor. */
 void joba_shot_update(Moby *moby) {
  JobaShot2Vars *pvars=moby->pvars;
@@ -120,9 +120,9 @@ void joba_shot_update(Moby *moby) {
   if(moby->state==3 && pvars->unk_C0[2]<0) moby->state=2;
   FastDecTimer(&pvars->lifetime);
   if(pvars->lifetime) {
-   Quad *axis=&g_identity_l11_matrix;
+   VecQuad *axis=&g_identity_l11_matrix;
    for(i=0;i<3;i++) {
-    *(Quad *)scratch.v.c=*(Quad *)moby->position;LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
+    *(VecQuad *)scratch.v.c=*(VecQuad *)moby->position;LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat(g_joba_shot_lifetime);
     {
@@ -135,15 +135,15 @@ void joba_shot_update(Moby *moby) {
     }
    }
   }
-  if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass(g_collision_l11_result.hit,pvars)) qcopy(moby->position,g_collision_l11_result.point);
+  if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass((char *)g_collision_l11_result.moby,pvars)) qcopy(moby->position,g_collision_l11_result.point.f);
   else qcopy(moby->position,scratch.v.a);
   if(!coll_test_point(moby->position,0,moby,g_joba_shot_probe_distance))break;
-  if(moby->state!=2) {Collision *col=&g_collision_l11_result;if(!(moby->position[2]-col->point[2]<0))break;}
-  {Collision *col=&g_collision_l11_result;
-  if(func_IsOwnerClass(col->hit,pvars))break;}
-  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal,g_joba_shot_probe_distance);
-  FastVecAdd(moby->position,g_collision_l11_result.point,scratch.v.b);
-  reflect_vector(pvars->unk_C0,pvars->unk_C0,g_collision_l11_result.normal);
+  if(moby->state!=2) {CollisionHit *col=&g_collision_l11_result;if(!(moby->position[2]-col->point.f[2]<0))break;}
+  {CollisionHit *col=&g_collision_l11_result;
+  if(func_IsOwnerClass((char *)col->moby,pvars))break;}
+  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
+  FastVecAdd(moby->position,g_collision_l11_result.point.f,scratch.v.b);
+  reflect_vector(pvars->unk_C0,pvars->unk_C0,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,moby);
   if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;(pvars->unk_16E)++;FastVecScale(pvars->unk_C0,pvars->unk_C0,bounce);}
   if((s16)pvars->unk_16E>=g_joba_shot_max_bounces) moby->state=5;
@@ -151,7 +151,7 @@ void joba_shot_update(Moby *moby) {
  case 4: {
   float f;
   if(flag_set_first_pending(moby)){int duration=g_joba_shot_duration;pvars->duration=duration;pvars->unk_154=1/IntToFloat(duration);}
-  *(FadeColor *)scratch.v.a=g_joba_shot_fade_color;
+  *(Vec3f *)scratch.v.a=g_joba_shot_fade_color;
   f=(float)pvars->duration*pvars->unk_154;
   red=FloatToInt((scratch.v.a[0]-255)*f+255);green=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
   {unsigned int color=blue<<16;
@@ -191,7 +191,7 @@ void joba_shot_update(Moby *moby) {
    coll_process_hit(g_joba_shot_hit_damage,moby->position,16,moby,scratch.damage);
    moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
   if(snd_is_voice_playing_for_owner(moby,pvars->sound)) {
-   int sound=pvars->sound;if(sound!=-1){voice=g_sound_state+sound*0x70;if(*(char **)(voice+0x88)==moby&&*(u8 *)(voice+0x74))snd_stop_voice(sound);}
+   int sound=pvars->sound;if(sound!=-1){voice=VOICE_ROW(sound);if((char *)((VoicePoolRow *)voice)->voice.moby==moby&&((VoicePoolRow *)voice)->voice.state)snd_stop_voice(sound);}
    pvars->sound=-1;
   }return;
   }

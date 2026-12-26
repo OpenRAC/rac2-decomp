@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_monster.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaSwampMonsterVars {
@@ -12,7 +13,6 @@ typedef struct OozlaSwampMonsterVars {
 } OozlaSwampMonsterVars;
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int fast_dec_word_timer(void *a0);
 
@@ -177,14 +177,14 @@ extern void anim_start_immediate(void *a0, s32 a1, s32 a2);
    entry it names inherit the object's float at +0x18, then starts either the flagged (0xAC)
    or the plain animation. */
 /* Sets up a body part when it appears, picks random timers and starts its first animation. */
-void swamp_monster_init_linked_body_part(u8 *moby)
+void swamp_monster_init_linked_body_part(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     *(u8 *)(vars + 0x48) = FloatToInt(30.0f);
     *(u8 *)(vars + 0x4A) = FloatToInt(24.0f);
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-    qcopy(vars + 0x60, moby + 0x10);
+    moby->scale = *(f32 *)((u8 *)moby->pclass + 0x24);
+    qcopy(vars + 0x60, moby->position);
     *(u8 *)(vars + 0x28) = 3;
     *(u8 *)(vars + 0x2E) = 3;
     *(f32 *)(vars + 0x30) = 3.0f;
@@ -196,19 +196,19 @@ void swamp_monster_init_linked_body_part(u8 *moby)
 
         if (*(u8 *)(linked_part + 0x20) != 0xFE) {
             if (*(u8 *)(linked_part + 0x20) != 0xFD)
-                *(f32 *)(linked_part + 0x18) = *(f32 *)(moby + 0x18);
+                *(f32 *)(linked_part + 0x18) = moby->position[2];
         }
     }
     if (*(s32 *)(vars + 0xA8) != -1)
         path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(vars + 0xA8)]);
     if (*(u32 *)(vars + 0xAC) != 0) {
-        *(u16 *)(moby + 0x34) &= 0xEFFF;
+        moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
-        *(u32 *)(moby + 0x48) = 0;
+        *(u32 *)&moby->anim_speed = 0;
         moby_set_state(moby, 0, 4);
         return;
     }
-    *(u16 *)(moby + 0x34) |= 0x1000;
+    moby->flags |= 0x1000;
     anim_start_immediate(moby, 1, 0);
     moby_set_state(moby, 0, 1);
 }

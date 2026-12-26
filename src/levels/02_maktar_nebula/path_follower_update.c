@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarPathFollowerVars {
@@ -17,13 +19,7 @@ typedef struct MaktarPathFollowerVars {
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned char pad[0x100];
-    float f100;
-    float f104;
-} Pad;
 
 extern void DeleteMoby(char *);
 extern void path_init_bounds(char *);
@@ -34,7 +30,7 @@ extern float path_update_progress(char *);
 extern void path_update_hero_heading(char *);
 extern float ApproachValue(float *, float, float);
 extern int g_frame_l02_counter __attribute__((sda));
-extern Pad g_pad_state;
+extern PadState g_pad_state;
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
@@ -49,7 +45,7 @@ void path_l02_follower_update(Moby *actor) {
             return;
         }
         path_init_bounds(actor);
-        *(TI128 *)actor->position = *(TI128 *)((char *)state + 0x20);
+        *(VecQuad *)actor->position = *(VecQuad *)((char *)state + 0x20);
         value = FloatToInt(state->unk_2C * 1.5f);
         if (value >= 256)
             value = 255;
@@ -67,7 +63,7 @@ void path_l02_follower_update(Moby *actor) {
     case 2:
         state->unk_44 = path_update_progress(actor);
         path_update_hero_heading(actor);
-        if (0.2f < g_pad_state.f100 + g_pad_state.f104)
+        if (0.2f < g_pad_state.analog[0] + g_pad_state.analog[1])
             ApproachValue(&state->unk_34, 0.0f, 0.33333334f);
         if (state->unk_04 + 1.0f < state->unk_44)
             moby_set_state(actor, 1, -1);

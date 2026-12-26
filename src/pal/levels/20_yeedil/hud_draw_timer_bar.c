@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TetheredBodyVars {
@@ -15,7 +16,6 @@ typedef struct TetheredBodyVars {
     /* 0xE4 */ f32 unk_E4;
 } TetheredBodyVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_tethered_body_param_a __attribute__((sda));
 extern float g_tethered_body_param_b __attribute__((sda));
 extern float g_tethered_body_param_c __attribute__((sda));
@@ -100,9 +100,9 @@ s32 hud_l20_draw_timer_bar_pal(void)
    qcopy (retail materialises both addresses: addiu; lq 0; sq 0). */
 void tethered_body_update_pal(Moby *moby) {
     TetheredBodyVars *state = moby->pvars;
-    TI128 pos;
-    TI128 rot;
-    TI128 out;
+    VecQuad pos;
+    VecQuad rot;
+    VecQuad out;
 
     qcopy(&pos, moby->position);
     qcopy(&rot, moby->rot);

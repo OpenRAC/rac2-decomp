@@ -1,9 +1,8 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int BurstWord128 __attribute__((mode(TI)));
-typedef union { BurstWord128 word; float f[4]; } BurstVector;
 typedef struct { unsigned int values[6]; } BurstColors;
-extern BurstVector g_camera_l00_position __attribute__((nosda));
+extern Vec4 g_camera_l00_position __attribute__((nosda));
 extern BurstColors g_blast_burst_colors_a __attribute__((nosda));
 extern BurstColors g_blast_burst_colors_b __attribute__((nosda));
 typedef struct { char pad[0x20]; float x, y, z; } BurstLight;
@@ -19,7 +18,7 @@ extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_debris(void *, void *, int, int, int);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern void vec_clear_128(BurstWord128 *);
+extern void vec_clear_128(VecQuad *);
 extern int math_random_int_below(int);
 extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, int, int, int, int, float, float);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
@@ -27,14 +26,14 @@ extern int gfx_swap_packed_color_channels(unsigned int, int);
 extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
 
 /* Starts a big burst at the position: it throws out sparks, trails and smoke with random speeds and colours, and adds a bright flash of light (PAL: 50 Hz). */
-void blast_spawn_burst_particles_pal(char *object, BurstVector *position) {
-    BurstVector delta, velocity, random;
+void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
+    Vec4 delta, velocity, random;
     /* Both 24-byte local copies begin on observed 16-byte stack boundaries. */
     BurstColors colorsA __attribute__((aligned(16)));
     BurstColors colorsB __attribute__((aligned(16)));
     char *base;
     char *base2;
-    BurstVector *vp;
+    Vec4 *vp;
     float distance, pitch, yaw, speed, rate;
     int i, j, k, a, b, lifetimeA, lifetimeB;
     int colorA, colorB;
@@ -43,12 +42,12 @@ void blast_spawn_burst_particles_pal(char *object, BurstVector *position) {
     base = object + 0xC0;
     FastVecSub(&delta, &g_camera_l00_position, position);
     distance = FastVecLength(&delta);
-    random.word = 0;
+    random.q = 0;
     random.f[0] = math_random_float_range(-1.0f, 1.0f);
     random.f[1] = math_random_float_range(-1.0f, 1.0f);
     random.f[2] = math_random_float_range(-1.0f, 1.0f);
     delta.f[2] += distance * 0.5f;
-    velocity.word = random.word;
+    velocity.q = (VecQuad)random.q;
     vec_scale_to_length(&velocity, &velocity, distance * 0.004000000189989805f);
     vec_scale_to_length(&delta, &delta, (distance + distance) * rate);
     FastVecAdd(&velocity, &velocity, &delta);
@@ -68,7 +67,7 @@ void blast_spawn_burst_particles_pal(char *object, BurstVector *position) {
         part_spawn_spinning_debris(position, &random, lifetimeA, 1, 0);
     } while (i >= 0);
     vp = &velocity;
-    vec_clear_128(&vp->word);
+    vec_clear_128(&vp->q);
     j = 9;
     do {
         j--;

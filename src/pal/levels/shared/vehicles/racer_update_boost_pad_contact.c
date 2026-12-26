@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerResetForRaceVars {
@@ -63,11 +64,9 @@ typedef struct RacerResetForRaceVars {
     /* 0x24C */ s32 unk_24C;
 } RacerResetForRaceVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-typedef union { Quadword q; float f[4]; } EffectVector;
-typedef struct { EffectVector row[4]; } EffectMatrix4;
+typedef struct { Vec4 row[4]; } EffectMatrix4;
 extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
 extern int GetNextMobyInGroup(unsigned char **, unsigned char *, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -82,7 +81,7 @@ extern int FastDecTimer(short *);
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
 void racer_update_boost_pad_contact_pal(unsigned char *object, unsigned char *state) {
-    EffectVector delta;
+    Vec4 delta;
     EffectMatrix4 inverse;
     Moby *nearby;
     unsigned char *contact;
@@ -138,8 +137,8 @@ void racer_reset_for_race_pal(Moby *moby) {
     float rank_step;
     unsigned char *route;
     ((unsigned char *)vars)[0xA2] = ((unsigned char *)vars)[0x9C];
-    *(Quadword *)moby->position = *(Quadword *)((unsigned char *)vars + 0xB0);
-    *(Quadword *)moby->rot = *(Quadword *)((unsigned char *)vars + 0xC0);
+    *(VecQuad *)moby->position = *(VecQuad *)((unsigned char *)vars + 0xB0);
+    *(VecQuad *)moby->rot = *(VecQuad *)((unsigned char *)vars + 0xC0);
     ((unsigned char *)vars)[0xA0] = 0;
     rank_step = IntToFloat(((unsigned char *)vars)[0xA2]-1);
     vars->unk_134 = 0.44300002f - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*0.040000003f;
@@ -188,8 +187,8 @@ void racer_reset_for_race_pal(Moby *moby) {
     Moby *child=vars->child;
     child->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    *(Quadword *)(((unsigned char *)vars->child)+0x10)=*(Quadword *)moby->position;
-    *(Quadword *)(((unsigned char *)vars->child)+0xF0)=*(Quadword *)moby->rot;
+    *(VecQuad *)(((unsigned char *)vars->child)+0x10)=*(VecQuad *)moby->position;
+    *(VecQuad *)(((unsigned char *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
     (((unsigned char *)vars->child))[0x30]=0;
     func_PAL_002A0F68(vars->child);
     func_002A0F48(vars->child);

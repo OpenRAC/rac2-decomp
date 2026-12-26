@@ -12,6 +12,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionTimerVars {
@@ -25,7 +26,6 @@ typedef struct MissionTimerVars {
     /* 0x38 */ s32 unk_38;
 } MissionTimerVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct MissionContext {
     float *health;
@@ -156,13 +156,13 @@ void mission_timer_update_us2(Moby *obj)
             if (!fast_dec_word_timer(&state->timer_2C)) break;
             state->timer_2C=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
-            *(Quad *)a=0; *(Quad *)b=0;
+            *(VecQuad *)a=0; *(VecQuad *)b=0;
             obj->state=3;
             a[0]=359.0f; a[1]=440.0f; a[2]=524.0f;
             b[0]=403.0f; b[1]=456.0f; b[2]=524.0f;
             level_offer_entries_ptr((u8 *)1);
             level_offer_entries_float((u8 *)a,10.0f); level_offer_entries_float_alt((u8 *)b,10.0f);
-            *(Quad *)d = *(Quad *)c = 0;
+            *(VecQuad *)d = *(VecQuad *)c = 0;
             c[0]=417.18f; c[1]=454.03f; c[2]=532.6f;
             d[0]=420.93f; d[1]=413.79f; d[2]=534.54f;
             ship_point_camera_at_target(c,d);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 extern int g_hud_timer_table_base[] __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
@@ -9,7 +10,7 @@ extern int g_feltzin_challenge_data __attribute__((sda));
 extern int D_L05_001B1350_4[] MACRO_ADDR;
 /* The pad state; through a pointer view, so each use forms the base from the shared high half. */
 typedef struct { char pad_000[0x1A0]; union { unsigned long long held; unsigned int word[2]; } pad; } PadView;
-extern char g_pad_state[];
+extern PadState g_pad_state;
 #define PAD ((PadView *)D_00138180)
 extern void ref_L05_0041ED18_00(void);
 extern void level_store_value_pair(int, void *);
@@ -30,7 +31,7 @@ int LockedEntryMenuInput(void)
         g_feltzin_intro_done = 0;
         g_feltzin_menu_opened = 1;
     }
-    buttons = PAD->pad.word[1];
+    buttons = (unsigned int)g_pad_state.pressed;
     if (buttons & 0x8000) {
         snd_play_from_global_bank(3, 0, 0);
         if (--g_feltzin_selected_entry < 0)
@@ -40,9 +41,9 @@ int LockedEntryMenuInput(void)
         if (++g_feltzin_selected_entry > 3)
             g_feltzin_selected_entry = 0;
     }
-    if (PAD->pad.word[1] & 0x10)
+    if (g_pad_state.pressed & PAD_TRIANGLE)
         request_begin_slot(3, 1, 4, 0, 0);
-    if (PAD->pad.word[1] & 0x40) {
+    if (g_pad_state.pressed & PAD_CROSS) {
         switch (g_feltzin_selected_entry) {
         case 1:
             if (!g_feltzin_challenge_data)
@@ -70,7 +71,7 @@ int LockedEntryMenuInput(void)
         snd_play_from_global_bank(5, 0, 0);
         g_feltzin_needs_reset = 1;
     }
-    if (PAD->pad.held & 0xA000000000ULL)
+    if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_SQUARE))
         snd_play_from_global_bank(5, 0, 0);
     return -2;
 }

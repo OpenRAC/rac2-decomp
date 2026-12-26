@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
-    Quadword velocity;
-    Quadword spin;
+    VecQuad velocity;
+    VecQuad spin;
     u8 unknown20[4];
     int age;
     int life;
@@ -13,7 +13,7 @@ typedef struct {
 /* Partial object view; the gaps are unmeasured. */
 typedef struct {
     u8 unknown00[0x10];
-    Quadword position;
+    VecQuad position;
     u8 mode;
     u8 unknown21[0xB];
     float scale;
@@ -41,7 +41,7 @@ extern float g_bouncer_l00_debris_scale __attribute__((sda));
 
 /* Spawns a piece of debris at the position with the given velocity, a random spin and a
    scale that depends on the flag. */
-DebrisObject *bouncer_spawn_debris_object(Quadword *position, Quadword *velocity, int flag)
+DebrisObject *bouncer_spawn_debris_object(VecQuad *position, VecQuad *velocity, int flag)
 {
     DebrisObject *object = CreateMoby(0xE64 /* moby class 3684 */);
     if (object != 0) {

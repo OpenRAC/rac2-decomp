@@ -3,10 +3,7 @@
  */
 #include "common.h"
 #include "structs/hero.h"
-#define W(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-typedef struct LiftHero { char pad0[0x80]; float pos[4]; char pad1[0x28c]; float unk_31c; char pad2[0x1c]; char *standing; int active; } LiftHero;
+#include "structs/moby.h"
 extern char g_sound_state[], g_camera_l02_position[];
 extern void ref_L02_003EB8F8_02(void *);
 extern void ref_L02_003EB8F8_03(void *, int, int);
@@ -30,35 +27,28 @@ typedef struct LiftData {
     int latched;
 } LiftData;
 typedef struct LiftPoint { char pad0[0x38]; float z; char pad3c[0x44]; } LiftPoint;
-typedef struct LiftMoby {
-    char pad0[0x10]; float pos[4];
-    unsigned char state; char pad21[0x47];
-    LiftData *data;
-    char pad6c[0x3e]; short kind;
-    char padac[0x44]; float rotation[4];
-} LiftMoby;
 extern LiftPoint *g_elevator_stop_cuboids __attribute__((sda));
 extern LiftPoint *g_elevator_stop_cuboids_abs MACRO_ADDR;
 /* Updates a lift platform: moves it between its waypoints, reverses when the hero stands on it
    or calls it, and plays its motion sound (PAL: 50 Hz rates). */
-void elevator_l02_l02_update_pal(LiftMoby *obj) {
-    LiftData *data = obj->data;
+void elevator_l02_l02_update_pal(Moby *obj) {
+    LiftData *data = obj->pvars;
     int oldpos[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float target, speed;
     float endpoint;
     float *delta_ptr;
-    LiftHero *h, *h2;
-    qcopy(oldpos,obj->pos);
+    Hero *h, *h2;
+    qcopy(oldpos,obj->position);
     switch (obj->state) {
     case 0:
         if (!data) { ref_L02_003EB8F8_02(obj); return; }
-        qcopy((char *)data+0x70,obj->pos);
+        qcopy((char *)data+0x70,obj->position);
         ref_L02_003EB8F8_03(obj,1,-1);
         break;
     case 1:
         target = data->direction ? g_elevator_stop_cuboids[data->waypoint].z : data->origin[2];
-        if (ref_L02_003EB8F8_04(target-obj->pos[2]) < 2.0f) {
+        if (ref_L02_003EB8F8_04(target-obj->position[2]) < 2.0f) {
             endpoint = g_elevator_stop_cuboids_abs[data->waypoint].z;
             
             if (g_hero.ground_moby==obj && g_hero.grounded_frames) {
@@ -67,41 +57,41 @@ void elevator_l02_l02_update_pal(LiftMoby *obj) {
             } else {
                 if (g_hero.ground_moby!=obj || g_hero.ground_distance>0.2f) data->latched=0;
                 if (data->direction) {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->pos)<24.0f) data->direction=0;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->position)<24.0f) data->direction=0;
                     } else {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->pos)<24.0f) data->direction=1;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->position)<24.0f) data->direction=1;
                     }
             }
         }
         speed=0.0056000003f;
         delta_ptr=delta;
         if (data->direction) {
-            if (g_hero.motion.pos[2]<obj->pos[2]-1.0f || F(g_camera_l02_position,8)<obj->pos[2]) {
+            if (g_hero.motion.pos[2]<obj->position[2]-1.0f || *(float *)((u8 *)g_camera_l02_position + 8)<obj->position[2]) {
                 ref_L02_003EB8F8_06(delta_ptr,g_camera_l02_position,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
                 ref_L02_003EB8F8_07(delta_ptr,delta_ptr,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x40);
                 if (ref_L02_003EB8F8_08((&g_hero.motion),data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
-                    if (obj->kind==0xbf5) target+=5.0f; else target+=3.0f;
+                    if (obj->oclass==0xbf5) target+=5.0f; else target+=3.0f;
                 }
                 speed+=speed;
             } else target+=0.15f;
         }
-        ref_L02_003EB8F8_09(&obj->pos[2],(char *)data+0x6c,target,0.0028000001f,speed,0.6f);
-        if (ref_L02_003EB8F8_04(obj->pos[2]-target)<=data->velocity) {
-            obj->pos[2]=target;
+        ref_L02_003EB8F8_09(&obj->position[2],(char *)data+0x6c,target,0.0028000001f,speed,0.6f);
+        if (ref_L02_003EB8F8_04(obj->position[2]-target)<=data->velocity) {
+            obj->position[2]=target;
             if (data->velocity!=0.0f) data->velocity=0.0f;
         }
         break;
     }
     if (ref_L02_003EB8F8_04(data->velocity)>0.01f) {
         char *voice=g_sound_state+data->sound*0x70;
-        if (P(voice,0x88)!=obj || !*(unsigned char *)(voice+0x74)) data->sound=ref_L02_003EB8F8_10(0,4,obj);
+        if (*(char **)((u8 *)voice + 0x88)!=obj || !*(unsigned char *)(voice+0x74)) data->sound=ref_L02_003EB8F8_10(0,4,obj);
     } else {
         if (data->sound!=-1) {
             char *voice=g_sound_state+data->sound*0x70;
-            if (P(voice,0x88)==obj && *(unsigned char *)(voice+0x74)) ref_L02_003EB8F8_11(data->sound);
+            if (*(char **)((u8 *)voice + 0x88)==obj && *(unsigned char *)(voice+0x74)) ref_L02_003EB8F8_11(data->sound);
         }
         data->sound=-1;
     }
-    ref_L02_003EB8F8_06(delta,obj->pos,oldpos);
-    ref_L02_003EB8F8_12((char *)data+0x20,delta,obj->rotation,obj->rotation);
+    ref_L02_003EB8F8_06(delta,obj->position,oldpos);
+    ref_L02_003EB8F8_12((char *)data+0x20,delta,obj->rot,obj->rot);
 }

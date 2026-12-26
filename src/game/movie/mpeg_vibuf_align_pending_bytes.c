@@ -254,7 +254,7 @@ extern char g_str_mpeg_dec_loop_message[];
 extern char g_str_mpeg_dec_loop_debug[];
 extern int mpeg_read_indirect_word(void *);
 extern void sceMpegReset(void *);
-extern int func_0012F950(void *, void *, int);
+extern int mpeg_set_output_buffer(void *, void *, int);
 extern void mpeg_start_decoder_dma(void);
 extern void mpeg_set_debug_value(char *);
 extern void *mpeg_vobuf_get_next_frame(char *);
@@ -277,7 +277,7 @@ int mpeg_dec_run_loop(void *decoder)
         }
         while ((packet = mpeg_vobuf_get_next_frame(g_movie_player_state[0] + 0xD9168)) == 0)
             mpeg_start_decoder_dma();
-        if (func_0012F950(object, packet, 0x340) < 0)
+        if (mpeg_set_output_buffer(object, packet, 0x340) < 0)
             mpeg_set_debug_value(g_str_mpeg_dec_loop_debug);
         if (object[2] == 0) {
             int a = object[0];

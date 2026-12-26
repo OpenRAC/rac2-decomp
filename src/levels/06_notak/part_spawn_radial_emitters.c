@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 g_radial_emitter_angles __attribute__((sda));
 extern s32 ref_L06_004576C8_01;
@@ -32,7 +33,7 @@ extern void ref_L06_004576C8_04(void *, f32, f32, f32);
 extern s32 ref_L06_004576C8_05(void *, void *, s32, void *, s32, s32);
 
 /* Sets up eight effect emitters around the object, each aimed in its own direction. */
-void part_spawn_radial_emitters(void *moby) {
+void part_spawn_radial_emitters(Moby *moby) {
     f32 *angles;
     f32 pitch_deg;
     f32 yaw;
@@ -43,7 +44,7 @@ void part_spawn_radial_emitters(void *moby) {
 
     angles = &g_radial_emitter_angles;
     remaining = 7;
-    vars = (*(s8 **)((s8 *)(moby) + (0x68)));
+    vars = (moby->pvars);
     handles = (s32 *)(vars + 0x80);
     dirs = vars + 0xA0;
     do {

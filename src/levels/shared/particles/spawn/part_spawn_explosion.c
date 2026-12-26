@@ -1,11 +1,11 @@
+#include "common.h"
 #include "structs/explosion.h"
-#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
@@ -190,9 +190,9 @@ void part_spawn_explosion(Moby *moby)
         }
     }
     if (vars->has_shockwave) {
-        *(Quad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = vars->scale * 0.13333334f;
-        *(Quad *)position = *(Quad *)velocity;
+        *(VecQuad *)position = *(VecQuad *)velocity;
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 0, 0, 255, 40, vars->scale * 3.5f);
     }
     SpawnExplosionEffects(moby, g_default_l13_effect_vector, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f,

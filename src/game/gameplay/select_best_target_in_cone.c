@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *moby_get_private_value_0(char *);
 extern int moby_is_in_special_class_range(char *);
@@ -80,7 +80,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             if (types[j] != -1)
                 goto next;
         }
-        *(TI128 *)pos = *(TI128 *)node->position;
+        *(VecQuad *)pos = *(VecQuad *)node->position;
         if (g_ground_check_inhibit || g_hero.magnet_mode) {
             FastVecScale(offset, node->rot_rows[2], info[4]);
             FastVecAdd(pos, pos, offset);

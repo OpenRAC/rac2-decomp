@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern int ref_L00_002A3B80_00;
 
@@ -12,11 +13,9 @@ int level_get_setting_value(void)
 /* func_L00_002A3B88 is defined in L00_002A3B88-g8.c: its declarations of g_hero and
    D_001A7398 conflict with this file's. */
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
     char pad0[0x10];
-    Vector pos;             /* 0x10 */
+    Vec4 pos;             /* 0x10 */
     char pad20[0x14];
     unsigned short flags;   /* 0x34 */
     char pad36[0x2C];
@@ -26,10 +25,10 @@ typedef struct {
     char pad7F[0x2B];
     short oclass;           /* 0xAA */
     char padAC[0x14];
-    Vector basis;           /* 0xC0 */
+    Vec4 basis;           /* 0xC0 */
     char padD0[0x10];
-    Vector fwd;             /* 0xE0 */
-    Vector axis;            /* 0xF0 */
+    Vec4 fwd;             /* 0xE0 */
+    Vec4 axis;            /* 0xF0 */
 } Moby;
 typedef union {
     unsigned char b[0x2540];
@@ -37,19 +36,19 @@ typedef union {
     int i[0x950];
     float f[0x950];
     Moby *m[0x950];
-    Quad q[0x254];
+    VecQuad q[0x254];
 } HeroStateView;
-typedef struct { Vector pos, rot; } Placement;
+typedef struct { Vec4 pos, rot; } Placement;
 typedef struct {
     char pad0;
     unsigned char attached; /* 0x01 */
     char pad2[0x3E];
-    Vector rot;             /* 0x40 */
-    Vector rot_vel;         /* 0x50 */
-    Vector rot_target;      /* 0x60 */
-    Vector pos;             /* 0x70 */
-    Vector pos_vel;         /* 0x80 */
-    Vector pos_target;      /* 0x90 */
+    Vec4 rot;             /* 0x40 */
+    Vec4 rot_vel;         /* 0x50 */
+    Vec4 rot_target;      /* 0x60 */
+    Vec4 pos;             /* 0x70 */
+    Vec4 pos_vel;         /* 0x80 */
+    Vec4 pos_target;      /* 0x90 */
     char padA0[0x10];
 } Record;
 
@@ -60,8 +59,8 @@ extern unsigned char g_barlow_hint_inside_flag[] __attribute__((sda));
 extern Moby *g_moby_array_base[] __attribute__((sda));
 extern Moby *g_moby_array_end_sentinel[] __attribute__((sda));
 extern int g_hero_locked_flag[] __attribute__((sda));
-extern Quad g_hero_l00_position;
-extern Quad g_camera_offset_vector[] __attribute__((sda));
+extern VecQuad g_hero_l00_position;
+extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
@@ -82,7 +81,7 @@ extern int math_random_int_range(int, int);
 void InitializeHero(void)
 {
     int saved[7];
-    Vector near, far;
+    Vec4 near, far;
     Moby *actor;
     int i;
 

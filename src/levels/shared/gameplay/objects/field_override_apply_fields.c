@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float v[4]; } Vector;
 typedef struct {
     float values[6];
     unsigned char field18, reserved19;
     unsigned short field1A;
     unsigned char flags[4];
-    Vector vector20;
+    Vec4 vector20;
     unsigned short field30,field32;
 } Destination;
 typedef struct {
@@ -19,7 +18,7 @@ typedef struct {
     short field24,field26;
     int reserved28;
     Destination *destination;
-    Vector vector30;
+    Vec4 vector30;
 } UpdateFields;
 extern char g_str_override_value_a[],g_str_override_value_b[],g_str_override_value_c[],g_str_override_value_d[];
 extern char g_str_override_value_e[],g_str_override_value_f[],g_str_override_short_a[],g_str_override_short_b[];
@@ -44,5 +43,5 @@ void field_override_apply_fields(Moby *object)
     if(fields->flags[3]) {fields->destination->flags[3]=fields->flags[3];STUB_printf(g_str_override_flag_d);}
     if(fields->field24!=-1) {fields->destination->field30=fields->field24;STUB_printf(g_str_override_field_a);}
     if(fields->field26!=-1) {fields->destination->field32=fields->field26;STUB_printf(g_str_override_field_b);}
-    if(fields->vector30.v[0]!=-1.0f) {fields->destination->vector20.q=fields->vector30.q;STUB_printf(g_str_override_vector);}
+    if(fields->vector30.f[0]!=-1.0f) {fields->destination->vector20.q=fields->vector30.q;STUB_printf(g_str_override_vector);}
 }

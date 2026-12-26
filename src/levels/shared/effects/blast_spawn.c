@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
-    TI128 v0, v1, v2;
-    TI128 matrix[3];
+    VecQuad v0, v1, v2;
+    VecQuad matrix[3];
 } LocalF3E0;
 
 extern void euler_rotation_basis(void *, void *);
@@ -26,7 +26,7 @@ extern char *g_blast_moby __attribute__((sda));
 
 /* Creates a blast moby (class 3301) at the given spot, stores its direction, turns it to match
    the surface, and replaces the previous blast moby. */
-char *blast_spawn(TI128 *position, TI128 *direction)
+char *blast_spawn(VecQuad *position, VecQuad *direction)
 {
     LocalF3E0 local;
     Moby *p = CreateMoby(0xCE5 /* moby class 3301 */);
@@ -44,8 +44,8 @@ char *blast_spawn(TI128 *position, TI128 *direction)
         p->flags |= MOBY_OWN_MATRIX;
         p->state = 0;
         point = p->position;
-        *(TI128 *)point = *position;
-        *(TI128 *)data = *direction;
+        *(VecQuad *)point = *position;
+        *(VecQuad *)data = *direction;
         basis = p->rot_rows;
         axis = p->rot_rows[2];
         euler_rotation_basis(basis, g_hero.moby->rot);

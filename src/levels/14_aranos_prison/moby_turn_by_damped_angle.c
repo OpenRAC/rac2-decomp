@@ -5,9 +5,8 @@
  * Native ports must reconcile the shared callee declarations consistently.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 
 extern float vec_get_heading_angle(char *, float *, char *);
 extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
@@ -16,10 +15,10 @@ extern void multiply_matrix3x3(void *, void *, void *);
 extern float math_fabs(float);
 
 /* Turns the object by a damped amount toward its wanted angle and returns how much turn is left. */
-float moby_turn_by_damped_angle(char *object, char *state, TI128 *input, char *transform) {
+float moby_turn_by_damped_angle(char *object, char *state, VecQuad *input, char *transform) {
     /* Rotation construction writes three full rows after the local vector. */
-    struct { Vector vector; TI128 matrix[3]; float damping; } scratch;
-    TI128 *rot_matrix;
+    struct { Vec4 vector; VecQuad matrix[3]; float damping; } scratch;
+    VecQuad *rot_matrix;
     char *object_basis;
     float angle_delta;
     scratch.vector.q = *input;

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_US2_L12_00300ED0, the USA v2.00 copy of func_L12_00300410: the same C, with the event
    gate D_001A79F0 != 0x33 added to the class 0xFA0 test (as the PAL copies have it). The element
@@ -12,11 +13,6 @@
    sched1 keeps its set after the call (its anti-dependence persists into sched2), and the
    block-local emitter object in the loop gives it a preference for $s0. */
 
-typedef unsigned int Q __attribute__((mode(TI)));
-typedef union {
-    Q q;
-    float f[4];
-} V;
 
 typedef struct {
     char p[0x30];
@@ -32,7 +28,7 @@ extern State g_trail_slice_state;
 
 typedef struct {
     char p[0x140];
-    V pos;
+    Vec4 pos;
     char p2[0x1C];
     int flag;
     char p3[0x10];
@@ -40,7 +36,7 @@ typedef struct {
     int p4;
     int time;
     char p5[0x1E4];
-    V rot;
+    Vec4 rot;
 } Scene;
 extern Scene g_hero_state_copy_a;
 
@@ -83,8 +79,8 @@ extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 /* Todano cutscene scene update (runs every frame). It marks and refreshes the scene objects, and in mode 5 it sprays effects from the two emitters and runs the current story event. (USA v2.00) */
 void todano_scene_update_events_us2(void)
 {
-    V a, b, c, d;
-    V *velocity;
+    Vec4 a, b, c, d;
+    Vec4 *velocity;
     int i, j, k;
     char *obj;
     State *st;

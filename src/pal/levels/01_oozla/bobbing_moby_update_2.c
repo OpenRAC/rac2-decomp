@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad0[0x18];
     f32 f18;
@@ -13,24 +14,7 @@ typedef struct {
     u8 pad0[0x24];
     f32 f24;
 } Class;
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x20 - 0x1C];
-    u8 b20;
-    u8 pad2[0x24 - 0x21];
-    Class *cls;
-    u8 pad3[0x2C - 0x28];
-    f32 f2C;
-    u8 pad4[0x68 - 0x30];
-    State *st;
-    u8 pad5[0xF0 - 0x6C];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-    f32 fFC;
-} ObjectView;
-extern void part_spawn_sparkle_drift_pal(ObjectView *a0);
+extern void part_spawn_sparkle_drift_pal(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_l01_amplitude __attribute__((sda));
@@ -39,7 +23,7 @@ extern int g_sparkle_chance __attribute__((sda));
 extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int math_random_int_below(int);
-extern void gfx_draw_glow_rings_pal(ObjectView *);
+extern void gfx_draw_glow_rings_pal(Moby *);
 
 extern float g_class_float_scale __attribute__((sda));
 extern float g_class_float_base __attribute__((sda));
@@ -48,20 +32,20 @@ extern float g_class_rotation_scale __attribute__((sda));
 extern int g_class_random_range __attribute__((sda));
 
 /* Bobbing moby update: sizes the moby, bobs and spins it, redraws its glow rings and sometimes spawns a sparkle (PAL copy). */
-void bobbing_l01_moby_update_2_pal(ObjectView *moby)
+void bobbing_l01_moby_update_2_pal(Moby *moby)
 {
-    State *vars = moby->st;
+    State *vars = moby->pvars;
     float sine;
 
-    moby->f2C = moby->cls->f24 * g_class_float_scale;
+    moby->scale = ((Class *)moby->pclass)->f24 * g_class_float_scale;
 
-    if (moby->b20 == 1) {
-        sine = FastSin(moby->fFC);
-        moby->f18 = vars->f18 + g_class_float_base + g_bobbing_amplitude * sine;
-        moby->fF0 = FastAddRotations(moby->fF0, vars->f68);
-        moby->fF4 = FastAddRotations(moby->fF4, vars->f64);
-        moby->fF8 = FastAddRotations(moby->fF8, vars->f60);
-        moby->fFC = FastAddRotations(moby->fFC, 0.0003490659f * g_class_rotation_scale);
+    if (moby->state == 1) {
+        sine = FastSin(moby->rot[3]);
+        moby->position[2] = vars->f18 + g_class_float_base + g_bobbing_amplitude * sine;
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);
+        moby->rot[3] = FastAddRotations(moby->rot[3], 0.0003490659f * g_class_rotation_scale);
     }
 
     gfx_draw_glow_rings_pal(moby);

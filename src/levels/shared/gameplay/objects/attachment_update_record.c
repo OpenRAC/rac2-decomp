@@ -1,10 +1,8 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 /* func_L00_002A5048 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
-#include "include_asm.h"
-#include "names.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern void *attachment_get_owner_by_kind(int);
 extern float math_fabs(float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
@@ -12,14 +10,14 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 extern void AttachManipulator(u8 *, unsigned int, u8 *);
 extern void moby_detach_manipulator(char *, char *);
 extern void mat_build_rotation_from_angles(void *, float *);
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 
 /* Update an active attachment's orientation/position and link or retire its record. */
 void attachment_update_record(u8 *node)
 {
     u8 *owner = attachment_get_owner_by_kind(*(short *)(node + 0xA2));
     float *angles;
-    Quad *position;
+    VecQuad *position;
 
     if (owner == 0)
         return;
@@ -47,7 +45,7 @@ void attachment_update_record(u8 *node)
             moby_detach_manipulator((char *)owner, (char *)node);
     } else {
         angles = (float *)(node + 0x40);
-        position = (Quad *)(node + 0x70);
+        position = (VecQuad *)(node + 0x70);
         math_approach_with_velocity(angles, *(float *)(node + 0x60), (float *)(node + 0x50),
                      *(float *)(node + 0xA4), *(float *)(node + 0xA8), 0.0f, 2);
         math_approach_with_velocity((float *)(node + 0x44), *(float *)(node + 0x64), (float *)(node + 0x54),
@@ -63,12 +61,12 @@ void attachment_update_record(u8 *node)
         if (node[1] == 0)
             AttachManipulator(owner, *(short *)(node + 0xA0), node);
         mat_build_rotation_from_angles(node + 0x10, angles);
-        *(Quad *)(node + 0x30) = *position;
+        *(VecQuad *)(node + 0x30) = *position;
         *(float *)(node + 0x20) = *(float *)(node + 0xAC);
         *(float *)(node + 0x24) = *(float *)(node + 0xAC);
         *(float *)(node + 0x28) = *(float *)(node + 0xAC);
     }
-    vec_clear_128((Quad *)(node + 0x90));
-    vec_clear_128((Quad *)(node + 0x60));
+    vec_clear_128((VecQuad *)(node + 0x90));
+    vec_clear_128((VecQuad *)(node + 0x60));
     *(float *)(node + 0xAC) = 1.0f;
 }

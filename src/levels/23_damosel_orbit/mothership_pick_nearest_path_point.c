@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
 /* func_L23_00418DC0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecSub(float *, const float *, const float *);
 
@@ -29,7 +29,7 @@ extern s32 mothership_is_value_not_in_slots(s32 arg0);
 void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
     extern void mothership_push_path_history();
     struct {
-        TI128 a;
+        VecQuad a;
         float b[4];
     } probe;
     char *position = moby->position;
@@ -39,7 +39,7 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
     s32 i;
 
     pvars = moby->pvars;
-    probe.a = *(TI128 *)position;
+    probe.a = *(VecQuad *)position;
     FastVecSub(probe.b, (float *)position, g_hero.motion.pos);
     piece_ids = (char *)pvars + 0x230;
     best_distance = 30000.0f;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern s32 func_31D1D8(s32 size);
 extern f32 func_3279B8(void);
@@ -8,7 +9,6 @@ extern void func_2B71F0(void *a0);
 extern void func_31D540(void *a0);
 extern u8 g_spinning_object_data[];
 
-typedef int V4 __attribute__((mode(TI)));
 
 /* Creates a new object (moby class 3704) at a position with a start velocity and a random spin;
    returns it, or 0 if its first setup step fails. */
@@ -29,8 +29,8 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         moby->behavior = 0;
         moby->state = 0;
         *(u32 *)(vars + 0x18) = (u32)owner;
-        *(V4 *)position = *(V4 *)start_pos;
-        *(V4 *)vars = *(V4 *)start_vel;
+        *(VecQuad *)position = *(VecQuad *)start_pos;
+        *(VecQuad *)vars = *(VecQuad *)start_vel;
         *(f32 *)(vars + 0x14) = turn_speed * 0.0002908882452175021f;
         *(f32 *)(vars + 0x10) = move_speed * 0.00027777778450399637f;
         spin = func_3279B8();

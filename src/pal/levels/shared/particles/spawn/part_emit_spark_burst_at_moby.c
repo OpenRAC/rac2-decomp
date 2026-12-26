@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartEmitVars {
@@ -9,8 +10,6 @@ typedef struct PartEmitVars {
     /* 0x04 */ s32 unk_04;
 } PartEmitVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern void gravity_get_up_direction(void *, void *, int);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -29,7 +28,7 @@ extern char g_spark_burst_particle_def_d __attribute__((sda));
 /* Emits three effect particles at the object, then four spawns along its velocity at rising heights. */
 void part_emit_spark_burst_at_moby_pal(Moby *object)
 {
-    Vec up, velocity, pos, pos2, pos3, pos4;
+    Vec4 up, velocity, pos, pos2, pos3, pos4;
     PartEmitVars *state = object->pvars;
     int i;
     float angle, random, life, speed, spread, frame;

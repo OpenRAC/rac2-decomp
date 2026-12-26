@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
 extern int g_beam_slot_angle_z[] MACRO_ADDR;
@@ -22,13 +23,11 @@ extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
 extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip_pal(int, int, void *, int, int, int, int, int);
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern void FastVecAdd(char *, char *, char *);
 extern int math_random_int_range(int, int);
 extern void DrawBeamLinks(char *);
-extern Quad g_sound_slot_matrices[][4];
-extern Quad g_sound_slot_positions[];
+extern VecQuad g_sound_slot_matrices[][4];
+extern VecQuad g_sound_slot_positions[];
 typedef struct {
     int x;
     int y;
@@ -38,7 +37,7 @@ typedef struct {
    quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
 void DrawBeamLinks_pal(Moby *moby)
 {
-    Vec sphere, midpoint;
+    Vec4 sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
     DobboLinkScreen *screen = moby->pvars;

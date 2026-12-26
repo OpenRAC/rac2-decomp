@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
 
@@ -17,7 +18,6 @@ extern f32 g_bomb_velocity_scale __attribute__((sda));
 
 extern f32 g_bomb_speed __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Creates a Hoverbike Race Bomb and sets its starting position and travel direction. */
 u8 *hoverbike_bomb_spawn(u8 *owner, u8 *start_pos, u8 *target_pos, f32 gravity) {
@@ -29,18 +29,18 @@ u8 *hoverbike_bomb_spawn(u8 *owner, u8 *start_pos, u8 *target_pos, f32 gravity) 
 
     if (bomb != 0) {
         u8 *v1;
-        TI128 *dst;
+        VecQuad *dst;
         f32 travel_time;
 
         v1 = owner_or_vars;
         owner_or_vars = bomb->pvars;
         moby_init_child_from_parent(bomb, v1);
         v1 = bomb->pclass;
-        dst = (TI128 *)bomb->position;
+        dst = (VecQuad *)bomb->position;
 
         bomb->scale = *(f32 *)(v1 + 0x24) * g_bomb_velocity_scale;
         bomb->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
-        *dst = *(TI128 *)start;
+        *dst = *(VecQuad *)start;
         FastVecSub((f32 *)owner_or_vars, (f32 *)target, (f32 *)start);
         *(s32 *)(owner_or_vars + 0x8) = 0;
         travel_time = FastVecLength((f32 *)owner_or_vars) / g_bomb_speed;

@@ -1,5 +1,5 @@
 #include "names.h"
-/* func_US2_002ED260, the USA v2.00 copy of func_002EC408: the same C, where rename func_00298F00 becomes func_US2_00299CF0; rename func_002E9268 becomes func_US2_002EA0C0; rename func_002EA8E8 becomes func_US2_002EB740; rename func_00133710 becomes func_00133700; rename func_00132828 becomes func_00132818; rename func_001336D0 becomes func_001336C0. */
+/* func_US2_002ED260, the USA v2.00 copy of func_002EC408: the same C, where rename func_00298F00 becomes func_US2_00299CF0; rename func_002E9268 becomes func_US2_002EA0C0; rename func_002EA8E8 becomes func_US2_002EB740; rename snd_set_reverb_ex becomes func_00133700; rename snd_ResolveBankXREFS becomes func_00132818; rename snd_StreamSafeCdCallback becomes func_001336C0. */
 #include "common.h"
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
@@ -7,12 +7,12 @@ extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern void FastMemSet(void *, int, int), FlushCache(int);
 extern s16 snd_pump_music_and_disc_read(int);
-extern void *snd_set_stop_callback(void (*)(s32));
+extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int snd_Pump(void), snd_CheckLoadInProgress(int), sceGsSyncV(int), UpdatePlaybackScene_us2(void), ServiceLevelArchiveLoad(void);
 extern char *CreateMoby(int);
-extern void moby_clear_object_slots(), snd_send_cmd50_five_values(), snd_clear_flag_and_update(), snd_clear_all_voices(), snd_wait_for_music_idle(), snd_send_cmd6(), STUB_printf(), SetBackgroundColor(), mc_update_state_us2(), map_update_state_machine(), gfx_remove_dma_handlers(), FadeToBlack(), load_copy_setup_entry(), SpawnEquipmentPieces(), part_init_effect_table(), SubmitBufferedDmaChain(), gfx_swap_packet_buffer(), PutDrawBufferSmall(), gfx_queue_second_strip_packet(), gfx_append_draw_list_header(), pad_poll_ports(), gfx_wait_for_dma_status_bits(), InitializeLevelRuntime(), transition_draw_background_us2();
+extern void moby_clear_object_slots(), snd_set_reverb_ex(), snd_release_command_batches(), snd_clear_all_voices(), snd_wait_for_music_idle(), snd_UnloadBank(), STUB_printf(), SetBackgroundColor(), mc_update_state_us2(), map_update_state_machine(), gfx_remove_dma_handlers(), FadeToBlack(), load_copy_setup_entry(), SpawnEquipmentPieces(), part_init_effect_table(), SubmitBufferedDmaChain(), gfx_swap_packet_buffer(), PutDrawBufferSmall(), gfx_queue_second_strip_packet(), gfx_append_draw_list_header(), pad_poll_ports(), gfx_wait_for_dma_status_bits(), InitializeLevelRuntime(), transition_draw_background_us2();
 extern int LoadLevelChunkFromDisc();
-extern void snd_send_cmd8();
+extern void snd_ResolveBankXREFS();
 extern int g_small_data_value[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -61,15 +61,15 @@ void RunLevelTransition_us2(void)
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
     moby_clear_object_slots();
     FlushCache(0);
-    snd_send_cmd50_five_values(2,0,0,0,0);
-    snd_clear_flag_and_update();
+    snd_set_reverb_ex(2,0,0,0,0);
+    snd_release_command_batches();
     snd_Pump();
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     g_scene_music_state[7]=1;
     for (i=0; i<6; i++)if(((TransitionEngine *)g_sound_state)->handles[i]){
-        snd_send_cmd6(((TransitionEngine *)g_sound_state)->handles[i]);
-        snd_send_cmd8();
+        snd_UnloadBank(((TransitionEngine *)g_sound_state)->handles[i]);
+        snd_ResolveBankXREFS();
         STUB_printf(g_str_transition_handle,((TransitionEngine *)g_sound_state)->handles[i]);
         g_global_sound_bank_table[0]=0;
         ((TransitionEngine *)g_sound_state)->handles[i]=0;
@@ -97,7 +97,7 @@ void RunLevelTransition_us2(void)
         if(((TransitionAudio *)g_memcard_state)->playing)((TransitionAudio *)g_memcard_state)->playing=0;
         if(((TransitionAudio *)g_memcard_state)->requested>=0)((TransitionAudio *)g_memcard_state)->requested=-1;
         g_save_menu_flags[0]=g_save_menu_flags[0]&~0x200;
-        snd_set_stop_callback(0);
+        snd_StreamSafeCdCallback(0);
         g_scene_music_state[7]=0;
         snd_pump_music_and_disc_read(1);
         while(snd_Pump()){
@@ -172,12 +172,12 @@ void RunLevelTransition_us2(void)
         mc_update_state_us2();
         map_update_state_machine();
     }
-    if(g_scene_sound_block_a[2])snd_send_cmd6(g_scene_sound_block_a[2]);
-    if(g_scene_sound_block_a[4])snd_send_cmd6(g_scene_sound_block_a[4]);
+    if(g_scene_sound_block_a[2])snd_UnloadBank(g_scene_sound_block_a[2]);
+    if(g_scene_sound_block_a[4])snd_UnloadBank(g_scene_sound_block_a[4]);
     while(snd_Pump()){
     }
-    snd_send_cmd8();
-    snd_set_stop_callback(0);
+    snd_ResolveBankXREFS();
+    snd_StreamSafeCdCallback(0);
     snd_CheckLoadInProgress(0);
     snd_CheckLoadInProgress(0);
     g_scene_music_state[7]=0;

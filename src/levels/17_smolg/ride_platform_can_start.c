@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #ifndef NULL
 #define NULL 0
@@ -35,7 +36,7 @@ extern s32 ref_L17_003C5B68_00 __attribute__((sda));
 /* Tells whether a ride platform can start moving now. Returns 1 for a class 0x920 platform, or
    for a class 0x929 platform that is empty, stopped and whose trigger is finished. Returns 0
    otherwise. */
-s32 ride_platform_can_start(void *moby) {
+s32 ride_platform_can_start(Moby *moby) {
     void *vars;
     void *carried;
     s32 class_id;
@@ -47,7 +48,7 @@ s32 ride_platform_can_start(void *moby) {
     if (g_controller_active.w0 == 0) {
         return 0;
     }
-    class_id = (*(s16 *)((char *)(moby) + (0xAA)));
+    class_id = (moby->oclass);
     if (class_id == 0x920) {
 success:
         return 1;
@@ -55,7 +56,7 @@ success:
     if (class_id != 0x929) {
         goto fail;
     }
-    vars = (*(void **)((char *)(moby) + (0x68)));
+    vars = (moby->pvars);
     carried = (*(void **)((char *)(vars) + (0x9C)));
     if (carried != NULL) {
         carried_class = (*(u16 *)((char *)(carried) + (0xAA)));

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* This body reads a small-data word through $gp. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern s32 g_current_map_index;
 extern s32 g_hoverbike_race_index __attribute__((sda));
@@ -37,7 +38,7 @@ void hoverbike_select_route_point(u8 *racer, u8 *bike, s32 snap_to_point)
         point_index = ref_L04_00400D48_02(racer, *(u8 **)(bike + 0x110), 1);
     }
     if (snap_to_point != 0) {
-        *(Quadword *)(racer + 0x10) = *(Quadword *)(*(u8 **)(bike + 0x110) + point_index * 16 + 0x10);
+        *(VecQuad *)(racer + 0x10) = *(VecQuad *)(*(u8 **)(bike + 0x110) + point_index * 16 + 0x10);
     }
     point_dist = IntToFloat(point_index);
     point_dist = point_dist * *(f32 *)(*(u8 **)(bike + 0x110) + 0x1C);
@@ -63,14 +64,6 @@ typedef struct {
 } Route;
 
 /* The moby, as far as func_L04_00400AB0 reads it. */
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];          /* 0x10 */
-    u8 pad20[0x68 - 0x20];
-    void *vars;                 /* 0x68 */
-    u8 pad6C[0xAA - 0x6C];
-    s16 oClass;                 /* 0xAA */
-} Moby;
 
 /* A racer's instance data: route indices in D_L04_001FE340, -1 when unused (a group of
    six, then one of four). */
@@ -132,11 +125,11 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
         if ((int)ref_L04_00400AB0_00 == 40 || g_current_map_index == 4) {
             Route *route6;
 
-            if (moby->oClass == 0xBBC /* moby class 3004 */) {
-                RacerVarsBBC *vars = moby->vars;
+            if (moby->oclass == 0xBBC /* moby class 3004 */) {
+                RacerVarsBBC *vars = moby->pvars;
                 route6 = (Route *)g_route_path_table[vars->routes[6]];
             } else {
-                RacerVars *vars = moby->vars;
+                RacerVars *vars = moby->pvars;
                 route6 = (Route *)g_route_path_table[vars->routes[6]];
             }
             if (path == route6 && best >= 105 && best < 124)
@@ -146,13 +139,13 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
             Route *route7;
             Route *route2;
 
-            if (moby->oClass == 0xBBC /* moby class 3004 */) {
-                RacerVarsBBC *vars = moby->vars;
+            if (moby->oclass == 0xBBC /* moby class 3004 */) {
+                RacerVarsBBC *vars = moby->pvars;
                 route7 = (Route *)g_route_path_table[vars->routes[7]];
                 route0 = (Route *)g_route_path_table[vars->routes[0]];
                 route2 = (Route *)g_route_path_table[vars->routes[2]];
             } else {
-                RacerVars *vars = moby->vars;
+                RacerVars *vars = moby->pvars;
                 route7 = (Route *)g_route_path_table[vars->routes[7]];
                 route0 = (Route *)g_route_path_table[vars->routes[0]];
                 route2 = (Route *)g_route_path_table[vars->routes[2]];

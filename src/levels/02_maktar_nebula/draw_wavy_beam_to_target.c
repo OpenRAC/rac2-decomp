@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawWavyBeamToTargetVars {
@@ -9,10 +10,6 @@ typedef struct DrawWavyBeamToTargetVars {
     /* 0x14 */ f32 phase;
 } DrawWavyBeamToTargetVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 /* The resident tuning shared with func_L02_00412808 (see L02_0040A4A8.c): the spark spread and
    fall speed, the two spark sizes, the two spark colours and the two byte ranges of the spark
@@ -67,11 +64,11 @@ void DrawWavyBeamToTarget(Moby *moby) {
     BeamWidths widths = g_beam_widths;
     BeamLayers layers = g_beam_layers;
     BeamColours beam = g_beam_colours;
-    Vec4 points[13] __attribute__((aligned(16)));
-    Vec4 segment_step __attribute__((aligned(16)));
-    Vec4 beam_start __attribute__((aligned(16)));
-    Vec4 spark_velocity __attribute__((aligned(16)));
-    Vec4 spark_pos __attribute__((aligned(16)));
+    Vec4f points[13] __attribute__((aligned(16)));
+    Vec4f segment_step __attribute__((aligned(16)));
+    Vec4f beam_start __attribute__((aligned(16)));
+    Vec4f spark_velocity __attribute__((aligned(16)));
+    Vec4f spark_pos __attribute__((aligned(16)));
     DrawWavyBeamToTargetVars *state;
     float phase;
     float angle_step;
@@ -85,16 +82,16 @@ void DrawWavyBeamToTarget(Moby *moby) {
     int spark_kind;
 
     amplitude = 1.0f;
-    *(TI128 *)&beam_start = 0;
+    *(VecQuad *)&beam_start = 0;
     beam_start.z = 1.5f;
     state = moby->pvars;
     matrix_mul_vec3(&beam_start, &beam_start, moby->rot_rows);
     FastVecAdd(&beam_start, &beam_start, moby->position);
     FastVecSub(&segment_step, g_matrix_l02_record_table + (*(s32 *)state << 7) + 0x30, &beam_start);
     FastVecScale(&segment_step, &segment_step, amplitude / IntToFloat(12));
-    qcopy(&points[0], &beam_start);
+    qcopy(points, &beam_start);
     for (i = 0; i < 12; i++) {
-        Vec4 *p = &points[i + 1];
+        Vec4f *p = &points[i + 1];
 
         FastVecAdd(p, &points[i], &segment_step);
         p->w = widths.f[0];
@@ -102,7 +99,7 @@ void DrawWavyBeamToTarget(Moby *moby) {
     phase = state->phase;
     angle_step = 1.0f / IntToFloat(13) * 3.1415927f;
     for (j = 1; j < 13; j++) {
-        Vec4 *q = &points[j];
+        Vec4f *q = &points[j];
 
         t = FastSin(phase);
         q->z += amplitude * t * FastSin((float)j * angle_step);

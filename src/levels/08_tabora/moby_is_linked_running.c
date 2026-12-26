@@ -3,27 +3,14 @@
 
 
 /* the level's object-handle table: a pointer global holding the base of 0x100-byte entries */
-typedef struct {
-    u8 pad00[0x20];
-    u8 f20;
-    u8 f21;
-    u8 pad22[0x68 - 0x22];
-    void *f68;
-    u8 pad6C[0x95 - 0x6C];
-    u8 f95;
-    u16 f96;
-    u8 pad98[0xBC - 0x98];
-    u8 fBC;
-    u8 padBD[0x100 - 0xBD];
-} Ent;
 
-extern Ent *g_moby_array __attribute__((sda));
+extern Moby *g_moby_array __attribute__((sda));
 
 /* handle is valid and the entry's class byte is a live one */
 /* Tells whether the linked object is running (or when there is no link, says yes). */
 s32 moby_l08_is_linked_running(s32 mobyIndex)
 {
-    Ent *mobyTable;
+    Moby *mobyTable;
     s32 byteOffset;
 
     if (mobyIndex != -1) {
@@ -38,7 +25,7 @@ s32 moby_l08_is_linked_running(s32 mobyIndex)
 /* Tells whether the linked object is running (or when there is no link, says yes). */
 s32 moby_l08_is_linked_running_2(s32 mobyIndex)
 {
-    Ent *mobyTable;
+    Moby *mobyTable;
     s32 byteOffset;
 
     if (mobyIndex != -1) {
@@ -53,13 +40,13 @@ s32 moby_l08_is_linked_running_2(s32 mobyIndex)
 /* Tells whether the linked object is gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_gone(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     s32 gone;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->f20 == 0xFE || linked->f20 == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
         return gone;
     }
     return 1;
@@ -69,13 +56,13 @@ s32 moby_l08_is_linked_gone(s32 mobyIndex)
 /* Tells whether the linked object is gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_gone_2(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     s32 gone;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->f20 == 0xFE || linked->f20 == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
         return gone;
     }
     return 1;
@@ -85,13 +72,13 @@ s32 moby_l08_is_linked_gone_2(s32 mobyIndex)
 /* Tells whether the linked object is gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_gone_3(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     s32 gone;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->f20 == 0xFE || linked->f20 == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
         return gone;
     }
     return 1;
@@ -101,13 +88,13 @@ s32 moby_l08_is_linked_gone_3(s32 mobyIndex)
 /* Tells whether the linked object is gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_gone_4(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     s32 gone;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
         gone = 0;
-        if (linked == 0 || linked->f20 == 0xFE || linked->f20 == 0xFD) gone = 1;
+        if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) gone = 1;
         return gone;
     }
     return 1;
@@ -117,13 +104,13 @@ s32 moby_l08_is_linked_gone_4(s32 mobyIndex)
 /* Tells whether the linked object is running or gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_running_or_gone(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     u32 stateByte;
     s32 ready;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
-        stateByte = linked->f20;
+        stateByte = linked->state;
         ready = 0;
         if (stateByte >= 3u || linked == 0 || stateByte == 0xFE || stateByte == 0xFD) ready = 1;
         return ready;
@@ -135,13 +122,13 @@ s32 moby_l08_is_linked_running_or_gone(s32 mobyIndex)
 /* Tells whether the linked object is running or gone (or when there is no link, says yes). */
 s32 moby_l08_is_linked_running_or_gone_2(s32 mobyIndex)
 {
-    Ent *linked;
+    Moby *linked;
     u32 stateByte;
     s32 ready;
 
     if (mobyIndex != -1) {
         linked = g_moby_array + mobyIndex;
-        stateByte = linked->f20;
+        stateByte = linked->state;
         ready = 0;
         if (stateByte >= 3u || linked == 0 || stateByte == 0xFE || stateByte == 0xFD) ready = 1;
         return ready;

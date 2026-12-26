@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern s32 level_is_resident_flag_clear(void);
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
@@ -62,7 +62,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     g_beam_wave_angles[index]=FastAddRotations(g_beam_wave_angles[index],0.17453295f);
     g_beam_twist_angles[index]=fast_subtract_rotations(g_beam_twist_angles[index],0.80285156f);
     g_beam_sway_angles[index]=FastAddRotations(g_beam_sway_angles[index],0.05236f);
-    *(Quadword *)(point)=*(Quadword *)(g_slot_pane_matrices[index][3]);
+    *(VecQuad *)(point)=*(VecQuad *)(g_slot_pane_matrices[index][3]);
     vec_scale_to_length(step,delta,spacing);
     previous=0;
     advance=0;
@@ -98,7 +98,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     vec_scale_to_length(basis[1],basis[1],-1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
     transform_vector(end,g_slot_pane_points[first][18],basis);
-    *(Quadword *)(g_beam_end_positions[index])=*(Quadword *)(end);
+    *(VecQuad *)(g_beam_end_positions[index])=*(VecQuad *)(end);
     strip2Row=g_slot_pane_points[second];
     for(k=0;k<19;k++){
         k_f=(f32)k;
@@ -116,7 +116,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         strip2Row++;
     }
     random_value=math_random_float_range(0.03f,0.12f);
-    *(Quadword *)velocity=0;
+    *(VecQuad *)velocity=0;
     velocity[0]=1;
     velocity[3]=1;
     velocity[1]=math_random_float_range(-1,1);
@@ -153,13 +153,13 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     }
     if(g_beam_light_masks[index]){
         if(g_beam_light_masks[index]&1){
-            *(Quadword *)(temp)=*(Quadword *)(g_slot_pane_matrices[index][3]);
+            *(VecQuad *)(temp)=*(VecQuad *)(g_slot_pane_matrices[index][3]);
             temp[2]-=0.25f;
             if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_l00_alloc_effect_slot_2(temp,g_beam_light_radius,0,2,1,2);
             light=g_beam_start_light_ids[index];
             if(light>=0){
                 light_data=g_effect_l08_light_table+light*32;
-                *(Quadword *)(light_data+16)=*(Quadword *)(temp);
+                *(VecQuad *)(light_data+16)=*(VecQuad *)(temp);
                 *(f32 *)(light_data+28)=g_beam_light_radius;
             }
         }
@@ -169,7 +169,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             light=g_beam_end_light_ids[index];
             if(light>=0){
                 light_data2=g_effect_l08_light_table+light*32;
-                *(Quadword *)(light_data2+16)=*(Quadword *)(end);
+                *(VecQuad *)(light_data2+16)=*(VecQuad *)(end);
                 *(f32 *)(light_data2+28)=g_beam_light_radius;
             }
         }

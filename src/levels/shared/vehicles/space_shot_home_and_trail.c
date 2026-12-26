@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpaceShotVars {
@@ -12,11 +13,6 @@ typedef struct SpaceShotVars {
     /* 0x24 */ s32 unk_24;
 } SpaceShotVars;
 
-typedef int ProjectileQuad __attribute__((mode(TI)));
-typedef union {
-    ProjectileQuad q;
-    float f[4];
-} ProjectileVector;
 extern float g_turn_rate __attribute__((sda));
 extern float g_turn_l05_limit __attribute__((sda));
 extern float g_collision_radius_normal __attribute__((sda));
@@ -47,7 +43,7 @@ extern char *part_spawn_trailing_spark(void *,void *,int,int,int,int,float);
 /* Steers the shot toward its target, checks hits and lifetime, and leaves a glowing trail. */
 void space_shot_home_and_trail(Moby *obj)
 {
-    ProjectileVector old, temp, delta, velocity;
+    Vec4 old, temp, delta, velocity;
     SpaceShotVars *data = obj->pvars;
     int collision, i;
     float length;

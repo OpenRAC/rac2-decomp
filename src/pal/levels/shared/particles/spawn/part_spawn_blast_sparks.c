@@ -1,7 +1,6 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 extern int func_001163B0(void);
 extern char g_camera_l00_position[];
@@ -21,6 +20,7 @@ extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern void ref_L00_003E5340_00(float *, float *, int, int, int);
 #include "common.h"
+#include "structs/vector.h"
 
 /* Emits ten particles at POSITION: one thrown towards D_L00_001B8DC0 with a random spread, then
    nine at random upward angles turned by the object's matrix, about a third of them (rand() % 3
@@ -35,12 +35,12 @@ void part_spawn_blast_sparks_pal(char *object, float *position)
 
     FastVecSub((char *)delta, g_camera_l00_position, (char *)position);
     distance = FastVecLength(delta);
-    *(VectorBits *)random = 0;
+    *(VecQuad *)random = 0;
     random[0] = math_random_float_range(-1.0f, 1.0f);
     random[1] = math_random_float_range(-1.0f, 1.0f);
     random[2] = math_random_float_range(-1.0f, 1.0f);
     delta[2] += distance * 0.5f;
-    *(VectorBits *)velocity = *(VectorBits *)random;
+    *(VecQuad *)velocity = *(VecQuad *)random;
     vec_scale_to_length(velocity, velocity, distance * 0.004f);
     vec_scale_to_length(delta, delta, (distance + distance) * 0.020000001f);
     FastVecAdd(velocity, velocity, delta);

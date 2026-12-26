@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoPathFindVars {
@@ -77,7 +78,6 @@ void linked_moby_trigger_burst(u8 *moby) {
 /* func_L12_00424370 is defined in L12_00424370-g8.c. */
 
 extern s32 *g_path_zone_table[];
-typedef int L12_25070Quad __attribute__((mode(TI)));
 
 extern s32 *g_path_zone_table[];
 extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
@@ -99,7 +99,7 @@ s32 path_find_visible_point(Moby *object)
     for (i = 0; i < list[0]; i++) {
         if (i == state->unk_2B0)
             continue;
-        qcopy(to, (L12_25070Quad *)list + i + 1);
+        qcopy(to, (VecQuad *)list + i + 1);
         to[2] += 0.5f;
         if (CollLine(from, to, 2, object, 0) == 0)
             return i;

@@ -1,10 +1,10 @@
-#include "names.h"
+#include "common.h"
+
 /* func_US2_00348628 (1,444 bytes): the USA v2.00 copy of func_003478F0 (src/game/gameplay/item_grid_menu_draw.c), the
  * menu grid, with the release's menu object layout (fields from 0x258 on moved) and without
  * the closing func_003472B8 call. Same unit flags as the v1.01 copy (config/cflags.txt); its
  * row-address pointer cast is allowed by the same owner ruling (13 November 2026).
  */
-#include "include_asm.h"
 extern void object_set_flag_value(void *,int);
 extern int *object_get_fourth_field(void *);
 extern void object_set_first_float4(void *,float,float,float,float);
@@ -14,7 +14,7 @@ typedef struct {int x,y;} MenuIntegerPair;
 typedef struct {short a,b,c,id,e;} MenuGridEntry;
 extern MenuGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[],g_item_ammo_counts[];
 typedef struct { char pad0[0x3c]; unsigned short icon; char pad3e[0x2e]; int max; char pad70[0x18]; unsigned short ammo; char pad8a[0x56]; } MenuWeaponRecord;
 extern MenuWeaponRecord ref_US2_00348628_04[];

@@ -1,7 +1,7 @@
 /* KEPT: built with -G8 -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The parts of a camera and of its definition that this file uses. */
 typedef struct {
@@ -27,9 +27,9 @@ extern int g_camera_definition_table;
 extern char g_camera_eye_state[];
 
 /* Switches to camera 27 and gives it the caller's data. */
-void cam_switch_to_camera_27(TI128 *first, TI128 *second, void *user_data)
+void cam_switch_to_camera_27(VecQuad *first, VecQuad *second, void *user_data)
 {
-    TI128 vectors[4]; /* the caller's two, then the camera's eye and the vector after it */
+    VecQuad vectors[4]; /* the caller's two, then the camera's eye and the vector after it */
     CameraRecord *camera = moby_find_record_by_handle_id(27);
     CameraDefinition *definitions = (CameraDefinition *)g_camera_definition_table;
     short index = camera->definition;
@@ -42,7 +42,7 @@ void cam_switch_to_camera_27(TI128 *first, TI128 *second, void *user_data)
     vectors[0] = *first;
     vectors[1] = *second;
     eye = g_camera_eye_state;
-    vectors[2] = *(TI128 *)eye;
-    vectors[3] = *(TI128 *)(eye + 0x10);
+    vectors[2] = *(VecQuad *)eye;
+    vectors[3] = *(VecQuad *)(eye + 0x10);
     cam_switch_active(camera, &vectors[3], one);
 }

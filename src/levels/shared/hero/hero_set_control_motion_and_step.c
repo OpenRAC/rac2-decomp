@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
+
 extern void *moby_get_vars_word_18(unsigned int);
 extern float vec_length_xy(void *);
 extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
@@ -15,8 +15,8 @@ int hero_set_control_motion_and_step(char *object, void *motion)
     char *control = (char *)moby_get_vars_word_18((unsigned int)object);
     int result;
     if (control) {
-        *(Quad *)(control + 0xa0) = *(Quad *)motion;
-        *(Quad *)position = *(Quad *)(object + 0x10);
+        *(VecQuad *)(control + 0xa0) = *(VecQuad *)motion;
+        *(VecQuad *)position = *(VecQuad *)(object + 0x10);
         *(float *)(control + 0xb0) = vec_length_xy(control + 0xa0);
         coll_apply_velocity_and_resolve(object, control, position, output);
         result = *(int *)(control + 0x94);

@@ -2,10 +2,10 @@
 /* func_PAL_L14_003E8608, the PAL copy of func_L14_003E4208: the same C, where 0.008333334f becomes 0.01f, 0.016666668f becomes 0.02f, 100 becomes 83, 60 becomes 50 and total / 3 is scaled to 50 Hz. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 extern float math_random_float_range(float, float);
 extern int fast_dec_word_timer(int *counter);
@@ -21,7 +21,7 @@ extern float math_lerp_float(float a, float b, float t);
    rotation floats among the integer arguments: the EE ABI keeps each register bank's order. */
 extern void *part_spawn_spinning_particle(void *position, void *velocity, int color, int value, float life, int size,
                                int extra, float rotation, int texture, int flags, int weight);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* The state block of a particle emitter. */
@@ -50,9 +50,9 @@ typedef struct {
 void smoke_emitter_update_pal(Moby *self)
 {
     Emitter *emitter = self->pvars;
-    Vec pos;
-    Vec vel;
-    Vec offset;
+    Vec4 pos;
+    Vec4 vel;
+    Vec4 offset;
     float rate;
 
     switch (self->state) {
@@ -100,8 +100,8 @@ void smoke_emitter_update_pal(Moby *self)
             emitter->remaining = emitter->total;
         }
         if (emitter->entry != -1) {
-            char *sound_entry = g_sound_state + emitter->entry * 0x70;
-            if (*(int *)(sound_entry + 0x88) == (int)self && *(unsigned char *)(sound_entry + 0x74) != 0) {
+            VoicePoolRow *sound_entry = VOICE_ROW(emitter->entry);
+            if ((int)sound_entry->voice.moby == (int)self && sound_entry->voice.state != VOICE_FREE) {
                 snd_stop_voice(emitter->entry);
             }
         }
@@ -148,11 +148,11 @@ void smoke_emitter_update_pal(Moby *self)
         break;
     }
     case 3: {
-        char *sound_entry;
+        VoicePoolRow *sound_entry;
 
         flag_set_first_pending(self);
-        sound_entry = g_sound_state + emitter->entry * 0x70;
-        if (*(int *)(sound_entry + 0x88) != (int)self || *(unsigned char *)(sound_entry + 0x74) == 0) {
+        sound_entry = VOICE_ROW(emitter->entry);
+        if ((int)sound_entry->voice.moby != (int)self || sound_entry->voice.state == VOICE_FREE) {
             emitter->entry = PlayMobySound(0, 4, self);
         }
         if (emitter->trigger == 0.0f) {

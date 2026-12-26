@@ -1,37 +1,28 @@
 /* func_PAL_L00_00418250, the PAL copy of func_L00_00413358: the same C. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* func_PAL_L00_00418250 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 /* A textured quad as func_00280B90 draws it. */
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float length);
 extern float IntToFloat(int value);
-/* Draws a two-layer ribbon through count points, one quad per segment. */
-typedef struct { char pad[112]; float scale; char rest[108]; } HitRecord;
 
 /* What func_002A8E20 takes: a direction with a range in its last word, then the hit itself. */
 typedef union {
-    Vec vector;
-    struct {
-        char pad[16];
-        char *owner;
-        int flags;
-        unsigned char kind, mode;
-        unsigned short id;
-        float scale;
-        int enabled;
-    } packet;
+    Vec4 vector;
+    HitInfo packet;
 } BoltHit;
 
 typedef struct {
-    Vec *line;
-    Vec *wave;
+    Vec4 *line;
+    Vec4 *wave;
     float phase1;
     float phase2;
     float phase3;
@@ -40,11 +31,11 @@ typedef struct {
     void *target;
     int color;
     char pad28[8];
-    Vec pos;
+    Vec4 pos;
 } BoltState;
 
 extern unsigned char g_wave_line_weapon_index[];
-extern HitRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_default_vector[] MACRO_ADDR;
 extern char ref_L00_00413358_00[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
@@ -93,15 +84,15 @@ void wave_line_update_effect_pal(Moby *object)
     if (state->timer != 0) {
         if (FastDecTimer(&state->timer) && state->target != 0) {
             scratch.packet.flags = 0x810000;
-            scratch.packet.enabled = 1;
-            scratch.packet.owner = object;
-            scratch.packet.scale = ((HitRecord *)(g_wave_line_weapon_index[0] * sizeof(HitRecord) + (int)g_weapon_l00_table))->scale;
+            scratch.packet.has_push = 1;
+            scratch.packet.source = object;
+            scratch.packet.damage = (&g_weapon_l00_table[g_wave_line_weapon_index[0]])->damage;
             FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
-            scratch.vector.f[3] = 5627.925f;
+            scratch.vector.f[3] = HIT_PUSH_MARK;
             scratch.packet.kind = 3;
-            scratch.packet.mode = 2;
-            scratch.packet.id = (u16)object->oclass;
+            scratch.packet.strength = 2;
+            scratch.packet.source_class = (u16)object->oclass;
             QueueMobyImpact(state->target, &scratch);
         }
     }

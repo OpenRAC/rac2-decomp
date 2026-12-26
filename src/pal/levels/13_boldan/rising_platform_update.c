@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -31,7 +32,7 @@ extern u8 *D_L13_001B291C_2;
 extern int g_current_map_index __attribute__((sda));
 extern f32 vec_distance_xy(void *, void *);
 extern f32 fast_vec_dist(void *, void *);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];

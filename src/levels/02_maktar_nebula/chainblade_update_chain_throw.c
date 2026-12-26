@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 
-typedef int Vector __attribute__((mode(TI)));
 /* The trajectory table has at least the five observed entries; full extent unknown. */
 extern float g_chainblade_throw_trajectory[] SDATA(D_L02_001B0190);
 extern float g_chainblade_chain_offset_a __attribute__((sda));

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WaterVars {
@@ -14,7 +15,6 @@ typedef struct WaterVars {
 
 extern char *g_moby_array __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Tuning words read by func_L08_003D3EF8. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
@@ -167,7 +167,7 @@ int seesaw_is_linked_switched_on(int moby_index) {
 /* Spawns sparks and draws four glowing rings around the object that pulse with the frame counter. */
 void SpawnParticlesAndDrawGlowRings(Moby *moby)
 {
-    TI128 joint_pos, spark_velocity, velocity_step, ring_pos, ring_step;
+    VecQuad joint_pos, spark_velocity, velocity_step, ring_pos, ring_step;
     int spark_index;
     int ring_index;
     int angle_byte;

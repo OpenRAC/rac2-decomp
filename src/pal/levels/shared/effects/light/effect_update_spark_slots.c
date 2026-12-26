@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EffectVars {
@@ -7,12 +10,11 @@ typedef struct EffectVars {
     /* 0x54 */ s32 unk_54;
 } EffectVars;
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 typedef struct {
     float out0[4];           
     float out1[4];           
-    Rac2TI128 start;         
-    Rac2TI128 pos;           
+    VecQuad start;         
+    VecQuad pos;           
     float ang0[3];           
     float rate0[3];          
     float amp0[3];           
@@ -32,8 +34,8 @@ typedef struct {
     float f74;
     char pad_78[0xE0 - 0x78];
 } Class;
-extern unsigned char g_item_slot_to_record[];
-extern Class g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern void FastVecScale(void *out, void *in, float scale);
 extern void FastVecAdd(void *out, void *in1, void *in2);
 extern void FastVecSub(char *out, char *first, char *second);
@@ -53,7 +55,7 @@ extern int PlayMobySound(int index, int mode, char *object);
 extern void part_l00_spawn_spark_burst_2_pal(void *pos, void *direction, int count, unsigned int color);
 static inline Class *Class3BBB68At(int index)
 {
-    return &g_weapon_l00_table[index];
+    return (Class *)&g_weapon_l00_table[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
@@ -81,7 +83,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         if (g_spark_slot_records[i].owner != owner)
             continue;
         slot = &g_spark_slot_records[i];
-        slot->start = *(Rac2TI128 *)owner->position;
+        slot->start = *(VecQuad *)owner->position;
         if (slot->time) {
             slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * 100.0f);
             slot->ang0[1] = FastAddRotations(slot->ang0[1], slot->rate0[1] * 100.0f);
@@ -110,7 +112,7 @@ void effect_update_spark_slots_pal(Moby *owner)
                 FastVecScale(v, v, *(float *)(other + 0x10));
                 FastVecAdd(&slot->pos, v, slot->target + 0x10);
             } else {
-                slot->pos = *(Rac2TI128 *)(slot->target + 0x10);
+                slot->pos = *(VecQuad *)(slot->target + 0x10);
             }
             ratio = IntToFloat(slot->time);
             ratio /= IntToFloat(slot->duration);
@@ -121,7 +123,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub((char *)v, (char *)&slot->pos, (char *)&slot->start);
             vec_scale_to_length(v, v, 0.040000003f);
-            make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[0x1C])->f74);
+            make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->f74);
             packet.kind = 1;
             packet.mode = 3;
             packet.id = owner->oclass;

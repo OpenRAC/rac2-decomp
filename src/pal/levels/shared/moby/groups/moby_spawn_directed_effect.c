@@ -1,5 +1,6 @@
 /* func_PAL_L05_0039A808, the PAL copy of func_L05_003979B0: the same C, where the step 1/60 becomes 0.020000001f and the timer takes the 50 Hz scale, stored after the rate. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The fields of the spawned object and of its state that this function fills. */
 typedef struct {
@@ -13,24 +14,8 @@ typedef struct {
     int value;                  /* 0x28 */
 } SpawnState;
 
-typedef struct {
-    char pad00[0x10];
-    float pos[4];               /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0xB];
-    float scale;                /* 0x2C */
-    unsigned char dist;         /* 0x30 */
-    unsigned char drawn;        /* 0x31 */
-    unsigned short drawDist;    /* 0x32 */
-    char pad34[0x34];
-    SpawnState *st;     /* 0x68 */
-    char pad6C[0x54];
-    float m0[4];                /* 0xC0 */
-    float m1[4];                /* 0xD0 */
-    float m2[4];                /* 0xE0 */
-} SpawnObject;
 
-extern SpawnObject *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern int FloatToInt(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -38,9 +23,9 @@ extern float g_effect_time_scale __attribute__((sda));
 extern float g_effect_count_divisor __attribute__((sda));
 extern int g_effect_state_value __attribute__((sda));
 
-SpawnObject *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, SpawnObject *parent, int flag)
+Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *parent, int flag)
 {
-    SpawnObject *obj;
+    Moby *obj;
 
     if (flag != 0)
         obj = CreateMoby(0x12D8);
@@ -52,11 +37,11 @@ SpawnObject *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, S
         float one;
         int count;
 
-        obj->drawn = 1;
+        obj->in_view = 1;
         obj->state = 1;
-        obj->dist = 0xFF;
-        st = obj->st;
-        obj->drawDist = 0x1FF;
+        obj->update_dist = 0xFF;
+        st = obj->pvars;
+        obj->draw_dist = 0x1FF;
         step = g_effect_time_scale * (0.020000001f);
         st->flag = flag;
         one = 1.0f;
@@ -67,13 +52,13 @@ SpawnObject *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, S
         st->zero = 0;
         st->rate = one / g_effect_count_divisor;
         st->value = ((s32)(g_effect_state_value) * 5 + 2) / 6;
-        qcopy(obj->pos, pos);
+        qcopy(obj->position, pos);
         obj->scale = obj->scale * 0.5f;
         vec_scale_to_length(st, vec, step);
-        vec_scale_to_length(obj->m0, st, one);
-        FastVecCross(obj->m1, obj->m0, parent->m2);
-        vec_scale_to_length(obj->m1, obj->m1, one);
-        FastVecCross(obj->m2, obj->m1, obj->m0);
+        vec_scale_to_length(obj->rot_rows[0], st, one);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows[0], parent->rot_rows[2]);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], one);
+        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows[0]);
     }
     return obj;
 }

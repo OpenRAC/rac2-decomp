@@ -126,7 +126,7 @@ void racer_update_checkpoint_progress(void *racer, Record *record)
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int AttackQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int v[5]; } AttackChoices;
 extern AttackChoices g_attack_choices;
 typedef struct {
@@ -235,7 +235,7 @@ void racer_update_item_use(Moby *racer)
   }return; }
  case 3:
   if(fast_dec_word_timer(&racerState->timer) && (g_pad_held_flags&5)) {
-   racerState->timer=30;FastVecAdd(temp,racer->position,racerState->offset);*(AttackQuad *)origin=*(AttackQuad *)temp;shield_dome_spawn(racer,origin);
+   racerState->timer=30;FastVecAdd(temp,racer->position,racerState->offset);*(VecQuad *)origin=*(VecQuad *)temp;shield_dome_spawn(racer,origin);
    if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
   }
   break;

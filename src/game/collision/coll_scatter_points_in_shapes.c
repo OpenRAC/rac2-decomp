@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } MmiPoint;
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float math_random_float_range(float, float);
@@ -23,11 +23,11 @@ extern void matrix_mul_vec3(void *, void *, void *);
  * The float argument precedes the integer arguments in source, as in RAC1;
  * each register bank retains its own argument order in the EE ABI.
  */
-int coll_scatter_points_in_shapes(float density, Moby *object, int limit, MmiPoint *output, int mask)
+int coll_scatter_points_in_shapes(float density, Moby *object, int limit, Vec4f *output, int mask)
 {
     float volumes[20];
     char *shapes[20];
-    MmiPoint center, random, delta, point, jitter;
+    Vec4f center, random, delta, point, jitter;
     char *shape;
     float total;
     int count, index, last, n, i, kind;

@@ -1,56 +1,42 @@
 /* Spawn setup; the cached class-0xFBF moby is accessed through $gp. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The parts of a moby this unit touches. */
-typedef struct MobyView {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ float position[4];
-    /* 0x20 */ char pad20[4];
-    /* 0x24 */ char *pClass;
-    /* 0x28 */ struct MobyView *pChain;
-    /* 0x2C */ float scale;
-    /* 0x30 */ unsigned char updateDist;
-    /* 0x31 */ unsigned char drawn;
-    /* 0x32 */ short drawDist;
-    /* 0x34 */ char pad34[0xAA - 0x34];
-    /* 0xAA */ short oClass;
-    /* 0xAC */ char padAC[0xF0 - 0xAC];
-    /* 0xF0 */ float rot[4];
-} MobyView;
 
 /* The moby of class 0xFBF, found once. */
-extern MobyView *g_glow_ring_target_moby __attribute__((sda));
+extern Moby *g_glow_ring_target_moby __attribute__((sda));
 /* The head of the moby list. */
-extern MobyView *g_moby_l05_list_head;
+extern Moby *g_moby_l05_list_head;
 
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void vec_clear_128(float *);
 extern float math_random_angle(void);
-extern void glow_l05_ring_init_state_2(MobyView *);
+extern void glow_l05_ring_init_state_2(Moby *);
 
 /* Spawns a moby of class 0x10F9 at the caller's position with a random turn, remembers the
    last moby of class 0xFBF in the list the first time, and sets up the new moby's state. */
-MobyView *pickup_spawn_homing_variant(MobyView *caller)
+Moby *pickup_spawn_homing_variant(Moby *caller)
 {
-    MobyView *moby;
-    MobyView *other;
+    Moby *moby;
+    Moby *other;
 
     moby = CreateMoby(0x10F9 /* moby class 4345 */);
     if (moby != 0) {
-        moby->updateDist = 0xFF;
-        moby->drawDist = 0xFF;
-        moby->drawn = 1;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
         qcopy(moby->position, caller->position);
         vec_clear_128(moby->rot);
         moby->rot[2] = math_random_angle();
         if (g_glow_ring_target_moby == 0) {
-            for (other = g_moby_l05_list_head; other != 0; other = other->pChain) {
-                if (other->oClass == 0xFBF /* moby class 4031 */)
+            for (other = g_moby_l05_list_head; other != 0; other = other->next) {
+                if (other->oclass == 0xFBF /* moby class 4031 */)
                     g_glow_ring_target_moby = other;
             }
         }
         glow_l05_ring_init_state_2(moby);
-        moby->scale = *(float *)(moby->pClass + 0x24);
+        moby->scale = *(float *)(((char *)moby->pclass) + 0x24);
         return moby;
     }
     return 0;

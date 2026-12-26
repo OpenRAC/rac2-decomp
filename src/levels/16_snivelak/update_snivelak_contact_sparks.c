@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateSnivelakContactSparksVars {
@@ -14,9 +16,8 @@ typedef struct UpdateSnivelakContactSparksVars {
     /* 0x1C */ f32 unk_1C;
 } UpdateSnivelakContactSparksVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
-    Vector128 player, velocity, previous, point;
+    VecQuad player, velocity, previous, point;
 } SparkWorkspace;
 
 extern char *g_moby_instance_table MACRO_ADDR;
@@ -30,7 +31,7 @@ extern struct {
     char pad[0x18];
     char *owner;
     char pad1[4];
-    Vector128 point;
+    VecQuad point;
 } D_L16_001BFF40;
 /* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
 typedef struct SoundAnchor {
@@ -39,7 +40,7 @@ typedef struct SoundAnchor {
     char pad1[0x13];
     char *owner;
 } SoundAnchor;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern int IsPointInCuboid(void *, int);
 extern float math_random_float_range(float, float);
@@ -62,7 +63,7 @@ void UpdateSnivelakContactSparks(Moby *object)
     SparkWorkspace local;
     UpdateSnivelakContactSparksVars *state = object->pvars;
     char *target;
-    SoundAnchor *sound;
+    VoicePoolRow *sound;
     float speed, firstAngle, secondAngle, magnitude;
     int i, index, handle;
 
@@ -101,7 +102,7 @@ void UpdateSnivelakContactSparks(Moby *object)
     if (coll_test_point(&local.player, 0, g_hero_position.collision, 0.5f) != 0 && g_coll_hit_result.owner != 0 && *(short *)(g_coll_hit_result.owner + 0xaa) == 0x10fb) {
         qcopy(&local.point, &g_coll_hit_result.point);
         {
-            char *audioBank = g_sound_state;
+            char *audioBank = &g_sound_state;
             for (i = 2; i >= 0; i--) {
                 int loopHandle = state->loop_handle;
                 SoundAnchor *loopSound = (SoundAnchor *)(audioBank + 0x70*loopHandle);
@@ -126,8 +127,8 @@ void UpdateSnivelakContactSparks(Moby *object)
     }
     handle = state->loop_handle;
     if (handle != -1) {
-        sound = (SoundAnchor *)(g_sound_state + 0x70*handle);
-        if (sound->owner == object && sound->active != 0)
+        sound = VOICE_ROW(handle);
+        if ((char *)sound->voice.moby == object && sound->voice.state != VOICE_FREE)
             snd_stop_voice(handle);
     }
     state->loop_handle = -1;

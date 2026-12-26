@@ -1,6 +1,7 @@
 #include "names.h"
 /* Uses -g to preserve the measured line-label padding before four divisions. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -32,7 +33,7 @@ extern u8 g_game_flag_table[];
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern u8 *g_snivelak_target __attribute__((sda));
 extern int g_snivelak_divisor __attribute__((sda));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void SetMobyAndGroupsEnabled(u8 *, int);
 extern void DeleteMoby(void *);
 extern float IntToFloat(int);
@@ -139,8 +140,8 @@ void UpdateSnivelakBossDamage(Moby *moby)
             moby_set_state(moby, 9, 3);
             sound = state->sound;
             if (sound != -1) {
-                u8 *soundRecord = g_sound_state + sound * 112;
-                if (*(u8 **)(soundRecord + 0x88) == state->unk_1F0 && soundRecord[0x74]) snd_stop_voice(sound);
+                VoicePoolRow *soundRecord = VOICE_ROW(sound);
+                if ((u8 *)soundRecord->voice.moby == state->unk_1F0 && soundRecord->voice.state) snd_stop_voice(sound);
             }
             {
                 u8 *target = g_snivelak_target;
@@ -150,8 +151,8 @@ void UpdateSnivelakBossDamage(Moby *moby)
         } else if (state->unk_20 == 0.0f || ((u8 *)state)[0x2e] == 2) {
             sound = state->sound;
             if (sound != -1) {
-                u8 *soundRecord = g_sound_state + sound * 112;
-                if (*(u8 **)(soundRecord + 0x88) == state->unk_1F0 && soundRecord[0x74]) snd_stop_voice(sound);
+                VoicePoolRow *soundRecord = VOICE_ROW(sound);
+                if ((u8 *)soundRecord->voice.moby == state->unk_1F0 && soundRecord->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             moby_set_state(moby, 17, 5);

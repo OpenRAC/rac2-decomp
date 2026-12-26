@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateAimedProjectileLauncherVars {
@@ -21,8 +22,7 @@ extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_
 extern int PlayMobySound(int, int, char *);
 typedef struct { float value[3]; } QuerySettings;
 extern QuerySettings g_fin_query_settings;
-typedef struct { char prefix[0x1A0]; unsigned int held, pressed; } LaunchInput;
-extern LaunchInput g_pad_state;
+extern PadState g_pad_state;
 extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, void *);
 extern char *part_l00_spawn_spinning_debris_pal(char *, char *);
 extern void ref_L00_00397E60_00(void *, void *);

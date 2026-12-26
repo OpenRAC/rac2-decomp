@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char pad00[0x10];
-    TI128 position;
+    VecQuad position;
     char state20;
     char pad21[0x30 - 0x21];
     unsigned char alpha;
@@ -23,7 +23,7 @@ extern void func_002A0F48(MobyView *object);
 
 /* Spawns object 0x79 at A1 with the state vector A2 (the func_L00_003E7650 spawner): a random
    spin on all three axes, a 30..300 frame timer and its effect handle. */
-MobyView *part_l00_spawn_spinning_debris_pal(TI128 *position, TI128 *state_vector)
+MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_vector)
 {
     MobyView *moby;
     char *vars;
@@ -38,7 +38,7 @@ MobyView *part_l00_spawn_spinning_debris_pal(TI128 *position, TI128 *state_vecto
         vars = moby->vars;
         moby->state20 = 0;
         qcopy(&moby->position, position);
-        *(TI128 *)vars = *state_vector;
+        *(VecQuad *)vars = *state_vector;
         lo = -3.1415927f;
         hi = 3.1415927f;
         *(int *)(vars + 0x14) = 0;

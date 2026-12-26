@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_below(int);
 extern float g_creature_float_param __attribute__((sda));
@@ -66,32 +67,13 @@ typedef struct TodanoInitState {
     u8 pad5A0[0x1F0];
     int f790;
 } TodanoInitState;
-typedef struct TodanoInitObject {
-    u8 pad0[0x20];
-    u8 f20;
-    u8 pad21[0xF];
-    u8 f30;
-    u8 f31;
- u16 f32;
- u16 f34;
-    u8 pad36[0xD];
-    u8 f43;
-    u8 pad44[0x24];
-    TodanoInitState *f68;
-    u8 pad6C[0x3];
-    u8 f6F;
-    u8 pad70[0xC];
- u16 f7C;
-    u8 pad7E[0x1A];
-    int f98;
-} TodanoInitObject;
 
 /* Updates a Todano creature: on the first frame sets up its movement tuning, path route and timers, then keeps it near the hero and draws its glow sprites. */
-void todano_creature_update_pal(TodanoInitObject *moby) {
-    TodanoInitState *vars = moby->f68;
-    if (!moby->f20) {
+void todano_creature_update_pal(Moby *moby) {
+    TodanoInitState *vars = moby->pvars;
+    if (!moby->state) {
         int kind;
-        moby->f7C = 1 << math_random_int_below(6);
+        moby->parts_left = 1 << math_random_int_below(6);
         kind = 3;
         vars->fCC = kind;
         vars->fCE = kind;
@@ -114,8 +96,8 @@ void todano_creature_update_pal(TodanoInitObject *moby) {
         vars->fD2 = 13;
         vars->fD3 = 26;
         vars->f28 = kind;
-        moby->f30 = 200;
-        moby->f32 = 200;
+        moby->update_dist = 200;
+        moby->draw_dist = 200;
         vars->f584 = 0.25f;
         vars->f554 = g_creature_float_param;
         vars->f550 = 0.3f;
@@ -133,16 +115,16 @@ void todano_creature_update_pal(TodanoInitObject *moby) {
         vars->f598 = (u8 *)vars + 0x6C0;
         vars->f59C = (u8 *)vars + 0x640;
         vars->f790 = path_build_route_nodes(moby, vars->f510, (u8 *)vars + 0x110, 32);
-        moby->f98 = 0;
-        moby->f34 = (moby->f34 | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, 0);
-        if (moby->f43)anim_start_blended_pal(moby, 0, 0, 0);
+        if (moby->next_seq)anim_start_blended_pal(moby, 0, 0, 0);
         g_tourist_wait_counter = 0;
     }
-    if (moby->f31 && fast_vec_dist((u8 *)moby + 0x10, g_hero_prev_position) < 24) {
+    if (moby->in_view && fast_vec_dist((u8 *)moby + 0x10, g_hero_prev_position) < 24) {
         moby_update_ground_check(moby);
-        moby->f6F = 22;
+        moby->shadow_range = 22;
     }
     moby_apply_damage_to_object_pal(moby, (u8 *)vars + 0x60, 0);
-    if (moby->f20 != 8 && moby->f20 != 1)gfx_add_draw_callback_third(gfx_add_two_glow_sprites, moby);
+    if (moby->state != 8 && moby->state != 1)gfx_add_draw_callback_third(gfx_add_two_glow_sprites, moby);
 }

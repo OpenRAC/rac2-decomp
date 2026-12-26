@@ -1,9 +1,10 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/splitting_spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_smoke_table; /* 8 pictures */
@@ -14,15 +15,15 @@ extern u8 *g_part_tex_smoke_table; /* 8 pictures */
 
 /* Spawns a puff of grey smoke whose size goes with scale. With flags below 5 the size is also random and it splits
    sooner. far is how far away it is still drawn, in units. */
-Particle *part_spawn_scaled_smoke(Quad *position, Quad *velocity, u8 flags, Moby *owner, u8 scale, int far)
+Particle *part_spawn_scaled_smoke(VecQuad *position, VecQuad *velocity, u8 flags, Moby *owner, u8 scale, int far)
 {
     Particle *particle = part_alloc(PARTICLE_SPLITTING_SPARK);
     SplittingSpark *puff = (SplittingSpark *)particle->data;
     float turn;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *position;
-        *(Quad *)puff->velocity = *velocity;
+        *(VecQuad *)particle->position = *position;
+        *(VecQuad *)puff->velocity = *velocity;
         particle->color = gfx_pack_color_floats(0.7f, 0.7f, 0.7f, 0.08f);
         particle->draw_range = (far >> 5 << 4) + FloatToInt(4.0f);
         particle->shape = 0;

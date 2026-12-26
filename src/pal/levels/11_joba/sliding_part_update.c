@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -15,7 +16,7 @@ typedef struct SlidingPartVars {
     /* 0x20 */ f32 unk_20[4];
 } SlidingPartVars;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 extern int g_moby_l11_table __attribute__((sda));
@@ -30,15 +31,14 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
     int slot = state->sound;
 
     if (slot != -1) {
-        char *entry = g_sound_state + slot * 0x70;
+        VoicePoolRow *entry = VOICE_ROW(slot);
 
-        if (*(char **)(entry + 0x88) == moby && *(unsigned char *)(entry + 0x74))
+        if ((char *)entry->voice.moby == moby && entry->voice.state)
             snd_stop_voice(slot);
     }
     state->sound = -1;
 }
 extern void snd_stop_voice(int a);
-extern char g_sound_state[];
 extern int PlayMobySound(int index, int a1, char *a2);
 
 /* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
@@ -60,9 +60,9 @@ void sliding_part_update_pal(Moby *moby)
         moby->flags |= 0x800;
     case 1:
         if (*(unsigned char *)(parent + 0x20) == 2) {
-            char *entry = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *entry = VOICE_ROW(state->sound);
 
-            if (*(char **)(entry + 0x88) != moby || !*(unsigned char *)(entry + 0x74))
+            if ((char *)entry->voice.moby != moby || !entry->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
             state->unk_0C = 3.1415927f;
@@ -84,9 +84,9 @@ void sliding_part_update_pal(Moby *moby)
         break;
     case 3:
         if (*(unsigned char *)(parent + 0x20) != 2) {
-            char *entry = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *entry = VOICE_ROW(state->sound);
 
-            if (*(char **)(entry + 0x88) != moby || !*(unsigned char *)(entry + 0x74))
+            if ((char *)entry->voice.moby != moby || !entry->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 4;
         } else {

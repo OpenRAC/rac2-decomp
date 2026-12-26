@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,7 +15,7 @@ typedef struct ChallengeStageVars {
 } ChallengeStageVars;
 
 extern char *g_moby_base;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { char pad[0x270]; int id; } GornData;
 extern int g_challenge_mode MACRO_ADDR;
 extern int g_challenge_menu_data __attribute__((sda));
@@ -47,8 +48,8 @@ void gorn_finish_challenge_stage_us2(Moby *moby, int stage)
     GornData *data = *(GornData **)(stage_moby + 0x68);
     int voice_id = data->id;
     if (voice_id != -1) {
-        char *entry = g_sound_state + voice_id * 0x70;
-        if (*(char **)(entry + 0x88) == stage_moby && *(unsigned char *)(entry + 0x74))
+        VoicePoolRow *entry = VOICE_ROW(voice_id);
+        if ((char *)entry->voice.moby == stage_moby && entry->voice.state)
             snd_stop_voice(voice_id);
     }
     data->id = -1;

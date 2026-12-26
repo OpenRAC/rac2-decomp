@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboDebrisVars {
@@ -96,16 +100,13 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern void part_spawn_random_bubble(void *);
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l09_model_ptr __attribute__((sda));
 extern int g_ripple_surface_handle __attribute__((sda)), g_ripple_surface_param __attribute__((sda));
 extern Collision g_collision_l09_result;
-extern Material g_item_l09_record_table[];
+extern WeaponRow g_item_l09_record_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -165,14 +166,6 @@ extern void DrawBeamLinks(Moby *);
 
 /* func_L09_002F8BA0 is defined in L09_002F8BA0-draw-g8.c. */
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -180,7 +173,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList ref_L09_002F8FD8_00;
@@ -198,14 +191,14 @@ void mob_list_update_flags(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < ref_L09_002F8FD8_00.count; i++) {
-        Mob *mob = ref_L09_002F8FD8_00.mobs[i];
+        Moby *mob = ref_L09_002F8FD8_00.mobs[i];
 
-        if (mob != 0 && mob->type == 0xE29)
+        if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54)
+        if (mob->oclass == 0xD54)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->type == 0xFA0 && mob->p68 != 0)
-            math_store_angle_update_result(mob, (unsigned char *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+        if (mob != 0 && mob->oclass == 0xFA0 && (unsigned int)mob->pvars != 0)
+            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
     }
     if (g_current_map_index == 9 && ref_L09_002F8FD8_00.mode == 1)
         gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
@@ -217,17 +210,9 @@ void mob_list_update_flags(void) {
 /* Moves a falling debris piece, bounces it off the world and, when it lands hard, bursts it into sparks. */
 void debris_update_falling(Moby *obj) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     DobboDebrisVars *ctx = obj->pvars;
     char *position = obj->position;
@@ -245,24 +230,24 @@ void debris_update_falling(Moby *obj) {
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l09_record_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, ctx);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l09_record_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, ctx);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_surface_handle, g_ripple_surface_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
@@ -330,16 +315,8 @@ finish:
 /* Moves a drifting debris piece along the ground surface and bounces it off whatever it hits. */
 void debris_update_ground(Moby *obj) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     DobboDebrisVars *ctx = obj->pvars;
     char *position = obj->position;
@@ -355,19 +332,19 @@ void debris_update_ground(Moby *obj) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l09_record_table)->material;
-    qcopy(&frame.packet.vector, ctx);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l09_record_table[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, ctx);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l09_result;
@@ -555,8 +532,8 @@ extern void SetDeathBits(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
-struct DobboMoby;
-extern struct DobboMoby *SpawnBeamLink(void *, void *, struct DobboMoby *, struct DobboMoby *,
+Moby;
+extern Moby *SpawnBeamLink(void *, void *, Moby *, Moby *,
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
 
@@ -573,7 +550,7 @@ void UpdateBeamLinkEmitter(Moby *object)
     UpdateBeamLinkEmitterVars *state;
     Moby *first;
     unsigned char *second;
-    Vec point, direction;
+    Vec4 point, direction;
     int i;
 
     if (g_dobbo_limits.mode) {
@@ -632,12 +609,12 @@ void UpdateBeamLinkEmitter(Moby *object)
                 vec_scale_to_length(&direction, object->rot_rows, state->unk_98 * (1.0f / 60.0f));
                 moby_transform_joint_to_world(object, i, &point);
                 first = (unsigned char *)SpawnBeamLink(&point, &direction,
-                    (struct DobboMoby *)object, 0, (i / 2) * state->unk_A0 + state->unk_A2,
+                    (Moby *)object, 0, (i / 2) * state->unk_A0 + state->unk_A2,
                     state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
                 if (first && first->oclass == 0xD09 && first->state != MOBY_FREE && first->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(object, i + 1, &point);
                     second = (unsigned char *)SpawnBeamLink(&point, &direction,
-                        (struct DobboMoby *)object, (struct DobboMoby *)first,
+                        (Moby *)object, (Moby *)first,
                         (i / 2) * state->unk_A0 + state->unk_A2,
                         state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
                     /* the first link's partner */
@@ -690,14 +667,14 @@ void UpdateBeamLinkEmitter(Moby *object)
 }
 
 
-typedef struct DobboMoby DobboMoby;
+typedef Moby DobboMoby;
 
 /* State block of a beam link (class 0xD09), at its +0x68. */
 typedef struct {
     float direction[4];
     float velocity[4];
-    DobboMoby *owner;
-    DobboMoby *partner;
+    Moby *owner;
+    Moby *partner;
     float radius;
     float f2c;
     int timer;
@@ -712,53 +689,25 @@ typedef struct {
 } DobboMobyClass;
 
 /* Fields shared by the beam link and its owner. */
-struct DobboMoby {
-    char pad00[0x10];
-    float position[4];
-    unsigned char state;
-    char pad21[2];
-    unsigned char alpha;
-    DobboMobyClass *cls;
-    char pad28[4];
-    float scale;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned short f32;
-    unsigned short flags;
-    char pad36[0x43 - 0x36];
-    unsigned char f43;
-    char pad44[4];
-    float f48;
-    char pad4C[0x60 - 0x4C];
-    unsigned char f60;
-    char pad61[0x68 - 0x61];
-    DobboLinkState *data;
-    char pad6C[0xAA - 0x6C];
-    short type;
-    char padAC[0xBC - 0xAC];
-    unsigned char f_bc;
-    char padBD[0xF0 - 0xBD];
-    float rotation[3];
-};
 
 /* Spawns a beam-link moby (class 0xD09) at the given position with a random rotation, the
    class scale and the given direction, owner, partner link, radius, range and duration. A spawn
    without a partner also sets byte 0xBC. Returns the moby, or NULL if none was available. */
-DobboMoby *SpawnBeamLink(void *position, void *direction, DobboMoby *owner, DobboMoby *partner,
+Moby *SpawnBeamLink(void *position, void *direction, Moby *owner, Moby *partner,
                              int duration, float radius, float f2c, float max_distance)
 {
-    DobboMoby *moby = (DobboMoby *)CreateMoby(0xD09);
+    Moby *moby = (Moby *)CreateMoby(0xD09);
     DobboLinkState *state;
 
     if (moby) {
-        moby->f30 = 255;
-        moby->f32 = 255;
-        moby->f31 = 1;
-        state = moby->data;
-        moby->rotation[2] = math_random_angle();
-        moby->rotation[1] = math_random_angle();
-        moby->rotation[0] = math_random_angle();
-        moby->scale = moby->cls->scale;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        state = moby->pvars;
+        moby->rot[2] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[0] = math_random_angle();
+        moby->scale = ((DobboMobyClass *)moby->pclass)->scale;
         state->owner = owner;
         moby->flags |= 0x2200;
         qcopy(moby->position, position);
@@ -773,11 +722,11 @@ DobboMoby *SpawnBeamLink(void *position, void *direction, DobboMoby *owner, Dobb
         moby->alpha = 0;
         /* stored as !partner: a plain 1 here is not what retail emits */
         if (!partner)
-            moby->f_bc = !partner;
-        if (moby->f43)
+            moby->unk_BC = !partner;
+        if (moby->next_seq)
             anim_start_blended((unsigned char *)moby, 0, 0, 1);
-        moby->f31 = 0;
-        moby->f48 = 0.5f;
+        moby->in_view = 0;
+        moby->anim_speed = 0.5f;
         moby->flags |= 1;
         func_002A7750_3((unsigned char *)moby, 0, -1);
     }
@@ -794,7 +743,7 @@ DobboMoby *SpawnBeamLink(void *position, void *direction, DobboMoby *owner, Dobb
    them: a slot whose first moby has been destroyed is released, a slot in state 4 is handed to
    func_L09_003FB860, and any other live slot is handed to func_L09_003FB9F8 and moves to state 4.
    If any slot was handed over, func_L09_003FBF98 is queued on the moby to draw the links. */
-void UpdateBeamLinkSlots(DobboMoby *moby)
+void UpdateBeamLinkSlots(Moby *moby)
 {
     int i, count;
     int clearIndex;
@@ -807,7 +756,7 @@ void UpdateBeamLinkSlots(DobboMoby *moby)
             g_sound_slot_ptrs[clearIndex][1] = 0;
         }
         moby->state = 1;
-        moby->f30 = 255;
+        moby->update_dist = 255;
         break;
     case 1:
         count = 0;
@@ -879,21 +828,21 @@ int ReserveDobboPairSlot(unsigned char *object, unsigned char *partner, int thir
    handles are given back. */
 
 
-extern Quad g_sound_slot_matrices[][4];
-extern Quad g_sound_slot_positions[];
+extern VecQuad g_sound_slot_matrices[][4];
+extern VecQuad g_sound_slot_positions[];
 extern void FastMemCopy(void *, void *, int);
 
 /* Stores a new record for the link that holds object, copies both end positions and moves its
    state on (1 to 2, 4 to 3). Returns 1, or 0 when no link holds object. */
 int UpdateBeamLinkRecord(unsigned char *object, void *src)
 {
-    Quad (*blocks)[4] = g_sound_slot_matrices;
+    VecQuad (*blocks)[4] = g_sound_slot_matrices;
     int i;
 
     for (i = 0; i < 16; i++) {
         if (g_sound_slot_ptrs[i][0] == object || g_sound_slot_ptrs[i][1] == object) {
             unsigned char **row;
-            Quad *position;
+            VecQuad *position;
             if (g_beam_slot_state_2[i] == 1)
                 g_beam_slot_state_2[i] = 2;
             else if (g_beam_slot_state_2[i] == 4)
@@ -919,7 +868,7 @@ typedef struct {
    quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
 void DrawBeamLinks(Moby *moby)
 {
-    Vec sphere, midpoint;
+    Vec4 sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
     DobboLinkScreen *screen = moby->pvars;

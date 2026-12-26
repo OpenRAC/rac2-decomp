@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_range(int, int);
 extern void moby_set_state(void *, int, int);
@@ -60,23 +61,17 @@ typedef struct L01_003C0830_OWNED {
     unsigned short f2DE;
 } L01_003C0830_OWNED;
 
-typedef struct L01_003C0830_OBJ {
-    char pad0[0x68];
-    L01_003C0830_OWNED *f68;
-    char pad1[0x9C - 0x6C];
-    int f9C;
-} L01_003C0830_OBJ;
 
 /* func_PAL_L01_003C46D8, the PAL copy of func_L01_003C0830: the same C, with the stored time
  * scaled for 50 Hz. */
-void swamp_monster_start_grab_attack_pal(L01_003C0830_OBJ *moby)
+void swamp_monster_start_grab_attack_pal(Moby *moby)
 {
-    L01_003C0830_OBJ *self = moby;
-    L01_003C0830_OWNED *vars = self->f68;
+    Moby *self = moby;
+    L01_003C0830_OWNED *vars = self->pvars;
     int blend_frames = math_random_int_range(7, 11);
 
     moby_set_animation_and_speed(self, 14, 0, blend_frames);
     moby_set_state(self, 4, 3);
-    self->f9C = self->f9C | 0x30;
+    self->ray_collision = self->ray_collision | 0x30;
     vars->f2DE = (g_swamp_monster_grab_value * 5 + 2) / 6;
 }

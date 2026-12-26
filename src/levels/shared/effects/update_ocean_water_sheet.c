@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L06_00403130 updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
  * func_L06_00402570 (L06_00402570.c), which reads the same layer tables. */
 
-typedef int OceanQuad __attribute__((mode(TI)));
-typedef union { OceanQuad q; float f[4]; } OceanVector;
 typedef struct { float u, v; } OceanUV;
 
 typedef struct {
@@ -23,19 +23,11 @@ typedef struct {
     float amplitude;       /* 0x3C */
 } OceanVars;
 
-typedef struct {
-    char pad00[0x20];
-    unsigned char state;   /* 0x20 */
-    char pad21[0xF];
-    unsigned char f30;     /* 0x30 */
-    char pad31[0x37];
-    OceanVars *vars;       /* 0x68 */
-} OceanMoby;
 
 
 typedef struct {
     char pad000[0x140];
-    OceanVector pos;       /* 0x140 */
+    Vec4 pos;       /* 0x140 */
     float f150, f154;
     float angle;           /* 0x158 */
 } OceanCamera;
@@ -59,10 +51,10 @@ extern int g_hero_l06_override_flag __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern float g_water_surface_height __attribute__((sda));
 extern float g_water_l06_base_height __attribute__((sda));
-extern OceanVector g_water_basis_matrix[];
-extern OceanVector g_water_axes_matrix[3] __attribute__((sda));
+extern Vec4 g_water_basis_matrix[];
+extern Vec4 g_water_axes_matrix[3] __attribute__((sda));
 extern OceanUV g_water_layer_offsets[] __attribute__((sda));
-extern OceanVector g_water_prev_camera_pos SDATA(D_L06_001B3260);
+extern Vec4 g_water_prev_camera_pos SDATA(D_L06_001B3260);
 extern float g_ocean_layer_scales[] SDATA(D_L06_001B0060);
 /* Layer scroll speeds: retail reads the u column through $gp and the v column
  * (0x001B0074) through an absolute address, so the table has both views. */
@@ -72,10 +64,10 @@ extern OceanUV D_L06_001B0070_gp[] SDATA(D_L06_001B0070);
 /* Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the
    hero state whether the sheet's water applies to him, scrolls the two texture layers with
    camera motion and time, bobs the surface on a 360-frame sine and registers the draw callback. */
-void UpdateOceanWaterSheet(OceanMoby *moby)
+void UpdateOceanWaterSheet(Moby *moby)
 {
-    OceanVector camera_motion, layer_motion;
-    OceanVars *vars = moby->vars;
+    Vec4 camera_motion, layer_motion;
+    OceanVars *vars = moby->pvars;
     float scroll_range, wave_angle;
     int i;
 
@@ -88,8 +80,8 @@ void UpdateOceanWaterSheet(OceanMoby *moby)
     g_water_l06_base_height = vars->level;
     if (moby->state == 0) {
         moby->state = 1;
-        moby->f30 = 0xFF;
-        qcopy(&g_water_axes_matrix[0], &g_water_basis_matrix[0]);
+        moby->update_dist = 0xFF;
+        qcopy(g_water_axes_matrix, g_water_basis_matrix);
         qcopy(&g_water_axes_matrix[1], &g_water_basis_matrix[1]);
         qcopy(&g_water_axes_matrix[2], &g_water_basis_matrix[2]);
         for (i = 0; i < 2; i++) {

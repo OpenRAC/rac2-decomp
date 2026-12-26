@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselOrbitHomingShotVars {
@@ -13,7 +15,6 @@ typedef struct DamoselOrbitHomingShotVars {
     /* 0x30 */ f32 unk_30[4];
 } DamoselOrbitHomingShotVars;
 
-typedef int TI16 __attribute__((mode(TI)));
 
 extern int PlayMobySound(int, int, u8 *);
 
@@ -38,14 +39,8 @@ extern float g_mothership_state_param_a[] __attribute__((sda));
 extern u8 g_zero_l23_vec[] __attribute__((sda));
 
 /* the last hit reported by the collision query */
-typedef struct {
-    u8 pad[0x18];
-    u8 *f18;
-    s32 f1C;
-    TI16 f20;
-} L23Hit;
 
-extern L23Hit g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 
 /* the record the collision query and the damage call read */
 typedef struct {
@@ -182,18 +177,18 @@ void homing_l23_shot_update(Moby *obj) {
     rec.b19 = 3;
     rec.h1A = (u16)obj->oclass;
     if (obj->unk_BC == 0 && CollLine(vec_a, obj->position, 0x10, vars->unk_10, &rec) != 0) {
-        hit = g_last_ray_hit.f18;
+        hit = (u8 *)g_last_ray_hit.moby;
         if (hit != 0) {
             if (hit != obj->parent) {
                 obj->unk_BC = 2;
-                qcopy(obj->position, &g_last_ray_hit.f20);
+                qcopy(obj->position, &g_last_ray_hit.point.q);
             }
-        } else if (g_last_ray_hit.f1C > 0) {
+        } else if (g_last_ray_hit.surface > 0) {
             obj->unk_BC = 1;
-            qcopy(obj->position, &g_last_ray_hit.f20);
+            qcopy(obj->position, &g_last_ray_hit.point.q);
         }
         hit_boss = 0;
-        other = g_last_ray_hit.f18;
+        other = (u8 *)g_last_ray_hit.moby;
         if (other != 0) {
             other_class = (u16)other->oclass;
             if (other_class == 0xF7E /* moby class 3966 */ || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == 0x120F /* moby class 4623 */) {

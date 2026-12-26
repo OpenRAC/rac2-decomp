@@ -12,6 +12,7 @@
    `hero` is one int local that holds the hero's address and later the counter colour. With two
    sets alias analysis has no base for it, so the palette stores stay behind the hero load. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int g_screen_width, g_screen_height;
@@ -176,8 +177,8 @@ int draw_level_status_hud_pal(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    unsigned char *hero_moby = *(unsigned char **)(hero + 0x1830);
-    unsigned char *state = *(unsigned char **)(hero_moby + 0x68);
+    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    unsigned char *state = hero_moby->pvars;
     int mask = -1;
 
     if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)

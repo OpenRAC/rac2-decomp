@@ -24,13 +24,15 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 0xD with two values. */
-void snd_send_cmd_0d(s32 first, s32 second) {
+/* Sets the mixer mode. The meaning of the two arguments is the one in the public PC port of Jak and Daxter
+   (jak-project, sndshim.h), which uses the same library. */
+void snd_set_mixer_mode(s32 channel_mode, s32 reverb_mode) {
     s32 payload[2];
-    payload[0] = first;
-    payload[1] = second;
-    snd_queue_command(0xD, 8, payload, 0, 0);
+    payload[0] = channel_mode;
+    payload[1] = reverb_mode;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_MIXER_MODE, 8, payload, 0, 0);
 }

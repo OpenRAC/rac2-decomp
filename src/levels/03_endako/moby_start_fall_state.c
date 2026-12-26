@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoMobyStartVars {
@@ -9,7 +10,6 @@ typedef struct EndakoMobyStartVars {
     /* 0xAC */ s32 unk_AC;
 } EndakoMobyStartVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void func_31B920(char *moby, int vector, int a2);
 
@@ -19,6 +19,6 @@ void moby_start_fall_state(Moby *moby, char *vector) {
 
     vars->unk_AC = 0;
     vars->unk_A0 = 0;
-    *(TI128 *)((char *)vars + 0x80) = *(TI128 *)vector;
+    *(VecQuad *)((char *)vars + 0x80) = *(VecQuad *)vector;
     func_31B920(moby, 3, -1);
 }

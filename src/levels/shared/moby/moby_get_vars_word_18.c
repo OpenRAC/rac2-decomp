@@ -1,14 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* Reads a value from the object's private data. */
-void *moby_get_vars_word_18(unsigned int object)
+void *moby_get_vars_word_18(Moby *object)
 {
     unsigned int vars;
     unsigned int result;
 
-    vars = *(unsigned int *)(object + 0x68);
+    vars = (unsigned int)object->pvars;
     result = *(unsigned int *)(vars + 0x18);
     return result;
 }
@@ -29,10 +29,10 @@ typedef struct { char pad[0x17a0]; unsigned int handles[4]; } ResidentState;
 extern ResidentState g_sound_state;
 typedef struct { char pad[0x529c]; int base; char gap[0x40]; int entries[3][2]; } AddressBank;
 extern AddressBank g_copy_setup_data;
-extern void snd_send_cmd6(int handle);
-extern void snd_clear_flag_and_update(void);
+extern void snd_UnloadBank(int handle);
+extern void snd_release_command_batches(void);
 extern int snd_Pump(void);
-extern void func_00132828(void);
+extern void snd_ResolveBankXREFS(void);
 extern int snd_BankLoadByLoc(int address, int mode);
 /* Unloads the three loaded sound banks, then loads the bank at the given index from disc if it
    has a location. Waits for the sound system to finish in between. */
@@ -44,13 +44,13 @@ void ReloadSoundBank(int bank_index)
         ResidentState *sound_state = &g_sound_state;
         unsigned int *handle = &sound_state->handles[i + 1];
         if (*handle != 0) {
-            snd_send_cmd6(*handle);
+            snd_UnloadBank(*handle);
             *handle = 0;
         }
     }
-    snd_clear_flag_and_update();
+    snd_release_command_batches();
     while (snd_Pump() != 0) { }
-    func_00132828();
+    snd_ResolveBankXREFS();
     while (snd_Pump() != 0) { }
     disc_location = g_copy_setup_data.entries[bank_index][0];
     if (disc_location != 0) {
@@ -58,6 +58,6 @@ void ReloadSoundBank(int bank_index)
         g_sound_state.handles[bank_index + 1] = -1;
         g_sound_state.handles[bank_index + 1] = snd_BankLoadByLoc(disc_location, 0);
     }
-    func_00132828();
+    snd_ResolveBankXREFS();
 }
 

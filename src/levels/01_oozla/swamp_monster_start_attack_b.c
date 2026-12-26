@@ -88,23 +88,17 @@ typedef struct SwampMonsterGrabVars {
     unsigned short f2DE;
 } SwampMonsterGrabVars;
 
-typedef struct SwampMonsterGrabMoby {
-    char pad0[0x68];
-    SwampMonsterGrabVars *f68;
-    char pad1[0x9C - 0x6C];
-    int f9C;
-} SwampMonsterGrabMoby;
 
 /* Starts the Swamp Monster II grab attack: picks a random blend time, sets the attack flags and the timing value. */
-void swamp_monster_start_grab_attack(SwampMonsterGrabMoby *moby)
+void swamp_monster_start_grab_attack(Moby *moby)
 {
-    SwampMonsterGrabMoby *obj = moby;
-    SwampMonsterGrabVars *vars = obj->f68;
+    Moby *obj = moby;
+    SwampMonsterGrabVars *vars = obj->pvars;
     int blend_frames = math_random_int_range(7, 11);
 
     moby_set_animation_and_speed(obj, 14, 0, blend_frames);
     moby_set_state(obj, 4, 3);
-    obj->f9C = obj->f9C | 0x30;
+    obj->ray_collision = obj->ray_collision | 0x30;
     vars->f2DE = g_swamp_monster_grab_value;
 }
 
@@ -136,22 +130,16 @@ typedef struct OwnedData {
     void *f68;
 } OwnedData;
 
-typedef struct ObjectView {
-    char pad0[0x68];
-    OwnedData *f68;
-    char pad1[0x96 - 0x6C];
-    unsigned short f96;
-} ObjectView;
 
 /* Runs the Swamp Monster II's per-frame timers and counts up how long it has been alive. */
-void swamp_monster_update_timers(ObjectView *moby)
+void swamp_monster_update_timers(Moby *moby)
 {
-    ObjectView *obj = moby;
-    OwnedData *vars = obj->f68;
+    Moby *obj = moby;
+    OwnedData *vars = obj->pvars;
 
     gfx_update_color_fade(moby, (char *)vars + 0x50);
-    if (obj->f96 <= 0xFFFE) {
-        obj->f96 = obj->f96 + 1;
+    if (obj->state_time <= 0xFFFE) {
+        obj->state_time = obj->state_time + 1;
     }
     FastDecTimer((char *)vars + 0x2DE);
     FastDecTimer((char *)vars + 0x2DA);

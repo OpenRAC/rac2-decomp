@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 typedef struct LiftContext LiftContext;
 typedef struct { char pad[0x10]; int animation; } LiftModel;
 typedef struct LiftObject {
     char pad00[0x10];
-    Vec position;
+    Vec4 position;
     unsigned char state, pad21[3];
     LiftModel *model;
     char pad28[8];
@@ -25,12 +24,12 @@ typedef struct LiftObject {
     char pad7C[0x1C];
     int animationData;
     char pad9C[0x54];
-    Vec rotation;
+    Vec4 rotation;
 } LiftObject;
 struct LiftContext {
     char pad00[0x5C];
     int flags;
-    Vec home;
+    Vec4 home;
     char pad70[0x10];
     int active, frames, sound;
     float otherHeight;
@@ -90,7 +89,7 @@ typedef struct {
 
 /* Moves the lift between its two heights and updates its child and looping sound. */
 void UpdateAranosLift(LiftObject *obj) {
-    struct { Vec old, rotation, delta; } frame;
+    struct { Vec4 old, rotation, delta; } frame;
     LiftContext *ctx = obj->context;
     LiftObject *child;
     int value, handle;
@@ -141,7 +140,7 @@ void UpdateAranosLift(LiftObject *obj) {
         brightness = (value << 8) | 0x80000000;
         color = (value << 16) | brightness;
         ctx->child->color = color | value;
-        if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) < 6.0f && obj->animation == 2)
+        if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) < 6.0f && obj->animation == 2)
             anim_start_blended(obj, 1, 0, 6);
         if (hero_is_current_selected_id((int)ctx->child)) {
             if (!ctx->active) {
@@ -174,7 +173,7 @@ void UpdateAranosLift(LiftObject *obj) {
                           0.02f, 0.3f, 0.10000001f);
             ++ctx->frames;
         } else {
-            if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 1.2f) {
+            if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
                 ctx->active = 0;
                 STOP_SOUND();
                 moby_set_state(obj, 1, -1);
@@ -196,7 +195,7 @@ void UpdateAranosLift(LiftObject *obj) {
 
         if (ctx->lowerHeight < height) {
             if (height - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < height) {
-                if (IsPointInCuboid((Vec *)&g_hero.motion, ctx->blockFlag)) break;
+                if (IsPointInCuboid((Vec4 *)&g_hero.motion, ctx->blockFlag)) break;
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
                               0.02f, 0.3f, 0.10000001f);
                 ++ctx->frames;
@@ -207,7 +206,7 @@ void UpdateAranosLift(LiftObject *obj) {
             }
             break;
         }
-        if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 1.2f) {
+        if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
             ctx->active = 1;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);

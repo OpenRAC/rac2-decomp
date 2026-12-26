@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
-    TI128 position[4];
+    VecQuad position[4];
     u32 color[4];
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
@@ -13,8 +13,8 @@ typedef struct {
     float a[4];
     float b[4];
     float c[4];
-    TI128 dead;
-    TI128 axis;
+    VecQuad dead;
+    VecQuad axis;
 } Frame;
 
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -63,12 +63,12 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     FastVecCross(quad.c, quad.b, quad.a);
     vec_scale_to_length(quad.c, quad.c, 1.0f);
     FastVecCross(quad.b, quad.a, quad.c);
-    quad.dead = *(TI128 *)p0;
+    quad.dead = *(VecQuad *)p0;
     quad.packet.position[0] = quad.axis;
-    FastVecScale(&quad.packet.position[1], &quad.packet.position[0], -1.0f);
-    transform_vector(&quad.packet.position[0], &quad.packet.position[0], quad.a);
+    FastVecScale(&quad.packet.position[1], quad.packet.position, -1.0f);
+    transform_vector(quad.packet.position, quad.packet.position, quad.a);
     transform_vector(&quad.packet.position[1], &quad.packet.position[1], quad.a);
-    quad.dead = *(TI128 *)p1;
+    quad.dead = *(VecQuad *)p1;
     quad.packet.position[2] = quad.axis;
     FastVecScale(&quad.packet.position[3], &quad.packet.position[2], -1.0f);
     transform_vector(&quad.packet.position[2], &quad.packet.position[2], quad.a);

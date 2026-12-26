@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateImpactProjectileVars {
@@ -12,7 +13,6 @@ typedef struct UpdateImpactProjectileVars {
     /* 0x24 */ s32 unk_24;
 } UpdateImpactProjectileVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
 extern int g_ground_effect_texture_b __attribute__((sda));
@@ -58,7 +58,7 @@ void UpdateImpactProjectile_pal(Moby *object)
             moby_set_state(object, 1, -1);
             return;
         }
-        *(Quadword *)object->position = *(Quadword *)position;
+        *(VecQuad *)object->position = *(VecQuad *)position;
         FastVecScale(velocity, state, -0.5f);
         vec_clear_128(direction);
         break;

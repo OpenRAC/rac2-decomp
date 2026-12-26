@@ -7,8 +7,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern float g_weapon_effect_scale NOT_SDA;
 extern short g_arc_timers[] MACRO_ADDR, g_arc_alphas[] MACRO_ADDR, g_arc_kinds[] MACRO_ADDR, g_arc_flags[] MACRO_ADDR;
 extern int g_arc_duration_ticks_a __attribute__((sda));
@@ -16,11 +15,11 @@ extern int g_arc_duration_ticks_b __attribute__((sda));
 extern float g_arc_effect_speed __attribute__((sda));
 extern float g_arc_fade_scale __attribute__((sda));
 extern int g_arc_cooldown_a, g_arc_cooldown_b;
-extern Vector g_arc_points[][5];
+extern Vec4 g_arc_points[][5];
 /* The same arcs seen from 16 bytes before them, as in RAC1 (electric_bolt_branch_points_base). */
-typedef struct { Vector hdr; Vector p[4]; } ArcBase;
+typedef struct { Vec4 hdr; Vec4 p[4]; } ArcBase;
 extern ArcBase g_arc_bases[];
-extern Vector g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -38,7 +37,7 @@ extern void ref_L00_00395428_00(void *, void *);
 
 void UpdateLightningArcs_pal(char *object)
 {
-    Vector origin, random, difference, offsets[5];
+    Vec4 origin, random, difference, offsets[5];
     int emitting = 0;
     int i, j, k, active;
     float distance;
@@ -105,7 +104,7 @@ void UpdateLightningArcs_pal(char *object)
                 g_arc_timers[i] = 2;
                 g_arc_alphas[i] = 64;
                 part_spawn_random_direction_effect(&random, g_arc_effect_speed, g_arc_effect_speed);
-                qcopy(&g_arc_points[i][0], &origin);
+                qcopy(g_arc_points[i], &origin);
                 {
                     float sign = 1.0f;
                     for (j = 1; j < 5; j++) {
@@ -128,7 +127,7 @@ void UpdateLightningArcs_pal(char *object)
                 offsets[j].f[1] += math_random_signed_float_range(0.0f, 0.1f);
                 offsets[j].f[2] += math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(&g_arc_points[i][0], &origin);
+            qcopy(g_arc_points[i], &origin);
             for (j = 1; j < 5; j++)
                 FastVecAdd(&g_arc_points[i][j], &g_arc_bases[i].p[j - 1], &offsets[j]);
             if (g_arc_timers[i] > 0)

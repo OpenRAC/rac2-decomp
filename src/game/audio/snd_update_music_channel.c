@@ -23,136 +23,73 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/music.h"
 
-extern void func_00132A70();
-extern void snd_send_cmd25_with_settings();
-extern void func_001333D0();
-extern void snd_send_cmd46();
-extern void snd_send_cmd50_with_settings();
-extern void snd_send_cmd79_with_settings();
-extern s32 FastDecTimer();
+extern void snd_stop_sound(int);
+extern void snd_SoundIsStillPlaying_CB(int, s8 *, long);
+extern void snd_PauseVAGStream(int);
+extern void snd_ContinueVAGStream(int);
+extern void snd_GetVAGStreamTimeRemaining_CB(int, s8 *, long);
+extern void snd_IsVAGStreamBuffered_CB(int, s8 *, long);
+extern int FastDecTimer(s16 *);
+extern s8 music_channel_ready_callback[], request_store_result_once[], music_remaining_time_callback[];
 
-extern s8 g_music_cmd79_settings[];
-extern s8 g_music_cmd25_settings[];
-extern s8 g_music_cmd50_settings[];
-/* Updates one music stream channel each frame: starts, pauses, fades out or clears it depending on its state. */
-void snd_update_music_channel(s32 channel) {
-    s16 state;
-    s16 state_now;
-    u16 state_bits;
-    s32 handle;
-    s32 handle_now;
-    s32 handle_copy;
-    s32 old_handle;
-    u64 channel_addr;
+/* Looks after one channel: stops it, pauses it or lets it go on, and asks the driver whether it is loaded, how much is
+   left of it and whether it still plays. */
+void snd_update_music_channel(MusicStreamChannel *channel) {
+    int stream;
 
-    state = (*(s16 *)((s8 *)(channel) + (0xA)));
-    if (state == 9) {
-        goto block_29;
+    if (channel->state != STREAM_TO_BODY && channel->handle != 0 && channel->handle != STREAM_PENDING) {
+        if (channel->state == STREAM_STOP) {
+            if (channel->handle != 0) {
+                snd_stop_sound(channel->handle);
+                channel->state = STREAM_STOPPING;
+            } else {
+                channel->state = STREAM_NONE;
+            }
+        } else if (channel->state == STREAM_STOPPING) {
+            if (channel->handle == 0) {
+                channel->state = STREAM_NONE;
+            }
+        }
+        if (channel->handle == 0) {
+            goto done;
+        }
+        if (channel->pause_flags & STREAM_PAUSED_BIT) {
+            if (!(channel->state & STREAM_PAUSED_BIT)) {
+                snd_PauseVAGStream(channel->handle);
+                channel->state |= STREAM_PAUSED_BIT;
+            }
+            if (FastDecTimer(&channel->pause_timer) == 2) {
+                channel->pause_flags = STREAM_UNPAUSED;
+            }
+        } else if (channel->state & STREAM_PAUSED_BIT) {
+            snd_ContinueVAGStream(channel->handle);
+            channel->state ^= STREAM_PAUSED_BIT;
+        }
+        if (channel->state & STREAM_PAUSED_BIT) {
+            goto done;
+        }
+        if (channel->state == STREAM_STARTING || channel->state == STREAM_IN_START ||
+            channel->state == STREAM_TO_BODY) {
+            goto done;
+        }
+        if (channel->state != STREAM_BUFFERING && channel->state != STREAM_READY) {
+            /* The answer puts the number back, or 0 when it is over. */
+            stream = channel->handle;
+            channel->handle = STREAM_PENDING;
+            snd_GetVAGStreamTimeRemaining_CB(stream, music_remaining_time_callback, (long)(unsigned int)channel);
+            snd_SoundIsStillPlaying_CB(stream, request_store_result_once, (long)(unsigned int)channel);
+            goto done;
+        }
+        if (channel->handle != STREAM_PENDING && channel->state == STREAM_BUFFERING) {
+            snd_IsVAGStreamBuffered_CB(channel->handle, music_channel_ready_callback, (long)(unsigned int)channel);
+        }
+    } else if (channel->state == STREAM_ENDED || channel->handle == 0) {
+        channel->state = STREAM_NONE;
     }
-    handle = (*(s32 *)((s8 *)(channel) + (0)));
-    if (handle == 0) {
-        goto block_29;
+done:
+    if (channel->state == STREAM_NONE) {
+        channel->track = -1;
     }
-    if (handle == 0xFFFFFFFF) {
-        goto block_28;
-    }
-    if (state != 5) {
-        goto block_6;
-    }
-    if (handle == 0) {
-        goto block_8;
-    }
-    func_00132A70(handle);
-    (*(s16 *)((s8 *)(channel) + (0xA))) = 6;
-    goto block_9;
-block_6:
-    if (state != 6) {
-        goto block_9;
-    }
-    if (handle != 0) {
-        goto block_10;
-    }
-block_8:
-    (*(s16 *)((s8 *)(channel) + (0xA))) = 0;
-block_9:
-    if ((*(s32 *)((s8 *)(channel) + (0))) == 0) {
-        goto block_32;
-    }
-block_10:
-    if (!((*(s16 *)((s8 *)(channel) + (0xC))) & 0x8000)) {
-        goto block_15;
-    }
-    if ((*(s16 *)((s8 *)(channel) + (0xA))) & 0x8000) {
-        goto block_13;
-    }
-    func_001333D0((*(s32 *)((s8 *)(channel) + (0))));
-    (*(s16 *)((s8 *)(channel) + (0xA))) = (s16) ((u16) (*(s16 *)((s8 *)(channel) + (0xA))) | 0x8000);
-block_13:
-    if (FastDecTimer(channel + 0xE) != 2) {
-        goto block_17;
-    }
-    (*(s16 *)((s8 *)(channel) + (0xC))) = 4;
-    goto block_17;
-block_15:
-    if (!((*(s16 *)((s8 *)(channel) + (0xA))) & 0x8000)) {
-        goto block_18;
-    }
-    snd_send_cmd46((*(s32 *)((s8 *)(channel) + (0))));
-    (*(s16 *)((s8 *)(channel) + (0xA))) = (s16) ((u16) (*(s16 *)((s8 *)(channel) + (0xA))) ^ 0x8000);
-block_17:
-    if ((*(s16 *)((s8 *)(channel) + (0xA))) & 0x8000) {
-        goto block_32;
-    }
-block_18:
-    state_now = (*(s16 *)((s8 *)(channel) + (0xA)));
-    state_bits = (*(u16 *)((s8 *)(channel) + (0xA)));
-    if (state_now == 1) {
-        goto block_32;
-    }
-    if (state_now == 8) {
-        goto block_32;
-    }
-    if (state_now == 9) {
-        goto block_32;
-    }
-    if ((u32) (state_bits - 2) >= 2U) {
-        goto block_23;
-    }
-    handle_now = (*(s32 *)((s8 *)(channel) + (0)));
-    goto block_25;
-block_23:
-    old_handle = (*(s32 *)((s8 *)(channel) + (0)));
-    handle_copy = old_handle;
-    (*(u32 *)((s8 *)(channel) + (0))) = 0xFFFFFFFF;
-    channel_addr = (u64) ((s64) channel << 0x20) >> 0x20;
-    snd_send_cmd50_with_settings(handle_copy, ((s32)g_music_cmd50_settings), channel_addr);
-    snd_send_cmd25_with_settings(old_handle, ((s32)g_music_cmd25_settings), channel_addr);
-    goto block_32;
-block_25:
-    if (handle_now == 0xFFFFFFFF) {
-        goto block_32;
-    }
-    if (state_now != 2) {
-        goto block_32;
-    }
-    snd_send_cmd79_with_settings(handle_now, ((s32)g_music_cmd79_settings), (u64) ((s64) channel << 0x20) >> 0x20);
-    goto block_32;
-block_28:
-block_29:
-    if (state == 7) {
-        goto block_31;
-    }
-    if ((*(s32 *)((s8 *)(channel) + (0))) != 0) {
-        goto block_32;
-    }
-block_31:
-    (*(s16 *)((s8 *)(channel) + (0xA))) = 0;
-block_32:
-    if ((*(s16 *)((s8 *)(channel) + (0xA))) != 0) {
-        goto block_34;
-    }
-    (*(s16 *)((s8 *)(channel) + (4))) = -1;
-block_34:
-    return;
 }

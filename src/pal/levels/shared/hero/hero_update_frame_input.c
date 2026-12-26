@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
+#include "structs/pad.h"
 extern s32 g_hero_frozen_flag MACRO_ADDR;
 typedef struct {
     u8 reserved000[0x80];
@@ -12,15 +14,7 @@ typedef struct {
     float heading_history[32];
     s32 heading_index, heading_count, position_index, position_count;
 } HeroHistory;
-typedef struct {
-    u8 reserved000[0x108];
-    float horizontal, vertical;
-    u8 reserved110[0x90];
-    s32 held;
-    u8 reserved1A4[12];
-    s32 pressed;
-} InputRecordPrefix;
-extern InputRecordPrefix g_pad_state;
+extern PadState g_pad_state;
 extern void hero_reset_speeds_and_vectors(void);
 extern s32 FastDecTimer(void *);
 extern s32 hero_get_movement_mode_pal(void);
@@ -47,7 +41,7 @@ extern s32 GetCollHitMaterial(void);
 /* Runs once per frame for the hero: reads the controller, saves the hero position and heading history, and updates the hero movement. */
 void hero_update_frame_input_pal(void)
 {
-    u8 *base;
+    Hero *base;
     u8 *snapshot;
     u8 *positions;
     s32 index;
@@ -58,41 +52,41 @@ void hero_update_frame_input_pal(void)
     }
     snapshot = (char *)&g_hero + 0x2030;
     qcopy(snapshot, snapshot - 0x1FB0);
-    if (g_pad_state.held & 3) {
+    if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
         u8 *hero = snapshot - 0x2030;
         if (*(s16 *)(hero + 0x1454) < 1) *(s16 *)(hero + 0x1454) = 1;
     } else FastDecTimer(snapshot - 0xBDC);
     base = &g_hero;
-    if (*(s32 *)(base + 0x2294) == 16) *(s16 *)(base + 0x1454) = 0;
-    base[0x22C3] = hero_get_movement_mode_pal();
-    *(float *)(base + 0x1FB0) = g_pad_state.horizontal;
-    *(float *)(base + 0x1FB4) = g_pad_state.vertical;
-    *(s32 *)(base + 0x270) = 0;
-    *(float *)(base + 0x24BC) = hero_get_stick_magnitude();
-    if (vec_length_xy(base + 0x1FB0) < 0.25f) {
+    if (base->state.current == 16) base->locked_on = 0;
+    base->gravity_mode = hero_get_movement_mode_pal();
+    base->stick_x = g_pad_state.analog[2];
+    base->stick_y = g_pad_state.analog[3];
+    *(s32 *)&base->moby_ahead = 0;
+    base->raw_stick_magnitude = hero_get_stick_magnitude();
+    if (vec_length_xy(&base->stick_x) < 0.25f) {
         /* horizontal and vertical start as the left and down bits. */
-        s32 right = (g_pad_state.pressed >> 13) & 1;
-        s32 horizontal = (g_pad_state.pressed >> 15) & 1;
-        s32 up = (g_pad_state.pressed >> 14) & 1;
-        s32 vertical = (g_pad_state.pressed >> 12) & 1;
+        s32 right = (g_pad_state.raw_held >> 13) & 1;
+        s32 horizontal = (g_pad_state.raw_held >> 15) & 1;
+        s32 up = (g_pad_state.raw_held >> 14) & 1;
+        s32 vertical = (g_pad_state.raw_held >> 12) & 1;
         horizontal = right - horizontal;
         vertical = up - vertical;
-        *(float *)(base + 0x1FB0) = (float)horizontal;
-        *(float *)(base + 0x1FB4) = (float)vertical;
+        base->stick_x = (float)horizontal;
+        base->stick_y = (float)vertical;
     }
-    *(float *)(base + 0x24B8) = hero_get_stick_magnitude();
+    base->stick_magnitude = hero_get_stick_magnitude();
     hero_l18_update_state_machine_pal();
-    ((HeroHistory *)base)->heading_history[((HeroHistory *)base)->heading_index] = *(float *)(base + 0x98);
-    *(s32 *)(base + 0x23BC) = (*(s32 *)(base + 0x23BC) + 1) % 32;
-    if (++*(s32 *)(base + 0x23C0) > 32) *(s32 *)(base + 0x23C0) = 32;
-    index = *(s32 *)(base + 0x23C4);
-    positions = base + 0x1D90;
-    qcopy_nc(positions + index * 16, (base + 0x80));
-    *(s32 *)(base + 0x23C4) = (index + 1) % 32;
-    if (++*(s32 *)(base + 0x23C8) > 32) *(s32 *)(base + 0x23C8) = 32;
-    euler_to_matrix(base, base + 0x90);
-    set_identity_matrix(base + 0x40);
-    matrix_from_basis_rows(base + 0x40, base);
+    ((HeroHistory *)base)->heading_history[((HeroHistory *)base)->heading_index] = base->motion.rot[2];
+    *(s32 *)((u8 *)base + 0x23BC) = (*(s32 *)((u8 *)base + 0x23BC) + 1) % 32;
+    if (++*(s32 *)((u8 *)base + 0x23C0) > 32) *(s32 *)((u8 *)base + 0x23C0) = 32;
+    index = base->pos_history_index;
+    positions = ((u8 *)base->pos_history);
+    qcopy_nc(positions + index * 16, (((u8 *)base->motion.pos)));
+    base->pos_history_index = (index + 1) % 32;
+    if (++base->pos_history_count > 32) base->pos_history_count = 32;
+    euler_to_matrix(base, base->motion.rot);
+    set_identity_matrix(base->inv_rot_matrix);
+    matrix_from_basis_rows(base->inv_rot_matrix, base);
     hero_l18_update_speed_targets_pal();
     hero_probe_ground_and_ledge_pal();
     hero_update_timers_reach_pal();
@@ -100,8 +94,7 @@ void hero_update_frame_input_pal(void)
 
 
 extern s32 hero_get_movement_mode(void);
-typedef struct { u8 prefix[0x18]; s32 object; s32 count; u8 gap[0x20]; float normal[4]; } MotionCollision;
-extern MotionCollision g_hero_ground_hit;
+extern CollisionHit g_hero_ground_hit;
 extern float cam_get_view_space_vector_length(void *);
 extern void hero_build_relative_point(float *, float, float, float, s32);
 extern void vec_scale_to_length(void *, void *, float);
@@ -147,22 +140,22 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     FastVecAdd(lower_end, lower_end, lower_start);
     {
         Hero *hero = &g_hero;
-        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
+        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) material = GetCollHitMaterial();
     }
     angle = 0.0f;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal);
+        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal.f);
     }
     if (angle >= 0.8726647f || material == 8 || material == 12) {
         Hero *hero = &g_hero;
-        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.object;
-        cam_set_view_space_height(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 0.0f);
-        vec_scale_to_length(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 1.0f);
-        dot = FastVecDot(g_hero_ground_hit.normal, hero->motion.velocity);
+        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.moby;
+        cam_set_view_space_height(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 0.0f);
+        vec_scale_to_length(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 1.0f);
+        dot = FastVecDot(g_hero_ground_hit.normal.f, hero->motion.velocity);
         if (dot < 0.0f) {
-            FastVecScale(g_hero_ground_hit.normal, g_hero_ground_hit.normal, -dot);
-            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal);
+            FastVecScale(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, -dot);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal.f);
         }
     }
 }

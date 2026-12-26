@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw13Vars {
@@ -24,7 +25,6 @@ typedef struct GfxDraw13Vars {
     /* 0x6C */ s32 unk_6C;
 } GfxDraw13Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Partial global view with the complete vector consumed by the math helper. */
 typedef struct {
@@ -82,11 +82,11 @@ void gfx_draw_lit_group_points(Moby *obj)
         if (fast_bsphere_check(pos, vars->unk_60) < 0)
             continue;
         qcopy(group_point, entry + 0x30);
-        *(TI128 *)scratch = 0;
+        *(VecQuad *)scratch = 0;
         *(float *)(scratch + 0) = vars->unk_50;
         *(float *)(scratch + 4) = vars->unk_54;
         *(float *)(scratch + 8) = vars->unk_58;
-        *(TI128 *)offset = *(TI128 *)scratch;
+        *(VecQuad *)offset = *(VecQuad *)scratch;
         matrix_mul_vec3(offset, offset, (char *)entry);
         FastVecAdd(group_point, group_point, offset);
         if (vars->unk_6C != 0) {
@@ -95,11 +95,11 @@ void gfx_draw_lit_group_points(Moby *obj)
         }
         FastVecSub(scratch, (char *)&g_camera_l00_state.x_140, group_point);
         vec_scale_to_length(scratch, scratch, 1.0f);
-        *(TI128 *)facing_base = 0;
+        *(VecQuad *)facing_base = 0;
         *(float *)(facing_base + 0) = vars->unk_40;
         *(float *)(facing_base + 4) = vars->unk_44;
         *(float *)(facing_base + 8) = vars->unk_48;
-        *(TI128 *)facing = *(TI128 *)facing_base;
+        *(VecQuad *)facing = *(VecQuad *)facing_base;
         matrix_mul_vec3(facing, facing, (char *)entry);
         vec_scale_to_length(facing, facing, 1.0f);
         dot = FastVecDot(scratch, facing);

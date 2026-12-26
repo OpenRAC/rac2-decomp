@@ -1,14 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
-/* Sound fields measured at 0x38/0x3A in the 0xE0-byte resource entries. */
-typedef struct {
-    char pad_00[0x38];
-    short multiple_sound;
-    short single_sound;
-    char pad_3C[0xA4];
-} L00PickupSoundEntry;
 
 typedef struct {
     char pad_00[0x60];
@@ -20,20 +16,12 @@ typedef struct {
     char pad_78[0x14];
 } L00PickupState;
 
-typedef struct {
-    char pad_00[0x20];
-    unsigned char phase;
-    char pad_21[0xB];
-    float scale;
-    char pad_30[0x38];
-    L00PickupState *state;
-} L00PickupObject;
 
 extern int math_l00_return_argument_2(int);
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
-extern unsigned char g_item_slot_to_record[];
-extern L00PickupSoundEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern void part_reset_effects(int, int, int);
 extern void vec_clear_128(void *);
 extern int subtract_integer_with_clamp(int);
@@ -61,12 +49,6 @@ typedef struct AnalysisConditionalContext {
     unsigned int active_24;
 } AnalysisConditionalContext;
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 
 typedef struct ClearedRecord {
     unsigned char prefix_00[0x48];
@@ -157,34 +139,34 @@ void part_clear_spark_records(void)
 /* func_L00_003CB980 is defined in L00_003C6298-pool-g8.c. */
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void gfx_reset_render_state(char *record)
+void gfx_reset_render_state(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L00_003CBD08 is defined in L00_003CBD08-curve.c. */
@@ -245,7 +227,7 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_compute_from_neighbours(Vec16 *object, int index)
+void vec_compute_from_neighbours(Vec4f *object, int index)
 {
     char edge[16];
 
@@ -292,16 +274,16 @@ void proximity_trigger_update(char *object)
 /* Checks whether a pickup object has just added to the stock counter of its item kind: plays the
    single or multiple pickup sound, and when the amount exceeds the limit marks the object as
    used up. Returns 1 if the counter grew. */
-int pickup_check_stock_increase(L00PickupObject *object)
+int pickup_check_stock_increase(Moby *object)
 {
-    L00PickupState *state = object->state;
+    L00PickupState *state = object->pvars;
     int old_count;
     int delta;
     int sound;
     int result;
     float overflow;
 
-    if (object->phase == 2)
+    if (object->state == 2)
         return 0;
 
     old_count = g_item_ammo_counts[math_l00_return_argument_2(state->item)];
@@ -309,17 +291,15 @@ int pickup_check_stock_increase(L00PickupObject *object)
     if (old_count < g_item_ammo_counts[math_l00_return_argument_2(state->item)]) {
         delta = g_item_ammo_counts[math_l00_return_argument_2(state->item)] - old_count;
         if (delta == 1) {
-            sound = ((L00PickupSoundEntry *)(g_item_slot_to_record[math_l00_return_argument_2(state->item)] * 224 +
-                                             (unsigned int)g_weapon_l00_table))->single_sound;
+            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
         } else {
-            sound = ((L00PickupSoundEntry *)(g_item_slot_to_record[math_l00_return_argument_2(state->item)] * 224 +
-                                             (unsigned int)g_weapon_l00_table))->multiple_sound;
+            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
         }
         part_reset_effects(sound, delta, -1);
         if (overflow < state->limit) {
             int elapsed;
 
-            object->phase = 2;
+            object->state = 2;
             object->scale *= 1.2f;
             vec_clear_128(state);
             elapsed = g_frame_l00_counter[0] - g_pickup_sound_last_frame[0];

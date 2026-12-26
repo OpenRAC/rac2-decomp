@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     int active;
@@ -22,11 +22,11 @@ extern char *g_resident_data_base;
 extern int g_extras_unlock_flag_a __attribute__((sda));
 extern int g_extras_unlock_flag_b __attribute__((sda));
 extern int g_special_items_unlock_flag __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_extras_unlocked_flag;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
-extern unsigned char g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern Menu g_extras_tab_table_c;
 extern char g_extras_tab_table_a[], g_extras_tab_table_b[];
 extern char g_extras_unlock_entry_a[], g_extras_unlock_entry_b[], g_extras_unlock_entry_c[];
@@ -43,7 +43,7 @@ int menu_update_extras_unlocks_pal(void)
         g_extras_unlock_flag_b = 1;
         g_special_items_unlock_flag = 1;
         for (i = 0; i < 56; i++) {
-            if (((ClassRecord *)(g_item_slot_to_record[i] * 0xE0 + (int)g_weapon_table))->active && i != 9 && i != 10) {
+            if (g_weapon_table[g_item_slot_to_record[i]].is_weapon && i != 9 && i != 10) {
                 if (!g_item_owned_flags[i]) {
                     g_extras_unlock_flag_a = 0;
                     g_extras_unlock_flag_b = 0;
@@ -54,15 +54,15 @@ int menu_update_extras_unlocks_pal(void)
                         ClassRecord *record;
                         switch (j) {
                         case 0:
-                            record = (ClassRecord *)(g_item_slot_to_record[i] * 0xE0 + (int)g_weapon_table);
+                            record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
                             value = record->requirement[0];
                             break;
                         case 1:
-                            record = (ClassRecord *)(g_item_slot_to_record[i] * 0xE0 + (int)g_weapon_table);
+                            record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
                             value = record->requirement[1];
                             break;
                         case 2:
-                            record = (ClassRecord *)(g_item_slot_to_record[i] * 0xE0 + (int)g_weapon_table);
+                            record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
                             value = record->requirement[2];
                             break;
                         default:

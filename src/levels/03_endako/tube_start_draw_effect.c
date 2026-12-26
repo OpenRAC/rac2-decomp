@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern void copy_matrix_rotation(void *moby, void *a1);
 extern void euler_rotation_basis(void *moby, void *a1);
@@ -25,7 +25,7 @@ void tube_start_draw_effect(Moby *moby)
     vars = (s32)moby->pvars;
     copy_matrix_rotation(packet + 0x150, moby->rot_rows);
     qcopy(packet + 0x180, moby->position);
-    *(TI128 *)(packet + 0x190) = 0;
+    *(VecQuad *)(packet + 0x190) = 0;
     *(f32 *)(packet + 0x18C) = 1.0f;
     *(f32 *)(packet + 0x198) = 0.19634954f;
     euler_rotation_basis(packet + 0x120, packet + 0x190);

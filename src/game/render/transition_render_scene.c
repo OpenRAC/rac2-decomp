@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/memcard.h"
 #include "structs/moby.h"
 
 extern char g_str_transition_debug[];
@@ -8,8 +9,7 @@ typedef struct { char pad[0x64]; int variant; } SceneMenu;
 extern SceneMenu g_hero_moby_default;
 typedef struct { char pad[0x34]; int frame; char pad38[0x154]; char *first; } Scene;
 extern Scene g_scene_playback_state;
-typedef struct { char pad[0x15C]; int mode; int pad160; int next; } Control;
-extern Control g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_gfx_pass_mode __attribute__((sda));
@@ -83,14 +83,14 @@ void transition_render_scene(void) {
 
     } else if (*(unsigned char *)((g_scene_playback_state.first) + 0x95)>16) part_draw_effect_records();
     if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C /* moby class 4748 */)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
-    if ((unsigned int)(g_memcard_state.mode-15)<2 || g_memcard_state.next==15 || g_transition_force_flag) {
+    if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(0x47, 0x3004B);
         DrawTexturedQuad(0x2C, g_screen_height-0x60, 64, 64, 0, 0, 64, 64, 0x80808080ULL, GetEffectTextureDescriptor(3));
         y = (float)((g_screen_height-0x40)<<4);
         angle = (g_frame_counter_3%55)*-0.11423972994f;
         DrawRotatedSprite(1216.0f, y, 272.0f, 272.0f, angle, 64, 64, GetEffectTextureDescriptor(4));
-        if ((unsigned int)(g_memcard_state.mode-15)<2 || g_memcard_state.next==15) g_transition_force_flag = 30;
+        if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME) g_transition_force_flag = 30;
         else g_transition_force_flag = g_transition_force_flag-1;
     }
     DoGifPaging();

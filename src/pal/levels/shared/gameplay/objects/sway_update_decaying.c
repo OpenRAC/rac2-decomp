@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Sway2Vars {
@@ -11,7 +12,6 @@ typedef struct Sway2Vars {
     /* 0xC4 */ f32 phase;
 } Sway2Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern f32 math_fabs(f32 f);
 extern f32 FastSin(f32);
 extern f32 FastCos(f32);
@@ -42,7 +42,7 @@ void sway_update_decaying_pal(Moby *obj) {
     if (vars->amplitude == 0.0f) {
         if (vars->unk_C0 == 0.0f)
             return;
-        *(TI128 *)obj->rot_rows[2] = *(TI128 *)vars;
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars;
         vars->unk_C0 = 0.0f;
         return;
     }

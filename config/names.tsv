@@ -1604,7 +1604,7 @@ func_00127B40	mc_delay_thread	descriptive	config/names_local.tsv
 func_00127B88	sceMcSync	descriptive	config/names_local.tsv		
 func_00127C68	mc_copy_get_info_reply	descriptive	config/names_local.tsv		
 func_00127CC0	sceMcGetInfo	descriptive	config/names_local.tsv		
-func_00127E40	sceMcSetFileInfo	descriptive	config/names_local.tsv		
+func_00127E40	sceMcGetDir	descriptive	config/names_local.tsv		sceMcSetFileInfo
 func_00127F90	sceMcFormat	descriptive	config/names_local.tsv		
 func_00128068	sceMcDelete	descriptive	config/names_local.tsv		
 func_00128180	sceMcUnformat	descriptive	config/names_local.tsv		
@@ -1782,52 +1782,52 @@ func_00131CA8	exit_ignoring_status	descriptive	config/names_local.tsv
 func_00131CB0	ExitThread_2	descriptive	config/names_local.tsv		
 func_00131CB8	load_boot_bin_chunks	descriptive	config/names_local.tsv		
 func_00131D98	run_boot_binaries	descriptive	config/names_local.tsv		
-func_00132220	snd_poll_rpc_done	descriptive	config/names_local.tsv		
-func_001322B8	snd_prepare_reply_buffer	descriptive	config/names_local.tsv		
-func_00132498	snd_start_bank_read	descriptive	config/names_local.tsv		
-func_001325E0	snd_start_cd_read	descriptive	config/names_local.tsv		
-func_00132818	snd_send_cmd8	descriptive	config/names_local.tsv		
-func_00132858	snd_send_cmd6	descriptive	config/names_local.tsv		
-func_00132888	snd_send_cmd9	descriptive	config/names_local.tsv		
+func_00132220	snd_GotReturns	descriptive	config/names_local.tsv		snd_poll_rpc_done
+func_001322B8	snd_PrepareReturnBuffer	descriptive	config/names_local.tsv		snd_prepare_reply_buffer
+func_00132498	snd_BankLoadByLoc_CB	descriptive	config/names_local.tsv		snd_start_bank_read
+func_001325E0	snd_BankLoadFromEE_CB	descriptive	config/names_local.tsv		snd_start_cd_read
+func_00132818	snd_ResolveBankXREFS	descriptive	config/names_local.tsv		snd_send_cmd8
+func_00132858	snd_UnloadBank	descriptive	config/names_local.tsv		snd_send_cmd6
+func_00132888	snd_SetMasterVolume	descriptive	config/names_local.tsv		snd_send_cmd9
 func_001328C0	snd_send_cmd96_with_settings	descriptive	config/names_local.tsv		
-func_00132938	snd_send_cmd11_one_value	descriptive	config/names_local.tsv		
-func_00132968	snd_send_cmd_0d	descriptive	config/names_local.tsv		
-func_001329B0	snd_send_cmd78	descriptive	config/names_local.tsv		
-func_001329F0	snd_send_cmd11_six_values_callback	descriptive	config/names_local.tsv		
-func_00132A58	snd_send_cmd15	descriptive	config/names_local.tsv		
-func_00132AA0	snd_send_cmd18	descriptive	config/names_local.tsv		
-func_00132AF8	snd_send_cmd22	descriptive	config/names_local.tsv		
-func_00132B28	snd_send_cmd23	descriptive	config/names_local.tsv		
-func_00132B58	snd_send_cmd25_with_settings	descriptive	config/names_local.tsv		
-func_00132B88	snd_send_cmd21_callback	descriptive	config/names_local.tsv		
-func_00132DF0	snd_queue_command	descriptive	config/names_local.tsv		
-func_001330D0	snd_commit_queued_command	descriptive	config/names_local.tsv		
-func_00133108	snd_submit_dma_buffer	descriptive	config/names_local.tsv		
-func_00133220	snd_set_current_buffer_flag	descriptive	config/names_local.tsv		
-func_00133230	snd_clear_flag_and_update	descriptive	config/names_local.tsv		
-func_00133250	snd_send_cmd2a_once	descriptive	config/names_local.tsv		
-func_00133300	snd_send_cmd34	descriptive	config/names_local.tsv		
-func_00133340	snd_send_cmd2c_packed	descriptive	config/names_local.tsv		
-func_001333C0	snd_send_cmd2d	descriptive	config/names_local.tsv		
-func_00133400	snd_send_cmd46	descriptive	config/names_local.tsv		
-func_00133430	snd_send_cmd50_with_settings	descriptive	config/names_local.tsv		
-func_00133460	snd_send_cmd79_with_settings	descriptive	config/names_local.tsv		
-func_00133490	snd_send_cmd36	descriptive	config/names_local.tsv		
-func_00133640	snd_run_handler_or_send_cmd37	descriptive	config/names_local.tsv		
-func_00133688	snd_get_cd_read_error	descriptive	config/names_local.tsv		
-func_001336C0	snd_set_stop_callback	descriptive	config/names_local.tsv		
-func_00133700	snd_send_cmd50_five_values	descriptive	config/names_local.tsv		
-func_00133750	snd_send_cmd51	descriptive	config/names_local.tsv		
-func_00133788	snd_send_cmd10	descriptive	config/names_local.tsv		
+func_00132938	snd_SetPlaybackMode	descriptive	config/names_local.tsv		snd_send_cmd11_one_value
+func_00132968	snd_set_mixer_mode	descriptive	config/names_local.tsv		snd_send_cmd_0d
+func_001329B0	snd_SetGroupVoiceRange	descriptive	config/names_local.tsv		snd_send_cmd78
+func_001329F0	snd_play_sound_vol_pan_pmpb	descriptive	config/names_local.tsv		snd_send_cmd11_six_values_callback
+func_00132A58	snd_stop_sound	descriptive	config/names_local.tsv		snd_send_cmd15
+func_00132AA0	snd_StopAllSounds	descriptive	config/names_local.tsv		snd_send_cmd18
+func_00132AF8	snd_PauseAllSoundsInGroup	descriptive	config/names_local.tsv		snd_send_cmd22
+func_00132B28	snd_ContinueAllSoundsInGroup	descriptive	config/names_local.tsv		snd_send_cmd23
+func_00132B58	snd_SoundIsStillPlaying_CB	descriptive	config/names_local.tsv		snd_send_cmd25_with_settings
+func_00132B88	snd_set_sound_params_cb	descriptive	config/names_local.tsv		snd_send_cmd21_callback
+func_00132DF0	snd_SendIOPCommandNoWait	descriptive	config/names_local.tsv		snd_queue_command
+func_001330D0	snd_PostMessage	descriptive	config/names_local.tsv		snd_commit_queued_command
+func_00133108	snd_SendCurrentBatch	descriptive	config/names_local.tsv		snd_submit_dma_buffer
+func_00133220	snd_hold_command_batches	descriptive	config/names_local.tsv		snd_set_current_buffer_flag
+func_00133230	snd_release_command_batches	descriptive	config/names_local.tsv		snd_clear_flag_and_update
+func_00133250	snd_InitVAGStreamingEx	descriptive	config/names_local.tsv		snd_send_cmd2a_once
+func_00133300	snd_StopAllStreams	descriptive	config/names_local.tsv		snd_send_cmd34
+func_00133340	snd_PlayVAGStreamByLocEx_CB	descriptive	config/names_local.tsv		snd_send_cmd2c_packed
+func_001333C0	snd_PauseVAGStream	descriptive	config/names_local.tsv		snd_send_cmd2d
+func_00133400	snd_ContinueVAGStream	descriptive	config/names_local.tsv		snd_send_cmd46
+func_00133430	snd_GetVAGStreamTimeRemaining_CB	descriptive	config/names_local.tsv		snd_send_cmd50_with_settings
+func_00133460	snd_IsVAGStreamBuffered_CB	descriptive	config/names_local.tsv		snd_send_cmd79_with_settings
+func_00133490	snd_StreamSafeCheckCDIdle	descriptive	config/names_local.tsv		snd_send_cmd36
+func_00133640	snd_StreamSafeCdBreak	descriptive	config/names_local.tsv		snd_run_handler_or_send_cmd37
+func_00133688	snd_StreamSafeCdGetError	descriptive	config/names_local.tsv		snd_get_cd_read_error
+func_001336C0	snd_StreamSafeCdCallback	descriptive	config/names_local.tsv		snd_set_stop_callback
+func_00133700	snd_set_reverb_ex	descriptive	config/names_local.tsv		snd_send_cmd50_five_values
+func_00133750	snd_PreAllocReverbWorkArea	descriptive	config/names_local.tsv		snd_send_cmd51
+func_00133788	snd_AutoReverb	descriptive	config/names_local.tsv		snd_send_cmd10
 func_001337C8	snd_send_cmd4a	descriptive	config/names_local.tsv		
 func_00133818	snd_send_cmd4b	descriptive	config/names_local.tsv		
-func_00133848	snd_send_cmd3b	descriptive	config/names_local.tsv		
-func_00133890	snd_send_cmd3d	descriptive	config/names_local.tsv		
-func_001338C8	snd_send_cmd3c	descriptive	config/names_local.tsv		
-func_001338F0	snd_send_cmd3e	descriptive	config/names_local.tsv		
-func_00133930	snd_send_cmd5a	descriptive	config/names_local.tsv		
-func_00133960	snd_send_cmd5b	descriptive	config/names_local.tsv		
-func_00133988	snd_get_doppler_pitch_mod	descriptive	config/names_local.tsv		
+func_00133848	snd_init_movie_sound	descriptive	config/names_local.tsv		snd_send_cmd3b
+func_00133890	snd_ResetMovieSound	descriptive	config/names_local.tsv		snd_send_cmd3d
+func_001338C8	snd_close_movie_sound	descriptive	config/names_local.tsv		snd_send_cmd3c
+func_001338F0	snd_StartMovieSound	descriptive	config/names_local.tsv		snd_send_cmd3e
+func_00133930	snd_UpdateMovieADPCM	descriptive	config/names_local.tsv		snd_send_cmd5a
+func_00133960	snd_GetMovieNAX	descriptive	config/names_local.tsv		snd_send_cmd5b
+func_00133988	snd_GetDopplerPitchMod	descriptive	config/names_local.tsv		snd_get_doppler_pitch_mod
 func_001339B0	timer_update_vsync_counters	descriptive	config/names_local.tsv		
 func_001339F0	mem_copy_bytes_2	descriptive	config/names_local.tsv		
 func_00133A28	load_start_request	descriptive	config/names_local.tsv		
@@ -5009,21 +5009,21 @@ func_L00_00424070	cam_is_step_behind_plane	descriptive	config/names_local.tsv
 func_L00_004240D8	cam_follow_sweep_probe	descriptive	config/names_local.tsv		
 func_L00_00424940	cam_release_request_slot	descriptive	config/names_local.tsv		
 func_L00_00424978	cam_claim_request_slot	descriptive	config/names_local.tsv		
-func_L00_00424A88	cam_set_aim_offset_target	descriptive	config/names_local.tsv		
-func_L00_00424AD8	cam_set_turn_limits	descriptive	config/names_local.tsv		
-func_L00_00424B20	cam_set_tuning_value	descriptive	config/names_local.tsv		
-func_L00_00424B70	cam_set_speeds_if_nonzero	descriptive	config/names_local.tsv		
-func_L00_00424BB8	cam_set_turn_speeds_if_nonzero	descriptive	config/names_local.tsv		
-func_L00_00424C00	cam_set_snap_flag	descriptive	config/names_local.tsv		
-func_L00_00424C28	cam_set_lock_flag	descriptive	config/names_local.tsv		
-func_L00_00424C60	cam_set_input_flags	descriptive	config/names_local.tsv		
-func_L00_00424C90	cam_steer_toward_direction	descriptive	config/names_local.tsv		
-func_L00_00424EB0	cam_steer_toward_target	descriptive	config/names_local.tsv		
-func_L00_00424F00	cam_set_strength_and_steer	descriptive	config/names_local.tsv		
-func_L00_00424F58	cam_set_strength_and_steer_target	descriptive	config/names_local.tsv		
+func_L00_00424A88	follow_camera_set_look_height	descriptive	config/names_local.tsv		cam_set_aim_offset_target
+func_L00_00424AD8	follow_camera_set_view_offset	descriptive	config/names_local.tsv		cam_set_turn_limits
+func_L00_00424B20	follow_camera_set_auto_pitch	descriptive	config/names_local.tsv		cam_set_tuning_value
+func_L00_00424B70	follow_camera_set_lateral_spring	descriptive	config/names_local.tsv		cam_set_speeds_if_nonzero
+func_L00_00424BB8	follow_camera_set_up_spring	descriptive	config/names_local.tsv		cam_set_turn_speeds_if_nonzero
+func_L00_00424C00	follow_camera_no_pull_back	descriptive	config/names_local.tsv		cam_set_snap_flag
+func_L00_00424C28	follow_camera_start_slide	descriptive	config/names_local.tsv		cam_set_lock_flag
+func_L00_00424C60	follow_camera_lock_stick	descriptive	config/names_local.tsv		cam_set_input_flags
+func_L00_00424C90	follow_camera_turn_to_direction	descriptive	config/names_local.tsv		cam_steer_toward_direction
+func_L00_00424EB0	follow_camera_turn_to_point	descriptive	config/names_local.tsv		cam_steer_toward_target
+func_L00_00424F00	follow_camera_turn_to_direction_at	descriptive	config/names_local.tsv		cam_set_strength_and_steer
+func_L00_00424F58	follow_camera_turn_to_point_at	descriptive	config/names_local.tsv		cam_set_strength_and_steer_target
 func_L00_00424F98	ship_read_steer_and_throttle	descriptive	config/names_local.tsv		
 func_L00_00425118	cam_vehicle_update_turn	descriptive	config/names_local.tsv		
-func_L00_00425490	cam_follow_update_reach	descriptive	config/names_local.tsv		
+func_L00_00425490	follow_camera_keep_reach	descriptive	config/names_local.tsv		cam_follow_update_reach
 func_L00_00425A98	cam_follow_get_ease_speeds	descriptive	config/names_local.tsv		
 func_L00_00425CD0	cam_follow_move_eye	descriptive	config/names_local.tsv		
 func_L00_00426248	coll_visit_grid_entries	descriptive	config/names_local.tsv		
@@ -15396,7 +15396,7 @@ D_00137E68	g_mc_result_code	descriptive	config/names_local.tsv
 D_00141B00	g_mc_rpc_client	descriptive	config/names_local.tsv		
 D_001430C0	g_mc_rpc_result	descriptive	config/names_local.tsv		
 D_00137E6C	g_mc_sema	descriptive	config/names_local.tsv		
-D_00141BB0	g_mc_set_file_info_request	descriptive	config/names_local.tsv		
+D_00141BB0	g_mc_get_dir_request	descriptive	config/names_local.tsv		g_mc_set_file_info_request
 D_L00_001B1270	g_megarocket_nozzle_offset	descriptive	config/names_local.tsv		
 D_0029FCC8	g_megarocket_rumble_waves	descriptive	config/names_local.tsv		g_megarocket_sound_records
 D_001AEC68	g_megaturret_shot_param	descriptive	config/names_local.tsv		
@@ -23239,7 +23239,7 @@ func_PAL_002735D0	cam_moby_create_pal	descriptive	config/names_local.tsv
 func_PAL_00273818	cam_moby_init_tracking_pal	descriptive	config/names_local.tsv		
 func_PAL_00273D38	cam_moby_update_colliding_pal	descriptive	config/names_local.tsv		
 func_PAL_00273A10	cam_moby_update_pal	descriptive	config/names_local.tsv		
-func_PAL_L00_00429FC8	cam_set_turn_limits_pal	descriptive	config/names_local.tsv		
+func_PAL_L00_00429FC8	follow_camera_set_view_offset_pal	descriptive	config/names_local.tsv		
 func_PAL_L05_003D3800	cam_shake_if_object_near_pal	descriptive	config/names_local.tsv		
 func_PAL_L00_0042DA78	cam_swingshot_init_pal	descriptive	config/names_local.tsv		
 func_PAL_L00_0042E3F0	cam_swingshot_update_node_switch_pal	descriptive	config/names_local.tsv		

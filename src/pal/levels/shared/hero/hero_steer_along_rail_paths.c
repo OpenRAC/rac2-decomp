@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *g_launch_path_table[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
 extern float fast_vec_dist(void *, void *);

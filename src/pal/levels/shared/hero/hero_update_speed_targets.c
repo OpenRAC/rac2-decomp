@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
 /* func_PAL_L22_002B7B08, the PAL copy of func_L22_002B7C70: the same C, where lit 0.024f becomes 0.0288f. */
 
 
@@ -41,51 +41,51 @@ extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 void hero_l22_update_speed_targets_pal(void) {
-    char *hero = &g_hero;
-    switch (*(u8 *)(hero + 0x22B4)) {
+    Hero *hero = &g_hero;
+    switch (hero->vehicle_mode) {
     case 0:
-        *(float *)(hero + 0x258) = 0.8f;
-        *(float *)(hero + 0x25C) = 0.7f;
-        *(float *)(hero + 0x260) = 0.45f;
+        hero->capsule_top_target = 0.8f;
+        hero->capsule_bottom_target = 0.7f;
+        hero->capsule_radius_target = 0.45f;
         break;
     case 1:
-        *(float *)(hero + 0x258) = 0.59999996f;
-        *(float *)(hero + 0x25C) = 0.45000002f;
-        *(float *)(hero + 0x260) = 0.3f;
+        hero->capsule_top_target = 0.59999996f;
+        hero->capsule_bottom_target = 0.45000002f;
+        hero->capsule_radius_target = 0.3f;
         break;
     case 2:
-        *(float *)(hero + 0x258) = 5.25f;
-        *(float *)(hero + 0x25C) = 4.45f;
-        *(float *)(hero + 0x260) = 3.75f;
+        hero->capsule_top_target = 5.25f;
+        hero->capsule_bottom_target = 4.45f;
+        hero->capsule_radius_target = 3.75f;
         break;
     }
     {
-        char *hero = &g_hero;
-        if (*(int *)(hero + 0x229C) == 4) {
-            if (*(short *)(hero + 0x4AC) < *(int *)(hero + 0x1B8) && !*(u8 *)(hero + 0x49E))
-                *(float *)(hero + 0x25C) = *(float *)(hero + 0x4B8);
-        } else if (*(int *)(hero + 0x2294) == 6) {
-            *(float *)(hero + 0x25C) = 0.5f;
-        } else if (*(int *)(hero + 0x2294) == 4) {
-            *(float *)(hero + 0x258) = 0.35000002f;
-        } else if ((unsigned)(*(int *)(hero + 0x229C) - 17) < 2) {
-            *(float *)(hero + 0x258) = 0;
-            *(float *)(hero + 0x25C) = 0;
-        } else if (*(u8 *)(hero + 0x1492) && *(int *)(hero + 0x340)) {
-            *(float *)(hero + 0x258) = 0.8f;
-            *(float *)(hero + 0x25C) = 0.9f;
+        Hero *hero = &g_hero;
+        if (hero->state.control_mode == 4) {
+            if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
+                hero->capsule_bottom_target = hero->jump_capsule_bottom;
+        } else if (hero->state.current == 6) {
+            hero->capsule_bottom_target = 0.5f;
+        } else if (hero->state.current == 4) {
+            hero->capsule_top_target = 0.35000002f;
+        } else if ((unsigned)(hero->state.control_mode - 17) < 2) {
+            hero->capsule_top_target = 0;
+            hero->capsule_bottom_target = 0;
+        } else if (hero->on_ice_ground && hero->grounded_frames) {
+            hero->capsule_top_target = 0.8f;
+            hero->capsule_bottom_target = 0.9f;
         } else {
-            char *hero = &g_hero;
-            if (*(int *)(hero + 0x2294) == 0x7C)
-                *(float *)(hero + 0x260) = 0.8f;
+            Hero *hero = &g_hero;
+            if (hero->state.current == 0x7C)
+                hero->capsule_radius_target = 0.8f;
         }
     }
     {
-        char *hero = &g_hero;
-        if (*(u8 *)(hero + 0x287) && *(int *)(hero + 0x22A4) != 18 && *(int *)(hero + 0x22B0) != 18 &&
-            (*(u8 *)(hero + 0x22B4) != 0 || !(*(float *)(hero + 0x254) < 0.53f)) &&
-            *(int *)(hero + 0x229C) != 17 && !*(u8 *)(hero + 0x1494) &&
-            !(vec_distance_xy(hero + 0x240, hero + 0x80) > *(float *)(hero + 0x264) * 0.5f))
+        Hero *hero = &g_hero;
+        if (hero->wall_hit && hero->state.prev_control_mode != 18 && hero->state.prev2_control_mode != 18 &&
+            (hero->vehicle_mode != 0 || !(hero->capsule_bottom < 0.53f)) &&
+            hero->state.control_mode != 17 && !hero->in_water &&
+            !(vec_distance_xy(hero->wall_contact_point, hero->motion.pos) > hero->capsule_radius * 0.5f))
             return;
     }
     {

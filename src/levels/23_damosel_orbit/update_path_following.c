@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePathFollowingVars {
@@ -31,7 +32,6 @@ typedef struct UpdatePathFollowingVars {
  * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
  * apart from the fixed scalar D_L23_001AFA50, so the probe length loads straight into $f12. */
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { u64 first,last; } L23PathLinks;
 extern float g_enemy_probe_length __attribute__((sda));
 extern int g_enemy_timer_base __attribute__((sda));
@@ -56,7 +56,7 @@ extern void path_choose_next_piece(char *,u64,int,int);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern int moby_check_target_point_from_offset(char *,void *);
-extern int moby_copy_vector_to_child(char *,Quad *);
+extern int moby_copy_vector_to_child(char *,VecQuad *);
 extern void enemy_snap_to_ground(char *,int);
 /* Steers the enemy along its path nodes toward its target, dodging sideways when blocked and stopping to wait when it must. */
 void UpdatePathFollowing(Moby *object)
@@ -152,13 +152,13 @@ follow:
             if (second<first) {
                 state->unk_2B2=1;
                 coll_project_point_on_segment(state->unk_2C0,node,(float *)(path+0x20+state->initial_index*16),object->position);
-            } else { Quad savedNode=*(Quad *)node; state->unk_2B2=-1; *(Quad *)state->unk_2C0=savedNode; }
+            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=-1; *(VecQuad *)state->unk_2C0=savedNode; }
         } else if (index==*(int *)((u8 *)path + 0)-1) {
             second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
             if (second<first) {
                 state->unk_2B2=-1;
                 coll_project_point_on_segment(state->unk_2C0,node,(float *)(path+state->initial_index*16),object->position);
-            } else { Quad savedNode=*(Quad *)node; state->unk_2B2=1; *(Quad *)state->unk_2C0=savedNode; }
+            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=1; *(VecQuad *)state->unk_2C0=savedNode; }
         } else {
             direction[0]=fast_vec_dist(path+index*16,reference);
             direction[1]=fast_vec_dist(path+0x20+state->initial_index*16,reference);
@@ -202,6 +202,6 @@ update:
     FastVecSub(node,destination,object->position);
     vec_scale_to_length(node,node,state->unk_2A8*0.016666668f);
     moby_check_target_point_from_offset((char *)object,destination);
-    moby_copy_vector_to_child((char *)object,(Quad *)node);
+    moby_copy_vector_to_child((char *)object,(VecQuad *)node);
     enemy_snap_to_ground((char *)object,1);
 }

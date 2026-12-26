@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -144,14 +146,13 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
 extern void vec_transform_by_object_or_given(char *a0, char *a1, char *a2, char *a3);
 extern float fast_arc_tan(float a, float b);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Works out the heading angle of a vector as seen from an object. */
 float vec_get_heading_angle(char *object, float *vector, char *extra)
 {
     float localVec[4];
 
-    *(Quadword *)localVec = *(Quadword *)vector;
+    *(VecQuad *)localVec = *(VecQuad *)vector;
     vec_transform_by_object_or_given(object, (char *)localVec, (char *)localVec, extra);
     return fast_arc_tan(localVec[0], localVec[1]);
 }
@@ -280,7 +281,7 @@ int save_count_filled_slots(void)
 }
 
 extern u8 g_item_slot_to_record[];
-extern u8 g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
 /* Counts the entries of a 56-byte table whose scaled entry in a second table is at least 2, and
    clamps the count to 0..20. */
@@ -291,7 +292,7 @@ int save_count_entries_above_threshold(void)
 
     for (i = 0; i < 56; i++) {
         u8 v = g_item_slot_to_record[i];
-        u8 *p = g_weapon_table + v * 224;
+        u8 *p = (unsigned char *)&g_weapon_table[v].is_weapon;
         int x = p[4];
 
         if (x >= 2) {

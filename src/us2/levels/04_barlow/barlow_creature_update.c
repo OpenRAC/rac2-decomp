@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowCreatureVars {
@@ -60,14 +62,13 @@ typedef struct BarlowCreatureVars {
     /* 0x30C */ s32 unk_30C;
 } BarlowCreatureVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern s32 g_barlow_state_flags[];
 extern s32 g_game_l04_mode;
 extern s32 *g_route_path_table[];
 extern u8 *g_linked_record_table[] __attribute__((sda));
 extern char g_effect_default_params[] __attribute__((sda));
 extern u8 g_creature_light_table[];
-extern TI128 g_spark_origin_quad;
+extern VecQuad g_spark_origin_quad;
 extern s32 barlow_enemy_update_core(u8 *);
 extern void object_update_age_timer(u8 *);
 extern void object_draw_linked_beam(u8 *);
@@ -317,7 +318,7 @@ void barlow_creature_update_us2(Moby *moby) {
         {
         f32 home_point[4] __attribute__((aligned(16)));
 
-        *(TI128 *)home_point = *(TI128 *)vars->unk_280;
+        *(VecQuad *)home_point = *(VecQuad *)vars->unk_280;
         moby_set_controller_speed_limits(moby, 0.00044444445f, 0.02666667f, 0.001163553f, 0.10471977f);
         moby_l01_turn_toward_target(moby, home_point);
         if (vec_distance_xy(moby->position, home_point) < 1.0f) {
@@ -333,7 +334,7 @@ void barlow_creature_update_us2(Moby *moby) {
         f32 home_point[4] __attribute__((aligned(16)));
         f32 m;
 
-        *(TI128 *)home_point = *(TI128 *)vars->unk_280;
+        *(VecQuad *)home_point = *(VecQuad *)vars->unk_280;
         moby_set_controller_speed_limits(moby, 0.0006666667f, 0.040000003f, 0.001163553f, 0.10471977f);
         object_move_along_anim_sparks(moby, home_point);
         m = vars->max_speed_16C * 30.0f;
@@ -433,7 +434,7 @@ void barlow_creature_update_us2(Moby *moby) {
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
-        scaled[3] = 5627.925f;
+        scaled[3] = HIT_PUSH_MARK;
         make_hit_descriptor(req, moby, 1, vars->unk_2E8, scaled);
         req[0x19] = 1;
         *(u16 *)(req + 0x1A) = (u16)moby->oclass;
@@ -479,7 +480,7 @@ void barlow_creature_update_us2(Moby *moby) {
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
-        scaled[3] = 5627.925f;
+        scaled[3] = HIT_PUSH_MARK;
         make_hit_descriptor(req, moby, 0x04000001, vars->unk_2E8, scaled);
         req[0x19] = 1;
         *(u16 *)(req + 0x1A) = (u16)moby->oclass;
@@ -630,7 +631,7 @@ void barlow_creature_update_us2(Moby *moby) {
                 offset[2] = 0.0f;
                 FastVecAdd(position, position, offset);
                 position[2] -= 0.05f;
-                *(TI128 *)vars->end_size = *(TI128 *)position;
+                *(VecQuad *)vars->end_size = *(VecQuad *)position;
                 FastVecSub(vars->unk_280, vars->point, position);
                 vars->unk_2C8 = 0.0f;
                 moby_set_flag_bit(moby, 0);
@@ -656,7 +657,7 @@ void barlow_creature_update_us2(Moby *moby) {
                 offset[2] = 0.0f;
                 FastVecAdd(position, position, offset);
                 position[2] -= 0.05f;
-                *(TI128 *)vars->end_size = *(TI128 *)position;
+                *(VecQuad *)vars->end_size = *(VecQuad *)position;
                 offset[0] = FastCos(moby->rot[2]) * 25.0f;
                 offset[1] = FastSin(moby->rot[2]) * 25.0f;
                 offset[2] = 0.0f;
@@ -717,7 +718,7 @@ void barlow_creature_update_us2(Moby *moby) {
             *(u16 *)(req + 0x1A) = (u16)moby->oclass;
             FastVecAdd(vars->unk_270, vars->end_size, vars->unk_270);
             if (CollLine(vars->end_size, vars->unk_270, 0, moby, req) != 0) {
-                *(TI128 *)vars->unk_270 = g_spark_origin_quad;
+                *(VecQuad *)vars->unk_270 = g_spark_origin_quad;
                 if (flag_is_third_pending_set(moby) == 0) {
                     part_l04_spawn_paired_sparks(&g_spark_origin_quad, 0x1E);
                     moby_set_flag_bit(moby, 1);
@@ -768,7 +769,7 @@ void barlow_creature_update_us2(Moby *moby) {
                 *(u16 *)(req + 0x1A) = (u16)moby->oclass;
                 FastVecAdd(vars->unk_270, vars->end_size, vars->unk_270);
                 if (CollLine(vars->end_size, vars->unk_270, 0, moby, req) != 0) {
-                    *(TI128 *)vars->unk_270 = g_spark_origin_quad;
+                    *(VecQuad *)vars->unk_270 = g_spark_origin_quad;
                     if (flag_is_third_pending_set(moby) == 0) {
                         part_l04_spawn_paired_sparks(&g_spark_origin_quad, 0x1E);
                         moby_set_flag_bit(moby, 1);

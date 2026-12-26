@@ -1,13 +1,13 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/elevator_platform.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void func_321F58();
 extern void func_328DA8(void *, void *, void *, void *);
 extern float math_fabs(float);
@@ -32,7 +32,7 @@ extern float vec_distance_xy(void *, void *);
  * the collision displacement and keeping the movement sound active. */
 /* Updates moby classes 2792 and 2793: a platform that rises and lowers between two heights when the player calls it, and carries the player. */
 void elevator_platform_update(Moby *self) {
-    Vec move_delta, velocity;
+    Vec4 move_delta, velocity;
     ElevatorPlatformVars *vars = self->pvars;
     float target, speed;
     int active, blocked;
@@ -116,14 +116,14 @@ void elevator_platform_update(Moby *self) {
         break;
     }
     if (math_fabs(vars->unk_74) > 0.01f) {
-        unsigned char *sound_entry = (unsigned char *)g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound_entry + 0x88) != self || !sound_entry[0x74])
+        VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+        if ((char *)sound_entry->voice.moby != self || !sound_entry->voice.state)
             vars->sound = PlayMobySound(0, 4, self);
     } else {
         int sound_slot = vars->sound;
         if (sound_slot != -1) {
-            unsigned char *sound_entry = (unsigned char *)g_sound_state + sound_slot * 0x70;
-            if (*(char **)(sound_entry + 0x88) == self && sound_entry[0x74])
+            VoicePoolRow *sound_entry = VOICE_ROW(sound_slot);
+            if ((char *)sound_entry->voice.moby == self && sound_entry->voice.state)
                 snd_stop_voice(sound_slot);
         }
         vars->sound = -1;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityRideVars {
@@ -16,7 +17,6 @@ typedef struct SiberiusEntityRideVars {
     /* 0x318 */ f32 unk_318;
 } SiberiusEntityRideVars;
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int CollLine(void *, void *, int, void *, int);
 extern char *moby_get_private_value_2(char *);
@@ -53,8 +53,8 @@ void entity_ride_platform_snap_height(Moby *moby)
 
     if (platform == 0) {
         pos = moby->position;
-        *(Quad *)probe_start = *(Quad *)pos;
-        *(Quad *)probe_end = *(Quad *)pos;
+        *(VecQuad *)probe_start = *(VecQuad *)pos;
+        *(VecQuad *)probe_end = *(VecQuad *)pos;
         probe_start[2] += 2.0f;
         probe_end[2] -= 3.0f;
         if (CollLine(probe_start, probe_end, 0, moby, 0) && g_collision_l07_result.object != 0) {
@@ -68,7 +68,7 @@ void entity_ride_platform_snap_height(Moby *moby)
             vars->unk_88 |= 0x100;
         }
     } else {
-        *(Quad *)((char *)vars + 0x2E0) = *(Quad *)moby->position;
+        *(VecQuad *)((char *)vars + 0x2E0) = *(VecQuad *)moby->position;
         if (moby->state == 7 || moby->state == 11)
             coll_apply_push_to_object(moby, platform, vars->unk_2F0, vars->unk_300, moby->position, moby->rot);
         else

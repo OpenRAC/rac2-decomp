@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
 /* func_PAL_L12_00418BD8, the PAL copy of func_L12_00413CE0: the same C, with the value
@@ -8,7 +9,6 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 *g_moby_l12_group_lists[];
 
@@ -56,7 +56,7 @@ void path_hand_state_to_nearest_pal(Moby *moby)
     f32 dist;
 
     if (state->f2C0 != -1) {
-        *(TI128 *)vec = *(TI128 *)(g_path_zone_table[state->f2C0] + 0x10);
+        *(VecQuad *)vec = *(VecQuad *)(g_path_zone_table[state->f2C0] + 0x10);
         nearest = 0;
         nearest_dist = 100000.0f;
         for (list_entry = g_moby_l12_group_lists[moby->group];

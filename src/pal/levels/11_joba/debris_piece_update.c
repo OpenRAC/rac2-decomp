@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 extern f32 FastAddRotations(f32 a0, f32 a1);
@@ -27,7 +28,7 @@ extern s32 FloatToInt(f32 value);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern u8 g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 
 /* Scales the state's vector by the level's factor, clamps its timer to the state's
    limit, and runs the two animation angles through the engine's wrap function. */
@@ -79,46 +80,29 @@ typedef struct {
     f32 spinRate;
     f32 swingRate;
 } Piece;
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[0x2C - 0x21];
-    f32 scale;
-    u8 updateDist;
-    u8 drawn;
-    u16 drawDist;
-    u16 modeBits;
-    u8 pad36[0x68 - 0x36];
-    Piece *vars;
-    u8 pad6C[0xBC - 0x6C];
-    u8 byteBC;
-    u8 padBD[0xF0 - 0xBD];
-    f32 rot[3];
-} PieceMoby;
 extern u8 g_joba_choice_table[];
 
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
    rates, a random lifetime around D_L11_001AEC3C frames and the level's scale (doubled
    when the current selection record is enabled). */
-PieceMoby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
-    PieceMoby *obj = CreateMoby(0x1AC);
+Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
+    Moby *obj = CreateMoby(0x1AC);
 
     if (obj != 0) {
         Piece *vars;
         s32 low;
 
-        obj->modeBits |= 0x1000;
-        obj->updateDist = 0x40;
-        obj->drawDist = 0x20;
-        obj->drawn = 1;
-        vars = obj->vars;
+        obj->flags |= 0x1000;
+        obj->update_dist = 0x40;
+        obj->draw_dist = 0x20;
+        obj->in_view = 1;
+        vars = obj->pvars;
         obj->state = 0;
-        obj->byteBC = 0;
-        qcopy(obj->pos, position);
-        obj->pos[2] += math_random_float_range(0.2f, 0.7f);
-        obj->pos[0] += motion[0] * 3.0f;
-        obj->pos[1] += motion[1] * 3.0f;
+        obj->unk_BC = 0;
+        qcopy(obj->position, position);
+        obj->position[2] += math_random_float_range(0.2f, 0.7f);
+        obj->position[0] += motion[0] * 3.0f;
+        obj->position[1] += motion[1] * 3.0f;
         qcopy(vars, motion);
         obj->rot[1] = math_random_signed_float_range(0.17453295f, 0.523598849773407f);
         obj->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);

@@ -1,7 +1,8 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-typedef int Q128 __attribute__((mode(TI)));
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 
 typedef struct {
@@ -17,19 +18,19 @@ extern void ref_L00_00428F00_00(char *); /* func_L00_00428EB0 in most levels */
 extern void ResolveCameraMovementCollisions(char *, float);
 
 /* Updates the swingshot camera. If the hero grabs a different node, it saves the old view and restarts the camera setup. */
-void cam_swingshot_update_node_switch(char *camera)
+void cam_swingshot_update_node_switch(Camera *camera)
 {
-    int *tracking = (int *)(*(char **)(camera + 0x70) + 0xB8);
+    int *tracking = (int *)(((char *)camera->state_buf) + 0xB8);
     int heroState = g_hero.state.current;
     char *pos;
     int trackedId, heroTargetId;
 
     if (heroState == HERO_STATE_GRAPPLE_SWING) {
         trackedId = tracking[2];
-        pos = camera + 0x30;
+        pos = camera->pos;
         heroTargetId = (int)g_hero.swing_target_moby;
     } else {
-        pos = camera + 0x30;
+        pos = camera->pos;
         if ((unsigned int)(heroState - 0x23) >= 3)
             goto done;
         trackedId = tracking[2];
@@ -37,15 +38,15 @@ void cam_swingshot_update_node_switch(char *camera)
     }
     if (trackedId != heroTargetId) {
         char *cameraDst = g_camera_l00_state.dst;
-        *(Q128 *)(cameraDst + 0x30) = *(Q128 *)pos;
-        *(Q128 *)cameraDst = *(Q128 *)camera;
-        *(Q128 *)(cameraDst + 0x10) = *(Q128 *)(camera + 0x10);
-        *(Q128 *)(cameraDst + 0x20) = *(Q128 *)(camera + 0x20);
+        *(VecQuad *)(cameraDst + 0x30) = *(VecQuad *)pos;
+        *(VecQuad *)cameraDst = *(VecQuad *)camera;
+        *(VecQuad *)(cameraDst + 0x10) = *(VecQuad *)camera->basis[1];
+        *(VecQuad *)(cameraDst + 0x20) = *(VecQuad *)camera->basis[2];
         cam_swingshot_init(camera);
         g_camera_l00_state.f314 = 0x2D;
     }
 done:
     ref_L00_00428F00_00(camera);
     ResolveCameraMovementCollisions(pos, 0.5f);
-    *(int *)(*(char **)(camera + 0x70) + 0x80) = 0;
+    *(int *)(((char *)camera->state_buf) + 0x80) = 0;
 }

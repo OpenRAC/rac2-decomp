@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RidePlatformVars {
@@ -25,8 +27,6 @@ typedef struct SmolgPlatformVars {
     /* 0x12C */ f32 base_height;
 } SmolgPlatformVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
 extern float g_platform_deceleration __attribute__((sda));
@@ -35,7 +35,7 @@ extern float g_platform_yaw_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern float g_platform_turn_scale __attribute__((sda));
 extern unsigned char g_platform_l17_sound_flag_2[];
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
 extern float fast_vec_dist(void *,void *);
@@ -53,7 +53,7 @@ extern void snd_stop_voice(int);
 /* Moves along the selected path, turns smoothly, and manages its movement sound. */
 int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
 {
-    Vec target,delta;
+    Vec4 target,delta;
     RidePlatformVars *state=object->pvars;
     char **path=&g_path_l17_table[path_index];
     int complete=0;
@@ -83,8 +83,8 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
     } else {
         if(*sound!=-1) {
-            char *voice=(char *)g_sound_state+*sound*0x70;
-            if(*(char **)(voice+0x88)==object && ((u8 *)voice)[0x74]) snd_stop_voice(*sound);
+            VoicePoolRow *voice = VOICE_ROW(*sound);
+            if((char *)voice->voice.moby==object && voice->voice.state) snd_stop_voice(*sound);
         }
         *sound=-1;
     }
@@ -94,7 +94,7 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
 /* Moves along the selected path, turns smoothly, and manages its movement sound. */
 int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sound)
 {
-    Vec target,delta;
+    Vec4 target,delta;
     SmolgPlatformMove2Vars *state=object->pvars;
     char **path=&g_path_l17_table[path_index];
     int complete=0;
@@ -124,8 +124,8 @@ int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sou
             *sound=snd_play_from_class_bank(0,4,object,0x922);
     } else {
         if(*sound!=-1) {
-            char *voice=(char *)g_sound_state+*sound*0x70;
-            if(*(char **)(voice+0x88)==object && ((u8 *)voice)[0x74]) snd_stop_voice(*sound);
+            VoicePoolRow *voice = VOICE_ROW(*sound);
+            if((char *)voice->voice.moby==object && voice->voice.state) snd_stop_voice(*sound);
         }
         *sound=-1;
     }

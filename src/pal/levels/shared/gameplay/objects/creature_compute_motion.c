@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -9,9 +9,8 @@ extern float square_root(float);
 extern float gravity_get_center_distance(void *);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(char *, char *, char *);
-typedef union { Vector128 q; float f[4]; } MotionVector;
 extern float creature_turn_toward_target_pal(char *, char *, char *, int);
-extern float moby_measure_step_angle(char *, Vector128 *, char *);
+extern float moby_measure_step_angle(char *, VecQuad *, char *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 extern void vec_clamp_length(float *, float);
@@ -23,8 +22,8 @@ extern u8 *g_object_table_base __attribute__((section(".sdata")));
 
 /* Works out how a creature moves this frame: slows down near its target, accelerates its
  * velocity toward the wanted one and keeps it on the ground (PAL). */
-void creature_compute_motion_pal(char *object, char *data, void *target, Vector128 *input, void *unused0, void *unused1, char *transform) {
-    MotionVector desired, change;
+void creature_compute_motion_pal(char *object, char *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+    Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(*(unsigned int *)(data + 0x38) & 0x10))

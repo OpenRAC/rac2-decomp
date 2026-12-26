@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0xC];
@@ -40,7 +40,7 @@ int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, flo
     }
     slot = &g_effect_slot_records[i];
     light = &g_light_table[i];
-    *(Quad *)light->position = *(Quad *)position;
+    *(VecQuad *)light->position = *(VecQuad *)position;
     light->position[3] = radius;
     light->color[0] = red;
     light->color[1] = green;

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakableVars {
@@ -19,7 +20,6 @@ typedef struct BreakableVars {
     /* 0x64 */ f32 unk_64;
 } BreakableVars;
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 extern void moby_set_state(void *,int,int);
 extern float FastAddRotations(float,float);
 extern char *moby_get_hit(void *,int,int);
@@ -74,7 +74,7 @@ void breakable_l08_update_pal(Moby *moby) {
             id=*(int *)((g_current_map_index << 2)+(char *)g_breakable_effect_ids)*35-1;
             part_spawn_bolt_pickups_pal(moby,id,id,3,-1,math_random_int_range(1,3),0.0f);
         }
-        *(u128 *)offset=0;
+        *(VecQuad *)offset=0;
         offset[0]=0.14000002f; offset[1]=0.080000006f;
         matrix_mul_vec3(offset,offset,moby->rot_rows);
         if(moby->in_view) part_spawn_masked_debris_pal(moby,255,offset,3.0f,6.0f,3.0f,6.0f,255);

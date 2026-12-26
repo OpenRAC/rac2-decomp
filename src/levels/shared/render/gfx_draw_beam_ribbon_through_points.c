@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef union { Vector128 bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
     float vertices[4][4];
@@ -9,9 +9,6 @@ typedef struct {
     float uv[4][2];
     u64 registers[4];
 } __attribute__((aligned(16))) BeamQuad;
-typedef struct {
-    float x, y, z, w;
-} Vec16;
 
 extern u64 GetEffectTextureDescriptor(int);
 extern void transform_vector(void *, void *, void *);
@@ -22,7 +19,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void ref_L00_00412470_00(Vec16 *, int);
+extern void ref_L00_00412470_00(Vec4f *, int);
 extern void ref_L00_00412470_01(char *);
 
 /* Draw a two-layer ribbon along a sequence of sampled beam points. */
@@ -52,7 +49,7 @@ void gfx_draw_beam_ribbon_through_points(void *owner, unsigned int opacity, floa
     outerWidth.f[3] = 1.0f;
     innerWidth.f[2] = 0.2f;
     innerWidth.f[3] = 1.0f;
-    ref_L00_00412470_00((Vec16 *)points, count);
+    ref_L00_00412470_00((Vec4f *)points, count);
     ref_L00_00412470_01((char *)&outer);
     ref_L00_00412470_01((char *)&inner);
     outer.uv[0][0] = 0.0f; outer.uv[0][1] = 0.0f;

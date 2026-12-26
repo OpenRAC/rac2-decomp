@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} Vec4;
 
 /* The path record at +0x68 of the puzzle object (see func_L03_003E26C8). */
 typedef struct {
@@ -19,13 +17,13 @@ typedef struct {
     s16 length;
 } PuzzlePath;
 
-extern Vec4 g_puzzle_node_directions[14];
+extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
-extern Vec4 g_moby_basis_matrix[3];
+extern Vec4f g_moby_basis_matrix[3];
 /* Both quaternions are read through the bare-symbol `la` macro (the adjacent lui/addiu
    pairs), which cc1 emits for an sda symbol. */
-extern Vec4 g_puzzle_rotation_quat __attribute__((sda));
-extern Vec4 g_puzzle_target_quat __attribute__((sda));
+extern Vec4f g_puzzle_rotation_quat __attribute__((sda));
+extern Vec4f g_puzzle_target_quat __attribute__((sda));
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecScale(void *, void *, f32);
 extern void FastVecCross(void *, void *, void *);
@@ -47,14 +45,14 @@ extern void multiply_quaternions(void *, void *, void *);
    from D_L03_001B36B0. */
 void ComputePathPuzzleTurn(Moby *moby) {
     f32 matrix[12];
-    Vec4 neg, v, axis, turn, test;
+    Vec4f neg, v, axis, turn, test;
     PuzzlePath *path_state = moby->pvars;
     f32 angle = -1.0f;
     f32 best, x, y;
     int i, n;
 
     matrix_mul_vec3(&v, &g_puzzle_node_directions[path_state->current], moby->rot_rows);
-    FastVecScale(&neg, &g_moby_basis_matrix[0], angle);
+    FastVecScale(&neg, g_moby_basis_matrix, angle);
     best = angle;
     FastVecCross(&axis, &v, &neg);
     axis.w = FastVecDot(&v, &neg);

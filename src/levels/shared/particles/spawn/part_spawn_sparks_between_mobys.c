@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_moby_link_spark_count __attribute__((sda));
 extern float g_moby_link_spark_max_life __attribute__((sda));
@@ -36,12 +37,12 @@ void part_spawn_sparks_between_mobys(Moby *from, Moby *to)
                     swap16(&from, &to);
                 }
                 i++;
-                *(TI128 *)position = *(TI128 *)from->position;
+                *(VecQuad *)position = *(VecQuad *)from->position;
                 life = FloatToInt(math_random_float_range(g_moby_link_spark_max_life * 0.5f,
                                                           g_moby_link_spark_max_life));
                 life_byte = life;
                 FastVecSub(to_other, to->position, position);
-                *(TI128 *)along = *(TI128 *)to_other;
+                *(VecQuad *)along = *(VecQuad *)to_other;
                 distance = FastVecLength(along);
                 FastVecScale(along, along, math_random_float_range(0, 0.9f));
                 /* BUG: this place on the line is not used, so every spark starts at the moby (assumed). */

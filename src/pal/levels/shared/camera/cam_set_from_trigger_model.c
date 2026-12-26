@@ -1,6 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_PAL_L00_0042FA70, the PAL copy of func_L00_0042A520: the same C, where scale D_L00_001B164C. */
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x10];
@@ -63,13 +64,13 @@ void cam_set_from_trigger_model_pal(Self *self)
     ent->f30 = math_fabs(g_cam_trigger_model_param_a);
     ent->f34 = g_cam_trigger_model_param_b;
     model = ent->model;
-    *(TI128 *)ent->v60 = *(TI128 *)model->mE0;
+    *(VecQuad *)ent->v60 = *(VecQuad *)model->mE0;
     vec_scale_to_length(side, model->mC0, ent->f28);
     vec_scale_to_length(up, ent->model->mE0, ent->f2C);
     FastVecAdd(sum, up, side);
     FastVecAdd(self->m30, sum, ent->model->m10);
     FastVecAdd(sum, self->m30, side);
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     FastVecSub(self->m0, self->m30, sum);

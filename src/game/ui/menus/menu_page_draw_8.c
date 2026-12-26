@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -55,7 +55,7 @@ long menu_page_draw_8(void)
   return 0;
 }
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern char g_pause_menu_state[];
 extern int g_resident_data_base __attribute__((sda));
 extern int resident_list_page_update(int);
@@ -66,7 +66,7 @@ extern void menu_start_action(int);
 int menu_page_update_with_preview(void)
 {
     int result = 0;
-    int *state = g_pad_state;
+    int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
     if (flags & 0x10) {
         char *root = g_pause_menu_state;

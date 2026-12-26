@@ -1,15 +1,14 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* func_002D16C8 needs 20-byte menu table in small data (-G32) and quadword copy (-frac2-qcopy). */
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
-typedef int TI128 __attribute__((mode(TI)));
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void select_moby_context(int);
 extern char *CreateMoby(int);
@@ -25,7 +24,7 @@ extern FlagTarget *g_extras_list_flag_targets[];
 /* Handles input on the five-entry Extras page: opens a sub-page or spawns a special object for the chosen entry. */
 int extras_menu_handle_input(void)
 {
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int oldCursor = g_extras_menu_cursor;
     int result = 0;
 
@@ -57,7 +56,7 @@ finish:
             if (++g_extras_menu_cursor >= 5)
                 g_extras_menu_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_extras_menu_enabled_flags[g_extras_menu_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 switch (g_extras_menu_cursor) {
@@ -70,8 +69,8 @@ finish:
                     if (obj != 0) {
                         *(unsigned char *)(obj + 0x30) = 0xFF;
                         {
-                            TI128 *dst = (TI128 *)(obj + 0x10);
-                            TI128 *src = (TI128 *)&g_hero.motion;
+                            VecQuad *dst = (VecQuad *)(obj + 0x10);
+                            VecQuad *src = (VecQuad *)&g_hero.motion;
                             *dst = *src;
                         }
                         result = 1;

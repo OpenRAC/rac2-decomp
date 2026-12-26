@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -25,7 +26,7 @@ typedef struct {
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -188,7 +189,7 @@ void linked_sequence_controller_update(Moby *moby)
             int i = (signed char)moby->behavior;
 
             if (i != -1) {
-                Moby *part_a = g_sound_state + i * 0x70;
+                Moby *part_a = VOICE_ROW(i);
                 if (*(char * *)&part_a->unk_80[8] == g_hero.moby && *(u8 *)&part_a->height_max)
                     snd_stop_voice(i);
             }

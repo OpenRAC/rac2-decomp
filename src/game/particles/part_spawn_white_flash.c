@@ -1,8 +1,9 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Particle.data of PARTICLE_COLLIDING. */
 typedef struct {
@@ -15,13 +16,13 @@ extern u8 *g_part_tex_white_flash;
 
 /* Spawns a white flash that flies off, turns to another colour and stops where it hits something. With red_first the
    red fades first. A negative size takes a random one. */
-void part_spawn_white_flash(Quad *position, Quad *velocity, int red_first, float size)
+void part_spawn_white_flash(VecQuad *position, VecQuad *velocity, int red_first, float size)
 {
     Particle *particle = part_alloc(PARTICLE_COLLIDING);
     CollidingParticle *flash = (CollidingParticle *)particle->data;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         if (red_first == 0) {
             particle->color = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
             flash->color[0] = 1.0f;
@@ -45,6 +46,6 @@ void part_spawn_white_flash(Quad *position, Quad *velocity, int red_first, float
         particle->texture = g_part_tex_white_flash[0];
         flash->alpha = 0.6f;
         particle->timer = 80;
-        *(Quad *)flash->velocity = *velocity;
+        *(VecQuad *)flash->velocity = *velocity;
     }
 }

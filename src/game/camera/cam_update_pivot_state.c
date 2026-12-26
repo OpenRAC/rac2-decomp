@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Qword_34A88 __attribute__((mode(TI)));
-typedef union { Qword_34A88 q; float f[4]; } V651;
+#include "structs/camera.h"
+#include "structs/vector.h"
 extern char g_camera_follow_state[];
 extern int g_ground_check_inhibit;
 extern float g_cam_pivot_offset_scale __attribute__((sda));
@@ -10,54 +11,50 @@ extern float g_cam_pivot_angle_limit_a __attribute__((sda)), g_cam_pivot_angle_l
 extern float FastVecDot(void *, void *), FastVecLength(void *), IntToFloat(int), cam_compute_signed_angle_to_point(void *,float);
 extern int FloatToInt(float), coll_test_point(void *,int,int,float),FastDecTimer(void *),cam_resolve_position(void *,int);
 extern void FastVecScale(void *,void *,float),FastVecSub(void *,void *,void *),lerp_vector(void *,void *,void *,float);
-extern void hero_copy_vector_to_out(int, Qword_34A88 *);
+extern void hero_copy_vector_to_out(int, VecQuad *);
 extern void cam_compute_offset(void *,int,float);
-#define H651(p,o) (*(short *)((p)+(o)))
-#define F651(p,o) (*(float *)((p)+(o)))
-#define I651(p,o) (*(int *)((p)+(o)))
-#define B651(p,o) (*(unsigned char *)((p)+(o)))
 /* Updates the camera pivot state each frame: follows the camera axis, runs the pivot state machine and writes the resulting vector to the output. */
 void cam_update_pivot_state(char *moby, void *result)
 {
-    V651 base_vec, temp_vec;
+    Vec4 base_vec, temp_vec;
 
-    char *camera = g_camera_follow_state;
-    char *state = *(char **)(moby+0x70)+0x60;
+    CameraFollow *camera = g_camera_follow_state;
+    FollowCameraTarget *state = *(char **)(moby+0x70)+0x60;
     char *axis;
     int mode, blocked;
     float scalar;
-    if (g_hero.magnet_mode || g_ground_check_inhibit || (H651(state,0xEE) && g_hero.air_frames)) {
-        H651(state,0xEC)=15;
-        B651(state,0xD6)=1;
-        H651(state,0xEE)=1;
-        FastVecScale(state+0x10,camera+0x30,FastVecDot(state,camera+0x30));
-        qcopy(state+0x20,state+0x10);
-        mode=B651(state,0xC4);
-        axis=camera+0x30;
+    if (g_hero.magnet_mode || g_ground_check_inhibit || (state->pivot_phase && g_hero.air_frames)) {
+        state->slide_frames_max=15;
+        state->sliding=1;
+        state->pivot_phase=1;
+        FastVecScale(state->pos_up,camera->up_target,FastVecDot(state,camera->up_target));
+        qcopy(state->move_from,state->pos_up);
+        mode=state->mode;
+        axis=camera->up_target;
         if ((unsigned)(mode-5)<3 || mode==3)
-            cam_compute_offset(state+0x30,1,g_cam_pivot_offset_scale*0.5f);
+            cam_compute_offset(state->move_to,1,g_cam_pivot_offset_scale*0.5f);
     } else {
-        if (H651(state,0xEE)==1) {
-            FastVecScale(state+0x10,camera+0x30,FastVecDot(state,camera+0x30));
-            qcopy(state+0x20,state+0x10);
-            mode=B651(state,0xC4);
-            axis=camera+0x30;
+        if (state->pivot_phase==1) {
+            FastVecScale(state->pos_up,camera->up_target,FastVecDot(state,camera->up_target));
+            qcopy(state->move_from,state->pos_up);
+            mode=state->mode;
+            axis=camera->up_target;
             if ((unsigned)(mode-5)<3 || mode==3)
-                cam_compute_offset(state+0x30,1,g_cam_pivot_offset_scale*0.5f);
-            scalar=IntToFloat(H651(state,0xD8))/IntToFloat(15);
-            H651(state,0xD8)=FloatToInt(IntToFloat(H651(state,0xEC))*scalar);
-            H651(state,0xEE)=2;
+                cam_compute_offset(state->move_to,1,g_cam_pivot_offset_scale*0.5f);
+            scalar=IntToFloat(state->slide_frames)/IntToFloat(15);
+            state->slide_frames=FloatToInt(IntToFloat(state->slide_frames_max)*scalar);
+            state->pivot_phase=2;
         } else {
-            axis=camera+0x30;
-            if (H651(state,0xEE)>=2) {
+            axis=camera->up_target;
+            if (state->pivot_phase>=2) {
             scalar=FastVecDot(state,axis);
-            FastVecScale(state+0x10,axis,scalar);
-            qcopy(state+0x20,state+0x10);
-            mode=B651(state,0xC4);
-            axis=camera+0x30;
+            FastVecScale(state->pos_up,axis,scalar);
+            qcopy(state->move_from,state->pos_up);
+            mode=state->mode;
+            axis=camera->up_target;
             if ((unsigned)(mode-5)<3 || mode==3)
-                cam_compute_offset(state+0x30,1,g_cam_pivot_offset_scale*0.5f);
-            if (++H651(state,0xEE)>=16) H651(state,0xEE)=0;
+                cam_compute_offset(state->move_to,1,g_cam_pivot_offset_scale*0.5f);
+            if (++state->pivot_phase>=16) state->pivot_phase=0;
             }
         }
     }
@@ -65,35 +62,35 @@ void cam_update_pivot_state(char *moby, void *result)
     if (g_hero.state.current==HERO_STATE_FATAL_FALL) {
         FastVecScale(result,axis,FastVecDot(state,axis));
         FastVecSub(state,state,result);
-        FastVecScale(result,axis,FastVecDot(axis,state+0x60));
-        qcopy(state+0x10,result);
-        if (B651(state,0xC4)!=11) {
-            char *mode_data;
-            B651(state,0xC4)=11;
+        FastVecScale(result,axis,FastVecDot(axis,state->eased));
+        qcopy(state->pos_up,result);
+        if (state->mode!=FOLLOW_CAMERA_FATAL_FALL) {
+            FollowCameraView *mode_data;
+            state->mode=FOLLOW_CAMERA_FATAL_FALL;
             qcopy(moby+0x40,moby);
             mode_data=*(char **)(moby+0x70)+0x20;
-            H651(mode_data,0)=g_cam_pivot_mode_value;
-            F651(mode_data,0x24)=1.0f/IntToFloat(H651(mode_data,0));
+            mode_data->blend_frames=g_cam_pivot_mode_value;
+            mode_data->blend_rate=1.0f/IntToFloat(mode_data->blend_frames);
         }
         return;
     }
-    switch (B651(state,0xC4)) {
+    switch (state->mode) {
     case 2: {
         float angle;
-        if (g_hero.state.current==HERO_STATE_WALL_JUMP || (g_hero.past_jump_apex && g_hero.ground_distance>0.2f && ((angle=cam_compute_signed_angle_to_point(moby,F651(state,0xB0)))<g_cam_pivot_angle_limit_b || angle>g_cam_pivot_angle_limit_a))) {
-            B651(state,0xC4)=1;
-            H651(state,0xC6)=g_cam_pivot_state_value_a;
-            F651(state,0xC8)=1.0f/IntToFloat(H651(state,0xC6));
+        if (g_hero.state.current==HERO_STATE_WALL_JUMP || (g_hero.past_jump_apex && g_hero.ground_distance>0.2f && ((angle=cam_compute_signed_angle_to_point(moby,state->look_height))<g_cam_pivot_angle_limit_b || angle>g_cam_pivot_angle_limit_a))) {
+            state->mode=FOLLOW_CAMERA_FALL;
+            state->blend_frames=g_cam_pivot_state_value_a;
+            state->blend_rate=1.0f/IntToFloat(state->blend_frames);
         }
         blocked=0;
         if (g_hero.frames_off_ground && (!g_hero.past_jump_apex || g_hero.past_apex_frames>=16)) blocked=1;
         else if (cam_resolve_position(&temp_vec,1)!=1) blocked=1;
         else {
             scalar=FastVecDot(&temp_vec,axis);
-            if (scalar<FastVecLength(state+0x10)) blocked=1;
+            if (scalar<FastVecLength(state->pos_up)) blocked=1;
         }
         if (blocked) {
-            qcopy(result,state+0x10);
+            qcopy(result,state->pos_up);
             scalar=FastVecDot(&base_vec,axis);
             FastVecScale(&temp_vec,axis,scalar);
             FastVecSub(state,&base_vec,&temp_vec);
@@ -105,31 +102,31 @@ void cam_update_pivot_state(char *moby, void *result)
         break;
     }
     case 3: case 5: case 6: case 7:
-        lerp_vector(state+0x10,state+0x30,state+0x20,(float)H651(state,0xD4)*F651(state,0xCC));
-        if (!B651(state,0xD7) && coll_test_point(moby+0x30,18,0,0.2f)) {
-            qcopy(state+0x30,state+0x10); B651(state,0xD7)=1;
+        lerp_vector(state->pos_up,state->move_to,state->move_from,(float)state->move_frames*state->move_rate);
+        if (!state->move_hit && coll_test_point(moby+0x30,18,0,0.2f)) {
+            qcopy(state->move_to,state->pos_up); state->move_hit=1;
         }
-        qcopy(result,state+0x10);
+        qcopy(result,state->pos_up);
         scalar=FastVecDot(&base_vec,axis);
         FastVecScale(&temp_vec,axis,scalar);
         FastVecSub(state,&base_vec,&temp_vec);
-        if (FastDecTimer(state+0xD4)) {
-            if (B651(state,0xC4)==9) {
-                B651(state,0xC4)=10; H651(state,0xD4)=g_cam_pivot_state_half;
-                qcopy(state+0x20,state+0x10);
-                FastVecScale(&temp_vec,axis,F651(state,0xD0));
-                FastVecSub(state+0x30,state+0x20,&temp_vec);
-            } else if (B651(state,0xC4)==6) {
-                B651(state,0xC4)=7; H651(state,0xD4)=g_cam_pivot_state_value_b;
-                qcopy(state+0x30,state+0x20); qcopy(state+0x20,state+0x10);
+        if (FastDecTimer(&state->move_frames)) {
+            if (state->mode==FOLLOW_CAMERA_SLAM) {
+                state->mode=FOLLOW_CAMERA_SLAM_ENDS; state->move_frames=g_cam_pivot_state_half;
+                qcopy(state->move_from,state->pos_up);
+                FastVecScale(&temp_vec,axis,state->move_offset);
+                FastVecSub(state->move_to,state->move_from,&temp_vec);
+            } else if (state->mode==FOLLOW_CAMERA_HIGH_JUMP_UP) {
+                state->mode=FOLLOW_CAMERA_HIGH_JUMP_DOWN; state->move_frames=g_cam_pivot_state_value_b;
+                qcopy(state->move_to,state->move_from); qcopy(state->move_from,state->pos_up);
             } else {
-                B651(state,0xC4)=4; H651(state,0xC6)=g_cam_pivot_state_value_c;
-                F651(state,0xC8)=1.0f/IntToFloat(H651(state,0xC6));
+                state->mode=FOLLOW_CAMERA_MOVE_DONE; state->blend_frames=g_cam_pivot_state_value_c;
+                state->blend_rate=1.0f/IntToFloat(state->blend_frames);
             }
         }
         break;
     case 8:
-        qcopy(result,state+0x10);
+        qcopy(result,state->pos_up);
         scalar=FastVecDot(&base_vec,axis);
         FastVecScale(&temp_vec,axis,scalar);
         FastVecSub(state,&base_vec,&temp_vec);
@@ -137,7 +134,7 @@ void cam_update_pivot_state(char *moby, void *result)
     case 9: case 10:
         FastVecScale(result,axis,FastVecDot(&base_vec,axis));
         FastVecSub(state,&base_vec,result);
-        lerp_vector(result,result,state+0x20,g_cam_pivot_lerp_factor);
+        lerp_vector(result,result,state->move_from,g_cam_pivot_lerp_factor);
         break;
     default:
         FastVecScale(result,axis,FastVecDot(&base_vec,axis));

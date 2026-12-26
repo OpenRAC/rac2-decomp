@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -24,7 +25,7 @@ typedef struct FlyingVehicleVars {
 
 extern void func_003317E8(void *);
 extern int func_00342228(void *, int);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float func_0030EFA8(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 typedef struct EntityEntry { char bytes[256]; } EntityEntry;
@@ -137,8 +138,8 @@ void flying_vehicle_update(Moby *moby)
  }
  hovering_object_update_motion(moby);
  {
-  char *sound = (char *)g_sound_state + vars->sound * 112;
-  if (*(char **)(sound + 0x88) != moby || !*(unsigned char *)(sound + 0x74)) vars->sound = PlayMobySound(0, 4, moby);
+  VoicePoolRow *sound = VOICE_ROW(vars->sound);
+  if ((char *)sound->voice.moby != moby || !sound->voice.state) vars->sound = PlayMobySound(0, 4, moby);
  }
  FastVecSub(delta, moby->position, oldpos);
  mat_combine_and_store((char *)vars + 0x140, delta, oldrot, moby->rot);

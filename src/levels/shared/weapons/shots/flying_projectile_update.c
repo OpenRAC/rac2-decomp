@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingProjectileVars {
@@ -10,7 +13,6 @@ typedef struct FlyingProjectileVars {
     /* 0x24 */ s32 unk_24;
 } FlyingProjectileVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern int coll_sweep_from_object(char *, float, char *, int, float, float, int, int, int);
 extern void moby_set_state(char *, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -25,12 +27,11 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void ref_L13_0040D930_01(void *, char *);
 extern void ref_L13_0040D930_00(void);
 extern float g_projectile_spin_speed __attribute__((sda));
-typedef struct { char pad[0x18]; char *hit; int flags; Quad normal; } HitResult;
-extern HitResult g_collision_l13_result;
+extern CollisionHit g_collision_l13_result;
 /* Updates the flying projectile moby of class 3751: it moves forward, damages what it hits, and disappears after 240 frames or on impact. */
 void flying_projectile_update(Moby *obj)
 {
-    struct { Quad end; char collision[0x30]; Quad scaled; char damage[0x30]; } v;
+    struct { VecQuad end; char collision[0x30]; VecQuad scaled; char damage[0x30]; } v;
     FlyingProjectileVars *s = obj->pvars;
     (s->unk_24)++;
     if (s->unk_24 > 240) {
@@ -43,28 +44,28 @@ void flying_projectile_update(Moby *obj)
         make_hit_descriptor(v.collision, obj, 1, s, s->unk_14);
         *(unsigned short *)(v.collision + 0x1A) = (u16)obj->oclass;
         if (CollLine(obj->position, &v.end, 0, obj, v.collision)) {
-            if (g_collision_l13_result.hit) {
-                if (g_collision_l13_result.hit != s->unk_10) {
+            if ((char *)g_collision_l13_result.moby) {
+                if ((char *)g_collision_l13_result.moby != s->unk_10) {
                     qcopy(&v.scaled, s);
                     FastVecScale(&v.scaled, &v.scaled, 2.0f);
-                    ((float *)&v.scaled)[3] = 5627.9248046875f;
+                    ((float *)&v.scaled)[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->unk_14);
                     v.damage[0x19] = 1;
                     *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                     v.damage[0x18] = 0;
-                    coll_process_hit(&g_collision_l13_result.normal, 0, obj, v.damage, 0.3f);
+                    coll_process_hit(&g_collision_l13_result.point.q, 0, obj, v.damage, 0.3f);
                     moby_set_state(obj, 1, -1);
                     return;
                 }
             } else {
                 qcopy(&v.scaled, s);
                 FastVecScale(&v.scaled, &v.scaled, 3.0f);
-                ((float *)&v.scaled)[3] = 5627.9248046875f;
+                ((float *)&v.scaled)[3] = HIT_PUSH_MARK;
                 make_hit_descriptor(v.damage, obj, 0x10001, &v.scaled, s->unk_14);
                 v.damage[0x19] = 1;
                 *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                 v.damage[0x18] = 0;
-                coll_process_hit(&g_collision_l13_result.normal, 0, obj, v.damage, 0.6f);
+                coll_process_hit(&g_collision_l13_result.point.q, 0, obj, v.damage, 0.6f);
                 moby_set_state(obj, 1, -1);
                 return;
             }

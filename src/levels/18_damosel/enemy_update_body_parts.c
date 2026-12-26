@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotShrinkVars {
@@ -15,7 +16,6 @@ typedef struct ExtermibotShrinkVars {
     /* 0x7FA */ s16 unk_7FA;
 } ExtermibotShrinkVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern int math_random_int_below(int);
@@ -341,8 +341,8 @@ s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
 }
 
 /* Returns 1 unless the flag is set and its counter is still below 0x97. */
-s32 extermibot_is_cooldown_finished(s32 moby) {
-    u8 *vars = (u8 *)*(s32 *)(moby + 0x68);
+s32 extermibot_is_cooldown_finished(Moby *moby) {
+    u8 *vars = (u8 *)(s32)moby->pvars;
     s32 result = 0;
     if (*(s16 *)(vars + 0x7FC) != 0) {
         if (*(s16 *)(vars + 0x804) < 0x97) goto done;
@@ -646,16 +646,16 @@ void extermibot_fire_shot_at_target(Moby *moby)
 }
 
 /* Starts the attack timer by clearing one counter and setting another to 1. */
-void extermibot_start_attack_timer(s32 moby) {
-    u8 *vars = (u8 *)*(s32 *)(moby + 0x68);
+void extermibot_start_attack_timer(Moby *moby) {
+    u8 *vars = (u8 *)(s32)moby->pvars;
     if (*(s16 *)(vars + 0x7FC) != 0) return;
     *(u16 *)(vars + 0x804) = 0;
     *(u16 *)(vars + 0x806) = 1;
 }
 
 /* Clears the attack counters. */
-void extermibot_clear_attack_counters(s32 moby) {
-    u8 *vars = (u8 *)*(s32 *)(moby + 0x68);
+void extermibot_clear_attack_counters(Moby *moby) {
+    u8 *vars = (u8 *)(s32)moby->pvars;
     *(u16 *)(vars + 0x804) = 0;
     *(u16 *)(vars + 0x806) = 0;
 }

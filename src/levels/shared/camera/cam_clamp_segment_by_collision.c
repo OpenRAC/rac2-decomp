@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
 
 extern char *g_camera_def_table;
 extern float g_cam_clamp_segment_low __attribute__((sda));
@@ -15,18 +17,18 @@ extern void vec_scale_to_length(void *, void *, float);
 
 /* Samples expanding collision spheres along a camera segment. A collision
    projects the contact onto that segment and shortens the requested endpoint. */
-void cam_clamp_segment_by_collision(char *camera, char *out, char *start, char *end)
+void cam_clamp_segment_by_collision(Camera *camera, char *out, char *start, char *end)
 {
     float offset[4], sample[4], to_pushed[4], new_offset[4], closest[4], from_hero[4];
-    char *settings = *(char **)(g_camera_def_table + *(short *)(camera + 0x84) * 32 + 0x1c);
+    PathCameraInfo *settings = *(char **)(g_camera_def_table + camera->def_index * 32 + 0x1c);
     float min_radius = g_cam_clamp_segment_low, max_radius = g_cam_clamp_segment_high;
     int sample_count = g_cam_clamp_segment_steps;
     float length;
     int i;
     qcopy(out, end);
-    offset[0] = *(float *)(settings + 0x30);
+    offset[0] = settings->look_offset[1];
     offset[3] = 0;
-    offset[2] = *(float *)(settings + 0x34);
+    offset[2] = settings->look_offset[2];
     offset[1] = 0;
     length = FastVecLength(offset);
     for (i = 0; i < sample_count; i++) {
@@ -36,7 +38,7 @@ void cam_clamp_segment_by_collision(char *camera, char *out, char *start, char *
             t = IntToFloat(i) / IntToFloat(sample_count - 1) * 0.9f + 0.1f;
             lerp_vector(sample, start, end, t);
             radius = (max_radius - min_radius) * t;
-            hit = coll_test_point(sample, 16, *(void **)(settings + 0x20), min_radius + radius);
+            hit = coll_test_point(sample, 16, (void *)settings->path, min_radius + radius);
         }
         if (hit) {
             float t, radius;

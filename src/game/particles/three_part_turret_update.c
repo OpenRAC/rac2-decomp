@@ -1,11 +1,10 @@
 /* KEPT: the hero's moby is read as a field of g_hero, not as a symbol of its own: that gives retail's order in
    TURRET_STRIKES. */
+#include "common.h"
 #include "structs/three_part_turret.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float v[4]; } Vector;
 
 
 /* The animations, named after the state that plays them (assumed). */
@@ -69,7 +68,7 @@ extern void gfx_draw_trail_ribbon(Moby *moby);
 void three_part_turret_update(Moby *moby)
 {
     TurretVars *vars = moby->pvars;
-    Vector target, delta;
+    Vec4 target, delta;
     float ground, frame, goal; /* goal: a height below the ground, so that it does not slow down */
     int result; /* 1: it is dead, 2: the reaction to the hit is over (assumed) */
 
@@ -257,11 +256,11 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_FLIES_IN:
-        target.q = *(Quadword *)vars->landing;
-        target.v[2] -= 3.0f;
+        target.q = *(VecQuad *)vars->landing;
+        target.f[2] -= 3.0f;
         FastVecSub(&delta, &target, moby->position);
-        moby->rot[2] = fast_arc_tan(delta.v[0], delta.v[1]);
-        moby->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.v[2]);
+        moby->rot[2] = fast_arc_tan(delta.f[0], delta.f[1]);
+        moby->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         vec_spring_to_target((s32)moby->position, (s32)&target, (s32)&vars->height_speed, 0.016666668f, 0.0f, 0.33333334f);
         if (fast_vec_dist(moby->position, &target) < 0.4f) {

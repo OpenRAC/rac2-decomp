@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotatingPieceVars {
@@ -13,13 +14,12 @@ typedef struct RotatingPieceVars {
     /* 0x1C */ void *child;
 } RotatingPieceVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void STUB_printf(const char *, ...);
 extern char g_str_rotating_piece_spawn_failed[];
 
 /* Known actor prefix; later fields and complete extent remain unspecified. */
 typedef struct ActorPrefix {
-    TI128 first, position;
+    VecQuad first, position;
     u8 reserved20[0x10];
     u8 mode, active;
     u16 kind, flags;

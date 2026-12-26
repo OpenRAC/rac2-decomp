@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mothership.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_energy_barrier_timer MACRO_ADDR;
 extern float g_energy_barrier_level MACRO_ADDR;
 extern float g_barrier_energy_reset __attribute__((sda));
@@ -42,14 +42,14 @@ extern short g_barrier_trail2_alpha_a __attribute__((sda));
 extern short g_barrier_trail2_alpha_b __attribute__((sda));
 extern int g_barrier_trail2_life_a __attribute__((sda));
 extern int g_barrier_trail2_life_b __attribute__((sda));
-extern Quad g_energy_barrier_origin MACRO_ADDR;
-extern Quad g_energy_barrier_joint_positions[4] MACRO_ADDR;
-extern Quad g_boss_target_pos_a MACRO_ADDR;
+extern VecQuad g_energy_barrier_origin MACRO_ADDR;
+extern VecQuad g_energy_barrier_joint_positions[4] MACRO_ADDR;
+extern VecQuad g_boss_target_pos_a MACRO_ADDR;
 extern char *g_mothership_effect_handles[4] MACRO_ADDR;
 extern float g_mothership_surface_radius;
 extern char *g_mothership_beam_end_handles[8][3];
 extern int g_mothership_beam_handles[8][3];
-extern Quad g_mothership_barrier_points[8][3];
+extern VecQuad g_mothership_barrier_points[8][3];
 extern int fast_dec_word_timer(int *);
 extern float math_fabs(float);
 extern int PlayMobySound(int, int, char *);
@@ -64,11 +64,11 @@ extern void euler_rotation_basis(char *, char *);
 extern void multiply_matrix3x3(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
-extern void mothership_spawn_field_beam_segments(char *, char *, char *, Quad *, int *);
+extern void mothership_spawn_field_beam_segments(char *, char *, char *, VecQuad *, int *);
 extern void *ribbon_trail_create(unsigned char *, unsigned char *, unsigned char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
 extern float fast_vec_dist(char *, char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void cam_play_effect_on_target(unsigned char *, int, int, Quad *, float *, int);
+extern void cam_play_effect_on_target(unsigned char *, int, int, VecQuad *, float *, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -76,10 +76,10 @@ extern int CollLine(void *, void *, int, void *, void *);
 /* Update the radial field, its linked effects and player contact response. */
 void mothership_update_energy_barrier(Moby *object) {
     struct {
-        Quad vertex[8], scaled[2], axes[3], euler, matrix[3], blast, position;
+        VecQuad vertex[8], scaled[2], axes[3], euler, matrix[3], blast, position;
     } local;
     struct HitView {
-        Quad result;
+        VecQuad result;
         char *owner;
         unsigned int flags;
         unsigned char kind, mode;
@@ -121,7 +121,7 @@ void mothership_update_energy_barrier(Moby *object) {
     state->unk_5B0 = 1;
     qcopy_nc(&g_energy_barrier_origin,object->position);
     mothership_project_point_onto_surface((char *)&g_energy_barrier_origin, g_barrier_surface_radius);
-    qcopy_nc(&local.axes[0],object->rot_rows);
+    qcopy_nc(local.axes,object->rot_rows);
     qcopy_nc(&local.axes[1],object->rot_rows[1]);
     qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
@@ -130,13 +130,13 @@ void mothership_update_energy_barrier(Moby *object) {
     ((float *)&local.euler)[2] = state->unk_380;
     euler_rotation_basis((char *)local.matrix, (char *)&local.euler);
     multiply_matrix3x3((char *)local.axes, (char *)local.axes, (char *)local.matrix);
-    qcopy_nc(&local.scaled[0],&local.axes[0]);
+    qcopy_nc(local.scaled,local.axes);
     qcopy_nc(&local.scaled[1],&local.axes[1]);
-    FastVecScale((char *)&local.scaled[0], (char *)&local.scaled[0], g_mothership_surface_radius);
+    FastVecScale((char *)local.scaled, (char *)local.scaled, g_mothership_surface_radius);
     FastVecScale((char *)&local.scaled[1], (char *)&local.scaled[1], g_mothership_surface_radius);
-    qcopy_nc(&local.vertex[0],&local.scaled[0]);
-    FastVecScale((char *)&local.vertex[4], (char *)&local.vertex[0], -1.0f);
-    FastVecAdd((char *)&local.vertex[1], (char *)&local.scaled[0], (char *)&local.scaled[1]);
+    qcopy_nc(local.vertex,local.scaled);
+    FastVecScale((char *)&local.vertex[4], (char *)local.vertex, -1.0f);
+    FastVecAdd((char *)&local.vertex[1], (char *)local.scaled, (char *)&local.scaled[1]);
     FastVecScale((char *)&local.vertex[1], (char *)&local.vertex[1], 0.5f);
     qcopy_nc(&local.vertex[2],&local.scaled[1]);
     FastVecAdd((char *)&local.vertex[3], (char *)&local.scaled[1], (char *)&local.vertex[4]);
@@ -171,12 +171,12 @@ void mothership_update_energy_barrier(Moby *object) {
         }
     }
     if (g_energy_barrier_level != g_barrier_energy_max) return;
-    if (fast_vec_dist((char *)(Quad *)g_hero.motion.pos, (char *)&g_boss_target_pos_a) < g_boss_arena_radius) {
+    if (fast_vec_dist((char *)(VecQuad *)g_hero.motion.pos, (char *)&g_boss_target_pos_a) < g_boss_arena_radius) {
         if ((state->unk_5C0 < g_barrier_timer_threshold) && !state->timer_5C4) {
             FastVecScale((char *)&local.blast, g_hero.moby->rot_rows[2], 3.0f);
-            FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)(Quad *)g_hero.motion.pos);
+            FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)(VecQuad *)g_hero.motion.pos);
             SpawnExplosion(&local.blast, 1, 35, 20, 20, 15, 25, 1, 2.5f, 20.0f, 0, 1, 0, 0);
-            local.position = *(Quad *)object->position;
+            local.position = *(VecQuad *)object->position;
             cam_play_effect_on_target((unsigned char *)object, 3, (int)g_barrier_cam_effect_param, &local.position, 0, 1);
             state->timer_5C4 = 25;
             snd_play_from_class_bank(2, 0, g_hero.moby, 0xF7F);

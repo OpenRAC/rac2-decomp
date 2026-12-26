@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 
 extern float math_random_float_range(float, float);
@@ -10,14 +11,13 @@ extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, i
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 
-typedef struct { float x, y, z, w; } SparkVector;
 /* Spawns count trail particles at random points in a box local to the object, with random
    velocities in the given range (per second, converted to per frame) and colors chosen by style
    (1 to 3, anything else is the default). Each particle's end velocity is its start velocity
    pulled down by gravity over its lifetime. */
 void SpawnParticleBurst(unsigned char *moby, float *min_position, float *max_position,
                       float *min_velocity, float *max_velocity, int count, unsigned char style) {
-    SparkVector velocity, end_velocity, position;
+    Vec4f velocity, end_velocity, position;
     int flags = 0x1003C;
     float life_scale;
     float gravity = 0.0013888889f;

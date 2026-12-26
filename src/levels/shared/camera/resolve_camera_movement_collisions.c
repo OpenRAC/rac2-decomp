@@ -1,13 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
-typedef struct {
-    char pad000[0x140];
-    float position[4];
-    char pad150[0x40];
-    char *active;
-} CameraMotionState;
-extern CameraMotionState g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern char g_collision_position[];
 extern int g_cam_collision_point_mask __attribute__((sda));
 
@@ -32,14 +27,14 @@ void ResolveCameraMovementCollisions(char *pos, float step)
     int i;
     int j;
 
-    cam_obj = g_camera_l00_state.active;
+    cam_obj = g_camera_l00_state.current;
     src = (float *)(cam_obj + 0x64);
     previous[0] = src[0];
     previous[1] = src[1];
     previous[2] = src[2];
     previous[3] = 0.0f;
     if (*(short *)(cam_obj + 0x8A) != 0) {
-        qcopy(g_camera_l00_state.position, pos);
+        qcopy(g_camera_l00_state.pos, pos);
         *(short *)(cam_obj + 0x8A) = 0;
         return;
     }
@@ -53,12 +48,12 @@ void ResolveCameraMovementCollisions(char *pos, float step)
         while (i < 6 && coll_test_point(pos, g_cam_collision_point_mask, g_hero.moby, step) != 0) {
             qcopy(pos, g_collision_position);
             {
-                char *hit = g_camera_l00_state.active;
+                char *hit = g_camera_l00_state.current;
                 if (*(unsigned char *)(hit + 0x89) == 0)
                     *(unsigned char *)(hit + 0x89) = 1;
             }
             i++;
         }
     }
-    qcopy(g_camera_l00_state.position, pos);
+    qcopy(g_camera_l00_state.pos, pos);
 }

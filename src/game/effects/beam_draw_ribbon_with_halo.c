@@ -1,7 +1,6 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
+#include "structs/vector.h"
+typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_camera_eye_state[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
@@ -14,9 +13,9 @@ extern s32 g_ribbon_core_end_color __attribute__((sda)), g_ribbon_halo_color __a
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI independently orders integer and FP arguments: count is a3,
  * unused is f12, width is f13, and extend is f14. */
-void beam_draw_ribbon_with_halo(Vector *points, u32 color, u32 outerColor, float unused, float width, float extend, int count) {
+void beam_draw_ribbon_with_halo(Vec4 *points, u32 color, u32 outerColor, float unused, float width, float extend, int count) {
     RibbonPacket core, halo;
-    Vector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
+    Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
@@ -42,7 +41,7 @@ void beam_draw_ribbon_with_halo(Vector *points, u32 color, u32 outerColor, float
     initialLength = FastVecLength(&normal);
     if (initialLength != 0) initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, g_ribbon_normal_scale * initialLength);
-    FastVecAdd(&core.vertex[0], points, &normal);
+    FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
     for (i = 1; i < count - 1; i++) {
         FastVecSub(&eye, points + i, g_camera_eye_state);
@@ -57,7 +56,7 @@ void beam_draw_ribbon_with_halo(Vector *points, u32 color, u32 outerColor, float
         else if (i == count - 2) { core.color[3] = g_ribbon_core_end_color; core.color[2] = g_ribbon_core_end_color; }
         else if (i == 2) { core.color[1] = coreColor; core.color[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
-        qcopy(&core.vertex[0], &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
+        qcopy(core.vertex, &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
     }
     for (i = 0; i < count - 1; i++) {
         FastVecSub(&firstRay, points + i, g_camera_eye_state);
@@ -80,7 +79,7 @@ void beam_draw_ribbon_with_halo(Vector *points, u32 color, u32 outerColor, float
         haloLength = FastVecLength(&normal);
         if (haloLength != 0) haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(&halo.vertex[0], &first, &widthVector);
+        FastVecAdd(halo.vertex, &first, &widthVector);
         FastVecSub(&halo.vertex[1], &first, &widthVector);
         FastVecAdd(&halo.vertex[2], &last, &widthVector);
         FastVecSub(&halo.vertex[3], &last, &widthVector);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void vec_random_direction(void *, float, float);
 extern int math_random_int_below(int);
@@ -11,9 +12,7 @@ extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(int, int, float);
 extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union { Quadword whole; float f[4]; } Vector;
-extern Vector g_camera_l01_position;
+extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage;
 extern int ref_L01_003CEB00_0;
 extern float g_sparkle_l01_speed_min __attribute__((sda));

@@ -1,8 +1,9 @@
 /* KEPT: the qcopy options and -fno-gcse (config/cflags.txt), for retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
 typedef struct {
@@ -37,8 +38,8 @@ Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int m
         moby->alpha = 128;
         vars = moby->pvars;
         set_moby_color(moby, 127, 127, 127);
-        *(Quad *)moby->position = *(Quad *)position;
-        *(Quad *)vars->velocity = *(Quad *)velocity;
+        *(VecQuad *)moby->position = *(VecQuad *)position;
+        *(VecQuad *)vars->velocity = *(VecQuad *)velocity;
         slowest = 0.10471977f; /* 6 degrees */
         fastest = 0.20943955f; /* 12 degrees */
         vars->turn_speeds[0] = math_random_float_range(slowest, fastest);

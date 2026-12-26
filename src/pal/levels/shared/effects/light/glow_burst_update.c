@@ -2,6 +2,7 @@
 /* func_PAL_L05_003D5D90, the PAL copy of func_L05_003D2048: the same C, where rename func_L05_003D33E8 becomes func_PAL_L05_003D7130; rename-macro func_002BDCE8 becomes func_PAL_002BE9A8; rename-macro func_002BCB00 becomes func_PAL_002BD790; rename func_003067D8 becomes func_00282E48; rename func_003719A8 becomes func_002E5DA0; rename func_003062A0 becomes func_00282948; rename func_003068F8 becomes func_00282F20; rename func_00306630 becomes func_00282CC0; rename func_00332B50 becomes func_002A7878; rename func_00332AF8 becomes func_002A7820; rename func_00347040 becomes func_PAL_002BE9A8; rename func_00332AB8 becomes func_002A77E0; .... */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GlowBurstUpdateVars {
@@ -10,8 +11,6 @@ typedef struct GlowBurstUpdateVars {
     /* 0x08 */ s32 unk_08;
 } GlowBurstUpdateVars;
 
-typedef int BurstQuad __attribute__((mode(TI)));
-typedef union { BurstQuad q; float f[4]; } BurstVector;
 extern void part_reset_emitter_slot_effect_pal(char *);
 extern float fast_vec_dist(void *,void *);
 extern int snd_play_from_class_bank(int,int,void *,int);
@@ -31,7 +30,7 @@ extern float g_effect_scale_base __attribute__((sda));
 /* Updates the glow burst: on its first frame it starts the emitters and picks a strength from the distance to the hero, then throws sparks and streaks and queues the draw callback (PAL: 50 Hz timings). */
 void glow_burst_update_pal(Moby *obj)
 {
- BurstVector base,step,offset,pos,velocity;
+ Vec4 base,step,offset,pos,velocity;
  GlowBurstUpdateVars *state=obj->pvars;
  int *timers=g_effect_timers;
  int color1,color2,duration;

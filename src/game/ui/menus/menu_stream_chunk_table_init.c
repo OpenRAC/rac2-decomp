@@ -1,15 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
 
-typedef unsigned int u32;
 
-typedef int s32;
 
 extern s32 g_menu_stream_chunk_keys[] __attribute__((sda));
 
 extern u32 g_menu_stream_chunk_flags[] __attribute__((sda));
 
-typedef unsigned char u8;
 
 /* func_002DDEC8 is in 002DDEC8-g8.c (-G8 small data). */
 
@@ -202,24 +199,24 @@ extern void save_build_packet(int);
 extern unsigned char g_cd_clock_buffer[8] __attribute__((sda));
 extern unsigned char g_map_occlusion_data[];
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern void save_load_game_data_reset_menu(int, int);
 
 /* Starts saving the game into a slot: stores the time, queues the save job and remembers which slot is used. */
 void save_start_to_slot(int saveName, int slotIndex)
 {
-    unsigned char *state = g_memcard_state;
+    unsigned char *state = &g_memcard_state;
     sceCdReadClock((CdClock *)g_cd_clock_buffer);
     clock_to_local_time(g_cd_clock_buffer);
     map_copy_band_colours();
     map_fill_buffer(g_map_occlusion_data + (g_current_map_index << 11));
     save_build_packet(saveName);
-    *(int *)(state + 0x174) = saveName;
-    *(short *)(state + 0x18) = slotIndex;
-    *(int *)(state + 0x148) = 0;
-    if (*(int *)(state + 0x164) < 0) {
-        *(int *)(state + 0x168) = 0;
-        *(int *)(state + 0x164) = 19;
+    *(int *)&((MemoryCardState *)state)->buf = saveName;
+    ((MemoryCardState *)state)->card[0].save_index = slotIndex;
+    ((MemoryCardState *)state)->chosen_card = 0;
+    if (((MemoryCardState *)state)->job < 0) {
+        ((MemoryCardState *)state)->job_card = 0;
+        ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
     }
 }
 
@@ -231,14 +228,14 @@ void save_clear_slot_and_start(int saveName, int slotIndex)
     sceCdReadClock((CdClock *)g_cd_clock_buffer);
     clock_to_local_time(g_cd_clock_buffer);
     save_build_packet(saveName);
-    state = g_memcard_state;
-    *(int *)(state + 0x148) = 0;
-    *(short *)(state + 0x18) = slotIndex;
+    state = &g_memcard_state;
+    ((MemoryCardState *)state)->chosen_card = 0;
+    ((MemoryCardState *)state)->card[0].save_index = slotIndex;
     *(int *)(state + slotIndex * 0x1C + 0x30) = 0;
-    *(int *)(state + 0x174) = saveName;
-    if (*(int *)(state + 0x164) < 0) {
-        *(int *)(state + 0x168) = 0;
-        *(int *)(state + 0x164) = 0x13;
+    *(int *)&((MemoryCardState *)state)->buf = saveName;
+    if (((MemoryCardState *)state)->job < 0) {
+        ((MemoryCardState *)state)->job_card = 0;
+        ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
     }
 }
 

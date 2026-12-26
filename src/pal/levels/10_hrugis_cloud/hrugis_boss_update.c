@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HrugisCloudBossVars {
@@ -28,12 +29,6 @@ typedef struct HrugisCloudBossVars {
     /* 0x2E0 */ f32 unk_2E0;
 } HrugisCloudBossVars;
 
-typedef u32 VecQuad __attribute__((mode(TI), aligned(16)));
-typedef union {
-    VecQuad q;
-    f32 f[4];
-    s32 i[4];
-} Vec4;
 extern s32 moby_process_collision_hit(u8 *,s32,s32,s32);
 extern void moby_check_player_in_view_and_range(u8 *,s32,f32);
 extern void *state_get_stored_pointer_value(void);

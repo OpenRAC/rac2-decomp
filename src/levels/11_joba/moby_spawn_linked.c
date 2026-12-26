@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *func_3224B0(int);
 extern void func_300D78(char *);
@@ -18,8 +18,8 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
     if (child != 0) {
         *(int *)&child->parent = (int)parent;
         child->update_dist = 0xFF;
-        *(TI128 *)child->position = *(TI128 *)(parent + 0x10);
-        *(TI128 *)child->rot = *(TI128 *)(parent + 0xF0);
+        *(VecQuad *)child->position = *(VecQuad *)(parent + 0x10);
+        *(VecQuad *)child->rot = *(VecQuad *)(parent + 0xF0);
         func_300D78(child->rot_rows);
         child_vars = child->pvars;
         *(int *)(child_vars + 0x10) = (int)parent;

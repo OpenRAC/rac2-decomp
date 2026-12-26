@@ -1,32 +1,18 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
 
 /* A quadword vector: .q moves or clears all four floats at once. */
-typedef union {
-    TI128 q;
-    float v[4];
-} Vector;
 
 /* The moby fields this unit reads. */
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];          /* 0x10 */
-    u8 pad20[0x34 - 0x20];
-    u16 modeBits;               /* 0x34: bit 0 skips the actor */
-    u8 pad36[0x68 - 0x36];
-    void *vars;                 /* 0x68 */
-    u8 pad6C[0xC0 - 0x6C];
-    float matrix[3][4];         /* 0xC0: orientation, row 0 is the forward axis */
-    float rotation[4];          /* 0xF0 */
-} Moby;
 
 /* The instance data of the pair moby: one actor per controller. */
 typedef struct {
     Moby *actors[2];
     float steering[2];
-    Vector positions[2];
-    Vector velocities[2];
+    Vec4 positions[2];
+    Vec4 velocities[2];
     int timers[2];
     int scores[2];
     int phase;
@@ -56,7 +42,7 @@ extern float g_pair_game_turn_accel __attribute__((sda));   /* turn acceleration
 extern float g_pair_game_thrust __attribute__((sda));   /* thrust, per second^2 */
 extern float g_pair_game_top_speed __attribute__((sda));   /* top speed, per second */
 extern float g_pair_game_shot_speed __attribute__((sda));   /* shot speed, per second */
-extern Vector g_pair_game_muzzle_offset __attribute__((sda));  /* muzzle offset in the actor's frame */
+extern Vec4 g_pair_game_muzzle_offset __attribute__((sda));  /* muzzle offset in the actor's frame */
 extern float g_pair_game_centre_pull __attribute__((sda));   /* central pull, per second^2 */
 extern int g_pair_game_shot_interval __attribute__((sda));     /* frames between shots */
 
@@ -79,10 +65,10 @@ void UpdatePairedActorMovement(Moby *object)
     u32 held[2];
     u32 pressed[2];
     float inverse[16] __attribute__((aligned(16)));
-    Vector impulse;
-    Vector local;
-    Vector muzzle;
-    PairContext *context = object->vars;
+    Vec4 impulse;
+    Vec4 local;
+    Vec4 muzzle;
+    PairContext *context = object->pvars;
     Moby *actor;
     int i;
 
@@ -104,23 +90,23 @@ void UpdatePairedActorMovement(Moby *object)
     matrix_from_basis_rows(inverse, g_cam_follow_matrix);
     for (i = 0; i < 2; ++i) {
         actor = context->actors[i];
-        if (actor->modeBits & 1)
+        if (actor->flags & 1)
             continue;
 
         /* Turn by the stick (degrees per second to radians per frame). */
         ApproachValue(&context->steering[i], g_pair_game_turn_rate * (axes[i] * 0.00029088825f),
                       g_pair_game_turn_accel * 0.0000048481375f);
-        actor->rotation[2] = FastAddRotations(actor->rotation[2], context->steering[i]);
+        actor->rot[2] = FastAddRotations(actor->rot[2], context->steering[i]);
 
         /* Thrust along the actor's forward axis while cross is held. */
         if (held[i] & PAD_CROSS) {
-            matrix_mul_vec3(&impulse, actor->matrix[0], inverse);
+            matrix_mul_vec3(&impulse, actor->rot_rows[0], inverse);
             vec_scale_to_length(&impulse, &impulse, g_pair_game_thrust * 0.00027777778f);
-            impulse.v[0] = 0.0f;
+            impulse.f[0] = 0.0f;
             FastVecAdd(&context->velocities[i], &context->velocities[i], &impulse);
             local.q = 0;
-            local.v[0] = -0.4f;
-            matrix_mul_vec3(&local, &local, actor->matrix);
+            local.f[0] = -0.4f;
+            matrix_mul_vec3(&local, &local, actor->rot_rows);
             FastVecAdd(&local, &local, actor->position);
             part_spawn_two_colored_sparkles(actor, &local);
         }
@@ -129,12 +115,12 @@ void UpdatePairedActorMovement(Moby *object)
         if (!context->phase && fast_dec_word_timer(&context->timers[i])
             && (pressed[i] & (PAD_CIRCLE | PAD_SQUARE))) {
             muzzle.q = 0;
-            muzzle.v[1] = context->velocities[i].v[1];
-            muzzle.v[2] = context->velocities[i].v[2];
+            muzzle.f[1] = context->velocities[i].f[1];
+            muzzle.f[2] = context->velocities[i].f[2];
             local.q = muzzle.q;
-            matrix_mul_vec3(&muzzle, &g_pair_game_muzzle_offset, actor->matrix);
+            matrix_mul_vec3(&muzzle, &g_pair_game_muzzle_offset, actor->rot_rows);
             FastVecAdd(&muzzle, &muzzle, actor->position);
-            vec_scale_to_length(&impulse, actor->matrix[0], g_pair_game_shot_speed * 0.016666668f);
+            vec_scale_to_length(&impulse, actor->rot_rows[0], g_pair_game_shot_speed * 0.016666668f);
             matrix_mul_vec3(&local, &local, g_cam_follow_matrix);
             FastVecAdd(&impulse, &impulse, &local);
             pair_game_spawn_shot(actor, &muzzle, &impulse, (void *)i);
@@ -142,10 +128,10 @@ void UpdatePairedActorMovement(Moby *object)
         }
 
         /* Pull toward the centre, cap the speed and move. */
-        pair_game_apply_centre_pull(context->positions[i].v[1], context->positions[i].v[2],
+        pair_game_apply_centre_pull(context->positions[i].f[1], context->positions[i].f[2],
                           g_pair_game_centre_pull * 0.00027777778f,
-                          &context->velocities[i].v[1], &context->velocities[i].v[2]);
-        vec_clamp_length(context->velocities[i].v, g_pair_game_top_speed * 0.016666668f);
+                          &context->velocities[i].f[1], &context->velocities[i].f[2]);
+        vec_clamp_length(context->velocities[i].f, g_pair_game_top_speed * 0.016666668f);
         FastVecAdd(&context->positions[i], &context->positions[i], &context->velocities[i]);
     }
 }

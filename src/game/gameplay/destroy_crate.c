@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef struct CrateMoby CrateMoby;
+typedef Moby CrateMoby;
 
 /* A crate's instance data. */
 typedef struct {
     char pad00[0xA0];
-    CrateMoby *above;           /* 0xA0: the crate stacked on this one */
-    CrateMoby *below;           /* 0xA4: the crate this one stands on */
+    Moby *above;           /* 0xA0: the crate stacked on this one */
+    Moby *below;           /* 0xA4: the crate this one stands on */
     char padA8[4];
     int flags;                  /* 0xAC */
     char padB0[0xCA - 0xB0];
@@ -17,23 +17,6 @@ typedef struct {
     void *attachment;           /* 0xF0: what the crate rides on, 0 for none */
 } CrateVars;
 
-struct CrateMoby {
-    char pad00[0x10];
-    float position[4];          /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0x34 - 0x21];
-    unsigned short flags;       /* 0x34 */
-    char pad36[0x68 - 0x36];
-    CrateVars *vars;            /* 0x68 */
-    char pad6C[0x98 - 0x6C];
-    int collision;              /* 0x98 */
-    char pad9C[0xAA - 0x9C];
-    short oClass;               /* 0xAA */
-    char padAC[0xBC - 0xAC];
-    unsigned char command;      /* 0xBC */
-    char padBD[0xE0 - 0xBD];
-    float up[4];                /* 0xE0 */
-};
 
 /* The hit message that destroyed the crate. */
 typedef struct {
@@ -65,15 +48,15 @@ extern char *SpawnExplosion(void *position, int flash, int n0, int n1, int n2, i
                            char *owner);
 
 /* Destroys a crate: sounds, unlinks it from its stack, spawns debris and the bolts it drops. */
-void DestroyCrate(CrateMoby *self, int explode, CrateHit *hit)
+void DestroyCrate(Moby *self, int explode, CrateHit *hit)
 {
     float position[4], direction[4], velocity[4];
-    CrateVars *vars = self->vars;
-    CrateMoby *p;
+    CrateVars *vars = self->pvars;
+    Moby *p;
     int i, amount, kind;
 
     if (subtract_integer_with_clamp(g_game_time - g_death_time_a) >= 2) {
-        switch (self->oClass) {
+        switch (self->oclass) {
         case 0x1FA /* moby class 506 */: snd_play_from_class_bank(0, 0, (char *)self, 0x1F4); break;
         case MOBY_CLASS_AMMO_CRATE: snd_play_from_class_bank(1, 0, (char *)self, 0x1FF); break;
         default: PlayMobySound(0, 0, (char *)self); break;
@@ -83,18 +66,18 @@ void DestroyCrate(CrateMoby *self, int explode, CrateHit *hit)
     if (subtract_integer_with_clamp(g_game_time - g_death_time_b) >= 2)
         g_death_time_b = g_game_time;
     if (vars->above) {
-        vars->above->vars->below = vars->below;
-        vars->above->vars->flags |= 0x24;
+        ((CrateVars *)vars->above->pvars)->below = vars->below;
+        ((CrateVars *)vars->above->pvars)->flags |= 0x24;
     }
     if (vars->below) {
-        if (!moby_is_in_special_class_range(vars->below->vars->above))
+        if (!moby_is_in_special_class_range(((CrateVars *)vars->below->pvars)->above))
             raise_kernel_trap();
-        vars->below->vars->above = vars->above;
-        vars->below->vars->flags |= 0x24;
+        ((CrateVars *)vars->below->pvars)->above = vars->above;
+        ((CrateVars *)vars->below->pvars)->flags |= 0x24;
     }
     p = self;
     do {
-        CrateVars *v = p->vars;
+        CrateVars *v = p->pvars;
         v->flags |= 0x20;
         p = v->above;
     } while (p);
@@ -128,7 +111,7 @@ void DestroyCrate(CrateMoby *self, int explode, CrateHit *hit)
     if (amount) {
         int type;
         kind = 0;
-        type = self->oClass;
+        type = self->oclass;
         g_nanotech_cooldown += amount;
         switch (type) {
         case MOBY_CLASS_CRATE: case MOBY_CLASS_AMMO_CRATE:
@@ -153,11 +136,11 @@ void DestroyCrate(CrateMoby *self, int explode, CrateHit *hit)
     }
     self->state = 3;
     self->flags |= 1;
-    self->command = 15;
+    self->unk_BC = 15;
     self->collision = 0;
     if (explode) {
         vars->burstFrame = 1;
-        vec_scale_to_length(velocity, self->up, 0.5f);
+        vec_scale_to_length(velocity, self->rot_rows[2], 0.5f);
         FastVecAdd(velocity, velocity, self->position);
         SpawnExplosion(velocity, 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0, 0, 0, 0);
     }

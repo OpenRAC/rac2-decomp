@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateTimedGroundActorVars {
@@ -16,10 +18,7 @@ typedef struct UpdateTimedGroundActorVars {
 } UpdateTimedGroundActorVars;
 
 typedef struct {
-    float x, y, z, w;
-} UpdateVec;
-typedef struct {
-    UpdateVec start, end, velocity;
+    Vec4f start, end, velocity;
     void *object;
     void *ignore;
     int ignoreCount;
@@ -30,18 +29,12 @@ typedef struct {
 typedef union {
     UpdateQuery query;
     struct {
-        UpdateVec angles, adjusted, transform[4];
+        Vec4f angles, adjusted, transform[4];
     } attachment;
 } UpdateWorkspace;
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    UpdateVec point, extra, normal;
-} UpdateCollision;
 
 extern char g_global_object_vector[] MACRO_ADDR;
-extern UpdateCollision g_collision_result;
+extern CollisionHit g_collision_result;
 extern char g_hero_l00_velocity[];
 
 extern char *g_follow_camera_object __attribute__((nosda));
@@ -111,9 +104,9 @@ void UpdateTimedGroundActor(Moby *obj)
 {
     /* The query and attachment transform use the same workspace in separate phases. */
     struct {
-        UpdateVec previous, ahead, behind;
+        Vec4f previous, ahead, behind;
         UpdateWorkspace workspace;
-        UpdateVec rotation;
+        Vec4f rotation;
     } scratch;
     UpdateTimedGroundActorVars *vars = obj->pvars;
     int i, hit, action;
@@ -183,11 +176,11 @@ void UpdateTimedGroundActor(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(obj->position, vars, 0.0030555557f);
         if (CollLine(&scratch.previous, obj->position, 0, obj, 0)) {
-            UpdateCollision *collision = &g_collision_result;
-            Moby *other = collision->hit;
+            CollisionHit *collision = &g_collision_result;
+            Moby *other = (char *)collision->moby;
             if (other && (other == hero->moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(obj->position, &collision->point);
+            qcopy(obj->position, (Vec4f *)&collision->point);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);

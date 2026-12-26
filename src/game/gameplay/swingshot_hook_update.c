@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
 typedef struct {
@@ -56,12 +58,6 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 
@@ -334,7 +330,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
         vars->flags |= 8;
         if (moby_get_private_value_2(HIT.moby) != 0) {
             if (moby != 0) moby->occlusion = 0x7F80;
-            moby_get_attachment_rotation_angles(member, HIT.moby, &moby->position, &moby->rotation[0], &vars->link_pos, &vars->link_rot);
+            moby_get_attachment_rotation_angles(member, HIT.moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
             vars->stack_level = 0;
             vars->standing_on = HIT.moby;
         }
@@ -409,7 +405,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             if (CollLine(&probe_up, &probe_down, 2, moby, 0) != 0) {
                 if (HIT.moby != 0 && moby_get_private_value_2(HIT.moby) != 0) {
                     if (moby != 0) moby->occlusion = 0x7F80;
-                    moby_get_attachment_rotation_angles(member, HIT.moby, &member->position, &member->rotation[0], &vars->link_pos, &vars->link_rot);
+                    moby_get_attachment_rotation_angles(member, HIT.moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
                     vars->stack_level = 0;
                     vars->standing_on = HIT.moby;
                     vars->flags |= 8;
@@ -507,14 +503,14 @@ extern void FastVecAdd(void *, void *, void *);
 typedef struct { char pad[0x30]; char *entries[1]; } SolEmitterData;
 
 /* Finds the position of one of the emitter's slots, turned by the emitter's angle and lifted by its height. */
-void emitter_get_slot_position(unsigned char *emitter, float *position, int index)
+void emitter_get_slot_position(Moby *emitter, float *position, int index)
 {
     char offset[16];
-    char *pvars = *(char **)(emitter + 0x68);
+    char *pvars = emitter->pvars;
     char *slot_particle;
     math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], pvars + 0x20, *(float *)(pvars + 0x2C));
     slot_particle = ((SolEmitterData *)pvars)->entries[index];
-    if (slot_particle && emitter[0x20] == 2)
+    if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));
     FastVecAdd(position, pvars + 0x10, offset);
     position[2] += *(float *)pvars;
@@ -663,40 +659,40 @@ void UpdateEffectSlots(void *owner)
 
 
 /* Fills a draw packet with its default corner positions, colors and settings. */
-void gfx_init_draw_packet_defaults(char *packet)
+void gfx_init_draw_packet_defaults(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* func_00316BC8 is defined in 00316BC8-qcopy.c. */
 
 /* Adds one more point to the end of a curve by continuing the direction of the last two points. */
-void gfx_extrapolate_curve_end(Vec16 *points, int count)
+void gfx_extrapolate_curve_end(Vec4f *points, int count)
 {
     char step[16];
 

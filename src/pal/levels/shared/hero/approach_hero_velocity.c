@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float FastCos(float);
 extern float FastSin(float);
 extern float vec_length_xy(void *);
@@ -56,14 +56,14 @@ void ApproachHeroVelocity_pal(float rate)
             vec_set_length_xy(v, v, rate);
         FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), v);
         qcopy((g_hero.motion.resolved_velocity_xy), (g_hero.motion.velocity));
-        *(Quad *)t = *(Quad *)(g_hero.move_impulse);
+        *(VecQuad *)t = *(VecQuad *)(g_hero.move_impulse);
         g_hero.ground_speed = g_hero.motion.forward_speed - hero_get_speed_along_forward(t);
         if (g_hero.locked_on)
             g_hero.ground_speed = g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(Quad *)t = *(Quad *)(g_hero.motion.move_dir);
+        *(VecQuad *)t = *(VecQuad *)(g_hero.motion.move_dir);
         speed = g_hero.target_speed;
         cam_set_view_space_height(v, t, 0.0f);
         vec_scale_to_length(v, v, speed);

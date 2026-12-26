@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoGuardSprayVars {
@@ -15,8 +16,6 @@ typedef struct TodanoGuardSprayVars {
     /* 0x2F8 */ void *unk_2F8;
 } TodanoGuardSprayVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
 
 extern s32 g_frame_l12_counter[];
 
@@ -28,7 +27,7 @@ extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void guard_spray_flame_sprites_pal(Moby *moby)
 {
-    V4 hand_a, hand_b, origin, velocity_tmp;
+    Vec4 hand_a, hand_b, origin, velocity_tmp;
     TodanoGuardSprayVars *vars = moby->pvars;
     char *flame = vars->unk_2F8;
     s32 big, small, flame_state;
@@ -39,7 +38,7 @@ void guard_spray_flame_sprites_pal(Moby *moby)
             if (flame_state != 0xFD) {
                 velocity_tmp.q = 0;
                 velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * 0.020000001f);
-                origin.q = velocity_tmp.q;
+                origin.q = (VecQuad)velocity_tmp.q;
                 FastVecAdd(&origin, &origin, vars->unk_1A0);
                 moby_transform_joint_to_world(vars->unk_2F8, 5, &hand_a);
                 moby_transform_joint_to_world(vars->unk_2F8, 6, &hand_b);

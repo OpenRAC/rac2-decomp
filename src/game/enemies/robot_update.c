@@ -5,14 +5,15 @@
  * slot is the $gp form.  func_0032C700 returns a pointer (void *).
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_current_game_mode MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u32 g_path_table[];
 extern char g_str_robot_debug[];
 
@@ -224,7 +225,7 @@ void robot_update(Moby *self)
             child = vars->hit_box;
             if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */)
                 DeleteMoby(child);
-            *(Quadword *)v = 0;
+            *(VecQuad *)v = 0;
             v[2] = 0.75f;
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
@@ -310,10 +311,10 @@ void robot_update(Moby *self)
         moby_scale_owner_words_by_angles(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.052359886f, 0.013089972f);
         break;
     case ROBOT_STARTS_FALL: {
-        u8 *slot = g_sound_state + vars->fall_sound * 0x70;
+        VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);
         float height;
         float y;
-        if (*(char **)(slot + 0x88) != self || slot[0x74] == 0)
+        if ((char *)slot->voice.moby != self || slot->voice.state == VOICE_FREE)
             vars->fall_sound = PlayMobySound(0xB, 4, self);
         vars->fall_frames += 1;
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
@@ -326,8 +327,8 @@ void robot_update(Moby *self)
         } else {
             int index = vars->fall_sound;
             if (index != -1) {
-                u8 *other = g_sound_state + index * 0x70;
-                if (*(char **)(other + 0x88) == self && other[0x74] != 0)
+                VoicePoolRow *other = VOICE_ROW(index);
+                if ((char *)other->voice.moby == self && other->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->fall_sound = -1;
@@ -358,8 +359,8 @@ void robot_update(Moby *self)
             int index = vars->fall_sound;
             Moby *child;
             if (index != -1) {
-                u8 *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == self && slot->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->fall_sound = -1;

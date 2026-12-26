@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int SpawnVectorWord __attribute__((mode(TI)));
 /* One of the 30 slots of the level's attached-effect table, as in L00_003F87B0.c. */
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 typedef struct { u32 color[2]; } EffectPalette;
@@ -9,7 +9,7 @@ extern Slot g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
 extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(SpawnVectorWord *);
+extern void vec_clear_128(VecQuad *);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(float *, float, float, float);
@@ -48,7 +48,7 @@ void SpawnHealthDrainSparks(char *object)
             reference[1] += *(float *)(owner + 4) * 0.0009765f;
             reference[2] += *(float *)(owner + 8) * 0.0009765f;
             for (j = 0; j < 2; j++) {
-                vec_clear_128((SpawnVectorWord *)direction);
+                vec_clear_128((VecQuad *)direction);
                 direction[2] = math_random_float_range(0.016666668f, 0.025000002f);
                 magnitude = math_random_float_range(0.5f, 0.75f);
                 magnitude = *(float *)(slot->object + 0xC) * (magnitude * 0.0009765f);

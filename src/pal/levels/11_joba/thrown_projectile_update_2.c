@@ -82,43 +82,26 @@ typedef struct {
     float turn;
     float parameter_d;
 } SpawnState;
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    u8 state;
-    u8 pad21[2];
-    u8 kind;
-    char pad24[8];
-    float scale;
-    u8 opacity;
-    u8 enabled;
-    u16 alpha;
-    u16 flags;
-    u16 pad36;
-    u64 owner_flags;
-    char pad40[0x28];
-    SpawnState *data;
-} SpawnObject;
 
 /* Creates the object-type 0xE7B effect for an owner: copies the start velocity and position,
    picks a random heading and turn rate, and registers it. Returns the new object or NULL. */
 char *joba_swirl_effect_create_pal(char *owner, void *velocity, void *position, float param_a, float param_b,
                         float scale, float param_d)
 {
-    SpawnObject *obj = (SpawnObject *)CreateMoby(0xE7B);
+    Moby *obj = (Moby *)CreateMoby(0xE7B);
 
     if (obj) {
         SpawnState *state;
         int arg;
 
-        obj->opacity = 255;
-        obj->alpha = 255;
-        obj->enabled = 1;
+        obj->update_dist = 255;
+        obj->draw_dist = 255;
+        obj->in_view = 1;
         obj->state = 0;
-        obj->owner_flags = *(long long *)(owner + 0x38);
+        obj->light = *(long long *)(owner + 0x38);
         qcopy(obj->position, position);
 
-        state = obj->data;
+        state = obj->pvars;
         qcopy(state, velocity);
         state->owner = owner;
         state->parameter_a = param_a;
@@ -127,7 +110,7 @@ char *joba_swirl_effect_create_pal(char *owner, void *velocity, void *position, 
         state->turn = math_random_float_range(0.062831864f, 0.12566373f);
         state->parameter_d = param_d;
 
-        obj->kind = 255;
+        obj->alpha = 255;
         obj->flags = 8;
         arg = g_swirl_effect_arg;
         obj->scale = g_swirl_effect_scale * scale;

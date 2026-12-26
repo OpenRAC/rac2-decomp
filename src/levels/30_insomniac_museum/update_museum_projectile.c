@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateMuseumProjectileVars {
@@ -26,13 +28,11 @@ extern void DeleteMoby(void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_queue_draw_callback(void *, void *);
 extern void func_L30_00416FB0(void);
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 /* Moves the museum projectile each frame, explodes it on a hit or after 4 seconds, and spins its model. */
 void UpdateMuseumProjectile(Moby *moby) {
     float pos[4];
-    struct Packet { Vec v; void *owner; int mode; unsigned char kind, active; unsigned short id; float distance; int enabled; } packet;
-    Vec velocity;
+    struct Packet { Vec4 v; void *owner; int mode; unsigned char kind, active; unsigned short id; float distance; int enabled; } packet;
+    Vec4 velocity;
     struct Packet query;
     UpdateMuseumProjectileVars *vars = moby->pvars;
     if (!moby->unk_BC) {
@@ -55,7 +55,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                     qcopy(&velocity, vars);
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;
-                    velocity.f[3] = 5627.9248046875f;
+                    velocity.f[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
                     query.active = 1;
                     query.id = (u16)moby->oclass;
@@ -67,7 +67,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                 qcopy(&velocity, vars);
                 FastVecScale(&velocity, &velocity, 3.0f);
                 velocity.f[2] = 1.0f;
-                velocity.f[3] = 5627.9248046875f;
+                velocity.f[3] = HIT_PUSH_MARK;
                 make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
                 query.active = 1;
                 query.id = (u16)moby->oclass;

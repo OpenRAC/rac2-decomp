@@ -24,32 +24,33 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L16_00424B48_00(s32, s32, s8 *, s32);
 
 /* After being triggered, slowly sinks the object for a short time and then stops. */
-void sinking_l16_platform_update(s8 *moby) {
+void sinking_l16_platform_update(Moby *moby) {
     s32 frame;
     s32 frame_low;
     s32 still_running;
     f32 new_height;
 
-    if ((*(u8 *)((char *)(moby) + (0x20))) == 0) {
-        if ((*(u8 *)((char *)(moby) + (0xBC))) != 0) {
-            (*(u8 *)((char *)(moby) + (0x20))) = 1;
+    if ((moby->state) == 0) {
+        if ((moby->unk_BC) != 0) {
+            (moby->state) = 1;
             ref_L16_00424B48_00(0, 0, moby, 0xE71);
         }
-        (*(s16 *)((char *)(moby) + (0x32))) = 0x80;
+        (moby->draw_dist) = 0x80;
     }
-    if ((*(u8 *)((char *)(moby) + (0x20))) == 1) {
-        new_height = (*(f32 *)((char *)(moby) + (0x18))) - 0.13333334028720855712890625f;
-        frame = (*(u16 *)((char *)(moby) + (0x96))) + 1;
+    if ((moby->state) == 1) {
+        new_height = (moby->position[2]) - 0.13333334028720855712890625f;
+        frame = (moby->state_time) + 1;
         frame_low = frame & 0xFFFF;
-        (*(u16 *)((char *)(moby) + (0x96))) = frame;
+        (moby->state_time) = frame;
         still_running = (u32) frame_low < 0x3CU;
-        (*(f32 *)((char *)(moby) + (0x18))) = new_height;
+        (moby->position[2]) = new_height;
         if (still_running == 0) {
-            (*(u8 *)((char *)(moby) + (0x20))) = 2;
+            (moby->state) = 2;
         }
     }
 }

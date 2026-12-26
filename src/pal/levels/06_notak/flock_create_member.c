@@ -2,12 +2,12 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern void func_002A0F48(char *);
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Creates one flying child for a spawner, with a random spin, its launch motion and the spawner as owner (PAL: 50 Hz timings). */
-char *flock_create_member_pal(char *owner, TI128 *position, TI128 *motion, int kind, int slot_index)
+char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, int kind, int slot_index)
 {
     char *record;
     Moby *created;

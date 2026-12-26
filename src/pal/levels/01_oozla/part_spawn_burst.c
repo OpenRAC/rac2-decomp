@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     int color;          /* 0x00 */
@@ -32,21 +33,15 @@ extern int func_001163B0(void);
 extern int FloatToInt(float);
 extern u8 *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
-typedef struct {
-    u8 pad[0x10];
-    float position[4];  /* 0x10 */
-    u8 pad20[0xA0];
-    float rotation[16]; /* 0xC0 */
-} ParticleOwner;
 
 /* func_PAL_L01_003DCCC8, the PAL copy of func_L01_003D8830: the same C, where 0.016666668f becomes 0.020000001f and x, y and z take the 50 Hz scale. */
-void part_l01_spawn_burst_pal(ParticleOwner *moby)
+void part_l01_spawn_burst_pal(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
     u8 *particle;
-    ParticleOwner *owner = moby;
+    Moby *owner = moby;
     int color = g_burst_particle_config.color, color2 = g_burst_particle_config.color2, use_alt, life_a, life_b, life_c;
     int i, count;
     float trig, radial_speed, vertical_speed, outer_radius;
@@ -60,7 +55,7 @@ void part_l01_spawn_burst_pal(ParticleOwner *moby)
         trig *= math_random_float_range(g_burst_particle_config.inner, g_burst_particle_config.outer);
         pos[1] = trig;
         pos[2] = 0;
-        matrix_mul_vec3(pos, pos, owner->rotation);
+        matrix_mul_vec3(pos, pos, ((float *)owner->rot_rows[0]));
         radial_speed = FastVecLength(pos);
         outer_radius = g_burst_particle_config.outer;
         radial_speed = g_burst_particle_config.radialSpeed * ((outer_radius - radial_speed) * 0.020000001f) / outer_radius;

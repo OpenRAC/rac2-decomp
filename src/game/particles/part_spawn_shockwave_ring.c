@@ -1,7 +1,8 @@
 /* KEPT: built with -g, because its line label puts a nop before the divide. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 #define HALF_TURN 3.1415927f
 
@@ -32,11 +33,11 @@ Moby *part_spawn_shockwave_ring(Moby *parent, void *position, void *unk_vector, 
     moby = CreateMoby(0x70 /* moby class 112 */);
     if (moby != 0) {
         ring = moby->pvars;
-        *(TI *)rotation = 0;
+        *(VecQuad *)rotation = 0;
         rotation[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
         rotation[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
         rotation[2] = math_random_float_range(-HALF_TURN, HALF_TURN);
-        *(TI *)rotation_copy = *(TI *)rotation;
+        *(VecQuad *)rotation_copy = *(VecQuad *)rotation;
         moby->state = 0;
         moby->alpha = alpha;
         moby->update_dist = 0xFF;

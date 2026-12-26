@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotorReaimVars {
@@ -167,24 +168,23 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     *(unsigned char *)((char *)state + index + 0x380) = 1;
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The flat quad the effect submits: four positions, four colours, four uv
    pairs and the four GS words (primitive, texture, mode, registers). */
 typedef struct {
-    TI128 position[4];
+    VecQuad position[4];
     u32 color[4];
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
 } EffectQuad;
 
 typedef struct {
-    TI128 saved;
+    VecQuad saved;
     EffectQuad quad;
     float a[4];
     float b[4];
     float c[4];
-    TI128 corner;
+    VecQuad corner;
 } EffectQuadFrame;
 
 extern void FastVecAdd(void *, void *, void *);
@@ -207,7 +207,7 @@ void joba_draw_beam_first_stage(Moby *obj, void *q)
     char *vars;
     int i;
 
-    quad_frame.saved = *(TI128 *)q;
+    quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, vars + 0x10);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);
@@ -247,7 +247,7 @@ void joba_draw_beam_second_stage(Moby *obj, void *q)
     char *vars;
     int i;
 
-    quad_frame.saved = *(TI128 *)q;
+    quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, vars + 0x10);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);

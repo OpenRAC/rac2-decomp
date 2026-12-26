@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 #ifndef RAC2_T_V4_F6A70B950
 #define RAC2_T_V4_F6A70B950
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern void moby_transform_joint_point(char *, int, char *);
@@ -25,12 +24,12 @@ extern char g_record_pose_buffer[];
 void level_init_record_from_object(char *object, char *record)
 {
     char block[0x40];
-    Quadword *dst;
-    Quadword *src;
+    VecQuad *dst;
+    VecQuad *src;
 
     moby_transform_joint_point(object, 4, block);
-    dst = (Quadword *)(record + 0x10);
-    src = (Quadword *)(block + 0x30);
+    dst = (VecQuad *)(record + 0x10);
+    src = (VecQuad *)(block + 0x30);
     *dst = *src;
     copy_matrix3x4(record + 0xC0, block);
     func_002A10E8(record);

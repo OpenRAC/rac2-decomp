@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 
 /* func_PAL_L03_004224D0, the PAL copy of func_L03_0041D128: the same C, where scale func_31BA30(0x28, 0x32); lit 0x6 becomes 0x5; rename func_31BA30 becomes func_002A7820. */
@@ -63,17 +64,8 @@ void endako_boss_blend_parts(u8 *entity);
 
 /* func_L03_003F6E88 is defined in L03_003F6E88-g8.c. */
 
-/* The voice-load state the level shares with the engine: the key at +0x24, a
-   cleared word at +0x28 and the busy flag at +0x68. */
-typedef struct {
-    u8 pad00[0x24];
-    s32 key;
-    s32 unk28;
-    u8 pad2C[0x3C];
-    s32 active;
-} L03VoiceState;
 
-extern L03VoiceState g_music_state;
+extern MusicStreamState g_music_state;
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */

@@ -4,6 +4,7 @@
    5, 7, 8 and 10 become 4, 6, 7 and 8, and the first three timer globals are read as ints. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -25,8 +26,6 @@ typedef struct UpdateShipWeaponsVars {
     /* 0x218 */ s32 timer_218;
 } UpdateShipWeaponsVars;
 
-typedef unsigned int ShotQuad __attribute__((mode(TI)));
-typedef union { ShotQuad q; float f[4]; } ShotVector;
 extern int g_feltzin_mission_index, g_pad_pressed_flags[], g_ship_mode_words[];
 typedef struct { int upgrade; char pad[12]; int maximum, ammo; char tail[16]; } WeaponSlot;
 extern WeaponSlot g_spawn_entry_table[];
@@ -51,7 +50,7 @@ extern void snd_stop_voice(int);
    recharges every third frame while it is released. */
 void UpdateShipWeapons_pal(Moby *moby, char *ship)
 {
-    ShotVector vec_a, vec_b, vec_c, vec_d, vec_e, vec_f;
+    Vec4 vec_a, vec_b, vec_c, vec_d, vec_e, vec_f;
     char *driver_state = *(char **)((u8 *)ship + 0x70);
     UpdateShipWeaponsVars *vars = moby->pvars;
     char *shot;

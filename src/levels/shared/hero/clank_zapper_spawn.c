@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
 
@@ -14,27 +15,11 @@ typedef struct {
     f32 anchor_pos[4];
 } Vars;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[0x0F];
-    u8 alpha;
-    u8 f31;
-    s16 f32;
-    s16 f34;
-    u8 pad36[0x68 - 0x36];
-    Vars *vars;
-    u8 pad6C[0xB8 - 0x6C];
-    s32 fB8;
-    u8 pad_BC[0xF0 - 0xBC];
-    f32 rot[3];
-} MobyView;
 
 extern s32 g_clank_zapper_timer __attribute__((sda));
 extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern Link *moby_get_private_value_0(void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, f32);
@@ -44,23 +29,23 @@ extern f32 math_random_angle(void);
 extern void func_002A0F48(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. */
-MobyView *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
+Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
 {
     f32 parent_pos[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
-    MobyView *moby;
+    Moby *moby;
     Vars *vars;
     Link *link;
     int i;
 
     moby = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
     if (moby != 0) {
-        vars = moby->vars;
-        moby->alpha = 0xFF;
-        moby->f34 = 0x100;
-        moby->f32 = 0xFF;
-        moby->f31 = 1;
-        moby->fB8 = param;
+        vars = moby->pvars;
+        moby->update_dist = 0xFF;
+        moby->flags = 0x100;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        *(s32 *)&moby->parent = param;
         moby->state = 0;
         qcopy(vars->anchor_pos, parent + 4);
         vars->anchor_pos[2] += moby_get_private_value_0(parent)->f10;
@@ -73,7 +58,7 @@ MobyView *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
                 FastVecAdd(parent_pos, parent_pos, offset);
             }
         }
-        qcopy(moby->pos, pos);
+        qcopy(moby->position, pos);
         vars->f10 = g_clank_zapper_timer;
         vars->f14 = 1.0f / func_002EF240(g_clank_zapper_timer);
         vars->f1C = extra;

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float v[4]; } Vector;
 extern float g_pair_game_collision_radius __attribute__((sda));
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
@@ -13,8 +12,8 @@ extern void part_l00_spawn_explosion_particles(void *,void *);
 typedef struct {
     unsigned char *actors[2];
     unsigned char reserved08[8];
-    Vector positions[2];
-    Vector velocities[2];
+    Vec4 positions[2];
+    Vec4 velocities[2];
     unsigned char reserved50[8];
     int scores[2];
     int phase;
@@ -22,24 +21,24 @@ typedef struct {
 /* Handles the two ships bumping each other, flying out of the area or being hit. It updates the scores and starts the explosion. */
 void pair_game_resolve_collisions(Moby *object)
 {
-    Vector difference, opposite;
+    Vec4 difference, opposite;
     PairContext *context=object->pvars;
     int i;
     if(context->phase==0) {
-        FastVecSub(&difference,&context->positions[0],&context->positions[1]);
+        FastVecSub(&difference,context->positions,&context->positions[1]);
         if(FastVecLength(&difference)<g_pair_game_collision_radius+g_pair_game_collision_radius) {
             FastVecScale(&opposite,&difference,-1.0f);
             if(FastVecDot(&difference,&context->velocities[1])>0.0f)
                 reflect_vector(&context->velocities[1],&context->velocities[1],&opposite);
-            if(FastVecDot(&difference,&context->velocities[0])<0.0f)
-                reflect_vector(&context->velocities[0],&context->velocities[0],&difference);
+            if(FastVecDot(&difference,context->velocities)<0.0f)
+                reflect_vector(context->velocities,context->velocities,&difference);
         }
     }
     for(i=0;i<2;++i) {
-        pair_game_wrap_coordinates(&context->positions[i].v[1],&context->positions[i].v[2]);
+        pair_game_wrap_coordinates(&context->positions[i].f[1],&context->positions[i].f[2]);
         if(*(unsigned short *)(context->actors[i]+0x34)&1) continue;
-        if(context->positions[i].v[1]*context->positions[i].v[1]+
-            context->positions[i].v[2]*context->positions[i].v[2]<g_pair_game_collision_radius ||
+        if(context->positions[i].f[1]*context->positions[i].f[1]+
+            context->positions[i].f[2]*context->positions[i].f[2]<g_pair_game_collision_radius ||
             moby_get_hit(context->actors[i],0x10000,0)) {
             context->phase=i+1;
             *(unsigned short *)(context->actors[i]+0x34)|=1;

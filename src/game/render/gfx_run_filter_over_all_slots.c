@@ -101,7 +101,7 @@ extern void gfx_update_display_mode_from_screen_type(void);
 extern void func_0029D050(void);
 extern void SetPalMode(int);
 extern void EnableCache(int);
-extern int func_00126DC0(int (*)(void));
+extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
 extern void gfx_select_packet_buffer_setup(void);
 extern void gfx_reset_packet_buffer(void);
@@ -114,7 +114,7 @@ extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
 extern void sceSifInitRpc(int);
 extern int DIntr(void);
-extern void func_0011E7A0(void);
+extern int iop_remote_cmd_bind_server(void);
 extern void func_0011F628(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
@@ -136,7 +136,7 @@ extern void UpdateViewContext(void);
 extern void ResetSoundState(void);
 extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
-extern int func_00131628(void);
+extern int console_get_region(void);
 extern void FastMemSet(void *, int, int);
 extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
@@ -187,7 +187,7 @@ void InitOnce(void)
     func_0029D050();
     SetPalMode(1);
     EnableCache(3);
-    func_00126DC0(timer_update_vsync_counters);
+    sceGsSyncVCallback(timer_update_vsync_counters);
     gfx_select_packet_buffer_setup();
     InitMemSlots();
     gfx_select_packet_buffer_setup();
@@ -203,7 +203,7 @@ void InitOnce(void)
     STUB_printf(g_str_rebooted_iop);
     sceSifInitRpc(0);
     DIntr();
-    func_0011E7A0();
+    iop_remote_cmd_bind_server();
     func_0011F628();
     iop_loadfile_reset_state();
     sceCdInit(0);
@@ -260,7 +260,7 @@ void InitOnce(void)
     ResetSoundState();
     InitFileLoadSystem();
     load_clear_class_cache_table();
-    mode = func_00131628();
+    mode = console_get_region();
     switch (mode) {
     case 1:
         g_language_settings[1] = mode;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw15Vars {
@@ -7,7 +8,6 @@ typedef struct GfxDraw15Vars {
     /* 0x104 */ s32 list_index;
 } GfxDraw15Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_record_list_count;
 extern u16 **g_record_lists;
@@ -49,7 +49,7 @@ void gfx_draw_record_glow_markers(Moby *moby) {
     entry = list_start;
     do {
         record = g_record_table + ((*entry & 0x7FFF) << 6);
-        *(TI128 *)position = *(TI128 *)(record + 0x30);
+        *(VecQuad *)position = *(VecQuad *)(record + 0x30);
         matrix_mul_vec3(offset, g_record_glow_marker_vec, record);
         FastVecAdd(position, position, offset);
         FastVecSub(to_camera, g_camera_l02_position, position);

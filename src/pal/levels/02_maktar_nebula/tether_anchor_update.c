@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -20,13 +21,12 @@ extern float g_tether_anchor_force __attribute__((sda));
 extern float g_tether_anchor_spring __attribute__((sda));
 extern float g_tether_anchor_damping __attribute__((sda));
 typedef struct { char pad[0x78]; int color; } ActorA180;
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 
 /* Updates a tether anchor. It pulses its colour, spawns a glow while its class 0xA61 partner is active, and springs out along its facing when the anchor is pulled (PAL). */
 void tether_anchor_update_pal(Moby *moby) {
     StateA180 *anchor = moby->pvars;
-    Quadword vector;
+    VecQuad vector;
     int color;
     float direction;
 

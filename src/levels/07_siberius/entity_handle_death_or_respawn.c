@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityHandleVars {
@@ -16,7 +18,6 @@ typedef struct SiberiusEntityHandleVars {
     /* 0x264 */ s32 slot;
 } SiberiusEntityHandleVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 extern void SetDeathBits(void *, int, int);
 extern void snd_stop_voice(int);
@@ -29,7 +30,7 @@ extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void moby_set_state(u8 *, int, int);
 extern void DeleteMoby(void *);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles the entity's death: stops its sound, spawns an explosion and flying pickups, then
@@ -37,10 +38,10 @@ extern float g_death_explosion_scale __attribute__((sda));
 void entity_handle_death_or_respawn(Moby *obj) {
     SiberiusEntityHandleVars *vars = obj->pvars;
     int slot;
-    u8 *rec;
+    VoicePoolRow *rec;
     u8 *pos;
     u8 *platform;
-    union { Quad q; f32 f[4]; } burst_pos;
+    union { VecQuad q; f32 f[4]; } burst_pos;
     f32 impulse[4] __attribute__((aligned(16)));
     f32 carry[4] __attribute__((aligned(16)));
     int lives_left;
@@ -50,8 +51,8 @@ void entity_handle_death_or_respawn(Moby *obj) {
     }
     slot = vars->slot;
     if (slot != -1) {
-        rec = g_sound_state + slot * 0x70;
-        if (*(u8 **)(rec + 0x88) == obj && rec[0x74] != 0) {
+        rec = VOICE_ROW(slot);
+        if ((u8 *)rec->voice.moby == obj && rec->voice.state != VOICE_FREE) {
             snd_stop_voice(slot);
         }
     }

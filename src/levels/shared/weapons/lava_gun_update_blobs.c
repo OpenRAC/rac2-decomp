@@ -1,28 +1,30 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/lava_gun.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* func_L00_0041A5C0 reads its entry table through $gp, hence -G8. */
 
-typedef unsigned int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } V;
-typedef struct { V pos, vel, accel; int next, active, handle, pad; } Entry;
+typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } Entry;
 typedef struct {
     char pad[0x18];
     char *target;
     int count;
-    V point;
+    Vec4 point;
     char gap[0x10];
-    V normal;
+    Vec4 normal;
 } Collision;
 typedef struct { char pad[0x70]; float direct, splash; char rest[0x68]; } ClassEntry;
 
 extern Entry *g_lava_gun_ring_entries __attribute__((sda));
 extern Collision g_collision_result;
 extern char g_area_hit_targets[];
-extern unsigned char g_item_slot_to_record[];
-extern ClassEntry g_weapon_l00_table[] NOT_SDA;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[] NOT_SDA;
 
 extern void vec_transform_or_copy(void *, void *);
 extern void part_steer_effect_direction(int, void *, void *);
@@ -49,9 +51,9 @@ extern float math_random_float_range(float, float);
 /* Moves the Lava Gun blobs one step. A blob that lands sticks to the surface and splashes, and it hurts any enemy nearby. */
 void lava_gun_update_blobs(Moby *object)
 {
-    V next, temp, small, angles, rot[4], direction;
+    Vec4 next, temp, small, angles, rot[4], direction;
     struct {
-        V direction;
+        Vec4 direction;
         char pad[8];
         unsigned char type, flag;
         unsigned short id;
@@ -103,10 +105,10 @@ void lava_gun_update_blobs(Moby *object)
                     FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
                     vec_scale_to_length(&hit, &hit, 1);
-                    class_entry = &g_weapon_l00_table[g_item_slot_to_record[0x1d]];
+                    class_entry = (ClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
                     make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->direct);
                     hit.direction.q = direction.q;
-                    hit.direction.f[3] = 5627.9248046875f;
+                    hit.direction.f[3] = HIT_PUSH_MARK;
                     hit.type = 9;
                     hit.enabled = 1;
                     hit.flag = 1;
@@ -122,10 +124,10 @@ void lava_gun_update_blobs(Moby *object)
                         FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);
                         vec_scale_to_length(&hit, &hit, 1);
-                        class_entry = &g_weapon_l00_table[g_item_slot_to_record[0x1d]];
+                        class_entry = (ClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
                         make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->splash);
                         hit.direction.q = direction.q;
-                        hit.direction.f[3] = 5627.9248046875f;
+                        hit.direction.f[3] = HIT_PUSH_MARK;
                         hit.type = 9;
                         hit.enabled = 1;
                         hit.flag = 1;

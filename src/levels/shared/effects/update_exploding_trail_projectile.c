@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateExplodingTrailProjectileVars {
@@ -11,7 +14,6 @@ typedef struct UpdateExplodingTrailProjectileVars {
     /* 0x34 */ void *unk_34;
 } UpdateExplodingTrailProjectileVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_angle(void);
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
@@ -78,12 +80,12 @@ void UpdateExplodingTrailProjectile(Moby *arg)
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
-                    power=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[32];
+                    power=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
                     boosted=*(int *)power && (unsigned char)power[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,arg,force,0x810000,delta);
-                    *(TI128 *)(hit)=*(TI128 *)(delta);
-                    *(float *)(hit+12)=5627.9248046875f;
+                    *(VecQuad *)(hit)=*(VecQuad *)(delta);
+                    *(float *)(hit+12)=HIT_PUSH_MARK;
                     hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
                     *(unsigned short *)(hit+26)=(u16)obj->oclass;
                     QueueMobyImpact(obj,hit);
@@ -101,7 +103,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);
-    *(TI128 *)(delta)=*(TI128 *)arg->position;
+    *(VecQuad *)(delta)=*(VecQuad *)arg->position;
     part_spawn_spark_trail_between_points(arg,delta,old);
     FastVecAdd((char *)delta,arg->position,ctx->unk_20);
     FastVecAdd(hit,(char *)old,ctx->unk_20);

@@ -2,6 +2,7 @@
    D_US2_001A9050 is clear, and class 0xed8 joins the attackers that leave D_L11_001AED00 set. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RiderVars {
@@ -121,8 +122,6 @@ typedef struct RiderVars {
     /* 0x57C */ s32 unk_57C;
 } RiderVars;
 
-typedef unsigned int QuadWord __attribute__((mode(TI)));
-typedef union { QuadWord word; float v[4]; } Vector;
 
 extern int g_active_rider_count;
 extern int g_level_event_state;
@@ -131,7 +130,7 @@ extern int g_arena_progress_level __attribute__((sda));
 extern char *g_moby_l11_table;
 extern int g_tribe_group_limit;
 extern unsigned short *g_group_id_lists[];
-extern Vector g_camera_l11_position;
+extern Vec4 g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
@@ -191,7 +190,7 @@ static inline int rider_kind(char *moby)
 /* Initializes the rider, maintains its linked objects and handles damage/removal. */
 int joba_rider_update_us2(Moby *object)
 {
-    Vector hit_position;
+    Vec4 hit_position;
     RiderVars *state = object->pvars;
     char *other_state;
     int index, kind, result;

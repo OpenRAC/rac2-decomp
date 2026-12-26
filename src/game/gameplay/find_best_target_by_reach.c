@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
+
 extern char *moby_get_private_value_0(void *);
 extern float moby_measure_target_reach(char *,char *,float,float,float,float,int *);
 extern unsigned int g_target_moby_list[];
@@ -8,9 +8,9 @@ extern unsigned int g_target_moby_list[];
 /* Returns the moby in the target list with the lowest reach score from a point (distance,
    weighted up by the angle off facing_angle), or 0 if none qualifies. Targets out of range or
    whose target info starts with 0.0 are skipped; a negative angle limit disables it. */
-void *FindBestTargetByReach(Quadword *from, float facing_angle, float max_distance, float max_angle, float max_elevation)
+void *FindBestTargetByReach(VecQuad *from, float facing_angle, float max_distance, float max_angle, float max_elevation)
 {
-    Quadword origin = *from;
+    VecQuad origin = *from;
     char *origin_ptr = (char *)&origin;
     float best_score = 1.0e8f;
     float score;

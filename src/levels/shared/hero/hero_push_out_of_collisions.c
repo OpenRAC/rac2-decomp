@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
 /* Collision query output; the push-out loop reads position, normal and point. */
@@ -10,9 +10,9 @@ typedef struct {
     unsigned char pad_0[0x8];
     void *moby;
     unsigned char pad_c[0x4];
-    Quad point;
-    Quad position;
-    Quad normal;
+    VecQuad point;
+    VecQuad position;
+    VecQuad normal;
 } CollisionView;
 
 extern unsigned char g_collision_view[];
@@ -23,7 +23,7 @@ typedef struct {
     unsigned char pad_0[0x20];
     Vec basis;
     unsigned char pad_30[0x50];
-    Quad position;
+    VecQuad position;
     unsigned char pad_90[0x156];
     short locked;
     unsigned char pad_1e8[0x8];
@@ -31,8 +31,8 @@ typedef struct {
     unsigned char pad_1f2[0x26];
     short timer;
     unsigned char pad_21a[0x16];
-    Quad wall_contact_normal;
-    Quad wall_contact_point;
+    VecQuad wall_contact_normal;
+    VecQuad wall_contact_point;
     float capsule_top;
     float capsule_bottom;
     unsigned char pad_258[0xc];
@@ -62,7 +62,7 @@ extern void vec_clear_128(void *);
 extern void hero_check_timed_condition(void);
 extern float FastVecDot(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void cam_offset_point_in_view_space(Quad *, Quad *, float);
+extern void cam_offset_point_in_view_space(VecQuad *, VecQuad *, float);
 extern void hero_build_relative_point(float *, int, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(float, void *, int, void *);
@@ -72,7 +72,6 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l11_active_flag __attribute__((sda));
@@ -108,11 +107,11 @@ int hero_push_out_of_collisions(int mode)
     default:
         if ((&D_00189E20_view)->gravity_mode || (&D_00189E20_view)->timer || facingUp) {
             if ((&D_00189E20_view)->state == 2) {
-                cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 5.0f);
+                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
             } else if ((&D_00189E20_view)->gravity_mode == 1 || (&D_00189E20_view)->timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_hero_l16_block_flag) {
-                cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 0.77f);
+                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
             } else {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, (&D_00189E20_view)->capsule_bottom);
             }

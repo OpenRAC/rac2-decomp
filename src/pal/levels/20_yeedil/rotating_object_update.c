@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotatingObjectVars {
@@ -23,10 +25,8 @@ typedef struct RotatingObjectVars {
     /* 0x90 */ s32 slot;
 } RotatingObjectVars;
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 typedef struct PoolRecord64 PoolRecord64;
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void moby_init_child_from_parent(void *, void *);
 extern int flag_set_first_pending(unsigned char *);
@@ -45,17 +45,17 @@ extern void DeleteMoby(void *);
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
 extern void func_002A0F48(void *);
-extern Vector g_camera_l20_position;
+extern Vec4 g_camera_l20_position;
 
 /* Updates moby class 4464: a rotating object that turns for a set time, plays a sound while turning, and keeps a copy of itself and any riders moving with it. */
 void rotating_object_update_pal(Moby *object) {
-    Vector old_position, old_rotation, delta, offset;
+    Vec4 old_position, old_rotation, delta, offset;
     RotatingObjectVars *state = object->pvars;
     unsigned char *child;
-    unsigned char *slot;
+    VoicePoolRow *slot;
     int index;
-    old_position.q = *(Quadword *)object->position;
-    old_rotation.q = *(Quadword *)object->rot;
+    old_position.q = *(VecQuad *)object->position;
+    old_rotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0: {
         float speed = state->speed * 0.017453294f;
@@ -100,16 +100,16 @@ clone_failed:
         if (flag_set_first_pending(object)) state->timer = (int)(state->range / state->speed);
         if (!fast_dec_word_timer((int *)&state->timer)) {
             object->rot[2] = FastAddRotations(object->rot[2], state->speed);
-            slot = state->slot * 0x70 + g_sound_state;
-            if (*(unsigned char **)(slot + 0x88) != object || !slot[0x74])
+            slot = VOICE_ROW(state->slot);
+            if ((unsigned char *)slot->voice.moby != object || !slot->voice.state)
                 state->slot = PlayMobySound(1, 4, (char *)object);
         } else {
             object->unk_BC = *(unsigned char *)&state->unk_7C;
             moby_set_state(object, 1, -1);
             index = state->slot;
             if (index != -1) {
-                unsigned char *stopped_slot = index * 0x70 + g_sound_state;
-                if (*(unsigned char **)(stopped_slot + 0x88) == object && stopped_slot[0x74])
+                VoicePoolRow *stopped_slot = VOICE_ROW(index);
+                if ((unsigned char *)stopped_slot->voice.moby == object && stopped_slot->voice.state)
                     snd_stop_voice(index);
             }
             state->slot = -1;
@@ -134,7 +134,7 @@ clone_failed:
             DeleteMoby(child);
             state->child = 0;
         } else {
-            *(Quadword *)(child + 0xF0) = *(Quadword *)object->rot;
+            *(VecQuad *)(child + 0xF0) = *(VecQuad *)object->rot;
             FastVecSub(&offset, &g_camera_l20_position, object->position);
             FastVecScale(&offset, &offset, 0.01f);
             FastVecAdd(((unsigned char *)state->child) + 0x10, &offset, object->position);

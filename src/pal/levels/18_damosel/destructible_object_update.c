@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -28,18 +29,15 @@ extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits_pal(void *, int, int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
-extern char g_sound_state[];
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 extern void *moby_get_hit(void *, s32, s32);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } DamoselSoundAnchor;
-extern char g_sound_state[];
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -68,7 +66,7 @@ void destructible_object_update_pal(Moby *object)
         break;
     case 1:
         if (flag_set_first_pending(object)) {
-            if (state->voice_index != -1 && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->owner == object && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->active)
+            if (state->voice_index != -1 && (void *)g_sound_state.voices[state->voice_index].moby == object && g_sound_state.voices[state->voice_index].state)
                 snd_stop_voice(state->voice_index);
             state->voice_index = -1;
         }

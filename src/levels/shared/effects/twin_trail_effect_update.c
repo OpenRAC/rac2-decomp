@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L00_003F9368: scale the object with its parent and emit its two trail effects. */
 
 #ifndef RAC2_T_QUAD_3F9368
 #define RAC2_T_QUAD_3F9368
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec;
 #endif
 
 extern void moby_set_state(void *, int, int);
@@ -19,8 +18,8 @@ extern void *part_spawn_object_following_effect(void *, void *, int, int, int, f
 /* Grows the object with its parent and spawns two glowing trails each frame. */
 void twin_trail_effect_update(Moby *self)
 {
-    Vec leftDir;
-    Vec rightDir;
+    Vec4 leftDir;
+    Vec4 rightDir;
     char *parent;
     float scaleRatio;
     float trailFade;

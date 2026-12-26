@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GlowL04RingInitVars {
@@ -57,7 +58,6 @@ void glow_l04_ring_init_pal(Moby *moby) {
     vars->unk_50 = 2.0f;
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_glow_ring_pulse_away_point[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
@@ -79,7 +79,7 @@ void glow_ring_update_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)moby->position;
+    *(VecQuad *)src = *(VecQuad *)moby->position;
     src[2] += 0.25f;
     FastVecSub(point, g_glow_ring_pulse_away_point, src);
     vec_scale_to_length(point, point, -0.3f);

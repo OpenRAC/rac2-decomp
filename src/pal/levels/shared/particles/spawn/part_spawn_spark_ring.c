@@ -1,11 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
+#include "structs/vector.h"
 typedef struct {
     unsigned char pad0[4];
     int w4;
@@ -40,7 +36,7 @@ void part_l00_spawn_spark_ring_pal(u8 *obj)
     float step;
     int i;
 
-    axis.bits = 0;
+    axis.q = 0;
     axis.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, obj + 0x10);
     step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);

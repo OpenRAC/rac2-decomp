@@ -1,7 +1,8 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Moby.pvars of the class that is spawned here. */
 typedef struct {
@@ -32,8 +33,8 @@ Moby *part_spawn_flying_chunk_a(Moby *owner, void *position, void *velocity)
     if (moby != 0) {
         vars = moby->pvars;
         vars->owner = owner;
-        *(Quad *)moby->position = *(Quad *)position;
-        *(Quad *)vars->velocity = *(Quad *)velocity;
+        *(VecQuad *)moby->position = *(VecQuad *)position;
+        *(VecQuad *)vars->velocity = *(VecQuad *)velocity;
         vars->unk_10 = 0;
         vars->pitch_speed = math_random_signed_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;
         vars->yaw_speed = math_random_signed_float_range(180.0f, 360.0f) * DEGREES_PER_SECOND;

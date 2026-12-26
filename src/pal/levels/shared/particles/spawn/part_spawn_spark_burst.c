@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L00_002ED7E8, the PAL copy of func_L00_002EC248: the same C, where the gravity
    scale 0.00027777778f becomes 0.00040000002f and the two lifetimes are rescaled to 50 Hz
    in float, (scale * 10 * 5 + 2) / 6, written as (scale * 50 + 2) * (1 / 6). */
 
-typedef struct { float x,y,z,w; } BurstVector;
 extern void vec_random_direction(void *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
@@ -21,7 +20,7 @@ void part_l00_spawn_spark_burst_pal(char *object, void *position_offset, void *v
                      int count, int palette, float position_spread, float velocity_spread,
                      float width, float gravity, float duration)
 {
-    BurstVector position, velocity, endpoint;
+    Vec4f position, velocity, endpoint;
     int start, end, i;
     int first, middle, last;
     int texture = 0x1003C;

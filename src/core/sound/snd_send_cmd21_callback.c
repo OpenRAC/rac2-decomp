@@ -24,19 +24,19 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command(s32 a, s32 b, void *p, s32 c, s32 d);
+extern void snd_SendIOPCommandNoWait(s32 a, s32 b, void *p, s32 c, s32 d);
 
-/* Asks the sound driver to change a playing sound (command 0x21). parameter_mask probably
-   selects which of the volume, pan and pitch values apply; the callback receives the reply. */
-void snd_send_cmd21_callback(s32 handle, s32 parameter_mask, s32 volume, s32 pan, s32 pitch_modifier, s32 pitch_bend, s32 callback, s32 callback_data) {
+/* Changes what MASK says of the sound with HANDLE: volume, pan, pitch modifier, pitch bend. */
+void snd_set_sound_params_cb(s32 handle, s32 mask, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {
     s32 payload[6];
 
     payload[0] = handle;
-    payload[4] = pitch_modifier;
-    payload[1] = parameter_mask;
+    payload[4] = pitch_mod;
+    payload[1] = mask;
     payload[2] = volume;
     payload[3] = pan;
     payload[5] = pitch_bend;
-    snd_queue_command(0x21, 0x18, payload, callback, callback_data);
+    snd_SendIOPCommandNoWait(SND_CMD_SET_SOUND_PARAMS, 0x18, payload, callback, data);
 }

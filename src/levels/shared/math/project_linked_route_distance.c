@@ -1,15 +1,13 @@
 #include "common.h"
+#include "structs/vector.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    float x, y, z, w;
-} RoutePoint;
 
 typedef struct {
     int count;
     int pad04[3];
-    RoutePoint points[1];
+    Vec4f points[1];
 } Route;
 
 typedef struct {

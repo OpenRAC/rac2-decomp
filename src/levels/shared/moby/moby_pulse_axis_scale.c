@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyPulseVars {
@@ -43,17 +44,15 @@ typedef struct Target2Vars {
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
-typedef unsigned int QuadWord __attribute__((mode(TI)));
-typedef union { QuadWord word; float v[4]; } Vector;
-typedef struct { Vector row[3]; Vector position; } Frame;
+typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
-    Vector vertex[4];
+    Vec4 vertex[4];
     unsigned int color[4];
     float uv[4][2];
     long f70, f78, f80, flags;
 } RenderPacket;
 
-extern Vector g_billboard_corner_table[4];
+extern Vec4 g_billboard_corner_table[4];
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -105,12 +104,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 extern void func_00282F20_1(char *, char *, float);
@@ -272,8 +265,7 @@ extern int fast_bsphere_check(char *local, float value);
 /* func_L00_003EFA98 and func_L00_003EFD00 are in L00_003EE100-g8.c (their tuning words are
    read through $gp). */
 
-typedef int TI128_FF58 __attribute__((mode(TI)));
-typedef struct { TI128_FF58 position, normal, velocity; char *owner; int value, phase; float scale; int first, last; } EffectRecord_FF58;
+typedef struct { VecQuad position, normal, velocity; char *owner; int value, phase; float scale; int first, last; } EffectRecord_FF58;
 extern EffectRecord_FF58 *D_L00_001B2BB4_2[] __attribute__((sda));
 extern void func_00282F20_2(char *, char *, float);
 extern void func_00282CC0_2(char *, char *, char *);
@@ -288,7 +280,7 @@ extern float func_00283B98_4(float, float);
 /* Starts a new trail effect in a free record slot, then steps it 100 times to fill in its shape. */
 void part_spawn_trail_record(char *owner, int value, char *direction, char *position, float scale)
 {
-    TI128_FF58 local;
+    VecQuad local;
     EffectRecord_FF58 *base = D_L00_001B2BB4_2[0];
     EffectRecord_FF58 *record;
     char *velocity;
@@ -619,7 +611,7 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Computes the next point of a chain from the two points before it. */
-void vec_compute_next_chain_point(Vec16 *object, int index)
+void vec_compute_next_chain_point(Vec4f *object, int index)
 {
     char local[16];
 
@@ -750,34 +742,24 @@ extern void ref_L00_003F37A0_00(void *p, char *obj);
 
 extern void shape_a_draw_fifty_quads(Moby *object);
 
-typedef struct ObjectView {
-    unsigned char pad0[0x20];
-    unsigned char f20;
-    unsigned char pad21[0xC0 - 0x21];
-    float fC0;
-    unsigned char padC4[0xD4 - 0xC4];
-    float fD4;
-    unsigned char padD8[0xE8 - 0xD8];
-    float fE8;
-} ObjectView;
 
 /* Starts a drawn shape object, setting its scale to one, and keeps its draw function running. */
-void shape_a_update(ObjectView *moby)
+void shape_a_update(Moby *moby)
 {
-    if (moby->f20 == 0) {
-        moby->f20 = 1;
-        moby->fC0 = 1.0f;
-        moby->fD4 = 1.0f;
-        moby->fE8 = 1.0f;
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->rot_rows[0][0] = 1.0f;
+        moby->rot_rows[1][1] = 1.0f;
+        moby->rot_rows[2][2] = 1.0f;
     }
     ref_L00_003F37A0_00((void *)shape_a_draw_fifty_quads, (char *)moby);
 }
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern Vector g_shape_a_face_vectors[];
-extern Vector g_shape_a_face_normals[];
-extern Vector g_shape_a_vertices[];
+extern Vec4 g_shape_a_face_vectors[];
+extern Vec4 g_shape_a_face_normals[];
+extern Vec4 g_shape_a_vertices[];
 extern short g_shape_a_quad_indices[][4][2];
 extern float g_shape_a_uvs[][2];
 
@@ -792,12 +774,12 @@ void shape_a_draw_fifty_quads(Moby *object)
     RenderPacket packet;
     struct {
         Frame frame;
-        Vector facing, transformed;
+        Vec4 facing, transformed;
     } scratch;
     int *state = object->pvars;
     int face, corner;
     unsigned int color;
-    Vector *matrix;
+    Vec4 *matrix;
 
     packet.f78 = GetEffectTextureDescriptor((char *)5);
     matrix = scratch.frame.row;
@@ -807,10 +789,10 @@ void shape_a_draw_fifty_quads(Moby *object)
     qcopy(matrix, object->rot_rows);
     qcopy(&scratch.frame.row[1], object->rot_rows[1]);
     qcopy(&scratch.frame.row[2], object->rot_rows[2]);
-    scratch.frame.position.v[0] = object->position[0];
-    scratch.frame.position.v[1] = object->position[1];
-    scratch.frame.position.v[2] = object->position[2];
-    scratch.frame.position.v[3] = 1.0f;
+    scratch.frame.position.f[0] = object->position[0];
+    scratch.frame.position.f[1] = object->position[1];
+    scratch.frame.position.f[2] = object->position[2];
+    scratch.frame.position.f[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
     packet.color[3] = color;
     packet.color[2] = color;
@@ -825,13 +807,13 @@ void shape_a_draw_fifty_quads(Moby *object)
         matrix_mul_vec3(&scratch.transformed, &g_shape_a_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
         for (corner = 0; corner < 4; corner++) {
-            Vector *position = &g_shape_a_vertices[g_shape_a_quad_indices[face][corner][0]];
+            Vec4 *position = &g_shape_a_vertices[g_shape_a_quad_indices[face][corner][0]];
             int uv = g_shape_a_quad_indices[face][corner][1];
 
             FastVecScale(&packet.vertex[corner], position, 1.0f);
             packet.uv[corner][0] = g_shape_a_uvs[uv][0];
             packet.uv[corner][1] = g_shape_a_uvs[uv][1];
-            if (position->v[2] == -0.002112f)
+            if (position->f[2] == -0.002112f)
                 packet.color[corner] = 0xff0000;
         }
         draw_world_quad((char *)&packet, (float *)&scratch.frame, 0);
@@ -840,32 +822,22 @@ void shape_a_draw_fifty_quads(Moby *object)
 
 extern void shape_b_draw_fifty_quads(Moby *);
 
-typedef struct ShapeBMoby {
-    unsigned char pad0[0x20];
-    unsigned char f20;
-    unsigned char pad21[0xC0 - 0x21];
-    float fC0;
-    unsigned char padC4[0xD4 - 0xC4];
-    float fD4;
-    unsigned char padD8[0xE8 - 0xD8];
-    float fE8;
-} ShapeBMoby;
 
 /* Starts a second drawn shape object, setting its scale to one, and keeps its draw function running. */
-void shape_b_update(ShapeBMoby *moby)
+void shape_b_update(Moby *moby)
 {
-    if (moby->f20 == 0) {
-        moby->f20 = 1;
-        moby->fC0 = 1.0f;
-        moby->fD4 = 1.0f;
-        moby->fE8 = 1.0f;
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->rot_rows[0][0] = 1.0f;
+        moby->rot_rows[1][1] = 1.0f;
+        moby->rot_rows[2][2] = 1.0f;
     }
     ref_L00_003F3A88_00((void *)shape_b_draw_fifty_quads, (char *)moby);
 }
 
-extern Vector g_shape_b_face_vectors[];
-extern Vector g_shape_b_face_normals[];
-extern Vector g_shape_b_vertices[];
+extern Vec4 g_shape_b_face_vectors[];
+extern Vec4 g_shape_b_face_normals[];
+extern Vec4 g_shape_b_vertices[];
 extern short g_shape_b_quad_indices[][4][2];
 extern float g_shape_b_uvs[][2];
 
@@ -875,12 +847,12 @@ void shape_b_draw_fifty_quads(Moby *object)
     RenderPacket packet;
     struct {
         Frame frame;
-        Vector facing, transformed;
+        Vec4 facing, transformed;
     } scratch;
     int *state = object->pvars;
     int face, corner;
     unsigned int color;
-    Vector *matrix;
+    Vec4 *matrix;
 
     packet.f78 = GetEffectTextureDescriptor((char *)5);
     matrix = scratch.frame.row;
@@ -890,10 +862,10 @@ void shape_b_draw_fifty_quads(Moby *object)
     qcopy(matrix, object->rot_rows);
     qcopy(&scratch.frame.row[1], object->rot_rows[1]);
     qcopy(&scratch.frame.row[2], object->rot_rows[2]);
-    scratch.frame.position.v[0] = object->position[0];
-    scratch.frame.position.v[1] = object->position[1];
-    scratch.frame.position.v[2] = object->position[2];
-    scratch.frame.position.v[3] = 1.0f;
+    scratch.frame.position.f[0] = object->position[0];
+    scratch.frame.position.f[1] = object->position[1];
+    scratch.frame.position.f[2] = object->position[2];
+    scratch.frame.position.f[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
     packet.color[3] = color;
     packet.color[2] = color;
@@ -908,13 +880,13 @@ void shape_b_draw_fifty_quads(Moby *object)
         matrix_mul_vec3(&scratch.transformed, &g_shape_b_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
         for (corner = 0; corner < 4; corner++) {
-            Vector *position = &g_shape_b_vertices[g_shape_b_quad_indices[face][corner][0]];
+            Vec4 *position = &g_shape_b_vertices[g_shape_b_quad_indices[face][corner][0]];
             int uv = g_shape_b_quad_indices[face][corner][1];
 
             FastVecScale(&packet.vertex[corner], position, 1.0f);
             packet.uv[corner][0] = g_shape_b_uvs[uv][0];
             packet.uv[corner][1] = g_shape_b_uvs[uv][1];
-            if (position->v[2] == 0.001432f)
+            if (position->f[2] == 0.001432f)
                 packet.color[corner] = 0xff0000;
         }
         draw_world_quad((char *)&packet, (float *)&scratch.frame, 0);
@@ -1012,7 +984,7 @@ int vaporizer_update_timed_records(int *moby)
     char *entry;
     char *timer;
 
-    entry = *(char **)((char *)moby + 104);
+    entry = ((Moby *)moby)->pvars;
     base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(entry + 26));
     base = base + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(entry + 26)) + 4);
     timer = base + 16;
@@ -1065,7 +1037,7 @@ void follow_target_update(Moby *moby)
    moved along the camera direction, then redraws it with texture -1 and UVs projected to the
    screen (from points pulled 20% towards the quad's centre when mode is set), jittered and
    clamped to [0, 1]. */
-void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
+void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
     RenderPacket packet;
@@ -1073,13 +1045,13 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
     struct {
-        Vector angles;
+        Vec4 angles;
         union {
-            Vector rotation[3];
-            struct { Vector center, point; } projection;
+            Vec4 rotation[3];
+            struct { Vec4 center, point; } projection;
         } u;
     } scratch;
-    Vector *corner;
+    Vec4 *corner;
 
     gfx_init_quad_packet_state(&packet, texture, 1, 0x80);
     packet.flags = 0x800000004aULL;
@@ -1096,21 +1068,21 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)&frame.row[0], (char *)&g_camera_l00_state.x_140, (char *)&frame.position);
-    vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], g_hero.gravity_dir);
+    FastVecSub((char *)frame.row, (char *)&g_camera_l00_state.x_140, (char *)&frame.position);
+    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)&frame.row[0]);
+    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
     if (roll != 0.0f) {
-        scratch.angles.word = 0;
-        scratch.angles.v[0] = roll;
+        scratch.angles.q = 0;
+        scratch.angles.f[0] = roll;
         euler_rotation_basis(scratch.u.rotation, &scratch.angles);
         multiply_matrix3x3(frame.row, frame.row, scratch.u.rotation);
     }
-    FastVecScale(&scratch.angles, &frame.row[0], offset);
+    FastVecScale(&scratch.angles, frame.row, offset);
     FastVecAdd(&frame.position, &frame.position, &scratch.angles);
     {
-        Vector *vertex = packet.vertex;
+        Vec4 *vertex = packet.vertex;
         int count;
         corner = g_billboard_corner_table;
         count = 3;
@@ -1127,9 +1099,9 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
     if (mode != 0) {
         int i;
 
-        qcopy(&scratch.u.projection.center, &packet.vertex[0]);
+        qcopy(&scratch.u.projection.center, packet.vertex);
         {
-            Vector *vertex = &packet.vertex[1];
+            Vec4 *vertex = &packet.vertex[1];
             int count;
             count = 2;
             do {
@@ -1146,7 +1118,7 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
                           &scratch.u.projection.point);
-            gfx_world_to_screen_unit((int)&scratch.u.projection.point, &packet.uv[i][0], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -1160,7 +1132,7 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)&packet.vertex[i], &packet.uv[i][0], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)&packet.vertex[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);

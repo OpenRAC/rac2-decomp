@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_PAL_L11_0044CC18, the PAL copy of func_L11_004471A8: the same C, where the timer's reload
    value is scaled to 50 Hz and 1.0f / 60.0f becomes 0.020000001f. D_L11_001B19A8 is a word: USA's
    halfword load is its narrowing to the u16 timer, which the scale here no longer allows. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
@@ -54,7 +54,7 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
         chance = g_timed_effect_chance;
         state->spawn_timer = timer;
         if (!math_random_int_below(chance)) {
-            qcopy(position, ((TI128 *)&g_hero.motion));
+            qcopy(position, ((VecQuad *)&g_hero.motion));
             FastVecSub(velocity, position, arena_get_center_point(object));
             velocity[2] = 0;
             vec_scale_to_length(velocity, velocity, g_timed_effect_radius);
@@ -68,9 +68,9 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
             position[1] = base[1] + g_timed_effect_radius * FastSin(angle);
             position[2] = arena_get_center_point(object)[2] + 5.0f;
         }
-        *(TI128 *)acceleration = 0;
+        *(VecQuad *)acceleration = 0;
         acceleration[2] = g_timed_effect_gravity * 0.020000001f;
-        *(TI128 *)velocity = *(TI128 *)acceleration;
+        *(VecQuad *)velocity = *(VecQuad *)acceleration;
         joba_swirl_effect_create_pal(object, velocity, position, state->health, (float)state->f34, 1.0f,
                           550.0f);
     }

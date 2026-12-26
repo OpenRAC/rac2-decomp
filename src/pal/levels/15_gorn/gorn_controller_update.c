@@ -2,21 +2,10 @@
    scaled to 50 Hz, the search of the mission records is gone (the kind index starts at 1
    instead) and D_L15_001B15C4 is set after the other mission state. */
 #include "common.h"
+#include "structs/moby.h"
 #include "enums/hero_state.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
-typedef struct {
-    u8 pad00[0x20];
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x30 - 0x21];
-    u8 updateDistance;          /* 0x30 */
-    u8 pad31;
-    u16 drawDistance;           /* 0x32 */
-    u16 flags;                  /* 0x34 */
-    u8 pad36[0x68 - 0x36];
-    void *vars;                 /* 0x68: the instance data */
-    u8 pad6C[0x100 - 0x6C];
-} Moby;
 
 /* The controller's instance data. */
 typedef struct {
@@ -125,7 +114,7 @@ extern s32 moby_l15_apply_hit_damage(Moby *moby, s32 keep);
    State 3 waits for func_L05_00442860, then counts the round and goes back to state 1. */
 void gorn_controller_update_pal(Moby *moby)
 {
-    ControllerVars *vars = moby->vars;
+    ControllerVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -133,8 +122,8 @@ void gorn_controller_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        moby->drawDistance = 0x1FF;
-        moby->updateDistance = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
         moby->state = 1;
         g_gorn_challenge_vars.index = vars->index;
         g_gorn_challenge_vars.f30 = 8.0f;
@@ -150,8 +139,8 @@ void gorn_controller_update_pal(Moby *moby)
         g_challenge_menu_loaded = 0;
         g_gorn_challenge_active_flag = 0;
         g_gorn_enabled_flag = 1;
-        moby->drawDistance = 0x1FF;
-        moby->updateDistance = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
         moby->state = 1;
         vars->f34 = 0;
         g_gorn_message_counter = 0;

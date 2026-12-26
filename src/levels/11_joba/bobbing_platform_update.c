@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BobbingPlatformVars {
@@ -10,7 +11,6 @@ typedef struct BobbingPlatformVars {
     /* 0x20 */ f32 unk_20[4];
 } BobbingPlatformVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, char *);
 extern float FastAddRotations(float, float);
@@ -32,7 +32,7 @@ void bobbing_l11_platform_update(Moby *object) {
         object->state = 2;
         vars->unk_0C = 3.1415927f;
         vars->unk_10 = 0;
-        *(Quadword *)vars->unk_20 = *(Quadword *)object->position;
+        *(VecQuad *)vars->unk_20 = *(VecQuad *)object->position;
         /* Continue the first half of the oscillation immediately. */
     case 2:
         vars->unk_10 += 0.0494510047f;
@@ -52,7 +52,7 @@ void bobbing_l11_platform_update(Moby *object) {
             object->state = 2;
             vars->unk_0C = 3.1415927f;
             vars->unk_10 = 0;
-            *(Quadword *)object->position = *(Quadword *)vars->unk_20;
+            *(VecQuad *)object->position = *(VecQuad *)vars->unk_20;
         } else {
             vec_scale_to_length(movement, object->rot_rows, FastCos(vars->unk_0C) + 1.0f);
             FastVecAdd(object->position, movement, vars->unk_20);

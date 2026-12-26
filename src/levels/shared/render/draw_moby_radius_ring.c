@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } RingVertex;
-typedef struct { RingVertex vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
+typedef struct { Vec4f vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
 extern int g_ring_tex_flags_table[4] __attribute__((sda));
 extern int g_ring_texture __attribute__((sda));
 extern unsigned int g_ring_l13_vertex_color __attribute__((sda));
@@ -30,7 +30,7 @@ void DrawMobyRadiusRing(void *opaque) {
     int i;
     int j;
     int next;
-    RingVertex *vertex;
+    Vec4f *vertex;
     copy_matrix_rotation(matrix, object->rot_rows);
     qcopy(matrix + 12, object->position);
     packet.state[1] = GetEffectTextureDescriptor(g_ring_texture);

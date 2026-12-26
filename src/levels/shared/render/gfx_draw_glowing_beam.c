@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw12Vars {
@@ -9,13 +11,6 @@ typedef struct GfxDraw12Vars {
     /* 0x34 */ f32 unk_34;
 } GfxDraw12Vars;
 
-typedef unsigned int u128 __attribute__((mode(TI)));
-typedef struct BeamPacket0AE0 {
-    float pos[4][4];
-    int color[4];
-    float uv[4][2];
-    u64 state[4];
-} BeamPacket0AE0;
 extern float math_random_float_range(float,float);
 extern int FastTweenColor(int,int,float);
 extern float math_random_angle(void);
@@ -41,7 +36,7 @@ extern int D_L03_001B05E0_gp[] SDATA(D_L03_001B05E0);
 void gfx_l03_draw_glowing_beam(Moby *moby)
 {
     float matrix[4][4] __attribute__((aligned(16)));
-    BeamPacket0AE0 beam[2] __attribute__((aligned(16)));
+    WorldQuad beam[2] __attribute__((aligned(16)));
     float phase[2];
     float ends[2][4] __attribute__((aligned(16)));
     float temp[2][4] __attribute__((aligned(16)));
@@ -68,25 +63,25 @@ void gfx_l03_draw_glowing_beam(Moby *moby)
     matrix[1][2]=0;
     vec_scale_to_length(matrix[1],matrix[1],1);
     FastVecCross(matrix[0],matrix[1],matrix[2]);
-    gfx_init_quad_packet_state(&beam[0],0x2F,1,0x80);
+    gfx_init_quad_packet_state(beam,0x2F,1,0x80);
     gfx_init_quad_packet_state(&beam[1],0x2F,1,0x80);
     phase[0]=vars->unk_30;
     phase[1]=vars->unk_30+0.5f;
     if(phase[1]>1) phase[1]-=1;
-    *(u128 *)temp[0]=0;
-    *(u128 *)temp[1]=0;
+    *(VecQuad *)temp[0]=0;
+    *(VecQuad *)temp[1]=0;
     alpha=1;
     temp[0][3]=alpha;
     temp[1][3]=alpha;
     temp[0][0]=g_glowing_beam_phase_scale*phase[0];
     temp[1][0]=g_glowing_beam_phase_scale*phase[1];
-    *(u128 *)ends[0]=*(u128 *)temp[0];
-    *(u128 *)ends[1]=*(u128 *)temp[1];
+    *(VecQuad *)ends[0]=*(VecQuad *)temp[0];
+    *(VecQuad *)ends[1]=*(VecQuad *)temp[1];
     { int i,j;
     for(i=0;i<4;i++) {
         for(j=0;j<2;j++) {
-            qcopy(beam[j].pos[i],ends[j]);
-            if(i&1) beam[j].pos[i][0]=-beam[j].pos[i][0];
+            qcopy(beam[j].corners[i],ends[j]);
+            if(i&1) beam[j].corners[i][0]=-beam[j].corners[i][0];
             beam[j].uv[i][0]=g_beam_l03_uv_u_table[i][0]+(vars->unk_2C+j*0.5f);
             beam[j].uv[i][1]=g_beam_l03_uv_v_table[i][0];
         }
@@ -106,17 +101,17 @@ void gfx_l03_draw_glowing_beam(Moby *moby)
         int *colors=(int *)temp;
         for(j=0;j<2;j++) {
             int col;
-            beam[j].pos[2][2]-=g_glowing_beam_drop;
-            beam[j].pos[3][2]-=g_glowing_beam_drop;
+            beam[j].corners[2][2]-=g_glowing_beam_drop;
+            beam[j].corners[3][2]-=g_glowing_beam_drop;
             col=FastTweenColor(colors[j]&0xFFFFFF,colors[j],alpha);
-            beam[j].color[1]=col;
-            beam[j].color[0]=col;
+            beam[j].colors[1]=col;
+            beam[j].colors[0]=col;
             col=FastTweenColor(colors[j]&0xFFFFFF,colors[j],next);
-            beam[j].color[3]=col;
-            beam[j].color[2]=col;
+            beam[j].colors[3]=col;
+            beam[j].colors[2]=col;
             draw_world_quad(&beam[j],matrix,0);
-            beam[j].pos[0][2]-=g_glowing_beam_drop;
-            beam[j].pos[1][2]-=g_glowing_beam_drop;
+            beam[j].corners[0][2]-=g_glowing_beam_drop;
+            beam[j].corners[1][2]-=g_glowing_beam_drop;
         }
         alpha=next;
     }

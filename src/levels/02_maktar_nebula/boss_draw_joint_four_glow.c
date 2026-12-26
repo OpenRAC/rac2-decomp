@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float position[4]; float original[4]; } EmitterOrigin;
 extern float g_boss_four_glow_local_offset[4] __attribute__((sda));
 extern float g_boss_four_glow_size_b __attribute__((sda));
@@ -21,7 +21,7 @@ void boss_draw_joint_four_glow(Moby *moby)
     char *vars = moby->parent->pvars;
 
     moby_transform_joint_to_world(moby, 4, (char *)emitter.position);
-    *(Quadword *)emitter.original = *(Quadword *)emitter.position;
+    *(VecQuad *)emitter.original = *(VecQuad *)emitter.position;
     moby_transform_joint_point(moby, 4, (char *)jointMatrix);
     transform_vector(localOffset, g_boss_four_glow_local_offset, jointMatrix);
     FastVecAdd(emitter.position, emitter.position, localOffset);

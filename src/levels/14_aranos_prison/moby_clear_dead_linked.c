@@ -24,22 +24,23 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Forgets any of the four linked mobys that have died or run out of health. */
-void moby_clear_dead_linked(s8 *moby) {
+void moby_clear_dead_linked(Moby *moby) {
     s32 remaining;
     s8 **slot;
-    s8 *linked;
+    Moby *linked;
     s8 *linked_vars;
 
     remaining = 3;
-    slot = (s8 **)((*(s8 **)((char *)(moby) + (0x68))) + 0xE0);
+    slot = (s8 **)((moby->pvars) + 0xE0);
     do {
         linked = *slot;
         remaining -= 1;
         if (linked != 0) {
-            linked_vars = (*(s8 **)((char *)(linked) + (0x68)));
-            if ((*(s8 *)((char *)(linked) + (0x20))) < 0) {
+            linked_vars = (linked->pvars);
+            if (((s8)linked->state) < 0) {
                 goto store;
             }
             if ((*(f32 *)((char *)(linked_vars) + (0x40))) <= 0.0f) {

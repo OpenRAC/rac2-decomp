@@ -2,12 +2,12 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI128_BE400 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { float x, y, z, w; } Vec4_BE400 __attribute__((aligned(16)));
 typedef struct { Vec4_BE400 motion; float r, g, b, alpha; } State_BE400;
 typedef struct {
     unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
-    float size; TI128_BE400 position; State_BE400 state;
+    float size; VecQuad position; State_BE400 state;
 } Particle_BE400;
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(Vec4_BE400 *, Vec4_BE400 *, Vec4_BE400 *);
@@ -48,11 +48,11 @@ void part_update_colliding_pal(Particle_BE400 *particle)
     collisionPosition = position;
     if (state->motion.x != 0.0f || state->motion.y != 0.0f || state->motion.z != 0.0f) {
         if (CollLine(collisionPosition, &next, 2, (int)g_hero.moby, 0)) {
-            particle->position = *(TI128_BE400 *)&g_coll_hit_position;
+            particle->position = *(VecQuad *)&g_coll_hit_position;
             vec_clear_128(&state->motion);
             particle->size += particle->size;
         } else {
-            particle->position = *(TI128_BE400 *)&next;
+            particle->position = *(VecQuad *)&next;
             if (g_ground_check_inhibit) {
                 float scale;
                 direction = &correction;

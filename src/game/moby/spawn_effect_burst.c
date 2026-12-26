@@ -1,11 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
 
 extern float g_beam_particle_speed __attribute__((sda));
 
@@ -25,7 +21,7 @@ void SpawnEffectBurst(u8 *moby, int count)
     Vec4 velocity;
     int i;
 
-    origin.bits = 0;
+    origin.q = 0;
     origin.f[1] = -0.9f;
     matrix_mul_vec3(&origin, &origin, moby + 0xC0);
     FastVecAdd(&origin, &origin, moby + 0x10);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
@@ -7,13 +8,11 @@
 extern int g_frame_l00_counter;
 extern int FloatToInt(float);
 extern void FastVecScale(void *, void *, float);
-typedef int TrailQuad __attribute__((mode(TI)));
-typedef union { TrailQuad q; float f[4]; } TrailVector;
 typedef struct {
     short selected[4];
     int colors[4][4];
     float rate;
-    TrailVector *vertices;
+    Vec4 *vertices;
     short (*indices)[8];
     float (*uv)[2];
     short count;
@@ -21,15 +20,15 @@ typedef struct {
     float scroll;
 } TrailTemplate;
 typedef struct {
-    TrailVector basis[3];
-    TrailVector position;
+    Vec4 basis[3];
+    Vec4 position;
     char unknown40[0x30];
     float phase;
     int unknown74;
     short kind;
 } TrailState;
 typedef struct {
-    TrailVector position[4];
+    Vec4 position[4];
     int colors[4];
     float uv[4][2];
     u64 count, texture, tag, primitive;
@@ -98,7 +97,7 @@ void UpdateTrailStrips(Moby *object)
     selected3 = shape->selected[3];
     if (phase == 1.0f) {
         u8 *moby = g_hero.moby;
-        qcopy(&state->basis[0], moby + 0xC0);
+        qcopy(state->basis, moby + 0xC0);
         qcopy(&state->basis[1], moby + 0xD0);
         qcopy(&state->basis[2], moby + 0xE0);
         g_last_frame_stamp = g_frame_l00_counter;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int FastDecTimer(short *p);
 extern void part_kill(void *p);
 extern float IntToFloat(int n);
@@ -36,11 +36,11 @@ void part_update_trailing_spark_pal(char *p)
     *(float *)(s + 8) -= 0.0014400001f;
     qcopy(keep, p + 0x10);
     if (*(short *)(s + 0x1A) != 0 && (g_game_time & 1)) {
-        *(TI *)w = 0;
+        *(VecQuad *)w = 0;
         w[0] = math_random_float_range(-1.0f, 1.0f);
         w[1] = math_random_float_range(-1.0f, 1.0f);
         w[2] = math_random_float_range(-1.0f, 1.0f);
-        *(TI *)v = *(TI *)w;
+        *(VecQuad *)v = *(VecQuad *)w;
         len = FastVecLength(s);
         vec_scale_to_length(v, v, len * math_random_float_range(0.21f, 0.25f));
         FastVecAdd(v, v, s);

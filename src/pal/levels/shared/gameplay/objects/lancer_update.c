@@ -5,16 +5,20 @@
  * Built with -g like its template.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
 typedef struct { char prefix[0x50]; float speed, rate; char middle[0x18]; float damage; char tail[0x6C]; } WeaponEntry;
 typedef struct { float radius, spread, power, reserved; float position[4]; } MuzzleLight;
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern u8 g_item_slot_to_record[];
 extern Statistics g_progress_statistics[];
 extern u32 g_frame_counter;
@@ -31,7 +35,7 @@ extern int g_other_weapon_state_short __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
 extern float g_camera_l00_position[4];
 extern char *g_area_hit_targets[];
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern MuzzleLight g_light_table[];
 
 extern void lancer_init_pal(char *);
@@ -82,15 +86,15 @@ void lancer_update_pal(char *moby)
     Vector muzzle, targetPosition, playerPoint, offset, direction;
     char damage[0x30] __attribute__((aligned(16)));
     Vector center;
-    char *state = *(char **)(moby + 0x68);
+    char *state = ((Moby *)moby)->pvars;
     Moby *target = 0;
     float previousRange, horizontal, vertical;
     int specialMode = g_hero.items[0].state == HERO_ITEM_RELEASED;
 
     if (g_game_l00_mode == 8)
         return;
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x20) = 2;
+    if (((Moby *)moby)->state == 0) {
+        ((Moby *)moby)->state = 2;
         lancer_init_pal(moby);
     }
     horizontal = g_lancer_horizontal_arc;
@@ -102,8 +106,8 @@ void lancer_update_pal(char *moby)
     if (TYPE(moby) == 0x5D2)
         moby_transform_joint_to_world(moby, 0, muzzle);
     else {
-        FastVecScale(muzzle, moby + 0xD0, -1.3f);
-        FastVecAdd(muzzle, muzzle, moby + 0x10);
+        FastVecScale(muzzle, ((Moby *)moby)->rot_rows[1], -1.3f);
+        FastVecAdd(muzzle, muzzle, ((Moby *)moby)->position);
     }
     {
         float *dst = (float *)(state + 0x14);
@@ -141,7 +145,7 @@ void lancer_update_pal(char *moby)
             }
         }
     }
-    if (!g_hero.item_mode && *(u8 *)(moby + 0x20) == 1 && !g_hero.item_near_wall && *(short *)(state + 6) == 0) {
+    if (!g_hero.item_mode && ((Moby *)moby)->state == 1 && !g_hero.item_near_wall && *(short *)(state + 6) == 0) {
         char *candidate;
         vec_build_spherical_offset(offset, 1.0f, g_hero.held_pose_rot[2], g_hero.held_pose_rot[1]);
         candidate = moby_get_or_find_target(playerPoint, offset, vertical, horizontal, previousRange, 0.7853982449f, 0.6108652949f, 1);
@@ -188,11 +192,11 @@ void lancer_update_pal(char *moby)
         hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.006666667f * 0.65f), 0xFF0FFF0F, targetPosition, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (*(int *)(state + 0x28) > 0
-        && (*(int *)(state + 0x28) > 6 || !(g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1)))
+        && (*(int *)(state + 0x28) > 6 || !(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1)))
         (*(int *)(state + 0x28))--;
-    if (*(u8 *)(moby + 0x42) == *(u8 *)(moby + 0x43) && (*(u8 *)(moby + 0x60) & 2))
+    if (((Moby *)moby)->seq == ((Moby *)moby)->next_seq && (((Moby *)moby)->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (((Moby *)moby)->state) {
     case 1: {
         int ready;
         if (g_hero.state.current == HERO_STATE_LOOK)
@@ -206,7 +210,7 @@ void lancer_update_pal(char *moby)
         }
         else
             g_hero.weapon_cooldown = 33;
-        if (fast_dec_float_timer(state + 0xC) && !g_hero.item_use_locked && (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && ready) {
+        if (fast_dec_float_timer(state + 0xC) && !g_hero.item_use_locked && (g_pad_state.held & g_hero.items[0].button_mask) && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 int count, i;
                 g_lancer_fire_held = 1;
@@ -223,10 +227,10 @@ void lancer_update_pal(char *moby)
                     start_equipped_item_animation_pal();
                     *(short *)(state + 0x10) = 1;
                 }
-                if (*(u8 *)(moby + 0x43) != 2)
+                if (((Moby *)moby)->next_seq != 2)
                     anim_start_blended_pal(moby, 2, 0, 0);
                 if (*(int *)(state + 0x24) == -1)
-                    *(int *)(state + 0x24) = gfx_add_point_light(moby + 0x10, 0, 4.0f, 0.0f);
+                    *(int *)(state + 0x24) = gfx_add_point_light(((Moby *)moby)->position, 0, 4.0f, 0.0f);
                 *(int *)(state + 0x28) = 8;
                 snd_play_from_class_bank(0, 0, moby, TYPE(moby));
                 if (TYPE(moby) == 0x5D2)
@@ -238,7 +242,7 @@ void lancer_update_pal(char *moby)
                 else
                     SpawnAimedShot_pal(muzzle, moby, target);
                 {
-                    WeaponEntry *entry = g_item_slot_to_record[0x1E] + g_weapon_l00_table;
+                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
                     *(float *)(state + 0xC) = 1.0f / entry->rate;
                 }
                 count = coll_process_hit(0.5f, muzzle, 0, moby, 0);
@@ -252,12 +256,12 @@ void lancer_update_pal(char *moby)
                     *(int *)(damage + 0x14) = 0x10000;
                     *(int *)(damage + 0x20) = 1;
                     *(char **)(damage + 0x10) = moby;
-                    *(float *)(damage + 0x1C) = (g_item_slot_to_record[0x1E] + g_weapon_l00_table)->damage;
+                    *(float *)(damage + 0x1C) = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]])->damage;
                     FastVecSub(offset, g_area_hit_targets[i] + 0x10, muzzle);
-                    vec_scale_to_length(offset, offset, (g_item_slot_to_record[0x1E] + g_weapon_l00_table)->speed * 0.020000001f);
+                    vec_scale_to_length(offset, offset, (&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]])->shot_speed * 0.020000001f);
                     qcopy(damage, offset);
                     vec_scale_to_length(damage, damage, 1.0f);
-                    *(float *)(damage + 0xC) = 5627.9248046875f;
+                    *(float *)(damage + 0xC) = HIT_PUSH_MARK;
                     *(short *)(damage + 0x1A) = TYPE(moby);
                     *(u8 *)(damage + 0x18) = 1;
                     *(u8 *)(damage + 0x19) = 1;
@@ -268,17 +272,17 @@ void lancer_update_pal(char *moby)
                     part_l00_spawn_spark_burst_3_pal(center, 0x19, 1);
                 }
             } else {
-                if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {
+                if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {
                     PlayMobySound(1, 0, moby);
                     g_lancer_fire_held = 0;
                 }
                 {
-                    WeaponEntry *entry = g_item_slot_to_record[0x1E] + g_weapon_l00_table;
+                    WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
                     *(float *)(state + 0xC) = 1.0f / entry->rate;
                 }
             }
         }
-        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active)) {
+        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active)) {
             if (*(int *)(state + 0x3C) >= 0) {
                 actuator_end_looping_waves(*(int *)(state + 0x3C));
                 *(int *)(state + 0x3C) = -1;
@@ -286,7 +290,7 @@ void lancer_update_pal(char *moby)
         }
         if (*(int *)(state + 0x3C) > 0 && !actuator_is_channel_active(*(int *)(state + 0x3C) - 1))
             *(int *)(state + 0x3C) = -1;
-        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1))
+        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1))
             && !(g_hero.item_anim_frames < 8 && g_hero.item_anim_active)) {
             cancel_hero_item_animation_pal();
             *(short *)(state + 0x10) = 0;
@@ -296,7 +300,7 @@ void lancer_update_pal(char *moby)
     case 2:
         cancel_hero_item_animation_pal();
         if (fast_dec_float_timer(state + 0xC))
-            *(u8 *)(moby + 0x20) = 1;
+            ((Moby *)moby)->state = 1;
         break;
     }
     if (*(int *)(state + 0x24) != -1) {

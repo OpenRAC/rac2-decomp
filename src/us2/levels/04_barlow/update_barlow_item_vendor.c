@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateBarlowItemVendorVars {
@@ -25,16 +27,13 @@ typedef struct UpdateBarlowItemVendorVars {
     /* 0x12C */ s32 unk_12C;
 } UpdateBarlowItemVendorVars;
 
-typedef int Quad __attribute__((mode(TI)));
-#define COST ((WeaponSettings *)(D_L04_0027B470 + D_00139568[0x27]*0xE0))->cost
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_unlocked_item_flags;
 extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_request_flag_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 prefix[0x80]; int cost; u8 tail[0x5C]; } WeaponSettings;
-extern u8 g_item_l04_record_table[];
+extern WeaponRow g_item_l04_record_table[];
 extern u8 g_item_slot_to_record[];
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern int g_game_tick_counter, g_game_l04_mode;
@@ -87,7 +86,7 @@ extern int moby_handle_request_slot_state(int);
 void UpdateBarlowItemVendor_us2(Moby *moby)
 {
     UpdateBarlowItemVendorVars *vars = moby->pvars;
-    union { Quad q; float f[4]; } target, rotation, difference;
+    union { VecQuad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend = 0.3f;
     int facing;
@@ -172,25 +171,25 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             moby->in_view = 1;
             *(u16 *)((u8 *)moby + 0x34) &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
-            if (g_player_bolts[0] < COST) moby_set_state(moby,3,-1);
+            if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
         }
         break;
     case 3:
-        if (COST < g_player_bolts[0]) moby_set_state(moby,4,-1);
+        if ((&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x12F2,COST,-1);
+            text_print_localized_formatted(0x12F2,(&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < COST) {
+        if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price) {
             module_call_table_handler(180);
             moby_set_state(moby,3,-1);
         } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x12F1,COST,-1);
+            text_print_localized_formatted(0x12F1,(&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)moby);
             if (g_pad_held_flags & 16) {
                 req_push_queue((u8 *)g_request_l04_queue,60);
@@ -220,7 +219,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             *(u16 *)((u8 *)moby + 0x34) &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
-                g_player_bolts[0] = g_player_bolts[0] - COST;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(39);
                 moby_handle_request_slot_state(39);

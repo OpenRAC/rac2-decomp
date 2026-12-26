@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     short life, initialLife, duration, pad;
     float inner, outer, strength, scale;
@@ -143,9 +143,9 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         if (particle) *(int *)(particle+12) = *(int *)(particle+4) = state->color|0x7F000000;
     }
     if (state->count5) {
-        *(Quadword *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = state->scale*(2.0f/15.0f);
-        *(Quadword *)particle_pos = *(Quadword *)velocity;
+        *(VecQuad *)particle_pos = *(VecQuad *)velocity;
         part_spawn_shockwave_ring(moby,moby->position,particle_pos,16,state->scale*3.5f,(unsigned char)state->color,(unsigned char)(state->color>>8),(unsigned char)(state->color>>16),45);
     }
     SpawnExplosionEffects(moby,g_particle_spawn_template,moby->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);

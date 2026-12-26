@@ -1,6 +1,8 @@
 /* func_PAL_L01_002AE010, the PAL copy of func_L01_002AE128: the same C, where 0.05833333730697632f
    becomes 0.07000001f. */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 extern void func_002E3738(void *, void *, float);
 
@@ -12,7 +14,6 @@ extern void func_002E3918(void *a0, void *a1, void *a2);
 
 extern float func_002E3B10(float f12, float f13);
 
-typedef int LedgeQuad __attribute__((mode(TI)));
 typedef struct {
 unsigned char pad0[464];
 short cooldown;
@@ -43,17 +44,7 @@ extern int func_002D77E8(void);
 extern char *func_003148A0(void *);
 extern char *func_00316D00(void *);
 extern int func_002D4CE0(void *, int, void *, float);
-typedef struct {
-    unsigned char pad0[0x18];
-    void *moby;
-    unsigned char pad1c[4];
-    float position[4];
-    unsigned char pad30[16];
-    float normal[4];
-} LedgeProbeHit;
-extern LedgeProbeHit ledgeHit __asm__("D_L01_001BF900");
-#define FL(p,o) (*(float *)((char *)(p)+(o)))
-#define IN(p,o) (*(int *)((char *)(p)+(o)))
+extern CollisionHit ledgeHit __asm__("D_L01_001BF900");
 /* The ledge probe of func_L00_002ACF88 without its vehicle == 1 branch. */
 int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
 {
@@ -66,7 +57,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     float step, max;
     float down, top, drop, d, length;
     LedgeProbeResident *hero;
-    if (out) IN(out,0x28)=0;
+    if (out) *(int *)((u8 *)out + 0x28)=0;
     if (ledgeHero.cooldown) return 0;
     go=0;
     if (ledgeHero.vehicle==0) {
@@ -91,23 +82,23 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
         func_002E3470(v2,v2,v3);
         if(func_002D3C80(v1,v2,4,ledgeHero.moby,0)) {
             kind=func_002D77E8();
-            if(kind!=9 && kind!=12 && kind!=0 && func_002C9628(ledgeHit.normal)<0.349065899848938f) found=1;
+            if(kind!=9 && kind!=12 && kind!=0 && func_002C9628(ledgeHit.normal.f)<0.349065899848938f) found=1;
         }
         if(found) break;
     }
     object=0;
     if(!found) goto fail;
-    if(ledgeHit.moby) {
+    if((void *)ledgeHit.moby) {
         ok=0;
-        a=func_003148A0(ledgeHit.moby);
-        b=func_00316D00(ledgeHit.moby);
+        a=func_003148A0((void *)ledgeHit.moby);
+        b=func_00316D00((void *)ledgeHit.moby);
         if(a && (*(unsigned short *)(a+0x1e)&1)) ok=1;
-        else if(b) ok=IN(b,0x3c)&1;
+        else if(b) ok=*(int *)((u8 *)b + 0x3c)&1;
         if(!ok) return 0;
-        object=ledgeHit.moby;
+        object=(void *)ledgeHit.moby;
     }
-    if(out) *(void **)(out+0x38)=ledgeHit.moby;
-    qcopy(v6,ledgeHit.position);
+    if(out) *(void **)(out+0x38)=(void *)ledgeHit.moby;
+    qcopy(v6,ledgeHit.point.f);
     func_002E34A0(v5,v6,position);
     if(1.5f<func_002C9280(v5)) return 0;
     func_002E3738(v7,(char *)&ledgeHero+0x20,0.005f);
@@ -115,17 +106,17 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     func_002E3738(v8,(char *)&ledgeHero,-1.0f);
     func_002E3470(v8,v8,v7);
     if(func_002D3C80(v8,v7,2,ledgeHero.moby,0)) {
-        if(!ledgeHit.moby || ledgeHit.moby!=object) return 0;
+        if(!(void *)ledgeHit.moby || (void *)ledgeHit.moby!=object) return 0;
     }
     if(out) {
         func_002E3738(v9,(char *)&ledgeHero+0x20,0.6f);
         func_002E3470(v9,v9,v6);
-        if(func_002D4CE0(v9,4,ledgeHero.moby,0.45f)) IN(out,0x34)|=1;
-        else IN(out,0x34)&=~1;
+        if(func_002D4CE0(v9,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+        else *(int *)((u8 *)out + 0x34)&=~1;
     }
     height=func_002C9280(v5);
     if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-    *(LedgeQuad *)v11=0; FL(v11,0)=1.0f; FL(v11,8)=down;
+    *(VecQuad *)v11=0; *(float *)((u8 *)v11 + 0)=1.0f; *(float *)((u8 *)v11 + 8)=down;
     func_002E3918(v11,v11,(char *)&ledgeHero);
     edge=0;
     func_002E3470(v11,v11,v6);
@@ -135,7 +126,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     func_002E3738(v10,(char *)&ledgeHero+0x20,-down*0.2f);
     for(j=0;j<5;j++) {
         if(func_002D3C80(v9,v11,2,0,0)) {
-            func_002E3738(v12,ledgeHit.normal,1.0f);
+            func_002E3738(v12,ledgeHit.normal.f,1.0f);
             edge=1;
             func_002C92D8(v12,v12,0.0f);
             break;
@@ -163,12 +154,12 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
                 func_002E3738(out,(char *)&ledgeHero+0x2c0,-drop);
                 func_002E3470(out,v19,out);
                 func_002E3470(out,out+0x10,out);
-                FL(out,0x24)=func_002E3B10(FL(v12,0),FL(v12,4));
-                IN(out,0x28)=1;
+                *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)v12 + 0),*(float *)((u8 *)v12 + 4));
+                *(int *)((u8 *)out + 0x28)=1;
             }
             return 1;
         }
-        qcopy(v18,ledgeHit.position);
+        qcopy(v18,ledgeHit.point.f);
         func_002E3470(v14,v18,v15);
         func_002E3470(v13,v18,v16);
     }

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FastShotVars {
@@ -18,7 +20,6 @@ typedef struct FastShotVars {
    -frac2-no-annulled-wide-stores keeps its 16-byte clear out of a branch-likely's annulled slot. */
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct Hit {
     u8 pad00[0x18];
@@ -92,10 +93,10 @@ void fast_shot_update(Moby *moby) {
                     s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
 
                     if (hitClass != 0x7E5 /* moby class 2021 */ && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
-                        *(TI128 *)vec = *(TI128 *)vars;
+                        *(VecQuad *)vec = *(VecQuad *)vars;
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;
-                        vec[3] = 5627.9248046875f;
+                        vec[3] = HIT_PUSH_MARK;
                         make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->unk_14);
                         hit2.f19 = 1;
                         hit2.f1A = (u16)moby->oclass;
@@ -110,10 +111,10 @@ void fast_shot_update(Moby *moby) {
                         return;
                     }
                 } else {
-                    *(TI128 *)vec = *(TI128 *)vars;
+                    *(VecQuad *)vec = *(VecQuad *)vars;
                     FastVecScale(vec, vec, 3.0f);
                     vec[2] = 1.0f;
-                    vec[3] = 5627.9248046875f;
+                    vec[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->unk_14);
                     hit2.f19 = 1;
                     hit2.f1A = (u16)moby->oclass;
@@ -125,7 +126,7 @@ void fast_shot_update(Moby *moby) {
                 }
             }
             if (moby->unk_BC == 0) {
-                *(TI128 *)moby->position = *(TI128 *)move;
+                *(VecQuad *)moby->position = *(VecQuad *)move;
             }
             FastVecScale(vec, vars, -0.5f);
             vec_clear_128(&hit2);

@@ -4,8 +4,8 @@
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { u8 pad0[0x30]; TI128 v; u8 pad40[0x40]; } L13Cam;
+#include "structs/vector.h"
+typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
 extern char g_collision_l13_result[];
@@ -85,9 +85,9 @@ void guard_l13_update_us2(Moby *moby)
                     }
                 }
                 if (st->on_vehicle != 0) {
-                    u8 *e = g_object_table_base + (st->vehicle_moby << 8);
-                    e[0x20] = 3;
-                    *(u8 **)(*(u8 **)(e + 0x68) + 0xC) = moby;
+                    Moby *e = g_object_table_base + (st->vehicle_moby << 8);
+                    e->state = 3;
+                    *(u8 **)(e->pvars + 0xC) = moby;
                 }
                 if (st->follows_shield != 0) {
                     moby_set_state(moby, 0xA, 7);
@@ -131,9 +131,9 @@ void guard_l13_update_us2(Moby *moby)
                     }
                 }
                 if (st->on_vehicle != 0) {
-                    u8 *e = g_object_table_base + (st->vehicle_moby << 8);
-                    e[0x20] = 3;
-                    *(u8 **)(*(u8 **)(e + 0x68) + 0xC) = moby;
+                    Moby *e = g_object_table_base + (st->vehicle_moby << 8);
+                    e->state = 3;
+                    *(u8 **)(e->pvars + 0xC) = moby;
                 }
                 if (st->follows_shield != 0) {
                     moby_set_state(moby, 0xA, 7);
@@ -244,9 +244,9 @@ void guard_l13_update_us2(Moby *moby)
                 }
             }
             if (st->on_vehicle != 0) {
-                u8 *e = g_object_table_base + (st->vehicle_moby << 8);
-                e[0x20] = 3;
-                *(u8 **)(*(u8 **)(e + 0x68) + 0xC) = moby;
+                Moby *e = g_object_table_base + (st->vehicle_moby << 8);
+                e->state = 3;
+                *(u8 **)(e->pvars + 0xC) = moby;
             }
         }
         break;
@@ -596,7 +596,7 @@ void guard_l13_update_us2(Moby *moby)
                 }
             }
         }
-        *(TI128 *)m = ((L13Cam *)g_moby_slot_table)[st->attack_point].v;
+        *(VecQuad *)m = ((L13Cam *)g_moby_slot_table)[st->attack_point].v;
         if (st->on_curved_ground != 0) {
             creature_move_along_ground(moby, m);
         } else {
@@ -624,7 +624,7 @@ void guard_l13_update_us2(Moby *moby)
         break;
     }
     case 29:
-        *(TI128 *)m = *(TI128 *)st->start_position;
+        *(VecQuad *)m = *(VecQuad *)st->start_position;
         if (st->on_curved_ground != 0) {
             creature_move_along_ground(moby, m);
         } else {
@@ -919,7 +919,7 @@ void guard_l13_update_us2(Moby *moby)
         }
         break;
     case 23:
-        *(TI128 *)m = ((L13Cam *)g_moby_slot_table)[st->warn_point].v;
+        *(VecQuad *)m = ((L13Cam *)g_moby_slot_table)[st->warn_point].v;
         moby_l01_turn_toward_target(moby, m);
         if (vec_distance_xy(moby->position, m) < 0.5f) {
             st->has_noticed = 1;

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SwingshotNodeVars {
@@ -14,8 +16,6 @@ typedef struct SwingshotNodeVars {
  * object. D_L03_001B2548 and D_001A79F0 are read in retail's absolute macro form (lui/lw into
  * one register): sda incomplete arrays read as [0]. The case 0 stores are written 0x30, 0x34,
  * 0x20, and the table index is the field plus the row. */
-typedef struct { float x, y, z, w; } SwitchVector;
-typedef struct { char pad0[0x80]; float x,y; char pad1[0x2294-0x88]; int mode; } SwitchPlayer;
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
 extern unsigned char *g_moby_record_base __attribute__((sda));
 extern int g_frame_l03_counter[] __attribute__((sda));
@@ -41,8 +41,8 @@ extern int moby_fuse_linked_objects(void *, void *, void *, int, int);
 void swingshot_node_update(Moby *object) {
     SwingshotNodeVars *state = object->pvars;
     unsigned char *related;
-    SwitchVector position;
-    SwitchVector velocity;
+    Vec4f position;
+    Vec4f velocity;
     float angle, direction;
     int color, random;
     unsigned short flags;
@@ -69,8 +69,8 @@ void swingshot_node_update(Moby *object) {
     case 1:
         if (object->oclass == MOBY_CLASS_SWINGSHOT_NODE_2) {
             anglePointer = &object->rot[2];
-            angle = fast_arc_tan(((SwitchPlayer *)g_hero_l03_state_block)->x - object->position[0],
-                                  ((SwitchPlayer *)g_hero_l03_state_block)->y - object->position[1]);
+            angle = fast_arc_tan(((Hero *)g_hero_l03_state_block)->motion.pos[0] - object->position[0],
+                                  ((Hero *)g_hero_l03_state_block)->motion.pos[1] - object->position[1]);
             math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, (unsigned char *)state + 0x38, 0);
             inputBits = g_frame_l03_counter[0];
             if ((inputBits & 1) && object->in_view) {
@@ -85,7 +85,7 @@ void swingshot_node_update(Moby *object) {
                 part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, color, random, 0, g_swingshot_particle_size);
             }
         }
-        if (((SwitchPlayer *)g_hero_l03_state_block)->mode != 0x2B)
+        if (((Hero *)g_hero_l03_state_block)->state.current != 0x2B)
             cam_update_aim_target_candidate(object);
         break;
     case 2:

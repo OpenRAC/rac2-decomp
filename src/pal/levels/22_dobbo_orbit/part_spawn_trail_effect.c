@@ -22,21 +22,6 @@ typedef struct {
     int f18;
     float scale;
 } TrailVars;
-typedef struct {
-    u8 pad0[0x10];
-    float pos[4];
-    u8 flag20;
-    u8 pad21[0xF];
-    u8 alpha;
-    u8 pad31;
-    short colour;
-    u8 pad34[0x34];
-    TrailVars *vars;
-    u8 pad6C[0x54];
-    float p0[4];
-    float p1[4];
-    float p2[4];
-} TrailMoby;
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -46,32 +31,32 @@ extern void vec_scale_to_length(void *, void *, f32);
 extern void vec_scale_to_length(void *, void *, f32);
 
 /* Spawns a short-lived trail particle at a position, moving along a velocity and facing the camera. (PAL) */
-TrailMoby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
+Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
 {
     float ref[4];
     float scaled[4];
-    TrailMoby *moby;
+    Moby *moby;
     TrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(0xF5D);
     if (moby != 0) {
-        vars = moby->vars;
+        vars = moby->pvars;
         vars->scale = *scale;
         vars->life = 0x43;
-        moby->alpha = 0xFF;
-        moby->colour = 0xFF;
-        moby->flag20 = 0;
-        qcopy(moby->pos, pos);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->state = 0;
+        qcopy(moby->position, pos);
         qcopy(vars->vel, vel);
         vars->f18 = 0;
         vars->f14 = 0;
         vec_scale_to_length(scaled, vel, 1.0f);
-        qcopy(moby->p0, scaled);
-        FastVecCross(moby->p1, moby->p0, ref);
-        vec_scale_to_length(moby->p1, moby->p1, 1.0f);
-        FastVecCross(moby->p2, moby->p1, moby->p0);
-        moby->p0[3] = moby->p1[3] = moby->p2[3] = 0.0f;
+        qcopy(moby->rot_rows[0], scaled);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], ref);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
     }
     return moby;
 }

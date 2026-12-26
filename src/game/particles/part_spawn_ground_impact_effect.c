@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int g_heightmap_data[] __attribute__((sda));
 extern float g_heightmap_height_scale[] __attribute__((sda));
-extern Quad g_coll_hit_position NOT_SDA;
+extern VecQuad g_coll_hit_position NOT_SDA;
 extern float g_camera_eye_state[4] NOT_SDA;
 extern float g_ground_impact_height_offset __attribute__((sda));
 extern void *g_particle_drift_target __attribute__((sda));
@@ -30,16 +30,16 @@ void part_spawn_ground_impact_effect(float *position)
     float has_line = 0.0f;
     int material;
 
-    *(Quad *)start = *(Quad *)position;
+    *(VecQuad *)start = *(VecQuad *)position;
     if (g_heightmap_data[0]) {
         start[2] = coll_get_heightmap_height(&start) + g_heightmap_height_scale[0];
         if (start[2] < g_camera_eye_state[2] + 5.0f) {
-            *(Quad *)end = *(Quad *)start;
+            *(VecQuad *)end = *(VecQuad *)start;
             has_line = 1.0f;
             end[2] = end[2] - (g_heightmap_height_scale[0] + g_heightmap_height_scale[0]) - 2.0f;
         }
     } else if ((start[0] > 0.0f) && (start[1] > 0.0f) && (start[0] < MAP_SIZE) && (start[1] < MAP_SIZE)) {
-        *(Quad *)end = *(Quad *)position;
+        *(VecQuad *)end = *(VecQuad *)position;
         end[2] = g_camera_eye_state[2] - 20.0f;
         has_line = 1.0f;
     }
@@ -50,7 +50,7 @@ void part_spawn_ground_impact_effect(float *position)
             if ((material == 0) || (material == 4) || (material == 3)) {
                 float size;
 
-                *(Quad *)place = g_coll_hit_position;
+                *(VecQuad *)place = g_coll_hit_position;
                 place[2] += g_ground_impact_height_offset;
                 size = math_random_float_range(0.4f, 0.6f);
                 part_spawn_ripple(place, size, g_particle_drift_target, 5250.0f, -1);

@@ -2,9 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
+#include "structs/vector.h"
 
-typedef int MovingEffectWord128 __attribute__((mode(TI)));
-typedef union { MovingEffectWord128 word; float values[4]; } MovingEffectVector;
 extern int save_is_record_value(int, int);
 extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *, void *);
@@ -21,7 +20,7 @@ extern int fast_dec_word_timer(void *);
    behind it, and ends when it hits something, leaves the map, or runs out of time. */
 void vaporizer_bolt_update(Moby *object) {
     VaporizerBoltVars *state = object->pvars;
-    MovingEffectVector previous, point;
+    Vec4 previous, point;
     int i;
     float *position;
     if (!save_is_record_value(MOBY_CLASS_VAPORIZER, state->unk_1A)) {

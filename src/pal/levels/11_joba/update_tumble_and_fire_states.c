@@ -1,9 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-#define F(p, o) (*(float *)((p) + (o)))
-#define I(p, o) (*(int *)((p) + (o)))
-#define B(p, o) (*(unsigned char *)((p) + (o)))
+#include "structs/moby.h"
 extern void drone_setup_and_hits_pal(char *);
 extern void drone_count_frames_draw_glow(char *);
 extern void drone_kill_with_effects_pal(char *);
@@ -28,7 +26,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int moby_step_at_own_position_pal(void *);
 extern float moby_get_anim_value(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern int PlayMobySound(int, int, void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
@@ -43,10 +40,10 @@ extern int g_l11_enemy_spin_random_range __attribute__((sda));
 extern char g_l11_enemy_local_offset[16] SDATA(D_L11_001B1360) __attribute__((sda));
 
 /* Updates the airborne tumble, approach, firing and reaction states. */
-void UpdateTumbleAndFireStates_pal(char *object)
+void UpdateTumbleAndFireStates_pal(Moby *object)
 {
     float target[4], before[4], after[4], delta[4], velocity[16];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float distance, angle, height, frames, anim;
     int result, fire_timer;
     char *pos;
@@ -54,41 +51,41 @@ void UpdateTumbleAndFireStates_pal(char *object)
 
     drone_setup_and_hits_pal(object);
     qcopy(target, state + 0x50);
-    pos = object + 0x10;
+    pos = ((char *)object->position);
     distance = vec_distance_xy(pos, target);
-    angle = fast_arc_tan(target[0] - F(object, 0x10), target[1] - F(object, 0x14));
-    FastDiffRots(F(object, 0xF8), angle);
-    switch (B(object, 0x20)) {
+    angle = fast_arc_tan(target[0] - object->position[0], target[1] - object->position[1]);
+    FastDiffRots(object->rot[2], angle);
+    switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
-            height = F(object, 0x18);
+            height = object->position[2];
             height -= g_l11_enemy_height_step;
-            F(object, 0xF8) = angle;
-            I(object, 0xF0) = 0;
-            I(object, 0xF4) = 0;
+            object->rot[2] = angle;
+            *(int *)object->rot = 0;
+            *(int *)&object->rot[1] = 0;
             frames = projectile_compute_flight_time(height,
-                F(arena_get_center_point(*(void **)(object + 0xB8)), 8),
-                F(state, 0x2A8), F(state, 0x2AC));
-            F(state, 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
-            F(state, 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
-            F(state, 0x2B8) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+                *(float *)((arena_get_center_point((void *)object->parent)) + 8),
+                *(float *)(state + 0x2A8), *(float *)(state + 0x2AC));
+            *(float *)(state + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)(state + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)(state + 0x2B8) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
         }
-        height = F(object, 0x18);
+        height = object->position[2];
         height -= g_l11_enemy_height_step;
-        if (height >= F(arena_get_center_point(*(void **)(object + 0xB8)), 8)) {
+        if (height >= *(float *)((arena_get_center_point((void *)object->parent)) + 8)) {
             FastVecAdd(pos, pos, state + 0x2A0);
-            F(state, 0x2A8) -= F(state, 0x2AC);
-            matrix_mul_vec3(before, g_l11_enemy_local_offset, object + 0xC0);
-            F(object, 0xF0) = FastAddRotations(F(state, 0x2B0), F(object, 0xF0));
-            F(object, 0xF4) = FastAddRotations(F(state, 0x2B4), F(object, 0xF4));
-            F(object, 0xF8) = FastAddRotations(F(state, 0x2B8), F(object, 0xF8));
-            euler_rotation_basis(object + 0xC0, object + 0xF0);
-            matrix_mul_vec3(after, g_l11_enemy_local_offset, object + 0xC0);
+            *(float *)(state + 0x2A8) -= *(float *)(state + 0x2AC);
+            matrix_mul_vec3(before, g_l11_enemy_local_offset, object->rot_rows);
+            object->rot[0] = FastAddRotations(*(float *)(state + 0x2B0), object->rot[0]);
+            object->rot[1] = FastAddRotations(*(float *)(state + 0x2B4), object->rot[1]);
+            object->rot[2] = FastAddRotations(*(float *)(state + 0x2B8), object->rot[2]);
+            euler_rotation_basis(object->rot_rows, object->rot);
+            matrix_mul_vec3(after, g_l11_enemy_local_offset, object->rot_rows);
             FastVecSub(delta, before, after);
             FastVecAdd(pos, pos, delta);
         } else {
-            I(object, 0xF0) = 0;
-            I(object, 0xF4) = 0;
+            *(int *)object->rot = 0;
+            *(int *)&object->rot[1] = 0;
             moby_set_state(object, 4, -1);
         }
         break;
@@ -96,17 +93,17 @@ void UpdateTumbleAndFireStates_pal(char *object)
         result = flag_set_first_pending(object);
         aim = state + 0x2C0;
         if (result) {
-            if (B(object, 0x43) != 7)
+            if (object->next_seq != 7)
                 anim_start_blended_pal(object, 7, 0, 2);
-            F(object, 0x48) = g_l11_enemy_state_value;
+            object->anim_speed = g_l11_enemy_state_value;
             qcopy(aim, pos);
             PlacePointWithPolarJitterFlat(g_l11_enemy_aim_jitter_radius, aim, target, 45, 2);
         }
-        F(object, 0x18) -= g_l11_enemy_height_step;
-        moby_turn_toward_target_and_step_pal(object, aim, F(state, 0x2D4));
-        F(object, 0x18) += g_l11_enemy_height_step;
-        if (vec_distance_squared_xy(object + 0x10, aim) < 4.84f && B(object, 0x31)) {
-            F(object, 0x48) = 1;
+        object->position[2] -= g_l11_enemy_height_step;
+        moby_turn_toward_target_and_step_pal(object, aim, *(float *)(state + 0x2D4));
+        object->position[2] += g_l11_enemy_height_step;
+        if (vec_distance_squared_xy(object->position, aim) < 4.84f && object->in_view) {
+            object->anim_speed = 1;
             moby_set_state(object, 5, -1);
             return;
         }
@@ -117,47 +114,47 @@ void UpdateTumbleAndFireStates_pal(char *object)
         break;
     case 5:
         if (flag_set_first_pending(object)) {
-            B(object, 0xBC) = 0;
-            if (B(object, 0x43) != 3)
+            object->unk_BC = 0;
+            if (object->next_seq != 3)
                 anim_start_blended_pal(object, 3, 0, 2);
-            I(state, 0x2D0) = 0;
+            *(int *)(state + 0x2D0) = 0;
         } else {
-            if (B(object, 0xBC) == 0) {
-                if (B(object, 0x60) & 2) {
-                    B(object, 0xBC) = 1;
-                    if (B(object, 0x43) != 4)
+            if (object->unk_BC == 0) {
+                if (object->anim_flags & 2) {
+                    object->unk_BC = 1;
+                    if (object->next_seq != 4)
                         anim_start_blended_pal(object, 4, 0, 6);
-                    F(object, 0x48) = I(state, 0x2E4);
+                    object->anim_speed = *(int *)(state + 0x2E4);
                     goto attack;
                 }
             }
-            if (B(object, 0xBC) == 3 && (B(object, 0x60) & 2))
+            if (object->unk_BC == 3 && (object->anim_flags & 2))
                 moby_set_state(object, 4, -1);
         }
 attack:
-        if (B(object, 0xBC) == 1) {
+        if (object->unk_BC == 1) {
             anim = moby_get_anim_value(object);
             drone_aim_head_at_hero_pal(object);
             PlayMobySound(2, 0, object);
-            if (!I(state, 0x2D0) && anim < (fire_timer = g_l11_enemy_fire_timer_init) + 1) {
-                I(state, 0x2D0) = ((s32)(fire_timer) * 5 + 2) / 6;
+            if (!*(int *)(state + 0x2D0) && anim < (fire_timer = g_l11_enemy_fire_timer_init) + 1) {
+                *(int *)(state + 0x2D0) = ((s32)(fire_timer) * 5 + 2) / 6;
                 moby_transform_joint_to_world(object, 1, before);
                 /* This helper writes the complete 64-byte joint matrix. */
                 moby_transform_joint_point(object, 1, velocity);
-                joba_spark_create_pal(before, object, velocity, B(state, 0x34));
+                joba_spark_create_pal(before, object, velocity, *(unsigned char *)(state + 0x34));
                 snd_play_from_class_bank(0, 0, object, 0xD4B);
             }
             fast_dec_word_timer(state + 0x2D0);
             if (distance > g_l11_enemy_aim_range) {
-                B(object, 0xBC) = 3;
-                F(object, 0x48) = 1;
-                if (B(object, 0x43) != 5)
+                object->unk_BC = 3;
+                object->anim_speed = 1;
+                if (object->next_seq != 5)
                     anim_start_blended_pal(object, 5, 0, 2);
             }
         }
-        F(object, 0x18) -= g_l11_enemy_height_step;
+        object->position[2] -= g_l11_enemy_height_step;
         moby_step_at_own_position_pal(object);
-        F(object, 0x18) += g_l11_enemy_height_step;
+        object->position[2] += g_l11_enemy_height_step;
         break;
     case 6:
         if (flag_set_first_pending(object))

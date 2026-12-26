@@ -1,37 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/hero.h"
 
-typedef struct {
-    unsigned char pad0[0x1E8];
-    int f1e8;
-    unsigned char pad1ec[0x1C];
-    short f208;
-    unsigned char pad20a[0x6E];
-    float f278;
-    unsigned char pad27c[0xC];
-    float f288;
-    float f28c;
-    int f290;
-    unsigned char pad294[0x964];
-    int fbf8;
-    unsigned char padbfc[0x598];
-    float f1194;
-    float f1198;
-    unsigned char pad119c[0x4];
-    int f11a0;
-    float f11a4;
-    float f11a8;
-    unsigned char pad11ac[0x168];
-    int f1314;
-    unsigned char pad1318[0xF78];
-    unsigned char *f2290;
-    int f2294;
-    unsigned char pad2298[0x20];
-    unsigned char f22b8;
-    unsigned char pad22b9[0x1D7];
-    int f2490;
-} HeroPitchYawState;
-extern HeroPitchYawState g_hero_state_base;
+extern Hero g_hero_state_base;
 typedef struct {
     unsigned char pad0[0x114];
     float f114;
@@ -67,7 +37,7 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     int flag, status;
     int kind;
 
-    if (g_state_flag_b && g_hero_state_base.f1314)
+    if (g_state_flag_b && (int)g_hero_state_base.items[3].moby2)
         g_hero_item_attach_records.fd0c = g_glow_scale;
     g_hero_item_attach_records.fc5c = g_glow_angle_a;
     if (g_state_flag_a)
@@ -75,24 +45,24 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     else
         ApproachValue(&g_glow_angle_a, 0.875f, 0.05f);
 
-    if (g_hero_state_base.f1e8 < 17)
+    if (g_hero_state_base.not_locked_on_frames < 17)
         return;
-    if (g_hero_state_base.f22b8 || g_hero_state_base.fbf8) {
+    if (g_hero_state_base.item_anim_active || (int)g_hero_state_base.unk_BF8) {
         hero_clear_slot_records();
         cam_set_limits_fourth(0.0432f, 0.28800002f);
         cam_set_limits_second(0.0432f, 0.28800002f);
-        g_hero_state_base.f11a0 = math_random_int_range(75, 100);
-        g_hero_state_base.f208 = math_random_int_range(75, 100);
+        g_hero_state_base.idle_look_timer = math_random_int_range(75, 100);
+        g_hero_state_base.fidget_cooldown = math_random_int_range(75, 100);
         return;
     }
-    if (g_hero_state_base.f290 && g_hero_state_base.f288 > 1.4f &&
-        g_hero_state_base.f278 > 1.0f) {
+    if (g_hero_state_base.edge_ahead && g_hero_state_base.edge_drop_depth > 1.4f &&
+        g_hero_state_base.wall_probe_distance > 1.0f) {
         cam_set_limits_fourth(0.0216f, 0.43200004f);
-        x = g_hero_state_base.f288 * (1.5f * 0.017453294f) + 0.19198623f;
+        x = g_hero_state_base.edge_drop_depth * (1.5f * 0.017453294f) + 0.19198623f;
         if (x > 0.47123894f)
             x = 0.47123894f;
         {
-            float r = (1.0f - g_hero_state_base.f28c) * (35.0f * 0.017453294f);
+            float r = (1.0f - g_hero_state_base.edge_probe_offset) * (35.0f * 0.017453294f);
             if (r < x)
                 x = r;
         }
@@ -106,45 +76,45 @@ void UpdateHeroPitchAndYawEasingTargets_pal(void)
     flag = 1;
     if (status == 30 || status == 24)
         flag = 0;
-    if (g_hero_state_base.f2294)
+    if (g_hero_state_base.state.current)
         return;
-    kind = g_hero_state_base.f2290[0x43];
+    kind = ((unsigned char *)g_hero_state_base.moby)[0x43];
     if ((unsigned char)kind >= 3 && (unsigned char)kind != 58)
         return;
-    if (g_hero_state_base.f2490)
+    if ((int)g_hero_state_base.look_target)
         return;
     if ((unsigned)(kind - 1) < 2)
-        g_hero_state_base.f11a0 = math_random_int_range(33, 58);
-    if (fast_dec_word_timer(&g_hero_state_base.f11a0)) {
-        g_hero_state_base.f1194 = -math_random_float_range((-9.0f * 0.017453294f),
+        g_hero_state_base.idle_look_timer = math_random_int_range(33, 58);
+    if (fast_dec_word_timer(&g_hero_state_base.idle_look_timer)) {
+        g_hero_state_base.idle_look_pitch = -math_random_float_range((-9.0f * 0.017453294f),
                                          (25.0f * 0.017453294f));
-        if (g_hero_state_base.f278 < 1.5f)
-            g_hero_state_base.f1198 = math_random_signed_float_range((50.0f * 0.017453294f),
+        if (g_hero_state_base.wall_probe_distance < 1.5f)
+            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((50.0f * 0.017453294f),
                                              (70.0f * 0.017453294f));
         else
-            g_hero_state_base.f1198 = math_random_signed_float_range((20.0f * 0.017453294f),
+            g_hero_state_base.idle_look_yaw = math_random_signed_float_range((20.0f * 0.017453294f),
                                              (57.0f * 0.017453294f));
         {
             float r = math_random_float_range(0.0f, 1.0f);
-            g_hero_state_base.f11a4 = math_lerp_float(0.015f, 0.007f, r);
-            g_hero_state_base.f11a8 = math_lerp_float(0.29f, 0.3f, r);
-            g_hero_state_base.f11a0 = math_random_int_range(75, 167);
-            g_hero_state_base.f11a0 += FloatToInt(r * 67.0f);
+            g_hero_state_base.idle_look_ease_rate = math_lerp_float(0.015f, 0.007f, r);
+            g_hero_state_base.idle_look_damping = math_lerp_float(0.29f, 0.3f, r);
+            g_hero_state_base.idle_look_timer = math_random_int_range(75, 167);
+            g_hero_state_base.idle_look_timer += FloatToInt(r * 67.0f);
         }
     }
-    if ((unsigned)(g_hero_state_base.f2290[0x43] - 1) < 2) {
-        if (g_hero_state_base.f1198 > (20.0f * 0.017453294f))
-            g_hero_state_base.f1198 = (20.0f * 0.017453294f);
-        else if (g_hero_state_base.f1198 < -(20.0f * 0.017453294f))
-            g_hero_state_base.f1198 = -(20.0f * 0.017453294f);
-        if (g_hero_state_base.f1194 > (15.0f * 0.017453294f))
-            g_hero_state_base.f1194 = (15.0f * 0.017453294f);
-        if (g_hero_state_base.f1194 < 0.0f)
-            g_hero_state_base.f1194 = 0.0f;
+    if ((unsigned)(((unsigned char *)g_hero_state_base.moby)[0x43] - 1) < 2) {
+        if (g_hero_state_base.idle_look_yaw > (20.0f * 0.017453294f))
+            g_hero_state_base.idle_look_yaw = (20.0f * 0.017453294f);
+        else if (g_hero_state_base.idle_look_yaw < -(20.0f * 0.017453294f))
+            g_hero_state_base.idle_look_yaw = -(20.0f * 0.017453294f);
+        if (g_hero_state_base.idle_look_pitch > (15.0f * 0.017453294f))
+            g_hero_state_base.idle_look_pitch = (15.0f * 0.017453294f);
+        if (g_hero_state_base.idle_look_pitch < 0.0f)
+            g_hero_state_base.idle_look_pitch = 0.0f;
     }
-    cam_set_limits_fourth(g_hero_state_base.f11a4, g_hero_state_base.f11a8);
-    g_hero_item_attach_records.f278 = g_hero_state_base.f1198;
-    g_hero_item_attach_records.f274 = g_hero_state_base.f1194;
+    cam_set_limits_fourth(g_hero_state_base.idle_look_ease_rate, g_hero_state_base.idle_look_damping);
+    g_hero_item_attach_records.f278 = g_hero_state_base.idle_look_yaw;
+    g_hero_item_attach_records.f274 = g_hero_state_base.idle_look_pitch;
     if (flag) {
         cam_set_limits_second(0.011520001f, 0.43200004f);
         g_hero_item_attach_records.f118 = g_hero_item_attach_records.f278 * 0.52f;

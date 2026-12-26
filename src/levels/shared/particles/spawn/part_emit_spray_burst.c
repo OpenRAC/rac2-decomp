@@ -1,10 +1,10 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 /* KEPT: built with -fno-gcse, which holds the two constants of the random offset in registers. */
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern void add_vectors(void *out, void *a, void *b);
 extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
@@ -52,7 +52,7 @@ void part_emit_spray_burst(f32 *position, f32 *direction, int count)
             vec_build_spherical_offset(velocity,
                                        math_random_float_range(g_spray_burst_dist_min * per_second,
                                                                g_spray_burst_dist_max * per_second), yaw, pitch);
-            *(Quad *)scaled = *(Quad *)direction;
+            *(VecQuad *)scaled = *(VecQuad *)direction;
             FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
             /* BUG: nothing uses this sum, so direction has no effect. */
             add_vectors(total, velocity, scaled);

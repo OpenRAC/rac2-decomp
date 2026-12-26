@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef union { int q __attribute__((mode(TI))); float f[4]; } SpawnVec;
+#include "structs/vector.h"
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
-typedef struct { char pad[0x10]; SpawnVec previous, velocity, direction; char pad40[0xC]; short trigger; char pad4e[6]; int state; char pad58[4]; float timer; char pad60[0x4]; int target; } SpawnRecord;
+typedef struct { char pad[0x10]; Vec4 previous, velocity, direction; char pad40[0xC]; short trigger; char pad4e[6]; int state; char pad58[4]; float timer; char pad60[0x4]; int target; } SpawnRecord;
 extern float g_megaturret_target_range __attribute__((sda));
 extern SpawnParams g_megaturret_spawn_params;
 extern void moby_get_facing_direction(void *, void *);
@@ -17,11 +17,11 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 /* Looks for a target for the Megaturret. When it finds one it starts shooting, otherwise it picks a random aim direction. */
 void megaturret_find_target(Moby *obj)
 {
-    SpawnVec origin, muzzle_pos;
+    Vec4 origin, muzzle_pos;
     SpawnParams params;
-    SpawnVec angles;
-    SpawnVec aim_basis[4];
-    SpawnVec up;
+    Vec4 angles;
+    Vec4 aim_basis[4];
+    Vec4 up;
     int target_info;
     SpawnRecord *vars = obj->pvars;
     moby_get_facing_direction(obj->position, &origin);
@@ -37,14 +37,14 @@ void megaturret_find_target(Moby *obj)
     if (vars->trigger == 0 && vars->target == 0)
         return;
     {
-        SpawnVec *direction = &vars->direction;
+        Vec4 *direction = &vars->direction;
         if (vars->target == 0) {
             up.q = 0;
             up.f[2] = 1.0f;
-            qcopy(&aim_basis[0], direction);
-            FastVecCross(&aim_basis[1], &aim_basis[0], &up);
+            qcopy(aim_basis, direction);
+            FastVecCross(&aim_basis[1], aim_basis, &up);
             vec_scale_to_length(&aim_basis[1], &aim_basis[1], 1.0f);
-            FastVecCross(&aim_basis[2], &aim_basis[1], &aim_basis[0]);
+            FastVecCross(&aim_basis[2], &aim_basis[1], aim_basis);
             aim_basis[3].f[0] = 0;
             aim_basis[3].f[1] = 0;
             aim_basis[3].f[2] = 0;

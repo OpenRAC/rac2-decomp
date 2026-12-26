@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -32,7 +33,7 @@ extern void moby_set_state(void *, s32, s32);
 extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 
 /* Sinks the platform when it is hit by an effect from a hit-class object, as long as its attached moby is idle (PAL: 50 Hz timer). */
-void platform_sink_when_hit_pal(void *moby) {
+void platform_sink_when_hit_pal(Moby *moby) {
     s16 hit_class;
     u8 attached_state;
     void *vars;
@@ -40,7 +41,7 @@ void platform_sink_when_hit_pal(void *moby) {
     void *hit_moby;
     void *attached;
 
-    vars = (*(void **)((s8 *)(moby) + (0x68)));
+    vars = (moby->pvars);
     effect_slot = moby_get_hit(moby, 1, 0);
     if ((effect_slot != NULL) && (hit_moby = (*(void **)((s8 *)(effect_slot) + (0x20))), (hit_moby != NULL))) {
         hit_class = (*(s16 *)((s8 *)(hit_moby) + (0xAA)));
@@ -55,5 +56,5 @@ void platform_sink_when_hit_pal(void *moby) {
             }
         }
     }
-    (*(u8 *)((s8 *)(moby) + (0xA8))) = 0xFF;
+    (moby->hit_slot) = 0xFF;
 }

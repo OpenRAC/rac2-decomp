@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 /* func_0012C508 returns a short: its epilogue sign-extends $v0. */
@@ -31,7 +32,7 @@ extern int mpeg_decode_picture(void *);
 /* rac1-decomp src/core/00125630.c: func_00127748 */
 /* Reads how many macroblocks to advance, adding 33 for each escape code in the stream. */
 int mpeg_read_mb_address_increment(void *decoder_ptr) {
-    char *dec = (char *)decoder_ptr;
+    MpegDecoder *dec = decoder_ptr;
     unsigned int code;
     int val = 0;
     int cont;
@@ -46,12 +47,12 @@ int mpeg_read_mb_address_increment(void *decoder_ptr) {
             break;
         case 0:
             ret = mpeg_peek_bits(dec, 11);
-            if (*(int *)(dec + 0x848) != 0 && ret == 15) {
+            if (dec->is_mpeg2 != 0 && ret == 15) {
                 mpeg_skip_bits(dec, 11);
                 cont = 1;
             } else {
                 r1_func_0012C430(dec, r1_D_001538A8, code);
-                *(int *)(dec + 0x11C) = 1;
+                dec->slice_error = 1;
                 return 1;
             }
             break;
@@ -71,15 +72,15 @@ int mpeg_read_mb_address_increment(void *decoder_ptr) {
 /* rac1-decomp src/core/00125630.c: func_00127858 */
 /* Decodes every macroblock of one picture and returns 1 on success, 0 on a stream error. */
 int mpeg_decode_picture(void *decoder_ptr) {
-    char *dec = (char *)decoder_ptr;
+    MpegDecoder *dec = decoder_ptr;
     int mb_count;
     int ret;
 
-    *(int *)(dec + 0x810) = 0;
-    *(int *)(dec + 0x814) = 0;
+    dec->mb_buf_index = 0;
+    dec->unk_814 = 0;
 
-    mb_count = *(int *)(dec + 0x12C) * *(int *)(dec + 0x130);
-    if (*(int *)(dec + 0x174) != 3) {
+    mb_count = dec->mb_width * dec->mb_height;
+    if (dec->picture_structure != MPEG_FRAME_PICTURE) {
         mb_count >>= 1;
     }
 
@@ -96,7 +97,7 @@ int mpeg_decode_picture(void *decoder_ptr) {
         ;
 
     if (ret == 0) {
-        r1_func_001263A8(dec, (unsigned int)*(int *)(dec + 0x810) < 1);
+        r1_func_001263A8(dec, (unsigned int)dec->mb_buf_index < 1);
     }
 
     if ((unsigned int)(ret - 1) < 2) {

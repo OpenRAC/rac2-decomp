@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusDebrisVars {
@@ -17,7 +18,6 @@ typedef struct SiberiusDebrisVars {
     /* 0x24 */ s32 unk_24;
 } SiberiusDebrisVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void euler_rotation_basis(u8 *, u8 *);
 extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern void FastVecScale(void *, void *, float);
@@ -36,7 +36,7 @@ extern void DeleteMoby(void *);
 void siberius_debris_update_pal(Moby *object)
 {
     SiberiusDebrisVars *state = object->pvars;
-    TI128 effect;
+    VecQuad effect;
     float length, ratio;
     switch (object->state) {
     case 0:

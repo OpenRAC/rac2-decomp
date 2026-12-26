@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void *g_camera_control_ptr;
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
@@ -13,8 +13,8 @@ extern void FastVecCross(void *, void *, void *);
 /* Points the camera along the hero direction and rebuilds its three axes. */
 void cam_build_basis_from_hero(u8 *owner)
 {
-    Quad direction;
-    Quad scaled;
+    VecQuad direction;
+    VecQuad scaled;
     u8 mode;
     void *basis;
     vec_scale_to_length(&direction, g_hero.moby->rot_rows[2], 1.0f);

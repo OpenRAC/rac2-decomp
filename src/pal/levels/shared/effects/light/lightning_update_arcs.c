@@ -3,6 +3,7 @@
 /* func_PAL_L00_003D7400: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LightningUpdateArcsVars {
@@ -14,16 +15,14 @@ typedef struct LightningUpdateArcsVars {
     /* 0x30 */ f32 unk_30[4];
 } LightningUpdateArcsVars;
 
-typedef int ArcQuad __attribute__((mode(TI)));
-typedef union { ArcQuad q; float f[4]; } ArcVector;
 extern short g_lightning_arc_timers[] MACRO_ADDR;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern short g_lightning_arc_periods[] MACRO_ADDR;
 extern short g_lightning_arc_midpoints[] MACRO_ADDR;
 /* Six strips of five points; _1 names the same table where a loop reads the point before j. */
-extern ArcVector g_lightning_arc_points[][5], D_L00_00247310_1[][5];
+extern Vec4 g_lightning_arc_points[][5], D_L00_00247310_1[][5];
 extern char g_camera_l00_position[];
-extern ArcVector g_arc_axis_table[];
+extern Vec4 g_arc_axis_table[];
 extern float g_lightning_arc_scale __attribute__((sda));
 extern int FastDecTimer(short *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), IntToFloat(int);
@@ -32,7 +31,7 @@ extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_qua
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 void lightning_update_arcs_pal(Moby *object)
 {
-    ArcVector local, direction, position, eye, delta[5];
+    Vec4 local, direction, position, eye, delta[5];
     LightningUpdateArcsVars *data = object->pvars;
     int i, j;
     int shortArc;
@@ -52,7 +51,7 @@ void lightning_update_arcs_pal(Moby *object)
                 FastVecScale(&local, &direction, scale);
                 math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table, angle);
                 math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table + 1, turn);
-                qcopy(&g_lightning_arc_points[i][0], &position);
+                qcopy(g_lightning_arc_points[i], &position);
                 FastVecAdd(&g_lightning_arc_points[i][1], &position, &local);
                 sign = 1.0f;
                 for (j = 2; j < 5; j++) {
@@ -71,7 +70,7 @@ void lightning_update_arcs_pal(Moby *object)
                 delta[j].f[1] += math_random_signed_float_range(0, 0.1f);
                 delta[j].f[2] += math_random_signed_float_range(0, 0.1f);
             }
-            qcopy(&g_lightning_arc_points[i][0], &position);
+            qcopy(g_lightning_arc_points[i], &position);
             for (j = 1; j < 5; j++)
                 FastVecAdd(&g_lightning_arc_points[i][j], &D_L00_00247310_1[i][j - 1], &delta[j]);
             if (g_lightning_arc_timers[i] > g_lightning_arc_midpoints[i]) {

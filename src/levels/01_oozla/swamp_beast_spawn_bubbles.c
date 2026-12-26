@@ -6,9 +6,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
-typedef int V4 __attribute__((mode(TI)));
 
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
 extern int GetCollHitMaterial(void);
@@ -39,7 +39,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
         u8 *speed_vec = state + 0xE0;
         i = 0;
         while (i >= 0) {
-            *(V4 *)bubble_pos = *(V4 *)src_pos;
+            *(VecQuad *)bubble_pos = *(VecQuad *)src_pos;
             vec_add_random_offset(bubble_pos, 0.15f);
             bubble_pos[2] = level_get_water_height();
             value = math_random_float_range(0.3f, 2.5f);

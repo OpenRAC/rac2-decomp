@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } V4;
 
 extern float math_random_float_range(float low, float high);
 extern float math_random_signed_float_range(float low, float high);
@@ -24,8 +23,8 @@ void space_debris_init_spin(char *owner, char *vel, int life)
         if (*(int *)(slot + 0x9C) != 0)
             continue;
         *(char **)(slot + 0x9C) = owner;
-        *(Quadword *)(slot + 0x20) = *(Quadword *)origin;
-        *(Quadword *)(slot + 0x40) = *(Quadword *)vel;
+        *(VecQuad *)(slot + 0x20) = *(VecQuad *)origin;
+        *(VecQuad *)(slot + 0x40) = *(VecQuad *)vel;
         *(float *)(slot + 0x20) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x24) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x28) += math_random_float_range(-0.1f, 0.1f);

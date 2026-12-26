@@ -3,7 +3,7 @@
  * The lead must still verify strict linked builds. */
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float,float);
 extern int part_alloc_effect_slot(char *,int,float,float,float);
 extern void func_002A0F48(char *);
@@ -21,8 +21,8 @@ char *gravity_bomb_spawn_projectile(int owner, char *position, char *direction)
         object->draw_dist = stamp;
         object->update_dist = stamp;
         object->state = 0;
-        *(TI128 *)object->position = *(TI128 *)position;
-        *(TI128 *)state = *(TI128 *)direction;
+        *(VecQuad *)object->position = *(VecQuad *)position;
+        *(VecQuad *)state = *(VecQuad *)direction;
         object->scale = 0.01f;
         first = math_random_float_range(0.052359886f,0.10471977f);
         *(float *)(state + 0x10) = first;

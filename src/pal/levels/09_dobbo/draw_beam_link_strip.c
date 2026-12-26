@@ -2,18 +2,17 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } V;
+#include "structs/vector.h"
 typedef struct {
-    V vertex[4];
+    Vec4 vertex[4];
     unsigned color[4];
     float uv[4][2];
     unsigned long long flags, texture, mode, blend;
 } Packet;
 typedef struct { char gap[0xD4]; unsigned char *bank; } SparkBank;
 typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
-extern V g_camera_l09_position[];
-extern V g_sound_slot_positions[], g_sound_slot_matrices[][4];
+extern Vec4 g_camera_l09_position[];
+extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute__((sda));
 extern float g_glow_width_scale __attribute__((sda));
@@ -38,16 +37,16 @@ extern char *part_spawn_short_lived_pal(void *, void *, int, void *);
 void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int outer, int alpha, int slot, int spark)
 {
     Packet packets[2];
-    V width, glowWidth, mat[4], axis[3], origin, delta, a, b, velocity;
+    Vec4 width, glowWidth, mat[4], axis[3], origin, delta, a, b, velocity;
     int i, saved;
-    V *path = points;
+    Vec4 *path = points;
     unsigned c = inner * alpha / 100;
     unsigned g = outer * alpha / 100;
     unsigned long long flags, blend, mode;
     float size, initialSize;
     float fraction, r0, r1, r2;
     char *particle;
-    V *vel;
+    Vec4 *vel;
     SparkOutput *output;
 
     packets[0].texture = GetEffectTextureDescriptor(tex0);
@@ -87,29 +86,29 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
     glowWidth.f[2] = initialSize * g_glow_width_scale;
     qcopy(&origin, &g_sound_slot_matrices[slot][3]);
     {
-        V *basis = axis;
+        Vec4 *basis = axis;
 
         FastVecSub(&delta, &g_sound_slot_positions[slot], &origin);
         vec_scale_to_length(basis, &delta, 1);
-        FastVecCross(&axis[1], &axis[0], ((V *)g_hero.gravity_dir));
+        FastVecCross(&axis[1], axis, ((Vec4 *)g_hero.gravity_dir));
         vec_scale_to_length(&axis[1], &axis[1], -1.0f);
-        FastVecCross(&axis[2], &axis[1], &axis[0]);
-        qcopy(&packets[0].vertex[0], &width);
-        FastVecScale(&packets[0].vertex[1], &packets[0].vertex[0], -1.0f);
-        qcopy(&packets[1].vertex[0], &glowWidth);
-        FastVecScale(&packets[1].vertex[1], &packets[1].vertex[0], -1.0f);
+        FastVecCross(&axis[2], &axis[1], axis);
+        qcopy(packets[0].vertex, &width);
+        FastVecScale(&packets[0].vertex[1], packets[0].vertex, -1.0f);
+        qcopy(packets[1].vertex, &glowWidth);
+        FastVecScale(&packets[1].vertex[1], packets[1].vertex, -1.0f);
         transform_vector(&a, &path[1], axis);
         transform_vector(&b, path, axis);
-        FastVecSub(&mat[0], &a, &b);
-        vec_scale_to_length(&mat[0], &mat[0], 1.0f);
+        FastVecSub(mat, &a, &b);
+        vec_scale_to_length(mat, mat, 1.0f);
         FastVecSub(&mat[1], g_camera_l09_position, &a);
-        FastVecCross(&mat[2], &mat[1], &mat[0]);
+        FastVecCross(&mat[2], &mat[1], mat);
         vec_scale_to_length(&mat[2], &mat[2], 1.0f);
-        FastVecCross(&mat[1], &mat[0], &mat[2]);
+        FastVecCross(&mat[1], mat, &mat[2]);
         qcopy(&mat[3], &b);
-        transform_vector(&packets[0].vertex[0], &packets[0].vertex[0], mat);
+        transform_vector(packets[0].vertex, packets[0].vertex, mat);
         transform_vector(&packets[0].vertex[1], &packets[0].vertex[1], mat);
-        transform_vector(&packets[1].vertex[0], &packets[1].vertex[0], mat);
+        transform_vector(packets[1].vertex, packets[1].vertex, mat);
         transform_vector(&packets[1].vertex[1], &packets[1].vertex[1], mat);
         for (i = 1; i < 6;) {
             qcopy(&packets[0].vertex[2], &width);
@@ -118,12 +117,12 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
             FastVecScale(&packets[1].vertex[3], &packets[1].vertex[2], -1.0f);
             transform_vector(&a, &path[i], axis);
             transform_vector(&b, &path[i - 1], axis);
-            FastVecSub(&mat[0], &a, &b);
-            vec_scale_to_length(&mat[0], &mat[0], 1.0f);
+            FastVecSub(mat, &a, &b);
+            vec_scale_to_length(mat, mat, 1.0f);
             FastVecSub(&mat[1], g_camera_l09_position, &a);
-            FastVecCross(&mat[2], &mat[1], &mat[0]);
+            FastVecCross(&mat[2], &mat[1], mat);
             vec_scale_to_length(&mat[2], &mat[2], 1.0f);
-            FastVecCross(&mat[1], &mat[0], &mat[2]);
+            FastVecCross(&mat[1], mat, &mat[2]);
             qcopy(&mat[3], &a);
             transform_vector(&packets[0].vertex[2], &packets[0].vertex[2], mat);
             transform_vector(&packets[0].vertex[3], &packets[0].vertex[3], mat);
@@ -133,22 +132,22 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                 /* The glow fades out at both ends of the strip. */
                 saved = packets[1].color[0];
                 packets[1].color[0] = packets[1].color[1] = 0xFFAF10;
-                draw_world_quad(&packets[0], 0, 0);
+                draw_world_quad(packets, 0, 0);
                 draw_world_quad(&packets[1], 0, 0);
                 packets[1].color[0] = packets[1].color[1] = packets[1].color[2] = packets[1].color[3] = saved;
             } else if (i == 5) {
                 saved = packets[1].color[2];
                 packets[1].color[2] = packets[1].color[3] = 0xFFAF10;
-                draw_world_quad(&packets[0], 0, 0);
+                draw_world_quad(packets, 0, 0);
                 draw_world_quad(&packets[1], 0, 0);
                 packets[1].color[0] = packets[1].color[1] = packets[1].color[2] = packets[1].color[3] = saved;
             } else {
-                draw_world_quad(&packets[0], 0, 0);
+                draw_world_quad(packets, 0, 0);
                 draw_world_quad(&packets[1], 0, 0);
             }
-            qcopy(&packets[0].vertex[0], &packets[0].vertex[2]);
+            qcopy(packets[0].vertex, &packets[0].vertex[2]);
             qcopy(&packets[0].vertex[1], &packets[0].vertex[3]);
-            qcopy(&packets[1].vertex[0], &packets[1].vertex[2]);
+            qcopy(packets[1].vertex, &packets[1].vertex[2]);
             qcopy(&packets[1].vertex[1], &packets[1].vertex[3]);
             if (i == spark && level_is_resident_flag_clear()) {
                 r0 = math_random_float_range(.01f, .08f);
@@ -156,7 +155,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                 r1 = math_random_angle();
                 r2 = math_random_angle();
                 vec_build_spherical_offset(vel, r0, r1, r2 * .25f);
-                matrix_mul_vec3(vel, vel, &g_sound_slot_matrices[slot][0]);
+                matrix_mul_vec3(vel, vel, g_sound_slot_matrices[slot]);
                 clamp_vector_length(vel, vel, 0.040000003f);
                 particle = part_spawn_short_lived_pal(&packets[0].vertex[func_001163B0() & 3], vel, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);

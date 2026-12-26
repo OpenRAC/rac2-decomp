@@ -2,15 +2,8 @@
 /* func_PAL_L04_0031F198, the PAL copy of func_L04_0031D630: the same C, where the alpha becomes
    0.07330384f and the type 0xFA0 test also needs D_PAL_001A7A78 != 0x33. */
 #include "common.h"
+#include "structs/moby.h"
 
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    u32 vars;
-    u8 pad6C[0xAA - 0x6C];
-    s16 type;
-} MobStruct;
 
 typedef struct {
     u8 pad00[0x44];
@@ -37,16 +30,16 @@ void level_update_mob_list_by_type_pal(void) {
     anim_start_startup_animations();
     for (i = 0; i < g_level_update_mob_list.count; i++) {
         MobListStruct *list = &g_level_update_mob_list;
-        MobStruct *mob = (MobStruct *)*(list->mobs + i);
+        Moby *mob = (Moby *)*(list->mobs + i);
 
-        if (mob != 0 && mob->type == 0xE29) {
+        if (mob != 0 && mob->oclass == 0xE29) {
             mob->flags |= 0x800;
         }
-        if (mob->type == 0xD54) {
+        if (mob->oclass == 0xD54) {
             update_equipment_pieces_pal(mob);
         }
-        if (mob != 0 && mob->type == 0xFA0 && g_current_level != 0x33 && mob->vars != 0) {
-            math_store_angle_update_result(mob, (void *)((u8 *)mob->vars + 0xC), 0x80AAAAD2, 0x80396464, 0.07330384f);
+        if (mob != 0 && mob->oclass == 0xFA0 && g_current_level != 0x33 && (u32)mob->pvars != 0) {
+            math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
 }

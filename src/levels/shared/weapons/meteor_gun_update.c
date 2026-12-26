@@ -1,17 +1,12 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 
-typedef struct {
-    char pad[0x1A0];
-    int pressed, released;
-} InputState;
 
-typedef struct {
-    char pad[0x1D];
-    unsigned char selected;
-} Selection;
 
 typedef struct {
     char pad[0x54];
@@ -19,9 +14,9 @@ typedef struct {
     char rest[0x88];
 } Entry;
 
-extern InputState g_pad_state;
-extern Selection g_item_slot_to_record;
-extern Entry g_weapon_l00_table[];
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 
 extern void meteor_gun_draw_glow(void);
@@ -67,7 +62,7 @@ void meteor_gun_update(Moby *self)
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 23 &&
-            (g_pad_state.pressed & g_hero.items[0].button_mask) &&
+            (g_pad_state.held & g_hero.items[0].button_mask) &&
             !g_hero.item_use_locked && weapon_spend_ammo(-1, 1)) {
             vec_clear_128(v);
             v[1] = -1.0f;
@@ -81,11 +76,11 @@ void meteor_gun_update(Moby *self)
             if (shot)
                 *(char **)(shot + 0xB8) = self;
             {
-                int selected = g_item_slot_to_record.selected;
-                Entry *entry = &g_weapon_l00_table[selected];
+                int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
+                Entry *entry = (Entry *)&g_weapon_l00_table[selected].is_weapon;
                 *(float *)vars = 1.0f / entry->rate;
             }
-        } else if ((g_pad_state.released & g_hero.items[0].button_mask) &&
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) &&
                    !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(2, 0, self);
         }

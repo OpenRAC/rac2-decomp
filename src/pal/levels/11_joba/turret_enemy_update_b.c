@@ -62,84 +62,9 @@ extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
 extern void FastVecAdd(void *, void *, void *);
 
-typedef struct JobObject JobObject;
+typedef Moby JobObject;
 
-typedef struct {
-    u8 pad00[0x18];
-    float *params;          /* +0x18, points at param_block */
-    u8 pad1C[4];
-    float health;           /* +0x20 */
-    u8 pad24[4];
-    u8 f28;
-    u8 f29;
-    u8 pad2A[4];
-    u8 f2E;
-    u8 pad2F;
-    float f30;
-    u8 f34;
-    u8 pad35[0x48 - 0x35];
-    u8 f48;
-    u8 pad49;
-    u8 f4A;
-    u8 pad4B[5];
-    u8 hit_info[0x10];       /* +0x50 */
-    u8 f60;
-    u8 pad61[8];
-    u8 f69;
-    u8 pad6A[0x80 - 0x6A];
-    float f80;
-    float f84;
-    u8 pad88[4];
-    float f8C;
-    u8 pad90[8];
-    s32 f98;
-    u8 pad9C[0xFC - 0x9C];
-    float fFC;
-    float param_block[5];    /* +0x100 */
-    u8 pad114[0x12C - 0x114];
-    float f12C;
-    float f130;
-    float f134;
-    u8 pad138[0x1D4 - 0x138];
-    float f1D4;
-    u8 pad1D8[0x1E6 - 0x1D8];
-    u8 f1E6;
-    u8 pad1E7;
-    u8 f1E8;
-    u8 f1E9;
-    u8 pad1EA[0x1FC - 0x1EA];
-    u16 spawn_timer;         /* +0x1FC */
-    u8 pad1FE[0x2F0 - 0x1FE];
-    float basis[12];        /* +0x2F0 */
-    float anchor[4];        /* +0x320 */
-    u8 pad330[0x354 - 0x330];
-    JobObject *turret;      /* +0x354 */
-    float turn_rate;         /* +0x358 */
-    u8 pad35C[0x364 - 0x35C];
-    s16 fire_timer;          /* +0x364 */
-    u8 pad366[0x36E - 0x366];
-    s16 f36E;
-} JobState;
 
-struct JobObject {
-    u8 pad00[0x10];
-    float position[4];      /* +0x10 */
-    u8 stage;               /* +0x20 */
-    u8 pad21[0x31 - 0x21];
-    u8 f31;
-    u8 pad32[2];
-    u16 flags;              /* +0x34 */
-    u8 pad36[0x68 - 0x36];
-    JobState *state;        /* +0x68 */
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0x95 - 0x70];
-    u8 f95;
-    u8 pad96[0xB8 - 0x96];
-    s32 fB8;
-    u8 padBC[4];
-    float rotation[12];     /* +0xC0 */
-};
 
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);

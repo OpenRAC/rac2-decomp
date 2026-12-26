@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilObjectFillVars {
@@ -9,7 +10,6 @@ typedef struct YeedilObjectFillVars {
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers,
    and the copy as the scheduling barrier the retail's inline-asm macro was. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecAdd(char *, char *, char *);
 
@@ -40,7 +40,7 @@ void projectile_l20_update(Moby *moby) {
     char *velocity;
     char hit_info[0x30];
 
-    *(TI128 *)vars = *(TI128 *)position;
+    *(VecQuad *)vars = *(VecQuad *)position;
     velocity = vars + 0x10;
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
@@ -65,5 +65,5 @@ void object_fill_settings_block(Moby *moby) {
     *(u16 *)(((char *)state->unk_84) + 0x1A) = 0;
     *(u8 *)(((char *)state->unk_84) + 0x1E) = 1;
     *(u8 *)(((char *)state->unk_84) + 0x1F) = 0;
-    *(TI128 *)(((char *)state->unk_84) + 0x20) = *(TI128 *)((char *)state + 0x60);
+    *(VecQuad *)(((char *)state->unk_84) + 0x20) = *(VecQuad *)((char *)state + 0x60);
 }

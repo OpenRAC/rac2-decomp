@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L08_003CA1C8, the PAL copy of func_L08_003C67B8: the same C, where 1/60 becomes 1/50, the
  * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -9,8 +10,6 @@
  * nops before the div.s pairs. The acceleration clear is qzero_nc: cse forgets the frame
  * addresses there, so the constructor call builds them again, as retail does. */
 
-typedef int ParticleQuad __attribute__((mode(TI)));
-typedef union { ParticleQuad q; float f[4]; } ParticleVector;
 extern int g_disk_particle_start_color __attribute__((sda)), g_disk_particle_end_color __attribute__((sda));
 extern int g_disk_particle_alt_start_color __attribute__((sda)), g_disk_particle_alt_end_color __attribute__((sda));
 extern float g_disk_particle_kind_min __attribute__((sda)), g_disk_particle_kind_max __attribute__((sda));
@@ -31,7 +30,7 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
                       float speed, float rise, float outer_radius, float inner_radius,
                       float start_scale, float end_scale)
 {
-    struct { ParticleVector offset, velocity, acceleration, inherited; } frame;
+    struct { Vec4 offset, velocity, acceleration, inherited; } frame;
     char *state = object->pvars;
     int start_color = g_disk_particle_start_color;
     int end_color = g_disk_particle_end_color;
@@ -39,7 +38,7 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
     float component, length, magnitude;
     int kind, duration, size;
     unsigned char *particle;
-    ParticleVector *acceleration;
+    Vec4 *acceleration;
 
     if (!GetCollHitMaterial()) {
         start_color = g_disk_particle_alt_start_color;
@@ -59,7 +58,7 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
         magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
                      math_random_float_range(magnitude / g_disk_particle_speed_divisor, magnitude));
-        frame.inherited.q = *(ParticleQuad *)state;
+        frame.inherited.q = *(VecQuad *)state;
         frame.inherited.f[2] *= g_disk_particle_inherit_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);
         acceleration = &frame.acceleration;

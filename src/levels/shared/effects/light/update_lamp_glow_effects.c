@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -22,7 +23,7 @@ typedef struct UpdateLampGlowEffectsVars {
 
 /* Model-specific lamp glow rendering; calls retain all eight GPR inputs. */
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_camera_l02_position[4];
 extern int PlayMobySound(int, int, char *);
 extern int FastDecTimer(void *);
@@ -38,8 +39,8 @@ void UpdateLampGlowEffects(Moby *object) {
     float distance;
     if (kind == MOBY_CLASS_SCENERY_SHIP || kind == 0x9B0 /* moby class 2480 */ || kind == 0xD2C /* moby class 3372 */ || kind == MOBY_CLASS_TRAIN_WITH_RAIL) {
         if (g_current_map_index != 13) {
-            char *event = (char *)g_sound_state + data->sound * 0x70;
-            if (*(char **)(event + 0x88) != object || !((u8 *)event)[0x74])
+            VoicePoolRow *event = VOICE_ROW(data->sound);
+            if ((char *)event->voice.moby != object || !event->voice.state)
                 data->sound = PlayMobySound(0, 4, object);
         }
     }

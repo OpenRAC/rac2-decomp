@@ -3,8 +3,8 @@
    qcopy helper, then, when the word at +4 of b's state is set, hands b's +0xD0 vector (as
    both arguments) and -1.0f to func_00282D30. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecScale(char *, char *, float);
 

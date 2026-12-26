@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 #include "pvars/blade_ball.h"
 
 extern s32 FloatToInt(float);
@@ -22,7 +24,7 @@ extern void gfx_start_color_fade(s32, char *);
 extern void moby_set_state(u8 *, s32, s32);
 extern void blade_ball_update_targeting(u8 *);
 extern u8 g_camera_l02_position[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_blade_ball_push_speed __attribute__((sda));
 extern float g_blade_ball_random_spread_min __attribute__((sda));
 extern float g_blade_ball_random_spread_max __attribute__((sda));
@@ -77,8 +79,8 @@ void blade_ball_update_common(Moby *object)
     } else if (snd_is_voice_playing_for_owner((s32)object, state->slot)) {
         s32 slot = state->slot;
         if (slot != -1) {
-            u8 *record = g_sound_state + slot * 0x70;
-            if (*(u8 **)(record + 0x88) == object && record[0x74])
+            VoicePoolRow *record = VOICE_ROW(slot);
+            if ((u8 *)record->voice.moby == object && record->voice.state)
                 snd_stop_voice(slot);
         }
         state->slot = -1;
@@ -101,7 +103,7 @@ void blade_ball_update_common(Moby *object)
         vec_random_direction(random, g_blade_ball_random_spread_min * scale, g_blade_ball_random_spread_max * scale);
         FastVecAdd(velocity, velocity, random);
         velocity[2] = math_random_float_range(g_blade_ball_up_speed, g_blade_ball_up_speed) * scale;
-        velocity[3] = 5627.925f;
+        velocity[3] = HIT_PUSH_MARK;
         FastVecAdd(state->unk_100, state->unk_100, velocity);
         vec_random_direction(random, g_blade_ball_angle_spread_min * 0.0000048481375f, g_blade_ball_angle_spread_max * 0.0000048481375f);
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);

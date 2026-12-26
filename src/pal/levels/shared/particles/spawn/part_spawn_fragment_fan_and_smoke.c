@@ -1,8 +1,7 @@
 /* func_PAL_L00_003A7A68, the PAL copy of func_L00_003A4480: the same C, where expr 0.016666668f becomes 0.020000001f; scale D_L00_001AF63C; rename func_002C16C0 becomes func_PAL_002C23B8. */
 #include "common.h"
 #include "structs/hero.h"
-typedef int HeroQ __attribute__((mode(TI)));
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern float g_fragment_fan_angle __attribute__((sda));
@@ -37,7 +36,7 @@ void part_spawn_fragment_fan_and_smoke_pal(char *moby)
     Vector rotation, direction, base, origin, velocity, jitter, drift;
     float angle = 0.0f;
     int count;
-    *(VectorBits *)base = 0;
+    *(VecQuad *)base = 0;
     base[0] = 0.3f;
     base[1] = -1.0f;
     base[3] = 1.0f;

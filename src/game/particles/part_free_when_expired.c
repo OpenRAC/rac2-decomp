@@ -1,8 +1,10 @@
 /* Update functions of many particle types, and three functions that make particles. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 #include "structs/particles/attached_spark_emitter.h"
 #include "structs/particles/burst_effect.h"
 #include "structs/particles/burst_ember.h"
@@ -21,33 +23,10 @@
 #include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    f32 f[4];
-    TI128 q;
-} VecQuad;
 
 /* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x80];
-    /* 0x80 */ f32 position[4];
-    u8 unk_90[0x2A0];
-    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
-    u8 unk_334[0x1F5C];
-    /* 0x2290 */ Moby *moby;
-} HeroStateView;
 
 /* A hit as its sender describes it, for CollLine and coll_process_hit. */
-typedef struct {
-    /* 0x00 */ VecQuad push; /* which way it pushes */
-    /* 0x10 */ Moby *source;
-    /* 0x14 */ s32 flags;
-    /* 0x18 */ u8 kind;
-    /* 0x19 */ u8 strength;
-    /* 0x1A */ s16 source_class; /* MOBY_CLASS_* of the weapon (assumed) */
-    /* 0x1C */ f32 damage;
-    /* 0x20 */ s32 has_push;
-} HitInfo;
 
 /* A particle is removed when it leaves the map. */
 #define WORLD_MIN 2.0f
@@ -345,8 +324,8 @@ void part_update_camera_glow(Particle *particle)
    splits in two. */
 void part_update_splitting_spark(Particle *particle)
 {
-    VecQuad next;
-    VecQuad from;
+    Vec4 next;
+    Vec4 from;
     HitInfo info;
     f32 off[4];
     SplittingSpark *spark;
@@ -399,7 +378,7 @@ void part_update_splitting_spark(Particle *particle)
     if (spark->age > 3) {
         FastVecSub(from.f, particle->position, spark);
     } else {
-        from.q = *(TI128 *)particle->position;
+        from.q = *(VecQuad *)particle->position;
     }
     /* BUG: info is not set yet; the frames that use it set its push below. */
     func_00282D30_12(&info, &info, 0.01f);
@@ -416,7 +395,7 @@ void part_update_splitting_spark(Particle *particle)
         info.source = spark->owner;
         info.flags = HIT_FROM_MOBY | 1;
         info.damage = 1.0f;
-        info.push.q = *(TI128 *)spark->velocity;
+        info.push.q = *(VecQuad *)spark->velocity;
         if (flags & SPLIT_PUSHES_NOTHING) {
             vec_clear_128(&info);
         }
@@ -493,7 +472,7 @@ kill:
    in one of three frames, at random. */
 void part_update_fading_split_spark(Particle *particle)
 {
-    VecQuad next, from;
+    Vec4 next, from;
     HitInfo info;
     SplittingSpark *spark = (SplittingSpark *)particle->data;
     Particle *child;
@@ -539,7 +518,7 @@ void part_update_fading_split_spark(Particle *particle)
     if (spark->age > 3) {
         FastVecSub(&from, particle->position, spark);
     } else {
-        from.q = *(TI128 *)particle->position;
+        from.q = *(VecQuad *)particle->position;
     }
     /* BUG: info is not set yet; the frames that use it set its push below. */
     func_00282D30_12(&info, &info, 0.01f);
@@ -555,7 +534,7 @@ void part_update_fading_split_spark(Particle *particle)
     } else {
         info.source = spark->owner;
         info.damage = 1.0f;
-        info.push.q = *(TI128 *)spark->velocity;
+        info.push.q = *(VecQuad *)spark->velocity;
         info.flags = 1;
         info.has_push = 1;
         if (!math_random_int_below(3) && !(spark->flags & SPLIT_HITS_NOTHING)) {
@@ -878,12 +857,12 @@ typedef struct {
 void part_update_path_fire(Particle *particle)
 {
     PathFire *fire = (PathFire *)particle->data;
-    TI128 place[2]; /* the first is only written */
+    VecQuad place[2]; /* the first is only written */
     int point; /* not used, as along */
     float along;
     int count;
 
-    place[0] = *(TI128 *)particle->position;
+    place[0] = *(VecQuad *)particle->position;
     fire->distance += fire->speed;
     anim_sample_key_track(fire->distance, fire->spacing, fire->path, &point, &along, particle->position);
 
@@ -901,7 +880,7 @@ void part_update_path_fire(Particle *particle)
     }
 
     count = coll_process_hit(0.15f, particle->position, 16, fire->owner, 0);
-    place[1] = *(TI128 *)particle->position;
+    place[1] = *(VecQuad *)particle->position;
     moby_queue_knockback_for_nodes(fire->owner, &place[1], g_nearby_mobys, count, 0, 0x810001, 2, 1, 2.0f, 1.0f, 1.0f);
 }
 
@@ -955,7 +934,7 @@ void part_update_drifting_spark(Particle *particle)
 void part_update_burst_effect(Particle *particle)
 {
     BurstEffect *burst = (BurstEffect *)particle->data;
-    VecQuad place;
+    Vec4 place;
     int i;
     float progress, life, speed;
 
@@ -992,11 +971,11 @@ void part_update_burst_effect(Particle *particle)
         }
         {
             f32 *hero_position = (&g_hero.motion);
-            HeroStateView *hero;
+            Hero *hero;
 
             if (vec_distance_xy(particle->position, hero_position) < 0.3f) {
-                hero = (HeroStateView *)((char *)hero_position - 0x80);
-                if (hero->position[2] < particle->position[2] + 1.2f) {
+                hero = (Hero *)((char *)hero_position - 0x80);
+                if (hero->motion.pos[2] < particle->position[2] + 1.2f) {
                     FastVecSub(&place, hero_position, particle->position);
                     vec_scale_to_length(&place, &place, 1.0f);
                     place.f[2] = 1.0f;
@@ -1190,11 +1169,11 @@ void UpdateCollidingSpark(Particle *particle)
     FastVecAdd(next, particle->position, spark);
     if ((spark->velocity[0] != 0) || (spark->velocity[1] != 0) || (spark->velocity[2] != 0)) {
         if (CollLine(particle->position, next, 2, particle, 0)) {
-            *(TI128 *)particle->position = *(TI128 *)g_coll_hit_position;
+            *(VecQuad *)particle->position = *(VecQuad *)g_coll_hit_position;
             vec_clear_128(spark);
             particle->size += particle->size;
         } else {
-            *(TI128 *)particle->position = *(TI128 *)next;
+            *(VecQuad *)particle->position = *(VecQuad *)next;
             if (spark->gravity != 0) {
                 spark->velocity[2] += spark->gravity;
             } else {
@@ -1510,12 +1489,12 @@ void part_update_dragged_falling(Particle *particle)
    Particle.data, is its life. */
 void part_update_scaled_color(Particle *particle)
 {
-    VecQuad velocity;
+    Vec4 velocity;
     float life;
     float left;
     int value;
 
-    velocity.q = *(TI128 *)particle->data;
+    velocity.q = *(VecQuad *)particle->data;
     life = velocity.f[3];
     velocity.f[3] = 0.0f;
     left = func_00283CE0_2(particle->timer) / life;
@@ -1562,7 +1541,7 @@ void part_update_shrinking_fade(Particle *particle)
 void part_update_burst_ember(Particle *particle)
 {
     BurstEmber *ember = (BurstEmber *)particle->data;
-    VecQuad place;
+    Vec4 place;
     HitInfo info;
     int i;
     float progress, life, speed;
@@ -1630,7 +1609,7 @@ void part_update_burst_ember(Particle *particle)
    have SPLIT_HITS_NOTHING. */
 void part_update_split_spark_low_gravity(Particle *particle)
 {
-    VecQuad next, from;
+    Vec4 next, from;
     HitInfo info;
     SplittingSpark *spark = (SplittingSpark *)particle->data;
     Particle *child;
@@ -1675,7 +1654,7 @@ void part_update_split_spark_low_gravity(Particle *particle)
     if (spark->age > 3) {
         FastVecSub(&from, particle->position, spark);
     } else {
-        from.q = *(TI128 *)particle->position;
+        from.q = *(VecQuad *)particle->position;
     }
     /* BUG: info is not set yet; the frames that use it set its push below. */
     func_00282D30_12(&info, &info, 0.01f);
@@ -1691,7 +1670,7 @@ void part_update_split_spark_low_gravity(Particle *particle)
     } else {
         info.source = spark->owner;
         info.damage = 1.0f;
-        info.push.q = *(TI128 *)spark->velocity;
+        info.push.q = *(VecQuad *)spark->velocity;
         info.flags = 1;
         info.has_push = 1;
         if (!math_random_int_below(3)) {
@@ -2027,7 +2006,7 @@ typedef struct {
 /* Grows a particle and lets it fall, fading its color, until its timer ends. */
 void part_update_growing_falling(Particle *particle)
 {
-    VecQuad velocity;
+    Vec4 velocity;
     GrowingFalling *motion = (GrowingFalling *)particle->data;
     float growth;
 
@@ -2035,7 +2014,7 @@ void part_update_growing_falling(Particle *particle)
     motion->growth = growth;
     motion->velocity[2] -= 0.003f;
     particle->size = motion->size * growth * PARTICLE_SIZE_ONE;
-    velocity.q = *(TI128 *)motion;
+    velocity.q = *(VecQuad *)motion;
     Fc3cb9262_FUN_00282CC0(particle->position, particle->position, &velocity);
     particle->color = (Fc3cb9262_FUN_00283CF0((float)particle->timer) << 24) | 0x00FFD2D2;
     particle->spin += motion->spin_speed;

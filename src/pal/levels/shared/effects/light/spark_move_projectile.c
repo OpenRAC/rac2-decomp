@@ -55,34 +55,34 @@ extern unsigned int func_002A7820_1(int a, int b);
 /* Implemented in L00_003B9CB8-state-g8.c. */
 
 /* Integrates motion, reflects a collision, updates the light and emits trail slots. */
-char *spark_move_projectile_pal(char *self)
+char *spark_move_projectile_pal(Moby *self)
 {
     float saved[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float projection[4] __attribute__((aligned(16)));
     float remainder[4] __attribute__((aligned(16)));
-    char *ctx = *(char **)(self + 0x68);
+    char *ctx = self->pvars;
     char *hit = 0;
     Moby *collided;
     EffectLightRecord *light;
     int light_index;
     float amount;
-    *(float *)(self + 0xF0) = FastAddRotations(*(float *)(self + 0xF0), 0.062831864f);
-    *(float *)(self + 0xF4) = fast_subtract_rotations(*(float *)(self + 0xF4), 0.015707966f);
-    *(int *)(self + 0xFC) = 0;
-    euler_rotation_basis(self + 0xC0, self + 0xF0);
-    qcopy(saved, self + 0x10);
-    FastVecAdd(self + 0x10, ctx, self + 0x10);
+    self->rot[0] = FastAddRotations(self->rot[0], 0.062831864f);
+    self->rot[1] = fast_subtract_rotations(self->rot[1], 0.015707966f);
+    *(int *)&self->rot[3] = 0;
+    euler_rotation_basis(self->rot_rows, self->rot);
+    qcopy(saved, self->position);
+    FastVecAdd(self->position, ctx, self->position);
     part_steer_effect_direction(*(int *)(ctx + 0x50), ctx, 0);
-    vec_transform_or_copy(self + 0x10, self + 0x10);
+    vec_transform_or_copy(self->position, self->position);
     shop_trigger_current_state_effect(ctx, ctx);
     if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx + 0x20) != 0.0f)
         mat_build_rotation_toward_vector(ctx, ctx, ctx + 0x20, 0, 0.075f);
-    if (coll_test_point(self + 0x10, 0, self, *(float *)(ctx + 0x4C))) {
+    if (coll_test_point(self->position, 0, self, *(float *)(ctx + 0x4C))) {
         collided = g_hit_l00_result;
         if (collided && collided != g_hero.moby && collided->oclass != 0x5CA)
             hit = (collided->flags & MOBY_IS_TARGET) ? collided : 0;
-        qcopy(self + 0x10, g_collision_position);
+        qcopy(self->position, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
@@ -99,7 +99,7 @@ char *spark_move_projectile_pal(char *self)
     light_index = *(int *)(ctx + 0x5C);
     if (light_index != -1) {
         light = g_light_table + light_index;
-        qcopy(light->position, self + 0x10);
+        qcopy(light->position, self->position);
         light->position[3] = 4.0f;
         light->x = 0.25f;
         light->y = 0.14f;
@@ -110,11 +110,11 @@ char *spark_move_projectile_pal(char *self)
         light->y += amount;
         light->z += amount;
     }
-    if (*(float *)(self + 0x10) < 2.0f || *(float *)(self + 0x10) > 1021.0f ||
-        *(float *)(self + 0x14) < 2.0f || *(float *)(self + 0x14) > 1021.0f ||
-        *(float *)(self + 0x18) < 2.0f || *(float *)(self + 0x18) > 1021.0f) {
-        qcopy(self + 0x10, saved);
-        self[0x20] = 3;
+    if (self->position[0] < 2.0f || self->position[0] > 1021.0f ||
+        self->position[1] < 2.0f || self->position[1] > 1021.0f ||
+        self->position[2] < 2.0f || self->position[2] > 1021.0f) {
+        qcopy(self->position, saved);
+        self->state = 3;
     }
     if (*(int *)(ctx + 0x58) < 8)
         spark_spawn_orbit(self, (((int)((char *)func_002A7820_1(8, 20)) * 5 + 2) / 6));

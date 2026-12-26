@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTrailDrawVars {
@@ -277,7 +278,6 @@ s32 boss_pick_random_ready_attack(void) {
     }
 }
 
-typedef int TI16 __attribute__((mode(TI)));
 
 /* level words written as bare symbols through $at: each sized past the $gp limit */
 extern s32 g_charged_shot_color_a[3] __attribute__((sda));
@@ -291,13 +291,13 @@ extern long long g_charged_shot_zero_words[2] __attribute__((sda));
 /* a plain small extern: $gp in the delay slot reorg copies it into, absolute where it stays */
 extern s32 g_hero_special_mode;
 
-extern s16 gfx_add_point_light(TI16 *, s32, float, float);
+extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
 
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
 /* Creates a charged shot object for the hero or the enemy and sets it up. Does nothing if
    that side already has one. */
-u8 *charged_shot_create(u8 *owner, TI16 *position) {
+u8 *charged_shot_create(u8 *owner, VecQuad *position) {
     Moby *obj;
     u8 *payload;
     s32 *word;
@@ -314,7 +314,7 @@ u8 *charged_shot_create(u8 *owner, TI16 *position) {
         obj->parent = owner;
         obj->state = 0;
         payload = obj->pvars;
-        *(TI16 *)obj->position = *position;
+        *(VecQuad *)obj->position = *position;
         *word = (s32)obj;
         g_charged_shot_color_a[0] = 0xFF;
         g_charged_shot_color_b[0] = 0x00FFFFFF;
@@ -327,9 +327,9 @@ u8 *charged_shot_create(u8 *owner, TI16 *position) {
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;
-        *(TI16 *)obj->rot_rows = *(TI16 *)(owner + 0xC0);
-        *(TI16 *)obj->rot_rows[1] = *(TI16 *)(owner + 0xD0);
-        *(TI16 *)obj->rot_rows[2] = *(TI16 *)(owner + 0xE0);
+        *(VecQuad *)obj->rot_rows = *(VecQuad *)(owner + 0xC0);
+        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)(owner + 0xD0);
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)(owner + 0xE0);
     }
     return obj;
 }
@@ -338,10 +338,10 @@ extern s32 snd_start_in_slot(s32, s32, s32);
 
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 /* Makes sure a charged shot exists for one side, then moves it to the given spot. */
-void charged_shot_spawn_or_move(u8 *owner, TI16 *position, s32 isHero) {
+void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
     s32 *word = &g_enemy_charged_shot_moby;
-    TI16 local;
-    TI16 *pos = &local;
+    VecQuad local;
+    VecQuad *pos = &local;
     Moby *obj;
     u8 *payload;
     u8 *found;
@@ -371,7 +371,7 @@ void charged_shot_spawn_or_move(u8 *owner, TI16 *position, s32 isHero) {
         *(s32 *)(payload + 0x44) = 0;
     }
     obj = (u8 *)*word;
-    *(TI16 *)obj->position = *pos;
+    *(VecQuad *)obj->position = *pos;
     payload = obj->pvars;
     *(s16 *)(payload + 0x2E) = 1;
 }

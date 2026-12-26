@@ -5,6 +5,7 @@
    argument registers are reloaded from their saved copies, as in retail. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyInit3Vars {
@@ -14,13 +15,12 @@ typedef struct MobyInit3Vars {
     /* 0x30 */ f32 unk_30[4];
 } MobyInit3Vars;
 
-typedef int Q128 __attribute__((mode(TI)));
 
 extern void lerp_vector(void *, void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 
 /* Sets up an object between two points: it sits at the midpoint and remembers the distance between them. */
-void moby_init_between_points(Moby *moby, Q128 *start, Q128 *end)
+void moby_init_between_points(Moby *moby, VecQuad *start, VecQuad *end)
 {
     MobyInit3Vars *vars;
 
@@ -31,7 +31,7 @@ void moby_init_between_points(Moby *moby, Q128 *start, Q128 *end)
         qcopy(vars, start);
         qcopy(vars->unk_10, end);
         lerp_vector(vars->unk_30, start, end, 0.5f);
-        *(Q128 *)moby->position = *(Q128 *)vars->unk_30;
+        *(VecQuad *)moby->position = *(VecQuad *)vars->unk_30;
         vars->unk_30[3] = fast_vec_dist(start, end);
     }
 }

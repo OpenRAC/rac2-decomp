@@ -1,7 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileBounceVars {
@@ -11,7 +15,6 @@ typedef struct ProjectileBounceVars {
     /* 0x1C */ s32 unk_1C;
 } ProjectileBounceVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
 extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(void *, void *, float);
@@ -25,11 +28,8 @@ extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern unsigned char g_bouncing_weapon_index;
-/* Partial camera prefix; the measured 0xE0 stride is explicit at use. */
-typedef struct { char reserved00[0x70]; float radius; } Camera;
-typedef struct { char pad[0x18]; char *object; int count; Quad position; char gap[16]; char normal[16]; } Hit;
-extern u8 g_item_l15_slot_table[];
-extern Hit g_hit_l15_result;
+extern WeaponRow g_item_l15_slot_table[];
+extern CollisionHit g_hit_l15_result;
 extern void *g_bounce_model_ptr MACRO_ADDR;
 
 
@@ -45,9 +45,9 @@ void projectile_bounce_count_update(Moby *object)
     char *position = object->position;
     ProjectileBounceVars *state;
 
-    *(Quad *)delta = 0;
+    *(VecQuad *)delta = 0;
     state = object->pvars;
-    *(Quad *)normal = 0;
+    *(VecQuad *)normal = 0;
     delta[2] = 0.03333333507180214f;
     normal[2] = 1.0f;
     qcopy(previous, position);
@@ -59,34 +59,34 @@ void projectile_bounce_count_update(Moby *object)
     *(int *)(collision + 0x14) = 0x830000;
     if (state->timer < 0x122)
         *(int *)(collision + 0x14) = 0x830001;
-    *(float *)(collision + 0x1c) = ((Camera *)((char *)g_item_l15_slot_table + g_bouncing_weapon_index * 0xe0))->radius;
+    *(float *)(collision + 0x1c) = (&g_item_l15_slot_table[g_bouncing_weapon_index])->damage;
     *(int *)(collision + 0x20) = 1;
     qcopy(collision, state);
     vec_set_length_xy(collision, collision, 1.0f);
     collision[0x18] = 2;
-    *(float *)(collision + 0xc) = 5627.9248046875f;
+    *(float *)(collision + 0xc) = HIT_PUSH_MARK;
     *(short *)(collision + 0x1a) = (u16)object->oclass;
     *(float *)(collision + 8) = 1.0f;
     collision[0x19] = 1;
     ++state->unk_14;
     if (CollLine(previous, position, 0x10, object, collision)) {
-        if (g_hit_l15_result.object) {
-            if ((g_hit_l15_result.object == g_hero.moby || *(short *)(g_hit_l15_result.object + 0xaa) == MOBY_CLASS_BOMB_GLOVE) &&
+        if ((char *)g_hit_l15_result.moby) {
+            if (((char *)g_hit_l15_result.moby == g_hero.moby || *(short *)((char *)g_hit_l15_result.moby + 0xaa) == MOBY_CLASS_BOMB_GLOVE) &&
                 state->timer >= 0x122)
                 goto finished;
-            if (*(void **)(g_hit_l15_result.object + 0x64) == g_bounce_model_ptr && *(short *)(g_hit_l15_result.object + 0xaa) != 0x336 /* moby class 822 */)
+            if (*(void **)((char *)g_hit_l15_result.moby + 0x64) == g_bounce_model_ptr && *(short *)((char *)g_hit_l15_result.moby + 0xaa) != 0x336 /* moby class 822 */)
                 goto finished;
             object->unk_BC = 1;
-            qcopy(object->position, &g_hit_l15_result.position);
-            reflect_vector(delta, state, g_hit_l15_result.normal);
+            qcopy(object->position, &g_hit_l15_result.point.q);
+            reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
-            vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
-        } else if (g_hit_l15_result.count > 0) {
+            vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
+        } else if (g_hit_l15_result.surface > 0) {
             object->unk_BC = 1;
-            qcopy(position, &g_hit_l15_result.position);
-            reflect_vector(delta, state, g_hit_l15_result.normal);
+            qcopy(position, &g_hit_l15_result.point.q);
+            reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
-            vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
+            vec_scale_to_length(normal, ((char *)g_hit_l15_result.normal.i), 1.0f);
         }
     } else if (fast_dec_word_timer((s32 *)&state->timer)) {
         object->unk_BC = 1;

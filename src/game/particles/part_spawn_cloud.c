@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/cloud.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_part_tex_burst;
 
@@ -17,7 +17,7 @@ Particle *part_spawn_cloud(void *position, f32 *velocity, int life, int alpha, i
     if (particle) {
         DriftingCloud *cloud;
 
-        *(TI128 *)particle->position = *(TI128 *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         cloud = (DriftingCloud *)particle->data;
         particle->color = (alpha << 24) | rgb;
         particle->position[3] = carry;

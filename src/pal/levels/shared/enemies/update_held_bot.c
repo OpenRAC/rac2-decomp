@@ -3,9 +3,13 @@
    collision, attachment, idle effects and self-destruct burst. Own unit: it reaches the level's
    globals through $gp. */
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
+#include "structs/camera_view.h"
+#include "structs/hero.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
-typedef int TI128_AE900 __attribute__((mode(TI)));
-typedef union { TI128_AE900 q; float f[4]; int i[4]; } BotVector;
 
 /* One frame at 50 Hz (and at 60 Hz, which the turn rate keeps), and degrees to radians,
    as the retail constants fold. */
@@ -18,7 +22,7 @@ struct VarsAE900;
 
 typedef struct MobyAE900 {
     char pad00[0x10];
-    BotVector pos;                 /* 0x10 */
+    Vec4 pos;                 /* 0x10 */
     unsigned char state;          /* 0x20 */
     char pad21[3];
     char *pClass;                 /* 0x24 */
@@ -45,7 +49,7 @@ typedef struct MobyAE900 {
 } MobyAE900;
 
 typedef struct VarsAE900 {
-    BotVector vel;                 /* 0x00: vel.f[2] is the vertical speed */
+    Vec4 vel;                 /* 0x00: vel.f[2] is the vertical speed */
     char pad10[0x20];
     MobyAE900 *owner;             /* 0x30 */
     short timer34;                /* 0x34 */
@@ -70,42 +74,17 @@ typedef struct VarsAE900 {
     int i78;                      /* 0x78 */
 } VarsAE900;
 
-typedef struct {
-    char pad00[0x88];
-    float z;                      /* 0x88 */
-    char pad8C[0x33C - 0x8C];
-    MobyAE900 *standing;          /* 0x33C */
-    char pad340[0x1220 - 0x340];
-    MobyAE900 *held;              /* 0x1220 */
-    char pad1224[0x2290 - 0x1224];
-    MobyAE900 *moby;              /* 0x2290 */
-    char pad2294[0x22B4 - 0x2294];
-    unsigned char b22B4;
-    unsigned char b22B5;
-    char pad22B6[9];
-    unsigned char b22BF;
-} HeroAE900;
 
 typedef struct {
     char pad00[0x18];
     MobyAE900 *hit;               /* 0x18 */
     int count;                    /* 0x1C */
-    BotVector point;               /* 0x20 */
-    BotVector p30;                 /* 0x30 */
-    BotVector normal;              /* 0x40 */
+    Vec4 point;               /* 0x20 */
+    Vec4 p30;                 /* 0x30 */
+    Vec4 normal;              /* 0x40 */
 } CollAE900;
 
 /* The record handed to the collision test (its fifth argument). */
-typedef struct {
-    BotVector dir;                 /* 0x00 */
-    MobyAE900 *owner;             /* 0x10 */
-    int flags;                    /* 0x14 */
-    unsigned char b18;
-    unsigned char b19;
-    unsigned short oClass;        /* 0x1A */
-    float damage;                 /* 0x1C */
-    int i20;                      /* 0x20 */
-} HitAE900;
 
 /* 0xE0-byte weapon record: +4 upgraded flag, +0x70 a rate. */
 typedef struct { char pad00[4]; unsigned char upgraded; char pad05[0x6B]; float rate; char pad74[0x6C]; } WeaponAE900 __attribute__((aligned(16)));
@@ -122,17 +101,16 @@ typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
 #define SLOT_AE900(i) (D_00188660.slots[(i)])
 
 /* 0x50-byte effect template copied to the stack for func_00312B70. */
-typedef struct { BotVector v; char rest[0x40]; } EffectTemplate;
+typedef struct { Vec4 v; char rest[0x40]; } EffectTemplate;
 
 /* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
 typedef struct { float v[4]; } RatesAE900;
 
 /* Camera shake record: +0x160 amount, +0x168 frames, +0x16C counter. */
-typedef struct { char pad000[0x160]; float amount; char pad164[4]; int frames; int counter; } CameraShakeState;
 
-extern HeroAE900 g_hero;
-extern unsigned char g_item_slot_to_record[];
-extern WeaponAE900 g_weapon_table_2[];
+extern Hero g_hero;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table_2[];
 extern SoundVoiceTable g_sound_state;
 extern CollAE900 g_collision_result;
 extern EffectTemplate g_small_effect_template;
@@ -143,8 +121,8 @@ extern float g_effect_duration_frames __attribute__((sda));
 extern int g_effect_skip_flag __attribute__((sda));
 extern int g_ripple_object __attribute__((sda));
 extern int g_ripple_param __attribute__((sda));
-extern BotVector g_camera_l00_position;
-extern CameraShakeState g_camera_l00_state;
+extern Vec4 g_camera_l00_position;
+extern CameraShake g_camera_l00_state;
 extern char g_area_hit_targets[];
 extern MobyAE900 *g_target_l00_list[];
 extern char g_moby_index_list_head[];
@@ -234,9 +212,9 @@ extern void part_queue_ground_shadow(void *, float);
     }
 
 /* Rotation matrix for half a turn about X. */
-static __inline__ void HalfTurnAE900(BotVector *m)
+static __inline__ void HalfTurnAE900(Vec4 *m)
 {
-    BotVector turn;
+    Vec4 turn;
 
     turn.q = 0;
     turn.f[0] = PI_AE900;
@@ -244,7 +222,7 @@ static __inline__ void HalfTurnAE900(BotVector *m)
 }
 
 /* Copies the owner's matrix into dst. */
-static __inline__ void OwnerMatrixAE900(BotVector *dst, MobyAE900 *owner)
+static __inline__ void OwnerMatrixAE900(Vec4 *dst, MobyAE900 *owner)
 {
     copy_matrix_rotation(dst, owner->matrix);
 }
@@ -252,10 +230,10 @@ static __inline__ void OwnerMatrixAE900(BotVector *dst, MobyAE900 *owner)
 /* While held (state 1): the bot's matrix is its owner's, turned half a turn about X. */
 static __inline__ void AlignToOwnerAE900(MobyAE900 *moby, VarsAE900 *vars)
 {
-    BotVector m1[4];
-    BotVector m2[4];
-    BotVector *rot = m1;
-    BotVector *own;
+    Vec4 m1[4];
+    Vec4 m2[4];
+    Vec4 *rot = m1;
+    Vec4 *own;
 
     HalfTurnAE900(rot);
     own = m2;
@@ -269,9 +247,9 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
 {
     EffectTemplate small;
     EffectTemplate big;
-    BotVector impulse;
-    BotVector prev;
-    BotVector up;
+    Vec4 impulse;
+    Vec4 prev;
+    Vec4 up;
     VarsAE900 *vars;
     char *landed;
     MobyAE900 *owner;
@@ -286,18 +264,18 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
     vars = moby->vars;
     UpdateMobyLinks_pal();
 
-    if ((g_hero.b22B5 != 0 || g_hero.b22BF != 0) && moby->state == 1)
+    if ((g_hero.hide_hero != 0 || g_hero.hide_item != 0) && moby->state == 1)
         moby->flags |= 0x41;
     else
         moby->flags &= ~0x41;
 
-    if (g_hero.held == 0 || g_hero.held->oClass != 0x81E) {
+    if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != 0x81E) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (g_hero.b22B4 != 0) {
+    if (g_hero.vehicle_mode != 0) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -309,7 +287,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         if (owner->state != 0xFE)
             if (owner->state != 0xFD)
                 if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
-                    if (g_hero.standing == 0 || moby_get_private_value_2(g_hero.standing) == 0) {
+                    if (g_hero.ground_moby == 0 || moby_get_private_value_2(g_hero.ground_moby) == 0) {
                         PredictMineImpact_pal(vars, moby, 1);
                     } else {
                         if (PredictMineImpact_pal(vars, moby, 0) == 0)
@@ -318,7 +296,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 }
 
     if (moby->state == 1) {
-        if (g_hero.held == 0 || g_hero.held->oClass != 0x81E) {
+        if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != 0x81E) {
             DeleteMoby(moby);
             return;
         }
@@ -327,14 +305,14 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         moby->flags |= 0x100;
         return;
     } else {
-        HitAE900 hit;
-        BotVector t120;
-        BotVector t130;
-        BotVector t140;
-        BotVector t150;
-        BotVector t160;
-        BotVector t170;
-        BotVector t180;
+        HitInfo hit;
+        Vec4 t120;
+        Vec4 t130;
+        Vec4 t140;
+        Vec4 t150;
+        Vec4 t160;
+        Vec4 t170;
+        Vec4 t180;
         float t;
         float dist;
         float water;
@@ -349,23 +327,23 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             } else {
                 vars->vel.f[2] -= 0.98f / 50.0f / 50.0f;
                 if (math_random_int_below(4) == 0) {
-                    float height = coll_get_ground_height_at_position(&moby->pos, &hit.dir);
-                    FastVecScale(&hit.dir, &vars->vel, 0.25f);
-                    part_spawn_bubble_pal(&moby->pos, &hit.dir, math_random_float_range(0.05f, 0.1f) * 210000.0f, height);
+                    float height = coll_get_ground_height_at_position(&moby->pos, &hit.push);
+                    FastVecScale(&hit.push, &vars->vel, 0.25f);
+                    part_spawn_bubble_pal(&moby->pos, &hit.push, math_random_float_range(0.05f, 0.1f) * 210000.0f, height);
                 }
             }
         }
-        hit.owner = moby;
+        hit.source = moby;
         hit.flags = 0x830000;
-        hit.i20 = 1;
-        hit.damage = (g_weapon_table_2 + g_item_slot_to_record[0x22])->rate;
-        qcopy(&hit.dir, &vars->vel);
-        vec_set_length_xy(&hit.dir, &hit.dir, 1.0f);
-        hit.b18 = 2;
-        hit.dir.f[3] = 5627.925f;
-        hit.b19 = 1;
-        hit.oClass = moby->oClass;
-        hit.dir.f[2] = 1.0f;
+        hit.has_push = 1;
+        hit.damage = (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->damage;
+        qcopy(&hit.push, &vars->vel);
+        vec_set_length_xy(&hit.push, &hit.push, 1.0f);
+        hit.kind = 2;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.strength = 1;
+        hit.source_class = moby->oClass;
+        hit.push.f[2] = 1.0f;
         moby->pos.f[2] -= 0.4f;
         t = IntToFloat(g_frame_l00_counter - vars->frame) / ((g_effect_duration_frames * 5.0f + 2.0f) * (1.0f / 6.0f));
         if (t > 1.0f)
@@ -448,7 +426,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         qcopy(&moby->pos, &g_collision_result.point);
                         vec_scale_to_length(&t120, &g_collision_result.normal, 0.0038800002f);
                         FastVecAdd(&moby->pos, &moby->pos, &t120);
-                        t150.q = vars->vel.q;
+                        t150.q = (VecQuad)vars->vel.q;
                         reflect_vector(&vars->vel, &vars->vel, &g_collision_result.normal);
                         FastVecScale(&vars->vel, &vars->vel, 0.6f);
                         vars->vel.f[2] *= 0.5f;
@@ -541,7 +519,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             }
         kept:
             if (vars->target != 0 && (moby->state & 8)) {
-                t130.q = moby->pos.q;
+                t130.q = (VecQuad)moby->pos.q;
                 if (moby->b60 & 2) {
                     if (moby->b42 == 1 && moby->b43 != 2)
                         anim_start_blended_pal(moby, 2, 0, 10);
@@ -565,7 +543,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 FastVecSub(&t120, &vars->target->pos, &moby->pos);
                 vec_scale_to_length(&t120, &t120, vars->pull);
                 FastVecAdd(&moby->pos, &moby->pos, &t120);
-                make_hit_descriptor(&t140, moby, 0x10000, &t120, (g_weapon_table_2 + g_item_slot_to_record[0x22])->rate);
+                make_hit_descriptor(&t140, moby, 0x10000, &t120, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->damage);
                 qcopy(&t170, &moby->pos);
                 t170.f[2] += 0.35f;
                 if (coll_process_hit(&t170, 0x10, moby, &t140, 0.35f)) {
@@ -588,7 +566,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                           17.0f * DEG_AE900 * FRAME_AE900);
             if (moby->state & 4) {
                 FastVecSub(&t120, &moby->pos, &prev);
-                vars->vel.q = t120.q;
+                vars->vel.q = (VecQuad)t120.q;
             }
         }
     settled:
@@ -607,15 +585,15 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         moby->bA8 = 0xFF;
         if (moby->state & 2) {
             if (!(moby->state & 4)
-                || (vec_distance_xy(&g_hero.moby->pos, &moby->pos) < 0.75f
-                    && math_fabs(moby->pos.f[2] - g_hero.z) < 0.25f && (moby->state & 8))) {
+                || (vec_distance_xy(&((MobyAE900 *)g_hero.moby)->pos, &moby->pos) < 0.75f
+                    && math_fabs(moby->pos.f[2] - g_hero.motion.pos[2]) < 0.25f && (moby->state & 8))) {
                 moby->bBC = 1;
-            } else if (fast_vec_dist(&g_hero.moby->pos, &moby->pos) < 0.75f) {
-                FastVecSub(&t140, &moby->pos, &g_hero.moby->pos);
-                t120.q = t140.q;
+            } else if (fast_vec_dist(&((MobyAE900 *)g_hero.moby)->pos, &moby->pos) < 0.75f) {
+                FastVecSub(&t140, &moby->pos, &((MobyAE900 *)g_hero.moby)->pos);
+                t120.q = (VecQuad)t140.q;
                 vec_scale_to_length(&t120, &t120, 0.75f);
-                FastVecAdd(&t140, &g_hero.moby->pos, &t120);
-                t130.q = t140.q;
+                FastVecAdd(&t140, &((MobyAE900 *)g_hero.moby)->pos, &t120);
+                t130.q = (VecQuad)t140.q;
                 moby_move_over_ground(moby, &moby->pos, &t130, 0.4f, 0.25f, 0.25f, 30.0f * DEG_AE900, 0);
             } else {
                 int i = 0;
@@ -657,11 +635,11 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 float radius = 2.0f;
                 int count;
 
-                if ((g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded)
+                if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                     radius = 3.0f;
                 count = coll_process_hit(&moby->pos, 0x10, moby, 0, radius);
-                t120.q = moby->pos.q;
-                moby_queue_knockback_for_nodes(moby, &t120, g_area_hit_targets, count, 0, 0x810000, 4, 1, (g_weapon_table_2 + g_item_slot_to_record[0x22])->rate, 0.25f, 1.5f);
+                t120.q = (VecQuad)moby->pos.q;
+                moby_queue_knockback_for_nodes(moby, &t120, g_area_hit_targets, count, 0, 0x810000, 4, 1, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->damage, 0.25f, 1.5f);
             }
             water = coll_get_ground_height_under_object(&moby->pos);
             if (vars->inWater != 0) {
@@ -674,7 +652,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 int cr;
                 int c;
 
-                t120.q = moby->pos.q;
+                t120.q = (VecQuad)moby->pos.q;
                 t120.f[2] += 3.5f;
                 surface = coll_probe_ground_height_below(&t120, 0, 0.5f);
                 for (i = 0; i < 150; i++) {
@@ -682,7 +660,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     t140.f[0] = math_random_float_range(-1.0f, 1.0f);
                     t140.f[1] = math_random_float_range(-1.0f, 1.0f);
                     t140.f[2] = math_random_float_range(-0.5f, -2.0f);
-                    t130.q = t140.q;
+                    t130.q = (VecQuad)t140.q;
                     vec_scale_to_length(&t130, &t130, math_random_float_range(4.0f * FRAME_AE900, 8.0f * FRAME_AE900));
                     part_spawn_bubble_pal(&moby->pos, &t130, math_random_float_range(0.05f, 0.1f) * 210000.0f, surface);
                 }
@@ -700,7 +678,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     t140.f[0] = math_random_float_range(-0.75f * FRAME_AE900, 0.75f * FRAME_AE900);
                     t140.f[1] = math_random_float_range(-0.75f * FRAME_AE900, 0.75f * FRAME_AE900);
                     t140.f[2] = math_random_float_range(4.0f * FRAME_AE900, 16.0f * FRAME_AE900);
-                    t130.q = t140.q;
+                    t130.q = (VecQuad)t140.q;
                     rr = math_random_float_range(0.0f, 0.35f);
                     half = 0.5f;
                     ang = math_random_angle();
@@ -730,10 +708,10 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     t140.f[2] = math_random_float_range(4.0f * FRAME_AE900, 14.0f * FRAME_AE900);
                     vec_scale_to_length(&t140, &t140, math_random_float_range(1.5f, 3.0f) * FRAME_AE900);
                     t140.f[2] = math_random_float_range(3.0f, 6.0f) * FRAME_AE900;
-                    t130.q = moby->pos.q;
+                    t130.q = (VecQuad)moby->pos.q;
                     t130.f[2] = surface;
-                    c1 = gfx_swap_packed_color_channels(c1, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
-                    c2 = gfx_swap_packed_color_channels(c2, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
+                    c1 = gfx_swap_packed_color_channels(c1, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
+                    c2 = gfx_swap_packed_color_channels(c2, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                     sz = math_random_float_range(0.15f * 210000.0f, 0.25f * 210000.0f);
                     life = math_random_int_range(75, 125);
                     defs = (char **)g_part_tex_l00_by_type;
@@ -743,13 +721,13 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
             } else if (water + 2.0f < moby->pos.f[2]) {
                 vec_clear_128(&t120);
                 SpawnExplosionEffects_pal(moby, &t120, 0, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, 2, 7.0f, 0, 1, -1,
-                              (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0, 0x810001);
+                              (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0, 0x810001);
             } else {
                 float scale = 1.0f;
                 int count;
                 int i;
 
-                if ((g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded)
+                if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                     scale = 1.5f;
                 count = FloatToInt(dist * 15.0f);
                 for (i = 0; i < count; i++) {
@@ -763,7 +741,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     t140.f[0] = math_random_float_range(-0.5f * FRAME_AE900, 0.5f * FRAME_AE900) * scale;
                     t140.f[1] = math_random_float_range(-0.5f * FRAME_AE900, 0.5f * FRAME_AE900) * scale;
                     t140.f[2] = math_random_float_range(4.0f * FRAME_AE900, rates->v[kind]) * scale;
-                    t130.q = t140.q;
+                    t130.q = (VecQuad)t140.q;
                     r = math_random_float_range(0.0f, kind == 1 ? 0.5f : 0.25f) * scale;
                     a = math_random_angle();
                     t140.f[0] = FastCos(a) * r;
@@ -774,14 +752,14 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     t130.f[2] -= r * (8.0f * FRAME_AE900);
                     switch (kind) {
                     case 0: {
-                        int c = gfx_swap_packed_color_channels(0x1F101820, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
+                        int c = gfx_swap_packed_color_channels(0x1F101820, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                         float f = math_random_float_range(200000.0f, 300000.0f) * scale;
                         part_spawn_falling_drop(&t140, &t130, c, 0x101010, f, math_random_int_range(150, 200), 0);
                         break;
                     }
                     case 1: {
-                        int c1 = gfx_swap_packed_color_channels(0x3F081020, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
-                        int c2 = gfx_swap_packed_color_channels(0x0F081020, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
+                        int c1 = gfx_swap_packed_color_channels(0x3F081020, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
+                        int c2 = gfx_swap_packed_color_channels(0x0F081020, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                         part_spawn_falling_drop(&t140, &t130, c1, c2, math_random_float_range(50000.0f, 100000.0f) * scale, 150, 1);
                         break;
                     }
@@ -795,8 +773,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         color = 0x2F486078;
                         if (roll <= 39)
                             color = 0x5FF8F8F8;
-                        c1 = gfx_swap_packed_color_channels(color, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
-                        c2 = gfx_swap_packed_color_channels(0x0F000020, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
+                        c1 = gfx_swap_packed_color_channels(color, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
+                        c2 = gfx_swap_packed_color_channels(0x0F000020, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                         f = scale * 150000.0f;
                         part_spawn_falling_drop(&t140, &t130, c1, c2, f, math_random_int_range(25, 37), 2);
                         break;
@@ -806,8 +784,8 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         int c2 = math_lerp_int_fraction(0, 0x5F5F5F, math_random_float_range(0.5f, 1.0f));
                         float f;
 
-                        c1 = gfx_swap_packed_color_channels(c1, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
-                        c2 = gfx_swap_packed_color_channels(c2, (g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded != 0);
+                        c1 = gfx_swap_packed_color_channels(c1, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
+                        c2 = gfx_swap_packed_color_channels(c2, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                         vec_build_spherical_offset(&t130, math_random_float_range(0.0f, 1.0f) * FRAME_AE900, a, math_random_angle());
                         f = math_random_float_range(200000.0f, 300000.0f) * scale;
                         part_spawn_falling_drop(&t140, &t130, c1, c2, f, math_random_int_range(200, 250), 3);
@@ -817,21 +795,21 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 }
             }
             moby->bBC = 0;
-            if ((g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded)
+            if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                 PlayMobySound(3, 0, moby);
             else
                 PlayMobySound(2, 0, moby);
             {
-                CameraShakeState *shake = &g_camera_l00_state;
+                CameraShake *shake = &g_camera_l00_state;
 
                 if (dist < 20.0f)
-                    shake->amount = 0.4f - dist * 0.0175f;
+                    shake->shake = 0.4f - dist * 0.0175f;
                 else
-                    shake->amount = 0.4f - 20.0f * 0.0175f;
+                    shake->shake = 0.4f - 20.0f * 0.0175f;
             }
-            g_camera_l00_state.counter = 0;
-            g_camera_l00_state.frames = 21;
-            if ((g_weapon_table_2 + g_item_slot_to_record[0x22])->upgraded)
+            g_camera_l00_state.shake_timer = 0;
+            g_camera_l00_state.shake_duration = 21;
+            if ((&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level)
                 moby_spawn_template_effect(&big, &moby->pos, 0, 0);
             else
                 moby_spawn_template_effect(&small, &moby->pos, 0, 0);

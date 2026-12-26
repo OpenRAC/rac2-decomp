@@ -8,6 +8,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SheepinatorUpdateBeamShapeVars {
@@ -18,12 +19,10 @@ typedef struct SheepinatorUpdateBeamShapeVars {
     /* 0x4C */ f32 unk_4C;
 } SheepinatorUpdateBeamShapeVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
     unsigned char b0, b1, b2, b3;
 } Particle;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; Vec normal; char rest[0x30]; } Collision;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_sheepinator_beam_colors NOT_SDA;
@@ -56,8 +55,8 @@ extern float g_sheepinator_beam_fade_step __attribute__((sda));
 
 extern float g_sheepinator_segment_length;
 extern float g_sheepinator_spin_angle;
-extern Vec g_sheepinator_spark_positions[3];
-extern Vec g_sheepinator_spark_directions[3];
+extern Vec4 g_sheepinator_spark_positions[3];
+extern Vec4 g_sheepinator_spark_directions[3];
 extern int g_sheepinator_spark_timers[3];
 extern float g_sheepinator_spark_alphas[3];
 extern float g_sheepinator_spark_ages[3];
@@ -65,10 +64,10 @@ extern float g_sheepinator_spark_sizes[3];
 extern int g_sheepinator_spark_active[3];
 extern int g_sheepinator_spark_cooldown;
 
-extern Vec g_sheepinator_beam_points[];
-extern Vec g_sheepinator_ribbon_inner_points[];
-extern Vec g_sheepinator_ribbon_outer_points[];
-extern Vec g_sheepinator_ribbon_surface_a[][20];
+extern Vec4 g_sheepinator_beam_points[];
+extern Vec4 g_sheepinator_ribbon_inner_points[];
+extern Vec4 g_sheepinator_ribbon_outer_points[];
+extern Vec4 g_sheepinator_ribbon_surface_a[][20];
 
 extern void sheepinator_reset_beam(char *);
 extern void scrolling_ring_mesh_draw_pal();
@@ -166,9 +165,9 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         dist = FastVecLength(axis_b);
     }
     g_sheepinator_segment_length = dist * g_sheepinator_beam_step_scale;
-    qcopy(&g_sheepinator_beam_points[0], state);
-    qcopy(&g_sheepinator_ribbon_inner_points[0], state);
-    qcopy(&g_sheepinator_ribbon_outer_points[0], state);
+    qcopy(g_sheepinator_beam_points, state);
+    qcopy(g_sheepinator_ribbon_inner_points, state);
+    qcopy(g_sheepinator_ribbon_outer_points, state);
     {
     int i;
     for (i = 1; i < 12; i++) {
@@ -233,11 +232,11 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_default_vector, 0.003f, 1);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
     }
-    FastVecSub(axis_a, &g_sheepinator_beam_points[1], &g_sheepinator_beam_points[0]);
+    FastVecSub(axis_a, &g_sheepinator_beam_points[1], g_sheepinator_beam_points);
     vec_scale_to_length(axis_a, axis_a, g_sheepinator_beam_segment_length * 1.2f);
     if (math_random_int_below(2) == 0) {
         vec_scale_to_length(axis_b, moby->rot_rows[1], g_sheepinator_beam_offset_length);
-        FastVecAdd(scratch_a, &g_sheepinator_beam_points[0], axis_b);
+        FastVecAdd(scratch_a, g_sheepinator_beam_points, axis_b);
         {
             Colors colors = g_sheepinator_beam_colors;
             float up[4], side[4];
@@ -265,7 +264,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
                 g_sheepinator_spark_sizes[k] = g_sheepinator_beam_size_start;
                 g_sheepinator_spark_alphas[k] = IntToFloat(g_sheepinator_beam_byte_param);
                 qcopy(&g_sheepinator_spark_positions[k], state);
-                FastVecSub(axis_b, &g_sheepinator_beam_points[1], &g_sheepinator_beam_points[0]);
+                FastVecSub(axis_b, &g_sheepinator_beam_points[1], g_sheepinator_beam_points);
                 vec_scale_to_length(&g_sheepinator_spark_directions[k], axis_b, 1.0f);
                 break;
             }

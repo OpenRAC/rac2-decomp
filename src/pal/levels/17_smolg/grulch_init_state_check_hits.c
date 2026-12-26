@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern int FloatToInt(f32);
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
@@ -13,7 +14,6 @@ extern s32 g_hit_burst_piece_table_c __attribute__((sda));
 extern s32 g_hit_burst_piece_table_b __attribute__((sda));
 extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 extern char *g_moby_l17_pool __attribute__((sda));
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     s32 i00;
     f32 f04;
@@ -65,7 +65,7 @@ typedef struct {
     s32 iF0;
     f32 fF4;
     u8 pad0F8[0x18];
-    Quad v110;
+    VecQuad v110;
     f32 f120;
     u8 pad124[0x1C];
     L17Timer t140;
@@ -78,7 +78,7 @@ typedef struct {
     u8 pad334[0xC];
     f32 f340;
     u8 pad344[0x8C];
-    union { Quad q; f32 f[4]; } v3D0;
+    union { VecQuad q; f32 f[4]; } v3D0;
     u8 pad3E0[0x20];
     s16 h400;
     u8 pad402[2];
@@ -176,7 +176,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         vars->t140.f04 = g_grulch_frame_scalar;
         vars->t140.f24 = vars->f40C * (0.020000001f);
         if (vars->v3D0.f[3] != 12439.4f) {
-            vars->v3D0.q = *(Quad *)obj->position;
+            vars->v3D0.q = *(VecQuad *)obj->position;
             vars->v3D0.f[3] = 12439.4f;
         }
         qcopy_nc(&vars->v110, &vars->v3D0);

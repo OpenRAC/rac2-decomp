@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/snd_command.h"
 #include "structs.h"
 
 extern int clock_bcd_to_decimal_byte(int);
@@ -8,7 +9,7 @@ typedef struct { char b[0xC]; } Cfg12;
 extern Cfg12 r1_D_00153D40 NOT_SDA;
 
 /* Qwen draft (branch qwen/autonomy, bb52125e), checked by tools/check.py */
-void snd_queue_command(int, int, int, long, int);
+void snd_SendIOPCommandNoWait(int, int, int, long, int);
 
    /* current buffer */
 extern short r1_D_0015EDC4;
@@ -213,19 +214,19 @@ ASM_FUNC("asm/core", func_00131CB0);
 /* func_001325E0 is defined in 00131780-g8.c. */
 
 
-/* Sends a sound command (id 6) with one value. */
-void snd_send_cmd6(int value) {
+/* Unloads sound bank BANK. */
+void snd_UnloadBank(int bank) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(6, 4, (int)payload, 0, 0);
+    payload[0] = bank;
+    snd_SendIOPCommandNoWait(SND_CMD_UNLOAD_BANK, 4, (int)payload, 0, 0);
 }
 
-/* Sends a sound command (id 9) with two values. */
-void snd_send_cmd9(int first, int second) {
+/* Sets the volume of a VOLUME_* group. */
+void snd_SetMasterVolume(int group, int volume) {
     int payload[4];
-    payload[0] = first;
-    payload[1] = second;
-    snd_queue_command(9, 8, (int)payload, 0, 0);
+    payload[0] = group;
+    payload[1] = volume;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_MASTER_VOLUME, 8, (int)payload, 0, 0);
 }
 
 typedef struct { char bytes[24]; } CommandParameters24;
@@ -241,50 +242,50 @@ void snd_send_cmd96_with_settings(int value, const CommandParameters24 *paramete
         payload.parameters = *parameters;
     else
         *(int *)&payload.parameters = -1;
-    snd_queue_command(96, 28, (int)&payload, 0, 0);
+    snd_SendIOPCommandNoWait(96, 28, (int)&payload, 0, 0);
 }
 
-/* Sends a sound command (id 11) with one value. */
-void snd_send_cmd11_one_value(int value) {
+/* Sets the playback mode (mono, stereo, ...). */
+void snd_SetPlaybackMode(int mode) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(11, 4, (int)payload, 0, 0);
+    payload[0] = mode;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_PLAYBACK_MODE, 4, (int)payload, 0, 0);
 }
 
 
-/* Sends a sound command (id 78) with three values. */
-void snd_send_cmd78(int first, int second, int third) {
+/* Gives the sound group GROUP the voices FIRST_VOICE to LAST_VOICE. */
+void snd_SetGroupVoiceRange(int group, int first_voice, int last_voice) {
     int payload[4];
-    payload[0] = first;
-    payload[1] = second;
-    payload[2] = third;
-    snd_queue_command(78, 12, (int)payload, 0, 0);
+    payload[0] = group;
+    payload[1] = first_voice;
+    payload[2] = last_voice;
+    snd_SendIOPCommandNoWait(SND_CMD_SET_GROUP_VOICE_RANGE, 12, (int)payload, 0, 0);
 }
 
 
 
 
-/* Sends a sound command (id 22) with one value. */
-void snd_send_cmd22(int value) {
+/* Pauses every sound in GROUPS. */
+void snd_PauseAllSoundsInGroup(int groups) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(22, 4, (int)payload, 0, 0);
+    payload[0] = groups;
+    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_GROUPS, 4, (int)payload, 0, 0);
 }
 
-/* Sends a sound command (id 23) with one value. */
-void snd_send_cmd23(int param_1) {
+/* Lets every sound in GROUPS go on. */
+void snd_ContinueAllSoundsInGroup(int groups) {
   int auStack_20[4];
 
-  auStack_20[0] = param_1;
-  snd_queue_command(0x17, 4, (int)auStack_20, 0, 0);
+  auStack_20[0] = groups;
+  snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_GROUPS, 4, (int)auStack_20, 0, 0);
   return;
 }
 
-/* Sends a sound command (id 25) with one value and two extra settings. */
-void snd_send_cmd25_with_settings(int value, long fourth, int fifth) {
+/* Asks whether the sound with HANDLE still plays; the answer goes to CALLBACK. */
+void snd_SoundIsStillPlaying_CB(int handle, long callback, int data) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(25, 4, (int)payload, fourth, fifth);
+    payload[0] = handle;
+    snd_SendIOPCommandNoWait(SND_CMD_SOUND_IS_PLAYING, 4, (int)payload, callback, data);
 }
 
 
@@ -296,31 +297,32 @@ void snd_send_cmd25_with_settings(int value, long fourth, int fifth) {
 
 /* rac1-decomp src/core/989snd.c: func_0012EC30 */
 /* snd_UnkFunction_0012eaf0 */
-/* Sets the sound current buffer flag to 1. */
-void snd_set_current_buffer_flag(void) {
+/* Holds the command batches back until snd_release_command_batches. The game does this at the end of each sound
+   update, so the commands of a frame go together. */
+void snd_hold_command_batches(void) {
     *(int *)&r1_D_0015EDC4 = 1;
 }
 
 
 
 
-/* Sends a sound command (id 46) with one value. */
-void snd_send_cmd46(int value) {
+/* Lets VAG stream STREAM go on. */
+void snd_ContinueVAGStream(int stream) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(46, 4, (int)payload, 0, 0);
+    payload[0] = stream;
+    snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_VAG_STREAM, 4, (int)payload, 0, 0);
 }
 
-/* Sends a sound command (id 50) with one value and two extra settings. */
-void snd_send_cmd50_with_settings(int value, long fourth, int fifth) {
+/* Asks how much of VAG stream STREAM is left; the answer goes to CALLBACK. */
+void snd_GetVAGStreamTimeRemaining_CB(int stream, long callback, int data) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(50, 4, (int)payload, fourth, fifth);
+    payload[0] = stream;
+    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_TIME_LEFT, 4, (int)payload, callback, data);
 }
 
-/* Sends a sound command (id 79) with one value and two extra settings. */
-void snd_send_cmd79_with_settings(int value, long fourth, int fifth) {
+/* Asks whether VAG stream STREAM is buffered; the answer goes to CALLBACK. */
+void snd_IsVAGStreamBuffered_CB(int stream, long callback, int data) {
     int payload[4];
-    payload[0] = value;
-    snd_queue_command(79, 4, (int)payload, fourth, fifth);
+    payload[0] = stream;
+    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_BUFFERED, 4, (int)payload, callback, data);
 }

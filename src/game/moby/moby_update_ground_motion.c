@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 extern float vec_length_xy(void *);
 extern f32 ApproachValue(float *,float,float);
 extern void vec_set_length_xy(void *,void *,float);
@@ -29,9 +30,8 @@ extern int path_push_point_away(int,void *,void *,float);
 extern void euler_rotation_basis(void *,void *);
 extern void multiply_matrix3x3(void *,void *,void *);
 extern float FastAddRotations(float,float);
-typedef int MotionQuad __attribute__((mode(TI)));
-struct ImpactQueueState { char pad[20]; int index; int hit; int flags; MotionQuad point, offset, normal; };
-extern struct ImpactQueueState g_collision_hit;
+typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
+extern ImpactQueueState g_collision_hit;
 /* Steps motion, animation speed and collision response; returns motion flags. */
 /* Moves an object with gravity, ground checks and bounces, and answers collisions; returns motion flags. */
 int moby_update_ground_motion(Moby *object,HitReaction *state)

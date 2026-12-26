@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern long r1_func_0012AC80(int arg0, int arg1);
@@ -24,11 +25,11 @@ extern void r1_func_0012ABB0(void *arg0);
 
 extern int mpeg_skip_system_header();
 
-struct TypeEntry {
+typedef struct TypeEntry {
     u64 id;
     u64 type;
-};
-extern struct TypeEntry r1_D_00132FD8_12AC80[] __asm__("r1_D_00132FD8");
+} TypeEntry;
+extern TypeEntry r1_D_00132FD8_12AC80[] __asm__("r1_D_00132FD8");
 
 /* rac1-decomp src/core/0012AC80.c: func_0012EAA0 */
 /* _type2id (libmpeg): for a type below 10, the 64-bit stream key
@@ -79,35 +80,12 @@ typedef struct {
     PackHdr pack;
     PesHdr pes;
 } PssHdr;
-typedef struct {
-    s32 type;
-    u8 *header;
-    u8 *data;
-    u32 len;
-    s64 pts;
-    s64 dts;
-} sceMpegCbDataStr;
-typedef s32 (*sceMpegCallback)(void *mp, sceMpegCbDataStr *cbstr, void *data);
-typedef struct {
-    u64 id;
-    u64 mask;
-    sceMpegCallback func;
-    void *data;
-} StreamCb;
-typedef struct {
-    u8 pad0[0x44];
-    StreamCb *tbl;
-    s32 n;
-} MpegSys;
-typedef struct {
-    u8 pad0[0x40];
-    MpegSys *sys;
-} sceMpeg;
+typedef s32 (*sceMpegCallback)(void *mp, sceMpegCbData *cbstr, void *data);
 extern void r1_func_0012AA70(SysBit *bs, u8 *start, u8 *bufstart, s32 bufsize);
 extern s32 r1_func_0012AAA8_2AD10(SysBit *bs, s32 n) __asm__("r1_func_0012AAA8");
 extern u8 *r1_func_0012AC50(SysBit *bs, s32 pos);
 extern s32 r1_func_0012B100_2AD10(SysBit *bs, PackHdr *pack) __asm__("r1_func_0012B100");
-extern s32 r1_func_0012B2C0_2AD10(MpegSys *sys, SysBit *bs, PesHdr *pes) __asm__("r1_func_0012B2C0");
+extern s32 r1_func_0012B2C0_2AD10(MpegDecoder *sys, SysBit *bs, PesHdr *pes) __asm__("r1_func_0012B2C0");
 
 /* rac1-decomp src/core/0012AC80.c: func_0012EB28 */
 /* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/dma/sce_mpeg_demux_pss_ring.c, sceMpegDemuxPssRing. */
@@ -117,27 +95,27 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
     PssHdr hdr;
     SysBit *b;
     PssHdr *h;
-    sceMpegCbDataStr cb;
+    sceMpegCbData cb;
     sceMpegCallback cbfunc = 0;
     void *cbdata = 0;
-    StreamCb *tbl;
+    MpegStrCallback *tbl;
     int ret;
     int i;
     int cont;
-    MpegSys *sys;
+    MpegDecoder *sys;
     int headerpos;
 
     cont = 1;
     h = &hdr;
     sys = mp->sys;
-    tbl = sys->tbl;
+    tbl = sys->str_callbacks;
     r1_func_0012AA70(&bs, start, bufstart, bufsize);
     ret = 0;
     i = 0;
     b = &bs;
-    if (i < sys->n) {
+    if (i < sys->str_callback_count) {
         do {
-            if (tbl[i].id == 0xBDFF000000) {
+            if (tbl[i].key == MPEG_KEY_ALL_PRIVATE_1) {
                 cbfunc = tbl[i].func;
                 cbdata = tbl[i].data;
             }
@@ -145,20 +123,20 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
                 break;
             }
             i++;
-        } while (i < sys->n);
+        } while (i < sys->str_callback_count);
     }
     for (;;) {
-        if (r1_func_0012AAA8_2AD10(b, 32) == 0x1BA) {
+        if (r1_func_0012AAA8_2AD10(b, 32) == MPEG_PACK_START_CODE) {
             r1_func_0012B100_2AD10(b, &h->pack);
         }
-        while (r1_func_0012AAA8_2AD10(b, 24) == 1 && r1_func_0012AAA8_2AD10(b, 32) != 0x1BA &&
-               r1_func_0012AAA8_2AD10(b, 32) != 0x1B9 && b->pos < size * 8 && cont) {
+        while (r1_func_0012AAA8_2AD10(b, 24) == 1 && r1_func_0012AAA8_2AD10(b, 32) != MPEG_PACK_START_CODE &&
+               r1_func_0012AAA8_2AD10(b, 32) != MPEG_END_CODE && b->pos < size * 8 && cont) {
             r1_func_0012B2C0_2AD10(sys, b, &h->pes);
             if (b->pos > size * 8) {
                 continue;
             }
-            for (i = 0; i < sys->n; i++) {
-                if (tbl[i].id == (h->pes.id & tbl[i].mask)) {
+            for (i = 0; i < sys->str_callback_count; i++) {
+                if (tbl[i].key == (h->pes.id & tbl[i].mask)) {
                     headerpos = h->pes.header;
                     cb.type = 6;
                     cb.header = r1_func_0012AC50(b, headerpos);
@@ -170,7 +148,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
                     break;
                 }
             }
-            if (i == sys->n && cbfunc != 0) {
+            if (i == sys->str_callback_count && cbfunc != 0) {
                 headerpos = h->pes.header;
                 cb.type = 6;
                 cb.header = r1_func_0012AC50(b, headerpos);
@@ -184,7 +162,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
                 ret = b->pos >> 3;
             }
         }
-        if (b->pos > size * 8 || r1_func_0012AAA8_2AD10(b, 32) != 0x1BA) {
+        if (b->pos > size * 8 || r1_func_0012AAA8_2AD10(b, 32) != MPEG_PACK_START_CODE) {
             break;
         }
     }
@@ -269,7 +247,7 @@ int mpeg_read_pack_header(void *stream, void *header) {
         r1_func_0012AB60(stream, 8);
     }
 
-    if (r1_func_0012AAA8(stream, 0x20) == 0x1BB) {
+    if (r1_func_0012AAA8(stream, 0x20) == MPEG_SYSTEM_HEADER_START_CODE) {
         *(int *)(hdr + 0xC) = 1;
         mpeg_skip_system_header(stream, hdr);
     } else {

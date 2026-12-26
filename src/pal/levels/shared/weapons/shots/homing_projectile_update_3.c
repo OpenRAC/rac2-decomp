@@ -2,11 +2,12 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef struct ProjectileData ProjectileData;
 typedef struct ProjectileObject {
     u8 pad0[0x10];
-    Quad position;
+    VecQuad position;
     u8 pad20[0xc];
     f32 scale;
     u8 pad30;
@@ -18,7 +19,7 @@ typedef struct ProjectileObject {
     u8 pad6c[0x50];
     u8 draw;
     u8 padbd[3];
-    Quad basis[3];
+    VecQuad basis[3];
 } ProjectileObject;
 struct ProjectileData {
     u8 pad0[0x10];
@@ -30,7 +31,7 @@ struct ProjectileData {
     s32 color;
     s32 mode;
     s32 player;
-    Quad direction;
+    VecQuad direction;
 };
 extern void ref_L22_0039D198_31(void *, void *, void *);
 extern void ref_L22_0039D198_0(void *, void *, s32);
@@ -63,7 +64,7 @@ extern f32 g_homing_projectile_target_close_range __attribute__((sda));
 extern f32 g_homing_projectile_player_close_range __attribute__((sda));
 extern f32 g_homing_projectile_damage __attribute__((sda));
 extern u8 g_homing_projectile_effect_params[] __attribute__((sda));
-extern struct { u8 pad[0x18]; void *object; s32 count; Quad position; } g_homing_projectile_coll_result;
+extern struct { u8 pad[0x18]; void *object; s32 count; VecQuad position; } g_homing_projectile_coll_result;
 
 /* Steers a projectile toward its target, emits its trail, moves it and tests the
  * swept path. A collision starts its impact effects; expiry or negative world
@@ -72,9 +73,9 @@ extern struct { u8 pad[0x18]; void *object; s32 count; Quad position; } g_homing
 void homing_projectile_update_pal(ProjectileObject *obj)
 {
     struct {
-        Quad offset, velocity, matrix[3], rotation, turn, previous, position;
+        VecQuad offset, velocity, matrix[3], rotation, turn, previous, position;
         union {
-            struct { Quad step, extra; } vectors;
+            struct { VecQuad step, extra; } vectors;
             struct {
                 ProjectileObject *owner;
                 s32 flags;
@@ -86,7 +87,7 @@ void homing_projectile_update_pal(ProjectileObject *obj)
         } collision;
     } local;
     ProjectileData *data = obj->data;
-    Quad *basis = obj->basis;
+    VecQuad *basis = obj->basis;
     f32 scale, size;
     s32 color;
     obj->flags &= 0xffbe;
@@ -149,7 +150,7 @@ void homing_projectile_update_pal(ProjectileObject *obj)
         local.collision.hit.enabled = 1;
         qcopy(&local.position, &local.velocity);
         ref_L22_0039D198_2(&local.position, &local.position, 1.0f);
-        ((f32 *)&local.position)[3] = 5627.925f;
+        ((f32 *)&local.position)[3] = HIT_PUSH_MARK;
         local.collision.hit.kind = 3;
         local.collision.hit.mode = 3;
         local.collision.hit.objectClass = *(u16 *)((u8 *)obj + 0xaa);
@@ -194,15 +195,15 @@ extern s32 ref_L22_0039CDC0_11(s32, s32, void *);
 extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
 extern ProjectileObject *g_homing_fallback_target[] __attribute__((sda));
-extern Quad g_homing_projectile_aim __attribute__((sda));
+extern VecQuad g_homing_projectile_aim __attribute__((sda));
 
 /* Spawns a class-0x100 moby at `position` with the owner's orientation and a 150-frame
    timer, picks its target (the argument, else the level's fallback), then drops the
    target when it is out of range or behind, and points the hero's aim at the shot. */
-ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, Quad *position,
+ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, VecQuad *position,
                                     ProjectileObject *target, s32 mode, s32 is_player)
 {
-    Quad offset, target_pos, start, direction, facing;
+    VecQuad offset, target_pos, start, direction, facing;
     s32 reject;
     ProjectileObject *obj;
     ProjectileData *data;
@@ -259,7 +260,7 @@ ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, Quad *pos
             distance = ref_L22_0039CDC0_8(&target_pos, &start);
             if (distance < 5.0f && ref_L22_0039CDC0_9(owner_angle - target_angle) > 10.0f)
                 reject = 1;
-            qcopy(&facing, &obj->basis[0]);
+            qcopy(&facing, obj->basis);
             dot = ref_L22_0039CDC0_10(&direction, &facing);
             if ((owner == g_hero.moby && !data->target->targetable)
                 || dot < g_homing_dot_threshold || distance > 50.0f || reject)

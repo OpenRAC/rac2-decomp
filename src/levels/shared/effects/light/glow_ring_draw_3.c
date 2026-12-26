@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
-typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_glow_green_ring_away_point[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
@@ -28,7 +28,7 @@ void glow_l05_ring_draw_3(Moby *object)
     float start[4];
     int i;
 
-    *(Quadword *)start = *(Quadword *)object->position;
+    *(VecQuad *)start = *(VecQuad *)object->position;
     start[2] += 0.25f;
     FastVecSub(sprite_position, g_glow_green_ring_away_point, start);
     vec_scale_to_length(sprite_position, sprite_position, -0.3f);

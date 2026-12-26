@@ -3,6 +3,7 @@
    scale by (60/50)^2: the fall step 0.0025 becomes 0.0036000002f (0x3B6BEDFB) and the -0.01 drop
    speed -0.012. */
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 
 extern void FastVecAdd(void *, void *, void *);
@@ -19,11 +20,10 @@ extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern float coll_probe_ground_height_below(void *,int,float);
 typedef struct { float fields[16]; float normal[4]; } CollisionResult;
 extern CollisionResult g_probe_hit;
-typedef union { int q __attribute__((mode(TI))); float f[4]; } CollisionVec;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
 int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,float scale)
 {
-    CollisionVec old;
+    Vec4 old;
     float move[4] __attribute__((aligned(16)));
     float test[4] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
@@ -33,7 +33,7 @@ int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,fl
     int flags=0,result;
     FastVecSub(move,target,moby->position);
     distance=vec_length_xy(move);
-    old.q=((CollisionVec *)moby->position)->q;
+    old.q=(VecQuad)((Vec4 *)moby->position)->q;
     step=accel*distance;
     if (accel<step) step=accel;
     *(float *)(config + 0x10)+=step;
@@ -89,7 +89,7 @@ int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,fl
                 float old_height=old.f[2];
                 if (*(float *)(config + 0x8)<old_height-ground || *(float *)(config + 0xC)<ground-old_height) {
                     flags|=0x22;
-                    ((CollisionVec *)moby->position)->q=old.q;
+                    ((Vec4 *)moby->position)->q=(VecQuad)old.q;
                 }
             }
         }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
+#include "structs/vector.h"
 
 
 
@@ -86,7 +87,6 @@ void enemy_reset_timer_by_kind(Moby *moby) {
 
 /* rotates the two 0xA0 blocks of the state's local frame into the shared matrices */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_frame_l18_counter;
 

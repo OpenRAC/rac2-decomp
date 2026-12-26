@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FindSurfaceGridCellVars {
@@ -14,15 +15,14 @@ typedef struct FindSurfaceGridCellVars {
     /* 0x70 */ f32 unk_70;
 } FindSurfaceGridCellVars;
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } GridPoint;
 extern float g_surface_grid_points[][4];
 extern int IsPointInCuboid(void *, int);
 extern int coll_find_outside_edge_index(void *, void *, int);
 /* Finds which grid square of the surface a point is over and gives its column and row. */
-int FindSurfaceGridCell(Moby *obj, GridPoint *point, int *column, int *row)
+int FindSurfaceGridCell(Moby *obj, Vec4 *point, int *column, int *row)
 {
     FindSurfaceGridCellVars *rec = obj->pvars;
-    GridPoint corners[4];
+    Vec4 corners[4];
     int i, j, base;
     float top;
     if (rec->cuboid_index == -1)

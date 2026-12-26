@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     unsigned char unk00;
     unsigned char unk01;
@@ -13,7 +12,7 @@ typedef struct {
     unsigned char unk09;
     short life;
     float size;
-    TI128 position;
+    VecQuad position;
     struct {
         float velocity[3];
         float scale;
@@ -32,7 +31,7 @@ extern unsigned char *g_part_tex_bubble;
 
 /* Spawns a bubble particle at position with velocity; a floor of -1 follows
    the hero (just above it while swimming, else the water level). */
-Particle *part_spawn_bubble_pal(TI128 *position, float *velocity, float scale, float floor)
+Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale, float floor)
 {
     Particle *p = part_alloc(0x22);
     typeof(p->motion) *m = &p->motion;

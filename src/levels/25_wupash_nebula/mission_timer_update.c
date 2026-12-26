@@ -11,6 +11,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionTimerVars {
@@ -24,7 +25,6 @@ typedef struct MissionTimerVars {
     /* 0x38 */ s32 unk_38;
 } MissionTimerVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct MissionContext {
     float *health;
@@ -156,13 +156,13 @@ void mission_timer_update(Moby *mission_moby)
             if (!fast_dec_word_timer(&vars->timer_2C)) break;
             vars->timer_2C=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
-            *(Quad *)target_pos_a=0; *(Quad *)target_pos_b=0;
+            *(VecQuad *)target_pos_a=0; *(VecQuad *)target_pos_b=0;
             mission_moby->state=3;
             target_pos_a[0]=359.0f; target_pos_a[1]=440.0f; target_pos_a[2]=524.0f;
             target_pos_b[0]=403.0f; target_pos_b[1]=456.0f; target_pos_b[2]=524.0f;
             level_offer_entries_ptr((u8 *)1);
             level_offer_entries_float((u8 *)target_pos_a,10.0f); level_offer_entries_float_alt((u8 *)target_pos_b,10.0f);
-            *(Quad *)cam_look_at = *(Quad *)cam_pos = 0;
+            *(VecQuad *)cam_look_at = *(VecQuad *)cam_pos = 0;
             cam_pos[0]=417.18f; cam_pos[1]=454.03f; cam_pos[2]=532.6f;
             cam_look_at[0]=420.93f; cam_look_at[1]=413.79f; cam_look_at[2]=534.54f;
             ship_point_camera_at_target(cam_pos,cam_look_at);

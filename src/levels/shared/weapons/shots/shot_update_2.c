@@ -1,5 +1,6 @@
 #include "common.h"
-typedef struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; unsigned short kind; float radius; int active; } ShotProbe;
+#include "structs/moby.h"
+#include "structs/hit_info.h"
 typedef struct {
     char pad00[0x30];
     float velocity[4];
@@ -14,15 +15,6 @@ typedef struct {
     int mode;
     int enabled;
 } ShotState;
-typedef struct {
-    char pad00[0x10];
-    float position[4];
-    unsigned char state;
-    char pad21[0x47];
-    ShotState *vars;
-    char pad6C[0x3E];
-    unsigned short kind;
-} ShotMoby;
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -39,26 +31,26 @@ extern void projectile_update_orientation(void *);
 
 /* Moves a shot, tests it against the level and its targets, and explodes it on contact or timeout. */
 /* This is the update of the shot moby of class 1502. */
-void shot_l16_update(ShotMoby *m)
+void shot_l16_update(Moby *m)
 {
     float start[4], scratch[4], old[4];
-    ShotProbe probe;
-    ShotState *v = m->vars;
+    HitInfo probe;
+    ShotState *v = m->pvars;
     qcopy(start, m->position);
     gravity_get_up_direction(m->position, scratch, 1);
     qcopy(old, m->position);
     if (m->state == 0) {
         FastVecAdd(m->position, m->position, v->velocity);
-        probe.owner = m;
+        probe.source = m;
         probe.flags = 0x10001;
-        probe.radius = v->radius;
-        probe.active = 1;
-        qcopy(probe.v, v->velocity);
+        probe.damage = v->radius;
+        probe.has_push = 1;
+        qcopy(probe.push.f, v->velocity);
         vec_scale_to_length(&probe, &probe, v->speed);
-        probe.v[3] = 5627.9248046875f;
-        probe.mode = v->mode;
-        probe.enabled = v->enabled;
-        probe.kind = m->kind;
+        probe.push.f[3] = HIT_PUSH_MARK;
+        probe.kind = v->mode;
+        probe.strength = v->enabled;
+        probe.source_class = (unsigned short)m->oclass;
         if (CollLine(old, m->position, 0, v->owner, &probe) ||
             coll_test_point(m->position, 0, 0.2f, v->owner)) {
             PlayMobySound(0, 0, m);

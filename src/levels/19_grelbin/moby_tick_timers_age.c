@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawGrelbinBeamEffectVars {
@@ -97,7 +99,6 @@ void moby_tick_timers_age(Moby *moby)
 
 /* func_L19_00417CA0 is defined in L19_003E9400-effects-g8.c. */
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef float V[4] __attribute__((aligned(16)));
 typedef struct {
     float u, v;
@@ -194,15 +195,15 @@ void DrawGrelbinBeamEffect(Moby *moby)
     }
 
     FastVecSub(corner, origin, jitter);
-    *(TI128 *)quad.p[0] = *(TI128 *)corner;
+    *(VecQuad *)quad.p[0] = *(VecQuad *)corner;
     FastVecAdd(corner, origin, jitter);
-    *(TI128 *)quad.p[1] = *(TI128 *)corner;
+    *(VecQuad *)quad.p[1] = *(VecQuad *)corner;
     FastVecSub(corner, impact, other);
-    *(TI128 *)quad.p[2] = *(TI128 *)corner;
+    *(VecQuad *)quad.p[2] = *(VecQuad *)corner;
     tag = 0;
     mode = 0;
     FastVecAdd(corner, impact, other);
-    *(TI128 *)quad.p[3] = *(TI128 *)corner;
+    *(VecQuad *)quad.p[3] = *(VecQuad *)corner;
     draw_world_quad(&quad, tag, mode);
 
     vec_scale_to_length(jitter, jitter, pvars->unk_234 * 1.5f);
@@ -257,7 +258,7 @@ extern void moby_set_state(void *, int, int);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_particle_effect_template[] MACRO_ADDR;
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int PlayMobySound(int, int, void *);
@@ -276,7 +277,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     UpdateGrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     char query[0x30] __attribute__((aligned(16)));
-    char *sound_slot;
+    VoicePoolRow *sound_slot;
 
     switch (moby->state) {
     case 0:
@@ -294,15 +295,15 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     case 2:
         vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * 0.00027777778f,
                       vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);
-        sound_slot = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
+        sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
         if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * 0.016666668f)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        sound_slot = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
+        sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
         vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * 0.00027777778f,
                       vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);

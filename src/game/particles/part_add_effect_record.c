@@ -1,6 +1,7 @@
+#include "common.h"
 #include "structs/effect_record.h"
+#include "structs/vector.h"
 
-typedef int RecordTi16 __attribute__((mode(TI)));
 
 extern u32 g_effect_record_table __attribute__((sda));
 
@@ -35,8 +36,8 @@ void part_add_effect_record(u32 owner, EffectRecord *source)
             ((EffectRecord *)cursor)->start_color = source->start_color;
             ((EffectRecord *)cursor)->timer = source->timer;
             ((EffectRecord *)cursor)->texture = source->texture;
-            *(RecordTi16 *)cursor = *(RecordTi16 *)source;
-            *(RecordTi16 *)velocity = *(RecordTi16 *)source_velocity;
+            *(VecQuad *)cursor = *(VecQuad *)source;
+            *(VecQuad *)velocity = *(VecQuad *)source_velocity;
             ((EffectRecord *)cursor)->owner = (void *)owner;
             return;
         }

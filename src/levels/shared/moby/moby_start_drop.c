@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 q[8];
@@ -9,19 +10,6 @@ typedef struct {
     s32 state;
 } L03Vars9C38;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[3];
-    s32 *cls;
-    u8 pad28[0x34 - 0x28];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    L03Vars9C38 *vars;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-} L03Moby9C38;
 
 extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));
@@ -31,18 +19,18 @@ extern void moby_update_ground_check(void *);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 
 /* Starts the object falling; when not quiet it first lifts the object a little and gives it a downward push. */
-void moby_start_drop(L03Moby9C38 *self, s32 quiet) {
-    L03Vars9C38 *vars = self->vars;
+void moby_start_drop(Moby *self, s32 quiet) {
+    L03Vars9C38 *vars = self->pvars;
 
     if (self->state != 2) {
         self->flags = (self->flags & 0xFFBE) | 0x1000;
-        self->f98 = self->cls[4];
+        self->collision = ((s32 *)self->pclass)[4];
         moby_set_state(self, 2, -1);
-        qcopy(self->pos, vars);
+        qcopy(self->position, vars);
         vars->drop = 0;
         if (quiet == 0) {
-            self->pos[2] = self->pos[2] + 10.0f;
-            math_step_value_toward_target(&self->pos[2], &vars->drop, vars->height, 1.0f,
+            self->position[2] = self->position[2] + 10.0f;
+            math_step_value_toward_target(&self->position[2], &vars->drop, vars->height, 1.0f,
                           g_slim_ship_turn_rate * 0.00027777778f, g_slim_ship_accel * 0.016666668f);
         }
     }

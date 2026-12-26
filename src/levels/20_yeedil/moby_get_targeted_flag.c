@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyGetVars {
@@ -13,7 +14,6 @@ typedef struct YeedilTurretDeathVars {
     /* 0x1B8 */ s32 voice_index;
 } YeedilTurretDeathVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
 
@@ -82,7 +82,7 @@ void projectile_explode(Moby *moby, char *hitKind) {
 /* Plays a burst of particles at the object and stops its sound if one is playing. */
 void turret_death_burst(Moby *moby) {
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } offset;
     YeedilTurretDeathVars *state;

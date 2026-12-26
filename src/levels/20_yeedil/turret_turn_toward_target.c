@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
+#include "structs/vector.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_path_movement_seconds __attribute__((sda));
 
@@ -93,7 +93,7 @@ void turret_turn_toward_target(Moby *moby) {
 
 /* Makes the object vanish with an impact effect and puts it back into its resting state. */
 void moby_vanish_with_effect(Moby *moby) {
-    TI128 offset;
+    VecQuad offset;
 
     FastVecSub(&offset, g_camera_l20_position, moby->position);
     vec_scale_to_length(&offset, &offset, 1.0f);
@@ -114,37 +114,25 @@ void moby_vanish_with_effect(Moby *moby) {
    accesses let the scheduler put the $gp scale load after the pVars load; as struct
    members they give retail's order.  The float/int/float parameter order follows the
    0x14/0x18/0x1C fields it fills (a0-a3 and $f12/$f13 are assigned as before). */
-typedef struct {
-    u8 pad00[0x20];
-    u8 state;        /* 0x20 */
-    u8 pad21[3];
-    char *pClass;    /* 0x24 */
-    u8 pad28[4];
-    float scale;     /* 0x2C */
-    u8 pad30[4];
-    u16 flags;       /* 0x34 */
-    u8 pad36[0x68 - 0x36];
-    char *pVars;     /* 0x68 */
-} MobyView;
 
 /* Creates a new projectile (moby class 4846) at a position, with a direction, speed and lifetime, and returns it. */
 char *yeedil_projectile_spawn(char *source, char *position, char *direction, float speed, int lifetime,
                         float extra_value) {
-    char *projectile;
+    Moby *projectile;
     char *state;
 
     projectile = CreateMoby(0x12EE /* moby class 4846 */);
     if (projectile != 0) {
         moby_init_child_from_parent((u8 *)projectile, (u8 *)source);
-        qcopy(projectile + 0x10, position);
-        *(float *)(projectile + 0xF0) = math_random_angle();
-        *(float *)(projectile + 0xF4) = math_random_angle();
-        euler_rotation_basis(projectile + 0xC0, projectile + 0xF0);
-        ((MobyView *)projectile)->state = 1;
-        ((MobyView *)projectile)->flags |= 0x100;
-        ((MobyView *)projectile)->scale =
-            *(float *)(((MobyView *)projectile)->pClass + 0x24) * g_yeedil_projectile_radius;
-        state = ((MobyView *)projectile)->pVars;
+        qcopy(projectile->position, position);
+        projectile->rot[0] = math_random_angle();
+        projectile->rot[1] = math_random_angle();
+        euler_rotation_basis(projectile->rot_rows, projectile->rot);
+        projectile->state = 1;
+        projectile->flags |= 0x100;
+        projectile->scale =
+            *(float *)(((char *)projectile->pclass) + 0x24) * g_yeedil_projectile_radius;
+        state = projectile->pvars;
         qcopy(state, direction);
         *(float *)(state + 0x14) = speed * 0.016666668f;
         *(int *)(state + 0x18) = lifetime;

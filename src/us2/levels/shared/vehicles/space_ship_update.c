@@ -10,8 +10,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int s128 __attribute__((mode(TI)));
-typedef union { s128 q; float f[4]; unsigned char b[16]; unsigned short h[8]; } ScratchD708;
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
+typedef union { VecQuad q; float f[4]; unsigned char b[16]; unsigned short h[8]; } ScratchD708;
 typedef struct { ScratchD708 rows[4]; } MatrixD708;
 typedef struct { s32 count; s32 pad[3]; ScratchD708 points[1]; } PathD708;
 typedef struct { s8 pad[0x2A0]; s32 paths[44]; } OwnerD708;
@@ -108,10 +110,10 @@ extern void player_slot_clear_object(int);
 extern void * effect_create_attached(void *, void *);
 extern void space_ship_init_and_update_us2(s8 *);
 extern void WalkPathUpdate(s8 *);
-extern s32 WalkPathIsClear(s8 *, s8 *, s128 *);
+extern s32 WalkPathIsClear(s8 *, s8 *, VecQuad *);
 extern void WalkPathPickNext(s8 *, s32, s32, f32);
 extern void pickup_update_spawned(s8 *);
-extern s32 pickup_find_nearest_needed(s8 *, s128 *);
+extern s32 pickup_find_nearest_needed(s8 *, VecQuad *);
 extern void space_ship_align_parts_at_end(s8 *);
 extern void space_ship_pick_next_lane_to_check(s8 *);
 extern void space_ship_tilt_attached_part(s8 *);
@@ -170,7 +172,7 @@ extern s32 g_space_ship_boost_timer MACRO_ADDR;
 extern void * g_space_ship_pickup_slots MACRO_ADDR;
 extern unsigned char g_camera_l22_position[];
 extern unsigned char g_space_ship_scratch_vectors[];
-extern s128 g_spawn_point __attribute__((nosda));
+extern VecQuad g_spawn_point __attribute__((nosda));
 extern s8 *g_ship_path_table[];
 extern s32 g_ship_model_marker __attribute__((nosda));
 
@@ -211,13 +213,13 @@ void space_ship_update_us2(Moby *moby) {
     f32 float_15;
     f32 float_16;
     f32 float_17;
-    s128 *ptr_3;
-    s128 *ptr_4;
-    s128 *ptr_5;
-    s128 *ptr_6;
-    s128 *ptr_7;
-    s128 *ptr_8;
-    s128 vec_1;
+    VecQuad *ptr_3;
+    VecQuad *ptr_4;
+    VecQuad *ptr_5;
+    VecQuad *ptr_6;
+    VecQuad *ptr_7;
+    VecQuad *ptr_8;
+    VecQuad vec_1;
     u8 *base9;
     u8 *base10;
     f32 frame;
@@ -378,7 +380,7 @@ void space_ship_update_us2(Moby *moby) {
                 space_ship_pick_next_lane_to_check(moby);
                 if (g_space_ship_pending_flag != 0) {
                     vec_scale_to_length(&scratch[3].q, moby->rot_rows, -10.0f);
-                    scratch[3].f[3] = 5627.925f;
+                    scratch[3].f[3] = HIT_PUSH_MARK;
                     make_hit_descriptor((s32) &workspace.pair.first.query_view.query, (s32)g_hero.moby, 0x10000, 20.0f, (s32) &scratch[3].q);
                     QueueMobyImpact(moby, &workspace.pair.first.query_view.query);
                     g_space_ship_pending_flag = 0;
@@ -391,10 +393,10 @@ void space_ship_update_us2(Moby *moby) {
                 M2C_FIELD(vars, s32 *, 0x4EC) = 0;
             }
             if (((u32) (M2C_FIELD(moby, u8 *, 0x95) - 4) < 2U) && (((u32) (M2C_FIELD(moby, u8 *, 0x43) - 0xB) < 2U) == 0)) {
-                value_18 = moby_check_target_point_from_offset(moby, (s128 *)&g_hero.motion);
+                value_18 = moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
                 M2C_FIELD(vars, s32 *, 0x3D0) = value_18;
             } else {
-                FastVecSub(&scratch[0].q, (s128 *)g_hero.motion.pos, moby->position);
+                FastVecSub(&scratch[0].q, (VecQuad *)g_hero.motion.pos, moby->position);
                 float_5 = moby_measure_step_angle(moby, &scratch[0].q, NULL);
                 M2C_FIELD(vars, s32 *, 0x3D4) = 0;
                 M2C_FIELD(vars, s32 *, 0x3D0) = 0;
@@ -408,12 +410,12 @@ void space_ship_update_us2(Moby *moby) {
             if ((ptr_26 != NULL) && (M2C_FIELD(vars, s32 *, 0x3D0) == 0)) {
                 M2C_FIELD(vars, s16 *, 0x350) = 0;
             }
-            ptr_4 = (s128 *)&g_hero.motion;
+            ptr_4 = (VecQuad *)&g_hero.motion;
             ptr_25 = vars + 0x3F0;
-            M2C_FIELD(vars, s128 *, 0x3F0) = (s128) M2C_FIELD(ptr_4, s128 *, 0);
+            M2C_FIELD(vars, VecQuad *, 0x3F0) = (VecQuad) M2C_FIELD(ptr_4, VecQuad *, 0);
             ptr_22 = vars + 0x400;
             arena_push_point_out(ptr_25, 0.0f);
-            M2C_FIELD(vars, s128 *, 0x400) = *(s128 *)moby->position;
+            M2C_FIELD(vars, VecQuad *, 0x400) = *(VecQuad *)moby->position;
             arena_push_point_out(ptr_22, 0.0f);
             M2C_FIELD(vars, f32 *, 0x410) = gravity_get_center_distance(moby->position);
             M2C_FIELD(vars, f32 *, 0x414) = gravity_get_center_distance(M2C_FIELD(ptr_4, s32 *, 0x2210) + 0x10);
@@ -519,7 +521,7 @@ void space_ship_update_us2(Moby *moby) {
                 part_spray_thruster(moby, 3, 0);
                 break;
             case 8:                                 /* switch 1 */
-                len8 = FastVecLength(((s128 *) (vars + 0xE0)));
+                len8 = FastVecLength(((VecQuad *) (vars + 0xE0)));
                 if (len8 > 0.0f) {
                     vec_1 = 0;
                     if (M2C_FIELD(vars, f32 *, 0x410) < g_planet_radius) {
@@ -532,22 +534,22 @@ void space_ship_update_us2(Moby *moby) {
                     scratch[1].q = vec_1;
                     matrix_mul_vec3(&scratch[1].q, &scratch[1].q, moby->rot_rows);
                     FastVecAdd(&scratch[1].q, &scratch[1].q, moby->position);
-                    vec_scale_to_length(&scratch[0].q, ((s128 *) (vars + 0xE0)), 4.0f);
+                    vec_scale_to_length(&scratch[0].q, ((VecQuad *) (vars + 0xE0)), 4.0f);
                     FastVecAdd(&scratch[1].q, &scratch[1].q, &scratch[0].q);
                     coll_sweep_from_object((s32) moby, (s32) &scratch[1].q, 0x90000, 5.0f, 100.0f, 0.0f, 0, 1, 0);
                 }
                 if (flag_set_second_pending(moby) != 0) {
                     M2C_FIELD(vars, s16 *, 0x26) = 0x1E;
                     if (ptr_26 != NULL) {
-                        if ((FastVecLength(((s128 *) (vars + 0xE0))) > 0.0f) && ((M2C_FIELD(vars, f32 *, 0x20) - M2C_FIELD(ptr_26, f32 *, 0x2C)) <= 0.0f)) {
-                            vec_scale_to_length(((s128 *) (vars + 0xE0)), ((s128 *) (vars + 0xE0)), 0.6f);
+                        if ((FastVecLength(((VecQuad *) (vars + 0xE0))) > 0.0f) && ((M2C_FIELD(vars, f32 *, 0x20) - M2C_FIELD(ptr_26, f32 *, 0x2C)) <= 0.0f)) {
+                            vec_scale_to_length(((VecQuad *) (vars + 0xE0)), ((VecQuad *) (vars + 0xE0)), 0.6f);
                         }
                         if (M2C_FIELD(ptr_26, f32 *, 0x2C) == 50.0f) {
                             snd_start_in_slot(0x13, 0, 0);
                         }
                         if ((M2C_FIELD((s32)g_hero.moby, u8 *, 0x43) == 4) && (M2C_FIELD(ptr_26, s32 *, 0x20) == (s32)g_hero.moby)) {
                             FastVecSub(&scratch[0].q, vars + 0x400, vars + 0x3F0);
-                            vec_scale_to_length(((s128 *) (vars + 0xE0)), &scratch[0].q, g_space_ship_move_length);
+                            vec_scale_to_length(((VecQuad *) (vars + 0xE0)), &scratch[0].q, g_space_ship_move_length);
                             SpawnExplosion(M2C_FIELD(vars, s32 *, 0x440) + 0x10, 1, 0xA, 0xA, 0xA, 0x14, 0x32, 0, 1.2f, 20.0f, 0, 1, 0, 0);
                         }
                     }
@@ -581,8 +583,8 @@ void space_ship_update_us2(Moby *moby) {
                 ptr_31 = M2C_FIELD(vars, void **, 0x388);
                 M2C_FIELD(ptr_31, u16 *, 0x34) = (u16) (M2C_FIELD(ptr_31, u16 *, 0x34) | 0x41);
                 if (flag_set_first_pending(moby) != 0) {
-                    if ((M2C_FIELD(vars, s32 *, 0x4EC) != 0) && (g_item_enabled_flags[8] == 0)) {
-                        g_item_enabled_flags[8] = 1;
+                    if ((M2C_FIELD(vars, s32 *, 0x4EC) != 0) && (g_item_enabled_flags[ITEM_LEVITATOR] == 0)) {
+                        g_item_enabled_flags[ITEM_LEVITATOR] = 1;
                         snd_play_from_global_bank(1, 0, NULL);
                         value_set_entry_by_index_us2(0x1233, -1);
                         g_trigger_event_flag = 1;
@@ -624,7 +626,7 @@ void space_ship_update_us2(Moby *moby) {
                         ptr_16 = M2C_FIELD(vars, void **, 0x444);
                         M2C_FIELD(ptr_16, u16 *, 0x34) = (u16) (M2C_FIELD(ptr_16, u16 *, 0x34) | 0x41);
                         ptr_17 = ((VarsD708 *) vars)->p448;
-                        M2C_FIELD(ptr_17, s128 *, 0x10) = *(s128 *)moby->position;
+                        M2C_FIELD(ptr_17, VecQuad *, 0x10) = *(VecQuad *)moby->position;
                         anim_start_blended(ptr_17, 6, 0, 4);
                         {
                             f32 v = g_space_ship_float_param_a;
@@ -689,9 +691,9 @@ void space_ship_update_us2(Moby *moby) {
                     if (value_44 == value_19) {
                         FadeToBlack(1);
                         arena_push_point_out(moby->position, 0.0f);
-                        scratch[4].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0);
-                        scratch[5].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0x10);
-                        scratch[6].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0x20);
+                        scratch[4].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0);
+                        scratch[5].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0x10);
+                        scratch[6].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0x20);
                         qzero_nc(&scratch[7].q);
                         mat_get_euler_angles(&workspace.pair.second, &scratch[0].q);
                         ptr_11 = moby->position;
@@ -709,7 +711,7 @@ void space_ship_update_us2(Moby *moby) {
                         scratch[0].q = scratch[7].q;
                         {
                             Hero *g = &g_hero;
-                            scratch[1].q = *(s128 *)g->moby->rot_rows[1];
+                            scratch[1].q = *(VecQuad *)g->moby->rot_rows[1];
                         }
 
                         qzero_nc(&scratch[3].q);
@@ -718,15 +720,15 @@ void space_ship_update_us2(Moby *moby) {
                         cam_set_state_rotation(&scratch[4].q);
                         object_copy_vector_to_selected(&scratch[5].q);
                     } else if (value_19 < (s32) value_44) {
-                        scratch[1].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0);
-                        scratch[2].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0x10);
-                        scratch[3].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0x20);
+                        scratch[1].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0);
+                        scratch[2].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0x10);
+                        scratch[3].q = M2C_FIELD(g_space_ship_scratch_vectors, VecQuad *, 0x20);
                         qzero_nc(&scratch[4].q);
                         mat_get_euler_angles(&workspace.shifted.basis, &workspace.shifted.rotation);
                         SetCamera5Pose(g_camera_l22_position, &scratch[0].q, 1, 0, 0);
                         FastVecSub(&scratch[0].q, moby->position, g_camera_l22_position);
                         vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
-                        scratch[2].q = M2C_FIELD(moby, s128 *, 0xE0);
+                        scratch[2].q = M2C_FIELD(moby, VecQuad *, 0xE0);
                         qzero_nc(&scratch[3].q);
                         ptr_27 = &g_hero;
                         vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
@@ -766,7 +768,7 @@ void space_ship_update_us2(Moby *moby) {
                         FadeToBlack(1);
                     }
 block_183:
-                    qzero_nc(((s128 *) (vars + 0xE0)));
+                    qzero_nc(((VecQuad *) (vars + 0xE0)));
                     moby_call_helper_with_blocks(moby);
                     goto block_184;
                 }
@@ -781,7 +783,7 @@ block_184:
                             FastDecTimer((s32) (vars + 0x380));
                         } else {
                             float_8 = g_space_ship_threshold;
-                            M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *)&g_hero.motion;
+                            M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *)&g_hero.motion;
                             if ((M2C_FIELD(vars, f32 *, 0x3E0) < float_8) && (M2C_FIELD(vars, s16 *, 0x41E) == 0)) {
                                 moby_set_state(moby, 6, 0);
                             } else {
@@ -813,13 +815,13 @@ block_184:
                         orbit_update(moby, 3, 0, 4, 2, 1.0f);
                         anim_start_blended(((VarsD708 *) vars)->p448, 7, 0, 4);
                     }
-                    if (fast_vec_dist(moby->position, M2C_FIELD(vars, s128 **, 0x3AC)) < 8.0f) {
+                    if (fast_vec_dist(moby->position, M2C_FIELD(vars, VecQuad **, 0x3AC)) < 8.0f) {
                         moby_set_state(moby, 0x14, 9);
                         break;
                     }
                     WalkPathUpdate(moby);
                     if (((u16) M2C_FIELD(moby, u16 *, 0x96) >= 0x1FU) && (M2C_FIELD(vars, f32 *, 0x43C) <= M2C_FIELD(vars, f32 *, 0x140))) {
-                        FastVecSub(&scratch[0].q, moby->position, (s128 *)g_hero.motion.pos);
+                        FastVecSub(&scratch[0].q, moby->position, (VecQuad *)g_hero.motion.pos);
                         vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
                         if ((FastVecDot(moby->rot_rows, &scratch[0].q) < -0.5f) && (FastVecLength(&scratch[0].q) < 10.0f)) {
                             moby_set_state(moby, 0x21, 9);
@@ -839,8 +841,8 @@ block_184:
                         orbit_update(moby, 0, 0, 0x14, 3, 1.0f);
                     } else if ((u16) M2C_FIELD(moby, u16 *, 0x96) >= 0x1FU) {
                         if (pickup_find_nearest_needed(moby, &scratch[0].q) != 0) {
-                            M2C_FIELD(vars, s128 *, 0x3B0) = (s128) scratch[0].q;
-                            M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *) (vars + 0x3B0);
+                            M2C_FIELD(vars, VecQuad *, 0x3B0) = (VecQuad) scratch[0].q;
+                            M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *) (vars + 0x3B0);
                             moby_set_state(moby, 0x15, 9);
                             orbit_update(moby, 0xB, 0, 4, 3, 1.0f);
                         } else {
@@ -862,7 +864,7 @@ block_184:
                     }
                     break;
                 case 21:                            /* switch 2 */
-                    if (fast_vec_dist(moby->position, M2C_FIELD(vars, s128 **, 0x3AC)) < 8.0f) {
+                    if (fast_vec_dist(moby->position, M2C_FIELD(vars, VecQuad **, 0x3AC)) < 8.0f) {
                         moby_set_state(moby, 0x16, 9);
                         orbit_update(moby, 0, 0, 0x14, 3, 1.0f);
                         break;
@@ -908,7 +910,7 @@ block_184:
                     if ((M2C_FIELD(vars, f32 *, 0x3E0) < g_space_ship_threshold) && (M2C_FIELD(vars, s32 *, 0x3D8) != 0)) {
                         moby_set_state(moby, 0x1E, 4);
                     }
-                    M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *)&g_hero.motion;
+                    M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *)&g_hero.motion;
                     WalkPathUpdate(moby);
                     break;
                 case 29:                            /* switch 2 */
@@ -918,7 +920,7 @@ block_184:
                     if ((M2C_FIELD(vars, f32 *, 0x3E0) < 29.0f) && (M2C_FIELD(vars, s32 *, 0x3D8) != 0)) {
                         moby_set_state(moby, 0x1E, 4);
                     }
-                    M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *)&g_hero.motion;
+                    M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *)&g_hero.motion;
                     WalkPathUpdate(moby);
                     break;
                 case 31:                            /* switch 2 */
@@ -935,7 +937,7 @@ block_184:
                             orbit_update(moby, 0xA, 0, 4, 3, g_space_ship_orbit_arg);
                         }
                         if ((moby_get_anim_value(moby) > 0.0f) && (moby_get_anim_value(moby) < 23.0f)) {
-                            moby_aim_at_target_offset(moby, (s128 *)&g_hero.motion);
+                            moby_aim_at_target_offset(moby, (VecQuad *)&g_hero.motion);
                         }
                         break;
                     case 10:                        /* switch 3 */
@@ -947,7 +949,7 @@ block_184:
                         if (M2C_FIELD(moby, u8 *, 0x60) & 2) {
                             orbit_update(moby, 0xD, 0, 4, 3, g_space_ship_orbit_arg);
                         }
-                        moby_aim_at_target_offset(moby, (s128 *)&g_hero.motion);
+                        moby_aim_at_target_offset(moby, (VecQuad *)&g_hero.motion);
                         break;
                     case 13:                        /* switch 3 */
                         if (flag_set_first_pending(moby) != 0) {
@@ -989,7 +991,7 @@ block_184:
                             }
                         }
                         moby_set_controller_speed_limits(moby, g_space_ship_speed_limit_a * 0.00027777778f, g_space_ship_speed_limit_b * 0.016666668f, g_orbit_param_e * 0.0000048481375f, g_orbit_param_f * 0.00029088825f);
-                        moby_aim_at_target_offset(moby, (s128 *)&g_hero.motion);
+                        moby_aim_at_target_offset(moby, (VecQuad *)&g_hero.motion);
                         break;
                     }
                     if ((M2C_FIELD(moby, u8 *, 0x95) != 6) && (M2C_FIELD(vars, f32 *, 0x3DC) > g_space_ship_threshold) && (g_space_ship_boost_timer == 0)) {
@@ -997,7 +999,7 @@ block_184:
                     }
                     break;
                 case 15:                            /* switch 2 */
-                    moby_aim_at_target_offset(moby, (s128 *)&g_hero.motion);
+                    moby_aim_at_target_offset(moby, (VecQuad *)&g_hero.motion);
                     FastVecScale(&scratch[0].q, moby->rot_rows, 3.0f);
                     FastVecAdd(&scratch[0].q, &scratch[0].q, moby->position);
                     if (WalkPathIsClear(moby, moby->position, &scratch[0].q) == 0) {
@@ -1059,21 +1061,21 @@ block_184:
                     } else {
                         if (M2C_FIELD(g_space_ship_pickup_slots, s32 *, 8) < M2C_FIELD(vars, s16 *, 0x430)) {
                             orbit_update(moby, 0xB, 0, 4, 1, 1.0f);
-                            M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *)&g_hero.motion;
+                            M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *)&g_hero.motion;
                             M2C_FIELD(vars, s16 *, 0x430) = 0x3E8;
                         }
                         float_10 = M2C_FIELD(vars, f32 *, 0x3DC);
                         if (float_10 > 42.0f) {
                             orbit_update(moby, 0xC, 0, 4, 1, 1.0f);
-                            M2C_FIELD(vars, s128 **, 0x3AC) = (s128 *)&g_hero.motion;
+                            M2C_FIELD(vars, VecQuad **, 0x3AC) = (VecQuad *)&g_hero.motion;
                         } else if (float_10 < 25.0f) {
                             orbit_update(moby, 0xB, 0, 4, 1, 1.0f);
                             ptr_3 = vars + 0x3B0;
-                            FastVecSub(&scratch[0].q, moby->position, (s128 *)g_hero.motion.pos);
+                            FastVecSub(&scratch[0].q, moby->position, (VecQuad *)g_hero.motion.pos);
                             FastVecScale(&scratch[0].q, &scratch[0].q, 20.0f);
                             FastVecAdd(&scratch[0].q, moby->position, &scratch[0].q);
                             lane_find_nearest_point(moby, ptr_3, &scratch[0].q, 1);
-                            M2C_FIELD(vars, s128 **, 0x3AC) = ptr_3;
+                            M2C_FIELD(vars, VecQuad **, 0x3AC) = ptr_3;
                         } else {
                             moby_call_helper_with_blocks(moby);
                         }
@@ -1086,7 +1088,7 @@ block_184:
                     }
                     lane_store_nearest_point_as_current(moby, 1);
                     ptr_23 = vars + 0x360;
-                    M2C_FIELD(vars, s128 *, 0x360) = (s128) M2C_FIELD(((M2C_FIELD(vars, s16 *, 0x356) * 0x10) + g_ship_path_table[((OwnerD708 *) vars)->paths[M2C_FIELD(vars, s16 *, 0x354)]]), s128 *, 0x10);
+                    M2C_FIELD(vars, VecQuad *, 0x360) = (VecQuad) M2C_FIELD(((M2C_FIELD(vars, s16 *, 0x356) * 0x10) + g_ship_path_table[((OwnerD708 *) vars)->paths[M2C_FIELD(vars, s16 *, 0x354)]]), VecQuad *, 0x10);
                     arena_push_point_out(ptr_23, 8.0f);
                     M2C_FIELD(vars, f32 *, 0x3A0) = fast_vec_dist(moby->position, ptr_23);
                     moby_set_state(moby, 0x22, 5);
@@ -1102,7 +1104,7 @@ block_184:
                 case 34:                            /* switch 2 */
                     ptr_24 = vars + 0x360;
                     if (fast_vec_dist(moby->position, ptr_24) < 2.0f) {
-                        *(s128 *)moby->position = M2C_FIELD(vars, s128 *, 0x360);
+                        *(VecQuad *)moby->position = M2C_FIELD(vars, VecQuad *, 0x360);
                         moby_set_state(moby, 0x23, 5);
                         orbit_update(moby, 6, 0, 0x14, 3, 1.0f);
                         M2C_FIELD(vars, s16 *, 0x384) = math_random_int_range(0x168, 0x258);
@@ -1176,9 +1178,9 @@ block_184:
                                             ptr_13 = moby->rot_rows[2];
                                             if (moby_get_anim_value((void *) M2C_FIELD(vars, s32 *, 0x440)) >= 10.0f) {
                                                 f32 t = moby_get_anim_value((void *) M2C_FIELD(vars, s32 *, 0x440));
-                                                s128 *d = &scratch[0].q;
+                                                VecQuad *d = &scratch[0].q;
                                                 if (t <= 22.0f) {
-                                                *d = *(s128 *)moby->position;
+                                                *d = *(VecQuad *)moby->position;
                                                 vec_scale_to_length(&scratch[1].q, ptr_13, 3.0f);
                                                 FastVecAdd(&scratch[1].q, &scratch[1].q, moby->rot_rows);
                                                 FastVecAdd(d, d, &scratch[1].q);
@@ -1238,7 +1240,7 @@ block_184:
                                     M2C_FIELD(vars, u16 *, 0x352) = 1U;
                                 } else {
                                     {
-                                        s128 next = M2C_FIELD(((s8 *) ptr_9 + (value_40 * 0x10)), s128 *, 0x10);
+                                        VecQuad next = M2C_FIELD(((s8 *) ptr_9 + (value_40 * 0x10)), VecQuad *, 0x10);
                                         scratch[0].q = next;
                                     }
                                     arena_push_point_out(&scratch[0].q, 8.0f);
@@ -1249,19 +1251,19 @@ block_184:
                                     M2C_FIELD(vars, s16 *, 0x352) = -1;
                                 } else {
                                     {
-                                        s128 prev = M2C_FIELD(((s8 *) ptr_9 + (value_39 * 0x10)), s128 *, 0x10);
+                                        VecQuad prev = M2C_FIELD(((s8 *) ptr_9 + (value_39 * 0x10)), VecQuad *, 0x10);
                                         scratch[1].q = prev;
                                     }
                                     arena_push_point_out(&scratch[1].q, 8.0f);
                                 }
                                 if (value_40 != -1) {
                                     FastVecSub(&scratch[3].q, &scratch[0].q, moby->position);
-                                    FastVecSub(&scratch[4].q, (s128 *)g_hero.motion.pos, moby->position);
+                                    FastVecSub(&scratch[4].q, (VecQuad *)g_hero.motion.pos, moby->position);
                                     scratch[2].f[0] = FastVecDot(&scratch[3].q, &scratch[4].q);
                                 }
                                 if (value_39 != -1) {
                                     FastVecSub(&scratch[3].q, &scratch[1].q, moby->position);
-                                    FastVecSub(&scratch[4].q, (s128 *)g_hero.motion.pos, moby->position);
+                                    FastVecSub(&scratch[4].q, (VecQuad *)g_hero.motion.pos, moby->position);
                                     scratch[2].f[1] = FastVecDot(&scratch[3].q, &scratch[4].q);
                                 }
                                 if (value_34 == 3) {
@@ -1289,7 +1291,7 @@ block_184:
                                 }
                             }
                         }
-                        if ((work_int_b != 0) || (near = ((s128 *) (vars + 0x360)), fast_vec_dist(moby->position, near) < 2.0f)) {
+                        if ((work_int_b != 0) || (near = ((VecQuad *) (vars + 0x360)), fast_vec_dist(moby->position, near) < 2.0f)) {
                             value_1 = M2C_FIELD(vars, s16 *, 0x356) + M2C_FIELD(vars, s16 *, 0x352);
                             ptr_21 = g_ship_path_table[((OwnerD708 *) vars)->paths[M2C_FIELD(vars, s16 *, 0x354)]];
                             if (value_1 < 0) {
@@ -1302,8 +1304,8 @@ block_184:
                                     M2C_FIELD(vars, s16 *, 0x356) = value_1;
                                 }
                             }
-                            *((s128 *) (vars + 0x360)) = M2C_FIELD(((M2C_FIELD(vars, s16 *, 0x356) * 0x10) + g_ship_path_table[((OwnerD708 *) vars)->paths[M2C_FIELD(vars, s16 *, 0x354)]]), s128 *, 0x10);
-                            arena_push_point_out(((s128 *) (vars + 0x360)), 8.0f);
+                            *((VecQuad *) (vars + 0x360)) = M2C_FIELD(((M2C_FIELD(vars, s16 *, 0x356) * 0x10) + g_ship_path_table[((OwnerD708 *) vars)->paths[M2C_FIELD(vars, s16 *, 0x354)]]), VecQuad *, 0x10);
+                            arena_push_point_out(((VecQuad *) (vars + 0x360)), 8.0f);
                         } else {
                             FastVecSub(&scratch[0].q, near, moby->position);
                             float_16 = float_16 * 0.0625f;
@@ -1325,7 +1327,7 @@ block_184:
                         M2C_FIELD(vars, f32 *, 0x3E4) = M2C_FIELD(vars, f32 *, 0x3E8) = 0.0f;
                     } else {
                         work_float = gravity_get_center_distance(moby->position) - g_planet_radius;
-                        scratch[1].q = *(s128 *)moby->position;
+                        scratch[1].q = *(VecQuad *)moby->position;
                         arena_push_point_out(&scratch[1].q, 0.0f);
                         FastVecSub(&scratch[0].q, &scratch[1].q, moby->position);
                         math_step_value_toward_target(&work_float, vars + 0x3A8, 0.0f, 0.011111111f, 0.011111111f, 0.33333334f);
@@ -1391,7 +1393,7 @@ block_184:
                     break;
                 case 1:                             /* switch 2 */
                     if (g_space_ship_timer < 0xC8) {
-                        moby_check_target_point_from_offset(moby, (s128 *)&g_hero.motion);
+                        moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
                         if (flag_set_first_pending(moby) != 0) {
                             orbit_update(moby, 0, 0, 0, 3, 1.0f);
                             anim_start_blended(((VarsD708 *) vars)->p448, 7, 0, 0);
@@ -1402,7 +1404,7 @@ block_184:
                     }
                     break;
                 case 2:                             /* switch 2 */
-                    moby_check_target_point_from_offset(moby, (s128 *)&g_hero.motion);
+                    moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
                     if (flag_set_first_pending(moby) != 0) {
                         orbit_update(moby, 0, 0, 4, 3, 1.0f);
                         anim_start_blended(((VarsD708 *) vars)->p448, 4, 0, 4);
@@ -1416,7 +1418,7 @@ block_184:
                     }
                     break;
                 case 3:                             /* switch 2 */
-                    moby_check_target_point_from_offset(moby, (s128 *)&g_hero.motion);
+                    moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
                     if (flag_set_first_pending(moby) != 0) {
                         orbit_update(moby, 0, 0, 4, 3, 1.0f);
                         anim_start_blended(((VarsD708 *) vars)->p448, 4, 0, 4);
@@ -1527,13 +1529,13 @@ block_184:
                     anim_start_blended(ptr_14, 7, 0, 0xA);
                 }
                 if ((u32) (M2C_FIELD(moby, u8 *, 0x43) - 0xB) < 2U) {
-                    s128 *d;
+                    VecQuad *d;
                     do { d = &scratch[0].q; } while (0);
-                    *d = *(s128 *)moby->position;
+                    *d = *(VecQuad *)moby->position;
                     vec_scale_to_length(&scratch[1].q, vars + 0x200, 12.0f);
                     FastVecAdd(&scratch[1].q, &scratch[1].q, d);
                     if (CollLine(d, &scratch[1].q, 0x12, 0, 0) != 0) {
-                        *(s128 *)moby->position = g_spawn_point;
+                        *(VecQuad *)moby->position = g_spawn_point;
                     }
                 }
                 if (M2C_FIELD(moby, u8 *, 0x20) != 0x26) {

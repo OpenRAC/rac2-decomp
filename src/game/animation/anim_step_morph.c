@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 
 /* This unit is built with -ffast-math because the retail clamps the morph progress with the
    R5900's min.s and max.s (0x46020829 and 0x46020828). The approved cc1 only folds a float
@@ -17,7 +14,6 @@ extern float math_eval_cubic_hermite(float, float, float, float, float);
 
 extern s32 FastTweenColor(s32, s32, f32);
 
-typedef struct { float x, y, z, w; } MorphVec;
 
 typedef struct {
     float f0;
@@ -31,9 +27,9 @@ typedef struct {
     int *p20;
     float *dst[2];
     unsigned char pad2C[0x10];
-    MorphVec from[2];
+    Vec4f from[2];
     unsigned char pad5C[0x10];
-    MorphVec to[2];
+    Vec4f to[2];
     s32 p8C;
     s32 p90;
 } MorphObject;

@@ -1,8 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
 
 extern s32 g_large_tail_particle_first __attribute__((sda));
 extern s32 g_large_tail_particle_second __attribute__((sda));
@@ -17,7 +16,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 /* Spawns three trail marks at the object's tail. */
 void part_spawn_large_tail_trail(char *obj)
 {
-    V4 dir, drift, tail, mark1, mark2, mark3;
+    Vec4 dir, drift, tail, mark1, mark2, mark3;
     float drift_scale;
 
     dir.q = 0;
@@ -27,7 +26,7 @@ void part_spawn_large_tail_trail(char *obj)
     matrix_mul_vec3(&tail, &dir, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
     drift_scale = 0.8f;
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

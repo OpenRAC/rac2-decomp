@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-extern int func_2DB350(TI128 *dst, float f);
+extern int func_2DB350(VecQuad *dst, float f);
 
 extern void func_L00_0041AEF8_1(void *dst);
 
@@ -29,43 +32,37 @@ extern void draw_world_quad(void *dst, void *src, int flag);
 extern float math_random_angle(void);
 
 /* The parts of a moby that func_L00_004208C8 reads. */
-typedef struct {
-    char pad0[0x18];
-    float height;                 /* 0x18 */
-    char pad1C[0xAA - 0x1C];
-    short type;                   /* 0xAA */
-} GroundMoby;
 
 /* The hero fields func_L00_004208C8 reads; ground is the moby the hero stands on. */
 
 /* The level object at D_L00_001B8E20, as func_L00_004208C8 reads it. */
 typedef struct {
     char pad0[0x30];
-    TI128 axis;                   /* 0x30 */
+    VecQuad axis;                   /* 0x30 */
     char pad40[0x40];
-    TI128 v80;                    /* 0x80 */
+    VecQuad v80;                    /* 0x80 */
     char pad90[0x14];
     float fA4;                    /* 0xA4 */
 } CamMove;
 
 /* The view part of an object's state (state + 0x60). */
 typedef struct {
-    TI128 v00;                    /* 0x00 */
-    TI128 v10;                    /* 0x10 */
+    VecQuad v00;                    /* 0x00 */
+    VecQuad v10;                    /* 0x10 */
     char pad20[0x10];
-    TI128 v30;                    /* 0x30 */
+    VecQuad v30;                    /* 0x30 */
     char pad40[0x20];
-    TI128 v60;                    /* 0x60 */
+    VecQuad v60;                    /* 0x60 */
     char pad70[0x20];
-    TI128 v90;                    /* 0x90 */
+    VecQuad v90;                    /* 0x90 */
     char padA0[0x58];
-    GroundMoby *ground;           /* 0xF8 */
+    Moby *ground;           /* 0xF8 */
     float groundHeight;           /* 0xFC */
 } MoveView;
 
 /* The object's state (object + 0x70). */
 typedef struct {
-    TI128 v00;                    /* 0x00 */
+    VecQuad v00;                    /* 0x00 */
     short h10;                    /* 0x10 */
     char pad12[0x60 - 0x12];
     MoveView view;                /* 0x60 */
@@ -76,7 +73,7 @@ typedef struct {
 /* The object whose position and state func_L00_004208C8 moves. */
 typedef struct {
     char pad0[0x30];
-    TI128 position;               /* 0x30 */
+    VecQuad position;               /* 0x30 */
     char pad40[0x30];
     MoveState *state;             /* 0x70 */
 } MoveObject;
@@ -145,50 +142,50 @@ extern float func_002702C8_1(int *dst, float a, float b, float c, float d, float
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
-void gfx_init_sprite_packet_small(char *packet)
+void gfx_init_sprite_packet_small(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0;
-    *(float *)(packet + 8) = -1.0f;
-    *(float *)(packet + 24) = 1.0f;
-    *(float *)(packet + 40) = -1.0f;
-    *(float *)(packet + 56) = 1.0f;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->corners[0][2] = -1.0f;
+    packet->corners[1][2] = 1.0f;
+    packet->corners[2][2] = -1.0f;
+    packet->corners[3][2] = 1.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* shared native body of family 9a8a2404 */
 /* Fills a sprite packet like the one before, but with a wider (double size) shape. */
-void gfx_init_sprite_packet_large(char *packet)
+void gfx_init_sprite_packet_large(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 8) = 0;
-    *(float *)(packet + 24) = 2.0f;
-    *(int *)(packet + 40) = 0;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->corners[0][2] = 0.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = 0.0f;
+    packet->corners[0][1] = -1.0f;
+    packet->corners[2][1] = 1.0f;
+    packet->corners[3][1] = 1.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[1][1] = -1.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 
@@ -306,17 +303,12 @@ extern void DrawTwoLayerPolylineRibbon(int a0, int a1, int a2, int a3, int a4, i
 
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
-extern unsigned char g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
-/* one 224-byte record of the level's table: the flag byte sits at +4 */
-typedef struct {
-    unsigned char pad000[4];
-    unsigned char flag;
-} Entry;
 #endif
 
 /* Draws the guided rocket's trail ribbon in colors that depend on whether the weapon is upgraded
@@ -340,7 +332,7 @@ void rocket_draw_trail(void *moby)
         table_clear_entry_flag(*(int *)(vars + 0x6C));
         DeleteMoby(self);
     } else {
-        if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x16] * 224))->flag != 0) {
+        if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level != 0) {
             color = 0x802080;
             if (*(int *)(vars + 0x68) != 0)
                 color = 0x802020;
@@ -350,7 +342,7 @@ void rocket_draw_trail(void *moby)
             alpha = 0x50;
         }
         rocket_draw_ribbon_strip(self, color, alpha);
-        if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x16] * 224))->flag == 0)
+        if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level == 0)
             return;
         points = trail_data + level_get_slot_header(*(int *)(vars + 0x50), *(int *)(vars + 0x3C))[2];
         flicker = math_random_float_range(0.5f, 1.0f);
@@ -445,9 +437,9 @@ int moby_is_target_dead(char *moby)
 
 
 /* Tells whether a point touches the level collision grid. */
-int coll_is_point_in_grid(TI128 *point)
+int coll_is_point_in_grid(VecQuad *point)
 {
-    TI128 point_copy;
+    VecQuad point_copy;
 
     point_copy = *point;
     return func_2DB350(&point_copy, 0.0f) != 0;
@@ -458,14 +450,14 @@ int coll_is_point_in_grid(TI128 *point)
    last frame raises the step's height. Then the step's component along the axis at
    D_L00_001B8E20 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
-void TranslateObjectAndView(MoveObject *camera, TI128 *movement)
+void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
 {
-    TI128 delta, projected, correction, remainder;
-    TI128 *step = &delta;
+    VecQuad delta, projected, correction, remainder;
+    VecQuad *step = &delta;
     CamMove *camera_state = &g_camera_move_state;
     MoveState *vars = camera->state;
     MoveView *view = &vars->view;
-    GroundMoby *ground;
+    Moby *ground;
     float height, along;
 
     delta = *movement;
@@ -474,13 +466,13 @@ void TranslateObjectAndView(MoveObject *camera, TI128 *movement)
         if (g_hero_locked_flag[0] == 0) {
             if (g_hero.magnet_mode == 0) {
                 if (ground == view->ground) {
-                    height = ground->height - view->groundHeight;
+                    height = ground->position[2] - view->groundHeight;
                     if (height > 0.0f && ((float *)step)[2] < height)
                         ((float *)step)[2] = height;
-                    view->groundHeight = ((GroundMoby *)g_hero.ground_moby)->height;
+                    view->groundHeight = ((Moby *)g_hero.ground_moby)->position[2];
                 } else {
                     view->ground = ground;
-                    view->groundHeight = ((GroundMoby *)g_hero.ground_moby)->height;
+                    view->groundHeight = ((Moby *)g_hero.ground_moby)->position[2];
                 }
             } else
                 view->ground = 0;
@@ -499,7 +491,7 @@ void TranslateObjectAndView(MoveObject *camera, TI128 *movement)
     FastVecScale(&projected, &camera_state->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
     if (g_hero.magnet_mode == 0 &&
-        !(g_hero.ground_moby != 0 && ((GroundMoby *)g_hero.ground_moby)->type == 0x22D &&
+        !(g_hero.ground_moby != 0 && ((Moby *)g_hero.ground_moby)->oclass == 0x22D &&
           g_coll_grid_limit < 31))
         camera->state->f1E0 = ((float *)step)[3];
     if ((unsigned int)(g_hero.state.current - 11) < 2) {

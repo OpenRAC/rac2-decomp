@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     int id, kind, classId, price, marked, upgrade;
@@ -22,10 +23,9 @@ typedef struct {
 } Menu6608Item;
 extern char g_vendor_menu_state[];
 #define MENU_STATE ((Menu6608State *)D_0021F240)
-extern Menu6608Item g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 /* Through a pointer, so the slot index is evaluated before the table's address. */
-#define MENU_ITEMS ((Menu6608Item *)D_00239BA0)
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_vendor_price_table[][5];
@@ -60,7 +60,7 @@ static __inline__ int menu6608CanUpgrade(int id)
 {
     int eligible = 0;
     int result;
-    if (MENU_ITEMS[g_item_slot_to_record[id]].active) {
+    if ((&g_weapon_table[g_item_slot_to_record[id]])->is_weapon) {
         result = menu6608TypeOk(id);
     } else {
         result = 0;
@@ -72,7 +72,7 @@ static __inline__ int menu6608CanUpgrade(int id)
    special items), in which case no upgrade is listed; the byte is probably the upgrade level. */
 static __inline__ int menu6608HasType(int id)
 {
-    Menu6608Item *item = &MENU_ITEMS[g_item_slot_to_record[id]];
+    Menu6608Item *item = (Menu6608Item *)&g_weapon_table[g_item_slot_to_record[id]];
     if (item->active && MENU6608_TYPE_OK(item->type, id)) return 1;
     return 0;
 }
@@ -85,7 +85,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
     if (flag_is_byte_set()) {
         int i;
         for (i = 0; i < 56; i++) {
-            if (i != 10 && MENU_ITEMS[g_item_slot_to_record[i]].active)
+            if (i != 10 && (&g_weapon_table[g_item_slot_to_record[i]])->is_weapon)
                 help_store_id_in_slot_list(i);
         }
     }
@@ -98,8 +98,8 @@ void shop_build_vendor_weapon_list(int hideUnowned)
         for (i = 0; i < list_len; i++) {
             if (g_vendor_item_list[i] == 255) continue;
             id = g_vendor_item_list[i] & 63;
-            if (g_item_owned_flags[id] && menu6608CanUpgrade(id) && !menu6608HasType(id) && MENU_ITEMS[g_item_slot_to_record[id]].cost <= 0 && flag_is_byte_set()) {
-                int classId = MENU_ITEMS[g_item_slot_to_record[id]].classId;
+            if (g_item_owned_flags[id] && menu6608CanUpgrade(id) && !menu6608HasType(id) && (&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
+                int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                 MENU_STATE->entries[MENU_STATE->count].id = id;
                 MENU_STATE->entries[MENU_STATE->count].kind = 0;
                 MENU_STATE->entries[MENU_STATE->count].marked = 0;
@@ -109,10 +109,10 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 MENU_STATE->count++;
             }
             if (g_vendor_item_list[i] & 64) {
-                if (MENU_ITEMS[g_item_slot_to_record[id]].ammo) {
+                if ((&g_weapon_table[g_item_slot_to_record[id]])->round_price) {
                     int classId;
                     MENU_STATE->entries[MENU_STATE->count].id = id;
-                    classId = MENU_ITEMS[g_item_slot_to_record[id]].classId;
+                    classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                     MENU_STATE->entries[MENU_STATE->count].kind = 1;
                     MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
                     MENU_STATE->entries[MENU_STATE->count].marked = 0;
@@ -125,7 +125,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 MENU_STATE->entries[MENU_STATE->count].kind = 0;
                 MENU_STATE->entries[MENU_STATE->count].marked = 0;
                 MENU_STATE->entries[MENU_STATE->count].price = 0xCDB;
-                MENU_STATE->entries[MENU_STATE->count].classId = (id == 9 || id == 73) ? 601 : MENU_ITEMS[g_item_slot_to_record[id]].classId;
+                MENU_STATE->entries[MENU_STATE->count].classId = (id == 9 || id == 73) ? 601 : (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                 MENU_STATE->entries[MENU_STATE->count].upgrade = 0;
                 MENU_STATE->count++;
             }
@@ -134,18 +134,18 @@ void shop_build_vendor_weapon_list(int hideUnowned)
             int id;
             for (id = 0; id < 56; id++) {
                 int eligible;
-                if (!MENU_ITEMS[g_item_slot_to_record[id]].active || !g_item_owned_flags[id]) continue;
+                if (!(&g_weapon_table[g_item_slot_to_record[id]])->is_weapon || !g_item_owned_flags[id]) continue;
                 eligible = 0;
                 if (menu6608TypeOk(id)) eligible = id != 16;
                 if (eligible) {
                     if (!menu6608HasType(id)) {
-                        if (MENU_ITEMS[g_item_slot_to_record[id]].cost <= 0 && flag_is_byte_set()) {
+                        if ((&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
                             int j;
                             for (j = 0; j < MENU_STATE->count; j++)
                                 if (MENU_STATE->entries[j].id == id) break;
                             if (j < MENU_STATE->count && MENU_STATE->entries[j].upgrade) continue;
                             {
-                                int classId = MENU_ITEMS[g_item_slot_to_record[id]].classId;
+                                int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                                 MENU_STATE->entries[MENU_STATE->count].id = id;
                                 MENU_STATE->entries[MENU_STATE->count].kind = 0;
                                 MENU_STATE->entries[MENU_STATE->count].marked = 0;
@@ -157,14 +157,14 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                         }
                     }
                 }
-                if (g_item_owned_flags[id] && MENU_ITEMS[g_item_slot_to_record[id]].ammo) {
+                if (g_item_owned_flags[id] && (&g_weapon_table[g_item_slot_to_record[id]])->round_price) {
                     int j;
                     for (j = 0; j < MENU_STATE->count; j++)
                         if (MENU_STATE->entries[j].id == id) break;
                     if (j < MENU_STATE->count && !MENU_STATE->entries[j].upgrade) continue;
                     {
                         int price = g_vendor_price_table[id][0];
-                        int classId = MENU_ITEMS[g_item_slot_to_record[id]].classId;
+                        int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                         MENU_STATE->entries[MENU_STATE->count].id = id;
                         MENU_STATE->entries[MENU_STATE->count].kind = 1;
                         MENU_STATE->entries[MENU_STATE->count].marked = 0;
@@ -183,9 +183,9 @@ void shop_build_vendor_weapon_list(int hideUnowned)
             {
                 int owned = g_item_owned_flags[id];
                 int price, classId;
-                if (owned && !MENU_ITEMS[g_item_slot_to_record[id]].ammo) continue;
+                if (owned && !(&g_weapon_table[g_item_slot_to_record[id]])->round_price) continue;
                 price = g_vendor_price_table[id][0];
-                classId = MENU_ITEMS[g_item_slot_to_record[id]].classId;
+                classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                 MENU_STATE->entries[MENU_STATE->count].id = id;
                 MENU_STATE->entries[MENU_STATE->count].marked = 0;
                 MENU_STATE->entries[MENU_STATE->count].price = price;

@@ -4,6 +4,7 @@
    func_PAL_002A7E68. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakableDebrisVars {
@@ -12,7 +13,6 @@ typedef struct BreakableDebrisVars {
     /* 0x54 */ f32 unk_54;
 } BreakableDebrisVars;
 
-typedef int BC540Quad __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
 extern void DeleteMoby(void *);
@@ -76,7 +76,7 @@ initial_path:
         size=moby->scale/ moby->pclass->scale;
         scale=size;
         qcopy(position,moby->rot);
-        *(BC540Quad *)rotation=0;
+        *(VecQuad *)rotation=0;
         rotation[1]=-1.3790000f; rotation[2]=0.778f; rotation[3]=0.3f;
         PlayMobySound(0,0,moby);
         for(i=0;i<4;i++) {
@@ -89,7 +89,7 @@ initial_path:
             }
             scale*=0.85f;
         }
-        *(BC540Quad *)dimensions=0;
+        *(VecQuad *)dimensions=0;
         dimensions[0]=0.175f;dimensions[1]=0.136f;dimensions[2]=-0.691f;dimensions[3]=0.05f;
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);

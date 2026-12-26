@@ -7,11 +7,11 @@
  * Nothing reads the clamped ratio in case 7: retail still has its div.s and c.lt.s.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; int i[4]; } Vec;
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -69,18 +69,7 @@ extern char g_str_vehicle_debug_message_b[];
 extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
-typedef struct {
-    u32 handle;
-    u8 active;
-    u8 unknown05[0x13];
-    void *owner;
-    u8 unknown1C[0x54];
-} VoiceCDF98;
-typedef struct {
-    u8 header[0x70];
-    VoiceCDF98 voice;
-} VoiceSlotCDF98;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
@@ -132,10 +121,10 @@ extern int vehicle_handle_collision(void *, void *);
 /* State machine of the hero NPCs (Tabora, Dobbo, Grelbin): walks, flies and talks, dispatched on the moby state (v2.00 copy). */
 void glider_flight_update_us2(Moby *obj)
 {
-    Vec saved;
+    Vec4 saved;
     union {
-        Vec inverse[4];
-        struct { Vec velocity, point, joint; } v;
+        Vec4 inverse[4];
+        struct { Vec4 velocity, point, joint; } v;
     } scratch;
     u8 *d, *particle;
     int i, joint_index, id;
@@ -290,8 +279,8 @@ void glider_flight_update_us2(Moby *obj)
         break;
     case 5: {
         {
-            VoiceSlotCDF98 *slot = (VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70);
-            if (slot->voice.owner != obj || slot->voice.active == 0)
+            VoicePoolRow *slot = VOICE_ROW(DI(0xAC));
+            if (slot->voice.moby != obj || slot->voice.state == 0)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         cam_update_aim_values(d + 0xA8, obj);
@@ -355,8 +344,8 @@ void glider_flight_update_us2(Moby *obj)
         float t;
         cam_update_aim_values(d + 0xA8, obj);
         {
-            VoiceSlotCDF98 *slot = (VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70);
-            if (slot->voice.owner != obj || slot->voice.active == 0)
+            VoicePoolRow *slot = VOICE_ROW(DI(0xAC));
+            if (slot->voice.moby != obj || slot->voice.state == 0)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         vehicle_update_steering(obj, d, 1.0f);
@@ -496,8 +485,8 @@ void glider_flight_update_us2(Moby *obj)
         cam_update_aim_values(d + 0xA8, obj);
         if (flag_set_first_pending(obj) != 0) {
             if (DI(0xAC) != -1) {
-                if (((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.owner == obj
-                    && ((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.active != 0)
+                if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
+                    && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
                     snd_stop_voice(DI(0xAC));
             }
             DI(0xAC) = -1;
@@ -523,8 +512,8 @@ void glider_flight_update_us2(Moby *obj)
     case 10: {
         float dist, lim;
         if (DI(0xAC) != -1) {
-            if (((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.owner == obj
-                    && ((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.active != 0)
+            if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
+                    && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
                 snd_stop_voice(DI(0xAC));
         }
         DI(0xAC) = -1;

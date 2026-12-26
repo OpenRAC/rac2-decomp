@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SecurityRobotPalVars {
@@ -38,7 +39,6 @@ typedef struct SecurityRobot3Vars {
     /* 0x36E */ s16 active;
 } SecurityRobot3Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void vec_random_direction(char *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
@@ -47,12 +47,12 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
    and clears the held-item pointer (PAL copy of security_robot_destroy_held_item). */
-void security_robot_destroy_held_item_pal(Moby *self, TI128 *pos) {
+void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
     SecurityRobotPalVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
-    *(TI128 *)copy = *pos;
+    *(VecQuad *)copy = *pos;
     if (self->in_view != 0) {
         vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
         FastVecAdd(vec, vec, g_zero_l02_vector);
@@ -120,7 +120,7 @@ void security_robot_init_pal(Moby *object, int mode, int active) {
         state->unk_52 = 1;
     }
     if (state->unk_354 != 0) {
-        get_moby_color(object, &colors[0], &colors[1], &colors[2]);
+        get_moby_color(object, colors, &colors[1], &colors[2]);
         green = colors[1];
         blue = colors[2];
         set_moby_color(state->unk_354, colors[0], green, blue);

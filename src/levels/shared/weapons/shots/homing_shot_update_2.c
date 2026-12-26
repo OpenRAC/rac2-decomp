@@ -1,7 +1,11 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/homing_shot.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
 extern void FastVecScale(char *, char *, float);
@@ -26,11 +30,9 @@ extern float math_random_signed_float_range(float, float);
 extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_L00_003ED198_00(void *, void *);
 extern void DeleteMoby(void *);
-extern char g_item_slot_to_record[];
-typedef struct { unsigned char flag[4]; unsigned char enabled; char pad[0x6B]; float damage; char tail[0x6C]; } WeaponStatsEntry;
-extern WeaponStatsEntry g_weapon_l00_table[];
-typedef struct { char pad[0x18]; char *target; char pad1[4]; float position[4]; } B0714Hit;
-extern B0714Hit g_collision_result;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
+extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_b;
 extern unsigned char *g_effect_param_pointer_a;
@@ -91,22 +93,22 @@ target_done:
         moby_pulse_axis_scale(obj);
         *(char **)(hit + 0x10) = obj;
         *(int *)(hit + 0x14) = 0x10000;
-        *(float *)(hit + 0x1C) = ((WeaponStatsEntry *)((unsigned char)g_item_slot_to_record[0x1F] * 0xE0 + (char *)g_weapon_l00_table))->damage;
+        *(float *)(hit + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
         *(int *)(hit + 0x20) = 1;
         qcopy(hit, state->unk_20);
         vec_scale_to_length(hit, hit, 1.0f);
-        *(float *)(hit + 0xC) = 5627.925f;
+        *(float *)(hit + 0xC) = HIT_PUSH_MARK;
         *(short *)(hit + 0x1A) = (u16)obj->oclass;
         hit[0x18] = 1;
         hit[0x19] = 1;
         if (CollLine(previous, obj->position, 0, g_hero.moby, hit)) {
-            if (!g_collision_result.target) part_l00_spawn_impact_spark_burst(g_collision_result.position, 15, 0);
-            else if (*(int *)(g_collision_result.target + 0x98)) {
-                part_l00_spawn_impact_spark_burst(g_collision_result.position, 10, 1);
-                if (((WeaponStatsEntry *)((unsigned char)g_item_slot_to_record[0x1F] * 0xE0 + (char *)g_weapon_l00_table))->enabled)
-                    weapon_start_health_drain(g_collision_result.target, 0x3D, (int)obj->parent);
+            if (!(char *)g_collision_result.moby) part_l00_spawn_impact_spark_burst(g_collision_result.point.f, 15, 0);
+            else if (*(int *)((char *)g_collision_result.moby + 0x98)) {
+                part_l00_spawn_impact_spark_burst(g_collision_result.point.f, 10, 1);
+                if ((&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->level)
+                    weapon_start_health_drain((char *)g_collision_result.moby, 0x3D, (int)obj->parent);
                 else
-                    weapon_start_health_drain(g_collision_result.target, 0x1F, (int)obj->parent);
+                    weapon_start_health_drain((char *)g_collision_result.moby, 0x1F, (int)obj->parent);
             }
             obj->state = 1;
             state->target = 0;

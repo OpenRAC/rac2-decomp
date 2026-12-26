@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/memcard.h"
 extern char g_str_transition_debug[];
 typedef struct { char pad[0xB0]; float value; } Camera;
 extern Camera g_view_params;
@@ -8,8 +9,7 @@ typedef struct { char pad[0x64]; int variant; } SceneMenu;
 extern SceneMenu g_hero_moby_default;
 typedef struct { char pad[0x34]; int frame; char pad38[0x154]; char *first; } Scene;
 extern Scene g_scene_playback_state;
-typedef struct { char pad[0x15C]; int mode; int pad160; int next; } Control;
-extern Control g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_gfx_pass_mode __attribute__((sda));
@@ -40,8 +40,6 @@ extern unsigned long long GetEffectTextureDescriptor(int);
 extern int FloatToInt(float);
 extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,unsigned long long,unsigned long long);
 extern void DrawRotatedSprite(float,float,float,float,float,int,int,unsigned long long);
-#define H(p,o) (*(short *)((p)+(o)))
-#define B(p,o) (*(unsigned char *)((p)+(o)))
 
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene_pal(void) {
@@ -74,25 +72,25 @@ void transition_render_scene_pal(void) {
         if (alpha>128) alpha = 128;
         gfx_draw_fade_strip(alpha);
     }
-    if (!g_transition_effect_list || H(g_transition_effect_list, 0xAA)==0xD54) {
+    if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54) {
         object = g_scene_playback_state.first;
-        if (B(object, 0x95)>16) {
+        if (*(unsigned char *)(object + 0x95)>16) {
             ship_draw_engine_flames(object);
             render_environment_mapped_object_pal(object);
             part_draw_effect_records();
         }
-        else STUB_printf(g_str_transition_debug, B(object, 0x95), g_frame_counter_3);
+        else STUB_printf(g_str_transition_debug, *(unsigned char *)(object + 0x95), g_frame_counter_3);
 
-    } else if (B(g_scene_playback_state.first, 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(H(g_transition_effect_list, 0xAA)-0x128C)<2 || H(g_transition_effect_list, 0xAA)==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
-    if ((unsigned int)(g_memcard_state.mode-15)<2 || g_memcard_state.next==15 || g_transition_force_flag) {
+    } else if (*(unsigned char *)((g_scene_playback_state.first) + 0x95)>16) part_draw_effect_records();
+    if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
+    if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(0x47, 0x3004B);
         DrawTexturedQuad(0x2C, g_screen_height-0x60, 64, 64, 0, 0, 64, 64, 0x80808080ULL, GetEffectTextureDescriptor(3));
         y = (float)((g_screen_height-0x40)<<4);
         angle = (g_frame_counter_3%55)*-0.11423972994f;
         DrawRotatedSprite(1216.0f, y, 272.0f, 272.0f, angle, 64, 64, GetEffectTextureDescriptor(4));
-        if ((unsigned int)(g_memcard_state.mode-15)<2 || g_memcard_state.next==15) g_transition_force_flag = 25;
+        if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME) g_transition_force_flag = 25;
         else g_transition_force_flag = g_transition_force_flag-1;
     }
     DoGifPaging();

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
 extern void DoGifPaging(void);
@@ -16,9 +17,9 @@ extern void hud_draw_sprite_subpixel_no_color(int, int, int, int, int, int);
 
 typedef struct { char pad[0x14]; char *owner; char pad18[0x40-0x18]; int slots[65]; int override144; int override148; } GridContext;
 extern GridContext g_pause_menu_state;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 typedef struct { unsigned char pad[4]; unsigned char purchased; unsigned char pad05[7]; int slot; unsigned char pad10[0x3C-0x10]; unsigned short icon; unsigned char pad3E[224-0x3E]; } GridItem;
-extern GridItem g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern void menu_row_icon_draw(char *, short *, int, int, int, int);
 extern int GetIconFrame(int, int);
 
@@ -75,7 +76,7 @@ int DrawMenuItemGrid(char *object)
             state = 0;
             if (record[2] == 0 ? *(g_item_owned_flags + record[3]) : *(g_game_flag_table + record[3])) {
                 if ((unsigned short)record[2] == 0) {
-                    entry = &g_weapon_table[g_item_slot_to_record[record[3]]];
+                    entry = (GridItem *)&g_weapon_table[g_item_slot_to_record[record[3]]].is_weapon;
                     state = 0;
                     if (g_pause_menu_state.slots[entry->slot] == record[3])
                         state = ((*(int *)(object + 0x30) ^ 1) & 1) << 2;

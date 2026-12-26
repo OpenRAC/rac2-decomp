@@ -10,6 +10,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingL22EnemyUpdateVars {
@@ -34,8 +35,6 @@ typedef struct FlyingL22EnemyUpdateVars {
     /* 0x2B4 */ f32 unk_2B4;
 } FlyingL22EnemyUpdateVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern unsigned char *g_space_ship_owner_moby[] __attribute__((sda));
 extern unsigned char *g_collision_l22_hit NOT_SDA;
 extern unsigned char g_camera_l22_position[];
@@ -78,7 +77,7 @@ extern void part_spawn_random_direction_effect(void *, float, float);
 
 
 void flying_l22_enemy_update_pal(Moby *moby) {
-    Vec delta, temp, push, old, posx, negx, posy, negy, offset, scatter;
+    Vec4 delta, temp, push, old, posx, negx, posy, negy, offset, scatter;
     FlyingL22EnemyUpdateVars *vars = moby->pvars;
     unsigned char *hit, *part;
     int collision, facing, visible, flags, i, choice;
@@ -92,10 +91,10 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             collision = 1;
             moby_set_state(moby, 5, 3);
         }
-        FastVecSub(&delta, ((Vec *)&g_hero.motion), moby->position);
+        FastVecSub(&delta, ((Vec4 *)&g_hero.motion), moby->position);
         if (moby_measure_step_angle(moby, &delta, 0) <= 0.785398185f) facing = 1;
-        if (WalkPathIsClear(g_space_ship_owner_moby[0], ((Vec *)&g_hero.motion), moby->position)) visible = 1;
-        distance = fast_vec_dist(((Vec *)&g_hero.motion), moby->position);
+        if (WalkPathIsClear(g_space_ship_owner_moby[0], ((Vec4 *)&g_hero.motion), moby->position)) visible = 1;
+        distance = fast_vec_dist(((Vec4 *)&g_hero.motion), moby->position);
         if (gravity_get_center_distance(moby->position) - g_planet_radius > 9.19999981f) {
             qcopy(&temp, moby->position);
             arena_push_point_out(&temp, 2.0f);
@@ -123,7 +122,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             } else if (visible && facing && distance < 30.0f) {
                 moby_set_state(moby, 4, 2);
                 moby_call_with_zero_vector(moby);
-            } else moby_steer_toward_point_pal(moby, ((Vec *)&g_hero.motion), 1, g_flyer_steer_turn_c);
+            } else moby_steer_toward_point_pal(moby, ((Vec4 *)&g_hero.motion), 1, g_flyer_steer_turn_c);
             break;
         case 2:
             if (facing || flag_set_second_pending(moby)) {
@@ -133,15 +132,15 @@ void flying_l22_enemy_update_pal(Moby *moby) {
             if (!visible || distance > 50.0f) {
                 moby_set_state(moby, 2, 0);
                 vars->unk_258 = 0;
-            } else if (distance > 20.0f) moby_steer_toward_point_pal(moby, ((Vec *)&g_hero.motion), 1, g_flyer_steer_turn_c);
-            else moby_check_target_point_from_offset(moby, ((Vec *)&g_hero.motion));
+            } else if (distance > 20.0f) moby_steer_toward_point_pal(moby, ((Vec4 *)&g_hero.motion), 1, g_flyer_steer_turn_c);
+            else moby_check_target_point_from_offset(moby, ((Vec4 *)&g_hero.motion));
             break;
         case 3:
             flags = moby_dispatch_action_by_kind(moby, (unsigned char *)vars + 0x140);
             if ((flags & 1) || collision) {
-                Vec *saved_position;
+                Vec4 *saved_position;
                 snd_start_in_slot(17, 0, 0);
-                if (vars->unk_38 == g_hero.moby && moby_is_counter_below_limit()) stored_object_forward(((Vec *)&g_hero.motion), 0);
+                if (vars->unk_38 == g_hero.moby && moby_is_counter_below_limit()) stored_object_forward(((Vec4 *)&g_hero.motion), 0);
                 for (i = 0; i < 5; i++) {
                     vec_random_direction(&delta, g_flyer_wander_min * 0.020000001f, g_flyer_wander_max * 0.020000001f);
                     delta.f[2] = math_fabs(delta.f[2]) * g_flyer_wander_z_scale;
@@ -158,7 +157,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
                 saved_position = &old;
                 /* This fresh scratch vector is consumed through calls; no C field
                  * access depends on moving across its copy. */
-                qcopy_nc(saved_position, ((Vec *)&g_hero.motion));
+                qcopy_nc(saved_position, ((Vec4 *)&g_hero.motion));
                 arena_push_point_out(saved_position, 0.0f);
                 FastVecScale(&push, g_hero.moby->rot_rows[2], -80.0f);
                 switch (math_random_int_below(7)) {
@@ -220,12 +219,12 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         if ((moby->state_time & 7) == 7) {
             qcopy(&delta, vars->unk_2B0);
             vec_scale_to_length(&delta, &delta, vars->unk_2B4);
-            FastVecAdd(&delta, ((Vec *)&g_hero.motion), &delta);
+            FastVecAdd(&delta, ((Vec4 *)&g_hero.motion), &delta);
             arena_push_point_out(&delta, 7.19999981f);
             qcopy(vars->unk_2A0, &delta);
         }
         if (moby->state_time >= 51 && !(moby->state_time & 511)) ship_fire_trail_effects_pal(moby, vars->unk_2A0, 50.0f);
-        if (fast_vec_dist(moby->position, vars->unk_2A0) < 2.0f || fast_vec_dist(moby->position, ((Vec *)&g_hero.motion)) < 20.0f) {
+        if (fast_vec_dist(moby->position, vars->unk_2A0) < 2.0f || fast_vec_dist(moby->position, ((Vec4 *)&g_hero.motion)) < 20.0f) {
             moby_set_state(moby, 9, 5);
             vars->unk_280 = 0;
         } else moby_steer_toward_point_pal(moby, vars->unk_2A0, 0, g_flyer_steer_turn_c);
@@ -243,13 +242,13 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         min = g_flyer_range_min; max = g_flyer_range_max;
         vars->unk_2B0 = g_hero.moby->rot_rows;
         FastVecScale(&delta, &temp, math_random_float_range(min, max));
-        FastVecAdd(&delta, &delta, ((Vec *)&g_hero.motion));
+        FastVecAdd(&delta, &delta, ((Vec4 *)&g_hero.motion));
         part_spawn_random_direction_effect(&push, 0.1f, g_flyer_range_min * 0.333333343f);
         FastVecAdd(&delta, &delta, &push);
         qcopy(moby->position, &delta);
         qcopy(&old, vars->unk_2B0);
         vec_scale_to_length(&old, &old, vars->unk_2B4);
-        FastVecAdd(&old, ((Vec *)&g_hero.motion), &old);
+        FastVecAdd(&old, ((Vec4 *)&g_hero.motion), &old);
         arena_push_point_out(&old, 7.19999981f);
         qcopy(vars->unk_2A0, &old);
         moby_set_state(moby, 7, 5);

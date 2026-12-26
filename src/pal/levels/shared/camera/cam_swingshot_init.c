@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 typedef struct SetupOwnerView {
     unsigned char prefix[0x194];
     unsigned char *matrix;
@@ -30,10 +32,10 @@ extern float fast_arc_tan(float,float);
    transform and aims it at the current swing node or the hero's facing. */
 void cam_swingshot_init_pal(unsigned char *object)
 {
-    unsigned char *data=*(unsigned char **)(object+0x70);
-    unsigned char *part=data+0x40;
-    unsigned char *hero=&g_hero;
-    unsigned char *updated;
+    TargetCameraState *data=*(unsigned char **)(object+0x70);
+    unsigned char *part=&data->follow;
+    Hero *hero=&g_hero;
+    TargetCameraState *updated;
     unsigned char *tracking;
     unsigned char *translation;
     unsigned char *matrix;
@@ -42,7 +44,7 @@ void cam_swingshot_init_pal(unsigned char *object)
     *(float *)(part+0x58)=0.0017453294713050127f;
     *(float *)(part+0x5C)=-0.00436332356184721f;
     *(int *)(part+0x40)=0;
-    *(void **)(part+0x44)=*(void **)(hero+0x2290);
+    *(void **)(part+0x44)=(void *)hero->moby;
     {
         unsigned char *settings=*(unsigned char **)(object+0x70)+0xA0;
         *(float *)settings=4.639999866485596f;
@@ -68,7 +70,7 @@ void cam_swingshot_init_pal(unsigned char *object)
         *(unsigned int *)(settings+0x30)=0;
     }
     updated=*(unsigned char **)(object+0x70);
-    tracking=updated+0xB8;
+    tracking=&updated->yaw;
     *(int *)(tracking+4)=0;
     matrix=g_camera_l00_state.matrix;
     translation=object+0x30;
@@ -78,20 +80,20 @@ void cam_swingshot_init_pal(unsigned char *object)
     qcopy(object+0x20,matrix+0x20);
     qcopy(object+0x40,object);
     *(short *)(object+0x7E)=0;
-    if((unsigned int)(*(int *)(hero+0x2294)-0x2B)<2) {
-        *(float *)(part+0x30)=FastCos(*(float *)(hero+0xAEC));
-        *(float *)(part+0x34)=FastSin(*(float *)(hero+0xAEC));
+    if((unsigned int)(hero->state.current-0x2B)<2) {
+        *(float *)(part+0x30)=FastCos(hero->swing_yaw);
+        *(float *)(part+0x34)=FastSin(hero->swing_yaw);
         *(int *)(part+0x38)=0;
-        *(float *)(updated+0xB8)=*(float *)(hero+0xAEC);
-        *(void **)(tracking+8)=*(void **)(hero+0xAD4);
+        updated->yaw=hero->swing_yaw;
+        *(void **)(tracking+8)=(void *)hero->swing_target_moby;
     } else {
-        unsigned char *direction=data+0x70;
-        FastVecSub(direction,*(unsigned char **)(hero+0xAA4)+0x10,translation);
+        unsigned char *direction=data->follow.dir;
+        FastVecSub(direction,(unsigned char *)hero->grapple_target+0x10,translation);
         *(int *)(part+0x38)=0;
         *(int *)(part+0x3C)=0;
         vec_scale_to_length(direction,direction,1.0f);
-        *(float *)(updated+0xB8)=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
-        *(void **)(tracking+8)=*(void **)(hero+0xAA4);
+        updated->yaw=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
+        *(void **)(tracking+8)=(void *)hero->grapple_target;
     }
     g_camera_l00_state.value293=2;
     g_camera_l00_state.value290=1;

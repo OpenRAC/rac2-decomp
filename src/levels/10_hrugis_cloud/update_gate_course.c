@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
 
-typedef int GateQuad __attribute__((mode(TI)));
 
 typedef union {
     struct {
         float x, y, z, w;
     } v;
-    GateQuad q;
+    VecQuad q;
 } GateVec;
 
 typedef struct GatePath {

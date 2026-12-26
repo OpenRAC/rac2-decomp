@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TetheredBodyVars {
@@ -13,7 +14,6 @@ typedef struct TetheredBodyVars {
 } TetheredBodyVars;
 
 /* 128-bit copies reach lq/sq only through TImode. */
-typedef int TI128 __attribute__((mode(TI)));
 
 /* 0x1AEFF0 + 0x2E18 : the three floats the retail reads through $gp here. */
 extern float g_tethered_body_param_a __attribute__((sda));
@@ -38,9 +38,9 @@ extern void pushable_moby_update(void *, void *, f32, f32, f32, s32);
 /* Updates moby class 3976: sets itself up, then keeps moving as a tethered body and drags its attached part along by the distance it moved. */
 void tethered_body_update(Moby *moby) {
     TetheredBodyVars *state = moby->pvars;
-    TI128 pos;
-    TI128 rot;
-    TI128 out;
+    VecQuad pos;
+    VecQuad rot;
+    VecQuad out;
 
     qcopy(&pos, moby->position);
     qcopy(&rot, moby->rot);

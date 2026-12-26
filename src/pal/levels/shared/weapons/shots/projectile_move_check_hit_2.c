@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_projectile_speed __attribute__((sda));
 extern void FastVecAdd(void *a, void *b, void *c);
 extern void vec_add_object_direction_scaled(void *a, void *b, float c);
@@ -15,9 +15,9 @@ void projectile_l00_move_check_hit_2_pal(void *obj)
     Moby *owner = obj;
     void *target = owner->position;
     void *source = owner->pvars;
-    TI128 local;
+    VecQuad local;
 
-    *(TI128 *)&local = *(TI128 *)target;
+    *(VecQuad *)&local = *(VecQuad *)target;
     FastVecAdd(target, target, source);
     vec_add_object_direction_scaled(target, source, g_projectile_speed * 4.0000003e-05f);
     if (CollLine(&local, target, 0x10, owner, 0) != 0)

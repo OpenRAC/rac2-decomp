@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
 extern float math_random_float_range(float, float);
@@ -28,7 +28,7 @@ void breakable_l18_debris_update(Moby *moby) {
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
         if(hit && !*(int *)vars) {
-            *(Quad *)spread=0;
+            *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
             *(float *)(hit+0x18)=0.75f;

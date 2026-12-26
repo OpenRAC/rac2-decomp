@@ -1,6 +1,7 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinBeamFireVars {
@@ -8,8 +9,7 @@ typedef struct FeltzinBeamFireVars {
     /* 0x268 */ s32 unk_268;
 } FeltzinBeamFireVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { TI128 position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
+typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Entry05 g_beam_records[];
 extern Camera05 g_camera_l05_state;

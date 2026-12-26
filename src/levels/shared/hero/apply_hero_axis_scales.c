@@ -1,25 +1,24 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { Vector row[3]; } Matrix3;
+#include "structs/vector.h"
+typedef struct { Vec4 row[3]; } Matrix3;
 extern void set_identity_rotation_rows(Matrix3 *);
-extern void vec_scale_to_length(Vector *, Vector *, float);
+extern void vec_scale_to_length(Vec4 *, Vec4 *, float);
 extern void multiply_matrix3x3(Matrix3 *, Matrix3 *, Matrix3 *);
-extern void FastVecSub(Vector *, Vector *, Vector *);
-extern void matrix_mul_vec3(Vector *, Vector *, Matrix3 *);
-extern void FastVecAdd(Vector *, Vector *, Vector *);
+extern void FastVecSub(Vec4 *, Vec4 *, Vec4 *);
+extern void matrix_mul_vec3(Vec4 *, Vec4 *, Matrix3 *);
+extern void FastVecAdd(Vec4 *, Vec4 *, Vec4 *);
 
 /* Apply the pending axis scales to the player and its attached objects. */
 void ApplyHeroAxisScales(void) {
     Matrix3 scale;
     Matrix3 transformed;
-    Vector delta;
+    Vec4 delta;
     Hero *player = &g_hero;
     int row, column;
     if (player->scale_sequence_step == 0) return;
     set_identity_rotation_rows(&scale);
-    vec_scale_to_length(&scale.row[0], &scale.row[0], *(float *)((char *)(u8 *)player + 0x2020));
+    vec_scale_to_length(scale.row, scale.row, *(float *)((char *)(u8 *)player + 0x2020));
     vec_scale_to_length(&scale.row[1], &scale.row[1], *(float *)((char *)(u8 *)player + 0x2024));
     vec_scale_to_length(&scale.row[2], &scale.row[2], *(float *)((char *)(u8 *)player + 0x2028));
     multiply_matrix3x3(&transformed, &scale, (Matrix3 *)player->inv_rot_matrix);
@@ -37,9 +36,9 @@ void ApplyHeroAxisScales(void) {
                 else if (column == 2) object = *(unsigned char **)((char *)(u8 *)player + row * 0x50 + 0x1228);
                 if (object) {
                     multiply_matrix3x3((Matrix3 *)(object + 0xC0), &transformed, (Matrix3 *)(object + 0xC0));
-                    FastVecSub(&delta, (Vector *)(object + 0x10), (Vector *)player->motion.pos);
+                    FastVecSub(&delta, (Vec4 *)(object + 0x10), (Vec4 *)player->motion.pos);
                     matrix_mul_vec3(&delta, &delta, &transformed);
-                    FastVecAdd((Vector *)(object + 0x10), &delta, (Vector *)player->motion.pos);
+                    FastVecAdd((Vec4 *)(object + 0x10), &delta, (Vec4 *)player->motion.pos);
                 }
             }
         }

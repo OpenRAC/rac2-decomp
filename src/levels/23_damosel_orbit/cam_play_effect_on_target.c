@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI16 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern s32 g_cam_effect_saved_value_b __attribute__((sda));
 extern s32 g_boss_camera_timer;
-extern void moby_queue_hit(void *,void *,s32,const TI16 *,const float *,f32);
-extern void moby_queue_hit_default_push(void *,void *,s32,const TI16 *,f32);
+extern void moby_queue_hit(void *,void *,s32,const VecQuad *,const float *,f32);
+extern void moby_queue_hit_default_push(void *,void *,s32,const VecQuad *,f32);
 /* Plays a camera or hero effect on a target, either with extra settings or without. */
-void cam_play_effect_on_target(u8 *target,s32 flags,s32 duration,TI16 *position,float *settings,s32 save)
+void cam_play_effect_on_target(u8 *target,s32 flags,s32 duration,VecQuad *position,float *settings,s32 save)
 {
-    TI16 copy=*position;
+    VecQuad copy=*position;
     if(settings!=0)
         moby_queue_hit(g_hero.moby,target,flags,&copy,settings,(f32)duration);
     else

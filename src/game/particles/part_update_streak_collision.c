@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +21,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 typedef struct {
@@ -36,9 +37,8 @@ typedef struct {
     LineMotion motion;
 } LineShot;
 
-typedef int Quad __attribute__((mode(TI)));
 
-extern Quad g_coll_hit_position;
+extern VecQuad g_coll_hit_position;
 
 extern int CollLine(void *from, void *to, int flags, int ignored_moby, int unk_e);
 
@@ -65,7 +65,7 @@ void part_update_streak_collision(Particle *particle)
         return;
     }
     if (CollLine(tail, position, 0x10, motion->ignored_moby, 0)) {
-        *(Quad *)particle->position = g_coll_hit_position;
+        *(VecQuad *)particle->position = g_coll_hit_position;
         particle->timer = 0;
     }
 }

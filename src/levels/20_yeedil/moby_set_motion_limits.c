@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobySetVars {
@@ -13,7 +14,6 @@ typedef struct YeedilPartAddVars {
     /* 0x74 */ f32 u_offset;
 } YeedilPartAddVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_moby_glow_trail_texture __attribute__((sda));
 
@@ -68,15 +68,15 @@ void moby_local_to_world_point(char *moby, char *point) {
 
 extern void part_draw_glow_quad(char *, int);
 
-extern void DrawTaperedBeam(TI128 *, char *, int, int, float, float);
+extern void DrawTaperedBeam(VecQuad *, char *, int, int, float, float);
 
 /* Leaves a short glowing trail behind a moving moby. */
 void part_add_moby_glow_trail(Moby *moby) {
-    TI128 position;
+    VecQuad position;
     YeedilPartAddVars *state = moby->pvars;
 
     part_draw_glow_quad(moby->position, g_moby_glow_trail_texture);
-    position = *(TI128 *)moby->position;
+    position = *(VecQuad *)moby->position;
     DrawTaperedBeam(&position, (char *)state + 0x10, g_moby_glow_trail_texture, 3,
                       *(float *)((char *)state + 0x74), 0.25f);
 }

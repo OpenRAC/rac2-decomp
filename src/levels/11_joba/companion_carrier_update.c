@@ -12,6 +12,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CompanionCarrierVars {
@@ -24,7 +25,6 @@ typedef struct CompanionCarrierVars {
     /* 0x18 */ f32 unk_18;
 } CompanionCarrierVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void moby_init_child_from_parent(char *, char *);
 extern void anim_start_blended(char *, int, int, int);
 extern void moby_set_state(char *, int, int);
@@ -91,12 +91,12 @@ void companion_carrier_update(Moby *moby)
         spread=math_random_float_range(0.0f,0.333f);
         for(i=0;i<3;i++) {
             moby_transform_joint_to_world(moby,i==0?3:i==1?2:4,vec);
-            *(TI128 *)tmp = 0;
+            *(VecQuad *)tmp = 0;
             tmp[0]=math_random_float_range(-1.0f,1.0f);
             tmp[3]=1.0f;
             tmp[1]=spread+spread-1.0f;
             spread+=0.333f;
-            *(TI128 *)dir=*(TI128 *)tmp;
+            *(VecQuad *)dir=*(VecQuad *)tmp;
             transform_vector(dir,dir,g_arena_camera_table[0]+(vars->unk_04<<7));
             {
                 float high = D_L11_001B2388_block[1];
@@ -120,7 +120,7 @@ void companion_carrier_update(Moby *moby)
         moby->position[2]+=vars->unk_18;
         moby->rot[1]+=cosine*0.0015f;
         moby->rot[0]+=sine*0.0015f;
-        *(TI128 *)(((char *)vars->child)+0xF0)=*(TI128 *)moby->rot;
+        *(VecQuad *)(((char *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(((char *)vars->child)+0x10,moby->position,vec);
         func_002A05A8(vars->child);

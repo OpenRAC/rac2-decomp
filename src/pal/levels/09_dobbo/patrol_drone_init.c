@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -65,7 +66,7 @@ extern void path_measure_start_followers(unsigned char *);
 extern int PlayMobySound(void *, int, unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
 extern unsigned char *g_path_l09_table[];
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Initializes the record channels and selects its initial track state. */
 void patrol_drone_init_pal(Moby *obj) {
@@ -99,8 +100,8 @@ void patrol_drone_init_pal(Moby *obj) {
   s->unk_3D0=obj->rot[2]; s->unk_3D4=0; s->unk_3AC=0;
   s->unk_3E8=s->unk_3E4=s->unk_3D8=0.0f;
   moby_set_state(obj,1,-1);
-  {unsigned char *r=g_sound_state+s->sound*0x70;
-   if (*(unsigned char **)(r+0x88)!=obj || !r[0x74]) s->sound=PlayMobySound(g_patrol_drone_sound_primary,4,obj);
+  {VoicePoolRow *r = VOICE_ROW(s->sound);
+   if ((unsigned char *)r->voice.moby!=obj || !r->voice.state) s->sound=PlayMobySound(g_patrol_drone_sound_primary,4,obj);
   }
  }
 }

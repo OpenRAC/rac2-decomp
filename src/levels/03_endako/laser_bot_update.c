@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaserBotVars {
@@ -29,8 +30,7 @@ typedef struct LaserBotVars {
     /* 0x340 */ s32 voice_index;
 } LaserBotVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; struct { float x,y,z,w; } v; } VecE2D8;
+typedef union { VecQuad q; struct { float x,y,z,w; } v; } VecE2D8;
 extern VecE2D8 g_laser_bot_beam_point SDATA(D_L03_001B1C30);
 extern float g_laser_bot_turn_rate __attribute__((sda));
 extern u8 g_camera_pose_buffer[];

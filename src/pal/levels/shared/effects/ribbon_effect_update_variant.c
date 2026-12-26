@@ -1,22 +1,17 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char x[10];
 } Sequence;
 extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
 extern char g_hero_l06_position[];
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad75[0x13];
-    char *owner;
-} Effect;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void STUB_printf(char *, ...);
 extern void DeleteMoby(char *);
 extern int math_random_int_below(int);
@@ -39,18 +34,6 @@ typedef struct {
     int effect;
     int timer;
 } Data;
-typedef struct {
-    char pad0[0x20];
-    u8 state;
-    char pad21[0xF];
-    u8 mode;
-    char pad31[3];
-    u16 flags;
-    char pad36[0x32];
-    Data *data;
-    char pad6C[0x8C];
-    float angle;
-} Object;
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
 extern Sequence g_ribbon_variant_sequence;
 extern float g_ripple_fade_duration __attribute__((sda));
@@ -61,12 +44,12 @@ extern float g_ribbon_duration __attribute__((sda));
 
 /* Updates another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing (PAL). */
 void ribbon_effect_update_variant_pal(Moby *obj) {
-    Object *moby = (Object *)obj;
-    Data *data = moby->data;
+    Moby *moby = (Moby *)obj;
+    Data *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
-        Quad q;
+        VecQuad q;
         float f[4];
     } buffer;
     if (data->valid == -1) {
@@ -92,10 +75,10 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        r = FastAddRotations(moby->angle, 1.5707964897155762f);
-        moby->mode = 0xFF;
+        r = FastAddRotations(moby->rot[2], 1.5707964897155762f);
+        moby->update_dist = 0xFF;
         moby->state = 1;
-        moby->angle = r;
+        moby->rot[2] = r;
         data->effect = -1;
         data->timer = ((s32)(FloatToInt(g_ribbon_duration * 60.0f)) * 5 + 2) / 6;
         moby->flags |= 0x41;
@@ -106,7 +89,7 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
         float sphere[4];
         r = data->radius * 0.5f;
         h = (float)data->count * data->step * 0.5f;
-        *(Quad *)sphere = *(Quad *)obj->position;
+        *(VecQuad *)sphere = *(VecQuad *)obj->position;
         sphere[2] += h;
         sphere[3] = square_root(h * h + r * r);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
@@ -123,14 +106,14 @@ void ribbon_effect_update_variant_pal(Moby *obj) {
         fast_dec_word_timer(&data->timer);
         i = data->effect;
         if (i != -1) {
-            Effect *sound = (Effect *)(g_sound_state + i * 0x70);
-            if (sound->owner == obj && sound->active)
+            VoicePoolRow *sound = VOICE_ROW(i);
+            if ((char *)sound->voice.moby == obj && sound->voice.state)
                 snd_stop_voice(i);
         }
         data->effect = -1;
         r = data->radius * 0.5f;
         h = (float)data->count * data->step * 0.5f;
-        buffer.q = *(Quad *)obj->position;
+        buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += h;
         buffer.f[3] = square_root(h * h + r * r);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&

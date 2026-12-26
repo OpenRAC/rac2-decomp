@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef union { Vector128 bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 
@@ -23,19 +24,6 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 
 
 #include "include_asm.h"
@@ -112,12 +100,6 @@ extern char g_tracked_target_records[];
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 /* func_L00_004096B0 is defined in L00_004096B0-sweep-g8.c. */
@@ -145,15 +127,15 @@ typedef struct {
 /* Creates a glowing flare effect facing the camera at a position, with the given size and colour. It also gives the camera a small shake when the flare is close. */
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
-    Vector128 direction[1], up[1], sphere[1], difference[1];
+    VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(0xf6d /* moby class 3949 */);
     SpawnState *state;
-    SpawnObject *moby_view;
+    Moby *moby_view;
     char *camera;
     float angle;
     if (object != 0) {
-        moby_view = (SpawnObject *)object;
-        state = moby_view->state;
+        moby_view = (Moby *)object;
+        state = moby_view->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
@@ -167,7 +149,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        moby_view->forward[3] = moby_view->right[3] = moby_view->up[3] = 0.0f;
+        moby_view->rot_rows[0][3] = moby_view->rot_rows[1][3] = moby_view->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
         state->outer = size + size;
@@ -332,7 +314,7 @@ extern void part_emit_spark_particle_pairs(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed. */
 void tumbling_pieces_update(Moby *moby)
 {
-    Vector128 offset_vec[1];
+    VecQuad offset_vec[1];
     char hit_event[48];
     char *record, *active_record, *link_data, *current_pos, *start_pos;
     int i;
@@ -408,34 +390,34 @@ void tumbling_pieces_update(Moby *moby)
 
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void effect_reset_record(char *record)
+void effect_reset_record(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L00_00412110 is defined in L00_00412110.c. */
@@ -444,7 +426,7 @@ void effect_reset_record(char *record)
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Works out the next point of a curve from the two points before it. */
-void curve_extend_from_two_points(Vec16 *points, int index)
+void curve_extend_from_two_points(Vec4f *points, int index)
 {
     char delta[16];
 

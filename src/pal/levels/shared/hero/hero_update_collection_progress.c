@@ -7,13 +7,14 @@
  * func_002B0A18 is func_PAL_002B1588.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 
 
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_collection_progress_flag;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_help_entry_state[];
@@ -33,7 +34,7 @@ typedef struct {
     char pad70[0x70];
 } Entry1269;
 
-extern Entry1269 g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
 extern void hud_queue_hint_message(int, int);
 extern void effect_controller_spawn(void);
@@ -72,7 +73,7 @@ static inline int unlocked(Entry1269 *e, int i)
 
 static inline int owned(int i)
 {
-    if (g_weapon_l00_table[g_item_slot_to_record[i]].exists) {
+    if ((&g_weapon_l00_table[g_item_slot_to_record[i]])->is_weapon) {
         int n = menu_count_chain_entries_after_head(i);
         if (n >= 2 || (n == 1 && special(i)))
             return 1;
@@ -109,14 +110,14 @@ void hero_update_collection_progress_pal(void)
     }
 
     for (i = 0; i < 56; i++) {
-        if ((g_weapon_l00_table + g_item_slot_to_record[i])->state) {
+        if ((&g_weapon_l00_table[g_item_slot_to_record[i]])->level) {
             if (!flag_is_byte_set())
                 continue;
             if (menu_count_chain_entries_after_head(i) == 1)
                 continue;
         }
         {
-            Entry1269 *e = &g_weapon_l00_table[g_item_slot_to_record[i]];
+            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
             int sel = 0;
             if (e->exists)
                 sel = e->state == 3;
@@ -126,11 +127,11 @@ void hero_update_collection_progress_pal(void)
         if (menu_count_chain_entries_after_head(i) <= 0)
             continue;
         {
-            Entry1269 *e = &g_weapon_l00_table[g_item_slot_to_record[i]];
+            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
             if ((g_help_entry_state[i] >> 5) < e->limit || e->limit <= 0)
                 continue;
             if (i == 31 || i == 9 || i == 45) {
-                gfx_set_screen_pair_run_effect(i, g_weapon_l00_table[g_item_slot_to_record[i]].value);
+                gfx_set_screen_pair_run_effect(i, (&g_weapon_l00_table[g_item_slot_to_record[i]])->next_row);
                 continue;
             }
             if (g_hero.items[0].item_id == i) {
@@ -143,7 +144,7 @@ void hero_update_collection_progress_pal(void)
             }
         }
         if (flag_is_byte_set()) {
-            Entry1269 *e = &g_weapon_l00_table[g_item_slot_to_record[i]];
+            Entry1269 *e = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[i]];
             if (!e->exists)
                 continue;
             if (unlocked(e, i)) {
@@ -162,7 +163,7 @@ void hero_update_collection_progress_pal(void)
         return;
     ok = 1;
     for (i = 0; i < 56; i++) {
-        int ex = g_weapon_l00_table[g_item_slot_to_record[i]].exists;
+        int ex = (&g_weapon_l00_table[g_item_slot_to_record[i]])->is_weapon;
         if (ex && i == 10)
             continue;
         if (ex && i == 9)
@@ -176,7 +177,7 @@ void hero_update_collection_progress_pal(void)
                 continue;
             if (menu_count_chain_entries_after_head(i) <= 0)
                 continue;
-            if (!g_weapon_l00_table[g_item_slot_to_record[i]].state) {
+            if (!(&g_weapon_l00_table[g_item_slot_to_record[i]])->level) {
                 ok = 0;
                 break;
             }

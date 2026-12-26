@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L16_004164B8, the PAL copy of func_L16_00411368: the same C, where rename func_L16_00412F48 becomes func_PAL_L16_004180B0. */
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -100,16 +101,8 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
 
 /* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
 
-/* The voice-load state the level shares with the engine (see L03VoiceState in L03_003F09C0.c). */
-typedef struct {
-    u8 pad[0x24];
-    s32 key;
-    s32 selection;
-    u8 pad2[0x3C];
-    s32 active;
-} L16VoiceState;
 
-extern L16VoiceState g_music_state;
+extern MusicStreamState g_music_state;
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
    unless a load is active or pending or that line is already the current one. The arms are written
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */

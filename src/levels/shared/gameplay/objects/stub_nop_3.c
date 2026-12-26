@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int V1306TI __attribute__((mode(TI)));
-typedef union { V1306TI q; float f[4]; } V1306Vec;
 typedef struct { int entry[6]; } V1306Table;
-typedef struct { V1306TI q[5]; } __attribute__((aligned(16))) V1306Packet;
+typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
-extern unsigned char g_item_slot_to_record[];
-extern V1306Material g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
@@ -32,7 +33,7 @@ extern void swap_color_channel_words(int *, int *, int *, int);
 extern int PlayMobySound(int, int, char *);
 extern char *moby_spawn_template_effect(void *, char *, int, void *);
 /* Returns the weapon table record that belongs to item 12. */
-static inline V1306Material *V1306Current(void) { return (V1306Material *)(g_item_slot_to_record[12] * 224 + (int)g_weapon_l00_table); }
+static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
 extern int math_random_int_below(int mode);
@@ -46,18 +47,12 @@ extern float func_002A7878_1(float low, float high);
 extern void *part_spawn_bubble(char *object, char *local, float amount, float base);
 
 /* Measured partial layouts; original type and game roles are unknown. */
-typedef struct FamilyNative192Vector {
-    float x;
-    float y;
-    float z;
-    float w;
-} FamilyNative192Vector;
 
-extern void func_00282CF0_11(FamilyNative192Vector *out,
-    const FamilyNative192Vector *first, const FamilyNative192Vector *second);
+extern void func_00282CF0_11(Vec4f *out,
+    const Vec4f *first, const Vec4f *second);
 
-extern void func_00282CC0_23(FamilyNative192Vector *out,
-    const FamilyNative192Vector *first, const FamilyNative192Vector *second);
+extern void func_00282CC0_23(Vec4f *out,
+    const Vec4f *first, const Vec4f *second);
 
 #ifndef RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_WORKER_F9E2CD219
@@ -99,11 +94,11 @@ extern ResetRecord g_extra_reset_records[100];
 
 extern u32 g_state_reset_words_a[139];
 
-extern void func_00282CF0_12(FamilyNative192Vector *out,
-    const FamilyNative192Vector *first, const FamilyNative192Vector *second);
+extern void func_00282CF0_12(Vec4f *out,
+    const Vec4f *first, const Vec4f *second);
 
-extern void func_00282CC0_24(FamilyNative192Vector *out,
-    const FamilyNative192Vector *first, const FamilyNative192Vector *second);
+extern void func_00282CC0_24(Vec4f *out,
+    const Vec4f *first, const Vec4f *second);
 
 extern void moby_l00_place_part_from_direction_2(void *owner, void *out);
 
@@ -168,18 +163,6 @@ extern void game_update_idle_frame_counters(void);
 extern u32 g_save_menu_flags __attribute__((sda));
 
 /* Measured partial layout; original type and game roles are unknown. */
-typedef struct Object {
-    u8 pad00[0x20];
-    signed char field20;
-    u8 pad21[7];
-    struct Object *next;
-    u8 pad2C[8];
-    u16 field34;
-    u8 pad36[0x2e];
-    void (*field64)(struct Object *);
-    u8 pad68[0x42];
-    short fieldAA;
-} Object;
 
 /* The level's own data: each place resolves its own value from the retail
  * bytes. The two adjacent flags stay one array so both sites keep the retail's
@@ -194,7 +177,7 @@ extern u8 g_level_update_enable_flags[] __attribute__((sda));
 void moby_update_level_objects(void)
 {
     u8 *head;
-    Object *object;
+    Moby *object;
     short class_id;
 
     SetBackgroundColor(0, 0, 0);
@@ -207,14 +190,14 @@ void moby_update_level_objects(void)
     game_reset_frame_counters();
     UpdateSoundVoices();
     g_moby_l00_list_head = head = func_002A08A0();
-    object = (Object *)head;
+    object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
-            if (object->field20 >= 0) {
-                class_id = object->fieldAA;
+            if ((signed char)object->state >= 0) {
+                class_id = object->oclass;
                 if (class_id == 0xDC1 /* moby class 3521 */) {
-                    object->field64(object);
-                    if ((object->field34 & 4) == 0)
+                    object->update(object);
+                    if ((object->flags & 4) == 0)
                         func_002A0F48(object);
                 } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID
                            || class_id == 0x259 /* moby class 601 */
@@ -355,24 +338,24 @@ void part_l00_spawn_object_effect_burst(Moby *object)
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 void moby_l00_follow_source_position(void *object)
 {
-    FamilyNative192Vector input;
-    FamilyNative192Vector output;
-    char *base = (char *)object;
+    Vec4f input;
+    Vec4f output;
+    Moby *base = (char *)object;
     char *state;
     Moby *source;
     char *kind;
     char *extra;
 
     input.w = 0.0f;
-    state = *(char **)(base + 0x68);
+    state = base->pvars;
     input.x = *(float *)(state + 0x74);
     input.y = *(float *)(state + 0x78);
     input.z = *(float *)(state + 0x7c);
     source = *(char **)(state + 0x70);
     func_00282CF0_11(&output,
-        (const FamilyNative192Vector *)source->position, &input);
-    func_00282CC0_23((FamilyNative192Vector *)(base + 0x10), &output,
-        (const FamilyNative192Vector *)(base + 0x10));
+        (const Vec4f *)source->position, &input);
+    func_00282CC0_23((Vec4f *)base->position, &output,
+        (Vec4f *)base->position);
     source = *(char **)(state + 0x70);
     *(float *)(state + 0x74) = source->position[0];
     *(float *)(state + 0x78) = source->position[1];
@@ -381,7 +364,7 @@ void moby_l00_follow_source_position(void *object)
     if (*(short *)(kind + 0x46) == 0x12) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
-            *(unsigned char *)(base + 0x20) = 7;
+            base->state = 7;
         }
     }
 }
@@ -488,24 +471,24 @@ void part_l00_spawn_object_effect_burst_2(Moby *object)
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
 void moby_l00_follow_source_position_2(void *object)
 {
-    FamilyNative192Vector input;
-    FamilyNative192Vector output;
-    char *base = (char *)object;
+    Vec4f input;
+    Vec4f output;
+    Moby *base = (char *)object;
     char *state;
     Moby *source;
     char *kind;
     char *extra;
 
     input.w = 0.0f;
-    state = *(char **)(base + 0x68);
+    state = base->pvars;
     input.x = *(float *)(state + 0x74);
     input.y = *(float *)(state + 0x78);
     input.z = *(float *)(state + 0x7c);
     source = *(char **)(state + 0x70);
     func_00282CF0_12(&output,
-        (const FamilyNative192Vector *)source->position, &input);
-    func_00282CC0_24((FamilyNative192Vector *)(base + 0x10), &output,
-        (const FamilyNative192Vector *)(base + 0x10));
+        (const Vec4f *)source->position, &input);
+    func_00282CC0_24((Vec4f *)base->position, &output,
+        (Vec4f *)base->position);
     source = *(char **)(state + 0x70);
     *(float *)(state + 0x74) = source->position[0];
     *(float *)(state + 0x78) = source->position[1];
@@ -514,7 +497,7 @@ void moby_l00_follow_source_position_2(void *object)
     if (*(short *)(kind + 0x46) == 0x12) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
-            *(unsigned char *)(base + 0x20) = 7;
+            base->state = 7;
         }
     }
 }
@@ -785,7 +768,7 @@ void turning_fading_moby_update(char *object)
 void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
 {
     V1306Packet packet;
-    V1306Vec delta, temp, vector, random;
+    Vec4 delta, temp, vector, random;
     V1306Table first, second;
     int red, green, blue, red2, green2, blue2;
     int *child;
@@ -798,7 +781,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     FastVecSub((char *)&delta, g_camera_l00_position, object->position);
     length = FastVecLength((char *)&delta);
     i = coll_process_hit(object->position, 16, object, 0, scale * 0.5f);
-    vector.q = *(V1306TI *)object->position;
+    vector.q = *(VecQuad *)object->position;
     moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
         V1306Current()->f70, 1.0f, 1.0f);
     object->state = 1;
@@ -806,7 +789,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         random.q = 0;
         random.f[0] = func_002A7878_1(-1.0f, 1.0f);
         random.f[1] = func_002A7878_1(-1.0f, 1.0f);
-        vector.q = random.q;
+        vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
         vec_scale_to_length((char *)&temp, axis, func_002A7878_1(0.0f, 1.0f));
@@ -821,7 +804,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         random.q = 0;
         random.f[0] = func_002A7878_1(-1.0f, 1.0f);
         random.f[1] = func_002A7878_1(-1.0f, 1.0f);
-        vector.q = random.q;
+        vector.q = (VecQuad)random.q;
         vec_scale_to_length((char *)&temp, axis, FastVecDot((char *)&vector, axis));
         FastVecSub((char *)&vector, (char *)&vector, (char *)&temp);
         vec_scale_to_length((char *)&temp, axis, func_002A7878_1(0.0f, 1.0f));
@@ -835,7 +818,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     random.f[0] = func_002A7878_1(-1.0f, 1.0f);
     random.f[1] = func_002A7878_1(-1.0f, 1.0f);
     random.f[2] = func_002A7878_1(-1.0f, 1.0f);
-    vector.q = random.q;
+    vector.q = (VecQuad)random.q;
     delta.f[2] += length * 0.5f;
     vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.0033333336468786f);
     vec_scale_to_length((char *)&delta, (char *)&delta, twice * (1.0f/60.0f));

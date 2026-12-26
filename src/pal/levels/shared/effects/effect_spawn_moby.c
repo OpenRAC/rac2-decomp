@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
 extern int part_l00_alloc_effect_slot_2(void *a0, float f12, float f13, float f14, float f15, float f16);
 extern float math_random_angle(void);
@@ -32,9 +32,9 @@ void *effect_spawn_moby_pal(Moby *owner, char *param, char *position, char *vect
         *(float *)(vars + 0x4C) = 0.01f;
         *(int *)(vars + 0x40) = (int)param;
 
-        *(Rac2TI128 *)position_ptr = *(Rac2TI128 *)position;
-        *(Rac2TI128 *)vars = *(Rac2TI128 *)vector;
-        *(Rac2TI128 *)(vars + 0x20) = *(Rac2TI128 *)vector;
+        *(VecQuad *)position_ptr = *(VecQuad *)position;
+        *(VecQuad *)vars = *(VecQuad *)vector;
+        *(VecQuad *)(vars + 0x20) = *(VecQuad *)vector;
 
         *(int *)(vars + 0x50) = part_alloc_effect_slot(new_moby, 0, 1.0f, 1.0f, 1.0f);
         *(int *)(vars + 0x54) = 0;

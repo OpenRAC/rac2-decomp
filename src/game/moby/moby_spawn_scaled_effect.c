@@ -1,9 +1,8 @@
-#include "names.h"
-/* func_00312D58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
+/* func_00312D58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
+
 
 extern void *CreateMoby(int id);
 extern void hero_copy_field_to_moby(void *object);
@@ -13,7 +12,7 @@ extern void func_002A0F48(void *object);
 
 typedef struct {
     char pad0[0x10];
-    Quadword data;
+    VecQuad data;
     char pad20[0x0C];
     float scale;
     unsigned char byte30;
@@ -23,7 +22,7 @@ typedef struct {
 } Object;
 
 /* Creates an effect object at the given spot, scaled by the given amount, with a random value set on it. */
-void *moby_spawn_scaled_effect(Quadword *data, float scale)
+void *moby_spawn_scaled_effect(VecQuad *data, float scale)
 {
     Object *object = (Object *)CreateMoby(0x307 /* moby class 775 */);
 

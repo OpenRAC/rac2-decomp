@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -25,7 +26,7 @@ extern void moby_set_state(void *, int, int);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_particle_effect_template[] MACRO_ADDR;
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern int PlayMobySound(int, int, void *);
@@ -63,7 +64,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     UpdateGrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     char query[0x30] __attribute__((aligned(16)));
-    char *sound;
+    VoicePoolRow *sound;
 
     switch (moby->state) {
     case 0:
@@ -81,15 +82,15 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     case 2:
         vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * 0.00040000002f,
                       vars->unk_08 * 0.00040000002f, vars->unk_08 * 0.020000001f);
-        sound = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound + 0x88) != moby || !*(u8 *)(sound + 0x74))
+        sound = VOICE_ROW(vars->sound);
+        if ((char *)sound->voice.moby != moby || !sound->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
         if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * 0.020000001f)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        sound = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound + 0x88) != moby || !*(u8 *)(sound + 0x74))
+        sound = VOICE_ROW(vars->sound);
+        if ((char *)sound->voice.moby != moby || !sound->voice.state)
             vars->sound = PlayMobySound(0, 4, moby);
         vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * 0.00040000002f,
                       vars->unk_08 * 0.00040000002f, vars->unk_08 * 0.020000001f);

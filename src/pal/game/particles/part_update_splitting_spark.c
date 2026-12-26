@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; f32 f[4]; } SplitVector;
+#include "structs/vector.h"
 typedef struct SplitMotion {
     f32 x, y, z, w;
     f32 t;
@@ -22,10 +21,10 @@ typedef struct SplitParticle {
     char pad09;
     s16 h0A;
     f32 f0C;
-    SplitVector posv;
+    Vec4 posv;
     SplitMotion pv;
 } SplitParticle;
-typedef struct { SplitVector v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
+typedef struct { Vec4 v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
 extern char *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void reflect_vector(void *, void *, void *);
@@ -61,8 +60,8 @@ extern void vec_scale_to_length(void *, void *, float);
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Updates a spark that splits into smoke puffs when its timer ends, bounces off surfaces and fades (PAL: 50 Hz timings). */
 void part_update_splitting_spark_pal(SplitParticle *p) {
-    SplitVector v0u;
-    SplitVector v1u;
+    Vec4 v0u;
+    Vec4 v1u;
     SplitCollision c;
     f32 v2[4];
     SplitMotion *pv;
@@ -127,7 +126,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
         c.f10 = pv->f1C;
         c.f14 = 0x10001;
         c.f1C = 1.0f;
-        c.v.q = *(U128 *)pv;
+        c.v.q = *(VecQuad *)pv;
         if (fl & 0x40) vec_clear_128(&c);
         c.f20 = 1;
         if (!(pv->f18 & 0x10)) hit = CollLine(v1u.f, v0u.f, 0, pv->f1C, &c) != 0;

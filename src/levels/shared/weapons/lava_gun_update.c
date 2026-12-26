@@ -1,19 +1,21 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/lava_gun.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
-/* The three effect tables are small-data pointers; this unit requires -G8. */
-typedef int EffectVectorBits __attribute__((mode(TI)));
-typedef struct { char pad[0x70]; float damage; char rest[0x6c]; } EffectClassEntry;
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } EffectSoundSlot;
 typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
 typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
 typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
-extern int g_pad_state[];
-extern unsigned char g_item_slot_to_record[];
-extern EffectClassEntry g_weapon_l00_table[];
-extern EffectSoundSlot g_sound_state[];
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
+extern SoundVoices g_sound_state;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));
@@ -58,8 +60,8 @@ extern void ref_L00_00419C98_01(void *, char *);
 void lava_l00_gun_update(Moby *moby)
 {
     float stream_velocity[4];
-    union { EffectVectorBits word; float v[4]; } direction;
-    struct { union { EffectVectorBits word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } hit;
+    union { VecQuad word; float v[4]; } direction;
+    struct { union { VecQuad word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } hit;
     int unused, i = 0, hit_count, can_fire;
     LavaGunVars *vars = moby->pvars;
     char **target;
@@ -80,7 +82,7 @@ void lava_l00_gun_update(Moby *moby)
     }
     if (g_hero.items[0].state==HERO_ITEM_RELEASED) {
         { int handle=vars->handle;
-        if (handle!=-1 && ((EffectSoundSlot *)((char *)g_sound_state+handle*0x70))->owner==moby && ((EffectSoundSlot *)((char *)g_sound_state+handle*0x70))->active) snd_stop_voice(handle); }
+        if (handle!=-1 && (char *)g_sound_state.voices[handle].moby==moby && g_sound_state.voices[handle].state) snd_stop_voice(handle); }
         vars->handle=-1;
         return;
     }
@@ -89,7 +91,7 @@ void lava_l00_gun_update(Moby *moby)
     can_fire=1;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) can_fire=0; }
     else g_hero.weapon_cooldown=40;
-    if ((g_pad_state[0x1a0/4]&g_hero.items[0].button_mask) && can_fire && get_ammo(-1) && !g_hero.item_use_locked) {
+    if ((g_pad_state.held&g_hero.items[0].button_mask) && can_fire && get_ammo(-1) && !g_hero.item_use_locked) {
         math_spring_float_to_goal(&vars->unk_50,&vars->unk_54,10.0f,0.0075f,0.002f,10.0f);
         { int divisor=10; if (vars->unk_60%divisor==0) weapon_spend_ammo(-1,1); }
         ++vars->unk_60;
@@ -101,8 +103,8 @@ void lava_l00_gun_update(Moby *moby)
             FastVecSub(&direction,*target+0x10,moby->position);
             vec_scale_to_length(&direction,&direction,1.0f);
             vec_scale_to_length(&hit,&hit,1.0f);
-            make_hit_descriptor(&hit,moby,0x910000,&direction,((EffectClassEntry *)((unsigned int)g_weapon_l00_table+g_item_slot_to_record[29]*0xe0))->damage);
-            hit.u.word=direction.word; hit.u.position[3]=5627.925f;
+            make_hit_descriptor(&hit,moby,0x910000,&direction,(&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
+            hit.u.word=direction.word; hit.u.position[3]=HIT_PUSH_MARK;
             hit.flags=1; hit.a=9; hit.b=1; hit.id=*(short *)(*target+0xaa);
             QueueMobyImpact(*target,&hit);
             StartAttachedEffect(*target,29,moby); PlayMobySound(1,0,moby);
@@ -111,9 +113,9 @@ void lava_l00_gun_update(Moby *moby)
         } while (--remaining); }
     } else {
         { int handle=vars->handle;
-        if (handle!=-1 && ((EffectSoundSlot *)((char *)g_sound_state+handle*0x70))->owner==moby && ((EffectSoundSlot *)((char *)g_sound_state+handle*0x70))->active) snd_stop_voice(handle); }
+        if (handle!=-1 && (char *)g_sound_state.voices[handle].moby==moby && g_sound_state.voices[handle].state) snd_stop_voice(handle); }
         vars->handle=-1;
-        if ((g_pad_state[0x1a4/4]&g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2,0,moby);
+        if ((g_pad_state.pressed&g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2,0,moby);
         math_spring_float_to_goal(&vars->unk_50,&vars->unk_54,0,0.06f,0.01f,0.125f);
         vars->unk_60=0;
     }

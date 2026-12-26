@@ -24,12 +24,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 0x2D with one value. */
-void snd_send_cmd2d(s32 value) {
+/* Pauses VAG stream STREAM. */
+void snd_PauseVAGStream(s32 stream) {
     s32 payload[1];
-    payload[0] = value;
-    snd_queue_command(0x2D, 4, payload, 0, 0);
+    payload[0] = stream;
+    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_VAG_STREAM, 4, payload, 0, 0);
 }

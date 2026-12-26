@@ -6,8 +6,8 @@
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *part_alloc(int);
 
@@ -21,7 +21,7 @@ typedef struct {
 extern L02_Palette g_chain_link_palette;
 
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
-char *part_spawn_chain_link(TI128 *pos, char *prev, int flag, float scale) {
+char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
     char *node = part_alloc(0x1E);
     char *tail;
     char *ptail;
@@ -35,10 +35,10 @@ char *part_spawn_chain_link(TI128 *pos, char *prev, int flag, float scale) {
         *(float *)(node + 0xC) = scale * 210000.0f;
         *(u8 *)(node + 1) = 0;
         if (pos != 0) {
-            *(TI128 *)(node + 0x10) = *pos;
+            *(VecQuad *)(node + 0x10) = *pos;
             *(short *)(tail + 0x1E) = 1;
         } else {
-            *(TI128 *)(node + 0x10) = *(TI128 *)(prev + 0x10);
+            *(VecQuad *)(node + 0x10) = *(VecQuad *)(prev + 0x10);
             *(float *)(node + 0x18) -= 0.15f;
             *(short *)(tail + 0x1E) = 0;
         }

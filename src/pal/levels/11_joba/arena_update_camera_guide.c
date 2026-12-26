@@ -48,7 +48,7 @@ extern const f32 g_arena_camera_guide_e_y __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_z __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(s32);
 extern void cam_end_override(void *);
-extern void cam_set_strength_and_steer_target(void *, f32, f32);
+extern void follow_camera_turn_to_point_at(void *, f32, f32);
 #define GUIDE (*(f32 **)((u8 *)s + 0x170))
 #define SET_GUIDE(x, y, z) (GUIDE[0] = (x), GUIDE[1] = (y), GUIDE[2] = (z))
 
@@ -76,9 +76,9 @@ void arena_update_camera_guide_pal(Moby *obj) {
             SET_GUIDE(g_arena_camera_guide_b_x, g_arena_camera_guide_b_y, g_arena_camera_guide_b_z);
             if (player->motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 417)
-                    cam_set_strength_and_steer_target(arena_get_center_point(obj), 0.17453295f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
                 else
-                    cam_set_strength_and_steer_target(arena_get_center_point(obj), 0.008726647f, 0.0f);
+                    follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.008726647f, 0.0f);
             }
         } else {
             SET_GUIDE(g_arena_camera_guide_a_x, g_arena_camera_guide_a_y, g_arena_camera_guide_a_z);

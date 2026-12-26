@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/oozla_swamp_beast.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPathFlyingVars {
@@ -142,8 +144,8 @@ void path_flying_target_update(Moby *object)
         matrix_mul_vec3(state->unk_60,state->unk_60,object->rot_rows);
         count = g_flying_target_tick_count + 1;
         state->unk_60[2] = -0.0500000045f;
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[13]) {
-            g_item_enabled_flags[13] = 1;
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
+            g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             value_set_entry_by_index(0x1233,-1);
             g_flying_path_mode = mode;
@@ -180,7 +182,6 @@ void path_flying_target_update(Moby *object)
     }
 }
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 extern float g_camera_l01_position[];
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern void moby_update_ground_check(void *);
@@ -199,7 +200,7 @@ extern int GetNextMobyInGroup(void *,void *,int,int);
 /* Main behaviour for a swimming creature. It checks for the player, steers toward its goal, makes bubbles near the surface and picks its group mates. */
 void swamp_beast_update_awareness(Moby *object)
 {
-    OozlaQuad saved[2];
+    VecQuad saved[2];
     Moby *iterator;
     u8 *common;
     OozlaSwampBeastVars *state = object->pvars;
@@ -209,13 +210,13 @@ void swamp_beast_update_awareness(Moby *object)
         moby_update_ground_check(object);
         object->shadow_range = 22;
     }
-    saved[0] = *(OozlaQuad *)state->unk_230;
-    saved[1] = *(OozlaQuad *)&state->target;
+    saved[0] = *(VecQuad *)state->unk_230;
+    saved[1] = *(VecQuad *)&state->target;
     if (weapon_select_aim_target(object,state->unk_398,0,0,state->range,0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
         if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(object->position,target+0x10) < state->unk_39C) {
-            *(OozlaQuad *)state->unk_230 = saved[0];
-            *(OozlaQuad *)&state->target = saved[1];
+            *(VecQuad *)state->unk_230 = saved[0];
+            *(VecQuad *)&state->target = saved[1];
             target = state->target;
             if (target == g_hero.moby) {
                 qcopy(state->unk_230, g_hero.motion.near_ground_point);

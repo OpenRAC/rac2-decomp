@@ -1,14 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     unsigned char b0, b1, b2, b3;
     int color;
     unsigned char seed, alpha;
     unsigned short size;
     float life;
-    union { Quad q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float payload[8];
 } Particle;
 extern Particle *part_alloc(int);
@@ -18,7 +17,7 @@ extern float IntToFloat(int);
 extern unsigned char *g_spinning_particle_bytes;
 
 /* Spawns a spinning particle at position with the given velocity, colour and size. */
-Particle *part_spawn_spinning_particle_pal(float life,float rotation,Quad *position,Quad *velocity,int color,int value,int size,int extra,int texture,int flags,int weight)
+Particle *part_spawn_spinning_particle_pal(float life,float rotation,VecQuad *position,VecQuad *velocity,int color,int value,int size,int extra,int texture,int flags,int weight)
 {
     Particle *particle;
     if(!size) return 0;
@@ -41,7 +40,7 @@ Particle *part_spawn_spinning_particle_pal(float life,float rotation,Quad *posit
         *(int *)(out+4)=color;
         *(int *)(out+5)=value;
         *(short *)((char*)out+0x1a)=extra;
-        *(Quad *)out=*velocity;
+        *(VecQuad *)out=*velocity;
         out[3]=rotation*0.00040000002f;
     }
     return particle;

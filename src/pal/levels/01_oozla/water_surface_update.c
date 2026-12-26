@@ -1,7 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/moby.h"
 typedef struct OwnedData {
     char pad0[0x68];
     float f68;
@@ -10,23 +11,9 @@ typedef struct OwnedData {
     float f124;
     float f128;
     char pad2[0x130 - 0x12C];
-    Quad f130;
-    Quad f140;
+    VecQuad f130;
+    VecQuad f140;
 } OwnedData;
-typedef struct ObjectView {
-    char pad0[0x18];
-    float f18;
-    char pad1[0x20 - 0x1C];
-    unsigned char f20;
-    char pad2[0x31 - 0x21];
-    unsigned char f31;
-    char pad3[0x68 - 0x32];
-    OwnedData *f68;
-    char pad4[0xAA - 0x6C];
-    short fAA;
-    char pad5[0xB2 - 0xAC];
-    short fB2;
-} ObjectView;
 extern void STUB_printf(void *, int, int);
 extern float vec_distance_xy(void *, void *);
 extern float level_get_water_height_pal();
@@ -42,19 +29,19 @@ extern long long g_water_surface_param_a __attribute__((sda));
 extern char g_str_water_surface_debug[];
 
 /* Updates an object that sits on the water: it waits until water is present, then bobs along and reacts when the camera gets close (PAL version). */
-void water_surface_update_pal(ObjectView *moby)
+void water_surface_update_pal(Moby *moby)
 {
     char *moby_bytes = (char *)moby;
-    OwnedData *state = moby->f68;
-    Quad frame[2];
+    OwnedData *state = moby->pvars;
+    VecQuad frame[2];
 
     if (state == 0) {
-        STUB_printf(g_str_water_surface_debug, moby->fAA, moby->fB2);
+        STUB_printf(g_str_water_surface_debug, moby->oclass, moby->uid);
         return;
     }
-    qcopy(&frame[0], moby_bytes + 0x10);
+    qcopy(frame, moby_bytes + 0x10);
     qcopy(&frame[1], moby_bytes + 0xF0);
-    switch (moby->f20) {
+    switch (moby->state) {
     case 0:
         if (level_get_water_height_pal(moby_bytes + 0x10) > 0.0f) {
             state->f120 = math_random_angle();
@@ -64,11 +51,11 @@ void water_surface_update_pal(ObjectView *moby)
             qzero(&state->f140);
             moby_set_state(moby, 1, -1);
         }
-        moby->f18 = moby->f18 + g_water_surface_height_offset;
+        moby->position[2] = moby->position[2] + g_water_surface_height_offset;
         moby_init_controller_params_pal(moby, (char *)state + 0x60, 0, 0, &g_water_surface_param_a, 0, 0, 0, &g_water_surface_param_b, &g_water_surface_param_c, 0);
         return;
     case 1:
-        if (moby->f31 != 0 && vec_distance_xy(moby_bytes + 0x10, g_camera_l01_position) < 32.0f) {
+        if (moby->in_view != 0 && vec_distance_xy(moby_bytes + 0x10, g_camera_l01_position) < 32.0f) {
             state->f68 = level_get_water_height_pal() + g_water_surface_height_offset;
             moby_update_sway_pal(moby, (char *)state + 0x60, 0);
         }

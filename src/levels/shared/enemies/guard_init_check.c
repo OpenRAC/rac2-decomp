@@ -3,6 +3,8 @@
 #include "pvars/guard.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 typedef struct {
     char pad0[0xC4];
@@ -32,20 +34,13 @@ extern void SetDeathBits(char *,int,int);
 extern void guard_alt_alert_nearby(u8 *);
 extern char g_camera_l13_position[];
 
-typedef int Vector128 __attribute__((mode(TI)));
 extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
 extern float FastArcSin(float);
 extern void part_spawn_explosion(char *, char *);
 typedef struct Cam_00435CE8 Cam_00435CE8;
-typedef struct CameraManager {
-    u8 pad000[0x140];
-    f32 f140[4];
-    u8 pad150[0x40];
-    Cam_00435CE8 *cam;
-} CameraManager;
-extern CameraManager g_camera_l13_state;
+extern CameraSystem g_camera_l13_state;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -54,19 +49,6 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 
 
 extern void FastVecScale(void *dst, void *src, float value);
@@ -281,9 +263,8 @@ void moby_probe_ground(char *object, MoveController *state)
     }
 }
 
-typedef union { Vector128 q; float f[4]; } MotionVector;
 extern float creature_turn_toward_target(char *, char *, char *, int);
-extern float moby_measure_step_angle(char *, Vector128 *, char *);
+extern float moby_measure_step_angle(char *, VecQuad *, char *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 extern void vec_clamp_length(float *, float);
@@ -293,8 +274,8 @@ extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Works out how an object moves this frame, including turning, speed and falling. */
-void creature_compute_motion(char *object, MoveController *data, void *target, Vector128 *input, void *unused0, void *unused1, char *transform) {
-    MotionVector desired, change;
+void creature_compute_motion(char *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+    Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
@@ -352,7 +333,7 @@ extern void vec_add_transformed_point(char *, char *, float, float, float);
 /* Pushes an object away from walls and obstacles near it. */
 void creature_push_from_walls(char *obj, MoveController *data, char *target, char *unused, char *transform)
 {
-    Vector128 old;
+    VecQuad old;
     int any, hit, i;
     float height, speed;
     FastVecAdd(obj + 0x10, obj + 0x10, data->velocity);
@@ -397,7 +378,6 @@ extern void func_002F92E8(char *, char *, void *);
 
 extern float func_002F86B0(float);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* func_L13_0040A3B0 is matched in L13_0040A3B0.c (built with -frac2-zero-ti-barrier). */
 
@@ -648,21 +628,21 @@ void guard_alt_alert_nearby(u8 *object)
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the camera if it is close. */
 char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
-    Vector128 direction[1], up[1], sphere[1], difference[1];
+    VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(0xeae);
     SpawnState *state;
-    SpawnObject *m;
+    Moby *m;
     char *camera;
     float angle;
     if (object != 0) {
-        m = (SpawnObject *)object;
-        state = m->state;
+        m = (Moby *)object;
+        state = m->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = (char *)g_camera_l13_state.f140;
+        camera = (char *)g_camera_l13_state.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(object->position, (char *)up, 1);
@@ -670,7 +650,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        m->forward[3] = m->right[3] = m->up[3] = 0.0f;
+        m->rot_rows[0][3] = m->rot_rows[1][3] = m->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
         state->outer = size + size;
@@ -696,7 +676,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l13_state.f140);
+                FastVecSub(difference, object->position, g_camera_l13_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l13_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)

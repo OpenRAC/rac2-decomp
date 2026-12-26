@@ -1,19 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-} Vec3;
 
 /* the two ten-entry tables: the source heights and the scaled copy the pointer is aimed at */
-extern Vec3 g_sky_shell_heights_2[];
+extern Vec3f g_sky_shell_heights_2[];
 
-extern Vec3 g_sky_shell_scaled_heights[];
+extern Vec3f g_sky_shell_scaled_heights[];
 
-extern Vec3 *g_sky_shell_heights __attribute__((sda));
+extern Vec3f *g_sky_shell_heights __attribute__((sda));
 
 /* the mode word: 2 turns the reference axis from +x to -y */
 extern s32 g_current_game_mode MACRO_ADDR;
@@ -38,7 +33,7 @@ extern void gfx_process_view_entry(s32);
    per-entry pass (entries past the tenth only get the overflow block) */
 void gfx_update_sky_shell_heights(void) {
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } axis;
     float scale;

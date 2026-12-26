@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -23,7 +24,7 @@ extern void ref_L05_00444B20_01(int);
 extern int g_lock_on_reticle_enabled[];
 extern int g_ship_lock_threshold_alt __attribute__((sda)), g_ship_lock_duration_alt __attribute__((sda));
 extern int g_ship_lock_threshold_normal __attribute__((sda)), g_ship_lock_duration_normal __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 /* Draws the lock-on mark over the targeted enemy. The mark shrinks and fades as the lock builds, and its sounds are played. */
 void ship_draw_lock_on_reticle(Moby *object)
 {
@@ -31,7 +32,7 @@ void ship_draw_lock_on_reticle(Moby *object)
  ShipDrawVars *state=object->pvars;
  if (state->unk_14) {
  int threshold, duration;
- gfx_convert_float_pair_bias_coords(((char *)state->unk_14)+0x10,&point[0],&point[1],0);
+ gfx_convert_float_pair_bias_coords(((char *)state->unk_14)+0x10,point,&point[1],0);
  if (g_lock_on_reticle_enabled[0]) {threshold=g_ship_lock_threshold_alt;duration=g_ship_lock_duration_alt;}
  else {threshold=g_ship_lock_threshold_normal;duration=g_ship_lock_duration_normal;}
  if (state->unk_1C>threshold) {
@@ -40,15 +41,15 @@ void ship_draw_lock_on_reticle(Moby *object)
  float size=fraction*5.0f+1.0f;
  unsigned char alpha;
  float x,y;
- char *effect;
+ VoicePoolRow *effect;
  if(fade>1.0f)fade=1.0f;
  alpha=FloatToInt(fade*96.0f);
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
  DrawSpriteRing(255,0,x,y,size,state->unk_27C,0,alpha);
  state->unk_27C=FastAddRotations(state->unk_27C,0.01745329424738884f);
  state->unk_18=state->unk_14;
- effect=g_sound_state+state->unk_270*0x70;
- if (*(char **)(effect+0x88)!=object || !*(unsigned char *)(effect+0x74))
+ effect=VOICE_ROW(state->unk_270);
+ if ((char *)effect->voice.moby!=object || !effect->voice.state)
  state->unk_270=ref_L05_00444B20_00(9,4,object,0xfbf);
  } else {
  float x,y;
@@ -59,8 +60,8 @@ void ship_draw_lock_on_reticle(Moby *object)
  } else {
  int id=state->unk_270;
  if(id!=-1) {
- char *effect=g_sound_state+id*0x70;
- if(*(char **)(effect+0x88)==object && *(unsigned char *)(effect+0x74))ref_L05_00444B20_01(id);
+ VoicePoolRow *effect = VOICE_ROW(id);
+ if((char *)effect->voice.moby==object && effect->voice.state)ref_L05_00444B20_01(id);
  }
  state->unk_26C=0;
  state->unk_270=-1;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "include_asm.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -184,8 +185,7 @@ extern void euler_rotation_basis(void *,void *);
 extern void mat_align_to_dir(void *,void *,int);
 extern void mat_get_euler_angles(void *,void *);
 extern void FastVecScale(void *,void *,float);
-typedef int Quad128 __attribute__((mode(TI)));
-extern void matrix_mul_vec3(Quad128 *, Quad128 *, char *);
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 typedef struct { char pad[24]; char *object; } Collision;
 extern Collision g_collision_l07_result;
 
@@ -233,31 +233,30 @@ void RideMobyBelow(Moby *moby)
             FastVecSub(rayStart, moby->position, ((char *)state->platform) + 0x10);
             vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
             rayStart[2] = state->unk_33C;
-            matrix_mul_vec3((Quad128 *)rayStart, (Quad128 *)rayStart, ((char *)state->platform) + 0xC0);
+            matrix_mul_vec3((VecQuad *)rayStart, (VecQuad *)rayStart, ((char *)state->platform) + 0xC0);
             state->unk_180 = rayStart[2] + *(float *)(((char *)state->platform) + 0x18);
         }
     }
 }
 
 /* The 16-byte vector the object keeps. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void group_destroy_attached_parts(char *, char *);
 
 extern void SetDeathBits(char *, int, int);
 
-extern void matrix_mul_vec3(TI128 *, TI128 *, char *);
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 
-extern void FastVecAdd(TI128 *, TI128 *, char *);
+extern void FastVecAdd(VecQuad *, VecQuad *, char *);
 
-extern char *SpawnExplosion(TI128 *, int, int, int, int, int, int, int, float, float, int, int, int,
+extern char *SpawnExplosion(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
                           int);
 
 extern int PlayMobySound(int, int, char *);
 
-extern void vec_scale_to_length(TI128 *, TI128 *, float);
+extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
 
-extern void part_spawn_masked_debris(char *, int, TI128 *, float, float, float, float, int);
+extern void part_spawn_masked_debris(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Arm the object's mode, then set up its position and hand it to the launcher.
    func_002B0A68's integer mask is its last parameter, and this compiler sets the
@@ -267,8 +266,8 @@ extern void part_spawn_masked_debris(char *, int, TI128 *, float, float, float, 
 void entity_spawn_death_effects(Moby *moby)
 {
     SiberiusEntitySpawnVars *vars;
-    TI128 burst_pos[1];
-    TI128 impulse;
+    VecQuad burst_pos[1];
+    VecQuad impulse;
 
     vars = moby->pvars;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
@@ -362,15 +361,15 @@ void entity_spawn_death_effects_b(Moby *moby)
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits(moby, 0, 3);
-    *(TI128 *)position = 0;
+    *(VecQuad *)position = 0;
     position[2] = 0.75f;
-    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby->rot_rows);
-    FastVecAdd((TI128 *)position, (TI128 *)position, moby->position);
-    SpawnExplosion((TI128 *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
+    matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
+    FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
+    SpawnExplosion((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
                  1, 0, 0, state->owner_314);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((TI128 *)direction, (TI128 *)state->unk_1C0, 0.0500000045f);
-    part_spawn_masked_debris(moby, 0x7f8, (TI128 *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
+    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->unk_1C0, 0.0500000045f);
+    part_spawn_masked_debris(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 
 
@@ -429,10 +428,10 @@ void timed_trigger_slots_update(Moby *moby)
 
 /* Attaches this object to a parent object at a given offset and stores its starting position
    and facing. */
-void moby_attach_to_parent(Moby *moby, char *parent, TI128 *offset_pos, TI128 *second_vec)
+void moby_attach_to_parent(Moby *moby, char *parent, VecQuad *offset_pos, VecQuad *second_vec)
 {
-    TI128 offsets[2];
-    TI128 *second = &offsets[1];
+    VecQuad offsets[2];
+    VecQuad *second = &offsets[1];
     SiberiusMobyAttachVars *vars;
     unsigned short flags;
 
@@ -451,8 +450,8 @@ void moby_attach_to_parent(Moby *moby, char *parent, TI128 *offset_pos, TI128 *s
 
     vars->parent = (int)parent;
 
-    matrix_mul_vec3((TI128 *)moby->position, &offsets[0], parent + 0xC0);
-    FastVecAdd((TI128 *)moby->position, (TI128 *)moby->position,
+    matrix_mul_vec3((VecQuad *)moby->position, offsets, parent + 0xC0);
+    FastVecAdd((VecQuad *)moby->position, (VecQuad *)moby->position,
                   (char *)(vars->parent + 0x10));
 
     flags = moby->flags;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct ParticleSettings {
     void *colorRange;
     void *sizeRange;
@@ -22,10 +22,10 @@ void part_spawn_particle_burst_pal(Moby *self) {
     f32 point[4];
     f32 direction[4];
     s32 count, i;
-    *(Quad *)direction = 0;
+    *(VecQuad *)direction = 0;
     count = math_random_int_below(5);
     for (i = 0; i < count + 1; i++) {
-        *(Quad *)point = *(Quad *)self->position;
+        *(VecQuad *)point = *(VecQuad *)self->position;
         vec_add_random_offset(point, 0.1f);
         vec_add_random_offset(direction, 0.002f);
         enemy_spawn_record(point, direction, &g_spray_particle_settings, (void *)1, math_random_int_range(-5, 5));

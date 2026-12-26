@@ -1,16 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* func_002D01D0 in its own unit: retail reaches its small data through $gp, so the
    file is compiled at -G32 (config/cflags.txt). D_001A7478 is read absolute (lui/lw)
    and written through $gp, so it has a plain name and an sda name. */
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
@@ -39,7 +38,7 @@ int menu_handle_extras_page_input(void)
     int firstId = -1;
     int secondId = -1;
     int result = 0;
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int oldCursor = g_extras_page_cursor;
 
     if (flags & 0x10) {
@@ -70,7 +69,7 @@ finish:
             if (++g_extras_page_cursor >= 5)
                 g_extras_page_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             switch (g_extras_page_cursor) {
             case 2:
                 if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; firstId = 0xBF; } else sound = 5;

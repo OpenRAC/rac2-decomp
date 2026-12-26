@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 /* Relocate a packed asset block and optionally compact its packet headers. */
 typedef unsigned char U8;
-typedef unsigned int Q128 __attribute__((mode(TI)));
 extern void STUB_printf(const char *, ...);
 extern void FastMemCopy(void *destination, void *source, int bytes);
 extern void tex_draw_batches(void *entries, void *textures, U8 *map, int count);
 extern const char g_str_tex_block_compact[];
 extern U8 g_tex_block_slot_lookup[];
 extern int g_tex_block_slot_sizes[];
-extern Q128 g_tex_block_saved_maps[];
+extern VecQuad g_tex_block_saved_maps[];
 
 /* Turns the offsets inside a loaded asset block into addresses: the entry table and its data,
    the optional sub-blocks and the parts listed from +0x48, remapping texture selector bytes

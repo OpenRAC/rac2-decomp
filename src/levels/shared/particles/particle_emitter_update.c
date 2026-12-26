@@ -1,14 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vector;
 
 /* A box of the level: its three sides, its middle, and more that is not read here. 128 bytes. */
 typedef struct {
@@ -46,7 +42,7 @@ typedef struct {
 enum EmitterState { EMITTER_STARTS = 0, EMITTER_RUNS = 1 };
 
 extern LevelBox *g_linked_record_table;
-extern Vector g_particle_positions[];
+extern Vec4 g_particle_positions[];
 extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
 extern float g_spark_bound_radius __attribute__((sda));
@@ -72,7 +68,7 @@ extern u32 math_add_to_running_total(u32 count);
    and throws up sparks while it is in view. */
 void particle_l04_emitter_update(Moby *moby)
 {
-    Vector bound, velocity, position;
+    Vec4 bound, velocity, position;
     BoxEmitter *emitter = moby->pvars;
     LevelBox *box;
     int i, end, color, spin_speed;

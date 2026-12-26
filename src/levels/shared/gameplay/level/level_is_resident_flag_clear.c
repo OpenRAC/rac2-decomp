@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetVars {
@@ -18,21 +19,8 @@ int level_is_resident_flag_clear(void) {
     return g_arena_state_words == 0;
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 
-typedef struct Ent {
-    unsigned char pad00[0x31];
-    unsigned char f31;
-    unsigned char pad32[2];
-    unsigned short f34;
-    unsigned char pad36[0x98 - 0x36];
-    int f98;
-} Ent;
 
 extern unsigned int g_entity_group_lists[];
 extern char *g_moby_l02_pool;
@@ -102,9 +90,9 @@ void target_update_moving_on_path(Moby *moby) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));
 
-                ((Ent *)target)->f31 = 0;
-                ((Ent *)target)->f34 |= 1;
-                ((Ent *)target)->f98 = 0;
+                ((Moby *)target)->in_view = 0;
+                ((Moby *)target)->flags |= 1;
+                ((Moby *)target)->collision = 0;
                 g_destroyed_target_count++;
                 part_explode_object_into_pieces(target, g_explode_piece_params_a, g_explode_piece_params_b, g_explode_piece_params_c, 0x3F, 2,
                                   g_explode_color, 0, 0xFFFF, 0xFF, 0);

@@ -2,13 +2,12 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 typedef struct {
-    f32 x, y, z, w;
-} Vec4458;
-typedef struct {
-    Vec4458 dir0;        
+    Vec4f dir0;        
     u8 pad10[0xF0 - 0x10];
-    Vec4458 velocity;    
+    Vec4f velocity;    
     u8 pad100[0x270 - 0x100];
     s32 x270;
     u8 pad274[0x2290 - 0x274];
@@ -18,25 +17,18 @@ typedef struct {
     u8 pad22A0[0x22B4 - 0x22A0];
     u8 mode;             
 } Hero4458;
-typedef struct {
-    u8 pad0[0x18];
-    s32 x18;
-    s32 hits;            
-    u8 pad20[0x40 - 0x20];
-    Vec4458 normal;      
-} Hit4458;
-extern Hit4458 g_collision_result;
-extern float cam_get_view_space_vector_length(Vec4458 *);
-extern void hero_build_relative_point(Vec4458 *, float, float, float, int);
-extern float vec_length_xy(Vec4458 *);
-extern void vec_scale_to_length(Vec4458 *, Vec4458 *, float);
-extern void cam_set_view_space_height(Vec4458 *, Vec4458 *, float);
-extern void FastVecScale(Vec4458 *, Vec4458 *, float);
-extern void FastVecAdd(Vec4458 *, Vec4458 *, Vec4458 *);
-extern int CollLine(Vec4458 *, Vec4458 *, int, s32, int);
+extern CollisionHit g_collision_result;
+extern float cam_get_view_space_vector_length(Vec4f *);
+extern void hero_build_relative_point(Vec4f *, float, float, float, int);
+extern float vec_length_xy(Vec4f *);
+extern void vec_scale_to_length(Vec4f *, Vec4f *, float);
+extern void cam_set_view_space_height(Vec4f *, Vec4f *, float);
+extern void FastVecScale(Vec4f *, Vec4f *, float);
+extern void FastVecAdd(Vec4f *, Vec4f *, Vec4f *);
+extern int CollLine(Vec4f *, Vec4f *, int, s32, int);
 extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(Vec4458 *);
-extern float FastVecDot(Vec4458 *, Vec4458 *);
+extern float cam_get_view_space_angle(Vec4f *);
+extern float FastVecDot(Vec4f *, Vec4f *);
 
 /* While the hero moves, casts two short rays ahead of it (along its velocity, or along
  * the direction at +0x0 when nearly still or when forced): one from a point at the mode's
@@ -46,17 +38,17 @@ extern float FastVecDot(Vec4458 *, Vec4458 *);
  * flattened surface normal. */
 void DeflectHeroOffSteepSurface_pal(int force)
 {
-    Vec4458 upper;
-    Vec4458 upperEnd;
-    Vec4458 lower;
-    Vec4458 lowerEnd;
+    Vec4f upper;
+    Vec4f upperEnd;
+    Vec4f lower;
+    Vec4f lowerEnd;
     float height;
     float reach;
     float slope;
     float dot;
     int type;
 
-    if (cam_get_view_space_vector_length((Vec4458 *)g_hero.motion.velocity) < 0.002f)
+    if (cam_get_view_space_vector_length((Vec4f *)g_hero.motion.velocity) < 0.002f)
         return;
     height = 0.37f;
     reach = 0.5f;
@@ -69,30 +61,30 @@ void DeflectHeroOffSteepSurface_pal(int force)
     }
     hero_build_relative_point(&upper, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(&lower, 0.0f, 0.0f, height * 0.3f, 1);
-    if (force || vec_length_xy((Vec4458 *)g_hero.motion.velocity) < 0.01f) {
-        vec_scale_to_length(&upperEnd, (Vec4458 *)g_hero.rot_matrix, reach);
-        vec_scale_to_length(&lowerEnd, (Vec4458 *)g_hero.rot_matrix, reach * 1.4f);
+    if (force || vec_length_xy((Vec4f *)g_hero.motion.velocity) < 0.01f) {
+        vec_scale_to_length(&upperEnd, (Vec4f *)g_hero.rot_matrix, reach);
+        vec_scale_to_length(&lowerEnd, (Vec4f *)g_hero.rot_matrix, reach * 1.4f);
     } else {
-        cam_set_view_space_height(&upperEnd, (Vec4458 *)g_hero.motion.velocity, 0.0f);
+        cam_set_view_space_height(&upperEnd, (Vec4f *)g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(&upperEnd, &upperEnd, reach);
         FastVecScale(&lowerEnd, &upperEnd, 1.4f);
     }
     type = -1;
     FastVecAdd(&upperEnd, &upperEnd, &upper);
     FastVecAdd(&lowerEnd, &lowerEnd, &lower);
-    if (CollLine(&lower, &lowerEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.hits > 0)
+    if (CollLine(&lower, &lowerEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.surface > 0)
         type = GetCollHitMaterial();
     slope = 0.0f;
-    if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.hits > 0)
-        slope = cam_get_view_space_angle(&g_collision_result.normal);
+    if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.surface > 0)
+        slope = cam_get_view_space_angle((Vec4f *)&g_collision_result.normal);
     if (slope >= 0.87266469f || type == 8 || type == 12) {
-        ((Hero4458 *)&g_hero)->x270 = g_collision_result.x18;
-        cam_set_view_space_height(&g_collision_result.normal, &g_collision_result.normal, 0.0f);
-        vec_scale_to_length(&g_collision_result.normal, &g_collision_result.normal, 1.0f);
-        dot = FastVecDot(&g_collision_result.normal, (Vec4458 *)g_hero.motion.velocity);
+        ((Hero4458 *)&g_hero)->x270 = g_collision_result.moby;
+        cam_set_view_space_height((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 0.0f);
+        vec_scale_to_length((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 1.0f);
+        dot = FastVecDot((Vec4f *)&g_collision_result.normal, (Vec4f *)g_hero.motion.velocity);
         if (dot < 0.0f) {
-            FastVecScale(&g_collision_result.normal, &g_collision_result.normal, -dot);
-            FastVecAdd((Vec4458 *)g_hero.motion.velocity, (Vec4458 *)g_hero.motion.velocity, &g_collision_result.normal);
+            FastVecScale((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, -dot);
+            FastVecAdd((Vec4f *)g_hero.motion.velocity, (Vec4f *)g_hero.motion.velocity, (Vec4f *)&g_collision_result.normal);
         }
     }
 }

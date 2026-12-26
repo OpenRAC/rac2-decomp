@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int BurstQuad __attribute__((mode(TI)));
-typedef union { BurstQuad q; f32 f[4]; } BurstVec;
+#include "structs/vector.h"
 extern s32 g_spark_burst_flag_bit __attribute__((sda));
 extern u8 g_spark_piece_params_a[8] __attribute__((sda));
 extern u8 g_spark_piece_params_b[8] __attribute__((sda));
@@ -22,14 +21,14 @@ extern void DeleteMoby(void *);
 
 /* Spark burst object: shows sparkle effects, then on a hit explodes into pieces, bolts and sparks (PAL copy). */
 void spark_l01_burst_update_pal(void *arg) {
-    BurstVec offset, point, lift;
+    Vec4 offset, point, lift;
     f32 direction[4] __attribute__((aligned(16)));
     Moby *moby=arg;
     u8 *vars=moby->pvars;
     s32 i;
     point.q=0;
     point.f[2]=21.5f * moby->scale;
-    offset.q=point.q;
+    offset.q=(VecQuad)point.q;
     switch(moby->state) {
     case 0:
         part_spawn_object_following_effect(&offset,moby,0x28806020,-1,0,-1,0,0x60,409500.0f,0.0f);

@@ -7,13 +7,13 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 typedef struct {
-    Quadword anchor;
-    Quadword offset;
-    Quadword rotation;
+    VecQuad anchor;
+    VecQuad offset;
+    VecQuad rotation;
     float position[3];
     float velocity[3];
     float spring[3];
@@ -96,10 +96,10 @@ update:
         sway->phase[i] = FastAddRotations(sway->phase[i], sway->speed[i]);
         delta[i] = sway->amplitude[i] * FastSin(sway->phase[i]);
     }
-    *(Quadword *)work = 0;
+    *(VecQuad *)work = 0;
     work[0] = sway->position[0] + delta[0];
     work[1] = sway->position[1] + delta[1];
-    *(Quadword *)angles = *(Quadword *)work;
+    *(VecQuad *)angles = *(VecQuad *)work;
     if (sway->limit[0] < angles[0])
         angles[0] = sway->limit[0];
     else if (angles[0] < -sway->limit[0])

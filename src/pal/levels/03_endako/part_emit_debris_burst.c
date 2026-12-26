@@ -2,8 +2,8 @@
 /* func_PAL_L03_003D5360, the PAL copy of func_L03_003D11E0: the same C, where rename func_00273730 becomes func_PAL_002735D0; expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L03_001B0638, D_L03_001B0638_1[1]) (((i; rename func_002C16C0 becomes func_PAL_002C23B8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_debris_burst_back_speed __attribute__((sda)), g_debris_burst_radius_max __attribute__((sda)), g_debris_burst_vertical_speed_range __attribute__((sda)), g_debris_burst_param_a_range __attribute__((sda)), g_debris_burst_param_b_range __attribute__((sda));
 extern float g_debris_burst_state_value __attribute__((sda)), g_debris_burst_life __attribute__((sda));
@@ -59,11 +59,11 @@ void part_emit_debris_burst_pal(Moby *obj)
     { int i;
     for (i = 0;i<g_debris_burst_particle_count;i++) {
         char *context = g_debris_burst_context;
-        *(TI128 *)particle_vector = 0;
+        *(VecQuad *)particle_vector = 0;
         particle_vector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particle_vector[1] = math_random_signed_float_range(0.0f, 1.4f);
         particle_vector[2] = math_random_float_range(0.3f, 1.5f);
-        *(TI128 *)(vector) = *(TI128 *)(particle_vector);
+        *(VecQuad *)(vector) = *(VecQuad *)(particle_vector);
         matrix_mul_vec3(vector, vector, obj->rot_rows);
         FastVecAdd(vector, vector, obj->position);
         size = math_random_float_range(g_debris_burst_size_range, D_L03_001B0628_1[1])*210000.0f;
@@ -72,9 +72,9 @@ void part_emit_debris_burst_pal(Moby *obj)
         color = FastTweenColor(g_debris_burst_color_pair, D_L03_001B0630_1[1], angle);
         alpha = color>>24;
         count = (((int)(math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1])) * 5 + 2) / 6);
-        *(TI128 *)vertical_velocity = 0;
+        *(VecQuad *)vertical_velocity = 0;
         vertical_velocity[2] = math_random_float_range(0.0f, g_debris_burst_rise_speed*(0.020000001f));
-        *(TI128 *)(particle_vector) = *(TI128 *)(vertical_velocity);
+        *(VecQuad *)(particle_vector) = *(VecQuad *)(vertical_velocity);
         color&=0xffffff;
         particle = part_spawn_cloud_pal(vector, particle_vector, count, alpha, color, math_random_int_below(3)-1, size, 500.0f, 1.0f, spin, 0.0f);
         if (particle) {

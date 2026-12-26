@@ -1,21 +1,21 @@
 /* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     float x;
     float y;
     float z;
     float size;
-    TI128 normal; /* of the ground */
+    VecQuad normal; /* of the ground */
 } GroundShadow;
 
 #define GROUND_SHADOW_COUNT 32
 
 extern GroundShadow g_ground_shadows[];
-extern TI128 g_coll_hit_normal;
+extern VecQuad g_coll_hit_normal;
 extern int g_ground_shadow_count[] __attribute__((sda));
 extern float coll_probe_ground_height_below(void *position, int unk_mode, float height);
 extern int GetCollHitMaterial(void);
@@ -35,7 +35,7 @@ void part_queue_ground_shadow(Moby *moby, float scale)
     if (g_ground_shadow_count[0] >= GROUND_SHADOW_COUNT) {
         return;
     }
-    *(TI128 *)&g_ground_shadows[g_ground_shadow_count[0]] = *(TI128 *)moby->position;
+    *(VecQuad *)&g_ground_shadows[g_ground_shadow_count[0]] = *(VecQuad *)moby->position;
     ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (GetCollHitMaterial() == 0) {
         return;

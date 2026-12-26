@@ -11,10 +11,12 @@
  */
 
 #include "common.h"
+#include "structs/memcard.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* Modal state observed by the menu and camera transition handlers. */
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     float camera_position[4];
     float camera_angles[4];
@@ -66,7 +68,7 @@ struct CameraObject {
 };
 
 extern ModalState g_modal_state;
-extern ModalInput g_pad_state;
+extern PadState g_pad_state;
 extern int g_vis_fallback_mode;
 extern int g_save_menu_screen;
 extern int g_save_menu_flags;
@@ -83,13 +85,7 @@ extern ModalSelection g_pause_menu_state;
 extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
-typedef struct {
-    char reserved00[8];
-    int status;
-    char reserved0C[4];
-    int result;
-} ModalCardState;
-extern ModalCardState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern int g_modal_state_word[];
 extern int g_frontend_done_flag __attribute__((sda));
 extern int g_small_data_value[] __attribute__((sda));
@@ -188,7 +184,7 @@ void UpdateModalState_pal(void)
             request_begin_slot(4, 2, 1, 0, 0);
             break;
         }
-        if (g_modal_state.elapsed >= 101 && (g_pad_state.buttons & 0x40)) {
+        if (g_modal_state.elapsed >= 101 && (g_pad_state.pressed & PAD_CROSS)) {
             if (!g_subtitle_history[0x84 / 2])
                 g_subtitle_history[0x84 / 2] = 1;
             { request_end_slot(0, 0); break; }
@@ -198,7 +194,7 @@ void UpdateModalState_pal(void)
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
-        if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x40)) {
+        if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_save_menu_flags &= ~0x40;
             g_modal_state_word[0] = 0;
             { level_restart_keep_progress_pal(-1); load_data_and_setup_callback(); break; }
@@ -208,7 +204,7 @@ void UpdateModalState_pal(void)
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
-        if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x40)) {
+        if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_modal_state_word[0] = 0;
             { level_restart_keep_progress_pal(-1); load_data_and_setup_callback(); break; }
         }
@@ -220,9 +216,9 @@ void UpdateModalState_pal(void)
                 g_modal_state.phase = 1;
             break;
         case 1:
-            if (g_pad_state.buttons & 0x10)
+            if (g_pad_state.pressed & PAD_TRIANGLE)
                 { request_end_slot(0, 0); break; }
-            if (g_pad_state.buttons & 0x40) {
+            if (g_pad_state.pressed & PAD_CROSS) {
                 FadeToBlack(4);
                 g_render_flag_byte = 0;
                 g_modal_state.phase = 2;
@@ -235,17 +231,17 @@ void UpdateModalState_pal(void)
                 g_modal_state.phase = 3;
                 break;
             }
-            if (g_pad_state.buttons & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 FadeToBlack(4);
                 g_render_flag_byte = 1;
                 { request_end_slot(0, 0); break; }
-            } else if (g_pad_state.buttons & 0x40) {
+            } else if (g_pad_state.pressed & PAD_CROSS) {
                 g_render_flag_byte = 0;
                 { request_end_slot(0, 0); break; }
             }
             break;
         case 3:
-            if (!(g_pad_state.buttons & 0x40))
+            if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
         default:
             { request_end_slot(0, 0); break; }
@@ -256,7 +252,7 @@ void UpdateModalState_pal(void)
         if (g_modal_state.elapsed > 25 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (flag_get_word() || ((g_save_menu_flags & 0x600) && menu_get_pending_value_pal())) {
-            if (!(g_pad_state.buttons & 0x40))
+            if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
             flag_clear_word();
             g_save_menu_flags &= ~0x640;
@@ -266,19 +262,19 @@ void UpdateModalState_pal(void)
         }
         switch (g_save_menu_screen) {
         case 2:
-            if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x40)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
                 g_modal_state.result = 2;
                 g_save_menu_flags &= ~1;
                 { request_end_slot(0, 0); break; }
             }
             break;
         case 6:
-            if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x20)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
                 g_save_menu_flags |= 8;
                 g_modal_state.result = 2;
                 break;
             }
-            if (g_modal_state.countdown || !(g_pad_state.buttons & 0x10))
+            if (g_modal_state.countdown || !(g_pad_state.pressed & PAD_TRIANGLE))
                 break;
             if (g_menu_panel_flag) {
                 g_modal_state.result = 2;
@@ -295,12 +291,12 @@ void UpdateModalState_pal(void)
             }
             break;
         case 13:
-            if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x20)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
                 g_save_menu_flags |= 0x10;
                 g_modal_state.result = 2;
                 break;
             }
-            if (g_modal_state.countdown || !(g_pad_state.buttons & 0x10))
+            if (g_modal_state.countdown || !(g_pad_state.pressed & PAD_TRIANGLE))
                 break;
             if (g_menu_panel_flag) {
                 g_modal_state.result = 2;
@@ -314,7 +310,7 @@ void UpdateModalState_pal(void)
                 { request_end_slot(0, 0); break; }
             break;
         case 20:
-            if (g_modal_state.input_delay || !(g_pad_state.buttons & 0x40))
+            if (g_modal_state.input_delay || !(g_pad_state.pressed & PAD_CROSS))
                 break;
             g_save_menu_flags &= ~0x40;
                 g_save_menu_flags &= ~0x400;
@@ -339,13 +335,13 @@ void UpdateModalState_pal(void)
         case 21:
             if (g_modal_state.pending > 0) {
                 if (--g_modal_state.pending <= 0) {
-                    if (g_memcard_state.status == 2) {
-                        if (!g_memcard_state.result) {
+                    if (g_memcard_state.card[0].type == CARD_TYPE_PS2) {
+                        if (!g_memcard_state.card[0].result) {
                             g_save_menu_screen = 9;
-                        } else if (g_memcard_state.result == -1) {
+                        } else if (g_memcard_state.card[0].result == MC_NEW_CARD) {
                             g_save_menu_screen = 9;
-                            g_memcard_state.result = 0;
-                        } else if (g_memcard_state.result == -2) {
+                            g_memcard_state.card[0].result = 0;
+                        } else if (g_memcard_state.card[0].result == MC_NO_FORMAT) {
                             g_save_menu_screen = 5;
                         } else {
                             g_save_menu_screen = 12;
@@ -360,7 +356,7 @@ void UpdateModalState_pal(void)
                     break;
                 }
             } else {
-                if (g_modal_state.input_delay || !(g_pad_state.buttons & 0x40))
+                if (g_modal_state.input_delay || !(g_pad_state.pressed & PAD_CROSS))
                     break;
                 menu_clear_confirm_pending();
                 if (g_menu_panel_flag) {
@@ -386,7 +382,7 @@ void UpdateModalState_pal(void)
                 break;
         case 3:
         case 5:
-            if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x10)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
                 g_save_menu_flags &= ~2;
                 g_save_menu_flags &= ~4;
@@ -401,7 +397,7 @@ void UpdateModalState_pal(void)
                 ModalState *pick_dialog = &g_modal_state;
                 if (pick_dialog->input_delay)
                     break;
-                if (g_pad_state.buttons & 0x40) {
+                if (g_pad_state.pressed & PAD_CROSS) {
                     save_load_game_data_reset_menu_pal();
                     pick_dialog->result = 2;
                     g_save_menu_flags &= ~2;
@@ -410,7 +406,7 @@ void UpdateModalState_pal(void)
                     load_data_and_setup_callback();
                     break;
                 }
-                if (!(g_pad_state.buttons & 0x10))
+                if (!(g_pad_state.pressed & PAD_TRIANGLE))
                     break;
                 pick_dialog->result = 1;
                 g_save_menu_flags &= ~2;
@@ -422,8 +418,8 @@ void UpdateModalState_pal(void)
             {
                 if (g_modal_state.input_delay)
                     break;
-                if (!(g_pad_state.buttons & 0x40) || g_message_panel_flags) {
-                    if (!(g_pad_state.buttons & 0x10) || !g_message_panel_flags)
+                if (!(g_pad_state.pressed & PAD_CROSS) || g_message_panel_flags) {
+                    if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_message_panel_flags)
                         break;
                 }
                 g_save_menu_flags &= ~2;
@@ -436,7 +432,7 @@ void UpdateModalState_pal(void)
             load_dialog = &g_modal_state;
             if (load_dialog->input_delay)
                 break;
-            if (g_pad_state.buttons & 0x40) {
+            if (g_pad_state.pressed & PAD_CROSS) {
                 save_load_game_data_reset_menu_pal();
                 load_dialog->result = 2;
                 g_save_menu_flags &= ~2;
@@ -445,7 +441,7 @@ void UpdateModalState_pal(void)
                 load_data_and_setup_callback();
                 break;
             }
-            if (g_pad_state.buttons & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 load_dialog->result = 1;
                 g_save_menu_flags |= 0x20;
                 { request_end_slot(0, 0); break; }
@@ -457,7 +453,7 @@ void UpdateModalState_pal(void)
                     save_dialog = &g_modal_state;
                     if (save_dialog->input_delay)
                         break;
-                    save_input = &g_pad_state;
+                    save_input = (ModalInput *)&g_pad_state;
                     if (save_input->buttons & 0x40) {
                         save_load_game_data_reset_menu_pal();
                         save_dialog->result = 2;
@@ -476,14 +472,14 @@ void UpdateModalState_pal(void)
                 }
             } else if (g_menu_panel_flag) {
 accept_reload:
-                if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x40)) {
+                if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
                     g_modal_state.result = 2;
                     level_restart_keep_progress_pal(-1);
                     load_data_and_setup_callback();
                 }
                 break;
             }
-            if (!g_modal_state.input_delay && (g_pad_state.buttons & 0x10)) {
+            if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
                 g_save_menu_flags |= 0x20;
                 g_save_menu_flags &= ~2;
@@ -518,11 +514,11 @@ accept_reload:
             break;
         case 2:
             g_vis_fallback_mode = 3;
-            if (g_pad_state.horizontal != 0.0f || g_pad_state.vertical != 0.0f) {
-                *(Quadword *)target = 0;
-                target[1] = g_pad_state.horizontal;
-                target[2] = g_pad_state.vertical;
-                *(Quadword *)delta = *(Quadword *)target;
+            if (g_pad_state.analog_unmasked[2] != 0.0f || g_pad_state.analog_unmasked[3] != 0.0f) {
+                *(VecQuad *)target = 0;
+                target[1] = g_pad_state.analog_unmasked[2];
+                target[2] = g_pad_state.analog_unmasked[3];
+                *(VecQuad *)delta = *(VecQuad *)target;
                 matrix_mul_vec3(delta, delta, g_camera_eye_state.matrix);
                 vec_clamp_length(delta, 1.0f);
                 FastVecScale(delta, delta,
@@ -530,7 +526,7 @@ accept_reload:
                 cam_offset_direction((char *)delta);
             }
             cam_update_follow_rotation_pal((char *)&g_modal_state.angle, 1);
-            cam_apply_stick_roll_pal(&g_pad_state.roll);
+            cam_apply_stick_roll_pal(g_pad_state.analog);
             break;
         case 3: {
             float speed;
@@ -581,7 +577,7 @@ accept_reload:
             break;
         }
         g_modal_state.camera_active = 1;
-        if ((g_pad_state.buttons & 0x500) && g_modal_state.phase == 2) {
+        if ((g_pad_state.pressed & (PAD_SELECT | PAD_R3)) && g_modal_state.phase == 2) {
             g_modal_state.fraction = 0.0f;
             g_modal_state.phase = 3;
             g_modal_state.angle = 0.0f;
@@ -686,10 +682,10 @@ accept_reload:
         phase_dialog = &g_modal_state;
         switch (phase_dialog->phase) {
         case 1:
-            if (g_pad_state.pressed & phase_dialog->accept_mask) {
+            if (g_pad_state.pressed_unmasked & phase_dialog->accept_mask) {
                 phase_dialog->result = 2;
                 request_end_slot(0, 0);
-            } else if (g_pad_state.held & phase_dialog->cancel_mask) {
+            } else if (g_pad_state.held_unmasked & phase_dialog->cancel_mask) {
                 phase_dialog->result = 1;
                 request_end_slot(0, 0);
             }
@@ -708,7 +704,7 @@ advance_modal_phase:
             ++phase_dialog->phase;
             break;
         case 1:
-            if (g_pad_state.pressed & phase_dialog->accept_mask) {
+            if (g_pad_state.pressed_unmasked & phase_dialog->accept_mask) {
                 phase_dialog->result = 2;
                 snd_play_from_global_bank(0x12, 0, 0);
                 request_end_slot(0, 0);
@@ -730,10 +726,10 @@ advance_modal_phase:
             }
             break;
         case 1:
-            if (g_pad_state.pressed & 0x40) {
+            if (g_pad_state.pressed_unmasked & PAD_CROSS) {
                 g_modal_state.result = 2;
                 ++g_modal_state.phase;
-            } else if (g_pad_state.held & 0x10) {
+            } else if (g_pad_state.held_unmasked & PAD_TRIANGLE) {
                 g_modal_state.result = 1;
                 { request_end_slot(0, 0); break; }
             }
@@ -747,9 +743,9 @@ advance_modal_phase:
             gfx_apply_screen_aspect_mode();
             break;
         case 3:
-            if (g_pad_state.pressed & 0x40)
+            if (g_pad_state.pressed_unmasked & PAD_CROSS)
                 g_modal_state.result = 2;
-            else if (g_pad_state.pressed & 0x10)
+            else if (g_pad_state.pressed_unmasked & PAD_TRIANGLE)
                 g_modal_state.result = 1;
             --g_modal_state.elapsed;
             if (g_modal_state.elapsed <= 0)

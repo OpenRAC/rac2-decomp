@@ -1,15 +1,15 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int MissileQuadword __attribute__((mode(TI)));
-typedef union { MissileQuadword q; float f[4]; } PositionVector;
+#include "structs/vector.h"
 typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
 typedef struct {
-    PositionVector point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
+    Vec4 point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
 } MissileState;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_camera_l16_position[4] NOT_SDA;
 extern int g_snivelak_state;
 extern u8 *g_aim_target_moby NOT_SDA;
@@ -44,14 +44,14 @@ void snivelak_missile_update_pal(Moby *moby)
     int handle, i;
     MissileTiming *timing;
     float *rate;
-    PositionVector *segment_end;
+    Vec4 *segment_end;
     switch (moby->state) {
     case 0: {
-        u8 *rec = g_sound_state + state->sound * 0x70;
-        if (*(u8 **)(rec + 0x88) != moby || !rec[0x74])
+        VoicePoolRow *rec = VOICE_ROW(state->sound);
+        if ((u8 *)rec->voice.moby != moby || !rec->voice.state)
             state->sound = PlayMobySound(0, 4, moby);
         qcopy(old_position, moby->position);
-        qcopy(moby->position, &state->point[0]);
+        qcopy(moby->position, state->point);
         timing = &state->timing;
         rate = state->timing.rate;
         segment_end = &state->point[1];
@@ -77,8 +77,8 @@ void snivelak_missile_update_pal(Moby *moby)
             PlayMobySound(2, 0, moby);
             handle = state->sound;
             if (handle != -1) {
-                u8 *rec = g_sound_state + handle * 0x70;
-                if (*(u8 **)(rec + 0x88) == moby && rec[0x74]) snd_stop_voice(handle);
+                VoicePoolRow *rec = VOICE_ROW(handle);
+                if ((u8 *)rec->voice.moby == moby && rec->voice.state) snd_stop_voice(handle);
             }
             state->sound = -1;
             for (i = 0; i < 3; i++) {
@@ -109,11 +109,11 @@ void snivelak_missile_update_pal(Moby *moby)
         break;
     }
     case 1: {
-        u8 *rec;
+        VoicePoolRow *rec;
         handle = state->sound;
         if (handle != -1) {
-            rec = g_sound_state + handle * 0x70;
-            if (*(u8 **)(rec + 0x88) == moby && rec[0x74]) snd_stop_voice(handle);
+            rec = VOICE_ROW(handle);
+            if ((u8 *)rec->voice.moby == moby && rec->voice.state) snd_stop_voice(handle);
         }
         state->sound = -1;
         PlayMobySound(1, 0, moby);

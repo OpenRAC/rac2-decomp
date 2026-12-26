@@ -1,11 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 extern float g_camera_l04_position[4];
 extern unsigned char *g_ambient_sound_table __attribute__((sda));
 extern unsigned char *g_moby_l04_pool __attribute__((sda));
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void FastVecSub(float *, float *, void *);
 extern void matrix_mul_vec3(float *, float *, void *);
 extern float FastVecLength(float *);
@@ -28,7 +29,7 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
     AmbientState *ambient = *(AmbientState **)(moby+8);
     float outer, distance, time, edge;
     int volume, flags;
-    unsigned char *slot;
+    VoicePoolRow *slot;
     scale[2] = scale[1] = scale[0] = *(float *)(moby+12);
     FastVecSub(pos,g_camera_l04_position,moby+0x40);
     pos[3] = 0;
@@ -60,9 +61,9 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
                 if(cap<volume) volume=cap;
             }
         }
-        slot=g_sound_state+ambient->handle*0x70;
+        slot=VOICE_ROW(ambient->handle);
         if(g_ambient_sound_table[ambient->sound*32+24]) flags=20;
-        if(*(unsigned char **)(slot+0x8C)!=moby || !slot[0x74]) {
+        if((unsigned char *)slot->voice.owner_context!=moby || !slot->voice.state) {
             if(fast_dec_word_timer(&ambient->timer)) {
                 ambient->handle=snd_start_from_table_entry(ambient->sound,flags,moby,volume);
                 if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*5e+01f;
@@ -72,12 +73,12 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
             snd_set_slot_field(ambient->handle,volume);
             matrix_mul_vec3(pos,delta,moby+0x10);
             FastVecAdd(pos,pos,moby+0x40);
-            qcopy(g_sound_state+ambient->handle*0x70+0x90,pos);
+            qcopy((unsigned char *)g_sound_state.voices[ambient->handle].position.i,pos);
         }
     } else {
         if(ambient->handle!=-1) {
-            unsigned char *old_slot=g_sound_state+ambient->handle*0x70;
-            if(*(unsigned char **)(old_slot+0x8C)==moby && old_slot[0x74]) snd_stop_voice(ambient->handle);
+            VoicePoolRow *old_slot = VOICE_ROW(ambient->handle);
+            if((unsigned char *)old_slot->voice.owner_context==moby && old_slot->voice.state) snd_stop_voice(ambient->handle);
         }
         ambient->handle=-1;
     }

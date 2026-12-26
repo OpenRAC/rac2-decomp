@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HintNpcVars {
@@ -20,8 +21,6 @@ typedef struct HintNpcVars {
     /* 0x120 */ s32 unk_120;
 } HintNpcVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; f32 f[4]; } BarlowVector;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode MACRO_ADDR;
@@ -66,7 +65,7 @@ extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
 void barlow_hint_npc_update(Moby *object) {
-    BarlowVector target, origin, delta;
+    Vec4 target, origin, delta;
     HintNpcVars *data = object->pvars;
     Moby *linked;
     int message;

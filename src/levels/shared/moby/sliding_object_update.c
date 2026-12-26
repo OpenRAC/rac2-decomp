@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int L30TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
@@ -13,7 +13,7 @@ void sliding_object_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        *(L30TI128 *)(vars + 0x100) = *(L30TI128 *)moby->position;
+        *(VecQuad *)(vars + 0x100) = *(VecQuad *)moby->position;
         moby_set_state(moby, 1, -1);
         if (moby->next_seq != 1) {
             anim_start_blended(moby, 1, 0, 1);
@@ -31,7 +31,7 @@ void sliding_object_update(Moby *moby) {
         break;
     case 2:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
-            *(L30TI128 *)moby->position = *(L30TI128 *)(vars + 0x100);
+            *(VecQuad *)moby->position = *(VecQuad *)(vars + 0x100);
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) {
                 anim_start_blended(moby, 0, 0, 1);

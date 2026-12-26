@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern void DeleteMoby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
@@ -12,7 +13,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_range(int, int);
 extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
-typedef int TI128 __attribute__((mode(TI)));
 extern u8 g_unlocked_item_flags[] __attribute__((sda));
 extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
@@ -43,11 +43,11 @@ void hit_effect_update_pal(Moby *moby)
         SpawnDirectedEffectObject_pal(moby, position, direction, 0x4B);
         i = 4;
         do {
-            *(TI128 *)random_dir = 0;
+            *(VecQuad *)random_dir = 0;
             random_dir[0] = math_random_float_range(-1.0f, 1.0f);
             random_dir[1] = math_random_float_range(-1.0f, 1.0f);
             random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-            *(TI128 *)velocity = *(TI128 *)random_dir;
+            *(VecQuad *)velocity = *(VecQuad *)random_dir;
             vec_scale_to_length(velocity, velocity, FastVecLength(direction)*0.5799999f);
             FastVecAdd(velocity, direction, velocity);
             vec_scale_to_length(velocity, velocity, math_random_float_range(0.060000002f, 0.120000005f));

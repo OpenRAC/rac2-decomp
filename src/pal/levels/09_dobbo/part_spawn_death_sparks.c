@@ -2,7 +2,7 @@
 
 
 #include "common.h"
-typedef int Quad_Dobbo __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern void moby_transform_joint_to_world(char *, int, void *);
 extern float IntToFloat(int);
@@ -15,9 +15,9 @@ void part_spawn_death_sparks_pal(char *obj)
     float vel[3];
     float initial[3];
     int i;
-    *(Quad_Dobbo *)initial = 0;
+    *(VecQuad *)initial = 0;
     initial[2] = -(math_random_float_range(3.5f, 4.5f) * 0.020000001f);
-    *(Quad_Dobbo *)vel = *(Quad_Dobbo *)initial;
+    *(VecQuad *)vel = *(VecQuad *)initial;
     for (i = 0; i < 2; i++) {
         moby_transform_joint_to_world(obj, 2, pos);
         pos[2] += IntToFloat(i) * 0.015f;

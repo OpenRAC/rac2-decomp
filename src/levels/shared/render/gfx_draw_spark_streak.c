@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw3Vars {
@@ -8,10 +9,8 @@ typedef struct GfxDraw3Vars {
     /* 0x60 */ f32 unk_60;
 } GfxDraw3Vars;
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
 typedef struct {
-    Vector4 point[4];
+    Vec4 point[4];
     unsigned int color[4];
     float uv[8];
     unsigned long tag, tex, alpha, test;
@@ -28,17 +27,17 @@ extern int func_001163B0(void);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 extern void ref_L02_004230B0_00(void *);
-extern Vector4 g_camera_l02_position;
+extern Vec4 g_camera_l02_position;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));
 extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 
 /* The func_L09_003AF9E8 spark with its colours from two level words (the second one's
    edge masked to RGB) and the owner's scale at +0x60. */
 /* Draws a short bright spark streak starting at a point, with a wider glow behind it. */
-void gfx_draw_spark_streak(Moby *object, Vector4 *start)
+void gfx_draw_spark_streak(Moby *object, Vec4 *start)
 {
     Beam first, second;
-    Vector4 basis[4], end, nearSize, farSize;
+    Vec4 basis[4], end, nearSize, farSize;
     GfxDraw3Vars *work = object->pvars;
     float width;
     unsigned long test;
@@ -56,8 +55,8 @@ void gfx_draw_spark_streak(Moby *object, Vector4 *start)
     first.color[2] = first.color[3] = g_spark_streak_inner_color;
     first.test = test;
     second.tex = GetEffectTextureDescriptor(23);
-    nearSize.bits = 0;
-    farSize.bits = 0;
+    nearSize.q = 0;
+    farSize.q = 0;
     second.alpha = 0xFF9000000260UL;
     second.test = 0x8000000048UL;
     second.tag = 0;
@@ -83,16 +82,16 @@ void gfx_draw_spark_streak(Moby *object, Vector4 *start)
         second.uv[0] = 0; second.uv[1] = 1; second.uv[2] = 0; second.uv[3] = 0;
         second.uv[4] = 1; second.uv[5] = 1; second.uv[6] = 1; second.uv[7] = 0;
     }
-    FastVecSub(&basis[0], &end, start); vec_scale_to_length(&basis[0], &basis[0], 1);
-    FastVecSub(&basis[1], &g_camera_l02_position, start); FastVecCross(&basis[2], &basis[1], &basis[0]);
-    vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], &basis[0], &basis[2]);
-    basis[3].bits = start->bits;
-    first.point[0].bits = nearSize.bits; second.point[0].bits = farSize.bits;
+    FastVecSub(basis, &end, start); vec_scale_to_length(basis, basis, 1);
+    FastVecSub(&basis[1], &g_camera_l02_position, start); FastVecCross(&basis[2], &basis[1], basis);
+    vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
+    basis[3].q = (VecQuad)start->q;
+    first.point[0].q = (VecQuad)nearSize.q; second.point[0].q = (VecQuad)farSize.q;
     FastVecScale(&first.point[1], &first, -1); FastVecScale(&second.point[1], &second, -1);
     transform_vector(&first, &first, basis); transform_vector(&first.point[1], &first.point[1], basis);
     transform_vector(&second, &second, basis); transform_vector(&second.point[1], &second.point[1], basis);
-    basis[3].bits = end.bits; nearSize.f[2] *= 0.15f; farSize.f[2] = nearSize.f[2] + nearSize.f[2];
-    first.point[2].bits = nearSize.bits; second.point[2].bits = farSize.bits;
+    basis[3].q = (VecQuad)end.q; nearSize.f[2] *= 0.15f; farSize.f[2] = nearSize.f[2] + nearSize.f[2];
+    first.point[2].q = (VecQuad)nearSize.q; second.point[2].q = (VecQuad)farSize.q;
     FastVecScale(&first.point[3], &first.point[2], -1); FastVecScale(&second.point[3], &second.point[2], -1);
     transform_vector(&first.point[2], &first.point[2], basis); transform_vector(&first.point[3], &first.point[3], basis);
     transform_vector(&second.point[2], &second.point[2], basis); transform_vector(&second.point[3], &second.point[3], basis);

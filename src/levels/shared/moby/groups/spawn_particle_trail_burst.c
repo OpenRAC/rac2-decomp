@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int SpawnVectorWord __attribute__((mode(TI)));
 
 extern char g_camera_l00_position[];
 extern void FastVecSub(char *, char *, char *);
@@ -55,7 +55,7 @@ void SpawnParticleTrailBurst(float *point)
             sign--;
         speed = math_random_float_range(1.0f, 4.0f);
         vec_random_direction(direction, speed * 0.016666668f, speed * 0.016666668f);
-        *(SpawnVectorWord *)position = *(SpawnVectorWord *)point;
+        *(VecQuad *)position = *(VecQuad *)point;
         position[0] += math_random_signed_float_range(0.0f, 0.15f);
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);

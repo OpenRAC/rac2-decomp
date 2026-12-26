@@ -3,16 +3,15 @@
  * &beam->end in gcse's buckets and so swaps their spill slots. */
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct {
-    Vector start, end;
+    Vec4 start, end;
     void *target;
     float length;
     int unknown28, timer, light, fade;
     short segment;
 } BeamState;
-typedef struct { char pad[0x10]; Vector pos; } Thing;
+typedef struct { char pad[0x10]; Vec4 pos; } Thing;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 typedef struct { char pad[0x68]; BeamState *vars; } Actor;
 
@@ -26,7 +25,7 @@ extern float g_chain_swirl_phase_speed __attribute__((sda)), g_chain_swirl_phase
 extern float g_chain_radial_scale __attribute__((sda)), g_chain_wave2_phase __attribute__((sda)), g_chain_wave2_phase_speed __attribute__((sda));
 extern float g_chain_wave2_phase_step __attribute__((sda)), g_chain_jitter_min __attribute__((sda)), g_chain_jitter_max __attribute__((sda));
 extern float g_chain_tip_scale __attribute__((sda));
-extern Vector g_chain_beam_points[2][20], g_chain_beam_end[], g_chain_beam_deltas[];
+extern Vec4 g_chain_beam_points[2][20], g_chain_beam_end[], g_chain_beam_deltas[];
 extern float g_chain_wave_offsets[], g_chain_wave_values[];
 extern char g_default_vector[] MACRO_ADDR;
 
@@ -57,7 +56,7 @@ extern unsigned int beam_get_glow_color(void);
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles (PAL copy). */
 void beam_update_chain_points_pal(Actor *actor)
 {
-    Vector goal, dir, side, step, last, delta, tip;
+    Vec4 goal, dir, side, step, last, delta, tip;
     BeamState *beam = actor->vars;
     float angle;
     float len;
@@ -74,7 +73,7 @@ void beam_update_chain_points_pal(Actor *actor)
     float sway;
     void *other;
     float zero;
-    Vector *to;
+    Vec4 *to;
     ThingInfo *info;
     float h;
 

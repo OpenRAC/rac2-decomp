@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 
 
@@ -120,16 +120,15 @@ int hud_update_record_timers(int runHandlers)
     return count;
 }
 
-typedef struct { char reserved00[0x88]; unsigned short valid; char reserved8A[0x56]; } MapRecord;
-extern unsigned char g_item_slot_to_record[];
-extern MapRecord g_weapon_usable_record_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_usable_record_table[];
 /* Gives the selected weapon, or zero when it cannot be used right now. */
 int weapon_get_usable_selected(void)
 {
     int selected = g_hero.items[0].item_id;
     int blocked = g_hero.vehicle_mode;
     unsigned int index = g_item_slot_to_record[selected];
-    if (((MapRecord *)(index * 0xE0 + (unsigned int)g_weapon_usable_record_table))->valid == 0) selected = 0;
+    if (g_weapon_usable_record_table[index].round_price == 0) selected = 0;
     if (blocked) selected = 0;
     return selected;
 }

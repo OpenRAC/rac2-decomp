@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs.h"
 
 extern int r1_func_0011D960(void);
@@ -7,13 +8,12 @@ extern void r1_func_0011D9A8(void);
 
 extern void r1_func_0012D000();
 
-typedef unsigned int u128 __attribute__((mode(TI), aligned(16)));
 
 extern void r1_func_0012D000(unsigned int chcr);
 
-extern volatile u128 r1_D_00133150[];
+extern volatile VecQuad r1_D_00133150[];
 
-extern u128 r1_D_001331A0[];
+extern VecQuad r1_D_001331A0[];
 
 /* rac1-decomp src/core/0012CC90.c: func_0012CCF8 */
 /* Starts a DMA transfer on channel 4 and waits for the hardware pause bit to be set and cleared. */

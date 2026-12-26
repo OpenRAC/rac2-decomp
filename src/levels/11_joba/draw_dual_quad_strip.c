@@ -1,5 +1,5 @@
 #include "common.h"
-typedef int StripQuadVector __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     float pos[4][4];
     int color[4];
@@ -58,8 +58,8 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
     second.color[1] = color2;
     second.color[0] = color2;
     gfx_init_small_sprite_packet_c(&second);
-    *(StripQuadVector *)horizontal = 0;
-    *(StripQuadVector *)vertical = 0;
+    *(VecQuad *)horizontal = 0;
+    *(VecQuad *)vertical = 0;
     second.uv[0][0] = 0;
     second.uv[0][1] = 0;
     second.uv[1][0] = 0;

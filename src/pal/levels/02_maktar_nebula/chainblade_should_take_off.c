@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 #include "pvars/chainblade_flight.h"
 
 /* func_PAL_L02_003D8D80, the PAL copy of func_L02_003D4D00: the same C, where scale 0x1F4 - *(short *)(state + 0x32A). */
@@ -95,7 +96,7 @@ void chainblade_draw_blade_flares(char *self);
    Four rounds, for the joint pairs (1, 2), (3, 4), (5, 6) and (7, 8): the two joint positions
    (func_0029FCC0), func_L00_0031BDC0 on them and the target's position, the offset from the
    actor's position to its result, a vector made of the offset's first two floats turned a
-   quarter turn, scaled by func_00282D30 (2.0) and completed with 1.0 and 5627.925, an effect
+   quarter turn, scaled by func_00282D30 (2.0) and completed with 1.0 and HIT_PUSH_MARK, an effect
    record started from it (func_002A8C00), and two func_00277F48 calls on that record (0.65 and
    0.95). */
 /* func_L02_003DAE60 is matched in L02_003DAE60-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */

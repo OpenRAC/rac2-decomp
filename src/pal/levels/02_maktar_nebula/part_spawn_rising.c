@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_rising_particle_jitter __attribute__((sda));
 extern float g_rising_particle_speed_min __attribute__((sda));
 extern float g_rising_particle_speed_max __attribute__((sda));
@@ -26,8 +25,8 @@ void part_spawn_rising_pal(char *point, int count) {
     float push[4];
     int i;
 
-    *(TI128 *)vel = 0;
-    *(TI128 *)pos = *(TI128 *)point;
+    *(VecQuad *)vel = 0;
+    *(VecQuad *)pos = *(VecQuad *)point;
     pos[2] += g_rising_particle_height_offset;
     pos[3] = 0;
     FastVecSub(push, g_camera_l02_position, pos);

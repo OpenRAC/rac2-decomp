@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 /* Field accesses at byte offsets, written as members of an unnamed struct. */
 #define S32_AT(p,o) (((struct { char pad[o]; int v; } *)(p))->v)
@@ -10,13 +11,13 @@ extern int g_race_select_initialized __attribute__((sda)), g_selected_race_index
 /* The flag at +0x14 is element 5, as in L04_00412308-g8.c; the offset form keeps
    retail's two-word $at store, which never takes a call's delay slot. */
 extern int g_race_state_flags[] MACRO_ADDR;
-extern char g_pad_state[] NOT_SDA;
+extern PadState g_pad_state NOT_SDA;
 extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
 /* Five 64-byte entries; a set bit 28 in flags lets the entry be chosen. The
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
 extern struct { SelectEntry entry[5]; } g_race_challenge_table NOT_SDA;
-extern void snd_send_cmd22(int), snd_send_cmd23(int);
+extern void snd_PauseAllSoundsInGroup(int), snd_ContinueAllSoundsInGroup(int);
 extern int snd_Pump(void);
 extern void music_Pause(int), music_Unpause(void);
 extern void racer_reset_state(char *, int);
@@ -35,7 +36,7 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
     char *obj, *extra, *child, *base;
     if (!g_race_select_initialized) {
         g_race_state_flags[5] = 1;
-        snd_send_cmd22(0x5d); music_Pause(0); snd_Pump();
+        snd_PauseAllSoundsInGroup(0x5d); music_Pause(0); snd_Pump();
         g_race_state_flags[0] = 1;
         racer_reset_state(controller,0);
         g_selected_race_index = g_current_race_index;
@@ -63,28 +64,28 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
     S32_AT((char *)&g_hero,0x24a0)=26;
     g_hero.hide_hero=1;
     S32_AT(PTR_AT((char *)&g_hero,0x2290),0x98)=0;
-    if (S32_AT(g_pad_state,0x1c4)&0x8000) {
+    if ((int)g_pad_state.pressed_unmasked&PAD_LEFT) {
         snd_play_from_global_bank(3,0,0);
         g_selected_race_index=g_selected_race_index-1;
         if (g_selected_race_index < 0) g_selected_race_index=4;
-    } else if (S32_AT(g_pad_state,0x1c4)&0x2000) {
+    } else if ((int)g_pad_state.pressed_unmasked&PAD_RIGHT) {
         snd_play_from_global_bank(3,0,0);
         g_selected_race_index=g_selected_race_index+1;
         if (g_selected_race_index >= 5) g_selected_race_index=0;
     }
-    if (S32_AT(g_pad_state,0x1c4)&0x840) {
+    if ((int)g_pad_state.pressed_unmasked&(PAD_CROSS | PAD_START)) {
         if ((g_race_challenge_table.entry[g_selected_race_index].flags&0x10000000) || (g_selected_race_index>0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
             snd_play_from_global_bank(4,0,0); done=1;
             g_current_race_index=g_selected_race_index;
             controller[0xbc]=2;
         } else snd_play_from_global_bank(5,0,0);
-    } else if (S32_AT(g_pad_state,0x1c4)&0x10) {
+    } else if ((int)g_pad_state.pressed_unmasked&PAD_TRIANGLE) {
         snd_play_from_global_bank(4,0,0);done=1;
         racer_release_link_state(controller,vars);
         S32_AT(vars,0x320)=-1;controller[0x20]=4;
     }
     if (done) {
-        snd_send_cmd23(0x5d);music_Unpause();snd_Pump();
+        snd_ContinueAllSoundsInGroup(0x5d);music_Unpause();snd_Pump();
         g_race_state_flags[5]=0;g_race_state_flags[0]=0;g_race_select_initialized=0;
     }
 }

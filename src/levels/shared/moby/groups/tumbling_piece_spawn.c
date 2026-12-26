@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_L00_004118A8: own unit for -frac2-qcopy -frac2-qcopy-barrier.
  * The tail store order follows sched1 register weight: the stk store is the last use of slot,
@@ -7,7 +8,6 @@
 
 /* A -frac2-qcopy unit: the two 16-byte vectors copied into the record are lq/sq pairs. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern float func_002A7878_2(float low, float high);
 extern float func_002A78D8_1(float low, float high);
@@ -29,8 +29,8 @@ void tumbling_piece_spawn(char *owner, int target, int other, char *pos, char *v
             continue;
         *(char **)(record + 0xAC) = owner;
         pos_out = record + 0x40;
-        *(Quadword *)pos_out = *(Quadword *)pos;
-        *(Quadword *)(record + 0x50) = *(Quadword *)vel;
+        *(VecQuad *)pos_out = *(VecQuad *)pos;
+        *(VecQuad *)(record + 0x50) = *(VecQuad *)vel;
         *(float *)(record + 0x60) = func_002A7878_2(-3.14159274f, 3.14159274f);
         *(float *)(record + 0x64) = func_002A7878_2(-3.14159274f, 3.14159274f);
         *(float *)(record + 0x68) = func_002A7878_2(-3.14159274f, 3.14159274f);

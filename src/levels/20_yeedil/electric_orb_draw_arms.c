@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern void FastVecAdd(void *, const void *, const void *);
 extern void FastVecSub(void *, const void *, const void *);
 extern float IntToFloat(int);
@@ -12,21 +11,21 @@ extern short g_orb_arm_numerators[10] MACRO_ADDR;
 extern short g_orb_arm_alphas[10] MACRO_ADDR;
 extern short g_orb_arm_denominators[10] MACRO_ADDR;
 extern float g_orb_alpha_scale[] MACRO_ADDR;
-extern Vector g_electric_orb_arm_points[10][10];
-extern Vector D_L20_00235580_1[10][10];
+extern Vec4 g_electric_orb_arm_points[10][10];
+extern Vec4 D_L20_00235580_1[10][10];
 extern float g_electric_arm_alpha __attribute__((sda));
 extern unsigned int g_electric_arm_color __attribute__((sda));
 extern unsigned int g_tesla_barrier_arm_color __attribute__((sda));
 
 /* Draws the ten fading arms of the electric orb, each one following behind the orb. */
 void electric_orb_draw_arms(Moby *object) {
-    Vector offset;
-    Vector origin;
-    Vector differences[10];
+    Vec4 offset;
+    Vec4 origin;
+    Vec4 differences[10];
     ElectricOrbVars *state = object->pvars;
     int i, j, k, alphaValue;
-    Vector (*row)[10];
-    Vector (*table)[10] = g_electric_orb_arm_points;
+    Vec4 (*row)[10];
+    Vec4 (*table)[10] = g_electric_orb_arm_points;
     float numerator, denominator;
     unsigned int colour;
     offset.q = 0;
@@ -36,7 +35,7 @@ void electric_orb_draw_arms(Moby *object) {
         if (g_orb_arm_numerators[i]) {
             for (j = 1; j < 10; ++j)
                 FastVecSub(&differences[j], &g_electric_orb_arm_points[i][j], &D_L20_00235580_1[i][j - 1]);
-            qcopy(&g_electric_orb_arm_points[i][0], &origin);
+            qcopy(g_electric_orb_arm_points[i], &origin);
             g_electric_orb_arm_points[i][0].f[3] = 0.04f;
             for (j = 1; j < 10; ++j) {
                 FastVecAdd(&g_electric_orb_arm_points[i][j], &D_L20_00235580_1[i][j - 1], &differences[j]);

@@ -1,23 +1,17 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern int coll_process_hit(float, void *, int, int, int);
 extern int gfx_pack_color_floats(float, float, float, float);
 void part_kill(void *);
 int FastDecTimer(short *);
-typedef int Quadword __attribute__((mode(TI)));
 extern float IntToFloat(int);
 extern void anim_sample_key_track(float, float, void *, int *, float *, void *);
 extern int coll_process_hit(float, void *, int, int, int);
 extern float IntToFloat(int);
 extern int gfx_pack_color_floats(float, float, float, float);
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
-extern void moby_queue_knockback_for_nodes(void *a0, Vec16 *src, int *p, int n, int t0, int t1, int t2, int t3, float f1, float f2, float f3);
+extern void moby_queue_knockback_for_nodes(void *a0, Vec4f *src, int *p, int n, int t0, int t1, int t2, int t3, float f1, float f2, float f3);
 extern int g_nearby_mobys[];
 extern float IntToFloat(int);
 
@@ -34,12 +28,12 @@ void part_update_path_fire_pal(char *obj)
 {
     char *motion = obj + 0x20;
     char *vec = obj + 0x10;
-    Quadword local[2];
+    VecQuad local[2];
     int n;
     float f;
     int count;
 
-    local[0] = *(Quadword *)(obj + 0x10);
+    local[0] = *(VecQuad *)(obj + 0x10);
     *(float *)(motion + 4) = *(float *)(motion + 4) + *(float *)(motion + 8);
     anim_sample_key_track(*(float *)(motion + 4), *(float *)(motion + 0xC),
                   (void *)*(int *)(obj + 0x20), &n, &f, vec);
@@ -58,7 +52,7 @@ void part_update_path_fire_pal(char *obj)
     }
 
     count = coll_process_hit(0.15f, vec, 16, *(int *)(motion + 0x14), 0);
-    local[1] = *(Quadword *)(obj + 0x10);
-    moby_queue_knockback_for_nodes((void *)*(int *)(motion + 0x14), (Vec16 *)&local[1],
+    local[1] = *(VecQuad *)(obj + 0x10);
+    moby_queue_knockback_for_nodes((void *)*(int *)(motion + 0x14), (Vec4f *)&local[1],
                    g_nearby_mobys, count, 0, 0x810001, 2, 1, 2.0f, 1.0f, 1.0f);
 }

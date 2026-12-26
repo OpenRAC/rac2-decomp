@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionOneVars {
@@ -9,8 +10,6 @@ typedef struct MissionOneVars {
     /* 0x58 */ s32 timer;
 } MissionOneVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
@@ -43,9 +42,9 @@ extern void feltzin_mission_reward_update_pal(char *, int);
  * becomes 21 (25 at 50 Hz) and the timer arm also calls func_002AD7B8(6). */
 void feltzin_mission_one_update_pal(Moby *actor)
 {
-    Vector pos_a;
-    Vector pos_b;
-    Vector pos_c;
+    Vec4 pos_a;
+    Vec4 pos_b;
+    Vec4 pos_c;
     MissionOneVars *state = actor->pvars;
     char **object_list;
     int count;

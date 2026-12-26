@@ -1,7 +1,7 @@
 #include "names.h"
 /* func_PAL_L01_003C05E8, the PAL copy of func_L01_003BCA38: the same C, where wrap func_002A7878(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
-extern void *CreateMoby(int);
+#include "structs/moby.h"
 extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
 extern int math_random_int_below(int);
 extern void func_002A0F48(char *);
@@ -27,21 +27,21 @@ char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rota
     float temp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
     float matrix[12] __attribute__((aligned(16)));
-    char *moby=CreateMoby(kind);
+    Moby *moby=CreateMoby(kind);
     char *state;
     float angle, magnitude;
     if(moby) {
         float scale=((L01DebrisHeader *)parent)->scale / *(float *)(((L01DebrisHeader *)parent)->definition+0x24);
-        state=*(char **)(moby+0x68);
-        ((L01DebrisHeader *)moby)->scale=*(float *)(((L01DebrisHeader *)moby)->definition+0x24)*scale;
-        ((L01DebrisHeader *)moby)->flags=1;
-        *(long long *)(moby+0x38)=*(long long *)(parent+0x38);
-        *(unsigned char *)(moby+0x20)=1;
-        qcopy(moby+0x10,position);
-        qcopy(moby+0xF0,rotation);
-        euler_rotation_basis(moby+0xC0,rotation);
-        *(unsigned char *)(moby+0x30)=255;
-        *(short *)(moby+0x32)=128;
+        state=moby->pvars;
+        moby->scale=*(float *)((char *)moby->pclass+0x24)*scale;
+        moby->in_view=1;
+        moby->light=*(long long *)(parent+0x38);
+        moby->state=1;
+        qcopy(moby->position,position);
+        qcopy(moby->rot,rotation);
+        euler_rotation_basis(moby->rot_rows,rotation);
+        moby->update_dist=255;
+        moby->draw_dist=128;
         *(float *)(state+0x40)=math_random_angle();
         *(float *)(state+0x38)=speed;
         if(kind==0xA28) {
@@ -54,7 +54,7 @@ char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rota
             if(*(float *)(state+0x38)==0.0f) *(float *)(state+0x38)=math_random_float_range(9.0f,12.0f)*0.00040000002f;
             *(float *)(state+0x3C)=math_random_float_range(-100.0f,-200.0f)*0.020000001f;
         }
-        *(int *)(moby+0x98)=0;
+        moby->collision=0;
         if(!life) *(int *)(state+0x30)=FloatToInt(((math_random_float_range(180.0f,240.0f)) * 5.0f + 2.0f) * 0.16666667f);
         else *(int *)(state+0x30)=life;
         *(int *)(state+0x34)=mode;
@@ -77,8 +77,8 @@ char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rota
             qcopy(state+0x10,temp);
         } else qcopy(state+0x10,spin);
         if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+12)==0.0f) {
-            qcopy(temp,*(char **)(moby+0x24)+0x30);
-            magnitude=*(float *)(moby+0x2C);
+            qcopy(temp,(char *)moby->pclass+0x30);
+            magnitude=moby->scale;
             magnitude*=0.0009765625f;
             FastVecScale(temp,temp,magnitude);
             temp[3]*=magnitude;

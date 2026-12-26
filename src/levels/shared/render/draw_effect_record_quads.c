@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
     float vertex[4][4];
@@ -47,7 +47,7 @@ void DrawEffectRecordQuads(Moby *object)
     char *base;
     float alphaScale = 128.0f;
     int stride = 112;
-    *(Quadword *)normal = 0;
+    *(VecQuad *)normal = 0;
     normal[2] = 1.0f;
     normal[3] = 1.0f;
     base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(object->pvars + 26));

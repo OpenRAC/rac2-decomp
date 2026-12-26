@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_US2_L03_004201B8 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
@@ -169,8 +170,8 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         part_spawn_masked_debris(moby,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             D_L03_001A9044_gp=g_bot_hit_count[0]+1;
-            if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[0x1C]) {
-                g_item_enabled_flags[0x1C]=1;
+            if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
+                g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_us2(0x1233,-1);
                 g_bot_hit_flag[0]=1;

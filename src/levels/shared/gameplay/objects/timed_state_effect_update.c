@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TimedStateVars {
@@ -16,7 +18,6 @@ typedef struct TimedStateVars {
     /* 0xD8 */ s32 handle;
 } TimedStateVars;
 
-typedef int EffectQuad __attribute__((mode(TI)));
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void effect_init_moby_state(void *);
 extern void moby_recenter_group_vertices(void *);
@@ -33,15 +34,7 @@ extern int flag_is_third_pending_set(u8 *);
 extern void FastVecAdd(void *, void *, void *);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern unsigned short g_timed_effect_id;
-extern unsigned char g_sound_state[];
-/* Only the accessed prefix is described. Indexing still uses the measured
- * 0x70-byte stride, not sizeof this partial view. */
-typedef struct {
-    u8 reserved00[0x74];
-    u8 active;
-    u8 reserved75[0x13];
-    u8 *owner;
-} SoundSlotPrefix;
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(void *);
@@ -49,7 +42,7 @@ extern void DeleteMoby(void *);
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. */
 void timed_state_effect_update(Moby *object) {
     TimedStateVars *state = object->pvars;
-    union { EffectQuad quad; float values[4]; } position;
+    union { VecQuad quad; float values[4]; } position;
     int handle;
     switch (object->state) {
     case 0:
@@ -98,14 +91,14 @@ void timed_state_effect_update(Moby *object) {
         g_timed_effect_id = 0xFFFF;
         handle = *(int *)((unsigned char *)state + 0xD8);
         if (handle != -1) {
-            if (((SoundSlotPrefix *)(g_sound_state + handle * 0x70))->owner == object && ((SoundSlotPrefix *)(g_sound_state + handle * 0x70))->active)
+            if ((u8 *)g_sound_state.voices[handle].moby == object && g_sound_state.voices[handle].state)
                 snd_stop_voice(handle);
         }
         state->handle = -1;
         PlayMobySound(1, 0, (char *)object);
         DeleteMoby(object);
     } else {
-        if (((SoundSlotPrefix *)(g_sound_state + state->handle * 0x70))->owner != object || !((SoundSlotPrefix *)(g_sound_state + state->handle * 0x70))->active)
+        if ((u8 *)g_sound_state.voices[state->handle].moby != object || !g_sound_state.voices[state->handle].state)
             state->handle = PlayMobySound(0, 4, (char *)object);
     }
 }

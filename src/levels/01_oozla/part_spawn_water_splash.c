@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPartSpawn4Vars {
@@ -10,7 +11,6 @@ typedef struct OozlaPartSpawn4Vars {
     /* 0x6C */ s32 unk_6C;
 } OozlaPartSpawn4Vars;
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
 extern void *moby_spawn_scaled_effect(float *, float);
@@ -38,7 +38,7 @@ void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
         return;
     height = level_get_water_height();
     if (splash) {
-        *(OozlaQuad *)velocity = *(OozlaQuad *)moby->position;
+        *(VecQuad *)velocity = *(VecQuad *)moby->position;
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 2.25f);
         if (effect)

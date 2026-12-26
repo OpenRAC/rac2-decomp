@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 
 extern void FastVecScale(char *dst, char *src, float k);
@@ -15,7 +15,6 @@ extern void hero_start_target_state(char *a, int b, float f);
 
 #ifndef RAC2_T_V4_5098
 #define RAC2_T_V4_5098
-typedef int V4_5098 __attribute__((mode(TI)));
 #endif
 
 /* Builds a 16-byte probe at a stack local from the shared block and its +0x80 matrix,
@@ -28,7 +27,7 @@ void hero_try_start_probe_move(void)
 {
     Hero *heroBase = &g_hero;
     char *matrixPtr = &heroBase->motion;
-    V4_5098 probe;
+    VecQuad probe;
     float heightDiff;
 
     FastVecScale((char *)&probe, heroBase, -0.75f);
@@ -39,5 +38,5 @@ void hero_try_start_probe_move(void)
     if (0.3f < heightDiff)
         return;
     hero_start_target_state(matrixPtr, 1, heroBase->motion.rot[2]);
-    *(V4_5098 *)matrixPtr = probe;
+    *(VecQuad *)matrixPtr = probe;
 }

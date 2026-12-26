@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw9Vars {
@@ -15,10 +16,8 @@ typedef struct GfxDraw9Vars {
     /* 0x48 */ s32 font_id;
 } GfxDraw9Vars;
 
-typedef unsigned int QuadWord __attribute__((mode(TI)));
-typedef union { QuadWord word; float v[4]; } Vector;
 typedef struct {
-    Vector vertex[4];
+    Vec4 vertex[4];
     unsigned int color[4];
     float uv[4][2];
     long f70, f78, f80, flags;
@@ -39,7 +38,7 @@ extern void draw_world_quad(char *, int, int);
 void gfx_draw_fading_stretched_quads(Moby *moby)
 {
     RenderPacket packet;
-    Vector travel_step, corner_step0, corner_step1, corner_step2, corner_step3, center, scaled;
+    Vec4 travel_step, corner_step0, corner_step1, corner_step2, corner_step3, center, scaled;
     GfxDraw9Vars *vars = moby->pvars;
     int count = vars->unk_20;
     int i = 0;
@@ -48,9 +47,9 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     packet.color[2] = 0x08404040;
     packet.color[1] = 0x08404040;
     packet.color[0] = 0x08404040;
-    *(int *)&packet.uv[0][0] = 0;
+    *(int *)packet.uv[0] = 0;
     *(int *)&packet.uv[0][1] = 0;
-    *(int *)&packet.uv[1][0] = 0;
+    *(int *)packet.uv[1] = 0;
     packet.uv[1][1] = 1.0f;
     packet.uv[2][0] = 1.0f;
     *(int *)&packet.uv[2][1] = 0;
@@ -71,7 +70,7 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     vec_scale_to_length(&center, &center, 0.75f);
     FastVecAdd(&center, vars, &center);
     FastVecScale(&scaled, &corner_step0, vars->unk_0C);
-    FastVecAdd(&packet.vertex[0], &scaled, &center);
+    FastVecAdd(packet.vertex, &scaled, &center);
     FastVecScale(&scaled, &corner_step1, vars->unk_0C);
     FastVecAdd(&packet.vertex[1], &scaled, &center);
     FastVecScale(&scaled, &corner_step2, vars->unk_0C);
@@ -93,7 +92,7 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     for (; i < count; i++) {
         int alpha;
         unsigned int color;
-        FastVecAdd(&packet.vertex[0], &packet.vertex[0], &corner_step0);
+        FastVecAdd(packet.vertex, packet.vertex, &corner_step0);
         FastVecAdd(&packet.vertex[1], &packet.vertex[1], &corner_step1);
         FastVecAdd(&packet.vertex[2], &packet.vertex[2], &corner_step2);
         FastVecAdd(&packet.vertex[3], &packet.vertex[3], &corner_step3);

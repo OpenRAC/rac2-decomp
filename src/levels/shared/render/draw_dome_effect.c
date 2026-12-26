@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L04_003FBEF8 has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
    docs/build/compiler-notes.md. */
 
-typedef int QuadWord __attribute__((mode(TI)));
 
 /* The dome's state (L04_C678Vars in L04_003C8380.c): a height per band segment, then the
    radius, the owner, the fade timer and the age the radius and heights are scaled by. */
@@ -42,16 +42,16 @@ void DrawDomeEffect(Moby *moby)
         unsigned long packet[4];
     } quad;
     float matrix[16];
-    union { QuadWord q; float f[4]; } rotation;
+    union { VecQuad q; float f[4]; } rotation;
     L04_DomeVars *dome = moby->pvars;
     float radius = dome->radius * dome->age;
     float u_scroll = fast_fmod(IntToFloat(g_game_tick_counter), 30.0f) * (1.0f / 30.0f);
     int i, j, band_ring, segment;
 
-    rotation.q = *(QuadWord *)moby->rot;
+    rotation.q = *(VecQuad *)moby->rot;
     rotation.f[0] = 0;
     euler_to_matrix(matrix, &rotation);
-    *(QuadWord *)(matrix + 12) = *(QuadWord *)moby->position;
+    *(VecQuad *)(matrix + 12) = *(VecQuad *)moby->position;
     quad.packet[1] = GetEffectTextureDescriptor(21);
     quad.packet[2] = 0xFF9000000260UL;
     quad.packet[3] = 0x8000000048UL;

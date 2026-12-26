@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z; } BallVec3;
 typedef struct {
     u32 points[4][4];
     u32 colors[4];
@@ -116,9 +116,9 @@ void draw_nanotech_ball(Moby *moby) {
         transform_vector(&vertex, g_nanotech_ball_vertices + j * 16, basis);
         {
             float x = vertex[0], y = vertex[1], z = vertex[2];
-            ((BallVec3 *)g_nanotech_ball_points)[j].x = x;
-            ((BallVec3 *)g_nanotech_ball_points)[j].y = y;
-            ((BallVec3 *)g_nanotech_ball_points)[j].z = z;
+            ((Vec3f *)g_nanotech_ball_points)[j].x = x;
+            ((Vec3f *)g_nanotech_ball_points)[j].y = y;
+            ((Vec3f *)g_nanotech_ball_points)[j].z = z;
             sphere_colors[j] = quad.colors[0];
         }
     }
@@ -187,10 +187,10 @@ void draw_nanotech_ball(Moby *moby) {
             env_corners = g_nanotech_env_corners_a;
         /* Taking the first texcoord's address before the loop makes gcse insert its
          * base ahead of the second one's (retail's preheader and stack-slot order). */
-        v = &quad.texcoords[0];
+        v = quad.texcoords;
         for (i = 0; i < 4; i++) {
             u = &quad.texcoords[1];
-            v = &quad.texcoords[0];
+            v = quad.texcoords;
             row = (short *)(i * 8 + (u32)rows);
             corner = (char *)quad.points;
             for (j = 3; j >= 0; j--) {

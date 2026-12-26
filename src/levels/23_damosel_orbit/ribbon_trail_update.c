@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RibbonTrailVars {
@@ -16,7 +17,6 @@ typedef struct RibbonTrailVars {
 
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void gravity_get_up_direction(void *, void *, s32);
 
@@ -38,11 +38,11 @@ extern s32 fast_dec_word_timer(void *);
 /* Per-frame update of a ribbon trail. It follows its start point, redraws the ribbon, and
    removes itself when it leaves the level or runs out of time. */
 void ribbon_trail_update(Moby *obj) {
-    TI128 loc[3];
+    VecQuad loc[3];
     RibbonTrailVars *vars = obj->pvars;
-    TI128 *pos = (TI128 *)obj->position;
+    VecQuad *pos = (VecQuad *)obj->position;
 
-    *pos = *((TI128 *)vars->unk_24);
+    *pos = *((VecQuad *)vars->unk_24);
     loc[0] = *pos;
     gravity_get_up_direction(pos, &loc[1], 1);
     loc[2] = *pos;

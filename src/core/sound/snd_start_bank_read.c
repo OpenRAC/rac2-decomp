@@ -24,7 +24,7 @@ extern int g_bank_rpc_arg_offset MACRO_ADDR;
 extern char g_str_snd_bank_read_start[], g_str_snd_bank_read_busy[];
 extern int snd_CheckLoadInProgress(int);
 /* Starts reading a sound bank from disc and remembers the function to call when it is done. */
-void snd_start_bank_read(int bank, int offset, int callback, long callback_data) {
+void snd_BankLoadByLoc_CB(int bank, int offset, int callback, long callback_data) {
     g_snd_bank_load_status = 0;
     if (g_snd_cd_read_active != 0) {
         if (g_snd_quiet_flag != 0) return;

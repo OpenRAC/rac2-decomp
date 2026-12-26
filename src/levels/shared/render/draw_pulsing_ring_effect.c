@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingRingEffectVars {
@@ -15,12 +16,11 @@ typedef struct DrawPulsingRingEffectVars {
 
 /* func_L02_003E2150 needs -g (its two division pads) besides -G8: config/cflags.txt. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 /* The 144-byte quad packet func_L02_002EF968 fills (L02_002EF968-helpers.c). */
 typedef struct RingPacket {
     union {
-        Quadword q;
+        VecQuad q;
         float f[4];
     } vertices[4];
     int colors[4];
@@ -64,14 +64,14 @@ void DrawPulsingRingEffect(Moby *obj) {
 
     copy_matrix_rotation(first, obj->rot_rows);
     qcopy(first + 12, obj->position);
-    *(Quadword *)angles = 0;
+    *(VecQuad *)angles = 0;
     first[15] = 1.0f;
     angles[2] = 0.1963495463f;
     euler_rotation_basis(rotate, angles);
     color = PulseColor(data->color_a, g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
-    FillQuadPacket(&packets[0], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices, 1);
+    FillQuadPacket(packets, 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices, 1);
     FillQuadPacket(&packets[1], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices + 0x40, 1);
-    gfx_transform_and_draw_entries(&packets[0], 2, rotate, 32, first);
+    gfx_transform_and_draw_entries(packets, 2, rotate, 32, first);
 
     copy_matrix_rotation(second, obj->rot_rows);
     qcopy(second + 12, obj->position);
@@ -81,17 +81,17 @@ void DrawPulsingRingEffect(Moby *obj) {
     euler_rotation_basis(rotate, angles);
     color = PulseColor(data->color_a, data->color_b, data->unk_2C);
     color = FastTweenColor(color & 0xFFFFFF, color, data->unk_20);
-    FillQuadPacket(&packets[0], g_pulsing_ring_band_texture, color, g_pulsing_ring_band_uvs, g_pulsing_ring_band_vertices, 1);
-    gfx_transform_and_draw_entries(&packets[0], 1, rotate, g_pulsing_ring_band_segment_count, second);
+    FillQuadPacket(packets, g_pulsing_ring_band_texture, color, g_pulsing_ring_band_uvs, g_pulsing_ring_band_vertices, 1);
+    gfx_transform_and_draw_entries(packets, 1, rotate, g_pulsing_ring_band_segment_count, second);
 
     angles[2] = 2.09439516f;
     euler_rotation_basis(rotate, angles);
-    FillQuadPacket(&packets[0], g_pulsing_ring_glow_texture, color, g_pulsing_ring_glow_uvs, g_pulsing_ring_glow_vertices, 1);
+    FillQuadPacket(packets, g_pulsing_ring_glow_texture, color, g_pulsing_ring_glow_uvs, g_pulsing_ring_glow_vertices, 1);
     FillQuadPacket(&packets[1], g_pulsing_ring_glow_texture, color, g_pulsing_ring_glow_uvs, g_pulsing_ring_glow_vertices, 1);
     for (j = 0; j < 4; j++)
         packets[1].vertices[j].f[2] += 0.1f;
     for (i = 2; i >= 0; i--) {
-        draw_world_quad(&packets[0], second, 1);
+        draw_world_quad(packets, second, 1);
         draw_world_quad(&packets[1], second, 1);
         multiply_matrix3x3(second, second, rotate);
     }

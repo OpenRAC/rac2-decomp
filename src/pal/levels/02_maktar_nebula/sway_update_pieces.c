@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SwayUpdatePiecesVars {
@@ -16,7 +17,6 @@ extern int fast_dec_word_timer(void *);
 extern s32 func_003D77F8(char *);
 extern s32 moby_is_state_two_no_children(char *);
 extern s32 arena_start_announcer_message(char *, s32);
-typedef int TI128 __attribute__((mode(TI)));
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
@@ -63,9 +63,9 @@ void sway_update_pieces_pal(Moby *moby) {
     } else {
         ApproachValue(&state->unk_88, 0.0f, 0.0012566373f);
     }
-    *(TI128 *)angle_vec = 0;
+    *(VecQuad *)angle_vec = 0;
     angle_vec[2] = state->unk_88;
-    *(TI128 *)angle_copy = *(TI128 *)angle_vec;
+    *(VecQuad *)angle_copy = *(VecQuad *)angle_vec;
     euler_rotation_basis(matrix, angle_copy);
     for (i = 0; i < state->unk_80; i++) {
         char *piece_record;

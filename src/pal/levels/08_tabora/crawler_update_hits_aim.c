@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CrawlerUpdateHitsAimVars {
@@ -28,27 +29,9 @@ extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
 
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 unk_20;
-    u8 unk_21;
-    u8 pad22[0x24 - 0x22];
-    void *unk_24;
-    u8 pad28[0x2C - 0x28];
-    f32 unk_2C;
-    u8 pad30[0x68 - 0x30];
-    void *unk_68;
-    u8 pad6C[0x95 - 0x6C];
-    u8 unk_95;
-    u16 unk_96;
-    u8 pad98[0xBC - 0x98];
-    u8 unk_BC;
-    u8 padBD[0x100 - 0xBD];
-} Ent;
 
-typedef int V4 __attribute__((mode(TI)));
 
-extern s32 func_3357E8(Ent *, void *, s32);
+extern s32 func_3357E8(Moby *, void *, s32);
 extern void func_2FA0B8(void *, void *, f32);
 
 extern float vec_distance_xy(void *, void *);
@@ -76,7 +59,7 @@ extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 
-extern void crawler_release_sounds(Ent *a0);
+extern void crawler_release_sounds(Moby *a0);
 /* Handles hits on the Spitting Dune Crawler and turns its body and three joints to face the hero (PAL: 50 Hz timings). */
 void crawler_update_hits_aim_pal(Moby *object)
 {
@@ -109,18 +92,18 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     object->scale +=
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
-    hit = func_3357E8((Ent *)object, (char *)state + 0x50, 0);
+    hit = func_3357E8((Moby *)object, (char *)state + 0x50, 0);
     if (hit) {
         if (hit == 5) state->unk_E0 = 0;
         state->unk_48C = 200;
-        crawler_release_sounds((Ent *)object);
+        crawler_release_sounds((Moby *)object);
     }
     if (object->state < 9 && object->state != 4) {
         pitch_angle = &object->rot[1];
         roll_angle = object->rot;
-        *(V4 *)angles = 0;
+        *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
-        *(V4 *)point = *(V4 *)angles;
+        *(VecQuad *)point = *(VecQuad *)angles;
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows);
@@ -137,8 +120,8 @@ void crawler_update_hits_aim_pal(Moby *object)
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
         if (state->unk_250 == (int)g_hero.moby) {
-            qcopy(state->unk_210, (V4 *)g_hero.motion.pos);
-            qcopy(state->unk_230, (V4 *)g_hero.motion.near_ground_point);
+            qcopy(state->unk_210, (VecQuad *)g_hero.motion.pos);
+            qcopy(state->unk_230, (VecQuad *)g_hero.motion.near_ground_point);
         }
         point_y = point[1];
         point_x = point[0];

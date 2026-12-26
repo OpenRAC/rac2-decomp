@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Vector __attribute__((mode(TI)));
 
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
 extern float hero_score_target_by_heading(void *, int *, float, float, float, float);
@@ -54,9 +54,9 @@ int hero_find_active_swingshot_node(void)
             unsigned char *data;
             float value;
             g_hero.grapple_target = best;
-            *(Vector *)first = *(Vector *)&g_hero.motion;
+            *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
             first[2] += 0.5f;
-            *(Vector *)second = *(Vector *)(best + 0x10);
+            *(VecQuad *)second = *(VecQuad *)(best + 0x10);
             data = *(unsigned char **)(best + 0x68);
             g_hero.grapple_hangs = *(int *)(data + 8);
             value = *(float *)(data + 4);

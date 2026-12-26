@@ -1,6 +1,7 @@
 /* func_PAL_L00_00410418, the PAL copy of func_L00_0040B838: the same C, where D_L00_001B0FE4 is scaled for 50 Hz. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
 
@@ -15,27 +16,11 @@ typedef struct {
     f32 vec[4];
 } Vars;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[0x0F];
-    u8 alpha;
-    u8 f31;
-    s16 f32;
-    s16 f34;
-    u8 pad36[0x68 - 0x36];
-    Vars *vars;
-    u8 pad6C[0xB8 - 0x6C];
-    s32 fB8;
-    u8 pad_BC[0xF0 - 0xBC];
-    f32 rot[3];
-} MobyView;
 
 extern s32 g_clank_zapper_timer __attribute__((sda));
 extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern Link *moby_get_private_value_0(void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, f32);
@@ -45,23 +30,23 @@ extern f32 math_random_angle(void);
 extern void func_002A0F48(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. (PAL: 50 Hz timings) */
-MobyView *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
+Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
 {
     f32 attach_position[4] __attribute__((aligned(16)));
     f32 view_direction[4] __attribute__((aligned(16)));
-    MobyView *zapper;
+    Moby *zapper;
     Vars *vars;
     Link *link;
     int i;
 
     zapper = CreateMoby(0xED8);
     if (zapper != 0) {
-        vars = zapper->vars;
-        zapper->alpha = 0xFF;
-        zapper->f34 = 0x100;
-        zapper->f32 = 0xFF;
-        zapper->f31 = 1;
-        zapper->fB8 = param;
+        vars = zapper->pvars;
+        zapper->update_dist = 0xFF;
+        zapper->flags = 0x100;
+        zapper->draw_dist = 0xFF;
+        zapper->in_view = 1;
+        *(s32 *)&zapper->parent = param;
         zapper->state = 0;
         qcopy(vars->vec, parent + 4);
         vars->vec[2] += moby_get_private_value_0(parent)->f10;
@@ -74,7 +59,7 @@ MobyView *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
                 FastVecAdd(attach_position, attach_position, view_direction);
             }
         }
-        qcopy(zapper->pos, pos);
+        qcopy(zapper->position, pos);
         {
             int scaled = ((s32)(g_clank_zapper_timer) * 5 + 2) / 6;
             vars->f10 = scaled;

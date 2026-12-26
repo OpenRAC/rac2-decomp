@@ -1,11 +1,13 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
 /* func_PAL_L00_002CB3E0, the PAL copy of func_L00_002CB038. */
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_camera_l00_state[];
@@ -25,23 +27,23 @@ extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, i
 /* keeps the hero's held target (0x1450) while both low pad bits are set: clears it on an ineligible screen, beyond 30 units or on release, records a statistic when the target stops being eligible; with no target and both bits set plus either in the next pad word, picks one from the camera's view and then from the hero's */
 void UpdateHeroHeldTarget_pal(void)
 {
-    char *hero = &g_hero;
-    int screen = *(int *)(hero + 0x1248);
+    Hero *hero = &g_hero;
+    int screen = hero->items[0].item_id;
     char *object;
 
-    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || *(int *)(hero + 0x2294) == 0x31) {
-        *(int *)(hero + 0x1450) = 0;
+    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == 0x31) {
+        *(int *)&hero->lock_target = 0;
         return;
     }
-    object = *(char **)(hero + 0x1450);
+    object = (char *)hero->lock_target;
     if (object) {
-        if (30.0f < fast_vec_dist(hero + 0x80, object + 0x10))
-            *(int *)(hero + 0x1450) = 0;
+        if (30.0f < fast_vec_dist(hero->motion.pos, object + 0x10))
+            *(int *)&hero->lock_target = 0;
         if ((g_pad_pressed_flags & 3) != 3)
-            *(int *)(hero + 0x1450) = 0;
-        if (!*(char **)(hero + 0x1450) || (*(unsigned short *)(*(char **)(hero + 0x1450) + 0x34) & 0x1000))
+            *(int *)&hero->lock_target = 0;
+        if (!(char *)hero->lock_target || (*(unsigned short *)((char *)hero->lock_target + 0x34) & 0x1000))
             return;
-        *(int *)(hero + 0x1450) = 0;
+        *(int *)&hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
             g_progress_statistics[36].count++;
         if ((((int)(g_frame_counter) * 5 + 2) / 6) > g_progress_statistics[36].best)
@@ -50,16 +52,16 @@ void UpdateHeroHeldTarget_pal(void)
         return;
     }
     {
-        unsigned char *pad = g_pad_state;
+        unsigned char *pad = (unsigned char *)&g_pad_state;
         if ((*(unsigned int *)(pad + 0x1A0) & 3) == 3 && (*(unsigned int *)(pad + 0x1A4) & 3) != 0) {
             float radius = 25.0f;
-            unsigned char *camera = g_camera_l00_state;
+            CameraSystem *camera = g_camera_l00_state;
             float nearAngle = 0.6108652949333191f;
             float farAngle = 1.2217305898666382f;
-            char *found = SelectBestEligibleTarget(camera + 0x370, radius, *(float *)(camera + 0x158), nearAngle, farAngle, 5, 1);
-            *(char **)(hero + 0x1450) = found;
+            char *found = SelectBestEligibleTarget(camera->matrix, radius, camera->rot[2], nearAngle, farAngle, 5, 1);
+            hero->lock_target = found;
             if (!found)
-                *(char **)(hero + 0x1450) = SelectBestEligibleTarget(hero, radius, *(float *)(hero + 0x98), nearAngle, farAngle, 5, 1);
+                hero->lock_target = SelectBestEligibleTarget(hero, radius, hero->motion.rot[2], nearAngle, farAngle, 5, 1);
         }
     }
 }

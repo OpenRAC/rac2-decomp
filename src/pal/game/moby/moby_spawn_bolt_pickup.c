@@ -1,9 +1,8 @@
 /* func_PAL_00303578, the PAL copy of func_00302470: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int ParticleWord __attribute__((mode(TI)));
-typedef union { ParticleWord word; float f[4]; } ParticleVector;
 extern float g_bolt_pickup_scale_1 SDATA(ref_00302470_03);
 extern float g_bolt_pickup_scale_5 SDATA(ref_00302470_04);
 extern float g_bolt_pickup_scale_20 SDATA(ref_00302470_05);
@@ -12,7 +11,7 @@ extern float g_bolt_pickup_scale_100 SDATA(ref_00302470_07);
 extern float g_bolt_pickup_scale_500 SDATA(ref_00302470_08);
 extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
 extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
-extern ParticleVector g_bolt_spawn_cull_origin __attribute__((nosda));
+extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
 extern float fast_vec_dist(void *, void *);
 extern char *CreateMoby(int);
@@ -34,7 +33,7 @@ extern void func_002A0F48(void *);
 
 typedef struct BoltVars {
     u8 pad00[0x20];
-    ParticleVector velocity, spin;
+    Vec4 velocity, spin;
     u8 kind;
     u8 pad41[0xF];
     float angle;
@@ -48,7 +47,7 @@ typedef struct BoltVars {
 typedef struct BoltClass { u8 pad00[0x24]; float scale; } BoltClass;
 typedef struct BoltSpawnObject {
     u8 pad00[0x10];
-    ParticleVector position;
+    Vec4 position;
     u8 state, pad21[3];
     BoltClass *objectClass;
     u8 pad28[4];
@@ -63,16 +62,16 @@ typedef struct BoltSpawnObject {
     u8 pad6c[0x4c];
     struct BoltSpawnObject *parent;
     u8 padbc[4];
-    ParticleVector orientation[3];
-    ParticleVector rotation;
+    Vec4 orientation[3];
+    Vec4 rotation;
 } BoltSpawnObject;
 /* Allocate the denomination near the camera and initialize its pickup motion. */
 BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *position, void *velocity, u32 flags, int value, int kind)
 {
     BoltSpawnObject *object, *parent;
     BoltVars *state;
-    ParticleVector *orientation;
-    ParticleVector crossed, difference;
+    Vec4 *orientation;
+    Vec4 crossed, difference;
     u32 red, green, blue;
     float scale, spin, angle;
     if (fast_vec_dist(position,&g_bolt_spawn_cull_origin)>=64.0f) {

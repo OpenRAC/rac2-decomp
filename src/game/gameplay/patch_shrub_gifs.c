@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -60,7 +62,7 @@ extern int snd_compute_falloff(void *curve, float distance, float near_distance,
 
 
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 
 extern u8 g_sound_voice_records[];
@@ -70,13 +72,12 @@ extern int F29eece9b_FUN_002E5AD0(char *p, int a1, char *a2, int a3, int a4);
 
 extern char F29eece9b_D_00188660[];
 
-typedef struct { u8 before[0x1730]; s32 count; u8 *table; } CallbackGlobals;
 
-extern void snd_clear_flag_and_update(void);
+extern void snd_release_command_batches(void);
 
 extern s32 snd_Pump(void);
 
-extern s32 func_00132AC8(void);
+extern void snd_StopAllSounds(void);
 
 /* Walk a terminated index list and nested records, clearing the low fourteen bits and ORing nonzero replacement values into two selected words. */
 void patch_shrub_gifs(void)
@@ -280,24 +281,24 @@ int snd_compute_voice_pan(void *voice, void *position)
 extern int g_snd_status_value;
 extern int g_current_map_index __attribute__((sda));
 extern char g_str_sound_status[];
-extern void snd_send_cmd51(int, int);
-extern int func_001337F0(void);
-extern int func_00133820(void);
+extern void snd_PreAllocReverbWorkArea(int, int);
+extern int snd_send_cmd4a(void);
+extern int snd_send_cmd4b(void);
 extern void STUB_printf(char *, int, int, int);
 
 /* Sets a sound parameter and prints the sound status. */
 void snd_print_status(void)
 {
-    snd_send_cmd51(2, g_snd_status_value);
-    STUB_printf(g_str_sound_status, g_current_map_index, func_001337F0(), func_00133820());
+    snd_PreAllocReverbWorkArea(2, g_snd_status_value);
+    STUB_printf(g_str_sound_status, g_current_map_index, snd_send_cmd4a(), snd_send_cmd4b());
 }
 
 
 /* Tells whether a sound voice belongs to the given owner and is starting or playing. */
 s32 snd_is_voice_playing_for_owner(s32 owner,s32 voiceIndex) {
     if(voiceIndex>=0) {
-        u8 *voice=g_sound_state+voiceIndex*0x70;
-        if(*(s32 *)(voice+0x88)==owner && (u32)voice[0x74]-1<2) return 1;
+        VoicePoolRow *voice = VOICE_ROW(voiceIndex);
+        if((s32)voice->voice.moby==owner && (u32)voice->voice.state-1<2) return 1;
     }
     return 0;
 }
@@ -305,15 +306,15 @@ s32 snd_is_voice_playing_for_owner(s32 owner,s32 voiceIndex) {
 /* Stops one sound voice, or frees it right away if it has not started yet. */
 void snd_stop_voice(s32 voiceIndex) {
     if(voiceIndex>=0) {
-        u8 *voice=g_sound_state+voiceIndex*0x70;
-        s32 state=voice[0x74];
+        VoicePoolRow *voice = VOICE_ROW(voiceIndex);
+        s32 state=voice->voice.state;
         if(state==7) {
-            *(s32 *)(voice+0x88)=0;
-            *(s32 *)(voice+0x8c)=0;
-            voice[0x74]=0;
+            *(s32 *)&voice->voice.moby=0;
+            voice->voice.owner_context=0;
+            voice->voice.state=VOICE_FREE;
             return;
         }
-        if(state!=0 && state!=6) voice[0x74]=4;
+        if(state!=0 && state!=6) voice->voice.state=VOICE_STOP;
     }
 }
 
@@ -386,7 +387,7 @@ int snd_play_from_class_bank(int index, int value, char *object, int kind)
     char *header = g_sound_bank_table[g_class_slot_indices[kind]];
     char *entries;
     int result;
-    char *row;
+    VoicePoolRow *row;
     if (header == 0)
         return -1;
     entries = *(char **)(header + 0x28);
@@ -396,9 +397,9 @@ int snd_play_from_class_bank(int index, int value, char *object, int kind)
         return -1;
     result = AllocateSoundVoice(entries + index * 32, value, object, 0, 0x400);
     if (result >= 0) {
-        row = g_sound_state + result * 112;
-        *(char **)(row + 0x88) = object;
-        *(short *)(row + 0x7E) = index;
+        row = VOICE_ROW(result);
+        row->voice.moby = object;
+        row->voice.sound = index;
     }
     return result;
 }
@@ -412,7 +413,7 @@ int snd_play_from_global_bank(int index, int value, void *object)
 {
     u8 *table = g_global_sound_bank_table;
     int result;
-    u8 *row;
+    VoicePoolRow *row;
 
     if (table == 0)
         return -1;
@@ -420,9 +421,9 @@ int snd_play_from_global_bank(int index, int value, void *object)
         return -1;
     result = AllocateSoundVoice((char *)table + index * 32, value, (char *)object, 0, 0x400);
     if (result >= 0) {
-        row = g_sound_state + result * 0x70;
-        *(int *)(row + 0x88) = object;
-        *(short *)(row + 0x7E) = index;
+        row = VOICE_ROW(result);
+        *(int *)&row->voice.moby = object;
+        row->voice.sound = index;
     }
     return result;
 }
@@ -433,16 +434,16 @@ int snd_play_from_global_bank(int index, int value, void *object)
 
 /* Sets the pitch bend of one sound voice. */
 s32 snd_set_voice_pitch_bend(s32 index, s32 pitchBend) {
-    u8 *voice = g_sound_state + index * 0x70;
-    *(s32 *)(voice + 0x84) = pitchBend;
+    VoicePoolRow *voice = VOICE_ROW(index);
+    voice->voice.pitch_bend = pitchBend;
     return 1;
 }
 
 /* Calls the callback of every entry in the sound callback table that has one. */
 void snd_run_callbacks(void) {
     s32 i=0;
-    for (i=0;i<((CallbackGlobals *)g_sound_state)->count;i++) {
-            u8 *entry=(u8 *)(i*0x90+(s32)((CallbackGlobals *)g_sound_state)->table);
+    for (i=0;i<g_sound_state.updater_count;i++) {
+            u8 *entry=(u8 *)(i*0x90+(s32)g_sound_state.updaters);
             void (*callback)(u8 *)=*(void (**)(u8 *))(entry+4);
             if (callback) callback(entry);
     }
@@ -450,17 +451,16 @@ void snd_run_callbacks(void) {
 
 /* Waits for the sound system to go quiet, then clears every sound voice. */
 void snd_clear_all_voices(void) {
-    typedef s32 quad __attribute__((mode(__TI__)));
     s32 count;
     u8 *p;
-    snd_clear_flag_and_update(); snd_Pump(); func_00132AC8();
+    snd_release_command_batches(); snd_Pump(); snd_StopAllSounds();
     while (snd_Pump() != 0) {}
-    p=g_sound_state; count=3;
-    do { *(volatile quad *)p = 0; count--; p += 16; } while (count >= 0);
+    p=&g_sound_state; count=3;
+    do { ((SoundVoices *)p)->listener_history[0].q = 0; count--; p += 16; } while (count >= 0);
 
 
-    p=g_sound_state;
-    *(s32 *)(p+0x40)=0;
+    p=&g_sound_state;
+    ((SoundVoices *)p)->listener_history_position=0;
     for(count=0;count<52;count++) {
         *(s32 *)(p+count*0x70+0x70)=0;
         *(u8 *)(p+count*0x70+0x74)=0;

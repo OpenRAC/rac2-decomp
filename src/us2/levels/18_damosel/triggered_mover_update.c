@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTriggeredMoverVars {
@@ -22,7 +23,6 @@ typedef struct DamoselTriggeredMoverVars {
     /* 0x98 */ s32 unk_98;
 } DamoselTriggeredMoverVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 #define B(p,o) (*((u8 *)(p)+(o)))
 typedef union { int i; float f; } Word;
 #define R(p,o) (((Word *)((u8 *)(p)+(o)))->f)
@@ -57,8 +57,8 @@ void triggered_l18_mover_update_us2(Moby *obj)
     float offset[4] __attribute__((aligned(16)));
     DamoselTriggeredMoverVars *state = obj->pvars;
     float ease_t;
-    *(TI128 *)old_position = *(TI128 *)obj->position;
-    *(TI128 *)old_rotation = *(TI128 *)obj->rot;
+    *(VecQuad *)old_position = *(VecQuad *)obj->position;
+    *(VecQuad *)old_rotation = *(VecQuad *)obj->rot;
     switch (B(obj,0x20)) {
     case 0:
         if (state->unk_80==-1) {
@@ -68,8 +68,8 @@ void triggered_l18_mover_update_us2(Moby *obj)
         }
         state->unk_88=0;
         state->unk_5C|=1;
-        *(TI128 *)state->unk_60 = *(TI128 *)obj->position;
-        *(TI128 *)&state->angle_70 = *(TI128 *)obj->rot;
+        *(VecQuad *)state->unk_60 = *(VecQuad *)obj->position;
+        *(VecQuad *)&state->angle_70 = *(VecQuad *)obj->rot;
         if (g_trigger_l18_flags.flags[state->unk_8C] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {

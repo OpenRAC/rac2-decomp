@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlendCameraPoseVars {
@@ -14,8 +15,7 @@ typedef struct BlendCameraPoseVars {
     /* 0x4C */ f32 unk_4C;
 } BlendCameraPoseVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
+typedef struct { VecQuad rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 extern float math_step_value_toward_target(float *,float,float *,float,float,float);
 extern void euler_rotation_basis(void *,void *);
 extern float fast_arc_tan(float,float);

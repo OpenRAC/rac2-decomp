@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 /* Partial table view: retail visits up to eight four-short rows. GP access
  * is independently evidenced; this is not a complete global extent claim. */
@@ -17,8 +17,8 @@ extern float vec_distance_xy(void *, void *);
    measured pair in the handle and the winning row in the handle's second half. */
 void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 {
-    TI128 best_point;
-    TI128 work;
+    VecQuad best_point;
+    VecQuad work;
     u32 *vars;
     u8 *path;
     s32 next;

@@ -1,20 +1,18 @@
 /* Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "common.h"
+#include "structs/music.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x464]; unsigned char flags[0]; } ProgressPickupCellFlags;
 extern ProgressPickupCellFlags g_cell_flags;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
-typedef struct ProgressPickupMoby ProgressPickupMoby;
-extern ProgressPickupMoby *g_moby_l02_pool[] __attribute__((sda));
-extern ProgressPickupMoby *entityPool_gp SDATA(D_L02_001B359C);
+typedef Moby ProgressPickupMoby;
+extern Moby *g_moby_l02_pool[] __attribute__((sda));
+extern Moby *entityPool_gp SDATA(D_L02_001B359C);
 
-typedef struct {
-    char pad0[0x24]; int message; int timer;
-    char pad1[0x3c]; int disabled; short f6c; char pad2[4]; short f72;
-} ProgressPickupMusicState;
-extern ProgressPickupMusicState g_music_state;
+extern MusicStreamState g_music_state;
 extern float g_pickup_spin_speed SDATA(D_L02_001B0760);
 extern float g_pickup_second_spin_speed SDATA(D_L02_001B0764);
 extern float g_pickup_sparkle_size_range SDATA(D_L02_001B0768);
@@ -55,19 +53,12 @@ typedef struct {
     float angle, angle2, fade; char pad1[4]; int color0, color1, alpha;
     char pad2[4]; int f38, f3c, count, message0, message1;
 } ProgressPickupVars;
-struct ProgressPickupMoby {
-    char pad0[0x10]; float position[4]; unsigned char state;
-    char pad21[0x10]; unsigned char active; char pad32[0x36]; ProgressPickupVars *data;
-    char pad6c[0x2a]; unsigned short ticks; char pad98[0x1a]; unsigned short index;
-    char padb4[0x44]; float radius; char padfc[4];
-};
-#define I(p,o) (*(int *)((char *)(p)+(o)))
 /* Runs a collectible that glows, reacts when the player reaches it, shows a message and saves its progress when it is done. */
-void progress_pickup_update(ProgressPickupMoby *obj)
+void progress_pickup_update(Moby *obj)
 {
     float pos[4], vel[4];
-    ProgressPickupVars *d=obj->data;
-    ProgressPickupMoby *other;
+    ProgressPickupVars *d=obj->pvars;
+    Moby *other;
     unsigned short index;
     unsigned short completedIndex;
     int color, duration;
@@ -79,7 +70,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
     switch(obj->state) {
     case 0:
         d->f38=0; d->f3c=0; d->count=0;
-        index=obj->index;
+        index=(unsigned short)obj->uid;
         if(g_cell_flags.flags[(short)index] ||
            ((initialPacked=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((initialPacked>>4)&7) : (initialPacked&7))) {
@@ -93,7 +84,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
         d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*0.0002908882452175021f);
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
         if(d->fade!=0.0f) ApproachValue(&d->fade,0.0f,0.033333335f);
-        if(obj->active && !math_random_int_below(5)) {
+        if(obj->in_view && !math_random_int_below(5)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*1.15f;
             pos[1]=FastSin(angle)*1.15f;
@@ -112,7 +103,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
             moby_set_state(obj,2,-1);
             if(!g_pickup_init_done) {
                 g_pickup_init_done=1;
-                hero_start_target_state(obj->position,1,obj->radius);
+                hero_start_target_state(obj->position,1,obj->rot[2]);
             }
         } else {
             other=(g_moby_l02_pool[0]+d->other);
@@ -127,10 +118,10 @@ void progress_pickup_update(ProgressPickupMoby *obj)
             d->color1=D_L02_001B0780_abs[1];
             d->fade=0;d->alpha=0;
             value_set_entry_by_index(0x27cb,180);
-            if(!g_music_state.disabled && g_music_state.message==-1) {
+            if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
                 message0=d->message0;
-                g_music_state.timer=0;
-                g_music_state.message=(message0&0x3fff)+2000;
+                g_music_state.queued_volume=0;
+                g_music_state.queued_secondary_track=(message0&0x3fff)+2000;
             }
         }
         if(g_hero.ground_moby!=(char *)obj) moby_set_state(obj,1,-1);
@@ -144,20 +135,20 @@ void progress_pickup_update(ProgressPickupMoby *obj)
         break;
     case 3:
         if(flag_set_first_pending(obj)) {
-            I(d,0x40)++;
+            (*(int *)((u8 *)d + 0x40))++;
             d->color0=g_pickup_color_b;
             d->color1=D_L02_001B0788_abs[1];
             d->fade=0;d->alpha=0;
             value_set_entry_by_index(0x27cc,180);
             message1=d->message1;
-            g_music_state.timer=0;
-            g_music_state.message=(message1&0x3fff)+2000;
+            g_music_state.queued_volume=0;
+            g_music_state.queued_secondary_track=(message1&0x3fff)+2000;
         }
-        ticks = obj->ticks;
-        obj->ticks = ticks + 1;
+        ticks = obj->state_time;
+        obj->state_time = ticks + 1;
         if(ticks>180) moby_set_state(obj,4,-1);
-        else if(obj->ticks>60) {
-{ ProgressPickupMoby *candidate; int i=d->other; candidate=g_moby_l02_pool[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
+        else if(obj->state_time>60) {
+{ Moby *candidate; int i=d->other; candidate=g_moby_l02_pool[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
             moby_set_flag_bit((g_moby_l02_pool[0]+d->first),1);
             moby_set_flag_bit((g_moby_l02_pool[0]+d->second),1);
         }
@@ -173,7 +164,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
         ApproachValue(&d->fade,0,0.033333335f);
         if(d->fade<=0) {
-            completedIndex=obj->index;
+            completedIndex=(unsigned short)obj->uid;
             if(completedIndex&1) {
                 save=&g_moby_nibble_table[((short)completedIndex>>1)+(currentLevel_gp<<10)];
                 savedByte=*save;
@@ -187,5 +178,5 @@ void progress_pickup_update(ProgressPickupMoby *obj)
         }
         break;
     }
-    if(g_music_state.f72==3 && g_music_state.f6c<6000) snd_resume_music_stream();
+    if(g_music_state.secondary.state==STREAM_READY && g_music_state.secondary.track<6000) snd_resume_music_stream();
 }

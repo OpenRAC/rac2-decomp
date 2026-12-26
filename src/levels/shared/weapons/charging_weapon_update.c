@@ -11,6 +11,7 @@
  * register that would be issued ahead of the list's address. D_L00_001A8F00 is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -59,7 +60,7 @@ extern int g_game_l00_mode;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_charging_weapon_initial_value __attribute__((sda));
 extern unsigned char g_charging_weapon_index __attribute__((nosda));
-extern RateEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern float g_weapon_effect_scale __attribute__((nosda));
 extern char g_charging_weapon_rumble_waves[];
 extern char g_cam_follow_matrix[];
@@ -104,7 +105,7 @@ void charging_weapon_update(Moby *object)
             PlayMobySound(4, 0, object);
         }
         {
-            RateEntry *entry = &g_weapon_l00_table[g_charging_weapon_index];
+            RateEntry *entry = (RateEntry *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
             vars->unk_00 = 1.0f / entry->rate;
         }
     } else if (*(unsigned char *)((u8 *)object + 32) == 2) {

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int EffectVector __attribute__((mode(TI)));
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -39,7 +39,7 @@ void SpawnOrientedParticleBursts(char *object, int mode)
     float angle, jitter, scale, speed, spread;
     int i, j, life, kind, life2;
 
-    *(EffectVector *)basis = 0;
+    *(VecQuad *)basis = 0;
     basis[0] = 0.3f;
     basis[1] = -1.0f;
     basis[3] = 1.0f;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/security_robot.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void func_31EA58(char *, float, float);
 extern void func_002F1F70(void *, void *, void *);
@@ -11,12 +11,12 @@ extern void func_003144D8(char *);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
 /* Removes the item the robot is holding, with a small burst of effect if the robot is visible. */
-void security_robot_destroy_held_item(Moby *self, TI128 *pos) {
+void security_robot_destroy_held_item(Moby *self, VecQuad *pos) {
     SecurityRobotVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
-    *(TI128 *)copy = *pos;
+    *(VecQuad *)copy = *pos;
     if (self->in_view != 0) {
         func_31EA58((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
         func_002F1F70(vec, vec, g_identity_l11_matrix);

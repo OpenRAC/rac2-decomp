@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SheepinatorTrailVars {
@@ -11,11 +12,10 @@ typedef struct SheepinatorTrailVars {
     /* 0x0C */ f32 unk_0C;
 } SheepinatorTrailVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern float g_aim_target_range MACRO_ADDR;
 extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *);
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int FloatToInt(float);
@@ -36,11 +36,11 @@ void sheepinator_trail_update_pal(Moby *actor) {
         return;
     }
     owner_state = owner->pvars;
-    vec_clear_128((Quad *)actor->position);
+    vec_clear_128((VecQuad *)actor->position);
     actor->position[1] = -state->unk_04;
     matrix_mul_vec3(actor->position, actor->position, *(char **)(char *)state + 0xC0);
     FastVecAdd(actor->position, actor->position, owner_state);
-    *(Quad *)actor->rot = *(Quad *)(*(char **)(char *)state + 0xF0);
+    *(VecQuad *)actor->rot = *(VecQuad *)(*(char **)(char *)state + 0xF0);
     if (state->unk_04 > g_aim_target_range)
         actor->alpha = FloatToInt((1.0f - (state->unk_04 - g_aim_target_range) * 10.0f) * 127.0f);
     actor->scale = state->unk_0C * 0.1f + (state->unk_0C * state->unk_04) / g_aim_target_range;

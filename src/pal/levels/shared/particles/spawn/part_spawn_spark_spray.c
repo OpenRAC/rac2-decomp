@@ -3,6 +3,7 @@
  * 1/60 becomes 0.020000001f and both particles scale brightness by 1.44f. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The unsized macro-address view preserves the absolute flag load at -G8. */
 extern float g_camera_l00_position[4];
@@ -20,8 +21,7 @@ extern void FastVecScale(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-typedef int VectorBits __attribute__((mode(TI)));
-extern void vec_clear_128(VectorBits *);
+extern void vec_clear_128(VecQuad *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern int FloatToInt(float);
 
@@ -53,7 +53,7 @@ void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
             math_apply_axis_rotation_to_quat(velocity, lateral, axis, angle);
             vec_scale_to_length(velocity, velocity, math_random_float_range(g_spark_l00_speed_min, g_spark_l00_speed_max) * 0.020000001f);
             velocity[2] = math_random_float_range(g_spark_l00_up_speed_min, g_spark_l00_up_speed_max) * 0.020000001f;
-            vec_clear_128((VectorBits *)velocity);
+            vec_clear_128((VecQuad *)velocity);
             particle = part_spawn_ground_effect(position, 50, size * 0.1f, size,
                                      0x7F7F2020, 0, spin, velocity, brightness * 1.44f, 1);
             if (particle)

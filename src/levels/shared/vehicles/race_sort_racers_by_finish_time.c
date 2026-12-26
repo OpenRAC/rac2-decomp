@@ -145,8 +145,8 @@ void racer_update_trails(void)
         count = trail->count;
         if (owner->oclass == 0xbbc /* moby class 3004 */) {
             /* Through a pointer, as retail keeps the hero base in a register. */
-            unsigned char *hero = &g_hero;
-            floor_z = *(float *)(hero + 0x318) + 0.1f;
+            Hero *hero = &g_hero;
+            floor_z = hero->ground_z + 0.1f;
         } else {
             floor_z = owner->position[2] - 0.25f;
         }

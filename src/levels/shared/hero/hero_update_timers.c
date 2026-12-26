@@ -1,19 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 extern int g_frame_l00_counter;
 
 
-typedef struct {
-    unsigned char pad[0x1A0];
-    int held;
-    int pressed;
-    unsigned char pad1[0x2C];
-    int no_direction;
-} TimerPadState;
 
-extern TimerPadState g_pad_state;
+extern PadState g_pad_state;
 extern unsigned char *g_target_l00_list[];
 extern unsigned char g_hero_l00_timer_records[];
 extern int D_L00_001A8F00_abs __asm__("D_L00_001A8F00");
@@ -86,7 +81,7 @@ void hero_l00_update_timers(void) {
     FastDecTimer(&g_hero.charge_hit_timer);
     FastDecTimer(&g_hero.unk_226);
 
-    if (!(g_pad_state.held&4)) g_hero.unk_20C = 0;
+    if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
     if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
     if (g_hero.item_anim_active) g_hero.item_anim_frames++;
     else g_hero.item_anim_frames = 0;
@@ -178,7 +173,7 @@ history_done:
         unsigned char *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
             if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
-            if (g_hero.lock_moby && g_hero.items[0].item_id != 46) g_hero.lock_moby = 0;
+            if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
     if (g_hero.motion.pos[2]<1) hero_record_play_counters();

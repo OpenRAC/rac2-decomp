@@ -3,7 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI16 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef struct {
     u8 pad0[0x10];
     float f10;
@@ -44,9 +45,9 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 
 /* Handles the hero touching a hit object: checks if the touch counts, then pushes the hero and picks the reaction animation (PAL: other timings). */
 s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
-    TI16 push_vec;
+    VecQuad push_vec;
     Entry *entry;
-    u8 *touched_moby;
+    Moby *touched_moby;
     u8 *hit_moby;
     s32 is_special;
     s32 unused_bits;
@@ -65,10 +66,10 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     }
     g_hero.damage_source_moby = 0;
     touched_moby = g_hero.moby;
-    if (touched_moby[0xA8] == 0xFF) {
+    if (touched_moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_hero_contact_table[touched_moby[0xA8]];
+    entry = &g_hero_contact_table[touched_moby->hit_slot];
     if (entry->f38 != touched_moby) {
         return 0;
     }
@@ -109,11 +110,11 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     hero_clear_tracked_slots();
     if (entry->f30 & 1) {
         qcopy(&push_vec, &entry->f10);
-        if (entry->f1C == 5627.9248046875f) {
+        if (entry->f1C == HIT_PUSH_MARK) {
             is_special = 1;
         }
     } else if (entry->f20 != 0) {
-        FastVecSub(&push_vec, (TI16 *)g_hero.motion.pos, entry->f20 + 0x10);
+        FastVecSub(&push_vec, (VecQuad *)g_hero.motion.pos, entry->f20 + 0x10);
     } else {
         hero_build_relative_point(&push_vec, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -164,8 +165,8 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
         hero_flatten_push_vector(&push_vec, is_special, 0.10000001f, 0.060000002f);
         break;
     }
-    FastVecAdd((TI16 *)g_hero.motion.velocity, (TI16 *)g_hero.motion.velocity, &push_vec);
-    FastVecAdd((TI16 *)g_hero.motion.displacement, (TI16 *)g_hero.motion.displacement, &push_vec);
+    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push_vec);
+    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push_vec);
     return 1;
 }
 

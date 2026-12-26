@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int VectorBits __attribute__((mode(TI)));
 
 #define SPARK_LIFE 60
 
@@ -59,7 +60,7 @@ void part_spawn_sparks(void *position, int count, float gravity)
             velocity[2] = math_random_float_range(g_spark_vertical_speed_min, g_spark_vertical_speed_max)
                           * (1.0f / 60.0f);
             /* BUG: this clears the velocity that was just worked out, so the lights only fall (assumed). */
-            vec_clear_128((VectorBits *)velocity);
+            vec_clear_128((VecQuad *)velocity);
             particle = part_spawn_ground_effect(position, SPARK_LIFE, size * 0.1f, size, 0x7F7F2020, 0, side, velocity,
                                                 gravity, 1);
             if (particle) {

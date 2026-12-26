@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DestructibleBurstVars {
@@ -11,8 +12,7 @@ extern char g_destructible_burst_params_c[8] __attribute__((sda));
 extern char g_destructible_burst_params_b[8] __attribute__((sda));
 extern char g_destructible_burst_params_a[8] __attribute__((sda));
 extern s32 g_destructible_burst_group_bit __attribute__((sda));
-typedef struct { f32 x, y, z, w; } BurstPoint;
-extern BurstPoint g_destructible_burst_points[];
+extern Vec4f g_destructible_burst_points[];
 extern s32 fast_dec_word_timer(char *);
 extern void moby_set_state(char *, s32, s32);
 extern void *moby_get_hit(char *, u32, s32);

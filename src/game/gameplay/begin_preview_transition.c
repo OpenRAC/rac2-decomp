@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The start of the object preview's transition (func_002FF0D8), in a unit of
    its own: it is built with -g, whose line label before the division keeps
@@ -24,16 +27,9 @@ typedef struct {
 extern Transition g_object_preview_state __attribute__((sda));
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
-/* The voice player's request block (see 00289178.c). */
-typedef struct {
-    char pad00[0x24];
-    int key, selection;
-    char pad2C[0x3C];
-    int active;
-} VoiceRequest;
-extern VoiceRequest g_music_state;
-extern unsigned char g_item_slot_to_record[];
-extern unsigned char g_weapon_table[];
+extern MusicStreamState g_music_state;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float IntToFloat(int);
 extern char *part_init_shared_effect_object(int, int);
 
@@ -46,23 +42,23 @@ void BeginPreviewTransition(void)
     qcopy(g_object_preview_state.from, g_hero.motion.pos);
     qcopy(g_object_preview_state.to, g_hero.motion.rot);
     g_object_preview_state.elapsed = 0;
-    if (!g_music_state.active && g_music_state.key == -1) {
+    if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
         /* key before selection: the second store of the pair then holds the
            base's death, so sched1 keeps both ahead of the flag stores, and
            sched2 (where $a1 has no known base) issues selection first. */
-        g_music_state.key = 0xDB7;
-        g_music_state.selection = 0;
+        g_music_state.queued_secondary_track = 0xDB7;
+        g_music_state.queued_volume = 0;
         g_preview_music_flag = 1;
         g_preview_timer = 0;
     }
     g_object_preview_state.flag1C = 0;
     g_object_preview_state.flag1D = 0;
     if (g_object_preview_state.item == 31) {
-        unsigned char *record = g_item_slot_to_record[31] * 0xE0 + g_weapon_table;
+        unsigned char *record = (unsigned char *)&g_weapon_table[g_item_slot_to_record[ITEM_SYNTHENOID]].is_weapon;
         g_object_preview_state.model = (unsigned char *)part_init_shared_effect_object(*(int *)(record + 0x14), 1);
         g_object_preview_state.owned = 0;
     } else if (g_object_preview_state.item == 45) {
-        unsigned char *record = g_item_slot_to_record[45] * 0xE0 + g_weapon_table;
+        unsigned char *record = (unsigned char *)&g_weapon_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
         g_object_preview_state.model = (unsigned char *)part_init_shared_effect_object(*(int *)(record + 0x14), -1);
         g_object_preview_state.owned = 0;
     } else if (g_object_preview_state.item == 9) {
@@ -72,7 +68,7 @@ void BeginPreviewTransition(void)
         unsigned char *record;
         Hero *resident;
         g_object_preview_state.owned = 1;
-        record = g_weapon_table + g_item_slot_to_record[g_object_preview_state.item] * 0xE0;
+        record = (unsigned char *)&g_weapon_table[g_item_slot_to_record[g_object_preview_state.item]].is_weapon;
         resident = &g_hero;
         g_object_preview_state.model = *(unsigned char **)((char *)resident + *(int *)(record + 0xC) * 0x50 + 0x1220);
     }

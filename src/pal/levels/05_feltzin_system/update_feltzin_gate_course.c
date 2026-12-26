@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateFeltzinGateCourseVars {
@@ -10,22 +11,20 @@ typedef struct UpdateFeltzinGateCourseVars {
     /* 0x24 */ s32 unk_24;
 } UpdateFeltzinGateCourseVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; f32 f[4]; s32 i[4]; } Vec;
 typedef struct {
     u8 pad00[0x10];
-    Vec position;
+    Vec4 position;
     u8 pad20[0x10];
     u8 opacity;
     u8 pad31;
     s16 mode;
     u16 flags;
     u8 pad36[0x8A];
-    Vec forward;
-    Vec right;
-    Vec up;
+    Vec4 forward;
+    Vec4 right;
+    Vec4 up;
 } GateMoby;
-typedef struct { s32 count; s32 pad04[3]; Vec points[1]; } GatePath;
+typedef struct { s32 count; s32 pad04[3]; Vec4 points[1]; } GatePath;
 typedef struct { s32 count; u8 pad04[0x28]; s32 reset; u8 pad30[8]; s32 path; } FeltzinState;
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern GateMoby *g_feltzin_record_a __attribute__((sda));
@@ -75,7 +74,7 @@ extern char *pickup_spawn_if_not_taken_pal(void *pos, s32 a1, s32 a2, s32 a3);
    reward is paid through func_PAL_L05_00425FB0. */
 void UpdateFeltzinGateCourse_pal(Moby *actor)
 {
-    struct { Vec up, pos, toward, away; } vecs;
+    struct { Vec4 up, pos, toward, away; } vecs;
     UpdateFeltzinGateCourseVars *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;

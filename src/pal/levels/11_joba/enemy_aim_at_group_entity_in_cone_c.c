@@ -1,7 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/moby.h"
 typedef struct {
     u8 reserved00[0x10];
     float position[4];
@@ -12,13 +13,6 @@ typedef struct {
     u8 pad138[0x2C0 - 0x138];
     s32 group;           
 } AimState;
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];   
-    u8 pad20[0xE0 - 0x20];
-    u8 orientation[0x18];    
-    float heading;       
-} AimObject;
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
@@ -37,7 +31,7 @@ extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int moby_get_busy_flag(void *);
 
 /* Same as AimAtGroupEntityInCone_pal, with the third set of range and cone limits. */
-s32 enemy_aim_at_group_entity_in_cone_c_pal(AimObject *obj)
+s32 enemy_aim_at_group_entity_in_cone_c_pal(Moby *obj)
 {
     AimState *state = *(AimState **)((u8 *)obj + 0x68);
     float copy[4];
@@ -48,12 +42,12 @@ s32 enemy_aim_at_group_entity_in_cone_c_pal(AimObject *obj)
     float a;
     float b;
 
-    *(TI128 *)vec = 0;
+    *(VecQuad *)vec = 0;
     vec[0] = obj->position[0];
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(TI128 *)copy = *(TI128 *)vec;
+    *(VecQuad *)copy = *(VecQuad *)vec;
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -70,15 +64,15 @@ s32 enemy_aim_at_group_entity_in_cone_c_pal(AimObject *obj)
         if (!(vec_distance_xy(obj->position, e->position) < g_enemy_aim_range_c))
             continue;
         a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->heading, a) < g_enemy_aim_cone_deg_c * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], a) < g_enemy_aim_cone_deg_c * 0.017453294f))
             continue;
         if (p == 0)
             return 0;
         FastVecSub(vec, obj->position, e->position);
         b = g_enemy_aim_turn_deg_c * 0.017453294f;
         a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
-        math_apply_axis_rotation_to_quat(vec, vec, obj->orientation,
-                      fast_subtract_rotations(obj->heading, a) >= 0.0f ? -b : b);
+        math_apply_axis_rotation_to_quat(vec, vec, ((unsigned char *)obj->rot_rows[2]),
+                      fast_subtract_rotations(obj->rot[2], a) >= 0.0f ? -b : b);
         FastVecAdd(vec, vec, e->position);
         saved = state->f134;
         state->f134 = 0.0001f;

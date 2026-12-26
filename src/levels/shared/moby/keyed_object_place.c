@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident word the hero's key is read from. */
 
@@ -15,7 +15,7 @@ extern int g_charged_shot_moby_player __attribute__((sda));
 /* a plain small extern: $gp in a delay slot, absolute where it stays */
 extern s32 g_hero_flag_a;
 
-extern u8 *keyed_object_create(u8 *arg0, TI128 *arg1);
+extern u8 *keyed_object_create(u8 *arg0, VecQuad *arg1);
 
 
 
@@ -50,12 +50,12 @@ extern void arena_push_point_out(void *, float);
 
 /* makes sure the word chosen by the key holds an object (creating and aiming it when it does
    not), then moves it to the given position */
-void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
+void keyed_object_place(u8 *owner, VecQuad *position, s32 is_alternate) {
     s32 *slot = &g_charged_shot_moby_other;
-    TI128 local;
-    TI128 *pos = &local;
-    TI128 dir;
-    TI128 facing;
+    VecQuad local;
+    VecQuad *pos = &local;
+    VecQuad dir;
+    VecQuad facing;
     Moby *obj;
     u8 *payload;
     u8 *found;
@@ -126,7 +126,7 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
         *(s16 *)(payload + 0x40) = is_alternate;
     }
     obj = (u8 *)*slot;
-    *(TI128 *)obj->position = *pos;
+    *(VecQuad *)obj->position = *pos;
     payload = obj->pvars;
     *(s16 *)(payload + 0x2E) = 1;
 }

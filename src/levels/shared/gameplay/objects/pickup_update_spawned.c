@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Pickup2Vars {
@@ -8,14 +9,13 @@ typedef struct Pickup2Vars {
     /* 0x20 */ f32 unk_20;
 } Pickup2Vars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
 extern int g_pickup_spawn_budget[] MACRO_ADDR;
 extern char *g_space_ship_pickup_slots[] MACRO_ADDR;
 extern float g_pickup_pull_distance __attribute__((sda));
 extern float g_enemy_random_scale __attribute__((sda));
-extern Quadword g_spawn_point __attribute__((section(".data")));
+extern VecQuad g_spawn_point __attribute__((section(".data")));
 extern float moby_get_class_setting_value(void *);
 extern int pickup_apply_to_ship(void *, void *, int, int);
 extern void moby_set_state(void *, int, int);
@@ -31,7 +31,7 @@ extern void SpawnRandomKindAt(void *, int);
 
 /* Every frame, checks the spawned pickups: collects the ones the ship reaches, fades the ones near it, and now and then spawns a new one. */
 void pickup_update_spawned(Moby *obj) {
-    struct { Quadword point, high; } v;
+    struct { VecQuad point, high; } v;
     Pickup2Vars *st = obj->pvars;
     int i, n;
     int *counts = g_pickup_counts;
@@ -83,7 +83,7 @@ void pickup_update_spawned(Moby *obj) {
     }
     if (math_random_int_below(30) == 0 && g_pickup_spawn_budget[0] < 12) {
         int group;
-        Quadword *high;
+        VecQuad *high;
         lane_pick_random_point_away_from_ship(&v.point, 1, 0.0f);
         high = &v.high;
         group = 0;

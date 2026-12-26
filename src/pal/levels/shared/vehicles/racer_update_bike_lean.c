@@ -2,9 +2,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-typedef unsigned int B781AimQuad __attribute__((mode(TI)));
 extern float math_fabs(float);
 extern float math_approach_with_velocity(void *, void *, float, float, float, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -52,8 +52,8 @@ void racer_update_bike_lean_pal(Moby *moby, unsigned char *vars)
         if ((child[0x60] & 2) && child[0x42]) anim_start_blended_pal(child, 0, 0, 2);
         *(short *)(*(unsigned char **)(vars + 0x8c) + 0x32) = 30;
         (*(unsigned char **)(vars + 0x8c))[0x31] = 1;
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(B781AimQuad *)moby->position;
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(B781AimQuad *)moby->rot;
+        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(VecQuad *)moby->position;
+        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(VecQuad *)moby->rot;
         (*(unsigned char **)(vars + 0x8c))[0x30] = 0;
         func_PAL_002A0F68(*(void **)(vars + 0x8c));
         func_002A0F48(*(void **)(vars + 0x8c));
@@ -70,9 +70,9 @@ void racer_update_bike_lean_pal(Moby *moby, unsigned char *vars)
     if (*(int *)(vars + 0x244)) {
         FastVecSub(point, *(unsigned char **)(vars + 0x164) + 0x10, moby->position);
         if (func_L00_002EE290(point) < 100.0f) {
-            *(B781AimQuad *)(point) = *(B781AimQuad *)moby->position;
+            *(VecQuad *)(point) = *(VecQuad *)moby->position;
             point[2] -= 0.25f;
-            *(B781AimQuad *)(end) = *(B781AimQuad *)moby->position;
+            *(VecQuad *)(end) = *(VecQuad *)moby->position;
             emit_trail_effects_pal(moby, end, vars + 0xd0, *(float *)(vars + 0x138) + *(float *)(vars + 0x13c));
         }
     }

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowObjectReleaseVars {
@@ -42,10 +44,9 @@ typedef struct Buffer {
 
 /* func_L04_003E5298 is defined in L02_003CE9A8-g8.c. */
 
-typedef unsigned int TI2338 __attribute__((mode(TI)));
 typedef struct {
     char pad[0x280];
-    TI2338 position;
+    VecQuad position;
     char pad290[0x60];
     int slots[4];
     char pad300[6];
@@ -53,7 +54,7 @@ typedef struct {
 } Private2338;
 typedef struct {
     char pad[0x30];
-    TI2338 position;
+    VecQuad position;
     char pad40[0x40];
 } Record2338;
 extern void *memset(void *, int, int);
@@ -116,7 +117,7 @@ void group_run_shared_routine(void)
     render_water_grids(g_water_l04_grid_data, 10);
 }
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32 func_00342228(void *, s32);
 extern s32 func_00382FF0(s32, s32, void *);
 extern s32 func_0033D168(s32, s32);
@@ -130,28 +131,28 @@ void proximity_loop_sound_update(Moby *moby)
     ProximityLoopVars *vars = moby->pvars;
 
     if (func_00342228(&g_hero.motion, *(s32 *)vars) != 0) {
-        u8 *sound = g_sound_state + vars->sound_id * 0x70;
-        if (*(u8 **)(sound + 0x88) != moby || *(u8 *)(sound + 0x74) == 0) {
+        VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
+        if ((u8 *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) {
             vars->sound_id = func_00382FF0(0x17, 4, moby);
         }
     }
     if (func_0033D168(vars->unk_04, -1) < 7) {
         s32 soundId = vars->sound_id;
         if (soundId != -1) {
-            u8 *sound = g_sound_state + soundId * 0x70;
-            if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0)
+            VoicePoolRow *sound = VOICE_ROW(soundId);
+            if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE)
                 func_00382AF8(soundId);
         }
         vars->sound_id = -1;
         func_003317E8(moby);
     } else {
-        u8 *sound = g_sound_state + vars->sound_id * 0x70;
-        if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0) {
+        VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
+        if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE) {
             if (func_0030EFA8(moby->position, &g_hero.motion) > 50.0f) {
                 s32 soundId = vars->sound_id;
                 if (soundId != -1) {
-                    u8 *sound = g_sound_state + soundId * 0x70;
-                    if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0)
+                    VoicePoolRow *sound = VOICE_ROW(soundId);
+                    if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE)
                         func_00382AF8(soundId);
                 }
                 vars->sound_id = -1;

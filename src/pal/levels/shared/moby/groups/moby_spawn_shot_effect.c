@@ -2,6 +2,7 @@
 /* func_PAL_L05_0041EA08, the PAL copy of func_L05_00419CC8: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern int FloatToInt(float);
 extern float math_random_angle(void);
@@ -14,7 +15,6 @@ extern float g_shot_l05_speed_scale __attribute__((sda));
 extern float g_shot_life_distance __attribute__((sda));
 extern float g_shot_effect_start __attribute__((sda));
 extern float g_shot_effect_end __attribute__((sda));
-typedef int EffectVector __attribute__((mode(TI)));
 
 /* Creates a flying shot effect (class 4090) with its speed, lifetime and colors (PAL: 50 Hz speed). */
 char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, int color2, int orient, int kind, int value, float scale)
@@ -23,7 +23,7 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
     float up[4];
     char *state;
     float speed;
-    *(EffectVector *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     if (moby) {
         float initial = g_shot_base_speed;

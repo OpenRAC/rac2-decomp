@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern void moby_set_state(void *, int, int);
@@ -43,7 +43,7 @@ void secret_door_update(Moby *self)
         else
             math_step_value_toward_target((u8 *)vars + 0x24, (u8 *)vars + 0x28, 1.0f, 0.00055555557f, 0.00055555557f, 0.06666667f);
         if (*(f32 *)((u8 *)vars + 0x28) != 0.0f) {
-            *(TI128 *)vec = 0;
+            *(VecQuad *)vec = 0;
             vec[0] = 1.0f;
             vec[2] = 3.0f;
             matrix_mul_vec3(vec, vec, self->rot_rows);

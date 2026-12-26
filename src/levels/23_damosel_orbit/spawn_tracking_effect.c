@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 
@@ -15,7 +15,7 @@ extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_boss_effect_position;
 
 /* A 16-byte global vector: retain the unsplit address form, as in retail. */
-extern TI16 g_hero_back_dir MACRO_ADDR;
+extern VecQuad g_hero_back_dir MACRO_ADDR;
 
 
 extern void moby_init_child_from_parent(u8 *, u8 *);
@@ -45,20 +45,20 @@ extern s32 PlayMobySound(s32, s32, u8 *);
    the aim test, dropping the target when the aim, the range or the helper says so. */
 /* Creates a homing shot. It chooses a target (given, the hero, or none), points the shot
    at it, and drops the target if it is too far, off to the side or blocked. */
-u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 track_point) {
+u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 track_point) {
     Moby *obj;
     u8 *vars;
-    TI16 loc[4];
+    VecQuad loc[4];
     float target_value;
     float source_value;
     float distance;
     float aim_dot;
     s32 too_far_off;
     u8 *hero;
-    TI16 row0;
-    TI16 row1;
-    TI16 row2;
-    TI16 *back_dir;
+    VecQuad row0;
+    VecQuad row1;
+    VecQuad row2;
+    VecQuad *back_dir;
 
     obj = CreateMoby(0x118F /* moby class 4495 */);
     if (obj != 0) {
@@ -67,12 +67,12 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
         obj->scale = obj->scale * g_shot_l23_speed_scale;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         *(float *)(vars + 0x1C) = 0.33333334f;
-        row0 = *(TI16 *)(src + 0xC0);
-        *(TI16 *)obj->rot_rows = row0;
-        row1 = *(TI16 *)(src + 0xD0);
-        *(TI16 *)obj->rot_rows[1] = row1;
-        row2 = *(TI16 *)(src + 0xE0);
-        *(TI16 *)obj->rot_rows[2] = row2;
+        row0 = *(VecQuad *)(src + 0xC0);
+        *(VecQuad *)obj->rot_rows = row0;
+        row1 = *(VecQuad *)(src + 0xD0);
+        *(VecQuad *)obj->rot_rows[1] = row1;
+        row2 = *(VecQuad *)(src + 0xE0);
+        *(VecQuad *)obj->rot_rows[2] = row2;
         *(u8 **)(vars + 0x10) = src;
         qcopy(obj->position, pos);
         *(s32 *)(vars + 0x14) = 0x96;
@@ -103,18 +103,18 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
             vars[0x29] = 1;
         }
         if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
-            qcopy(&loc[0], *(void **)(vars + 0x2C));
-            mothership_project_point_onto_surface(&loc[0], 0.0f);
+            qcopy(loc, *(void **)(vars + 0x2C));
+            mothership_project_point_onto_surface(loc, 0.0f);
             FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), obj->position);
             qcopy(&loc[1], obj->position);
             mothership_project_point_onto_surface(&loc[1], 0.0f);
-            FastVecSub(&loc[2], &loc[0], &loc[1]);
+            FastVecSub(&loc[2], loc, &loc[1]);
             too_far_off = 0;
             vec_scale_to_length(&loc[2], &loc[2], 1.0f);
             vec_scale_to_length(vars + 0x30, vars + 0x30, 1.0f);
             source_value = gravity_get_center_distance(src + 0x10);
             target_value = gravity_get_center_distance(*(u8 **)(vars + 0x2C));
-            distance = fast_vec_dist(&loc[0], &loc[1]);
+            distance = fast_vec_dist(loc, &loc[1]);
             if (distance < 5.0f) {
                 if (math_fabs(source_value - target_value) > 10.0f) {
                     too_far_off = 1;
@@ -130,7 +130,7 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
                 if (*(s32 *)(vars + 0x18) != 0) {
                     g_hero.unk_188C = vars + 0x30;
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                    back_dir = (TI16 *)(src + 0xE0);
+                    back_dir = (VecQuad *)(src + 0xE0);
                     qcopy(&g_hero_back_dir, back_dir);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
                     g_hero.unk_188C = (u8 *)&g_hero_back_dir;

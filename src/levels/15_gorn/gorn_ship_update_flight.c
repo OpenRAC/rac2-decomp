@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
+#include "structs/vector.h"
 
-typedef int GornQuad __attribute__((mode(TI)));
 extern char *g_path_l15_table[];
 extern char *moby_get_motion_data(unsigned char *);
 extern int fast_dec_word_timer(void *);
@@ -25,7 +26,7 @@ typedef struct GornOwner {
 extern char g_ship_route_points[];
 extern char *g_line_hit_result[];
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char *SpawnFreeLevelObjectById(int, int);
 extern int moby_process_collision_hit(void *, int, int, int);
 extern int follower_has_reached_target(void *);
@@ -51,7 +52,7 @@ void gorn_ship_update_flight(Moby *object, int flag) {
     GornOwner *owner;
     char *shot, *shot_vars, *route, *entry;
     int i, j, route_index, parts_left, sound;
-    *(GornQuad *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     owner = (GornOwner *)moby_get_motion_data((unsigned char *)object);
     owner->flag11C = 1;
@@ -109,8 +110,8 @@ void gorn_ship_update_flight(Moby *object, int flag) {
         PlayMobySound(1, 0, object);
         sound = vars->sound;
         if (sound != -1) {
-            entry = (char *)(g_sound_state + sound * 0x70);
-            if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74)) snd_stop_voice(sound);
+            entry = VOICE_ROW(sound);
+            if ((char *)((VoicePoolRow *)entry)->voice.moby == object && ((VoicePoolRow *)entry)->voice.state) snd_stop_voice(sound);
         }
         vars->sound = -1;
         qcopy_nc(matrix, object->rot_rows);

@@ -1,10 +1,11 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "structs/particles/size_fade.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern u8 *g_part_tex_ground_effect;
@@ -18,8 +19,8 @@ Particle *part_spawn_hero_relative(void *position, void *velocity, int color, u8
 
     if (particle != 0) {
         glow = (FlyingGlow *)particle->data;
-        *(TI128 *)particle->position = *(TI128 *)position;
-        *(TI128 *)glow->velocity = *(TI128 *)velocity;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
+        *(VecQuad *)glow->velocity = *(VecQuad *)velocity;
         glow->follows_hero = follows_hero;
         if (follows_hero == 1) {
             glow->hero_offset[0] = particle->position[0] - g_hero.motion.pos[0];

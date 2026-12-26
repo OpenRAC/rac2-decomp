@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/pad.h"
 extern int scePad2GetState(int socket);
 extern int pad_read_button_mask(int socket, void *profile);
 extern int pad_send_command(int socket, void *profile);
@@ -26,7 +27,7 @@ typedef struct {
     unsigned char pad1e0[0x168];
     int latched_held;
 } PadPollState;
-extern PadPollState g_pad_state;
+extern PadState g_pad_state;
 
 /* Polls one controller: reads its state, identifies the device and its vibration support, sends vibration and decodes the button reading (PAL). */
 void poll_pad_device_state_pal(void *device)

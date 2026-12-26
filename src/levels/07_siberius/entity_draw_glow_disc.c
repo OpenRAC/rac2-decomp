@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityDrawVars {
@@ -8,9 +9,8 @@ typedef struct SiberiusEntityDrawVars {
     /* 0x1C */ f32 color_a;
 } SiberiusEntityDrawVars;
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef struct DrawPacket5070 {
-    Quadword position[4];
+    VecQuad position[4];
     u32 rgba[4];
     float uv[4][2];
     u64 state[4];
@@ -39,12 +39,12 @@ void entity_draw_glow_disc(Moby *actor)
     copy_matrix_rotation(world, actor->rot_rows);
     qcopy(world + 12, actor->position);
     world[15] = 1.0f;
-    *(Quadword *)angle = 0;
+    *(VecQuad *)angle = 0;
     angle[2] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
     colour = PulseColor(state->color_a, D_L07_001B0A80_gp[0], g_glow_disc_color_pair[1]);
     colour = FastTweenColor(state->unk_18, colour & 0xffffff, colour);
-    FillQuadPacket(&packets[0], 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[0], 1);
+    FillQuadPacket(packets, 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[0], 1);
     FillQuadPacket(&packets[1], 5, colour, g_glow_disc_quad_uvs, g_glow_disc_quad_points[4], 1);
     gfx_transform_and_draw_entries(packets, 2, rotation, 32, world);
 }

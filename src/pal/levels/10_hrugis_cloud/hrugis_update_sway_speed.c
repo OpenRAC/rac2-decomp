@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -27,7 +28,7 @@ extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
 extern u8 g_mission_state[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern f32 math_random_float_range(f32, f32);
 extern f32 math_random_angle(void);
 extern u8 *g_spot_record_table __attribute__((sda));

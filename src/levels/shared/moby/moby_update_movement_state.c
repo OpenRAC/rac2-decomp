@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 extern char *moby_get_motion_data(char *);
 extern int func_001163B0(void);
@@ -15,7 +16,6 @@ extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, voi
 extern int fast_bsphere_check(void *, float), math_random_int_range(int, int);
 extern char *g_hero_l05_moby;
 
-typedef unsigned int U128_C160 __attribute__((mode(TI)));
 
 /* Moves a follower by its velocity, runs the shared follower updates and picks its target point
    by follower state: 3 holds an offset in the frame of another moby, 4 to 6 aim ahead of its
@@ -24,7 +24,7 @@ typedef unsigned int U128_C160 __attribute__((mode(TI)));
 void moby_update_movement_state(char *moby)
 {
     float target_point[4], up_offset[4], leader_forward[4], leader_side[4], leader_up[4];
-    U128_C160 axes[2];
+    VecQuad axes[2];
     float basis_rows[4], basis_side[4], basis_up[4], bounds[4], rotated_offset[4];
     char *motion = moby_get_motion_data(moby);
     char *hero, *leader;
@@ -32,7 +32,7 @@ void moby_update_movement_state(char *moby)
     if (!motion) return;
     axes[0] = 0;
     axes[1] = 0;
-    ((float *)&axes[0])[2] = 1.0f;
+    ((float *)axes)[2] = 1.0f;
     ((float *)&axes[1])[0] = 1.0f;
     qcopy(motion + 0xB0, moby + 0x10);
     if (follower_get_state(moby) != 8) FastVecAdd(moby + 0x10, motion + 0x90, moby + 0x10);
@@ -149,7 +149,7 @@ void moby_update_movement_state(char *moby)
     case 3:
         leader = *(char **)(motion + 0x10);
         qcopy(leader_forward, leader + 0xC0);
-        FastVecCross(leader_side, leader_forward, &axes[0]);
+        FastVecCross(leader_side, leader_forward, axes);
         vec_scale_to_length(leader_side, leader_side, 1.0f);
         FastVecCross(leader_up, leader_side, leader_forward);
         matrix_mul_vec3(target_point, motion, leader_forward);

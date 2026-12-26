@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vec4;
 extern void matrix_mul_vec3(float *, const float *, const float *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, const float *, const float *);
@@ -25,7 +24,7 @@ int creature_push_out_of_coll(char *object, char *record) {
     char *origin = object + 0x10;
     initial.q = 0;
     initial.f[2] = *(float *)(record + 4) + *(float *)record;
-    offset.q = initial.q;
+    offset.q = (VecQuad)initial.q;
     matrix_mul_vec3((float *)&offset, (float *)&offset, (float *)(object + 0xC0));
     FastVecAdd(&position, origin, &offset);
     if (!coll_test_point(&position, *(int *)(record + 0x38) & 2, object, *(float *)record)) {

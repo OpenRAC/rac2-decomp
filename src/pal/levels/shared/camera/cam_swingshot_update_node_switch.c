@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int Q128 __attribute__((mode(TI)));
 typedef struct {
     char pad0[0x194];
     char *dst;
@@ -35,10 +34,10 @@ void cam_swingshot_update_node_switch_pal(char *moby)
     }
     if (cur_node != hero_node) {
         char *dst = g_camera_l00_state.dst;
-        *(Q128 *)(dst + 0x30) = *(Q128 *)pos;
-        *(Q128 *)dst = *(Q128 *)moby;
-        *(Q128 *)(dst + 0x10) = *(Q128 *)(moby + 0x10);
-        *(Q128 *)(dst + 0x20) = *(Q128 *)(moby + 0x20);
+        *(VecQuad *)(dst + 0x30) = *(VecQuad *)pos;
+        *(VecQuad *)dst = *(VecQuad *)moby;
+        *(VecQuad *)(dst + 0x10) = *(VecQuad *)(moby + 0x10);
+        *(VecQuad *)(dst + 0x20) = *(VecQuad *)(moby + 0x20);
         cam_swingshot_init_pal(moby);
         g_camera_l00_state.f314 = 0x25;
     }

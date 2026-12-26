@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float fast_vec_dist(char *, char *);
 extern int *g_ship_path_table[];
@@ -24,7 +24,7 @@ void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {
 
                 if (d < best) {
                     best = d;
-                    *(TI128 *)out = *(TI128 *)e;
+                    *(VecQuad *)out = *(VecQuad *)e;
                 }
             }
         }

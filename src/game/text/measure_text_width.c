@@ -559,10 +559,10 @@ void SetBackgroundColor(s32 red, s32 green, s32 blue) {
 }
 
 /* Asks the display system for a result using the current display buffer. */
-int gfx_query_display_buffer(void)
+void gfx_query_display_buffer(void)
 {
-    extern int func_00125D98(void *);
-    return func_00125D98((void *)g_fs_aa_buffer_table);
+    extern void sceGsPutDispEnv(void *);
+    sceGsPutDispEnv((void *)g_fs_aa_buffer_table);
 }
 
 

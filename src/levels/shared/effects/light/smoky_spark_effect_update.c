@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float FastVecLength(void *);
 extern float math_random_angle(void);
@@ -15,7 +15,7 @@ void smoky_spark_effect_update(char *arg) {
     float scroll;
     float speed;
 
-    *(TI128 *)v = 0;
+    *(VecQuad *)v = 0;
     v[3] = 1.0f;
     scroll = *(float *)(vars + 0x14) - 0.1f;
     *(float *)(vars + 0x14) = scroll;

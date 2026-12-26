@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowEffectBurstVars {
@@ -12,7 +13,6 @@ extern u8 *g_moby_l04_pool __attribute__((sda));
 extern s32 g_screen_width __attribute__((sda));
 extern s32 g_screen_height;
 extern f32 g_race_float_extra __attribute__((sda));
-typedef int TI128 __attribute__((mode(TI)));
 extern u16 **g_light_id_lists;
 extern u8 *g_light_record_table;
 extern u8 g_barlow_burst_scatter_a[8] __attribute__((sda));
@@ -65,7 +65,7 @@ void barlow_effect_burst_update_pal(Moby *moby)
         ScatterObjectPieces_pal(moby, g_barlow_burst_scatter_a, g_barlow_burst_scatter_b, g_barlow_burst_scatter_c, 0x7F, 0,
                           g_barlow_burst_scatter_param, 1, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts_pal(moby, 5, 0.0f);
-        *(TI128 *)origin = 0;
+        *(VecQuad *)origin = 0;
         origin[2] = 0.20000002f;
         vec_local_offset_to_world(moby, offset, 0.0f, 0.0f, 4.0f);
         SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 50, 10, 10, 3.0f, 1.0f, 9.0f, 2.25f, -1, 15.0f, 1, 7,

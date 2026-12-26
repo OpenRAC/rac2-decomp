@@ -14,6 +14,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HintTriggersVars {
@@ -108,16 +109,16 @@ void barlow_hint_triggers_update(Moby *moby)
             g_game_flag_table.b[117]|=16; hud_queue_hint_message(0xA3C,0x93);
         }
         if(IsPointInCuboid(&g_hero.motion,pvars->cuboid_index_48) && g_frame_counter-g_progress_statistics[20].maximum>72000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
-        if(g_item_owned_flags[0x27] && IsPointInCuboid(&g_hero.motion,pvars->cuboid_index_2C)) {
+        if(g_item_owned_flags[ITEM_THERMANATOR] && IsPointInCuboid(&g_hero.motion,pvars->cuboid_index_2C)) {
             frame=g_frame_counter; last_frame=g_subtitle_history[51].maximum;
             if(frame-last_frame>1080 || !last_frame) subtitle_request_voice_line(0x9DC,0x33);
             else if(last_frame<frame) g_subtitle_history[51].maximum=frame;
-            if(g_hero.items[0].item_id==39 && g_hero.items[0].moby) {
+            if(g_hero.items[0].item_id==ITEM_THERMANATOR && g_hero.items[0].moby) {
                 char *vehicle=g_hero.items[0].moby->pvars;
                 if(*(int *)(vehicle + 0x54) && !*(int *)(vehicle + 0x5C)) g_subtitle_history[51].count=65535;
             }
         }
-        if(pvars->unk_1C!=-1 && g_item_owned_flags[0x27]) {
+        if(pvars->unk_1C!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {
             vendor=*(BarlowVendor **)(g_moby_l04_pool+(pvars->unk_1C<<8)+0x68);
             if(IsPointInCuboid(&g_hero.motion,pvars->cuboid_index_20)) {
                 if(!vendor->active && !g_barlow_vendor_hint_done) {

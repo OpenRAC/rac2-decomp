@@ -142,22 +142,12 @@ typedef struct {
     s32 f10;
 } L03_5EE8Class;
 
-typedef struct {
-    u8 pad0[0x24];
-    L03_5EE8Class *f24;
-    u8 pad28[0x43 - 0x28];
-    u8 f43;
-    u8 pad44[0x68 - 0x44];
-    L03_5EE8Vars *f68;
-    u8 pad6c[0x98 - 0x6C];
-    s32 f98;
-} L03_5EE8Moby;
 
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
-void moby_place_held_object(L03_5EE8Moby *moby) {
+void moby_place_held_object(Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 test[4] __attribute__((aligned(16)));
-    L03_5EE8Vars *vars = moby->f68;
+    L03_5EE8Vars *vars = moby->pvars;
 
     route_set_node_enabled_flag(vars->f220, vars->f358 + 0x10, 0);
     route_choose_target_point(vars->f358, &g_hero.motion, pos);
@@ -167,9 +157,9 @@ void moby_place_held_object(L03_5EE8Moby *moby) {
         qcopy(vars->f340, pos);
         moby_set_flag_bit(vars->f358, 0);
         vars->f358 = 0;
-        moby->f98 = moby->f24->f10;
+        moby->collision = ((L03_5EE8Class *)moby->pclass)->f10;
         moby_set_state((u8 *)moby, 0x11, 4);
-        if (moby->f43 != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0x14);
         }
     } else {
@@ -783,7 +773,7 @@ void global_record_reset(void) {
 
 extern f32 g_effect_aim_offset_scale;
 
-extern void cam_set_aim_offset_target(s32, f32, f32);
+extern void follow_camera_set_look_height(s32, f32, f32);
 
 extern void register_camera_update_callback(void *);
 
@@ -792,7 +782,7 @@ extern void timer_tick_countdown(void);
 /* If a strength value is set, starts a timed effect scaled by it and registers a callback. */
 void effect_start_scaled_if_set(void) {
     if (g_effect_aim_offset_scale != 0.0f) {
-        cam_set_aim_offset_target(1, g_effect_aim_offset_scale * 0.35f, 0.005f);
+        follow_camera_set_look_height(1, g_effect_aim_offset_scale * 0.35f, 0.005f);
         register_camera_update_callback(timer_tick_countdown);
     }
 }

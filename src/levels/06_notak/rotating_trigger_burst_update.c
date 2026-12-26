@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int L06_7270TI __attribute__((mode(TI)));
 
 extern void moby_set_state(unsigned char *, int, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
@@ -38,7 +38,7 @@ void rotating_trigger_burst_update(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        *(L06_7270TI *)offset = 0;
+        *(VecQuad *)offset = 0;
         if (*vars != 0) {
             offset[0] = -0.16666667f;
         } else {

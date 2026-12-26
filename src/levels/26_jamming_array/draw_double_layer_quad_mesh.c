@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
+typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
 extern int g_effect_packet_state_values[5] __attribute__((sda));
 extern int g_effect_l26_texture_id __attribute__((sda));
 extern unsigned int g_effect_entry_table[2] __attribute__((sda));
@@ -11,7 +10,7 @@ extern float g_effect_quad_uvs[4][2] __attribute__((sda));
 extern float g_effect_quad_uvs_v[] MACRO_ADDR;
 extern int g_effect_packet_flags __attribute__((sda));
 extern int g_effect_packet_shift_values[5];
-extern Vector g_face_vertices[];
+extern Vec4 g_face_vertices[];
 extern short g_face_vertex_indices[][12];
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern int FloatToInt(float);

@@ -4,12 +4,12 @@
    func_L04_00400EE0 becomes func_PAL_L04_00405268; func_L04_004044B8 becomes
    func_PAL_L04_00408930; func_L04_00404100 becomes func_PAL_L04_00408578; 300 becomes 250. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef struct { Quad v[3]; } __attribute__((aligned(16))) Axes4045E0;
+typedef struct { VecQuad v[3]; } __attribute__((aligned(16))) Axes4045E0;
 
 extern char g_camera_l04_position[];
-extern Quad g_collision_quad;
+extern VecQuad g_collision_quad;
 extern const Axes4045E0 g_hoverbike_axes;
 
 extern float fast_vec_dist(void *, void *);
@@ -52,7 +52,7 @@ void enemy_hoverbike_update_pal(u8 *moby)
     f32 f;
     int k;
     int i;
-    Quad t0, t1, t2;
+    VecQuad t0, t1, t2;
     int j;
     f32 *q;
 
@@ -72,9 +72,9 @@ void enemy_hoverbike_update_pal(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (coll_test_point(moby + 0x10, 4, moby, *(f32 *)(vars + 0x90)))
-            *(Quad *)(moby + 0x10) = g_collision_quad;
-        *(Quad *)(vars + 0xB0) = *(Quad *)(moby + 0x10);
-        *(Quad *)(vars + 0xC0) = *(Quad *)(moby + 0xF0);
+            *(VecQuad *)(moby + 0x10) = g_collision_quad;
+        *(VecQuad *)(vars + 0xB0) = *(VecQuad *)(moby + 0x10);
+        *(VecQuad *)(vars + 0xC0) = *(VecQuad *)(moby + 0xF0);
         dst = vars + 0x200;
         ph = (f32 *)(vars + 0x184);
         racer_compute_route_lengths(moby);
@@ -113,7 +113,7 @@ void enemy_hoverbike_update_pal(u8 *moby)
     case 3:
         if (*(u16 *)(moby + 0x96) == 0) {
             k = FindNearestRoutePointIndex(moby, *(u8 **)(vars + 0x110), 1);
-            *(Quad *)(moby + 0x10) = *(Quad *)(*(u8 **)(vars + 0x110) + k * 16 + 0x10);
+            *(VecQuad *)(moby + 0x10) = *(VecQuad *)(*(u8 **)(vars + 0x110) + k * 16 + 0x10);
             f = IntToFloat(k) * *(f32 *)(*(u8 **)(vars + 0x110) + 0x1C) +
                 (*(s32 *)(vars + 0x244) != 0 ? 15.0f : 5.0f);
             *(f32 *)(vars + 0xA8) = f;

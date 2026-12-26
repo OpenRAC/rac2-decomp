@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
@@ -10,7 +11,7 @@ typedef struct {
     unsigned int time;
 } GrelbinTimestamp;
 extern GrelbinTimestamp g_subtitle_history;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
@@ -170,13 +171,13 @@ void infiltrator_ball_update(Moby *moby)
     if (moby->state != 5 && vars->field6a)
         FastDecTimer(&vars->field68);
     if (vars->field6a && vars->field68) {
-        char *sound_slot = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(sound_slot + 0x88) != moby || !*(unsigned char *)(sound_slot + 0x74))
+        VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state)
             vars->sound = PlayMobySound(3, 4, moby);
     } else {
         if (vars->sound != -1) {
-            char *sound_slot = g_sound_state + vars->sound * 0x70;
-            if (*(char **)(sound_slot + 0x88) == moby && *(unsigned char *)(sound_slot + 0x74))
+            VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+            if ((char *)sound_slot->voice.moby == moby && sound_slot->voice.state)
                 snd_stop_voice(vars->sound);
         }
         vars->sound = -1;

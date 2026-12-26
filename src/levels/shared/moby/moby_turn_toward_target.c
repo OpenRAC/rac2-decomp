@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 /* func_L00_003D5358 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float v[4]; } Vector;
 extern float math_random_float_range(float low, float high);
 extern void *part_spawn_object_relative_particle(char *object, void *position, void *velocity, void *parameters, int mode);
 extern char g_drift_particle_desc_a __attribute__((sda));
@@ -35,7 +34,7 @@ extern void math_apply_axis_rotation_to_quat(void *out, void *source, void *axis
 /* Turns the object toward a target point, easing its angle with the given speed, damping and limit. */
 void moby_l00_turn_toward_target(char *object, void *target, float *velocity, float acceleration, float damping, float limit)
 {
-    Vector difference, projection;
+    Vec4 difference, projection;
     Hero *base;
     float angle, magnitude;
     float zero;

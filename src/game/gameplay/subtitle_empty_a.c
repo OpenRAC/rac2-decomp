@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
 
 /* Qwen draft (branch qwen/autonomy, 2e797515), checked by tools/check.py */
 void hud_queue_hint_message(int, int);
@@ -33,11 +33,8 @@ typedef struct {
     void *unk80;
 } HudElem;
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
 /* Does nothing (empty stub). */
 void subtitle_empty_a(void)
@@ -84,18 +81,16 @@ void subtitle_begin_close(void)
 }
 
 typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
-typedef struct { char reserved00[0x24]; int key; char reserved28[0x40]; int active;
-                short soundId; char reserved6E[4]; unsigned short soundState; } SelectorOwner;
 typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
 extern SelectorState g_voice_line_request;
-extern SelectorOwner g_music_state;
+extern MusicStreamState g_music_state;
 extern SelectorRow g_subtitle_history[];
 /* Queues a spoken line with subtitles, but only if no line is playing or waiting. Returns 1 if it was accepted, otherwise 0. */
 int subtitle_request_voice_line(int key, int selection)
 {
     SelectorState *state = &g_voice_line_request;
-    if (state->active == 0 && state->key == -1 && g_music_state.active == 0 &&
-        g_music_state.key == -1 && g_subtitle_history[selection].key != 65535) {
+    if (state->active == 0 && state->key == -1 && g_music_state.secondary.handle == 0 &&
+        g_music_state.queued_secondary_track == -1 && g_subtitle_history[selection].key != 65535) {
         state->key = key;
         state->selection = selection;
         state->value40 = 0;
@@ -123,9 +118,9 @@ void subtitle_clear_state(void)
     if (g_subtitle_state.entryIndex != -1) {
         voiceId = g_subtitle_entries[g_subtitle_state.entryIndex].id;
         if (voiceId != -1 && g_copy_setup_data.voiceFlags[voiceId] != 0 &&
-            voiceId == g_music_state.soundId - 6000) {
-            if (g_music_state.soundState != 6 && g_music_state.soundState != 7)
-                g_music_state.soundState = 5;
+            voiceId == g_music_state.secondary.track - 6000) {
+            if ((unsigned short)g_music_state.secondary.state != STREAM_STOPPING && (unsigned short)g_music_state.secondary.state != STREAM_ENDED)
+                g_music_state.secondary.state = STREAM_STOP;
         }
     }
     g_subtitle_state.active = 0;
@@ -484,13 +479,13 @@ void DrawBoltCounterDeltas(void)
 /* The HUD arena at D_001B1870, RAC1's HudState at D_0019A4E8 (src/game/hud.c): heap_cur and
  * heap_end are D_001B1880/D_001B1884, the texture tables follow. Its fields are read at an
  * offset from the arena's name: such a macro load has length 2, so reorg leaves it out of slots. */
-struct HudTexCounts {
+typedef struct HudTexCounts {
     unsigned char pad0[0x14];
     int mid_ends[8];
     int ends[16];
     int loaded[16];
-};
-struct HudBank {
+} HudTexCounts;
+typedef struct HudBank {
     int unk0;
     int off4;
     int off8;
@@ -508,14 +503,14 @@ struct HudBank {
     int unk9C;
     int unkA0;
     int unkA4;
-};
-struct HudTexPage {
+} HudBank;
+typedef struct HudTexPage {
     unsigned int source_address;
     unsigned short gs_block_offset;
     unsigned char width_log2;
     unsigned char height_log2;
-};
-struct HudState {
+} HudTexPage;
+typedef struct HudState {
     int serial;
     int unk4;
     int unk8;
@@ -523,15 +518,15 @@ struct HudState {
     int heap_cur;
     int heap_end;
     union {
-        struct HudTexCounts *counts;
-        struct HudBank *bank;
+        HudTexCounts *counts;
+        HudBank *bank;
     } header;
     void *anim_defs;
     void *frame_refs;
-    struct HudTexPage *image_pages;
-    struct HudTexPage *palette_pages;
-};
-extern struct HudState g_hud_state __attribute__((sda));
+    HudTexPage *image_pages;
+    HudTexPage *palette_pages;
+} HudState;
+extern HudState g_hud_state __attribute__((sda));
 extern void LinkHudBank(int, int);
 typedef struct { char pad[0x20]; int dest; char gap[0xf0]; int offset; } LoadGroupRoot;
 extern LoadGroupRoot g_pause_menu_state;
@@ -594,7 +589,7 @@ extern void gfx_upload_image_to_vram(unsigned int, int, int, int, int, int);
 /* Uploads the texture pages of a HUD bank to video memory, linking the first group if it is not loaded yet. */
 void Hud_SendResidentBank(int bank, int base, int immediate)
 {
-    struct HudTexCounts *counts;
+    HudTexCounts *counts;
     int address;
     int bank_offset;
     int first;

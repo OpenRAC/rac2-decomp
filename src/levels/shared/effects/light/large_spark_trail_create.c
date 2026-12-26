@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 /* The allocator, the two vector helpers and the int-to-float helper the retail calls;
    each sits at another address in the other levels, so the level's own copies are named
@@ -22,9 +22,9 @@ extern void ref_L00_003FCA40_02(void);
    twice and added to the first argument, and the level's own copy of func_L00_003FD178 runs
    on it. */
 /* Creates a short-lived trail object from a start point, direction and position, and returns it. */
-char *large_spark_trail_create(char *origin, char *direction, Quadword *position, int owner)
+char *large_spark_trail_create(char *origin, char *direction, VecQuad *position, int owner)
 {
-    Quadword local;
+    VecQuad local;
     Moby *object;
     char *position_ptr;
     int *vars;
@@ -43,7 +43,7 @@ char *large_spark_trail_create(char *origin, char *direction, Quadword *position
         velocity = (char *)vars + 0x20;
         position_ptr = object->position;
         vec_scale_to_length(velocity, direction, 0.33333334f);
-        *(Quadword *)position_ptr = *position;
+        *(VecQuad *)position_ptr = *position;
         vec_scale_to_length(&local, velocity, -0.25f);
         FastVecAdd((char *)vars + 0x50, origin, &local);
         lifetime = (int)g_large_spark_trail_lifetime;

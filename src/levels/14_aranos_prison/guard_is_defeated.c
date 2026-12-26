@@ -23,16 +23,17 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Returns 1 when the moby is missing, dead, or has been flagged as finished, otherwise 0. */
-s32 guard_is_defeated(s8 *guard) {
+s32 guard_is_defeated(Moby *guard) {
     s32 result;
     s8 *vars;
     u8 state;
 
     result = 0;
-    vars = (*(s8 **)((s8 *)(guard) + (0x68)));
-    if ((guard == 0) || (state = (*(u8 *)((s8 *)(guard) + (0x20))), (state == 0xFE)) || (state == 0xFD) || ((*(s32 *)((s8 *)(vars) + (4))) != 0)) {
+    vars = (guard->pvars);
+    if ((guard == 0) || (state = (guard->state), (state == 0xFE)) || (state == 0xFD) || ((*(s32 *)((s8 *)(vars) + (4))) != 0)) {
         result = 1;
     }
     return result;

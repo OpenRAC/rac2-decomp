@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int QuadWord __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
-typedef struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; unsigned short kind; float radius; int active; } SweepProbe;
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
 extern void vec_set_length_xy(void *, void *, float);
@@ -33,15 +33,15 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
 {
     float origin_buf[4], direction_buf[4];
     float *origin = origin_buf, *direction = direction_buf;
-    SweepProbe probe;
+    HitInfo probe;
     float start[4], scratch[4], random[4];
     Moby *shot;
     unsigned char *vars, *particle;
     int i, trail_index;
     unsigned short kind;
     float fade, alpha, numerator, denominator;
-    *(QuadWord *)origin = *(QuadWord *)pos;
-    *(QuadWord *)direction = *(QuadWord *)velocity;
+    *(VecQuad *)origin = *(VecQuad *)pos;
+    *(VecQuad *)direction = *(VecQuad *)velocity;
     shot = CreateMoby(0xABC /* moby class 2748 */);
     if (shot) {
         vars = shot->pvars;
@@ -57,28 +57,28 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         qcopy(vars, direction);
         *(int *)(vars + 0x10) = life;
         *(int *)(vars + 0x14) = life;
-        probe.owner = *(void **)(vars + 0x18);
+        probe.source = *(void **)(vars + 0x18);
         probe.flags = 0x30000;
-        probe.radius = 13.0f;
-        probe.active = 1;
-        *(QuadWord *)probe.v = *(QuadWord *)vars;
+        probe.damage = 13.0f;
+        probe.has_push = 1;
+        *(VecQuad *)probe.push.f = *(VecQuad *)vars;
         vec_set_length_xy(&probe, &probe, 1.0f);
-        probe.v[2] = 1;
-        probe.v[3] = 5627.9248046875f;
-        probe.mode = 1;
-        probe.enabled = 1;
+        probe.push.f[2] = 1;
+        probe.push.f[3] = HIT_PUSH_MARK;
+        probe.kind = 1;
+        probe.strength = 1;
         kind = (u16)shot->oclass;
-        *(QuadWord *)start = *(QuadWord *)(owner + 0x10);
-        probe.kind = kind;
+        *(VecQuad *)start = *(VecQuad *)(owner + 0x10);
+        probe.source_class = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
             qcopy(shot->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
-                *(QuadWord *)random = 0;
+                *(VecQuad *)random = 0;
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
-                *(QuadWord *)scratch = *(QuadWord *)random;
+                *(VecQuad *)scratch = *(VecQuad *)random;
                 reflect_vector(random, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)scratch, (char *)scratch, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, scratch);

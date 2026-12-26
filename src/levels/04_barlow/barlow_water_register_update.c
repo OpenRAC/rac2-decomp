@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -67,24 +68,23 @@ void barlow_hit_countdown_update(char *mobyArg)
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The flat quad the effect submits: four positions, four colours, four uv
    pairs and the four GS words (primitive, texture, mode, registers). */
 typedef struct {
-    TI128 position[4];
+    VecQuad position[4];
     unsigned int color[4];
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
 } EffectQuad;
 
 typedef struct {
-    TI128 saved;
+    VecQuad saved;
     EffectQuad quad;
     float a[4];
     float b[4];
     float c[4];
-    TI128 corner;
+    VecQuad corner;
 } EffectQuadFrame;
 
 extern void FastVecSub(void *, void *, void *);
@@ -108,7 +108,7 @@ void gfx_draw_tether_beam_red(Moby *obj, void *q)
     char *vars;
     int i;
 
-    frame.saved = *(TI128 *)q;
+    frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
     FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
@@ -152,7 +152,7 @@ void gfx_draw_tether_beam_white(Moby *obj, void *q)
     char *vars;
     int i;
 
-    frame.saved = *(TI128 *)q;
+    frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
     FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);

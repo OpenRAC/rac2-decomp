@@ -1,8 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/slot_machine.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BrawlerVars {
@@ -124,7 +126,7 @@ extern void DeleteMoby(char *);
 
 extern void moby_detach_manipulator(char *, char *);
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern char *g_moby_l02_pool __attribute__((sda));
 
@@ -147,13 +149,13 @@ typedef struct {
 void brawler_switch_off_actor(Moby *arg0) {
     BrawlerSwitchVars *state = arg0->pvars;
     int slot;
-    char *rec;
+    VoicePoolRow *rec;
 
     moby_set_state(arg0, 1, 0);
     slot = state->slot;
     if (slot != -1) {
-        rec = g_sound_state + slot * 0x70;
-        if (*(char **)(rec + 0x88) == arg0 && *(unsigned char *)(rec + 0x74) != 0)
+        rec = VOICE_ROW(slot);
+        if ((char *)rec->voice.moby == arg0 && rec->voice.state != VOICE_FREE)
             snd_stop_voice(slot);
     }
     state->slot = -1;
@@ -468,14 +470,11 @@ void actor_prepare_first_frame(Moby *actor) {
 
 /* func_L02_003EEAD8 is matched in L02_003EEAD8.c (built with -g). */
 
-typedef struct {
-    float x, y, z, w;
-} V4;
 
 typedef struct {
     int count;
     int pad[3];
-    V4 pts[1];
+    Vec4f pts[1];
 } Entry;
 
 typedef struct {
@@ -525,7 +524,7 @@ extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern void set_follow_camera_orbit_clamp_mode(int);
-extern void cam_set_lock_flag(void);
+extern void follow_camera_start_slide(void);
 extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 
@@ -592,11 +591,10 @@ void path_update_hero_heading(Moby *actor) {
     *(float *)(cam_vars + 0x14) = state->unk_38;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
-        cam_set_lock_flag();
+        follow_camera_start_slide();
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char *g_route_polygons[];
 extern int vec_find_nearest_point_index(void *, char *);
 
@@ -606,14 +604,14 @@ extern int vec_find_nearest_point_index(void *, char *);
 int path_is_hero_near_point(Moby *actor) {
     MaktarPathIsVars *state = actor->pvars;
     char *entry = g_route_polygons[*(int *)state];
-    TI128 buf;
+    VecQuad buf;
     int i;
 
     if (state->unk_20[3] < fast_vec_dist(g_hero.motion.pos, state->unk_20))
         return 0;
     for (i = 0; i < *(int *)entry; i += state->unk_40) {
         if (fast_vec_dist(g_hero.motion.pos, entry + (i * 16 + 0x10)) < state->unk_20[3]) {
-            buf = *(TI128 *)&g_hero.motion;
+            buf = *(VecQuad *)&g_hero.motion;
             state->unk_30 = vec_find_nearest_point_index(&buf, entry);
             return 1;
         }

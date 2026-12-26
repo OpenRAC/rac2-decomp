@@ -1,16 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* Manual retail reconstruction, 2026-10-24.
  * Reference: lombyte-project/Lombyte, GPL-3.0,
  * c41bf1c324eecae8006bf82808ad19ed42ee5eb9. No SDK headers, qcopy.h,
  * symbol aliases or assembly devices are included. RAC2 retail supplies the
  * actual fields, descriptor extents, argument banks and packet constants.
  */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef long s64;
-typedef unsigned long long u64;
-typedef int QuadWord __attribute__((mode(TI)));
 extern int g_screen_offset_x;
 extern int g_screen_offset_y;
 /* Adapted control-flow reference: src/rendering/draw_screen_effect.c.

@@ -8,8 +8,8 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     u8 pad00[0x20];
     float health;
@@ -31,9 +31,9 @@ typedef struct {
     int spawnRecord;
     int startRecord;
     u8 padAC[0x290 - 0xAC];
-    Quad home;
+    VecQuad home;
     u8 pad2A0[0x2B0 - 0x2A0];
-    Quad start;
+    VecQuad start;
     u8 pad2C0[0x2CC - 0x2C0];
     int *route;
     u8 pad2D0[0x2DC - 0x2D0];
@@ -84,7 +84,7 @@ void endako_boss_update_damage(Moby *entity) {
     EntityPath *path;
     int index, count, part, i, bit;
     float amount;
-    union { Quad q; float f[4]; } local;
+    union { VecQuad q; float f[4]; } local;
 
     if (entity->state == 0) {
         state->timer48 = FloatToInt(30);

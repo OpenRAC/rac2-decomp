@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowHintNpcUpdateVars {
@@ -23,8 +24,6 @@ typedef struct BarlowHintNpcUpdateVars {
 /* func_PAL_L04_0043ECD0, the PAL copy of func_L04_00439950: the same C at 50 Hz, with the timers
  * and blend times rescaled and both rates passed times 1.44 (6/5 squared). */
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; f32 f[4]; } BarlowVector;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode MACRO_ADDR;
@@ -69,7 +68,7 @@ extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Talking character that waits for the player, plays a conversation and a hint message once, then turns its head toward the player (PAL: 50 Hz timings). */
 void barlow_hint_npc_update_pal(Moby *moby) {
-    BarlowVector target, origin, delta;
+    Vec4 target, origin, delta;
     BarlowHintNpcUpdateVars *vars = moby->pvars;
     Moby *linked;
     int message;

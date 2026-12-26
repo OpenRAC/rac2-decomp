@@ -18,7 +18,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
@@ -41,8 +41,8 @@ extern float g_chain_creature_ribbon_alpha_max[] NOT_SDA;
 /* Draws the chain as a glowing ribbon between its points and scrolls its texture. */
 void chain_creature_draw_ribbon(Moby *obj) {
     float end[4], start[4], span[4], a[4], b[4], inset[4];
-    struct { Quadword pos[4]; unsigned int color[4]; float uv[4][2]; unsigned long words[4]; } quad;
-    Quadword corner;
+    struct { VecQuad pos[4]; unsigned int color[4]; float uv[4][2]; unsigned long words[4]; } quad;
+    VecQuad corner;
     float *uv0, *uv1;
     ChainCreatureVars *vars=obj->pvars;
     int next, prev, following, i;
@@ -68,7 +68,7 @@ void chain_creature_draw_ribbon(Moby *obj) {
         gfx_init_quad_packet_state(&quad,23,1,128);
         color=(g_chain_creature_ribbon_color & 0xFFFFFF) | ((int)(math_random_float_range(g_chain_creature_ribbon_alpha_min,g_chain_creature_ribbon_alpha_max[0])*(int)(g_chain_creature_ribbon_color>>24))<<24);
         quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=color;
-        uv0=&quad.uv[0][0]; uv1=&quad.uv[0][1];
+        uv0=quad.uv[0]; uv1=&quad.uv[0][1];
         for(i=0;i<4;i++) { uv0[i*2]=g_chain_creature_ribbon_uv_u[i*2]+vars->unk_35C; uv1[i*2]=g_chain_creature_ribbon_uv_v[i*2]; }
         FastVecSub(&corner,end,a); quad.pos[0]=corner;
         FastVecAdd(&corner,end,a); quad.pos[1]=corner;

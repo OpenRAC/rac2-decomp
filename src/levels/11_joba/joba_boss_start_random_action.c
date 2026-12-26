@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_boss.h"
@@ -9,7 +10,7 @@ extern float g_joba_boss_hero_damage_trigger __attribute__((sda));
 extern float g_joba_boss_low_health_fraction __attribute__((sda));
 extern s32 g_joba_boss_action_cooldown __attribute__((sda));
 extern s32 g_player_stats;
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern s32 fast_dec_word_timer(void *);
 extern s32 math_random_int_below(s32);
 extern int arena_queue_voice_line(char *, int);
@@ -17,7 +18,7 @@ extern int arena_queue_voice_line(char *, int);
 /* Collects the actions the Joba boss may use now and starts a random one after a random cooldown. */
 void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delta, float level_value) {
     JobaBossVars *state = moby->pvars;
-    Moby *world = g_music_state;
+    MusicStreamState *world = &g_music_state;
     Hero *hero;
     Hero *hero2;
     s32 id23;
@@ -31,9 +32,9 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
     s32 counter;
     float accum;
 
-    if ((s32)world->pvars != 0)
+    if (world->secondary.handle != 0)
         return;
-    if ((s32)world->pclass != -1)
+    if (world->queued_secondary_track != -1)
         return;
     if (state->unk_190 != 0)
         return;

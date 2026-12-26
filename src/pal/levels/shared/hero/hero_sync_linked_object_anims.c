@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 extern int FindSlotTableKey(int, int *);
 extern int hero_slot_item_id(int);
@@ -49,7 +50,7 @@ void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
 
         blend_frames = 6;
         if (g_hero.state.prev == HERO_STATE_PACK_GLIDE) {
-            if (hero_slot_item_id(3) == 2)
+            if (hero_slot_item_id(3) == ITEM_HELI_PACK)
                 blend_frames = 0x10;
         }
     }

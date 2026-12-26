@@ -1,8 +1,7 @@
 /* Build object-relative transforms for grouped instances and optional joint attachments. */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { float f[4]; Quadword q; } B1320Vec;
+#include "structs/vector.h"
 extern void matrix_from_basis_rows(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -39,7 +38,7 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
 {
     char joints[40][64] __attribute__((aligned(16)));
     char inverse[48] __attribute__((aligned(16)));
-    union { char matrix[48]; B1320Vec vectors[3]; } work;
+    union { char matrix[48]; Vec4 vectors[3]; } work;
     char transpose[64] __attribute__((aligned(16)));
     int count, i, joint_count, phase;
     if (capacity <= 0) { entries->end = 0; return; }
@@ -74,8 +73,8 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
             if (attachment) {
                 entries[count].attachment = attachment;
                 if (entries[count].joint == 255) {
-                    work.vectors[1].q = *(Quadword *)moby_item->position;
-                    work.vectors[2].q = *(Quadword *)moby_item->rot_rows;
+                    work.vectors[1].q = *(VecQuad *)moby_item->position;
+                    work.vectors[2].q = *(VecQuad *)moby_item->rot_rows;
                     entries[count].joint = coll_find_closest_joint_record(attachment, joints, joint_count, &work.vectors[1], &work.vectors[2], work.matrix, inverse);
                 }
             }
@@ -104,8 +103,8 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
                 if (attachment) {
                     entries[count].attachment = attachment;
                     if (entries[count].joint == 255) {
-                        work.vectors[1].q = *(Quadword *)(tie_item + 0x30);
-                        work.vectors[2].q = *(Quadword *)(tie_item);
+                        work.vectors[1].q = *(VecQuad *)(tie_item + 0x30);
+                        work.vectors[2].q = *(VecQuad *)(tie_item);
                         entries[count].joint = coll_find_closest_joint_record(attachment, joints, joint_count, &work.vectors[1], &work.vectors[2], work.matrix, inverse);
                     }
                 }

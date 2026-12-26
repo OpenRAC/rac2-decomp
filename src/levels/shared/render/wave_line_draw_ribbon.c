@@ -1,22 +1,23 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/wave_line_draw.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* func_L00_00413358 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 /* A textured quad as func_00280B90 draws it. */
 typedef struct {
-    Vec v[4];
+    Vec4 v[4];
     unsigned color[4];
     float uv[4][2];
     long tag0, texture, tag2, tag3;
 } QuadPacket;
 
-typedef struct { Vec row[3], pos; } Frame;
+typedef struct { Vec4 row[3], pos; } Frame;
 
 extern unsigned g_wave_line_color __attribute__((sda));
 extern float g_wave_line_width_max __attribute__((sda));
@@ -36,12 +37,12 @@ extern float IntToFloat(int value);
 extern float cubic_hermite_scalar(float a, float b, float c, float d, float t);
 
 /* Draws a two-layer ribbon through count points, one quad per segment. */
-void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int count)
+void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, int count)
 {
     QuadPacket outer, inner;
-    Vec size, size2, dir;
+    Vec4 size, size2, dir;
     Frame frame;
-    Vec first, second;
+    Vec4 first, second;
     Frame segment;
     WaveLineDrawVars *state = object->pvars;
     int i;
@@ -84,28 +85,28 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
 
     FastVecSub(&dir, state->unk_30, object->position);
     vec_scale_to_length(&dir, &dir, 1);
-    qcopy(&frame.row[0], &dir);
-    FastVecCross(&frame.row[1], &frame.row[0], object->rot_rows[2]);
+    qcopy(frame.row, &dir);
+    FastVecCross(&frame.row[1], frame.row, object->rot_rows[2]);
     vec_scale_to_length(&frame.row[1], &frame.row[1], 1);
-    FastVecCross(&frame.row[2], &frame.row[1], &frame.row[0]);
+    FastVecCross(&frame.row[2], &frame.row[1], frame.row);
     qcopy(&frame.pos, object->position);
 
-    qcopy(&outer.v[0], &size);
-    FastVecScale(&outer.v[1], &outer.v[0], -1);
-    qcopy(&inner.v[0], &size2);
-    FastVecScale(&inner.v[1], &inner.v[0], -1);
-    transform_vector(&first, &points[0], &frame);
+    qcopy(outer.v, &size);
+    FastVecScale(&outer.v[1], outer.v, -1);
+    qcopy(inner.v, &size2);
+    FastVecScale(&inner.v[1], inner.v, -1);
+    transform_vector(&first, points, &frame);
     transform_vector(&second, &points[1], &frame);
-    FastVecSub(&segment.row[0], &second, &first);
-    vec_scale_to_length(&segment.row[0], &segment.row[0], 1);
+    FastVecSub(segment.row, &second, &first);
+    vec_scale_to_length(segment.row, segment.row, 1);
     FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
-    FastVecCross(&segment.row[2], &segment.row[1], &segment.row[0]);
+    FastVecCross(&segment.row[2], &segment.row[1], segment.row);
     vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
-    FastVecCross(&segment.row[1], &segment.row[0], &segment.row[2]);
+    FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
     qcopy(&segment.pos, &first);
-    transform_vector(&outer.v[0], &outer.v[0], &segment);
+    transform_vector(outer.v, outer.v, &segment);
     transform_vector(&outer.v[1], &outer.v[1], &segment);
-    transform_vector(&inner.v[0], &inner.v[0], &segment);
+    transform_vector(inner.v, inner.v, &segment);
     transform_vector(&inner.v[1], &inner.v[1], &segment);
 
     for (i = 1; i < count; i++) {
@@ -118,12 +119,12 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
         } else {
             transform_vector(&first, &points[i], &frame);
             transform_vector(&second, &points[i + 1], &frame);
-            FastVecSub(&segment.row[0], &second, &first);
-            vec_scale_to_length(&segment.row[0], &segment.row[0], 1);
+            FastVecSub(segment.row, &second, &first);
+            vec_scale_to_length(segment.row, segment.row, 1);
             FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
-            FastVecCross(&segment.row[2], &segment.row[1], &segment.row[0]);
+            FastVecCross(&segment.row[2], &segment.row[1], segment.row);
             vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
-            FastVecCross(&segment.row[1], &segment.row[0], &segment.row[2]);
+            FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
             qcopy(&segment.pos, &first);
         }
         transform_vector(&outer.v[2], &outer.v[2], &segment);
@@ -159,9 +160,9 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
         }
-        qcopy(&outer.v[0], &outer.v[2]);
+        qcopy(outer.v, &outer.v[2]);
         qcopy(&outer.v[1], &outer.v[3]);
-        qcopy(&inner.v[0], &inner.v[2]);
+        qcopy(inner.v, &inner.v[2]);
         qcopy(&inner.v[1], &inner.v[3]);
 
         progress = IntToFloat(i);
@@ -180,25 +181,16 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
     }
 }
 
-typedef struct { char pad[112]; float scale; char rest[108]; } HitRecord;
 
 /* What func_002A8E20 takes: a direction with a range in its last word, then the hit itself. */
 typedef union {
-    Vec vector;
-    struct {
-        char pad[16];
-        char *owner;
-        int flags;
-        unsigned char kind, mode;
-        unsigned short id;
-        float scale;
-        int enabled;
-    } packet;
+    Vec4 vector;
+    HitInfo packet;
 } BoltHit;
 
 typedef struct {
-    Vec *line;
-    Vec *wave;
+    Vec4 *line;
+    Vec4 *wave;
     float phase1;
     float phase2;
     float phase3;
@@ -207,11 +199,11 @@ typedef struct {
     void *target;
     int color;
     char pad28[8];
-    Vec pos;
+    Vec4 pos;
 } BoltState;
 
 extern unsigned char g_wave_line_weapon_index[];
-extern HitRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_default_vector[] MACRO_ADDR;
 extern char ref_L00_00413358_00[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
@@ -260,15 +252,15 @@ void UpdateWaveLineEffect(Moby *object)
     if (state->timer != 0) {
         if (FastDecTimer(&state->timer) && state->target != 0) {
             scratch.packet.flags = 0x810000;
-            scratch.packet.enabled = 1;
-            scratch.packet.owner = object;
-            scratch.packet.scale = ((HitRecord *)(g_wave_line_weapon_index[0] * sizeof(HitRecord) + (int)g_weapon_l00_table))->scale;
+            scratch.packet.has_push = 1;
+            scratch.packet.source = object;
+            scratch.packet.damage = (&g_weapon_l00_table[g_wave_line_weapon_index[0]])->damage;
             FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
-            scratch.vector.f[3] = 5627.925f;
+            scratch.vector.f[3] = HIT_PUSH_MARK;
             scratch.packet.kind = 3;
-            scratch.packet.mode = 2;
-            scratch.packet.id = (u16)object->oclass;
+            scratch.packet.strength = 2;
+            scratch.packet.source_class = (u16)object->oclass;
             QueueMobyImpact(state->target, &scratch);
         }
     }

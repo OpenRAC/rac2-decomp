@@ -1,8 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int ParticleWord __attribute__((mode(TI)));
-typedef union { ParticleWord word; float f[4]; } ParticleVector;
-typedef struct { float x,y,z,w; } V4;
 extern void FastVecScale(void *, void *, float);
 
 typedef unsigned long long NativeCompactU64;
@@ -56,7 +54,7 @@ extern float nativeProjection[16] SDATA(ref_00300AA8_02);
 extern float g_native_projection_matrix[16] __attribute__((sda));
 typedef struct { char pad[0xB0]; float size[2]; char padB8[0x148]; float scale[2]; } NativeDrawView;
 extern NativeDrawView g_native_draw_view;
-extern ParticleWord g_native_quad_gif_tag SDATA(ref_00300AA8_06);
+extern VecQuad g_native_quad_gif_tag SDATA(ref_00300AA8_06);
 /* The DMA packet cursor: the DMA controller reads the packets the cursor advances over,
    so the queue is volatile. */
 extern volatile unsigned int * volatile g_dma_packet_cursor;

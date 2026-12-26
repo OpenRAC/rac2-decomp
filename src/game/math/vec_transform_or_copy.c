@@ -24,11 +24,11 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern s32 g_turret_target_moby;
 extern s8 g_default_effect_vector;
 extern int moby_transform_point_and_rotation_by_parent(s32, s32, void *, void *, void *, void *);
-typedef int TI __attribute__((mode(TI)));
 
 /* Copies a 4-float vector, passing it through the current transform when one is set. */
 void vec_transform_or_copy(void *dest, void *source) {
@@ -38,5 +38,5 @@ void vec_transform_or_copy(void *dest, void *source) {
         moby_transform_point_and_rotation_by_parent((s32)g_hero.moby, transform, source, &g_default_effect_vector, dest, scratch);
         return;
     }
-    *(TI *)dest = *(TI *)source;
+    *(VecQuad *)dest = *(VecQuad *)source;
 }

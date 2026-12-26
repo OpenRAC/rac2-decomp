@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
-#define FIELD(p, type, offset) (*(type *)((char *)(p) + (offset)))
 
 
 typedef struct {
@@ -22,11 +22,11 @@ extern void ref_L00_003C8828_00(void (*)(void *), void *);
 extern void owner_effect_draw_active(void *);
 
 /* Per-frame update of the Megaturret Glove weapon (moby class 2661). It aims, waits for the fire button, then after a short delay launches the turret and cools down. */
-void megaturret_glove_update(char *owner)
+void megaturret_glove_update(Moby *owner)
 {
     InputVector origin, target;
     InputVector *targetVector;
-    char *context = FIELD(owner, char *, 0x68);
+    char *context = (owner->pvars);
     int allowed;
     float radius;
 
@@ -35,7 +35,7 @@ void megaturret_glove_update(char *owner)
     radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.25f, 0.0030555557f);
     allowed = 1;
-    FIELD(context, int, 0x24) = coll_trace_projectile_to_impact(&origin, targetVector, context,
+    (*(int *)((char *)(context) + 0x24)) = coll_trace_projectile_to_impact(&origin, targetVector, context,
         context + 0x10, owner, 0, 0, 0.0030555557f);
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -45,17 +45,17 @@ void megaturret_glove_update(char *owner)
         g_hero.weapon_cooldown = 40;
     }
 
-    switch (FIELD(owner, unsigned char, 0x20)) {
+    switch ((owner->state)) {
     case 0:
-        FIELD(owner, unsigned char, 0x20) = 1;
-        FIELD(context, int, 0x24) = 0;
+        (owner->state) = 1;
+        (*(int *)((char *)(context) + 0x24)) = 0;
         /* Fall through. */
     case 1:
         if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation();
-                FIELD(owner, unsigned char, 0x20) = 2;
-                FIELD(context, int, 0x20) = 20;
+                (owner->state) = 2;
+                (*(int *)((char *)(context) + 0x20)) = 20;
             } else {
                 PlayMobySound(2, 0, owner);
             }
@@ -66,13 +66,13 @@ void megaturret_glove_update(char *owner)
             PlayMobySound(0, 0, owner);
             megaturret_spawn_shot(owner, &origin, targetVector);
             cancel_hero_item_animation();
-            FIELD(owner, unsigned char, 0x20) = 3;
-            FIELD(context, int, 0x20) = 10;
+            (owner->state) = 3;
+            (*(int *)((char *)(context) + 0x20)) = 10;
         }
         break;
     case 3:
         if (fast_dec_word_timer(context + 0x20))
-            FIELD(owner, unsigned char, 0x20) = 1;
+            (owner->state) = 1;
         break;
     }
     ref_L00_003C8828_00(owner_effect_draw_active, owner);

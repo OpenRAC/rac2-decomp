@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Needs the quadword copy (-frac2-qcopy with the barrier) and -fno-gcse. The table base is an `sda` incomplete array so the assembler expands it as one `la` in the loop instead of cc1 hoisting the %hi out of it. */
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char g_str_swamp_splash[];
@@ -45,7 +45,7 @@ void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash
         return;
     height = level_get_water_height();
     if (splash) {
-        *(OozlaQuad *)velocity = *(OozlaQuad *)object->position;
+        *(VecQuad *)velocity = *(VecQuad *)object->position;
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 4.0f);
         if (effect)

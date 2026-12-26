@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartEmitVars {
@@ -22,8 +23,6 @@ extern void FastVecScale(float *dst, char *src, float scale);
 extern void FastVecAdd(char *dst, char *src, float *local);
 extern void wave_line_reset_effect(char *object);
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern void gravity_get_up_direction(void *, void *, int);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -72,7 +71,7 @@ char *lightning_arc_spawn(char *owner)
 /* Emits three effect particles at the object, then four spawns along its velocity at rising heights. */
 void part_emit_spark_burst_at_moby(Moby *moby)
 {
-    Vec up, velocity, pos, pos2, pos3, pos4;
+    Vec4 up, velocity, pos, pos2, pos3, pos4;
     PartEmitVars *vars = moby->pvars;
     int i;
     float angle, random, life, speed, spread, frame;

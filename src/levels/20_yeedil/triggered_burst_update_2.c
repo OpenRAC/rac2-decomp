@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
 
 extern s32 g_burst_explode_param_c __attribute__((sda));
 extern s32 g_burst_explode_param_b __attribute__((sda));
@@ -21,7 +20,7 @@ extern void DeleteMoby(char *);
 /* Update handler for moby class 4713: it arms itself, waits for a trigger, then plays a burst effect and removes itself. */
 void triggered_l20_burst_update_2(Moby *moby)
 {
-    V4 burst_pos;
+    Vec4 burst_pos;
     s32 *vars = moby->pvars;
 
     switch (moby->state) {

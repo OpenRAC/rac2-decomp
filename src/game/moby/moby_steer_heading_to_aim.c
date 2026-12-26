@@ -5,6 +5,7 @@
  * carries the cosine and then the turn, so it lives in $f20 as retail has it. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySteerVars {
@@ -13,7 +14,6 @@ typedef struct MobySteerVars {
     /* 0x54 */ f32 unk_54;
 } MobySteerVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_vehicle_steer_damping;
 extern float g_vehicle_steer_damping_sda __attribute__((sda));

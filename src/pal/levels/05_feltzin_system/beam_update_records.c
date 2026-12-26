@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { TI128 position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
+#include "structs/vector.h"
+typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Entry05 g_beam_records[];
 extern Camera05 g_camera_l05_state;

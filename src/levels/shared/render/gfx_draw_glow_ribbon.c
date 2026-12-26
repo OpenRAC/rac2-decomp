@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw11Vars {
@@ -24,7 +25,6 @@ typedef struct GfxDraw11Vars {
 } GfxDraw11Vars;
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) RibbonVector;
-typedef struct { RibbonVector vertices[4]; int colors[4]; float uv[8]; unsigned long long flags; unsigned long long texture, alpha, test; } RibbonQuad;
 extern void part_l03_init_effect_record(unsigned char *, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -46,7 +46,7 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
                       float innerA, float innerB, float outerA, float outerB, float extension) {
     GfxDraw11Vars *state = object->pvars;
     RibbonVector view;
-    RibbonQuad outer, inner;
+    WorldQuad outer, inner;
     RibbonVector direction, side, origin, offset;
     float phase = 0.0f;
     float startBlend, endBlend, delta, distance, width, length;
@@ -55,11 +55,11 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
     int i, j;
     float *uv;
     part_l03_init_effect_record((unsigned char *)&inner, state->unk_9C, 1, colorA);
-    inner.flags = 0;
-    for (uv = inner.uv, j = 3; j >= 0; j--, uv += 2)
+    inner.clamp = 0;
+    for (uv = ((float *)inner.uv[0]), j = 3; j >= 0; j--, uv += 2)
         *uv += state->unk_84;
     part_l03_init_effect_record((unsigned char *)&outer, state->unk_80, 1, glowA);
-    outer.flags = 0;
+    outer.clamp = 0;
     qcopy(&origin, object->position);
     origin.z += 1.1f;
     if (object->state == 3) {
@@ -117,26 +117,26 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
         FastVecCross(&side, &direction, &view);
         inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = startColor;
         vec_scale_to_length(&side, &side, width * startInner * length);
-        FastVecAdd(&inner.vertices[0], &points[i], &side);
-        FastVecSub(&inner.vertices[1], &points[i], &side);
+        FastVecAdd((RibbonVector *)inner.corners[0], &points[i], &side);
+        FastVecSub((RibbonVector *)inner.corners[1], &points[i], &side);
         inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = endColor;
         vec_scale_to_length(&side, &side, width * endInner * length);
-        FastVecAdd(&inner.vertices[2], &points[i + 1], &side);
-        FastVecSub(&inner.vertices[3], &points[i + 1], &side);
+        FastVecAdd((RibbonVector *)inner.corners[2], &points[i + 1], &side);
+        FastVecSub((RibbonVector *)inner.corners[3], &points[i + 1], &side);
         draw_world_quad(&inner, 0, 0);
         outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = startGlow;
         vec_scale_to_length(&side, &side, width * startOuter * length);
-        FastVecAdd(&outer.vertices[0], &points[i], &side);
-        FastVecSub(&outer.vertices[1], &points[i], &side);
+        FastVecAdd((RibbonVector *)outer.corners[0], &points[i], &side);
+        FastVecSub((RibbonVector *)outer.corners[1], &points[i], &side);
         outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = endGlow;
         vec_scale_to_length(&side, &side, width * endOuter * length);
-        FastVecAdd(&outer.vertices[2], &points[i + 1], &side);
-        FastVecSub(&outer.vertices[3], &points[i + 1], &side);
+        FastVecAdd((RibbonVector *)outer.corners[2], &points[i + 1], &side);
+        FastVecSub((RibbonVector *)outer.corners[3], &points[i + 1], &side);
         FastVecScale(&direction, &direction, extension);
-        FastVecSub(&outer.vertices[0], &outer.vertices[0], &direction);
-        FastVecSub(&outer.vertices[1], &outer.vertices[1], &direction);
-        FastVecAdd(&outer.vertices[2], &outer.vertices[2], &direction);
-        FastVecAdd(&outer.vertices[3], &outer.vertices[3], &direction);
+        FastVecSub((RibbonVector *)outer.corners[0], (RibbonVector *)outer.corners[0], &direction);
+        FastVecSub((RibbonVector *)outer.corners[1], (RibbonVector *)outer.corners[1], &direction);
+        FastVecAdd((RibbonVector *)outer.corners[2], (RibbonVector *)outer.corners[2], &direction);
+        FastVecAdd((RibbonVector *)outer.corners[3], (RibbonVector *)outer.corners[3], &direction);
         draw_world_quad(&outer, 0, 0);
     }
     VU1_addGSregister(0x47, 0x5360B);

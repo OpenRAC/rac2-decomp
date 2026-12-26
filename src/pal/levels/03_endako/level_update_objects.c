@@ -1,13 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L03_002FFA00, the PAL copy of func_L03_002FDE30: the USA v2.00 C (a level test
    of 0x33 around the 0xFA0 objects' update, the object list read through a local base),
    where the 0xFA0 update's float goes from 0.061086535f to 0.07330384f (x 6/5) and the
    mode 7 timer test from 0x424 to 0x373 (x 5/6). */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 /* The level's runtime block: its mode word and timer, and a counted list of objects. */
 typedef struct {
@@ -25,7 +25,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four rows of three quadwords, filled from twelve joints of one object. */
-extern Quad g_joint_world_matrices[][3];
+extern VecQuad g_joint_world_matrices[][3];
 extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
 extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
@@ -37,7 +37,7 @@ void level_update_objects_pal(void)
     EndakoState *state;
     Moby *object;
     s32 i;
-    Quad copy_a, copy_b;
+    VecQuad copy_a, copy_b;
 
     anim_start_startup_animations();
     for (i = 0; i < g_endako_state.count; i++) {
@@ -74,10 +74,10 @@ void level_update_objects_pal(void)
             for (col = 0; col < 3; col++)
                 moby_transform_joint_to_world(target, row * 3 + col, &g_joint_world_matrices[row][col]);
         for (k_row = 0; k_row < 4; k_row++) {
-            Quad (*rows)[3] = g_joint_world_matrices;
-            qcopy(&copy_a, &rows[k_row][0]);
+            VecQuad (*rows)[3] = g_joint_world_matrices;
+            qcopy(&copy_a, rows[k_row]);
             qcopy(&copy_b, &rows[k_row][1]);
-            qcopy(&copy_a, &rows[k_row][0]);
+            qcopy(&copy_a, rows[k_row]);
             qcopy(&copy_b, &rows[k_row][2]);
         }
     }

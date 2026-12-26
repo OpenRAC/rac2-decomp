@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -54,7 +55,7 @@ void part_emit_spark_burst_pal(char *self)
 
 
 extern unsigned char *g_hit_result[];
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern int snd_resume_music_stream(void);
 extern void moby_set_byte_on_group(int, int);
 extern void STUB_printf(const char *, ...);
@@ -76,7 +77,7 @@ void hero_check_under_falling_object_pal(Moby *self)
     char *object_vars;
     float unused_hit[4];
     float surface_point[4];
-    char *music;
+    MusicStreamState *music;
     int mode;
 
     if (target == 0) {
@@ -91,7 +92,7 @@ void hero_check_under_falling_object_pal(Moby *self)
         obj_state = object->pvars;
         if (obj_state != 0) {
             if (*(short *)(obj_state + 0x16) == 0) {
-                *(int *)&surface_point[0] = 0;
+                *(int *)surface_point = 0;
                 if (mode != 2)
                     SampleSurfaceHeightMap(surface_point, unused_hit, self->position[0], self->position[1], self->position[2]);
                 else
@@ -107,8 +108,8 @@ void hero_check_under_falling_object_pal(Moby *self)
                     if (stub_empty_30() == 0) {
                         object->unk_BC += 1;
                         if (object->unk_BC >= 25) {
-                            music = g_music_state;
-                            if (*(short *)(music + 0x72) == 3 && *(short *)(music + 0x6C) < 6000)
+                            music = &g_music_state;
+                            if (music->secondary.state == STREAM_READY && music->secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (object->group != MOBY_NO_GROUP)

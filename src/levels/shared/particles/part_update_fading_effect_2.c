@@ -2,16 +2,16 @@
  * Three particle updates of level 0, the nearest point on a path, and the small functions that the pages of the pause
  * menu call. The functions stay together because they are one compiled object.
  */
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef union {
-    Quadword q;
+    VecQuad q;
     float f[4];
 } Vector;
 
@@ -161,15 +161,15 @@ s32 path_advance_index(const s32 *count, s32 index, s32 delta, s32 wrap)
 /* Gives the distance of two points. A difference in height below max_height does not count; 0: it always counts. */
 float vec_measure_distance_with_height(void *a, void *b, float max_height)
 {
-    Quadword copy_a;
-    Quadword copy_b;
+    VecQuad copy_a;
+    VecQuad copy_b;
     float *point_a;
     float *point_b;
     float z_a;
     float z_b;
 
-    copy_a = *(Quadword *)a;
-    copy_b = *(Quadword *)b;
+    copy_a = *(VecQuad *)a;
+    copy_b = *(VecQuad *)b;
     point_a = (float *)&copy_a;
     point_b = (float *)&copy_b;
     if (0.0f < max_height) {

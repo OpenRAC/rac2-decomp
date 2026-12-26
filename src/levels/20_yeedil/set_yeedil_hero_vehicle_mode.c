@@ -1,11 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct { float x,y,z,w; } Vec4;
 typedef struct {
     unsigned char pad0[0x270]; int contact;
     unsigned char pad274[0x2290-0x274]; void *object;
@@ -14,7 +13,7 @@ typedef struct {
 } MotionView;
 typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
-    unsigned char pad20[0x20]; Vec4 normal;
+    unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
 extern unsigned char g_collision_contact[];
 #define CONTACT ((ContactView *)D_L20_001C0400)
@@ -23,7 +22,7 @@ extern float cam_get_view_space_vector_length(char *);
 extern void hero_build_relative_point(float *, float, float, int, float);
 extern float vec_length_xy(void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_set_view_space_height(Quadword *, Quadword *, float);
+extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -34,7 +33,7 @@ extern float FastVecDot(void *, void *);
 
 extern u8 g_item_slot_to_record[];
 
-extern char g_item_l20_record_table[];
+extern WeaponRow g_item_l20_record_table[];
 
 extern s32 hero_slot_item_id(s32 index);
 
@@ -56,41 +55,6 @@ extern void set_hero_animation(f32, s32, s32);
 extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
-typedef struct {
-    unsigned char pad0[440];
-    int state_timer;
-    unsigned char pad1bc[148];
-    float capsule_top;
-    float capsule_bottom;
-    float top_target;
-    float bottom_target;
-    float radius_target;
-    float radius;
-    float radius_velocity;
-    unsigned char pad26c[27];
-    unsigned char wall_hit;
-    unsigned char pad288[184];
-    int field340;
-    unsigned char pad344[346];
-    unsigned char past_jump_apex;
-    unsigned char pad49f[13];
-    short takeoff_frame;
-    unsigned char pad4ae[10];
-    float field4b8;
-    unsigned char pad4bc[4054];
-    unsigned char field1492;
-    unsigned char pad1493[1];
-    unsigned char base_condition;
-    unsigned char pad1495[3583];
-    int move_state;
-    unsigned char pad2298[4];
-    int control_mode;
-    unsigned char pad22a0[4];
-    int previous_control_mode;
-    unsigned char pad22a8[8];
-    int field22b0;
-    unsigned char vehicle_mode;
-} HeroCapsuleState;
 extern float ApproachValue(float *, float, float);
 extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
@@ -203,7 +167,7 @@ void UpdateYeedilHeroCollisionCapsule(void)
         g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE ||
         (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) ||
         g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water ||
-        vec_distance_xy((char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x240, (char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x80) >
+        vec_distance_xy((char *)&(*(Hero *)((u8 *)&g_hero)) + 0x240, (char *)&(*(Hero *)((u8 *)&g_hero)) + 0x80) >
             g_hero.capsule_radius * 0.5f) {
         ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.02f);
         ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.02f);
@@ -215,7 +179,7 @@ void UpdateYeedilHeroCollisionCapsule(void)
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. */
 void hero_slide_along_wall(int force)
 {
-    Vec4 offset, start, lowerOffset, lowerStart;
+    Vec4f offset, start, lowerOffset, lowerStart;
     float height, radius, angle;
     float lowerHeight;
     int kind;
@@ -236,7 +200,7 @@ void hero_slide_along_wall(int force)
         vec_scale_to_length(&start, &g_hero, radius);
         vec_scale_to_length(&lowerStart, &g_hero, radius * 1.4f);
     } else {
-        cam_set_view_space_height((Quadword *)&start, (Quadword *)(g_hero.motion.velocity), 0.0f);
+        cam_set_view_space_height((VecQuad *)&start, (VecQuad *)(g_hero.motion.velocity), 0.0f);
         vec_scale_to_length(&start, &start, radius);
         FastVecScale(&lowerStart, &start, 1.4f);
     }
@@ -251,7 +215,7 @@ void hero_slide_along_wall(int force)
     if (angle >= 0.8726647f || kind == 8 || kind == 12) {
         float dot;
         ((MotionView *)&g_hero)->contact = CONTACT->contact;
-        cam_set_view_space_height((Quadword *)&CONTACT->normal, (Quadword *)&CONTACT->normal, 0.0f);
+        cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);
         vec_scale_to_length(&CONTACT->normal, &CONTACT->normal, 1.0f);
         dot = FastVecDot(&CONTACT->normal, (g_hero.motion.velocity));
         if (dot < 0.0f) {

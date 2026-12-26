@@ -1,5 +1,5 @@
 #include "names.h"
-/* func_US2_00352868, the USA v2.00 copy of func_00351B20: the same C, where rename func_0034FE18 becomes func_US2_00350B60; rename func_0012F950 becomes func_0012F948. */
+/* func_US2_00352868, the USA v2.00 copy of func_00351B20: the same C, where rename func_0034FE18 becomes func_US2_00350B60; rename mpeg_set_output_buffer becomes func_0012F948. */
 
 typedef int s32;
 

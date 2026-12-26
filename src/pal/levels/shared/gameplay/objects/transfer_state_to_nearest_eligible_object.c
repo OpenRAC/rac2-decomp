@@ -2,6 +2,7 @@
 /* func_PAL_L09_003FCF28, the PAL copy of func_L09_003F8598: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TransferStateToNearestEligibleObjectVars {
@@ -19,7 +20,6 @@ typedef struct TransferStateToNearestEligibleObjectVars {
     /* 0x424 */ s32 unk_424;
 } TransferStateToNearestEligibleObjectVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_max_l09_group_id __attribute__((sda));
 
@@ -41,7 +41,7 @@ extern int trooper_legs_count_with_value(unsigned char *, int);
 /* Hands this trooper's path settings to the nearest eligible trooper and starts it moving (PAL: 50 Hz timings). */
 void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
     TransferStateToNearestEligibleObjectVars *source_data = object->pvars;
-    TI128 position;
+    VecQuad position;
     unsigned short *list;
     Moby *candidate;
     unsigned char *pool;

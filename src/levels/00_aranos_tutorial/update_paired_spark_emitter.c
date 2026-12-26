@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePairedSparkEmitterVars {
@@ -11,8 +12,6 @@ typedef struct UpdatePairedSparkEmitterVars {
     /* 0x28 */ f32 base_height;
 } UpdatePairedSparkEmitterVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
     int color;
     int mode;
@@ -38,7 +37,7 @@ extern float g_exhaust_angle_degrees __attribute__((sda));
 /* Spawns glowing exhaust particles behind the object while it is active. */
 void UpdatePairedSparkEmitter(Moby *obj) {
     struct {
-        Vec velocity, forward, position, up, side;
+        Vec4 velocity, forward, position, up, side;
     } frame;
     UpdatePairedSparkEmitterVars *ctx = obj->pvars;
     char *first, *second, *child;

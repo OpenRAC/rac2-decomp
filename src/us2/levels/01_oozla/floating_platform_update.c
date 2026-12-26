@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FloatingPlatformUpdateVars {
@@ -15,7 +16,6 @@ typedef struct FloatingPlatformUpdateVars {
     /* 0xC8 */ void *attached;
 } FloatingPlatformUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
 extern void STUB_printf(const char *, ...);
@@ -125,8 +125,8 @@ void floating_platform_update_us2(Moby *m)
             scale=g_swing_object_scale;
             y=-scale*dotY;
             x=scale*dot_x;
-            *(Quad *)prev_rot=*(Quad *)s->rotation_b;
-            *(Quad *)prev_pos=*(Quad *)m->position;
+            *(VecQuad *)prev_rot=*(VecQuad *)s->rotation_b;
+            *(VecQuad *)prev_pos=*(VecQuad *)m->position;
             math_approach_with_velocity(s->rotation_b,y,(float *)((u8 *)s+0xA0),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
             math_approach_with_velocity(&s->rotation_b[1],x,(float *)((u8 *)s+0xA4),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
             mat_transform_offset_two_matrices(*(Vec *)&g_hero.motion,out,m->position,prev_rot,s->rotation_b);

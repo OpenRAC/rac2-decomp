@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SurfaceGrid2Vars {
@@ -12,10 +13,9 @@ typedef struct SurfaceGrid2Vars {
     /* 0x4C */ u32 unk_4C;
 } SurfaceGrid2Vars;
 
-typedef struct { float x,y,z,w; } V4;
 typedef struct { float position, height, reserved08[2], noise, reserved14[3]; } SurfaceSample;
-typedef struct { V4 position[4]; u32 color[4]; float uv[4][2]; } SurfacePacketView;
-extern V4 g_surface_grid_positions[];
+typedef struct { Vec4f position[4]; u32 color[4]; float uv[4][2]; } SurfacePacketView;
+extern Vec4f g_surface_grid_positions[];
 extern SurfaceSample g_surface_grid_samples[];
 #define SURFACE_NOISE(column, row) (g_surface_grid_samples[((row) % 8) * 8 + (column) % 8].noise)
 
@@ -26,10 +26,10 @@ void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int colum
     SurfaceGrid2Vars *state = object->pvars;
     int cell = row * 8 + column;
     int k = state->unk_40 * 64 + cell;
-    V4 *destination = &packet->position[vertex];
+    Vec4f *destination = &packet->position[vertex];
     float u, v, sum, sum2;
     u32 shade, colour;
-    destination->x = ((V4 *)(k * sizeof(V4) + (unsigned int)g_surface_grid_positions))->x;
+    destination->x = ((Vec4f *)(k * sizeof(Vec4f) + (unsigned int)g_surface_grid_positions))->x;
     destination->y = g_surface_grid_positions[k].y;
     destination->z = g_surface_grid_positions[k].z;
     destination->w = 1.0f;

@@ -1,21 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 extern int g_frame_l20_counter;
 
-#define BS(p, o) (*(short *)((p)+(o)))
-#define BU(p, o) (*(unsigned short *)((p)+(o)))
-#define BP(p, o) (*(unsigned char **)((p)+(o)))
 
-typedef struct {
-    unsigned char pad[0x1A0];
-    int held;
-    int pressed;
-    unsigned char pad1[0x2C];
-    int no_direction;
-} TimerPadState;
 
-extern TimerPadState g_pad_state;
+extern PadState g_pad_state;
 extern unsigned char *g_moby_target_lists[];
 extern unsigned char g_hero_l20_timer_records[];
 extern int D_L20_001A8F00_abs __asm__("D_L20_001A8F00");
@@ -90,7 +82,7 @@ void hero_l20_update_timers(void) {
     FastDecTimer(&g_hero.charge_hit_timer);
     FastDecTimer(&g_hero.unk_226);
 
-    if (!(g_pad_state.held&4)) g_hero.unk_20C = 0;
+    if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
     if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
     if (g_hero.item_anim_active) g_hero.item_anim_frames++;
     else g_hero.item_anim_frames = 0;
@@ -105,7 +97,7 @@ void hero_l20_update_timers(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, (char *)&g_hero+0x2030);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (g_hero.health.hp && !D_L20_001A8F00_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&0x10)) {
+    if (g_hero.health.hp && !D_L20_001A8F00_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
         hero_l20_set_move_state(HERO_STATE_DEATH_145, 1);
@@ -126,7 +118,7 @@ void hero_l20_update_timers(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(m = g_moby_target_lists[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(m) || (m && BP(m, 0x24) && BS(BP(m, 0x24), 0x46) == 22)) {
+            if (moby_is_in_special_class_range(m) || (m && *(unsigned char **)(m + 0x24) && *(short *)(*(unsigned char **)(m + 0x24) + 0x46) == 22)) {
                 if ((g_frame_l20_counter&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     pos = m+0x10;
@@ -202,8 +194,8 @@ history_done:
     {
         unsigned char *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
-            if (!(BU(heldMoby, 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
-            if (g_hero.lock_moby && g_hero.items[0].item_id != 46) g_hero.lock_moby = 0;
+            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
     if (g_hero.motion.pos[2]<1) hero_record_play_counters();

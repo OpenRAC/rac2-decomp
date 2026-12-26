@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionFirstVars {
@@ -78,8 +79,7 @@ void mission_first_update(Moby *object)
     char *target_moby;
     int i;
     if (!g_mission_initialized) {
-        typedef int Quad __attribute__((mode(TI)));
-        union { Quad q; float f[4]; } av, bv;
+        union { VecQuad q; float f[4]; } av, bv;
         g_mission_progress_flag = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;
@@ -175,24 +175,24 @@ void mission_second_update(u8 *moby) {
    reset, colour limits, the builder call, its handle in the $gp variable), and states 0
    and 1 both fade the +0xF8 value down; anything else goes straight to the update. */
 void cloud_puff_startup_update(u8 *moby) {
-    u8 *puff = moby;
-    u8 state = *(u8 *)(puff + 0x20);
+    Moby *puff = moby;
+    u8 state = puff->state;
     f32 zero;
 
     switch (state) {
     case 0:
-        *(int *)(puff + 0x1C) = 0;
-        *(u8 *)(puff + 0x20) = 1;
-        zero = *(f32 *)(puff + 0x1C);
-        *(u16 *)(puff + 0x32) = 0x1FF;
-        *(u8 *)(puff + 0x30) = 0xFF;
-        *(f32 *)(puff + 0x10) = 512.0f;
-        *(f32 *)(puff + 0x14) = 512.0f;
-        *(f32 *)(puff + 0x18) = 512.0f;
-        g_cloud_puff_index = func_003179F0(puff + 0x10, 40.0f, zero, zero, zero, 1.0f);
+        *(int *)&puff->position[3] = 0;
+        puff->state = 1;
+        zero = puff->position[3];
+        puff->draw_dist = 0x1FF;
+        puff->update_dist = 0xFF;
+        puff->position[0] = 512.0f;
+        puff->position[1] = 512.0f;
+        puff->position[2] = 512.0f;
+        g_cloud_puff_index = func_003179F0(puff->position, 40.0f, zero, zero, zero, 1.0f);
     case 1:
-        *(f32 *)(puff + 0xF8) =
-            func_00309B38(*(f32 *)(puff + 0xF8), 0.00981747824699f);
+        puff->rot[2] =
+            func_00309B38(puff->rot[2], 0.00981747824699f);
         break;
     default:
         break;

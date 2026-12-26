@@ -10,6 +10,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MutantSwampVars {
@@ -32,10 +33,9 @@ typedef struct MutantSwampVars {
     /* 0x370 */ void *unk_370;
 } MutantSwampVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
-    Quadword previous_position, delta, target;
-    Quadword rotation[4], inverse[4], object_inverse[4];
+    VecQuad previous_position, delta, target;
+    VecQuad rotation[4], inverse[4], object_inverse[4];
 } MotionWorkspace;
 /* The dispatcher context is opaque here; its payload extent is not established. */
 typedef struct DispatchContext DispatchContext;
@@ -435,7 +435,7 @@ phase_done:
         matrix_from_basis_rows(local.inverse,local.rotation);
         matrix_from_basis_rows(local.object_inverse,moby->rot_rows);
         {
-            Quadword *v;
+            VecQuad *v;
             u8 *target = STATE_POINTER(0x198);
 
             if (target && !level_has_pending_inner_flag((char *)target)) {

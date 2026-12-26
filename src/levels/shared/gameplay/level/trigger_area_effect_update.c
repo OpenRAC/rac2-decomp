@@ -1,15 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
  * which takes gcse on the unsplit flow graph (tools/compiler/README.md). */
 
-typedef int Quad __attribute__((mode(TI)));
 
 typedef struct Row {
-    Quad q0;
+    VecQuad q0;
     char pad[0x20];
-    Quad centre;
+    VecQuad centre;
     char rest[0x40];
 } Row;
 
@@ -18,7 +18,7 @@ typedef struct Pool {
     unsigned char b18, b19;
     short s1a;
     unsigned char b1c, b1d, b1e, b1f;
-    Quad pos;
+    VecQuad pos;
     int pad30, f34;
 } Pool;
 
@@ -107,13 +107,13 @@ void trigger_area_effect_update(Moby *moby)
                     created->pos = ref_L01_003D4270_00[trigger->anchor].q0;
                 else {
                     FastVecSub(pos, &g_swamp_patrol_positions[0][trigger->anchor].centre, g_hero_position);
-                    created->pos = *(Quad *)(pos);
+                    created->pos = *(VecQuad *)(pos);
                 }
             }
         } else if (active && !trigger->state && trigger->target != -1) {
             char *camera = g_path_l01_table[trigger->target];
 
-            *(Quad *)(pos) = *(Quad *)(g_hero_position);
+            *(VecQuad *)(pos) = *(VecQuad *)(g_hero_position);
             pos[2] += 1.25f;
             rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
             rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
@@ -130,7 +130,7 @@ void trigger_area_effect_update(Moby *moby)
                 SetCamera5Mode(1, 0);
             }
             camera = g_path_l01_table[trigger->target];
-            *(Quad *)(pos) = *(Quad *)(g_hero_position);
+            *(VecQuad *)(pos) = *(VecQuad *)(g_hero_position);
             pos[2] += 1.25f;
             rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
             rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
@@ -146,7 +146,7 @@ void trigger_area_effect_update(Moby *moby)
                 pool->pos = ref_L01_003D4270_00[trigger->anchor].q0;
             else {
                 FastVecSub(pos, &g_swamp_patrol_positions[0][trigger->anchor].centre, g_hero_position);
-                pool->pos = *(Quad *)(pos);
+                pool->pos = *(VecQuad *)(pos);
             }
         }
 

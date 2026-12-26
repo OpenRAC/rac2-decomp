@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
+#include "structs/vector.h"
 extern s32 g_tail_mark_a1_params __attribute__((sda));
 extern s32 g_tail_mark_a2_params __attribute__((sda));
 extern s32 g_tail_mark_a3_params __attribute__((sda));
@@ -19,7 +18,7 @@ extern s32 g_mark_particle_params_c __attribute__((sda));
 /* Spawns three trail marks at the object's tail: copies the aimed vector three times, shrinks each and releases it with a random sideways drift. */
 void tail_trail_spawn_marks_a_pal(char *moby)
 {
-    V4 dir, drift, tail, mark1, mark2, mark3;
+    Vec4 dir, drift, tail, mark1, mark2, mark3;
     float sideways_scale;
 
     dir.q = 0;
@@ -29,7 +28,7 @@ void tail_trail_spawn_marks_a_pal(char *moby)
     matrix_mul_vec3(&tail, &dir, moby + 0xC0);
     FastVecAdd(&tail, &tail, moby + 0x10);
     sideways_scale = 0.4f;
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

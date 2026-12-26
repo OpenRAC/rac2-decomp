@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ActivationTriggerVars {
@@ -127,17 +128,16 @@ void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
 
 
 
-typedef union { int whole __attribute__((mode(TI))); float f[4]; } EffectVector;
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, void *, float);
 
 /* Spawns a ring of sparks around a moby that fly outward. */
 void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float high, float radius, float speed)
 {
-    EffectVector position, velocity;
+    Vec4 position, velocity;
     float angle;
     int i;
-    position.whole = 0;
-    velocity.whole = 0;
+    position.q = 0;
+    velocity.q = 0;
     for (i = 0; i < count; i++) {
         angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
         position.f[0] = radius * FastCos(angle);
@@ -440,7 +440,6 @@ extern char g_camera_script_state[];
 
 extern void func_2CF938(char *, char *);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void func_2E34A0(void *, char *, char *);

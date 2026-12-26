@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselOrbitHomingShotVars {
@@ -16,12 +18,11 @@ typedef struct DamoselOrbitHomingShotVars {
     /* 0x30 */ f32 unk_30[4];
 } DamoselOrbitHomingShotVars;
 
-typedef int TI16 __attribute__((mode(TI)));
 extern float g_shot_l23_speed_scale __attribute__((sda));
 extern float g_shot_min_aim_dot __attribute__((sda));
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_boss_effect_position;
-extern TI16 g_hero_back_dir MACRO_ADDR;
+extern VecQuad g_hero_back_dir MACRO_ADDR;
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void mothership_project_point_onto_surface(void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -37,20 +38,20 @@ extern s32 PlayMobySound(s32, s32, u8 *);
 /* Creates the follower object for `src` (the effect that tracks `target`, or the hero, or nothing): copies
    the pose rows, fills the state, and when it has a live target works out the direction, the distance and
    the aim test, dropping the target when the aim, the range or the helper says so. */
-u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 chase_flag) {
+u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s32 chase_flag) {
     Moby *follower;
     u8 *vars;
-    TI16 path_pts[4];
+    VecQuad path_pts[4];
     float target_height;
     float src_height;
     float target_dist;
     float dot;
     s32 too_far_up;
     u8 *hero;
-    TI16 row0;
-    TI16 row1;
-    TI16 row2;
-    TI16 *back_row;
+    VecQuad row0;
+    VecQuad row1;
+    VecQuad row2;
+    VecQuad *back_row;
 
     follower = CreateMoby(0x118F);
     if (follower != 0) {
@@ -59,12 +60,12 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
         follower->scale = follower->scale * g_shot_l23_speed_scale;
         follower->flags = follower->flags | MOBY_OWN_MATRIX;
         *(float *)(vars + 0x1C) = 0.40000004f;
-        row0 = *(TI16 *)(src + 0xC0);
-        *(TI16 *)follower->rot_rows = row0;
-        row1 = *(TI16 *)(src + 0xD0);
-        *(TI16 *)follower->rot_rows[1] = row1;
-        row2 = *(TI16 *)(src + 0xE0);
-        *(TI16 *)follower->rot_rows[2] = row2;
+        row0 = *(VecQuad *)(src + 0xC0);
+        *(VecQuad *)follower->rot_rows = row0;
+        row1 = *(VecQuad *)(src + 0xD0);
+        *(VecQuad *)follower->rot_rows[1] = row1;
+        row2 = *(VecQuad *)(src + 0xE0);
+        *(VecQuad *)follower->rot_rows[2] = row2;
         *(u8 **)(vars + 0x10) = src;
         qcopy(follower->position, pos);
         *(s32 *)(vars + 0x14) = 0x7D;
@@ -95,18 +96,18 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
             vars[0x29] = 1;
         }
         if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
-            qcopy(&path_pts[0], *(void **)(vars + 0x2C));
-            mothership_project_point_onto_surface(&path_pts[0], 0.0f);
+            qcopy(path_pts, *(void **)(vars + 0x2C));
+            mothership_project_point_onto_surface(path_pts, 0.0f);
             FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), follower->position);
             qcopy(&path_pts[1], follower->position);
             mothership_project_point_onto_surface(&path_pts[1], 0.0f);
-            FastVecSub(&path_pts[2], &path_pts[0], &path_pts[1]);
+            FastVecSub(&path_pts[2], path_pts, &path_pts[1]);
             too_far_up = 0;
             vec_scale_to_length(&path_pts[2], &path_pts[2], 1.0f);
             vec_scale_to_length(vars + 0x30, vars + 0x30, 1.0f);
             src_height = gravity_get_center_distance(src + 0x10);
             target_height = gravity_get_center_distance(*(u8 **)(vars + 0x2C));
-            target_dist = fast_vec_dist(&path_pts[0], &path_pts[1]);
+            target_dist = fast_vec_dist(path_pts, &path_pts[1]);
             if (target_dist < 5.0f) {
                 if (math_fabs(src_height - target_height) > 10.0f) {
                     too_far_up = 1;
@@ -122,7 +123,7 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
                 if (*(s32 *)(vars + 0x18) != 0) {
                     g_hero.unk_188C = vars + 0x30;
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                    back_row = (TI16 *)(src + 0xE0);
+                    back_row = (VecQuad *)(src + 0xE0);
                     qcopy(&g_hero_back_dir, back_row);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
                     g_hero.unk_188C = (u8 *)&g_hero_back_dir;
@@ -151,13 +152,7 @@ extern float g_homing_l23_shot_quat_scale __attribute__((sda));
 extern float g_homing_shot_vec_scale __attribute__((sda));
 extern float g_mothership_state_param_a[] __attribute__((sda));
 extern u8 g_zero_l23_vec[] __attribute__((sda));
-typedef struct {
-    u8 pad[0x18];
-    u8 *f18;
-    s32 f1C;
-    TI16 f20;
-} L23Hit;
-extern L23Hit g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 typedef struct {
     float v[4] __attribute__((aligned(16)));
     u8 *obj;
@@ -264,18 +259,18 @@ void homing_l23_shot_update_pal(Moby *shot) {
     rec.b19 = 3;
     rec.h1A = (u16)shot->oclass;
     if (shot->unk_BC == 0 && CollLine(vec_a, shot->position, 0x10, vars->unk_10, &rec) != 0) {
-        ray_hit = g_last_ray_hit.f18;
+        ray_hit = (u8 *)g_last_ray_hit.moby;
         if (ray_hit != 0) {
             if (ray_hit != shot->parent) {
                 shot->unk_BC = 2;
-                qcopy(shot->position, &g_last_ray_hit.f20);
+                qcopy(shot->position, &g_last_ray_hit.point.q);
             }
-        } else if (g_last_ray_hit.f1C > 0) {
+        } else if (g_last_ray_hit.surface > 0) {
             shot->unk_BC = 1;
-            qcopy(shot->position, &g_last_ray_hit.f20);
+            qcopy(shot->position, &g_last_ray_hit.point.q);
         }
         hit_special = 0;
-        hit_target = g_last_ray_hit.f18;
+        hit_target = (u8 *)g_last_ray_hit.moby;
         if (hit_target != 0) {
             hit_class = *(u16 *)(hit_target + 0xAA);
             if (hit_class == 0xF7E || hit_class == 0xF7F || (s16)hit_class == 0x120F) {

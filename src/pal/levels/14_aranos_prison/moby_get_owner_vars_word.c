@@ -1,12 +1,16 @@
 #include "names.h"
 /* func_PAL_L14_00418800, the PAL copy of func_L14_004137F8: the same C. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
 extern float FastSin(float);
@@ -15,8 +19,7 @@ extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda)
 extern int IsPointInCuboid(void *, int);
 extern void DeleteMoby(void *);
 
-typedef int PrisonQword __attribute__((mode(TI)));
-typedef struct { PrisonQword v[4]; } PrisonMatrix;
+typedef struct { VecQuad v[4]; } PrisonMatrix;
 extern PrisonMatrix g_billboard_matrix;
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
@@ -29,15 +32,10 @@ typedef struct {
     unsigned int time, levels;
 } SubtitleHistory;
 
-typedef struct {
-    char pad[4];
-    unsigned char level;
-    char rest[0xDB];
-} PrisonGadget;
 
 extern SubtitleHistory g_subtitle_history[];
 extern u8 g_moby_group_flags[];
-extern PrisonGadget g_item_l14_materials[];
+extern WeaponRow g_item_l14_materials[];
 extern int g_current_map_index __attribute__((sda));
 /* True once the gadget in slot 10 has been upgraded. */
 
@@ -48,12 +46,12 @@ extern int g_current_map_index __attribute__((sda));
 /* Drives the prison's help prompts: links the target moby, plays the hints at the trigger zones
    and records which help messages were already shown. */
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
-unsigned int moby_get_owner_vars_word_pal(unsigned int moby)
+unsigned int moby_get_owner_vars_word_pal(Moby *moby)
 {
     unsigned int vars;
     unsigned int value;
 
-    vars = *(unsigned int *)(moby + 0x68);
+    vars = (unsigned int)moby->pvars;
     value = *(unsigned int *)(vars + 0x18);
     return value;
 }
@@ -142,6 +140,5 @@ extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 

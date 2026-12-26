@@ -2,6 +2,7 @@
 /* func_PAL_L01_004221D8, the PAL copy of func_L01_0041C970: the same C, with 50 Hz timestep and angle constants. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern s32 moby_is_in_selected_zone(void *);
 extern f32 level_get_water_height_pal(void);
@@ -17,7 +18,6 @@ extern s32 FastTweenColor(u32,u32,f32);
 extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
-typedef int UpdateQuad __attribute__((mode(TI)));
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
@@ -132,8 +132,8 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    x=FastVecDot(local,moby->matrix);
    y=-g_muckdweller_tilt_gain * FastVecDot(local,moby->matrix+4);
    scaled_x=g_muckdweller_side_gain*x;
-   *(UpdateQuad *)old_tilt=*(UpdateQuad *)((u8 *)vars+0x80);
-   *(UpdateQuad *)current_position=*(UpdateQuad *)(moby->position);
+   *(VecQuad *)old_tilt=*(VecQuad *)((u8 *)vars+0x80);
+   *(VecQuad *)current_position=*(VecQuad *)(moby->position);
    math_approach_with_velocity((u8 *)vars+0x80,y,(u8 *)vars+0x90,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,scaled_x,(u8 *)vars+0x94,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    mat_transform_offset_two_matrices((&g_hero.motion),out,moby->position,old_tilt,(u8 *)vars+0x80);

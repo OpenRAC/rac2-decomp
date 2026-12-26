@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
     unsigned char pad0[3];
@@ -36,7 +36,7 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
     float angle = 0.0f;
     int count;
 
-    *(VectorBits *)base = 0;
+    *(VecQuad *)base = 0;
     base[0] = 0.3f;
     base[1] = -1.0f;
     base[3] = 1.0f;

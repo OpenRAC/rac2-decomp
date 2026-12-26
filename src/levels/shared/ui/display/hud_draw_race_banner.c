@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int v[5]; } RaceBannerMarkerValues;
 extern RaceBannerMarkerValues g_race_banner_keys_x, g_race_banner_keys_y, g_race_banner_keys_start, g_race_banner_keys_end;
 extern int g_race_time_ticks __attribute__((sda));
@@ -32,19 +33,19 @@ extern void *table_find_by_id(char *,int);
 extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,float);
 extern void VU1_addGSregister(int,unsigned long long);
 /* Draws the race banner: five fading coloured markers and the icons at the left and right sides of the screen. */
-void hud_draw_race_banner(unsigned char *controller)
+void hud_draw_race_banner(Moby *controller)
 {
     RaceBannerMarkerValues x = g_race_banner_keys_x;
     RaceBannerMarkerValues y = g_race_banner_keys_y;
     RaceBannerMarkerValues start = g_race_banner_keys_start;
     RaceBannerMarkerValues end = g_race_banner_keys_end;
     int colors[5];
-    unsigned char *vars = *(unsigned char **)(controller+0x68);
+    unsigned char *vars = controller->pvars;
     int frame,i,j,right,fade_in_start,fade_in_end,fade_out_start,fade_out_end;
     int sprite,banner_sprite;
     float angle, sine, sign, left_x, inner_x;
     int one, top, off;
-    if (controller[0xbc]==3 || controller[0xbc]==4 || controller[0xbc]==1 || controller[0xbc]==2) frame=150-*(int *)(vars+0x394);
+    if (controller->unk_BC==3 || controller->unk_BC==4 || controller->unk_BC==1 || controller->unk_BC==2) frame=150-*(int *)(vars+0x394);
     else frame=g_race_time_ticks+150;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {
@@ -82,7 +83,7 @@ void hud_draw_race_banner(unsigned char *controller)
         }
         VU1_addGSregister(71,0x5360b);
     }
-    if(controller[0x20]!=3) {
+    if(controller->state!=3) {
         float turn, ratio;
         turn=*(float *)(vars+0x28c);
         turn*=0.008726647f;

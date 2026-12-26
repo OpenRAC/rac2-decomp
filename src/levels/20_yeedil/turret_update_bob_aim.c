@@ -3,8 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_turret_bob_amplitude __attribute__((sda));
 extern float g_turret_bob_phase __attribute__((sda));

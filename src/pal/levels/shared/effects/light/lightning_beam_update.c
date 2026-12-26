@@ -8,6 +8,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LightningBeam2Vars {
@@ -18,12 +19,10 @@ typedef struct LightningBeam2Vars {
     /* 0x4C */ f32 unk_4C;
 } LightningBeam2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
     unsigned char b0, b1, b2, b3;
 } Particle;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; Vec normal; char rest[0x30]; } Collision;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_lightning_beam_colors NOT_SDA;
@@ -56,8 +55,8 @@ extern float g_lightning_spark_fade_rate __attribute__((sda));
 
 extern float g_lightning_l00_segment_length_2;
 extern float g_lightning_spin_angle;
-extern Vec g_lightning_spark_positions[3];
-extern Vec g_lightning_spark_directions[3];
+extern Vec4 g_lightning_spark_positions[3];
+extern Vec4 g_lightning_spark_directions[3];
 extern int g_lightning_spark_timers[3];
 extern float g_lightning_spark_alphas[3];
 extern float g_lightning_spark_ages[3];
@@ -65,10 +64,10 @@ extern float g_lightning_spark_sizes[3];
 extern int g_lightning_spark_active[3];
 extern int g_lightning_spark_cooldown;
 
-extern Vec g_lightning_beam_points[];
-extern Vec g_lightning_ribbon_inner_points[];
-extern Vec g_lightning_ribbon_outer_points[];
-extern Vec g_lightning_ribbon_surface_a[][20];
+extern Vec4 g_lightning_beam_points[];
+extern Vec4 g_lightning_ribbon_inner_points[];
+extern Vec4 g_lightning_ribbon_outer_points[];
+extern Vec4 g_lightning_ribbon_surface_a[][20];
 
 extern void ResetBeamChainAndPulseState(char *);
 extern void DrawBeamRingAndRailEffects_pal();
@@ -165,9 +164,9 @@ void lightning_l00_beam_update_pal(Moby *moby)
         dist = FastVecLength(tmp_b);
     }
     g_lightning_l00_segment_length_2 = dist * g_lightning_beam_step;
-    qcopy(&g_lightning_beam_points[0], beam_state);
-    qcopy(&g_lightning_ribbon_inner_points[0], beam_state);
-    qcopy(&g_lightning_ribbon_outer_points[0], beam_state);
+    qcopy(g_lightning_beam_points, beam_state);
+    qcopy(g_lightning_ribbon_inner_points, beam_state);
+    qcopy(g_lightning_ribbon_outer_points, beam_state);
     {
     int i;
     for (i = 1; i < 12; i++) {
@@ -232,11 +231,11 @@ void lightning_l00_beam_update_pal(Moby *moby)
         particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_default_vector, 0.003f, 1);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
     }
-    FastVecSub(tmp_a, &g_lightning_beam_points[1], &g_lightning_beam_points[0]);
+    FastVecSub(tmp_a, &g_lightning_beam_points[1], g_lightning_beam_points);
     vec_scale_to_length(tmp_a, tmp_a, g_lightning_l00_segment_length * 1.2f);
     if (math_random_int_below(2) == 0) {
         vec_scale_to_length(tmp_b, moby->rot_rows[1], g_lightning_sideways_length);
-        FastVecAdd(work_vec, &g_lightning_beam_points[0], tmp_b);
+        FastVecAdd(work_vec, g_lightning_beam_points, tmp_b);
         {
             Colors colors = g_lightning_beam_colors;
             float up[4], side[4];
@@ -264,7 +263,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
                 g_lightning_spark_sizes[k] = g_lightning_spark_size_start;
                 g_lightning_spark_alphas[k] = IntToFloat(g_lightning_spark_alpha);
                 qcopy(&g_lightning_spark_positions[k], beam_state);
-                FastVecSub(tmp_b, &g_lightning_beam_points[1], &g_lightning_beam_points[0]);
+                FastVecSub(tmp_b, &g_lightning_beam_points[1], g_lightning_beam_points);
                 vec_scale_to_length(&g_lightning_spark_directions[k], tmp_b, 1.0f);
                 break;
             }

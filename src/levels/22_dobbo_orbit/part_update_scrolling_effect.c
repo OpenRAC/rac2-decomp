@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboPartVars {
@@ -8,7 +9,6 @@ typedef struct DobboPartVars {
     /* 0x18 */ f32 unk_18;
 } DobboPartVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_scroll_effect_size __attribute__((sda));
 
@@ -47,7 +47,7 @@ void part_update_scrolling_effect(Moby *obj) {
     float phase_step;
     float size;
 
-    *(TI128 *)direction = 0;
+    *(VecQuad *)direction = 0;
     direction[3] = 1.0f;
     phase = vars->phase - 0.1f;
     vars->phase = phase;

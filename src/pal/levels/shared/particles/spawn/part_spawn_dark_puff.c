@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char *part_alloc(int);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
@@ -10,12 +9,12 @@ extern int math_random_int_range(int, int);
 extern unsigned char *g_dark_puff_effect_byte;
 
 /* Spawns a dark puff particle with the given velocity and lifetime (PAL). */
-unsigned char *part_spawn_dark_puff_pal(Quadword *position, float *velocity, int flags, int lifetime, float scale) {
+unsigned char *part_spawn_dark_puff_pal(VecQuad *position, float *velocity, int flags, int lifetime, float scale) {
     unsigned char *particle = part_alloc(0x6B);
     unsigned char *motion;
     int shade;
     if (particle) {
-        *(Quadword *)(particle + 0x10) = *position;
+        *(VecQuad *)(particle + 0x10) = *position;
         motion = particle + 0x20;
         particle[9] = FloatToInt(4.0f) + 0x40;
         particle[3] = flags;
@@ -46,14 +45,14 @@ unsigned char *part_spawn_dark_puff_pal(Quadword *position, float *velocity, int
 extern unsigned char *g_accelerated_puff_byte;
 
 /* Spawns a puff particle that is also pushed by an acceleration (PAL). */
-unsigned char *part_spawn_accelerated_puff_pal(Quadword *position, float *velocity, float *acceleration,
+unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, float *velocity, float *acceleration,
                               int flags, int lifetime, float scale) {
     unsigned char *particle = part_alloc(0x6C);
     unsigned char *motion;
     int frame, shade;
     float *force;
     if (particle) {
-        *(Quadword *)(particle + 0x10) = *position;
+        *(VecQuad *)(particle + 0x10) = *position;
         motion = particle + 0x20;
         particle[9] = FloatToInt(4.0f) + 0x40;
         particle[3] = flags;

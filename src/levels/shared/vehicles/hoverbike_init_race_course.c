@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoverbikeVars {
@@ -17,7 +18,6 @@ typedef struct HoverbikeVars {
     /* 0x4B0 */ s32 unk_4B0;
 } HoverbikeVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     int v[9];
@@ -62,11 +62,11 @@ void hoverbike_init_race_course(Moby *obj)
     data->unk_4B0 = 0;
     data->unk_4A8 = 0;
     data->unk_4AC = 0;
-    *(Quad *)g_route_frame_origin = *(Quad *)obj->position;
+    *(VecQuad *)g_route_frame_origin = *(VecQuad *)obj->position;
     matrix = g_route_frame_delta;
-    *(Quad *)matrix = *(Quad *)obj->rot_rows;
-    *(Quad *)(matrix + 0x10) = *(Quad *)obj->rot_rows[1];
-    *(Quad *)(matrix + 0x20) = *(Quad *)obj->rot_rows[2];
+    *(VecQuad *)matrix = *(VecQuad *)obj->rot_rows;
+    *(VecQuad *)(matrix + 0x10) = *(VecQuad *)obj->rot_rows[1];
+    *(VecQuad *)(matrix + 0x20) = *(VecQuad *)obj->rot_rows[2];
     FastVecScale(g_route_frame_forward, g_route_frame_forward, -1);
     g_race_ruler_scroll_offset = 0;
     for (j = 0; j < 9; j++) {

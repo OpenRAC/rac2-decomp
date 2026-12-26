@@ -199,14 +199,14 @@ void grulch_activate_group_members(Moby *moby)
 
 
 /* Updates the creature's animation and counts up a frame counter. */
-void grulch_update_animation(s32 moby) {
-    s32 vars = *(s32 *)(moby + 0x68);
+void grulch_update_animation(Moby *moby) {
+    s32 vars = (s32)moby->pvars;
 
     func_320B58(moby, vars + 0x50);
     func_2EEAF8(vars + 0x3FC);
     func_2EEB28(vars + 0x402);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state_time < 0xFFFF) {
+        moby->state_time = moby->state_time + 1;
     }
     func_327E68(moby, vars + 0x350, 1, 1, 2.5f);
 }
@@ -261,21 +261,21 @@ int ClaimNearestObjectSlot(Moby *object)
 }
 
 /* Gives up the shared slot if this object is the one holding it. */
-void grulch_release_slot(s32 moby)
+void grulch_release_slot(Moby *moby)
 {
-    s32 vars = *(s32 *)(moby + 0x68);
+    s32 vars = (s32)moby->pvars;
     s32 *slot = *(s32 **)(vars + 0x720);
 
-    if (*slot == (moby - g_moby_l17_pool) >> 8) {
+    if (*slot == ((s32)moby - g_moby_l17_pool) >> 8) {
         *slot = -1;
         *(s32 *)(*(s32 *)(vars + 0x748)) = 0;
     }
 }
 
 /* Picks a random point on the object's path that is more than 3 units away from it. */
-s32 grulch_pick_random_path_point(s32 moby) {
+s32 grulch_pick_random_path_point(Moby *moby) {
     s32 point_index;
-    s32 path = g_path_l17_table[*(s32 *)(*(s32 *)(moby + 0x68) + 0x684)];
+    s32 path = g_path_l17_table[*(s32 *)((s32)moby->pvars + 0x684)];
     s32 point_count = *(s32 *)path;
     s32 attempts = 0;
 
@@ -284,7 +284,7 @@ s32 grulch_pick_random_path_point(s32 moby) {
 
         point_index = func_31B160(point_count);
         offset = (point_index << 4) + 0x10;
-        if (func_2EF0B0(moby + 0x10, path + offset) > 3.0f) {
+        if (func_2EF0B0((int)moby->position, path + offset) > 3.0f) {
             return point_index;
         }
     } while (++attempts < 5);
@@ -292,10 +292,10 @@ s32 grulch_pick_random_path_point(s32 moby) {
 }
 
 /* Tells whether the way to the target is clear (1 if nothing blocks it). */
-s32 grulch_is_target_reachable(s32 moby) {
-    s32 vars = *(s32 *)(moby + 0x68);
+s32 grulch_is_target_reachable(Moby *moby) {
+    s32 vars = (s32)moby->pvars;
 
-    if (func_2DF570(moby + 0x10, vars + 0x240, 0, moby, 0) == 0)
+    if (func_2DF570((int)moby->position, vars + 0x240, 0, moby, 0) == 0)
         return 1;
     return g_aim_hit_result == *(s32 *)(vars + 0x250);
 }

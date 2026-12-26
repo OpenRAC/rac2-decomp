@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int PlayMobySound(int index, int a1, char *a2);
-typedef int TI128 __attribute__((mode(TI)));
 extern void matrix_mul_vec3(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -28,7 +29,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x10];
-    TI128 pos;
+    VecQuad pos;
     unsigned char state;
 } C0E8Moby;
 
@@ -61,7 +62,7 @@ extern void vec_scale_to_length(float *, float *, float);
 
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
-extern void cam_play_effect_on_target_pal(void *, int, int, TI128 *, float *, int);
+extern void cam_play_effect_on_target_pal(void *, int, int, VecQuad *, float *, int);
 
 extern void *slot_effect_create_pal(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
@@ -71,7 +72,7 @@ extern void *slot_effect_create_pal(void *, void *, int, int, int, int, int, int
 void mothership_update_charged_blast_pal(C0E8Moby *boss) {
     C0E8State *state = *(C0E8State **)(g_mothership_boss_moby + 0x68);
     float push_vec[4] __attribute__((aligned(16)));
-    TI128 origin;
+    VecQuad origin;
 
     fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
@@ -132,7 +133,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
                 FastVecSub(push_vec, (&hero->motion), (float *)&boss->pos);
                 vec_scale_to_length(push_vec, push_vec, 3.0f);
                 origin = boss->pos;
-                push_vec[3] = 5627.9248046875f;
+                push_vec[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target_pal((void *)state->handle, 0x10007, 0x46, &origin, push_vec, 0);
                 g_charged_l23_blast_timer_2 = (g_charged_blast_saved_value * 5 + 2) / 6;
                 SpawnExplosion_pal((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
@@ -152,7 +153,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
                     FastVecSub(push_vec, (&hero->motion), (float *)&boss->pos);
                     vec_scale_to_length(push_vec, push_vec, g_blast_impulse_length);
                     origin = boss->pos;
-                    push_vec[3] = 5627.9248046875f;
+                    push_vec[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target_pal(boss, 0x10007, 0x46, &origin, push_vec, 0);
                     SpawnExplosion_pal((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
                 }
@@ -164,7 +165,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 void part_l23_spawn_hit_sparks_pal(Moby *target) {
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } spark_pos;
     Hero *hero = &g_hero;

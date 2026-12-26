@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 typedef struct PathWaypoint { u8 transform[0x30]; f32 position[4]; u8 tail[0x40]; } PathWaypoint;
 typedef struct PathTarget { u8 prefix[0x10]; f32 position[4]; u8 mid[0x14]; u16 flags; u8 tail[0xCA]; } PathTarget;
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
@@ -136,8 +137,8 @@ states:
     case 4: {
         if (I(vars,0x794)!=I(vars,0x798) && fast_dec_word_timer(vars+0x7A8)) {
             if (I(vars,0x798)>=6) {
-                if (!g_tourist_wait_counter && !g_item_enabled_flags[10]) {
-                    g_item_enabled_flags[10]=1;
+                if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
+                    g_item_enabled_flags[ITEM_WRENCH]=1;
                     snd_play_from_global_bank(1,0,0);
                     value_set_entry_by_index(0x1233,-1);
                     g_tourist_active_flag=1;

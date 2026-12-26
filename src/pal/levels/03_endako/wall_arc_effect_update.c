@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WallArcEffectUpdateVars {
@@ -10,8 +11,6 @@ typedef struct WallArcEffectUpdateVars {
     /* 0x08 */ s32 unk_08;
 } WallArcEffectUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
 extern int g_wall_arc_flag_bit __attribute__((sda));
 extern float g_wall_arc_piece_lifetimes[8] SDATA(D_L03_001B1AF0) __attribute__((sda)), g_wall_arc_piece_spin[2] SDATA(D_L03_001B1AE8) __attribute__((sda)), g_wall_arc_piece_speeds[2] SDATA(D_L03_001B1AE0) __attribute__((sda));
@@ -31,7 +30,7 @@ extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,f
 /* Wall arc effect: spawns the arcs, waits for the owned effect to finish, then explodes into pieces (PAL). */
 void wall_arc_effect_update_pal(Moby *moby) {
     WallArcEffectUpdateVars *state=moby->pvars;
-    Vec p,a,b,c,d,f,g;
+    Vec4 p,a,b,c,d,f,g;
     switch(moby->state) {
     case 0:
         if(!state->unk_04) {

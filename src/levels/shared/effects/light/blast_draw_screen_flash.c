@@ -1,7 +1,11 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 #include "include_asm.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -101,7 +105,7 @@ void blast_draw_ring_mesh_large(Moby *object)
     matrix[2][2] = state->unk_10 * 0.25f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
     ref_L00_003E5710_00(object->position, matrix[3], 1);
-    first_u = &uv[0][0];
+    first_u = uv[0];
     first_v = &uv[0][1];
     quad = 0;
     do {
@@ -158,7 +162,7 @@ void blast_draw_ring_mesh_small(Moby *object)
     matrix[2][2] = state->unk_10 * 0.125f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
     ref_L00_003E5978_00(object->position, matrix[3], 1);
-    first_u = &uv[0][0];
+    first_u = uv[0];
     first_v = &uv[0][1];
     quad = 0;
     do {
@@ -186,11 +190,9 @@ void blast_draw_ring_mesh_small(Moby *object)
     } while (++quad < 64);
 }
 
-typedef int TI4BF0 __attribute__((mode(TI)));
 typedef float BlastVector[4] __attribute__((aligned(16)));
-typedef struct { char prefix[0x74]; float damage; char tail[0x68]; } Weapon4BF0;
-extern Weapon4BF0 g_weapon_l00_table[] __attribute__((nosda));
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
+extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
 extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_effect_records __attribute__((sda));
@@ -287,10 +289,10 @@ void mini_nuke_blast_update(Moby *object)
                 FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
-                make_hit_descriptor(((Weapon4BF0 *)((unsigned int)g_weapon_l00_table + g_item_slot_to_record[0x2A] * sizeof(Weapon4BF0)))->damage,&hit,object,0x830000,direction);
-                *(TI4BF0 *)hit.point = *(TI4BF0 *)direction;
+                make_hit_descriptor((&g_weapon_l00_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0],&hit,object,0x830000,direction);
+                *(VecQuad *)hit.point = *(VecQuad *)direction;
                 hit.flags=3; hit.type=5; hit.active=1;
-                hit.point[3]=5627.925f;
+                hit.point[3]=HIT_PUSH_MARK;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
                 QueueMobyImpact(g_area_hit_targets[i],&hit);
                 StartAttachedEffect(g_area_hit_targets[i],71,(int)object->parent);

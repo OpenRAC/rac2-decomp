@@ -8,12 +8,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
 
 typedef struct {
     unsigned char pad0[0x10];
@@ -42,7 +39,7 @@ typedef struct {
 } Packet;
 
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -159,7 +156,7 @@ void target_tether_draw_beam(MobyView *moby)
     quad.col[3] = g_tether_vertex_color;
     quad.col[2] = g_tether_vertex_color;
     quad.col[1] = g_tether_vertex_color;
-    button_held = (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) != 0;
+    button_held = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
     quad.col[0] = g_tether_vertex_color;
     quad.q88 = blend_reg;
     quad.uv[0] = g_tether_uv_offset;
@@ -206,7 +203,7 @@ void target_tether_draw_beam(MobyView *moby)
     if (tether->scroll > g_tether_segment_length + g_tether_segment_length) {
         tether->scroll = tether->scroll - (g_tether_segment_length + g_tether_segment_length);
     }
-    side_a.bits = 0;
+    side_a.q = 0;
     side_a.f[0] = 1.0f;
     vec_scale_to_length(&beam_dir, &tether->dir, -1.0f);
     beam_dir.f[2] = -beam_dir.f[2];
@@ -257,7 +254,7 @@ void target_tether_draw_beam(MobyView *moby)
             red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + along * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
             green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
             blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
-            if ((g_pad_state[0x1A0 / 4] & 8) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
                 alpha = FloatToInt((odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(fraction * 3.1415927f), 2));
                 if (along < tether->length * 0.5f) {
                     alpha = FloatToInt(odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
@@ -284,28 +281,28 @@ void target_tether_draw_beam(MobyView *moby)
             vec_scale_to_length(&width_offset_a, &side_a, half_width);
             vec_scale_to_length(&width_offset_b, &side_b, half_width);
             FastVecSub(&point, &tether->pos, &along_offset);
-            quad.m[3].bits = point.bits;
+            quad.m[3].q = (VecQuad)point.q;
             FastVecAdd(&point, &quad.m[3], &width_offset_b);
-            quad.m[1].bits = point.bits;
+            quad.m[1].q = (VecQuad)point.q;
             FastVecSub(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].bits = point.bits;
+            quad.m[0].q = (VecQuad)point.q;
             FastVecSub(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].bits = point.bits;
+            quad.m[2].q = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
             FastVecAdd(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].bits = point.bits;
+            quad.m[0].q = (VecQuad)point.q;
             FastVecAdd(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].bits = point.bits;
+            quad.m[2].q = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
             FastVecSub(&point, &quad.m[3], &width_offset_b);
-            quad.m[1].bits = point.bits;
+            quad.m[1].q = (VecQuad)point.q;
             FastVecSub(&point, &quad.m[2], &width_offset_b);
-            quad.m[0].bits = point.bits;
+            quad.m[0].q = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
             FastVecSub(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].bits = point.bits;
+            quad.m[0].q = (VecQuad)point.q;
             FastVecSub(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].bits = point.bits;
+            quad.m[2].q = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
             if (odd_segment) {
                 quad.q88 = blend_reg_swapped;

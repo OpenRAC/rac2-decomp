@@ -30,34 +30,34 @@ extern s32 fast_dec_word_timer(void *);
          p++)
 
 /* Controls a group of Y.E.T.I.s kept at this spot. It lets them out one at a time while fewer than the allowed number are active. */
-void yeti_group_spawner_update(u8 *moby)
+void yeti_group_spawner_update(Moby *moby)
 {
     u8 *state;
     s32 saved_count;
 
-    if (moby_is_in_selected_zone(moby + 0x10) == 0)
+    if (moby_is_in_selected_zone(moby->position) == 0)
         return;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     if (GROUP(0x120) == -1 ||
-        (moby[0xB0] != 0xFF &&
-         (g_trigger_active_table.entries[(s16)*(u16 *)(moby + 0xB2)] != 0 ||
-          ((saved_count = *(u8 *)(g_moby_nibble_table + (((s16) * (u16 *)(moby + 0xB2) >> 1) + (g_current_map_index << 10)))),
-           (*(u16 *)(moby + 0xB2) & 1) ? ((saved_count >> 4) & 7) != 0 : (saved_count & 7) != 0)))) {
+        (moby->mission != 0xFF &&
+         (g_trigger_active_table.entries[(s16)(u16)moby->uid] != 0 ||
+          ((saved_count = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
+           ((u16)moby->uid & 1) ? ((saved_count >> 4) & 7) != 0 : (saved_count & 7) != 0)))) {
         DeleteMoby(moby);
         return;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0: {
         u16 *p;
         Moby *other_moby;
         u8 *other_vars;
         f32 ground_height;
 
-        ground_height = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+        ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         ground_height -= math_random_float_range(0.1f, 0.3f);
-        *(s16 *)(moby + 0x7C) = 0x1F;
-        *(s32 *)(moby + 0x48) = 0;
-        *(f32 *)(moby + 0x18) = ground_height;
+        moby->parts_left = 0x1F;
+        *(s32 *)&moby->anim_speed = 0;
+        moby->position[2] = ground_height;
         FOR_EACH_ID(p, 0x120) {
             other_moby = g_moby_l19_array[0] + ((*p & 0x7FFF) << 8);
             if (other_moby == 0)
@@ -89,7 +89,7 @@ void yeti_group_spawner_update(u8 *moby)
         if (GROUP(0x64) == 1 && gone) {
             qzero(burst_vec);
             burst_vec[2] = 0.15f;
-            *(s16 *)(moby + 0x7C) = 0;
+            moby->parts_left = 0;
             part_spawn_masked_debris(moby, 0x1F, burst_vec, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 3, -1);
@@ -109,8 +109,8 @@ void yeti_group_spawner_update(u8 *moby)
             if (other_moby->oclass == MOBY_CLASS_YETI) {
                 other_vars = other_moby->pvars;
                 if (*(s32 *)(other_vars + 0x26C) == 1) {
-                    qcopy(other_moby->position, moby + 0x10);
-                    qcopy(other_vars + 0x210, moby + 0x10);
+                    qcopy(other_moby->position, moby->position);
+                    qcopy(other_vars + 0x210, moby->position);
                     other_moby->position[2] = coll_probe_ground_height_below(other_moby->position, 0, 1.0f);
                     found = 1;
                     *(s32 *)(other_vars + 0x26C) = 0;

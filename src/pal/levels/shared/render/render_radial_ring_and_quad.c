@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RenderRadialRingAndQuadVars {
@@ -16,7 +17,6 @@ typedef struct RenderRadialRingAndQuadVars {
     /* 0x48 */ f32 unk_48;
 } RenderRadialRingAndQuadVars;
 
-typedef struct { float x, y, z, w; } EffectVector;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
 extern short g_ribbon_l00_param_a, g_ribbon_l00_param_b;
@@ -45,8 +45,8 @@ extern void gfx_draw_colored_rectangle(int, int,int, int, unsigned int);
 void RenderRadialRingAndQuad_pal(Moby *object)
 {
     char render[0x90];
-    EffectVector position, axis, direction;
-    struct { EffectVector points[20], offset, center, radial, rotated; int color; } effect;
+    Vec4f position, axis, direction;
+    struct { Vec4f points[20], offset, center, radial, rotated; int color; } effect;
     int color;
     int i, remaining;
     short *indices = g_lightning_arc_alphas;
@@ -98,8 +98,8 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         *(int *)(render+0x64)=0;
         *(float *)(render+0x68)=1.0f;
         *(float *)(render+0x6C)=1.0f;
-        FastVecScale(&effect.points[0], &direction, -0.1f);
-        FastVecAdd(&effect.points[1], g_camera_l00_position, &effect.points[0]);
+        FastVecScale(effect.points, &direction, -0.1f);
+        FastVecAdd(&effect.points[1], g_camera_l00_position, effect.points);
         FastVecCross(&effect.points[2], &direction, &axis);
         vec_scale_to_length(&effect.points[2], &effect.points[2], g_effect_point_length);
         FastVecCross(&effect.points[3], &effect.points[2], &direction);

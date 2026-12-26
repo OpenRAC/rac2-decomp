@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/falling_drop.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* WaterDrop.kind */
 enum {
@@ -31,7 +31,7 @@ void part_update_falling_drop(Particle *particle)
     WaterDrop *drop = (WaterDrop *)particle->data;
     float *position;
     struct {
-        Quad unused_position;
+        VecQuad unused_position;
         GravityTable gravity;
     } local;
     float amount;

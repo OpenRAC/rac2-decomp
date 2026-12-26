@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
+#include "structs/vector.h"
 typedef struct { float value[4], phase[4], rate[4]; } SparkTimers;
 extern const float g_spark_rate_min __attribute__((sda));
 extern const float g_spark_value_min __attribute__((sda));
@@ -33,7 +32,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 /* Advance four spark timers, reroll expired ones, and randomly emit a particle. */
 void spark_emit_random_pal(Moby *obj)
 {
-    V4 aim, spark;
+    Vec4 aim, spark;
     SparkTimers *timers = (SparkTimers *)(obj->pvars + 0x10);
     int i = 0;
     s32 count = 3;

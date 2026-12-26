@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003D26B0, split out of L02_003D26B0.c: its unit needs -frac2-keep-block-order. The
  * list-pointer guard in front of the aim code is deleted by the compiler's null-pointer-check
@@ -25,7 +26,7 @@ extern float vec_distance_xy(char *, void *);
 
 /* Looks for a group member in front of the enemy and turns the enemy toward it. Returns 1 if one was found. */
 int AimAtGroupEntityInConeL02(char *self) {
-    char *state = *(char **)(self + 0x68);
+    char *state = ((Moby *)self)->pvars;
     float aim_point[4];
     u16 *id_ptr;
     char *entity;
@@ -48,18 +49,18 @@ int AimAtGroupEntityInConeL02(char *self) {
             return 0;
         if (moby_get_busy_flag(entity) == 0)
             continue;
-        if (!(vec_distance_xy(self + 0x10, entity + 0x10) < g_enemy_aim_range))
+        if (!(vec_distance_xy(((Moby *)self)->position, entity + 0x10) < g_enemy_aim_range))
             continue;
-        if (!(FastDiffRots(*(float *)(self + 0xF8), ANGLE()) < g_enemy_l02_aim_cone_degrees * 0.017453294f))
+        if (!(FastDiffRots(((Moby *)self)->rot[2], ANGLE()) < g_enemy_l02_aim_cone_degrees * 0.017453294f))
             continue;
         if (id_ptr == 0)
             return 0;
 
-        FastVecSub(aim_point, (float *)(self + 0x10), (float *)(entity + 0x10));
-        up_axis = self + 0xE0;
+        FastVecSub(aim_point, (float *)((Moby *)self)->position, (float *)(entity + 0x10));
+        up_axis = ((char *)((Moby *)self)->rot_rows[2]);
         turn_angle = g_enemy_turn_angle_degrees * 0.017453294f;
         math_apply_axis_rotation_to_quat(aim_point, aim_point, up_axis,
-                      0.0f <= fast_subtract_rotations(*(float *)(self + 0xF8), ANGLE()) ? -turn_angle : turn_angle);
+                      0.0f <= fast_subtract_rotations(((Moby *)self)->rot[2], ANGLE()) ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, entity + 0x10);
         saved_step = *(float *)(state + 0x134);
         *(float *)(state + 0x134) = 0.0001f;

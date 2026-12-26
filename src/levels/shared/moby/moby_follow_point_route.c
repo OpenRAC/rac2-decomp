@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyFollowVars {
@@ -13,7 +15,6 @@ typedef struct MobyFollowVars {
     /* 0x1C8 */ s32 timer;
 } MobyFollowVars;
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_effect_from_table(void *);
 extern void level_append_object(int, int, int, int);
@@ -37,14 +38,14 @@ extern int g_route_l05_flag __attribute__((sda));
 extern int g_gate_l05_path_index NOT_SDA;
 extern char *g_gate_l05_path_table[];
 extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 typedef struct { u8 pad[0x11C]; int mode; } Movement;
 /* Moves the object along a route of points each frame and restarts it from the route start
    when it is new. */
 void moby_follow_point_route(Moby *actor)
 {
-    Vector direction, facing;
+    Vec4 direction, facing;
     MobyFollowVars *state = actor->pvars;
     u8 *movement;
     char *path;
@@ -115,8 +116,8 @@ void moby_follow_point_route(Moby *actor)
         part_l05_spawn_tail_trail_marks(actor);
     }
     {
-        u8 *sound = g_sound_state + state->sound_1C0 * 0x70;
-        if (*(u8 **)(sound + 0x88) != actor || sound[0x74] == 0)
+        VoicePoolRow *sound = VOICE_ROW(state->sound_1C0);
+        if ((u8 *)sound->voice.moby != actor || sound->voice.state == VOICE_FREE)
             state->sound_1C0 = snd_play_from_class_bank(0, 6, actor, 0xF82);
     }
 }

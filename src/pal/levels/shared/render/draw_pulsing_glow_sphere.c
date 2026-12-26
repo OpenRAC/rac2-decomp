@@ -1,6 +1,7 @@
 /* func_PAL_L04_00411778, the PAL copy of func_L04_0040D148: the same C. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingGlowSphere2Vars {
@@ -16,13 +17,8 @@ typedef struct DrawPulsingGlowSphere2Vars {
     /* 0x648 */ s32 texture;
 } DrawPulsingGlowSphere2Vars;
 
-typedef unsigned int B1202Quad __attribute__((mode(TI)));
-typedef union {
-    B1202Quad bits;
-    float f[4];
-} RenderVector;
 typedef struct {
-    RenderVector vertex[4];
+    Vec4 vertex[4];
     unsigned int color[4];
     float uv[4][2];
     unsigned long long primitive, texture, mode, flags;
@@ -75,7 +71,7 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     }
     offset = fast_fmod(IntToFloat(g_game_tick_counter[0]), 25.333334f) * 0.039473683f;
     euler_to_matrix(matrix, moby->rot);
-    *(B1202Quad *)(matrix[3]) = *(B1202Quad *)moby->position;
+    *(VecQuad *)(matrix[3]) = *(VecQuad *)moby->position;
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);

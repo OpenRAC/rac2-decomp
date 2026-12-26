@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int s32;
-typedef float f32;
-typedef unsigned char u8;
 
 /* The 128-bit unit the group copy needs. */
-typedef int V4TI __attribute__((mode(TI)));
 
 extern float *moby_get_private_value_0(char *);
 
@@ -32,7 +28,7 @@ void vec_compute_object_to_target(char *object, char *target, char *result, f32 
         FastVecScale(buf + 0x10, object + 0xE0, *(f32 *)((char *)record + 0x10));
         FastVecAdd(buf, object + 0x10, buf + 0x10);
     } else {
-        *(V4TI *)buf = *(V4TI *)(object + 0x10);
+        *(VecQuad *)buf = *(VecQuad *)(object + 0x10);
     }
     FastVecSub(result, buf, target);
     vec_scale_to_length(result, result, scale);

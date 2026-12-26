@@ -1,27 +1,19 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
-#include "names.h"
 #include "vector_math.h"
+#include "enums/item_id.h"
 
 #define ANGLE_60 1.0471977f /* 60 degrees */
 #define SPARK_LIFE 60 /* frames */
 #define SPARK_ALPHA 0x7F000000
 #define WHITE 0x7F7F7F7F
 
-/* The parts of the records that this file reads. */
-typedef struct {
-    u8 unk_00[4];
-    u8 has_blue_sparks;
-    u8 unk_05[0xE0 - 5];
-} Weapon;
-typedef struct {
-    u8 unk_00[0x16];
-    u8 slot; /* the record of item 0x16 (assumed) */
-} ItemSlots;
 
 extern char g_camera_l00_position[];
-extern Weapon g_weapon_l00_table[];
-extern ItemSlots g_item_slot_to_record;
+extern WeaponRow g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_hero_locked_flag MACRO_ADDR; /* set on a round world (assumed) */
 extern float g_hit_l00_sparks_size_min __attribute__((sda));
 extern float g_hit_l00_sparks_size_max __attribute__((sda));
@@ -84,8 +76,7 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
         /* KEPT: the offset comes first in the sum. */
-        if (((Weapon *)(g_item_slot_to_record.slot * sizeof(Weapon) + (unsigned int)g_weapon_l00_table))
-                ->has_blue_sparks) {
+        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level) {
             color = mode ? 0x802080 : 0x802020;
         } else {
             color = 0x202080;

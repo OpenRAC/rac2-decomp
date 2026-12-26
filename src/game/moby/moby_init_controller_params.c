@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_002B41A8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). The default vectors
@@ -9,9 +10,7 @@
 
 extern void FastVecAdd(void *, void *, void *);
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct { float x, y, z; } Vec3;
-extern const Vec3 g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
+extern const Vec3f g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
 extern float math_random_angle(void);
 extern void matrix_mul_vec3(void *, void *, void *);
 
@@ -21,7 +20,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 void moby_init_controller_params(Moby *moby, char *controller, char *local_offset, char *rotation, float *values_9c, float *degrees_per_second, float *values_48, float *values_54,
                    float *values_6c, float *values_60, float *values_78)
 {
-    Vec3 default_48, default_54, default_6c, default_78, default_60, default_9c, default_90;
+    Vec3f default_48, default_54, default_6c, default_78, default_60, default_9c, default_90;
     float *src_48, *src_54, *src_6c, *src_78, *src_60, *src_9c, *src_90;
     float *dst_78, *dst_48, *dst_60, *dst_54, *dst_6c, *dst_84, *dst_9c, *dst_90;
     int i;
@@ -36,14 +35,14 @@ void moby_init_controller_params(Moby *moby, char *controller, char *local_offse
     if (local_offset != 0) {
         matrix_mul_vec3(controller, local_offset, moby->rot_rows);
         FastVecAdd(controller, controller, moby->position);
-        *(Quadword *)(controller + 0x10) = *(Quadword *)local_offset;
+        *(VecQuad *)(controller + 0x10) = *(VecQuad *)local_offset;
     } else {
-        *(Quadword *)controller = *(Quadword *)moby->position;
+        *(VecQuad *)controller = *(VecQuad *)moby->position;
     }
     if (rotation != 0) {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)rotation;
+        *(VecQuad *)(controller + 0x20) = *(VecQuad *)rotation;
     } else {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)moby->rot;
+        *(VecQuad *)(controller + 0x20) = *(VecQuad *)moby->rot;
     }
     src_9c = (float *)&default_9c;
     src_90 = (float *)&default_90;

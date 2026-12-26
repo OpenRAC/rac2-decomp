@@ -23,17 +23,18 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_tetrabomb_bomb_slot_count __attribute__((sda));
 
 /* First-frame setup: clears the object's private data and moves it to the running state. */
-void moby_init_private_data(void *object) {
+void moby_init_private_data(Moby *object) {
     s8 *vars ;
     s32 count ;
     s8 *slot;
 
-    vars = (*(s8 **)((s8 *)(object) + (0x68)));
-    if ((*(u8 *)((s8 *)(object) + (0x20))) == 0) {
+    vars = (object->pvars);
+    if ((object->state) == 0) {
         count = g_tetrabomb_bomb_slot_count;
         (*(s32 *)((s8 *)(vars) + (0))) = 0;
         (*(s16 *)((s8 *)(vars) + (6))) = 0;
@@ -45,6 +46,6 @@ void moby_init_private_data(void *object) {
                 slot += 4;
             } while (count != 0);
         }
-        (*(u8 *)((s8 *)(object) + (0x20))) = 1U;
+        (object->state) = 1U;
     }
 }

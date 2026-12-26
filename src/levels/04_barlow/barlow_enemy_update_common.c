@@ -4,8 +4,8 @@
  * L17_003C7C70-g8.c, whose field-order tuning block it follows. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
@@ -80,7 +80,7 @@ typedef struct {
     s32 iF0;
     f32 fF4;
     u8 pad0F8[0x18];
-    Quad v110;
+    VecQuad v110;
     f32 f120;
     u8 pad124[0x1C];
     D0C0Timer t140;
@@ -91,7 +91,7 @@ typedef struct {
     u8 pad224[0xC];
     f32 f230;
     u8 pad234[0xAC];
-    union { Quad q; f32 f[4]; } v2E0;
+    union { VecQuad q; f32 f[4]; } v2E0;
     u8 pad2F0[4];
     f32 f2F4;
     u8 pad2F8[8];
@@ -158,7 +158,7 @@ void barlow_enemy_update_common(Moby *obj)
         vars->t140.f04 = g_barlow_enemy_move_time;
         vars->t140.f24 = vars->f30C * (1.0f / 60.0f);
         if (vars->v2E0.f[3] != 12439.4f) {
-            vars->v2E0.q = *(Quad *)obj->position;
+            vars->v2E0.q = *(VecQuad *)obj->position;
             vars->v2E0.f[3] = 12439.4f;
         }
         qcopy(&vars->v110, &vars->v2E0);

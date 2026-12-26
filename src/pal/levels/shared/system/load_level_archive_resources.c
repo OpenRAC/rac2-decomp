@@ -3,17 +3,14 @@
  * the class/texture tables, and returns the next free heap pointer. The store into the load block goes before the
  * fx/fy loads so combine keeps the first GS word's low half a DI register (retail's or tie). */
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
-                char *p[0x100]; unsigned long long d[0x80]; TI128 q[0x40]; } Blk;
+                char *p[0x100]; unsigned long long d[0x80]; VecQuad q[0x40]; } Blk;
 typedef struct { int i[0x40]; } Hdr;
-typedef struct {
-    unsigned char pad0[4];
-    unsigned char b4;
-    unsigned char pad5[0xDB];
-} ClassEntry;
 typedef struct {
     unsigned char pad0[0x1A];
     short h1A;
@@ -72,12 +69,12 @@ extern short g_current_texture_pack;
 extern int g_iop_block_table;
 extern int g_current_weapon_channel;
 extern int g_gfx_hero_slot;
-extern unsigned char g_item_slot_to_record[];
-extern ClassEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_tie_class_table[];
 extern int g_shrub_l00_class_table[];
 extern int g_level_chunk_base;
-extern TI128 g_level_quad_first MACRO_ADDR, g_level_quad_second MACRO_ADDR, g_level_quad_third MACRO_ADDR, g_level_quad_fourth MACRO_ADDR;
+extern VecQuad g_level_quad_first MACRO_ADDR, g_level_quad_second MACRO_ADDR, g_level_quad_third MACRO_ADDR, g_level_quad_fourth MACRO_ADDR;
 extern int g_level_quad_source;
 extern int g_tfrag_count;
 extern Slot32 *g_slot_table;
@@ -262,7 +259,7 @@ int LoadLevelArchiveResources_pal(int load, int resume)
             }
         }
         {
-            int want = (g_item_slot_to_record[0xA] + g_weapon_l00_table)->b4;
+            int want = g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].level;
             if (g_current_weapon_channel != want)
                 gfx_send_gs_register_packet(want);
         }

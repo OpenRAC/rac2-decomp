@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_PAL_L02_00426700, the PAL copy of func_L02_004216F0: the same C, where scale func_00283CF0(D_L02_001B1FA4 / step). */
 
@@ -9,7 +10,6 @@
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -35,8 +35,8 @@ u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float d
         vars = projectile->pvars;
         *(float *)(vars + 0x64) = damage;
         vec_scale_to_length(vars + 0x40, direction, step);
-        *(TI128 *)projectile->position = *(TI128 *)position;
-        *(TI128 *)projectile->rot_rows = *(TI128 *)(vars + 0x40);
+        *(VecQuad *)projectile->position = *(VecQuad *)position;
+        *(VecQuad *)projectile->rot_rows = *(VecQuad *)(vars + 0x40);
         FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], -1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);

@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 typedef struct { int item, kind, c, d, e, special; } PurchaseRow;
 typedef struct {
     char pad0[0x28]; void *moby;
@@ -10,16 +12,15 @@ typedef struct {
 } PurchaseState;
 typedef struct { char pad0[0x88]; unsigned short price; char pad8A[4]; unsigned short capacity; char pad90[0x50]; } PurchaseItem;
 extern PurchaseState g_vendor_menu_state;
-extern PurchaseItem g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 extern int g_player_bolts __attribute__((sda));
 extern int g_shop_max_purchase_count __attribute__((sda));
 extern int g_shop_left_hold_timer __attribute__((sda));
 extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
-typedef struct { char pad[0x1C4]; int buttons; } PurchaseInput;
-extern volatile PurchaseInput g_pad_state;
+extern volatile PadState g_pad_state;
 extern int GetSelectedShopItemPrice(void);
 extern void shop_build_vendor_weapon_list(int);
 extern int PlayMobySound(int, int, void *);
@@ -34,7 +35,6 @@ extern void script_queue_hint_for_event(int);
 extern void set_animation_parameter(int, int);
 extern void level_forward_pair(int, int);
 extern void PrepareVendorSelectionPreview_pal(void);
-#define ITEM (D_00239BA0[D_00139568[D_0021F240.rows[D_0021F240.index].item]])
 #define ROW (D_0021F240.rows[D_0021F240.index])
 #define BUTTONS (D_00138180.buttons)
 extern int ref_PAL_002F9898_00(int, int);
@@ -46,22 +46,22 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
     int item, special, used;
     if (g_vendor_menu_state.state == 1) {
         {
-            PurchaseItem *record = &ITEM;
+            PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
             if (record->price) g_shop_max_purchase_count = g_player_bolts / record->price;
             else g_shop_max_purchase_count = 0;
         }
         {
             int *ammo = &g_item_ammo_counts[ROW.item];
-            PurchaseItem *record = &ITEM;
+            PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
             int room = record->capacity - *ammo;
             if (g_shop_max_purchase_count > room) g_shop_max_purchase_count = room;
         }
         *cancel = 0;
         *confirm = 0;
-        if (ROW.kind == 1 && g_item_ammo_counts[ROW.item] >= ITEM.capacity) {
+        if (ROW.kind == 1 && g_item_ammo_counts[ROW.item] >= g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]].max_ammo) {
             PlayMobySound(2, 17, g_vendor_menu_state.moby);
         } else if (ROW.kind == 1) {
-            PurchaseItem *record = &ITEM;
+            PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
             if (g_player_bolts < record->price) PlayMobySound(2, 17, g_vendor_menu_state.moby);
             else *confirm = 1;
         } else if (g_player_bolts < GetSelectedShopItemPrice()) {
@@ -70,15 +70,15 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
         g_vendor_menu_state.state = 2;
     } else if (g_vendor_menu_state.state == 2) {
         if (*confirm == 1) {
-            if ((BUTTONS & 0x8000) || (g_shop_left_hold_timer >= 16 && !(g_shop_left_hold_timer & 7)) || g_shop_left_hold_timer >= 48) {
+            if (((volatile int)g_pad_state.pressed_unmasked & PAD_LEFT) || (g_shop_left_hold_timer >= 16 && !(g_shop_left_hold_timer & 7)) || g_shop_left_hold_timer >= 48) {
                 if (g_shop_max_purchase_count >= 2) {
                     --g_shop_max_purchase_count;
                     if (!(g_shop_left_hold_timer & 3) || g_shop_left_hold_timer < 16)
                         PlayMobySound(1, 17, g_vendor_menu_state.moby);
                 }
             }
-            if ((BUTTONS & 0x2000) || (g_shop_right_hold_timer >= 16 && !(g_shop_right_hold_timer & 7)) || g_shop_right_hold_timer >= 48) {
-                PurchaseItem *record = &ITEM;
+            if (((volatile int)g_pad_state.pressed_unmasked & PAD_RIGHT) || (g_shop_right_hold_timer >= 16 && !(g_shop_right_hold_timer & 7)) || g_shop_right_hold_timer >= 48) {
+                PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
                 if (record->price) {
                     int max = g_player_bolts / record->price;
                     int left = record->capacity - g_item_ammo_counts[ROW.item];
@@ -91,10 +91,10 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                 }
             }
         }
-        if ((BUTTONS & 16) && !(g_shop_prev_buttons & 16)) {
+        if (((volatile int)g_pad_state.pressed_unmasked & PAD_TRIANGLE) && !(g_shop_prev_buttons & 16)) {
             *cancel = 0;
             g_vendor_menu_state.state = 4;
-        } else if ((BUTTONS & 64) && !(g_shop_prev_buttons & 64)) {
+        } else if (((volatile int)g_pad_state.pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 64)) {
             *cancel = 1;
             g_vendor_menu_state.state = 4;
         }
@@ -103,14 +103,14 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
             int cost;
             PurchaseItem *gate;
             if (ROW.kind == 1) {
-                PurchaseItem *record = &ITEM;
+                PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
                 cost = record->price * g_shop_max_purchase_count;
             } else cost = GetSelectedShopItemPrice();
-            if (g_player_bolts < cost && g_item_ammo_counts[ROW.item] >= (gate = &ITEM)->capacity) {
+            if (g_player_bolts < cost && g_item_ammo_counts[ROW.item] >= (gate = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]])->capacity) {
                 PlayMobySound(0, 17, g_vendor_menu_state.moby);
             } else if (ROW.kind == 1) {
                 int *ammo = &g_item_ammo_counts[ROW.item];
-                PurchaseItem *record = &ITEM;
+                PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
                 int total;
                 if (*ammo < record->capacity) {
                     total = record->price * g_shop_max_purchase_count;
@@ -119,7 +119,7 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                         used = g_shop_max_purchase_count;
                         used -= ref_PAL_002F9898_00(ROW.item, used);
                         {
-                            PurchaseItem *record = &ITEM;
+                            PurchaseItem *record = (PurchaseItem *)&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[g_vendor_menu_state.index].item]];
                             total = record->price * used;
                             g_player_bolts -= total;
                         }

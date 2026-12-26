@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L03_002EE460, the PAL copy of func_L03_002ECF08: the same C at 50 Hz (velocity * 0.02,
  * gravity 0.002, counts scaled by 5 and rounded over 6). */
@@ -13,11 +14,10 @@ extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, i
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 
-typedef struct { float x, y, z, w; } SparkVector;
 /* Spawns a burst of count sparks with random positions and velocities around the object, colored by style (PAL: 50 Hz motion and lifetimes). */
 void part_spawn_particle_burst_l03_pal(unsigned char *object, float *min_position, float *max_position,
                       float *min_velocity, float *max_velocity, int count, unsigned char style) {
-    SparkVector velocity, acceleration, position;
+    Vec4f velocity, acceleration, position;
     int flags = 0x1003C;
     float scale;
     float gravity = 0.002f;

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HrugisBeamVars {
@@ -14,7 +15,6 @@ typedef struct HrugisBeamVars {
     /* 0x27C */ f32 angle;
 } HrugisBeamVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
@@ -49,7 +49,7 @@ void hrugis_beam_update_pal(Moby *moby) {
     f32 angle;
     u8 *obj;
 
-    *(TI128 *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     switch (moby->state) {
     case 0:

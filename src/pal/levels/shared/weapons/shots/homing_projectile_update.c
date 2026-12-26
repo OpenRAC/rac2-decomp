@@ -4,6 +4,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/homing_projectile.h"
+#include "structs/hit_info.h"
 
 extern float math_random_angle(void);
 
@@ -17,16 +18,6 @@ typedef struct {
     int pad2;
 } Record;
 
-typedef struct {
-    float v[4];
-    char *owner;
-    int flags;
-    unsigned char kind;
-    unsigned char mode;
-    unsigned short id;
-    float value;
-    int one;
-} HitRecord97B30;
 
 extern Record g_effect_records[24];
 extern char g_projectile_target_pos[];
@@ -63,7 +54,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
 {
     float old[4];
     float target[4];
-    HitRecord97B30 hit;
+    HitInfo hit;
     HomingProjectileVars *state = obj->pvars;
     float speed;
     int i;
@@ -106,19 +97,19 @@ void homing_l05_projectile_update_pal(Moby *obj)
         record_animate_owned(obj);
         gfx_add_draw_callback_third(record_update_owned_effects, obj);
 
-        hit.owner = obj;
+        hit.source = obj;
         hit.flags = 0x810000;
         if (state->unk_24)
-            hit.value = g_homing_hit_value_b;
+            hit.damage = g_homing_hit_value_b;
         else
-            hit.value = g_homing_hit_value_a;
-        hit.one = 1;
-        qcopy(hit.v, state);
-        vec_scale_to_length(hit.v, hit.v, 1.0f);
+            hit.damage = g_homing_hit_value_a;
+        hit.has_push = 1;
+        qcopy(hit.push.f, state);
+        vec_scale_to_length(hit.push.f, hit.push.f, 1.0f);
         hit.kind = 3;
-        hit.v[3] = 5627.925f;
-        hit.mode = 2;
-        hit.id = (u16)obj->oclass;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.strength = 2;
+        hit.source_class = (u16)obj->oclass;
         if (state->unk_24)
             speed = g_homing_speed_alt;
         else

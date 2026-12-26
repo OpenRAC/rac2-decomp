@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VehicleHandleVars {
@@ -16,10 +17,8 @@ typedef struct VehicleHandleVars {
     /* 0xB0 */ s32 unk_B0;
 } VehicleHandleVars;
 
-typedef int ContactQuad __attribute__((mode(TI)));
-typedef union { ContactQuad q; float f[4]; } ContactVector;
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
-typedef struct { char pad[0x10]; ContactQuad position; char tail[0xE0]; } ContactEntry;
+typedef struct { char pad[0x10]; VecQuad position; char tail[0xE0]; } ContactEntry;
 extern ContactEntry *g_moby_array __attribute__((sda));
 extern float g_vehicle_bounce_scale_b __attribute__((sda)), g_vehicle_bounce_scale_a __attribute__((sda));
 extern float g_vehicle_collision_probe_z __attribute__((sda));
@@ -42,7 +41,7 @@ extern void moby_place_at_stored_transform(void *),set_hero_animation_pal(int,in
 /* Resolve the movement probes and update the D_L08_001BFF60 response. */
 int vehicle_handle_collision_pal(Moby *object, void *previous)
 {
-    ContactVector temporary, point;
+    Vec4 temporary, point;
     VehicleHandleVars *state=object->pvars;
     int hit,index,result;
     float whole,part,drop;

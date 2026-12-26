@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern void *func_003100D8(int id);
 
@@ -115,7 +117,6 @@ void shot_init_tables(void) {
     g_shot_settings_bank.rows[180].kind = 1;
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern void FastVecScale(void *, void *, float);
@@ -136,12 +137,7 @@ extern int part_alloc_effect_slot(void *, int, float, float, float);
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
-typedef struct ScaleRecord {
-    char pad00[0x50];
-    float value;
-    char pad54[0x8c];
-} ScaleRecord;
-extern ScaleRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
@@ -162,25 +158,6 @@ typedef struct ProjectileState {
     /* 0x54 */ int handle;
 } ProjectileState;
 
-typedef struct ProjectileObject {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ Vector position;
-    /* 0x20 */ signed char status;
-    /* 0x21 */ char pad21[0x0b];
-    /* 0x2C */ float radius;
-    /* 0x30 */ unsigned char alpha;
-    /* 0x31 */ signed char enabled;
-    /* 0x32 */ short color;
-    /* 0x34 */ unsigned short flags;
-    /* 0x36 */ char pad36[0x32];
-    /* 0x68 */ ProjectileState *state;
-    /* 0x6C */ char pad6c[0x50];
-    /* 0xBC */ unsigned char hit;
-    /* 0xBD */ char padbd[3];
-    /* 0xC0 */ Vector forward;
-    /* 0xD0 */ Vector right;
-    /* 0xE0 */ Vector up;
-} ProjectileObject;
 
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
@@ -193,24 +170,24 @@ extern char g_homing_moby_index_list[] MACRO_ADDR;
 char *SpawnAimedProjectile(char *owner, void *position, char *target, void *color, float height)
 {
     Vector aim, offset, tmp1, tmp2, tmp3, tmp4;
-    ProjectileObject *m = (ProjectileObject *)CreateMoby(0xed7 /* moby class 3799 */);
+    Moby *m = (Moby *)CreateMoby(0xed7 /* moby class 3799 */);
     ProjectileState *s;
     char *hit;
     float scale;
 
     if (m) {
-        m->alpha = 255;
-        m->enabled = 1;
-        m->status = 0;
-        m->color = 255;
+        m->update_dist = 255;
+        m->in_view = 1;
+        m->state = 0;
+        m->draw_dist = 255;
         m->flags |= 0x100;
-        s = m->state;
+        s = m->pvars;
         s->sound = -1;
         if ((unsigned)g_shot_record_next_index > 32)
             g_shot_record_next_index = 0;
         s->index = g_shot_record_next_index;
         g_shot_record_next_index = (g_shot_record_next_index + 1) % 32;
-        scale = (g_weapon_l00_table + g_targeted_weapon_index)->value * (1.0f / 60.0f);
+        scale = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
         qcopy(m->position, position);
         if (target) {
             FastVecScale(offset, target + 0xe0, height);
@@ -220,9 +197,9 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
         }
 
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-            qcopy(m->forward, g_cam_follow_matrix[0]);
-            qcopy(m->right, g_cam_follow_matrix[1]);
-            qcopy(m->up, g_cam_follow_matrix[2]);
+            qcopy(m->rot_rows[0], g_cam_follow_matrix[0]);
+            qcopy(m->rot_rows[1], g_cam_follow_matrix[1]);
+            qcopy(m->rot_rows[2], g_cam_follow_matrix[2]);
             qcopy(m->position, g_camera_l00_position);
             FastVecScale(offset, g_cam_follow_matrix[2], -0.2f);
             FastVecAdd(m->position, m->position, offset);
@@ -231,39 +208,39 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
             FastVecScale(tmp2, g_cam_follow_matrix[0], 0.0f);
             FastVecAdd(m->position, m->position, tmp2);
             if (target) {
-                FastVecSub(m->forward, aim, m->position);
-                vec_scale_to_length(m->forward, m->forward, 1.0f);
-                FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
-                vec_scale_to_length(m->right, m->right, 1.0f);
-                FastVecCross(m->up, m->right, m->forward);
+                FastVecSub(m->rot_rows[0], aim, m->position);
+                vec_scale_to_length(m->rot_rows[0], m->rot_rows[0], 1.0f);
+                FastVecCross(m->rot_rows[1], m->rot_rows[0], g_hero.moby->rot_rows[2]);
+                vec_scale_to_length(m->rot_rows[1], m->rot_rows[1], 1.0f);
+                FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
             } else {
                 FastVecScale(tmp3, g_cam_follow_matrix[0], 30.0f);
                 FastVecAdd(tmp3, g_camera_l00_position, tmp3);
                 if (CollLine(g_camera_l00_position, tmp3, 0, g_hero.moby, 0))
                     qcopy(tmp3, g_hero_l00_position);
                 FastVecSub(tmp4, tmp3, m->position);
-                vec_scale_to_length(m->forward, tmp4, 1.0f);
-                FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
-                vec_scale_to_length(m->right, m->right, 1.0f);
-                FastVecCross(m->up, m->right, m->forward);
+                vec_scale_to_length(m->rot_rows[0], tmp4, 1.0f);
+                FastVecCross(m->rot_rows[1], m->rot_rows[0], g_hero.moby->rot_rows[2]);
+                vec_scale_to_length(m->rot_rows[1], m->rot_rows[1], 1.0f);
+                FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
             }
         } else if (g_hero.item_near_wall == 1) {
-            vec_scale_to_length(m->forward, owner + 0xd0, -1.0f);
-            FastVecScale(m->right, owner + 0xc0, -1.0f);
-            qcopy(m->up, owner + 0xe0);
+            vec_scale_to_length(m->rot_rows[0], owner + 0xd0, -1.0f);
+            FastVecScale(m->rot_rows[1], owner + 0xc0, -1.0f);
+            qcopy(m->rot_rows[2], owner + 0xe0);
         } else if (target) {
-            FastVecSub(m->forward, aim, m->position);
-            vec_scale_to_length(m->forward, m->forward, 1.0f);
-            FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
-            vec_scale_to_length(m->right, m->right, 1.0f);
-            FastVecCross(m->up, m->right, m->forward);
+            FastVecSub(m->rot_rows[0], aim, m->position);
+            vec_scale_to_length(m->rot_rows[0], m->rot_rows[0], 1.0f);
+            FastVecCross(m->rot_rows[1], m->rot_rows[0], g_hero.moby->rot_rows[2]);
+            vec_scale_to_length(m->rot_rows[1], m->rot_rows[1], 1.0f);
+            FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
         } else {
-            qcopy(m->forward, *(Vector *)g_hero.facing);
-            FastVecCross(m->right, m->forward, *(Vector *)g_hero.basis[2]);
-            vec_scale_to_length(m->right, m->right, 1.0f);
-            FastVecCross(m->up, m->right, m->forward);
+            qcopy(m->rot_rows[0], *(Vector *)g_hero.facing);
+            FastVecCross(m->rot_rows[1], m->rot_rows[0], *(Vector *)g_hero.basis[2]);
+            vec_scale_to_length(m->rot_rows[1], m->rot_rows[1], 1.0f);
+            FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
         }
-        m->forward[3] = m->right[3] = m->up[3] = 0;
+        m->rot_rows[0][3] = m->rot_rows[1][3] = m->rot_rows[2][3] = 0;
 
         s->owner = owner;
         s->yaw = math_random_float_range(4.0f, 10.0f);
@@ -275,7 +252,7 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
         s->target = 0;
         s->age = 1;
         s->homing = 1;
-        qcopy(s->forward, m->forward);
+        qcopy(s->forward, m->rot_rows[0]);
         qcopy(s->color, color);
         if (target) {
             hit = moby_get_private_value_0(target);
@@ -296,17 +273,17 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(Quadword *)offset = *(Quadword *)(owner + 0x10);
+        *(VecQuad *)offset = *(VecQuad *)(owner + 0x10);
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
-            m->hit = 1;
+            m->unk_BC = 1;
             qcopy(m->position, g_hero_l00_position);
         }
         moby_get_offset_point(m, g_shot_history_points + s->index * 64);
         func_002A0F48(m);
         AddMobyToIndexList(m, g_homing_moby_index_list, 31);
         s->handle = part_alloc_effect_slot(m, 0, 1.0f, 1.0f, 1.0f);
-        m->radius *= 2.5f;
+        m->scale *= 2.5f;
     }
     return (char *)m;
 }

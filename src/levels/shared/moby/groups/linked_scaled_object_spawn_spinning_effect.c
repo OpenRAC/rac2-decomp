@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void set_identity_rotation_rows(void *);
 extern int g_linked_object_spawn_counter;
 
 /* Creates a moby of class 3645 linked to the owner at the given position, with a size scale; a nonzero flag gives it a staggered timer. */
-char *linked_scaled_object_spawn_spinning_effect(char *owner, TI128 *pos, int staggered, f32 scale) {
+char *linked_scaled_object_spawn_spinning_effect(char *owner, VecQuad *pos, int staggered, f32 scale) {
     Moby *created = CreateMoby(0xE3D /* moby class 3645 */);
     if (created != 0) {
         u8 *ctl = created->pvars;

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* One entry of the space-level projectile pool (see func_L05_0037A218). */
 typedef struct {
@@ -47,12 +47,12 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
             else
                 moby_transform_joint_to_world(object, joint, p->target);
         } else {
-            *(Quad *)p->target = *(Quad *)position;
+            *(VecQuad *)p->target = *(VecQuad *)position;
         }
-        *(Quad *)direction = *(Quad *)(*(u8 **)(state + 0x120) + 0xC0);
+        *(VecQuad *)direction = *(VecQuad *)(*(u8 **)(state + 0x120) + 0xC0);
         vec_scale_to_length(direction, direction, speed);
         FastVecAdd(p->origin, *(u8 **)(state + 0x120) + 0x10, direction);
-        *(Quad *)p->previous = *(Quad *)p->target;
+        *(VecQuad *)p->previous = *(VecQuad *)p->target;
         FastVecSub(p->velocity, p->origin, p->target);
         vec_scale_to_length(p->velocity, p->velocity, 2.0f);
         FastVecAdd(p->position, p->velocity, p->previous);

@@ -14,6 +14,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornRangedEnemyVars {
@@ -53,8 +54,6 @@ typedef struct GornRangedEnemyVars {
     /* 0x386 */ s16 unk_386;
 } GornRangedEnemyVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 struct L02NearObject;
 struct L02GroupObject;
 typedef struct { char pad[0x18]; char *hit; int count; } L02Collision;
@@ -84,8 +83,8 @@ extern void *part_spawn_trail_effect_moby(void *, void *, void *, float, float, 
 void ranged_l15_enemy_update(Moby *moby) {
     /* One frame area, two layouts: the aiming states and the case-21 hand-off. */
     union {
-        struct { Vector muzzle, velocity, acceleration, transform[4]; } aim;
-        struct { Vector frame[4], direction, origin; } relay;
+        struct { Vec4 muzzle, velocity, acceleration, transform[4]; } aim;
+        struct { Vec4 frame[4], direction, origin; } relay;
     } work;
     GornRangedEnemyVars *vars = moby->pvars;
     char *path_data, *relay_target;
@@ -109,7 +108,7 @@ void ranged_l15_enemy_update(Moby *moby) {
         if (flag_set_second_pending((u8 *)moby)) moby_set_controller_speed_limits((u8 *)moby, 0.002222222276031971f, 0.10000001f, 0.0034906589426100254f, 0.41887909173965454f);
         if (vars->unk_204 == 1) moby_set_state((u8 *)moby, 10, 2);
         else if (!vars->unk_374) {
-            if (vec_distance_xy(moby->position, (Vector *)g_hero.motion.pos) > 26) moby_set_state((u8 *)moby, 1, 0);
+            if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) > 26) moby_set_state((u8 *)moby, 1, 0);
             else vars->unk_374 = 120;
         }
         break;
@@ -228,14 +227,14 @@ void ranged_l15_enemy_update(Moby *moby) {
         if (FastDiffRots(moby->rot[2], angle) > 0.52359885f) { { moby_set_state((u8 *)moby, 9, -1); break; } break; }
         if (!vars->timer_378 && moby->state_time > 15) {
             moby_transform_joint_to_world(vars->unk_370, 0, (char *)&work.aim.muzzle);
-            contact = CollLine(&work.aim.muzzle, (Vector *)g_hero.motion.near_ground_point, 16, moby, 0);
+            contact = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 16, moby, 0);
             if (contact && g_hit_l15_result.hit && *(short *)(g_hit_l15_result.hit + 0xAA) == 0xC1B /* moby class 3099 */) { { moby_set_state((u8 *)moby, 13, -1); break; } break; }
             if (contact && (hit_record = &g_hit_l15_result)->hit != g_hero.moby && !vars->unk_386) {
                 if (!hit_record->hit || (!moby_is_in_special_class_range(hit_record->hit) && (!*(char **)(hit_record->hit + 0x24) || *(short *)(*(char **)(hit_record->hit + 0x24) + 0x46) != 22))) break;
             }
             { moby_set_state((u8 *)moby, 11, -1); break; }
         } else {
-            if (vec_distance_xy(moby->position, (Vector *)g_hero.motion.pos) < 3 && math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state((u8 *)moby, 14, -1); break; } break; }
+            if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) < 3 && math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state((u8 *)moby, 14, -1); break; } break; }
             if ((((u8 *)moby)[0x60] & 2) && !math_random_int_below(2)) { moby_set_state((u8 *)moby, 13, -1); break; }
         }
         break;
@@ -270,7 +269,7 @@ void ranged_l15_enemy_update(Moby *moby) {
         }
         if (!(((u8 *)moby)[0x60] & 2)) break;
         moby_transform_joint_to_world(vars->unk_370, 0, (char *)&work.aim.muzzle);
-        collision = CollLine(&work.aim.muzzle, (Vector *)g_hero.motion.near_ground_point, 0, moby, 0);
+        collision = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 0, moby, 0);
         if (FastDecTimer((short *)&vars->timer_380) || (collision && g_hit_l15_result.hit != g_hero.moby)) {
             vars->timer_378 += 15; { if (!math_random_int_below(3)) moby_set_state((u8 *)moby, 12, -1); else moby_set_state((u8 *)moby, 13, -1); break; }
         } else {
@@ -317,7 +316,7 @@ void ranged_l15_enemy_update(Moby *moby) {
         break;
     case 17:
         if (flag_set_first_pending((u8 *)moby) && ((u8 *)moby)[0x43]) anim_start_blended(moby, 0, 0, 20);
-        if (IsPointInCuboid((Vector *)&g_hero.motion, vars->cuboid_index_324) || vars->unk_204 == 1) { moby_set_state((u8 *)moby, 18, -1); break; }
+        if (IsPointInCuboid((Vec4 *)&g_hero.motion, vars->cuboid_index_324) || vars->unk_204 == 1) { moby_set_state((u8 *)moby, 18, -1); break; }
         break;
     case 18:
         path_data = g_path_l15_table[vars->unk_320];
@@ -342,7 +341,7 @@ void ranged_l15_enemy_update(Moby *moby) {
         break;
     case 19:
         if (flag_set_first_pending((u8 *)moby) && ((u8 *)moby)[0x43]) anim_start_blended(moby, 0, 0, 20);
-        if (vars->cuboid_index_32C == -1 || IsPointInCuboid((Vector *)&g_hero.motion, vars->cuboid_index_32C) || vars->unk_204 == 1) { moby_set_state((u8 *)moby, 20, -1); break; }
+        if (vars->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)&g_hero.motion, vars->cuboid_index_32C) || vars->unk_204 == 1) { moby_set_state((u8 *)moby, 20, -1); break; }
         break;
     case 20:
         if (flag_set_first_pending((u8 *)moby)) {
@@ -362,8 +361,8 @@ void ranged_l15_enemy_update(Moby *moby) {
                 moby_transform_joint_point(vars->unk_370, 0, (char *)work.relay.frame);
                 vec_scale_to_length(&work.relay.direction, work.relay.frame, 0.23333334922790527f);
                 {
-                    Quad origin_quad = *(Quad *)&work.relay.frame[3];
-                    *(Quad *)&work.relay.origin = origin_quad;
+                    VecQuad origin_quad = *(VecQuad *)&work.relay.frame[3];
+                    *(VecQuad *)&work.relay.origin = origin_quad;
                 }
                 moby_teleport_to_new_pose(relay_target, &work.relay.origin, &work.relay.direction);
             }

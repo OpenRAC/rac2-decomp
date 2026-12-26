@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L02_003DFD18, the PAL copy of func_L02_003DBB70: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.33333334f becomes 0.4f, 20 and 60 go through the 50 Hz scale and the
@@ -10,7 +11,6 @@
    col1's initial value holds that pass at 59 real insns, which keeps 2.0f in the loop. The same
    shape as func_PAL_L08_003DC0D0. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_moby_l02_pool[] __attribute__((sda));
 extern void vec_add_random_offset(float *, float);
@@ -46,7 +46,7 @@ void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
         velocity[0] += FastCos(angle) * 0.020000001f * r;
         velocity[1] += FastSin(angle) * 0.020000001f * r;
         velocity[2] += z * 0.020000001f;
-        *(TI128 *)trail_velocity = *(TI128 *)velocity;
+        *(VecQuad *)trail_velocity = *(VecQuad *)velocity;
         trail_velocity[2] -= 0.4f;
         for (i = 0; i < 20; i++) {
             float w = 0.25f;

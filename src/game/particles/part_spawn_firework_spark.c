@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/firework.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern float g_frame_time_scale;
 extern float g_tick_time_scale __attribute__((sda));
@@ -43,11 +44,11 @@ Particle *part_spawn_firework_spark(void *position, void *velocity, int color, i
         firework = (Firework *)particle->data;
         particle->spin = func_001163B0();
         particle->texture = g_firework_spark_textures[0][0];
-        *(Quad *)random_offset = 0;
+        *(VecQuad *)random_offset = 0;
         random_offset[0] = math_random_float_range(-1.0f, 1.0f);
         random_offset[1] = math_random_float_range(-1.0f, 1.0f);
         random_offset[2] = math_random_float_range(-1.0f, 1.0f);
-        *(Quad *)scatter = *(Quad *)random_offset;
+        *(VecQuad *)scatter = *(VecQuad *)random_offset;
         vec_scale_to_length(scatter, scatter, burst_speed);
         FastVecAdd(firework->velocity, velocity, scatter);
         firework->burst_speed = burst_speed * 0.75f;

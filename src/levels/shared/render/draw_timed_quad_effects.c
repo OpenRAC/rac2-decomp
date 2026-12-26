@@ -1,17 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
 
 /* A quadword vector: .q moves all four floats at once. */
-typedef union {
-    TI128 q;
-    float v[4];
-} Vector;
 
 /* A textured quad as func_00280B90 draws it (func_00281DE8 fills the same layout). */
 typedef struct {
-    Vector corners[4];          /* 0x00 */
+    Vec4 corners[4];          /* 0x00 */
     u32 colors[4];              /* 0x40: one per corner */
     float uv[4][2];             /* 0x50: u, v per corner */
     u64 f70;                    /* 0x70 */
@@ -23,7 +19,7 @@ typedef struct {
 /* The moby fields this unit reads. */
 typedef struct {
     u8 pad00[0x10];
-    Vector position;            /* 0x10 */
+    Vec4 position;            /* 0x10 */
     u8 state;                   /* 0x20 */
     u8 pad21[0x68 - 0x21];
     void *vars;                 /* 0x68 */
@@ -45,12 +41,12 @@ typedef struct {
 
 extern Ring g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
-extern Vector g_camera_l00_position __attribute__((section(".data"))); /* the point the quads face */
+extern Vec4 g_camera_l00_position __attribute__((section(".data"))); /* the point the quads face */
 extern float g_ring_growth_rate[] __attribute__((sda));     /* [0]: 1 / ring growth time */
 extern int g_effect_lifetime_frames __attribute__((sda));         /* effect lifetime, frames */
 extern int g_ring_start_alpha __attribute__((sda));         /* ring start alpha */
 extern u32 g_ring_color __attribute__((sda));         /* ring colour */
-extern Vector g_ring_quad_corners[4] __attribute__((sda));   /* unit quad corners */
+extern Vec4 g_ring_quad_corners[4] __attribute__((sda));   /* unit quad corners */
 extern float g_ring_start_size __attribute__((sda));       /* ring start size */
 extern float g_ring_end_size __attribute__((sda));       /* ring end size */
 extern float g_ring_core_size __attribute__((sda));       /* core size */
@@ -77,8 +73,8 @@ extern void jitter_trail_draw(void);
 void DrawTimedQuadEffects(Moby *moby)
 {
     EffectQuad quad;
-    Vector billboard[4];
-    Vector corner;
+    Vec4 billboard[4];
+    Vec4 corner;
     float fade;
     float t;
     float startAlpha;
@@ -113,13 +109,13 @@ void DrawTimedQuadEffects(Moby *moby)
         quad.uv[3][1] = 1.0f;
 
         /* A matrix facing D_L00_001B8DC0, placed at the moby. */
-        FastVecSub(&billboard[0], &g_camera_l00_position, &moby->position);
-        vec_scale_to_length(&billboard[0], &billboard[0], 1.0f);
+        FastVecSub(billboard, &g_camera_l00_position, &moby->position);
+        vec_scale_to_length(billboard, billboard, 1.0f);
         billboard[3].q = moby->position.q;
-        FastVecScale(&billboard[2], -1.0f, ((Vector *)g_hero.gravity_dir));
-        FastVecCross(&billboard[1], &billboard[0], &billboard[2]);
+        FastVecScale(&billboard[2], -1.0f, ((Vec4 *)g_hero.gravity_dir));
+        FastVecCross(&billboard[1], billboard, &billboard[2]);
         vec_scale_to_length(&billboard[1], &billboard[1], 1.0f);
-        FastVecCross(&billboard[2], &billboard[1], &billboard[0]);
+        FastVecCross(&billboard[2], &billboard[1], billboard);
 
         for (i = 0; i < 10; ++i) {
             if (!g_ring_table[i].active)
@@ -145,7 +141,7 @@ void DrawTimedQuadEffects(Moby *moby)
         quad.alpha = 0x8000000044ULL;
         quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3]
             = (g_ring_core_color & 0xFFFFFF) | g_ring_core_alpha_bits;
-        vec_scale_to_length(&billboard[3], &billboard[0], g_ring_core_view_offset);
+        vec_scale_to_length(&billboard[3], billboard, g_ring_core_view_offset);
         FastVecAdd(&billboard[3], &billboard[3], &moby->position);
         radius = g_ring_core_size + math_random_signed_float_range(0.0f, 0.1f);
         for (k = 0; k < 4; ++k) {

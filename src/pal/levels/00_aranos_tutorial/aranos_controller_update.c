@@ -18,7 +18,6 @@ extern void enemy_attach_turn_child_parts_pal(int, float, void *, int, void *);
 extern float FastAddRotations(float, float);
 extern int PlayMobySound(int, int, void *);
 extern void STUB_printf(void *);
-typedef struct { char pad[0x20]; unsigned char state; char pad2[3]; char *classData; char pad3[0xC]; unsigned short flags; char pad4[0x62]; int field98; } ControllerMoby10;
 
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences (PAL: 50 Hz timings). */
 void aranos_controller_update_pal(Moby *object)
@@ -50,14 +49,14 @@ void aranos_controller_update_pal(Moby *object)
         break;
     case 1:
         if (g_game_l00_mode != 2 && state[8] != -1) {
-            ControllerMoby10 *other = (ControllerMoby10 *)(g_moby_array_base + (state[8] << 8));
+            Moby *other = (Moby *)(g_moby_array_base + (state[8] << 8));
             other->flags = (other->flags & 0xffbe) | 0x1000;
-            other->field98 = *(int *)(other->classData + 0x10);
+            other->collision = *(int *)(((char *)other->pclass) + 0x10);
         }
         if (g_tutorial_probe_context.phase == 1 && g_game_l00_mode == 2) {
             if (g_tutorial_probe_context.frame == 0) {
-                ControllerMoby10 *other = (ControllerMoby10 *)(g_moby_array_base + (state[8] << 8));
-                other->field98 = 0;
+                Moby *other = (Moby *)(g_moby_array_base + (state[8] << 8));
+                other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
                 if (state[17] != -1) {
                     DeleteMoby(g_moby_array_base + (state[17] << 8));
@@ -89,7 +88,7 @@ void aranos_controller_update_pal(Moby *object)
             if (g_tutorial_probe_context.frame == 223) {
                 int i;
                 for (i = 0; i < 2; i++) {
-                    ControllerMoby10 *other = (ControllerMoby10 *)(g_moby_array_base + (state[i] << 8));
+                    Moby *other = (Moby *)(g_moby_array_base + (state[i] << 8));
                     if (other && other->state != 254 && other->state != 253) {
                         PlayMobySound(0, 0, other);
                         other->state = 1;
@@ -116,14 +115,14 @@ void aranos_controller_update_pal(Moby *object)
         }
         if (g_tutorial_probe_context.phase == 2 && g_game_l00_mode == 2) {
             if (g_tutorial_probe_context.frame == 0) {
-                ControllerMoby10 *other = (ControllerMoby10 *)(g_moby_array_base + (state[4] << 8));
-                other->field98 = 0;
+                Moby *other = (Moby *)(g_moby_array_base + (state[4] << 8));
+                other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
                 {
                     int i;
                     for (i = 0; i < 3; i++) {
-                        ControllerMoby10 *other = (ControllerMoby10 *)(g_moby_array_base + (state[5 + i] << 8));
-                        other->field98 = 0;
+                        Moby *other = (Moby *)(g_moby_array_base + (state[5 + i] << 8));
+                        other->collision = 0;
                         other->flags = (other->flags | 0x41) & 0xefff;
                     }
                 }

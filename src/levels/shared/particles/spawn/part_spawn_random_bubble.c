@@ -1,13 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    f32 f[4];
-} Vector;
 
 extern void DeleteMoby(void *moby);
 extern int PlayMobySound(int sound, int flags, Moby *moby);
@@ -67,7 +63,7 @@ extern int FastDecTimer(void *timer);
 void spark_particle_update(Moby *moby)
 {
     SparkColors colors;
-    Vector velocity, random;
+    Vec4 velocity, random;
     DriftingSparkVars *vars = moby->pvars;
     int sheds = 1;
 
@@ -84,7 +80,7 @@ void spark_particle_update(Moby *moby)
         random.f[0] = math_random_float_range(-1.0f, 1.0f);
         random.f[1] = math_random_float_range(-1.0f, 1.0f);
         random.f[2] = math_random_float_range(-1.0f, 1.0f);
-        velocity.q = random.q;
+        velocity.q = (VecQuad)random.q;
         vec_scale_to_length(&velocity, &velocity, 1.0f / 60.0f);
         if (moby->unk_BC & 0xFE) {
             color = gfx_swap_packed_color_channels(colors.values[math_random_int_below(4)], moby->unk_BC >> 1);
@@ -319,9 +315,9 @@ Moby *tether_create_fin_piece(Moby *owner_arg)
         moby->state = 0;
         vars->owner = owner;
         vec_clear_128(moby->rot);
-        *(TI128 *)moby->rot_rows[0] = *(TI128 *)owner->rot_rows[0];
-        *(TI128 *)moby->rot_rows[1] = *(TI128 *)owner->rot_rows[1];
-        *(TI128 *)moby->rot_rows[2] = *(TI128 *)owner->rot_rows[2];
+        *(VecQuad *)moby->rot_rows[0] = *(VecQuad *)owner->rot_rows[0];
+        *(VecQuad *)moby->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
+        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
         func_002A10E8(moby);
         func_002A0F48(moby);
     }

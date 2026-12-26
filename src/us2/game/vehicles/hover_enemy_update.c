@@ -1,16 +1,17 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
-typedef int Quadword __attribute__((mode(TI)));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
@@ -63,7 +64,6 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern unsigned char g_sound_state[];
 extern char *g_path_table[];
 extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
 
@@ -248,7 +248,7 @@ void hover_enemy_update_us2(Moby *moby)
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
         if (flag_set_first_pending(moby) != 0) {
-            *(Quadword *)vars->hover_place = *(Quadword *)moby->position;
+            *(VecQuad *)vars->hover_place = *(VecQuad *)moby->position;
             if (vars->takes_turns != 0)
                 vars->hover_place[2] = vars->fight_height + math_random_float_range(4.0f, 7.0f);
             else
@@ -430,16 +430,16 @@ void hover_enemy_update_us2(Moby *moby)
 
     state = moby->state;
     if (state == 12 || state == 13 || state == 14 || state == 16) {
-        u8 *voice_a;
-        voice_a = vars->hover_sound * 0x70 + g_sound_state;
-        if (*(char **)(voice_a + 0x88) != moby || voice_a[0x74] == 0)
+        VoicePoolRow *voice_a;
+        voice_a = VOICE_ROW(vars->hover_sound);
+        if ((char *)voice_a->voice.moby != moby || voice_a->voice.state == VOICE_FREE)
             vars->hover_sound = PlayMobySound(10, 4, moby);
     } else {
-        u8 *voice_b;
+        VoicePoolRow *voice_b;
         voice_id = vars->hover_sound;
         if (voice_id != -1) {
-            voice_b = voice_id * 0x70 + g_sound_state;
-            if (*(char **)(voice_b + 0x88) == moby && voice_b[0x74] != 0)
+            voice_b = VOICE_ROW(voice_id);
+            if ((char *)voice_b->voice.moby == moby && voice_b->voice.state != VOICE_FREE)
                 snd_stop_voice(voice_id);
         }
         vars->hover_sound = -1;

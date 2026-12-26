@@ -3,6 +3,7 @@
 #include "pvars/joba_flamethrower_robot.h"
 #include "pvars/security_robot.h"
 #include "pvars/smasher_robot.h"
+#include "structs/vector.h"
 #include "include_asm.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -73,8 +74,7 @@ extern void func_324560(char *a0);
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void func_323688(char *a0, char *a1);
 extern void FastMemSet(char *a0, int a1, int a2);
-typedef int TI128 __attribute__((mode(TI)));
-extern void security_robot_destroy_held_item(char *self, TI128 *pos);
+extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern char *func_3224B0(int a0);
 extern void func_324F00(char *a0);
 extern void func_3362A8(char *a0, s32 a1, int a2, int a3);
@@ -362,7 +362,7 @@ void security_robot_init(Moby *object, int mode, int active) {
         state->unk_52 = 1;
     }
     if ((char *)state->child != 0) {
-        get_moby_color(object, &colors[0], &colors[1], &colors[2]);
+        get_moby_color(object, colors, &colors[1], &colors[2]);
         green = colors[1];
         blue = colors[2];
         set_moby_color((char *)state->child, colors[0], green, blue);
@@ -374,7 +374,7 @@ void security_robot_deactivate(char *object_arg)
 {
     Moby *object = object_arg;
     char *state;
-    TI128 item_pos;
+    VecQuad item_pos;
 
     func_32C9E0(object_arg, 1, 0);
     func_32C700(object_arg, 0, 0, 3);
@@ -388,7 +388,7 @@ void security_robot_deactivate(char *object_arg)
     *(s16 *)(state + 0x366) = 0;
     *(s32 *)(state + 0x350) = 0;
     if (*(s32 *)(state + 0x354) != 0) {
-        item_pos = *(TI128 *)((char *)(long)*(s32 *)(state + 0x354) + 0x10);
+        item_pos = *(VecQuad *)((char *)(long)*(s32 *)(state + 0x354) + 0x10);
         security_robot_destroy_held_item(object, &item_pos);
     }
     if (*(u8 *)(state + 0x2B1) != 0) {
@@ -417,7 +417,7 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
 {
     JobaSecurityRobotVars *state = object->pvars;
     char *rig;
-    TI128 burst_dir;
+    VecQuad burst_dir;
     float tiny;
 
     state->unk_20 = 0;
@@ -426,7 +426,7 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
     state->unk_366 = 0;
     state->unk_350 = 0;
     if (state->unk_354 != 0) {
-        burst_dir = *(TI128 *)((char *)(long)state->unk_354 + 0x10);
+        burst_dir = *(VecQuad *)((char *)(long)state->unk_354 + 0x10);
         security_robot_destroy_held_item(object, &burst_dir);
     }
     if (state->unk_2B1 == 0) {
@@ -616,7 +616,7 @@ void smasher_robot_start_turn_around(Moby *object)
 /* func_L11_0044C850 is defined in L11_004465F8-aim-0044C850-g8.c. */
 
 /* Spawns a small flying bit from the robot with the given speed, spin and position. */
-char *robot_spawn_debris(char *owner, TI128 *velocity, TI128 *position, float life_scale)
+char *robot_spawn_debris(char *owner, VecQuad *velocity, VecQuad *position, float life_scale)
 {
     Moby *projectile = CreateMoby(0xDD9 /* moby class 3545 */);
 

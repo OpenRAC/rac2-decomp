@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 extern void func_0033AF48_2();
 
@@ -13,7 +13,6 @@ extern void func_00336320_4();
 
 extern void info_panel_draw_counters();
 
-typedef unsigned char u8;
 
 extern char *func_L00_0042BAD0_6(u8 *);
 
@@ -23,7 +22,6 @@ extern char *func_L00_0042C290_6(u8 *);
 
 extern unsigned long long func_00347EA0_1(u8 *);
 
-typedef int s32;
 
 /* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
 typedef struct {
@@ -33,16 +31,10 @@ typedef struct {
     int item;
 } RecentSlot;
 
-/* an item's definition: 0xE0 bytes, the label at 0x3C */
-typedef struct {
-    char reserved00[0x3C];
-    unsigned short label;
-    char reserved3E[0xA2];
-} ItemDefinition;
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
-extern ItemDefinition g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
@@ -246,18 +238,18 @@ void AddMenuItemToRing(MenuState *self, MenuEntry *table, int columns)
 {
     int item = table[self->column + self->page * columns].value;
 
-    if (item && g_item_owned_flags[item] && (g_item_slot_to_record[item] + g_weapon_table)->label != 0xEA7E) {
+    if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
         int next = *(int *)((char *)self + 0x7CC) == 7 ? 0 : *(int *)((char *)self + 0x7CC) + 1;
         int i;
         for (i = 0; i < 8; i++) if ((*g_radial_menu_pages[0])[i].item == item) break;
         if (i < 8) {
             RecentSlot **list = g_radial_menu_pages[0];
             (*list)[i].item = 0;
-            (*list)[i].label = (g_item_slot_to_record[(*list)[i].item] + g_weapon_table)->label;
+            (*list)[i].label = g_weapon_table[g_item_slot_to_record[(*list)[i].item]].icon;
         }
         {
             RecentSlot **list = g_radial_menu_pages[0];
-            (*list)[next].label = (g_item_slot_to_record[item] + g_weapon_table)->label;
+            (*list)[next].label = g_weapon_table[g_item_slot_to_record[item]].icon;
             (*list)[next].item = item;
             (*list)[next].state = 0;
         }

@@ -1,6 +1,7 @@
 /* Three animated ring packets, rendered in twelve rotated copies. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawAnimatedRingsVars {
@@ -9,12 +10,10 @@ typedef struct DrawAnimatedRingsVars {
     /* 0x70 */ f32 phase;
 } DrawAnimatedRingsVars;
 
-typedef unsigned int u128 __attribute__((mode(TI)));
-typedef union { u128 quad; float value[4]; } RingVector;
-typedef struct { RingVector vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[4]; } RingPacket;
-typedef struct { RingVector column[4]; } RingMatrix;
+typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[4]; } RingPacket;
+typedef struct { Vec4 column[4]; } RingMatrix;
 extern void copy_matrix_rotation(RingMatrix *, void *);
-extern void euler_to_matrix(RingMatrix *, RingVector *);
+extern void euler_to_matrix(RingMatrix *, Vec4 *);
 extern void multiply_matrix3x3(RingMatrix *, RingMatrix *, RingMatrix *);
 extern void draw_world_quad(RingPacket *, RingMatrix *, int);
 extern int FloatToInt(float);
@@ -36,16 +35,16 @@ void DrawAnimatedRings(Moby *moby)
 {
     RingPacket packets[3];
     RingMatrix ring_matrix, step_rotation;
-    RingVector step_angles, start_point, end_point;
+    Vec4 step_angles, start_point, end_point;
     DrawAnimatedRingsVars *pvars = moby->pvars;
     float alpha, phase, radius, start_angle, end_angle, half_height;
     int i, j, copy;
     int color;
-    step_angles.quad = 0;
-    step_angles.value[2] = 0.52359885f;
+    step_angles.q = 0;
+    step_angles.f[2] = 0.52359885f;
     copy_matrix_rotation(&ring_matrix, moby->rot_rows);
     qcopy(&ring_matrix.column[3], moby->position);
-    ring_matrix.column[3].value[3] = 1.0f;
+    ring_matrix.column[3].f[3] = 1.0f;
     euler_to_matrix(&step_rotation, &step_angles);
     phase = pvars->phase - (float)FloatToInt(pvars->phase);
     alpha = (g_ring_blast_max_radius - pvars->radius) * 0.5f;
@@ -59,21 +58,21 @@ void DrawAnimatedRings(Moby *moby)
         radius = pvars->radius - (float)i * 0.05f;
         start_angle = (float)i * 0.17453295f;
         end_angle = FastAddRotations(start_angle, 0.52359885f);
-        start_point.value[0] = FastCos(start_angle) * radius;
-        start_point.value[1] = FastSin(start_angle) * radius;
-        start_point.value[2] = 0.0f; start_point.value[3] = 1.0f;
-        end_point.value[0] = FastCos(end_angle) * radius;
-        end_point.value[1] = FastSin(end_angle) * radius;
-        end_point.value[2] = 0.0f; end_point.value[3] = 1.0f;
+        start_point.f[0] = FastCos(start_angle) * radius;
+        start_point.f[1] = FastSin(start_angle) * radius;
+        start_point.f[2] = 0.0f; start_point.f[3] = 1.0f;
+        end_point.f[0] = FastCos(end_angle) * radius;
+        end_point.f[1] = FastSin(end_angle) * radius;
+        end_point.f[2] = 0.0f; end_point.f[3] = 1.0f;
         half_height = phase * g_ring_z_scale;
-        qcopy(&packets[i].vertex[0], &start_point);
-        packets[i].vertex[0].value[2] = half_height;
+        qcopy(packets[i].vertex, &start_point);
+        packets[i].vertex[0].f[2] = half_height;
         qcopy(&packets[i].vertex[1], &start_point);
-        packets[i].vertex[1].value[2] = -half_height;
+        packets[i].vertex[1].f[2] = -half_height;
         qcopy(&packets[i].vertex[2], &end_point);
-        packets[i].vertex[2].value[2] = half_height;
+        packets[i].vertex[2].f[2] = half_height;
         qcopy(&packets[i].vertex[3], &end_point);
-        packets[i].vertex[3].value[2] = -half_height;
+        packets[i].vertex[3].f[2] = -half_height;
         color = FastTweenColor(g_ring_blast_color_a, g_ring_blast_color_b, (1.0f - phase) * alpha);
         for (j = 0; j < 4; j++) {
             packets[i].color[j] = color;
@@ -84,7 +83,7 @@ void DrawAnimatedRings(Moby *moby)
     }
     for (copy = 11; copy >= 0; copy--) {
         multiply_matrix3x3(&ring_matrix, &ring_matrix, &step_rotation);
-        draw_world_quad(&packets[0], &ring_matrix, 1);
+        draw_world_quad(packets, &ring_matrix, 1);
         draw_world_quad(&packets[1], &ring_matrix, 1);
         draw_world_quad(&packets[2], &ring_matrix, 1);
     }

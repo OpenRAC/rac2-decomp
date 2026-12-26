@@ -1,8 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileBounceVars {
@@ -14,16 +18,13 @@ typedef struct ProjectileBounceVars {
     /* 0x1C */ s32 unk_1C;
 } ProjectileBounceVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_model_ptr __attribute__((sda));
 extern int g_ripple_l15_x __attribute__((sda)), g_ripple_l15_y __attribute__((sda));
 extern Collision g_hit_l15_result;
-extern Material g_item_l15_slot_table[];
+extern WeaponRow g_item_l15_slot_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -56,17 +57,9 @@ extern void FastVecAdd(char *, char *, char *);
 /* Moves a thrown projectile, bounces it off surfaces, and sprays sparks when it lands. */
 void projectile_bounce_update(Moby *obj) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     ProjectileBounceVars *ctx = obj->pvars;
     char *position = obj->position;
@@ -84,24 +77,24 @@ void projectile_bounce_update(Moby *obj) {
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l15_slot_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, ctx);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l15_slot_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, ctx);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_l15_x, g_ripple_l15_y, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;

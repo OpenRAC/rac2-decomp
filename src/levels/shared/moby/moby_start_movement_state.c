@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyInitVars {
@@ -61,11 +63,7 @@ extern float func_306CD0(float, float);
 extern float func_307620(float, float);
 extern char *func_347040(void *, int, void *, int, float, float, float, float, int);
 extern float func_307768(int);
-typedef struct {
-    char pad[0x140];
-    float pos[4];
-} HeroPositionView;
-extern HeroPositionView g_camera_l05_state;
+extern Hero g_camera_l05_state;
 extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
@@ -141,7 +139,6 @@ extern void FastVecSub(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern int fast_dec_word_timer(void *);
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
 extern char g_camera_l05_position[];
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
@@ -378,7 +375,7 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
     float size, angle;
     int sign, i;
     char *particle;
-    *(Quadword *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     FastVecSub(direction, g_camera_l05_position, position);
@@ -531,7 +528,7 @@ void EmitScaledParticleBurst(Moby *moby)
         func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->unk_14 * 2100.0f, 0.004055555909872055f);
     }
 
-    hero_yaw = func_306CD0(g_camera_l05_state.pos[0] - moby->position[0], g_camera_l05_state.pos[1] - moby->position[1]);
+    hero_yaw = func_306CD0(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)pvars->unk_2C * 3.0f + (float)(pvars->unk_3C * 10); k++) {
         float scale, elevation, yaw_offset;

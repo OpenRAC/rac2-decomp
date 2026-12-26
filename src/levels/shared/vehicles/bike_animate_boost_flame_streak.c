@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BikeVars {
@@ -205,7 +207,6 @@ void bike_animate_boost_flame_streak(Moby *moby) {
                       0x17);
 }
 
-typedef unsigned int B781AimQuad __attribute__((mode(TI)));
 extern float math_fabs(float);
 extern float math_approach_with_velocity(void *, void *, float, float, float, float, int);
 extern void anim_start_blended(void *, int, int, int);
@@ -250,8 +251,8 @@ void racer_update_bike_lean(Moby *moby, unsigned char *vars)
         if ((child[0x60] & 2) && child[0x42]) anim_start_blended(child, 0, 0, 3);
         *(short *)(*(unsigned char **)(vars + 0x8c) + 0x32) = 30;
         (*(unsigned char **)(vars + 0x8c))[0x31] = 1;
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(B781AimQuad *)moby->position;
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(B781AimQuad *)moby->rot;
+        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(VecQuad *)moby->position;
+        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(VecQuad *)moby->rot;
         (*(unsigned char **)(vars + 0x8c))[0x30] = 0;
         func_002A05A8(*(void **)(vars + 0x8c));
         func_002A0F48(*(void **)(vars + 0x8c));
@@ -268,9 +269,9 @@ void racer_update_bike_lean(Moby *moby, unsigned char *vars)
     if (*(int *)(vars + 0x244)) {
         FastVecSub(offset, *(unsigned char **)(vars + 0x164) + 0x10, moby->position);
         if (func_L00_002EE290(offset) < 100.0f) {
-            *(B781AimQuad *)(offset) = *(B781AimQuad *)moby->position;
+            *(VecQuad *)(offset) = *(VecQuad *)moby->position;
             offset[2] -= 0.25f;
-            *(B781AimQuad *)(position) = *(B781AimQuad *)moby->position;
+            *(VecQuad *)(position) = *(VecQuad *)moby->position;
             EmitTrailEffects(moby, position, vars + 0xd0, *(float *)(vars + 0x138) + *(float *)(vars + 0x13c));
         }
     }
@@ -452,7 +453,7 @@ void racer_reset_state(Moby *moby, int keep)
     qzero((unsigned char *)vars + 0x2a0);
     qzero((unsigned char *)vars + 0x2c0);
     qzero((unsigned char *)vars + 0x6c0);
-    *(B781AimQuad *)moby->position = *(B781AimQuad *)&g_hero.motion;
+    *(VecQuad *)moby->position = *(VecQuad *)&g_hero.motion;
     vars->unk_76C = 0;
     vars->unk_718 = 0;
     vars->unk_274 = 0;
@@ -556,7 +557,6 @@ void racer_release_link_state(char *moby, char *vars)
 /* func_L04_0040BA68 reaches its small globals off $gp, so its body lives in
    L04_00402D90-select-g8.c. */
 
-typedef unsigned int L04Quad __attribute__((mode(TI)));
 extern int func_0030FF98(float);
 extern int func_0033BA80(int);
 extern float func_0033BB18(float, float);
@@ -565,13 +565,13 @@ extern void func_L04_003C4AF8(void *, float);
  * float arguments to f12-f13, independently of their C interleaving. */
 extern void func_0035BF30(void *, float, float, void *, int);
 /* Spawns a puff of smoke and a few small sparks at a position. Stronger hits make more of them. */
-void part_spawn_impact_smoke_and_sparks(L04Quad *position, int count, float value, float intensity)
+void part_spawn_impact_smoke_and_sparks(VecQuad *position, int count, float value, float intensity)
 {
     float origin[4];
     float point[4];
     float parameter;
     float *base = origin;
-    *(L04Quad *)origin = *position;
+    *(VecQuad *)origin = *position;
     parameter = value;
     if (intensity >= 0.12f) {
         if (!func_0033BA80(func_0030FF98(1.0f / intensity) + 1))
@@ -592,7 +592,7 @@ void part_spawn_impact_smoke_and_sparks(L04Quad *position, int count, float valu
 
 
 /* Throws a burst of small coloured particles from a point, flying roughly along a direction. */
-void part_l04_spawn_burst(L04Quad *position, L04Quad *direction, int count, int mode)
+void part_l04_spawn_burst(VecQuad *position, VecQuad *direction, int count, int mode)
 {
     float velocity[4], point[4], scaled[4], result[4];
     float size, angle, pitch;
@@ -604,7 +604,7 @@ void part_l04_spawn_burst(L04Quad *position, L04Quad *direction, int count, int 
         angle = func_0033BBE0();
         pitch = func_0033BB18(0.6981318f, 1.5358899f);
         vec_build_spherical_offset(velocity, func_0033BB18(0.012500001f, 0.025000002f), angle, pitch);
-        *(L04Quad *)scaled = *direction;
+        *(VecQuad *)scaled = *direction;
         FastVecScale(scaled, direction, func_0033BB18(0.75f, 0.95f));
         if (mode) {
             velocity[0] *= 5.0f;
@@ -722,7 +722,7 @@ void racer_emit_exhaust_particles(Moby *moby)
 /* func_L04_0040DCA8 is defined in L04_0040DCA8-quad.c. */
 
 
-extern BatchA_A04_u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern void snd_stop_voice(int handle);
 
@@ -735,12 +735,12 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
     int id = moby_address;
     BatchA_A04_u8 *vars = vars_arg;
     int handle_index;
-    BatchA_A04_u8 *record;
+    VoicePoolRow *record;
 
     handle_index = *(int *)(vars + 0x748);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -748,8 +748,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x74C);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -757,8 +757,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x714);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -766,8 +766,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x3BC);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -775,8 +775,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x328);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -784,8 +784,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x330);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -793,8 +793,8 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 
     handle_index = *(int *)(vars + 0x334);
     if (handle_index != -1) {
-        record = g_sound_state + handle_index * 0x70;
-        if (*(int *)(record + 0x88) == id && record[0x74] != 0) {
+        record = VOICE_ROW(handle_index);
+        if ((int)record->voice.moby == id && record->voice.state != VOICE_FREE) {
             snd_stop_voice(handle_index);
         }
     }
@@ -896,7 +896,7 @@ void racer_update_boost(Moby *moby)
                 if (*data == 0 && vars->unk_33C < 3 && func_L00_002EE290(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst((L04Quad *)pickup_moby->position, (L04Quad *)vars->unk_290, 8, 0);
+                    part_l04_spawn_burst((VecQuad *)pickup_moby->position, (VecQuad *)vars->unk_290, 8, 0);
                     *data = 300;
                 }
             }

@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
+#include "structs/vector.h"
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 
 extern int joba_group_has_three_live_objects(char *object);
 extern void FastVecSub(void *, void *, void *);
@@ -30,9 +30,9 @@ int security_robot_try_start_attack(Moby *object)
         return 0;
     targetRecord = state->partner;
     if (targetRecord != 0)
-        *(Rac2TI128 *)targetPos = *(Rac2TI128 *)(targetRecord + 0x10);
+        *(VecQuad *)targetPos = *(VecQuad *)(targetRecord + 0x10);
     else
-        *(Rac2TI128 *)targetPos = *(Rac2TI128 *)&g_hero.motion;
+        *(VecQuad *)targetPos = *(VecQuad *)&g_hero.motion;
     if (state->active != 0) {
         FastVecSub(offset, targetPos, object->position);
         angleToTarget = vec_get_heading_angle(object, offset, state->unk_2F0);

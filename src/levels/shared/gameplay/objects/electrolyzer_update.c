@@ -2,16 +2,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float v[4]; } Vector;
-typedef struct {Vector position,angles;} PartialCameraPose;
+#include "structs/vector.h"
+#include "structs/pad.h"
+typedef struct {Vec4 position,angles;} PartialCameraPose;
 extern PartialCameraPose g_camera_l00_position;
-typedef struct {unsigned char reserved[0x1A0];unsigned int held,pressed;} PartialInput;
-extern PartialInput g_pad_state;
+extern PadState g_pad_state;
 typedef struct { short vector[4]; int active; } PartialCameraLock;
 extern PartialCameraLock g_partial_camera_lock __attribute__((sda));
 extern int g_hero_locked_flag;
-extern Vector g_camera_offset_vector MACRO_ADDR;
+extern Vec4 g_camera_offset_vector MACRO_ADDR;
 extern float g_electrolyzer_turn_step __attribute__((sda));
 extern void moby_set_state(unsigned char *,int,int),cam_set_mode_state(int);
 extern void level_start_timed_object_once(void);
@@ -22,13 +21,12 @@ extern float ApproachValue(float *,float,float),fast_vec_dist(void *,void *),Fas
 extern void gravity_get_up_direction(void *,void *,int),FastVecCross(void *,void *,void *),vec_set_direction_with_complement(void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *);
 extern void object_copy_vector_to_selected(void *),mat_get_euler_angles(float *,float *),cam_set_state_rotation(void *);
-#define F(p,o) (*(float *)((char *)(p)+(o)))
 /* Lets the player fly the camera freely with the controller (Electrolyzer). It moves forward and back and turns the view smoothly. */
 void electrolyzer_update(Moby *object)
 {
-    Vector position,angles;
+    Vec4 position,angles;
     float matrix[12] __attribute__((aligned(16)));
-    Vector movement,turn,cross,forward;
+    Vec4 movement,turn,cross,forward;
     float rotation[12] __attribute__((aligned(16)));
     float *state=object->pvars;
     float step,pitch,distance,projection;
@@ -39,16 +37,16 @@ void electrolyzer_update(Moby *object)
     case 1:
         break;
     case 2:
-        if(g_pad_state.pressed&0x200) {cam_set_mode_state(0);hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
+        if((unsigned int)g_pad_state.pressed&PAD_L3) {cam_set_mode_state(0);hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
         level_start_timed_object_once();
         object->in_view=0;object->flags|=MOBY_HIDDEN;
         g_partial_camera_lock.active=1;
         ForceClaimNotice(6,0,1);
         qcopy(&position,&g_camera_l00_position.position);
         qcopy(&angles,&g_camera_l00_position.angles);
-        euler_rotation_basis(matrix,angles.v);
-        if(g_pad_state.held&0x10)ApproachValue(state,-0.6666667f,0.0019444445f);
-        else if(g_pad_state.held&0x40)ApproachValue(state,0.6666667f,0.0019444445f);
+        euler_rotation_basis(matrix,angles.f);
+        if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-0.6666667f,0.0019444445f);
+        else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,0.6666667f,0.0019444445f);
         vec_scale_to_length(&movement,matrix,state[0]);
         FastVecAdd(&position,&position,&movement);
         step=g_electrolyzer_turn_step*0.0000048481375f;
@@ -70,7 +68,7 @@ void electrolyzer_update(Moby *object)
         quaternion_to_rotation_basis(&cross,rotation);
         multiply_matrix3x3(matrix,rotation,matrix);
         object_copy_vector_to_selected(&position);
-        mat_get_euler_angles(matrix,angles.v);
+        mat_get_euler_angles(matrix,angles.f);
         cam_set_state_rotation(&angles);
         break;
     }

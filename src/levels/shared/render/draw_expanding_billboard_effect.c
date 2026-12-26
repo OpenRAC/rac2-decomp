@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawExpandingBillboardEffectVars {
@@ -18,7 +19,6 @@ typedef struct DrawExpandingBillboardEffectVars {
     /* 0x48 */ s32 texture;
 } DrawExpandingBillboardEffectVars;
 
-typedef unsigned int QW __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern void VU1_addGSregister(unsigned int, unsigned long);
@@ -95,9 +95,9 @@ void DrawExpandingBillboardEffect(Moby *moby)
     FastVecSub(work.a,g_camera_l05_position,work.d); vec_scale_to_length(work.a,work.a,1);
     FastVecCross(work.b,work.a,g_hero.gravity_dir); vec_scale_to_length(work.b,work.b,1);
     FastVecCross(work.c,work.b,work.a);
-    *(QW *)work.f = 0;
+    *(VecQuad *)work.f = 0;
     work.f[2] = vars->unk_44 * 0.017453294f;
-    *(QW *)work.e = *(QW *)work.f;
+    *(VecQuad *)work.e = *(VecQuad *)work.f;
     euler_rotation_basis(work.matrix,work.e); multiply_matrix3x3(work.a,work.a,work.matrix);
     for(i=0;i<4;i++) {
         FastVecScale(quad.vertex[i],g_ground_quad_vertices+i*16,(g_pickup_vertex_scale*g_expanding_effect_scales[vars->unk_3C])*vars->size);

@@ -24,12 +24,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 extern f32 ref_L18_00437BA8_00(f32);
 extern f32 ref_L18_00437BA8_01(f32);
@@ -38,7 +34,7 @@ extern f32 ref_L18_00437BA8_03(s32);
 extern s32 ref_L18_00437BA8_04(s32);
 extern s32 ref_L18_00437BA8_05(s32, s32);
 extern f32 ref_L18_00437BA8_06(f32, f32);
-extern void ref_L18_00437BA8_07(void *, Vec3 *, void *, s32, s32);
+extern void ref_L18_00437BA8_07(void *, Vec3f *, void *, s32, s32);
 extern f32 g_ring_spark_outward_speed_min __attribute__((sda));
 extern f32 g_ring_spark_outward_speed_max __attribute__((sda));
 extern f32 g_ring_spark_up_speed_min __attribute__((sda));
@@ -53,7 +49,7 @@ void part_l18_spawn_ring_of_sparks(void *position, s32 count) {
     s32 random_bit;
     s32 remaining;
     s32 random_offset;
-    Vec3 velocity;
+    Vec3f velocity;
 
     angle_step = 6.2831855f / ref_L18_00437BA8_03(count);
     angle = ref_L18_00437BA8_06(-3.1415927f, 3.1415927f);

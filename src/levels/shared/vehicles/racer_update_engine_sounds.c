@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int fast_dec_word_timer(void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
@@ -16,8 +17,8 @@ void racer_update_engine_sounds(unsigned char *racer, unsigned char *vars)
     if (*(int *)(vars + 0x32c) && fast_dec_word_timer(vars + 0x324)) {
         int handle = *(int *)(vars + 0x328);
         if (handle != -1) {
-            unsigned char *record = g_sound_state + handle * 0x70;
-            if (*(void **)(record + 0x88) == racer && record[0x74])
+            VoicePoolRow *record = VOICE_ROW(handle);
+            if (record->voice.moby == racer && record->voice.state)
                 snd_stop_voice(handle);
         }
         *(int *)(vars + 0x32c) = 0;

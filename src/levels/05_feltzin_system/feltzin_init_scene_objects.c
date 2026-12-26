@@ -1,7 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingShotVars {
@@ -61,15 +67,12 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern void part_spawn_random_bubble(void *);
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bouncing_shot_model_id __attribute__((sda));
 extern int g_ripple_l05_x __attribute__((sda)), g_ripple_l05_y __attribute__((sda));
-extern Material g_item_l05_slot_table[];
+extern WeaponRow g_item_l05_slot_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -95,12 +98,10 @@ extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void FastVecSub(void *, void *, void *);
-typedef int RibbonWord __attribute__((mode(TI)));
 typedef struct { float v[4]; } RibbonVector __attribute__((aligned(16)));
 
 
 /* Quadword copies, the spelling that reaches lq/sq. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void func_3065F8(char *block);
 
@@ -172,7 +173,7 @@ extern char *g_feltzin_target_mobys __attribute__((sda));
 
 extern void beam_fire_burst(char *object);
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern void beam_clear_record_owners(void);
 extern void feltzin_enemy_init_with_helpers(Moby *obj);
@@ -292,17 +293,9 @@ void feltzin_init_scene_objects(void)
 /* Moves a bouncing shot, checks what it hits, and either pops with a spray of bits or bounces off the surface. */
 void bouncing_l05_shot_update(Moby *obj) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     BouncingShotVars *vars = obj->pvars;
     char *position = obj->position;
@@ -320,24 +313,24 @@ void bouncing_l05_shot_update(Moby *obj) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l05_slot_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l05_slot_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_l05_x, g_ripple_l05_y, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -405,16 +398,8 @@ finish:
 /* Moves a bouncing shot, checks what it hits, and bounces it off the surface or explodes it once it has bounced enough. */
 void bouncing_shot_update_with_limit(Moby *obj) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     BouncingShotVars *vars = obj->pvars;
     char *position = obj->position;
@@ -430,19 +415,19 @@ void bouncing_shot_update_with_limit(Moby *obj) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l05_slot_table)->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l05_slot_table[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = ((Collision *)g_collision_l05_result);
@@ -527,9 +512,9 @@ void feltzin_enemy_a_update(Moby *object)
                 info->has_target = 1;
                 info->target = g_feltzin_target_mobys + state->unk_260 * 256;
                 if (func_3067D8(info->target + 0x10, object->position) < 10.0f) {
-                    rec2 = g_sound_state + state->sound_270 * 0x70;
-                    if (*(char **)(rec2 + 0x88) != object ||
-                        *(unsigned char *)(rec2 + 0x74) == 0) {
+                    rec2 = VOICE_ROW(state->sound_270);
+                    if ((char *)((VoicePoolRow *)rec2)->voice.moby != object ||
+                        ((VoicePoolRow *)rec2)->voice.state == VOICE_FREE) {
                         if (func_332AB8(0x190) == 0)
                             state->sound_270 =
                                 snd_play_from_class_bank(0xE, 0, object, 0xFBF);
@@ -544,8 +529,8 @@ void feltzin_enemy_a_update(Moby *object)
             tail_trail_spawn_marks_a(object);
         }
     }
-    rec = g_sound_state + state->sound_26C * 0x70;
-    if (*(char **)(rec + 0x88) != object || *(unsigned char *)(rec + 0x74) == 0)
+    rec = VOICE_ROW(state->sound_26C);
+    if ((char *)((VoicePoolRow *)rec)->voice.moby != object || ((VoicePoolRow *)rec)->voice.state == VOICE_FREE)
         state->sound_26C = snd_play_from_class_bank(0, 6, object, 0xF73);
 }
 
@@ -655,8 +640,8 @@ void feltzin_enemy_b_update(Moby *object)
             tail_trail_spawn_marks_b(object);
         }
     }
-    rec = g_sound_state + state->sound * 0x70;
-    if (*(char **)(rec + 0x88) != object || *(unsigned char *)(rec + 0x74) == 0)
+    rec = VOICE_ROW(state->sound);
+    if ((char *)((VoicePoolRow *)rec)->voice.moby != object || ((VoicePoolRow *)rec)->voice.state == VOICE_FREE)
         state->sound = snd_play_from_class_bank(1, 6, object, 0xF76);
     beam_update_records(object);
     func_2FF698(heavy_lancer_update, object);
@@ -709,9 +694,9 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
 }
 
 /* Clears one of two state words on the object's sub-record, by mode. */
-void feltzin_helper_clear_slot(int object, int mode)
+void feltzin_helper_clear_slot(Moby *object, int mode)
 {
-    int state = *(int *)(object + 0x68);
+    int state = (int)object->pvars;
 
     switch (mode) {
     case 0:
@@ -824,7 +809,7 @@ void feltzin_enemy_c_update(Moby *object)
 {
     FeltzinEnemyCVars *state = object->pvars;
     Target05 *r;
-    Vec buf;
+    Vec4 buf;
 
     if (object->state == 0) {
         object->update_dist = 0xFF;
@@ -907,26 +892,26 @@ void feltzin_enemy_init_position_fast(Moby *obj)
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a record with a default square of four corner points and clears the rest of it. */
-void quad_record_init_default(char *record)
+void quad_record_init_default(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 0x0000FF9000000260LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 

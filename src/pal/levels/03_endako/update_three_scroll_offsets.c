@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -24,7 +25,7 @@ extern u32 g_shared_record_pending;
 extern s32  flag_is_third_pending_set(char *moby);
 extern s32  PlayMobySound(s32 moby, s32 a1, char *a2);
 extern u8  *g_moby_record_base;
-extern u8   g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 extern s32  g_camera_trigger_active __attribute__((sda));
@@ -48,7 +49,7 @@ void UpdateThreeScrollOffsets_pal(Moby *moby)
         break;
     case 1: {
         f32 *dst = (f32 *)vars;
-        f32 *src = &g_fan_float_table[0];
+        f32 *src = g_fan_float_table;
         s32 i;
 
         for (i = 2; i >= 0; i--) {

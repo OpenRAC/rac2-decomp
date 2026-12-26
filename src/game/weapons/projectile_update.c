@@ -2,6 +2,7 @@
 /* func_0030E030: per-frame update of the actor (boot copy of func_L00_00398150) and its state block. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileVars {
@@ -14,10 +15,8 @@ typedef struct ProjectileVars {
     /* 0x40 */ s32 unk_40;
 } ProjectileVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 typedef struct {
-    Vector previous, position, velocity;
+    Vec4 previous, position, velocity;
     char *owner;
     int *ignore;
     int ignoreCount;
@@ -26,7 +25,7 @@ typedef struct {
     float maxTurn;
 } CollisionQuery;
 extern int g_hero_effect_inhibit MACRO_ADDR;
-extern Vector g_coll_hit_normal;
+extern Vec4 g_coll_hit_normal;
 extern u16 g_projectile_moby_index_list[] MACRO_ADDR;
 extern void anim_start_blended(char *, int, int, int), moby_get_facing_direction(void *, float *);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
@@ -48,14 +47,14 @@ void projectile_update(Moby *actor) {
     /* The 96-byte collision query and following attachment transform have
      * disjoint lifetimes and occupy the same measured stack workspace. */
     struct {
-        Vector oldPosition, desired, forward, quaternion, axis;
-        Vector rotation[3];
+        Vec4 oldPosition, desired, forward, quaternion, axis;
+        Vec4 rotation[3];
         int ignore[2];
         union {
             CollisionQuery query;
-            struct { Vector transform[4], angles, adjusted; } attachment;
+            struct { Vec4 transform[4], angles, adjusted; } attachment;
         } phase;
-        Vector scatter;
+        Vec4 scatter;
     } scratch;
     ProjectileVars *vars = actor->pvars;
     ++vars->unk_3C;

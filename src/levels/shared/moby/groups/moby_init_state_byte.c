@@ -35,63 +35,55 @@ extern u8 *g_moby_list_start[3] __attribute__((sda));
 extern int g_frame_l12_counter[3] __attribute__((sda));
 extern int D_L12_001B29C8_s __asm__("D_L12_001B29C8") __attribute__((sda));
 
-struct L12PairWord {
+typedef struct L12PairWord {
     int a;
     int b;
-};
+} L12PairWord;
 
-extern struct L12PairWord g_pulsing_group_color_pair __attribute__((nosda));
+extern L12PairWord g_pulsing_group_color_pair __attribute__((nosda));
 
 /* The kind's private block at +0x68 of the object and of each entity. */
-struct L12Kind348 {
+typedef struct L12Kind348 {
     char pad[0x348];
     float f348;
     float f34C;
     int f350;
-};
+} L12Kind348;
 
-struct L12Kind348Entity {
+typedef struct L12Kind348Entity {
     char pad0[0x20];
     u8 state;
     char pad1[0x10];
     u8 f31;
     char pad2[0x36];
-    struct L12Kind348 *obj;
+    L12Kind348 *obj;
     char pad3[0x3E];
     short type;
-};
+} L12Kind348Entity;
 
-struct L12Kind348Object {
-    char pad0[0x21];
-    u8 group;
-    char pad1[0x46];
-    struct L12Kind348 *obj;
-    char pad2[0x0C];
-    int f78;
-};
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter D_L12_001B29C8 differs from the object's word at +0x350, walks the object's group
    and refreshes every live entity of kind 0x11EB, then registers func_L12_004281D8. */
-void pulsing_group_update(struct L12Kind348Object *moby) {
-    struct L12Kind348 *vars = moby->obj;
-    struct L12PairWord colorPair = g_pulsing_group_color_pair;
+void pulsing_group_update(Moby *moby) {
+    L12Kind348 *vars = moby->pvars;
+    L12PairWord colorPair = g_pulsing_group_color_pair;
     float wave;
     unsigned short *groupEntry;
-    struct L12Kind348Entity *entity;
-    struct L12Kind348 *entityVars;
+    L12Kind348Entity *entity;
+    L12Kind348 *entityVars;
 
     wave = FastAddRotations(vars->f348, 0.2094395458f);
     vars->f348 = wave;
     wave = FastSin(wave);
     vars->f34C = wave * 0.5f + 0.5f;
-    moby->f78 = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
+    moby->glow_color = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
     if (vars->f350 != D_L12_001B29C8_s) {
         for (groupEntry = g_moby_l12_group_lists[moby->group];
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && groupEntry != 0 &&
              ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_l12_group_lists[moby->group]);
              groupEntry++) {
-            entity = (struct L12Kind348Entity *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
+            entity = (L12Kind348Entity *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
             if (entity->f31 != 0 && entity->type == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
@@ -121,7 +113,7 @@ extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
    words each load is one instruction and the second argument's takes the slot. */
 extern int D_L12_001B2EB8_a[3] __asm__("D_L12_001B2EB8") __attribute__((sda));
 extern char g_pulsing_group_glow_vector[8] __attribute__((sda));
-extern struct L12PairWord g_pulsing_group_tween_colors;
+extern L12PairWord g_pulsing_group_tween_colors;
 
 /* Turns the entities of the object's group that are kind 0x11EB and in use (flag byte at +0x31
    set, state byte at +0x20 not 0xFE or 0xFD): the vector at D_L12_001B21E0 is turned by the

@@ -1,16 +1,16 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-struct QuadPacket {
-    TI128 vertices[4];
+typedef struct QuadPacket {
+    VecQuad vertices[4];
     int colors[4];
     f32 uv[4][2];
     long state70, state78, state80, state88;
-};
-extern void gfx_init_quad_packet_state(struct QuadPacket *, int, int, int);
+} QuadPacket;
+extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 /* Initializes a textured quad packet and fills in its four texture coordinates and vertices,
    giving every corner the same color. */
-void FillQuadPacket(struct QuadPacket *packet, int texture, int color, f32 (*uv)[2], TI128 *vertices, int flags) {
+void FillQuadPacket(QuadPacket *packet, int texture, int color, f32 (*uv)[2], VecQuad *vertices, int flags) {
     int i;
     gfx_init_quad_packet_state(packet, texture, flags, 128);
     for (i = 0; i < 4; i++) {

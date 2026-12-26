@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
@@ -15,24 +17,13 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, u32, int);
 extern int math_random_int_below(int);
-typedef int ImpactTI __attribute__((mode(TI)));
-typedef union { ImpactTI q; float f[4]; } ImpactVector;
-typedef struct {
-    ImpactVector pos;
-    void *owner;
-    int flags;
-    unsigned char type, subtype;
-    unsigned short id;
-    float scale;
-    int one;
-} ImpactParams;
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
 void projectile_l05_impact_spawn_pal(Moby *object, char *state, float *pos)
 {
-    ImpactParams params;
-    ImpactVector origin, direction;
+    HitInfo params;
+    Vec4 origin, direction;
     int i;
     int spin;
     float angle_a, angle_b;
@@ -40,18 +31,18 @@ void projectile_l05_impact_spawn_pal(Moby *object, char *state, float *pos)
     char *particle, *data;
 
     params.flags = 0x810000;
-    params.owner = object;
+    params.source = object;
     if (*(int *)(state + 0x24))
-        params.scale = g_impact_spark_scale_b;
+        params.damage = g_impact_spark_scale_b;
     else
-        params.scale = g_impact_spark_scale_a;
-    params.one = 1;
-    qcopy(&params.pos, state);
+        params.damage = g_impact_spark_scale_a;
+    params.has_push = 1;
+    qcopy(&params.push, state);
     vec_scale_to_length(&params, &params, 1.0f);
-    params.pos.f[3] = 5627.925f;
-    params.type = 3;
-    params.subtype = 2;
-    params.id = (u16)object->oclass;
+    params.push.f[3] = HIT_PUSH_MARK;
+    params.kind = 3;
+    params.strength = 2;
+    params.source_class = (u16)object->oclass;
     coll_process_hit(pos, *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, *(char **)(state + 0x20), &params);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
@@ -82,7 +73,6 @@ void projectile_l05_impact_spawn_pal(Moby *object, char *state, float *pos)
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_limited_blast_count __attribute__((sda));
 extern s32 g_blast_slot_used[5] MACRO_ADDR;
 extern u8 g_camera_l05_state[];
@@ -98,8 +88,8 @@ extern void part_spawn_blue_explosion_pal(void *);
    point at D_L05_001B9580 + 0x140 */
 void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 vars_20, s32 vars_24, s32 vars_28,
                         s32 vars_2c, s32 vars_30, s32 vars_18, s32 vars_34, s32 vars_1c, s32 vars_38, s32 vars_48) {
-    TI128 sphere;
-    TI128 dir;
+    VecQuad sphere;
+    VecQuad dir;
     s32 i;
     Moby *moby;
     u8 *vars;

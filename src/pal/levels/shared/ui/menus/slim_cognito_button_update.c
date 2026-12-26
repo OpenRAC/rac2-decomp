@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SlimCognitoVars {
@@ -21,8 +22,7 @@ extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
-typedef struct { u8 pad[0x158]; float yaw; u8 pad2[0x34]; u8 *camera; } CameraState;
-extern CameraState g_hero_l03_state_alias;
+extern CameraSystem g_hero_l03_state_alias;
 extern void moby_set_state(u8 *,int,int);
 extern void level_set_bit_in_flag_table(int,int);
 extern int IsPointInCuboid(u8 *,int);
@@ -83,13 +83,13 @@ void slim_cognito_button_update_pal(Moby *moby) {
    vec_scale_to_length(offset,moby->rot_rows,3.0f);FastVecAdd(offset,offset,moby->position);
    angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(offset,0,angle);
   }
-  camera=*(u8 **)(g_hero_l03_state_alias.camera+0x70);camera_vars=camera+0x1c0;
+  camera=*(u8 **)(((u8 *)g_hero_l03_state_alias.current)+0x70);camera_vars=camera+0x1c0;
   *(int *)(camera_vars+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera+0x160),*(float *)(camera+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->unk_10,0,0.0013962636f,0.0013962636f,0.06981318f);
   *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->unk_10;
-  delta=FastDiffRots(g_hero_l03_state_alias.yaw,moby->rot[2]);
+  delta=FastDiffRots(g_hero_l03_state_alias.rot[2],moby->rot[2]);
   other=g_moby_record_base[0]+(vars->unk_08<<8);
   if(delta>1.5707964f)moby_start_drop_pal(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {

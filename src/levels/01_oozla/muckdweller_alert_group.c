@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern char *g_moby_l01_table __attribute__((sda));
 
@@ -9,14 +10,14 @@ extern u16 *g_group_list_table[];
 
 /* Raises the measured flag on every record of the table the object's selector names. */
 /* Sets a flag on every Mutant Muckdweller in this object's group. */
-void muckdweller_alert_group(s32 moby) {
+void muckdweller_alert_group(Moby *moby) {
     s32 moby_base;
     s16 *member;
     s16 *group_list;
 
-    if (*(u8 *)(moby + 0x21) == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    group_list = g_group_list_table[*(u8 *)(moby + 0x21)];
+    group_list = g_group_list_table[moby->group];
     if (group_list == 0)
         return;
     member = group_list;
@@ -33,7 +34,6 @@ void muckdweller_alert_group(s32 moby) {
 
 /* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 
@@ -45,7 +45,7 @@ extern float coll_probe_ground_height_below(void *, int, float);
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
 void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
     s32 *index_ptr = (s32 *)((u32)moby->pvars + 0x3C4);
-    TI128 point;
+    VecQuad point;
     int count = 3;
     f32 distance;
 
@@ -82,7 +82,6 @@ extern s32 FastTweenColor(u32,u32,f32);
 extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
-typedef int UpdateQuad __attribute__((mode(TI)));
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
@@ -197,8 +196,8 @@ void UpdateOozlaTiltingLift(Object *obj) {
    x=FastVecDot(local,obj->matrix);
    y=-g_muckdweller_tilt_gain * FastVecDot(local,obj->matrix+4);
    scaledX=g_muckdweller_side_gain*x;
-   *(UpdateQuad *)oldstate=*(UpdateQuad *)((u8 *)p+0x80);
-   *(UpdateQuad *)current=*(UpdateQuad *)(obj->position);
+   *(VecQuad *)oldstate=*(VecQuad *)((u8 *)p+0x80);
+   *(VecQuad *)current=*(VecQuad *)(obj->position);
    math_approach_with_velocity((u8 *)p+0x80,y,(u8 *)p+0x90,g_muckdweller_approach_accel_a,g_muckdweller_approach_accel_b,g_muckdweller_approach_accel_c,0);
    math_approach_with_velocity((u8 *)p+0x84,scaledX,(u8 *)p+0x94,g_muckdweller_approach_accel_a,g_muckdweller_approach_accel_b,g_muckdweller_approach_accel_c,0);
    mat_transform_offset_two_matrices(g_hero.motion.pos,out,obj->position,oldstate,(u8 *)p+0x80);
@@ -257,7 +256,7 @@ void muckdweller_init(u8 *obj) {
     *(u8 *)(vars + 0x183) = 10;
     *(u8 *)(vars + 0x29) = 1;
     *(f32 *)(vars + 0x30) = 0.5f;
-    *(TI128 *)(vars + 0x3A0) = *(TI128 *)(obj + 0x10);
+    *(VecQuad *)(vars + 0x3A0) = *(VecQuad *)(obj + 0x10);
     *(s16 *)(vars + 0x3D8) = 0;
     if (*(s32 *)(vars + 0x3C0) != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(vars + 0x3C0)]);

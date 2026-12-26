@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void mpeg_report_error(void *, void *);
@@ -79,23 +80,23 @@ extern char r1_D_00153B58[];
 int mpeg_decode_pictures(void *mpeg) {
     int pictureType = 1;
     int lastResult = 0;
-    char *wrapper = (char *)mpeg;
-    char *decoder = *(char **)(wrapper + 0x40);
+    sceMpeg *wrapper = mpeg;
+    MpegDecoder *decoder = wrapper->sys;
 
     *(int *)decoder = 0;
-    if ((*(int *)(decoder + 0xD8) & 0x3F) != 0) {
-        r1_func_0012C430(decoder, r1_D_00153B58, *(int *)(decoder + 0xD8));
+    if ((decoder->out_addr & 0x3F) != 0) {
+        r1_func_0012C430(decoder, r1_D_00153B58, decoder->out_addr);
         return -1;
     }
-    *(int *)(decoder + 0x820) = 0;
+    decoder->picture_shown = 0;
 
     do {
         if (lastResult != -1) {
             for (;;) {
                 pictureType = r1_func_00128C90(decoder);
                 if (pictureType == 0) break;
-                if (*(int *)(decoder + 0x174) == *(int *)(decoder + 0xD4)) break;
-                if (*(int *)(decoder + 0x848) == 0) break;
+                if (decoder->picture_structure == decoder->first_picture_structure) break;
+                if (decoder->is_mpeg2 == 0) break;
             }
         }
 
@@ -105,24 +106,24 @@ int mpeg_decode_pictures(void *mpeg) {
             *(int *)decoder = 1;
             break;
         case 1:
-            *(int *)(decoder + 0xA8) = 0;
-            *(int *)(decoder + 0xA4) = 0;
-            *(int *)(decoder + 0xA0) = 0;
-            lastResult = r1_func_0012C058(wrapper, 0, *(int *)(decoder + 0x94));
-            *(int *)(decoder + 0xA0) = *(int *)(decoder + 0xA0) + 1;
+            decoder->b_count = 0;
+            decoder->p_count = 0;
+            decoder->i_count = 0;
+            lastResult = r1_func_0012C058(wrapper, 0, decoder->i_max);
+            decoder->i_count = decoder->i_count + 1;
             break;
         case 2:
-            lastResult = r1_func_0012C058(wrapper, *(int *)(decoder + 0xA4), *(int *)(decoder + 0x98));
-            *(int *)(decoder + 0xA4) = *(int *)(decoder + 0xA4) + 1;
+            lastResult = r1_func_0012C058(wrapper, decoder->p_count, decoder->p_max);
+            decoder->p_count = decoder->p_count + 1;
             break;
         case 3:
         case 4:
-            lastResult = r1_func_0012C058(wrapper, *(int *)(decoder + 0xA8), *(int *)(decoder + 0x9C));
-            *(int *)(decoder + 0xA8) = *(int *)(decoder + 0xA8) + 1;
+            lastResult = r1_func_0012C058(wrapper, decoder->b_count, decoder->b_max);
+            decoder->b_count = decoder->b_count + 1;
             break;
         }
 
-        if (*(int *)(decoder + 0x820) != 0) {
+        if (decoder->picture_shown != 0) {
             return 1;
         }
     } while (*(int *)decoder == 0);

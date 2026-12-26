@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CamStartVars {
@@ -14,15 +15,14 @@ typedef struct CamStartVars {
     /* 0x50 */ s32 unk_50;
 } CamStartVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
+typedef struct { VecQuad rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
 extern char *g_moby_instance_table[] __attribute__((sda));
 extern char g_camera_l16_position[];
-extern Vector128 g_cam_blend_start_rotation[] __attribute__((sda));
-extern Vector128 g_cam_blend_end_rotation[] __attribute__((sda));
-extern Vector128 g_cam_blend_start_offset[] __attribute__((sda));
-extern Vector128 g_cam_blend_end_offset[] __attribute__((sda));
-extern Vector128 g_camera_blend_vector __attribute__((sda));
+extern VecQuad g_cam_blend_start_rotation[] __attribute__((sda));
+extern VecQuad g_cam_blend_end_rotation[] __attribute__((sda));
+extern VecQuad g_cam_blend_start_offset[] __attribute__((sda));
+extern VecQuad g_cam_blend_end_offset[] __attribute__((sda));
+extern VecQuad g_camera_blend_vector __attribute__((sda));
 extern void SetCamera5Pose(void *,void *,int,int,int);
 extern void euler_rotation_basis(void *,void *);
 extern void matrix_from_basis_rows(void *,void *);
@@ -54,10 +54,10 @@ void cam_start_blend_to_target(Moby *object)
     matrix_mul_vec3(g_cam_blend_start_offset,g_cam_blend_start_offset,local.inverse);
     vec_scale_to_length(&local.point,target+0xe0,3.0f);
     FastVecAdd(&local.point,&local.point,target+0x10);
-    FastVecSub(&local.axes[0],&local.point,object->position);
-    vec_scale_to_length(&local.axes[0],&local.axes[0],1.0f);
+    FastVecSub(local.axes,&local.point,object->position);
+    vec_scale_to_length(local.axes,local.axes,1.0f);
     qcopy(&local.axes[2],&local.rotation[2]);
-    FastVecCross(&local.axes[1],&local.axes[0],&local.axes[2]);
+    FastVecCross(&local.axes[1],local.axes,&local.axes[2]);
     matrix_mul_vec3(g_cam_blend_end_offset,&g_camera_blend_vector,local.axes);
     matrix_mul_vec3(g_cam_blend_end_offset,g_cam_blend_end_offset,local.inverse);
     mat_get_euler_angles((float *)local.axes,(float *)&local.angles);

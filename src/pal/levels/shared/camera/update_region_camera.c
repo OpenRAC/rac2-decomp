@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char pad[0x1C];
     char *definition;
 } CameraEntry;
 typedef struct {
-    Quad rotation;
+    VecQuad rotation;
     float pad[2];
     float fov;
     float unused;

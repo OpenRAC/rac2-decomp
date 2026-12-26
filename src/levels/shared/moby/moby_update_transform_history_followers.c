@@ -3,10 +3,10 @@
  * Lombyte gameplay_state_00261968.c/FUN_L00_00262608 source provenance.
  * RAC2 adds per-follower blending and optional source-basis propagation. */
 #include "common.h"
+#include "structs/vector.h"
 
 typedef struct { float f[4]; } HistoryVector __attribute__((aligned(16)));
-typedef int HistoryQuad __attribute__((mode(TI)));
-typedef struct { HistoryQuad rows[3]; } HistoryBasis;
+typedef struct { VecQuad rows[3]; } HistoryBasis;
 typedef struct {
     char reserved00[0x10];
     HistoryVector position;

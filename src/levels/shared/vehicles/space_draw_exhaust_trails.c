@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -26,10 +26,10 @@ void space_draw_exhaust_trails(char *moby)
     float speed_scale;
     float y;
 
-    *(TI128 *)offset_a = 0;
+    *(VecQuad *)offset_a = 0;
     offset_a[0] = -0.21f;
     offset_a[1] = 0.061f;
-    *(TI128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     offset_a[2] = 0.045f;
     offset_a[3] = 1.0f;
     matrix_mul_vec3(point, offset_a, moby + 0xC0);
@@ -50,7 +50,7 @@ void space_draw_exhaust_trails(char *moby)
     velocity[0] = -(math_random_float_range(30.0f, 40.0f) * (1.0f / 60.0f)) * speed_scale;
     part_spawn_object_relative_particle(moby, point_3, velocity, g_particle_params_third, 1);
     y = -0.061f;
-    *(TI128 *)offset_b = 0;
+    *(VecQuad *)offset_b = 0;
     offset_b[0] = -0.21f;
     offset_b[1] = y;
     offset_b[2] = 0.045f;

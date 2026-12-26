@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -20,8 +21,6 @@ int moby_step_at_own_position_factor(u8 *owner, float factor)
 
 /* func_002B5828 is matched in 002B5828.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec4Q;
 
 extern char g_collision_hit[];
 extern int CollLine(void *, void *, int, void *, const void *);
@@ -32,7 +31,7 @@ extern void vec_clear_128(void *);
 /* Looks for ground under the object and stores what it found (slope, ground object, surface) in the controller. */
 void coll_find_ground_below_object(char *self, MoveController *ctl, float factor)
 {
-    Vec4Q v, t;
+    Vec4 v, t;
     char *data;
     int hit;
 

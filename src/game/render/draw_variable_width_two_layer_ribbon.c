@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 
 /* One GS quad: four corners, vertex colors, texture coordinates and the GIF registers. */
@@ -12,10 +12,9 @@ typedef struct {
     u64 registers[4];
 } __attribute__((aligned(16))) BeamQuad;
 
-typedef struct { float x, y, z, w; } Vec16;
 
 extern u64 GetEffectTextureDescriptor(int);
-extern void gfx_extrapolate_ribbon_point(Vec16 *, int);
+extern void gfx_extrapolate_ribbon_point(Vec4f *, int);
 extern void gfx_init_small_quad_packet(char *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -58,7 +57,7 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
     outerWidth.f[2] = math_random_float_range(0.02f, 0.1f);
     innerWidth.f[2] = math_random_float_range(0.15f, 0.3f);
 
-    gfx_extrapolate_ribbon_point((Vec16 *)points, count);
+    gfx_extrapolate_ribbon_point((Vec4f *)points, count);
     gfx_init_small_quad_packet((char *)&outer);
     gfx_init_small_quad_packet((char *)&inner);
 

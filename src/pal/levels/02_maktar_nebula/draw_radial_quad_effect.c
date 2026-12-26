@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawRadialQuadEffectVars {
@@ -10,7 +11,6 @@ typedef struct DrawRadialQuadEffectVars {
     /* 0xE0 */ f32 unk_E0;
 } DrawRadialQuadEffectVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float IntToFloat(int), FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern float math_random_float_range(float, float), math_random_angle(void);
 extern int math_random_int_range(int, int);
@@ -78,24 +78,24 @@ void DrawRadialQuadEffect_pal(Moby *moby) {
             quad.uv[j][1]=g_spark_quad_uv_v_table[j*2];
         }
         FastVecSub(temp, inner, ni);
-        *(TI128 *)(quad.v[0])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[0])=*(VecQuad *)(temp);
         FastVecAdd(temp, inner, ni);
-        *(TI128 *)(quad.v[1])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[1])=*(VecQuad *)(temp);
         FastVecSub(temp, outer, no);
-        *(TI128 *)(quad.v[2])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[2])=*(VecQuad *)(temp);
         FastVecAdd(temp, outer, no);
-        *(TI128 *)(quad.v[3])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[3])=*(VecQuad *)(temp);
         draw_world_quad(&quad, 0, 0);
         vec_scale_to_length(ni, ni, g_spark_outer_normal_length);
         vec_scale_to_length(no, no, g_spark_outer_normal_length);
         FastVecSub(temp, inner, ni);
-        *(TI128 *)(quad.v[0])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[0])=*(VecQuad *)(temp);
         FastVecAdd(temp, inner, ni);
-        *(TI128 *)(quad.v[1])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[1])=*(VecQuad *)(temp);
         FastVecSub(temp, outer, no);
-        *(TI128 *)(quad.v[2])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[2])=*(VecQuad *)(temp);
         FastVecAdd(temp, outer, no);
-        *(TI128 *)(quad.v[3])=*(TI128 *)(temp);
+        *(VecQuad *)(quad.v[3])=*(VecQuad *)(temp);
         gfx_init_quad_packet_state(&quad, 0x2B, 1, 0x80);
         quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=g_spark_l02_quad_color;
         draw_world_quad(&quad, 0, 0);

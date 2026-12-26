@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
+#include "structs/collision.h"
+#include "structs/pad.h"
 
 extern void *memset(void *, int, unsigned int);
 extern float vec_distance_squared_xy(void *, void *);
@@ -36,16 +38,7 @@ typedef struct {
     float headingHistory[32];
     s32 headingIndex, headingCount, positionIndex, positionCount;
 } HeroHistory;
-/* Partial input record: only the observed axes and button words are modeled. */
-typedef struct {
-    u8 reserved000[0x108];
-    float horizontal, vertical;
-    u8 reserved110[0x90];
-    s32 held;
-    u8 reserved1A4[12];
-    s32 pressed;
-} InputRecordPrefix;
-extern InputRecordPrefix g_pad_state;
+extern PadState g_pad_state;
 extern void hero_reset_speeds_and_vectors(void);
 extern s32 FastDecTimer(void *);
 extern s32 hero_get_movement_mode(void);
@@ -61,8 +54,7 @@ extern void hero_update_timers_reach(void);
 
 /* func_L18_002D1998 */
 /* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
-typedef struct { u8 prefix[0x18]; s32 object; s32 count; u8 gap[0x20]; float normal[4]; } MotionCollision;
-extern MotionCollision g_hero_ground_hit;
+extern CollisionHit g_hero_ground_hit;
 extern float cam_get_view_space_vector_length(void *);
 /* func_L00_002D36E0(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
@@ -87,7 +79,7 @@ extern float FastVecDot(void *, void *);
 /* Runs once per frame for the hero: reads the controller, saves the hero position and heading history, and updates the hero movement. */
 void hero_update_frame_input(void)
 {
-    u8 *base;
+    Hero *base;
     u8 *snapshot;
     u8 *positions;
     s32 index;
@@ -98,41 +90,41 @@ void hero_update_frame_input(void)
     }
     snapshot = (char *)&g_hero + 0x2030;
     qcopy(snapshot, snapshot - 0x1FB0);
-    if (g_pad_state.held & 3) {
+    if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
         u8 *hero = snapshot - 0x2030;
         if (*(s16 *)(hero + 0x1454) < 1) *(s16 *)(hero + 0x1454) = 1;
     } else FastDecTimer(snapshot - 0xBDC);
     base = &g_hero;
-    if (*(s32 *)(base + 0x2294) == 16) *(s16 *)(base + 0x1454) = 0;
-    base[0x22C3] = hero_get_movement_mode();
-    *(float *)(base + 0x1FB0) = g_pad_state.horizontal;
-    *(float *)(base + 0x1FB4) = g_pad_state.vertical;
-    *(s32 *)(base + 0x270) = 0;
-    *(float *)(base + 0x24BC) = hero_get_stick_magnitude();
-    if (vec_length_xy(base + 0x1FB0) < 0.25f) {
+    if (base->state.current == 16) base->locked_on = 0;
+    base->gravity_mode = hero_get_movement_mode();
+    base->stick_x = g_pad_state.analog[2];
+    base->stick_y = g_pad_state.analog[3];
+    *(s32 *)&base->moby_ahead = 0;
+    base->raw_stick_magnitude = hero_get_stick_magnitude();
+    if (vec_length_xy(&base->stick_x) < 0.25f) {
         /* horizontal and vertical start as the left and down bits. */
-        s32 right = (g_pad_state.pressed >> 13) & 1;
-        s32 horizontal = (g_pad_state.pressed >> 15) & 1;
-        s32 up = (g_pad_state.pressed >> 14) & 1;
-        s32 vertical = (g_pad_state.pressed >> 12) & 1;
+        s32 right = (g_pad_state.raw_held >> 13) & 1;
+        s32 horizontal = (g_pad_state.raw_held >> 15) & 1;
+        s32 up = (g_pad_state.raw_held >> 14) & 1;
+        s32 vertical = (g_pad_state.raw_held >> 12) & 1;
         horizontal = right - horizontal;
         vertical = up - vertical;
-        *(float *)(base + 0x1FB0) = (float)horizontal;
-        *(float *)(base + 0x1FB4) = (float)vertical;
+        base->stick_x = (float)horizontal;
+        base->stick_y = (float)vertical;
     }
-    *(float *)(base + 0x24B8) = hero_get_stick_magnitude();
+    base->stick_magnitude = hero_get_stick_magnitude();
     hero_l18_update_state_machine();
-    ((HeroHistory *)base)->headingHistory[((HeroHistory *)base)->headingIndex] = *(float *)(base + 0x98);
-    *(s32 *)(base + 0x23BC) = (*(s32 *)(base + 0x23BC) + 1) % 32;
-    if (++*(s32 *)(base + 0x23C0) > 32) *(s32 *)(base + 0x23C0) = 32;
-    index = *(s32 *)(base + 0x23C4);
-    positions = base + 0x1D90;
-    qcopy_nc(positions + index * 16, (base + 0x80));
-    *(s32 *)(base + 0x23C4) = (index + 1) % 32;
-    if (++*(s32 *)(base + 0x23C8) > 32) *(s32 *)(base + 0x23C8) = 32;
-    euler_to_matrix(base, base + 0x90);
-    set_identity_matrix(base + 0x40);
-    matrix_from_basis_rows(base + 0x40, base);
+    ((HeroHistory *)base)->headingHistory[((HeroHistory *)base)->headingIndex] = base->motion.rot[2];
+    *(s32 *)((u8 *)base + 0x23BC) = (*(s32 *)((u8 *)base + 0x23BC) + 1) % 32;
+    if (++*(s32 *)((u8 *)base + 0x23C0) > 32) *(s32 *)((u8 *)base + 0x23C0) = 32;
+    index = base->pos_history_index;
+    positions = ((u8 *)base->pos_history);
+    qcopy_nc(positions + index * 16, (((u8 *)base->motion.pos)));
+    base->pos_history_index = (index + 1) % 32;
+    if (++base->pos_history_count > 32) base->pos_history_count = 32;
+    euler_to_matrix(base, base->motion.rot);
+    set_identity_matrix(base->inv_rot_matrix);
+    matrix_from_basis_rows(base->inv_rot_matrix, base);
     hero_l18_update_speed_targets();
     hero_probe_ground_and_ledge();
     hero_update_timers_reach();
@@ -173,22 +165,22 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     FastVecAdd(lowerEnd, lowerEnd, lowerStart);
     {
         Hero *hero = &g_hero;
-        if (CollLine(lowerStart, lowerEnd, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
+        if (CollLine(lowerStart, lowerEnd, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) material = GetCollHitMaterial();
     }
     steepness = 0.0f;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) steepness = cam_get_view_space_angle(g_hero_ground_hit.normal);
+        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) steepness = cam_get_view_space_angle(g_hero_ground_hit.normal.f);
     }
     if (steepness >= 0.8726647f || material == 8 || material == 12) {
         Hero *hero = &g_hero;
-        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.object;
-        cam_set_view_space_height(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 0.0f);
-        vec_scale_to_length(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 1.0f);
-        dot = FastVecDot(g_hero_ground_hit.normal, hero->motion.velocity);
+        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.moby;
+        cam_set_view_space_height(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 0.0f);
+        vec_scale_to_length(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 1.0f);
+        dot = FastVecDot(g_hero_ground_hit.normal.f, hero->motion.velocity);
         if (dot < 0.0f) {
-            FastVecScale(g_hero_ground_hit.normal, g_hero_ground_hit.normal, -dot);
-            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal);
+            FastVecScale(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, -dot);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal.f);
         }
     }
 }
@@ -326,27 +318,27 @@ extern char g_camera_l18_position[];
 /* Advances the moby's frame counter at +0x96, clears the turning flag and, while it is near the
    camera, updates its ground check. Ends its action if it leaves the 5 to 1018 world bounds. */
 void protopet_update_step(void *self) {
-    BatchA_A18_u8 *moby = (BatchA_A18_u8 *)self;
+    Moby *moby = (BatchA_A18_u8 *)self;
     void *vars;
     unsigned short frame_count;
 
-    frame_count = *(unsigned short *)((char *)moby + 0x96);
+    frame_count = moby->state_time;
     if (frame_count <= 0xFFFE) {
-        vars = *(void **)((char *)moby + 0x68);
-        *(unsigned short *)((char *)moby + 0x96) = frame_count + 1;
+        vars = moby->pvars;
+        moby->state_time = frame_count + 1;
     } else {
-        vars = *(void **)((char *)moby + 0x68);
+        vars = moby->pvars;
     }
     *(unsigned short *)((char *)vars + 0x290) = 0;
-    if (moby[0x31] != 0) {
-        if (fast_vec_dist((char *)moby + 0x10, g_camera_l18_position) < 24.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_camera_l18_position) < 24.0f) {
             moby_update_ground_check(moby);
-            moby[0x6F] = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
-    if (*(float *)((char *)moby + 0x10) < 5.0f || *(float *)((char *)moby + 0x10) > 1018.0f ||
-        *(float *)((char *)moby + 0x14) < 5.0f || *(float *)((char *)moby + 0x14) > 1018.0f ||
-        *(float *)((char *)moby + 0x18) < 5.0f || *(float *)((char *)moby + 0x18) > 1018.0f) {
+    if (moby->position[0] < 5.0f || moby->position[0] > 1018.0f ||
+        moby->position[1] < 5.0f || moby->position[1] > 1018.0f ||
+        moby->position[2] < 5.0f || moby->position[2] > 1018.0f) {
         protopet_end_action(moby, 0);
     }
     value_set_and_smooth((char *)moby, (char *)vars + 0x2B0, 2, 1, 1.8f);
@@ -356,12 +348,12 @@ extern float fast_arc_tan(float a, float b);
 
 /* Sets the turning flag in pvars and stores the heading from the moby to the target point as the
    angle to turn to. */
-void protopet_start_turn_toward_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *target) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void protopet_start_turn_toward_target(Moby *moby, BatchA_A18_u8 *target) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(unsigned short *)((char *)pvars + 0x290) = 1;
     *(float *)((char *)pvars + 0x264) =
-        fast_arc_tan(*(float *)(target + 0x0) - *(float *)(moby + 0x10),
-                      *(float *)(target + 0x4) - *(float *)(moby + 0x14));
+        fast_arc_tan(*(float *)(target + 0x0) - moby->position[0],
+                      *(float *)(target + 0x4) - moby->position[1]);
 }
 
 /* Tells if the object has run out of time or steps. */
@@ -423,12 +415,12 @@ extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
-BatchA_A18_s32 protopet_find_for_group(BatchA_A18_u8 *moby) {
+BatchA_A18_s32 protopet_find_for_group(Moby *moby) {
     BatchA_A18_u8 count_out[16];
     BatchA_A18_s32 pvars;
 
     if (math_random_int_below(0x1E) == 0) {
-        pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+        pvars = (BatchA_A18_s32)moby->pvars;
         return protopet_count_group(*(BatchA_A18_s32 *)((char *)pvars + 0x25C), count_out) != 0;
     }
     return 0;
@@ -469,15 +461,15 @@ void protopet_end_action(void *self, void *immediate_arg)
 
 /* Resets the object's flags and puts it back in its idle state. */
 void protopet_reset_to_idle(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)((Moby *)moby)->pvars;
     *(unsigned short *)((char *)pvars + 0x88) = 0;
-    *(BatchA_A18_s32 *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) =
-        (unsigned short)((*(unsigned short *)(moby + 0x34) & 0xEFFF) | 0x43);
+    ((Moby *)moby)->collision = 0;
+    ((Moby *)moby)->flags =
+        (unsigned short)((((Moby *)moby)->flags & 0xEFFF) | 0x43);
     moby_set_state(moby, 1, 0);
-    *(BatchA_A18_s32 *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) =
-        (unsigned short)(*(unsigned short *)(moby + 0x34) & 0xEFFF);
+    ((Moby *)moby)->collision = 0;
+    ((Moby *)moby)->flags =
+        (unsigned short)(((Moby *)moby)->flags & 0xEFFF);
 }
 
 /* The group id lists, the entity bank base and the resident group count. The two scalars are
@@ -522,37 +514,37 @@ extern void FastVecAdd(void *a0, void *a1, void *a2);
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
-void protopet_attach_to_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *target, BatchA_A18_s32 flip) {
+void protopet_attach_to_target(Moby *moby, BatchA_A18_u8 *target, BatchA_A18_s32 flip) {
     float local[4];
     BatchA_A18_u8 *vars;
     BatchA_A18_s32 *info;
     BatchA_A18_s32 link_value;
     BatchA_A18_u8 state;
 
-    vars = *(BatchA_A18_u8 **)(moby + 0x68);
-    state = moby[0x20];
+    vars = moby->pvars;
+    state = moby->state;
     if (state == 1) {
-        info = *(BatchA_A18_s32 **)(moby + 0x24);
-        *(unsigned short *)(moby + 0x34) =
-            (unsigned short)((*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000);
+        info = (BatchA_A18_s32 *)moby->pclass;
+        moby->flags =
+            (unsigned short)((moby->flags & 0xFFBE) | 0x1000);
         link_value = info[4];
-        *(unsigned short *)(moby + 0x34) =
-            (unsigned short)(*(unsigned short *)(moby + 0x34) & 0xFFFD);
-        *(BatchA_A18_s32 *)(moby + 0x98) = link_value;
+        moby->flags =
+            (unsigned short)(moby->flags & 0xFFFD);
+        moby->collision = link_value;
         vars[0x2E] = state;
-        moby[0x7F] = 0;
+        moby->unk_7F = 0;
         *(float *)(vars + 0x20) = (float)*(short *)(vars + 0x24);
         vec_scale_to_length(local, target + 0xC0, -0.5f);
-        FastVecAdd(moby + 0x10, target + 0x10, local);
+        FastVecAdd((BatchA_A18_u8 *)moby->position, target + 0x10, local);
         if (flip != 0) {
             vec_scale_to_length(local, target + 0xD0, 0.5f);
         } else {
             vec_scale_to_length(local, target + 0xD0, -0.5f);
         }
-        FastVecAdd(moby + 0x10, target + 0x10, local);
-        *(float *)(moby + 0xF8) =
-            fast_arc_tan(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
-                          *(float *)(target + 0x14) - *(float *)(moby + 0x14));
+        FastVecAdd((BatchA_A18_u8 *)moby->position, target + 0x10, local);
+        moby->rot[2] =
+            fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
+                          *(float *)(target + 0x14) - moby->position[1]);
     }
     *(BatchA_A18_s32 *)(vars + 0x258) = (BatchA_A18_s32)target;
     moby_set_state(moby, 0xB, 2);
@@ -563,12 +555,12 @@ void protopet_attach_to_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *target, Batch
 
 /* Picks the right animation for the object depending on whether it has a target. */
 void protopet_choose_anim_by_target(BatchA_A18_u8 *self) {
-    BatchA_A18_u8 *moby = self;
+    Moby *moby = self;
     BatchA_A18_s32 vars;
-    if (moby[0x95] != 1) {
+    if (moby->behavior != 1) {
         return;
     }
-    vars = *(BatchA_A18_s32 *)(moby + 0x68);
+    vars = (BatchA_A18_s32)moby->pvars;
     if (*(BatchA_A18_s32 *)(vars + 0x258) != 0) {
         func_00335668(moby, 0xB, 2);
     } else if (*(BatchA_A18_s32 *)(vars + 0x278) != -1) {
@@ -581,8 +573,8 @@ void protopet_choose_anim_by_target(BatchA_A18_u8 *self) {
 
 extern void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
 /* Runs the animation choice only when the object is in the right mode. */
-void protopet_choose_anim_if_active(BatchA_A18_u8 *moby) {
-    if (moby[0x95] == 1) {
+void protopet_choose_anim_if_active(Moby *moby) {
+    if (moby->behavior == 1) {
         protopet_choose_anim_by_target(moby);
     }
 }
@@ -598,7 +590,7 @@ extern void euler_rotation_basis(char *a, char *b);
 /* Switches the moby to state 5 and stores link in its pvars. Given an anchor moby, it also
    places itself 0.3 units back from the anchor's saved point, snaps to the ground, faces that
    point and remembers the anchor. */
-void protopet_setup_target_transforms(void *self, void *anchor, void *link) {
+void protopet_setup_target_transforms(Moby *self, void *anchor, void *link) {
     char offset[16];
     char anchor_point[16];
     unsigned short flags;
@@ -607,33 +599,33 @@ void protopet_setup_target_transforms(void *self, void *anchor, void *link) {
     void *value;
     float angle;
 
-    flags = *(unsigned short *)((char *)self + 0x34);
-    info = *(void **)((char *)self + 0x24);
+    flags = self->flags;
+    info = (void *)self->pclass;
     flags = (unsigned short)((flags & 0xFFBE) | 0x1000);
-    *(unsigned short *)((char *)self + 0x34) = flags;
+    self->flags = flags;
     value = *(void **)((char *)info + 0x10);
-    *(void **)((char *)self + 0x98) = value;
+    *(void **)&self->collision = value;
     moby_set_state((BatchA_A18_u8 *)self, 5, 2);
-    vars = *(void **)((char *)self + 0x68);
+    vars = self->pvars;
     *(void **)((char *)vars + 0x74C) = link;
     if (anchor != 0) {
         moby_copy_saved_point_below(anchor, anchor_point);
         vec_scale_to_length(offset, (char *)anchor + 0xD0, -0.3f);
-        FastVecAdd((char *)self + 0x10, anchor_point, offset);
-        *(float *)((char *)self + 0x18) = coll_probe_ground_height_below((char *)self + 0x10, 0, 0.5f);
-        angle = fast_arc_tan(*(float *)anchor_point - *(float *)((char *)self + 0x10),
-                           *(float *)(anchor_point + 4) - *(float *)((char *)self + 0x14));
-        *(float *)((char *)self + 0xF8) = angle;
-        euler_rotation_basis((char *)self + 0xC0, (char *)self + 0xF0);
+        FastVecAdd(self->position, anchor_point, offset);
+        self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
+        angle = fast_arc_tan(*(float *)anchor_point - self->position[0],
+                           *(float *)(anchor_point + 4) - self->position[1]);
+        self->rot[2] = angle;
+        euler_rotation_basis(self->rot_rows, self->rot);
         *(void **)((char *)vars + 0x750) = anchor;
-        *(BatchA_A18_u8 *)((char *)self + 0x7F) = 0;
+        self->unk_7F = 0;
     }
 }
 
 /* A18-void-store-16 freshly exact-verified under family reservation */
 /* Sets a flag on the object so it counts as ready. */
-void protopet_set_ready_flag(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void protopet_set_ready_flag(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(BatchA_A18_BatchAs16 *)((char *)pvars + 0x768) = 1;
 }
 
@@ -641,7 +633,7 @@ void protopet_set_ready_flag(BatchA_A18_u8 *moby) {
 /* Tells if the object is in one of two particular states. */
 BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *moby) {
     BatchA_A18_s32 result = 0;
-    if ((moby[0x20] == 5 && moby[0xBC] == 1) || (moby[0x20] == 3 && moby[0x94] == 5)) {
+    if ((((Moby *)moby)->state == 5 && ((Moby *)moby)->unk_BC == 1) || (((Moby *)moby)->state == 3 && ((Moby *)moby)->prev_state == 5)) {
         result = 1;
     }
     return result;
@@ -649,9 +641,9 @@ BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *moby) {
 
 /* A09-cond-select-36 freshly exact-verified under family reservation */
 /* Tells if the object is in a particular state and sub-state. */
-BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *moby) {
+BatchA_A09_s32 protopet_is_in_state_substate(Moby *moby) {
     BatchA_A09_s32 result = 0;
-    if (moby[0x20] == 6) { result = (moby[0xBC] == 2); }
+    if (moby->state == 6) { result = (moby->unk_BC == 2); }
     return result;
 }
 
@@ -750,7 +742,7 @@ void protopet_wake_group_members(Moby *owner) {
 /* Disables the actor groups that belong to mode 0-4 of the owner's state block. */
 void L18_DisableModeGroups(char *owner, unsigned int mode)
 {
-    unsigned char *state = *(unsigned char **)(owner + 0x68);
+    unsigned char *state = ((Moby *)owner)->pvars;
     unsigned short *entry;
     char *member;
     unsigned short flags;
@@ -818,8 +810,8 @@ void protopet_reset_group_members(Moby *owner) {
 }
 
 /* Uses up one count from the object's counter if there is any left. */
-BatchA_A18_s32 protopet_try_use_counter(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+BatchA_A18_s32 protopet_try_use_counter(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     if (*(short *)((char *)pvars + 0xA8) > 0) {
         *(unsigned short *)((char *)pvars + 0xA8) =
             (unsigned short)(*(unsigned short *)((char *)pvars + 0xA8) - 1);
@@ -829,8 +821,8 @@ BatchA_A18_s32 protopet_try_use_counter(BatchA_A18_u8 *moby) {
 }
 
 /* Adds one to the object's counter. */
-void protopet_increment_counter(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void protopet_increment_counter(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(unsigned short *)((char *)pvars + 0xA8) =
         (unsigned short)(*(unsigned short *)((char *)pvars + 0xA8) + 1);
 }
@@ -942,15 +934,15 @@ fail:
 /* func_L18_003FB5E8 is matched in its own unit, src/levels/shared/moby/moby_copy_saved_point_below.c (-frac2-qcopy). */
 
 /* Starts one of two animations on the object and clears its links. */
-void protopet_start_enter_anim(BatchA_A18_u8 *moby, BatchA_A18_s32 alternate) {
+void protopet_start_enter_anim(Moby *moby, BatchA_A18_s32 alternate) {
     if (alternate != 0) {
         func_00335668(moby, 3, -1);
     } else {
         func_00335668(moby, 2, -1);
     }
-    *(BatchA_A18_s32 *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) =
-        (unsigned short)((*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF);
+    moby->collision = 0;
+    moby->flags =
+        (unsigned short)((moby->flags | 0x41) & 0xEFFF);
 }
 
 /* func_L18_003FC9B8 lives in L18_003F7988-copy.c. */
@@ -965,14 +957,14 @@ void protopet_start_enter_anim(BatchA_A18_u8 *moby, BatchA_A18_s32 alternate) {
 
 
 /* store -1 into field 0x74 of the object at s[0x68] */
-void protopet_clear_link_minus_one(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void protopet_clear_link_minus_one(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(BatchA_A18_s32 *)((char *)pvars + 0x74) = -1;
 }
 
 /* Clears the object's saved link value to zero. */
-void protopet_clear_link_zero(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void protopet_clear_link_zero(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(BatchA_A18_s32 *)((char *)pvars + 0x74) = 0;
 }
 
@@ -982,8 +974,8 @@ extern void func_0032D118(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a
                           BatchA_A18_s32 a3);
 
 /* Sets the object to its default look with mid-grey color. */
-void moby_reset_color_grey(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void moby_reset_color_grey(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     *(unsigned short *)((char *)pvars + 0x50) = 0;
     *(unsigned short *)((char *)pvars + 0x52) = 1;
     func_0033A0B0(moby, (BatchA_A18_u8 *)pvars + 0x50);
@@ -1000,9 +992,9 @@ extern void func_002EC9C8(BatchA_A18_u8 *a0, BatchA_A18_s32 a1);
 
 /* While moby byte 0xBC is 0, starts anim_id with a blend unless it is already playing. Otherwise
    passes anim_id and start_frame to another routine instead. */
-void moby_start_or_forward_anim(BatchA_A18_u8 *moby, BatchA_A18_s32 anim_id, BatchA_A18_s32 start_frame, float blend_frames) {
-    if (moby[0xBC] == 0) {
-        if (moby[0x43] != anim_id) {
+void moby_start_or_forward_anim(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A18_s32 start_frame, float blend_frames) {
+    if (moby->unk_BC == 0) {
+        if (moby->next_seq != anim_id) {
             func_00335388(moby, anim_id, start_frame, (BatchA_A18_s32)blend_frames);
         }
     } else {
@@ -1016,9 +1008,9 @@ extern int fast_dec_word_timer(void *a0);
 /* If the pending flag at pvars+0x39F is set, converts four tuning values from per-second units
    (angles in degrees) to per-frame units and applies them as the controller's speed limits.
    Clears the flag. */
-void moby_apply_pending_speed_limits(BatchA_A18_u8 *moby) {
-    BatchA_A18_u8 *pvars = *(BatchA_A18_u8 **)(moby + 0x68);
-    if (moby[0x21] != 0xFF) {
+void moby_apply_pending_speed_limits(Moby *moby) {
+    BatchA_A18_u8 *pvars = moby->pvars;
+    if (moby->group != 0xFF) {
         if (*(BatchA_A18_u8 *)(pvars + 0x39F) != 0) {
             moby_set_controller_speed_limits(moby, 0.00027777778450399637f * *(float *)(pvars + 0x3C4),
                           0.01666666753590107f * *(float *)(pvars + 0x3C0),
@@ -1033,19 +1025,19 @@ void moby_apply_pending_speed_limits(BatchA_A18_u8 *moby) {
 extern int fast_dec_word_timer(void *a0);
 
 /* Releases the shared resource used by the object, if it holds one. */
-void moby_release_shared_resource(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
-    if (moby[0x21] != 0xFF && *(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
+void moby_release_shared_resource(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
+    if (moby->group != 0xFF && *(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
         fast_dec_word_timer(*(void **)(pvars + 0x3AC));
     }
     *(BatchA_A18_u8 *)(pvars + 0x3B0) = 0;
 }
 
 /* Takes a hold on the shared resource used by the object, if it does not have one yet. */
-void moby_acquire_shared_resource(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+void moby_acquire_shared_resource(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     BatchA_A18_s32 use_count;
-    if (moby[0x21] == 0xFF) {
+    if (moby->group == 0xFF) {
         return;
     }
     if (*(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
@@ -1062,15 +1054,15 @@ extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32
 
 /* Records path_id in the moby's pvars and, unless it is -1, tries to put the moby on that path.
    Returns the short at pvars+0x1C8 on success, else -1. */
-BatchA_A18_s32 moby_set_path(BatchA_A18_u8 *moby, BatchA_A18_s32 path_id, BatchA_A18_s32 a2) {
-    BatchA_A18_u8 *pvars = *(BatchA_A18_u8 **)(moby + 0x68);
+BatchA_A18_s32 moby_set_path(Moby *moby, BatchA_A18_s32 path_id, BatchA_A18_s32 a2) {
+    BatchA_A18_u8 *pvars = moby->pvars;
     BatchA_A18_s32 measure;
     *(BatchA_A18_s32 *)(pvars + 0x38C) = path_id;
     if (path_id == -1) {
         *(BatchA_A18_BatchAs16 *)(pvars + 0x1C8) = (BatchA_A18_BatchAs16)path_id;
         return -1;
     }
-    measure = path_measure_moby_against_entry(moby + 0x10, path_id, 0.0f);
+    measure = path_measure_moby_against_entry((BatchA_A18_u8 *)moby->position, path_id, 0.0f);
     if (path_apply_entry_to_moby(moby, path_id, a2, measure) != 0) {
         return *(short *)(pvars + 0x1C8);
     }
@@ -1082,8 +1074,8 @@ extern BatchA_A18_s32 path_get_entry_id(void *a0);
 
 /* Toggles the short at pvars+0x1CA: clears it and returns 0 if set, otherwise fills it with the
    entry id of the stored path and returns 1. */
-BatchA_A18_s32 moby_toggle_anim_helper(BatchA_A18_u8 *moby) {
-    BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
+BatchA_A18_s32 moby_toggle_anim_helper(Moby *moby) {
+    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
     if (*(short *)((char *)pvars + 0x1CA) != 0) {
         *(BatchA_A18_BatchAs16 *)((char *)pvars + 0x1CA) = 0;
         return 0;

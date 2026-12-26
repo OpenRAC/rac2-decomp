@@ -1,16 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* func_US2_002CE230 (368 bytes, boot + 27 levels): USA v2.00's copy of v1.01's func_002CD250
    (src/game/ui/menus/menu_handle_selection_input.c, where its notes are). The field it reads at D_001A8CFC + 0x3F364 in
    v1.01 sits at 0x3F9EC here (a field of the large object moved), so v1.01's C cannot build to both
    and tools/carry.py --demote lists func_002CD250 in config/us2/not_carried.tsv. Every other word
    is v1.01's. Compiled at -G32 like v1.01's unit (config/cflags.txt). */
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern char *g_resident_data_base;
 extern short g_sequence_active_flag[];
 extern char g_menu_page_options[];
@@ -25,7 +26,7 @@ int menu_handle_selection_input_us2(void)
 {
     int result = 0;
     int previous_setting = menu_get_setting_value();
-    int flags = g_pad_state.flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
 
     if (flags & 0x10) {
         g_pause_menu_state.value = (int)g_menu_page_options;

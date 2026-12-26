@@ -9,17 +9,18 @@
  * gcse and leave the final code unchanged (cprop folds them).
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
-typedef int BurstQuad __attribute__((mode(TI)));
-typedef union { BurstQuad q; float f[4]; } BurstVector;
-typedef struct { BurstQuad q[5]; } BurstTemplate __attribute__((aligned(16)));
+#include "structs/vector.h"
+#include "enums/item_id.h"
+typedef struct { VecQuad q[5]; } BurstTemplate __attribute__((aligned(16)));
 typedef struct { unsigned char pad[4]; unsigned char enabled; unsigned char rest[0xDB]; } BurstWeapon;
 typedef struct { char pad[0x160]; float shake; int unused; int duration, timer; } BurstCamera;
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern BurstTemplate g_particle_packet_template;
-extern unsigned char g_item_slot_to_record[];
-extern BurstWeapon g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_position[];
 extern BurstCamera g_camera_l00_state;
 extern BurstParticles g_part_tex_l00_by_type;
@@ -48,11 +49,11 @@ extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void DeleteMoby(void *);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
-void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstVector *normal)
+void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
 {
     int *data = object->pvars;
     BurstTemplate tmpl;
-    BurstVector delta, projected, shard, random, drift, point;
+    Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
     int color;
     BurstWeapon *weapon;
@@ -61,7 +62,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
     int kind, z1, z2;
 
     tmpl = g_particle_packet_template;
-    scale = 1.0f + IntToFloat(((BurstWeapon *)(g_item_slot_to_record[12] * 224 + (int)g_weapon_l00_table))->enabled != 0);
+    scale = 1.0f + IntToFloat(g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].level != 0);
     FastVecScale(velocity, velocity, scale);
     FastVecSub(&delta, g_camera_l00_position, object->position);
     distance = FastVecLength(&delta);
@@ -71,7 +72,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
     {
         int i;
         int lo = 50, hi = 100, none = 0;
-        BurstVector *n1 = normal, *n2 = normal, *n3 = normal, *v1 = velocity;
+        Vec4 *n1 = normal, *n2 = normal, *n3 = normal, *v1 = velocity;
         char *o1 = object;
         float s1 = scale;
         for (i = 9; i >= 0; --i) {
@@ -79,7 +80,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
             random.q = 0;
             random.f[0] = math_random_float_range(-1.0f, 1.0f);
             random.f[1] = math_random_float_range(-1.0f, 1.0f);
-            shard.q = random.q;
+            shard.q = (VecQuad)random.q;
             vec_scale_to_length(&projected, n1, FastVecDot(&shard, n2));
             FastVecSub(&shard, &shard, &projected);
             vec_scale_to_length(&projected, n3, math_random_float_range(0.0f, 1.0f));
@@ -87,7 +88,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
             vec_scale_to_length(&shard, &shard, s1 * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
             FastVecAdd(&shard, &shard, v1);
             lifetime = math_random_int_range(lo, hi);
-            weapon = &g_weapon_l00_table[g_item_slot_to_record[12]];
+            weapon = (BurstWeapon *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
             part_spawn_spinning_debris(o1 + 0x10, &shard, lifetime, none,
             weapon->enabled != 0);
         }
@@ -111,7 +112,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
             drift.f[0] = math_random_float_range(-1.0f, 1.0f);
             drift.f[1] = math_random_float_range(-1.0f, 1.0f);
             drift.f[2] = math_random_float_range(-0.5f, 2.0f);
-            random.q = drift.q;
+            random.q = (VecQuad)drift.q;
             vec_scale_to_length(&random, &random, s2 * math_random_float_range(0.080000006f, 0.16000001f));
             part_spawn_bubble(o2 + 0x10, (char *)&random, math_random_float_range(0.05f, 0.1f) * 210000.0f, h2);
         }
@@ -125,7 +126,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
     short cb = 0x7F;
     int delay = 0;
 
-    random.q = *(BurstQuad *)(pf + 0x10);
+    random.q = *(VecQuad *)(pf + 0x10);
     random.f[2] += 3.5f;
     height = coll_probe_ground_height_below(&random, 0, 0.5f);
     ground = coll_get_ground_height_under_object(&random);
@@ -143,7 +144,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
                 point.f[0] = math_random_float_range(-0.015000001f, 0.015000001f);
                 point.f[1] = math_random_float_range(-0.015000001f, 0.015000001f);
                 point.f[2] = math_random_float_range(0.080000006f, 0.28000003f);
-                drift.q = point.q;
+                drift.q = (VecQuad)point.q;
                 radius = math_random_float_range(0.0f, 0.35f);
                 half = 0.5f;
                 angle = math_random_angle();
@@ -178,7 +179,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstV
                 point.f[2] = math_random_float_range(0.080000006f, 0.28000003f);
                 vec_scale_to_length(&point, &point, math_random_float_range(1.5f, 3.0f) * 0.020000001f);
                 point.f[2] = math_random_float_range(3.0f, 6.0f) * 0.020000001f;
-                drift.q = *(BurstQuad *)(o4 + 0x10);
+                drift.q = *(VecQuad *)(o4 + 0x10);
                 drift.f[2] = h5;
                 life = math_random_float_range(31500.001953125f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),

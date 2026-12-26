@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateAimTurnVars {
@@ -14,7 +15,6 @@ typedef struct UpdateAimTurnVars {
 /* The complete vector extents and macro address forms preserve retail's absolute
  * copies under -G8. Take the persistent direction pointer after the query so
  * its earlier uses can share the block-local scratch register. */
-typedef int Quad __attribute__((mode(TI)));
 extern int g_shield_fade_state __attribute__((sda));
 extern int g_shield_fade_frames __attribute__((sda));
 extern float g_shield_fade_time_scale __attribute__((sda));
@@ -26,13 +26,13 @@ extern float g_boss_turn_speed_negative __attribute__((sda));
 extern int g_boss_half_time_frames __attribute__((sda));
 extern int g_boss_part_mode_flag __attribute__((sda));
 extern int g_enemy_relocate_count;
-extern Quad g_mothership_shot_origin MACRO_ADDR;
-extern Quad g_mothership_aim_direction MACRO_ADDR;
+extern VecQuad g_mothership_shot_origin MACRO_ADDR;
+extern VecQuad g_mothership_aim_direction MACRO_ADDR;
 extern float g_mothership_aim_dot;
 extern int g_mothership_line_clear;
 extern char g_boss_joint_world_pos[] MACRO_ADDR;
 extern char g_player_target_point[] MACRO_ADDR;
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
@@ -50,7 +50,7 @@ extern void mothership_turn_joints(char *, float, float);
 
 /* Update the aiming direction and its signed turn rate. */
 int UpdateAimTurn(Moby *object, char *target) {
-    struct { Quad zero, matrix[4], axis, direction, cross; } local;
+    struct { VecQuad zero, matrix[4], axis, direction, cross; } local;
     UpdateAimTurnVars *state = object->pvars;
     char *direction;
     float speed, dot, angle;
@@ -58,10 +58,10 @@ int UpdateAimTurn(Moby *object, char *target) {
     vec_clear_128(&local.zero);
     ((float *)&local.zero)[3] = 1.0f;
     ((unsigned char *)state)[0x473] = 1;
-    *(Quad *)((char *)state + 0x480) = local.zero;
+    *(VecQuad *)((char *)state + 0x480) = local.zero;
     moby_transform_joint_point(object, 39, (char *)local.matrix);
     qcopy(&g_mothership_shot_origin, &local.matrix[3]);
-    qcopy(&g_mothership_aim_direction, &local.matrix[0]);
+    qcopy(&g_mothership_aim_direction, local.matrix);
     if (g_shield_fade_state) return 0;
     local.axis = 0;
     ((float *)&local.axis)[2] = 1.0f;

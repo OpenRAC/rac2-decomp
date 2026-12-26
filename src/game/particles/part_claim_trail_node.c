@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: MIT */
+#include "common.h"
 #include "structs/trail_node.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TrailQuad __attribute__((mode(TI)));
 
 /* Takes the first free trail node for an owner, starts it at a place (from the hero) and counts it in the owner's own
    data. */
@@ -21,7 +22,7 @@ void part_claim_trail_node(Moby *owner, void *position, int max_alpha)
         if (node->owner == 0) {
             node->owner = owner;
             node->max_alpha = max_alpha;
-            *(TrailQuad *)node->position = *(TrailQuad *)position;
+            *(VecQuad *)node->position = *(VecQuad *)position;
             vec_clear_128(velocity);
             node->second_color = second_color;
             node->size = math_random_float_range(0.1f, 0.3f);

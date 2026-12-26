@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartUpdateFadingDebrisVars {
@@ -11,7 +12,6 @@ typedef struct PartUpdateFadingDebrisVars {
 
 extern void FastVecSub(float *off, float *v, char *p);
 extern void vec_scale_to_length(float *dst, float *src, float angle);
-typedef unsigned int JointEffectQuad __attribute__((mode(TI)));
 extern void moby_transform_joint_point(char *, int, float *);
 extern void FastVecAdd(float *, float *, float *);
 extern float math_random_float_range(float, float);
@@ -61,7 +61,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
         gravity = math_random_signed_float_range(0.0f, 0.01f);
         part_spawn_gravity_fade(base, velocity, start, end, gravity, 6, 0x808080, 30, 127, 32, 0);
     }
-    *(JointEffectQuad *)drift = 0;
+    *(VecQuad *)drift = 0;
     drift[2] = 0.1f;
     drift[3] = 1.0f;
     FastVecAdd(drift, drift, position);

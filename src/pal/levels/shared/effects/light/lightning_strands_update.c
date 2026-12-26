@@ -1,5 +1,6 @@
 /* func_PAL_L00_0040FF58, the PAL copy of func_L00_0040B398: the same C, where scale D_L00_001B2D50[g]. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -29,12 +30,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
-typedef struct ScaleRecord {
-    char pad00[0x50];
-    float value;
-    char pad54[0x8c];
-} ScaleRecord;
-extern ScaleRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */

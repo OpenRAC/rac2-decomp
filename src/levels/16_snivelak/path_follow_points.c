@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakPathFollowVars {
@@ -122,7 +124,6 @@ typedef struct SnivelakDebrisPieceVars {
     /* 0x34 */ f32 unk_34;
 } SnivelakDebrisPieceVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void snivelak_find_closest_path_point(u8 *, u8 *);
 
@@ -501,7 +502,7 @@ typedef struct {
     s32 active;
 } L16VoiceState;
 
-extern L16VoiceState g_music_state;
+extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void func_002A6170(void *);
 
@@ -511,20 +512,20 @@ extern void func_002A6170(void *);
 /* Asks to play voice line number idx unless one is already playing or loading. */
 void RequestVoiceLine(Moby *moby, s32 idx)
 {
-    L16VoiceState *voice = &g_music_state;
+    MusicStreamState *voice = &g_music_state;
     SnivelakBossIntroVars *vars;
 
     vars = moby->pvars;
-    if (voice->active == 0) {
-        if (voice->key == -1 && idx != vars->unk_354) {
+    if (voice->secondary.handle == 0) {
+        if (voice->queued_secondary_track == -1 && idx != vars->unk_354) {
             if (idx < 20) {
                 s32 line_key = *(s32 *)((u8 *)vars + (idx << 2) + 0x280);
-                voice->selection = 0;
-                voice->key = (line_key & 0x3FFF) + 0x7D0;
+                voice->queued_volume = 0;
+                voice->queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
             } else {
                 s32 line_key = *(s32 *)((u8 *)vars + ((idx - 20) << 2) + 0x2D0);
-                voice->selection = 0;
-                voice->key = (line_key & 0x3FFF) + 0x7D0;
+                voice->queued_volume = 0;
+                voice->queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
             }
             func_002A6170(g_snivelak_anim_params);
             *(u8 *)((u8 *)vars + idx + 0x310) = 1;

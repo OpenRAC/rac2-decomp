@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A textured quad as func_00281DE8 sets it up and func_00280B90 draws it. */
 typedef struct {
@@ -18,13 +19,6 @@ typedef struct {
 } BeamVars;
 
 /* The moby, as far as func_L10_003F61C8 reads it: one 0x100-byte moby table entry. */
-typedef struct {
-    u8 pad00[0x10];
-    f32 position[4];            /* 0x10 */
-    u8 pad20[0x68 - 0x20];
-    BeamVars *vars;             /* 0x68 */
-    u8 pad6C[0x100 - 0x6C];
-} Moby;
 
 /* The moby table. Read as [0] of an incomplete sda array, for the absolute lui/lw
    load (docs/build/compiler-notes.md). */
@@ -57,7 +51,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     f32 direction[4];
     f32 side[4];
     Moby *mobies = g_moby_base_table[0];
-    BeamVars *vars = moby->vars;
+    BeamVars *vars = moby->pvars;
     f32 *position;
     f32 *uv;
     s32 i;

@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct {
     int primary,secondary,key,secondary_key,reserved10;
     u8 *children[3];
@@ -22,7 +21,7 @@ extern void hud_show_message_for_state_us2(u8 *);
 extern void DrawAnimatedEffectQuads(u8 *);
 extern void math_store_clamped_complement(u8 *);
 extern int PlayMobySound(int,int,char *);
-extern void hero_start_target_state(Quad *,int,float);
+extern void hero_start_target_state(VecQuad *,int,float);
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
 extern int hero_get_target_state_kind(void);
 extern int hero_l00_set_move_state_us2(int,int);
@@ -50,7 +49,7 @@ void teleporter_l02_update_us2(Moby *moby)
     OrbitState *state=moby->pvars;
     u8 **slot;
     int left,answer;
-    Vector position;
+    Vec4 position;
     switch(moby->state) {
     case 0:
         moby->update_dist=0xFF;moby->state=1;
@@ -85,7 +84,7 @@ void teleporter_l02_update_us2(Moby *moby)
             if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
                 PlayMobySound(0,0,(char *)moby);
                 moby->state=2;state->rate_a=0;state->rate_b=0;
-                hero_start_target_state((Quad *)moby->position,0,moby->rot[2]);
+                hero_start_target_state((VecQuad *)moby->position,0,moby->rot[2]);
                 coll_sweep_from_object(moby,1.5f,moby->position,0x10000,20.0f,1.0f,0,1,0);
             }
         }
@@ -111,7 +110,7 @@ void teleporter_l02_update_us2(Moby *moby)
         break;
     case 3: {
         u8 *data;
-        u8 *actor;
+        Moby *actor;
         moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
         moby->collision=moby->pclass->collision;
         slot=state->children;left=2;
@@ -129,10 +128,10 @@ void teleporter_l02_update_us2(Moby *moby)
             {
                 actor=g_moby_l02_pool+state->primary*0x100;
                 if(state->secondary!=-1 && (g_moby_group_flags[state->secondary_key+g_current_map_index*16]&0x80)) actor=g_moby_l02_pool+state->secondary*0x100;
-                data=*(u8 **)(actor+0x68);
-                qcopy(&position,actor+0x10);position.f[2]+=0.2f;
-                hero_reset_position_and_direction(&position,actor+0xF0,0,1);
-                actor[0x20]=4;
+                data=actor->pvars;
+                qcopy(&position,actor->position);position.f[2]+=0.2f;
+                hero_reset_position_and_direction(&position,actor->rot,0,1);
+                actor->state=4;
                 *(float *)(data+0x34)=0;*(float *)(data+0x28)=0;*(float *)(data+0x2C)=0;
                 *(float *)(data+0x20)=1;*(float *)(data+0x24)=1;
                 PlayMobySound(1,0,(char *)actor);

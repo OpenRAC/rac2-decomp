@@ -1,3 +1,5 @@
+#include "common.h"
+#include "structs/voice.h"
 #include "structs/three_part_turret.h"
 #include "vector_math.h"
 
@@ -19,7 +21,7 @@ extern int PlayMobySound(int sound, int unk_flags, void *moby);
 extern void snd_stop_voice(int voice);
 extern void gfx_update_color_fade(void *moby, void *fade);
 extern int FastDecTimer(void *timer);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Spins the three rotors of the enemy and throws sparks off them, with a sound that goes on, while it is awake. When it
    is not, the sound stops. */
@@ -86,7 +88,7 @@ void three_part_turret_update_parts(Moby *moby)
         int voice = vars->voice;
 
         if (voice != -1) {
-            VoiceView *playing = (VoiceView *)(g_sound_state + voice * VOICE_SIZE);
+            VoiceView *playing = (VoiceView *)((u8 *)&g_sound_state + (voice * VOICE_SIZE) * 1);
 
             /* The voice may play for another moby by now. */
             if ((playing->owner == vars->rotors[2]) && (playing->status != 0)) {

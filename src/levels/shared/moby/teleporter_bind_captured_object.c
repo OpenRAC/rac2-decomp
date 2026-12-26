@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { u8 *child; float x, y; } CaptureState;
 extern void moby_set_state(u8 *, u8, int);
 extern void nanotech_crate_init(char *);
@@ -13,7 +13,7 @@ void teleporter_bind_captured_object(Moby *object, u8 *child, float x, float y)
     if (child) {
         u8 *data;
         moby_set_state(object,2,-1);
-        *(Quad *)(child+0x10)=*(Quad *)object->position;
+        *(VecQuad *)(child+0x10)=*(VecQuad *)object->position;
         *(float *)(child+0x18)-=2.0f;
         state->x=x;
         state->y=y;

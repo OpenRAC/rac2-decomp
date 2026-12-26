@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_003C1B58 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecScale(void *, void *, float);
 
@@ -45,12 +45,12 @@ extern void moby_play_anim_and_link(char *, int, int, int, int, float);
 void enemy_relocate_near_hero(Moby *moby) {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     char *pvars = moby->pvars;
-    TI128 vec[7];
+    VecQuad vec[7];
     unsigned int choice;
 
-    vec[1] = *(TI128 *)g_hero_position;
+    vec[1] = *(VecQuad *)g_hero_position;
     mothership_project_point_onto_surface((char *)&vec[1], 0.0f);
-    FastVecScale((char *)&vec[0], *(char **)(g_hero_position + 0x2210) + 0xE0, -80.0f);
+    FastVecScale((char *)vec, *(char **)(g_hero_position + 0x2210) + 0xE0, -80.0f);
     choice = math_random_int_below(8);
     if (choice < 8)
         goto *D_L23_002AB170[choice];
@@ -103,11 +103,11 @@ c7: {
     FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
 }
 tail:
-    FastVecAdd((char *)&vec[0], (char *)&vec[0], (char *)&vec[6]);
-    FastVecAdd((char *)&vec[0], (char *)&vec[0], (char *)&vec[1]);
-    boss_find_nearest_path_point(moby->position, (char *)&vec[0], 1);
+    FastVecAdd((char *)vec, (char *)vec, (char *)&vec[6]);
+    FastVecAdd((char *)vec, (char *)vec, (char *)&vec[1]);
+    boss_find_nearest_path_point(moby->position, (char *)vec, 1);
     mothership_project_point_onto_surface(moby->position, 0.0f);
-    *(TI128 *)(pvars + 0x290) = *(TI128 *)moby->position;
+    *(VecQuad *)(pvars + 0x290) = *(VecQuad *)moby->position;
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x14, 3, 1.0f);

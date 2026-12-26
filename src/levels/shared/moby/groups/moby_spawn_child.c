@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Copy128 __attribute__((mode(TI)));
 
 extern void func_002A0F48(void *);
 
@@ -14,8 +14,8 @@ char *moby_l00_spawn_child(Moby *parent, int kind, int state)
         child->in_view = 1;
         child->scale *= parent->scale /
             parent->pclass->scale;
-        *(Copy128 *)child->position = *(Copy128 *)parent->position;
-        *(Copy128 *)child->rot = *(Copy128 *)parent->rot;
+        *(VecQuad *)child->position = *(VecQuad *)parent->position;
+        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
         child->light = parent->light;
         child->update_dist = state;
         child->flags = 0;

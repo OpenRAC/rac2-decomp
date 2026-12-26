@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
@@ -124,20 +125,6 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
    its heading toward the target from the caller and starts it; 0 when the group is
    empty or has no free member. */
 typedef struct {
-    u8 pad0[0x10];
-    float pos[4];
-    u8 state;
-    u8 pad21[0x89];
-    short oclass;
-    u8 padAC[0xC];
-    void *owner;
-    u8 padBC[4];
-    float rot[12];
-    float fF0;
-    float fF4;
-    float fF8;
-} GroupMoby;
-typedef struct {
     u8 pad0[0xC0];
     int group;
 } GroupVars;
@@ -150,7 +137,7 @@ extern void enemy_init_state(void *, int, int);
 /* Sends the first free fighter of one kind toward a target point. */
 int arena_launch_fighter_toward_target(Moby *object, float *target)
 {
-    GroupMoby *member;
+    Moby *member;
     unsigned short *list;
     unsigned short *cursor;
     int group;
@@ -164,16 +151,16 @@ int arena_launch_fighter_toward_target(Moby *object, float *target)
         return 0;
     cursor = list;
     do {
-        member = (GroupMoby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
+        member = (Moby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
         if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
             member->oclass == 0xD37 /* moby class 3383 */ && member->state == 1) {
-            member->owner = object;
-            qcopy(member->pos, target);
-            member->fF0 = 0.0f;
-            member->fF4 = -1.5707965f;
+            member->parent = object;
+            qcopy(member->position, target);
+            member->rot[0] = 0.0f;
+            member->rot[1] = -1.5707965f;
             dx = target[0] - ((float *)arena_get_center_point(object))[0];
-            member->fF8 = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
-            euler_rotation_basis(member->rot, &member->fF0);
+            member->rot[2] = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
+            euler_rotation_basis(((float *)member->rot_rows[0]), member->rot);
             enemy_init_state(member, 0, 1);
             return 1;
         }
@@ -879,7 +866,7 @@ typedef struct {
     s32 field68;
 } JobaCallSlotView;
 
-extern u8 g_music_state[];
+extern MusicStreamState g_music_state;
 
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */
@@ -900,16 +887,16 @@ s32 arena_queue_voice_line(Moby *obj, s32 idx) {
         line_value = slot_ptr[0x98];
     }
     {
-        JobaCallSlotView *slot = (JobaCallSlotView *)g_music_state;
+        MusicStreamState *slot = &g_music_state;
 
-        if (slot->field68 != 0) {
+        if (slot->secondary.handle != 0) {
             goto fail;
         }
-        if (slot->field24 != -1) {
+        if (slot->queued_secondary_track != -1) {
             goto fail;
         }
-        slot->field24 = (line_value & 0x3FFF) + 0x7D0;
-        slot->field28 = 0;
+        slot->queued_secondary_track = (line_value & 0x3FFF) + 0x7D0;
+        slot->queued_volume = 0;
         {
             s16 *slot_ptr = (s16 *)((u8 *)state + idx * 2 + 0x2A0);
             *slot_ptr = 1;

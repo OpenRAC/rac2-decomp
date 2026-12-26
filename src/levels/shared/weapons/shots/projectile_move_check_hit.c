@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L00_00387370 is a unit of its own: the 16-byte block the level copies out of
    the object needs the opt-in grouped quadword-copy profile (-frac2-qcopy
@@ -7,7 +8,6 @@
    `lq $v0,0($s0) ; sq $v0,0($sp)` with the copy held before the call's argument
    moves, and the -G8 profile the level's small-data float is read through. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern void FastVecAdd(void *out, void *target, void *source);
 extern void vec_add_object_direction_scaled(void *target, void *source, float value);
@@ -23,7 +23,7 @@ void projectile_l00_move_check_hit(Moby *owner)
     char *source = owner->pvars;
     char local[16];
 
-    *(Quadword *)local = *(Quadword *)target;
+    *(VecQuad *)local = *(VecQuad *)target;
     FastVecAdd(target, target, source);
     vec_add_object_direction_scaled(target, source, g_projectile_hit_push_scale * 2.7777778086601757e-05f);
     if (CollLine(local, target, 0x10, owner, 0) != 0)

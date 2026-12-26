@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
 
 extern char *CreateMoby(int);
 extern void DeleteMoby(void *);
@@ -27,12 +27,7 @@ extern unsigned char g_miniturret_weapon_index[];
 extern int g_megaturret_shot_value __attribute__((sda));
 extern int g_miniturret_shot_value __attribute__((sda));
 
-typedef struct {
-    char pad00[0x58];
-    int f58;
-    char pad5C[224 - 0x5C];
-} TrailEntry;
-extern TrailEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 
 
@@ -57,7 +52,7 @@ extern float g_twin_guns_speed __attribute__((sda));
 extern float g_twin_guns_velocity_length __attribute__((sda));
 extern float g_twin_guns_step_rate __attribute__((sda));
 extern int g_goal_trail_flags[2] __attribute__((sda));
-extern Vector4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
+extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
 extern int g_frame_l00_counter;
 
 /* Measured input fields; other fields are not yet identified. */
@@ -72,8 +67,8 @@ typedef struct {
 extern PlayerControl g_pad_device_state, g_pad_state;
 
 typedef struct {
-    Vector4 basis[2];
-    Vector4 motion[2];
+    Vec4 basis[2];
+    Vec4 motion[2];
     int timers[2];
     char *objects[2];
 } AttachmentWork;
@@ -96,10 +91,10 @@ static inline int pad_buttons(int i)
 void twin_guns_update_and_fire_pal(char *owner)
 {
     AttachmentWork *work = FIELD(AttachmentWork *, owner, 0x68);
-    Vector4 position, velocity;
+    Vec4 position, velocity;
     float scale, step, input, target, phase, period;
     int i, alpha;
-    Vector4 *source;
+    Vec4 *source;
 
     for (i = 0; i < 2; ++i) {
         matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_l00_position + 0x230);
@@ -153,7 +148,7 @@ void twin_guns_update_and_fire_pal(char *owner)
             && FIELD(unsigned char, work->objects[i], 0x23) == 128
             && (pad_buttons(i) & 0xE0)) {
             work->timers[i] = 37;
-            position.bits = source->bits;
+            position.q = (VecQuad)source->q;
             if (!i)
                 position.f[1] -= 0.05f;
             matrix_mul_vec3(&position, &position, work->objects[i] + 0xC0);

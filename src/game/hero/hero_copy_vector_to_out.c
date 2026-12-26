@@ -24,11 +24,11 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 
 /* Copies a fixed vector from the hero data into the output. */
-TI hero_copy_vector_to_out(s32 moby, TI *out) {
-    return *out = *(TI *)&g_hero.motion;
+VecQuad hero_copy_vector_to_out(s32 moby, VecQuad *out) {
+    return *out = *(VecQuad *)&g_hero.motion;
 }

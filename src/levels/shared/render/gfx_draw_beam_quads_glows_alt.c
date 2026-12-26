@@ -3,14 +3,14 @@
 
 
 #include "common.h"
+#include "structs/vector.h"
 
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
-    TI128 corner[4];
+    VecQuad corner[4];
     s32 rgba[4];
     float uv[4][2];
     s64 d70;
@@ -149,7 +149,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_main_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)&quad.corner[0], base, side);
+    FastVecAdd((float *)quad.corner, base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd((float *)&quad.corner[2], tip, side);
     FastVecSub((float *)&quad.corner[3], tip, side);
@@ -159,7 +159,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     quad.rgba[1] = quad.rgba[3];
     quad.rgba[3] = 0x801010;
     quad.rgba[2] = 0x801010;
-    qcopy(&quad.corner[0], &quad.corner[2]);
+    qcopy(quad.corner, &quad.corner[2]);
     qcopy(&quad.corner[1], &quad.corner[3]);
     FastVecAdd((float *)&quad.corner[2], (float *)&quad.corner[2], axis);
     FastVecAdd((float *)&quad.corner[3], (float *)&quad.corner[3], axis);
@@ -201,7 +201,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)&quad.corner[0], base, side);
+    FastVecAdd((float *)quad.corner, base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -221,7 +221,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_layer2_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)&quad.corner[0], base, side);
+    FastVecAdd((float *)quad.corner, base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -241,7 +241,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_layer3_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)&quad.corner[0], base, side);
+    FastVecAdd((float *)quad.corner, base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -259,7 +259,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_white_layer_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)&quad.corner[0], base, side);
+    FastVecAdd((float *)quad.corner, base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
     FastVecAdd(tip, base, axis);

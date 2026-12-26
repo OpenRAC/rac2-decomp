@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef struct { char *children[2]; char pad08[8]; Quad positions[2]; Quad velocity[2]; char pad50[0x18]; int seed; } PairState;
-extern Quad g_pair_game_effect_sources[2] SDATA(D_L00_001AFA70);
-extern Quad g_pair_game_effect_positions[2] SDATA(D_L00_001AFA50);
+typedef struct { char *children[2]; char pad08[8]; VecQuad positions[2]; VecQuad velocity[2]; char pad50[0x18]; int seed; } PairState;
+extern VecQuad g_pair_game_effect_sources[2] SDATA(D_L00_001AFA70);
+extern VecQuad g_pair_game_effect_positions[2] SDATA(D_L00_001AFA50);
 extern float g_pair_game_effect_rates[2] __attribute__((sda));
 extern float g_pair_game_effect_scales[2] SDATA(D_L00_001AFA90);
 extern int g_pair_game_effect_materials[2] SDATA(D_L00_001AFA98);
@@ -17,13 +17,13 @@ extern void moby_set_light_color(char *,int);
 int InitializePairedObjects(Moby *moby)
 {
     int i=0;
-    Quad *source,*position;
+    VecQuad *source,*position;
     int *material;
     float *scale,*rate;
 
     PairState *pvars=moby->pvars;
     char **child_slot;
-    Quad *position_out,*velocity;
+    VecQuad *position_out,*velocity;
     child_slot=pvars->children;
     velocity=pvars->velocity;
     pvars->seed=math_random_int_below(255);
@@ -38,7 +38,7 @@ int InitializePairedObjects(Moby *moby)
         moby_init_child_from_parent(*child_slot,0);
         *(unsigned short *)(*child_slot+0x34)|=0x4100;
         (*child_slot)[0xbc]=i;
-        *(Quad *)(*child_slot+0xf0)=*source;
+        *(VecQuad *)(*child_slot+0xf0)=*source;
         *position_out=*position;
         *velocity=0;
         ((float *)velocity)[1]=*rate*(1.0f/60.0f);

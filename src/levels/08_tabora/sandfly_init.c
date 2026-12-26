@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 typedef struct Ent Ent;
-typedef int V4 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x28];
     unsigned char f28;
@@ -91,11 +91,11 @@ void sandfly_init(Moby *object)
     object->position[2]=state->f1B0;
     qcopy((char *)state+0x150,object->position);
     state->f188=object->update_dist;
-    *(V4 *)position=*(V4 *)object->position;
+    *(VecQuad *)position=*(VecQuad *)object->position;
     radius=coll_point_depth_in_volumes(position,state->f190,state->f198,state->f194,-1);
     if(radius>0) object->update_dist=FloatToInt(radius+2.0f);
     state->f188=state->f189=object->update_dist;
-    *(V4 *)position=*(V4 *)object->position;
+    *(VecQuad *)position=*(VecQuad *)object->position;
     radius=coll_point_depth_in_volumes(position,state->f19C,state->f1A4,state->f1A0,-1);
     if(radius>0) state->f188=FloatToInt(radius+2.0f);
     if(state->f1A8!=-1) path_l01_compute_segment_lengths(g_path_list_table[state->f1A8]);

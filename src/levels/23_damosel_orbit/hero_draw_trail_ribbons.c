@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_0042A438 is a unit of its own: it reads its globals through $gp (-G8) and needs the
  * qcopy/qzero macros (see config/cflags.txt). */
 
-typedef int TI16 __attribute__((mode(TI)));
 
 /* the state object word, read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -57,7 +57,7 @@ extern float g_trail_width_c __attribute__((sda));
 
 /* the quad record handed to the draw helper */
 typedef struct {
-    TI16 pos[4];
+    VecQuad pos[4];
     u32 col[4];
     float uv[4][2];
     s64 tail[4];
@@ -77,11 +77,11 @@ typedef struct {
 
 extern s32 g_effect_link_active_flags[];
 
-extern TI16 g_trail_ribbon_vertices[];
+extern VecQuad g_trail_ribbon_vertices[];
 
-extern TI16 g_trail_ribbon_dirs[];
+extern VecQuad g_trail_ribbon_dirs[];
 
-extern TI16 g_camera_l23_position[];
+extern VecQuad g_camera_l23_position[];
 
 extern void gfx_free_point_light(s32);
 
@@ -122,17 +122,17 @@ extern void draw_world_quad(void *, void *, s32);
 void hero_draw_trail_ribbons(Moby *moby) {
     L23Spin3 *pvars;
     L23Quad quad;
-    struct { TI16 rows[4]; } matrix;
-    TI16 *mp;
+    struct { VecQuad rows[4]; } matrix;
+    VecQuad *mp;
     float *basis;
-    TI16 light_position[1];
-    TI16 axis[1];
-    TI16 rot[3];
-    TI16 base[1];
-    TI16 tip[1];
-    TI16 direction[1];
-    TI16 from_camera[1];
-    TI16 side[1];
+    VecQuad light_position[1];
+    VecQuad axis[1];
+    VecQuad rot[3];
+    VecQuad base[1];
+    VecQuad tip[1];
+    VecQuad direction[1];
+    VecQuad from_camera[1];
+    VecQuad side[1];
     float light_red;
     float light_green;
     float light_blue;
@@ -179,7 +179,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
         quad.tail[0] = 0;
         VU1_addGSregister(0x47, 0x53001);
         boss = D_L23_001B1484_2;
-        qcopy_nc(&matrix.rows[0], boss + 0xC0);
+        qcopy_nc(matrix.rows, boss + 0xC0);
         qcopy_nc(&matrix.rows[1], boss + 0xD0);
         qcopy_nc(&matrix.rows[2], boss + 0xE0);
         qzero_nc(&matrix.rows[3]);
@@ -212,7 +212,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
                 }
                 FastVecScale(tip, direction, ribbon_length);
                 FastVecAdd(tip, tip, base);
-                FastVecAdd(&quad.pos[0], base, side);
+                FastVecAdd(quad.pos, base, side);
                 FastVecSub(&quad.pos[1], base, side);
                 FastVecAdd(&quad.pos[2], tip, side);
                 FastVecSub(&quad.pos[3], tip, side);

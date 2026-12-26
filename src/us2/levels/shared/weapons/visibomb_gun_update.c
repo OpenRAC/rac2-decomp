@@ -5,12 +5,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 /* Partial resident view: only fields observed by the launch gate are named. */
 typedef struct { char pad00[0xA8]; u16 launches; char padAA[2]; u32 best_time, mask; } LaunchStats;
 extern LaunchStats g_statistics_table;
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
-typedef struct { char pad00[0x1A4]; u32 buttons; } LaunchInput;
-extern LaunchInput g_pad_state;
+extern PadState g_pad_state;
 extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
@@ -34,7 +34,7 @@ void visibomb_gun_update_us2(Moby *actor) {
     fast_dec_word_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
     else g_hero.weapon_cooldown = 40;
-    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.buttons & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
+    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
     if (g_hero_scalar_transition_value != 0.0f) goto finish;
     if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
@@ -61,7 +61,7 @@ void visibomb_gun_update_us2(Moby *actor) {
     state[0] = 60;
     goto finish;
 denied:
-    if (g_pad_state.buttons & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);
+    if (g_pad_state.pressed & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);
 finish:
     if ((actor->anim_flags & MOBY_ANIM_ENDED) && actor->next_seq != 1) anim_start_blended(actor, 1, 0, 0);
     actor->flags |= MOBY_NO_BOUNDS;

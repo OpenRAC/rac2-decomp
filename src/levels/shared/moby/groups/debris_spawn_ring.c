@@ -1,6 +1,5 @@
 #include "common.h"
-typedef unsigned int DebrisQuad __attribute__((mode(TI)));
-typedef union { DebrisQuad q; float f[4]; } DebrisVector;
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -11,8 +10,8 @@ extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, f
 /* Throws a number of debris pieces outward in a ring around the object. */
 void debris_spawn_ring(unsigned char *moby, int count, float low, float high, float radius, float speed)
 {
-    DebrisVector position;
-    DebrisVector velocity;
+    Vec4 position;
+    Vec4 velocity;
     float angle;
     position.q = 0;
     velocity.q = 0;

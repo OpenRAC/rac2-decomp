@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyAimVars {
@@ -81,12 +82,6 @@ void moby_add_id_to_frame_list(int value) {
 }
 
 /* A 16-byte vector: the engine's VU0 helpers take and return these. */
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec4;
 
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
@@ -102,8 +97,8 @@ extern float g_aim_height_offset_d __attribute__((sda));
 /* Builds a vector with the engine's VU0 helpers, trims its z by the constant the state at
    0xAA names, and stores the two clamped, halved angles in the moby at 0x68. */
 void moby_aim_body_toward_point(Moby *object, void *target) {
-    Vec4 toTarget;
-    Vec4 inverseFrame[4];
+    Vec4f toTarget;
+    Vec4f inverseFrame[4];
     float pitch;
     float yaw;
     MobyAimVars *vars;
@@ -256,18 +251,6 @@ typedef struct {
     int stamp;
 } L03State;
 
-typedef struct {
-    unsigned char pad0[0x21];
-    unsigned char group;
-    unsigned char pad1[0x31 - 0x22];
-    unsigned char live;
-    unsigned char pad2[0x68 - 0x32];
-    L03State *state;
-    unsigned char pad3[0x78 - 0x6C];
-    int tint;
-    unsigned char pad4[0x95 - 0x7C];
-    unsigned char kind;
-} L03Obj;
 
 /* Per object kind (a0->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
@@ -276,19 +259,19 @@ typedef struct {
    func_L03_003C4800 for the object with func_L00_002E6CF0. The kind selects its arm through the
    level's jump table; `cases` only keeps the labels alive, and the labels are named after the
    kind that reaches them. */
-void moby_pulse_tint(L03Obj *moby) {
+void moby_pulse_tint(Moby *moby) {
     static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
-    L03State *vars = moby->state;
+    L03State *vars = moby->pvars;
     int tint_colors[2];
     float phase_step;
     float new_phase;
     float wave;
     unsigned short *entry;
-    L03Obj *other;
+    Moby *other;
     unsigned int kind;
 
-    if (moby->live != 0) {
-        kind = moby->kind;
+    if (moby->in_view != 0) {
+        kind = moby->behavior;
         if (kind < 9)
             goto *g_pulse_tint_kind_jump_table[kind];
         goto c0;
@@ -335,16 +318,16 @@ join:
         new_phase = FastAddRotations(vars->phase, phase_step);
         vars->phase = new_phase;
         wave = FastSin(new_phase);
-        moby->tint = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
+        moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
         if (vars->stamp != g_pulse_tint_frame_counter) {
             for (entry = g_pulse_tint_group_id_lists[moby->group];
                  moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
                  ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
                  entry++) {
-                other = (L03Obj *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
+                other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
                 if (other == 0)
                     break;
-                other->state->stamp = g_pulse_tint_frame_counter;
+                ((L03State *)other->pvars)->stamp = g_pulse_tint_frame_counter;
             }
             gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
         }

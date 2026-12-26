@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SaurBeastVars {
@@ -49,7 +51,6 @@ typedef struct SaurBeastVars {
    and the func_002AEB60(arg0, 3.0f) call is replaced by a 2.8333335f..3.25f window on two
    func_0029F530 calls. Its own -G8 unit with -frac2-hazard-labels, as USA's. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_enemy_freeze_flag[];
 extern s32 *g_path_l11_table[];
@@ -58,7 +59,7 @@ extern u8 *g_arena_camera_table[] __attribute__((sda));
 extern s32 g_active_rider_count[] __attribute__((sda));
 extern char g_identity_l11_matrix[] __attribute__((sda));
 extern u8 g_turret_beam_table[];
-extern TI128 g_aim_position;
+extern VecQuad g_aim_position;
 
 extern void saur_beast_update_base_pal(u8 *);
 extern void saur_beast_step_timer_clear_flags(u8 *);
@@ -412,7 +413,7 @@ void saur_beast_update_pal(Moby *moby) {
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
-        scaled[3] = 5627.925f;
+        scaled[3] = HIT_PUSH_MARK;
         make_hit_descriptor(req, moby, 0x10001, vars->unk_2B8, scaled);
         req[0x19] = 1;
         *(u16 *)(req + 0x1A) = (u16)moby->oclass;
@@ -457,7 +458,7 @@ void saur_beast_update_pal(Moby *moby) {
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
-        scaled[3] = 5627.925f;
+        scaled[3] = HIT_PUSH_MARK;
         make_hit_descriptor(req, moby, 0x10001, vars->unk_2B8, scaled);
         req[0x19] = 1;
         *(u16 *)(req + 0x1A) = (u16)moby->oclass;
@@ -614,7 +615,7 @@ void saur_beast_update_pal(Moby *moby) {
                 v10[2] = 0.0f;
                 FastVecAdd(v0, v0, v10);
                 v0[2] -= 0.05f;
-                *(TI128 *)vars->end_size = *(TI128 *)v0;
+                *(VecQuad *)vars->end_size = *(VecQuad *)v0;
                 FastVecSub(vars->unk_250, g_hero.motion.near_ground_point, v0);
                 vars->unk_298 = 0.0f;
                 moby_set_flag_bit(moby, 0);
@@ -640,7 +641,7 @@ void saur_beast_update_pal(Moby *moby) {
                 v10[2] = 0.0f;
                 FastVecAdd(v0, v0, v10);
                 v0[2] -= 0.05f;
-                *(TI128 *)vars->end_size = *(TI128 *)v0;
+                *(VecQuad *)vars->end_size = *(VecQuad *)v0;
                 v10[0] = FastCos(moby->rot[2]) * 25.0f;
                 v10[1] = FastSin(moby->rot[2]) * 25.0f;
                 v10[2] = 0.0f;
@@ -701,7 +702,7 @@ void saur_beast_update_pal(Moby *moby) {
             *(u16 *)(req + 0x1A) = (u16)moby->oclass;
             FastVecAdd(vars->unk_240, vars->end_size, vars->unk_240);
             if (CollLine(vars->end_size, vars->unk_240, 0, moby, req) != 0) {
-                *(TI128 *)vars->unk_240 = g_aim_position;
+                *(VecQuad *)vars->unk_240 = g_aim_position;
                 if (flag_is_third_pending_set(moby) == 0) {
                     part_l04_spawn_paired_sparks_pal(&g_aim_position, 6);
                     moby_set_flag_bit(moby, 1);
@@ -752,7 +753,7 @@ void saur_beast_update_pal(Moby *moby) {
                 *(u16 *)(req + 0x1A) = (u16)moby->oclass;
                 FastVecAdd(vars->unk_240, vars->end_size, vars->unk_240);
                 if (CollLine(vars->end_size, vars->unk_240, 0, moby, req) != 0) {
-                    *(TI128 *)vars->unk_240 = g_aim_position;
+                    *(VecQuad *)vars->unk_240 = g_aim_position;
                     if (flag_is_third_pending_set(moby) == 0) {
                         part_l04_spawn_paired_sparks_pal(&g_aim_position, 6);
                         moby_set_flag_bit(moby, 1);

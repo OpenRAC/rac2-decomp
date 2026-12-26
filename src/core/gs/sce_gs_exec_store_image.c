@@ -1,5 +1,5 @@
-#include "ps2_hw.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* libgraph StoreImage execution, transcribed from the public RAC1 reconstruction
  * src/core/gs/store_image.c (sceGsExecStoreImage, GPL-3.0), matched there with the
@@ -10,7 +10,6 @@
  */
 extern void printf_to_deci2_console(const char *, ...);
 
-typedef int u128_si __attribute__((mode(TI)));
 typedef struct {
     unsigned long SBP:14; unsigned long p14:2; unsigned long SBW:6; unsigned long p22:2;
     unsigned long SPSM:6; unsigned long p30:2; unsigned long DBP:14; unsigned long p46:2;
@@ -33,20 +32,20 @@ extern char g_str_gs_store_image_msg_a[];
 extern char g_str_gs_store_image_msg_b[];
 extern char g_str_gs_store_image_msg_c[];
 extern char g_str_gs_store_image_msg_d[];
-extern u128_si g_zero_quad;
+extern VecQuad g_zero_quad;
 extern unsigned long GsGetIMR(void);
 extern int GsPutIMR(unsigned long);
 
 /* Reads an image back from graphics memory into dest: most of it by DMA, the last few quadwords
    and odd bytes through the VIF1 FIFO. Returns 0, or -1 if one of the hardware waits times out. */
-int sceGsExecStoreImage(SiStoreImage *packet, u128_si *dest)
+int sceGsExecStoreImage(SiStoreImage *packet, VecQuad *dest)
 {
     unsigned int poll_count = 0;
     int dma_qwords = 0, fifo_qwords = 0, tail_bytes = 0, discard_qwords = 0;
     int width, height, pixel_format, total_bytes, i, padded_size;
     int old_imr;
     int padded_height;
-    union { u128_si q; unsigned char c[16]; } tail;
+    union { VecQuad q; unsigned char c[16]; } tail;
 
     width = packet->trxreg.RRW;
     height = packet->trxreg.RRH;
@@ -240,7 +239,7 @@ int sceGsExecStoreImage(SiStoreImage *packet, u128_si *dest)
     GS_BUSDIR = 0;
     GsPutIMR(old_imr);
     {
-        u128_si zero_quad = g_zero_quad;
+        VecQuad zero_quad = g_zero_quad;
         GS_CSR = 2;
         VIF1_FIFO = zero_quad;
     }

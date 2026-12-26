@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef u64 TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern f32 g_saved_hold_float;
 extern u64 GetEffectTextureDescriptor(int);
 extern u8 g_font_print_data[];
@@ -30,7 +30,7 @@ s32 part_fill_effect_record_pal(Moby *owner, s32 value_a, s32 value_b, u8 *out, 
     *(u32 *)(out + 0x1C) = (u32)owner;
     *(f32 *)(out + 0x14) = speed_b * 0.020000001f;
     *(f32 *)(out + 0x10) = speed_a * 0.020000001f;
-    *(TI128 *)out = *(TI128 *)owner->position;
+    *(VecQuad *)out = *(VecQuad *)owner->position;
     *(s32 *)(out + 0x18) = value_b;
     *(s32 *)(out + 0x20) = value_a;
     return 1;

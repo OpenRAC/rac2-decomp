@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 extern void FastVecSub(float *out, const float *a, const float *b);
 extern void vec_scale_to_length(float *out, const float *a, float s);
@@ -18,7 +19,7 @@ void space_apply_hit_record(Moby *owner, float *source)
     blk[0x18] = 0;
     FastVecSub((float *)blk, owner->position, source);
     vec_scale_to_length((float *)blk, (float *)blk, 1.0f);
-    *(float *)(blk + 0xC) = 5627.9248046875f;
+    *(float *)(blk + 0xC) = HIT_PUSH_MARK;
     *(float *)(blk + 0x1C) = 5.0f;
     QueueMobyImpact(owner, blk);
 }

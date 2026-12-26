@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_002CB860, the USA v2.00 copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_US2_002DECE0; rename func_002CAB00 becomes func_US2_002CBAB8; rename func_002CA5D0 becomes func_US2_002CB560. */
 #include "common.h"
+#include "structs/memcard.h"
 #include "structs/hero.h"
 
 extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
@@ -134,14 +135,7 @@ typedef struct {
     int card_error_frames;
     int clear;
 } PauseState;
-/* Memory-card state: state and error code (RAC1 memory_card_state). */
-typedef struct {
-    char pad[0x15C];
-    int state;
-    int pad160;
-    int err;
-} PauseCardState;
-extern PauseCardState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
@@ -161,7 +155,7 @@ void menu_update_pause_us2(void)
     ((PauseState *)g_pause_menu_state)->update_count = ((PauseState *)g_pause_menu_state)->update_count > 31999 ? 32000 : ((PauseState *)g_pause_menu_state)->update_count + 1;
     ((PauseState *)g_pause_menu_state)->clear = 0;
     if (((PauseState *)g_pause_menu_state)->timer) --((PauseState *)g_pause_menu_state)->timer;
-    if (g_memcard_state.state < 3 && g_memcard_state.err < 0) ++((PauseState *)g_pause_menu_state)->card_error_frames;
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++((PauseState *)g_pause_menu_state)->card_error_frames;
     else ((PauseState *)g_pause_menu_state)->card_error_frames = 0;
     process_unlock_code_input_us2();
     if ((g_save_menu_flags & 1) && ((PauseState *)g_pause_menu_state)->mode == 4 && g_load_progress_counter >= 8) {

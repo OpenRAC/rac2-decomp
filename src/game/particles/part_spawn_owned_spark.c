@@ -1,22 +1,23 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/attached_spark_emitter.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_part_tex_owned_spark_table; /* a tail piece, the others */
 
 /* Spawns a light that goes around an owner, or a piece of the tail it leaves (ORBIT_SPARK_*). A tail piece fades out
    over its life. offset can be 0. It returns the particle, or 0 when none is free. */
-Particle *part_spawn_owned_spark(Moby *owner, Quad *position, int life, int kind, int color, float *offset,
+Particle *part_spawn_owned_spark(Moby *owner, VecQuad *position, int life, int kind, int color, float *offset,
                                  float yaw, float angle)
 {
     Particle *particle = part_alloc(PARTICLE_ATTACHED_SPARK_EMITTER);
     OrbitSpark *spark = (OrbitSpark *)particle->data;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         spark->owner = owner;
         spark->yaw = yaw;
         spark->angle = angle;

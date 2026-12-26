@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 typedef struct { int item, kind, c, d, e, special; } PurchaseRow;
 typedef struct {
     char pad0[0x28]; void *moby;
@@ -8,18 +10,16 @@ typedef struct {
     char pad6C[0xC]; int handle, unused, index, state;
     char pad88[0xB8]; PurchaseRow rows[64]; int count;
 } PurchaseState;
-typedef struct { char pad0[0x88]; unsigned short price; char pad8A[4]; unsigned short capacity; char pad90[0x50]; } PurchaseItem;
 extern PurchaseState g_vendor_menu_state;
-extern PurchaseItem g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 extern int g_player_bolts __attribute__((sda));
 extern int g_shop_max_purchase_count __attribute__((sda));
 extern int g_shop_left_hold_timer __attribute__((sda));
 extern int g_shop_right_hold_timer __attribute__((sda));
 extern int g_shop_prev_buttons __attribute__((sda));
-typedef struct { char pad[0x1C4]; int buttons; } PurchaseInput;
-extern volatile PurchaseInput g_pad_state;
+extern volatile PadState g_pad_state;
 extern int GetSelectedShopItemPrice(void);
 extern void shop_build_vendor_weapon_list(int);
 extern int PlayMobySound(int, int, void *);
@@ -34,7 +34,6 @@ extern void script_queue_hint_for_event(int);
 extern void set_animation_parameter(int, int);
 extern void level_forward_pair(int, int);
 extern void PrepareVendorSelectionPreview_us2(void);
-#define ITEM (D_00239BA0[D_00139568[D_0021F240.rows[D_0021F240.index].item]])
 #define ROW (D_0021F240.rows[D_0021F240.index])
 #define BUTTONS (D_00138180.buttons)
 

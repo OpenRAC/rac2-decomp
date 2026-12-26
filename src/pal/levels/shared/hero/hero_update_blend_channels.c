@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/collision.h"
 extern u8 g_hero[];
 extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
@@ -96,8 +97,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_l01_state_block[];
 extern char g_hero_l01_state_block[];
 typedef struct { char prefix[0x2290]; void *moby; } ProbeHero;
-typedef struct { char pad[0x18]; void *moby; int count; char gap[0x20]; float normal[4]; } ProbeResult;
-extern ProbeResult g_collision_l01_hit;
+extern CollisionHit g_collision_l01_hit;
 extern char g_hero_l01_velocity[];
 extern int g_collision_hit_count;
 extern float cam_get_view_space_vector_length(void *);
@@ -161,20 +161,20 @@ void ClipHeroVelocityAgainstWall_pal(int force)
     {
         char *hero = g_hero_l01_state_block;
 
-        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_l01_hit.count > 0)
-            slope = cam_get_view_space_angle(g_collision_l01_hit.normal);
+        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_l01_hit.surface > 0)
+            slope = cam_get_view_space_angle(g_collision_l01_hit.normal.f);
     }
     if (slope >= 0.8726647f || material == 8 || material == 12) {
         float dot;
         char *hero = g_hero_l01_state_block;
 
-        *(void **)(hero + 0x270) = g_collision_l01_hit.moby;
-        cam_set_view_space_height(g_collision_l01_hit.normal, g_collision_l01_hit.normal, 0);
-        vec_scale_to_length(g_collision_l01_hit.normal, g_collision_l01_hit.normal, 1);
-        dot = FastVecDot(g_collision_l01_hit.normal, hero + 0xF0);
+        *(void **)(hero + 0x270) = (void *)g_collision_l01_hit.moby;
+        cam_set_view_space_height(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, 0);
+        vec_scale_to_length(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, 1);
+        dot = FastVecDot(g_collision_l01_hit.normal.f, hero + 0xF0);
         if (dot < 0) {
-            FastVecScale(g_collision_l01_hit.normal, g_collision_l01_hit.normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_l01_hit.normal);
+            FastVecScale(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, -dot);
+            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_l01_hit.normal.f);
         }
     }
 }

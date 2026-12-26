@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "enums/item_id.h"
 
 /* func_US2_L02_003FF808: v2.00's copy of func_L02_003FE250 (src/levels/02_maktar_nebula/
  * L02_003FE250-g8.c), the Maktar Nebula menu panel, with the same flags and helpers. v2.00 moved the
@@ -26,8 +28,7 @@ extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
-typedef struct { unsigned char pad[4]; unsigned char enabled; unsigned char rest[0xdb]; } MenuRecord;
-extern unsigned char g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
 extern int g_arena_panel_box_height __attribute__((sda));
@@ -120,8 +121,8 @@ counts:
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
-        if(i==7 && !((MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x1e] * 0xe0))->enabled) continue;
-        if(i==8 && !((MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0))->enabled) continue;
+        if(i==7 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
         text=((char *)GetLocalizedString(0x2dd7)); x5=&g_arena_panel_note_x[g_language]; h=0.5f; y5=hud_coord((float)g_arena_panel_note_y, g_hud_label_scale, h); c5=g_arena_panel_note_color; text_draw_small(*x5,y5,c5,text,func_001157AC(text)); break;
     }
     half=0.5f;

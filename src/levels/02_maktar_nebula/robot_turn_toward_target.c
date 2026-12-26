@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Same aim routine as func_L02_003D26B0, with this enemy's group and tuning data.
  * Keep the list guard and block order to preserve the target-position copy. */
@@ -22,7 +23,7 @@ extern float vec_distance_xy(char *, void *);
 
 /* Looks for a nearby target in front of the robot and turns it toward that target. Returns 1 if it found one, otherwise 0. */
 int robot_turn_toward_target(char *self) {
-    char *state = *(char **)(self + 0x68);
+    char *state = ((Moby *)self)->pvars;
     float aim_point[4];
     u16 *list_entry;
     char *target;
@@ -45,18 +46,18 @@ int robot_turn_toward_target(char *self) {
             return 0;
         if (moby_get_busy_flag(target) == 0)
             continue;
-        if (!(vec_distance_xy(self + 0x10, target + 0x10) < g_robot_aim_distance_limit))
+        if (!(vec_distance_xy(((Moby *)self)->position, target + 0x10) < g_robot_aim_distance_limit))
             continue;
-        if (!(FastDiffRots(*(float *)(self + 0xF8), ANGLE()) < g_robot_aim_tolerance_degrees * 0.017453294f))
+        if (!(FastDiffRots(((Moby *)self)->rot[2], ANGLE()) < g_robot_aim_tolerance_degrees * 0.017453294f))
             continue;
         if (list_entry == 0)
             return 0;
 
-        FastVecSub(aim_point, (float *)(self + 0x10), (float *)(target + 0x10));
-        axis = self + 0xE0;
+        FastVecSub(aim_point, (float *)((Moby *)self)->position, (float *)(target + 0x10));
+        axis = ((char *)((Moby *)self)->rot_rows[2]);
         turn_angle = g_robot_turn_angle_degrees * 0.017453294f;
         math_apply_axis_rotation_to_quat(aim_point, aim_point, axis,
-                      0.0f <= fast_subtract_rotations(*(float *)(self + 0xF8), ANGLE()) ? -turn_angle : turn_angle);
+                      0.0f <= fast_subtract_rotations(((Moby *)self)->rot[2], ANGLE()) ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, target + 0x10);
         saved_value = *(float *)(state + 0x134);
         *(float *)(state + 0x134) = 0.0001f;

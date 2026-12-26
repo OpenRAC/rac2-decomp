@@ -1,5 +1,6 @@
 /* func_PAL_L03_002B8C28, the PAL copy of func_L03_002B8D10: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
+#include "structs/vector.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through D_L03_00189E20. */
@@ -113,13 +114,12 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned char g_hero_l03_state_block[];
 
 extern int r1_D_L02_0015F04C MACRO_ADDR;
 
-extern TI128 g_default_quad;
+extern VecQuad g_default_quad;
 
 /* func_L03_002ADC00 is in its dedicated zero-vector profile unit. */
 

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 extern u8 g_save_baseline_count;
 extern u8 g_smooth_value_flag __attribute__((sda));
 extern void moby_update_eased_node(void *a0, void *a1, int a2, float f12, float f13);
 extern u8 g_item_slot_to_record[];
-extern u8 g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 
 /* Stores the value (or 1.0f) in the object's float at 0x70, and, when the fifth argument

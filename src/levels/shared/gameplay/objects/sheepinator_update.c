@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-#define FIELD(p, type, offset) (*(type *)((char *)(p) + (offset)))
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
-    Vec position;
+    Vec4 position;
     char *target;
     float health, remaining;
     short timer, active;
@@ -15,14 +17,13 @@ typedef struct {
     char beam[0x10];
 } BeamContext;
 typedef struct { unsigned short count, pad; unsigned int maximum, levels; } Statistics;
-typedef struct { char pad[0x10]; Vec position; } Light;
-typedef struct { char pad[0xE0]; } Weapon;
+typedef struct { char pad[0x10]; Vec4 position; } Light;
 extern Statistics g_statistics_table[];
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned int g_pad_pressed_flags NOT_SDA;
 extern unsigned char g_sheepinator_weapon_index NOT_SDA;
-extern Weapon g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_sheepinator_l00_sound MACRO_ADDR;
 extern int g_sheepinator_l00_light MACRO_ADDR;
 extern int g_sheepinator_l00_light_timer MACRO_ADDR;
@@ -39,9 +40,8 @@ extern int g_sheepinator_shot_counter[] __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_collection_progress_flag[] MACRO_ADDR;
 extern Light g_light_table[];
-typedef struct { char prefix[0x74]; unsigned char active; char pad75[0x13]; char *owner; } SoundView;
-extern char g_sound_state[];
-extern Vec g_camera_l00_state[];
+extern SoundVoices g_sound_state;
+extern Vec4 g_camera_l00_state[];
 extern int FastDecTimer(void *);
 extern int fast_dec_word_timer(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -76,14 +76,14 @@ extern void snd_stop_voice(int);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 
 /* Per-frame update of the Sheepinator weapon. While fire is held it aims the beam, picks a target, drains its health, turns it into a sheep when done, and plays the light and sound. When fire is released it fades the light and stops the sound. */
-void sheepinator_update(char *owner)
+void sheepinator_update(Moby *owner)
 {
-    Vec direction;
+    Vec4 direction;
     union {
-        struct { Vec matrix[3], inverse[4]; } aim;
-        struct { Vec offset, point; } light;
+        struct { Vec4 matrix[3], inverse[4]; } aim;
+        struct { Vec4 offset, point; } light;
     } work;
-    BeamContext *context = FIELD(owner, BeamContext *, 0x68);
+    BeamContext *context = (owner->pvars);
     int special;
     int allowed;
     char *target, *definition;
@@ -93,8 +93,8 @@ void sheepinator_update(char *owner)
 
     special = 0;
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) special = 1;
-    if (!FIELD(owner, unsigned char, 0x20)) {
-        FIELD(owner, unsigned char, 0x20) = 1;
+    if (!(owner->state)) {
+        (owner->state) = 1;
         g_sheepinator_l00_light = -1;
         g_sheepinator_l00_sound = -1;
         g_sheepinator_l00_light_timer = 0;
@@ -107,7 +107,7 @@ void sheepinator_update(char *owner)
 
     if ((unsigned int)g_hero.state.control_mode < 2 &&
         (g_pad_pressed_flags & g_hero.items[0].button_mask) && allowed) {
-        if (FIELD(owner, unsigned char, 0x43) != 2)
+        if ((owner->next_seq) != 2)
             anim_start_blended(owner, 2, 0, 0);
         if (!g_hero.item_anim_active) start_equipped_item_animation();
         if (!context->active) {
@@ -121,16 +121,16 @@ void sheepinator_update(char *owner)
         if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
-            (FIELD((char *)g_hero.moby, unsigned short, 0x34) & 1)) {
+            ((*(unsigned short *)((char *)((char *)g_hero.moby) + 0x34)) & 1)) {
             copy_matrix3x4(work.aim.matrix, g_camera_l00_state);
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
             transform_vector(&direction, &direction, work.aim.inverse);
         } else if (g_hero.item_near_wall == 1) {
-            FastVecScale(&direction, owner + 0xD0, -1.0f);
+            FastVecScale(&direction, owner->rot_rows[1], -1.0f);
         } else {
             direction.f[0] = 1.0f;
-            matrix_mul_vec3(&direction, &direction, ((Vec *)g_hero.basis));
+            matrix_mul_vec3(&direction, &direction, ((Vec4 *)g_hero.basis));
         }
         context->yaw = fast_arc_tan(direction.f[0], direction.f[1]);
         context->pitch = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
@@ -138,7 +138,7 @@ void sheepinator_update(char *owner)
         target = ref_L00_003C6298_00(owner, work.aim.matrix, &context->yaw, &context->pitch);
         fast_dec_word_timer(&context->cooldown);
         if (context->target) {
-            unsigned char state = FIELD(context->target, unsigned char, 0x20);
+            unsigned char state = (*(unsigned char *)((char *)(context->target) + 0x20));
             if (state == 254) goto clear_target;
             if (state == 253) {
 clear_target:
@@ -152,17 +152,17 @@ clear_target:
             definition = moby_get_private_value_0(target);
             if (target != context->target && !context->cooldown) {
                 context->target = target;
-                context->health = IntToFloat(FIELD(definition, short, 4));
-                context->remaining = FIELD(definition, float, 0);
+                context->health = IntToFloat((*(short *)((char *)(definition) + 4)));
+                context->remaining = (*(float *)((char *)(definition) + 0));
                 context->cooldown = 30;
                 if (context->health <= 1.0f) context->remaining = 0.0f;
             }
         }
         {
             float ticks = 1.0f;
-            weapon = (char *)&g_weapon_l00_table[g_sheepinator_weapon_index];
+            weapon = (char *)&g_weapon_l00_table[g_sheepinator_weapon_index].is_weapon;
             upgraded = 0;
-            if (FIELD(weapon, int, 0)) upgraded = FIELD(weapon, unsigned char, 4) == 2;
+            if ((*(int *)((char *)(weapon) + 0))) upgraded = (*(unsigned char *)((char *)(weapon) + 4)) == 2;
             if (upgraded) g_sheepinator_l00_drain_rate = 35.0f;
             else g_sheepinator_l00_drain_rate = 10.0f;
             scale = ticks * 0.0166666675f;
@@ -177,11 +177,11 @@ have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
         gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * 0.0002908882452175021f), 0, g_sheepinator_charge_ratio);
         if (context->target && context->remaining <= 0.0f) {
-            int target_class = FIELD(context->target, short, 0xAA);
+            int target_class = (*(short *)((char *)(context->target) + 0xAA));
             if (g_current_map_index == 12 && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
-                if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[22]) {
-                    g_item_enabled_flags[22] = 1;
+                if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
+                    g_item_enabled_flags[ITEM_CHOPPER] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index(0x1233, -1);
                     g_collection_progress_flag[0] = 1;
@@ -194,12 +194,12 @@ have_target:
         }
         lightning_l00_beam_update(owner);
         if (g_sheepinator_l00_light == -1)
-            g_sheepinator_l00_light = gfx_add_point_light(7.5f, owner + 0x10, 0x207F7F, 0.0f);
+            g_sheepinator_l00_light = gfx_add_point_light(7.5f, owner->position, 0x207F7F, 0.0f);
         if (g_sheepinator_l00_light >= 0) {
             float light_x, light_y, light_z;
             Light *light;
             g_sheepinator_l00_light_timer = 20;
-            vec_scale_to_length(&work.light.offset, owner + 0xD0, -0.5f);
+            vec_scale_to_length(&work.light.offset, owner->rot_rows[1], -0.5f);
             FastVecAdd(&work.light.point, context, &work.light.offset);
             light_x = work.light.point.f[0];
             light_y = work.light.point.f[1];
@@ -220,7 +220,7 @@ have_target:
         if (g_sheepinator_l00_light >= 0) {
             float light_x2, light_y2, light_z2;
             Light *light;
-            vec_scale_to_length(&direction, owner + 0xD0, -0.5f);
+            vec_scale_to_length(&direction, owner->rot_rows[1], -0.5f);
             FastVecAdd(&work.light.offset, context, &direction);
             light_x2 = work.light.offset.f[0];
             light_y2 = work.light.offset.f[1];
@@ -233,9 +233,9 @@ have_target:
             rate = IntToFloat(g_sheepinator_l00_light_timer) * 0.05f;
             {
                 Light *color = &g_light_table[g_sheepinator_l00_light];
-                FIELD(color, float, 0) = rate;
-                FIELD(color, float, 4) = rate;
-                FIELD(color, float, 8) = rate * 0.25f;
+                (*(float *)((char *)(color) + 0)) = rate;
+                (*(float *)((char *)(color) + 4)) = rate;
+                (*(float *)((char *)(color) + 8)) = rate * 0.25f;
             }
             if (fast_dec_word_timer(&g_sheepinator_l00_light_timer)) {
                 gfx_free_point_light(g_sheepinator_l00_light);
@@ -251,12 +251,12 @@ sound_cleanup:
         if (g_sheepinator_l00_sound >= 0) {
             int sound = g_sheepinator_l00_sound;
             if (sound != -1) {
-                SoundView *entry = (SoundView *)(g_sound_state + sound * 0x70);
-                if (entry->owner == owner && entry->active) snd_stop_voice(sound);
+                VoicePoolRow *entry = VOICE_ROW(sound);
+                if ((char *)entry->voice.moby == owner && entry->voice.state) snd_stop_voice(sound);
             }
             g_sheepinator_l00_sound = -1;
         }
-        if (FIELD(owner, unsigned char, 0x60) & 2) anim_start_blended_with_flags(owner, 1, 0, 1, 0);
+        if ((owner->anim_flags) & 2) anim_start_blended_with_flags(owner, 1, 0, 1, 0);
         cancel_hero_item_animation();
     }
     if (special && g_sheepinator_l00_light >= 0) {

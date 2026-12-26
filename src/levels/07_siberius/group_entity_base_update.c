@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -61,7 +62,7 @@ extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
 extern char g_hero_position_block[];
 /* The sound slots, 0x70 bytes each. */
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
    +0x30 last, as retail's store schedule requires). Then: within 24 units of D_L07_001B9200 while
@@ -73,7 +74,7 @@ extern char g_sound_state[];
 void group_entity_base_update(Moby *moby)
 {
     SiberiusGroupEntityVars *vars = moby->pvars;
-    char *slot;
+    VoicePoolRow *slot;
     float accel_step, speed_limit;
 
     if (moby->state == 0) {
@@ -113,8 +114,8 @@ void group_entity_base_update(Moby *moby)
         moby->shadow_range = 22;
     }
     if (moby->behavior != 4) {
-        slot = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(slot + 0x88) != moby || !*(unsigned char *)(slot + 0x74))
+        slot = VOICE_ROW(vars->sound);
+        if ((char *)slot->voice.moby != moby || !slot->voice.state)
             vars->sound = PlayMobySound(1, 4, moby);
     }
     if (moby_apply_damage_to_object(moby, (char *)vars + 0x50, 0) >= 2 || vars->unk_2E == 2) {

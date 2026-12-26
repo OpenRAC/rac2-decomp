@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateTodanoLiftVars {
@@ -15,11 +17,9 @@ typedef struct UpdateTodanoLiftVars {
     /* 0x80 */ s32 sound;
 } UpdateTodanoLiftVars;
 
-typedef int LiftQuad __attribute__((mode(TI)));
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 extern int g_pad_held_flags NOT_SDA;
-typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; u8 *owner; } LiftSound;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state(u8 *object, int animation, int frame);
 extern int flag_is_third_pending_set(u8 *object);
 extern float math_fabs(float x);
@@ -35,8 +35,8 @@ extern void mat_combine_and_store(void *matrix, void *offset, void *a, void *b);
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. (USA v2.00) */
 void UpdateTodanoLift_us2(Moby *object)
 {
-    LiftQuad oldPosition;
-    LiftQuad displacement;
+    VecQuad oldPosition;
+    VecQuad displacement;
     UpdateTodanoLiftVars *data = object->pvars;
 
     float target;
@@ -85,14 +85,14 @@ void UpdateTodanoLift_us2(Moby *object)
         if (math_fabs(target - object->position[2]) < 0.8f) {
             index = data->sound;
             if (index != -1) {
-                LiftSound *sound = (LiftSound *)(index * 112 + (s32)g_sound_state);
-                if (sound->owner == object && sound->active)
+                VoicePoolRow *sound = VOICE_ROW(index);
+                if ((u8 *)sound->voice.moby == object && sound->voice.state)
                     snd_stop_voice(index);
             }
             data->sound = -1;
         } else {
-            LiftSound *sound = (LiftSound *)(data->sound * 112 + (s32)g_sound_state);
-            if (sound->owner != object || sound->active == 0)
+            VoicePoolRow *sound = VOICE_ROW(data->sound);
+            if ((u8 *)sound->voice.moby != object || sound->voice.state == VOICE_FREE)
                 data->sound = PlayMobySound(0, 4, (char *)object);
         }
     }

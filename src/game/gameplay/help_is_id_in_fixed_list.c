@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "enums/item_id.h"
 
 typedef struct { int id; int value; } MappingEntry;
 
@@ -12,19 +13,16 @@ typedef struct {
     unsigned char reserved3E[0xa2];
 } MappedClassEntry;
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
 extern MappingEntry g_help_mapping_table[];
 
 extern Blob g_help_fixed_id_list;
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
-extern MappedClassEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern void *memset(u8 *, s32, s32);
 
@@ -56,7 +54,7 @@ typedef struct {
     short pad2;
 } PendingEntry;
 
-extern ClassRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
 extern int g_weapon_menu_slots[] __attribute__((section(".sdata")));
 
@@ -99,7 +97,7 @@ void help_queue_pending_id(int helpId)
             idPtr += 5;
         } while (*idPtr != -1);
     }
-    record = &g_weapon_table[g_item_slot_to_record[helpId]];
+    record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
     if (record->word0C != 0)
         return;
     if (help_is_id_in_fixed_list(helpId) != 0)
@@ -121,7 +119,7 @@ unsigned int help_find_record_marker_by_class(unsigned int key)
 {
     int i;
     for (i = 0; i < 56; i++) {
-        MappedClassEntry *record = &g_weapon_l00_table[g_item_slot_to_record[i]];
+        MappedClassEntry *record = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
         if (record->class_code == key)
             return record->marker;
     }
@@ -160,7 +158,7 @@ void help_show_message_for_id(int helpId)
     messageId = -1;
     table = g_help_message_id_tables;
     {
-        MappedClassEntry *entry = &g_weapon_l00_table[g_item_slot_to_record[helpId]];
+        MappedClassEntry *entry = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
         int *actionList = 0;
         if (entry->reserved04[0] < 6) {
             actionList = (int *)table.slot[((u8 *)entry)[4]];
@@ -172,7 +170,7 @@ void help_show_message_for_id(int helpId)
         }
     }
     if (helpId == 10) {
-        u8 *levelEntry = (u8 *)&g_weapon_l00_table[g_item_slot_to_record[10]];
+        u8 *levelEntry = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int level = levelEntry[4];
         if (level >= 2) messageId = 0x1296;
         if (level >= 3) messageId = 0x1297;
@@ -222,13 +220,13 @@ int help_copy_record_at_depth(ClassRecord *dst, int index, int depth)
 
     if (depth < 0xFF) {
         i = index;
-        while (g_weapon_table[i].parent != 0)
-            i = g_weapon_table[i].parent;
-        for (n = 0; n < depth && g_weapon_table[i].child != 0; n++)
-            i = g_weapon_table[i].child;
-        if (g_weapon_table[i].byte04 == depth) {
+        while (g_weapon_table[i].prev_row != 0)
+            i = g_weapon_table[i].prev_row;
+        for (n = 0; n < depth && g_weapon_table[i].next_row != 0; n++)
+            i = g_weapon_table[i].next_row;
+        if (g_weapon_table[i].level == depth) {
             ret = 1;
-            *dst = g_weapon_table[i];
+            *dst = *(ClassRecord *)&g_weapon_table[i].is_weapon;
         }
     }
     return ret;

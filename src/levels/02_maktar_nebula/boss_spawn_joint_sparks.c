@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_003DB200 is a unit of its own: retail clears its first vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_boss_spark_spawn_record __attribute__((sda));
 extern float g_boss_spark_jitter __attribute__((sda));
@@ -30,7 +30,7 @@ void boss_spawn_joint_sparks(Moby *moby) {
     float jointPos[4];
     float awayDir[4];
 
-    *(TI128 *)launchVelocity = 0;
+    *(VecQuad *)launchVelocity = 0;
     moby_transform_joint_to_world((char *)(g_moby_l02_pool + (*(int *)(moby->pvars + 0x244) << 8)), 4, jointPos);
     jointPos[2] = jointPos[2] + g_boss_spark_height_offset;
     FastVecSub(awayDir, g_camera_l02_position, jointPos);

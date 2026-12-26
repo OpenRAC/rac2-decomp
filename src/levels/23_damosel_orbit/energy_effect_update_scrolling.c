@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnergyEffectVars {
@@ -15,7 +16,6 @@ typedef struct EnergyEffectVars {
 
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_energy_effect_base_size __attribute__((sda));
 
@@ -60,7 +60,7 @@ void energy_effect_update_scrolling(Moby *obj) {
     float scrollStep;
     float size;
 
-    *(TI128 *)direction = 0;
+    *(VecQuad *)direction = 0;
     direction[3] = 1.0f;
     phase = vars->phase - 0.1f;
     vars->phase = phase;

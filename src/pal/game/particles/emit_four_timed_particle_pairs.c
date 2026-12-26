@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_00314678, the PAL copy of func_00313210: the same C, where the frame counts
  * 49 and 255 become 41 and 212, the mix's scale follows, and the lifetime is scaled to
@@ -15,12 +16,6 @@ typedef struct {
 } PairVars;
 
 /* The moby fields this unit reads. */
-typedef struct {
-    char pad00[0x10];
-    float position[4];          /* 0x10 */
-    char pad20[0x68 - 0x20];
-    PairVars *vars;             /* 0x68 */
-} Moby;
 
 extern void FastVecSub(float *out, float *a, float *b);
 extern void FastVecAdd(float *out, float *a, float *b);
@@ -74,7 +69,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
     float step[4] __attribute__((aligned(16)));
     int count;
     int active = 0;
-    PairVars *vars = self->vars;
+    PairVars *vars = self->pvars;
     short *timer = vars->timer;
     int float_offset = 0;
     int timer_offset = 0;

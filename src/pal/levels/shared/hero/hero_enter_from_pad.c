@@ -71,24 +71,7 @@ typedef struct {
     u8 pad0[0x24];
     f32 f24;
 } Class;
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x20 - 0x1C];
-    u8 b20;
-    u8 pad2[0x24 - 0x21];
-    Class *cls;
-    u8 pad3[0x2C - 0x28];
-    f32 f2C;
-    u8 pad4[0x68 - 0x30];
-    State *st;
-    u8 pad5[0xF0 - 0x6C];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-    f32 fFC;
-} ObjectView;
-extern void part_spawn_sparkle_trail_above_ground_pal(ObjectView *a0);
+extern void part_spawn_sparkle_trail_above_ground_pal(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_l01_amplitude __attribute__((sda));
@@ -97,23 +80,23 @@ extern int g_sparkle_chance __attribute__((sda));
 extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int math_random_int_below(int);
-extern void gold_bolt_glow_rings_update_pal(ObjectView *);
+extern void gold_bolt_glow_rings_update_pal(Moby *);
 
 /* Updates a gold bolt: sets its height, bobs and spins it while idle, draws its glow rings and sometimes spawns a sparkle (PAL). */
-void gold_bolt_update_pal(ObjectView *moby)
+void gold_bolt_update_pal(Moby *moby)
 {
-    State *vars = moby->st;
+    State *vars = moby->pvars;
     float bob;
 
-    moby->f2C = moby->cls->f24 * g_collectible_height_scale;
+    moby->scale = ((Class *)moby->pclass)->f24 * g_collectible_height_scale;
 
-    if (moby->b20 == 1) {
-        bob = FastSin(moby->fFC);
-        moby->f18 = vars->f18 + g_bob_base_height + g_bob_l01_amplitude * bob;
-        moby->fF0 = FastAddRotations(moby->fF0, vars->f68);
-        moby->fF4 = FastAddRotations(moby->fF4, vars->f64);
-        moby->fF8 = FastAddRotations(moby->fF8, vars->f60);
-        moby->fFC = FastAddRotations(moby->fFC, 0.0003490659f * g_bolt_bob_spin_speed);
+    if (moby->state == 1) {
+        bob = FastSin(moby->rot[3]);
+        moby->position[2] = vars->f18 + g_bob_base_height + g_bob_l01_amplitude * bob;
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);
+        moby->rot[3] = FastAddRotations(moby->rot[3], 0.0003490659f * g_bolt_bob_spin_speed);
     }
 
     gold_bolt_glow_rings_update_pal(moby);

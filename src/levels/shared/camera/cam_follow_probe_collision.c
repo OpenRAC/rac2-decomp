@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_L00_004239A8 needs -G8 for the $gp-relative bias constant. The bias is a read-only
  * tuning value: retail schedules its load across the preceding halfword store, which only an
  * unchanging (const) read allows. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_follow_camera_object[];
 extern char D_L00_001BF220_1[];
@@ -25,7 +25,7 @@ void *cam_follow_probe_collision(char *object)
     char *controller = camera_state + 0x1F0;
     void *transform = camera_state + 0x60;
     char *movement = camera_state + 0x160;
-    TI128 probe_point, direction;
+    VecQuad probe_point, direction;
     void *hero_state;
     void *target;
     void *result;

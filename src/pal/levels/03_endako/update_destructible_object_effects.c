@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
@@ -25,7 +24,7 @@ typedef struct { int enabled; void *handle; int timer; } DestructionState;
 /* Destructible object: follows effect, explodes into pieces, then fades out debris sparks (PAL). */
 void UpdateDestructibleObjectEffects_pal(Moby *moby) {
     DestructionState *state=moby->pvars;
-    Vec pos, a,b,c,d,f,g,h,i,j,k,l,m;
+    Vec4 pos, a,b,c,d,f,g,h,i,j,k,l,m;
     pos.q=0; pos.f[2]=-8.0f;
     switch(moby->state) {
     case 0:

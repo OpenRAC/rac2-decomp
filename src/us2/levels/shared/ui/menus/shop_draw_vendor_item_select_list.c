@@ -1,6 +1,7 @@
 /* func_US2_L00_00376D40, the v2.00 copy of func_002F9C80: the same C, where the bottom y 382
  * becomes 388, the two text ids become 0x30f5 and 0x2c5f, and the text sits one unit further left. */
 #include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct { int id, kind, spare[3], owned; } ItemRow;
 typedef struct {
@@ -13,10 +14,9 @@ typedef struct {
     ItemRow rows[64];
     int count;
 } ListState;
-typedef struct { char pad00[4]; unsigned char color; char pad05[0x37]; unsigned short icon; char pad3e[0xa2]; } IconInfo;
 extern ListState g_vendor_menu_state;
-extern unsigned char g_item_slot_to_record[];
-extern IconInfo g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
@@ -51,11 +51,11 @@ void shop_draw_vendor_item_select_list_us2(void)
     do {
         index = i + g_vendor_menu_state.selected;
         if (index >= 0 && index < g_vendor_menu_state.count) {
-            icon = GetIconFrame((g_weapon_table + g_item_slot_to_record[g_vendor_menu_state.rows[index].id])->icon,0);
+            icon = GetIconFrame(g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[index].id]].icon,0);
             if (g_vendor_menu_state.rows[index].owned) kind = 2;
             else {
                 special = 0;
-                kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[index].id]].color;
+                kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows[index].id]].level;
                 switch (g_vendor_menu_state.rows[index].id) {
                 case 12: case 14: case 17: case 18: case 53: special = 1; break;
                 }

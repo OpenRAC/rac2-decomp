@@ -1,17 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_current_map_index MACRO_ADDR;
 
 extern int D_001A79F0_alt MACRO_ADDR;
 
-extern TI128 g_ship_saved_matrix_row0 MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row0 MACRO_ADDR;
 
-extern TI128 g_ship_saved_matrix_row1 MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row1 MACRO_ADDR;
 
-extern TI128 g_ship_saved_matrix_row2 MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row2 MACRO_ADDR;
 
 extern float ref_L05_004431A0_00(float);
 
@@ -25,7 +25,7 @@ void ship_apply_steering_rotation(void *obj, float *yaw_rate, float *pitch_rate)
     void *ship = obj;
     float *yaw_ptr = yaw_rate;
     float *pitch_ptr = pitch_rate;
-    TI128 scratch;
+    VecQuad scratch;
     float epsilon;
 
     if (g_current_map_index == 20)

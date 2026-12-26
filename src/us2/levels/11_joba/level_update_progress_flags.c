@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_US2_L11_00399764, the v2.00 copy of func_L11_003983F0: the same two triggers, but the first
    no longer tests D_L11_001AED04 and D_L11_001AED00. The hero's fields 0x2294 and 0x24CC clear or set
@@ -57,7 +58,7 @@ void level_update_progress_flags_us2(u8 *moby) {
     if (g_arena_progress_level >= 6 && g_hero.state.current == HERO_STATE_IDLE && g_hero.health.hp <= 0) {
         g_level_event_state = 1;
     }
-    if (g_level_cutscene_gate_flag != 0 && g_item_enabled_flags[0x12] == 0) {
+    if (g_level_cutscene_gate_flag != 0 && g_item_enabled_flags[ITEM_TESLA_CLAW] == 0) {
         int kind = MOBY_CLASS_JOBIAN_SAUR_BEAST;
 
         for (i = 0; i < 40; i++) {
@@ -85,9 +86,9 @@ void level_update_progress_flags_us2(u8 *moby) {
     }
     if (g_creature_burst_count < 12)
         return;
-    if (g_item_enabled_flags[0x14] != 0)
+    if (g_item_enabled_flags[ITEM_GRINDBOOTS] != 0)
         return;
-    g_item_enabled_flags[0x14] = 1;
+    g_item_enabled_flags[ITEM_GRINDBOOTS] = 1;
     snd_play_from_global_bank(1, 0, 0);
     value_set_entry_by_index(0x1233, -1);
     g_level_progress_flag = 1;

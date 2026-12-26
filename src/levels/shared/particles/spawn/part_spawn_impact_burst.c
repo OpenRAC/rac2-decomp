@@ -1,7 +1,9 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/camera_view.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 /* KEPT: the values that are set once, and the many copies of the moby, its data, the normal, the velocity, the scale,
@@ -9,15 +11,10 @@
 
 #define WEAPON_SLOT 12 /* the item that this shot comes from (assumed) */
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vector4;
 
 /* What moby_spawn_template_effect makes a flash of light from. */
 typedef struct {
-    Quad q[5];
+    VecQuad q[5];
 } EffectTemplate __attribute__((aligned(16)));
 
 typedef struct {
@@ -27,8 +24,8 @@ typedef struct {
 } WeaponRecord;
 
 extern EffectTemplate g_particle_packet_template;
-extern unsigned char g_item_slot_to_record[];
-extern WeaponRecord g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_position[];
 extern CameraShake g_camera_l00_state;
 extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
@@ -50,11 +47,11 @@ extern void DeleteMoby(void *moby);
 
 /* Ends a shot with a big impact: debris, bubbles, a splash, a sound, a flash of light and a camera shake that is
    stronger nearby. It also makes the caller's velocity twice as long for an upgraded weapon. */
-void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
+void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
 {
     int *moby_vars = moby->pvars;
     EffectTemplate flash;
-    Vector4 delta, projected, shard, random, drift, point;
+    Vec4 delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
     int splash_color;
     WeaponRecord *weapon;
@@ -63,8 +60,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
     int sound_index, sound_value, sound_kind;
 
     flash = g_particle_packet_template;
-    scale = 1.0f + IntToFloat(((WeaponRecord *)(g_item_slot_to_record[WEAPON_SLOT] * sizeof(WeaponRecord)
-                                                + (int)g_weapon_l00_table))->is_upgraded != 0);
+    scale = 1.0f + IntToFloat(g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]].level != 0);
     FastVecScale(velocity, velocity, scale);
     FastVecSub(&delta, g_camera_l00_position, moby->position);
     distance = FastVecLength(&delta);
@@ -76,7 +72,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
     {
         int i;
         int life_min = 60, life_max = 120, mode = 0;
-        Vector4 *normal_a = normal, *normal_b = normal, *normal_c = normal, *base_velocity = velocity;
+        Vec4 *normal_a = normal, *normal_b = normal, *normal_c = normal, *base_velocity = velocity;
         Moby *shard_moby = moby;
         float shard_scale = scale;
 
@@ -86,7 +82,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
             random.q = 0;
             random.f[0] = math_random_float_range(-1.0f, 1.0f);
             random.f[1] = math_random_float_range(-1.0f, 1.0f);
-            shard.q = random.q;
+            shard.q = (VecQuad)random.q;
             vec_scale_to_length(&projected, normal_a, FastVecDot(&shard, normal_b));
             FastVecSub(&shard, &shard, &projected);
             vec_scale_to_length(&projected, normal_c, math_random_float_range(0.0f, 1.0f));
@@ -94,7 +90,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
             vec_scale_to_length(&shard, &shard, shard_scale * math_random_float_range(3.5f, 6.5f) * (1.0f / 60.0f));
             FastVecAdd(&shard, &shard, base_velocity);
             life = math_random_int_range(life_min, life_max);
-            weapon = &g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]];
+            weapon = (WeaponRecord *)&g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]];
             part_spawn_spinning_debris(shard_moby->position, &shard, life, mode, weapon->is_upgraded != 0);
         }
     }
@@ -122,7 +118,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
             drift.f[0] = math_random_float_range(-1.0f, 1.0f);
             drift.f[1] = math_random_float_range(-1.0f, 1.0f);
             drift.f[2] = math_random_float_range(-0.5f, 2.0f);
-            random.q = drift.q;
+            random.q = (VecQuad)drift.q;
             vec_scale_to_length(&random, &random,
                                 bubble_scale * math_random_float_range(4.0f / 60.0f, 8.0f / 60.0f));
             part_spawn_bubble(bubble_moby->position, &random,
@@ -139,7 +135,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
         short blue = 127;
         int timer = 0;
 
-        random.q = *(Quad *)center_moby->position;
+        random.q = *(VecQuad *)center_moby->position;
         random.f[2] += 3.5f;
         height = coll_probe_ground_height_below(&random, 0, 0.5f);
         ground = coll_get_ground_height_under_object(&random);
@@ -161,7 +157,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
                     point.f[0] = math_random_float_range(-0.012500001f, 0.012500001f);
                     point.f[1] = math_random_float_range(-0.012500001f, 0.012500001f);
                     point.f[2] = math_random_float_range(4.0f / 60.0f, 14.0f * (1.0f / 60.0f));
-                    drift.q = point.q;
+                    drift.q = (VecQuad)point.q;
                     radius = math_random_float_range(0.0f, 0.35f);
                     half = 0.5f;
                     angle = math_random_angle();
@@ -204,7 +200,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
                     point.f[2] = math_random_float_range(4.0f / 60.0f, 14.0f * (1.0f / 60.0f));
                     vec_scale_to_length(&point, &point, math_random_float_range(1.5f, 3.0f) * (1.0f / 60.0f));
                     point.f[2] = math_random_float_range(3.0f, 6.0f) * (1.0f / 60.0f);
-                    drift.q = *(Quad *)spark_moby->position;
+                    drift.q = *(VecQuad *)spark_moby->position;
                     drift.f[2] = spark_z;
                     size = math_random_float_range(0.15f * PARTICLE_SIZE_ONE, 0.25f * PARTICLE_SIZE_ONE);
                     part_spawn_spark(&drift, &point, color, end_color, size,

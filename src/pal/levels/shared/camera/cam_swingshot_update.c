@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 typedef struct CameraGlobals {char pad[0x190];char *follow;} CameraGlobals;
 extern CameraGlobals D_L00_001B8C80_1;
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
@@ -28,7 +29,10 @@ void cam_swingshot_update_pal(char *moby)
  char diff[16] __attribute__((aligned(16)));
  char unit[16] __attribute__((aligned(16)));
  float axis[4] __attribute__((aligned(16)));
- char *vars=*(char **)(moby+0x70),*cfg=vars+0xA0,*part=vars+0x40,*angle=vars+0xB8;
+ TargetCameraState *vars=*(char **)(moby+0x70);
+ char *cfg=&vars->distance;
+ TargetCameraFollow *part=&vars->follow;
+ char *angle=&vars->yaw;
  char *swing_moby,*best;
  Moby *candidate;
  char *turn;
@@ -65,22 +69,22 @@ void cam_swingshot_update_pal(char *moby)
    if(best) {
     FastVecSub(diff,best+0x10,swing_moby+0x10);
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
-   } else if(*(int *)(part+0x40)==1)
-    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,*(float *)(*(char **)(part+0x44)+0xF8),turn,0.00125f,0.175f,0.0f);
+   } else if(part->use_hero_moby_yaw==1)
+    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],turn,0.00125f,0.175f,0.0f);
    else
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],turn,0.00125f,0.175f,0.0f);
   }
  } else if(g_hero.state.current==HERO_STATE_GRAPPLE_PULL) {
-  if(*(int *)(part+0x40)==1)
-   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,*(float *)(*(char **)(part+0x44)+0xF8),angle+4,0.00125f,0.175f,0.0f);
+  if(part->use_hero_moby_yaw==1)
+   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],angle+4,0.00125f,0.175f,0.0f);
   else
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
  }
- *(float *)(part+0x30)=FastCos(*(float *)angle);
- *(float *)(part+0x34)=FastSin(*(float *)angle);
- *(float *)(part+0x38)=0.0f;*(float *)(part+0x3C)=*(float *)(part+0x38);
- vec_scale_to_length(out,part+0x30,-*(float *)cfg);
+ part->dir[0]=FastCos(*(float *)angle);
+ part->dir[1]=FastSin(*(float *)angle);
+ part->dir[2]=0.0f;part->dir[3]=part->dir[2];
+ vec_scale_to_length(out,part->dir,-*(float *)cfg);
  *(float *)(out+8)+=*(float *)(cfg+0x10);
  FastVecAdd(out,out,g_hero.motion.pos);
- if(FastDecTimer(vars+0x1E)) {qcopy(moby+0x30,out);} else {qcopy(moby+0x30,out);}
+ if(FastDecTimer(&vars->unk_1E)) {qcopy(moby+0x30,out);} else {qcopy(moby+0x30,out);}
 }

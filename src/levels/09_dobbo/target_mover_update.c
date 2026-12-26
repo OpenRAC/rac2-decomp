@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L09_003C0DF8 of L09_002F8BA0.c, in a unit of its own: its MACRO_ADDR declarations of
    D_001A79F0 and the record bases are not the ones the rest of that file uses. Retail reads each
@@ -38,22 +39,7 @@ typedef struct {
 
 /* The fields of a moby this function touches. They are written as members: a store through a
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
-typedef struct {
-    char pad00[0x10];
-    float pos[4];           /* 0x10 */
-    u8 state;               /* 0x20 */
-    char pad21[0x13];
-    u16 flags;              /* 0x34 */
-    char pad36[0x32];
-    DobboMoverVars *vars;   /* 0x68 */
-    char pad6C[0x46];
-    u16 uid;                /* 0xB2 */
-    char padB4[8];
-    u8 armed;               /* 0xBC */
-    char padBD[0x33];
-    float rot[4];           /* 0xF0 */
-} DobboMoby;
-extern DobboMoby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
+extern Moby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
 
 extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *, void *, void *), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
@@ -66,8 +52,8 @@ extern float FastCos(float), math_move_angle_toward_target(float, float, float);
    raises its own count (up to 7) and starts moving. State 2 eases position and rotation towards
    the target over `time` frames with a cosine curve. State 3 sets flag 2 of the moby when there
    is no linked moby or the linked one is not armed. */
-void target_mover_update(DobboMoby *moby) {
-    DobboMoverVars *vars = moby->vars;
+void target_mover_update(Moby *moby) {
+    DobboMoverVars *vars = moby->pvars;
     float v[4];
     float blend;
     int id;
@@ -81,14 +67,14 @@ void target_mover_update(DobboMoby *moby) {
             moby_set_state(moby, 4, -1);
             break;
         }
-        qcopy_nc(vars->pos, moby->pos);
+        qcopy_nc(vars->pos, moby->position);
         qcopy_nc(vars->rot, moby->rot);
-        id = moby->uid;
+        id = (u16)moby->uid;
         /* The byte is read once, ahead of the odd/even test, and each arm tests its own nibble. */
         if (g_dobbo_flags.active[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
-            qcopy_nc(moby->pos, g_dobbo_point_table[vars->point].pos);
+            qcopy_nc(moby->position, g_dobbo_point_table[vars->point].pos);
             qcopy_nc(moby->rot, g_dobbo_point_table[vars->point].rot);
             moby->flags |= 2;
             moby_set_state(moby, 3, -1);
@@ -103,11 +89,11 @@ void target_mover_update(DobboMoby *moby) {
             break;
         if (g_moby_record_table[vars->trigger].state == 0xFD)
             break;
-        if (g_moby_record_table[vars->trigger].armed == 0)
+        if (g_moby_record_table[vars->trigger].unk_BC == 0)
             break;
         if (vars->link != -1)
-            g_moby_record_table[vars->link].armed = moby->state;
-        id2 = moby->uid;
+            g_moby_record_table[vars->link].unk_BC = moby->state;
+        id2 = (u16)moby->uid;
         if (id2 & 1) {
             if (((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] >> 4) & 7) != 7)
                 g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 0x10;
@@ -124,7 +110,7 @@ void target_mover_update(DobboMoby *moby) {
         blend = (1.0f - FastCos(vars->t * 3.14159274f)) * 0.5f;
         FastVecSub(v, g_dobbo_point_table[vars->point].pos, vars->pos);
         FastVecScale(v, v, blend);
-        FastVecAdd(moby->pos, vars->pos, v);
+        FastVecAdd(moby->position, vars->pos, v);
         moby->rot[2] = math_move_angle_toward_target(vars->rot[2], g_dobbo_point_table[vars->point].rot[2], blend);
         moby->rot[1] = math_move_angle_toward_target(vars->rot[1], g_dobbo_point_table[vars->point].rot[1], blend);
         moby->rot[0] = math_move_angle_toward_target(vars->rot[0], g_dobbo_point_table[vars->point].rot[0], blend);
@@ -132,7 +118,7 @@ void target_mover_update(DobboMoby *moby) {
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (vars->link == -1 || g_moby_record_table[vars->link].armed == 0)
+        if (vars->link == -1 || g_moby_record_table[vars->link].unk_BC == 0)
             moby->flags |= 2;
         break;
     }

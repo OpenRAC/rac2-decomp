@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L23_0041C6B0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_mothership_boss_moby __attribute__((sda));
 
@@ -32,7 +31,7 @@ void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed
 
                 if (d < best) {
                     best = d;
-                    *(TI128 *)outPoint = *(TI128 *)e;
+                    *(VecQuad *)outPoint = *(VecQuad *)e;
                 }
             }
         }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern struct {
     char pad0[0x1230];
     int input;
@@ -35,17 +36,6 @@ typedef struct TargetClass {
     char pad0[0x46];
     s16 type;
 } TargetClass;
-typedef struct Target {
-    char pad0[0x20];
-    u8 state;
-    u8 slot;
-    char pad22[2];
-    TargetClass *class;
-    char pad28[0x40];
-    void *vars;
-    char pad6C[0x50];
-    u8 progress;
-} Target;
 typedef struct TargetVars {
     char pad0[0x14];
     u8 reverse;
@@ -62,17 +52,17 @@ typedef struct BeamVars {
     float smoothed;
     float fraction;
     float fade;
-    Target *hit;
+    Moby *hit;
     int countdown;
     int reverse;
     int disabled;
 } BeamVars;
 
 /* Updates the beam-gun target: traces the beam, shows the progress gauge, fires flying chunks while the button is held and fades the beam in or out (PAL). */
-void beam_target_update_pal(Target *obj)
+void beam_target_update_pal(Moby *obj)
 {
-    BeamVars *vars = obj->vars;
-    Target *hit;
+    BeamVars *vars = obj->pvars;
+    Moby *hit;
     float *pos;
     float dir[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
@@ -91,13 +81,13 @@ void beam_target_update_pal(Target *obj)
     coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, obj, &vars->hit, 0, 0.0044f);
     hit = vars->hit;
     if (hit != 0) {
-        if (hit->class->type == 18) {
-            TargetVars *target = hit->vars;
+        if (((TargetClass *)hit->pclass)->type == 18) {
+            TargetVars *target = hit->pvars;
             target->maximum = 25;
-            if (vars->hit->slot != 255) {
-                moby_set_entry_list_flag_byte(vars->hit->slot, 25);
+            if (vars->hit->group != 255) {
+                moby_set_entry_list_flag_byte(vars->hit->group, 25);
             }
-            ratio = IntToFloat(vars->hit->progress);
+            ratio = IntToFloat(vars->hit->unk_BC);
             ratio /= IntToFloat(target->maximum);
             vars->fraction = ratio;
             if (target->reverse) {

@@ -2,12 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sheepinator.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
 extern int g_hero_locked_flag;
 extern float g_sheepinator_target_cone_angle __attribute__((sda)),g_sheepinator_beam_range __attribute__((sda));
 extern char *g_target_l00_list[],*g_hit_l00_result[];
-extern Vec g_hero_l00_position;
+extern Vec4 g_hero_l00_position;
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
 extern char *moby_get_private_value_0(char *);
@@ -17,14 +16,14 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best enemy for the Sheepinator beam to lock onto and sets the aiming angles toward it. */
-char *sheepinator_find_target(Moby *obj,Vec *origin,float *yaw,float *pitch) {
-    struct { Vec origin,offset,player,target,aim,ray,axis; } frame;
-    Vec *start=&frame.origin;
+char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
+    struct { Vec4 origin,offset,player,target,aim,ray,axis; } frame;
+    Vec4 *start=&frame.origin;
     SheepinatorVars *ctx=obj->pvars;
     char *selected;
     Moby *candidate;
     char *definition,*hit;
-    Vec *pos; int index,accepted,visible;
+    Vec4 *pos; int index,accepted,visible;
     float best=g_sheepinator_beam_range,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
@@ -39,7 +38,7 @@ char *sheepinator_find_target(Moby *obj,Vec *origin,float *yaw,float *pitch) {
         if(candidate->state==MOBY_FREE) goto next;
         if(candidate->state==MOBY_DELETED) goto next;
         if(candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) goto next;
-        { Vec *t=&frame.target; pos=(Vec *)candidate->position; qcopy(t,pos); }
+        { Vec4 *t=&frame.target; pos=(Vec4 *)candidate->position; qcopy(t,pos); }
         definition=moby_get_private_value_0(candidate);
         if(!definition || *(unsigned char *)(definition+0xE)==3) goto next;
         FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
@@ -64,9 +63,9 @@ char *sheepinator_find_target(Moby *obj,Vec *origin,float *yaw,float *pitch) {
             }
         } else {
             if(distance<2.5f) {
-                char *pobj=g_hero.moby;
+                Moby *pobj=g_hero.moby;
                 angle=fast_arc_tan(candidate->position[0]-g_hero.motion.pos[0],candidate->position[1]-g_hero.motion.pos[1]);
-                if(FastDiffRots(*(float *)(pobj+0xF8),angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
+                if(FastDiffRots(pobj->rot[2],angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }

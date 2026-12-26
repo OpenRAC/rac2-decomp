@@ -2,11 +2,11 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern f32 math_random_signed_float_range(f32 low, f32 high);
 extern f32 g_default_effect_vector[] __attribute__((sda));
 typedef struct {
-    TI128 position;
+    VecQuad position;
     int f10;
     int f14;
     int f18;
@@ -18,17 +18,15 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
-typedef int L_34730TI __attribute__((mode(TI)));
-extern L_34730TI hero_copy_vector_to_out(int, L_34730TI *);
-typedef int TI __attribute__((mode(TI)));
-extern TI hero_copy_vector_to_out(int, TI *);
+extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
+extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 
 /* Spawns a directed projectile moby (class 0xEAA) at the position, aimed along the direction, and
  * returns it (PAL version). */
 char *moby_spawn_directed_pal(void *owner, void *position, void *direction)
 {
-    TI128 view_dir;
-    TI128 unit_dir;
+    VecQuad view_dir;
+    VecQuad unit_dir;
     Moby *object;
     State *state;
     int effect_slot;

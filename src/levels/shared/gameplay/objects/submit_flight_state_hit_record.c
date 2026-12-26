@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hit_info.h"
 
 extern f32 g_homing_hit_value_b __attribute__((sda));
 extern f32 g_homing_hit_value_a __attribute__((sda));
@@ -37,7 +38,7 @@ void SubmitFlightStateHitRecord(s32 owner, char *state, char *position)
     qcopy(&t.v, state);
     vec_scale_to_length(&t, &t, 1.0f);
     id = *(u16 *)(owner + 0xAA);
-    t.v.d = 5627.9248046875f;
+    t.v.d = HIT_PUSH_MARK;
     t.b18 = 3;
     t.b19 = 2;
     t.h1A = id;

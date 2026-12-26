@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPathFlyingVars {
@@ -82,8 +83,8 @@ void path_flying_target_update_pal(Moby *moby)
         matrix_mul_vec3(state->unk_60,state->unk_60,moby->rot_rows);
         count = g_flying_target_tick_count + 1;
         state->unk_60[2] = -0.060000002f;
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[13]) {
-            g_item_enabled_flags[13] = 1;
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
+            g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             value_set_entry_by_index_pal(0x1233,-1);
             g_flying_path_mode = mode;

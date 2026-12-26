@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_002948A8, the PAL copy of func_00293F98: the same C, where rename func_002B7CE0 becomes func_PAL_002B8898. */
 
 extern void gfx_flush_light_part_indices(int);
@@ -45,37 +47,23 @@ typedef struct {
     short slot;                 /* 0x12 */
 } ClassCache;
 extern ClassCache g_load_slots;
-/* A loaded class: the count of its 32-byte entries at 0x0D and the table of
-   them at 0x28. */
-typedef struct {
-    char pad00[0x1C];
-    int f1C;
-} ClassEntry;
-typedef struct {
-    char pad00[0x0D];
-    unsigned char entry_count; /* 0x0D */
-    char pad0E[0x28 - 0x0E];
-    ClassEntry *entries;       /* 0x28 */
-} ClassData;
 /* The decode buffer; a texture part starts with a type word, has its width
    at 0x18 and its CLUT and pixels at 0x30 and 0x430. */
 typedef struct { int type; } DecodeHeader;
 extern DecodeHeader g_decode_header;
-extern ClassData *g_class_cache_objects[];
+extern MobyClass *g_class_cache_objects[];
 /* Frozen Batch A A02-list-add-88; acknowledged claim 38ceeb041b6ba12996de10c402ca54295587db96246845b83b2ec894986b096f. */
-typedef int s32;
 
-typedef unsigned char u8;
 
-struct Slot { s32 w; s32 rest[4]; };
+typedef struct Slot { s32 w; s32 rest[4]; } Slot;
 
-struct Table1 { char pad[19264]; struct Slot slots[48]; };
+typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
 
-struct Table2 { char pad[52]; s32 slots[4]; };
+typedef struct Table2 { char pad[52]; s32 slots[4]; } Table2;
 
-extern struct Table1 Fee2b87d1_D_0014B540;
+extern Table1 Fee2b87d1_D_0014B540;
 
-extern struct Table2 Fee2b87d1_D_00152CD0;
+extern Table2 Fee2b87d1_D_00152CD0;
 
 /* One slot of the moby-part table the loader walks: six 16-bit indices into a
    shared index array, and the array itself. The table's address differs from
@@ -213,13 +201,13 @@ void load_parts_set_from_disc_pal(int index, int flag)
     }
 }
 
-struct SegTable {
+typedef struct SegTable {
     int pad[0x1C];
     int cur;
     int entry[1];
-};
+} SegTable;
 
-extern struct SegTable g_scene_playback_part_table;
+extern SegTable g_scene_playback_part_table;
 /* Copy one entry of the segment table into its current slot, let the world
    update run, then store the sum of the two counters there. */
 /* func_00294130 is matched in 00291758-g8.c (-G8 small data). */

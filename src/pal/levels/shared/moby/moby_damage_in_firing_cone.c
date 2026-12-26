@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
 
 extern float IntToFloat(int);
 extern char *g_route_path_table[];
@@ -25,7 +27,6 @@ extern void glow_ring_update_variant(unsigned char *a0);
 
 #ifndef RAC2_T_Q16_B0E5D8F83
 #define RAC2_T_Q16_B0E5D8F83
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 /* func_L04_003C8380 is in L04_003C8380-stream.c. */
@@ -40,10 +41,6 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 extern int FloatToInt(float);
 extern void FastVecSub(void *, void *, void *);
 
-typedef union {
-    Quadword q;
-    float f[4];
-} Vec;
 
 /* A moby class, as far as these functions read it. */
 typedef struct {
@@ -60,7 +57,7 @@ typedef struct {
 /* The moby, as far as func_L04_003EDD40 and func_L04_003F9ED0 read it. */
 typedef struct Moby {
     u8 pad00[0x10];
-    Vec position;               /* 0x10 */
+    Vec4 position;               /* 0x10 */
     u8 state;                   /* 0x20 */
     u8 pad21[0x24 - 0x21];
     MobyClass *mclass;          /* 0x24 */
@@ -92,17 +89,9 @@ typedef struct Moby {
     struct Moby *parent;        /* 0xB8 */
     u8 fBC;                     /* 0xBC: func_L04_003F9ED0's hit: 1 surface, 2 moby */
     u8 padBD[0xF0 - 0xBD];
-    Vec rotation;               /* 0xF0 */
+    Vec4 rotation;               /* 0xF0 */
 } Moby;
 
-/* The instance data of a moby that hands out children. */
-typedef struct {
-    u8 pad00[0x81];
-    u8 childCount;              /* 0x81 */
-    u8 pad82;
-    u8 smallChildren;           /* 0x83: children start at a tenth of their class scale */
-    int group;                  /* 0x84: the moby group the children come from */
-} SpawnerVars;
 
 /* What ref_L04_003EDD40_02 returns for a moby. */
 typedef struct {
@@ -143,25 +132,15 @@ extern int ref_L04_003EDD40_08[] __attribute__((sda));
 /* func_L04_003F9C60 is in L04_003F9C60-zero.c. */
 
 /* The probe func_002761F8 and func_00277F48 test with. */
-typedef struct {
-    float v[4];                 /* 0x00 */
-    void *owner;                /* 0x10 */
-    int flags;                  /* 0x14 */
-    u8 mode;                    /* 0x18 */
-    u8 enabled;                 /* 0x19 */
-    u16 oClass;                 /* 0x1A: the class of owner */
-    float radius;               /* 0x1C */
-    int active;                 /* 0x20 */
-} CollisionProbe;
 
 /* The hit of the last collision probe: D_L04_001BFAC0's +0x20, which retail also
    addresses under its own symbol, D_L04_001BFAE0. */
 typedef struct {
-    Vec point;                  /* 0x00 */
+    Vec4 point;                  /* 0x00 */
     u8 pad10[0x20 - 0x10];
-    Vec normal;                 /* 0x20 */
-    Vec f30;                    /* 0x30 */
-    Vec f40;                    /* 0x40 */
+    Vec4 normal;                 /* 0x20 */
+    Vec4 f30;                    /* 0x30 */
+    Vec4 f40;                    /* 0x40 */
 } CollisionHit;
 /* func_L04_003FA350 is defined in L04_003FA350.c. */
 
@@ -173,11 +152,6 @@ typedef struct {
     CollisionHit hit;           /* 0x20 */
 } Collision;
 
-/* The projectile's instance data. */
-typedef struct {
-    u8 pad00[0x20];
-    Moby *ignored;              /* 0x20: the moby its probes pass through */
-} ProjectileVars;
 
 extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -300,20 +274,7 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
 
 
 
-typedef struct {
-    unsigned char pad0[0x74];
-    unsigned char active;
-    unsigned char pad75[0x88 - 0x75];
-    void *owner;
-} L04_C678Slot;
-typedef int L04_C678Quad __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned char pad0[0x74];
-    unsigned char *owner;
-    int timer;
-    float age;
-} L04_C678Vars;
 
 extern int fast_dec_word_timer(void *);
 extern int FloatToInt(float);
@@ -323,13 +284,11 @@ extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_second(void *, void *);
 extern void moby_damage_in_firing_cone_pal(unsigned char *, void *);
 extern void DrawDomeEffect(void);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* func_L04_00400AB0 and func_L04_00400D48 are in L04_003C8380-path-g8.c. */
 
-typedef union { Quadword q; float f[4]; } EffectVector;
-typedef struct { EffectVector row[4]; } EffectMatrix4;
 extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
 extern int GetNextMobyInGroup(unsigned char **, unsigned char *, int, int);
 extern void FastVecSub(void *, void *, void *);

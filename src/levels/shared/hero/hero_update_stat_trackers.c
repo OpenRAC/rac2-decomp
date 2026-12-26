@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 extern int g_player_bolts[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_collection_progress_flag MACRO_ADDR;
@@ -44,11 +46,10 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_hero_tick_counter MACRO_ADDR;
-typedef struct { char pad[0x100]; float x,y; } InputState;
-extern InputState g_pad_state;
-extern unsigned char g_item_slot_to_record[];
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
 typedef struct { char pad[12]; int kind; char rest[0xd0]; } CountedEntry;
-extern CountedEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index(int,int);
 extern float math_fabs(float);
@@ -69,8 +70,8 @@ void hero_update_stat_trackers(void)
     }
     if(!g_subtitle_history.f18c && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
         qzero_nc(stick);
-        stick[0]=g_pad_state.x;
-        stick[1]=g_pad_state.y;
+        stick[0]=g_pad_state.analog[0];
+        stick[1]=g_pad_state.analog[1];
         stick_magnitude=math_fabs(stick[0]);
         is_negative=stick[0]<0.0f;
         hero_state=&g_hero;
@@ -116,7 +117,7 @@ void hero_update_stat_trackers(void)
     if(g_hero_tick_counter>0 && (g_hero_tick_counter&127)==0) {
         if(!g_subtitle_history.f2dc && !g_tutorial_stat_flag[0]) {
             unsigned char *map=g_item_slot_to_record;
-            CountedEntry *entries=g_weapon_l00_table;
+            CountedEntry *entries=(CountedEntry *)&g_weapon_l00_table[0].is_weapon;
             item_count=0;
             for(slot=0;slot<56;slot++) {
                 if(!entries[*(unsigned char *)(slot+(unsigned int)map)].kind && slot!=10 && g_item_owned_flags[slot]) item_count++;

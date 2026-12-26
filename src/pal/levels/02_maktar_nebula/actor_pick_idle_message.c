@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -86,13 +88,8 @@ extern s32 arena_start_announcer_message(char *, s32);
    state's half-word at 0x1F4 (0x200) is set, and 0x13 (0x19) when that float is not above zero,
    unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to func_L02_00400650. */
 extern u8 g_game_flag_table[];
-typedef struct {
-    char pad0[4];
-    u8 f4;
-    char pad1[0xDB];
-} Record;
 
-extern Record g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls func_L00_002C42E0(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
@@ -109,7 +106,7 @@ extern float g_actor_message_threshold __attribute__((sda));
 extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
@@ -134,7 +131,7 @@ extern s32 fast_dec_word_timer(void *);
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
 void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
     MaktarActorPickVars *state = moby->pvars;
-    Moby *music = g_music_state;
+    MusicStreamState *music = &g_music_state;
     Hero *hero;
     Hero *hero_again;
     s32 id23;
@@ -147,9 +144,9 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
     s32 count;
     float time_total;
 
-    if ((s32)music->pvars != 0)
+    if (music->secondary.handle != 0)
         return;
-    if ((s32)music->pclass != -1)
+    if (music->queued_secondary_track != -1)
         return;
     if (state->unk_E4 != 0)
         return;

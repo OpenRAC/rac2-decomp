@@ -2,7 +2,7 @@
 /* func_PAL_L16_003C7820, the PAL copy of func_L16_003C3A10: the same C, where scale func_002A7820(D_L16_001B0410,D_L16_001B0414). */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_init_child_from_parent(void *,void *);
 extern float math_random_float_range(float,float);
 extern void vec_random_direction(float *,float,float);
@@ -26,8 +26,8 @@ char *bouncing_debris_create_pal(char *parent,char *position,char *rotation)
         moby_init_child_from_parent(object,parent);
         factor=math_random_float_range(g_debris_l16_scale_min,g_debris_l16_scale_max);
         object->scale=object->pclass->scale*factor;
-        *(Vector128 *)object->position=*(Vector128 *)position;
-        *(Vector128 *)object->rot=*(Vector128 *)rotation;
+        *(VecQuad *)object->position=*(VecQuad *)position;
+        *(VecQuad *)object->rot=*(VecQuad *)rotation;
         vec_random_direction((float *)state,0.060000002f,0.14000002f);
         vec_random_direction((float *)(state+0x10),g_debris_l16_angle_min*0.0003490659f,g_debris_l16_angle_max*0.0003490659f);
         *(float *)(state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.00040000002f;

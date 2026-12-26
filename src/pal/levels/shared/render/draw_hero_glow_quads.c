@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 typedef struct {
     unsigned char pad0[0x21C];
     short f21C;                        
@@ -74,7 +75,7 @@ void DrawHeroGlowQuads_pal(void)
             remaining--;
         }
     } else if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        if ((hero_slot_item_id(3) == 3 || hero_slot_item_id(3) == 2) && !g_hero.pack_disabled) {
+        if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (g_hero.scale_sequence_step) {
                 peak = 1.0f;
                 if (peak < *(float *)((char *)&g_hero + 0x2020)) peak = *(float *)((char *)&g_hero + 0x2020);

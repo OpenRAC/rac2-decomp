@@ -8,8 +8,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_space_ship_tilt_value __attribute__((sda));
 
@@ -28,7 +28,7 @@ extern void FastVecSub(void *, void *, void *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. */
 void space_ship_tilt_attached_part(Moby *moby) {
-    TI128 direction[1], matrix[3], angles[1], scratch[1], rotation[3], align_dir[1];
+    VecQuad direction[1], matrix[3], angles[1], scratch[1], rotation[3], align_dir[1];
     float angle, return_angle;
     SpaceShipVars *pvars = moby->pvars;
     float target_angle;

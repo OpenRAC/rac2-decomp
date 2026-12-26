@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(char *,s32,s32);
 extern void FastVecSub(char *,char *,char *);
 extern s32 g_current_map_index MACRO_ADDR;
@@ -45,14 +45,6 @@ typedef struct {
     s32 node, unknownA4; f32 ground, damping; s32 pending, drawFlags;
     s16 delay, respawnDelay; s32 effectTimer;
 } Private7E20;
-typedef struct {
-    char pad00[0x10]; f32 position[4]; u8 state; char pad21[3];
-    char *classData; char pad28[0xC]; u16 flags; char pad36[0x32];
-    Private7E20 *privateData; char pad6C[0xC]; s32 drawFlags;
-    char pad7C[0x1C]; s32 collision; char pad9C[0xC];
-    u8 alpha; char padA9; s16 type; char padAC[6]; s16 uid;
-    char padB4[0x3C]; f32 rotation[4];
-} Actor7E20;
 
 /* Every state, and an out-of-range one, ends at the private block's effect timer, which keeps
    the private pointer live across the whole switch.
@@ -64,16 +56,16 @@ void explosive_crate_update_pal(Moby *object)
     char buf[0x10] __attribute__((aligned(16)));
     char direction[0x10] __attribute__((aligned(16)));
     char hit[0x10] __attribute__((aligned(16)));
-    Actor7E20 *actor=(Actor7E20 *)object;
-    Private7E20 *vars = actor->privateData;
+    Moby *actor=(Moby *)object;
+    Private7E20 *vars = actor->pvars;
     switch (actor->state) {
     case 0: {
         u16 id;
-        vars->drawFlags=actor->drawFlags;
+        vars->drawFlags=actor->glow_color;
         vars->ground=actor->position[2];
         qcopy((char *)&vars->home,(char *)actor->position);
         vars->flags|=1;
-        if (actor->type==0xB85) {
+        if (actor->oclass==0xB85) {
             id=(u16)actor->uid;
             if (g_trigger_l03_flags.flags[(s16)id] ||
                 ((g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)] >> ((id&1)?4:0))&7)) {
@@ -89,7 +81,7 @@ void explosive_crate_update_pal(Moby *object)
             if (coll_probe_ground_height_below((char *)actor->position,0,0.5f)+0.05f<=actor->position[2])
                 moby_set_state(object,3,-1);
         }
-        if (actor->type==0xCFC) {
+        if (actor->oclass==0xCFC) {
             char *effect=moby_get_hit(object,0x10001,0);
             if (effect) {
                 moby_set_state(object,4,-1);
@@ -138,7 +130,7 @@ void explosive_crate_update_pal(Moby *object)
         path_push_point_away(vars->effect,(char *)actor->position,(char *)actor->position,1.25f);
         vars->ground=coll_probe_ground_height_below((char *)actor->position,0,0.5f);
         if (actor->position[2]<=vars->ground) {
-            if (actor->type==0xCFC) {
+            if (actor->oclass==0xCFC) {
                 if (GetCollHitMaterial()==1) moby_set_state(object,5,-1);
                 else moby_set_state(object,4,-1);
             } else moby_set_state(object,1,-1);
@@ -156,8 +148,8 @@ void explosive_crate_update_pal(Moby *object)
         if (FastDecTimer((char *)&vars->delay)) moby_set_state(object,5,-1);
         if (vars->delay%50<8) {
             snd_play_from_class_bank(0,0,object,0xCFC);
-            actor->drawFlags=0x800000C0;
-        } else actor->drawFlags=vars->drawFlags;
+            actor->glow_color=0x800000C0;
+        } else actor->glow_color=vars->drawFlags;
         break;
     case 5: {
         char *position=(char *)actor->position;
@@ -166,7 +158,7 @@ void explosive_crate_update_pal(Moby *object)
         snd_play_from_class_bank(1,0,object,0xCFC);
         FastVecSub(direction,g_camera_pose_buffer,buf);
         vec_scale_to_length(direction,direction,1.0f);
-        *(TI128 *)(hit)=0;
+        *(VecQuad *)(hit)=0;
         *(f32 *)(hit+8)=1.0f;
         FastVecAdd(hit,hit,position);
         coll_sweep_from_object(object,hit,0x10001,0,1,0,4.0f,4.0f,1.0f);
@@ -185,11 +177,11 @@ void explosive_crate_update_pal(Moby *object)
             if (!coll_test_point(buf,0,object,1.2f) &&
                 (*(f32 *)(buf+8)+=1.0f,!coll_test_point(buf,0,object,1.2f))) {
                 moby_set_state(object,1,-1);
-                actor->drawFlags=vars->drawFlags;
+                actor->glow_color=vars->drawFlags;
                 actor->flags=(actor->flags&~0x41)|0x1000;
                 actor->collision=object->pclass->collision;
-                moby_fuse_linked_objects(object,(char *)&vars->home,(char *)actor->rotation,0,0);
-                actor->alpha=255;
+                moby_fuse_linked_objects(object,(char *)&vars->home,(char *)actor->rot,0,0);
+                actor->hit_slot=255;
             } else vars->respawnDelay=25;
         }
         break;

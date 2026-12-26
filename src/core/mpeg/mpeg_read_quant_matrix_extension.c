@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void mpeg_wait_ipu_idle(void *);
@@ -17,20 +18,6 @@ extern char r1_D_00153A10[];
 
 extern void mpeg_read_picture_display_extension(void *);
 
-typedef struct {
-    char pad_00[0x13C];
-    int  unk_13C;
-    char pad_140[0x150 - 0x140];
-    int  unk_150;
-    char pad_154[0x174 - 0x154];
-    int  unk_174;
-    int  unk_178;
-    char pad_17C[0x184 - 0x17C];
-    int  unk_184;
-    char pad_188[0x18C - 0x188];
-    int  f1[3];
-    int  f2[3];
-} State;
 
 extern void mpeg_skip_copyright_extension(void *);
 
@@ -62,11 +49,11 @@ extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
  */
 /* Reads the quantizer matrix flags of an MPEG video header and tells the video chip to load the matrices. */
 void mpeg_read_quant_matrix_extension(void *decoder) {
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     int load_flag;
 
     load_flag = mpeg_read_bits(dec, 1);        /* load_intra_quantizer_matrix */
-    *(int *)(dec + 0x840) = load_flag;
+    dec->load_intra_quantiser_matrix = load_flag;
     if (load_flag != 0) {
         mpeg_wait_ipu_idle(dec);
         mpeg_send_ipu_command(dec, 0x50000000);
@@ -74,7 +61,7 @@ void mpeg_read_quant_matrix_extension(void *decoder) {
     }
 
     load_flag = mpeg_read_bits(dec, 1);        /* load_non_intra_quantizer_matrix */
-    *(int *)(dec + 0x844) = load_flag;
+    dec->load_non_intra_quantiser_matrix = load_flag;
     if (load_flag != 0) {
         mpeg_wait_ipu_idle(dec);
         mpeg_send_ipu_command(dec, 0x58000000);
@@ -93,28 +80,28 @@ void mpeg_read_quant_matrix_extension(void *decoder) {
 /* rac1-decomp src/core/00125630.c: func_001293A8 */
 /* Reads the display offsets of an MPEG picture header into the video decoder. */
 void mpeg_read_picture_display_extension(void *decoder_arg) {
-    State *dec = (State *)decoder_arg;
+    MpegDecoder *dec = (MpegDecoder *)decoder_arg;
     int offset_count;
     int i;
 
-    if (dec->unk_13C != 0) {
-        if (dec->unk_184 == 0) {
+    if (dec->progressive_sequence != 0) {
+        if (dec->repeat_first_field == 0) {
             offset_count = 1;
         } else {
-            offset_count = dec->unk_178 != 0 ? 3 : 2;
+            offset_count = dec->top_field_first != 0 ? 3 : 2;
         }
     } else {
-        if (dec->unk_174 != 3) {
+        if (dec->picture_structure != MPEG_FRAME_PICTURE) {
             offset_count = 1;
         } else {
-            offset_count = dec->unk_184 != 0 ? 3 : 2;
+            offset_count = dec->repeat_first_field != 0 ? 3 : 2;
         }
     }
 
     for (i = 0; i < offset_count; i++) {
-        dec->f1[i] = mpeg_read_bits(dec, 0x10);
+        dec->frame_centre_horizontal_offset[i] = mpeg_read_bits(dec, 0x10);
         mpeg_read_bits(dec, 1);
-        dec->f2[i] = mpeg_read_bits(dec, 0x10);
+        dec->frame_centre_vertical_offset[i] = mpeg_read_bits(dec, 0x10);
         mpeg_read_bits(dec, 1);
     }
 }
@@ -162,28 +149,28 @@ void mpeg_skip_copyright_extension(void *decoder) {
  */
 /* Picks the frame buffer for the current MPEG picture, decodes it and marks it ready. */
 int mpeg_decode_picture_data(void *decoder) {
-    char *dec = decoder;
-    int state = *(int *)(dec + 0x174);
+    MpegDecoder *dec = decoder;
+    int state = dec->picture_structure;
     char *target;
     int result;
 
-    if (state == 3 && *(int *)(dec + 0x120) != 0) {
+    if (state == 3 && dec->second_field != 0) {
         r1_func_0012C468(dec, r1_D_00153A40);
-        *(int *)(dec + 0x120) = 0;
-        state = *(int *)(dec + 0x174);
+        dec->second_field = 0;
+        state = dec->picture_structure;
     }
     switch (state) {
     case 3:
-        target = *(char **)(dec + 0x1C0);
+        target = dec->ref_images[2];
         break;
     case 1:
-        target = *(char **)(dec + 0x1D0);
+        target = dec->ref_images[6];
         break;
     case 2:
-        target = *(char **)(dec + 0x1E0);
+        target = dec->ref_images[10];
         break;
     default:
-        target = *(char **)(dec + 0x1C0);
+        target = dec->ref_images[2];
         r1_func_0012C468(dec, r1_D_00153A60);
         break;
     }
@@ -197,40 +184,39 @@ int mpeg_decode_picture_data(void *decoder) {
 /* rac1-decomp src/core/00125630.c: func_00129600 */
 /* Decodes the pending MPEG picture into its frame buffer and advances the decoder state. */
 void mpeg_finish_picture_decode(void *decoder, int slice_count, int do_decode) {
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     int buf_a, buf_b;
 
     if (do_decode != 0) {
-        if (*(int *)(dec + 0x174) == 3) {
-            if (*(int *)(dec + 0x150) == 3) {
-                buf_a = *(int *)(dec + 0x1C4);
+        if (dec->picture_structure == MPEG_FRAME_PICTURE) {
+            if (dec->picture_coding_type == MPEG_PICTURE_B) {
+                buf_a = (int)dec->ref_images[3];
             } else {
-                buf_a = *(int *)(dec + 0x1B8);
+                buf_a = (int)dec->ref_images[0];
             }
             r1_func_00129E30(dec, buf_a, slice_count - 1);
         } else {
-            if (*(int *)(dec + 0x150) == 3) {
-                buf_a = *(int *)(dec + 0x1D4);
-                buf_b = *(int *)(dec + 0x1E4);
+            if (dec->picture_coding_type == MPEG_PICTURE_B) {
+                buf_a = (int)dec->ref_images[7];
+                buf_b = (int)dec->ref_images[11];
             } else {
-                buf_a = *(int *)(dec + 0x1C8);
-                buf_b = *(int *)(dec + 0x1D8);
+                buf_a = (int)dec->ref_images[4];
+                buf_b = (int)dec->ref_images[8];
             }
             r1_func_00129F40(dec, buf_a, buf_b, slice_count - 1);
         }
     }
-    if (*(int *)(dec + 0xF8) == 1) {
-        *(int *)(dec + 0xF8) = 2;
+    if (dec->replacement_pts_state == 1) {
+        dec->replacement_pts_state = 2;
     }
 }
 
-#define PI_(o) (*(int *)((char *)p + (o)))
 #define PP_(o) (*(char **)((char *)p + (o)))
 #define RDY_(o) (*(int *)(PP_(o) + 0x28))
 
 /* rac1-decomp src/core/00125630.c: func_0012D4B0 */
 /* Picks and prepares the next MPEG frame buffers, then fills in the picture record. Returns 1 when a picture is ready. */
-int mpeg_prepare_frame_buffers(void *p, int swap_buffers) {
+int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
     char *record;
     int ready;
     int field_count;
@@ -239,31 +225,31 @@ int mpeg_prepare_frame_buffers(void *p, int swap_buffers) {
 
     record = 0;
     ready = 0;
-    field_count = (PI_(0x174) == 3) ? 2 : 4;
-    if (PI_(0x150) == 3) {
+    field_count = (p->picture_structure == MPEG_FRAME_PICTURE) ? 2 : 4;
+    if (p->picture_coding_type == MPEG_PICTURE_B) {
         PP_(0x1C0) = PP_(0x1C4);
         PP_(0x1D0) = PP_(0x1D4);
         PP_(0x1E0) = PP_(0x1E4);
-        if (PI_(0xA0) + PI_(0xA4) >= field_count) {
-            PI_(0xE8) = 0;
-            PI_(0x1A8) = 0;
-            PI_(0x1A4) = 0;
+        if (p->i_count + p->p_count >= field_count) {
+            p->unk_E8 = 0;
+            p->broken_link = 0;
+            p->closed_gop = 0;
         }
-        if ((PI_(0xE8) != 0 || PI_(0x1A8) != 0) && PI_(0x1A4) == 0) {
+        if ((p->unk_E8 != 0 || p->broken_link != 0) && p->closed_gop == 0) {
             RDY_(0x1B8) = 0;
             RDY_(0x1C8) = 0;
             RDY_(0x1D8) = 0;
         }
-        PI_(0xE8) = 0;
-        PI_(0x1A8) = 0;
-        if (PI_(0x174) == 3) {
-            if (RDY_(0x1B8) == 1 || PI_(0x1A4) != 0) {
+        p->unk_E8 = 0;
+        p->broken_link = 0;
+        if (p->picture_structure == MPEG_FRAME_PICTURE) {
+            if (RDY_(0x1B8) == 1 || p->closed_gop != 0) {
                 if (RDY_(0x1BC) == 1) {
                     ready = 1;
                 }
             }
         } else {
-            if ((RDY_(0x1C8) == 1 && RDY_(0x1D8) == 1) || PI_(0x1A4) != 0) {
+            if ((RDY_(0x1C8) == 1 && RDY_(0x1D8) == 1) || p->closed_gop != 0) {
                 if (RDY_(0x1CC) == 1) {
                     if (RDY_(0x1DC) == 1) {
                         ready = 1;
@@ -286,19 +272,19 @@ int mpeg_prepare_frame_buffers(void *p, int swap_buffers) {
         PP_(0x1C0) = PP_(0x1BC);
         PP_(0x1D0) = PP_(0x1CC);
         PP_(0x1E0) = PP_(0x1DC);
-        if (PI_(0x174) == 3) {
-            if (PI_(0x150) != 2 || RDY_(0x1B8) == 1) {
+        if (p->picture_structure == MPEG_FRAME_PICTURE) {
+            if (p->picture_coding_type != MPEG_PICTURE_P || RDY_(0x1B8) == 1) {
                 ready = 1;
             }
         } else {
-            cur_buf = (PI_(0x174) == 1) ? PP_(0x1E0) : PP_(0x1D0);
-            if (PI_(0x150) != 2 || (swap_buffers != 0 && *(int *)(cur_buf + 0x28) == 1) ||
+            cur_buf = (p->picture_structure == MPEG_TOP_FIELD) ? PP_(0x1E0) : PP_(0x1D0);
+            if (p->picture_coding_type != MPEG_PICTURE_P || (swap_buffers != 0 && *(int *)(cur_buf + 0x28) == 1) ||
                 (RDY_(0x1C8) == 1 && RDY_(0x1D8) == 1)) {
                 ready = 1;
             }
         }
     }
-    switch (PI_(0x174)) {
+    switch (p->picture_structure) {
     case 3:
         record = PP_(0x1C0);
         break;
@@ -310,22 +296,22 @@ int mpeg_prepare_frame_buffers(void *p, int swap_buffers) {
         break;
     }
     *(int *)(record + 0x28) = 0;
-    *(long *)(record + 0x18) = *(long *)((char *)p + 0x828);
-    *(int *)(record + 0x2C) = PI_(0x150);
-    *(long *)(record + 0x20) = *(long *)((char *)p + 0x830);
-    *(int *)(record + 0x30) = PI_(0x174);
-    *(int *)(record + 0x34) = PI_(0x13C);
-    *(int *)(record + 0x38) = PI_(0x188);
-    *(int *)(record + 0x3C) = PI_(0x178);
-    *(int *)(record + 0x40) = PI_(0x184);
-    *(int *)(record + 0x44) = PI_(0x18C);
-    *(int *)(record + 0x48) = PI_(0x190);
-    *(int *)(record + 0x4C) = PI_(0x194);
-    *(int *)(record + 0x50) = PI_(0x198);
-    *(int *)(record + 0x54) = PI_(0x19C);
-    *(int *)(record + 0x58) = PI_(0x1A0);
-    *(int *)(record + 0x5C) = PI_(0x148);
-    *(int *)(record + 0x60) = PI_(0x14C);
+    *(long *)(record + 0x18) = p->pts;
+    *(int *)(record + 0x2C) = p->picture_coding_type;
+    *(long *)(record + 0x20) = *(long *)((u8 *)p + 0x830);
+    *(int *)(record + 0x30) = p->picture_structure;
+    *(int *)(record + 0x34) = p->progressive_sequence;
+    *(int *)(record + 0x38) = p->progressive_frame;
+    *(int *)(record + 0x3C) = p->top_field_first;
+    *(int *)(record + 0x40) = p->repeat_first_field;
+    *(int *)(record + 0x44) = p->frame_centre_horizontal_offset[0];
+    *(int *)(record + 0x48) = p->frame_centre_horizontal_offset[1];
+    *(int *)(record + 0x4C) = p->frame_centre_horizontal_offset[2];
+    *(int *)(record + 0x50) = p->frame_centre_vertical_offset[0];
+    *(int *)(record + 0x54) = p->frame_centre_vertical_offset[1];
+    *(int *)(record + 0x58) = p->frame_centre_vertical_offset[2];
+    *(int *)(record + 0x5C) = p->display_horizontal_size;
+    *(int *)(record + 0x60) = p->display_vertical_size;
     return ready;
 }
 
@@ -339,19 +325,19 @@ int mpeg_prepare_frame_buffers(void *p, int swap_buffers) {
 int mpeg_check_picture_fits_heap(void *decoder, void *picture) {
     char buf[0x100];
     char *dec = (char *)decoder;
-    char *pic = (char *)picture;
+    MpegRefImage *pic = picture;
     int budget = *(int *)(dec + 0xE0);
     int fits;
 
     if (budget != 0) {
-        fits = *(int *)(dec + 0xDC) >= *(int *)(pic + 0x4) &&
-             budget >= *(int *)(pic + 0x8);
+        fits = *(int *)(dec + 0xDC) >= pic->width &&
+             budget >= pic->height;
     } else {
-        fits = *(int *)(dec + 0xE4) >= *(int *)(pic + 0xC) * *(int *)(pic + 0x10);
+        fits = *(int *)(dec + 0xE4) >= pic->mb_width * pic->mb_height;
     }
     if (fits == 0) {
-        r1_func_00116248_4(buf, r1_D_00153A80, *(int *)(pic + 0x4),
-                        *(int *)(pic + 0x8));
+        r1_func_00116248_4(buf, r1_D_00153A80, pic->width,
+                        pic->height);
         r1_func_0012C468_a(decoder, buf);
     }
     return fits;

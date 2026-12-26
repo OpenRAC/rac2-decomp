@@ -1,14 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 /* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_000[0x264];
-    /* 0x264 */ f32 width; /* (assumed) */
-    u8 unk_268[0xCC];
-    /* 0x334 */ f32 ground_z; /* (assumed) */
-} HeroState;
 
 #define HERO_POSITION_OFFSET 0x80
 #define LEVEL_NOTAK 6
@@ -25,7 +20,7 @@ void part_emit_hero_radial_particles(void)
 {
     float position[4], velocity[4];
     char *hero_position = g_hero_position;
-    HeroState *hero = (HeroState *)(hero_position - HERO_POSITION_OFFSET);
+    Hero *hero = (Hero *)(hero_position - HERO_POSITION_OFFSET);
     int i;
     int size_start, size_gain;
     float speed, yaw, pitch, radius;
@@ -39,12 +34,12 @@ void part_emit_hero_radial_particles(void)
         speed = math_random_float_range(0.15f * (1.0f / 60.0f), 0.7f * (1.0f / 60.0f));
         qcopy(position, hero_position);
         if (g_current_map_index != LEVEL_NOTAK) {
-            position[2] = hero->ground_z;
+            position[2] = hero->sink_surface_z;
         }
         i--;
         yaw = math_random_angle();
         pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.3962636f /* 80 degrees */);
-        radius = math_random_float_range(0.05f, hero->width + 0.2f);
+        radius = math_random_float_range(0.05f, hero->capsule_radius + 0.2f);
         func_002AF000_1((char *)velocity, speed, yaw, pitch);
         position[0] += FastCos(yaw) * radius;
         position[1] += FastSin(yaw) * radius;

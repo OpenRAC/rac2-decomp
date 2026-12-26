@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int g_shot_moby_count __attribute__((sda));
 extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int part_alloc_effect_slot(void *object, void *position, float x, float y, float z);
@@ -23,7 +23,7 @@ char *shot_moby_create_pal(void *position, void *direction,
     object = CreateMoby(0xA82);
     if (object != 0) {
         data = object->pvars;
-        *(Quadword *)object->position = *(Quadword *)position;
+        *(VecQuad *)object->position = *(VecQuad *)position;
         vec_scale_to_length(data, direction, speed * 0.020000001f);
         alpha = 255;
         object->state = 0;

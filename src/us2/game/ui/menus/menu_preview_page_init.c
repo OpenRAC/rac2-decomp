@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
+
 extern void menu_stream_chunk_table_init(int);
 extern char *menu_stream_chunk_claim_free(int);
 extern void menu_clear_block_fields(void);
@@ -21,22 +22,7 @@ int menu_preview_page_init_us2(char *menu)
     return 0;
 }
 
-typedef struct {
-    int first, second, third, fourth;
-    char stamp[8];
-    int invalid;
-} SlotEntry;
-typedef struct {
-    char pad000[0x8];
-    int state;
-    char pad00C[0x30 - 0xC];
-    SlotEntry entries[4];
-    char pad0A0[0x15C - 0xA0];
-    int mode;
-    int pad160;
-    int selected;
-} Slots;
-extern Slots g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern char g_pause_menu_state[];
 extern int g_menu_text_id_table[];
 extern int g_save_location_line_height __attribute__((sda));
@@ -52,14 +38,14 @@ int save_slot_location_text_draw_us2(int *box)
 {
     char name_buffer[64];
     char *menu_state = g_pause_menu_state;
-    Slots *slots = &g_memcard_state;
+    MemoryCardState *slots = &g_memcard_state;
     int location_index;
     int second_line_id;
     int y_offset;
 
-    location_index = slots->entries[*(int *)(*(char **)(*(char **)(menu_state + 0x14) + 0xE8) + 0x40)].first % 0x1C;
+    location_index = slots->card[0].slots[*(int *)(*(char **)(*(char **)(menu_state + 0x14) + 0xE8) + 0x40)].level % 0x1C;
     SetupGifPaging(0);
-    if (slots->mode < 3 && slots->selected < 0 && *(int *)(menu_state + 0x164) >= 11 && slots->state == 2) {
+    if (slots->state < CARD_FORMAT && slots->job < 0 && *(int *)(menu_state + 0x164) >= 11 && slots->card[0].type == CARD_TYPE_PS2) {
         if (location_index == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0x2DAA), -1);
         } else {

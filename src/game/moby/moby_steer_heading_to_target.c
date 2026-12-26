@@ -3,6 +3,7 @@
 /* func_00327848: func_00327848 with the turn state in the record (+0x34 flag, +0x38 slack). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySteer2Vars {
@@ -14,7 +15,6 @@ typedef struct MobySteer2Vars {
     /* 0x38 */ f32 unk_38;
 } MobySteer2Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_camera_basis_matrix[];
 

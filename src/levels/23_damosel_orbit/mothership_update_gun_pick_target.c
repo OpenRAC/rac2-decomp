@@ -1,16 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
 /* func_L23_004183F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_gun_direction_scale __attribute__((sda));
 
-extern TI128 g_gun_joint_position __attribute__((sda));
+extern VecQuad g_gun_joint_position __attribute__((sda));
 
 extern char g_gun_aim_offset[16] __attribute__((sda));
 
@@ -59,7 +59,7 @@ void mothership_update_gun_pick_target(Moby *moby) {
 
     if (state->unk_59C != 0) {
         moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, (char *)jointPos);
-        g_gun_joint_position = *(TI128 *)jointPos;
+        g_gun_joint_position = *(VecQuad *)jointPos;
         FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
         FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, (char *)state->unk_59C + 0x10);
         moby_transform_joint_point(moby, state->unk_594 + 0x1E, (char *)jointMatrix);

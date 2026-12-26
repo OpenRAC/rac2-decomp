@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonLiftVars {
@@ -21,11 +23,8 @@ typedef struct AranosPrisonLiftVars {
     /* 0x88 */ s32 cuboid_index;
 } AranosPrisonLiftVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern void FastVecSub(void *dst, void *a, void *b);
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } PrisonLiftVoice;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int flag_set_first_pending(char *self);
 extern int hero_is_current_selected_id(char *);
 extern int IsPointInCuboid(void *, int);
@@ -37,7 +36,6 @@ extern void moby_set_state(void *, int, int);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void FastVecSub(void *dst, void *a, void *b);
-extern char g_sound_state[];
 extern int flag_set_first_pending(char *self);
 extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
 
@@ -46,7 +44,7 @@ extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
 void lift_l14_update_pal(Moby *moby)
 {
-    Vec pos, rot, delta;
+    Vec4 pos, rot, delta;
     AranosPrisonLiftVars *state = moby->pvars;
     int sound;
 
@@ -96,8 +94,8 @@ void lift_l14_update_pal(Moby *moby)
         if (state->unk_64 - moby->position[2] < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
-                PrisonLiftVoice *voice = (PrisonLiftVoice *)(g_sound_state + sound * 0x70);
-                if (voice->owner == moby && voice->active) snd_stop_voice(sound);
+                VoicePoolRow *voice = VOICE_ROW(sound);
+                if ((char *)voice->voice.moby == moby && voice->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -115,8 +113,8 @@ void lift_l14_update_pal(Moby *moby)
         if (moby->position[2] - state->unk_68 < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
-                PrisonLiftVoice *voice = (PrisonLiftVoice *)(g_sound_state + sound * 0x70);
-                if (voice->owner == moby && voice->active) snd_stop_voice(sound);
+                VoicePoolRow *voice = VOICE_ROW(sound);
+                if ((char *)voice->voice.moby == moby && voice->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -126,7 +124,7 @@ void lift_l14_update_pal(Moby *moby)
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
-            int away = IsPointInCuboid((Vec *)&g_hero.motion, state->cuboid_index) == 0;
+            int away = IsPointInCuboid((Vec4 *)&g_hero.motion, state->cuboid_index) == 0;
             if (ridden || away)
                 math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_68, state->acceleration, state->acceleration, 0.120000005f);
         }

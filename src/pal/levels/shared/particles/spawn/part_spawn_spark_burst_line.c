@@ -3,8 +3,7 @@
    becomes 0.00040000002f and the three colour arguments are scaled for 50 Hz. Needs -frac2-sticky-volatile-refs
    (reorg stops at the copy's volatile asm); see docs/build/compiler-notes.md. */
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vec4;
+#include "structs/vector.h"
 extern int g_spark_rgb __attribute__((sda));
 extern float g_spark_position_range[] SDATA(D_L02_001A8D78) __attribute__((nosda));
 extern int g_spark_first_color_a __attribute__((sda));

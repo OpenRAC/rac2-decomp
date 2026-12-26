@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -63,7 +64,7 @@ extern void path_measure_start_followers(unsigned char *);
 extern int PlayMobySound(void *, int, unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
 extern unsigned char *g_path_l09_table[];
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 /* Initializes the record channels and selects its initial track state. */
 /* Sets up the moby's starting values, then either prepares it as a parent object or starts it at the first point of its path. */
 void patrol_drone_init(Moby *moby) {
@@ -97,8 +98,8 @@ void patrol_drone_init(Moby *moby) {
   vars->unk_3D0=moby->rot[2]; vars->unk_3D4=0; vars->unk_3AC=0;
   vars->unk_3E8=vars->unk_3E4=vars->unk_3D8=0.0f;
   moby_set_state(moby,1,-1);
-  {unsigned char *sound_entry=g_sound_state+vars->sound*0x70;
-   if (*(unsigned char **)(sound_entry+0x88)!=moby || !sound_entry[0x74]) vars->sound=PlayMobySound(g_patrol_drone_sound_primary,4,moby);
+  {VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+   if ((unsigned char *)sound_entry->voice.moby!=moby || !sound_entry->voice.state) vars->sound=PlayMobySound(g_patrol_drone_sound_primary,4,moby);
   }
  }
 }

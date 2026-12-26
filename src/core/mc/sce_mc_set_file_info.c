@@ -37,11 +37,11 @@ extern s32 sceSifCallRpc(void *a, s32 b, s32 c, void *d, s32 e, void *f, s32 g, 
 extern s32 g_mc_sema;
 extern s32 g_mc_result_code;
 extern s8 g_mc_rpc_client[];
-extern s8 g_mc_set_file_info_request[];
+extern s8 g_mc_get_dir_request[];
 extern s8 g_mc_rpc_result[];
 
 /* Changes the information stored with a file on a memory card. */
-s32 sceMcSetFileInfo(s32 port, s32 slot, s8 *fname, s32 flags, s32 block_count, s32 buffer_addr) {
+s32 sceMcGetDir(s32 port, s32 slot, s8 *fname, s32 flags, s32 block_count, s32 buffer_addr) {
     s8 *client;
     s8 *request;
     s32 result;
@@ -57,8 +57,8 @@ s32 sceMcSetFileInfo(s32 port, s32 slot, s8 *fname, s32 flags, s32 block_count, 
         SignalSema(g_mc_sema);
         return -0xD2;
     }
-    *(s32 *)g_mc_set_file_info_request = port;
-    request = g_mc_set_file_info_request;
+    *(s32 *)g_mc_get_dir_request = port;
+    request = g_mc_get_dir_request;
     *(s32 *)(request + 4) = slot;
     *(s32 *)(request + 8) = flags;
     *(s32 *)(request + 0xC) = block_count;

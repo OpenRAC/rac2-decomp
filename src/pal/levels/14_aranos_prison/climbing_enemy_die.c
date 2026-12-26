@@ -2,23 +2,23 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void group_destroy_attached_parts(char *, char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void matrix_mul_vec3(TI128 *, TI128 *, char *);
-extern void FastVecAdd(TI128 *, TI128 *, char *);
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
+extern void FastVecAdd(VecQuad *, VecQuad *, char *);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int,
                                     int, int, void *);
 extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(TI128 *, TI128 *, float);
-extern void part_spawn_masked_debris_pal(char *, int, TI128 *, float, float, float, float, int);
+extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
+extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Kills a climbing enemy: detaches its parts, spawns an explosion and a sound, and throws debris. */
 void climbing_enemy_die_pal(Moby *moby)
 {
     char *vars;
-    TI128 spawn_pos[1];
-    TI128 velocity;
+    VecQuad spawn_pos[1];
+    VecQuad velocity;
 
     vars = moby->pvars;
     group_destroy_attached_parts(moby, vars + 0x300);

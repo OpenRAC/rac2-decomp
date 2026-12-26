@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgPartBurstVars {
@@ -11,10 +13,8 @@ typedef struct SmolgPartBurstVars {
     /* 0x14 */ s32 unk_14;
 } SmolgPartBurstVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern void euler_to_matrix(void *, void *);
@@ -31,7 +31,7 @@ extern void snd_stop_voice(int);
 void part_burst_update(Moby *obj)
 {
     float matrix[16];
-    Vec position, velocity, step, jitter, random;
+    Vec4 position, velocity, step, jitter, random;
     SmolgPartBurstVars *state = obj->pvars;
     switch (obj->state) {
     case 0:
@@ -74,8 +74,8 @@ void part_burst_update(Moby *obj)
             obj->state = 1;
             index = state->unk_10;
             if (index != -1) {
-                char *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == obj && *(unsigned char *)(slot + 0x74))
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == obj && slot->voice.state)
                     snd_stop_voice(index);
             }
             state->unk_10 = -1;

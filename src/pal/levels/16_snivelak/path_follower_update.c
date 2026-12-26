@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakPathFollowerVars {
@@ -13,8 +14,7 @@ typedef struct SnivelakPathFollowerVars {
     /* 0x6C */ s32 unk_6C;
 } SnivelakPathFollowerVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 position,angles,delta; } MovingPathWorkspace;
+typedef struct { VecQuad position,angles,delta; } MovingPathWorkspace;
 extern char *g_path_l16_table[];
 extern char g_str_path_missing_warning[];
 extern void STUB_printf(const char *,...);

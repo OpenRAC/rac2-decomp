@@ -1,15 +1,15 @@
 /* func_PAL_L08_003B6608, the PAL copy of func_L08_003B2F70: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_thrown_l08_coll_result;
-extern Material g_thrown_l08_weapon_table[];
+extern WeaponRow g_thrown_l08_weapon_table[];
 extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float math_random_float_range(float, float);
@@ -88,20 +88,11 @@ extern float FastSin(float);
    and $f12-$f18; the work is done by the shared worker on that save area. */
 /* func_L08_00363320 is in L08_00363320-g8.c. */
 
-extern Material g_bouncing_l08_weapon_table[];
+extern WeaponRow g_bouncing_l08_weapon_table[];
 extern Collision g_bouncing_l08_coll_result;
 MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 
-typedef struct {
-    Vec vector;
-    void *object;
-    int flags;
-    u8 enabled, kind;
-    u16 group;
-    float radius;
-    int active;
-} CollisionInput;
-extern Vec g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
+extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
 extern int PlayMobySound(int, int, void *);
 extern float vec_distance_xy(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -113,8 +104,8 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern int coll_process_hit(void *, float, int, void *, void *);
 /* Updates a flying bolt effect moby: moves it, plays a near-miss sound, and bursts into sparks when it hits something. */
 void bolt_effect_update_pal(Moby *obj) {
-    struct { Vec old; CollisionInput collision; Vec velocity, random; } frame;
-    CollisionInput *input;
+    struct { Vec4 old; HitInfo collision; Vec4 velocity, random; } frame;
+    HitInfo *input;
     Bolt *state = obj->pvars;
     float distance = fast_vec_dist(obj->position, g_hero.motion.pos);
     qcopy(&frame.old, obj->position);
@@ -132,18 +123,18 @@ void bolt_effect_update_pal(Moby *obj) {
     input = 0;
     if (!obj->unk_BC) {
         frame.collision.flags = 0x70001;
-        frame.collision.radius = 3.0f;
-        frame.collision.object = obj;
-        frame.collision.active = 1;
-        qcopy(&frame.collision.vector, state);
-        FastVecSub(&frame.collision.vector, obj->position, g_hero.motion.pos);
-        vec_set_length_xy(&frame.collision.vector, &frame.collision.vector, 1.0f);
+        frame.collision.damage = 3.0f;
+        frame.collision.source = obj;
+        frame.collision.has_push = 1;
+        qcopy(&frame.collision.push, state);
+        FastVecSub(&frame.collision.push, obj->position, g_hero.motion.pos);
+        vec_set_length_xy(&frame.collision.push, &frame.collision.push, 1.0f);
         input = &frame.collision;
-        frame.collision.vector.f[2] = 1.0f;
-        frame.collision.vector.f[3] = 5627.9248046875f;
-        frame.collision.enabled = 1;
-        frame.collision.kind = 3;
-        frame.collision.group = (u16)obj->oclass;
+        frame.collision.push.f[2] = 1.0f;
+        frame.collision.push.f[3] = HIT_PUSH_MARK;
+        frame.collision.kind = 1;
+        frame.collision.strength = 3;
+        frame.collision.source_class = (u16)obj->oclass;
     }
     if (FastDecTimer(&state->h1C) && !obj->unk_BC) {
         obj->unk_BC = 1;

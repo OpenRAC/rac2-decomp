@@ -11,6 +11,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselChildVars {
@@ -28,7 +29,6 @@ typedef struct DamoselChildVars {
     /* 0x2AC */ s32 brake;
 } DamoselChildVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_child_orientation_timer __attribute__((sda));
 
@@ -48,7 +48,7 @@ extern void FastVecSub(void *, void *, void *);
 
 /* Turns the helper object to face the right way each frame, twisting it by a timed amount. */
 void child_update_orientation(Moby *moby) {
-    TI128 base_vec[1], matrix[3], twist_vec[1], scratch_vec[1], matrix2[3], push_vec[1];
+    VecQuad base_vec[1], matrix[3], twist_vec[1], scratch_vec[1], matrix2[3], push_vec[1];
     float unused_out0, unused_out1;
     DamoselChildVars *vars = moby->pvars;
     float angle;

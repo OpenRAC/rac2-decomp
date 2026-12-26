@@ -1,10 +1,10 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/growing_step_fade.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_puff_table; /* 2 pictures */
@@ -18,7 +18,7 @@ Particle *part_spawn_puff(void *position, int color, float size, float size_step
     GrowingSplat *splat;
 
     if (particle != 0) {
-        *(TI128 *)particle->position = *(TI128 *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         particle->color = (color == -1) ? ((math_random_int_below(6) + 20) << 24) | 0x808080 : color;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.25f, 2);
         particle->blend = PARTICLE_ADDS;

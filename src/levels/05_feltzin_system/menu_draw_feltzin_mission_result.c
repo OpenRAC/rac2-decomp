@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* func_L05_0041EF00: draws a Feltzin System menu panel: two sprites, two button icons, the header
    line, then for the selected entry (D_L05_001B13EC) its title, a wrapped text box, the reward
@@ -26,8 +27,7 @@ extern void text_draw_medium(s32, s32, u64, char *, s32);
    func_L05_00302CE8 (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
 extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern s32 g_screen_width;
-typedef struct { u8 pad[0x1A0]; s32 buttons; } MenuInput;
-extern MenuInput g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_extras_unlocked_flag;
 extern s32 g_game_mode_a;
 extern u8 *g_feltzin_mission_data;
@@ -121,11 +121,11 @@ s32 menu_draw_feltzin_mission_result(void) {
     if (pulse_phase >= 25) pulse = 1.0f - (pulse_phase - 25) * 0.04f;
     else pulse = pulse_phase * 0.04f;
     blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
-    color = (g_pad_state.buttons & 0x2000) ? 0x80007FFF : blink;
+    color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
     sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4A);
     image_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
-    color = (g_pad_state.buttons & 0x8000) ? 0x80007FFF : blink;
+    color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink;
     sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4B);
     image_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, void *);
 extern void vec_resolve_direction(char *, char *, char *, char *);
@@ -16,7 +16,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
 {
     char *vars = vars_in;
     char *hit;
-    struct { TI128 in; float out[4]; } aim;
+    struct { VecQuad in; float out[4]; } aim;
     float health;
     float strength;
 
@@ -30,7 +30,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
         if (0.0f < health) {
             *(float *)(vars + 0x78) = 0.16000001f;
             *(float *)(vars + 0x7C) = 0.14000002f;
-            aim.in = *(TI128 *)(hit + 0x10);
+            aim.in = *(VecQuad *)(hit + 0x10);
             vec_resolve_direction((char *)&aim.in, (char *)aim.out, vars + 0x78, vars + 0x7C);
             moby_init_launched_object_pal(moby, vars + 0x60, 3, 1, 0, aim.out[0]);
             if (1.0f <= strength) {
@@ -46,7 +46,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
             moby->state = 4;
             *(float *)(vars + 0x78) = 0.22000001f;
             *(float *)(vars + 0x7C) = 0.14000002f;
-            aim.in = *(TI128 *)(hit + 0x10);
+            aim.in = *(VecQuad *)(hit + 0x10);
             vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), vars + 0x78, vars + 0x7C);
             moby_init_launched_object_pal(moby, vars + 0x60, 3, 1, 0, aim.out[1]);
             *(float *)(vars + 0xB0) = 5.0f;

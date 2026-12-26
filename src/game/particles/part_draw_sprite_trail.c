@@ -1,9 +1,11 @@
+#include "common.h"
+
 /* Small sprites along a line, and the sparks an object throws off. */
 /* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_hero_moby_default[];
 extern void gfx_draw_billboard_quad(void *position, unsigned int texture, unsigned int color, int blend, float size,
@@ -14,11 +16,11 @@ extern void gfx_draw_billboard_quad(void *position, unsigned int texture, unsign
 void part_draw_sprite_trail(void *start, void *step, int count, unsigned int color, float from_size, float to_size,
                             float radius)
 {
-    TI128 places[2]; /* on the line, and moved off it */
+    VecQuad places[2]; /* on the line, and moved off it */
     float amount_step;
     int i;
 
-    places[0] = *(TI128 *)start;
+    places[0] = *(VecQuad *)start;
     amount_step = 1.0f / IntToFloat(count);
     for (i = 0; i < count; i++) {
         short *state = (short *)g_hero_moby_default;
@@ -30,7 +32,7 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
         vec_add_random_offset((float *)&places[1], radius);
         /* What the short at 0x20 stands for is not known. */
         gfx_draw_billboard_quad(&places[1], state[0x10] == 2 ? 5 : 46, color, 1, size, 0.0f, angle);
-        FastVecAdd(&places[0], &places[0], step);
+        FastVecAdd(places, places, step);
     }
 }
 

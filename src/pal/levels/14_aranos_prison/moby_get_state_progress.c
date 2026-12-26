@@ -1,7 +1,10 @@
 /* func_PAL_L14_003E6618, the PAL copy of func_L14_003E22A8: the same C, where scale *(int *)(v + 0x78); scale *(int *)(v + 0x70). */
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosMobyGetVars {
@@ -12,27 +15,16 @@ typedef struct AranosMobyGetVars {
     /* 0x7C */ s32 unk_7C;
 } AranosMobyGetVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_projectile_l14_collision;
-extern Material g_item_l14_materials[];
+extern WeaponRow g_item_l14_materials[];
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *dst, void *a, void *b);
 /* func_L14_00304190 is defined in L14_00304190-zp.c (it clears a stack vector with por, which needs -frac2-zero-ti-por). */
 
 /* func_L14_00304280 lives in the -g8 sibling file (it reaches a global through $gp). */
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -40,7 +32,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList g_l14_mob_list;
@@ -89,7 +81,7 @@ extern int g_group_link_limit __attribute__((sda));
 
 /* func_L14_003DDD38 is defined in L14_00304190-g8.c (it reaches D_L14_001B259C through $gp). */
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int flag_set_first_pending(char *self);
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
@@ -159,7 +151,6 @@ float moby_get_state_progress_pal(Moby *moby) {
 
 /* func_L14_003E4208 is defined in L14_003E4208-g.c (it needs -g for retail's line-note nops). */
 
-extern char g_sound_state[];
 /* The object steers a group of entities: by its state byte it either leaves the group
    (state 0), asks whether the group is free and hands itself over if it is (state 1) or
    turns (state 2).  In the turning state it takes an entry from the ring of the group's own

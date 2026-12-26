@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad00[4];
@@ -34,36 +36,15 @@ typedef struct {
     u8 f17;
 } Link;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[3];
-    Class *cls;
-    u8 pad28[8];
-    u8 alpha;
-    u8 f31;
-    s16 f32;
-    u16 flags;
-    u8 pad36[0x48 - 0x36];
-    f32 scale;
-    u8 pad4C[0x68 - 0x4C];
-    Vars *vars;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-    u8 pad9C[0xC0 - 0x9C];
-    f32 mtx[12];
-    f32 rot[4];
-} MobyView;
 
 extern s32 g_enemy_ai_frozen[] __attribute__((sda));
 extern s32 g_hero_height_zone_active[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern Weapon g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern void vec_clear_128(void *);
 extern void copy_matrix_rotation(void *, void *);
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits(void *, int, int);
@@ -76,9 +57,9 @@ extern void sheep_add_to_active_list(void *);
 
 /* Spawns moby 0xE7D at self's position: random scale, orientation copied from self's matrix or randomised, then starts it in state 4. */
 /* Turns a thrown object into a Sheep (moby class 3709) at the same spot and adds it to the list of active sheep. */
-MobyView *sheep_spawn_from_object(MobyView *self) {
+Moby *sheep_spawn_from_object(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
-    MobyView *m;
+    Moby *m;
     Vars *vars;
     Link *link;
     Weapon *w;
@@ -86,14 +67,14 @@ MobyView *sheep_spawn_from_object(MobyView *self) {
 
     m = CreateMoby(MOBY_CLASS_SHEEP);
     if (m != 0) {
-        m->alpha = 0x7F;
-        m->f32 = 0x7F;
-        m->f31 = 1;
-        vars = m->vars;
-        m->scale = math_random_float_range(0.85f, 1.15f);
-        qcopy(m->pos, self->pos);
+        m->update_dist = 0x7F;
+        m->draw_dist = 0x7F;
+        m->in_view = 1;
+        vars = m->pvars;
+        m->anim_speed = math_random_float_range(0.85f, 1.15f);
+        qcopy(m->position, self->position);
         if (g_enemy_ai_frozen[0] != 0 || g_hero_height_zone_active[0] != 0) {
-            copy_matrix_rotation(mtx, self->mtx);
+            copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
             mat_get_euler_angles(mtx, m->rot);
         } else {
             vec_clear_128(m->rot);
@@ -108,8 +89,8 @@ MobyView *sheep_spawn_from_object(MobyView *self) {
         vars->f78 = 0;
         m->state = 4;
         sheep_add_to_active_list(m);
-        m->f98 = m->cls->f10;
-        w = &g_weapon_l00_table[g_sheepinator_weapon_index[0]];
+        m->collision = ((Class *)m->pclass)->f10;
+        w = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (w->f4 != 0) {
             rate = 4.0f;

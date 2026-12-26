@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 /* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float pos[4][4]; unsigned int col[4]; float uv[4][2]; unsigned long tag[4]; } Quad;
 typedef struct { int a, b; } Ids;
-typedef struct { float x, y, z; } P3;
 typedef struct { float u, v; } UV;
 typedef struct Child { char pad0[0xAA]; short cls; } Child;
 typedef struct Data { int f0; int f4; Child *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
@@ -22,7 +21,7 @@ extern float g_beam_quad_offsets_b[][4] SDATA(D_001AED30);
 extern float g_camera_eye_state[];
 extern UV g_beam_uvs[];
 extern float g_beam_vectors[][4];
-extern P3 g_beam_glint_points[];
+extern Vec3f g_beam_glint_points[];
 extern int g_beam_colors[];
 extern void moby_transform_point_list(void *, int, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -74,19 +73,19 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
         ids = g_beam_ids_b;
         moby_transform_point_list(source, 2, &ids, joint_points);
     }
-    *(Quadword *)&up = 0;
+    *(VecQuad *)&up = 0;
     up.y = 1.0f;
-    FastVecSub(&basis[2], &joint_points[0], &joint_points[1]);
+    FastVecSub(&basis[2], joint_points, &joint_points[1]);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     basis[2].w = 0.0f;
-    FastVecCross(&basis[0], &up, &basis[2]);
-    vec_scale_to_length(&basis[0], &basis[0], 1.0f);
+    FastVecCross(basis, &up, &basis[2]);
+    vec_scale_to_length(basis, basis, 1.0f);
     basis[0].w = 0.0f;
-    FastVecCross(&basis[1], &basis[2], &basis[0]);
+    FastVecCross(&basis[1], &basis[2], basis);
     basis[1].w = 0.0f;
     qcopy(&basis[3], &joint_points[1]);
     basis[3].w = 1.0f;
-    qcopy(moby->rot_rows, &basis[0]);
+    qcopy(moby->rot_rows, basis);
     qcopy(moby->rot_rows[1], &basis[1]);
     qcopy(moby->rot_rows[2], &basis[2]);
     qcopy(moby->position, &basis[3]);

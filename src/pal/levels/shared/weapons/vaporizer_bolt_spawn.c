@@ -5,8 +5,9 @@
    frame count and rate, its fade, and a slot from a three-way counter; mode 1 aims it at the camera,
    mode 2 first steps it once and flags a hit. Needs -g (pre-div.s nop pair). */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int save_is_record_value(int,int);
 extern void vec_add_transformed_or_copy(void *,void *,void *);
 extern int FloatToInt(float);
@@ -21,8 +22,7 @@ extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int vaporizer_bolt_test_hit_pal(char *,char *);
 extern unsigned char g_beam_weapon_index[];
-typedef struct { char prefix[0x50]; float speed; char gap[0x1c]; float distance; char rest[0x6c]; } Tuning;
-extern Tuning g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_vaporizer_bolt_fade_frames __attribute__((sda));
 extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];
@@ -38,12 +38,12 @@ typedef struct {
     float fadeRate;
     int mode;
     char pad2C[4];
-    TI128 velocity, origin;
+    VecQuad velocity, origin;
 } BoltState;
 
 char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
 {
-    TI128 direction, previous;
+    VecQuad direction, previous;
     Moby *object;
     char *location;
     BoltState *state;
@@ -62,7 +62,7 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
         qcopy(location,position);
         object->state=0;
         vec_add_transformed_or_copy(state,velocity,position);
-        frames=0.020000001f * (g_weapon_l00_table + g_beam_weapon_index[0])->speed;
+        frames=0.020000001f * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
         state->frames=(FloatToInt(128.0f / frames) * 5 + 2) / 6;
         /* Call and division in one statement: retail has no line label between them,
            so no division padding (docs/build/compiler-notes.md). */

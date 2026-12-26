@@ -1,5 +1,6 @@
 /* func_L16_004165B0: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"
@@ -23,13 +24,7 @@ typedef struct {
 extern char g_turret_debris_vectors[];
 /* Field view at the effect table's original base, not its record stride. */
 
-typedef struct {
-    char pre[0x74];
-    unsigned char active;
-    char pad[0x13];
-    char *owner;
-} Effect;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_snivelak_voice_cue_count, g_pad_held_flags __attribute__((nosda));
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
 extern char *g_moby_instance_table;
@@ -109,14 +104,14 @@ void snivelak_turret_update(Moby *self) {
         func_00317800(&self->rot[2], (float *)((char *)vars + 0x9c), angle, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, 0);
         if (func_002E73F8(func_002E8538(self->rot[2], angle)) < 0.174532949924469f) {
             if (vars->unk_A4 != -1) {
-                Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-                if (effect->owner == self && effect->active)
+                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+                if ((char *)effect->voice.moby == self && effect->voice.state)
                     func_00356F88(vars->unk_A4);
             }
             vars->unk_A4 = -1;
         } else {
-            Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-            if (effect->owner != self || !effect->active) vars->unk_A4 =
+            VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+            if ((char *)effect->voice.moby != self || !effect->voice.state) vars->unk_A4 =
                 func_00357288(4, 4, self);
         }
         if (func_002E73F8(self->position[2] - vars->unk_70[2]) <= vars->unk_98 && func_002E85D8(self->rot[2], angle) <= 0.0872664749622345f)
@@ -135,8 +130,8 @@ void snivelak_turret_update(Moby *self) {
             turret_reset_camera_state(self);
             func_00313DD0(self, 4, -1);
             if (vars->unk_A4 != -1) {
-                Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-                if (effect->owner == self && effect->active)
+                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+                if ((char *)effect->voice.moby == self && effect->voice.state)
                     func_00356F88(vars->unk_A4);
             }
             vars->unk_A4 = -1;

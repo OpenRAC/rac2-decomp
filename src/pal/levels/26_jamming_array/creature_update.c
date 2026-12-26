@@ -6,6 +6,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CreatureUpdateVars {
@@ -26,8 +27,6 @@ typedef struct CreatureUpdateVars {
     /* 0x230 */ f32 plane_out[4];
 } CreatureUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct { int action[4]; } ActionChoices;
 extern int g_hero_tether_enabled;
 extern ActionChoices g_creature_action_choices;
@@ -59,9 +58,9 @@ extern void creature_tick_timers_pal(void *);
 
 void creature_update_pal(Moby *object) {
     /* Mutually exclusive uses of the same 16-byte retail workspace. */
-    union { ActionChoices choices; Vector position; } workspace;
-    Vector seed;
-    Vector velocity;
+    union { ActionChoices choices; Vec4 position; } workspace;
+    Vec4 seed;
+    Vec4 velocity;
     CreatureUpdateVars *private;
     unsigned long flags;
     float time;

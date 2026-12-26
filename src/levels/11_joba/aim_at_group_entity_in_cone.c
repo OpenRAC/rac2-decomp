@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Aims the object at the first entity of its target group that is in range and inside its
  * view cone and hands a turned aim point to func_L01_00321178. Returns 1 if one was found.
@@ -8,7 +10,6 @@
  * null-pointer-check pass (p was just dereferenced); without the block merge it leaves the CSE
  * block boundary that keeps the second saved copy of the target position and the 0x80 frame. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Observed prefix only; entity indexing uses the 0x100-byte stride. */
 typedef struct {
@@ -23,13 +24,6 @@ typedef struct {
     s32 group;          /* +0x35C: index of the target id list */
 } AimState;
 
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];  /* +0x10 */
-    u8 pad20[0xE0 - 0x20];
-    u8 orientation[0x18];   /* +0xE0 */
-    float heading;      /* +0xF8 */
-} AimObject;
 
 /* Encoded id lists, the entity pool pointer (read absolutely) and the group count. */
 extern u16 *g_group_id_lists[];
@@ -53,7 +47,7 @@ extern int moby_l01_turn_toward_target(void *, void *);
 extern int moby_get_busy_flag(void *);
 
 /* Finds a nearby target in front of the object and aims at it; returns 1 if one was found. */
-s32 AimAtGroupEntityInCone(AimObject *obj)
+s32 AimAtGroupEntityInCone(Moby *obj)
 {
     AimState *state = *(AimState **)((u8 *)obj + 0x68);
     float pos_copy[4];
@@ -64,12 +58,12 @@ s32 AimAtGroupEntityInCone(AimObject *obj)
     float angle_to_entity;
     float turn_angle;
 
-    *(TI128 *)aim_point = 0;
+    *(VecQuad *)aim_point = 0;
     aim_point[0] = obj->position[0];
     aim_point[1] = obj->position[1];
     aim_point[2] = obj->position[2];
     aim_point[3] = 2.0f;
-    *(TI128 *)pos_copy = *(TI128 *)aim_point;
+    *(VecQuad *)pos_copy = *(VecQuad *)aim_point;
     if (fast_bsphere_check(pos_copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -86,15 +80,15 @@ s32 AimAtGroupEntityInCone(AimObject *obj)
         if (!(vec_distance_xy(obj->position, entity->position) < g_enemy_aim_range_a))
             continue;
         angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->heading, angle_to_entity) < g_enemy_aim_cone_deg_a * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle_to_entity) < g_enemy_aim_cone_deg_a * 0.017453294f))
             continue;
         if (id_ptr == 0)
             return 0;
         FastVecSub(aim_point, obj->position, entity->position);
         turn_angle = g_enemy_aim_turn_deg_a * 0.017453294f;
         angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
-        math_apply_axis_rotation_to_quat(aim_point, aim_point, obj->orientation,
-                      fast_subtract_rotations(obj->heading, angle_to_entity) >= 0.0f ? -turn_angle : turn_angle);
+        math_apply_axis_rotation_to_quat(aim_point, aim_point, ((unsigned char *)obj->rot_rows[2]),
+                      fast_subtract_rotations(obj->rot[2], angle_to_entity) >= 0.0f ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, entity->position);
         saved_value = state->f134;
         state->f134 = 0.0001f;

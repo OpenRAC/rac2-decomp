@@ -1,9 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "enums/item_id.h"
 typedef struct Actor Actor;
 typedef struct {
     u8 pad000[0x30];
@@ -11,7 +13,7 @@ typedef struct {
     u8 pad034[0x48];
     float x7C;
     u8 pad080[0x70];
-    Quadword xF0;
+    VecQuad xF0;
     u8 pad100[0xF2];
     u8 x1F2;
     u8 pad1F3[0x1D];
@@ -74,7 +76,7 @@ extern Actor *g_moby_l02_pool;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
 extern float g_zero_l02_vector[4] MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float fast_arc_tan(float, float);
@@ -89,7 +91,7 @@ extern void moby_set_anim_type_three(void *, int, int);
 extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_us2(int, int);
 extern int FastDecTimer(short *);
-extern void vec_clear_128(Quadword *);
+extern void vec_clear_128(VecQuad *);
 extern void walker_boss_update_damage(Actor *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float *arena_get_camera_point(Actor *);
@@ -124,7 +126,7 @@ extern void turret_update_linked_object(Actor *);
 void brawler_legs_update_us2(Actor *self)
 {
     SentryState *state;
-    char *slot;
+    VoicePoolRow *slot;
     Actor *child;
     float target[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -135,7 +137,7 @@ void brawler_legs_update_us2(Actor *self)
 
     walker_boss_update_damage(self);
     state = self->state;
-    *(Quadword *)target = 0;
+    *(VecQuad *)target = 0;
     if (state->target) {
         qcopy(target, state->target->position);
     }
@@ -408,8 +410,8 @@ void brawler_legs_update_us2(Actor *self)
             moby_set_state(self, 5, -1);
             sound = state->sound;
             if (sound != -1) {
-                slot = (char *)g_sound_state + sound * 0x70;
-                if (*(Actor **)(slot + 0x88) == self && *(u8 *)(slot + 0x74)) {
+                slot = VOICE_ROW(sound);
+                if ((Actor *)slot->voice.moby == self && slot->voice.state) {
                     snd_stop_voice(sound);
                 }
             }
@@ -460,8 +462,8 @@ void brawler_legs_update_us2(Actor *self)
         if (flag_set_first_pending(self)) {
             sound = state->sound;
             if (sound != -1) {
-                slot = (char *)g_sound_state + sound * 0x70;
-                if (*(Actor **)(slot + 0x88) == self && *(u8 *)(slot + 0x74)) {
+                slot = VOICE_ROW(sound);
+                if ((Actor *)slot->voice.moby == self && slot->voice.state) {
                     snd_stop_voice(sound);
                 }
             }
@@ -499,8 +501,8 @@ void brawler_legs_update_us2(Actor *self)
         break;
     case 11:
         if (flag_set_first_pending(self)) {
-            if (!state->forced && !g_item_enabled_flags[0x13]) {
-                g_item_enabled_flags[0x13] = 1;
+            if (!state->forced && !g_item_enabled_flags[ITEM_GRAVITY_BOOTS]) {
+                g_item_enabled_flags[ITEM_GRAVITY_BOOTS] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
                 g_one_shot_flag = 1;

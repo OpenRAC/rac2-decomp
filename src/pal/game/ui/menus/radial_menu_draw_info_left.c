@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 extern void func_0033AF48_2();
 
@@ -13,7 +13,6 @@ extern void func_00336320_4();
 
 extern void info_panel_draw_counters();
 
-typedef unsigned char u8;
 
 extern char *func_L00_0042BAD0_6(u8 *);
 
@@ -23,7 +22,6 @@ extern char *func_L00_0042C290_6(u8 *);
 
 extern unsigned long long func_00347EA0_1(u8 *);
 
-typedef int s32;
 
 /* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
 typedef struct {
@@ -33,16 +31,10 @@ typedef struct {
     int item;
 } RecentSlot;
 
-/* an item's definition: 0xE0 bytes, the label at 0x3C */
-typedef struct {
-    char reserved00[0x3C];
-    unsigned short label;
-    char reserved3E[0xA2];
-} ItemDefinition;
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
-extern ItemDefinition g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 extern void *object_construct_derived_a(void *);

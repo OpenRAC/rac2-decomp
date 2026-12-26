@@ -2,7 +2,7 @@
 /* func_PAL_002BE9A8, the PAL copy of func_002BDCE8: the same C, where 10 becomes 8, 30 becomes 25,
    and the spin is multiplied by 1.2f, written out in each arm of its sign test. */
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern char *part_alloc(int);
 extern int FloatToInt(float);
@@ -14,13 +14,13 @@ extern unsigned char *g_part_tex_trail;
 
 /* Spawns a spinning spark near position (jittered by up to jitter on each axis)
    turning about axis at a random speed between lo and hi, in either direction. */
-char *part_spawn_spinning_spark_pal(TI128 *position, int spin, TI128 *axis, int colour, int count,
+char *part_spawn_spinning_spark_pal(VecQuad *position, int spin, VecQuad *axis, int colour, int count,
                      float jitter, float lo, float hi, float size)
 {
     char *p = part_alloc(0x17);
     char *m;
     if (p != 0) {
-        *(TI128 *)(p + 0x10) = *position;
+        *(VecQuad *)(p + 0x10) = *position;
         *(int *)(p + 4) = colour | 0x20000000;
         m = p + 0x20;
         p[9] = FloatToInt(4.0f) + 0x70;
@@ -42,7 +42,7 @@ char *part_spawn_spinning_spark_pal(TI128 *position, int spin, TI128 *axis, int 
             *(short *)(m + 8) = FloatToInt((float)-spin * 1.2f);
         }
         *(float *)(m + 0xC) = math_random_float_range(lo, hi);
-        *(TI128 *)(m + 0x10) = *axis;
+        *(VecQuad *)(m + 0x10) = *axis;
         *(float *)(m + 0x1C) = IntToFloat(0x19);
     }
     return p;

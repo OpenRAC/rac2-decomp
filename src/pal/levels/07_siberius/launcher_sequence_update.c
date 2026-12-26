@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void DeleteMoby(int);
 extern float math_random_angle();
 extern void moby_set_state(char *, int, int);
@@ -60,12 +60,12 @@ typedef struct {
 void launcher_sequence_update_pal(char *moby_arg)
 {
     static void *cases[6] = {&&c0, &&c1, &&c4, &&c2, &&c3, &&c5};
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     L07State *state;
     unsigned int state_id;
 
-    state_id = *(unsigned char *)(moby + 0x20);
-    state = *(L07State **)(moby + 0x68);
+    state_id = moby->state;
+    state = moby->pvars;
     if (state_id < 6)
         goto *D_L07_002A3380[state_id];
     goto tail;
@@ -76,10 +76,10 @@ c0:
     }
     state->f104 = math_random_angle();
     state->f108 = math_random_angle();
-    *(TI128 *)state->b0F0 = *(TI128 *)(moby + 0x10);
+    *(VecQuad *)state->b0F0 = *(VecQuad *)moby->position;
     moby_set_state(moby, 1, -1);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     goto tail;
 c1:
     if (state->f90 != -1) {
@@ -120,8 +120,8 @@ c3: {
     dist = SteerTowardTarget_pal(moby);
     if (dist < 3.0f) {
         if (state->ids[state->idx] != -1) {
-            matrix_mul_vec3(buf, &g_launcher_launch_offset, moby + 0xC0);
-            FastVecAdd(buf, buf, moby + 0x10);
+            matrix_mul_vec3(buf, &g_launcher_launch_offset, moby->rot_rows);
+            FastVecAdd(buf, buf, moby->position);
             for (id_ptr = g_moby_l07_group_lists[state->ids[state->idx]];
                  (state->ids[state->idx] & 0xFF) != 0xFF &&
                  state->ids[state->idx] <= g_entity_group_count[0] && id_ptr != 0 &&
@@ -155,14 +155,14 @@ c5: {
     ApproachValue(&state->f114, 0.20000002f, 0.0012f);
     state->f118 += state->f114;
     if (30.0f < state->f118) {
-        if (*(unsigned char *)(moby + 0x31) == 0) {
+        if (moby->in_view == 0) {
             DeleteMoby((int)moby);
             return;
         }
     }
 }
 tail:
-    if (*(unsigned char *)(moby + 0x20) < 2)
+    if (moby->state < 2)
         return;
     if (state->f110 != 0)
         return;
@@ -174,12 +174,12 @@ tail:
         slot_id = moby_get_hit(moby, 0x10000, 0);
         strength = moby_update_aim_target_strength_pal(moby, slot_id);
         ApproachValue(&state->f20, 0.0f, strength);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         if (state->f20 == 0.0f) {
             part_spawn_masked_debris_pal(moby, 0x7F7, state->b60, 0xFF, 5.0f, 10.0f, 5.0f, 10.0f);
-            FastVecSub(buf2, g_hero_position_block, moby + 0x10);
+            FastVecSub(buf2, g_hero_position_block, moby->position);
             vec_scale_to_length(buf2, buf2, 1.0f);
-            part_spawn_blast_effect_moby_pal(moby, moby + 0x10, buf2, 0.0f);
+            part_spawn_blast_effect_moby_pal(moby, moby->position, buf2, 0.0f);
             PlayMobySound(2, 0, moby);
             DeleteMoby((int)moby);
         }

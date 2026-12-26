@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GuardInitCheckVars {
@@ -95,9 +96,8 @@ extern char g_camera_l13_position[];
 extern float fast_vec_dist(void *, void *);
 extern void guard_alert_nearby(u8 *);
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
-typedef int TI128 __attribute__((mode(TI)));
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
-typedef struct { u8 pad0[0x30]; TI128 point; u8 pad40[0x40]; } L13Cam;
+typedef struct { u8 pad0[0x30]; VecQuad point; u8 pad40[0x40]; } L13Cam;
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
 extern char g_collision_l13_result[];
 extern s32 *g_guard_path_table[];
@@ -173,9 +173,9 @@ void guard_l13_update_pal(Moby *moby)
                     }
                 }
                 if (vars->on_vehicle != 0) {
-                    u8 *linked = g_object_table_base + (vars->vehicle_moby << 8);
-                    linked[0x20] = 3;
-                    *(u8 **)(*(u8 **)(linked + 0x68) + 0xC) = moby;
+                    Moby *linked = g_object_table_base + (vars->vehicle_moby << 8);
+                    linked->state = 3;
+                    *(u8 **)(linked->pvars + 0xC) = moby;
                 }
                 if (vars->follows_shield != 0) {
                     moby_set_state(moby, 0xA, 7);
@@ -219,9 +219,9 @@ void guard_l13_update_pal(Moby *moby)
                     }
                 }
                 if (vars->on_vehicle != 0) {
-                    u8 *linked = g_object_table_base + (vars->vehicle_moby << 8);
-                    linked[0x20] = 3;
-                    *(u8 **)(*(u8 **)(linked + 0x68) + 0xC) = moby;
+                    Moby *linked = g_object_table_base + (vars->vehicle_moby << 8);
+                    linked->state = 3;
+                    *(u8 **)(linked->pvars + 0xC) = moby;
                 }
                 if (vars->follows_shield != 0) {
                     moby_set_state(moby, 0xA, 7);
@@ -332,9 +332,9 @@ void guard_l13_update_pal(Moby *moby)
                 }
             }
             if (vars->on_vehicle != 0) {
-                u8 *linked = g_object_table_base + (vars->vehicle_moby << 8);
-                linked[0x20] = 3;
-                *(u8 **)(*(u8 **)(linked + 0x68) + 0xC) = moby;
+                Moby *linked = g_object_table_base + (vars->vehicle_moby << 8);
+                linked->state = 3;
+                *(u8 **)(linked->pvars + 0xC) = moby;
             }
         }
         break;
@@ -684,7 +684,7 @@ void guard_l13_update_pal(Moby *moby)
                 }
             }
         }
-        *(TI128 *)mat = ((L13Cam *)g_moby_slot_table)[vars->attack_point].point;
+        *(VecQuad *)mat = ((L13Cam *)g_moby_slot_table)[vars->attack_point].point;
         if (vars->on_curved_ground != 0) {
             creature_move_along_ground_pal(moby, mat);
         } else {
@@ -712,7 +712,7 @@ void guard_l13_update_pal(Moby *moby)
         break;
     }
     case 29:
-        *(TI128 *)mat = *(TI128 *)vars->start_position;
+        *(VecQuad *)mat = *(VecQuad *)vars->start_position;
         if (vars->on_curved_ground != 0) {
             creature_move_along_ground_pal(moby, mat);
         } else {
@@ -1007,7 +1007,7 @@ void guard_l13_update_pal(Moby *moby)
         }
         break;
     case 23:
-        *(TI128 *)mat = ((L13Cam *)g_moby_slot_table)[vars->warn_point].point;
+        *(VecQuad *)mat = ((L13Cam *)g_moby_slot_table)[vars->warn_point].point;
         moby_l01_turn_toward_target_pal(moby, mat);
         if (vec_distance_xy(moby->position, mat) < 0.5f) {
             vars->has_noticed = 1;

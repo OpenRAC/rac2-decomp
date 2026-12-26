@@ -1,17 +1,16 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_002C23B8, the PAL copy of func_002C16C0: the same C, where count, second and third - 1
    are scaled by 1.2f (60/50 Hz). */
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     unsigned char b0, b1, b2, b3;
     int color;
     unsigned char seed, alpha;
     unsigned short size;
     float life;
-    union { Quad q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float payload[8];
 } Particle;
 
@@ -22,7 +21,7 @@ extern unsigned char *g_part_tex_burst;
 
 /* Another func_002C2210-style effect record (kind 0x2C): the colour split into its bytes in
    the payload, a byte count from `count` and the remaining sizes as given. */
-Particle *part_spawn_cloud_pal(Quad *position, float *vector, int size, int alpha, int rgb, int count,
+Particle *part_spawn_cloud_pal(VecQuad *position, float *vector, int size, int alpha, int rgb, int count,
                         float life, float second, float third, float fourth, float phase)
 {
     Particle *p = part_alloc(0x2C);

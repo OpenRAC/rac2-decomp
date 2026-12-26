@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,7 +16,7 @@ typedef struct UpdateFeltzinMissionRewardVars {
 } UpdateFeltzinMissionRewardVars;
 
 extern u8 *g_feltzin_target_mobys;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_game_mode_a;
 extern int g_feltzin_mission_data __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
@@ -52,8 +53,8 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
     MissionState *owner_state = owner->pvars;
     int sound = owner_state->id;
     if (sound != -1) {
-        u8 *record = g_sound_state + sound * 0x70;
-        if (*(u8 **)(record + 0x88) == owner && record[0x74] != 0)
+        VoicePoolRow *record = VOICE_ROW(sound);
+        if ((u8 *)record->voice.moby == owner && record->voice.state != VOICE_FREE)
             snd_stop_voice(sound);
     }
     owner_state->id = -1;

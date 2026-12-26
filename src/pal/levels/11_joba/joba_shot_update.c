@@ -8,7 +8,10 @@
  * at the call, as in the v1.01 copy.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaShot2Vars {
@@ -49,7 +52,6 @@ typedef struct JobaShot2Vars {
     /* 0x170 */ s32 sound;
 } JobaShot2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
 extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
@@ -67,16 +69,15 @@ extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void joba_shot_spawn_smoke(void *);
-typedef struct { char pad0[0x18]; char *hit; int count; float point[4]; float pad30[4]; float normal[4]; } Collision;
-extern Collision g_collision_l11_result;
-extern char g_sound_state[];
+extern CollisionHit g_collision_l11_result;
+extern SoundVoices g_sound_state;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(char *hit,JobaShot2Vars *vars) {
  int same=0;
  if(hit && vars->unk_15C)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unk_15C)+0xAA);
  return same;
 }
-extern Quad g_identity_l11_matrix;
+extern VecQuad g_identity_l11_matrix;
 extern float g_joba_shot_probe_distance SDATA(D_L11_001B1F80);
 extern float g_joba_shot_speed_scale SDATA(D_L11_001B1F88);
 extern float g_joba_shot_bounce_scale SDATA(D_L11_001B1F8C);
@@ -88,8 +89,7 @@ extern float g_joba_shot_trigger_distance SDATA(D_L11_001B1F9C);
 extern int g_joba_shot_lifetime SDATA(D_L11_001B1F84);
 extern int g_joba_shot_max_bounces SDATA(D_L11_001B1F90);
 extern int g_joba_shot_duration SDATA(D_L11_001B1FA4);
-typedef struct { float x,y,z; } FadeColor;
-extern FadeColor g_joba_shot_fade_color;
+extern Vec3f g_joba_shot_fade_color;
 /* Per-frame update of the Joba bouncing shot (moby class 3616): it flies and bounces with a spark trail, fades, then explodes (PAL: 50 Hz timings). */
 void joba_shot_update_pal(Moby *p) {
  JobaShot2Vars *q=p->pvars;
@@ -117,9 +117,9 @@ void joba_shot_update_pal(Moby *p) {
   if(p->state==3 && q->unk_C0[2]<0) p->state=2;
   FastDecTimer(&q->lifetime);
   if(q->lifetime) {
-   Quad *axis=&g_identity_l11_matrix;
+   VecQuad *axis=&g_identity_l11_matrix;
    for(i=0;i<3;i++) {float third=0.3333f,scale=45000; /* FAKEMATCH: set-once copies so loop pass 1 hoists both */
-    {Quad *c=(Quad *)scratch.v.c;*c=*(Quad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
+    {VecQuad *c=(VecQuad *)scratch.v.c;*c=*(VecQuad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat((g_joba_shot_lifetime*5+2)/6);
     {
@@ -130,15 +130,15 @@ void joba_shot_update_pal(Moby *p) {
     }
    }
   }
-  if(CollLine(p->position,scratch.v.a,0,p,0) && !func_IsOwnerClass(g_collision_l11_result.hit,q)) qcopy(p->position,g_collision_l11_result.point);
+  if(CollLine(p->position,scratch.v.a,0,p,0) && !func_IsOwnerClass((char *)g_collision_l11_result.moby,q)) qcopy(p->position,g_collision_l11_result.point.f);
   else qcopy(p->position,scratch.v.a);
   if(!coll_test_point(p->position,0,p,g_joba_shot_probe_distance))break;
-  if(p->state!=2) {Collision *col=&g_collision_l11_result;if(!(p->position[2]-col->point[2]<0))break;}
-  {Collision *col=&g_collision_l11_result;
-  if(func_IsOwnerClass(col->hit,q))break;}
-  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal,g_joba_shot_probe_distance);
-  FastVecAdd(p->position,g_collision_l11_result.point,scratch.v.b);
-  reflect_vector(q->unk_C0,q->unk_C0,g_collision_l11_result.normal);
+  if(p->state!=2) {CollisionHit *col=&g_collision_l11_result;if(!(p->position[2]-col->point.f[2]<0))break;}
+  {CollisionHit *col=&g_collision_l11_result;
+  if(func_IsOwnerClass((char *)col->moby,q))break;}
+  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
+  FastVecAdd(p->position,g_collision_l11_result.point.f,scratch.v.b);
+  reflect_vector(q->unk_C0,q->unk_C0,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,p);
   if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;(q->unk_16E)++;FastVecScale(q->unk_C0,q->unk_C0,bounce);}
   if((s16)q->unk_16E>=g_joba_shot_max_bounces) p->state=5;
@@ -146,7 +146,7 @@ void joba_shot_update_pal(Moby *p) {
  case 4: {
   float f;
   if(flag_set_first_pending(p)){int duration=g_joba_shot_duration;q->duration=duration;q->unk_154=1/IntToFloat(duration);}
-  *(FadeColor *)scratch.v.a=g_joba_shot_fade_color;
+  *(Vec3f *)scratch.v.a=g_joba_shot_fade_color;
   f=(float)q->duration*q->unk_154;
   r=FloatToInt((scratch.v.a[0]-255)*f+255);g=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
   {unsigned int color=blue<<16;
@@ -186,7 +186,7 @@ void joba_shot_update_pal(Moby *p) {
    coll_process_hit(g_joba_shot_hit_damage,p->position,16,p,scratch.damage);
    p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);
   if(snd_is_voice_playing_for_owner(p,q->sound)) {
-   int sound=q->sound;if(sound!=-1){entry=g_sound_state+sound*0x70;if(*(char **)(entry+0x88)==p&&*(u8 *)(entry+0x74))snd_stop_voice(sound);}
+   int sound=q->sound;if(sound!=-1){entry=VOICE_ROW(sound);if((char *)((VoicePoolRow *)entry)->voice.moby==p&&((VoicePoolRow *)entry)->voice.state)snd_stop_voice(sound);}
    q->sound=-1;
   }return;
   }

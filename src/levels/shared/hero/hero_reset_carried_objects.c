@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void menu_init_panel_layout(char *);
@@ -37,7 +37,7 @@ extern s32 hero_l00_set_move_state(int a0, int a1);
 /* Clears the hero's carried objects and state, then restores the normal setup. */
 void hero_reset_carried_objects(void) {
     Hero *hero;
-    char *hero_moby;
+    Moby *hero_moby;
     int handle;
 
     hero = &g_hero;
@@ -74,14 +74,14 @@ void hero_reset_carried_objects(void) {
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     hero_moby = hero->moby;
-    if (*(unsigned char *)((char *)hero_moby + 0x42) != 0xFF) {
-        handle = anim_copy_entry_data(hero_moby, *(unsigned char *)((char *)hero_moby + 0x42),
-                              *(unsigned char *)((char *)hero_moby + 0x40), g_str_carried_object_a);
+    if (hero_moby->seq != 0xFF) {
+        handle = anim_copy_entry_data(hero_moby, hero_moby->seq,
+                              hero_moby->frame, g_str_carried_object_a);
         *(int *)&hero->moby->cur_frame_data = handle;
     }
     hero_moby = hero->moby;
-    handle = anim_copy_entry_data(hero_moby, *(unsigned char *)((char *)hero_moby + 0x43),
-                          *(unsigned char *)((char *)hero_moby + 0x41), g_str_carried_object_b);
+    handle = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
+                          hero_moby->next_frame, g_str_carried_object_b);
     *(int *)&hero->moby->next_frame_data = handle;
     if (hero->state.current != HERO_STATE_CUTSCENE ||
         (g_area_start_mode != 2 && g_area_start_mode != 6))

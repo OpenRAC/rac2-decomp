@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePathFollowerChainVars {
@@ -15,8 +16,6 @@ typedef struct UpdatePathFollowerChainVars {
     /* 0x28 */ f32 unk_28;
 } UpdatePathFollowerChainVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
 extern int g_flash_frame_counter[] __attribute__((sda));
 extern float fast_arc_tan(float, float);
@@ -30,7 +29,7 @@ extern float FastCos(float);
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
-    Vec points[2];               
+    Vec4 points[2];               
 } ChainPath;
 typedef struct ChainMoby ChainMoby;
 typedef struct {
@@ -46,7 +45,7 @@ typedef struct {
 } ChainVars;
 struct ChainMoby {
     u8 pad0[0x10];
-    Vec position;                
+    Vec4 position;                
     u8 pad20[0x34 - 0x20];
     s16 flags;                   
     u8 pad36[0x68 - 0x36];
@@ -57,17 +56,17 @@ struct ChainMoby {
     s16 uid;                     
     u8 padB4[0xC0 - 0xB4];
     float matrix[3][4];          
-    Vec rotation;                
+    Vec4 rotation;                
 };
 
 /* Puts the leading link at the start of its path, facing along the first
    segment, and lines the following links up behind it. */
 int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
 {
-    Vec rear;
-    Vec start;
-    Vec hitch;
-    Vec back;
+    Vec4 rear;
+    Vec4 start;
+    Vec4 hitch;
+    Vec4 back;
     float angle;
     int flash;
     ChainVars *vars = moby->vars;
@@ -142,7 +141,7 @@ extern void vec_scale_to_length(void *, void *, float);
    relative to the preceding object's transformed attachment point. */
 int UpdatePathFollowerChain_pal(Moby *obj)
 {
-    Vec anchor, target, other, desired, delta;
+    Vec4 anchor, target, other, desired, delta;
     float *heading, *pitch;
     int index;
     int flash;

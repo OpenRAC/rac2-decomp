@@ -1,5 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 /* func_PAL_00303548, the PAL copy of func_00302440: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
 
 #define RAC2_T_V4_F213135AA
@@ -22,7 +23,6 @@ typedef struct {
     u32 field20;
 } NativeCompactHeader;
 
-typedef struct { float x, y, z, w; } V4;
 
     extern void moby_transform_joint_to_world(void *, int, void *);
 
@@ -31,7 +31,7 @@ typedef struct { float x, y, z, w; } V4;
     extern int g_hit_break_count;
 
 extern void FastVecScale(void *, void *, float);
-extern V4 g_surface_grid_built_points[];
+extern Vec4f g_surface_grid_built_points[];
 extern void moby_sort_entries_by_distance(void *);
 
 extern int fast_dec_word_timer(void *);
@@ -53,7 +53,7 @@ typedef struct {
     u8 pad150[0x3C8 - 0x150]; float heightOffset;
 } SurfaceCamera;
 extern SurfaceCamera g_active_camera;
-extern V4 g_surface_grid_height_points[];
+extern Vec4f g_surface_grid_height_points[];
 /* Relocates serialized header offsets and compacts each row in its original storage. */
 
 #ifndef RAC2_T_V4_F213135AA

@@ -1,8 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DebrisVars {
@@ -29,16 +33,13 @@ extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l02_model_id __attribute__((sda));
 extern int g_ripple_l02_x __attribute__((sda)), g_ripple_l02_y __attribute__((sda));
 extern Collision g_collision_l02_result;
-extern Material g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -84,7 +85,6 @@ extern void value_set_and_smooth(char *, char *, float, int, int);
 
 extern int coll_sweep_from_object(char *, void *, int, float, float, float, int, int, int);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void func_31E6A0(char *, int, int);
@@ -99,7 +99,7 @@ extern void func_2F2A78(void *, void *);
 
 extern void func_2EF388(char *, char *, char *, char *, int);
 
-extern void armed_enemy_release_held_object(Moby *, TI128 *);
+extern void armed_enemy_release_held_object(Moby *, VecQuad *);
 
 extern void enemy_release_effect_record(char *);
 
@@ -360,17 +360,9 @@ ASM_FUNC("asm/levels", func_L02_00364D3C);
 /* Moves a flying piece of debris, makes sparks where it hits a wall and then breaks it up. */
 void debris_update_with_sparks(Moby *moby) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     DebrisVars *vars = moby->pvars;
     char *position = moby->position;
@@ -388,24 +380,24 @@ void debris_update_with_sparks(Moby *moby) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_material_l02_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_material_l02_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_l02_x, g_ripple_l02_y, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -475,16 +467,8 @@ finish:
 /* Moves a flying piece of debris and breaks it up when it hits something or has bounced too often. */
 void debris_l02_update(Moby *moby) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     DebrisVars *vars = moby->pvars;
     char *position = moby->position;
@@ -500,19 +484,19 @@ void debris_l02_update(Moby *moby) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_material_l02_table)->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_material_l02_table[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_l02_result;
@@ -716,12 +700,12 @@ extern char g_zero_l02_vector[] __attribute__((sda));
    sub-object's +0x10 and +0xF0 records; then releases the sub-object in every case. The
    caller's quadword is copied to the stack (as retail does) and not read again. */
 /* Lets go of the object the enemy holds: spawns a small burst for it and frees it. */
-void armed_enemy_release_held_object(Moby *self, TI128 *pos) {
+void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
     ArmedEnemyVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
-    *(TI128 *)copy = *pos;
+    *(VecQuad *)copy = *pos;
     if (self->in_view != 0 && state->child != 0) {
         func_31EA58((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
         func_002F1F70(vec, vec, g_zero_l02_vector);
@@ -789,8 +773,8 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if (state->child != 0) {
-        *(TI128 *)vec = *(TI128 *)(((char *)state->child) + 0x10);
-        armed_enemy_release_held_object(self, (TI128 *)vec);
+        *(VecQuad *)vec = *(VecQuad *)(((char *)state->child) + 0x10);
+        armed_enemy_release_held_object(self, (VecQuad *)vec);
     }
     if (state->unk_291 == 0) {
         FastMemSet((char *)state + 0x290, 0, 0x40);

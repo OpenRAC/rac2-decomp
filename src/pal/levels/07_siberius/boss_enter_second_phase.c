@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 extern f32 func_2E5318(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -16,15 +18,6 @@ extern f32 g_beam_spin_rate __attribute__((sda));
 extern f32 ApproachValue(f32 *value, f32 target, f32 step);
 extern f32 FastAddRotations(f32 a, f32 b);
 extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags34;
-    u8 pad36[0x68 - 0x36];
-    u8 *state;
-    u8 pad6c[0x98 - 0x6C];
-    s32 f98;
-} SibObj;
 typedef struct {
     u8 pad00[0xCC];
     s32 groupCC;
@@ -41,7 +34,7 @@ extern void gfx_setup_scale_record(s32 id, s32 a1);
 
 /* Switches the object to its second phase. */
 /* Switches the object to its second phase. */
-void boss_enter_second_phase_pal(SibObj *moby)
+void boss_enter_second_phase_pal(Moby *moby)
 {
     f32 hero_rotation[4];
     f32 rotation[4];
@@ -50,13 +43,13 @@ void boss_enter_second_phase_pal(SibObj *moby)
     u16 *matrix_ptr;
     u8 *record;
 
-    *(TI128 *)rotation = 0;
+    *(VecQuad *)rotation = 0;
     rotation[2] = g_hero_reset_offset_z;
-    *(TI128 *)hero_rotation = *(TI128 *)rotation;
-    groups = (SibGroups *)moby->state;
+    *(VecQuad *)hero_rotation = *(VecQuad *)rotation;
+    groups = (SibGroups *)moby->pvars;
     hero_reset_position_and_direction(&g_hero_l07_reset_position, hero_rotation, 0, 1);
-    moby->flags34 |= 2;
-    moby->f98 = 0;
+    moby->flags |= 2;
+    moby->collision = 0;
     for (joint_ptr = g_group_l07_id_lists[groups->groupD0];
          joint_ptr != 0 && ((s16)joint_ptr[-1] >= 0 || joint_ptr == g_group_l07_id_lists[groups->groupD0]) &&
          (record = g_joint_record_table + ((*joint_ptr & 0x7FFF) << 5)) != 0;

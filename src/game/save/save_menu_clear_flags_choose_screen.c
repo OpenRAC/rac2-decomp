@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SDataMoreCleanup184Layout {
@@ -138,7 +138,7 @@ void save_menu_choose_screen_after_check(void)
     g_save_menu_screen_after_check = 1;
 }
 
-extern int g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_current_game_mode_card_idle __attribute__((sda));
 extern int request_begin_slot(int, int, unsigned int, unsigned int, unsigned char *);
@@ -147,11 +147,11 @@ extern void flag_set_word(void);
 void save_menu_choose_screen_after_card_idle(void)
 {
     int nextmode;
-    int *state = g_memcard_state;
-    if (state[0x15C / 4] == 2 && state[0x164 / 4] < 0) {
-        int mode = state[0x16C / 4];
-        if (mode != 0 || state[0x10 / 4] != 0) {
-            state[0x17C / 4] = 0;
+    MemoryCardState *state = &g_memcard_state;
+    if (state->state == CARD_IDLE && state->job < 0) {
+        int mode = state->error;
+        if (mode != 0 || state->card[0].result != 0) {
+            state->save_requests = 0;
             if (mode != 0) {
                 g_save_menu_screen[0] = 21;
                 g_save_menu_flags[0] = 0x40;
@@ -169,7 +169,7 @@ void save_menu_choose_screen_after_card_idle(void)
             nextmode = 2;
         } else {
             nextmode = 1;
-            state[0x17C / 4] = nextmode;
+            state->save_requests = nextmode;
         }
         g_save_menu_screen[0] = nextmode;
     }
@@ -283,12 +283,12 @@ void save_build_packet(char *packet)
     }
 }
 
-extern int func_00127348(void);
+extern int sceMcInit(void);
 extern char g_str_memcard_problem_message[];
 extern void STUB_printf(void *);
 
 /* Shows a memory card message when the card check reports a problem. */
 void mc_show_message_on_problem(void) {
-    if (func_00127348() != 0)
+    if (sceMcInit() != 0)
         STUB_printf(g_str_memcard_problem_message);
 }

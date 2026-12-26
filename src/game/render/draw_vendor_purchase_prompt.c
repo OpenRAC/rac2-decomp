@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     int id;
@@ -13,19 +13,10 @@ typedef struct {
     char pad2[0xBC];
     VendorSlot slots[1];
 } VendorState;
-typedef struct {
-    char pad[8];
-    int text;
-    char pad2[0x7C];
-    unsigned short price;
-    char pad3[4];
-    unsigned short max;
-    char pad4[0x50];
-} VendorItem;
 extern VendorState g_vendor_menu_state;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern char g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern char g_str_vendor_format[];
 extern int g_screen_width;
 extern int g_player_bolts;
@@ -56,13 +47,13 @@ void DrawVendorPurchasePrompt(void)
         char *copied;
         char *fmt = g_str_vendor_format;
         if (g_item_ammo_counts[id] >=
-            ((VendorItem *)(g_weapon_table + g_item_slot_to_record[id] * 224))->max)
+            (&g_weapon_table[g_item_slot_to_record[id]])->max_ammo)
             available = 0;
-        copied = strcpy(text, GetLocalizedString(((VendorItem *)(g_weapon_table + g_item_slot_to_record[id] * 224))->text));
+        copied = strcpy(text, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[id]])->name_text));
         sprintf(text, fmt, copied, GetLocalizedString(0x2DC9));
         text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, text, -1);
-        text_format_number_with_separators(text, ((VendorItem *)(g_weapon_table + g_item_slot_to_record[v->slots[v->index].id] * 224))->price);
-        if (g_player_bolts < ((VendorItem *)(g_weapon_table + g_item_slot_to_record[v->slots[v->index].id] * 224))->price)
+        text_format_number_with_separators(text, (&g_weapon_table[g_item_slot_to_record[v->slots[v->index].id]])->round_price);
+        if (g_player_bolts < (&g_weapon_table[g_item_slot_to_record[v->slots[v->index].id]])->round_price)
             color = (int)0x802020F0;
     } else {
         if (g_vendor_menu_state.slots[g_vendor_menu_state.index].owned) {
@@ -78,7 +69,7 @@ void DrawVendorPurchasePrompt(void)
             help_copy_record_at_depth(info, g_vendor_menu_state.slots[g_vendor_menu_state.index].id, special ? 1 : 2);
             text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(*(int *)(info + 8)), -1);
         } else {
-            text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(((VendorItem *)(g_weapon_table + g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id] * 224))->text), -1);
+            text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->name_text), -1);
         }
         text_format_number_with_separators(text, GetSelectedShopItemPrice());
         if (g_player_bolts < GetSelectedShopItemPrice())

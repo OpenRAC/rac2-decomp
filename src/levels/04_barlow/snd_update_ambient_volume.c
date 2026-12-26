@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 extern float g_camera_l04_position[4];
 extern unsigned char *g_ambient_sound_table __attribute__((sda));
 extern unsigned char *g_moby_l04_pool __attribute__((sda));
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void FastVecSub(float *, float *, void *);
 extern void matrix_mul_vec3(float *, float *, void *);
 extern float FastVecLength(float *);
@@ -25,7 +26,7 @@ void snd_update_ambient_volume(unsigned char *obj)
     AmbientState *ambient = *(AmbientState **)(obj+8);
     float outer, distance, time, edge;
     int volume, flags;
-    unsigned char *slot;
+    VoicePoolRow *slot;
     scale[2] = scale[1] = scale[0] = *(float *)(obj+12);
     FastVecSub(pos,g_camera_l04_position,obj+0x40);
     pos[3] = 0;
@@ -57,9 +58,9 @@ void snd_update_ambient_volume(unsigned char *obj)
                 if(cap<volume) volume=cap;
             }
         }
-        slot=g_sound_state+ambient->handle*0x70;
+        slot=VOICE_ROW(ambient->handle);
         if(g_ambient_sound_table[ambient->sound*32+24]) flags=20;
-        if(*(unsigned char **)(slot+0x8C)!=obj || !slot[0x74]) {
+        if((unsigned char *)slot->voice.owner_context!=obj || !slot->voice.state) {
             if(fast_dec_word_timer(&ambient->timer)) {
                 ambient->handle=snd_start_from_table_entry(ambient->sound,flags,obj,volume);
                 if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*60.0f;
@@ -69,12 +70,12 @@ void snd_update_ambient_volume(unsigned char *obj)
             snd_set_slot_field(ambient->handle,volume);
             matrix_mul_vec3(pos,delta,obj+0x10);
             FastVecAdd(pos,pos,obj+0x40);
-            qcopy(g_sound_state+ambient->handle*0x70+0x90,pos);
+            qcopy((unsigned char *)g_sound_state.voices[ambient->handle].position.i,pos);
         }
     } else {
         if(ambient->handle!=-1) {
-            unsigned char *oldSlot=g_sound_state+ambient->handle*0x70;
-            if(*(unsigned char **)(oldSlot+0x8C)==obj && oldSlot[0x74]) snd_stop_voice(ambient->handle);
+            VoicePoolRow *oldSlot = VOICE_ROW(ambient->handle);
+            if((unsigned char *)oldSlot->voice.owner_context==obj && oldSlot->voice.state) snd_stop_voice(ambient->handle);
         }
         ambient->handle=-1;
     }

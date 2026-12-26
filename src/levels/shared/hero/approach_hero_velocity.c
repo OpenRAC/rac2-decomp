@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 
 
@@ -58,14 +58,14 @@ void ApproachHeroVelocity(float rate)
             vec_set_length_xy(wanted_vel, wanted_vel, rate);
         FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, wanted_vel);
         qcopy(g_hero.motion.resolved_velocity_xy, g_hero.motion.velocity);
-        *(Quad *)target_copy = *(Quad *)g_hero.move_impulse;
+        *(VecQuad *)target_copy = *(VecQuad *)g_hero.move_impulse;
         g_hero.ground_speed = g_hero.motion.forward_speed - hero_get_speed_along_forward(target_copy);
         if (g_hero.locked_on)
             g_hero.ground_speed = g_hero.motion.flat_speed;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
-        *(Quad *)target_copy = *(Quad *)g_hero.motion.move_dir;
+        *(VecQuad *)target_copy = *(VecQuad *)g_hero.motion.move_dir;
         speed = g_hero.target_speed;
         cam_set_view_space_height(wanted_vel, target_copy, 0.0f);
         vec_scale_to_length(wanted_vel, wanted_vel, speed);

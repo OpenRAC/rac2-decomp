@@ -2,8 +2,8 @@
    initial value is an int scaled for 50 Hz, computed in a count-up loop. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 typedef struct {
     u8 pad[0x40];
     unsigned short initialValues[4];
@@ -44,12 +44,12 @@ void part_init_effect_slots_pal(Moby *obj) {
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors, axis_x, g_effect_anchor_init_length);
         anchor_axes = g_effect_anchor_axes;
-        *(TI *)anchor_axes = *(TI *)axis_z;
+        *(VecQuad *)anchor_axes = *(VecQuad *)axis_z;
         axis_y = obj->rot_rows[1];
         vec_scale_to_length(anchors + 0x10, axis_y, g_effect_anchor_init_length);
-        *(TI *)(anchor_axes + 0x10) = *(TI *)axis_x;
+        *(VecQuad *)(anchor_axes + 0x10) = *(VecQuad *)axis_x;
         vec_scale_to_length(anchors + 0x20, axis_z, g_effect_anchor_init_length);
-        *(TI *)(anchor_axes + 0x20) = *(TI *)axis_y;
+        *(VecQuad *)(anchor_axes + 0x20) = *(VecQuad *)axis_y;
         FastVecAdd(anchors + 0x30, axis_x, axis_z);
         vec_scale_to_length(anchors + 0x30, anchors + 0x30, g_effect_anchor_init_length);
         FastVecCross(anchor_axes + 0x30, anchors + 0x30, axis_y);

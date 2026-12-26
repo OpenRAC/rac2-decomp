@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HrugisChildOnVars {
@@ -16,7 +17,6 @@ typedef struct HrugisChildOnVars {
 } HrugisChildOnVars;
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *SpawnFreeLevelObjectById(s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -45,7 +45,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     s32 *index;
     f32 distance, dist, scale;
     s32 i;
-    *(TI128 *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     if (vars->childpos) return;
     record = SpawnFreeLevelObjectById(0xF8D, 1);

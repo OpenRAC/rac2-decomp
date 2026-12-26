@@ -1,20 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
-struct EffectState98 {
+#include "structs/camera.h"
+typedef struct EffectState98 {
     short timer, duration, delay, pad6;
     float scale2, scale4, fade, scale;
     int visible, pad1c, a2, a3, a4, a5, a6, pad34, pad38, a7;
-};
-struct Camera98 {
-    char pad0[0x140];
-    float position[4];
-    char pad150[0x10];
-    float shake;
-    int pad164, duration, timer;
-    char pad170[0x200];
-    float forward[4];
-};
-extern struct Camera98 g_camera_l05_state;
+} EffectState98;
+extern CameraSystem g_camera_l05_state;
 extern void func_306660(void *, void *, void *);
 extern void func_3068F8(void *, void *, float);
 extern void func_33C3F8(void *, void *, int);
@@ -31,7 +23,7 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
 {
     float to_hero[4], normal[4], bounds[4], from_hero[4];
     Moby *moby;
-    struct EffectState98 *pvars;
+    EffectState98 *pvars;
     moby = CreateMoby(0x12e8);
     if (moby) {
         pvars = moby->pvars;
@@ -40,7 +32,7 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        func_306660(to_hero, g_camera_l05_state.position, moby->position);
+        func_306660(to_hero, g_camera_l05_state.pos, moby->position);
         func_3068F8(to_hero, to_hero, 1.0f);
         func_33C3F8(moby->position, normal, 1);
         qcopy(moby->rot_rows, to_hero);
@@ -63,16 +55,16 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
         if (func_307840(bounds, 128.0f) == 1) {
             pvars->delay = 10;
             pvars->fade = 0.1f;
-            if (func_3067D8(position, g_camera_l05_state.position) < 48.0f && shake) {
+            if (func_3067D8(position, g_camera_l05_state.pos) < 48.0f && shake) {
                 char *camera = (char *)&g_camera_l05_state;
                 *(int *)(camera + 0x16c) = 0;
                 *(int *)(camera + 0x168) = 40;
                 *(float *)(camera + 0x160) = 0.075f;
             }
             if (pvars->visible) {
-                func_306660(from_hero, moby->position, g_camera_l05_state.position);
+                func_306660(from_hero, moby->position, g_camera_l05_state.pos);
                 func_3068F8(from_hero, from_hero, 1.0f);
-                if (1.57079637f - func_306C38(func_306720(from_hero, g_camera_l05_state.forward)) < 0.45378566f)
+                if (1.57079637f - func_306C38(func_306720(from_hero, g_camera_l05_state.matrix[0])) < 0.45378566f)
                     pvars->visible = 1;
                 else
                     pvars->visible = 0;

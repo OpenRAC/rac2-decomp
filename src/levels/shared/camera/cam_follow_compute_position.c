@@ -1,7 +1,9 @@
 #include "names.h"
 /* Follow-camera state (object +0x70, +0x60): the 0x74 and per-state cases, with the offset from the target. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 typedef struct {
     float base[4];
     float a10[4];
@@ -53,11 +55,11 @@ extern char g_camera_move_state[];
 /* Works out where the follow camera wants to be this frame, depending on its mode and what the
    hero is doing. The part along the up axis goes to `height_part`; the rest goes into the first
    vector of the camera's follow data. */
-void cam_follow_compute_position(char *camera, void *height_part)
+void cam_follow_compute_position(Camera *camera, void *height_part)
 {
     float hero_position[4], scratch[4];
-    Ctl *follow = (Ctl *)(*(char **)(camera + 0x70) + 0x60);
-    char *view = g_camera_move_state;
+    Ctl *follow = (Ctl *)(((char *)camera->state_buf) + 0x60);
+    CameraFollow *view = g_camera_move_state;
     char *up_axis;
     char *work;
     int keep_height;
@@ -66,7 +68,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
         follow->hEC = 0xF;
         follow->fD6 = 1;
         follow->hEE = 1;
-        FastVecScale(follow->a10, view + 0x30, FastVecDot(follow, view + 0x30));
+        FastVecScale(follow->a10, view->up_target, FastVecDot(follow, view->up_target));
         qcopy(follow->a20, follow->a10);
         if ((u32)(follow->st - 5) < 3 || follow->st == 3)
             cam_compute_offset(follow->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -74,7 +76,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
         short st = follow->hEE;
         if (st == 1) {
             float r;
-            FastVecScale(follow->a10, view + 0x30, FastVecDot(follow, view + 0x30));
+            FastVecScale(follow->a10, view->up_target, FastVecDot(follow, view->up_target));
             qcopy(follow->a20, follow->a10);
             if ((u32)(follow->st - 5) < 3 || follow->st == 3)
                 cam_compute_offset(follow->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -84,7 +86,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
             follow->hEE = 2;
         } else {
             if (st >= 2) {
-                FastVecScale(follow->a10, view + 0x30, FastVecDot(follow, view + 0x30));
+                FastVecScale(follow->a10, view->up_target, FastVecDot(follow, view->up_target));
                 qcopy(follow->a20, follow->a10);
                 if ((u32)(follow->st - 5) < 3 || follow->st == 3)
                     cam_compute_offset(follow->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -94,7 +96,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
             }
         }
     }
-    up_axis = view + 0x30;
+    up_axis = view->up_target;
     hero_copy_vector_to_out(camera, hero_position);
     if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
         FastVecScale(height_part, up_axis, FastVecDot(follow, up_axis));
@@ -104,12 +106,12 @@ void cam_follow_compute_position(char *camera, void *height_part)
         if (follow->st != 0xB) {
             follow->st = 0xB;
             {
-                char *o;
+                FollowCameraState *o;
                 u16 frames;
-                qcopy(camera + 0x40, camera);
+                qcopy(camera->type_data, camera);
                 frames = g_camera_default_frame_count;
-                o = *(char **)(camera + 0x70);
-                { char *m = o + 0x20;
+                o = camera->state_buf;
+                { char *m = &o->view;
                 *(s16 *)m = frames;
                 *(float *)(m + 0x24) = 1.0f / IntToFloat((s16)frames); }
             }
@@ -155,7 +157,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
         case 7:
             {
                 lerp_vector(follow->a10, follow->a30, follow->a20, (float)follow->tD4 * follow->rCC);
-                if (follow->fD7 == 0 && coll_test_point(camera + 0x30, 0x12, 0, 0.2f) != 0) {
+                if (follow->fD7 == 0 && coll_test_point(camera->pos, 0x12, 0, 0.2f) != 0) {
                     qcopy(follow->a30, follow->a10);
                     follow->fD7 = 1;
                 }

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 extern float Fe617c30b_FUN_00283CE0(int);
 extern int FloatToInt(float);
 extern void part_kill(char *);
 extern void FastVecAdd(char *, char *, char *);
-typedef int Quad_BB100 __attribute__((mode(TI)));
 typedef struct ParticleConfig_BB100 {
     float force[4];
     float minimum[4];
@@ -38,9 +38,6 @@ extern void euler_to_matrix(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void clamp_vector_length(void *, void *, float);
 extern float g_coll_hit_normal[];
-#define PF(p,o) (*(float *)((char *)(p)+(o)))
-#define PI(p,o) (*(int *)((char *)(p)+(o)))
-#define PB(p,o) (*(u8 *)((char *)(p)+(o)))
 /* Returns value * scale converted to an integer. */
 static __inline__ int frac_byte(float value, float scale)
 {
@@ -75,9 +72,9 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
         motion->velocity[0]=temp[0]; motion->velocity[1]=temp[1]; motion->velocity[2]=temp[2];
         vec_scale_to_length(offset,g_coll_hit_normal,0.055f);
         FastVecAdd((char *)particle->position,(char *)(g_coll_hit_normal-8),(char *)offset);
-    } else *(Quad_BB100 *)particle->position=*(Quad_BB100 *)next;
+    } else *(VecQuad *)particle->position=*(VecQuad *)next;
     if (config->flags&2) {
-        r=Fe617c30b_FUN_00283CE0((PB(particle,4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
+        r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)particle + 4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
         g=FloatToInt((float)((particle->color&0xff00)|motion->fractional[1]))*(1.0f/65535.0f);
         b=FloatToInt((float)(int)(((u32)particle->color>>8 &0xff00)|motion->fractional[2]))*(1.0f/65535.0f);
         if(motion->direction&16) r-=config->colorStep[0]; else r+=config->colorStep[0];
@@ -113,7 +110,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
         if(config->flags&0x8000) {
             euler_to_matrix(matrix,config->owner+0xf0);
             transform_vector(temp,config,matrix);
-        } else *(Quad_BB100 *)temp=*(Quad_BB100 *)config;
+        } else *(VecQuad *)temp=*(VecQuad *)config;
         FastVecAdd((char *)next,(char *)next,(char *)temp);
         clamp_vector_length(next,next,config->damping);
         motion->velocity[0]=next[0];motion->velocity[1]=next[1];motion->velocity[2]=next[2];
@@ -124,6 +121,3 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
     motion->spin+=config->spinStep;
     if(motion->alpha<=0.0f || FastDecTimer(&particle->life) || particle->position[0]<config->minimum[0] || particle->position[1]<config->minimum[1] || particle->position[2]<config->minimum[2] || particle->position[0]>config->maximum[0] || particle->position[1]>config->maximum[1] || particle->position[2]>config->maximum[2]) part_kill((char *)particle);
 }
-#undef PF
-#undef PI
-#undef PB

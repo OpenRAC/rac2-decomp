@@ -1,9 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits word; float f[4]; } Vector;
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
 extern void FastVecAdd(void *out, void *a, void *b);
@@ -13,7 +12,7 @@ extern char g_owned_particle_trails[][0x30];
 
 /* A shot that is on its way. */
 typedef struct {
-    Vector position, velocity;
+    Vec4 position, velocity;
     float timer; /* frames left */
     Moby *owner; /* 0: it is free */
     u8 unk_28[8];
@@ -47,7 +46,7 @@ typedef struct {
     u8 unk_00[0x18];
     /* 0x18 */ Moby *moby; /* 0: it was the level */
     u8 unk_1C[4];
-    /* 0x20 */ Vector position;
+    /* 0x20 */ Vec4 position;
 } CollisionResult;
 
 
@@ -69,7 +68,7 @@ extern void part_spawn_impact_burst(void *position, int count);
 void UpdateOwnedParticleTrails(Moby *owner)
 {
     OwnerVars *vars = owner->pvars;
-    Vector previous, push;
+    Vec4 previous, push;
     HitInfo hit_info;
     ParticleTrail *trail;
     Moby *hit; /* KEPT: first the address of the position and then the moby that was hit, as one variable. */

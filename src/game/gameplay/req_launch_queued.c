@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
 
-typedef unsigned char u8;
-typedef int s32;
-typedef unsigned int u32;
 
 typedef struct {
     u8 prefix[0x30];
@@ -30,7 +27,7 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
         queue->field44 = 1;
         request[0] = 0;
         request[1] = 0;
-        req_pop_queue(queue, &request[0], &request[1]);
+        req_pop_queue(queue, request, &request[1]);
         status = 0;
         mode = 1;
         if ((u32)(g_game_l04_mode - 1) < 2) mode = 2;
@@ -45,18 +42,8 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
     return 0;
 }
 
-/* The retail unit reaches its small-data words through $gp, so it is built -G8.  The two
-   control words at the top of the small-data area are declared sda; the resident word and
-   the mode word below are plain externs, whose .extern line the single-pass assembler only
-   sees after the body, so it expands them to the absolute lui/%lo form the retail shows. */
-typedef struct {
-    u8 pad00[0x18];
-    short field18;
-    u8 pad1A[0x17C - 0x1A];
-    s32 field17C;
-} BootData;
 
-extern BootData g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern s32 g_frontend_done_flag __attribute__((sda));
 extern s32 g_small_data_value __attribute__((sda));
 extern s32 g_save_menu_flags;
@@ -70,11 +57,11 @@ void data_set_small_value_and_refresh(int newValue, int refresh)
     g_frontend_done_flag = 1;
     g_small_data_value = newValue;
     if (newValue == -1) {
-        if (g_memcard_state.field17C != 0) {
-            g_memcard_state.field17C = 0;
+        if (g_memcard_state.save_requests != 0) {
+            g_memcard_state.save_requests = 0;
         }
-        if (g_memcard_state.field18 >= 0) {
-            g_memcard_state.field18 = (short)newValue;
+        if (g_memcard_state.card[0].save_index >= 0) {
+            g_memcard_state.card[0].save_index = (short)newValue;
         }
         g_save_menu_flags &= ~0x200;
     }

@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 extern float *object_get_first_field(char *);
 extern void hud_meter_bar_update(char *);
@@ -78,11 +78,10 @@ extern void func_003495D8_1(char *o, int n, float a, float b, float c, float d, 
 
 extern void anim_set_key_range(char *o, int n, float a, float b);
 
-typedef struct { f32 x, y, z, w; } JammingParameterRow;
 
 typedef struct {
     u8 prefix[0x30];
-    JammingParameterRow rows[4];
+    Vec4f rows[4];
     f32 weights[3];
 } JammingParameterRows;
 
@@ -105,9 +104,8 @@ typedef struct {
 
 extern void func_00349A70_1(ColorEffect *x, int a, int b, float p, float q, float r, float s);
 
-typedef struct { f32 x, y, z, w; } JammingGridRow;
 
-typedef struct { JammingGridRow rows[3]; } JammingGridGroup;
+typedef struct { Vec4f rows[3]; } JammingGridGroup;
 
 typedef struct { u8 prefix[0x2c]; JammingGridGroup groups[2]; } JammingGridObject;
 

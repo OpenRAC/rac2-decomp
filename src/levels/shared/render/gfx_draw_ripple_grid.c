@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw17Vars {
@@ -15,9 +17,7 @@ typedef struct GfxDraw17Vars {
  * Corresponds to RAC1 render_data_processor_linked_effect; the packet layout,
  * loop lifetimes and matrix copies follow the measured RAC2 body.
  */
-typedef int QuadWord __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) RenderVec;
-typedef struct { RenderVec points[4]; u32 colors[4]; float uv[4][2]; u64 r70,texture,flags,blend; } RenderQuad;
 extern char *g_moby_l06_table;
 extern char g_hero_l06_position[];
 extern float g_ripple_uv_init_table[] MACRO_ADDR;
@@ -49,7 +49,7 @@ extern void draw_world_quad(void *,void *,s32);
    with vars+0x34. */
 void gfx_draw_ripple_grid(Moby *moby)
 {
-    RenderQuad quad[2];
+    WorldQuad quad[2];
     RenderVec rotation[4];
     GfxDraw17Vars *vars = moby->pvars;
     char *mesh = *(char **)(g_moby_l06_table + vars->unk_0C*256+0x68);
@@ -75,15 +75,15 @@ void gfx_draw_ripple_grid(Moby *moby)
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
     set_scale_matrix(rotation,vars->unk_00*0.5f);
-    quad0_u=&quad[0].uv[0][0];
-    quad1_u=&quad[1].uv[0][0];
+    quad0_u=quad[0].uv[0];
+    quad1_u=quad[1].uv[0];
     quad0_v=quad0_u+1;
     quad1_v=quad1_u+1;
     for (matrix_index=0;matrix_index<vars->unk_04;matrix_index++) {
         char *matrix=matrices+matrix_index*64;
         euler_to_matrix(matrix,moby->rot);
         multiply_matrix(matrix,matrix,rotation);
-        *(QuadWord *)(matrix+0x30) = *(QuadWord *)moby->position;
+        *(VecQuad *)(matrix+0x30) = *(VecQuad *)moby->position;
         *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*vars->unk_08;
     }
     texture=GetEffectTextureDescriptor(14);
@@ -91,12 +91,12 @@ void gfx_draw_ripple_grid(Moby *moby)
     blend |= ((u64)g_ripple_blend_c<<4);
     blend |= ((u64)g_ripple_blend_d<<6);
     blend |= 0x8000000000ULL;
-    quad[1].texture=texture;
-    quad[0].texture=texture;
-    quad[1].flags=0xFF9000000260ULL;
-    quad[0].flags=0xFF9000000260ULL;
-    quad[0].r70=quad[1].r70=0;
-    quad[0].blend=quad[1].blend=blend;
+    quad[1].tex0=texture;
+    quad[0].tex0=texture;
+    quad[1].tex1=0xFF9000000260ULL;
+    quad[0].tex1=0xFF9000000260ULL;
+    quad[0].clamp=quad[1].clamp=0;
+    quad[0].alpha=quad[1].alpha=blend;
     {
         s32 initialUV;
         for(initialUV=0;initialUV<4;initialUV++) {
@@ -146,7 +146,7 @@ void gfx_draw_ripple_grid(Moby *moby)
                 quad[1].colors[1]=color;
                 quad[1].colors[0]=color;
                 for(;k<4;k++) {
-                    FastVecAdd(&quad[1].points[k],&g_ripple_quad_offsets[k],&((RenderVec (*)[20])(mesh+groupVertices))[j+(k>>1)][order[copy]]);
+                    FastVecAdd((RenderVec *)quad[1].corners[k],&g_ripple_quad_offsets[k],&((RenderVec (*)[20])(mesh+groupVertices))[j+(k>>1)][order[copy]]);
                 }
                 draw_world_quad(&quad[1],matrices+offset,0);
             }

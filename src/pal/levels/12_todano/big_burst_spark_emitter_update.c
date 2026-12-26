@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef s32 Quadword __attribute__((mode(__TI__)));
+#include "structs/vector.h"
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void vec_local_offset_to_world(void *, void *, f32, f32, f32);
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
@@ -40,7 +40,7 @@ void big_burst_spark_emitter_update_pal(u8 *self) {
         break;
     case 2:
         if (fast_dec_word_timer(vars + 1) || vars[1] >= 76) {
-            *(Quadword *)spark_pos = 0;
+            *(VecQuad *)spark_pos = 0;
             spark_pos[1] = -0.020000001f;
             spark_pos[2] = 0.060000002f;
             matrix_mul_vec3(spark_pos, spark_pos, self + 0xc0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 typedef struct {
     u8 pad000[0x11C];
     float routeDistance;
@@ -124,7 +125,7 @@ extern void racer_release_sound_handles(void *,void *);
 extern void race_increment_course_finish_count(int), race_increment_course_win_count(int);
 extern int race_get_course_win_count(int), race_get_course_finish_count(int);
 extern void script_queue_keyed_request(int,int);
-extern void snd_send_cmd22(int);
+extern void snd_PauseAllSoundsInGroup(int);
 extern int snd_Pump(void);
 extern int MemcardSave(int,int);
 extern void FastVecSub(void *,void *,void *);
@@ -223,7 +224,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
                 if (g_race_time_ticks<*bestTime || !*bestTime) *bestTime=g_race_time_ticks;
             }
                 g_race_state_flags[5]=1;
-                snd_send_cmd22(93); snd_Pump();
+                snd_PauseAllSoundsInGroup(93); snd_Pump();
                 level=g_current_map_index;
                 limit=level==4?7800:8820;
                 ticks=g_race_time_ticks;
@@ -232,9 +233,9 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
                     ticks/=6;
                     if (limit/6>=ticks) {
                     if (level==4) {
-                        if (!g_item_enabled_flags[2]) {g_item_enabled_flags[2]=1;g_race_hud_message_timer=300;done=1;}
+                        if (!g_item_enabled_flags[ITEM_HELI_PACK]) {g_item_enabled_flags[ITEM_HELI_PACK]=1;g_race_hud_message_timer=300;done=1;}
                     } else if (level==11) {
-                        if (!g_item_enabled_flags[3]) {g_item_enabled_flags[3]=1;g_race_hud_message_timer=300;done=1;}
+                        if (!g_item_enabled_flags[ITEM_THRUSTER_PACK]) {g_item_enabled_flags[ITEM_THRUSTER_PACK]=1;g_race_hud_message_timer=300;done=1;}
                     }
                     }
                 }

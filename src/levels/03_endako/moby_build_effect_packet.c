@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 /* A pair of floats: the level's tables of them at 0x1B0368 (the first halves,
    in the small data area) and at 0x1B036C (the second halves, absolute). */
@@ -14,11 +14,11 @@ extern s32 g_effect_packet_mode_a __attribute__((sda));
 extern s32 g_effect_packet_mode_b __attribute__((sda));
 extern L03_Pair g_effect_packet_offset_table[] SDATA(D_L03_001B0368);
 extern L03_Pair g_effect_packet_source_table[] __attribute__((sda));
-extern TI128 g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
+extern VecQuad g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
 extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
 extern f32 g_hero_l03_state_alias[];
 
-extern void vec_clear_128(TI128 *moby);
+extern void vec_clear_128(VecQuad *moby);
 extern f32  fast_arc_tan(f32 moby, f32 a1);
 extern void euler_to_matrix(void *moby, void *a1);
 extern long long GetEffectTextureDescriptor(s32 moby);
@@ -34,13 +34,13 @@ void moby_build_effect_packet(Moby *moby)
     s32 *pi;
     L03_Pair *pd;
     L03_Pair *px;
-    TI128 *pq;
-    TI128 *sourceq;
+    VecQuad *pq;
+    VecQuad *sourceq;
     L03_Pair *sourcex;
     int i;
 
     vars = moby->pvars;
-    vec_clear_128((TI128 *)(packet + 0xD0));
+    vec_clear_128((VecQuad *)(packet + 0xD0));
     *(f32 *)(packet + 0xD8) = fast_arc_tan(g_hero_l03_state_alias[0x140 / 4] - moby->position[0],
                                           g_hero_l03_state_alias[0x144 / 4] - moby->position[1]);
     euler_to_matrix(packet + 0x90, packet + 0xD0);
@@ -48,7 +48,7 @@ void moby_build_effect_packet(Moby *moby)
     *(f32 *)(packet + 0xCC) = 1.0f;
 
     sourceq = g_effect_packet_quad_table;
-    pq = (TI128 *)packet;
+    pq = (VecQuad *)packet;
     px = (L03_Pair *)(packet + 0x54);
     sourcex = g_effect_packet_source_table;
     pd = (L03_Pair *)(packet + 0x50);

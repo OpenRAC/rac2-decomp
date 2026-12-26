@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_PAL_L02_003ED0D8, the PAL copy of func_L02_003E8CE8: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
    (x * 5 + 2) / 6, in floats. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
@@ -35,7 +35,7 @@ void tether_pull_entity_pal(Moby *moby) {
     float spring_len;
     float damp_len;
 
-    *(TI128 *)point = *(TI128 *)moby->position;
+    *(VecQuad *)point = *(VecQuad *)moby->position;
     point[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
         FastVecSub(hero_dir, (g_hero.motion.body_center), point);
@@ -44,7 +44,7 @@ void tether_pull_entity_pal(Moby *moby) {
         vec_scale_to_length(hero_dir, hero_dir, step);
         FastVecAdd(hero_dir, hero_dir, point);
     } else {
-        *(TI128 *)hero_dir = *(TI128 *)point;
+        *(VecQuad *)hero_dir = *(VecQuad *)point;
     }
     aim_point = hero_dir;
     FastVecSub(diff, target + 0x10, aim_point);

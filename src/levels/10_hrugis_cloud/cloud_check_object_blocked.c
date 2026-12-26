@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int func_337518(int a0, char *a1, int a2);
 

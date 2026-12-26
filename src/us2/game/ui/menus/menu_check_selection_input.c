@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* func_US2_002D5C58, the v2.00 copy of func_002D5048. */
 typedef struct {
@@ -8,8 +9,7 @@ typedef struct {
     char reserved1c[0x118];
     int fallback;
 } CallbackState;
-typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
-extern MenuGameState g_pad_state;
+extern PadState g_pad_state;
 extern CallbackState g_pause_menu_state;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
@@ -21,9 +21,9 @@ int menu_check_selection_input_us2(int selection)
     g_menu_selection_input_state = g_screen_mode_values[g_language];
     if (*(int *)(state->source + 0xE8) != selection)
         return 0;
-    if ((g_pad_state.flags & 0x900) && state->fallback == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && state->fallback == 0)
         return 1;
-    if (g_pad_state.flags & 0x10) {
+    if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
         CallbackState *update = &g_pause_menu_state;
         int value = *(int *)(update->source + 0xE0);
         int result;

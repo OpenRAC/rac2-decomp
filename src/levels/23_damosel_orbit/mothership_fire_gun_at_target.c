@@ -1,16 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
  * register bank's order and the four stack words of func_L23_004256F0.
  */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_gun_direction_scale __attribute__((sda));
 
-extern TI128 g_gun_joint_position __attribute__((sda));
+extern VecQuad g_gun_joint_position __attribute__((sda));
 
 extern char g_gun_aim_offset[16] __attribute__((sda));
 
@@ -68,10 +68,10 @@ void mothership_fire_gun_at_target(Moby *moby) {
     state->unk_59C = (int)obj;
     state->unk_590 = state->unk_590 - 1;
     moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, (char *)jointPos);
-    g_gun_joint_position = *(TI128 *)jointPos;
+    g_gun_joint_position = *(VecQuad *)jointPos;
     moby_transform_joint_point(moby, state->unk_594 + 0x1E, (char *)jointMatrix);
     FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
-    *(TI128 *)flatPos = *(TI128 *)jointPos;
+    *(VecQuad *)flatPos = *(VecQuad *)jointPos;
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
     p16 = obj + 0x10;
     FastVecSub((char *)dirVec, (char *)flatPos, state->unk_3E0);
@@ -79,10 +79,10 @@ void mothership_fire_gun_at_target(Moby *moby) {
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
     if (*(unsigned char *)(obj + 0x20) != 2) {
-        *(TI128 *)(obj + 0xC0) = *(TI128 *)moby->rot_rows;
-        *(TI128 *)(obj + 0xD0) = *(TI128 *)moby->rot_rows[1];
-        *(TI128 *)(obj + 0xE0) = *(TI128 *)moby->rot_rows[2];
-        *(TI128 *)p16 = *(TI128 *)jointPos;
+        *(VecQuad *)(obj + 0xC0) = *(VecQuad *)moby->rot_rows;
+        *(VecQuad *)(obj + 0xD0) = *(VecQuad *)moby->rot_rows[1];
+        *(VecQuad *)(obj + 0xE0) = *(VecQuad *)moby->rot_rows[2];
+        *(VecQuad *)p16 = *(VecQuad *)jointPos;
     }
     FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
     FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);

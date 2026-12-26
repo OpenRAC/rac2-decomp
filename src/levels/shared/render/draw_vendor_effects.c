@@ -12,6 +12,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawVendorEffectsVars {
@@ -25,9 +26,8 @@ typedef struct {
     int col[4];
     float uv[4][2];
 } BeamQuad;
-typedef unsigned int BeamQword __attribute__((mode(TI), aligned(16)));
 typedef float BeamVec[4] __attribute__((aligned(16)));
-typedef union { BeamVec f; BeamQword q; } BeamGlowCorner;
+typedef union { BeamVec f; VecQuad q; } BeamGlowCorner;
 
 extern char g_camera_l01_state[];
 extern float g_scroll_phase __attribute__((sda));
@@ -185,7 +185,7 @@ void DrawVendorEffects(Moby *moby)
         euler[2] = rz;
         euler[1] = 0.0f;
         euler_rotation_basis(mtx, euler);
-        matrix_mul_vec3(q0, &glow_corners[0], mtx);
+        matrix_mul_vec3(q0, glow_corners, mtx);
         matrix_mul_vec3(q1, &glow_corners[1], mtx);
         matrix_mul_vec3(q2, &glow_corners[2], mtx);
         matrix_mul_vec3(q3, &glow_corners[3], mtx);

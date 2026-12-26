@@ -1,6 +1,7 @@
 #include "names.h"
 /* Set the initial state, then trigger the event when no active class 0xD3D remains. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
 
@@ -15,11 +16,11 @@ extern s32 snd_play_from_global_bank(s32, s32, void *);
 extern void value_set_entry_by_index(s32, s32);
 
 /* Starts in the idle state, then waits until no other object of class 3389 is still active before it fires the one-time event. */
-void moby_wait_no_active_trigger_event(s32 moby)
+void moby_wait_no_active_trigger_event(Moby *moby)
 {
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state((u8 *)moby, 1, -1);
         break;
     case 1: {

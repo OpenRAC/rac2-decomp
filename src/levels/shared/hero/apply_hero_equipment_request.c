@@ -1,6 +1,7 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 typedef struct { u8 pad00[0xC]; u8 rank; } MobyClass;
 typedef struct { u8 pad00[0x24]; MobyClass *cls; u8 pad28[0x54]; s16 visible; } SlotMoby;
 typedef struct { u8 pad00[0x34]; int dirty; } Panel;
@@ -14,7 +15,7 @@ typedef struct {
 } Slot;
 typedef struct {
     u8 pad0000[0x80];
-    Vector position;
+    Vec4 position;
     u8 pad0090[0xE00];
     Panel *panel[2];
     u8 pad0E98[0x308];
@@ -34,16 +35,15 @@ typedef struct {
     u8 pad233C[0x1B4];
     u8 diving;
 } HeroState;
-typedef struct { u8 pad00[4]; u8 fancy; u8 pad05[0xF]; int sound; u8 pad18[4]; int skin, pad20, flags; u8 pad28[0xB8]; } ItemClass;
 extern u8 g_hero[];
-extern u32 g_pad_state[];
+extern PadState g_pad_state;
 extern u8 g_item_slot_to_record[];
-extern ItemClass g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_movie_seen_flags[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
 extern u8 g_status_flag_b[] __attribute__((sda));
-extern void synthenoid_spawn_or_kilonoid(Vector *, int);
+extern void synthenoid_spawn_or_kilonoid(Vec4 *, int);
 extern int weapon_spend_ammo(int, int);
 extern unsigned char *CreateTrailOwnerMoby(int);
 extern int PadPressedWithin(u32, int, int *);
@@ -58,11 +58,10 @@ extern void hero_start_timed_state_for_mode(int);
 extern void cancel_hero_item_animation(void);
 extern void anim_start_blended(void *, int, int, int);
 
-#define ITEM_ENTRY(id) (*(ItemClass *)(D_00139568[(id)] * sizeof(ItemClass) + (u8 *)D_L00_00262570))
 
 /* Applies the hero's pending item request for equipment slot SLOT. */
 void ApplyHeroEquipmentRequest(int slot) {
-    Vector point;
+    Vec4 point;
     int changed, keepHelmet, keepSuit, combo, sound, cur;
     u8 *pose;
     if (slot == 0) {
@@ -73,7 +72,7 @@ void ApplyHeroEquipmentRequest(int slot) {
         if (((HeroState *)g_hero)->request[slot] == 0x1F) {
             qcopy(&point, &((HeroState *)g_hero)->position);
             point.f[2] += 1.5f;
-            if (ITEM_ENTRY(0x1F).fancy) synthenoid_spawn_or_kilonoid(&point, 0xB02);
+            if ((&g_weapon_l00_table[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
             else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
             ((HeroState *)g_hero)->request[slot] = 0;
         }
@@ -83,7 +82,7 @@ void ApplyHeroEquipmentRequest(int slot) {
             ((HeroState *)g_hero)->request[slot] = 0;
         }
         if (((HeroState *)g_hero)->request[slot] == 0x2D) {
-            CreateTrailOwnerMoby(ITEM_ENTRY(0x2D).fancy != 0);
+            CreateTrailOwnerMoby((&g_weapon_l00_table[g_item_slot_to_record[(0x2D)]])->level != 0);
             ((HeroState *)g_hero)->request[slot] = 0;
         }
     }
@@ -107,9 +106,9 @@ void ApplyHeroEquipmentRequest(int slot) {
     if (slot == 0) {
         combo = 0;
         if (((HeroState *)g_hero)->slots[0].item == 10 && g_menu_choice_table[0] && (g_movie_seen_flags[g_menu_choice_table[0]] & 0x20)) {
-            if ((g_pad_state[0x1A0 / 4] & 3) == 3 && (g_pad_state[0x1A4 / 4] & 3)) combo = 1;
+            if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 && (g_pad_state.pressed & (PAD_L2 | PAD_R2))) combo = 1;
         }
-        if (((g_pad_state[0x1A4 / 4] & 0x20) || ((g_pad_state[0x1A4 / 4] & 5) && hero_is_action_allowed()) || combo) &&
+        if (((g_pad_state.pressed & PAD_CIRCLE) || ((g_pad_state.pressed & (PAD_L2 | PAD_L1)) && hero_is_action_allowed()) || combo) &&
             !((HeroState *)g_hero)->locked) {
             int item = g_menu_choice_table[slot];
             if (((HeroState *)g_hero)->slots[0].item != item && item) {
@@ -181,14 +180,14 @@ void ApplyHeroEquipmentRequest(int slot) {
             ((HeroState *)g_hero)->previous[slot] = 0;
             ((HeroState *)g_hero)->current[slot] = item;
             tbl[slot] = item; }
-            if (slot == 0) ITEM_ENTRY(((HeroState *)g_hero)->current[0]).flags = 0x20;
+            if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->current[0])]])->unk_24 = 0x20;
             changed = 1;
         }
     }
     if (((HeroState *)g_hero)->request[slot] == 0x1F || ((HeroState *)g_hero)->request[slot] == 0x3D) {
         qcopy(&point, &((HeroState *)g_hero)->position);
         point.f[2] += 1.5f;
-        if (ITEM_ENTRY(0x1F).fancy) synthenoid_spawn_or_kilonoid(&point, 0xB02);
+        if ((&g_weapon_l00_table[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
         else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
         ((HeroState *)g_hero)->request[slot] = 0;
     }
@@ -198,7 +197,7 @@ void ApplyHeroEquipmentRequest(int slot) {
         ((HeroState *)g_hero)->request[slot] = 0;
     }
     if (((HeroState *)g_hero)->request[slot] == 0x2D) {
-        CreateTrailOwnerMoby(ITEM_ENTRY(0x2D).fancy != 0);
+        CreateTrailOwnerMoby((&g_weapon_l00_table[g_item_slot_to_record[(0x2D)]])->level != 0);
         ((HeroState *)g_hero)->request[slot] = 0;
     }
     if (((HeroState *)g_hero)->request[slot]) {
@@ -223,7 +222,7 @@ void ApplyHeroEquipmentRequest(int slot) {
                 if (!keepHelmet || item != 4) g_menu_choice_table[slot] = item;
                 if (!keepSuit || ((HeroState *)g_hero)->current[slot] != 8)
                     g_menu_choice_table[slot] = ((HeroState *)g_hero)->current[slot];
-                if (slot == 0) ITEM_ENTRY(((HeroState *)g_hero)->current[0]).flags = 0x20;
+                if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->current[0])]])->unk_24 = 0x20;
             }
             changed = 1;
         } else {
@@ -240,7 +239,7 @@ void ApplyHeroEquipmentRequest(int slot) {
             ((HeroState *)g_hero)->queued = *(int *)(pose + 0x10AB);
         }
         if (((HeroState *)g_hero)->queued) {
-            sound = ITEM_ENTRY(((HeroState *)g_hero)->queued).sound;
+            sound = (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->queued)]])->moby_class[0];
             if (!load_is_class_cached(sound)) {
                 LoadClassIntoFreeCacheSlot(sound);
             } else {
@@ -268,7 +267,7 @@ void ApplyHeroEquipmentRequest(int slot) {
         ((HeroState *)g_hero)->request[slot] = 0;
         ((HeroState *)g_hero)->pending = 0;
         cur = ((HeroState *)g_hero)->current[slot];
-        if (slot == 0 && ITEM_ENTRY(cur).skin != ((HeroState *)g_hero)->skin) {
+        if (slot == 0 && (&g_weapon_l00_table[g_item_slot_to_record[(cur)]])->hold_type != ((HeroState *)g_hero)->skin) {
             if (((HeroState *)g_hero)->panel[0]) ((HeroState *)g_hero)->panel[0]->dirty = 1;
             if (((HeroState *)g_hero)->panel[1]) ((HeroState *)g_hero)->panel[1]->dirty = 1;
         }

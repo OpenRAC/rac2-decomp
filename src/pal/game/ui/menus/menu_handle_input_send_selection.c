@@ -1,10 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern char *g_resident_data_base;
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int resident_tab_menu_update(int);
 extern char *tab_menu_get_selected_entry(void *);
 extern void menu_start_action(int);
@@ -13,7 +14,7 @@ extern void menu_start_action(int);
 int menu_handle_input_send_selection_pal(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = &g_pad_state;
+    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
     int flags = state->flags;
     int result = 0;
     if (flags & 0x10) {

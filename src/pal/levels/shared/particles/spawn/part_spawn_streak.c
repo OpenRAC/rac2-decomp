@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
@@ -15,7 +16,6 @@ extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
                          f32 acceleration, f32 damping, f32 limit, s32 direction);
-typedef int L04Quad __attribute__((mode(TI)));
 typedef struct {
     u8  unk_00;
     u8  unk_01;
@@ -26,13 +26,13 @@ typedef struct {
     u8  unk_09;
     u16 unk_0A;
     u32 unk_0C;
-    L04Quad unk_10;
+    VecQuad unk_10;
     u8  pad20[0xC];
     f32 unk_2C;
-    L04Quad unk_30;
+    VecQuad unk_30;
 } L04Spawned;
 typedef struct {
-    L04Quad v;
+    VecQuad v;
 } L04Vector;
 extern void *part_alloc(s32 kind);
 extern s32 FloatToInt(f32 value);
@@ -99,9 +99,9 @@ void *part_spawn_streak_pal(void *position, void *direction, u32 duration, f32 w
         particle->unk_01 = 3;
         streak = (L04Vector *)((u8 *)particle + 0x30);
         particle->unk_02 = *(u8 *)g_part_tex_streak;
-        streak->v = *(L04Quad *)direction;
+        streak->v = *(VecQuad *)direction;
         *(f32 *)((u8 *)streak + 0xC) = width;
-        particle->unk_10 = *(L04Quad *)position;
+        particle->unk_10 = *(VecQuad *)position;
         vec_scale_to_length(trail, (f32 *)streak, 0.5f);
         FastVecSub((f32 *)((u8 *)particle + 0x20), (f32 *)position, trail);
         particle->unk_0A = (u16)duration;

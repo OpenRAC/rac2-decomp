@@ -1,13 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef union {
-    TI128 q;
-    float f[4];
-} ParticleVector;
 
 extern float g_glow_trail_drift __attribute__((sda));
 
@@ -26,8 +22,6 @@ extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void part_draw_glow_trail(void *);
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
     u8 before_mode[0x30];
@@ -54,7 +48,7 @@ extern u32 g_current_map_index;
 typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
 extern u8 g_hero_matrix[];
 typedef struct {
-    Vector origin, point;
+    Vec4 origin, point;
     float unknown20, scale;
 } YeedilCameraPrefix;
 extern YeedilCameraPrefix g_yeedil_camera_prefix;
@@ -73,7 +67,7 @@ extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
 extern int g_level_script_lower_b __attribute__((sda));
 extern int g_level_script_upper_b __attribute__((sda));
-extern Vector g_level_script_offset_vec SDATA(D_L20_001A9420);
+extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void UpdateEquipmentPieces(void *);
@@ -95,10 +89,10 @@ extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,i
 
 /* Updates the glowing particle effect (moby class 4802). It fades the effect in while its owner is close, spawns drifting sparks
  * every frame, and removes itself once it has faded out. */
-void UpdateYeedilParticleEmitter(void *moby)
+void UpdateYeedilParticleEmitter(Moby *moby)
 {
-    ParticleVector pos;
-    ParticleVector vel;
+    Vec4 pos;
+    Vec4 vel;
     u32 vars;
     float drift;
     float angle;
@@ -113,19 +107,19 @@ void UpdateYeedilParticleEmitter(void *moby)
     float size_rand;
     float size_rand2;
 
-    vars = *(u32 *)((u32)moby + 0x68);
+    vars = (u32)moby->pvars;
     if (fast_dec_word_timer((int *)(vars + 4)) != 0)
         goto pathA;
-    frame_count = *(u16 *)((u32)moby + 0x96);
+    frame_count = moby->state_time;
     prev_count = frame_count++;
-    *(u16 *)((u32)moby + 0x96) = frame_count;
+    moby->state_time = frame_count;
     if (prev_count < 11)
         goto check;
-    if (*(u16 *)(*(u32 *)((u32)moby + 0xB8) + 0x34) & 1)
+    if (*(u16 *)((u32)moby->parent + 0x34) & 1)
         goto pathA;
 check:
-    if (vec_distance_xy((void *)((u32)moby + 0x10),
-                      (void *)(*(u32 *)((u32)moby + 0xB8) + 0x10)) > 0.1f) {
+    if (vec_distance_xy((void *)moby->position,
+                      (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
         zero_target = 0.0f;
         ApproachValue((float *)vars, zero_target, 0.016666667f);
@@ -155,7 +149,7 @@ skip:
     vel.q = 0;
     speed_rand = math_random_float_range(0.5f, 2.0f);
     vel.f[2] = -speed_rand * 0.016666667f;
-    pos.q = vel.q;
+    pos.q = (VecQuad)vel.q;
     radius_rand = math_random_float_range(0.0f, 1.0f);
     angle = math_random_angle();
     vel.f[0] = FastCos(angle) * radius_rand;
@@ -169,7 +163,7 @@ skip:
     } else {
         vel.f[2] = size_rand2;
     }
-    FastVecAdd(&vel, &vel, moby + 0x10);
+    FastVecAdd(&vel, &vel, moby->position);
     {
         u8 particle_count = lifetime;
         color_seed = math_random_int_below(255);
@@ -188,7 +182,7 @@ void level_script_update(void *incoming)
     void *target;
     /* 29FC20 uses the fourth row at output+0x30; 83678 copies only
     * the first three rows. The same workspace later holds one vector. */
-    Vector matrix[4], work, offset;
+    Vec4 matrix[4], work, offset;
     float value;
 
     anim_start_startup_animations(incoming);
@@ -345,9 +339,8 @@ void level_script_update(void *incoming)
  *   (indices 1..3 become unsplit CONST lui/lw loads) plus a SDATA view
  *   for index 0 reproduces the colour-argument loads.
  */
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct { float x, y; } Pair;
-typedef struct { Vec position[4]; u32 color[4]; Pair uv[4]; u64 descriptor[4]; } TrailPacket;
+typedef struct { Vec4 position[4]; u32 color[4]; Pair uv[4]; u64 descriptor[4]; } TrailPacket;
 extern int g_glow_trail_texture_a __attribute__((sda)), g_glow_trail_texture_b __attribute__((sda));
 extern u32 g_glow_trail_colors_a[2] __attribute__((sda)), g_glow_trail_colors_b[2] __attribute__((sda));
 extern float g_glow_trail_uv_a[] __attribute__((sda)) NOT_SDA, g_glow_trail_uv_b[] __attribute__((sda)) NOT_SDA;
@@ -378,7 +371,7 @@ void part_draw_glow_trail(void *arg)
     Moby *object = arg;
     TrailPacket packet;
     float matrix[16], rotated[16];
-    Vec direction, tangent, normal;
+    Vec4 direction, tangent, normal;
     float *vars = object->pvars;
 
     u32 color;
@@ -403,7 +396,7 @@ void part_draw_glow_trail(void *arg)
             else packet.position[i].f[2] = 0.0f;
         }
     }
-    *(Quad *)(rotated + 12) = 0;
+    *(VecQuad *)(rotated + 12) = 0;
     rotated[14] = 0.19634954631328583f;
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);
@@ -413,7 +406,7 @@ void part_draw_glow_trail(void *arg)
     normal.f[0] = direction.f[1];
     normal.f[1] = -direction.f[0];
     normal.f[3] = 1.0f;
-    tangent.q = normal.q;
+    tangent.q = (VecQuad)normal.q;
     direction.f[2] = 0.0f;
     packet.descriptor[1] = GetEffectTextureDescriptor(g_glow_trail_texture_b);
     {

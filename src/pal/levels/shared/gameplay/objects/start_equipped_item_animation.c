@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
 
 extern void set_hero_animation_pal(void *a, void *b, float f);
-typedef int HeldQuad __attribute__((mode(TI)));
-typedef union {
-    HeldQuad q;
-    float f[4];
-} HeldVector;
 typedef struct {
     char reserved00[5];
     unsigned char state;             
@@ -23,7 +19,7 @@ typedef struct {
 typedef struct {
     char reserved00[0x80];
     float position[4];
-    HeldVector rotation;
+    Vec4 rotation;
     char reservedA0[0x64C - 0xA0];
     float railYaw, railPitch;
     char reserved654[0x6A0 - 0x654];
@@ -31,9 +27,9 @@ typedef struct {
     char reserved6A4[4];
     float *lookTarget;               
     char reserved6AC[0x730 - 0x6AC];
-    HeldVector basis[3];
-    HeldVector facing;
-    HeldVector pose;
+    Vec4 basis[3];
+    Vec4 facing;
+    Vec4 pose;
     char reserved780[0xE98 - 0x780];
     HeldAnimationSlot *slots[2];
     char reservedEA0[4];
@@ -65,8 +61,8 @@ typedef struct {
     unsigned char second[0x600];
 } HeldMatrixBuffers;
 extern HeldAnimationHero g_hero;
-extern unsigned char g_item_slot_to_record[];
-extern HeldAnimationItem g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
 extern int hero_slot_item_id(int);
@@ -90,7 +86,7 @@ void start_equipped_item_animation_pal(void)
     if (item == -1 || item == 0)
         return;
     g_hero.item = item;
-    definition = &g_weapon_l00_table[g_item_slot_to_record[item]];
+    definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->primaryAnimation;
     held = definition->heldAnimation;
     if (g_hero.controlMode == 12)
@@ -98,7 +94,7 @@ void start_equipped_item_animation_pal(void)
     g_hero.active = 1;
     { int flags = definition->flags; g_hero.flags = flags; }
     duration = -1;
-    if (g_weapon_l00_table[g_item_slot_to_record[item]].category == 0)
+    if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 9;
     else if (primary == 0x36)
         duration = 2;

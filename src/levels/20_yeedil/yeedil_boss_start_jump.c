@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_yeedil_jump_small_angle __attribute__((sda));
 extern float g_yeedil_jump_angle __attribute__((sda));

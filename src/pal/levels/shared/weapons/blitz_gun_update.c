@@ -1,6 +1,11 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/hit_info.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 /* func_PAL_L00_003A89F0, the PAL copy of func_L00_003A53E8: the same C, with its tick counts at 50 Hz.
    The spill slots follow gcse's bucket order, (hash % 335) here: the `short` values, vars (set beside
    self, read through holder) and the hit list reached through RayBlock's tail give retail's order. */
@@ -14,14 +19,10 @@ extern unsigned int g_blitz_delay_ticks_b __attribute__((sda));
 extern unsigned int g_blitz_cooldown_ticks_a __attribute__((sda));
 extern unsigned int g_blitz_cooldown_ticks_b __attribute__((sda));
 extern int g_blitz_ticks __attribute__((sda));
-typedef struct { char pad[0x1A0]; unsigned int b320, b324; } InputView;
-extern InputView g_pad_state NOT_SDA;
-/* Only this measured prefix of the level's pulse-curve state is used here. */
-typedef struct { float start; int reserved,ticks,mode; float next; int reserved2,nextTicks; } PulseCurvePrefix;
-typedef struct { char pad[0x160]; PulseCurvePrefix pulse; } CameraView;
-extern CameraView g_camera_l00_state NOT_SDA;
+extern PadState g_pad_state NOT_SDA;
+extern CameraSystem g_camera_l00_state NOT_SDA;
 typedef struct { char p0[0x28]; unsigned int animation; char p1[0x28]; float rate; char p2[0x18]; float power; char tail[0x6C]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char *g_area_hit_targets[];
 extern int FastDecTimer(void *),fast_dec_word_timer(void *),fast_dec_float_timer(void *);
 extern int PlayMobySound(int,int,char *);
@@ -46,13 +47,13 @@ extern void euler_to_matrix(void *,void *),copy_matrix3x4(void *,void *),multipl
 extern void math_build_axis_angle_quat(void *,int,float),vec_rotate_by_quaternion(void *,void *,void *);
 extern char *beam_trace_and_apply_damage(void *,void *,void *,void *);
 
-static inline void SetCameraPulse(CameraView *camera, float amount, int ticks)
+static inline void SetCameraPulse(CameraSystem *camera, float amount, int ticks)
 {
-    camera->pulse.start = amount;
-    camera->pulse.ticks = ticks;
-    camera->pulse.next = amount;
-    camera->pulse.nextTicks = ticks;
-    camera->pulse.mode = 0;
+    camera->shake[0].amplitude = amount;
+    camera->shake[0].frames = ticks;
+    camera->shake[1].amplitude = amount;
+    camera->shake[1].frames = ticks;
+    camera->shake[0].frames_max = 0;
 }
 
 typedef struct { char p0[6]; short startup, delay, cooldown; char p1[0x20]; float phase; char p2[0x18]; int charged; } BlastTimers;
@@ -115,8 +116,8 @@ void blitz_gun_update_pal(Moby *moby)
             g_hero.weapon_cooldown = 33;
         if (moby->state == 1 && !g_hero.item_use_locked && *(float *)state == 0.0f &&
             g_hero.items[0].ready_frames >= 19 && ready) {
-            if ((g_pad_state.b320 & g_hero.items[0].button_mask) && weapon_spend_ammo(-1,1)) {
-                WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
+            if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1,1)) {
+                WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
                 if (g_hero.moby->next_seq == weapon->animation ||
                     g_hero.state.control_mode || g_hero.item_near_wall) {
                     { short v = ((s32)(g_blitz_startup_ticks) * 5 + 2) / 6; ((BlastTimers *)state)->startup = v; }
@@ -143,10 +144,10 @@ void blitz_gun_update_pal(Moby *moby)
                     *(int *)(state + 0x40) = t;
                     *(float *)(state + 0x44) = 1.0f / IntToFloat(t);
                 }
-            } else if (g_pad_state.b324 & g_hero.items[0].button_mask) {
+            } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
                 PlayMobySound(4,0,moby);
             }
-            if (!((g_pad_state.b320 & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
+            if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
                 *(int *)(state + 0x4C) >= 0) {
                 actuator_end_looping_waves(*(int *)(state + 0x4C));
                 *(int *)(state + 0x4C) = -1;
@@ -186,7 +187,7 @@ void blitz_gun_update_pal(Moby *moby)
         *(short *)(state + 4) = 23;
         {
         unsigned short id = (u16)moby->oclass;
-        WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
+        WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
         float power = weapon->power;
         *(int *)(damage + 0x14) = 0x10000;
         *(int *)(damage + 0x20) = 1;
@@ -203,7 +204,7 @@ void blitz_gun_update_pal(Moby *moby)
         for (i = 0; i < count; i++) {
             if (g_area_hit_targets[i] != g_hero.moby) {
                 FastVecScale(damage,moby->rot_rows[1],-1.5f);
-                *(float *)(damage + 0xC) = 5627.9248046875f;
+                *(float *)(damage + 0xC) = HIT_PUSH_MARK;
                 QueueMobyImpact(g_area_hit_targets[i],damage);
                 StartAttachedEffect(g_area_hit_targets[i],26,moby);
             }
@@ -264,7 +265,7 @@ void blitz_gun_update_pal(Moby *moby)
         }
         }
         {
-            WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
+            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
             *(float *)state = 1.0f / weapon->rate;
         }
         }

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int L13_TI128 __attribute__((mode(TI)));
 
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -19,16 +19,6 @@ extern int g_sign_sparkle_color_a __attribute__((sda));
 extern int g_sign_sparkle_color_b __attribute__((sda));
 extern char g_default_l13_effect_vector[] __attribute__((sda));
 
-typedef struct {
-    unsigned char pad00[0x20];
-    unsigned char active;
-    unsigned char pad21[2];
-    unsigned char opacity;
-    unsigned char pad24[8];
-    float scale;
-    unsigned char alpha, enabled;
-    unsigned short color, flags;
-} DCObject;
 /* Creates a projectile moby of class 3751 at the given position, aimed along the given direction, and starts its launch effects. */
 char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, float speed)
 {
@@ -43,13 +33,13 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         entity->in_view = 1;
         entity->state = 0;
         *(long long *)&entity->light = *(long long *)(q + 0x38);
-        *(L13_TI128 *)entity->position = *(L13_TI128 *)p;
+        *(VecQuad *)entity->position = *(VecQuad *)p;
         p = entity->pvars;
-        *(L13_TI128 *)p = *(L13_TI128 *)direction;
+        *(VecQuad *)p = *(VecQuad *)direction;
         *(char **)(p + 0x10) = q;
         *(float *)(p + 0x14) = speed;
         *(float *)(p + 0x20) = 0.1500000059604645f;
-        ((DCObject *)entity)->flags |= 0x208;
+        ((Moby *)entity)->flags |= 0x208;
 
         entity->rot[2] =
             FastAddRotations(fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4)), 1.5707964906692505f);
@@ -61,9 +51,9 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         math_apply_axis_rotation_to_quat(q, q, entity->rot_rows[1], angle);
         euler_rotation_basis(q, entity->rot);
 
-        ((DCObject *)entity)->opacity = 0x80;
-        ((DCObject *)entity)->flags |= 0x100;
-        ((DCObject *)entity)->scale = g_effect_object_scale;
+        ((Moby *)entity)->alpha = 0x80;
+        ((Moby *)entity)->flags |= 0x100;
+        ((Moby *)entity)->scale = g_effect_object_scale;
         *(int *)(p + 0x24) = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(entity->position, 0xF, g_sign_sparkle_color_a, scale * 0.30000001192092896f, 0, 0xA,

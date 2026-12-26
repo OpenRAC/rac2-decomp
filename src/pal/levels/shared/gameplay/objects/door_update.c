@@ -49,14 +49,6 @@ extern int fast_bsphere_check(void *position, float radius);
 extern void DrawLayeredDoorQuads(void *object);
 extern void gfx_add_draw_callback_first(void (*callback)(void *), void *object);
 typedef struct { float upper, lower, phase, rate; } DoorState;
-typedef struct {
-    u8 pad0[0x31];
-    u8 draw_mode;
-    short radius;
-    u16 flags;
-    u8 pad36[0x7a];
-    u8 id;
-} DoorObject;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */
 void door_update_pal(Moby *object)
@@ -121,8 +113,8 @@ void door_update_pal(Moby *object)
                     ((unsigned long)g_flare_tex_bits_n << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_o << 32));
         third->alpha = alpha;
-        ((DoorObject *)object)->draw_mode = 0;
-        ((DoorObject *)object)->flags |= 1;
+        ((Moby *)object)->in_view = 0;
+        ((Moby *)object)->flags |= 1;
         if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
             data->phase = 3.1415927410125732f;
             object->behavior = 3;

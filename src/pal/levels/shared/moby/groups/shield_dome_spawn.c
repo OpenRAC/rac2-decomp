@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -9,7 +10,6 @@ typedef struct ShieldDomeVars {
     /* 0x284 */ f32 unk_284;
 } ShieldDomeVars;
 
-typedef int L04_FBD80Quad __attribute__((mode(TI)));
 typedef struct {
     float jitter[28];
     float scale;
@@ -28,7 +28,7 @@ extern int g_shield_dome_sound_handle __attribute__((sda));
    +0xF4 replaced by the entity state's +0x284 when its +0x274 is set), and its state
    points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
    [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
-unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
+unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *position)
 {
     float pos[4] __attribute__((aligned(16)));
     Moby *object;
@@ -38,7 +38,7 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
     long word;
     int i;
 
-    *(L04_FBD80Quad *)pos = *position;
+    *(VecQuad *)pos = *position;
     if (entity == 0 || entity->oclass != 0xBBC)
         return 0;
     object = ref_L04_003FBD80_00(0xABE);
@@ -52,9 +52,9 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
         word = entity->light;
         g_shield_dome_sound_handle = result;
         object->light = word;
-        *(L04_FBD80Quad *)object->position = *(L04_FBD80Quad *)pos;
+        *(VecQuad *)object->position = *(VecQuad *)pos;
         object->position[2] += 0.2f;
-        *(L04_FBD80Quad *)object->rot = *(L04_FBD80Quad *)entity->rot;
+        *(VecQuad *)object->rot = *(VecQuad *)entity->rot;
         if (state->unk_274 != 0)
             object->rot[1] = state->unk_284;
         vars->owner = entity;

@@ -1,42 +1,18 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct MuseumPlayer {
-    char pad00[0x40];
-    float matrix40[16];
-    float position[4];
-    char pad90[8];
-    float rotation[4];
-    char padA8[0x58];
-    float velocity[4];
-    char pad110[0x112];
-    short mode;
-    char pad224[0x118];
-    char *focus;
-    char pad340[0x8E8];
-    int flags;
-    char padC2C[0x61C];
-    int saved;
-    char pad124C[0x1044];
-    char *animation;
-    int animationId;
-    char pad2298[0x30];
-    int action;
-} MuseumPlayer;
-typedef struct MuseumInput {
-    char pad[0x1A0];
-    union { unsigned long long mask; struct { unsigned low, high; } words; } buttons;
-} MuseumInput;
-extern MuseumInput g_pad_state;
-typedef struct MuseumGameState { char pad[0x33]; unsigned char mode; } MuseumGameState;
-extern MuseumGameState g_item_slot_to_record;
+#include "structs/pad.h"
+#include "enums/item_id.h"
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
 typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
 extern char g_trigger_l03_flags[];
-typedef struct MuseumSound { char pad[0x14]; int handle; char rest[0xC8]; } MuseumSound;
-extern char g_item_l03_record_table[];
+extern WeaponRow g_item_l03_record_table[];
 extern int g_infiltrator_lock_timer;
 extern char *g_moby_record_base;
 extern char D_L03_001B0C70_gp[] SDATA(D_L03_001B0C70), D_L03_001B0C80_gp[] SDATA(D_L03_001B0C80), D_L03_001B0C90_gp[] SDATA(D_L03_001B0C90);
@@ -66,8 +42,7 @@ extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotat
 extern int PlayMobySound(int,int,char *);
 extern void script_queue_keyed_request(int,int);
 extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *),SetCamera5Pose(void *,void *,int,int,int);
-typedef struct { char pad[0x3C]; short a; char p3e[10]; short b; } MenuState;
-extern MenuState g_music_state;
+extern MusicStreamState g_music_state;
 /* Adds one to the moby's halfword timer at +0x96 and returns the value it had before. */
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     unsigned int ticks = moby->state_time;
@@ -123,13 +98,13 @@ void infiltrator_lock_update(Moby *obj) {
     case 1:
         if (g_hero.ground_moby!=obj || g_infiltrator_lock_timer<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x27F0,1);
-        if (!load_is_class_cached(((MuseumSound *)g_item_l03_record_table)[g_item_slot_to_record.mode].handle)) {
-            LoadClassIntoFreeCacheSlot(((MuseumSound *)g_item_l03_record_table)[g_item_slot_to_record.mode].handle);
+        if (!load_is_class_cached((&g_item_l03_record_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_item_l03_record_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
             break;
         }
-        if (g_pad_state.buttons.words.high&0x10) {
+        if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
             lock_vars->saved=g_hero.items[0].item_id;
-            g_hero.pending_item[0]=0x33;
+            g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(obj,2,-1);
         }
         break;
@@ -164,17 +139,17 @@ void infiltrator_lock_update(Moby *obj) {
         g_hero.unk_222=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,1,-1);}
-        matrix_mul_vec3(pos,D_L03_001B0C80_gp,((MuseumPlayer *)&g_hero));
+        matrix_mul_vec3(pos,D_L03_001B0C80_gp,((Hero *)&g_hero));
         FastVecAdd(pos,pos,(&g_hero.motion));
         qzero_nc(rot);
-        matrix_mul_vec3(target,D_L03_001B0C90_gp,((MuseumPlayer *)&g_hero));
+        matrix_mul_vec3(target,D_L03_001B0C90_gp,((Hero *)&g_hero));
         FastVecAdd(target,target,(&g_hero.motion));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);
         if ((AdvanceMuseumTimer(obj)>=61)) {
             moby_set_state(obj,4,-1);
-            lock_vars->resume=g_music_state.a==-1?g_music_state.b:g_music_state.a;
+            lock_vars->resume=g_music_state.requested_track==-1?g_music_state.primary.track:g_music_state.requested_track;
             script_queue_keyed_request(lock_vars->music,lock_vars->volume);
         }
         break;

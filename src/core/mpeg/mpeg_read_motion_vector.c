@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 /* func_0012C508 returns a short: its epilogue sign-extends $v0. */
@@ -10,11 +11,11 @@ extern void mpeg_read_motion_vector(void *, int *, int *, int, int, int, int, in
 
 extern void mpeg_decode_motion_vector(int *, int, int, int, int);
 
-extern void mpeg_send_ipu_command(char *, unsigned int);
+extern void mpeg_send_ipu_command(MpegDecoder *, unsigned int);
 
 extern int r1_D_00132F70[];
 
-extern void mpeg_wait_ipu_idle(void *);
+extern void mpeg_wait_ipu_idle(MpegDecoder *);
 
 extern void r1_func_0012BCC8(int);
 
@@ -54,21 +55,21 @@ void mpeg_read_motion_vector(void *decoder_ptr, int *PMV, int *dmvector, int h_r
 
 /* rac1-decomp src/core/00125630.c: func_00128560 */
 /* Sends a command to the video decoder chip and remembers how many bits it will use. */
-void mpeg_send_ipu_command(char *decoder_ptr, unsigned int command) {
+void mpeg_send_ipu_command(MpegDecoder *decoder_ptr, unsigned int command) {
     IPU_CMD = command;
-    *(int *)(decoder_ptr + 0x818) = r1_D_00132F70[command >> 28];
+    decoder_ptr->ipu_cmd_status = r1_D_00132F70[command >> 28];
 }
 
 /* rac1-decomp src/core/00125630.c: func_00128590 */
 /* Spins until the VIF1 DMA channel (D_CHCR 0x10002010) reports idle,
    nudging the IOP via r1_func_0012BCC8 every 5001 spins so a stalled
    stream cannot deadlock. Same wait loop documented on func_0012C680. */
-void mpeg_wait_ipu_idle(void *decoder_ptr) {
+void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
     int counter = 0;
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8(*(int *)((char *)decoder_ptr + 0x858));
+            r1_func_0012BCC8((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }
@@ -88,12 +89,12 @@ void mpeg_wait_ipu_idle(void *decoder_ptr) {
  * `volatile long *chcr` local made the compiler use the constant as an
  * absolute `ld` address instead (160 against 176 bytes).
  */
-long mpeg_wait_ipu_command_done(void *decoder_ptr) {
+long mpeg_wait_ipu_command_done(MpegDecoder *decoder_ptr) {
     long v;
     int counter = 0;
     while ((v = ((long)IPU_CMD64)) < 0 && (((int)IPU_CTRL) & 0x4000) == 0) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8(*(int *)((char *)decoder_ptr + 0x858));
+            r1_func_0012BCC8((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }

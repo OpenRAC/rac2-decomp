@@ -8,8 +8,7 @@
  */
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int B781AimQuad __attribute__((mode(TI)));
-typedef union { B781AimQuad bits; float f[4]; } Corner;
+#include "structs/vector.h"
 extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
 extern void FastVecCross(void *,void *,void *), FastVecScale(void *,void *,float), FastVecAdd(void *,void *,void *);
 typedef struct { float u, v; } UVPair;
@@ -21,14 +20,14 @@ extern void VU1_addGSregister(int, unsigned long long);
 extern void draw_world_quad(void *, int, int);
 extern char g_camera_l04_position[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
-void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
+void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
     B971Packet packet;
     float tmp[2];
     float transform[4][4] __attribute__((aligned(16)));
     /* scratch type shared with func_L30_0041B848, allowed by owner ruling */
     struct { float angles[4]; float rotation[3][4]; } scratch;
-    Corner corners[4];
+    Vec4 corners[4];
     float cos_angle, sin_angle;
     float *out;
     u8 *u_ptr;
@@ -60,7 +59,7 @@ void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color
     FastVecCross(transform[2], transform[1], transform[0]);
     FastVecScale(scratch.angles, transform[0], size);
     FastVecAdd(transform[3], transform[3], scratch.angles);
-    corners[0].bits = 0; corners[1].bits = 0; corners[2].bits = 0; corners[3].bits = 0;
+    corners[0].q = 0; corners[1].q = 0; corners[2].q = 0; corners[3].q = 0;
     corners[0].f[1] = -1; corners[0].f[2] = 1 - skew * 0.3f; corners[0].f[3] = 1;
     corners[1].f[1] = -1; corners[1].f[2] = -(1 - skew * 0.3f); corners[1].f[3] = 1;
     corners[2].f[1] = 1; corners[2].f[2] = 1 - skew * 0.3f; corners[2].f[3] = 1;

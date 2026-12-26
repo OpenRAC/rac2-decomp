@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern void FastVecAdd(void *, const void *, const void *);
 extern void FastVecSub(void *, const void *, const void *);
 extern float IntToFloat(int);
@@ -11,19 +10,19 @@ extern short g_tesla_ribbon_ids[5] MACRO_ADDR;
 extern short g_electric_ribbon_alphas[5] MACRO_ADDR;
 extern short g_electric_ribbon_lengths[5] MACRO_ADDR;
 extern float g_electric_ribbon_alpha_scale[] MACRO_ADDR;
-extern Vector g_tesla_barrier_points[5][10];
-extern Vector D_L00_00240080_1[5][10];
+extern Vec4 g_tesla_barrier_points[5][10];
+extern Vec4 D_L00_00240080_1[5][10];
 extern float g_electric_ribbon_scale __attribute__((sda));
 extern unsigned int g_electric_ribbon_color __attribute__((sda));
 extern unsigned int g_tesla_arc_param __attribute__((sda));
 
 /* Moves five electric ribbons to follow their owner and fades them out over time, then draws them. */
 void electric_ribbons_update(Moby *object) {
-    Vector origin;
-    Vector differences[10];
+    Vec4 origin;
+    Vec4 differences[10];
     int i, j, k, alphaValue;
-    Vector (*row)[10];
-    Vector (*table)[10] = g_tesla_barrier_points;
+    Vec4 (*row)[10];
+    Vec4 (*table)[10] = g_tesla_barrier_points;
     float numerator, denominator;
     unsigned int colour;
     qcopy(&origin, object->pvars + 0x30);
@@ -31,7 +30,7 @@ void electric_ribbons_update(Moby *object) {
         if (g_tesla_ribbon_ids[i]) {
             for (j = 1; j < 10; ++j)
                 FastVecSub(&differences[j], &g_tesla_barrier_points[i][j], &D_L00_00240080_1[i][j - 1]);
-            qcopy(&g_tesla_barrier_points[i][0], &origin);
+            qcopy(g_tesla_barrier_points[i], &origin);
             g_tesla_barrier_points[i][0].f[3] = 0.04f;
             for (j = 1; j < 10; ++j) {
                 FastVecAdd(&g_tesla_barrier_points[i][j], &D_L00_00240080_1[i][j - 1], &differences[j]);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotVars {
@@ -10,9 +11,7 @@ typedef struct ShotVars {
     /* 0x24 */ s32 unk_24;
 } ShotVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
-typedef union { TI128 q; float f[4]; } EffectVector;
 typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
 extern char *g_hit_l11_result NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
@@ -35,9 +34,9 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 /* Per-frame update of a moving shot (moby class 3545): flies it forward, explodes it on a hit or after
    240 frames, adds glow effects, and draws it. */
 void shot_l11_update(Moby *object) {
-    EffectVector destination;
+    Vec4 destination;
     CollisionFilter filter;
-    EffectVector backward, light;
+    Vec4 backward, light;
     ShotVars *vars = object->pvars;
     float size, growth, size2, growth2;
     vars->unk_24 += 1;

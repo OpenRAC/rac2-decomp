@@ -2,11 +2,11 @@
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
-typedef struct { u8 pad0[0x30]; TI128 v; u8 pad40[0x40]; } L13Cam;
+typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
@@ -599,7 +599,7 @@ void guard_l13_update(Moby *moby)
                 }
             }
         }
-        *(TI128 *)scratch_mtx = ((L13Cam *)g_moby_slot_table)[pvars->attack_point].v;
+        *(VecQuad *)scratch_mtx = ((L13Cam *)g_moby_slot_table)[pvars->attack_point].v;
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(moby, scratch_mtx);
         } else {
@@ -627,7 +627,7 @@ void guard_l13_update(Moby *moby)
         break;
     }
     case 29:
-        *(TI128 *)scratch_mtx = *(TI128 *)pvars->start_position;
+        *(VecQuad *)scratch_mtx = *(VecQuad *)pvars->start_position;
         if (pvars->on_curved_ground != 0) {
             creature_move_along_ground(moby, scratch_mtx);
         } else {
@@ -922,7 +922,7 @@ void guard_l13_update(Moby *moby)
         }
         break;
     case 23:
-        *(TI128 *)scratch_mtx = ((L13Cam *)g_moby_slot_table)[pvars->warn_point].v;
+        *(VecQuad *)scratch_mtx = ((L13Cam *)g_moby_slot_table)[pvars->warn_point].v;
         moby_l01_turn_toward_target(moby, scratch_mtx);
         if (vec_distance_xy(moby->position, scratch_mtx) < 0.5f) {
             pvars->has_noticed = 1;

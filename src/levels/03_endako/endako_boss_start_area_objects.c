@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "pvars/rivet_bot.h"
@@ -250,27 +251,27 @@ typedef struct {
     s32 active;
 } L03VoiceState;
 
-extern L03VoiceState g_music_state;
+extern MusicStreamState g_music_state;
 
 /* Starts a boss voice line unless one is already playing. */
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
 void endako_boss_start_voice_line(Moby *entity, s32 requested) {
-    L03VoiceState *voice = &g_music_state;
+    MusicStreamState *voice = &g_music_state;
     s32 slotIndex = requested;
     EndakoBossVars *vars = entity->pvars;
     u8 *slot;
     s32 *row;
     u32 slotWord;
 
-    if (voice->active != 0) return;
-    if (voice->key != -1) return;
+    if (voice->secondary.handle != 0) return;
+    if (voice->queued_secondary_track != -1) return;
     if (slotIndex == vars->slot_index) return;
     slot = (u8 *)vars + slotIndex;
     row = (s32 *)((u8 *)vars + slotIndex * 4);
     slotWord = *(u32 *)((u8 *)row + 0x3D0);
-    voice->unk28 = 0;
-    voice->key = (slotWord & 0x3FFF) + 0x7D0;
+    voice->queued_volume = 0;
+    voice->queued_secondary_track = (slotWord & 0x3FFF) + 0x7D0;
     *(u8 *)(slot + 0x410) = 1;
     vars->unk_408 = 0x258;
     vars->slot_index = slotIndex;

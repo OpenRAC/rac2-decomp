@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_003E9040 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_tether_strands_dirty __attribute__((sda));
 
@@ -60,7 +60,7 @@ void tether_reset_strands(Moby *actor) {
         g_tether_state_flag = 0;
         FastVecSub(span, state + 0x30, state + 0x20);
         vec_scale_to_length(stepVec, span, g_tether_strand_length * 0.05f);
-        *(TI128 *)g_tether_strand_points[0] = *(TI128 *)(state + 0x20);
+        *(VecQuad *)g_tether_strand_points[0] = *(VecQuad *)(state + 0x20);
         for (i = 1; i < 20; i++) {
             FastVecAdd(g_tether_strand_points[i], g_tether_strand_points[i - 1], stepVec);
             g_tether_strand_prev_heights[i] = 0;

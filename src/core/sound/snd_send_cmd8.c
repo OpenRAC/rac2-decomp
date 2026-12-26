@@ -24,10 +24,11 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 8, which has no data. */
-void snd_send_cmd8(void) {
-    snd_queue_command(8, 0, 0, 0, 0);
+/* Connects the sounds of the loaded banks that refer to sounds in other banks. */
+void snd_ResolveBankXREFS(void) {
+    snd_SendIOPCommandNoWait(SND_CMD_RESOLVE_BANK_XREFS, 0, 0, 0, 0);
 }

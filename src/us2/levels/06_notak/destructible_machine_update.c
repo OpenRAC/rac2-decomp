@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DestructibleMachineVars {
@@ -33,7 +34,7 @@ extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 extern int D_L06_001B3758_gp SDATA(D_L06_001B3758);
 extern int g_machine_destroyed_flag;
-extern unsigned char g_item_enabled_flags[32] __attribute__((sda));
+extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 typedef struct {
     char pad[0x160];
     float scale;
@@ -88,8 +89,8 @@ void destructible_machine_update_us2(Moby *obj)
     case 4:
         if (flag_set_first_pending((char *)obj)) {
             PlayMobySound(1, 0, (char *)obj);
-            if (!g_item_enabled_flags[17]) {
-                g_item_enabled_flags[17] = 1;
+            if (!g_item_enabled_flags[ITEM_DECOY_GLOVE]) {
+                g_item_enabled_flags[ITEM_DECOY_GLOVE] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
                 g_machine_destroyed_flag = 1;

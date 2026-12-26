@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TriggeredVars {
@@ -20,7 +21,6 @@ typedef struct TriggeredVars {
     /* 0x98 */ s32 unk_98;
 } TriggeredVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
@@ -55,8 +55,8 @@ void triggered_move_to_target_update(Moby *moby)
     float offset[4] __attribute__((aligned(16)));
     TriggeredVars *vars = moby->pvars;
     float ease;
-    *(TI128 *)oldpos = *(TI128 *)moby->position;
-    *(TI128 *)oldrot = *(TI128 *)moby->rot;
+    *(VecQuad *)oldpos = *(VecQuad *)moby->position;
+    *(VecQuad *)oldrot = *(VecQuad *)moby->rot;
     switch (B(moby,0x20)) {
     case 0:
         if (vars->unk_80==-1) {
@@ -66,8 +66,8 @@ void triggered_move_to_target_update(Moby *moby)
         }
         vars->unk_88=0;
         vars->unk_5C|=1;
-        *(TI128 *)vars->unk_60 = *(TI128 *)moby->position;
-        *(TI128 *)&vars->angle_70 = *(TI128 *)moby->rot;
+        *(VecQuad *)vars->unk_60 = *(VecQuad *)moby->position;
+        *(VecQuad *)&vars->angle_70 = *(VecQuad *)moby->rot;
         if (g_trigger_active_table.flags[vars->unk_8C] ||
             (B(moby,0xB0)!=255 && B((u8 *)vars,0x92) && (g_moby_group_flags[B(moby,0xB0)+g_current_map_index*16]&128)) ||
             (vars->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,vars->unk_98))) {

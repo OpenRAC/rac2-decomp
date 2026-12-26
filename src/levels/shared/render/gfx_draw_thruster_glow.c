@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw18Vars {
@@ -16,7 +17,6 @@ typedef struct GfxDraw18Vars {
     /* 0xA0 */ s32 timer;
 } GfxDraw18Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern short g_thruster_glow_enabled;
 extern void FastVecAdd(char *, char *, char *);
@@ -29,7 +29,7 @@ extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, f
 void gfx_draw_thruster_glow(Moby *object)
 {
     GfxDraw18Vars *vars = object->pvars;
-    TI128 offset;
+    VecQuad offset;
     char *source;
     int color_a;
     int color_b;

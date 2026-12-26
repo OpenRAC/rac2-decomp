@@ -1,8 +1,14 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GuidedRocketVars {
@@ -32,7 +38,6 @@ typedef struct GuidedRocketVars {
     /* 0x6C */ s32 unk_6C;
 } GuidedRocketVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[4];
     u8 b4;
@@ -42,14 +47,6 @@ typedef struct {
     f32 f70;
     u8 pad74[0x6C];
 } LevelClass;
-typedef struct {
-    u8 pad0[0x18];
-    char *moby;
-    s32 count;
-    f32 pos[4];
-    u8 pad30[0x10];
-    f32 normal[4];
-} CollResult;
 typedef struct {
     f32 v[4];
     char *moby;
@@ -61,9 +58,9 @@ typedef struct {
     s32 i20;
 } CollQuery;
 extern u8 g_item_slot_to_record[];
-extern u8 g_sound_state[];
-extern LevelClass g_weapon_l00_table[];
-extern CollResult g_collision_result __attribute__((aligned(16)));
+extern SoundVoices g_sound_state;
+extern WeaponRow g_weapon_l00_table[];
+extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char g_camera_l00_position[];
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 extern u8 *level_get_slot_body(int id, int index);
@@ -233,11 +230,11 @@ void guided_rocket_update_pal(Moby *rocket)
         q.mask = 0x10000;
         q.moby = rocket;
         q.i20 = 1;
-        q.f1C = (&g_weapon_l00_table[g_item_slot_to_record[0x16]])->f70;
+        q.f1C = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
         qcopy(q.v, vars);
         vec_scale_to_length(q.v, q.v, 1.0f);
         q.b18 = 1;
-        q.v[3] = 5627.9248f;
+        q.v[3] = HIT_PUSH_MARK;
         q.b19 = 1;
         q.h1A = (u16)rocket->oclass;
         FastVecAdd(rocket->position, rocket->position, vars);
@@ -250,8 +247,8 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->unk_30 = -1;
             }
             if (vars->sound != -1) {
-                se1 = (char *)g_sound_state + vars->sound * 0x70;
-                if (*(char **)(se1 + 0x88) == rocket && *(u8 *)(se1 + 0x74) != 0) {
+                se1 = VOICE_ROW(vars->sound);
+                if ((char *)((VoicePoolRow *)se1)->voice.moby == rocket && ((VoicePoolRow *)se1)->voice.state != VOICE_FREE) {
                     snd_stop_voice(vars->sound);
                 }
             }
@@ -268,15 +265,15 @@ void guided_rocket_update_pal(Moby *rocket)
             fl = 0;
         }
         if (CollLine(npos, rocket->position, fl | 0x10, g_hero.moby, cq) != 0) {
-            qcopy(rocket->position, g_collision_result.pos);
-            part_l00_spawn_hit_sparks_pal(g_collision_result.pos, 10, vars->unk_68 == 0);
+            qcopy(rocket->position, g_collision_result.point.f);
+            part_l00_spawn_hit_sparks_pal(g_collision_result.point.f, 10, vars->unk_68 == 0);
             vars->unk_36 = 0;
             ok = 0;
-            if (g_collision_result.moby != 0) {
-                ok = g_collision_result.count < 1;
+            if ((char *)g_collision_result.moby != 0) {
+                ok = g_collision_result.surface < 1;
             }
             if (ok != 0) {
-                info = moby_get_private_value_0(g_collision_result.moby);
+                info = moby_get_private_value_0((char *)g_collision_result.moby);
                 if (info != 0) {
                     if (*(u8 *)((char *)info + 9) == 1) {
                         PlayMobySound(3, 0, rocket);
@@ -286,8 +283,8 @@ void guided_rocket_update_pal(Moby *rocket)
                 } else {
                     PlayMobySound(2, 0, rocket);
                 }
-                if (g_collision_result.moby == vars->info) {
-                    cls = &g_weapon_l00_table[g_item_slot_to_record[0x16]];
+                if ((char *)g_collision_result.moby == vars->info) {
+                    cls = (LevelClass *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
                     range = cls->f70;
                     if (info != 0 && info[0] <= range) {
                         vars->info = 0;
@@ -295,14 +292,14 @@ void guided_rocket_update_pal(Moby *rocket)
                     }
                 }
                 vars->unk_2C += 1;
-                lim = g_weapon_l00_table[g_item_slot_to_record[0x16]].b4 ? 2 : 3;
+                lim = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
                 if (vars->unk_2C >= lim) {
                     rocket->state = 1;
                 }
-                if (g_weapon_l00_table[g_item_slot_to_record[0x16]].b4 != 0) {
-                    StartAttachedEffect_pal(g_collision_result.moby, 0x41, (int)rocket->parent);
+                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
+                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x41, (int)rocket->parent);
                 } else {
-                    StartAttachedEffect_pal(g_collision_result.moby, 0x16, (int)rocket->parent);
+                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x16, (int)rocket->parent);
                 }
             } else {
                 PlayMobySound(2, 0, rocket);
@@ -313,9 +310,9 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->unk_1C = 2.0f;
             } else {
                 if (ok != 0) {
-                    qcopy(vec_a, g_collision_result.moby + 0xE0);
+                    qcopy(vec_a, (char *)g_collision_result.moby + 0xE0);
                 } else {
-                    FastVecScale(vec_a, g_collision_result.normal, 0.0009765625f);
+                    FastVecScale(vec_a, g_collision_result.normal.f, 0.0009765625f);
                     vec_scale_to_length(vec_a, vec_a, 1.0f);
                 }
                 reflect_vector(vars, vars, vec_a);
@@ -330,7 +327,7 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->timer_18 = 8;
                 vars->unk_1A = 1;
                 vars->unk_12 = 0;
-                if (g_weapon_l00_table[g_item_slot_to_record[0x16]].b4 != 0 && vars->unk_68 != 0) {
+                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->unk_68 != 0) {
                     vars->unk_68 = 0;
                     gravity_get_up_direction(rocket->position, vec_a, 1);
                     ang = math_random_signed_float_range(0.785398245f, 1.3962636f);
@@ -415,7 +412,7 @@ void guided_rocket_update_pal(Moby *rocket)
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
         }
         rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-        spd = (&g_weapon_l00_table[g_item_slot_to_record[0x16]])->f50 * 0.020000001f;
+        spd = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * 0.020000001f;
         vec_scale_to_length(vars, vars, spd + (0.3f - spd) * dist);
         if (vars->unk_30 >= 0) {
             for (n = vars->unk_54 - 1; n > 0; n--) {
@@ -478,7 +475,7 @@ void guided_rocket_update_pal(Moby *rocket)
         }
         vars->unk_64 = FastAddRotations(vars->unk_64, g_guided_rocket_turn_rate * 0.0003490659f);
         glow = FastSin(vars->unk_64) * 0.5f + 0.5f;
-        if (g_weapon_l00_table[g_item_slot_to_record[0x16]].b4 != 0) {
+        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
             if (vars->unk_68 != 0) {
                 c0 = 0xFF0A0A;
                 c1 = 0xFF7F7F;
@@ -507,8 +504,8 @@ void guided_rocket_update_pal(Moby *rocket)
             vars->unk_30 = -1;
         }
         if (vars->sound != -1) {
-            se2 = (char *)g_sound_state + vars->sound * 0x70;
-            if (*(char **)(se2 + 0x88) == rocket && *(u8 *)(se2 + 0x74) != 0) {
+            se2 = VOICE_ROW(vars->sound);
+            if ((char *)((VoicePoolRow *)se2)->voice.moby == rocket && ((VoicePoolRow *)se2)->voice.state != VOICE_FREE) {
                 snd_stop_voice(vars->sound);
             }
         }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -24,7 +25,7 @@ typedef struct SwingingMoverVars {
 } SwingingMoverVars;
 
 extern char *g_moby_l14_pool __attribute__((sda));
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern float FastVecLength(void *);
@@ -61,7 +62,7 @@ void swinging_mover_update_pal(Moby *self)
     int i;
     float length;
     int side;
-    unsigned char *sound;
+    VoicePoolRow *sound;
 
     qcopy(pos, self->position);
     qcopy(rot, self->rot);
@@ -158,8 +159,8 @@ void swinging_mover_update_pal(Moby *self)
         } else {
             if (vars->sound >= 0) {
                 if (vars->sound != -1) {
-                    sound = g_sound_state + vars->sound * 0x70;
-                    if (*(char **)(sound + 0x88) == self && sound[0x74]) {
+                    sound = VOICE_ROW(vars->sound);
+                    if ((char *)sound->voice.moby == self && sound->voice.state) {
                         snd_stop_voice(vars->sound);
                     }
                 }
@@ -179,8 +180,8 @@ void swinging_mover_update_pal(Moby *self)
         } else {
             if (vars->sound >= 0) {
                 if (vars->sound != -1) {
-                    sound = g_sound_state + vars->sound * 0x70;
-                    if (*(char **)(sound + 0x88) == self && sound[0x74]) {
+                    sound = VOICE_ROW(vars->sound);
+                    if ((char *)sound->voice.moby == self && sound->voice.state) {
                         snd_stop_voice(vars->sound);
                     }
                 }

@@ -12,22 +12,7 @@ typedef struct {
     f32 progress, velocity;
     s32 timer, sound, soundTimer;
 } DriverState;
-typedef struct DriverObject DriverObject;
-struct DriverObject {
-    u8 pad00[0x10];
-    float position[4];
-    u8 state;
-    u8 pad21[0xF];
-    u8 f30;
-    u8 pad31;
-    u16 f32;
-    u8 pad34[0xE];
-    u8 animation, nextAnimation;
-    u8 pad44[0x24];
-    DriverState *vars;
-    u8 pad6C[0x84];
-    float rotation[4];
-};
+typedef Moby DriverObject;
 /* Partial sound anchor: indices advance by 0x70, independently of this view. */
 typedef struct {
     u8 pad[0x74];
@@ -35,7 +20,7 @@ typedef struct {
     u8 pad75[9];
     s16 kind;
     u8 pad80[8];
-    DriverObject *owner;
+    Moby *owner;
 } DriverSound;
 extern u8 g_sound_state[];
 extern u8 *g_moby_list_start MACRO_ADDR;
@@ -79,7 +64,7 @@ extern float FastSin(float);
 
 #define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
-static __inline__ void driver_clear_sound(DriverObject *self, DriverState *state)
+static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
 {
     int slot = state->sound;
     if (slot != -1) {
@@ -91,9 +76,9 @@ static __inline__ void driver_clear_sound(DriverObject *self, DriverState *state
 #define CLEAR_SOUND() driver_clear_sound(self, state)
 
 /* Path driver with child coordination, sound phases and pose oscillation (PAL: 50 Hz timings). */
-void UpdateTodanoPathDriver_pal(DriverObject *self)
+void UpdateTodanoPathDriver_pal(Moby *self)
 {
-    DriverState *state = self->vars;
+    DriverState *state = self->pvars;
     u8 *path;
     float sight_start[4] __attribute__((aligned(16)));
     float sight_end[4] __attribute__((aligned(16)));
@@ -111,10 +96,10 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         initial_path = g_path_zone_table[state->path0];
         state->length = fast_vec_dist(initial_path+0x10,initial_path+0x20);
         moby_set_state(self,3,-1);
-        self->f30 = 0xff;
-        self->f32 = 0xff;
+        self->update_dist = 0xff;
+        self->draw_dist = 0xff;
         qcopy(state->position,self->position);
-        qcopy(state->rotation,self->rotation);
+        qcopy(state->rotation,self->rot);
         state->phase0 = math_random_angle();
         state->phase1 = math_random_angle();
         state->phase2 = math_random_angle();
@@ -139,7 +124,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         if (state->progress >= (float)(*(int *)path-1)) {
             moby_set_state(self,3,-1);
             state->timer = 50;
-            if (self->nextAnimation != 1) anim_start_blended_pal(self,1,0,25);
+            if (self->next_seq != 1) anim_start_blended_pal(self,1,0,25);
             CLEAR_SOUND();
             state->sound = PlayMobySound(1,0,self);
         }
@@ -156,7 +141,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
             if (!space_tourist_launch_pal(state->trigger,sight_start,sight_end)) {
                 moby_reset_to_saved_position(g_moby_list_start + (state->child << 8));
                 moby_set_state(self,4,-1);
-                if (self->nextAnimation != 0) anim_start_blended_pal(self,0,0,25);
+                if (self->next_seq != 0) anim_start_blended_pal(self,0,0,25);
                 CLEAR_SOUND();
                 state->sound = PlayMobySound(2,0,self);
                 state->soundTimer = 12;
@@ -188,19 +173,19 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         break;
     case 5:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        if (self->nextAnimation == 0 &&
+        if (self->next_seq == 0 &&
             path_is_at_last_point(D_L12_001B2E9C_gp + (state->child << 8))) {
-            if (self->nextAnimation != 1) anim_start_blended_pal(self,1,0,25);
+            if (self->next_seq != 1) anim_start_blended_pal(self,1,0,25);
             state->soundTimer = 12;
             CLEAR_SOUND();
             state->sound = PlayMobySound(1,0,self);
         } else if (space_tourist_all_idle(state->trigger)) {
             moby_set_state(self,6,-1);
-            if (self->nextAnimation != 0) anim_start_blended_pal(self,0,0,25);
+            if (self->next_seq != 0) anim_start_blended_pal(self,0,0,25);
             CLEAR_SOUND();
             if (!SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,4,self);
-        } else if (self->animation == 1 && !fast_dec_word_timer(&state->soundTimer)) {
+        } else if (self->seq == 1 && !fast_dec_word_timer(&state->soundTimer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
                 SOUND_ENTRY(state->sound)->kind != 1)
                 state->sound = PlayMobySound(1,0,self);
@@ -241,11 +226,11 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
     }
     if (self->state != 7) {
         qcopy(self->position,state->position);
-        qcopy(self->rotation,state->rotation);
+        qcopy(self->rot,state->rotation);
         state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*0.0003490659f);
-        self->rotation[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*0.017453294f),state->rotation[0]);
+        self->rot[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*0.017453294f),state->rotation[0]);
         state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*0.0003490659f);
-        self->rotation[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*0.017453294f),state->rotation[1]);
+        self->rot[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*0.017453294f),state->rotation[1]);
         state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*0.0003490659f);
         self->position[2] += g_driver_bob_amplitude*FastSin(state->phase2);
     }

@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern void moby_set_state(void *, int, int);
 extern s32 PlayMobySound(s32, s32, s32);
@@ -42,7 +42,7 @@ void secret_door_update_pal(Moby *moby)
         else
             math_step_value_toward_target((u8 *)vars + 0x24, (u8 *)vars + 0x28, 1.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
         if (*(f32 *)((u8 *)vars + 0x28) != 0.0f) {
-            *(TI128 *)open_offset = 0;
+            *(VecQuad *)open_offset = 0;
             open_offset[0] = 1.0f;
             open_offset[2] = 3.0f;
             matrix_mul_vec3(open_offset, open_offset, moby->rot_rows);

@@ -3,8 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 extern float g_chainblade_ground_height;
-typedef int Vector __attribute__((mode(TI)));
 extern float fast_vec_dist(void *, void *);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -26,7 +26,7 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
     float height;
     float sine;
     float cosine;
-    *(Vector *)position = *(Vector *)self->position;
+    *(VecQuad *)position = *(VecQuad *)self->position;
     distance = fast_vec_dist(position, ((char *)state->unk_30C) + 0x10);
     sine = FastCos(angle);
     cosine = FastSin(angle);

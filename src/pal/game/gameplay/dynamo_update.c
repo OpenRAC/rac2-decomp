@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_PAL_00317928. */
 typedef struct {
@@ -14,16 +16,6 @@ typedef struct {
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
 /* The launch record func_002A8E20 takes. */
-typedef struct {
-    float dir[4];
-    void *owner;
-    int flags;
-    u8 kind;
-    u8 mode;
-    u16 klass;
-    float range;
-    int count;
-} Launch;
 
 /* The launcher's state. */
 typedef struct { char pad0[0x18]; char *target; } State;
@@ -41,7 +33,7 @@ extern u8 g_dynamo_weapon_index __attribute__((nosda));
 /* One 0xE0-byte entry per weapon level. */
 typedef struct { char pad0[0x70]; float range; char pad74[0x6C]; } Level;
 
-extern Level g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
 extern unsigned int stub_empty_8(int, int);
 extern char *FindNearestEligibleTarget(void *);
@@ -66,14 +58,14 @@ void dynamo_update_pal(Moby *moby)
     float dir[4];
     float aim[4];
     float pos[4];
-    Launch launch;
+    HitInfo launch;
     State *state = moby->pvars;
     Hero *hero;
     Hero *hero_state;
     float distance;
     int i;
 
-    *(Quad *)dir = 0;
+    *(VecQuad *)dir = 0;
     if (moby->state == 0) {
         for (i = 2; i >= 0; i--)
             g_pool_effect_slots[i].owner = 0;
@@ -114,33 +106,33 @@ void dynamo_update_pal(Moby *moby)
         stub_empty_10();
         break;
     case 2: {
-        char *player;
+        Hero *player;
         Level *level;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
         player = &g_hero;
-        *(int *)(player + 0xC20) = 0;
+        *(int *)&player->anim_speed = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
         if ((((s32)(g_frame_counter) * 5 + 2) / 6) > g_statistics_table[36].maximum)
             g_statistics_table[36].maximum = (((s32)(g_frame_counter) * 5 + 2) / 6);
-        level = &g_weapon_table[g_dynamo_weapon_index];
+        level = (Level *)&g_weapon_table[g_dynamo_weapon_index].is_weapon;
         launch.flags = 0x10000;
         g_statistics_table[36].levels = g_statistics_table[36].levels | (1 << g_current_map_index) | 0x80000000;
-        launch.range = level->range;
-        launch.count = 1;
-        launch.owner = moby;
+        launch.damage = level->range;
+        launch.has_push = 1;
+        launch.source = moby;
         qcopy(&launch, dir);
         vec_set_length_xy(&launch, &launch, 1.0f);
-        launch.mode = 2;
-        launch.dir[2] = 1.0f;
-        launch.dir[3] = 5627.925f;
-        launch.klass = (u16)moby->oclass;
+        launch.strength = 2;
+        launch.push.f[2] = 1.0f;
+        launch.push.f[3] = HIT_PUSH_MARK;
+        launch.source_class = (u16)moby->oclass;
         launch.kind = 3;
         QueueMobyImpact(state->target, &launch);
         moby->state = 3;
-        if (*(int *)(player + 0x340)) {
+        if (player->grounded_frames) {
             g_dynamo_launch_mode = 12;
             alloc_effect_slot_pal(moby, state->target, 6);
             alloc_effect_slot_pal(moby, state->target, 6);
@@ -155,12 +147,12 @@ void dynamo_update_pal(Moby *moby)
         break;
     }
     case 3: {
-        char *player;
+        Hero *player;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
         player = &g_hero;
-        *(float *)(player + 0xC20) = 1.0f;
+        player->anim_speed = 1.0f;
         g_dynamo_launch_mode = 6;
         moby->state = 4;
         break;

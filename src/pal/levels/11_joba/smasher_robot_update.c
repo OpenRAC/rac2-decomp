@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmasherRobotPalVars {
@@ -30,7 +31,6 @@ typedef struct SmasherRobotPalVars {
 } SmasherRobotPalVars;
 
 extern int g_enemy_ai_frozen;
-typedef int TIAfc8 __attribute__((mode(TI)));
 extern void smasher_robot_update_aim_and_init_pal(char *);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -100,8 +100,8 @@ void smasher_robot_update_pal(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
         }
     }
-    if (state->unk_490) *(TIAfc8 *)target = *(TIAfc8 *)(((char *)state->unk_490) + 0x10);
-    else *(TIAfc8 *)target = *(TIAfc8 *)&g_hero.motion;
+    if (state->unk_490) *(VecQuad *)target = *(VecQuad *)(((char *)state->unk_490) + 0x10);
+    else *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
     if (state->unk_4D2) {
         FastVecSub(direction, target, object->position);
         position = object->position;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/joba_flamethrower_robot.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float fast_arc_tan(float f12, float f13);
 extern float math_random_float_range(float f12, float f13);
@@ -10,7 +10,7 @@ extern float FastCos(float f12);
 extern float FastSin(float f12);
 
 /* Picks a spot near a point for the flamethrower robot to walk to, a little off to one side of the line between them. */
-void flamethrower_robot_pick_wander_point(Moby *object, TI128 *point)
+void flamethrower_robot_pick_wander_point(Moby *object, VecQuad *point)
 {
     JobaFlamethrowerRobotVars *state = object->pvars;
     float dx, dy;

@@ -24,6 +24,7 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern f32 vec_distance_xy(void *, s32);
 extern s32 point_in_path_xy(s32, void *, s32);
@@ -31,20 +32,19 @@ extern struct { s32 w0; s32 w1; s32 w2; } g_hero_moby;
 extern volatile s32 g_current_game_mode;
 extern s32 *g_path_table[];
 
-typedef int TI __attribute__((mode(TI)));
 
 /* Checks how close a spot is to the hero and returns 2 for the near zone, 1 for the far zone or 0 for neither. */
 s32 hero_check_distance_zones(void *object, s32 *out_hero, s32 near_index, s32 far_index, void *pos_override, f32 near_distance, f32 far_distance) {
-    TI position;
+    VecQuad position;
     f32 distance;
     s32 hero;
     s32 *near_zone;
     s32 *far_zone;
 
     if (pos_override != 0) {
-        position = *(TI *)pos_override;
+        position = *(VecQuad *)pos_override;
     } else {
-        position = *(TI *)((s8 *)object + 0x10);
+        position = *(VecQuad *)((s8 *)object + 0x10);
     }
     hero = g_hero_moby.w0;
     *out_hero = hero;

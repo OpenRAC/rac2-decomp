@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_tail_trail_particle_a __attribute__((sda));
 extern char g_tail_trail_particle_b __attribute__((sda));
@@ -27,17 +26,17 @@ void tail_trail_spawn_burst(char *object)
     float speed;
     float half;
 
-    *(TI128 *)local_offset = 0;
-    *(TI128 *)velocity = 0;
+    *(VecQuad *)local_offset = 0;
+    *(VecQuad *)velocity = 0;
     local_offset[0] = -0.8f;
     local_offset[3] = 1.0f;
     matrix_mul_vec3(origin, local_offset, object + 0xC0);
     half = 0.5f;
     FastVecAdd(origin, origin, object + 0x10);
     origin[3] = 0.0f;
-    *(TI128 *)spawn_a = *(TI128 *)origin;
-    *(TI128 *)spawn_b = *(TI128 *)origin;
-    *(TI128 *)spawn_c = *(TI128 *)origin;
+    *(VecQuad *)spawn_a = *(VecQuad *)origin;
+    *(VecQuad *)spawn_b = *(VecQuad *)origin;
+    *(VecQuad *)spawn_c = *(VecQuad *)origin;
     vec_add_random_offset(origin, 0.1f);
     vec_add_random_offset(spawn_a, 0.1f);
     vec_add_random_offset(spawn_b, 0.1f);

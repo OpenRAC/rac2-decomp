@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RandomTurnerUpdateVars {
@@ -13,18 +14,13 @@ typedef struct RandomTurnerUpdateVars {
     /* 0x0C */ s32 timer;
 } RandomTurnerUpdateVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vec;
 typedef struct {
     char pad00[0x24];
     float f24;
 } AranosModel;
 typedef struct AranosMoby {
     char pad00[0x10];
-    Vec position;
+    Vec4 position;
     unsigned char state;
     char pad21[2];
     unsigned char f23;
@@ -48,7 +44,7 @@ typedef struct AranosMoby {
     short classId;
     char padAC[0x14];
     char matrix[0x30];
-    Vec rotation;
+    Vec4 rotation;
 } AranosMoby;
 extern AranosMoby *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern int IsPointInCuboid(char *, unsigned int);
@@ -131,12 +127,6 @@ void random_turner_update_pal(Moby *obj) {
 }
 
 
-typedef struct {
-    char pad00[4];
-    float f04;
-    char pad08[0x48];
-    int f50;
-} AranosChildCtx;
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
 extern void *moby_get_hit(void *, unsigned int, int);
@@ -161,11 +151,11 @@ typedef struct {
 /* Spawns a burst of sparks around the object, then fades them until the timer runs out. */
 void aranos_spark_burst_update_pal(AranosMoby *obj) {
     struct {
-        Vec velocity, offset, position;
+        Vec4 velocity, offset, position;
     } frame;
     AranosSparkerCtx *ctx = obj->ctx;
     AranosMoby *child;
-    AranosChildCtx *childctx;
+    Moby *childctx;
     int type, i;
     float life;
 
@@ -218,7 +208,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
                 alpha = 0x80;
                 set_moby_color(ctx->sparks[n], 0x20, 0x60, alpha);
                 ctx->sparks[n]->f23 = alpha;
-                childctx->f50 = 0x1806020;
+                *(int *)&childctx->anim_slots = 0x1806020;
             }
         }
         snd_play_from_class_bank(math_random_int_range(0, 1), 0, obj, 0xC0A);
@@ -260,7 +250,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         if (!fast_dec_word_timer(&ctx->timer)) {
             for (i = 0; i < 16; i++) {
                 if (ctx->sparks[i])
-                    ((AranosChildCtx *)ctx->sparks[i]->ctx)->f04 -= ctx->decay[i];
+                    ((Moby *)ctx->sparks[i]->ctx)->bsphere[1] -= ctx->decay[i];
             }
         } else if (!(obj->f7C & 0x8000)) {
             DeleteMoby(obj);

@@ -1,9 +1,8 @@
 #include "names.h"
 /* func_PAL_L09_004005A8, the PAL copy of func_L09_003FB9F8: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 extern int level_is_resident_flag_clear(void);
 extern void FastVecSub(float *, const float *, const float *);
@@ -28,16 +27,16 @@ extern int g_beam_slot_light_handle[16] MACRO_ADDR;
 extern int g_beam_slot_light_handle_alt[16] MACRO_ADDR;
 extern int g_beam_slot_flag[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
-extern Vec g_sound_slot_origins[16][4];
-extern Vec g_sound_slot_positions[16];
-extern Vec g_sound_slot_target_positions[16];
-extern Vec g_beam_strip_buffers[][6];
+extern Vec4 g_sound_slot_origins[16][4];
+extern Vec4 g_sound_slot_positions[16];
+extern Vec4 g_sound_slot_target_positions[16];
+extern Vec4 g_beam_strip_buffers[][6];
 extern char g_default_particle_vec[] MACRO_ADDR;
 
 /* Updates one beam link slot: moves its two end points, draws its glow effect and fades it in and out. */
 void UpdateBeamLinkStrips_pal(void *object, int slot)
 {
-    Vec delta, origin, direction, pos;
+    Vec4 delta, origin, direction, pos;
     float length, step;
     int i, alpha, first, second;
     char *effect, *payload;
@@ -62,7 +61,7 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
     g_beam_slot_angle_x[slot] = FastAddRotations(g_beam_slot_angle_x[slot], 0.17453295f);
     g_beam_slot_angle_y[slot] = fast_subtract_rotations(g_beam_slot_angle_y[slot], 0.8028515577316284f);
     g_beam_slot_angle_z[slot] = FastAddRotations(g_beam_slot_angle_z[slot], 0.052359998f);
-    qcopy(&origin, &g_sound_slot_origins[slot][0]);
+    qcopy(&origin, g_sound_slot_origins[slot]);
     vec_scale_to_length(&direction, &delta, step);
     {
         float angleStep = (360.0f / (IntToFloat(6) * 0.5f)) * 0.017453294f;

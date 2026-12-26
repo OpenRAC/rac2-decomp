@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDrawVars {
@@ -55,7 +57,6 @@ void debris_update_falling_piece(u8 *moby_arg) {
     }
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void vec_add_random_offset(f32 *vector, f32 scale);
 extern void vec_random_direction(f32 *out, f32 low, f32 high);
 extern s32 math_random_int_range(s32 low, s32 high);
@@ -81,7 +82,7 @@ extern u32 g_ribbon_l11_outer_color __attribute__((sda));
 void gfx_draw_random_ribbon(Moby *self) {
     f32 control[10][4];
     s32 count = g_ribbon_l11_point_count;
-    Quadword points[count];
+    VecQuad points[count];
     JobaGfxDrawVars *vars = self->pvars;
     s32 texture;
     f32 width, height;
@@ -107,13 +108,7 @@ extern void hero_copy_field_to_moby(void *moby);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-/* One 0xE0-byte record of the level's selection table (as in L11_00443498-g8.c). */
-typedef struct {
-    u8 pad[4];
-    u8 enabled;
-    u8 rest[0xDB];
-} JobaChoice;
-extern u8 g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 
 /* The spawned piece's private block, as func_L11_00397068 updates it. */
 typedef struct {
@@ -128,47 +123,30 @@ typedef struct {
     f32 swingRate;
 } Piece;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[0x2C - 0x21];
-    f32 scale;
-    u8 updateDist;
-    u8 drawn;
-    u16 drawDist;
-    u16 modeBits;
-    u8 pad36[0x68 - 0x36];
-    Piece *vars;
-    u8 pad6C[0xBC - 0x6C];
-    u8 byteBC;
-    u8 padBD[0xF0 - 0xBD];
-    f32 rot[3];
-} PieceMoby;
 
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
    rates, a random lifetime around D_L11_001AEC3C frames and the level's scale (doubled
    when the current selection record is enabled). */
 /* Creates one flying piece of debris at a position and gives it a random spin and
    lifetime. */
-PieceMoby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
-    PieceMoby *piece = CreateMoby(0x1AC /* moby class 428 */);
+Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
+    Moby *piece = CreateMoby(0x1AC /* moby class 428 */);
 
     if (piece != 0) {
         Piece *vars;
         s32 low;
 
-        piece->modeBits |= 0x1000;
-        piece->updateDist = 0x40;
-        piece->drawDist = 0x20;
-        piece->drawn = 1;
-        vars = piece->vars;
+        piece->flags |= 0x1000;
+        piece->update_dist = 0x40;
+        piece->draw_dist = 0x20;
+        piece->in_view = 1;
+        vars = piece->pvars;
         piece->state = 0;
-        piece->byteBC = 0;
-        qcopy(piece->pos, position);
-        piece->pos[2] += math_random_float_range(0.2f, 0.7f);
-        piece->pos[0] += motion[0] * 3.0f;
-        piece->pos[1] += motion[1] * 3.0f;
+        piece->unk_BC = 0;
+        qcopy(piece->position, position);
+        piece->position[2] += math_random_float_range(0.2f, 0.7f);
+        piece->position[0] += motion[0] * 3.0f;
+        piece->position[1] += motion[1] * 3.0f;
         qcopy(vars, motion);
         piece->rot[1] = math_random_signed_float_range(0.17453295f, 0.523598849773407f);
         piece->rot[0] = math_random_float_range(0.17453295f, 0.7853982448577881f);
@@ -185,7 +163,7 @@ PieceMoby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f));
         piece->scale *= g_debris_l11_scale_factor;
-        if (((JobaChoice *)(g_item_l11_record_table + g_sheepinator_weapon_index[0] * 0xE0))->enabled)
+        if (g_item_l11_record_table[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.016666668f;
         func_002A0F48(piece);

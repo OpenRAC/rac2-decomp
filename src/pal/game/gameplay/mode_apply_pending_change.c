@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void *g_mode_leave_jump_table[];
 extern void *g_mode_enter_jump_table[];
@@ -189,12 +189,6 @@ E2:
 }
 
 typedef struct {
-    char pad0[0x10];
-    float pos[4];                        
-    char pad1[0xF8 - 0x20];
-    float heading;                       
-} Self;
-typedef struct {
     char pad0[0x14];
     float f14, f18, f1C, f20, f24, f28, f2C, f30, f34;       
     unsigned flags38;                    
@@ -235,22 +229,22 @@ extern float vec_length_xy(void *);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 
 /* Turns the moby toward a heading, accelerates its velocity toward the target and applies gravity or ground clamping (PAL). */
-void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, float target_heading)
+void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, float target_heading)
 {
     float local[4] __attribute__((aligned(16)));
     float local2[4] __attribute__((aligned(16)));
     float angle_diff, scale, dist, dot, len, len2, diff, ground_z;
 
     if (!(ctl->flags38 & 0x10))
-        math_approach_target_with_direction_mode(&self->heading, target_heading, &ctl->fB4, 0, ctl->f14, ctl->f18, ctl->f1C);
-    angle_diff = FastDiffRots(self->heading, target_heading);
+        math_approach_target_with_direction_mode(&self->rot[2], target_heading, &ctl->fB4, 0, ctl->f14, ctl->f18, ctl->f1C);
+    angle_diff = FastDiffRots(self->rot[2], target_heading);
     if (!(ctl->flags38 & 0x10) && ctl->f30 < angle_diff) {
         vec_clear_128(local);
         if (angle_diff - ctl->f30 > ctl->fB4 * 25.0f)
             ctl->flags9C |= 2;
     } else {
         ctl->flags9C &= ~2;
-        dist = vec_distance_xy(self->pos, target);
+        dist = vec_distance_xy(self->position, target);
         ctl->fCC = dist;
         if (dist <= ctl->f34) {
             vec_clear_128(local);
@@ -260,7 +254,7 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
                 scale = ctl->f28;
             angle_diff = target_heading;
             if (ctl->w80 != 0) {
-                target_heading = FastAddRotations(fast_arc_tan(ctl->f60 - self->pos[0], ctl->f64 - self->pos[1]), 3.14159f);
+                target_heading = FastAddRotations(fast_arc_tan(ctl->f60 - self->position[0], ctl->f64 - self->position[1]), 3.14159f);
                 angle_diff = fast_subtract_rotations(angle_diff, target_heading);
                 if (g_controller_velocity_limit < angle_diff)
                     angle_diff = g_controller_velocity_limit;
@@ -286,9 +280,9 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
     if (ctl->flags38 & 4)
         return;
     ground_z = ctl->f90;
-    if (ground_z < self->pos[2]) {
+    if (ground_z < self->position[2]) {
         if (ctl->hC2 < 2) {
-            if (self->pos[2] - ground_z < 0.15f) {
+            if (self->position[2] - ground_z < 0.15f) {
                 len2 = vec_length_xy(ctl->v50);
                 if (0.087266475f < fast_arc_tan(ctl->v50[2], len2)) {
                     if (-FastVecDot(ctl->vel, ctl->v50) < ctl->vel[2])
@@ -300,11 +294,11 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
         if (ctl->hC0 == 0)
             ctl->flags94 |= 0x20;
     } else {
-        diff = ground_z - self->pos[2];
+        diff = ground_z - self->position[2];
         if (diff < ctl->vel[2])
             ctl->vel[2] = diff;
         else if (ctl->vel[2] < 0.0f)
             ctl->vel[2] = 0.0f;
-        math_approach_target_with_braking(&ctl->vel[2], ctl->f90 - self->pos[2], 0.016f, 0.016f, 1.0f);
+        math_approach_target_with_braking(&ctl->vel[2], ctl->f90 - self->position[2], 0.016f, 0.016f, 1.0f);
     }
 }

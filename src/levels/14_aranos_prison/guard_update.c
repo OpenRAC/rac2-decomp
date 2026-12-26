@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -86,8 +87,7 @@ extern void group_marker_update_pulse(void *);
 /* Updates the prison guard: it idles, wanders, walks toward the player, gets alerted and reacts to being hit. */
 void guard_l14_update(Moby *obj) {
     AranosPrisonGuardVars *vars = obj->pvars;
-    typedef int Quad __attribute__((mode(TI)));
-    Quad vec;
+    VecQuad vec;
     int flags;
     float angle, speed;
     guard_update_common(obj);
@@ -167,7 +167,7 @@ void guard_l14_update(Moby *obj) {
             vars->unk_2F8=0;
             FastVecAdd(&vars->unk_2F0,&vars->unk_2F0,vars->unk_2E0);
             if (*(int *)((char *)vars + 0x218)!=-1) {
-                vec=*(Quad *)vars->unk_2E0;
+                vec=*(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&vec,&vars->unk_2F0,&vars->unk_2F0,*(int *)((char *)vars + 0x218),1.5f);
             }
         }
@@ -218,7 +218,7 @@ void guard_l14_update(Moby *obj) {
             vars->unk_2F8=0;
             FastVecAdd(&vars->unk_2F0,&vars->unk_2F0,vars->unk_2E0);
             if (vars->path!=-1) {
-                vec=*(Quad *)vars->unk_2E0;
+                vec=*(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&vec,&vars->unk_2F0,&vars->unk_2F0,vars->path,1.5f);
             }
         }

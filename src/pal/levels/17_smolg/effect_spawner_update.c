@@ -2,6 +2,7 @@
 /* func_PAL_L17_003D0990, the PAL copy of func_L17_003CC6A8: the same C, where the measured
    60.0f frame count becomes the 50 Hz (x * 300.0f + 2.0f) * 0.16666667f. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -15,23 +16,23 @@ extern f32 g_effect_spawner_seconds __attribute__((sda));
    colour bytes and the measured scale to the level's own setter. */
 void effect_l17_spawner_update_pal(s32 moby_ref)
 {
-    s32 obj = moby_ref;
-    u32 *p = *(u32 **)(obj + 0x68);
+    Moby *obj = moby_ref;
+    u32 *p = obj->pvars;
     u32 packed;
     s32 r;
     f32 scale;
 
-    if (*(u8 *)(obj + 0x20) == 0) {
+    if (obj->state == 0) {
         u8 one = 1;
 
-        *(u8 *)(obj + 0x30) = 0xFF;
-        *(u16 *)(obj + 0x96) = one;
-        *(u8 *)(obj + 0x20) = one;
+        obj->update_dist = 0xFF;
+        obj->state_time = one;
+        obj->state = one;
     }
     {
-        s32 v = (s32)*(u16 *)(obj + 0x96) - 1;
+        s32 v = (s32)obj->state_time - 1;
 
-        *(u16 *)(obj + 0x96) = v;
+        obj->state_time = v;
         if ((u16)v != 0)
             return;
     }
@@ -42,7 +43,7 @@ void effect_l17_spawner_update_pal(s32 moby_ref)
     scale = *(f32 *)&p[4] * 210000.0f;
     r = FloatToInt((g_effect_spawner_seconds * 300.0f + 2.0f) * 0.16666667f);
     if (part_l17_spawn_fading(scale, obj, packed, r) != 0)
-        *(u16 *)(obj + 0x96) = FloatToInt((g_effect_spawner_seconds * 300.0f + 2.0f) * 0.16666667f);
+        obj->state_time = FloatToInt((g_effect_spawner_seconds * 300.0f + 2.0f) * 0.16666667f);
     else
-        *(u16 *)(obj + 0x96) = 1;
+        obj->state_time = 1;
 }

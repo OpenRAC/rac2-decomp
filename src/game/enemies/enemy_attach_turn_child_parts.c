@@ -4,9 +4,8 @@
  * as a float argument). The two children are re-read through the cursor at each use,
  * and the position copy is qcopy(). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec;
 
 extern void euler_rotation_basis(void *, void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
@@ -18,8 +17,8 @@ extern void part_spawn_drifting_puff_pair(void *, int, void *);
 void enemy_attach_turn_child_parts(float angle, char *parent, char **children, int randomize, void *effect)
 {
     char rotation[0x30] __attribute__((aligned(16)));
-    Vec euler;
-    Vec position;
+    Vec4 euler;
+    Vec4 position;
     int i;
 
     euler.q = 0;

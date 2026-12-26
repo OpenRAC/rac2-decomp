@@ -2,7 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
 extern MotionDefaults g_shooter_motion_defaults __attribute__((sda));
@@ -20,18 +20,18 @@ extern int func_001163B0(void);
 extern void moby_start_or_forward_anim(unsigned char *,int,int,float);
 extern void moby_set_state(unsigned char *,int,int);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active). */
-int shooter_init(unsigned char *object)
+int shooter_init(Moby *object)
 {
     ReceiverBotVars *state;
     float randomAngle;
     unsigned int ownerClass;
-    if(object[0xb0]!=0xff) {
-        if((g_moby_group_flags[object[0xb0]+g_current_map_index*16]&0x80)!=0) {
-            if(g_trigger_l18_flags[1][*(short *)(object+0xb2)]!=0) return 1;
+    if(object->mission!=0xff) {
+        if((g_moby_group_flags[object->mission+g_current_map_index*16]&0x80)!=0) {
+            if(g_trigger_l18_flags[1][object->uid]!=0) return 1;
         }
     }
-    state=*(unsigned char **)(object+0x68);
-    ownerClass=object[0x30];
+    state=object->pvars;
+    ownerClass=object->update_dist;
     state->reaction.behavior=9;
     state->reaction.small_anim=7; state->reaction.big_anim=8;
     state->reaction.tumble_anim=0xff;
@@ -65,8 +65,8 @@ int shooter_init(unsigned char *object)
     state->move.walk_anim=0; state->move.run_anim=0;
     state->move.walk_angle=randomAngle*0.017453294f;
     state->move.gravity=turn_speed*0.0002777777845f; }
-    if(*(short *)(object+0xaa)==0xed4 /* moby class 3796 */) state->move.radius=1.0f;
-    if(*(short *)(object+0xaa)==MOBY_CLASS_RECEIVER_BOT) state->move.radius=1.1f;
+    if(object->oclass==0xed4 /* moby class 3796 */) state->move.radius=1.0f;
+    if(object->oclass==MOBY_CLASS_RECEIVER_BOT) state->move.radius=1.1f;
     if(state->accel==0.0f && state->speed==0.0f && state->attack_accel==0.0f && state->attack_speed==0.0f) {
         float walk_speed=g_shooter_motion_defaults.f0,run_speed=g_shooter_motion_defaults.f4;
         float strafe_speed=g_shooter_motion_defaults.f8,back_speed=g_shooter_motion_defaults.fC;
@@ -86,7 +86,7 @@ int shooter_init(unsigned char *object)
     state->move.weave_angle=randomAngle*0.017453294f;
     {
         void *initialPosition=&state->wander;
-        void *position=object+0x10;
+        void *position=(unsigned char *)object->position;
         qcopy(initialPosition,position);
     }
     state->wander.height=state->move.radius;
@@ -104,7 +104,7 @@ int shooter_init(unsigned char *object)
     if(state->wake_flags!=0) state->wake_flags=1;
     moby_apply_pending_speed_limits(object);
     moby_release_shared_resource(object);
-    switch(*(short *)(object+0xaa)) {
+    switch(object->oclass) {
     case 0xec0 /* moby class 3776 */: state->unk_39B=0; *(int *)&state->blocks.parts=0; break;
     case 0xed4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT: state->unk_39B=2; break;
@@ -112,10 +112,10 @@ int shooter_init(unsigned char *object)
     moby_start_or_forward_anim(object,func_001163B0()&1,0,1.0f);
     if(state->waits_asleep!=0) {
         moby_set_state(object,0,1);
-        *(int *)(object+0x48)=0;
+        *(int *)&object->anim_speed=0;
     } else if(state->unk_39C!=0) {
-        object[0x31]=0;
-        *(unsigned short *)(object+0x34)|=1;
+        object->in_view=0;
+        object->flags|=1;
         moby_set_state(object,0,2);
     } else moby_set_state(object,2,2);
     return 0;

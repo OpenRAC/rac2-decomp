@@ -1,6 +1,7 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 
 
@@ -26,11 +27,6 @@ void cancel_hero_item_animation_pal(void)
     g_hero_state_target_view[8890] = 0;
 }
 
-typedef int HeldQuad __attribute__((mode(TI)));
-typedef union {
-    HeldQuad q;
-    float f[4];
-} HeldVector;
 typedef struct {
     char reserved00[5];
     unsigned char state;             
@@ -55,8 +51,8 @@ typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
-extern unsigned char g_item_slot_to_record[];
-extern HeldAnimationItem g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 extern int hero_slot_item_id(int);
 extern int get_ammo(int);
@@ -95,7 +91,7 @@ void update_hero_held_items_and_orientation_pal(void)
         (*slot)->secondMatrices = g_item_matrix_buffers[i].second;
         item = hero_slot_item_id(0);
         if (item == slotOwner->item_anim_item_id) {
-            HeldAnimationItem *definition = &g_weapon_l00_table[g_item_slot_to_record[item]];
+            HeldAnimationItem *definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
             animation = definition->heldAnimation;
             if (slotOwner->state.control_mode == HERO_MODE_CROUCH)
                 animation = definition->alternateAnimation;
@@ -136,17 +132,17 @@ void update_hero_held_items_and_orientation_pal(void)
         if (poseOwner->state.control_mode == HERO_MODE_GRIND) {
             float *target = poseOwner->grind_look_moby;
             if (target != 0) {
-                *(HeldQuad *)poseOwner->held_pose_rot = *(HeldQuad *)poseOwner->motion.rot;
+                *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
                 poseOwner->held_pose_rot[2] = fast_arc_tan(target[4] - poseOwner->motion.pos[0],
                                                      target[5] - poseOwner->motion.pos[1]);
                 poseOwner->held_pose_rot[1] = -poseOwner->rail_pitch;
             } else {
-                *(HeldQuad *)poseOwner->held_pose_rot = *(HeldQuad *)poseOwner->motion.rot;
+                *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
                 poseOwner->held_pose_rot[2] = FastAddRotations(poseOwner->rail_dir_yaw, poseOwner->rail_lean);
                 poseOwner->held_pose_rot[1] = -poseOwner->rail_pitch;
             }
             {
-                char *basis = (char *)((HeldVector *)g_hero.basis);
+                char *basis = (char *)((Vec4 *)g_hero.basis);
                 euler_rotation_basis(basis, basis + 0x40);
                 vec_clear_128(basis + 0x30);
                 *(float *)(basis + 0x30) = 1.0f;
@@ -154,15 +150,15 @@ void update_hero_held_items_and_orientation_pal(void)
             }
         } else {
             unsigned char *moby = poseOwner->moby;
-            HeldVector *basis = ((HeldVector *)poseOwner->basis);
+            Vec4 *basis = ((Vec4 *)poseOwner->basis);
             float *offset = (poseOwner->facing);
-            basis[0].q = *(HeldQuad *)(moby + 0xC0);
-            basis[1].q = *(HeldQuad *)(moby + 0xD0);
-            basis[2].q = *(HeldQuad *)(moby + 0xE0);
+            basis[0].q = *(VecQuad *)(moby + 0xC0);
+            basis[1].q = *(VecQuad *)(moby + 0xD0);
+            basis[2].q = *(VecQuad *)(moby + 0xE0);
             vec_clear_128(offset);
             poseOwner->facing[0] = 1.0f;
             matrix_mul_vec3(offset, offset, basis);
-            *(HeldQuad *)poseOwner->held_pose_rot = *(HeldQuad *)poseOwner->motion.rot;
+            *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
             if (poseOwner->gravity_mode == HERO_GRAVITY_WORLD_DOWN)
                 poseOwner->held_pose_rot[2] = FastAddRotations(poseOwner->held_pose_rot[2], 0.0f);
         }

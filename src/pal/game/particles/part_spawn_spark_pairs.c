@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern float math_random_angle(void);
@@ -33,7 +32,7 @@ void part_spawn_spark_pairs_pal(float *position, int count)
             f21 = math_random_angle();
             f20 = math_random_float_range(0.349065899848938f, 1.5358898639678955f);
             vec_build_spherical_offset(dir, math_random_float_range(0.05f, 0.1f), f21, f20);
-            *(Quad *)sv = *(Quad *)position;
+            *(VecQuad *)sv = *(VecQuad *)position;
             position[0] = position[0] + math_random_signed_float_range(0.0f, 0.15f);
             position[1] = position[1] + math_random_signed_float_range(0.0f, 0.15f);
             position[2] = position[2] + math_random_signed_float_range(0.0f, 0.15f);

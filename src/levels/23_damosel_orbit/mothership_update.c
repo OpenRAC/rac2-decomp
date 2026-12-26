@@ -5,8 +5,9 @@
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 typedef struct L23Class {
     char pad00[0x24];
@@ -17,7 +18,7 @@ typedef struct L23Boss L23Boss;
 
 typedef struct L23Moby {
     char pad00[0x10];
-    Quad pos;
+    VecQuad pos;
     unsigned char mode;
     char pad21[3];
     L23Class *cls;
@@ -34,7 +35,7 @@ typedef struct L23Moby {
     char pad7E[0xAA - 0x7E];
     short kind;
     char padAC[0xC0 - 0xAC];
-    Quad rot;
+    VecQuad rot;
     char padD0[0x100 - 0xD0];
 } L23Moby;
 
@@ -85,7 +86,7 @@ struct L23Boss {
     char pad3A0[0x408 - 0x3A0];
     int i408;
     char pad40C[4];
-    Quad m410[(0x570 - 0x410) / 16];
+    VecQuad m410[(0x570 - 0x410) / 16];
     char pad570[8];
     int i578;
     float f57C;
@@ -161,14 +162,14 @@ extern int *g_path_piece_table;
 extern L23Moby *g_mothership_effect_handles[4] MACRO_ADDR;
 extern int g_mothership_init_values[4] MACRO_ADDR;
 extern int g_mothership_scan_slots[4] SDATA(D_L23_001B1658);
-extern Quad g_mothership_start_position SDATA(D_L23_001B13F0);
-extern Quad g_boss_target_pos_a, g_boss_target_pos_b;
+extern VecQuad g_mothership_start_position SDATA(D_L23_001B13F0);
+extern VecQuad g_boss_target_pos_a, g_boss_target_pos_b;
 extern int g_mothership_beam_handles[8][3];
 extern L23Moby *g_mothership_beam_end_handles[8][3];
-extern Quad g_mothership_barrier_points[8][3];
+extern VecQuad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern int fast_dec_word_timer(int *);
 extern void func_001163A0(unsigned int);
 extern void FastVecSub(void *, void *, void *);
@@ -194,7 +195,7 @@ extern void UpdateShieldHitsAndStrength(L23Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */
 void mothership_update(L23Moby *moby) {
-    Quad vecs[10];
+    VecQuad vecs[10];
     L23Boss *state = moby->vars;
     L23Moby *obj;
     L23Moby *scan;
@@ -249,10 +250,10 @@ void mothership_update(L23Moby *moby) {
         state->i408 = 0;
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
-                qzero(&vecs[0]);
+                qzero(vecs);
                 g_mothership_beam_handles[i][j] = 0;
                 g_mothership_beam_end_handles[i][j] = 0;
-                qcopy(&g_mothership_barrier_points[i][j], &vecs[0]);
+                qcopy(&g_mothership_barrier_points[i][j], vecs);
             }
         }
         for (i = 0; i < 4; i++) g_mothership_effect_handles[i] = 0;
@@ -271,7 +272,7 @@ void mothership_update(L23Moby *moby) {
                 if (class_id == 0x7E5 /* moby class 2021 */) {
                     g_mothership_crowd_mobys[crowd_count++] = obj;
                 } else if (class_id == 0x27D /* moby class 637 */) {
-                    qcopy(&vecs[0], &obj->pos);
+                    qcopy(vecs, &obj->pos);
                     qcopy(g_hero.motion.pos, &obj->pos);
                 } else if (class_id == 0xF7E /* moby class 3966 */) {
                     state->parts[part_count++] = obj;
@@ -292,8 +293,8 @@ void mothership_update(L23Moby *moby) {
                 }
         }
         }
-        FastVecSub(&vecs[0], &vecs[0], g_hero.motion.gravity_point);
-        g_mothership_surface_radius = FastVecLength(&vecs[0]);
+        FastVecSub(vecs, vecs, g_hero.motion.gravity_point);
+        g_mothership_surface_radius = FastVecLength(vecs);
         vecs[1] = 0;
         ((float *)&vecs[1])[0] = 500.0f;
         ((float *)&vecs[1])[1] = 500.0f;
@@ -393,7 +394,7 @@ void mothership_update(L23Moby *moby) {
     if (state->m614) state->m614->scale = state->m614->cls->scale * g_mothership_scale_factor;
     if (g_boss_part_age_counter) {
         Hero *game = &g_hero;
-        L23Pad *pad = (L23Pad *)g_pad_state;
+        L23Pad *pad = (L23Pad *)&g_pad_state;
         g_boss_part_age_counter++;
         game->move_lock_timer = 10;
         state->h390 = 0;

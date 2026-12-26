@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef u32 u128_04340 __attribute__((mode(TI), aligned(16)));
 typedef struct ResidentRenderTextureDefinition_04340 {
     s32 unk0; /* unused here; a word, so the record is 4-byte aligned */
     s16 width;
@@ -11,7 +11,7 @@ typedef struct ResidentRenderTextureDefinition_04340 {
     s16 mip_block_offset_1;
 } ResidentRenderTextureDefinition_04340;
 typedef union MaterialMap_04340 {
-    u128_04340 q;
+    VecQuad q;
     u8 b[16];
 } MaterialMap_04340;
 typedef struct {
@@ -399,7 +399,7 @@ extern MaterialMap_04340 g_tie_material_maps[];
  * distance defaults and relocates one more pointer (unk34).
  */
 void RegisterObjectRenderClass(ObjectRenderClass_FF6A8 *render_class, ResidentRenderTextureDefinition_04340 *textures,
-                       u128_04340 *material_map, s32 class_id)
+                       VecQuad *material_map, s32 class_id)
 {
     s32 lod, j;
     s32 packet_index;
@@ -491,7 +491,7 @@ void RegisterObjectRenderClass(ObjectRenderClass_FF6A8 *render_class, ResidentRe
  * (RAC1 US 0x203B08).
  */
 void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRenderTextureDefinition_04340 *textures,
-                   u128_04340 *material_map, ShrubMipTextureDefinition_04340 *mip_texture, s32 class_id) {
+                   VecQuad *material_map, ShrubMipTextureDefinition_04340 *mip_texture, s32 class_id) {
     s32 group_index;
     s32 index;
     s32 fixed_threshold;
@@ -822,7 +822,6 @@ void level_clear_grid_bits_in_rect(int left, int top, int width, int height) {
 
 /* func_L00_00308538 is defined in its own unit. */
 
-typedef int Q128 __attribute__((mode(TI)));
 
 typedef union {
     struct {
@@ -831,7 +830,7 @@ typedef union {
         unsigned char *data;
         int pad;
     } s;
-    Q128 q;
+    VecQuad q;
 } Ent;
 
 typedef struct {
@@ -883,7 +882,7 @@ int level_lookup_cache_entry(int key)
         if (i != 0) {
             Ent *front = g_format_root.e;
             Ent *hit = front + i;
-            Q128 saved_entry = hit->q;
+            VecQuad saved_entry = hit->q;
             hit->q = front->q;
             front->q = saved_entry;
         }

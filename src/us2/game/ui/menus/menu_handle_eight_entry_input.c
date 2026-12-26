@@ -1,15 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 /* func_US2_002D1F28, the v2.00 copy of func_002D0FA0: the same C, where entry 7 also sets D_001A7904 and
  * saves D_001A79F0 in a word v2.00 added, unless it is already 21. */
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 extern int g_eight_entry_cursor __attribute__((sda));
@@ -29,7 +28,7 @@ extern int g_eight_entry_jump_table[];
 int menu_handle_eight_entry_input_us2(void)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
@@ -61,7 +60,7 @@ finish:
             if (++g_eight_entry_cursor >= 8)
                 g_eight_entry_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 if ((unsigned)g_eight_entry_cursor < 8)

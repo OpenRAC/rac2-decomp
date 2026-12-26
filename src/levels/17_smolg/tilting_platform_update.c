@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_L17_003C7C70 has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -23,27 +24,25 @@ extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
 extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } UpdateVector;
 typedef struct {
     u8 pad00[0x3e];
     u16 flags3e;
     u8 pad40[0x4c];
     int flags8c;
-    UpdateVector origin;
+    Vec4 origin;
     float a0, a4, a8, ac;
     int b0, b4, b8;
 } UpdateState;
 typedef struct {
     u8 pad00[0x10];
-    UpdateVector position;
+    Vec4 position;
     u8 mode;
     u8 pad21[0x13];
     u16 flags34;
     u8 pad36[0x32];
     UpdateState *state;
     u8 pad6c[0x84];
-    UpdateVector rotation;
+    Vec4 rotation;
 } UpdateObject;
 /* Moves a tilting platform: it waits for a trigger, wobbles, tips over along an arc, then
    swings back up to where it started (moby class 2359). */
@@ -57,8 +56,8 @@ void tilting_platform_update(UpdateObject *moby)
     float wave_degrees_per_second;
     float degrees_to_radians_per_frame = 0.000290888245f;
     wave_degrees_per_second=360.0f/g_tilt_platform_period;
-    *(Quad *)old_position=moby->position.q;
-    *(Quad *)old_rotation=moby->rotation.q;
+    *(VecQuad *)old_position=(VecQuad)moby->position.q;
+    *(VecQuad *)old_rotation=(VecQuad)moby->rotation.q;
     pvars=moby->state;
     pvars->flags8c|=1;
     pvars->flags3e|=8;
@@ -67,7 +66,7 @@ void tilting_platform_update(UpdateObject *moby)
     moby_scale_owner_words_by_angles(moby,&pvars->a8,&pvars->ac,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*degrees_to_radians_per_frame,(360.0f/g_tilt_platform_tilt_period)*degrees_to_radians_per_frame);
     switch(moby->mode) {
     case 0:
-        pvars->origin.q=*(Quad *)old_position;
+        pvars->origin.q=*(VecQuad *)old_position;
         moby->mode=1;
         break;
     case 1:
@@ -132,7 +131,7 @@ void tilting_platform_update(UpdateObject *moby)
     case 4: {
         float progress,radius,b,c,offset_x,offset_y;
         progress=IntToFloat(pvars->b8)/(g_tilt_platform_return_seconds*60.0f);
-        *(Quad *)saved_rotation=moby->rotation.q;
+        *(VecQuad *)saved_rotation=(VecQuad)moby->rotation.q;
         c=1.0f-progress;
         radius=(1.0f-c)*g_tilt_platform_scale_a;
         moby->rotation.f[0]=FastNormalizeAngle((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
@@ -158,8 +157,8 @@ void tilting_platform_update(UpdateObject *moby)
         if(fast_dec_word_timer(&pvars->b8)) {
             moby->mode=1;
             {
-                Quad home = pvars->origin.q;
-                moby->rotation.q=*(Quad *)saved_rotation;
+                VecQuad home = (VecQuad)pvars->origin.q;
+                moby->rotation.q=*(VecQuad *)saved_rotation;
                 moby->position.q=home;
             }
         }

@@ -1,21 +1,22 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/flying.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_puff_effect_byte; /* the picture */
 
 /* Spawns a puff that goes from orange to a dark grey, speeds up and grows. */
-Particle *part_l00_spawn_puff(Quad *position, float *direction, int blend, int life, float speed)
+Particle *part_l00_spawn_puff(VecQuad *position, float *direction, int blend, int life, float speed)
 {
     Particle *particle = part_alloc(PARTICLE_FLYING);
     Flying *data;
     int gray;
 
     if (particle) {
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         data = (Flying *)particle->data;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->blend = blend;

@@ -6,8 +6,7 @@
 #include "structs/moby.h"
 #include "pvars/bot.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } MotionVector;
+#include "structs/vector.h"
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -76,7 +75,7 @@ extern int moby_step_at_own_position(char *);
 
 void bot_update_us2(Moby *moby)
 {
-    MotionVector point, other, delta;
+    Vec4 point, other, delta;
     BotVars *vars = moby->pvars;
     u8 *target, *parent, *member, *pos, *mtx, *rot;
     u32 dispatch;
@@ -379,7 +378,7 @@ void bot_update_us2(Moby *moby)
             else if (math_is_value_within_step_us2((char *)moby, 20.0f)) moby_set_flag_bit(vars->work_place, 1);
             break;
         case 22: {
-            MotionVector *offset;
+            Vec4 *offset;
             FastVecAdd(moby->position, moby->position, vars->move.velocity);
             qzero_nc(&point); qzero_nc(&other);
             type = moby->oclass;

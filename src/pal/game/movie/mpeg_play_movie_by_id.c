@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 extern unsigned int g_request_flag_table[];
 extern char g_str_movie_name[];
 extern char g_copy_setup_data[];
-typedef struct { char pad[0x6B]; unsigned char flags; } Player;
-extern Player g_sound_state;
+extern SoundVoices g_sound_state;
 typedef struct { char pad[0x34]; int frame; char pad38[0x14]; int buffer; } Scene;
 extern Scene g_scene_playback_state;
 typedef struct { unsigned long long texture; unsigned short image, palette; short width,height; } Texture;
@@ -17,7 +17,7 @@ typedef struct { char pad[0x6C]; int arena; } Runtime;
 extern Runtime g_loader_memory;
 extern unsigned char g_language;
 extern int cutscene_map_id_to_index(int);
-extern void snd_send_cmd50_five_values(int,int,int,int,int);
+extern void snd_set_reverb_ex(int,int,int,int,int);
 extern void gfx_wait_for_dma_status_bits(unsigned long long);
 extern void SubmitBufferedDmaChain(void);
 extern void gfx_swap_packet_buffer(void);
@@ -34,7 +34,6 @@ extern int sceGsSyncV(int);
 extern int load_read_disc_with_pause_pal(void *,int,int);
 extern int sceGsExecLoadImage(void *,void *);
 extern int mpeg_play_movie_2_pal(int,int,void *,void *,int,int);
-#define W(p,o) (*(int *)((p)+(o)))
 
 /* Loads the movie and its texture, plays it from aligned workspace, then restores the GS. */
 int mpeg_play_movie_by_id_pal(unsigned int id) {
@@ -57,12 +56,12 @@ int mpeg_play_movie_by_id_pal(unsigned int id) {
     table = g_copy_setup_data;
     sectors = (int *)(table+8);
     sizes = (int *)(table+12);
-    data = *(int *)((((index*2)|1)*8)+(int)sectors)+W(table, 4);
+    data = *(int *)((((index*2)|1)*8)+(int)sectors)+*(int *)(table + 4);
     size = *(int *)((((index*2)|1)*8)+(int)sizes);
-    g_sound_state.flags|=8;
+    g_sound_state.reverb_commands|=REVERB_OFF;
     g_scene_playback_state.buffer = 0;
     g_scene_playback_state.frame = 0;
-    snd_send_cmd50_five_values(2, 0, 0, 0, 0);
+    snd_set_reverb_ex(2, 0, 0, 0, 0);
     gfx_wait_for_dma_status_bits(1);
     sceGsSyncV(0);
     g_frame_counter_3 = 1+g_frame_counter_3;
@@ -80,7 +79,7 @@ int mpeg_play_movie_by_id_pal(unsigned int id) {
     work = arena-0xE0000;
     buffer = work-0x4000;
     bytes = *(int *)((index<<4)+(int)sizes);
-    load_read_disc_with_pause_pal(buffer, *(int *)((index<<4)+(int)sectors)+W(table, 4), (bytes+0x7FF)/0x800);
+    load_read_disc_with_pause_pal(buffer, *(int *)((index<<4)+(int)sectors)+*(int *)(table + 4), (bytes+0x7FF)/0x800);
     graphics = &g_texture_upload_params;
     desc = &graphics->desc;
     g_scene_playback_state.buffer = (int)buffer;
@@ -110,6 +109,6 @@ int mpeg_play_movie_by_id_pal(unsigned int id) {
     gfx_reset_packet_buffer();
     FadeToBlack(4);
     g_current_game_mode = 6;
-    g_sound_state.flags|=16;
+    g_sound_state.reverb_commands|=REVERB_ON;
     return result;
 }

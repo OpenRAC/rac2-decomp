@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L01_00405300, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), which keep its branches from
@@ -25,21 +26,6 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-typedef struct {
-    unsigned char pad00[0x10];
-    float position[4];              /* 0x10 */
-    unsigned char state;            /* 0x20 */
-    unsigned char pad21[0x13];
-    unsigned short flags;           /* 0x34 */
-    unsigned char pad36[0x32];
-    PoseMotion *vars;               /* 0x68 */
-    unsigned char pad6C[0x3C];
-    unsigned char hit_slot;         /* 0xA8 */
-    unsigned char padA9[0x13];
-    unsigned char command;          /* 0xBC */
-    unsigned char padBD[0x33];
-    float rotation[4];              /* 0xF0 */
-} PoseMoby;
 typedef struct { unsigned char data[256]; } AttachObject;
 
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -58,24 +44,24 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    missing or dying (state 0xFE/0xFD), D_001A7B0B is clear or D_001A7B2A set;
    then sets bit 2 of its flags. */
 /* Moves the object smoothly to a set position and angle when triggered, then keeps it there. */
-void move_to_pose_update(PoseMoby *moby)
+void move_to_pose_update(Moby *moby)
 {
     float position[4], rotation[4], delta[4];
-    PoseMotion *p = moby->vars;
+    PoseMotion *p = moby->pvars;
     float blend;
 
     qcopy(position, moby->position);
-    qcopy(rotation, moby->rotation);
+    qcopy(rotation, moby->rot);
     switch (moby->state) {
     case 0:
         p->t = 0.0f;
         p->flags |= 1;
         qcopy(p->start_position, moby->position);
-        qcopy(p->start_rotation, moby->rotation);
+        qcopy(p->start_rotation, moby->rot);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->command || p->link == -1 ||
+        if (moby->unk_BC || p->link == -1 ||
             g_moby_l01_table[p->link].data[0x20] == 0xfe ||
             g_moby_l01_table[p->link].data[0x20] == 0xfd ||
             !g_hero_input_enabled[0] || g_hero_override_flag[0])
@@ -89,9 +75,9 @@ void move_to_pose_update(PoseMoby *moby)
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(moby->position, p->start_position, delta);
-        moby->rotation[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
-        moby->rotation[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
-        moby->rotation[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
+        moby->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].rotation[2], blend);
+        moby->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].rotation[1], blend);
+        moby->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].rotation[0], blend);
         if (p->t >= 1.0f) moby_set_state(moby, 3, -1);
         break;
     case 3:
@@ -100,6 +86,6 @@ void move_to_pose_update(PoseMoby *moby)
     }
     if (moby->state < 3) {
         FastVecSub(delta, moby->position, position);
-        mat_combine_and_store(p->track, delta, rotation, moby->rotation);
+        mat_combine_and_store(p->track, delta, rotation, moby->rot);
     }
 }

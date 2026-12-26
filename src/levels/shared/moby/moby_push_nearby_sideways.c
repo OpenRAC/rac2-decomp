@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
@@ -59,7 +60,7 @@ void moby_push_nearby_sideways(Moby *self)
         push[2] = 0.0f;
         vec_scale_to_length(push, push, g_sideways_push_length);
         push[2] = 1.0f;
-        push[3] = 5627.9248046875f;
+        push[3] = HIT_PUSH_MARK;
         moby_queue_hit(obj, self, 0x10001, pos, push, (float)state[0x14]);
     }
 }

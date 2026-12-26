@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u32 g_pad_pressed_flags;
 extern unsigned int stub_empty(int);
 extern unsigned int stub_empty_8(int, int);

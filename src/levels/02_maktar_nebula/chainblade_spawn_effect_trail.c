@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_003D5CF0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecSub(void *, void *, void *);
 
@@ -29,7 +28,7 @@ char *chainblade_spawn_effect_trail(char *start, char *end, float step) {
     FastVecSub(diff, end, start);
     len = FastVecLength(diff);
     vec_scale_to_length((char *)diff, (char *)diff, step);
-    *(TI128 *)v = *(TI128 *)start;
+    *(VecQuad *)v = *(VecQuad *)start;
     for (t = 0.0f; t < len; t += step) {
         node = part_spawn_chain_link(v, node, 0, step * 1.3f);
         if (node != 0) {

@@ -2,8 +2,10 @@
 /* func_PAL_L11_003FDC7C, the PAL copy of func_L02_00401ED8: the same C, with its timers scaled to 50 Hz
    (the initial timer read as an int) and func_L02_00402300 becoming func_PAL_L02_00406D40. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamL11HazardUpdateVars {
@@ -16,11 +18,9 @@ typedef struct BeamL11HazardUpdateVars {
     /* 0x36 */ s16 sound;
 } BeamL11HazardUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int), gfx_add_draw_callback_third(void *,void *), moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *), FastVecSub(void *,void *,void *), snd_stop_voice(int);
 extern int FastDecTimer(void *);
 extern f32 coll_project_point_on_segment(void *,void *,void *,void *);
@@ -28,7 +28,7 @@ extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,floa
 extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
 extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
 void beam_l11_hazard_update_pal(Moby *moby) {
-    BeamL11HazardUpdateVars *vars; Vec point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
+    BeamL11HazardUpdateVars *vars; Vec4 point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
     euler_rotation_basis(moby->rot_rows,moby->rot);
     vars=moby->pvars;
     switch (moby->state) {
@@ -60,7 +60,7 @@ void beam_l11_hazard_update_pal(Moby *moby) {
         if (vars->timer_32!=0) {
             seg_start.q=0;
             seg_start.f[0]=moby->position[0]; seg_start.f[1]=moby->position[1]; seg_start.f[2]=moby->position[2]; seg_start.f[3]=1;
-            point.q=seg_start.q;
+            point.q=(VecQuad)seg_start.q;
             if(fast_bsphere_check(&point,128.0f)>0) {
                 if(vec_distance_squared_xy(moby->position,g_hero.motion.pos)<4.0f) {
                     qcopy(&seg_start,moby->position); qcopy(&seg_end,moby->position); seg_end.f[2]+=g_beam_hazard_height_offset;
@@ -77,8 +77,8 @@ void beam_l11_hazard_update_pal(Moby *moby) {
         } else {
             vars->timer_32=((s32)(g_beam_hazard_initial_timer) * 5 + 2) / 6;
             if(vars->sound!=-1) {
-                unsigned char *sound_slot=(unsigned char *)g_sound_state+vars->sound*0x70;
-                if(*(char **)(sound_slot+0x88)==moby && (unsigned char)sound_slot[0x74])snd_stop_voice(vars->sound);
+                VoicePoolRow *sound_slot = VOICE_ROW(vars->sound);
+                if((char *)sound_slot->voice.moby==moby && (unsigned char)sound_slot->voice.state)snd_stop_voice(vars->sound);
             }
             vars->sound=-1;moby_set_state(moby,1,-1);
         } break;

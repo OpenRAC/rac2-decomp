@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 
 /* _dispRefImageField, the field-picture twin of _dispRefImage: adapted from
    Lombyte (GPL-3.0) src/sdk/library/disprefimagefield.c. The unit saves $s0..$s6
@@ -91,7 +92,7 @@ void mpeg_output_field_pair(struct MpegFieldTransferState *state, struct MpegPic
     struct MpegPictureTransfer *final_transfer;
     s32 flags;
     flags = 0;
-    if (state->picture_structure == 2) {
+    if (state->picture_structure == MPEG_BOTTOM_FIELD) {
         primary = first;
         secondary = second;
         flags = 0x40;

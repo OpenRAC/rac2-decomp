@@ -1,14 +1,11 @@
 /* KEPT: built with -G32 and the qcopy and zero options (config/cflags.txt): retail reaches the keyframes as small
    data. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/keyframes.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vector;
 
 extern int g_puff_skip_chance __attribute__((sda)); /* one of so many calls spawns a puff */
 extern float g_puff_height_offset __attribute__((sda));
@@ -22,7 +19,7 @@ extern char g_camera_l02_position[];
 /* Now and then spawns a small puff near the moby, a little towards the camera, that drifts upwards. */
 void part_spawn_puff_at_moby(Moby *moby)
 {
-    Vector velocity, position, to_camera;
+    Vec4 velocity, position, to_camera;
     float speed;
     int adds;
 

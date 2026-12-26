@@ -1,16 +1,17 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/burst_effect.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern u8 *g_part_tex_burst_ember_table; /* 8 pictures */
 
 /* Spawns a burst that flashes and throws pieces, or one such piece (enum BurstMode). A piece flies off nearly
    straight up. */
-Particle *part_spawn_debris(Quad *position, u8 mode, u8 flash_frames, u8 burst_frames, u8 piece_count, u8 piece_life,
+Particle *part_spawn_debris(VecQuad *position, u8 mode, u8 flash_frames, u8 burst_frames, u8 piece_count, u8 piece_life,
                             int hit_kind, float hit_strength, float speed_factor)
 {
     Particle *particle = part_alloc(PARTICLE_BURST_EFFECT);
@@ -19,7 +20,7 @@ Particle *part_spawn_debris(Quad *position, u8 mode, u8 flash_frames, u8 burst_f
     float yaw;
 
     if (particle != 0) {
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         burst = (BurstEffect *)particle->data;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.0f, 7);
         particle->shape = 0;

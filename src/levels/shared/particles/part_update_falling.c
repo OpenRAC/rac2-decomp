@@ -1,8 +1,8 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* The type's own data, at Particle.data. */
 typedef struct {
@@ -37,7 +37,7 @@ void part_l01_update_falling(Particle *particle)
         return;
     }
     position = particle->position;
-    *(Quad *)step = *(Quad *)motion;
+    *(VecQuad *)step = *(VecQuad *)motion;
     old_x = (int)particle->position[0];
     old_y = (int)particle->position[1];
     step[3] = 0.0f;
@@ -45,10 +45,10 @@ void part_l01_update_falling(Particle *particle)
     FastVecAdd(position, position, g_weather_l01_camera_step);
     /* The height of the ground is looked up again only over another square of the grid. */
     if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
-        *(Quad *)place = *(Quad *)position;
+        *(VecQuad *)place = *(VecQuad *)position;
         new_ground = coll_get_heightmap_height(place);
         if (g_falling_part_floor_height <= new_ground) {
-            *(Quad *)place_again = *(Quad *)position;
+            *(VecQuad *)place_again = *(VecQuad *)position;
             ground = coll_get_heightmap_height(place_again);
         } else {
             ground = g_falling_part_floor_height;

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 extern char g_str_ribbon_error_a[], g_str_ribbon_error_b[];
 typedef struct {
     char x[10];
@@ -11,13 +12,7 @@ extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
 extern float g_ribbon_duration __attribute__((sda));
 extern char g_hero_l06_position[];
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad75[0x13];
-    char *owner;
-} Effect;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void STUB_printf(char *, ...);
 extern void DeleteMoby(char *);
 extern int math_random_int_below(int);
@@ -42,18 +37,6 @@ typedef struct {
     int timer;
 } Data;
 
-typedef struct {
-    char pad0[0x20];
-    u8 state;
-    char pad21[0xF];
-    u8 mode;
-    char pad31[3];
-    u16 flags;
-    char pad36[0x32];
-    Data *data;
-    char pad6C[0x8C];
-    float angle;
-} Object;
 
 extern char g_str_ripple_error_a[], g_str_ripple_error_b[];
 extern Sequence g_ribbon_variant_sequence;
@@ -62,12 +45,12 @@ extern void gfx_draw_ripple_grid(void);
 
 /* Updates moby class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
 void ribbon_effect_update(Moby *obj) {
-    Object *moby = (Object *)obj;
-    Data *data = moby->data;
+    Moby *moby = (Moby *)obj;
+    Data *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
-        Quad q;
+        VecQuad q;
         float f[4];
     } buffer;
     if (data->valid == -1) {
@@ -93,10 +76,10 @@ void ribbon_effect_update(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(moby->angle, 1.5707964897155762f);
-        moby->mode = 0x60;
+        sphere_radius = FastAddRotations(moby->rot[2], 1.5707964897155762f);
+        moby->update_dist = 0x60;
         moby->state = 1;
-        moby->angle = sphere_radius;
+        moby->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ribbon_duration * 60.0f);
         moby->flags |= 0x41;
@@ -107,7 +90,7 @@ void ribbon_effect_update(Moby *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(Quad *)sphere = *(Quad *)obj->position;
+        *(VecQuad *)sphere = *(VecQuad *)obj->position;
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
@@ -124,14 +107,14 @@ void ribbon_effect_update(Moby *obj) {
         fast_dec_word_timer(&data->timer);
         i = data->effect;
         if (i != -1) {
-            Effect *sound_effect = (Effect *)(g_sound_state + i * 0x70);
-            if (sound_effect->owner == obj && sound_effect->active)
+            VoicePoolRow *sound_effect = VOICE_ROW(i);
+            if ((char *)sound_effect->voice.moby == obj && sound_effect->voice.state)
                 snd_stop_voice(i);
         }
         data->effect = -1;
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        buffer.q = *(Quad *)obj->position;
+        buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
@@ -144,12 +127,12 @@ void ribbon_effect_update(Moby *obj) {
 
 /* Updates moby class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
 void ribbon_effect_update_variant(Moby *obj) {
-    Object *moby = (Object *)obj;
-    Data *data = moby->data;
+    Moby *moby = (Moby *)obj;
+    Data *data = moby->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
-        Quad q;
+        VecQuad q;
         float f[4];
     } buffer;
     if (data->valid == -1) {
@@ -175,10 +158,10 @@ void ribbon_effect_update_variant(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(moby->angle, 1.5707964897155762f);
-        moby->mode = 0xFF;
+        sphere_radius = FastAddRotations(moby->rot[2], 1.5707964897155762f);
+        moby->update_dist = 0xFF;
         moby->state = 1;
-        moby->angle = sphere_radius;
+        moby->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ripple_fade_duration * 60.0f);
         moby->flags |= 0x41;
@@ -189,7 +172,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(Quad *)sphere = *(Quad *)obj->position;
+        *(VecQuad *)sphere = *(VecQuad *)obj->position;
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
@@ -206,14 +189,14 @@ void ribbon_effect_update_variant(Moby *obj) {
         fast_dec_word_timer(&data->timer);
         i = data->effect;
         if (i != -1) {
-            Effect *sound_effect = (Effect *)(g_sound_state + i * 0x70);
-            if (sound_effect->owner == obj && sound_effect->active)
+            VoicePoolRow *sound_effect = VOICE_ROW(i);
+            if ((char *)sound_effect->voice.moby == obj && sound_effect->voice.state)
                 snd_stop_voice(i);
         }
         data->effect = -1;
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        buffer.q = *(Quad *)obj->position;
+        buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
         if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&

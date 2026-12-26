@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilBobbingPlatformVars {
@@ -16,13 +17,8 @@ typedef struct YeedilBobbingPlatformVars {
 
 /* Built with -g as well as the grouped-copy profile: the line notes of -g give the nop pair
    retail has in front of the div.s. */
-typedef int TI128 __attribute__((mode(TI)));
 
 /* A vector of four floats, copied as one quadword. */
-typedef union {
-    TI128 q;
-    float f[4];
-} Vector;
 
 extern int flag_set_first_pending(unsigned char *);
 
@@ -43,16 +39,16 @@ extern void mat_combine_and_store(void *, const void *, const void *, const void
    func_002AD6F0. */
 /* Moves a platform up and down in a repeating wave and passes its movement on to what rides on it (PAL: 50 Hz timer). */
 void bobbing_l20_platform_update_pal(Moby *object) {
-    Vector old_position, old_rotation, delta;
+    Vec4 old_position, old_rotation, delta;
     YeedilBobbingPlatformVars *state = object->pvars;
     float phase, low, high, z;
 
-    old_position.q = *(TI128 *)object->position;
-    old_rotation.q = *(TI128 *)object->rot;
+    old_position.q = *(VecQuad *)object->position;
+    old_rotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0:
         if (flag_set_first_pending(object)) {
-            *(TI128 *)((unsigned char *)state + 0x60) = *(TI128 *)object->position;
+            *(VecQuad *)((unsigned char *)state + 0x60) = *(VecQuad *)object->position;
             state->unk_78 = ((s32)state->unk_78 * 5 + 2) / 6;
         }
         moby_set_state(object, 1, -1);
@@ -60,7 +56,7 @@ void bobbing_l20_platform_update_pal(Moby *object) {
     case 1:
         if (flag_set_first_pending(object)) state->timer = state->unk_78;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
-        *(TI128 *)object->position = *(TI128 *)((unsigned char *)state + 0x60);
+        *(VecQuad *)object->position = *(VecQuad *)((unsigned char *)state + 0x60);
         phase = (float)state->timer / (float)state->unk_78 + state->unk_80;
         high = state->unk_70;
         low = state->unk_74;

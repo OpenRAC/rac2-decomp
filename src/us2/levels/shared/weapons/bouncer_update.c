@@ -2,15 +2,16 @@
    timer moves from vars + 0x20 to a global, and a new bouncer clears that timer only when it
    lies outside the current entry's period, instead of always clearing it. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct { char pad000[0x1A0]; u32 held; u32 pressed; } AimPad;
-extern AimPad g_pad_state;
+#include "structs/pad.h"
+extern PadState g_pad_state;
 extern u8 g_bouncer_weapon_index[];
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern AimEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int fast_dec_word_timer(int *);
@@ -61,7 +62,7 @@ void bouncer_update_us2(Moby *bouncer) {
 
     if (bouncer->state == 0) {
         bouncer->state = 1;
-        limit_entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
+        limit_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
         period = 1.0f / limit_entry->rate;
         if (period < g_timer_remaining || g_timer_remaining < 0.0f) g_timer_remaining = 0.0f;
         vars->repeat = 0;
@@ -110,7 +111,7 @@ void bouncer_update_us2(Moby *bouncer) {
                 vars->handle = -1;
             }
         }
-        entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
+        entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
         g_timer_remaining = 1.0f / entry->rate;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, bouncer);

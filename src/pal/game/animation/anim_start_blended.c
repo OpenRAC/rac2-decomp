@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_002A7E68, the PAL copy of func_002A7470: the same C, with one added test that
    clears +0x44 when +0x42 equals +0x43 and bit 1 of +0x60 is set. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 typedef struct {
     char pad[0x48];
@@ -15,7 +15,7 @@ extern int moby_alloc_object_slot(void *);
 extern void func_PAL_002A2E30(void *, int);
 extern void update_moby_animation_state(void *);
 extern float IntToFloat(int);
-extern Quadword ref_L00_002A7470_00[];
+extern VecQuad ref_L00_002A7470_00[];
 
 /* Starts a blended animation on a moby: picks a free blend slot, saves the current pose into it and fades to the new animation over the given number of frames (PAL). */
 void anim_start_blended_pal(unsigned char *object, int animation, int frame, int rate)

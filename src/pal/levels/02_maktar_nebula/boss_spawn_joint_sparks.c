@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_boss_spark_spawn_record __attribute__((sda));
 extern float g_boss_spark_jitter __attribute__((sda));
 extern float g_boss_spark_speed_min __attribute__((sda));
@@ -24,7 +24,7 @@ void boss_spawn_joint_sparks_pal(Moby *self) {
     float position[4];
     float away[4];
 
-    *(TI128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     moby_transform_joint_to_world((char *)(g_moby_l02_pool + (*(int *)(self->pvars + 0x244) << 8)), 4, position);
     position[2] = position[2] + g_boss_spark_height_offset;
     FastVecSub(away, g_camera_l02_position, position);

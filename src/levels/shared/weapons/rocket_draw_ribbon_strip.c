@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { u8 pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
-typedef struct { Quad128 vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } StripPayload;
+typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } StripPayload;
 typedef union { QuadPacket raw; StripPayload view; } StripPacket;
 extern u8 *level_get_slot_body(int id, int index);
 extern void table_clear_entry_flag(int);
@@ -20,13 +20,13 @@ extern void draw_world_quad(void *,void *,int);
 void rocket_draw_ribbon_strip(void *self,int color,int alpha)
 {
     StripPacket packet;
-    Quad128 direction,side;
+    VecQuad direction,side;
     Moby *object=self;
     char *state=object->pvars;
-    Quad128 **table;
+    VecQuad **table;
     int index;
     float fraction,uvStep,width;
-    table=(Quad128 **)level_get_slot_body(*(int *)(state+0x50),*(int *)(state+0x3c));
+    table=(VecQuad **)level_get_slot_body(*(int *)(state+0x50),*(int *)(state+0x3c));
     if(!table) { table_clear_entry_flag(*(int *)(state+0x6c)); DeleteMoby(object); return; }
     if(*(int *)(state+0x54)<3) return;
     VU1_addGSregister(0x47,0x5360bULL);
@@ -43,7 +43,7 @@ void rocket_draw_ribbon_strip(void *self,int color,int alpha)
     width=0.5f; if(!*(int *)(state+0x68)) width=0.25f;
     FastVecSub(&direction,object->position,table[*(int *)(state+0x30)]);
     FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
-    FastVecAdd(&packet.view.vertices[0],object->position,&side); FastVecSub(&packet.view.vertices[1],object->position,&side);
+    FastVecAdd(packet.view.vertices,object->position,&side); FastVecSub(&packet.view.vertices[1],object->position,&side);
     uvStep=0.5f/IntToFloat(*(int *)(state+0x54)-2);
     for(index=0;index<*(int *)(state+0x54);index++) {
         if(index>0) FastVecSub(&direction,&table[*(int *)(state+0x30)][index-1],table[*(int *)(state+0x30)]+index);

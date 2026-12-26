@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_004256F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -8,7 +9,6 @@
 
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 extern float math_random_angle(void);
@@ -41,7 +41,7 @@ void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 o
         ribbon->state = 0;
         *(u8 **)(vars + 0x20) = targetPos;
         *(u8 **)(vars + 0x24) = startPos;
-        *(TI16 *)ribbon->position = *(TI16 *)startPos;
+        *(VecQuad *)ribbon->position = *(VecQuad *)startPos;
         ribbon->rot[0] = math_random_angle();
         ribbon->rot[1] = math_random_angle();
         ribbon->rot[2] = math_random_angle();

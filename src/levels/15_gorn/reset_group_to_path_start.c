@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int GornQuad __attribute__((mode(TI)));
 
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(GornQuad *)dst = *(GornQuad *)src;
+    *(VecQuad *)dst = *(VecQuad *)src;
 }
 
 typedef struct GornPathPoint {
@@ -20,17 +20,6 @@ typedef struct GornPath {
     GornPathPoint points[1];
 } GornPath;
 
-typedef struct GornMoby {
-    char pad00[0x10];
-    float position[4];
-    u8 state;
-    char pad21[0x47];
-    char *vars;
-    char pad6C[0x10];
-    short x7C;
-    char pad7E[0x42];
-    float rotation[16];
-} GornMoby;
 
 typedef struct GornSlot {
     char pad00[0x40];
@@ -41,7 +30,7 @@ typedef struct GornSlot {
 extern GornSlot g_gorn_slot_table[];
 extern u16 *g_moby_list_address_table[];
 extern int g_path_l15_table[];
-extern GornMoby *g_moby_base[] __attribute__((sda));
+extern Moby *g_moby_base[] __attribute__((sda));
 extern u8 *moby_get_motion_data(void *);
 extern void set_identity_rotation_rows(void *);
 extern void vec_clear_128(void *);
@@ -74,11 +63,11 @@ void ResetGroupToPathStart(Moby *self) {
     entry = list;
     do {
         id = *entry & 0x7FFF;
-        state = g_moby_base[0][id].vars;
+        state = g_moby_base[0][id].pvars;
         owner = moby_get_motion_data(&g_moby_base[0][id]);
-        g_moby_base[0][id].x7C = 0x3F;
+        g_moby_base[0][id].parts_left = 0x3F;
         GornCopyQuad((char *)&g_moby_base[0][id] + 0x10, state + 0x430);
-        set_identity_rotation_rows(g_moby_base[0][id].rotation);
+        set_identity_rotation_rows(((float *)g_moby_base[0][id].rot_rows[0]));
         *(int *)(state + 0x27C) = 0;
         vec_clear_128(state + 0x400);
         self->alpha = 0x7F;
@@ -86,7 +75,7 @@ void ResetGroupToPathStart(Moby *self) {
         g_moby_base[0][id].state = 1;
         path = (GornPath *)g_path_l15_table[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;
-        GornCopyQuad((char *)&g_moby_base[0][id] + 0x10, &path->points[0]);
+        GornCopyQuad((char *)&g_moby_base[0][id] + 0x10, path->points);
         *(int *)&g_moby_base[0][id].position[3] = 0;
         follower_set_state(&g_moby_base[0][id], 2);
         velocity = owner + 0x90;

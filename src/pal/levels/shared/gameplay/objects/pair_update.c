@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PairGameUpdateVars {
@@ -18,8 +19,7 @@ typedef struct PairGameUpdateVars {
    takes $v1 ahead of the divisor 6 and the limit. Built with -frac2-keep-user-copies, which keeps
    the copy through cse and combine (tools/compiler/transformers/keep_user_copies.py); the copy
    then costs no instruction. func_PAL_L09_0040FD68 has the same counter copy. */
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union {TI128 q;float v[4];} Vector;
+typedef union {VecQuad q;float v[4];} Vector;
 
 /* Measured camera prefix: its position precedes the three-row basis. */
 typedef struct {

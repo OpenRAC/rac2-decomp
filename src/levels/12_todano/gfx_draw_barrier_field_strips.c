@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; struct { f32 x, y, z, w; } f; } V;
+typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
 
 /* A GS sprite packet: four corners, their colours and texture coordinates, then its registers. */
@@ -160,11 +160,11 @@ void gfx_draw_barrier_field_strips(Moby *self)
         FastVecSub(&across, &right_near, &left_near);
         FastVecCross(&side, &to_hero, &across);
         vec_scale_to_length(&side, &side, 1.0f);
-        vec_scale_to_length(&quad.v[0], &side, g_barrier_strip_half_width);
+        vec_scale_to_length(quad.v, &side, g_barrier_strip_half_width);
         vec_scale_to_length(&quad.v[1], &side, -g_barrier_strip_half_width);
         vec_scale_to_length(&quad.v[2], &side, g_barrier_strip_half_width);
         vec_scale_to_length(&quad.v[3], &side, -g_barrier_strip_half_width);
-        FastVecAdd(&quad.v[0], &quad.v[0], &left_near);
+        FastVecAdd(quad.v, quad.v, &left_near);
         FastVecAdd(&quad.v[1], &quad.v[1], &left_near);
         FastVecAdd(&quad.v[2], &quad.v[2], &right_near);
         FastVecAdd(&quad.v[3], &quad.v[3], &right_near);
@@ -173,19 +173,19 @@ void gfx_draw_barrier_field_strips(Moby *self)
             FastVecSub(&span, &quad.v[2], &quad);
             clipped_length = func_L00_002EE290(&span);
             CopyVector(&right_near, &full_right_near);
-            vec_scale_to_length(&quad.v[0], &side, g_barrier_strip_half_width);
+            vec_scale_to_length(quad.v, &side, g_barrier_strip_half_width);
             vec_scale_to_length(&quad.v[1], &side, -g_barrier_strip_half_width);
             vec_scale_to_length(&quad.v[2], &side, g_barrier_strip_half_width);
             vec_scale_to_length(&quad.v[3], &side, -g_barrier_strip_half_width);
-            FastVecAdd(&quad.v[0], &quad.v[0], &left_near);
+            FastVecAdd(quad.v, quad.v, &left_near);
             FastVecAdd(&quad.v[1], &quad.v[1], &left_near);
             FastVecAdd(&quad.v[2], &quad.v[2], &right_near);
             FastVecAdd(&quad.v[3], &quad.v[3], &right_near);
         }
         next_phase = phase + phase_step;
         glow_quad = quad;
-        lerp_vector(&glow_quad.v[0], &quad.v[0], &quad.v[2], pvars->phase);
-        lerp_vector(&glow_quad.v[2], &quad.v[0], &quad.v[2], pvars->phase + g_barrier_strip_phase_step);
+        lerp_vector(glow_quad.v, quad.v, &quad.v[2], pvars->phase);
+        lerp_vector(&glow_quad.v[2], quad.v, &quad.v[2], pvars->phase + g_barrier_strip_phase_step);
         lerp_vector(&glow_quad.v[1], &quad.v[1], &quad.v[3], pvars->phase);
         lerp_vector(&glow_quad.v[3], &quad.v[1], &quad.v[3], pvars->phase + g_barrier_strip_phase_step);
         for (j = 3; j >= 0; j--)

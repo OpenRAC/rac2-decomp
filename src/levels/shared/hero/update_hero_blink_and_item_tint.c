@@ -1,13 +1,13 @@
 /* Source-shape reference: OpenRAC/rac1-decomp (GPL-3.0),
  * src/overlays/shared/hero_idle_and_animation.c. */
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 /* Blinks the hero tint, then updates an active equipped-item effect. */
-#include "include_asm.h"
-#include "names.h"
 
 
-extern unsigned char g_item_slot_to_record[];
-extern char g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern void get_moby_color(void *owner, int *a1, int *a2, int *a3);
 extern void set_moby_color(void *owner, int a1, int a2, int a3);
 extern void hero_copy_color_to_slot_objects(void);
@@ -39,7 +39,7 @@ void UpdateHeroBlinkAndItemTint(void)
 
     if (g_hero.items[0].item_id >= 0) {
         unsigned char index = g_item_slot_to_record[g_hero.items[0].item_id];
-        char *record = g_weapon_l00_table + index * 0xE0;
+        char *record = (char *)&g_weapon_l00_table[index].is_weapon;
 
         if (*(u8 *)(record + 4) != 0) {
             int state = (int)g_hero.items[0].moby;

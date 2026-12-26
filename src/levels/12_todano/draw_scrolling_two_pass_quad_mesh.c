@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int L12_TI128 __attribute__((mode(TI)));
 
 extern int g_quad_l12_packet_texture_id __attribute__((sda));
 extern int g_quad_packet_value_a __attribute__((sda));
@@ -28,7 +28,7 @@ extern L12Corner g_barrier_corner_table[][4];
 
 /* The 144-byte packet func_00281DE8 starts and func_00280B90 submits. */
 typedef struct {
-    L12_TI128 v[4];
+    VecQuad v[4];
     int i[4];
     float f[4][2];
     u64 registers[4];

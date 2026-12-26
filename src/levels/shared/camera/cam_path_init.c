@@ -1,5 +1,8 @@
-#include "names.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
+
 typedef struct { char pad[0x10]; float rate, limit; int active; short state; short pad1e; float epsilon; int flags; char pad28[8]; } PathSpring;
 typedef struct { char pad[0x40]; int flags; int pad44; float angle; float scale; } PathMotion;
 typedef struct { float a, b; char pad[8]; float c; } PathLimits;
@@ -9,17 +12,17 @@ typedef struct { int count; int reserved[3]; float point[0][4]; } CameraPath;
 extern char *g_cam_settings_table;
 extern char *g_cam_route_table;
 extern CameraPath *g_guard_path_table[];
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern int FloatToInt(float);
 
 /* Sets up the path camera: spring and speed settings, and for the two-route mode, works out where each marker sits along its route. */
-void cam_path_init(char *camera) {
+void cam_path_init(Camera *camera) {
     float projected[4];
     int segment;
     float fraction;
     char *status;
-    char *settings = *(char **)(g_cam_settings_table + *(short *)(camera + 0x84) * 32 + 0x1C);
+    char *settings = *(char **)(g_cam_settings_table + camera->def_index * 32 + 0x1C);
     CameraPath *first;
     CameraPath *route;
     CameraPath *other;
@@ -31,23 +34,23 @@ void cam_path_init(char *camera) {
     int current;
     int steps;
     {
-        char *private = *(char **)(camera + 0x70);
+        char *private = camera->state_buf;
         PathMotion *motion = (PathMotion *)(private + 0x80);
         motion->scale = 1.5f;
         motion->flags = 0;
         if (*(int *)(settings + 0x30) == 3) motion->scale = 0.5f;
         motion->angle = 0.20943953f;
     }
-    status = camera + 0x74;
+    status = &camera->activation;
     {
-        char *private = *(char **)(camera + 0x70);
+        char *private = camera->state_buf;
         PathLimits *limits = (PathLimits *)(private + 0xE0);
         limits->a = 6.0f;
         limits->b = 0.5f;
         limits->c = 2.0f;
     }
     {
-        char *private = *(char **)(camera + 0x70);
+        char *private = camera->state_buf;
         PathSpring *spring = (PathSpring *)private;
         spring->limit = 0.175f;
         spring->epsilon = 0.0005f;
@@ -55,22 +58,22 @@ void cam_path_init(char *camera) {
         spring->active = 0;
         spring->state = 0;
         spring->flags = 0;
-        vec_clear_128((Quad *)spring);
+        vec_clear_128((VecQuad *)spring);
     }
     {
-        char *private = *(char **)(camera + 0x70);
+        char *private = camera->state_buf;
         PathSpring *spring = (PathSpring *)(private + 0x30);
         *(float *)((char *)spring + 0x24) = 0.3f;
         spring->epsilon = 0.01f;
         *(float *)((char *)spring + 0x28) = 0.2f;
         *(short *)((char *)spring + 0x2C) = 0;
-        vec_clear_128((Quad *)spring);
+        vec_clear_128((VecQuad *)spring);
     }
     {
-        char *private = *(char **)(camera + 0x70);
+        char *private = camera->state_buf;
         PathSpring *spring = (PathSpring *)(private + 0x100);
-        vec_clear_128((Quad *)spring);
-        vec_clear_128((Quad *)(private + 0x120));
+        vec_clear_128((VecQuad *)spring);
+        vec_clear_128((VecQuad *)(private + 0x120));
         *(float *)((char *)spring + 0x40) = 3.0f;
         *(float *)((char *)spring + 0x30) = 0.003f;
         *(float *)((char *)spring + 0x34) = 0.1f;
@@ -78,7 +81,7 @@ void cam_path_init(char *camera) {
         *(int *)((char *)spring + 0x3C) = 0;
     }
     {
-        PathFlags *flags = (PathFlags *)(*(char **)(camera + 0x70) + 0x150);
+        PathFlags *flags = (PathFlags *)(((char *)camera->state_buf) + 0x150);
         flags->a = 0;
         flags->b = 0;
         flags->c = 0;

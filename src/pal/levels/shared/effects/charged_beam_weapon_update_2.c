@@ -1,11 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/pad.h"
 extern u8 g_charged_beam_weapon_index[];
-extern unsigned int g_pad_state[];
+extern PadState g_pad_state;
 typedef struct { int mode; char pad[0x18]; float time; } Ctrl0F30;
 extern Ctrl0F30 g_charged_beam_state __attribute__((sda));
 extern int g_charged_beam_init_flag __attribute__((sda));
@@ -21,19 +23,19 @@ typedef struct {
     float angle0[3], speed0[3], scale0[3];
     float angle1[3], speed1[3], scale1[3];
     float padding[2];
-    VectorBits output0, output1;
+    VecQuad output0, output1;
     char tail[16];
 } BeamOscillator;
 extern BeamOscillator g_beam_oscillator_table[4];
 typedef struct { char prefix[0x54]; float rate; char tail[0x88]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int fast_dec_word_timer(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void AttachManipulator(u8 *, u32, u8 *);
 extern int AcquireEntitySlot(void *, int, void *);
 extern char *level_get_slot_body(int, int);
 extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void vec_clear_128(VectorBits *);
+extern void vec_clear_128(VecQuad *);
 extern s32 SetHeroMoveState_pal(int, int);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
@@ -115,7 +117,7 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, color, 0, 0x26, -1, 4, 1.0f, 0.0f, 90.0f);
     }
-    if (fast_dec_float_timer(state) && ready && !g_hero.item_use_locked && (g_pad_state[0x68] & g_hero.items[0].button_mask) &&
+    if (fast_dec_float_timer(state) && ready && !g_hero.item_use_locked && (g_pad_state.held & g_hero.items[0].button_mask) &&
         !effect_is_count_two() && g_hero.items[0].ready_frames > 18) {
         if (weapon_spend_ammo(-1, 1)) {
             g_charged_beam_state.mode = 1;
@@ -128,7 +130,7 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
                     int index;
                     g_charged_beam_phase = 1;
                     *(float *)(state + 0xC) = g_charge_minimum;
-                    weapon = &g_weapon_l00_table[g_charged_beam_weapon_index[0]];
+                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
                     cooldown = 1.0f / weapon->rate;
                     break;
                 }
@@ -136,7 +138,7 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
                     WeaponEntry *weapon;
                     int index;
                     g_charged_beam_phase = 1;
-                    weapon = &g_weapon_l00_table[g_charged_beam_weapon_index[0]];
+                    weapon = (WeaponEntry *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
                     cooldown = 1.0f / weapon->rate;
                     break;
                 }
@@ -145,7 +147,7 @@ void charged_l01_beam_weapon_update_pal(Moby *moby)
                 }
                 *(float *)state = cooldown;
             }
-        } else if ((g_pad_state[0x69] & g_hero.items[0].button_mask) || g_charged_beam_state.mode == 1) {
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_charged_beam_state.mode == 1) {
             PlayMobySound(6, 0, moby);
             g_charged_beam_state.mode = 0;
         }

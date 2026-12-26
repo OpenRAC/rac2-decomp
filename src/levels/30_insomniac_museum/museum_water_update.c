@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
+#include "structs/pad.h"
 
 /* Reloaded at each search step in retail. */
 extern struct { char pad[0x230]; int selected; } g_menu_l30_state;
@@ -30,13 +31,8 @@ extern void moby_set_state(u8 *, int, int);
 extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
 extern float FastAddRotations(float, float);
 
-typedef struct {
-    unsigned char pad[0x1A0];
-    unsigned int f1A0;
-    unsigned int f1A4;
-} PadButtonsView;
 
-extern PadButtonsView g_pad_state;
+extern PadState g_pad_state;
 extern float g_museum_water_offset;
 extern int g_current_map_index;
 extern float g_museum_water_ripple_timer __attribute__((sda));
@@ -80,7 +76,7 @@ void museum_water_update(char *object) {
         *(unsigned char *)(object + 0x30) = 0xFF;
         break;
     case 1:
-        if (!(g_pad_state.f1A0 & 0x80))
+        if (!(g_pad_state.held & PAD_SQUARE))
             museum_water_step_shape();
         if (g_museum_water_ripple_timer >= g_museum_water_ripple_threshold && math_random_int_below(200) == 1) {
             g_museum_water_ripple_timer = 0.0f;
@@ -100,7 +96,7 @@ void museum_water_update(char *object) {
                                             g_museum_water_ripple_timer));
         }
         g_museum_water_ripple_timer += g_museum_water_ripple_step;
-        if (g_pad_state.f1A0 & 0x20)
+        if (g_pad_state.held & PAD_CIRCLE)
             RaiseMuseumHeightFieldDome(12, 12, g_museum_water_dome_radius, g_museum_water_dome_height);
         gfx_add_draw_callback_first(DrawMuseumWaterGrid, object);
         break;
@@ -192,7 +188,7 @@ void museum_info_stand_update(Moby *object) {
         hero = &g_hero;
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
-            if (g_pad_state.f1A4 & 0x10) {
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
                 char *entry = g_museum_entries + (*(int *)state << 8);
 
                 museum_info_stand_advance_state(entry);

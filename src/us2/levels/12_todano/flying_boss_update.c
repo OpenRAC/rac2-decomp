@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingBossVars {
@@ -62,8 +64,7 @@ typedef struct { u8 pad[0x74]; u8 active; u8 gap[0x13]; u8 *owner; } L12Sound;
 
 /* Updates a boss-like flying object. It has health, takes hits, goes through a set of moves, drops down and finally breaks into pieces. (USA v2.00) */
 void flying_boss_update_us2(Moby *self) {
-    typedef u32 Q __attribute__((mode(TI)));
-    union { Q q; f32 f[4]; } posv, vecv;
+    union { VecQuad q; f32 f[4]; } posv, vecv;
 #define pos posv.f
 #define vec vecv.f
     FlyingBossVars *st = self->pvars;
@@ -93,8 +94,8 @@ void flying_boss_update_us2(Moby *self) {
             count=0;
             for (p=g_moby_list_start;p<g_moby_l12_list_end;p+=0x100)
                 if (*(s16 *)(p+0xaa)==self->oclass && p[0x20]<2 && p!=self) count++;
-            if (!count && !g_item_enabled_flags[9]) {
-                g_item_enabled_flags[9]=1;
+            if (!count && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
+                g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_us2(0x1233,-1);
                 g_scene_trigger_flag=1;

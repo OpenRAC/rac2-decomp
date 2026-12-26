@@ -1,7 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera_view.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingFragmentVars {
@@ -19,16 +24,13 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern void *g_fragment_model_ptr __attribute__((sda));
 extern int g_water_l19_ripple_surface __attribute__((sda)), g_water_l19_ripple_param __attribute__((sda));
 extern Collision g_ground_hit_info;
-extern Material g_item_l19_record_table[];
+extern WeaponRow g_item_l19_record_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -72,13 +74,12 @@ typedef struct {
     char *items[1]; /* bounded by count */
 } L19Cutscene;
 extern L19Cutscene g_cutscene_l19_state;
-typedef struct { u8 prefix[0x160]; float strength; u8 unknown164[4]; int ticks, mode; } CameraShakeView;
-extern CameraShakeView g_hero_l19_state_block;
+extern CameraShake g_hero_l19_state_block;
 /* Separate scalars: only a plain symbol operand is one instruction to cc1, so
  * only these reach the delay slots where retail has their $gp forms. */
 extern int g_current_map_index MACRO_ADDR;
 extern char *g_cutscene_actor_ptr MACRO_ADDR;
-extern Vec g_cutscene_offset_vec MACRO_ADDR;
+extern Vec4 g_cutscene_offset_vec MACRO_ADDR;
 extern float g_cutscene_offset_y MACRO_ADDR;
 extern float g_cutscene_accum_rate_a MACRO_ADDR;
 extern float g_cutscene_accum_rate_b MACRO_ADDR;
@@ -99,7 +100,7 @@ extern void part_spawn_growing_puff(void *, void *, int, int, float, int);
 /* Runs the cutscene effects: marks some actors and spawns sparks and bursts at set frames of the scene. */
 void UpdateCutsceneEffects(void)
 {
-    Vec position, direction, axis;
+    Vec4 position, direction, axis;
     Moby *actor;
     int i;
     anim_start_startup_animations();
@@ -126,11 +127,11 @@ void UpdateCutsceneEffects(void)
                 g_cutscene_accum_b = 0.0f;
                 g_cutscene_frame = frame;
             }
-            g_cutscene_offset_vec.q = *(Quad *)(g_cutscene_actor_ptr + 0x10);
+            g_cutscene_offset_vec.q = *(VecQuad *)(g_cutscene_actor_ptr + 0x10);
             if (frame == 750) {
-                g_hero_l19_state_block.strength = 1.0f;
-                g_hero_l19_state_block.ticks = 15;
-                g_hero_l19_state_block.mode = 0;
+                g_hero_l19_state_block.shake = 1.0f;
+                g_hero_l19_state_block.shake_duration = 15;
+                g_hero_l19_state_block.shake_timer = 0;
             }
             if (g_cutscene_l19_state.frame >= 750 && g_cutscene_l19_state.frame <= 770) {
                 g_cutscene_accum_b += g_cutscene_accum_rate_b;
@@ -295,17 +296,9 @@ void moby_toggle_active_by_level_mode(Moby *moby)
 /* Moves a flying fragment, bounces it off what it hits, and makes a splash with drops when it lands in liquid. */
 void falling_fragment_update_splash(Moby *fragment) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     FallingFragmentVars *vars = fragment->pvars;
     char *position = fragment->position;
@@ -323,24 +316,24 @@ void falling_fragment_update_splash(Moby *fragment) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(fragment);
-    frame.packet.moby = fragment;
+    frame.packet.source = fragment;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l19_record_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l19_record_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)fragment->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)fragment->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_water_l19_ripple_surface, g_water_l19_ripple_param, 1,
                 fragment->position[0], fragment->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -409,16 +402,8 @@ finish:
 /* Moves a flying fragment and bounces it off whatever it hits. */
 void falling_fragment_update(Moby *fragment) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     FallingFragmentVars *vars = fragment->pvars;
     char *position = fragment->position;
@@ -434,19 +419,19 @@ void falling_fragment_update(Moby *fragment) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(fragment);
-    frame.packet.moby = fragment;
+    frame.packet.source = fragment;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l19_record_table)->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l19_record_table[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)fragment->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)fragment->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
         collision = &g_ground_hit_info;

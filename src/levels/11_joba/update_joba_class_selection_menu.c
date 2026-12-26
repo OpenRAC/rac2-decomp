@@ -1,8 +1,11 @@
 #include "names.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateJobaClassSelectionMenuVars {
@@ -40,14 +43,14 @@ typedef struct {
     u8 gap[24];
     int field1c0, field1c4;
 } InputView;
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
 typedef struct {
     u8 pad[4];
     u8 enabled;
     u8 rest[0xdb];
 } MenuRecord;
-extern unsigned char g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 #define MENU ((MenuRecord *)D_L11_00279BA0)
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table __attribute__((sda));
@@ -62,12 +65,12 @@ void UpdateJobaClassSelectionMenu(Moby *object)
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l11_set_move_state(HERO_STATE_STAND_STILL,1);
     if (state->timer==0) {
-        if ((((InputView *)g_pad_state)->field1c4&0x2000) && state->unk_1E8<12) {
+        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_1E8<12) {
             for (i=state->unk_1E8+1;i<13;i++) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)(g_item_l11_record_table + g_item_slot_to_record[0x1e] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 state->unk_1E8=i;
@@ -76,7 +79,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
                 snd_play_from_global_bank(3,0,0);
                 break;
             }
-        } else if ((((InputView *)g_pad_state)->field1c4&0x8000) && state->unk_1E8>0) {
+        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->unk_1E8>0) {
             found=0;
             if (state->unk_1E8==1) {
                 state->unk_1E8=0;
@@ -85,7 +88,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)(g_item_l11_record_table + g_item_slot_to_record[0x1e] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 state->unk_1E8=i;
@@ -98,7 +101,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
             snd_play_from_global_bank(3,0,0);
         }
     } else FastDecTimer((short *)&state->timer);
-    input = (InputView *)g_pad_state;
+    input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
         if (state->unk_1E8==0) {
             state->unk_1F0=(unsigned short)state->unk_1E8;
@@ -113,7 +116,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
         } else {
             if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->unk_1E8][2])]) return;
             if (state->unk_1E8>=11 && !flag_is_byte_set()) return;
-            if (state->unk_1E8==8 && !MENU[g_item_slot_to_record[0x1e]].enabled) return;
+            if (state->unk_1E8==8 && !g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
         }
         state->unk_1F0=(unsigned short)state->unk_1E8;
         state->unk_1F2=0;

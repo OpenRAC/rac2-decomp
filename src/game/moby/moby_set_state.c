@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
 
@@ -26,10 +28,10 @@ extern float Fc3394786_FUN_00283198(float);
 
 extern f32 func_00283180_3 (f32);
 
-struct family_27f9_object {
+typedef struct family_27f9_object {
     unsigned char reserved[248];
     float heading;
-};
+} family_27f9_object;
 
 extern float F27f9be8e_FUN_00283BE0(float p, float x);
 
@@ -37,7 +39,6 @@ extern float F27f9be8e_FUN_00282C48(float t);
 
 extern float F27f9be8e_FUN_00283B98(float x, float y);
 
-typedef struct { f32 x,y,z,w; } MmiPoint;
 
 /* The 16-byte store is written through a volatile quad pointer. Without the
    qualifier the compiler moves the quad store into the return's delay slot,
@@ -51,11 +52,9 @@ typedef struct { f32 x,y,z,w; } MmiPoint;
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 #ifndef RAC2_T_V4_F5621621C
 #define RAC2_T_V4_F5621621C
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern float F5621621c_FUN_00283248(float a, float b);
@@ -68,12 +67,6 @@ extern void F5621621c_FUN_002A8E20(int v, void *rec);
 
 #ifndef RAC2_T_VEC16_F5621621C
 #define RAC2_T_VEC16_F5621621C
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 #ifndef RAC2_T_NODE_F5621621C
@@ -117,7 +110,6 @@ extern float F8cb0f4c0_FUN_00282C48(float);
 
 #ifndef RAC2_T_V4_FC6BD459E
 #define RAC2_T_V4_FC6BD459E
-typedef int VectorBits __attribute__((mode(TI)));
 #endif
 
 extern void func_00282CF0_16(float *local, void *a1, void *a0);
@@ -267,7 +259,7 @@ f32 math_cosine_blend (f32 start, f32 end, f32 t)
 /* Turns the moby's heading toward target_angle with a damped spring whose speed is kept in
    *velocity. The drive saturates once the error reaches pi/20, max_speed of 0 means no speed
    limit, and the speed never exceeds the remaining angle. Returns the new heading. */
-float MobySpringTurn(struct family_27f9_object *moby,
+float MobySpringTurn(family_27f9_object *moby,
                                          float *velocity,
                                          float target_angle, float acceleration, float damping, float max_speed)
 {
@@ -310,7 +302,7 @@ float MobySpringTurn(struct family_27f9_object *moby,
 
 extern float fast_arc_tan(float, float);
 /* Turns an object toward a target position using the spring turning function. */
-float moby_turn_toward_position(struct family_27f9_object *object, float *target, float *value,
+float moby_turn_toward_position(family_27f9_object *object, float *target, float *value,
                    float speed, float damping, float limit)
 {
     float angle = fast_arc_tan(target[4] - ((float *)object)[4],
@@ -444,7 +436,7 @@ float coll_get_ground_height_under_object(void *object) {
 
 
 /* Checks a point against a convex shape and returns the number of the first edge it lies outside, or 0 if inside. */
-s32 coll_find_outside_edge_index(const f32 *point,const MmiPoint *poly,s32 count) {
+s32 coll_find_outside_edge_index(const f32 *point,const Vec4f *poly,s32 count) {
     s32 i;
     for(i=0;i<count;i++) {
         f32 x=poly[i].x,y=poly[i].y;
@@ -481,7 +473,7 @@ void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad
     *(int *)(record + 0x14) = valueB;
     *(float *)(record + 0x1C) = scale;
     *(int *)(record + 0x20) = 1;
-    *(volatile TI128 *)record = *(TI128 *)source;
+    *(volatile VecQuad *)record = *(VecQuad *)source;
 }
 
 
@@ -511,24 +503,13 @@ typedef struct {
     s32 i3C;
 } L_A8E20Entry;
 
-typedef struct {
-    f32 pos[4];
-    s32 i10;
-    s32 flags;
-    u8 b18;
-    u8 b19;
-    unsigned short h1A;
-    f32 f1C;
-    s32 i20;
-    f32 f24;
-} L_A8E20Req;
 
 extern void vec_clear_128(void *);
 extern s32 g_collision_hit[];
 extern L_A8E20Entry g_impact_queue[];
 
 /* Adds a hit effect to the queue for a moby, merging with its existing one if it is stronger. */
-void QueueMobyImpact(Moby *moby, L_A8E20Req *request)
+void QueueMobyImpact(Moby *moby, HitInfo *request)
 {
     s32 idx = g_collision_hit[5];
     s32 flags = 0;
@@ -538,7 +519,7 @@ void QueueMobyImpact(Moby *moby, L_A8E20Req *request)
         L_A8E20Entry *oldEntry = &g_impact_queue[moby->hit_slot];
 
         if (oldEntry->owner == moby) {
-            if (oldEntry->f2C > request->f1C) {
+            if (oldEntry->f2C > request->damage) {
                 oldEntry->flags = oldEntry->flags | request->flags;
                 return;
             }
@@ -547,15 +528,15 @@ void QueueMobyImpact(Moby *moby, L_A8E20Req *request)
     }
     entry = &g_impact_queue[idx];
     vec_clear_128(entry);
-    qcopy(g_impact_queue[idx].pos, request->pos);
+    qcopy(g_impact_queue[idx].pos, request->push.f);
     entry->flags = request->flags | flags;
-    entry->i20 = request->i10;
-    entry->b28 = request->b18;
-    entry->b29 = request->b19;
-    entry->h2A = request->h1A;
-    entry->f2C = request->f1C;
-    entry->f34 = request->f24;
-    entry->i30 = request->i20;
+    entry->i20 = (s32)request->source;
+    entry->b28 = request->kind;
+    entry->b29 = request->strength;
+    entry->h2A = request->source_class;
+    entry->f2C = request->damage;
+    entry->f34 = request->second_damage;
+    entry->i30 = request->has_push;
     entry->owner = moby;
     entry->i3C = 0;
     moby->hit_slot = idx;
@@ -762,17 +743,17 @@ f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
 
 /* Queues a hit on every moby in a list except skip_moby, with a knockback vector pointing away
    from center: push_speed horizontally and lift_speed upward. */
-void moby_queue_knockback_for_nodes(void *attacker, Vec16 *center, int *targets, int count,
+void moby_queue_knockback_for_nodes(void *attacker, Vec4f *center, int *targets, int count,
                                         int skip_moby, int hit_flags, int t2, int t3,
                                         float damage, float push_speed, float lift_speed)
 {
-    Vec16 center_copy;
-    Vec16 *center_ptr = &center_copy;
+    Vec4f center_copy;
+    Vec4f *center_ptr = &center_copy;
     Rec_F5621621c hit;
     int i;
     int *target_ptr;
 
-    *(Quadword *)&center_copy = *(Quadword *)center;
+    *(VecQuad *)&center_copy = *(VecQuad *)center;
     if (count <= 0) return;
     for (target_ptr = targets, i = count; i != 0; i--, target_ptr++) {
         Node *target = (Node *)*target_ptr;
@@ -898,7 +879,7 @@ float vec_spring_to_target(void *pos, void *target, void *speed, float accelerat
     abs_distance = func_00282C48_9(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
-    *(VectorBits *)pos = *(VectorBits *)target;
+    *(VecQuad *)pos = *(VecQuad *)target;
     *(float *)speed = 0.0f;
     return *(float *)speed;
 }

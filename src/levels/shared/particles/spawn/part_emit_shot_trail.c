@@ -1,10 +1,10 @@
-#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 /* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
 extern void FastVecScale(float scale, void *out, void *vector);
@@ -48,7 +48,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
     int clouds_left, spin_speed, life, alpha, color;
     Particle *particle;
 
-    *(Quad *)start = *(Quad *)previous_position;
+    *(VecQuad *)start = *(VecQuad *)previous_position;
     trail_length = ((ShotVars *)moby->pvars)->trail_length;
     clouds_left = FloatToInt(trail_length * 10.0f);
     place = position;

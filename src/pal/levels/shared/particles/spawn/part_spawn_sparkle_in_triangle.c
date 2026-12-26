@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L16_004114A0, the PAL copy of func_L16_0040C5F0: the same C, where rename func_002C6DD8 becomes func_PAL_002C7B18; wrap func_002A7820(D_L16_001B15E8,D_L16_001B15EC[0]) (((int). */
 #include "common.h"
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 rows[3]; } Triangle;
+#include "structs/vector.h"
+typedef struct { VecQuad rows[3]; } Triangle;
 extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
 extern void FastVecScale(void *,void *,float);
@@ -21,7 +21,7 @@ extern char g_particle_template[] __attribute__((sda));
 void part_spawn_sparkle_in_triangle_pal(char *object)
 {
     float weights[4];
-    Vector128 point[1],temporary[1];
+    VecQuad point[1],temporary[1];
     Triangle triangle;
     int lifetime;
     float amount,reciprocal;
@@ -45,7 +45,7 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     triangle.rows[0]=g_sparkle_triangle.rows[0];
     triangle.rows[1]=g_sparkle_triangle.rows[1];
     triangle.rows[2]=g_sparkle_triangle.rows[2];
-    FastVecScale(point,&triangle.rows[0],weights[0]);
+    FastVecScale(point,triangle.rows,weights[0]);
     FastVecScale(temporary,&triangle.rows[1],weights[1]);
     FastVecAdd(point,point,temporary);
     FastVecScale(temporary,&triangle.rows[2],weights[2]);

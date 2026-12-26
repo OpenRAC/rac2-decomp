@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupUpdateInteractiveVars {
@@ -11,14 +12,12 @@ typedef struct PickupUpdateInteractiveVars {
 } PickupUpdateInteractiveVars;
 
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef void (*DrawCallback)(void *);
 extern int g_game_l00_mode __attribute__((sda));
 extern char *g_launch_moby_list[];
 extern short g_pickup_key_ids[2] MACRO_ADDR;
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern Vector g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 extern char g_hero_position[];
 
 extern unsigned int g_pad_held_flags;
@@ -47,9 +46,9 @@ extern int level_release_matching_resource(int);
 /* Updates an interactive pickup: pulses its glow, shows a prompt when the hero is close and
    spawns the item when the pad button is pressed. */
 void pickup_update_interactive_pal(Moby *object) {
-    Vector position;
-    Vector offset;
-    Vector angles;
+    Vec4 position;
+    Vec4 offset;
+    Vec4 angles;
     PickupUpdateInteractiveVars *private = object->pvars;
     char **slot;
     int index;

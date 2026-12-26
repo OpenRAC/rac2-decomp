@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorPick2Vars {
@@ -7,7 +8,6 @@ typedef struct MaktarActorPick2Vars {
     /* 0x4A0 */ f32 unk_4A0[4];
 } MaktarActorPick2Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);

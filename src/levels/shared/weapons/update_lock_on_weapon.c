@@ -3,15 +3,17 @@
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 
 typedef struct Moby Moby;
 struct Moby {
     u8 pad00[0x10];
-    Vector position;
+    Vec4 position;
     u8 state;
     u8 pad21[3];
     struct { u8 pad00[0x46]; s16 kind; } *model;
@@ -31,9 +33,9 @@ struct Moby {
     u8 padAC[0xC];
     Moby *owner;
     u8 padBC[4];
-    Vector right;
-    Vector forward;
-    Vector up;
+    Vec4 right;
+    Vec4 forward;
+    Vec4 up;
 };
 
 typedef struct {
@@ -47,13 +49,13 @@ typedef struct {
     int sound;
 } Vars;
 
-typedef struct { float red, green, blue, pad0C; Vector pos; } Light;
+typedef struct { float red, green, blue, pad0C; Vec4 pos; } Light;
 typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
 typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 typedef struct { int a, b, c; } AimConfig;
 typedef float Vec[4] __attribute__((aligned(16)));
 
-extern u32 g_pad_state[];
+extern PadState g_pad_state;
 extern u8 g_item_slot_to_record[];
 extern int g_game_l00_mode;
 extern int g_charge_weapon_fire_held;
@@ -61,7 +63,7 @@ extern AimConfig g_charge_aim_config;
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
 extern CollisionResult g_collision_result;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern Light g_light_table[];
 extern u8 g_lock_on_weapon_rumble_waves[];
 extern u8 g_default_vector[] __attribute__((sda));
@@ -111,7 +113,7 @@ static __inline__ void MarkTarget(void *moby, float alpha, unsigned int color, v
 void UpdateLockOnWeapon(Moby *moby)
 {
     Vars *vars = moby->vars;
-    Vector aim_dir, origin, marker_pos;
+    Vec4 aim_dir, origin, marker_pos;
     Moby *candidates[32];
     int candidate_count;
     int can_fire;
@@ -180,7 +182,7 @@ void UpdateLockOnWeapon(Moby *moby)
     }
     target = 0;
     if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
-        (g_pad_state[0x1A0 / 4] &g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x17 && can_fire != 0) {
+        ((u32)g_pad_state.held &g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x17 && can_fire != 0) {
         if ((s32)g_hero.lock_target != 0)
             *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
         if (get_ammo(-1)) {
@@ -217,7 +219,7 @@ void UpdateLockOnWeapon(Moby *moby)
             anim_start_blended_with_flags(moby, 2, 0, 1, 0);
             moby->scale = 0.9f;
             vars->sound = actuator_play_waves(g_lock_on_weapon_rumble_waves);
-            *(Quad *)offset = 0;
+            *(VecQuad *)offset = 0;
             offset[0] = 0.513000011f;
             offset[1] = -1.0f;
             offset[2] = 0.182999998f;
@@ -245,11 +247,11 @@ void UpdateLockOnWeapon(Moby *moby)
                 shot->owner = moby;
             weapon_spend_ammo(-1, 1);
             g_charge_weapon_fire_held = 1;
-        } else if ((g_pad_state[0x1A4 / 4] &g_hero.items[0].button_mask) || g_charge_weapon_fire_held == 1) {
+        } else if (((u32)g_pad_state.pressed &g_hero.items[0].button_mask) || g_charge_weapon_fire_held == 1) {
             PlayMobySound(2, 0, moby);
             g_charge_weapon_fire_held = 0;
         }
-        if (!(g_pad_state[0x1A0 / 4] &g_hero.items[0].button_mask) || g_hero.item_anim_active == 0) {
+        if (!((u32)g_pad_state.held &g_hero.items[0].button_mask) || g_hero.item_anim_active == 0) {
             if (vars->sound >= 0) {
                 actuator_end_looping_waves(vars->sound);
                 vars->sound = -1;
@@ -257,7 +259,7 @@ void UpdateLockOnWeapon(Moby *moby)
             }
         }
         {
-            WeaponEntry *weapon = (WeaponEntry *)(g_item_slot_to_record[0x2C] * 0xE0 + (char *)g_weapon_l00_table);
+            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_RYNO_II]].is_weapon;
 
             vars->cooldown = 1.0f / weapon->rate;
         }
@@ -292,7 +294,7 @@ void UpdateLockOnWeapon(Moby *moby)
         }
         if (g_hero.item_near_wall != 0) {
             FastVecScale(light_dir, &moby->forward, -1.0f);
-            *(Quad *)offset = 0;
+            *(VecQuad *)offset = 0;
             offset[0] = 0.513000011f;
             offset[1] = -1.0f;
             offset[2] = 0.182999998f;
@@ -301,7 +303,7 @@ void UpdateLockOnWeapon(Moby *moby)
             FastVecAdd(light_pos, &moby->position, offset);
         } else {
             qcopy(light_dir, g_hero.facing);
-            *(Quad *)offset = 0;
+            *(VecQuad *)offset = 0;
             offset[0] = 0.513000011f;
             offset[1] = -1.0f;
             offset[2] = 0.182999998f;

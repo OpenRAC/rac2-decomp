@@ -1,11 +1,11 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int color[6]; } EffectPalette;
 extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
 extern float g_effect_fade_value_a MACRO_ADDR;
 extern void *part_spawn_flash(void *, int, int, float, float, float, float, float);
-extern void FastVecSub(void *, void *, void *), vec_clear_128(Quad *);
+extern void FastVecSub(void *, void *, void *), vec_clear_128(VecQuad *);
 extern float FastVecLength(void *), math_random_float_range(float, float);
 extern int FloatToInt(float), math_random_int_below(s32), math_random_int_range(s32, s32);
 extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, int, float, float);
@@ -25,7 +25,7 @@ void tether_spawn_impact_effects(char *actor, int fragments) {
         part_spawn_flash(point, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     if (!fragments) return;
     FastVecSub(delta, g_camera_l00_position, actor + 0x10);
-    vec_clear_128((Quad *)velocity);
+    vec_clear_128((VecQuad *)velocity);
     distance = FastVecLength(delta);
     if (distance < 8.0f) count = FloatToInt(distance) + 2;
     else count = 10;

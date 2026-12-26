@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
@@ -24,12 +26,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 extern int func_002A7820_2(int, int);
@@ -62,11 +58,10 @@ extern char *func_L00_0032A088_1();
 
 extern int *func_L00_0032A0B8_1();
 
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
+typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
-extern void gfx_reset_draw_quad(char *);
+extern void gfx_reset_draw_quad(WorldQuad *);
 
 
 /* func_L00_003A1580 is defined in L00_003A1580-g8.c. */
@@ -107,7 +102,7 @@ void beam_update_wobble_points(int unused, float *points, int point_count)
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Fills in a missing trail point by continuing the line from the two points before it. */
-void beam_extend_trail_point(Vec16 *object, int index)
+void beam_extend_trail_point(Vec4f *object, int index)
 {
     char local[16];
 
@@ -136,34 +131,34 @@ void beam_spawn_flare(int owner, int position, int color, int alpha_base, float 
 
 /* straight-line constant-store body (no calls, no branches, no loads) */
 /* Sets a drawing quad back to a plain square with default corners and texture settings. */
-void gfx_reset_draw_quad(char *quad)
+void gfx_reset_draw_quad(WorldQuad *quad)
 {
-    *(long long *)(quad + 112) = 0LL;
-    *(int *)(quad + 80) = 0;
-    *(int *)(quad + 88) = 0;
-    *(float *)(quad + 96) = 1.0f;
-    *(float *)(quad + 104) = 1.0f;
-    *(int *)(quad + 84) = 0;
-    *(float *)(quad + 92) = 1.0f;
-    *(int *)(quad + 100) = 0;
-    *(float *)(quad + 108) = 1.0f;
-    *(float *)(quad + 8) = -2.0f;
-    *(float *)(quad + 24) = 2.0f;
-    *(float *)(quad + 40) = -2.0f;
-    *(float *)(quad + 56) = 2.0f;
-    *(float *)(quad + 4) = -2.0f;
-    *(float *)(quad + 36) = 2.0f;
-    *(int *)(quad + 0) = 0;
-    *(int *)(quad + 16) = 0;
-    *(int *)(quad + 32) = 0;
-    *(int *)(quad + 48) = 0;
-    *(float *)(quad + 12) = 1.0f;
-    *(float *)(quad + 28) = 1.0f;
-    *(float *)(quad + 44) = 1.0f;
-    *(long long *)(quad + 128) = 280993940374112LL;
-    *(float *)(quad + 20) = -2.0f;
-    *(float *)(quad + 52) = 2.0f;
-    *(float *)(quad + 60) = 1.0f;
+    quad->clamp = 0;
+    quad->uv[0][0] = 0.0f;
+    quad->uv[1][0] = 0.0f;
+    quad->uv[2][0] = 1.0f;
+    quad->uv[3][0] = 1.0f;
+    quad->uv[0][1] = 0.0f;
+    quad->uv[1][1] = 1.0f;
+    quad->uv[2][1] = 0.0f;
+    quad->uv[3][1] = 1.0f;
+    quad->corners[0][2] = -2.0f;
+    quad->corners[1][2] = 2.0f;
+    quad->corners[2][2] = -2.0f;
+    quad->corners[3][2] = 2.0f;
+    quad->corners[0][1] = -2.0f;
+    quad->corners[2][1] = 2.0f;
+    quad->corners[0][0] = 0.0f;
+    quad->corners[1][0] = 0.0f;
+    quad->corners[2][0] = 0.0f;
+    quad->corners[3][0] = 0.0f;
+    quad->corners[0][3] = 1.0f;
+    quad->corners[1][3] = 1.0f;
+    quad->corners[2][3] = 1.0f;
+    quad->tex1 = TEX1_SMOOTH;
+    quad->corners[1][1] = -2.0f;
+    quad->corners[3][1] = 2.0f;
+    quad->corners[3][3] = 1.0f;
 }
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
@@ -254,13 +249,13 @@ void EmitLayeredSparks(Moby *moby)
 
 /* Runs one helper over the object and a stack buffer, then builds a second call from the object's field 104 sub-object - its field 24 as a float, the constants 2.0f/5.0f/0.6f and a bound data address - and stores the object into field 184 of the returned pointer when it is non-null. */
 /* Spawns the weapon effect at the muzzle and links it back to the weapon. */
-void weapon_spawn_muzzle_effect(int moby)
+void weapon_spawn_muzzle_effect(Moby *moby)
 {
     int origin[4];
     int vars;
     int effect;
 
-    vars = *(int *)(moby + 104);
+    vars = (int)moby->pvars;
     func_0029FCC0_1(moby, 0, origin);
     effect = projectile_spawn_targeted(moby, origin, *(int *)(vars + 16), g_default_vector, *(float *)(vars + 24), 2.0f, 5.0f, 0.6f);
     if (effect != 0) {

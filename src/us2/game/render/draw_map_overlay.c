@@ -13,6 +13,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
 typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
@@ -608,7 +609,7 @@ void DrawMapOverlay_us2(s32 paging, s32 set_clip) {
                 DrawRotatedSprite(pos[0], pos[1], sz, sz, angle, 0x40, 0x40,
                                     GetFrameTexture(image_index));
             }
-            if (g_item_owned_flags[5]) {
+            if (g_item_owned_flags[ITEM_MAPPER]) {
                 map_draw_class_markers_us2((f32)rx0, (f32)rx1, (f32)ry0, (f32)ry1, s);
             }
         }

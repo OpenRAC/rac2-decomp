@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern float g_trooper_far_aim_distance __attribute__((sda));

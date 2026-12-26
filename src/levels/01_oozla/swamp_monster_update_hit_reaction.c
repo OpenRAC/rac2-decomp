@@ -1,16 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
-typedef struct {
-    char pad0[24];
-    float f18;
-    char pad1c[4];
-    unsigned char f20;
-    char pad21[116];
-    unsigned char f95;
-    char pad96[38];
-    unsigned char fbc;
-} C0obj;
 
 typedef struct {
     char pad0[32];
@@ -41,10 +32,10 @@ extern float g_swamp_monster_hit_value_a __attribute__((sda));
 extern float g_swamp_monster_hit_value_b __attribute__((sda));
 
 /* Handles damage taken by the Swamp Monster II and moves its linked parts with it. */
-void swamp_monster_update_hit_reaction(C0obj *moby)
+void swamp_monster_update_hit_reaction(Moby *moby)
 {
     C0s *vars = *(C0s **)((char *)moby + 0x68);
-    int old_state = moby->f20;
+    int old_state = moby->state;
 
     if (moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0) || vars->f2e == 2) {
         if (vars->f20 <= 0.0f || vars->f2e == 2) {
@@ -56,9 +47,9 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
                 qzero_nc(&zero);
                 ApplyObjectReaction(moby, (char *)vars + 0x60, &zero, 4);
                 vars->f2e = 3;
-                moby->f95 = 6;
-                moby->fbc = 99;
-                moby->f20 = 99;
+                moby->behavior = 6;
+                moby->unk_BC = 99;
+                moby->state = 99;
             }
             if (vars->f2f8 != -1) {
                 g_moby_l01_table[vars->f2f8 * 256 + 0xbc] = 1;
@@ -73,8 +64,8 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
             }
         }
     }
-    if (moby->f20 == 255) {
-        moby->f20 = old_state;
+    if (moby->state == 255) {
+        moby->state = old_state;
     }
     weapon_select_aim_target(moby, vars->f2f0, 0, 0, 0.0f, 0.0f);
     if (*(char **)((char *)vars + 0x2e4)) {
@@ -83,7 +74,7 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
             g_swamp_monster_hit_angle * 0.017453294f;
-        if (vars->f2f4 || (moby->f95 == 3 && moby->f20 == 2)) {
+        if (vars->f2f4 || (moby->behavior == 3 && moby->state == 2)) {
             *(float *)*(char **)((char *)vars + 0x2e4) = g_swamp_monster_hit_value_b;
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 6;
         } else {
@@ -91,8 +82,8 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 3;
         }
     }
-    if (g_hero.motion.pos[2] < moby->f18 + 20.0f &&
-        (unsigned)(moby->f95 - 2) < 5) {
+    if (g_hero.motion.pos[2] < moby->position[2] + 20.0f &&
+        (unsigned)(moby->behavior - 2) < 5) {
         hud_start_overlay(2, 0, vars->f20 / IntToFloat(vars->f24));
     }
 }

@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned int u32;
-typedef int s32;
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
 
 extern char g_spark_burst_vectors[8] __attribute__((sda));
 extern float g_spark_burst_speed_min __attribute__((sda));
@@ -40,10 +37,10 @@ void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {
     for (i = 1; i >= 0; i--) {
         matrix_mul_vec3(position, burst_vec, moby + 0xC0);
         FastVecAdd(position, position, moby + 0x10);
-        *(TI128 *)kick = 0;
+        *(VecQuad *)kick = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
         kick[2] = -(speed * 0.020000001f);
-        *(TI128 *)velocity = *(TI128 *)kick;
+        *(VecQuad *)velocity = *(VecQuad *)kick;
         FastVecAdd(velocity, velocity, base_velocity);
         if (g_frame_l02_counter & 1) {
             part_spawn_scaling(position, velocity_ptr, g_spark_burst_a_word0, g_spark_burst_a_word1, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, g_spark_burst_a_color, -10, 1);

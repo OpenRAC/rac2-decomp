@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -23,8 +24,7 @@ extern char *g_moby_link_moby_array MACRO_ADDR;
 extern int g_moby_link_frame MACRO_ADDR;
 /* Per-row links drawn by func_L00_003ADA30: up to eight mobys and a null terminator. */
 extern char *g_moby_link_table[10][9];
-typedef struct { char pad[0x18]; char *hit; int count; float point[4]; } CollisionADEA0;
-extern CollisionADEA0 g_moby_link_line_hit;
+extern CollisionHit g_moby_link_line_hit;
 extern void raise_kernel_trap(void);
 extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -79,7 +79,7 @@ void UpdateMobyLinks_pal(void)
             g_moby_link_table[row][n] = 0;
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
-            hit = g_moby_link_line_hit.hit;
+            hit = (char *)g_moby_link_line_hit.moby;
             if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & 0x1000))
                 continue;

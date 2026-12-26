@@ -61,7 +61,8 @@ int space_debris_emit_on_hit(Moby *moby)
                     FastVecAdd(base_velocity, base_velocity, deflection);
                 }
                 for (i = 0; i < g_burst_outer_count_table[kind_index]; i++) {
-                    char *particle, *particle_data;
+                    Moby *particle;
+                    char *particle_data;
                     float scatter_speed, angle_a, angle_b;
 
                     spawn_position[0] = moby->position[0] + math_random_signed_float_range(0.0f, spread_radius);
@@ -69,13 +70,13 @@ int space_debris_emit_on_hit(Moby *moby)
                     spawn_position[2] = moby->position[2] + math_random_signed_float_range(0.0f, spread_radius);
                     particle = space_debris_spawn_piece(moby, spawn_position, piece_class);
                     if (particle) {
-                        particle_data = *(char **)(particle + 0x68);
+                        particle_data = particle->pvars;
                         scatter_speed = g_burst_speed_size * 0.008333333767950535f;
                         angle_a = math_random_angle();
                         angle_b = math_random_angle();
                         vec_build_spherical_offset(offset_vector, scatter_speed, angle_a, angle_b);
                         FastVecAdd(particle_data + 0x10, base_velocity, offset_vector);
-                        particle[0x20] = 2;
+                        particle->state = 2;
                     }
                 }
             }

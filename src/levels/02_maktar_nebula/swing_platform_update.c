@@ -5,8 +5,10 @@
    daddu copy / addiu. The usual `timer = field++` gives an andi 0xFFFF instead.
    -O2 -G8 -ffunction-sections (config/cflags.txt). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaSwingPlatformVars {
@@ -26,7 +28,6 @@ typedef struct MaktarNebulaSwingPlatformVars {
     /* 0x40 */ f32 unk_40[4];
 } MaktarNebulaSwingPlatformVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern int g_swing_platform_initialized __attribute__((sda));
 extern int g_swing_platform_direction __attribute__((sda));
 extern float g_swing_platform_speed __attribute__((sda));
@@ -35,7 +36,7 @@ extern int g_frame_l02_counter;
 /* Prefix view of the shared owner flag; the whole object remains unqualified. */
 typedef struct { unsigned char pad[3]; unsigned char active; } OwnerFlagView;
 extern OwnerFlagView g_game_flag_table __attribute__((nosda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void swing_platform_init_group(void *);
 extern int flag_is_third_pending_set(void *);
 extern int MemcardSave(int, int);
@@ -133,8 +134,8 @@ void swing_platform_update(Moby *actor) {
     if (group_are_mobys_settled(actor)) {
         int index = state->sound;
         if (index != -1) {
-            char *slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == actor && *(unsigned char *)(slot + 0x74)) snd_stop_voice(index);
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
         state->sound = -1;
         group_reset_moby_hit_points(actor);

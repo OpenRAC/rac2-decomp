@@ -2,12 +2,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
 
 extern float g_cam_target_offset[];
-typedef struct { u8 pad[0x140]; V4 pos; u8 pad150[8]; float yaw; } CamView;
+typedef struct { u8 pad[0x140]; Vec4 pos; u8 pad150[8]; float yaw; } CamView;
 extern CamView g_camera_l00_state;
 
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -26,7 +25,7 @@ extern void vec_transform_or_copy(void *, void *);
    adjusts the orbit by the hero's distance; returns 0 on the easing path, else 1. */
 int cam_follow_update_target_us2(char *camera_moby, Moby *target)
 {
-    V4 offset, pos;
+    Vec4 offset, pos;
     char *camera = *(char **)(camera_moby + 0x70);
     float *orbit = (float *)(camera + 0x64);
     char *follow_info;
@@ -54,7 +53,7 @@ int cam_follow_update_target_us2(char *camera_moby, Moby *target)
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos.f[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.yaw);
-            distance = vec_distance_xy((V4 *)g_hero.motion.pos, &g_camera_l00_state.pos);
+            distance = vec_distance_xy((Vec4 *)g_hero.motion.pos, &g_camera_l00_state.pos);
             if (distance < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(camera + 0x1C) -= 0.7f - distance;

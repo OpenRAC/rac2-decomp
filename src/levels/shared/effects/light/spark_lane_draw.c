@@ -5,8 +5,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* the level's two blend words and the scale the placement call takes, all through $gp,
  * and the absolute factor the blend call takes. */
@@ -47,9 +47,9 @@ void spark_lane_draw(u8 *moby) {
     gfx_set_gs_register_constant();
     lane = ctl + 0x20;
     for (; i >= 0; i--) {
-        *(TI128 *)w = 0;
+        *(VecQuad *)w = 0;
         w[2] = *(f32 *)(lane) * *(f32 *)(lane - 0x10);
-        *(TI128 *)v = *(TI128 *)w;
+        *(VecQuad *)v = *(VecQuad *)w;
         matrix_mul_vec3(v, v, obj->rot_rows);
         FastVecAdd(v, v, obj->position);
         weight = math_lerp_float(g_spark_lane_weight_min, g_spark_lane_weight_max, *(f32 *)(lane));

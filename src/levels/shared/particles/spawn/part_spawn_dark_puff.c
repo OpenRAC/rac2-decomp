@@ -1,21 +1,22 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/drift.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_dark_puff_effect_byte; /* the picture */
 
 /* Spawns a puff that goes from orange to a dark grey, grows, and stops after a distance (in units). */
-Particle *part_spawn_dark_puff(Quad *position, float *direction, int blend, int life, float max_distance)
+Particle *part_spawn_dark_puff(VecQuad *position, float *direction, int blend, int life, float max_distance)
 {
     Particle *particle = part_alloc(PARTICLE_DRIFT);
     DriftMotion *motion;
     int gray;
 
     if (particle) {
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         motion = (DriftMotion *)particle->data;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->blend = blend;

@@ -1,12 +1,11 @@
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float v[4]; } Vector;
 
 /* ---- Bursts ---- */
 
@@ -17,9 +16,9 @@ extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int lif
                                          float gravity, int position_w);
 
 /* Spawns nine pairs of short sparks, an orange one and a duller one, around a point half of direction away. */
-void part_spawn_spark_burst_2(TI128 *position, void *direction)
+void part_spawn_spark_burst_2(VecQuad *position, void *direction)
 {
-    Vector center;
+    Vec4 center;
     float offset[4];
     float place[3];
     float size = 84000.0f;
@@ -33,9 +32,9 @@ void part_spawn_spark_burst_2(TI128 *position, void *direction)
     i = 8;
     do {
         i--;
-        place[0] = center.v[0] + math_random_signed_float_range(0.0f, 0.1f);
-        place[1] = center.v[1] + math_random_signed_float_range(0.0f, 0.1f);
-        place[2] = center.v[2] + math_random_signed_float_range(0.0f, 0.1f);
+        place[0] = center.f[0] + math_random_signed_float_range(0.0f, 0.1f);
+        place[1] = center.f[1] + math_random_signed_float_range(0.0f, 0.1f);
+        place[2] = center.f[2] + math_random_signed_float_range(0.0f, 0.1f);
         spin_speed = math_random_int_below(255);
         particle = part_spawn_gravity_fade(place, g_default_effect_vector, 10, 0x407FFF, spin_speed, 127, 0, size, size, 0.0f, 1);
         if (particle != 0) {
@@ -94,7 +93,7 @@ void moby_release_slot_by_id(int slot_id) {
 
 /* The own data of the moby that moby_spawn_directed makes. */
 typedef struct {
-    /* 0x00 */ TI128 velocity;
+    /* 0x00 */ VecQuad velocity;
     /* 0x10 */ s32 timer; /* frames left (assumed) */
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
@@ -111,8 +110,8 @@ extern void gravity_get_up_direction(void *position, void *out, int mode);
 /* Makes a shot (assumed) that flies with a velocity and is turned to where it goes. Returns the moby, or 0. */
 Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
 {
-    TI128 up;
-    TI128 forward;
+    VecQuad up;
+    VecQuad forward;
     Moby *moby;
     DirectedMoby *vars;
     int effect_slot;
@@ -231,7 +230,7 @@ typedef struct {
 
 #define AIM_RANGE 30.0f
 
-extern TI128 hero_copy_vector_to_out(int target, TI128 *out);
+extern VecQuad hero_copy_vector_to_out(int target, VecQuad *out);
 extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
 extern char g_camera_follow_state[];
 extern float g_coll_hit_position[];
@@ -249,10 +248,10 @@ int cam_resolve_position(float *out, int test_line)
     CameraFollow *camera = (CameraFollow *)g_camera_follow_state;
 
     if (hero->frames_off_ground == 0) {
-        hero_copy_vector_to_out(FOLLOW_TARGET(camera), (TI128 *)out);
+        hero_copy_vector_to_out(FOLLOW_TARGET(camera), (VecQuad *)out);
         return 1;
     }
-    hero_copy_vector_to_out(FOLLOW_TARGET(camera), (TI128 *)base);
+    hero_copy_vector_to_out(FOLLOW_TARGET(camera), (VecQuad *)base);
     distance = hero->ground_distance;
     if ((distance >= AIM_RANGE) || (test_line == 0)) {
         FastVecScale(offset, camera->backwards, 0.2f);
@@ -317,7 +316,7 @@ int cam_add_offset_by_mode(CameraWithTarget *self, void *point, void *out, int m
     /* KEPT: a switch with its table written out. Retail's table is g_cam_offset_mode_targets; this one keeps the
        labels. */
     static void *arms[7] = {&&transformed, &&direct, &&zero, &&zero, &&zero, &&zero, &&zero};
-    TI128 local;
+    VecQuad local;
     int result = 1;
     f32 *offset = self->target->offset;
 

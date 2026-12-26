@@ -1,11 +1,11 @@
 /* func_L03_003F6BA8: needs -g (nop pairs before div.s) and -fmove-all-movables (loop.c must hoist the edge constant 2, or combine folds the movz into a shift). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int BeamQuad __attribute__((mode(TI)));
-struct QuadPacket { BeamQuad vertices[4]; int colors[4]; float uv[4][2]; long state70, state78, state80, state88; };
+typedef struct QuadPacket { VecQuad vertices[4]; int colors[4]; float uv[4][2]; long state70, state78, state80, state88; } QuadPacket;
 extern void moby_transform_joint_point(char *, int, char *);
-extern void FillQuadPacket(struct QuadPacket *, int, int, float (*)[2], BeamQuad *, int);
-extern void vec_clear_128(BeamQuad *);
+extern void FillQuadPacket(QuadPacket *, int, int, float (*)[2], VecQuad *, int);
+extern void vec_clear_128(VecQuad *);
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -17,8 +17,8 @@ extern int g_beam_quad_mode_a SDATA(D_L03_001B1138);
 extern int g_beam_quad_mode_b __attribute__((sda));
 extern int g_beam_quad_color_a __attribute__((sda)), g_beam_quad_color_b __attribute__((sda));
 extern float g_beam_l03_quad_uvs[][2] SDATA(D_L03_001B1118);
-extern BeamQuad g_beam_quad_shape_a[] SDATA(D_L03_001B1150);
-extern BeamQuad g_beam_quad_shape_b[] SDATA(D_L03_001B1190);
+extern VecQuad g_beam_quad_shape_a[] SDATA(D_L03_001B1150);
+extern VecQuad g_beam_quad_shape_b[] SDATA(D_L03_001B1190);
 extern float g_beam_quad_alpha_divisor SDATA(D_L03_001B11D0);
 
 /* Four complete144-byte draw packets, two48-byte rotation bases, the actual
@@ -27,11 +27,11 @@ extern float g_beam_quad_alpha_divisor SDATA(D_L03_001B11D0);
 void gfx_draw_beam_quad_packets(char *object)
 {
     float euler[4], rotation[3][4], squared[3][4], matrix[4][4];
-    struct QuadPacket packets[4];
+    QuadPacket packets[4];
     int i, j;
     float alpha;
     moby_transform_joint_point(object, 7, (char *)matrix);
-    FillQuadPacket(&packets[0], g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
+    FillQuadPacket(packets, g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
     FillQuadPacket(&packets[1], g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
     FillQuadPacket(&packets[2], g_beam_l03_quad_texture_b, g_beam_quad_mode_b, g_beam_l03_quad_uvs, g_beam_quad_shape_b, 1);
     FillQuadPacket(&packets[3], g_beam_l03_quad_texture_b, g_beam_quad_mode_b, g_beam_l03_quad_uvs, g_beam_quad_shape_b, 1);
@@ -54,7 +54,7 @@ void gfx_draw_beam_quad_packets(char *object)
     packets[2].colors[1] = g_beam_quad_color_b;
     packets[3].colors[3] = g_beam_quad_color_b;
     packets[3].colors[1] = g_beam_quad_color_b;
-    vec_clear_128((BeamQuad *)euler);
+    vec_clear_128((VecQuad *)euler);
     euler[2] = 0.09817477f;
     euler_rotation_basis(rotation, euler);
     {

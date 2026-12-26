@@ -1,7 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
+#include "structs/vector.h"
 
 
 
@@ -10,10 +12,9 @@
  * (per frame squared by 36/25), tick counts rescaled, and func_002A7820's timers through the 50 Hz
  * scale. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_current_game_mode MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[] __attribute__((sda));
 extern char g_str_hovering_robot_debug[];
 
@@ -163,8 +164,8 @@ void hovering_robot_update_pal(Moby *self)
         int flags = moby_dispatch_action_by_kind_pal(self, &vars->reaction);
         int index = vars->fall_sound;
         if (index != -1) {
-            u8 *slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == self && slot->voice.state != VOICE_FREE)
                 snd_stop_voice(index);
         }
         vars->fall_sound = -1;
@@ -174,7 +175,7 @@ void hovering_robot_update_pal(Moby *self)
             child = vars->hit_box;
             if (child != 0 && child->oclass == 0xAB7)
                 DeleteMoby(child);
-            *(Quadword *)v = 0;
+            *(VecQuad *)v = 0;
             v[2] = 0.75f;
             self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             self->flags &= ~MOBY_IS_TARGET;
@@ -212,11 +213,11 @@ void hovering_robot_update_pal(Moby *self)
         moby_scale_owner_words_by_angles(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case ROBOT_STARTS_FALL: {
-        u8 *slot = g_sound_state + vars->fall_sound * 0x70;
+        VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);
         float height;
         float y;
         vars->fall_frames += 1;
-        if (*(char **)(slot + 0x88) != self || slot[0x74] == 0)
+        if ((char *)slot->voice.moby != self || slot->voice.state == VOICE_FREE)
             vars->fall_sound = PlayMobySound(0xD, 4, self);
         moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.020000001f, 0.0f, 0.080000006f);
@@ -228,8 +229,8 @@ void hovering_robot_update_pal(Moby *self)
         } else {
             int index = vars->fall_sound;
             if (index != -1) {
-                u8 *other = g_sound_state + index * 0x70;
-                if (*(char **)(other + 0x88) == self && other[0x74] != 0)
+                VoicePoolRow *other = VOICE_ROW(index);
+                if ((char *)other->voice.moby == self && other->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->fall_sound = -1;
@@ -262,8 +263,8 @@ void hovering_robot_update_pal(Moby *self)
             STUB_printf(g_str_hovering_robot_debug, vars->fall_frames);
             index = vars->fall_sound;
             if (index != -1) {
-                u8 *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == self && slot->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->fall_sound = -1;

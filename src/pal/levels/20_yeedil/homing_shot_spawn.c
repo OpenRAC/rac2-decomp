@@ -5,8 +5,8 @@
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_homing_shot_speed_scale __attribute__((sda));
 extern int g_homing_shot_spark_count __attribute__((sda));
@@ -28,7 +28,7 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
     Moby *homing_shot;
     char *state;
     char *dst;
-    TI128 buf;
+    VecQuad buf;
     float r;
 
     homing_shot = CreateMoby(0x12F7);

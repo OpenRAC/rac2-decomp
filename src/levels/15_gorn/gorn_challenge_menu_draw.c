@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* func_L15_0042EFE0: draws a Gorn menu panel: two sprites, two button icons, the header
    line, then for the selected entry (D_L15_001B15C8) its title, a wrapped text box, the reward
@@ -25,8 +26,7 @@ extern void text_draw_medium(s32, s32, u64, char *, s32);
    func_L05_00302CE8 (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
 extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern s32 g_screen_width;
-typedef struct { u8 pad[0x1A0]; s32 buttons; } MenuInput;
-extern MenuInput g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_extras_unlocked_flag;
 extern s32 g_challenge_mode;
 extern u8 *g_challenge_menu_data;
@@ -119,11 +119,11 @@ s32 gorn_challenge_menu_draw(void) {
     if (remainder >= 25) pulse = 1.0f - (remainder - 25) * 0.04f;
     else pulse = remainder * 0.04f;
     blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
-    color = (g_pad_state.buttons & 0x2000) ? 0x80007FFF : blink;
+    color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
     sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4A);
     imageY = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 259.0f, imageY, 1.0f, 1.0f, 0.0f);
-    color = (g_pad_state.buttons & 0x8000) ? 0x80007FFF : blink;
+    color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink;
     sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4B);
     imageY = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 251.0f, imageY, 1.0f, 1.0f, 0.0f);

@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaDroneLauncherVars {
@@ -51,7 +53,7 @@ extern float math_random_float_range(float a, float b);
 extern void vec_scale_to_length(char *a0, void *a1, float f12);
 extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_camera_l11_position[];
 extern int FloatToInt(float);
 extern void moby_set_state(void *, int, int);
@@ -91,7 +93,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     float length;
     int voice_index;
     char *slot;
-    char *voice;
+    VoicePoolRow *voice;
     u8 *effect_obj;
 
     if (moby->state == 0) {
@@ -141,8 +143,8 @@ void drone_launcher_update_state_pal(Moby *moby)
         if (snd_is_voice_playing_for_owner(moby, vars->sound)) {
             voice_index = vars->sound;
             if (voice_index != -1) {
-                voice = g_sound_state + voice_index * 0x70;
-                if (*(char **)(voice + 0x88) == moby && *(u8 *)(voice + 0x74) != 0)
+                voice = VOICE_ROW(voice_index);
+                if ((char *)voice->voice.moby == moby && voice->voice.state != VOICE_FREE)
                     snd_stop_voice(voice_index);
             }
             vars->sound = -1;
@@ -172,7 +174,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             FastVecAdd(push, push, jitter);
             if (vars->unk_1FC == 0) {
                 push[2] = math_random_float_range(0.0f, 0.0f) * 0.00040000002f;
-                push[3] = 5627.9248046875f;
+                push[3] = HIT_PUSH_MARK;
             } else {
                 FastVecSub(to_center, arena_get_center_point(moby->parent),
                               moby->position);

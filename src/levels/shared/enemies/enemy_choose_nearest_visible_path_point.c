@@ -3,8 +3,8 @@
 #include "pvars/hopping_enemy.h"
 #include "pvars/robot_guard.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void mat_get_euler_angles(void *, void *);
 extern void SetDeathBits(void *, int, int);
 extern int PlayMobySound(int, int, void *);
@@ -273,14 +273,14 @@ void hopping_enemy_tick_timers(Moby *moby) {
 }
 
 /* Wakes up every hopping enemy in the object's group by setting its alert flag. */
-void hopping_enemy_alert_group(s32 moby) {
+void hopping_enemy_alert_group(Moby *moby) {
     s32 mobyBase;
     s16 *ids;
     s16 *idList;
 
-    if (*(u8 *)(moby + 0x21) == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    idList = g_moby_l12_group_lists[*(u8 *)(moby + 0x21)];
+    idList = g_moby_l12_group_lists[moby->group];
     if (idList == 0)
         return;
     ids = idList;
@@ -298,7 +298,7 @@ void hopping_enemy_alert_group(s32 moby) {
 /* Plays the death blast of the hopping enemy: sound, sparks and a puff of smoke, then removes it. */
 void hopping_enemy_play_death_blast(Moby *obj) {
     char pos[16];
-    union { TI128 q; float f[4]; } offset;
+    union { VecQuad q; float f[4]; } offset;
     char dir[16];
     int color;
     if (*(short *)(obj->pvars + 0x358))

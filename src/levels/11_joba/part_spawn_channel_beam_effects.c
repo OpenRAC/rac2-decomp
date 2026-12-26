@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Level tuning words are read through $gp (-G8). The loop recomputes each index instead of
    stepping a pointer: this unit is built without strength reduction (config/cflags.txt). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void gfx_set_gs_register_constant(char *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -44,9 +44,9 @@ void part_spawn_channel_beam_effects(Moby *moby)
 
     gfx_set_gs_register_constant(moby);
     for (i = 0; i < 4; i++) {
-        *(TI128 *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[2] = state->level[i] * state->scale[i];
-        *(TI128 *)point = *(TI128 *)offset;
+        *(VecQuad *)point = *(VecQuad *)offset;
         matrix_mul_vec3(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0xC0);
         FastVecAdd(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0x10);
         angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->level[i]);

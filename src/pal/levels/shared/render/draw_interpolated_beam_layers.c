@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawInterpolatedBeamLayersVars {
@@ -45,7 +46,6 @@ extern void part_spawn_sprite_line(void *, void *, int, float, float, float, int
 extern void UpdateBeamTrailParticles_pal(char *);
 extern int hero_get_shield_value(void);
 extern void gfx_draw_thruster_glow_pal(char *);
-typedef int BeamVec __attribute__((mode(TI)));
 
 /* Draws the beam layers of the thruster flame from sprite lines, widening them with the thruster level (more when an attachment is fitted), then the trail particles and, with a shield, the thruster glow. */
 void DrawInterpolatedBeamLayers_pal(Moby *object)
@@ -61,7 +61,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
 
         offsetX = -0.135f;
         offsetZ = 0.1f;
-        *(BeamVec *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[1] = 0.045f;
         offset[0] = offsetX;
         offset[2] = offsetZ;
@@ -89,7 +89,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         part_spawn_sprite_line(pos, direction, count, width, height, extent, color);
         FastVecScale(direction, object->rot_rows, length2);
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
-        *(BeamVec *)offset2 = 0;
+        *(VecQuad *)offset2 = 0;
         offset2[1] = -0.045f;
         offset2[0] = offsetX;
         offset2[2] = offsetZ;
@@ -100,7 +100,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         part_spawn_sprite_line(pos, direction, count, width, height, extent, color);
         FastVecScale(direction, object->rot_rows, length2);
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
-        *(BeamVec *)offset3 = 0;
+        *(VecQuad *)offset3 = 0;
         offset3[2] = 0.07f;
         offset3[0] = offsetX;
         offset3[3] = 1.0f;
@@ -114,7 +114,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         float factor, length, length2, width, height, width2, height2, extent, extent2;
         int count, count2, color, color2;
 
-        *(BeamVec *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[0] = -0.135f;
         offset[2] = 0.07f;
         offset[3] = 1.0f;

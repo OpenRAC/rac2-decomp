@@ -2,6 +2,7 @@
 /* func_PAL_L04_003F16D8, the PAL copy of func_L04_003ED740: the same C, where func_L00_002B9D60
    becomes func_PAL_L00_002B9CD8. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -28,7 +29,7 @@ typedef struct {
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -110,17 +111,18 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 int i;
 
                 for (i = 0; i < 14; i++) {
-                    char *obj_a, *obj_vars;
+                    Moby *obj_a;
+                    char *obj_vars;
                     int id = *(int *)((char *)vars + 0x20 + i * 4);
 
                     if (id != -1) {
                         obj_a = base + (id << 8);
                         if (obj_a) {
-                            obj_vars = *(char **)(obj_a + 0x68);
+                            obj_vars = obj_a->pvars;
                             *(int *)(obj_vars + 0x260) = *(int *)(obj_vars + 0x264);
                             *(int *)(obj_vars + 0x250) = *(int *)(obj_vars + 0x254);
-                            *(int *)(obj_a + 0x98) = *(int *)(*(char **)(obj_a + 0x24) + 0x10);
-                            *(u16 *)(obj_a + 0x34) &= 0xFFBE;
+                            obj_a->collision = *(int *)((char *)obj_a->pclass + 0x10);
+                            obj_a->flags &= 0xFFBE;
                         }
                     }
                 }
@@ -138,7 +140,8 @@ void linked_sequence_controller_update_pal(Moby *moby)
         break;
     }
     case 3: {
-        char *obj_a, *obj_b;
+        Moby *obj_a;
+        char *obj_b;
 
         if (cam_is_trigger_ready(vars->unk_10)) {
             {
@@ -150,19 +153,19 @@ void linked_sequence_controller_update_pal(Moby *moby)
             }
             obj_a = g_moby_l04_pool + (vars->unk_20 << 8);
             obj_b = g_moby_l04_pool + (vars->unk_24 << 8);
-            *(u8 *)(obj_a + 0x95) = 4;
-            *(u8 *)(obj_a + 0x20) = 17;
+            obj_a->behavior = 4;
+            obj_a->state = 17;
             if (!g_camera_l04_state.target) {
                 g_camera_l04_state.target = obj_b;
                 g_camera_l04_state.timer = 0;
             }
-            *(int *)(obj_a + 0x98) = *(int *)(*(char **)(obj_a + 0x24) + 0x10);
+            obj_a->collision = *(int *)((char *)obj_a->pclass + 0x10);
             {
                 char *b_vars = *(char **)(obj_b + 0x68);
                 *(int *)(b_vars + 0x270) = *(int *)(b_vars + 0x274);
             }
             {
-                char *a_vars = *(char **)(obj_a + 0x68);
+                char *a_vars = obj_a->pvars;
                 *(int *)(a_vars + 0x270) = *(int *)(a_vars + 0x274);
             }
             moby->state = 5;
@@ -187,8 +190,8 @@ void linked_sequence_controller_update_pal(Moby *moby)
             int i = (signed char)moby->behavior;
 
             if (i != -1) {
-                char *obj_a = (char *)g_sound_state + i * 0x70;
-                if (*(char **)(obj_a + 0x88) == g_hero.moby && *(u8 *)(obj_a + 0x74))
+                VoicePoolRow *obj_a = VOICE_ROW(i);
+                if ((char *)obj_a->voice.moby == g_hero.moby && obj_a->voice.state)
                     snd_stop_voice(i);
             }
             i = -1;

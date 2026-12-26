@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 extern int hero_slot_item_id(int);
 extern void hero_apply_mode_transform(void *, void *, float);
@@ -16,7 +18,7 @@ extern void hero_build_relative_point(void *, float, float, float, int);
 extern int CollLine(void *, void *, int, int, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_pad_pressed_flags[];
 
 typedef struct {
@@ -68,8 +70,8 @@ void ApplyHeroGravityAndJumpMotion(void)
         if (*(int *)(hero + 0x2294) == 14) {
             speed = 0.116666675f;
             near = 0;
-            if (g_item_owned_flags[2] && *(short *)(hero + 0x24FC) == 0)
-                near = hero_slot_item_id(3) == 3;
+            if (g_item_owned_flags[ITEM_HELI_PACK] && *(short *)(hero + 0x24FC) == 0)
+                near = hero_slot_item_id(3) == ITEM_THRUSTER_PACK;
             {
                 char *position = &g_hero.motion;
 
@@ -85,10 +87,10 @@ void ApplyHeroGravityAndJumpMotion(void)
                         int index = *(int *)(hero + 0x243C);
 
                         if (index != -1) {
-                            char *entry = g_sound_state + index * 112;
+                            VoicePoolRow *entry = VOICE_ROW(index);
 
-                            if (*(int *)(entry + 0x88) == *(int *)(hero + 0x2290) &&
-                                *(unsigned char *)(entry + 0x74)) {
+                            if ((int)entry->voice.moby == *(int *)(hero + 0x2290) &&
+                                entry->voice.state) {
                                 snd_stop_voice(index);
                             }
                         }
@@ -115,7 +117,7 @@ void ApplyHeroGravityAndJumpMotion(void)
                 else if (distance > 1.7f)
                     speed *= 0.7f;
             }
-            if (hero_slot_item_id(3) == 3) {
+            if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK) {
                 char *hero = (char *)&g_hero;
 
                 if (*(short *)(hero + 0x24FC) == 0) {

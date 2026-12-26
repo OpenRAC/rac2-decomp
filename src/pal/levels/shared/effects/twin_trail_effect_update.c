@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vec;
 extern void moby_set_state(void *, int, int);
 extern float FastAddRotations(float, float);
 extern void FastVecScale(void *, void *, float);
@@ -11,8 +10,8 @@ extern void *part_spawn_object_following_effect(void *, void *, int, int, int, f
 /* Per frame for the twin trail effect: starts it, then spawns two following particle trails at fixed offsets on the object, scaled by its progress (PAL: same as v1.01). */
 void twin_trail_effect_update_pal(Moby *self)
 {
-    Vec offset_a;
-    Vec offset_b;
+    Vec4 offset_a;
+    Vec4 offset_b;
     char *vars;
     float scale;
     float fade_step;

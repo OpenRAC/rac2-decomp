@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int PickupQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
@@ -73,7 +73,7 @@ void raritanium_pickup_update_pal(Moby *object)
             return;
         vehicle_data = vehicle->pvars;
         *(u8 **)(vehicle_data + 0x1b0) = object;
-        value = vec_distance_xy(object->position, (PickupQuad *)g_hero.motion.pos);
+        value = vec_distance_xy(object->position, (VecQuad *)g_hero.motion.pos);
         if (value < *(float *)(vehicle_data + 0x68)) {
             *(float *)(vehicle_data + 0x68) = value;
             *(u8 **)(vehicle_data + 0x6c) = object;
@@ -83,7 +83,7 @@ void raritanium_pickup_update_pal(Moby *object)
         { u8 *active_vehicle = g_hero.ship_moby;
         if (active_vehicle == 0 || (active_vehicle[0x42] != 2 && active_vehicle[0x43] != 2))
             return; }
-        FastVecSub(movement, (PickupQuad *)g_hero.motion.pos, object->position);
+        FastVecSub(movement, (VecQuad *)g_hero.motion.pos, object->position);
         FastVecScale(movement, movement, 0.1f);
         movement[2] = 0;
         clamp_vector_length(movement, movement, g_pickup_pull_scale * 0.020000001f);
@@ -92,7 +92,7 @@ void raritanium_pickup_update_pal(Moby *object)
             return;
         ((VData *)vehicle_data)->lock = 180;
         data->timer = (((int)(g_raritanium_pickup_timer) * 5 + 2) / 6);
-        qcopy(object->position, (PickupQuad *)g_hero.motion.pos);
+        qcopy(object->position, (VecQuad *)g_hero.motion.pos);
         ((OView *)object)->held = 1;
         ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
         data->progress = g_raritanium_pickup_start_progress;
@@ -108,7 +108,7 @@ void raritanium_pickup_update_pal(Moby *object)
         value += (1.0f - value) * g_raritanium_pickup_blend;
         data->progress = value;
         object->anim_speed = value * 2.0f;
-        qcopy(object->position, (PickupQuad *)g_hero.motion.pos);
+        qcopy(object->position, (VecQuad *)g_hero.motion.pos);
         if (fast_dec_word_timer(&data->timer) || object->scale <= 0.0f) {
             cost = g_raritanium_pickup_drain_scale * ((*(float *)(((u8 *)object->pclass) + 0x24)) * 1.2f);
             if (cost < object->scale || g_hero.state.control_mode == HERO_MODE_DYING ||

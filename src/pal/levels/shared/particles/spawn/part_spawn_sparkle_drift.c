@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float g_sparkle_drift_a_min __attribute__((sda));
 extern float g_sparkle_drift_a_max __attribute__((sda));
@@ -23,7 +23,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* builds the tilt of a hanging chain over three steps and draws it */
 void part_spawn_sparkle_drift_pal(Moby *moby)
 {
-    TI128 position, drift_a, drift_b;
+    VecQuad position, drift_a, drift_b;
     int i;
     int alpha;
 

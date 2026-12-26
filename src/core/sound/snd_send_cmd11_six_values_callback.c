@@ -24,19 +24,19 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command(s32 a, s32 b, void *p, s32 c, s32 d);
+extern void snd_SendIOPCommandNoWait(s32 a, s32 b, void *p, s32 c, s32 d);
 
-/* Asks the sound driver to start a sound from a bank (command 0x11) with a volume, pan and pitch
-   settings; the callback receives the reply. */
-void snd_send_cmd11_six_values_callback(s32 bank, s32 sound_index, s32 volume, s32 pan, s32 pitch_modifier, s32 pitch_bend, s32 callback, s32 callback_data) {
+/* Plays sound SOUND of BANK with a volume, pan, pitch modifier and pitch bend; CALLBACK gets the handle. */
+void snd_play_sound_vol_pan_pmpb(s32 bank, s32 sound, s32 volume, s32 pan, s32 pitch_mod, s32 pitch_bend, s32 callback, s32 data) {
     s32 payload[6];
 
     payload[0] = bank;
-    payload[4] = pitch_modifier;
-    payload[1] = sound_index;
+    payload[4] = pitch_mod;
+    payload[1] = sound;
     payload[2] = volume;
     payload[3] = pan;
     payload[5] = pitch_bend;
-    snd_queue_command(0x11, 0x18, payload, callback, callback_data);
+    snd_SendIOPCommandNoWait(SND_CMD_PLAY_SOUND, 0x18, payload, callback, data);
 }

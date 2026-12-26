@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -20,13 +21,12 @@ extern float g_tether_anchor_force __attribute__((sda));
 extern float g_tether_anchor_spring __attribute__((sda));
 extern float g_tether_anchor_damping __attribute__((sda));
 typedef struct { char pad[0x78]; int color; } ActorA180;
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 
 /* Updates a tether anchor platform: pulses its glow, then when the tether hits it, pushes it out along its axis like a spring until it settles. */
 void todano_tether_anchor_update(Moby *moby) {
     StateA180 *anchor = moby->pvars;
-    Quadword vector;
+    VecQuad vector;
     int color;
     float direction;
 

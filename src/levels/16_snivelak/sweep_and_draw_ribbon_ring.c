@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SweepAndDrawRibbonRingVars {
@@ -10,8 +11,7 @@ typedef struct SweepAndDrawRibbonRingVars {
     /* 0x34 */ f32 unk_34;
 } SweepAndDrawRibbonRingVars;
 
-typedef int quad __attribute__((mode(TI)));
-typedef union { quad q; struct { f32 x, y, z, w; } v; } RingPoint;
+typedef union { VecQuad q; struct { f32 x, y, z, w; } v; } RingPoint;
 extern f32 g_ribbon_inner_uv_start __attribute__((sda));
 extern u32 g_ribbon_l16_inner_color __attribute__((sda));
 extern s32 g_ribbon_l16_param_a __attribute__((sda));
@@ -49,7 +49,7 @@ void SweepAndDrawRibbonRing(Moby *self) {
         FastVecAdd((char *)point, (char *)point, self->position);
         point->v.w = g_ribbon_inner_uv_start;
     }
-    qcopy(&points[32], &points[0]);
+    qcopy(&points[32], points);
     for (j = 0; j < 32; j++) {
         make_hit_descriptor(collision, self, 1, (char *)&g_particle_template, st->unk_28);
         collision[24] = 0;

@@ -1,8 +1,8 @@
 /* RAC1 counterpart: plasmabot.c start_vendor_beam_pulse. */
 #include "common.h"
 #include "structs/moby.h"
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vq_02C80;
-typedef struct { int idx; char pad4[14]; short s12; char pad14[4]; unsigned char cnt[8]; Vq_02C80 pts[32],off[32],a[4][4],b[4][4]; int r620; char pad624[0x650-0x624]; float rotation[3]; } D_02C80;
+#include "structs/vector.h"
+typedef struct { int idx; char pad4[14]; short s12; char pad14[4]; unsigned char cnt[8]; Vec4 pts[32],off[32],a[4][4],b[4][4]; int r620; char pad624[0x650-0x624]; float rotation[3]; } D_02C80;
 extern int math_random_int_range(int,int),math_random_int_below(int),FloatToInt(float);
 extern float math_random_float_range(float,float),math_random_signed_float_range(float,float),math_random_angle(void),IntToFloat(int),vec_distance_xy(void *,void *);
 extern void vec_clear_128(void *),vec_random_direction(void *,float,float),FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),euler_to_matrix(void *,void *),transform_vector(void *,void *,void *);
@@ -17,10 +17,10 @@ extern const int D_L13_001B16C0_1[], D_L13_001B16C4_1[];
 /* Builds a new random lightning beam for the object, with its path points, branches and sparks. */
 void lightning_beam_build(Moby *moby) {
     D_02C80 *beam = (moby->pvars);
-    Vq_02C80 path[32];
-    Vq_02C80 path_steps[32];
-    Vq_02C80 work, delta;
-    Vq_02C80 matrix[4];
+    Vec4 path[32];
+    Vec4 path_steps[32];
+    Vec4 work, delta;
+    Vec4 matrix[4];
 
     float length;
     int low, high, duration;

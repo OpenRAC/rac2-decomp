@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int s128 __attribute__((mode(TI)));
 
 extern const char ref_L06_00444D00_00[];
 extern const char ref_L06_00444D00_01[];
@@ -13,7 +13,7 @@ extern void ref_L06_00444D00_04(s32, void *, s32);
 void switch_l06_update(Moby *object)
 {
     char *state;
-    s128 test_point;
+    VecQuad test_point;
     s32 is_on = 0;
     s32 i;
     s32 j;

@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastMemSet(char *, int, int);
 extern void AttachManipulator(char *, int, char *);
@@ -11,7 +11,7 @@ extern void vec_random_direction(char *, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
 extern void moby_set_anim_type_three_pal(char *, int, int);
 extern void part_queue_moby_for_glow(char *, int, void *);
-extern void armed_enemy_release_held_object_pal(char *, TI128 *);
+extern void armed_enemy_release_held_object_pal(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
 
 /* func_PAL_L02_003D64F8, the PAL copy of func_L02_003D2488: the same C, where 1/60 and 0.05 become 0.02 and 0.06,
@@ -21,8 +21,8 @@ void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if (state->child != 0) {
-        *(TI128 *)vec = *(TI128 *)(((char *)state->child) + 0x10);
-        armed_enemy_release_held_object_pal(self, (TI128 *)vec);
+        *(VecQuad *)vec = *(VecQuad *)(((char *)state->child) + 0x10);
+        armed_enemy_release_held_object_pal(self, (VecQuad *)vec);
     }
     if (state->unk_291 == 0) {
         FastMemSet((char *)state + 0x290, 0, 0x40);

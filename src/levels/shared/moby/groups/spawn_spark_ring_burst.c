@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Own unit: -G8 -Wa,-G32 for the colour tables' $gp reads, -frac2-zero-ti-por for the
    velocity clear (as func_L11_00439640, whose burst this is a smaller copy of). */
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Spark colour tables, six words each; their place differs between levels 02 and 11. */
 extern int g_spark_burst_start_colors[6] __attribute__((sda));
@@ -40,7 +40,7 @@ void SpawnSparkRingBurst(char *obj, char *pos)
     int i, index, first, last, life;
     char *spark;
 
-    *(u128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     velocity[2] = 0.13333334f;
     damage = 2.0f;
     scale = 1.0f;

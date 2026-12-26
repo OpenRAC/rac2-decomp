@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/collision.h"
 
 extern int g_museum_dust_big_param_a __attribute__((sda));
 extern int g_museum_dust_param_a __attribute__((sda));
@@ -62,24 +64,7 @@ typedef struct {
     char gap6c[0x30];
     int jumpTimer;
 } Motion;
-typedef struct {
-    char header[0x10];
-    MoveVec position;
-    unsigned char state;
-    char gap21[0x27];
-    float speed;
-    char gap4c[0x1c];
-    Motion *motion;
-    char gap6c[0x54];
-    MoveVec basis[4];
-} MoveObject;
-typedef struct {
-    char header[0x18];
-    void *object;
-    int count;
-    MoveVec point, normal, surface;
-} MoveCollision;
-extern MoveCollision g_collision_l30_result;
+extern CollisionHit g_collision_l30_result;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst(void *,void *,int,float,float,float,float,float,float);
 extern float FastVecLength(void *);
@@ -107,7 +92,7 @@ extern int coll_process_triangles(void *,float);
 extern int coll_test_point(void *,int,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
 /* Moves the hover vehicle for one frame from the player's steering, speed, height and what it bumps into. */
-void UpdateHoverVehicleMotion(MoveObject *object,int input)
+void UpdateHoverVehicleMotion(Moby *object,int input)
 {
     struct {
         MoveVec dir, accel, old;
@@ -115,7 +100,7 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
         MoveVec pos;
         union { MoveVec inverse[4]; struct { MoveVec delta, normal; } contact; } scratch;
     } frame;
-    Motion *motion=object->motion;
+    Motion *motion=object->pvars;
     struct { float steer, throttle, yaw, brake, strafe, jump; } in;
     float control, height, speed, turnSpeed, lift, sign, amplitude, desiredHeight, acceleration, brakeScale;
     float speedLimit, steeringDelta, driveRatio, drive, angleDelta, targetAngle, projection, steerRadians, rollSpeed, targetRoll, steeringBoost, strafeDelta, strafeScale, yawHalf;
@@ -141,7 +126,7 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
     rollSpeed=g_vehicle_roll_speed_scale*steerRadians;
     rollSpeed*=motion->control;
     targetRoll=rollSpeed*(g_vehicle_roll_throttle_blend*in.throttle+(1.0f-g_vehicle_roll_throttle_blend));
-    motion->roll+=(targetRoll-object->basis[3].x)*g_vehicle_roll_follow;
+    motion->roll+=(targetRoll-object->rot[0])*g_vehicle_roll_follow;
     frame.dir.x=FastCos(motion->yaw);
     frame.dir.y=FastSin(motion->yaw); frame.dir.z=0;
     if(in.throttle<0) in.throttle*=g_vehicle_reverse_throttle_scale;
@@ -152,14 +137,14 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
     steeringBoost*=sign;
     drive=in.throttle+steeringBoost;
     drive*=0.00027777778f;
-    object->speed+=(in.throttle*g_vehicle_throttle_speed_scale-object->speed)*0.02f;
+    object->anim_speed+=(in.throttle*g_vehicle_throttle_speed_scale-object->anim_speed)*0.02f;
     drive*=g_vehicle_drive_scale;
     acceleration=drive*driveRatio;
-    FastVecAdd(&frame.old,&object->position,motion);
+    FastVecAdd(&frame.old,(MoveVec *)object->position,motion);
     height=coll_probe_ground_height_below(&frame.old,0,0.5f);
     special=0;
     if(GetCollHitMaterial()==1 || GetCollHitMaterial()==11) special=1;
-    if(object->position.z<height+lift+0.3f && special) object->state=5;
+    if(object->position[2]<height+lift+0.3f && special) object->state=5;
     desiredHeight=height+lift;
     if(g_vehicle_jump_timer_max-g_vehicle_jump_boost_window<motion->jumpTimer) motion->velocity.z+=g_vehicle_jump_boost*0.00027777778f;
     else motion->velocity.z-=g_vehicle_l30_gravity_2*0.00027777778f;
@@ -181,47 +166,47 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
                 motion->velocity.x*=brakeScale; motion->velocity.y*=brakeScale;
             }
             {
-                MoveVec *right=&frame.matrix[0], *up, *ahead=&frame.matrix[2];
-                vec_scale_to_length(ahead,&g_collision_l30_result.surface,1.0f);
+                MoveVec *right=frame.matrix, *up, *ahead=&frame.matrix[2];
+                vec_scale_to_length(ahead,(MoveVec *)&g_collision_l30_result.normal,1.0f);
                 up=&frame.matrix[1];
-                FastVecCross(up,&object->basis[0],ahead);
+                FastVecCross(up,(MoveVec *)object->rot_rows[0],ahead);
                 FastVecCross(right,up,ahead);
             }
             qzero_nc(&frame.matrix[3]);
-            mat_get_euler_angles(&frame.matrix[0],&frame.pos);
+            mat_get_euler_angles(frame.matrix,&frame.pos);
             yawHalf=in.yaw*0.5f;
             targetAngle=FastAddRotations(-frame.pos.y,yawHalf*(g_vehicle_yaw_target_scale*(motion->control+1.0f)));
             angleDelta=fast_subtract_rotations(targetAngle,motion->pitch);
             motion->pitch=FastAddRotations(motion->pitch,angleDelta*g_vehicle_pitch_follow_a);
             FastVecScale(motion,motion,g_vehicle_drag_scale);
-            matrix_from_basis_rows(frame.scratch.inverse,&object->basis[0]);
+            matrix_from_basis_rows(frame.scratch.inverse,(MoveVec *)object->rot_rows[0]);
             transform_vector(motion,motion,frame.scratch.inverse);
             motion->velocity.y*=g_vehicle_l30_vertical_damping_2;
-            matrix_mul_vec3(motion,motion,&object->basis[0]);
+            matrix_mul_vec3(motion,motion,(MoveVec *)object->rot_rows[0]);
         }
         if(apply) {
-            vec_scale_to_length(&frame.accel,&object->basis[0],acceleration);
+            vec_scale_to_length(&frame.accel,(MoveVec *)object->rot_rows[0],acceleration);
             strafeDelta=in.strafe*0.00027777778f;
             strafeScale=g_vehicle_strafe_scale*strafeDelta;
-            vec_scale_to_length(&frame.matrix[0],&object->basis[1],strafeScale*motion->control);
-            FastVecAdd(&frame.accel,&frame.accel,&frame.matrix[0]);
+            vec_scale_to_length(frame.matrix,(MoveVec *)object->rot_rows[1],strafeScale*motion->control);
+            FastVecAdd(&frame.accel,&frame.accel,frame.matrix);
             FastVecAdd(motion,motion,&frame.accel);
         }
     }
-    make_hit_descriptor(&frame.matrix[0],object,0x10000,motion,g_vehicle_hit_param_b);
-    qcopy(&object->position,&frame.old);
+    make_hit_descriptor(frame.matrix,object,0x10000,motion,g_vehicle_hit_param_b);
+    qcopy((MoveVec *)object->position,&frame.old);
     moby_transform_joint_to_world(object,0,&frame.matrix[3]);
     frame.matrix[3].z+=g_vehicle_ground_probe_radius-g_vehicle_lift_uncontrolled;
-    FastVecSub(&frame.pos,&object->position,&frame.matrix[3]);
+    FastVecSub(&frame.pos,(MoveVec *)object->position,&frame.matrix[3]);
     if(coll_process_triangles(&frame.matrix[3],g_vehicle_ground_probe_radius) || coll_test_point(&frame.matrix[3],2,object,g_vehicle_ground_probe_radius)) {
         if(GetCollHitMaterial()==1 || GetCollHitMaterial()==11) object->state=5;
-        if(g_collision_l30_result.object!=g_hero.moby) {
-            g_collision_l30_result.normal.x-=frame.matrix[3].x; g_collision_l30_result.normal.y-=frame.matrix[3].y;
-            g_collision_l30_result.normal.x*=motion->control; g_collision_l30_result.normal.y*=motion->control;
-            g_collision_l30_result.normal.x+=frame.matrix[3].x; g_collision_l30_result.normal.y+=frame.matrix[3].y;
-            FastVecAdd(&object->position,&g_collision_l30_result.normal,&frame.pos);
-            FastVecCross(&frame.scratch.contact.normal,&g_collision_l30_result.surface,motion);
-            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_l30_result.surface);
+        if((void *)g_collision_l30_result.moby!=g_hero.moby) {
+            g_collision_l30_result.pushed.f[0]-=frame.matrix[3].x; g_collision_l30_result.pushed.f[1]-=frame.matrix[3].y;
+            g_collision_l30_result.pushed.f[0]*=motion->control; g_collision_l30_result.pushed.f[1]*=motion->control;
+            g_collision_l30_result.pushed.f[0]+=frame.matrix[3].x; g_collision_l30_result.pushed.f[1]+=frame.matrix[3].y;
+            FastVecAdd((MoveVec *)object->position,(MoveVec *)&g_collision_l30_result.pushed,&frame.pos);
+            FastVecCross(&frame.scratch.contact.normal,(MoveVec *)&g_collision_l30_result.normal,motion);
+            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,(MoveVec *)&g_collision_l30_result.normal);
             vec_scale_to_length(&frame.scratch.contact.delta,&frame.scratch.contact.delta,1.0f);
             projection=FastVecDot(motion,&frame.scratch.contact.delta);
             vec_scale_to_length(motion,&frame.scratch.contact.delta,projection*motion->control);
@@ -230,14 +215,14 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
     }
     if(object->state==3) {
         if(motion->control<0.98f && (g_pad_pressed_flags&4))
-            part_spawn_museum_dust_burst(object,&g_collision_l30_result.point,g_museum_dust_big_param_a,g_museum_dust_big_param_b,g_museum_dust_big_param_c,g_museum_dust_big_param_d,g_museum_dust_big_param_d,g_museum_dust_big_param_e,g_museum_dust_big_param_f);
-        part_spawn_museum_dust_burst(object,&g_collision_l30_result.point,g_museum_dust_param_a,g_museum_dust_param_b,g_museum_dust_param_c,g_museum_dust_param_d,g_museum_dust_param_e,g_museum_dust_param_f,1.0f);
+            part_spawn_museum_dust_burst(object,(MoveVec *)&g_collision_l30_result.point,g_museum_dust_big_param_a,g_museum_dust_big_param_b,g_museum_dust_big_param_c,g_museum_dust_big_param_d,g_museum_dust_big_param_d,g_museum_dust_big_param_e,g_museum_dust_big_param_f);
+        part_spawn_museum_dust_burst(object,(MoveVec *)&g_collision_l30_result.point,g_museum_dust_param_a,g_museum_dust_param_b,g_museum_dust_param_c,g_museum_dust_param_d,g_museum_dust_param_e,g_museum_dust_param_f,1.0f);
     }
     moby_transform_joint_to_world(object,0,&frame.matrix[3]);
     frame.matrix[3].z+=g_vehicle_l30_ground_offset_2;
-    coll_process_hit(&frame.matrix[3],0,object,&frame.matrix[0],g_vehicle_hit_param_a);
+    coll_process_hit(&frame.matrix[3],0,object,frame.matrix,g_vehicle_hit_param_a);
     if(FastVecLength(motion)>g_vehicle_l30_min_speed_2*0.016666668f) {
         moby_transform_joint_to_world(object,1,&frame.scratch.contact.delta);
-        coll_process_hit(&frame.scratch.contact.delta,0,object,&frame.matrix[0],g_vehicle_hit_param_c);
+        coll_process_hit(&frame.scratch.contact.delta,0,object,frame.matrix,g_vehicle_hit_param_c);
     }
 }

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RisingPlatformVars {
@@ -19,9 +21,8 @@ typedef struct RisingPlatformVars {
     /* 0xB0 */ s32 handle;
 } RisingPlatformVars;
 
-typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { unsigned char prefix[0x80]; Vector position; } PlayerPosition;
 extern char *g_hit_l06_result;
 extern int g_game_l06_frame_counter MACRO_ADDR;
@@ -60,8 +61,8 @@ void rising_l06_platform_update(Moby *moby)
     case 1:
     handle = state->handle;
     if (handle != -1) {
-        char *sound = g_sound_state + handle * 0x70;
-        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(handle);
+        if ((char *)sound->voice.moby == moby && sound->voice.state)
             snd_stop_voice(handle);
     }
     state->handle = -1;
@@ -82,8 +83,8 @@ void rising_l06_platform_update(Moby *moby)
     if (moby->position[2] <= state->unk_80[2]) {
     handle = state->handle;
     if (handle != -1) {
-        char *sound = g_sound_state + handle * 0x70;
-        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(handle);
+        if ((char *)sound->voice.moby == moby && sound->voice.state)
             snd_stop_voice(handle);
     }
     state->handle = -1;
@@ -96,8 +97,8 @@ void rising_l06_platform_update(Moby *moby)
         (!g_hit_l06_result || *(short *)(g_hit_l06_result + 0xAA) != 0xEA3 /* moby class 3747 */))
         goto stop;
     {
-        char *sound = g_sound_state + state->handle * 0x70;
-    if (*(char **)(sound + 0x88) != moby || !*(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(state->handle);
+    if ((char *)sound->voice.moby != moby || !sound->voice.state)
         state->handle = PlayMobySound(0, 4, moby);
     }
     math_step_value_toward_target(&moby->position[2], &state->unk_64, state->unk_80[2],
@@ -109,8 +110,8 @@ void rising_l06_platform_update(Moby *moby)
     if (moby->position[2] >= state->unk_90[2]) {
     handle = state->handle;
     if (handle != -1) {
-        char *sound = g_sound_state + handle * 0x70;
-        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(handle);
+        if ((char *)sound->voice.moby == moby && sound->voice.state)
             snd_stop_voice(handle);
     }
     state->handle = -1;
@@ -120,8 +121,8 @@ void rising_l06_platform_update(Moby *moby)
             moby->state = 1;
         }
     } else {
-        char *sound = g_sound_state + state->handle * 0x70;
-        if (*(char **)(sound + 0x88) != moby || !*(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(state->handle);
+        if ((char *)sound->voice.moby != moby || !sound->voice.state)
             state->handle = PlayMobySound(0, 4, moby);
     }
     goto done;
@@ -129,8 +130,8 @@ stop:
     case 4:
     handle = state->handle;
     if (handle != -1) {
-        char *sound = g_sound_state + handle * 0x70;
-        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74))
+        VoicePoolRow *sound = VOICE_ROW(handle);
+        if ((char *)sound->voice.moby == moby && sound->voice.state)
             snd_stop_voice(handle);
     }
     state->handle = -1;

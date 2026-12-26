@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -37,12 +38,11 @@ extern void FastVecAdd(char *, char *, char *);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 extern void snd_stop_voice(int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
-extern char g_sound_state[];
 extern void vec_random_direction(void *,float,float);
 extern float IntToFloat(int);
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
@@ -58,7 +58,6 @@ typedef struct {
 } DamoselBeamState;
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern char g_sound_state[];
 extern void snd_stop_voice(int);
 
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. (PAL: 50 Hz timings) */
@@ -72,8 +71,8 @@ void extermibot_beam_update_pal(Moby *obj) {
  case 0:
   qcopy(vars->unk_610,beam_start);qcopy(vars->unk_620,beam_end);qcopy(vars->unk_6B0,beam_end);qcopy(vars->unk_6C0,beam_start);
   if(vars->sound!=-1) {
-   u8 *entry=g_sound_state+vars->sound*0x70;
-   if(*(u8 **)((u8 *)entry + 0x88)==obj && entry[0x74])snd_stop_voice(vars->sound);
+   VoicePoolRow *entry = VOICE_ROW(vars->sound);
+   if((u8 *)entry->voice.moby==obj && entry->voice.state)snd_stop_voice(vars->sound);
   }
   vars->sound=-1;break;
  case 1:

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void moby_init_child_from_parent(char *, char *);
 extern float fast_subtract_rotations(float, float);
 extern void moby_set_state(char *, s32, s32);
@@ -17,7 +17,7 @@ typedef struct { char *child; float velocity; } ChildMotion;
 void swinging_l16_arm_update_pal(Moby *object)
 {
     ChildMotion *vars = object->pvars;
-    union { Quadword q; float f[4]; } offset;
+    union { VecQuad q; float f[4]; } offset;
     if (vars == 0) {
         moby_init_child_from_parent(CreateMoby(0xe7f), object);
         DeleteMoby(object);
@@ -108,7 +108,7 @@ void swinging_l16_arm_update_pal(Moby *object)
         math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.00062831864f, 0.25132746f, 3.4906592f);
         break;
     }
-    *(Quadword *)(vars->child + 0x10) = *(Quadword *)object->position;
+    *(VecQuad *)(vars->child + 0x10) = *(VecQuad *)object->position;
     offset.q = 0;
     offset.f[1] = 8.0f;
     offset.f[2] = -0.5f;

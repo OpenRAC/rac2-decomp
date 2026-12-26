@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void coll_find_ground_below_object(void *, void *, float);
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
@@ -41,7 +41,7 @@ void moby_update_ground_contact_pal(Moby *self, MoveController *ctl, void *targe
     }
     position = self->position;
     if (changed) {
-        *(Quadword *)position = *(Quadword *)newpos;
+        *(VecQuad *)position = *(VecQuad *)newpos;
         coll_find_ground_below_object(self, ctl, 0.0f);
     }
     if (self->position[2] <= ctl->ground_height) {

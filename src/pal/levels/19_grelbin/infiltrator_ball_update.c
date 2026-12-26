@@ -2,6 +2,7 @@
 /* func_PAL_L19_003D6F70, the PAL copy of func_L19_003D2E38: the same C at 50 Hz, with the callees'
    PAL names, the frame counts and tuning values scaled by 5/6 and the per-frame steps by 6/5. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
@@ -13,7 +14,7 @@ typedef struct {
     unsigned int time;
 } GrelbinTimestamp;
 extern GrelbinTimestamp g_subtitle_history;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
@@ -172,13 +173,13 @@ void infiltrator_ball_update_pal(Moby *moby)
     if (moby->state != 5 && puzzle->field6a)
         FastDecTimer(&puzzle->field68);
     if (puzzle->field6a && puzzle->field68) {
-        char *s = g_sound_state + puzzle->sound * 0x70;
-        if (*(char **)(s + 0x88) != moby || !*(unsigned char *)(s + 0x74))
+        VoicePoolRow *s = VOICE_ROW(puzzle->sound);
+        if ((char *)s->voice.moby != moby || !s->voice.state)
             puzzle->sound = PlayMobySound(3, 4, moby);
     } else {
         if (puzzle->sound != -1) {
-            char *s = g_sound_state + puzzle->sound * 0x70;
-            if (*(char **)(s + 0x88) == moby && *(unsigned char *)(s + 0x74))
+            VoicePoolRow *s = VOICE_ROW(puzzle->sound);
+            if ((char *)s->voice.moby == moby && s->voice.state)
                 snd_stop_voice(puzzle->sound);
         }
         puzzle->sound = -1;

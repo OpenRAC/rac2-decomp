@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 
 /* Purchase confirmation states of the shop menu. Needs -G64 (gp-relative runtime menu parameters). */
 typedef struct { int value; int pad[3]; } PurchaseRow;
@@ -9,12 +11,11 @@ typedef union {
     struct { char prefix[0x148]; PurchaseRow rows[0]; } cost;
 } PurchaseModel;
 extern PurchaseModel g_purchase_menu_model;
-extern char g_pad_state[];
+extern PadState g_pad_state;
 /* Retail rereads this byte between its bit test and update at 003742B0/003742C4. */
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
-typedef struct { char pad[0x98]; int flag[3]; char tail[0x3C]; } Metadata;
-extern char g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 /* Runtime menu parameters; the element count belongs to the selected menu. */
 extern int g_spawn_second_mode_table[] SDATA(D_L00_001AD4F0);
 extern void ref_L00_00373F48_00(void);
@@ -43,10 +44,10 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
             g_purchase_menu_model.head.state = 2;
         } else g_purchase_menu_model.head.state = 0;
     } else if (state == 2) {
-        if (*(unsigned int *)(g_pad_state + 0x1C4) & 0x10) {
+        if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
             *confirmed = 0;
             g_purchase_menu_model.head.state = 4;
-        } else if (*(unsigned int *)(g_pad_state + 0x1C4) & 0x40)
+        } else if (g_pad_state.pressed_unmasked & PAD_CROSS)
             g_purchase_menu_model.head.state = 3;
     } else if (state == 3) {
         *confirmed = 0;
@@ -70,9 +71,9 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
             bought_mod = g_purchase_menu_model.category.rows[g_purchase_menu_model.head.index].value;
             bought_item = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
             switch (bought_mod) {
-            case 0: mod_available = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[bought_item] * 0xE0))->flag[0]; break;
-            case 1: mod_available = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[bought_item] * 0xE0))->flag[1]; break;
-            case 2: mod_available = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[bought_item] * 0xE0))->flag[2]; break;
+            case 0: mod_available = (&g_weapon_l00_table[g_item_slot_to_record[bought_item]])->unk_98[0]; break;
+            case 1: mod_available = (&g_weapon_l00_table[g_item_slot_to_record[bought_item]])->unk_98[1]; break;
+            case 2: mod_available = (&g_weapon_l00_table[g_item_slot_to_record[bought_item]])->unk_98[2]; break;
             default: mod_available = 0; break;
             }
             if (mod_available) { int new_flags = (1 << (bought_mod * 2)) | g_movie_seen_flags[bought_item]; g_movie_seen_flags[bought_item] = new_flags; }
@@ -81,9 +82,9 @@ void UpdateItemPurchaseConfirmation(int *confirmed) {
             int checked_item = g_purchase_menu_model.group.rows[g_purchase_menu_model.head.index].value;
             int mod_available_again;
             switch (checked_mod) {
-            case 0: mod_available_again = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[checked_item] * 0xE0))->flag[0]; break;
-            case 1: mod_available_again = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[checked_item] * 0xE0))->flag[1]; break;
-            case 2: mod_available_again = ((Metadata *)(g_weapon_l00_table + g_item_slot_to_record[checked_item] * 0xE0))->flag[2]; break;
+            case 0: mod_available_again = (&g_weapon_l00_table[g_item_slot_to_record[checked_item]])->unk_98[0]; break;
+            case 1: mod_available_again = (&g_weapon_l00_table[g_item_slot_to_record[checked_item]])->unk_98[1]; break;
+            case 2: mod_available_again = (&g_weapon_l00_table[g_item_slot_to_record[checked_item]])->unk_98[2]; break;
             default: mod_available_again = 0; break;
             }
             if (mod_available_again) {

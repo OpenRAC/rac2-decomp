@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ChainedSegmentVars {
@@ -40,8 +42,7 @@ extern void func_002A0F48(char *);
 extern void func_003514C8(void *, int, void *);
 
 extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
-typedef unsigned int NotakQuad __attribute__((mode(TI)));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern void moby_set_byte_on_group(int, int);
@@ -648,7 +649,7 @@ void particle_l06_emitter_update(Moby *moby)
             moby_set_byte_on_group(moby->group, 0);
         }
         func_003A0948(1, 0, moby);
-        *(NotakQuad *)pos = 0;
+        *(VecQuad *)pos = 0;
         pos[2] = 1.0f;
         FastVecAdd(pos, pos, moby->position);
         SpawnExplosion(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
@@ -670,8 +671,8 @@ void particle_l06_emitter_update(Moby *moby)
         if (fast_dec_word_timer(vars + 4)) {
             *(int *)vars = math_random_int_range(200, 250);
             if (*(int *)(vars + 8) != -1) {
-                char *sound = g_sound_state + *(int *)(vars + 8) * 0x70;
-                if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74)) {
+                VoicePoolRow *sound = VOICE_ROW(*(int *)(vars + 8));
+                if ((char *)sound->voice.moby == moby && sound->voice.state) {
                     snd_stop_voice(*(int *)(vars + 8));
                 }
             }
@@ -682,10 +683,10 @@ void particle_l06_emitter_update(Moby *moby)
         break;
     case 2:
         if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
-            char *sound;
+            VoicePoolRow *sound;
             *(int *)(vars + 4) = math_random_int_range(200, 250);
-            sound = g_sound_state + *(int *)(vars + 8) * 0x70;
-            if (*(char **)(sound + 0x88) != moby || !*(unsigned char *)(sound + 0x74)) {
+            sound = VOICE_ROW(*(int *)(vars + 8));
+            if ((char *)sound->voice.moby != moby || !sound->voice.state) {
                 *(int *)(vars + 8) = func_003A0948(0, 4, moby);
             }
             moby->state = 1;

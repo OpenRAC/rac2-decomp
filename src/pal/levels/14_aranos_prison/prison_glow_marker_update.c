@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -23,7 +24,7 @@ extern void moby_set_state(void *, int, int);
 extern void snd_stop_voice(int);
 extern void moby_set_flag_bit(void *, int);
 extern void moby_mark_table_entry_flagged(int);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
 extern unsigned char g_glow_marker_flag NOT_SDA;
@@ -51,8 +52,8 @@ void prison_glow_marker_update_pal(Moby *object)
         moby_set_state(object, 1, -1);
         state->sound = -1;
     } else if (object->state == 1) {
-        voice = g_sound_state + state->sound * 112;
-        if (*(void **)(voice + 0x88) != object || !voice[0x74])
+        voice = VOICE_ROW(state->sound);
+        if (((VoicePoolRow *)voice)->voice.moby != object || !((VoicePoolRow *)voice)->voice.state)
             state->sound = PlayMobySound(1, 4, object);
         moby_transform_joint_to_world(object, 0, pos);
         distance = vec_distance_xy((&g_hero.motion), pos);
@@ -61,8 +62,8 @@ void prison_glow_marker_update_pal(Moby *object)
             moby_set_state(object, 2, -1);
             voice_id = state->sound;
             if (voice_id != -1) {
-                entry = g_sound_state + voice_id * 112;
-                if (*(void **)(entry + 0x88) == object && entry[0x74])
+                entry = VOICE_ROW(voice_id);
+                if (((VoicePoolRow *)entry)->voice.moby == object && ((VoicePoolRow *)entry)->voice.state)
                     snd_stop_voice(voice_id);
             }
             state->sound = -1;

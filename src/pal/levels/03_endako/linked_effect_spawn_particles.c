@@ -3,7 +3,7 @@
  * 0.020000001f and the last three emitter values take the 50 Hz scale. */
 #include "common.h"
 #include "structs/moby.h"
-typedef int ParticleQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int id[16]; } ParticleIds;
 extern char *g_linked_effect_records MACRO_ADDR;
 extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __attribute__((sda));
@@ -34,10 +34,10 @@ void linked_effect_spawn_particles_pal(Moby *moby)
             while (count > 0) {
                 if (count >= 1 || math_random_float_range(0, 1) < count) {
                     unsigned int color;
-                    *(ParticleQuad *)velocity = 0;
+                    *(VecQuad *)velocity = 0;
                     velocity[0] = math_random_float_range(-0.9f, 0.9f);
                     velocity[1] = math_random_float_range(-0.9f, 0.9f);
-                    *(ParticleQuad *)position = *(ParticleQuad *)velocity;
+                    *(VecQuad *)position = *(VecQuad *)velocity;
                     matrix_mul_vec3(position, position, g_linked_effect_records + ids->id[i] * 128);
                     FastVecAdd(position, position, g_linked_effect_records + ids->id[i] * 128 + 0x30);
                     {

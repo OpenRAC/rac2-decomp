@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L07_003EE708 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void DeleteMoby(int);
 extern float math_random_angle();
@@ -83,7 +83,7 @@ c0:
     }
     pvars->f104 = math_random_angle();
     pvars->f108 = math_random_angle();
-    *(TI128 *)pvars->home_position = *(TI128 *)moby->position;
+    *(VecQuad *)pvars->home_position = *(VecQuad *)moby->position;
     moby_set_state(moby, 1, -1);
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;

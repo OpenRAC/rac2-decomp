@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 *g_path_l09_table[];
 
 typedef struct {
     char pad0[0x10];
-    TI128 f10;
+    VecQuad f10;
 } T3F9568_Pos;
 
 typedef struct {
@@ -40,16 +40,16 @@ extern s32 coll_test_point(void *, int, void *, float);
 s32 enemy_check_line_of_sight(T3F9568_Obj *moby, s32 checkSolid, s32 fromPathPoint, s32 lowShot)
 {
     TrooperVars *vars = moby->f68;
-    TI128 pos[1];
-    TI128 aim[1];
-    TI128 probe[1];
+    VecQuad pos[1];
+    VecQuad aim[1];
+    VecQuad probe[1];
     s32 blocked;
 
     if (vars->is_blind != 0)
         return 1;
-    pos[0] = *(TI128 *)((char *)moby + 0x10);
+    pos[0] = *(VecQuad *)((char *)moby + 0x10);
     if (fromPathPoint != 0 && vars->path != -1 && vars->move.path_goal != -1)
-        pos[0] = *(TI128 *)((char *)g_path_l09_table[vars->path] + vars->move.path_goal * 16 + 0x10);
+        pos[0] = *(VecQuad *)((char *)g_path_l09_table[vars->path] + vars->move.path_goal * 16 + 0x10);
     if (lowShot != 0)
         ((float *)pos)[2] += 1.0f;
     else
@@ -60,7 +60,7 @@ s32 enemy_check_line_of_sight(T3F9568_Obj *moby, s32 checkSolid, s32 fromPathPoi
     if (CollLine(pos, aim, 0, moby, 0) == 0 || *(T3F9568_Hit **)g_collision_hit_object == (T3F9568_Hit *)vars->aim.moby)
         blocked = 1;
     if (checkSolid != 0 && blocked == 0) {
-        probe[0] = *(TI128 *)(g_collision_hit_object + 8);
+        probe[0] = *(VecQuad *)(g_collision_hit_object + 8);
         if (coll_test_point(probe, 1, moby, 0.5f) != 0) {
             T3F9568_Hit *hit = *(T3F9568_Hit **)g_collision_hit_object;
             if (hit == 0 || hit->f24 == 0 || *(s16 *)(hit->f24 + 0x46) != 5)

@@ -2,6 +2,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawMobyLinkQuadsVars {
@@ -29,12 +32,6 @@ extern void func_2EE3D0(void *, void *, float);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 
@@ -43,14 +40,9 @@ typedef struct {
 
 /* The 16-byte value of func_L00_003A98E8's vectors, the projectile's own variables and the game's
  * collision result. */
-typedef int ProjectileQuad __attribute__((mode(TI)));
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
-typedef union {
-    ProjectileQuad q;
-    float f[4];
-} ProjectileVector;
 typedef struct {
-    ProjectileVector velocity;
+    Vec4 velocity;
     char *owner;
     short age;
     short mode;
@@ -69,15 +61,15 @@ typedef struct {
     int pad44;
     int effect;
     int pad4C;
-    ProjectileVector backup;
+    Vec4 backup;
 } ProjectileVars;
 typedef struct {
     char pad[0x18];
     char *moby;
     int count;
-    ProjectileVector point;
-    ProjectileVector pushOut;
-    ProjectileVector normal;
+    Vec4 point;
+    Vec4 pushOut;
+    Vec4 normal;
 } ProjectileCollision;
 
 extern float math_random_angle(void);
@@ -146,9 +138,9 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         vars->target = -1;
         func_002A0F48(moby);
 
-        *(ProjectileQuad *)step = 0;
+        *(VecQuad *)step = 0;
         step[2] = 0.1333333333f;
-        *(ProjectileQuad *)near = *(ProjectileQuad *)g_hero.moby->position;
+        *(VecQuad *)near = *(VecQuad *)g_hero.moby->position;
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
@@ -262,7 +254,6 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
 /* func_L00_003AD7C8 is defined in L00_003AD7C8.c. */
 
 
-typedef int TI128_ADA30 __attribute__((mode(TI)));
 typedef float LinkQuadVector[4] __attribute__((aligned(16)));
 
 /* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
@@ -299,7 +290,7 @@ void DrawMobyLinkQuads(Moby *moby)
     while (n < 9 && (other = g_moby_link_lists[vars->unk_4A][n++]) != 0) {
         if (other->state == 6 && other != moby && other
             && other->oclass == moby->oclass) {
-            *(TI128_ADA30 *)pos = *(TI128_ADA30 *)moby->position;
+            *(VecQuad *)pos = *(VecQuad *)moby->position;
             FastVecSub(diff, pos, other->position);
             FastVecSub(left, pos, ref_L00_003ADA30_1);
             FastVecSub(right, other->position, ref_L00_003ADA30_1);
@@ -320,13 +311,13 @@ void DrawMobyLinkQuads(Moby *moby)
                 q.uv[i][1] = g_moby_link_quad_uvs[i][1];
             }
             FastVecSub(tmp, pos, left);
-            *(TI128_ADA30 *)q.v[0] = *(TI128_ADA30 *)tmp;
+            *(VecQuad *)q.v[0] = *(VecQuad *)tmp;
             FastVecAdd(tmp, pos, left);
-            *(TI128_ADA30 *)q.v[1] = *(TI128_ADA30 *)tmp;
+            *(VecQuad *)q.v[1] = *(VecQuad *)tmp;
             FastVecSub(tmp, other->position, right);
-            *(TI128_ADA30 *)q.v[2] = *(TI128_ADA30 *)tmp;
+            *(VecQuad *)q.v[2] = *(VecQuad *)tmp;
             FastVecAdd(tmp, other->position, right);
-            *(TI128_ADA30 *)q.v[3] = *(TI128_ADA30 *)tmp;
+            *(VecQuad *)q.v[3] = *(VecQuad *)tmp;
             draw_world_quad(&q, 0, 0);
         }
     }
@@ -338,31 +329,8 @@ void DrawMobyLinkQuads(Moby *moby)
 /* func_L00_003ADEA0 is defined in L00_003A8E28-g8.c. */
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
-typedef int ArcQuad __attribute__((mode(TI)));
-typedef struct {
-    char pad0[0x80];
-    ArcVector pos;
-    char pad90[0x80];
-    ArcVector displacement;
-    char pad120[0x21C];
-    char *ground;
-    char pad340[0x420];
-    float facingX;
-    float facingY;
-    char pad768[0x1B28];
-    char *moby;
-    int state;
-} ArcHero;
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    ArcVector point;
-    ArcVector unknown30;
-    ArcVector normal;
-} ArcCollision;
 extern int g_game_l00_mode MACRO_ADDR;
-extern ArcCollision g_collision_result;
+extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -391,20 +359,20 @@ int PredictMineImpact(char *motion, char *object, int mode)
     int i;
     char *vars;
 
-    if (((ArcHero *)hero)->state == 0x6F)
+    if (((Hero *)hero)->state.current == 0x6F)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         *(int *)&position[2] = 0;
-        FastVecAdd(position, position, ((ArcHero *)hero)->pos);
+        FastVecAdd(position, position, ((Hero *)hero)->motion.pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (((ArcHero *)hero)->ground != 0 && moby_get_private_value_2(((ArcHero *)hero)->ground) != 0 && mode != 0) {
-            FastVecAdd(velocity, velocity, ((ArcHero *)hero)->displacement);
+        if (((Hero *)hero)->ground_moby != 0 && moby_get_private_value_2(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
+            FastVecAdd(velocity, velocity, ((Hero *)hero)->motion.displacement);
         }
         timer = 120;
     } else {
@@ -422,13 +390,13 @@ int PredictMineImpact(char *motion, char *object, int mode)
     }
     {
         Hero *player = &g_hero;
-        Moby *moby = ((ArcHero *)player)->moby;
+        Moby *moby = ((Hero *)player)->moby;
 
-        *(ArcQuad *)probe = *(ArcQuad *)moby->position;
+        *(VecQuad *)probe = *(VecQuad *)moby->position;
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
-            if (GetCollHitMaterial() != 0 && g_collision_result.count > 0) {
-                qcopy(motion + 0x10, g_collision_result.point);
+            if (GetCollHitMaterial() != 0 && g_collision_result.surface > 0) {
+                qcopy(motion + 0x10, g_collision_result.point.f);
             }
         }
     }
@@ -443,26 +411,26 @@ int PredictMineImpact(char *motion, char *object, int mode)
             continue;
         if (GetCollHitMaterial() == 0 && 0.0f < velocity[2])
             continue;
-        if (g_collision_result.count > 0) {
-            qcopy(motion + 0x10, g_collision_result.point);
+        if (g_collision_result.surface > 0) {
+            qcopy(motion + 0x10, g_collision_result.point.f);
             break;
         }
     }
     if (timer != 0) {
         if (mode == 0) {
-            if (g_collision_result.hit == 0)
+            if ((char *)g_collision_result.moby == 0)
                 return 0;
-            if (moby_get_private_value_2(g_collision_result.hit) == 0)
+            if (moby_get_private_value_2((char *)g_collision_result.moby) == 0)
                 return 0;
         }
-        if (mode != 2 || g_collision_result.hit == 0 || moby_get_private_value_2(g_collision_result.hit) == 0) {
+        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_private_value_2((char *)g_collision_result.moby) == 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_quad_pair, object);
         }
         {
             float *camera = g_camera_l00_position;
             char *impact = motion + 0x10;
 
-            *(ArcQuad *)(motion + 0x20) = *(ArcQuad *)g_collision_result.normal;
+            *(VecQuad *)(motion + 0x20) = *(VecQuad *)g_collision_result.normal.f;
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);
@@ -560,38 +528,38 @@ void stub_empty_variadic(int a0, int a1, int a2, int a3, ...)
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
-void transform_reset_record(char *p)
+void transform_reset_record(WorldQuad *p)
 {
-    *(long long *)(p + 112) = 0LL;
-    *(int *)(p + 80) = 0;
-    *(int *)(p + 84) = 0;
-    *(float *)(p + 88) = 1.0f;
-    *(int *)(p + 92) = 0;
-    *(int *)(p + 96) = 0;
-    *(float *)(p + 100) = 1.0f;
-    *(float *)(p + 104) = 1.0f;
-    *(float *)(p + 108) = 1.0f;
-    *(float *)(p + 8) = -1.0f;
-    *(float *)(p + 24) = 1.0f;
-    *(float *)(p + 40) = -1.0f;
-    *(float *)(p + 56) = 1.0f;
-    *(float *)(p + 4) = -1.0f;
-    *(float *)(p + 36) = 1.0f;
-    *(float *)(p + 52) = 1.0f;
-    *(int *)(p + 0) = 0;
-    *(int *)(p + 16) = 0;
-    *(int *)(p + 32) = 0;
-    *(int *)(p + 48) = 0;
-    *(float *)(p + 12) = 1.0f;
-    *(float *)(p + 28) = 1.0f;
-    *(float *)(p + 44) = 1.0f;
-    *(long long *)(p + 128) = 280993940374112LL;
-    *(float *)(p + 20) = -1.0f;
-    *(float *)(p + 60) = 1.0f;
+    p->clamp = 0;
+    p->uv[0][0] = 0.0f;
+    p->uv[0][1] = 0.0f;
+    p->uv[1][0] = 1.0f;
+    p->uv[1][1] = 0.0f;
+    p->uv[2][0] = 0.0f;
+    p->uv[2][1] = 1.0f;
+    p->uv[3][0] = 1.0f;
+    p->uv[3][1] = 1.0f;
+    p->corners[0][2] = -1.0f;
+    p->corners[1][2] = 1.0f;
+    p->corners[2][2] = -1.0f;
+    p->corners[3][2] = 1.0f;
+    p->corners[0][1] = -1.0f;
+    p->corners[2][1] = 1.0f;
+    p->corners[3][1] = 1.0f;
+    p->corners[0][0] = 0.0f;
+    p->corners[1][0] = 0.0f;
+    p->corners[2][0] = 0.0f;
+    p->corners[3][0] = 0.0f;
+    p->corners[0][3] = 1.0f;
+    p->corners[1][3] = 1.0f;
+    p->corners[2][3] = 1.0f;
+    p->tex1 = TEX1_SMOOTH;
+    p->corners[1][1] = -1.0f;
+    p->corners[3][3] = 1.0f;
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_l00_derive_element_from_neighbours(Vec16 *object, int index)
+void vec_l00_derive_element_from_neighbours(Vec4f *object, int index)
 {
     char local[16];
 

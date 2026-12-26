@@ -1,11 +1,11 @@
 /* Particles that fly and fall: a turning piece, a ring in a box, one that breaks on the floor and one that gives off
    sparks. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/spinning_fall.h"
 #include "structs/particles/spark_emitting.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* FastVecAdd */
 extern void func_00282CC0_17(void *out, void *a, void *b);
@@ -137,7 +137,7 @@ void part_update_spark_emitting(Particle *particle)
 {
     SparkEmitting *emitter = (SparkEmitting *)particle->data;
     f32 *position = particle->position;
-    TI128 velocity;
+    VecQuad velocity;
     float size;
     float gravity;
     float velocity_z;
@@ -150,7 +150,7 @@ void part_update_spark_emitting(Particle *particle)
     size = emitter->full_size * scale * PARTICLE_SIZE_ONE;
     emitter->scale = scale;
     emitter->velocity[2] = velocity_z;
-    velocity = *(TI128 *)particle->data;
+    velocity = *(VecQuad *)particle->data;
     particle->size = size;
     ((s32 *)&velocity)[3] = 0;
     IntToFloat(particle->timer);

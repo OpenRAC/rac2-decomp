@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 extern u8 g_game_flag_table[];
 /* Read as D_001A7AF8[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
@@ -27,7 +28,7 @@ void ship_part_pickup_update_pal(Moby *obj) {
     int i, sign, parts_left;
     float size, angle, pitch;
     if (obj->state == 0) {
-        if (g_game_flag_table[0x86] || g_item_owned_flags[0x37]) {
+        if (g_game_flag_table[0x86] || g_item_owned_flags[ITEM_HYPNOMATIC]) {
             DeleteMoby(obj);
         } else {
             obj->rot[2] = FastAddRotations(obj->rot[2], 0.087266475f);

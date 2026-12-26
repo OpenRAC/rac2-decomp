@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The fields of the spawned object and of its state that this function fills. */
 typedef struct {
@@ -12,24 +13,8 @@ typedef struct {
     int value;                  /* 0x28 */
 } SpawnState;
 
-typedef struct {
-    char pad00[0x10];
-    float pos[4];               /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0xB];
-    float scale;                /* 0x2C */
-    unsigned char dist;         /* 0x30 */
-    unsigned char drawn;        /* 0x31 */
-    unsigned short drawDist;    /* 0x32 */
-    char pad34[0x34];
-    SpawnState *st;     /* 0x68 */
-    char pad6C[0x54];
-    float m0[4];                /* 0xC0 */
-    float m1[4];                /* 0xD0 */
-    float m2[4];                /* 0xE0 */
-} SpawnObject;
 
-extern SpawnObject *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern int FloatToInt(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -40,9 +25,9 @@ extern int g_effect_state_value __attribute__((sda));
 /* Creates a shot moby (class 0x1173, or 0x12D8 for the variant) at `position`, flying along
    `direction` and owned by `owner`, sets its velocity and lifetime and builds its orientation
    from the owner's up row. Returns the shot, or 0. */
-SpawnObject *space_shot_spawn(float *position, float *direction, int a2, SpawnObject *owner, int variant)
+Moby *space_shot_spawn(float *position, float *direction, int a2, Moby *owner, int variant)
 {
-    SpawnObject *shot;
+    Moby *shot;
 
     if (variant != 0)
         shot = CreateMoby(0x12D8);
@@ -54,11 +39,11 @@ SpawnObject *space_shot_spawn(float *position, float *direction, int a2, SpawnOb
         float one;
         int lifetime;
 
-        shot->drawn = 1;
+        shot->in_view = 1;
         shot->state = 1;
-        shot->dist = 0xFF;
-        pvars = shot->st;
-        shot->drawDist = 0x1FF;
+        shot->update_dist = 0xFF;
+        pvars = shot->pvars;
+        shot->draw_dist = 0x1FF;
         speed = g_effect_time_scale * (1.0f / 60.0f);
         pvars->variant = variant;
         one = 1.0f;
@@ -69,13 +54,13 @@ SpawnObject *space_shot_spawn(float *position, float *direction, int a2, SpawnOb
         pvars->owner = (char *)owner;
         pvars->zero = 0;
         pvars->rate = one / g_effect_count_divisor;
-        qcopy(shot->pos, position);
+        qcopy(shot->position, position);
         shot->scale = shot->scale * 0.5f;
         vec_scale_to_length(pvars, direction, speed);
-        vec_scale_to_length(shot->m0, pvars, one);
-        FastVecCross(shot->m1, shot->m0, owner->m2);
-        vec_scale_to_length(shot->m1, shot->m1, one);
-        FastVecCross(shot->m2, shot->m1, shot->m0);
+        vec_scale_to_length(shot->rot_rows[0], pvars, one);
+        FastVecCross(shot->rot_rows[1], shot->rot_rows[0], owner->rot_rows[2]);
+        vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], one);
+        FastVecCross(shot->rot_rows[2], shot->rot_rows[1], shot->rot_rows[0]);
     }
     return shot;
 }

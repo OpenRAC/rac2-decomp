@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mini_nuke.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* func_L00_003C2FC8: the twin of func_L00_003EE4C0 (aim-assist target query) with its own
  * tuning block; the fire test checks the allowed flag first, state+0x28 is cleared on arming
  * and the state byte is not re-stored. Same -g unit reasons as the twin. */
-typedef int AimWord128 __attribute__((mode(TI)));
-typedef union { AimWord128 word; float f[4]; } AimVector;
 typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef struct { char prefix[0x54]; float cooldown; char suffix[0xE0-0x58]; } AimTuning;
 typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
@@ -18,9 +19,9 @@ typedef struct RumbleWave {
     unsigned char e,f;
 } RumbleWave;
 extern AimQueryConfig g_nuke_l00_aim_query_config;
-extern AimTuning g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern RumbleWave g_mini_nuke_rumble_waves[];
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_l00_launch_speed __attribute__((sda));
 extern float g_nuke_launch_angle __attribute__((sda));
@@ -50,9 +51,9 @@ void mini_l00_nuke_update(Moby *object) {
     MiniNukeVars *state = object->pvars;
     unsigned char *target;
     char *info;
-    AimVector position;
+    Vec4 position;
     AimQueryConfig config;
-    AimVector scratch;
+    Vec4 scratch;
     int allowed;
     moby_transform_joint_to_world((char *)object, 0, (char *)&position);
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
@@ -88,7 +89,7 @@ void mini_l00_nuke_update(Moby *object) {
     case 1:
         if (g_hero.item_anim_frames >= 21)
             cancel_hero_item_animation();
-        if (allowed && state->timer == 0.0f && !g_hero.item_use_locked && (PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23) {
+        if (allowed && state->timer == 0.0f && !g_hero.item_use_locked && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_nuke_fire_held = 1;
                 start_equipped_item_animation();
@@ -97,14 +98,14 @@ void mini_l00_nuke_update(Moby *object) {
                 mini_nuke_projectile_spawn((int)object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)object);
                 {
-                AimTuning *tu = &g_weapon_l00_table[g_gravity_bomb_weapon_index[0]];
+                AimTuning *tu = (AimTuning *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
                 state->timer = 1.0f / tu->cooldown;
             }
-            } else if ((PAD->u[0x1A4 / 4] & g_hero.items[0].button_mask) || g_nuke_fire_held == 1) {
+            } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_nuke_fire_held == 1) {
                 PlayMobySound(1, 0, (char *)object);
                 g_nuke_fire_held = 0;
             }
-            if (!(PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
+            if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
                 if (state->unk_2C >= 0) {
                     actuator_end_looping_waves(state->unk_2C);
                     state->unk_2C = -1;

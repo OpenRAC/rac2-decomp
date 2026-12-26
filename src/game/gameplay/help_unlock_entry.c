@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+
 /* func_00288308: the two per-class flag tables are sda arrays, which -G0 addresses with
  * the la macro (lui/addiu together) as retail does; func_00287FF8 returns a value (it
  * ends with daddu $v0,$s2), which keeps the final store's high half out of $v0. */
@@ -28,9 +30,7 @@
  * whose prologue has the same hoist.
  */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 typedef struct {
     int word00;
@@ -46,9 +46,9 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern ClassRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
@@ -75,7 +75,7 @@ void help_unlock_entry(int helpId)
         return;
     g_item_owned_flags[helpId] = 1;
     g_help_unlocked_flags[helpId] = 1;
-    record = &g_weapon_table[g_item_slot_to_record[helpId]];
+    record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
     if (record->half88 != 0 && g_item_ammo_counts[helpId] == 0)
         g_item_ammo_counts[helpId] = record->half92;
     help_store_id_in_slot_list(helpId);

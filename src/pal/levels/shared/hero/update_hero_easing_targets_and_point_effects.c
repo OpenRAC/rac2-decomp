@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     unsigned char pad0[0x320];
     float f320;
@@ -31,7 +31,7 @@ extern void part_spawn_spark_effect_pal(void *, void *, float);
 /* Drive articulated offsets and emit the active pair of joint effects. */
 void UpdateHeroEasingTargetsAndPointEffects_pal(void)
 {
-    Quadword position;
+    VecQuad position;
     unsigned char *matrix;
     float left, right, draw;
     int index;

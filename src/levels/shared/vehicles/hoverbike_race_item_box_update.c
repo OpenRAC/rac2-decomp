@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -45,7 +46,6 @@ void hoverbike_race_item_box_update(Moby *moby) {
     }
 }
 
-typedef int L04_FBD80Quad __attribute__((mode(TI)));
 
 /* The spawned object's state: a jitter table, a scale and a link back to the entity. */
 typedef struct {
@@ -68,7 +68,7 @@ extern int g_shield_dome_sound_handle __attribute__((sda));
    points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
    [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
 /* Creates a shield dome effect around the given object at the given position. */
-unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
+unsigned char *shield_dome_spawn(Moby *owner, VecQuad *pos_in)
 {
     float spawn_pos[4] __attribute__((aligned(16)));
     Moby *dome;
@@ -78,7 +78,7 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
     long owner_word;
     int i;
 
-    *(L04_FBD80Quad *)spawn_pos = *pos_in;
+    *(VecQuad *)spawn_pos = *pos_in;
     if (owner == 0 || owner->oclass != 0xBBC /* moby class 3004 */)
         return 0;
     dome = ref_L04_003FBD80_00(0xABE /* moby class 2750 */);
@@ -92,9 +92,9 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
         owner_word = owner->light;
         g_shield_dome_sound_handle = handle;
         dome->light = owner_word;
-        *(L04_FBD80Quad *)dome->position = *(L04_FBD80Quad *)spawn_pos;
+        *(VecQuad *)dome->position = *(VecQuad *)spawn_pos;
         dome->position[2] += 0.2f;
-        *(L04_FBD80Quad *)dome->rot = *(L04_FBD80Quad *)owner->rot;
+        *(VecQuad *)dome->rot = *(VecQuad *)owner->rot;
         if (owner_vars->unk_274 != 0)
             dome->rot[1] = owner_vars->unk_284;
         dome_vars->owner = owner;
@@ -111,7 +111,6 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
     return dome;
 }
 
-typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_game_tick_counter MACRO_ADDR;
 extern L04_EE090Vec g_camera_l04_position;
@@ -168,7 +167,7 @@ typedef struct {
     char pad88[8];
     int targets[4]; /* indices into D_L04_001B25CC, -1 for an empty slot */
     char padA0[0x50];
-    UpdateQuad goal;
+    VecQuad goal;
     char pad100[0x30];
     unsigned char *link;
     int linkState;
@@ -314,14 +313,14 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00272222236f);
-        *(UpdateQuad *)position = *(UpdateQuad *)moby->position;
+        *(VecQuad *)position = *(VecQuad *)moby->position;
         shot = SpawnChildMoby(moby, position);
         *(float *)(shot + 0x2C) = *(float *)(*(unsigned char **)(shot + 0x24) + 0x24);
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);
         rotation[2] += 1.0f;
-        *(UpdateQuad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = 3.0f;
         level_build_spawn_record(shot, rotation, velocity, position, velocity, g_effect_default_params, 60, 0, 0);
         vars->fired++;

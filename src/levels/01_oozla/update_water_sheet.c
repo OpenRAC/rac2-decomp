@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateWaterSheetVars {
@@ -17,14 +18,13 @@ typedef struct UpdateWaterSheetVars {
     /* 0x28 */ f32 unk_28;
 } UpdateWaterSheetVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern float g_frame_delta_scale;
 extern int IsPointInCuboid(void *,int);
 extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float);
 extern int FloatToInt(float);
 extern float IntToFloat(int),FastSin(float);
 extern void gfx_add_draw_callback_second(void (*)(void *),void *);
-extern Quad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
+extern VecQuad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
 extern u8 g_camera_l01_position[];
 extern u8 *g_swamp_patrol_positions;
 /* Bounded views of the two accessed layers, not whole-global extent claims. */

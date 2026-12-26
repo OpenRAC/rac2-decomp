@@ -3,9 +3,9 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern int FastDecTimer(char *);
-typedef int AnimQuad __attribute__((mode(TI)));
-typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; AnimQuad vector; } AnimBase;
+typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; VecQuad vector; } AnimBase;
 extern AnimBase g_camera_l00_state;
 extern void hero_steer_heading(int, float, float, float);
 

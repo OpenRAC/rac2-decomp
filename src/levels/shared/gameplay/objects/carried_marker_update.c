@@ -21,18 +21,18 @@ extern void cam_end_override(char *);
 extern void FastVecSub(char *, float *, char *);
 
 /* Per-frame update of the carried-object marker: arms it, tracks markerOffset linked flag, and while the hero is in state 0x31 places and sizes the marker from the grabbed object's bounds. */
-void carried_marker_update(char *obj) {
+void carried_marker_update(Moby *obj) {
     float marker_offset[4];
     float marker_pos[4];
     char *held_object;
 
-    int *vars = FLD(obj, int *, 0x68);
+    int *vars = obj->pvars;
 
-    switch (FLD(obj, u8, 0x20)) {
+    switch (obj->state) {
     case 0:
         g_carried_marker_cam_slot = 0;
-        FLD(obj, u8, 0x20) = 1;
-        FLD(obj, u8, 0x30) = 0xFF;
+        obj->state = 1;
+        obj->update_dist = 0xFF;
         return;
     case 1:
         if (vars[0] != -1) {

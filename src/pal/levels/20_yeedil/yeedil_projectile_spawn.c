@@ -11,37 +11,25 @@ extern float math_random_float_range(float a, float b);
 
 /* func_L20_00449BB0 is defined in L20_00449BB0-g8.c. */
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 state;         
-    u8 pad21[3];
-    char *pClass;     
-    u8 pad28[4];
-    float scale;      
-    u8 pad30[4];
-    u16 flags;        
-    u8 pad36[0x68 - 0x36];
-    char *pVars;      
-} MobyView;
 
 /* Creates a new projectile (moby class 4846) at a position, with a direction, speed and lifetime, and returns it. */
 char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction, float speed, int lifetime,
                         float extra_value) {
-    char *projectile;
+    Moby *projectile;
     char *state;
 
     projectile = CreateMoby(0x12EE);
     if (projectile != 0) {
         moby_init_child_from_parent((u8 *)projectile, (u8 *)parent);
-        qcopy(projectile + 0x10, position);
-        *(float *)(projectile + 0xF0) = math_random_angle();
-        *(float *)(projectile + 0xF4) = math_random_angle();
-        euler_rotation_basis(projectile + 0xC0, projectile + 0xF0);
-        ((MobyView *)projectile)->state = 1;
-        ((MobyView *)projectile)->flags |= 0x100;
-        ((MobyView *)projectile)->scale =
-            *(float *)(((MobyView *)projectile)->pClass + 0x24) * g_yeedil_projectile_radius;
-        state = ((MobyView *)projectile)->pVars;
+        qcopy(projectile->position, position);
+        projectile->rot[0] = math_random_angle();
+        projectile->rot[1] = math_random_angle();
+        euler_rotation_basis(projectile->rot_rows, projectile->rot);
+        projectile->state = 1;
+        projectile->flags |= 0x100;
+        projectile->scale =
+            *(float *)(((char *)projectile->pclass) + 0x24) * g_yeedil_projectile_radius;
+        state = projectile->pvars;
         qcopy(state, direction);
         *(float *)(state + 0x14) = speed * 0.019867549f;
         *(int *)(state + 0x18) = lifetime;

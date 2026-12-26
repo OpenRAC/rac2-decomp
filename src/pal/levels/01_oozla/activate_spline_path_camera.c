@@ -1,21 +1,20 @@
 /* func_PAL_L01_00432064, the PAL copy of func_L01_0042C540: the same C, where the duration is
  * scaled to 50 Hz in both places and pos, angles and scale take their stack slots in another order. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int PathQuad __attribute__((mode(TI)));
-typedef union { PathQuad q; f32 f[4]; } PathVec;
-typedef struct { f32 stiffness, damping; u8 pad[8]; PathVec value; } PathSpring;
+typedef struct { f32 stiffness, damping; u8 pad[8]; Vec4 value; } PathSpring;
 typedef struct { s32 a, b; f32 distance, angleDistance; s32 c; s16 d, duration; } PathMotion;
 typedef struct { s16 indices[8]; f32 lengths[8]; f32 factor; } PathMarks;
 typedef struct { PathSpring position, rotation; PathMotion motion; PathMarks marks; } PathState;
-typedef struct { s32 count; u8 pad[12]; PathVec points[1]; } PathRecord;
+typedef struct { s32 count; u8 pad[12]; Vec4 points[1]; } PathRecord;
 typedef struct { u8 pad[0xB0]; f32 value; } PathGlobals;
 typedef struct { u8 pad[0x194]; u8 *transform; } PathTransformGlobal;
 typedef struct {
     u8 pad[0x20]; s32 positionPath, rotationPath; u8 pad28[0x10];
     u8 state, pad39; s16 duration; f32 speed; u8 pad40[0x14]; s32 camera;
 } PathSettings;
-typedef struct { PathVec transform[4]; u8 pad40[0x30]; PathState *state; u8 pad74[0x10]; s16 config; } PathObject;
+typedef struct { Vec4 transform[4]; u8 pad40[0x30]; PathState *state; u8 pad74[0x10]; s16 config; } PathObject;
 typedef struct { u8 pad[0x1C]; PathSettings *settings; } PathConfig;
 extern PathConfig *g_camera_path_configs;
 extern PathGlobals g_render_scales;
@@ -31,7 +30,7 @@ extern void hero_reset_position_and_direction_pal(void *,void *,s32,s32);
 /* Starts a camera path: resets its motion and mark records, measures both
  * paths' segment lengths, primes both springs and copies the template transform. */
 void ActivateSplinePathCamera_pal(void *arg) {
-    PathVec orientation;
+    Vec4 orientation;
     PathObject *moby=arg;
     PathSettings *settings=g_camera_path_configs[moby->config].settings;
     PathMarks *marks;
@@ -39,7 +38,7 @@ void ActivateSplinePathCamera_pal(void *arg) {
     PathMotion *motion;
     s32 i;
     f32 distance, factor;
-    PathVec *scale,*pos,*angles;
+    Vec4 *scale,*pos,*angles;
     settings->state=3;
     motion=&moby->state->motion;
     motion->a=0;

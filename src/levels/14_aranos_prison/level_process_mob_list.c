@@ -1,7 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LiftVars {
@@ -130,11 +136,8 @@ typedef struct ScrollingTextureVars {
     /* 0x10 */ s32 unk_10;
 } ScrollingTextureVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_bouncing_weapon_index;
 extern void gravity_get_up_direction(void *, void *, int);
 extern void part_spawn_random_bubble(void *);
@@ -143,7 +146,7 @@ extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern int g_debris_l14_model_ptr __attribute__((sda));
 extern int g_ripple_l14_x __attribute__((sda)), g_ripple_l14_y __attribute__((sda));
 extern Collision g_projectile_l14_collision;
-extern Material g_item_l14_materials[];
+extern WeaponRow g_item_l14_materials[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -198,14 +201,6 @@ extern char g_effect_entry_table_a[];
 
 /* func_L14_00304280 lives in the -g8 sibling file (it reaches a global through $gp). */
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -213,7 +208,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList g_l14_mob_list;
@@ -231,14 +226,14 @@ void level_process_mob_list(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < g_l14_mob_list.count; i++) {
-        Mob *mob = g_l14_mob_list.mobs[i];
+        Moby *mob = g_l14_mob_list.mobs[i];
 
-        if (mob != 0 && mob->type == 0xE29 /* moby class 3625 */)
+        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54 /* moby class 3412 */)
+        if (mob->oclass == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->type == MOBY_CLASS_TV_SCREENS && mob->p68 != 0)
-            math_store_angle_update_result(mob, (unsigned char *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && (unsigned int)mob->pvars != 0)
+            math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.0610865355f);
     }
     if (g_current_map_index == 0xE && g_l14_mob_list.mode == 0) {
         moby_copy_group_word_to_members();
@@ -297,17 +292,9 @@ void moby_add_scaled_vec_to_offset(char *moby, float scale) {
 /* Moves a falling object one step, checks what it hits, and bounces or lands on the hit. On a floor hit it puffs out a burst of small particles. */
 void debris_l14_update(Moby *moby) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     AranosPrisonDebrisVars *vars = moby->pvars;
     char *position = moby->position;
@@ -325,24 +312,24 @@ void debris_l14_update(Moby *moby) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l14_materials + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l14_materials[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_l14_x, g_ripple_l14_y, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -411,16 +398,8 @@ finish:
 /* Moves a flying object one step and checks what it hits. After enough steps a hit uses a different response. */
 void projectile_l14_update(Moby *moby) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     AranosProjectileVars *vars = moby->pvars;
     char *position = moby->position;
@@ -436,19 +415,19 @@ void projectile_l14_update(Moby *moby) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l14_materials)->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l14_materials[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_projectile_l14_collision;
@@ -652,8 +631,7 @@ void moby_wake_children(Moby *moby) {
     }
 }
 
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } PrisonLiftVoice;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int flag_set_first_pending(char *self);
 extern int hero_is_current_selected_id(char *);
 extern int IsPointInCuboid(void *, int);
@@ -670,7 +648,7 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
 void lift_l14_update(Moby *moby)
 {
-    Vec pos, rot, delta;
+    Vec4 pos, rot, delta;
     AranosPrisonLiftVars *state = moby->pvars;
     int sound;
 
@@ -720,8 +698,8 @@ void lift_l14_update(Moby *moby)
         if (state->unk_64 - moby->position[2] < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
-                PrisonLiftVoice *voice = (PrisonLiftVoice *)(g_sound_state + sound * 0x70);
-                if (voice->owner == moby && voice->active) snd_stop_voice(sound);
+                VoicePoolRow *voice = VOICE_ROW(sound);
+                if ((char *)voice->voice.moby == moby && voice->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -739,8 +717,8 @@ void lift_l14_update(Moby *moby)
         if (moby->position[2] - state->unk_68 < 0.03f) {
             sound = state->sound;
             if (sound != -1) {
-                PrisonLiftVoice *voice = (PrisonLiftVoice *)(g_sound_state + sound * 0x70);
-                if (voice->owner == moby && voice->active) snd_stop_voice(sound);
+                VoicePoolRow *voice = VOICE_ROW(sound);
+                if ((char *)voice->voice.moby == moby && voice->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -750,7 +728,7 @@ void lift_l14_update(Moby *moby)
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
-            int away = IsPointInCuboid((Vec *)&g_hero.motion, state->cuboid_index) == 0;
+            int away = IsPointInCuboid((Vec4 *)&g_hero.motion, state->cuboid_index) == 0;
             if (ridden || away)
                 math_step_value_toward_target(&moby->position[2], &state->unk_78, state->unk_68, state->acceleration, state->acceleration, 0.10000001f);
         }
@@ -810,7 +788,7 @@ void lift_clamp_group_riders(Moby *self) {
     float offset[4];
     LiftVars *vars = self->pvars;
     unsigned short *id_entry;
-    unsigned char *entity;
+    Moby *entity;
     int clamped;
 
     matrix_from_basis_rows(inverse_basis, self->rot_rows);
@@ -821,10 +799,10 @@ void lift_clamp_group_riders(Moby *self) {
         entity = g_moby_l14_pool + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity[0x20] != 0xFE) {
-            if (entity[0x20] != 0xFD) {
+        if (entity->state != 0xFE) {
+            if (entity->state != 0xFD) {
                 if (entity_is_flag_set((char *)entity) != 0) {
-                    FastVecSub(offset, entity + 0x10, self->position);
+                    FastVecSub(offset, entity->position, self->position);
                     clamped = 0;
                     vec_transform_by_object_or_given(self, offset, offset, inverse_basis);
                     if (math_fabs(offset[0]) > 1.0f) {
@@ -954,7 +932,6 @@ float math_wrap_angle_two_pi(float angle) {
 
 /* func_L14_003E4208 is defined in L14_003E4208-g.c (it needs -g for retail's line-note nops). */
 
-extern char g_sound_state[];
 extern int func_332310(char *self);
 extern int func_369AD0(int a0, int a1, char *a2);
 extern int func_3697D0(int a0);
@@ -965,8 +942,8 @@ extern float func_2F6CC8(float a0, float a1);
    and stops the sound when the turn is over. */
 void group_steering_update(Moby *self) {
     char *vars = self->pvars;
-    char *voice;
-    char *held_voice;
+    VoicePoolRow *voice;
+    VoicePoolRow *held_voice;
     int voice_slot;
 
     switch (self->state) {
@@ -981,16 +958,16 @@ void group_steering_update(Moby *self) {
         break;
     case 2:
         if (self->rot[0] > -1.5707964f) {
-            voice = g_sound_state + *(int *)vars * 0x70;
-            if (*(int *)(voice + 0x88) != (int)self || *(unsigned char *)(voice + 0x74) == 0) {
+            voice = VOICE_ROW(*(int *)vars);
+            if ((int)voice->voice.moby != (int)self || voice->voice.state == VOICE_FREE) {
                 *(int *)vars = func_369AD0(0, 4, self);
             }
             self->rot[0] = func_2F6CC8(self->rot[0], 0.0087266471f);
         }
         voice_slot = *(int *)vars;
         if (voice_slot != -1) {
-            held_voice = g_sound_state + voice_slot * 0x70;
-            if (*(int *)(held_voice + 0x88) == (int)self && *(unsigned char *)(held_voice + 0x74) != 0) {
+            held_voice = VOICE_ROW(voice_slot);
+            if ((int)held_voice->voice.moby == (int)self && held_voice->voice.state != VOICE_FREE) {
                 func_3697D0(voice_slot);
             }
         }
@@ -1217,34 +1194,34 @@ void scrolling_l14_texture_update(Moby *moby) {
 }
 
 /* Resets the record: the four axis pairs, the flags and the packed word. */
-void coll_reset_box_record(char *record)
+void coll_reset_box_record(WorldQuad *record)
 {
-    *(long long *)(record + 0x70) = 0LL;
-    *(int *)(record + 0x50) = 0;
-    *(int *)(record + 0x54) = 0;
-    *(float *)(record + 0x58) = 1.0f;
-    *(int *)(record + 0x5C) = 0;
-    *(int *)(record + 0x60) = 0;
-    *(float *)(record + 0x64) = 1.0f;
-    *(float *)(record + 0x68) = 1.0f;
-    *(float *)(record + 0x6C) = 1.0f;
-    *(float *)(record + 0x8) = -4.0f;
-    *(float *)(record + 0x18) = 4.0f;
-    *(float *)(record + 0x4) = -2.0f;
-    *(float *)(record + 0x24) = 2.0f;
-    *(int *)(record + 0x0) = 0;
-    *(int *)(record + 0x10) = 0;
-    *(int *)(record + 0x20) = 0;
-    *(int *)(record + 0x30) = 0;
-    *(float *)(record + 0xC) = 1.0f;
-    *(float *)(record + 0x1C) = 1.0f;
-    *(float *)(record + 0x2C) = 1.0f;
-    *(long long *)(record + 0x80) = 280993940374112LL;
-    *(float *)(record + 0x28) = -4.0f;
-    *(float *)(record + 0x38) = 4.0f;
-    *(float *)(record + 0x14) = -2.0f;
-    *(float *)(record + 0x34) = 2.0f;
-    *(float *)(record + 0x3C) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -4.0f;
+    record->corners[1][2] = 4.0f;
+    record->corners[0][1] = -2.0f;
+    record->corners[2][1] = 2.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[2][2] = -4.0f;
+    record->corners[3][2] = 4.0f;
+    record->corners[1][1] = -2.0f;
+    record->corners[3][1] = 2.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* func_L14_003F0F38 lives in the -g8 sibling file (it reaches a global through $gp). */

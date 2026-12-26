@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
 
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -30,20 +33,18 @@ extern float func_00310580(float, float);
 extern void func_002E3738(void *, void *, float);
 extern unsigned char *g_particle_l01_texture_table;
 
-typedef int MotionQuad __attribute__((mode(TI)));
-typedef union { float v[4]; MotionQuad q; } MotionVec;
 
 typedef struct {
-    MotionVec motion;
+    Vec4 motion;
     char pad10[0x70];
-    MotionVec position;
+    Vec4 position;
     char pad90[0x50];
-    MotionVec probeEnd;
+    Vec4 probeEnd;
     char padF0[0x4D0];
     char *held;
 } MotionHero;
 typedef struct {
-    MotionVec velocity;
+    Vec4 velocity;
     char pad10[0x10];
     int flags;
     char pad24[0xC];
@@ -53,7 +54,7 @@ typedef struct {
     int pad3C;
     int sound;
 } MotionState;
-typedef struct { MotionVec forward[4]; MotionVec inverse[4]; } MotionPath;
+typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 
 extern MotionHero motionHero __asm__("D_00189E20");
 typedef struct {
@@ -63,7 +64,7 @@ typedef struct {
 } MotionCollision;
 extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_ground_l01_height;
@@ -83,7 +84,6 @@ extern int moby_push_out_of_wall(void *, void *, void *, void *);
 
 extern void func_002E3470(void *, void *, void *);
 
-typedef int ClosestPointQuad __attribute__((mode(TI)));
 
 typedef struct { char *p[6]; } Sep6;
 
@@ -99,7 +99,7 @@ extern int func_00115DA8_2(char *dst, char *fmt, ...);
 
 extern char g_hero_l01_state_block[];
 
-extern char g_action_table[];
+extern WeaponRow g_action_table[];
 
 extern s32 g_hero_l01_control_mode[] __attribute__((sda));
 
@@ -248,7 +248,6 @@ extern float func_002E3618(void *a0, void *a1);
 
 extern unsigned char g_path_segment_data[];
 
-extern char g_sound_state[];
 
 extern int func_003711D8(int a0);
 
@@ -292,7 +291,7 @@ void weapon_update_equipped_effect(void) {
     if (i < 0)
         return;
     weaponId = *(unsigned char *)(g_weapon_id_table + i);
-    weapon_entry = (unsigned char *)g_action_table + weaponId * 0xE0;
+    weapon_entry = (unsigned char *)&g_action_table[weaponId].is_weapon;
     if (weapon_entry[4] == 0)
         return;
     if (*(int *)(hero + 0x1220) == 0)
@@ -302,7 +301,6 @@ void weapon_update_equipped_effect(void) {
 
 
 
-typedef int LedgeQuad __attribute__((mode(TI)));
 typedef struct {
 unsigned char pad0[464];
 short cooldown;
@@ -342,8 +340,6 @@ typedef struct {
     float normal[4];
 } LedgeProbeHit;
 extern LedgeProbeHit ledgeHit __asm__("D_L01_001BF900");
-#define FL(p,o) (*(float *)((char *)(p)+(o)))
-#define IN(p,o) (*(int *)((char *)(p)+(o)))
 /* Looks for a ledge in front of the hero that can be grabbed: casts down for a flat top, finds
    the wall face below it and walks out to the lip. Returns 1 when one is found and, if out is
    given, fills it with the hang position, edge point, facing angle and the moby that was hit. */
@@ -358,7 +354,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     float step, max;
     float down, top, hang_drop, travelled, length;
     LedgeProbeResident *hero;
-    if (out) IN(out,0x28)=0;
+    if (out) *(int *)((u8 *)out + 0x28)=0;
     if (ledgeHero.cooldown) return 0;
     can_grab=0;
     if (ledgeHero.vehicle==0) {
@@ -394,7 +390,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         model_info=func_003148A0(ledgeHit.moby);
         collision_info=func_00316D00(ledgeHit.moby);
         if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
-        else if(collision_info) grabbable=IN(collision_info,0x3c)&1;
+        else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
         if(!grabbable) return 0;
         grab_moby=ledgeHit.moby;
     }
@@ -412,12 +408,12 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
     if(out) {
         func_002E3738(probe_point,(char *)&ledgeHero+0x20,0.6f);
         func_002E3470(probe_point,probe_point,top_point);
-        if(func_002D4CE0(probe_point,4,ledgeHero.moby,0.45f)) IN(out,0x34)|=1;
-        else IN(out,0x34)&=~1;
+        if(func_002D4CE0(probe_point,4,ledgeHero.moby,0.45f)) *(int *)((u8 *)out + 0x34)|=1;
+        else *(int *)((u8 *)out + 0x34)&=~1;
     }
     height=func_002C9280(to_hit);
     if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-    *(LedgeQuad *)wall_ray_end=0; FL(wall_ray_end,0)=1.0f; FL(wall_ray_end,8)=down;
+    *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end + 0)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
     func_002E3918(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
     found_wall=0;
     func_002E3470(wall_ray_end,wall_ray_end,top_point);
@@ -455,8 +451,8 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
                 func_002E3738(out,(char *)&ledgeHero+0x2c0,-hang_drop);
                 func_002E3470(out,hang_offset,out);
                 func_002E3470(out,out+0x10,out);
-                FL(out,0x24)=func_002E3B10(FL(wall_normal,0),FL(wall_normal,4));
-                IN(out,0x28)=1;
+                *(float *)((u8 *)out + 0x24)=func_002E3B10(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
+                *(int *)((u8 *)out + 0x28)=1;
             }
             return 1;
         }
@@ -467,12 +463,9 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
 fail:
     return 0;
 }
-#undef FL
-#undef IN
 
-typedef int HeroQuad __attribute__((mode(TI)));
 extern char g_hero[];
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
 extern int get_ammo(int);
 extern int hero_slot_item_id(int);
@@ -512,7 +505,7 @@ typedef struct Moby {
     char pad40[0x58];
     int f98;
     char pad9C[0x24];
-    HeroQuad matrix[3];         /* 0xC0 */
+    VecQuad matrix[3];         /* 0xC0 */
     char padF0[0x10];
 } Moby;
 
@@ -527,13 +520,13 @@ typedef struct WeaponInfo {
 /* The hero block (g_hero), the fields func_L01_002B0318 uses. */
 typedef struct HeroState {
     char pad00[0x90];
-    HeroQuad position;          /* 0x90 */
+    VecQuad position;          /* 0x90 */
     char padA0[0x730 - 0xA0];
-    HeroQuad matrix[3];         /* 0x730 */
+    VecQuad matrix[3];         /* 0x730 */
     float f760;
     char pad764[0xC];
     union {
-        HeroQuad quad;
+        VecQuad quad;
         float v[4];
     } f770;                     /* 0x770: copy of position, z eased to 0 */
     char pad780[0xE98 - 0x780];
@@ -562,7 +555,7 @@ void hero_update_attached_mobys(void)
 {
     HeroState *hero;
     HeroState *state;
-    HeroQuad *matrix;
+    VecQuad *matrix;
     WeaponInfo *weapon;
     int weaponId, animation;
     int i;
@@ -579,7 +572,7 @@ void hero_update_attached_mobys(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weaponId = hero_slot_item_id(0);
             if (weaponId == player->weaponId) {
-                weapon = &((WeaponInfo *)g_action_table)[g_item_slot_to_record[weaponId]];
+                weapon = (WeaponInfo *)&g_action_table[g_item_slot_to_record[weaponId]].is_weapon;
                 animation = weapon->animation;
                 if (player->state == 12)
                     animation = weapon->altAnimation;
@@ -835,10 +828,10 @@ void gfx_transform_and_draw_entries(char *entries, int entry_count, char *matrix
 
 /* Draws a textured quad with the given corners and colour; rotate turns the texture
    coordinates by that many quarter turns. */
-void DrawQuadWithRotatedUVs(MotionVec *corners, int texture, int kind, int color, int rotate)
+void DrawQuadWithRotatedUVs(Vec4 *corners, int texture, int kind, int color, int rotate)
 {
     struct {
-        MotionVec pos[4];
+        Vec4 pos[4];
         int color[4];
         float uv[4][2];
         char reserved[32];
@@ -870,7 +863,7 @@ void DrawQuadWithRotatedUVs(MotionVec *corners, int texture, int kind, int color
 
     for (i = 0; i < 4; i++) {
         qcopy(&packet.pos[i], &corners[i]);
-        packet.pos[i].v[3] = 1;
+        packet.pos[i].f[3] = 1;
     }
     draw_world_quad(&packet, 0, 0);
 }
@@ -975,7 +968,7 @@ static inline void MotionLandingSpeed(float *speed, float rising, float falling)
 /* Moves a crate-like moby that the hero can push or drag: applies friction, gravity, pushback from walls and plays its sliding sound. */
 void pushable_moby_update(char *moby, MotionState *state, int path, float height, float radius, float extent)
 {
-    MotionVec old, start, delta, turn, target, change, samples[8], matrix[3], actual;
+    Vec4 old, start, delta, turn, target, change, samples[8], matrix[3], actual;
     float speed, gain, limit, accel, ground;
     int i, handle;
     int phase = g_oozla_intro_stage[0];
@@ -994,14 +987,14 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     qcopy(&old, moby + 0x10);
     if (motionHero.held == moby) {
         qcopy(&start, moby + 0x10);
-        start.v[2] += 0.5f;
+        start.f[2] += 0.5f;
         if (CollLine(&start, &motionHero.probeEnd, 2, moby, 0)) {
             motionHero.held = 0;
         }
         FastVecSub(&delta, moby + 0x10, &motionHero.position);
         if (state->frame != -1 && IsPointInCuboid(moby + 0x10, state->frame)) {
             matrix_mul_vec3(&delta, &delta, g_swamp_patrol_positions[0][state->frame].inverse);
-            delta.v[1] = 0;
+            delta.f[1] = 0;
             matrix_mul_vec3(&delta, &delta, g_swamp_patrol_positions[0][state->frame].forward);
         }
         gain = 4.0f;
@@ -1012,7 +1005,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         FastVecAdd(&delta, &delta, &motionHero.position);
         vec_scale_to_length(&turn, &motionHero.motion, gain);
         FastVecAdd(&turn, &turn, &motionHero.position);
-        turn.v[2] = delta.v[2];
+        turn.f[2] = delta.f[2];
         lerp_vector(&delta, &delta, &turn, 0.5f);
         FastVecSub(&delta, &delta, &motionHero.position);
         vec_scale_to_length(&delta, &delta, gain);
@@ -1030,12 +1023,12 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
             gain = limit;
         }
         FastVecSub(&target, &delta, moby + 0x10);
-        target.v[2] = 0;
+        target.f[2] = 0;
         vec_scale_to_length(&target, &target, gain);
         FastVecSub(&change, &target, state);
         vec_clamp_length(&change, accel);
-        state->velocity.v[0] += change.v[0];
-        state->velocity.v[1] += change.v[1];
+        state->velocity.f[0] += change.f[0];
+        state->velocity.f[1] += change.f[1];
     } else {
         speed = FastVecLength(state);
         ApproachValue(&speed, 0, 0.002777777845f);
@@ -1045,24 +1038,24 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         if (!(state->flags & 2)) {
             qcopy(&start, moby + 0x10);
             qcopy(&delta, moby + 0x10);
-            start.v[2] += 0.25f;
-            delta.v[2] -= 1;
+            start.f[2] += 0.25f;
+            delta.f[2] -= 1;
             ground = 0;
             if (CollLine(&start, &delta, 16, moby, 0)) {
                 ground = g_ground_l01_height;
             }
             if (*(float *)(moby + 0x18) < ground) {
                 *(float *)(moby + 0x18) = ground;
-                MotionLandingSpeed(&state->velocity.v[2], 0, 0);
+                MotionLandingSpeed(&state->velocity.f[2], 0, 0);
             } else {
-                state->velocity.v[2] -= 0.00555555569f;
+                state->velocity.f[2] -= 0.00555555569f;
             }
         }
         if (!(state->flags & 4) && vec_distance_xy(moby + 0x10, &motionHero.position) < radius + 2.5f) {
             float toward;
 
             FastVecSub(&start, &motionHero.position, moby + 0x10);
-            start.v[2] = 0;
+            start.f[2] = 0;
             vec_scale_to_length(&start, &start, 1);
             toward = FastVecDot(&start, state);
             if (0 < toward) {
@@ -1071,24 +1064,24 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
             }
         }
         turn.q = 0;
-        turn.v[2] = 0.7853982449f;
+        turn.f[2] = 0.7853982449f;
         FastVecAdd(moby + 0x10, moby + 0x10, state);
         qcopy(&delta, moby + 0x10);
-        delta.v[2] += 0.25f;
+        delta.f[2] += 0.25f;
         euler_rotation_basis(matrix, &turn);
         vec_set_length_xy(&start, state, radius);
         for (i = 0; i < 8; i++) {
             matrix_mul_vec3(&start, &start, matrix);
             FastVecAdd(&samples[i], moby + 0x10, &start);
-            samples[i].v[2] += 0.25f;
+            samples[i].f[2] += 0.25f;
             moby_push_out_of_wall(moby, state, &delta, &samples[i]);
         }
         FastVecScale(&target, state, 5);
         FastVecAdd(&target, &target, moby + 0x10);
-        target.v[2] += radius;
+        target.f[2] += radius;
         coll_sweep_from_object(moby, &target, 0x4000000, 0, 1, 0, radius + 0.2f, 1, 1);
         qcopy(&change, moby + 0x10);
-        change.v[2] += height;
+        change.f[2] += height;
         if (func_L00_002E0200(&change, radius, extent, 0, moby)) {
             *(float *)(moby + 0x10) = motionCollision.hitX;
             *(float *)(moby + 0x14) = motionCollision.hitY;
@@ -1099,21 +1092,21 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         FastVecSub(&actual, moby + 0x10, &old);
         gain = vec_length_xy(&actual);
         if (gain < vec_length_xy(state)) {
-            state->velocity.v[0] = actual.v[0];
-            state->velocity.v[1] = actual.v[1];
+            state->velocity.f[0] = actual.f[0];
+            state->velocity.f[1] = actual.f[1];
         }
         if (vec_length_xy(state) != 0) {
-            char *sound = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *sound = VOICE_ROW(state->sound);
 
-            if (*(char **)(sound + 0x88) != moby || !((unsigned char *)sound)[0x74]) {
+            if ((char *)sound->voice.moby != moby || !sound->voice.state) {
                 state->sound = PlayMobySound(0, 4, moby);
             }
         } else {
             handle = state->sound;
             if (handle != -1) {
-                unsigned char *sound = (unsigned char *)g_sound_state + handle * 0x70;
+                VoicePoolRow *sound = VOICE_ROW(handle);
 
-                if (*(char **)(sound + 0x88) == moby && sound[0x74]) {
+                if ((char *)sound->voice.moby == moby && sound->voice.state) {
                     snd_stop_voice(handle);
                 }
             }
@@ -1122,9 +1115,9 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     } else {
         handle = state->sound;
         if (handle != -1) {
-            char *sound = g_sound_state + handle * 0x70;
+            VoicePoolRow *sound = VOICE_ROW(handle);
 
-            if (*(char **)(sound + 0x88) == moby && ((unsigned char *)sound)[0x74]) {
+            if ((char *)sound->voice.moby == moby && sound->voice.state) {
                 snd_stop_voice(handle);
             }
         }
@@ -1132,13 +1125,11 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 extern float math_fabs(float f12);
 
 /* Casts a short ray for a moby and, if it hits a wall, pushes the moby back out of it. */
 int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
-    Vector to_hit, normal;
+    Vec4 to_hit, normal;
     float saved_height;
     float pushback;
     char *hit;
@@ -1391,10 +1382,6 @@ int level_find_key_in_pair_table(int key) {
  return -1;
 }
 
-typedef union {
-    ClosestPointQuad q;
-    float v[4];
-} ParticleVec;
 
 typedef struct SpanParticle {
     unsigned char f0;
@@ -1406,9 +1393,9 @@ typedef struct SpanParticle {
     unsigned char f9;
     short kind;                 /* 0xA */
     int color1;                 /* 0xC */
-    ParticleVec start;          /* 0x10: v[3] is the life */
-    ParticleVec end;            /* 0x20: start plus the scaled velocity, v[3] = 1 */
-    ParticleVec velocity;       /* 0x30: v[3] is the caller's scale */
+    Vec4 start;          /* 0x10: v[3] is the life */
+    Vec4 end;            /* 0x20: start plus the scaled velocity, v[3] = 1 */
+    Vec4 velocity;       /* 0x30: v[3] is the caller's scale */
 } SpanParticle;
 
 /* RAC1 counterpart: src/overlays/shared/span_particle.c, spawn_span_particle. */
@@ -1425,7 +1412,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
     float life;
     int texture;
 
-    *(ClosestPointQuad *)velocity = *(ClosestPointQuad *)vec;
+    *(VecQuad *)velocity = *(VecQuad *)vec;
     particle = func_00325768(0);
     if (particle != 0) {
         alpha = 0;
@@ -1450,7 +1437,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
             speed = func_00310580(20.0f, 30.0f);
             break;
         }
-        *(ClosestPointQuad *)scaled = *(ClosestPointQuad *)velocityPtr;
+        *(VecQuad *)scaled = *(VecQuad *)velocityPtr;
         func_002E3738(scaled, scaled, speed);
         particle->kind = kind;
         particle->color0 = ((alpha >> 2) << 24) | 0x606060;
@@ -1459,28 +1446,27 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
         particle->f3 = 0x44;
         particle->f1 = 3;
         particle->texture = g_particle_l01_texture_table[texture];
-        particle->start.q = *(ClosestPointQuad *)pos;
+        particle->start.q = *(VecQuad *)pos;
         func_002E3470(end, pos, scaled);
-        particle->end.q = *(ClosestPointQuad *)end;
-        particle->start.v[3] = life;
-        particle->end.v[3] = 1.0f;
-        particle->velocity.q = *(ClosestPointQuad *)velocityPtr;
-        particle->velocity.v[3] = scale;
+        particle->end.q = *(VecQuad *)end;
+        particle->start.f[3] = life;
+        particle->end.f[3] = 1.0f;
+        particle->velocity.q = *(VecQuad *)velocityPtr;
+        particle->velocity.f[3] = scale;
     }
 }
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { Quadword q; float f[4]; } position; float payload[8]; } Particle;
+typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { VecQuad q; float f[4]; } position; float payload[8]; } Particle;
 extern Particle *part_alloc(int kind);
 extern float math_random_float_range(float low, float high);
 extern int FloatToInt(float value);
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */
-void part_l01_spawn_burst_2(Quadword *position, int kind, Quadword *velocity, float scale)
+void part_l01_spawn_burst_2(VecQuad *position, int kind, VecQuad *velocity, float scale)
 {
-    Quadword saved = *velocity;
-    Quadword *vp = &saved;
+    VecQuad saved = *velocity;
+    VecQuad *vp = &saved;
     Particle *particle = part_alloc(0x49);
 
     if (particle) {
@@ -1508,7 +1494,7 @@ void part_l01_spawn_burst_2(Quadword *position, int kind, Quadword *velocity, fl
         particle->life = life * 210000.0f;
         particle->seed = math_random_float_range(0.0f, 360.0f);
         particle->position.q = *position;
-        *(Quadword *)particle->payload = *vp;
+        *(VecQuad *)particle->payload = *vp;
         particle->payload[3] = scale;
     }
 }
@@ -1611,8 +1597,8 @@ int AdvancePointAlongPolyline(PathFollower *follower, Path *path, PathPoint *out
 
 /* Stores a value in a field of a sound slot. */
 int snd_set_slot_field(int index, int value) {
-    char *sound = g_sound_state + index * 0x70;
-    *(unsigned short *)(sound + 0x80) = value;
+    VoicePoolRow *sound = VOICE_ROW(index);
+    sound->voice.volume = value;
     return 1;
 }
 
@@ -1710,7 +1696,7 @@ extern int IsPointInCuboid(void *, int);
 void UpdateSpatialTrigger(char *moby)
 {
     SpatialTriggerSettings *settings;
-    ClosestPointQuad test_point;
+    VecQuad test_point;
     int inside = 0;
     int i;
     int j;

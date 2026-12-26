@@ -23,11 +23,11 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 typedef struct {
-    TI to_target;
-    TI moved_position;
+    VecQuad to_target;
+    VecQuad moved_position;
 } Scratch;
 
 extern void ref_L02_00321C30_00(void *, void *, void *);

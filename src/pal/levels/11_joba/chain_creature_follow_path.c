@@ -1,5 +1,6 @@
 /* func_PAL_L11_0043E660, the PAL copy of func_L11_004390D0: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes func_002E59F8. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
@@ -15,7 +16,7 @@ typedef struct RotorPath {
 /* A basis vector whose fourth word is cleared as an integer. */
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
 extern RotorPath *g_path_l11_table[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 extern float IntToFloat(int);
@@ -113,16 +114,16 @@ int chain_creature_follow_path_pal(Moby *object)
 
     if (!state->unk_324) {
         if (state->sound != -1) {
-            char *entry = g_sound_state + state->sound * 0x70;
-            if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
+            VoicePoolRow *entry = VOICE_ROW(state->sound);
+            if ((char *)entry->voice.moby == object && entry->voice.state)
                 snd_stop_voice(state->sound);
         }
         state->sound = -1;
         return 1;
     }
     {
-        char *entry = g_sound_state + state->sound * 0x70;
-        if (*(char **)(entry + 0x88) != object || !*(unsigned char *)(entry + 0x74))
+        VoicePoolRow *entry = VOICE_ROW(state->sound);
+        if ((char *)entry->voice.moby != object || !entry->voice.state)
             state->sound = PlayMobySound(0, 4, object);
     }
     qcopy(target, (char *)state->unk_324 + state->unk_370 * 16 + 16);
@@ -151,8 +152,8 @@ int chain_creature_follow_path_pal(Moby *object)
         return 0;
     state->unk_324 = 0;
     if (state->sound != -1) {
-        char *entry = g_sound_state + state->sound * 0x70;
-        if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
+        VoicePoolRow *entry = VOICE_ROW(state->sound);
+        if ((char *)entry->voice.moby == object && entry->voice.state)
             snd_stop_voice(state->sound);
     }
     state->sound = -1;
@@ -172,7 +173,6 @@ int chain_creature_follow_path_pal(Moby *object)
 extern void snd_stop_voice(int a);
 
 extern RotorPath *g_path_l11_table[];
-extern char g_sound_state[];
 
 /* Releases the object's measured slot and clears the six flags of its record. */
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */

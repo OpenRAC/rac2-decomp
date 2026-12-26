@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -9,7 +10,6 @@ extern void FastVecSub(float *, float *, float *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
 
-typedef int MovementQuadword __attribute__((mode(TI)));
 
 
 extern void UpdateHeroAttachment(int, void *, void *);
@@ -111,7 +111,7 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
 
     g_hero.motion.full_speed = FastVecLength(g_hero.motion.resolved_velocity);
     g_hero.motion.flat_speed = cam_get_view_space_vector_length(g_hero.motion.resolved_velocity);
-    *(MovementQuadword *)horizontal = *(MovementQuadword *)g_hero.motion.resolved_velocity;
+    *(VecQuad *)horizontal = *(VecQuad *)g_hero.motion.resolved_velocity;
     g_hero.motion.forward_speed = hero_get_speed_along_forward(horizontal);
     g_hero.motion.vertical_speed = cam_get_view_space_height(g_hero.motion.resolved_velocity);
     if (g_hero.motion.forward_speed < 0.0f)
@@ -161,11 +161,10 @@ extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern float coll_probe_ground_height_below(void *,int,float);
 typedef struct { float fields[16]; float normal[4]; } CollisionResult;
 extern CollisionResult g_probe_hit;
-typedef union { int q __attribute__((mode(TI))); float f[4]; } CollisionVec;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
 int moby_move_toward_target(Moby *obj,u8 *cfg,float *target,void *out,float scale)
 {
-    CollisionVec old;
+    Vec4 old;
     float move[4] __attribute__((aligned(16)));
     float test[4] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
@@ -175,7 +174,7 @@ int moby_move_toward_target(Moby *obj,u8 *cfg,float *target,void *out,float scal
     int flags=0,result;
     FastVecSub(move,target,obj->position);
     distance=vec_length_xy(move);
-    old.q=((CollisionVec *)obj->position)->q;
+    old.q=(VecQuad)((Vec4 *)obj->position)->q;
     step=accel*distance;
     if (accel<step) step=accel;
     *(float *)(cfg + 0x10)+=step;
@@ -231,7 +230,7 @@ int moby_move_toward_target(Moby *obj,u8 *cfg,float *target,void *out,float scal
                 float old_height=old.f[2];
                 if (*(float *)(cfg + 0x8)<old_height-ground || *(float *)(cfg + 0xC)<ground-old_height) {
                     flags|=0x22;
-                    ((CollisionVec *)obj->position)->q=old.q;
+                    ((Vec4 *)obj->position)->q=(VecQuad)old.q;
                 }
             }
         }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     unsigned char pad0[0xE98];
@@ -17,19 +17,14 @@ typedef struct {
     unsigned char mode;
 } StateAF3D8;
 typedef struct {
-    char pad[44];
-    int id;
-    char rest[176];
-} EntryAF3D8;
-typedef struct {
     char first[0x600];
     char second[0x600];
 } BufferAF3D8;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern StateAF3D8 g_hero_state_target_view;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
 extern BufferAF3D8 g_item_matrix_buffers[];
-extern char g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int hero_slot_item_id(int);
 extern char *ref_L00_002AF3D8_0(int, int);
 extern void ref_L00_002AF3D8_1(int, void *, int, int, int, int);
@@ -43,7 +38,7 @@ void hero_create_item_slot_objects_pal(int inhibit, int request)
         !g_hero_state_target_view.active || inhibit || !request)
         return;
 
-    id = ((EntryAF3D8 *)g_weapon_l00_table)[g_item_slot_to_record[hero_slot_item_id(0)]].id;
+    id = (&g_weapon_l00_table[g_item_slot_to_record[hero_slot_item_id(0)]])->fire_anim_arms;
     if (id == -1)
         return;
 

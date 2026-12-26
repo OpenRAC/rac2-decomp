@@ -5,8 +5,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_turret.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_turret_health_aim_scale __attribute__((sda));
 

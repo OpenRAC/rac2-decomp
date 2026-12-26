@@ -49,17 +49,17 @@ extern void helper_set_active_flag(void);
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
 void tracked_moby_set_state(int use_first_state, int slot_value)
 {
-    char *tracked = (char *)g_spider_bot_moby;
+    Moby *tracked = (char *)g_spider_bot_moby;
     int value = slot_value;
     char *vars;
 
     if (tracked == 0)
         return;
-    vars = *(char **)(tracked + 0x68);
+    vars = tracked->pvars;
     if (use_first_state != 0)
-        tracked[0x20] = 5;
+        tracked->state = 5;
     else
-        tracked[0x20] = 7;
+        tracked->state = 7;
     helper_set_active_flag();
     if (value != -1)
         *(int *)(vars + 0x20) = value;
@@ -102,12 +102,6 @@ void moby_find_nearby_same_kind(char *target)
 }
 
 /* A moby's update distance (0x30) and draw distance (0x32), as in RAC1's moby layout. */
-typedef struct BFObject {
-    char pad[0x30];
-    unsigned char field_30;
-    unsigned char field_31;
-    unsigned short field_32;
-} BFObject;
 
 extern char *ref_L00_003DBF50_00(int);
 extern float ref_L00_003DBF50_01(void);
@@ -142,8 +136,8 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
     if (object) {
         object->state = 0;
         state = object->pvars;
-        ((BFObject *)object)->field_30 = 255;
-        ((BFObject *)object)->field_32 = 255;
+        ((Moby *)object)->update_dist = 255;
+        ((Moby *)object)->draw_dist = 255;
         *(float *)(state + 0x64) = ref_L00_003DBF50_01();
         *(float *)(state + 0x68) = ref_L00_003DBF50_02(0.3723369836807251f, 0.6283186078071594f);
         *(int *)(state + 0x74) = parent->oclass;

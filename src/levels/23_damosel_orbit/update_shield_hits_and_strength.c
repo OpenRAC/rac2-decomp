@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI16 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
 extern char *g_mothership_boss_moby __attribute__((sda));
 
 extern int g_charged_l23_blast_timer __attribute__((sda));
 
-extern TI16 g_boss_effect_position;
+extern VecQuad g_boss_effect_position;
 
 extern void FastVecAdd(char *, char *, char *);
 

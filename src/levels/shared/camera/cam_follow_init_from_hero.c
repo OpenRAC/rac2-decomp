@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 /* Camera id/state fields are independently observed at the same offsets
  * as the public RAC1 Camera prefix (origin/main 1d8228cc). */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
 
 #ifndef RAC2_T_V4_F0FBA48D3
 #define RAC2_T_V4_F0FBA48D3
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern void func_00282CF0_2(void *b, void *c, void *d);
@@ -40,7 +40,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     char *hero;
     char *work_ptr;
     char *hero_position;
-    Quadword *quad_dest;
+    VecQuad *quad_dest;
     char back_direction[16];
     char offset_buf[16];
 
@@ -57,9 +57,9 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecScale(work_ptr, hero, -1.0f);
     /* The hero's position, 0x240 below the facing direction the call above uses. */
     hero_position = hero - 0x240;
-    *(Quadword *)transform = *(Quadword *)hero_position;
-    quad_dest = (Quadword *)(camera_state + 0xC0);
-    *quad_dest = *(Quadword *)transform;
+    *(VecQuad *)transform = *(VecQuad *)hero_position;
+    quad_dest = (VecQuad *)(camera_state + 0xC0);
+    *quad_dest = *(VecQuad *)transform;
     near_point = camera_state + 0xB0;
     far_point = camera_state + 0xF0;
     FastVecScale(camera_state + 0x70, back_direction, func_00282DB0_1(transform, back_direction));
@@ -70,12 +70,12 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     FastVecAdd(near_point, offset_buf, transform);
     FastVecScale(offset_buf, back_direction, *(float *)(transform + 0xB0));
     FastVecAdd(far_point, offset_buf, transform);
-    quad_dest = (Quadword *)(camera_state + 0xA0);
-    *quad_dest = *(Quadword *)far_point;
+    quad_dest = (VecQuad *)(camera_state + 0xA0);
+    *quad_dest = *(VecQuad *)far_point;
     func_00282CF0_2(movement, (char *)camera + 0x30, near_point);
-    quad_dest = (Quadword *)(camera_state + 0x170);
-    *quad_dest = *(Quadword *)movement;
-    *(Quadword *)camera_state = *(Quadword *)((char *)camera + 0x30);
+    quad_dest = (VecQuad *)(camera_state + 0x170);
+    *quad_dest = *(VecQuad *)movement;
+    *(VecQuad *)camera_state = *(VecQuad *)((char *)camera + 0x30);
     FastVecAdd(camera_state + 0x210, near_point, movement);
     *(int *)(camera_state + 0x240) = 0;
 }

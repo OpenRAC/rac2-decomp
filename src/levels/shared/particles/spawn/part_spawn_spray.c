@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/keyframes.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* The moby's own data, as far as this function reads it. */
 typedef struct {
@@ -20,10 +21,10 @@ void part_spawn_spray(Moby *moby)
     SprayVars *vars = moby->pvars;
     s32 count, i;
 
-    *(Quad *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     count = math_random_int_below(5);
     for (i = 0; i < count + 1; i++) {
-        *(Quad *)position = *(Quad *)vars->spray_origin;
+        *(VecQuad *)position = *(VecQuad *)vars->spray_origin;
         vec_add_random_offset(position, 0.5f);
         vec_add_random_offset(velocity, 0.008333334f);
         enemy_spawn_record(position, velocity, &g_spray_particle_settings, (void *)1, math_random_int_range(-5, 5));

@@ -1,16 +1,12 @@
 /* KEPT: the qcopy options keep retail's 16-byte copy, and with -fno-gcse each loop gets the hero's address again
    (config/cflags.txt). */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} VecQuad;
 
 
 extern Moby *moby_spawn_scaled_effect(void *position, float scale);
@@ -21,8 +17,8 @@ extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode,
    number of drops. */
 void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_moby)
 {
-    VecQuad vector; /* the place of the moby and the rings, the velocity of the drops */
-    VecQuad position;
+    Vec4 vector; /* the place of the moby and the rings, the velocity of the drops */
+    Vec4 position;
     float angle, speed, size;
     int mode, frames;
 
@@ -30,7 +26,7 @@ void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_mob
         /* KEPT: no pointer to the hero here: the object holds the address of the position. */
         f32 *hero_position = (&g_hero.motion);
 
-        vector.q = *(Quad *)hero_position;
+        vector.q = *(VecQuad *)hero_position;
         vector.f[2] = g_hero.water_surface_z;
         moby_spawn_scaled_effect(&vector, 2.25f);
     }

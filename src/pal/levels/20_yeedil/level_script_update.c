@@ -2,10 +2,10 @@
  * takes the 5/6 scale at its use, 0x37 becomes 0x2E and 0x46 becomes 0x3A. The 0xFA0 test takes
  * USA v2.00's `D_001A79F0 != 0x33` and `wanted`. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
     u8 before_mode[0x30];
@@ -32,7 +32,7 @@ extern u32 g_current_map_index;
 typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
 extern u8 g_hero_matrix[];
 typedef struct {
-    Vector origin, point;
+    Vec4 origin, point;
     float unknown20, scale;
 } YeedilCameraPrefix;
 extern YeedilCameraPrefix g_yeedil_camera_prefix;
@@ -51,14 +51,13 @@ extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
 extern int g_level_script_lower_b __attribute__((sda));
 extern int g_level_script_upper_b __attribute__((sda));
-extern Vector g_level_script_offset_vec SDATA(D_L20_001A9420);
+extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void UpdateEquipmentPieces(void *);
 extern void math_store_angle_update_result(char *,float *,s32,s32,float);
 extern void FastMemSet(void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern void copy_matrix3x4(void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -79,23 +78,23 @@ void level_script_update_pal(void *incoming)
     void *target;
     /* 29FC20 uses the fourth row at output+0x30; 83678 copies only
     * the first three rows. The same workspace later holds one vector. */
-    Vector matrix[4], work, offset;
+    Vec4 matrix[4], work, offset;
     float value;
 
     anim_start_startup_animations(incoming);
     {
         int i;
         for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
-            u8 *object;
+            Moby *object;
             object = g_yeedil_state_prefix.refs.objects[i];
-            if (object && *(s16 *)(object+0xAA) == 0xE29 /* moby class 3625 */)
-                *(u16 *)(object+0x34) |= 0x800;
-            if (*(s16 *)(object+0xAA) == 0xD54 /* moby class 3412 */)
+            if (object && object->oclass == 0xE29 /* moby class 3625 */)
+                object->flags |= 0x800;
+            if (object->oclass == 0xD54 /* moby class 3412 */)
                 UpdateEquipmentPieces(object);
             if (object) {
                 int wanted = MOBY_CLASS_TV_SCREENS;
-                if (*(s16 *)(object+0xAA) == wanted && g_current_map_index != 0x33 && *(void **)(object+0x68))
-                    math_store_angle_update_result((char *)object,(float *)(*(u8 **)(object+0x68)+0xC),
+                if (object->oclass == wanted && g_current_map_index != 0x33 && object->pvars)
+                    math_store_angle_update_result((char *)object,(float *)(object->pvars+0xC),
                                       0x80AAAAD2,0x80396464,0.07330384f);
             }
 

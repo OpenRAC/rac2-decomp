@@ -1,27 +1,13 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L00_002D5940 is here rather than in L00_002D3798.c because its tuning floats are read
    through $gp (-G8). */
 
-typedef int Quadword __attribute__((mode(TI)));
 
-typedef struct {
-    float bounds[4];            /* 0x00; [3] is the radius */
-    float position[4];          /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0x10];
-    unsigned char drawn;        /* 0x31 */
-    char pad32[0x2];
-    unsigned short modeBits;    /* 0x34 */
-    char pad36[0x2E];
-    void (*update)(void *);     /* 0x64 */
-    char pad68[0x42];
-    short oClass;               /* 0xAA */
-    char padAC[0x14];
-    float rotMatrix[3][4];      /* 0xC0 */
-    float rotation[4];          /* 0xF0 */
-} Moby5940;
 
 typedef struct {
     char pad0000[0x80];
@@ -34,10 +20,10 @@ typedef struct {
     int f340;                   /* 0x0340 */
     char pad0344[0x3EC];
     float transform[12];        /* 0x0730 */
-    Quadword vector760;         /* 0x0760 */
-    Quadword vector770;         /* 0x0770 */
+    VecQuad vector760;         /* 0x0760 */
+    VecQuad vector770;         /* 0x0770 */
     char pad0780[0xAA0];
-    Moby5940 *object;           /* 0x1220 */
+    Moby *object;           /* 0x1220 */
     char pad1224[0xC];
     int flags;                  /* 0x1230 */
     char pad1234[0x8];
@@ -62,7 +48,7 @@ typedef struct {
 } Hero5940;
 
 extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
-extern Quadword g_hero_saved_vector;
+extern VecQuad g_hero_saved_vector;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
 extern unsigned char g_cheat_flags[] __attribute__((sda));
 extern int g_frame_l00_counter[] __attribute__((sda));
@@ -92,7 +78,7 @@ extern void copy_matrix3x4(void *, void *);
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
    ground probe that limits the vertical offset to [-1.5, 0]. */
 void UpdateHeroHeldObject(void) {
-    Moby5940 *obj = g_hero.items[0].moby;
+    Moby *obj = g_hero.items[0].moby;
     char *mount_data;
     float base_matrix[16], mount_rotation[16], offset[4], point[4], a[4], blended_quat[4];
     float bob_speed, height, scale, target;
@@ -100,19 +86,19 @@ void UpdateHeroHeldObject(void) {
 
     if (!obj)
         return;
-    if (obj->oClass == 0x47 /* moby class 71 */) {
+    if (obj->oclass == 0x47 /* moby class 71 */) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
-            obj->drawn = 0;
-            obj->modeBits |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         } else {
-            obj->drawn = 1;
-            obj->modeBits &= ~1;
+            obj->in_view = 1;
+            obj->flags &= ~1;
         }
         return;
     }
     if (hero_is_slot_item_wrench(0)) {
-        obj->modeBits |= 1;
-        obj->drawn = 0;
+        obj->flags |= 1;
+        obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
         func_002A0F48(obj);
@@ -141,9 +127,9 @@ void UpdateHeroHeldObject(void) {
     if (!hero_is_action_allowed())
         FastVecAdd(obj->position, obj->position, (g_hero.motion.platform_carry));
     euler_to_matrix(mount_rotation, mount_data + 0x10);
-    multiply_matrix3x3(obj->rotMatrix, base_matrix, mount_rotation);
-    mat_get_euler_angles(obj->rotMatrix, obj->rotation);
-    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rotation);
+    multiply_matrix3x3(obj->rot_rows, base_matrix, mount_rotation);
+    mat_get_euler_angles(obj->rot_rows, obj->rot);
+    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rot);
 
     if (g_hero.unk_14F8 < 1.0f) {
         math_step_value_toward_target(&g_hero.unk_14F8, (float *)((char *)&g_hero + 0x14FC), 1.0f,
@@ -152,20 +138,20 @@ void UpdateHeroHeldObject(void) {
         matrix_mul_vec3(point, ((float *)((char *)&g_hero + 0x14A0)), ((Hero5940 *)&g_hero));
         FastVecAdd(point, point, (&g_hero.motion));
         lerp_vector(obj->position, point, obj->position, g_hero.unk_14F8);
-        mat_build_rotation_from_angles(a, obj->rotation);
+        mat_build_rotation_from_angles(a, obj->rot);
         quaternion_nlerp(blended_quat, ((float *)((char *)&g_hero + 0x14B0)), a, g_hero.unk_14F8);
-        quaternion_to_rotation_basis(blended_quat, obj->rotMatrix);
+        quaternion_to_rotation_basis(blended_quat, obj->rot_rows);
     }
 
-    obj->drawn = 1;
-    obj->modeBits &= ~1;
+    obj->in_view = 1;
+    obj->flags &= ~1;
     func_002A0F48(obj);
 
     if ((g_frame_l00_counter[0] ^ 1) & 1) {
         scale = 0.0009765625f;
-        height = obj->bounds[3] * scale;
-        FastVecScale(point, obj->bounds, scale);
-        vec_scale_to_length(a, obj->rotMatrix[1], height * -1.2f);
+        height = obj->bsphere[3] * scale;
+        FastVecScale(point, obj->bsphere, scale);
+        vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, point);
         if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
             target = (*(float *)((char *)&g_hero + 0x1508) - height) + fast_vec_dist(g_hero_l00_position, point);
@@ -182,8 +168,8 @@ void UpdateHeroHeldObject(void) {
     math_step_value_toward_target((float *)((char *)&g_hero + 0x1508), (float *)((char *)&g_hero + 0x1504), ((Hero5940 *)&g_hero)->offsetTarget,
                   0.0041666669f, 0.0041666669f, 0.083333336f);
     copy_matrix3x4((g_hero.basis), base_matrix);
-    qcopy_nc((Quadword *)g_hero.facing, base_matrix);
-    qcopy_nc((Quadword *)g_hero.held_pose_rot, &g_hero_saved_vector);
+    qcopy_nc((VecQuad *)g_hero.facing, base_matrix);
+    qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);
 
     allowed = hero_is_action_allowed();
     if (allowed)
@@ -197,7 +183,7 @@ void UpdateHeroHeldObject(void) {
 /* func_L00_002D5EB8 */
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_collection_progress_flag;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_help_entry_state[];
@@ -217,7 +203,7 @@ typedef struct {
     char pad70[0x70];
 } Entry1269;
 
-extern Entry1269 g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
 extern void hud_queue_hint_message(int, int);
 extern void effect_controller_spawn(void);
@@ -262,7 +248,7 @@ static inline int unlocked(Entry1269 *entry, int item)
    the special ids. */
 static inline int owned(int item)
 {
-    if (g_weapon_l00_table[g_item_slot_to_record[item]].exists) {
+    if ((&g_weapon_l00_table[g_item_slot_to_record[item]])->is_weapon) {
         int chain_count = menu_count_chain_entries_after_head(item);
         if (chain_count >= 2 || (chain_count == 1 && special(item)))
             return 1;
@@ -299,14 +285,14 @@ void hero_update_collection_progress(void)
     }
 
     for (item = 0; item < 56; item++) {
-        if ((g_weapon_l00_table + g_item_slot_to_record[item])->state) {
+        if ((&g_weapon_l00_table[g_item_slot_to_record[item]])->level) {
             if (!flag_is_byte_set())
                 continue;
             if (menu_count_chain_entries_after_head(item) == 1)
                 continue;
         }
         {
-            Entry1269 *entry = &g_weapon_l00_table[g_item_slot_to_record[item]];
+            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
             int is_state_3 = 0;
             if (entry->exists)
                 is_state_3 = entry->state == 3;
@@ -316,11 +302,11 @@ void hero_update_collection_progress(void)
         if (menu_count_chain_entries_after_head(item) <= 0)
             continue;
         {
-            Entry1269 *entry = &g_weapon_l00_table[g_item_slot_to_record[item]];
+            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
             if ((g_help_entry_state[item] >> 5) < entry->limit || entry->limit <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
-                gfx_set_screen_pair_run_effect(item, g_weapon_l00_table[g_item_slot_to_record[item]].value);
+                gfx_set_screen_pair_run_effect(item, (&g_weapon_l00_table[g_item_slot_to_record[item]])->next_row);
                 continue;
             }
             if (g_hero.items[0].item_id == item) {
@@ -333,7 +319,7 @@ void hero_update_collection_progress(void)
             }
         }
         if (flag_is_byte_set()) {
-            Entry1269 *entry = &g_weapon_l00_table[g_item_slot_to_record[item]];
+            Entry1269 *entry = (Entry1269 *)&g_weapon_l00_table[g_item_slot_to_record[item]];
             if (!entry->exists)
                 continue;
             if (unlocked(entry, item)) {
@@ -352,7 +338,7 @@ void hero_update_collection_progress(void)
         return;
     all_complete = 1;
     for (item = 0; item < 56; item++) {
-        int exists = g_weapon_l00_table[g_item_slot_to_record[item]].exists;
+        int exists = (&g_weapon_l00_table[g_item_slot_to_record[item]])->is_weapon;
         if (exists && item == 10)
             continue;
         if (exists && item == 9)
@@ -366,7 +352,7 @@ void hero_update_collection_progress(void)
                 continue;
             if (menu_count_chain_entries_after_head(item) <= 0)
                 continue;
-            if (!g_weapon_l00_table[g_item_slot_to_record[item]].state) {
+            if (!(&g_weapon_l00_table[g_item_slot_to_record[item]])->level) {
                 all_complete = 0;
                 break;
             }

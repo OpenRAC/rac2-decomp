@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float fast_vec_dist(char *, char *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -18,7 +18,7 @@ void chainblade_step_follow_point_pal(Moby *self) {
     float v[4];
 
     if (fast_vec_dist(dst, src) < 1.0000001f) {
-        *(TI128 *)dst = *(TI128 *)src;
+        *(VecQuad *)dst = *(VecQuad *)src;
     } else {
         FastVecSub(v, src, dst);
         vec_scale_to_length((char *)v, (char *)v, 1.0000001f);

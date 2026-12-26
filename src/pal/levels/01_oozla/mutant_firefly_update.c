@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_PAL_L01_003C2688, the PAL copy of func_L01_003BEA08: the same C, where the timers drawn from func_00310528
    take the 50 Hz scale (all but state 1's, whose range is level data), fixed timers and limits shrink by the same
    5/6, and per-frame rates rise to match. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_firefly_random_min __attribute__((sda));
 extern s32 g_firefly_random_max __attribute__((sda));

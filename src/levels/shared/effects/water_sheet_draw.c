@@ -8,7 +8,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct { float x,y,z,w; } Vec4f;
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecScale(void *,void *,float);
@@ -17,16 +18,6 @@ extern u64 GetEffectTextureDescriptor(int);
 extern float vec_length_xy(void *);
 extern void raise_kernel_trap(void);
 typedef struct { float u, v; } UV;
-typedef struct { float x, y, z; } Pos;
-typedef struct {
-    Vec4f v[4];
-    int col[4];
-    UV uv[4];
-    long long z70;
-    long long z78;
-    long long q80;
-    long long q88;
-} Quad;
 typedef struct {
     int strip_start_color;
     int strip_end_color;
@@ -58,10 +49,10 @@ extern char g_camera_matrix[];
 extern float g_camera_l09_position[];
 extern float g_water_sheet_z MACRO_ADDR;
 extern char g_hero_l09_aux_state[];
-extern Pos g_water_sheet_positions[];
+extern Vec3f g_water_sheet_positions[];
 extern int g_water_sheet_colors[];
 extern UV g_water_sheet_uvs[];
-extern Pos g_water_sheet_fade_positions[];
+extern Vec3f g_water_sheet_fade_positions[];
 extern int g_water_sheet_fade_colors[];
 extern UV g_water_sheet_fade_uvs[];
 extern float g_water_sheet_uv_scales[2] __attribute__((sda));
@@ -76,7 +67,7 @@ void water_sheet_draw(Moby *moby) {
     Vec4f corners[4];
     Vec4f left_edge;
     Vec4f right_edge;
-    Quad quad;
+    WorldQuad quad;
     Data *vars = (Data *)moby->pvars;
     float saved_fog_228 = ((Fog *)g_fog_state)->f228;
     float saved_fog_22c = ((Fog *)g_fog_state)->f22C;
@@ -116,7 +107,7 @@ void water_sheet_draw(Moby *moby) {
     vec_scale_to_length(&side_axis, &side_axis, 1.0f);
     vec_scale_to_length(&offset, &forward_axis, -75.0f);
     vec_scale_to_length(&side_offset, &side_axis, -87.0f);
-    FastVecAdd(&corners[0], &offset, &side_offset);
+    FastVecAdd(corners, &offset, &side_offset);
     vec_scale_to_length(&side_offset, &side_axis, 87.0f);
     FastVecAdd(&corners[2], &offset, &side_offset);
     vec_scale_to_length(&offset, &forward_axis, vars->far_distance);
@@ -129,7 +120,7 @@ void water_sheet_draw(Moby *moby) {
         FastVecAdd(corner, corner, g_camera_l09_position);
         corner->z = g_water_sheet_z;
     }
-    FastVecSub(&left_edge, &corners[1], &corners[0]);
+    FastVecSub(&left_edge, &corners[1], corners);
     FastVecSub(&right_edge, &corners[3], &corners[2]);
     t = 10.0f;
     /* Builds the edge strip: six vertex pairs stepping halfway from the near corners to the far
@@ -144,7 +135,7 @@ void water_sheet_draw(Moby *moby) {
         g_water_sheet_colors[i] = col;
         g_water_sheet_uvs[i].u = 0.0f;
         g_water_sheet_uvs[i].v = 0.0f;
-        FastVecAdd(&offset, &offset, &corners[0]);
+        FastVecAdd(&offset, &offset, corners);
         g_water_sheet_positions[i].x = offset.x;
         g_water_sheet_positions[i].y = offset.y;
         g_water_sheet_positions[i].z = offset.z;
@@ -158,10 +149,10 @@ void water_sheet_draw(Moby *moby) {
         g_water_sheet_positions[i + 1].z = offset.z;
     }
     part_draw_glint_effect(0xC, g_water_sheet_positions, g_water_sheet_colors, g_water_sheet_uvs, 1);
-    quad.z78 = GetEffectTextureDescriptor(0x16);
-    quad.q80 = 0xFF9000000260LL;
-    quad.q88 = 0x8000000044LL;
-    quad.z70 = 0;
+    quad.tex0 = GetEffectTextureDescriptor(0x16);
+    quad.tex1 = 0xFF9000000260LL;
+    quad.alpha = 0x8000000044LL;
+    quad.clamp = 0;
     VU1_addGSregister(0x42, 0x8000000048LL);
     VU1_addGSregister(8, 0);
     VU1_addGSregister(0x14, 0xFF9000000260LL);

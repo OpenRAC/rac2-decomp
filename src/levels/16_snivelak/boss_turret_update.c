@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakBossTurretVars {
@@ -9,7 +10,6 @@ typedef struct SnivelakBossTurretVars {
     /* 0x2AC */ s32 unk_2AC;
 } SnivelakBossTurretVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int fast_dec_word_timer(void *);
 extern void snivelak_sync_child(u8 *);
@@ -42,7 +42,7 @@ void boss_turret_update(Moby *arg)
     if (state->unk_2AC) {
         make_hit_descriptor(query, arg, 1, arg->rot_rows[2], 10.0f);
         *(u16 *)(query + 0x1A) = (u16)arg->oclass;
-        *(TI128 *)pos = *(TI128 *)arg->position;
+        *(VecQuad *)pos = *(VecQuad *)arg->position;
         pos[2] += 3.5f;
         vec_scale_to_length(delta, arg->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);

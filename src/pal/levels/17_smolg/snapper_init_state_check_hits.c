@@ -7,8 +7,7 @@
  * flags (config/cflags.txt). */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } Vec;
+#include "structs/vector.h"
 typedef struct FighterState {
     u8 pad0[0x26];
     u16 f26;
@@ -77,7 +76,7 @@ typedef struct FighterState {
     u8 pad6A8[0x10];
     int f6B8;
     u8 pad6BC[0x4];
-    Vec f6C0;
+    Vec4 f6C0;
     u8 pad6D0[0x18];
     int f6E8;
     int f6EC;
@@ -132,7 +131,7 @@ void snapper_init_state_check_hits_pal(Moby *object)
         object->scale=object->pclass->scale*0.85f;
         index=state->f6B8;
         if((unsigned)(index+1)>=2) object->position[2]=*(float *)((u8 *)(g_moby_l17_pool+index*256) + 0x18)+1.4f;
-        state->f6C0.q=*(Q *)object->position;
+        state->f6C0.q=*(VecQuad *)object->position;
         state->f110=g_snapper_init_value;
         state->f6C0.f[3]=object->rot[2];state->f6E8=0;state->f6EC=0;
 t=15.0f;state->f48=FloatToInt(t);state->f4A=FloatToInt(12.8f);

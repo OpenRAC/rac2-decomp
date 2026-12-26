@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
-typedef int MotionQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern void gravity_get_up_direction(void *, void *, int);
 extern void mat_align_to_down_dir(void *, void *, int);
@@ -28,7 +28,7 @@ extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
-typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; MotionQuad point, offset, normal; } ImpactQueueState;
+typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
 extern ImpactQueueState g_collision_hit;
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
@@ -51,7 +51,7 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     float length, approach, acceleration;
     char *hit;
     int fallback, rayHit;
-    MotionQuad *hitPoint=&g_collision_hit.point;
+    VecQuad *hitPoint=&g_collision_hit.point;
     gravity_get_up_direction(object+0x10, direction, 0);
     mat_align_to_down_dir(object+0xC0, direction, 0);
     length = coll_get_ground_distance_below(object+0x10, 0, 0);

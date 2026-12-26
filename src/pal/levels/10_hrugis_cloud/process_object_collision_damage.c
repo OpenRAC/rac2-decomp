@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad00[0x04];
     u8 baseColor[3];             
@@ -11,16 +12,6 @@ typedef struct {
     u8 pad04[0x10 - 0x04];
     ColorFlash *flash;           
 } TargetVars;
-typedef struct {
-    u8 pad00[0x10];
-    f32 position[4];             
-    u8 pad20[0x68 - 0x20];
-    TargetVars *vars;            
-    u8 pad6C[0xA8 - 0x6C];
-    u8 hitSlot;                  
-    u8 padA9;
-    s16 oClass;                  
-} Moby;
 typedef struct {
     u8 pad00[0x20];
     Moby *source;                
@@ -54,17 +45,17 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
     s32 destroyed = 0;
 
     hit = moby_get_hit(moby, 0x230000, 0);
-    moby->hitSlot = 0xFF;
-    flash = moby->vars->flash;
-    health = moby->vars->health;
+    moby->hit_slot = 0xFF;
+    flash = ((TargetVars *)moby->pvars)->flash;
+    health = ((TargetVars *)moby->pvars)->health;
     if (flash != 0)
         gfx_update_color_fade_pal(moby, flash);
     if (*health <= 0.0f)
         return 0;
 
     if (hit != 0) {
-        if (moby->oClass == 0xCBE) {
-            if (hit->source == 0 || hit->source->oClass != 0xF93)
+        if (moby->oclass == 0xCBE) {
+            if (hit->source == 0 || hit->source->oclass != 0xF93)
                 return 0;
         }
         if (flash != 0) {
@@ -72,9 +63,9 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
             gfx_start_color_fade_pal(moby, flash);
         }
         *health -= hit->damage;
-        if (moby->oClass != 0xB73 && moby->oClass != 0xF8E)
+        if (moby->oclass != 0xB73 && moby->oclass != 0xF8E)
             snd_play_from_class_bank(0xD, 0, moby, 0xFBF);
-        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oClass == 0xF8E) {
+        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oclass == 0xF8E) {
             snd_play_from_class_bank(3, 0, moby, 0xF8E);
             g_collision_effect_timer = ((s32)(FloatToInt(math_random_float_range(10.0f, 20.0f))) * 5 + 2) / 6;
         }

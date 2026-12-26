@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ConsoleVars {
@@ -70,7 +71,6 @@ extern void func_2B8510(s32 a0);
 extern void func_313378(s32 a0);
 extern void func_359FD0(char *a0, char *a1);
 extern void func_30D710(s32 a0, s32 a1);
-typedef int TI128 __attribute__((mode(TI)));
 
 
 

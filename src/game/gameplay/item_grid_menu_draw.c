@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+
 /* func_003478F0 (1,452 bytes, 28 places): the menu grid. The layout scalars are declared yb, xs,
  * xb, ys; the row address is `(short *)((row << 2) * 10 + (int)ids)`, a pointer cast that only
  * sets one addu's operand order (allowed by owner ruling, 13 November 2026).
@@ -6,8 +8,6 @@
  * (config/cflags.txt; docs/build/compiler-notes.md). Owner standard of 12 November 2026 for
  * the switches.
  */
-#include "include_asm.h"
-#include "names.h"
 extern void object_set_flag_value(void *,int);
 extern int *object_get_fourth_field(void *);
 extern void object_set_first_float4(void *,float,float,float,float);
@@ -17,10 +17,10 @@ typedef struct {int x,y;} MenuIntegerPair;
 typedef struct {short a,b,c,id,e;} MenuGridEntry;
 extern MenuGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[],g_item_ammo_counts[];
 typedef struct { char pad0[0x3c]; unsigned short icon; char pad3e[0x2e]; int max; char pad70[0x18]; unsigned short ammo; char pad8a[0x56]; } MenuWeaponRecord;
-extern MenuWeaponRecord g_item_grid_weapon_records[];
+extern WeaponRow g_item_grid_weapon_records[];
 extern void meter_set_max(void *,int),meter_set_value(void *,int);
 extern void shop_choose_item_colors(int,int *,int *,int *);
 extern void object_set_first_pair(void *,int,int);
@@ -58,7 +58,7 @@ void item_grid_menu_draw(char *menu)
     *((int *)object_get_fourth_field((menu+0x3b4)))=0x60241700;
     object_set_flag_value((menu+0x1c8),0);object_set_flag_value((menu+0x378),0);
     if(g_item_owned_flags[*idPtr]) {
-     MenuWeaponRecord *weapons=g_item_grid_weapon_records;
+     MenuWeaponRecord *weapons=(MenuWeaponRecord *)&g_item_grid_weapon_records[0].is_weapon;
      unsigned char *slots=g_item_slot_to_record;
      hud_set_widget_value_pair((menu+0x378),weapons[slots[*idPtr]].icon,0);
 
@@ -80,7 +80,7 @@ void item_grid_menu_draw(char *menu)
      }
      if(g_item_ammo_counts[*idPtr]==0) {
       unsigned char *currentSlots=g_item_slot_to_record;
-      MenuWeaponRecord *currentWeapons=g_item_grid_weapon_records;
+      MenuWeaponRecord *currentWeapons=(MenuWeaponRecord *)&g_item_grid_weapon_records[0].is_weapon;
       if(currentWeapons[currentSlots[*idPtr]].ammo!=0) *((int *)object_get_fourth_field(menu+0x3b4))=0x60202080;
      }
      object_set_flag_value((menu+0x378),1);

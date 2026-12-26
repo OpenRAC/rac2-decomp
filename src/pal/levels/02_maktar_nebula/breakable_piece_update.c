@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int g_hovering_object_count __attribute__((sda));
 extern float g_breakable_piece_speed_min __attribute__((sda));
 extern float D_L02_001B2020_1[8] __attribute__((sda));
@@ -61,7 +61,7 @@ void breakable_piece_update_pal(Moby *moby) {
                 cam_moby_create_pal((char *)moby, 2, 0xD0D, i, (char *)moby->position, (char *)moby->rot, pos, piece_spin, piece_size, 0xFF);
             }
         }
-        *(TI128 *)pos = 0;
+        *(VecQuad *)pos = 0;
         pos[0] = -0.8f;
         pos[2] = 1.5f;
         matrix_mul_vec3(pos, pos, moby->rot_rows);

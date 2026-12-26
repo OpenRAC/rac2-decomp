@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"
@@ -20,13 +21,7 @@ typedef struct {
     int flag;
 } Global;
 extern char g_turret_debris_vectors[];
-typedef struct {
-    char pre[0x74];
-    unsigned char active;
-    char pad[0x13];
-    char *owner;
-} Effect;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_snivelak_voice_cue_count, g_pad_held_flags __attribute__((nosda));
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
 extern char *g_moby_instance_table;
@@ -108,14 +103,14 @@ void snivelak_turret_update_pal(Moby *moby) {
         math_approach_target_with_direction_mode(&moby->rot[2], (float *)((char *)vars + 0x9c), angle, 0.0016755164f, 0.0016755164f, 0.12566373f, 0);
         if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) < 0.174532949924469f) {
             if (vars->unk_A4 != -1) {
-                Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-                if (effect->owner == moby && effect->active)
+                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+                if ((char *)effect->voice.moby == moby && effect->voice.state)
                     snd_stop_voice(vars->unk_A4);
             }
             vars->unk_A4 = -1;
         } else {
-            Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-            if (effect->owner != moby || !effect->active) vars->unk_A4 =
+            VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+            if ((char *)effect->voice.moby != moby || !effect->voice.state) vars->unk_A4 =
                 PlayMobySound(4, 4, moby);
         }
         if (math_fabs(moby->position[2] - vars->unk_70[2]) <= vars->unk_98 && FastDiffRots(moby->rot[2], angle) <= 0.0872664749622345f)
@@ -134,8 +129,8 @@ void snivelak_turret_update_pal(Moby *moby) {
             turret_reset_camera_state(moby);
             moby_set_state(moby, 4, -1);
             if (vars->unk_A4 != -1) {
-                Effect *effect = (Effect *)(vars->unk_A4 * 0x70 + (int)g_sound_state);
-                if (effect->owner == moby && effect->active)
+                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+                if ((char *)effect->voice.moby == moby && effect->voice.state)
                     snd_stop_voice(vars->unk_A4);
             }
             vars->unk_A4 = -1;

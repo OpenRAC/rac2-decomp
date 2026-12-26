@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JammingCreatureVars {
@@ -21,8 +22,6 @@ typedef struct JammingCreatureVars {
     /* 0x230 */ f32 plane_out[4];
 } JammingCreatureVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct { int action[4]; } ActionChoices;
 extern int g_hero_tether_enabled;
 extern ActionChoices g_creature_action_choices;
@@ -56,9 +55,9 @@ extern void creature_tick_timers(void *);
    attack animations, and blows up in a burst of effects when it dies. */
 void creature_update(Moby *object) {
     /* Mutually exclusive uses of the same 16-byte retail workspace. */
-    union { ActionChoices choices; Vector position; } workspace;
-    Vector seed;
-    Vector velocity;
+    union { ActionChoices choices; Vec4 position; } workspace;
+    Vec4 seed;
+    Vec4 velocity;
     JammingCreatureVars *private;
     unsigned long flags;
     float time;

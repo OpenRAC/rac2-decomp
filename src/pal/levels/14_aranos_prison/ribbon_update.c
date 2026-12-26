@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern int g_ribbon_l14_core_color __attribute__((sda));
 extern int g_ribbon_l14_halo_color __attribute__((sda));
 extern void FastVecAdd(void *, void *, void *);
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
-    TI128 pos;           
-    TI128 next;          
+    VecQuad pos;           
+    VecQuad next;          
     float height;        
     int handle;          
     int pad28;           

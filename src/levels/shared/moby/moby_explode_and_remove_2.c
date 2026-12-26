@@ -1,8 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-typedef int Copy128 __attribute__((mode(TI)));
-typedef union { Copy128 q; float f[4]; } Vector16;
+#include "structs/vector.h"
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -20,7 +18,7 @@ extern void DeleteMoby(void *);
 /* Blows the object up: sprays particles, pushes the hero away, then removes the object. */
 void moby_l06_explode_and_remove(char *object)
 {
-    Vector16 position, offset, impulse;
+    Vec4 position, offset, impulse;
     char *origin = object + 0x10;
     SetDeathBits(object, 0, 3);
     PlayMobySound(1, 0, object);

@@ -1,11 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The three resident copy helpers in this unit need the grouped `lq`/`sq`
    profile with its scheduler barrier (-frac2-qcopy -frac2-qcopy-barrier). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_camera_mode_state[];
 extern char g_camera_basis_vectors[];
@@ -29,10 +29,10 @@ void moby_test_and_snapshot(char *object)
         return;
 
     dest = g_camera_basis_vectors;
-    *(TI128 *)(dest + 0x00) = *(TI128 *)object;
-    *(TI128 *)(dest + 0x10) = *(TI128 *)(object + 0x10);
-    *(TI128 *)(dest + 0x20) = *(TI128 *)(object + 0x20);
-    *(TI128 *)(dest - 0x230) = *(TI128 *)(object + 0x30);
+    *(VecQuad *)(dest + 0x00) = *(VecQuad *)object;
+    *(VecQuad *)(dest + 0x10) = *(VecQuad *)(object + 0x10);
+    *(VecQuad *)(dest + 0x20) = *(VecQuad *)(object + 0x20);
+    *(VecQuad *)(dest - 0x230) = *(VecQuad *)(object + 0x30);
     *(short *)state = 0;
     state[2] = 0;
 }
@@ -43,8 +43,8 @@ void moby_restore_vectors(void)
     unsigned char *object = (unsigned char *)g_camera_mode_state;
 
     if (object[2] != 0) {
-        *(TI128 *)(object + 0x50) = *(TI128 *)(object + 0xC0);
-        *(TI128 *)(object + 0x60) = *(TI128 *)(object + 0xD0);
+        *(VecQuad *)(object + 0x50) = *(VecQuad *)(object + 0xC0);
+        *(VecQuad *)(object + 0x60) = *(VecQuad *)(object + 0xD0);
     }
 }
 
@@ -57,10 +57,10 @@ void moby_save_vectors(void)
     unsigned char *object = (unsigned char *)g_camera_mode_state;
 
     if (object[2] == 0) {
-        *(TI128 *)(object + 0xC0) = *(TI128 *)(object + 0x50);
+        *(VecQuad *)(object + 0xC0) = *(VecQuad *)(object + 0x50);
         if (object[3] == 2)
             FastVecAdd((char *)(object + 0xC0), g_hero.motion.platform_carry, (char *)(object + 0xC0));
-        *(TI128 *)(object + 0xD0) = *(TI128 *)(object + 0x60);
+        *(VecQuad *)(object + 0xD0) = *(VecQuad *)(object + 0x60);
     }
 }
 

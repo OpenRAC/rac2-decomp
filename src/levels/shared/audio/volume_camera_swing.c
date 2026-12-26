@@ -2,6 +2,7 @@
  * A unit of its own because it needs -g and hazard labels, and flags are per file. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef struct {
     f32 swing; u8 pad04[4]; s32 volume_25faf0; s32 clip_volume; s32 volume_25fa38; s32 path; u8 pad18[8];
     f32 pitch; f32 distance; f32 height; s16 type; s16 timer; f32 offset_scale; s16 keep_unk10; s16 check_yaw;
@@ -34,7 +35,7 @@ extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
 extern char g_hero_state_block[];
 extern s32 g_pad_pressed_flags[];
-extern PadSt g_pad_state;
+extern PadState g_pad_state;
 extern int cam_claim_request_slot(void *);
 extern int cam_release_request_slot(void *);
 extern f32 FastDiffRots(f32, f32);
@@ -45,18 +46,18 @@ extern f32 FastVecLength(void *);
 extern f32 IntToFloat(int);
 extern f32 FastCos(f32);
 extern f32 FastSin(f32);
-extern void cam_set_strength_and_steer(void *, f32, f32);
-extern void cam_set_input_flags(void);
-extern void cam_set_snap_flag(void);
-extern void cam_set_lock_flag(void);
+extern void follow_camera_turn_to_direction_at(void *, f32, f32);
+extern void follow_camera_lock_stick(void);
+extern void follow_camera_no_pull_back(void);
+extern void follow_camera_start_slide(void);
 extern void follow_camera_set_distance(s32, f32, f32);
 extern void cam_set_follow_distance(f32);
 extern void follow_camera_set_height(f32, f32);
-extern void cam_set_aim_offset_target(s32, f32, f32);
-extern void cam_set_tuning_value(f32);
+extern void follow_camera_set_look_height(s32, f32, f32);
+extern void follow_camera_set_auto_pitch(f32);
 extern void set_follow_camera_orbit_clamp_mode(int);
-extern void cam_set_speeds_if_nonzero(f32, f32);
-extern void cam_set_turn_speeds_if_nonzero(f32, f32);
+extern void follow_camera_set_lateral_spring(f32, f32);
+extern void follow_camera_set_up_spring(f32, f32);
 
 extern int cam_is_hero_in_volume(void *);
 /* Swings the follow camera while the hero is inside a camera volume, easing its distance, height and sideways settings. */
@@ -153,11 +154,11 @@ stop:
     total = IntToFloat(200);
     params->timer++;
     if (params->type == 10) {
-        cam_set_input_flags();
+        follow_camera_lock_stick();
         FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 0x14D;
     }
     if (params->type == 11) {
-        cam_set_input_flags();
+        follow_camera_lock_stick();
         FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 2;
     }
     if (params->type == 2 || params->type == 4) {
@@ -166,9 +167,9 @@ stop:
             at_end = 1;
             params->timer = 200;
         }
-        cam_set_snap_flag();
+        follow_camera_no_pull_back();
     } else if (params->type == 1 || params->type == 7 || params->type == 10 || params->type == 9) {
-        PadSt *pad = &g_pad_state;
+        PadSt *pad = (PadSt *)&g_pad_state;
         if (pad->analog[0] != 0.0f || pad->analog[1] != 0.0f) {
             params->timer = 200;
         }
@@ -199,7 +200,7 @@ stop:
     *(s32 *)&dir[2] = 0;
     swing = params->swing * ((params->timer / total) * 0.01745329424738884f);
     if ((params->type != 1 && params->type != 7 && params->type != 9) || at_end == 0) {
-        cam_set_strength_and_steer(dir, swing, params->pitch * 0.01745329424738884f);
+        follow_camera_turn_to_direction_at(dir, swing, params->pitch * 0.01745329424738884f);
     }
     if (params->distance != 0.0f) {
         if (params->type == 6 || params->type == 8) {
@@ -207,7 +208,7 @@ stop:
             cam_set_follow_distance(params->distance + 1.36f);
         } else {
             follow_camera_set_distance(0, params->distance, 0.003f);
-            cam_set_snap_flag();
+            follow_camera_no_pull_back();
         }
     }
     if (params->height != 0.0f) {
@@ -219,13 +220,13 @@ stop:
     }
     if (params->offset_scale != 0.0f) {
         if (params->type == 6 || params->type == 8) {
-            cam_set_aim_offset_target(0, params->offset_scale, 0.002f);
+            follow_camera_set_look_height(0, params->offset_scale, 0.002f);
         } else {
-            cam_set_aim_offset_target(0, params->offset_scale, 0.005f);
+            follow_camera_set_look_height(0, params->offset_scale, 0.005f);
         }
     }
     if (params->unk50 != 0.0f) {
-        cam_set_tuning_value(params->unk50 * 0.01745329424738884f);
+        follow_camera_set_auto_pitch(params->unk50 * 0.01745329424738884f);
     }
     if (params->set_flag1 != 0) {
         { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 2; }
@@ -238,17 +239,17 @@ stop:
     }
     if (params->lateral_stiffness != 0.0f || params->lateral_damping != 0.0f) {
         if (params->timer >= 120) {
-            cam_set_speeds_if_nonzero(params->lateral_stiffness, params->lateral_damping);
+            follow_camera_set_lateral_spring(params->lateral_stiffness, params->lateral_damping);
         } else {
             blend = params->timer / IntToFloat(120);
-            cam_set_speeds_if_nonzero(
+            follow_camera_set_lateral_spring(
                 params->start_lateral_stiffness + (params->lateral_stiffness - params->start_lateral_stiffness) * blend,
                 params->start_lateral_damping + (params->lateral_damping - params->start_lateral_damping) * blend);
         }
     }
     if (params->type == 1 || params->type == 7 || params->type == 10) {
-        cam_set_snap_flag();
-        cam_set_lock_flag();
-        cam_set_turn_speeds_if_nonzero(0.01f, 0.2f);
+        follow_camera_no_pull_back();
+        follow_camera_start_slide();
+        follow_camera_set_up_spring(0.01f, 0.2f);
     }
 }

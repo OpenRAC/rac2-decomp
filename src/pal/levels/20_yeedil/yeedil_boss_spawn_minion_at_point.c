@@ -4,11 +4,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V;
+#include "structs/vector.h"
+#include "structs/camera.h"
 extern char *g_path_point_tables[];
-typedef struct { char pad[0x140]; float x,y; char pad2[0x10]; float yaw; } Camera;
-extern Camera g_hero_l20_extra_state;
+extern CameraSystem g_hero_l20_extra_state;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
 extern float vec_distance_xy(void *,void *);
 extern float fast_arc_tan(float,float);
@@ -21,7 +20,7 @@ extern char *yeedil_boss_place_group_member_pal(char *,void *);
 
 /* Picks a spawn point on the arena edge that is in front of the camera and not too close to the hero or the enemy, then launches a helper there. (PAL) */
 char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
-    V pos;
+    Vec4 pos;
     YeedilBossVars *state=moby->pvars;
     char *points=g_path_point_tables[state->unk_234];
     int i,best=-1;
@@ -31,8 +30,8 @@ char *yeedil_boss_spawn_minion_at_point_pal(Moby *moby) {
         if (state->unk_182C==0 && i!=0 && i!=3) continue;
         if (state->unk_182C==1 && (i==0 || i==3)) continue;
         if (vec_distance_xy(point,g_hero.motion.pos)>3.0f && vec_distance_xy(point,moby->position)>6.0f) {
-            angle=fast_arc_tan(*(float *)point-g_hero_l20_extra_state.x,*(float *)(point+4)-g_hero_l20_extra_state.y);
-            angle=FastDiffRots(g_hero_l20_extra_state.yaw,angle);
+            angle=fast_arc_tan(*(float *)point-g_hero_l20_extra_state.pos[0],*(float *)(point+4)-g_hero_l20_extra_state.pos[1]);
+            angle=FastDiffRots(g_hero_l20_extra_state.rot[2],angle);
             if (angle<limit) {
                 qcopy(&pos,point);
                 pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f)+0.6f;

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern f32 math_random_angle(void);
 extern u8 *moby_create_effect_at_position(void *a0, s32 a1);
 extern void STUB_printf(void *a0);
 extern void DeleteMoby(void *a0);
 extern u8 g_spinning_object_data[];
-typedef int V4 __attribute__((mode(TI)));
 
 /* Creates a new object (moby class 3704) at a position with a start velocity and a random spin; returns it, or 0 if its first setup step fails. */
 s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel, f32 turn_speed, f32 move_speed)
@@ -26,8 +26,8 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         moby->behavior = 0;
         moby->state = 0;
         *(u32 *)(state + 0x18) = (u32)owner;
-        *(V4 *)position = *(V4 *)start_pos;
-        *(V4 *)state = *(V4 *)start_vel;
+        *(VecQuad *)position = *(VecQuad *)start_pos;
+        *(VecQuad *)state = *(VecQuad *)start_vel;
         *(f32 *)(state + 0x14) = turn_speed * 0.0003490659f;
         *(f32 *)(state + 0x10) = move_speed * 0.00040000002f;
         angle = math_random_angle();

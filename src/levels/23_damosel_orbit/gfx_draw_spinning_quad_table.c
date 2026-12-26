@@ -7,14 +7,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
-typedef struct {
-    float v[4][4];          /* 0x00 */
-    s32 c[4];               /* 0x40 */
-    float uv[4][2];         /* 0x50 */
-    u64 w[4];               /* 0x70 */
-} Quad;
 
 typedef struct { s16 a; s16 b; } Pair;
 
@@ -52,7 +47,7 @@ extern void draw_world_quad(void *, void *, s32);
 /* Advances the spin angle and pulsing alpha, then draws the 40 quads of the level's quad table,
    oriented with the boss moby and lifted along its up axis. Does nothing without a boss. */
 void gfx_draw_spinning_quad_table(Moby *moby) {
-    Quad quad;
+    WorldQuad quad;
     float matrix[12];
     float position[4];
     float offset[4];
@@ -81,10 +76,10 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         alpha_blend = (u64)g_quad_alpha_a | ((u64)g_quad_alpha_b << 2);
         alpha_blend |= (u64)g_quad_alpha_c << 4;
         alpha_blend |= (u64)g_quad_alpha_d << 6;
-        quad.w[3] = alpha_blend | ((u64)pvars->alpha << 32);
-        quad.w[1] = GetEffectTextureDescriptor(g_quad_effect_texture);
-        quad.w[2] = 0xFF9000000260ULL;
-        quad.w[0] = 0;
+        quad.alpha = alpha_blend | ((u64)pvars->alpha << 32);
+        quad.tex0 = GetEffectTextureDescriptor(g_quad_effect_texture);
+        quad.tex1 = 0xFF9000000260ULL;
+        quad.clamp = 0;
         VU1_addGSregister(0x47, 0x53001);
         qcopy(matrix, moby->rot_rows);
         qcopy(matrix + 4, moby->rot_rows[1]);
@@ -93,10 +88,10 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         qcopy_nc(matrix + 4, g_mothership_boss_moby + 0xD0);
         qcopy_nc(matrix + 8, g_mothership_boss_moby + 0xE0);
         qcopy_nc(position, g_mothership_boss_moby + 0x10);
-        *(TI128 *)v4 = 0;
+        *(VecQuad *)v4 = 0;
         v4[3] = 1.0f;
         v4[2] = g_quad_l23_depth;
-        *(TI128 *)offset = *(TI128 *)v4;
+        *(VecQuad *)offset = *(VecQuad *)v4;
         func_L22_002F3B38(offset, offset, g_mothership_boss_moby + 0xE0);
         FastVecAdd(position, g_mothership_boss_moby + 0x10, offset);
         qzero_nc(v4);
@@ -104,14 +99,14 @@ void gfx_draw_spinning_quad_table(Moby *moby) {
         euler_rotation_basis(spin_matrix, v4);
         multiply_matrix3x3(matrix, matrix, spin_matrix);
         position[3] = 1.0f;
-        quad.c[3] = g_quad_l23_color;
-        quad.c[2] = g_quad_l23_color;
-        quad.c[1] = g_quad_l23_color;
-        quad.c[0] = g_quad_l23_color;
+        quad.colors[3] = g_quad_l23_color;
+        quad.colors[2] = g_quad_l23_color;
+        quad.colors[1] = g_quad_l23_color;
+        quad.colors[0] = g_quad_l23_color;
         for (i = 0; i < 40; i++) {
             for (j = 0; j < 4; j++) {
                 uv_index = g_spinning_quad_corner_pairs[i][j].b;
-                FastVecScale(g_spinning_quad_scale, &quad.v[j], g_spinning_quad_vertices[g_spinning_quad_corner_pairs[i][j].a]);
+                FastVecScale(g_spinning_quad_scale, &quad.corners[j], g_spinning_quad_vertices[g_spinning_quad_corner_pairs[i][j].a]);
                 quad.uv[j][0] = g_spinning_quad_uvs[uv_index][0];
                 quad.uv[j][1] = g_spinning_quad_uvs[uv_index][1];
             }

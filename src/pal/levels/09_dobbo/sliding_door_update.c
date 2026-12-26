@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -31,14 +32,14 @@ extern void snd_stop_voice(int);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float g_door_slide_speed __attribute__((sda));
 extern float g_door_slide_accel __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again (PAL: 50 Hz timings). */
 void sliding_l09_door_update_pal(Moby *obj) {
     SlidingL09DoorUpdateVars *data = obj->pvars;
     int next, next4, sound, ticks;
     float speed, accel, speed4, accel4;
-    char *entry;
+    VoicePoolRow *entry;
     switch (obj->state) {
     case 0:
         obj->collision = 0;
@@ -98,8 +99,8 @@ void sliding_l09_door_update_pal(Moby *obj) {
             moby_set_state(obj,1,-1);
             sound = data->sound;
             if (sound != -1) {
-                entry = g_sound_state + sound*0x70;
-                if (*(char **)(entry+0x88) == obj && *(unsigned char *)(entry+0x74)) snd_stop_voice(sound);
+                entry = VOICE_ROW(sound);
+                if ((char *)entry->voice.moby == obj && entry->voice.state) snd_stop_voice(sound);
             }
             data->sound = -1;
         }

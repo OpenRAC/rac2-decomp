@@ -4,7 +4,7 @@
  * on its first pass; the 0.05f and 0.5f stores then fit the second pass's threshold. */
 #include "common.h"
 #include "structs/hero.h"
-typedef int BurstQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
 typedef struct { char pad[0x16C]; unsigned char *burstColors; } BurstTables;
 extern BurstTables g_part_tex_l00_by_type;
@@ -40,8 +40,8 @@ void weapon_spawn_muzzle_burst(char *object)
     float angle, speed, life;
     int i, kind, mode;
 
-    *(BurstQuad *)&local = 0;
-    *(BurstQuad *)&saved = 0;
+    *(VecQuad *)&local = 0;
+    *(VecQuad *)&saved = 0;
     saved.x=0.3f; saved.y=-1.0f; saved.w=1.0f;
     local.x=0.513f; local.y=-1.0f; local.z=0.183f; local.w=1.0f;
     matrix_mul_vec3(&local,&local,object+0xC0);

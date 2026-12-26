@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct { u8 initial, maximum, minimum, rise, fall; } ColorCycle;
 typedef struct {
-    Vector offset, origin;
+    Vec4 offset, origin;
     char *parent;
     u8 intensity;
     ColorCycle color[3];
@@ -20,7 +19,7 @@ typedef struct {
 } LightState;
 /* Incomplete sda array read as [0]: retail's tied absolute macro load of the moby table base. */
 extern char *g_moby_array_base[] __attribute__((sda));
-extern Vector g_light_table[8][2];
+extern Vec4 g_light_table[8][2];
 extern float IntToFloat(int), math_random_float_range(float, float);
 extern int FloatToInt(float), fast_dec_word_timer(int *), FastDecTimer(u16 *), fast_dec_byte_timer(u8 *), fast_bsphere_check(void *, float);
 extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, void *, float), matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
@@ -65,7 +64,7 @@ extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, floa
 /* Updates a configured animated point light: radius, RGB cycles and attachment. */
 void UpdateAnimatedPointLight(Moby *actor) {
     LightState *s;
-    Vector sphere, origin, offset;
+    Vec4 sphere, origin, offset;
     u8 startup;
     int radiusReset, index;
     float low, high, intensity;
@@ -154,7 +153,7 @@ void UpdateAnimatedPointLight(Moby *actor) {
     if (s->light == -1) {
         s->light = part_l00_alloc_effect_slot_2(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
     } else {
-        Vector *entry = g_light_table[s->light];
+        Vec4 *entry = g_light_table[s->light];
         qcopy(&entry[1], actor->position);
         entry[1].f[3] = s->radius * 0.8f;
         entry[0].f[0] = s->rgb[0]; entry[0].f[1] = s->rgb[1]; entry[0].f[2] = s->rgb[2];

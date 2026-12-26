@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void FastVecAdd(void *, void *, void *);
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct { float x, y, z; } Vec3;
-extern const Vec3 g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
+extern const Vec3f g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
 extern float math_random_angle(void);
 extern void matrix_mul_vec3(void *, void *, void *);
 
@@ -12,7 +11,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin, char *rotation, float *setting_4, float *setting_5, float *setting_6, float *setting_7,
                    float *setting_8, float *setting_9, float *setting_10)
 {
-    Vec3 v0, v1, v2, v3, v4, v5, v6;
+    Vec3f v0, v1, v2, v3, v4, v5, v6;
     float *src_a, *src_b, *src_c, *src_d, *src_e, *src_f, *src_g;
     float *out_0, *out_1, *out_2, *out_3, *out_4, *out_5, *out_6, *out_7;
     int i;
@@ -27,14 +26,14 @@ void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin,
     if (origin != 0) {
         matrix_mul_vec3(controller, origin, moby->rot_rows);
         FastVecAdd(controller, controller, moby->position);
-        *(Quadword *)(controller + 0x10) = *(Quadword *)origin;
+        *(VecQuad *)(controller + 0x10) = *(VecQuad *)origin;
     } else {
-        *(Quadword *)controller = *(Quadword *)moby->position;
+        *(VecQuad *)controller = *(VecQuad *)moby->position;
     }
     if (rotation != 0) {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)rotation;
+        *(VecQuad *)(controller + 0x20) = *(VecQuad *)rotation;
     } else {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)moby->rot;
+        *(VecQuad *)(controller + 0x20) = *(VecQuad *)moby->rot;
     }
     src_f = (float *)&v5;
     src_g = (float *)&v6;

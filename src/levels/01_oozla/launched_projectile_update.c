@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -12,7 +13,7 @@ typedef struct LaunchedProjectileVars {
     /* 0x7E */ s16 sound;
 } LaunchedProjectileVars;
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 *g_moby_l01_table MACRO_ADDR;
 extern u8 *g_path_l01_table[];
 extern f32 g_l01_moby_scale_factor __attribute__((sda));
@@ -29,7 +30,7 @@ void launched_projectile_update(Moby *moby)
     LaunchedProjectileVars *vars = moby->pvars;
     u8 *launcher_vars = *(u8 **)(((u8 *)vars->unk_70) + 0x68);
     u8 *path_table;
-    u8 *sound_handle;
+    VoicePoolRow *sound_handle;
     f32 move_delta[4];
 
     moby->scale = moby->pclass->scale * g_l01_moby_scale_factor;
@@ -45,8 +46,8 @@ void launched_projectile_update(Moby *moby)
         }
         g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->unk_70) + 0x68) + 0xC) << 8) + 0xBC] = 1;
     }
-    sound_handle = g_sound_state + vars->sound * 0x70;
-    if (*(u8 **)(sound_handle + 0x88) != moby || sound_handle[0x74] == 0)
+    sound_handle = VOICE_ROW(vars->sound);
+    if ((u8 *)sound_handle->voice.moby != moby || sound_handle->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(0, 4, moby);
     if (vars->segment == *(s32 *)path_table - 1) {
         g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->unk_70) + 0x68) + 0xC) << 8) + 0xBC] = 0;

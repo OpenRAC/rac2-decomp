@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "structs/vector.h"
 
 /* func_L02_003D5118 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void moby_transform_joint_point(char *, int, void *);
@@ -37,7 +37,7 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
 
     moby_transform_joint_to_world(self, joint, origin);
     moby_transform_joint_point(self, joint, matrix);
-    *(TI128 *)swing = *(TI128 *)matrix;
+    *(VecQuad *)swing = *(VecQuad *)matrix;
     vec_scale_to_length((char *)swing, (char *)swing, 5.3f);
     FastVecAdd(tip, origin, swing);
     coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, ((char *)state->unk_30C) + 0x10);

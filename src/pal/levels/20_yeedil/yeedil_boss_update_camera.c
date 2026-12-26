@@ -11,7 +11,7 @@ extern float g_yeedil_camera_height __attribute__((sda));
 extern float g_yeedil_camera_aim_offset __attribute__((sda));
 extern void follow_camera_set_distance(int, float, float);
 extern void follow_camera_set_height(float, float);
-extern void cam_set_aim_offset_target(int, float, float);
+extern void follow_camera_set_look_height(int, float, float);
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -31,7 +31,7 @@ void yeedil_boss_update_camera_pal(Moby *moby)
     }
     follow_camera_set_distance(0, g_yeedil_camera_distance, 0.003f);
     follow_camera_set_height(g_yeedil_camera_height, 0.003f);
-    cam_set_aim_offset_target(0, g_yeedil_camera_aim_offset, 0.005f);
+    follow_camera_set_look_height(0, g_yeedil_camera_aim_offset, 0.005f);
     if (*(unsigned char *)(work + 0x95) == 4 ||
         *(unsigned char *)(work + 0x95) == 2) {
         return;

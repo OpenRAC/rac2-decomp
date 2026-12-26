@@ -2,15 +2,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_PAL_L09_003B20E8 needs -g (its divisions keep their two-nop hazard pairs). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The spawned projectile's state block (object + 0x68). */
 typedef struct {
     char pad00[0x30];
-    TI128 direction;
+    VecQuad direction;
     char *owner;
     int pad44;
     int ticks;

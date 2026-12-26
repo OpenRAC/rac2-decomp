@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L16_002F60B8 has a unit of its own (-G8, the quadword copy profile, gcse on): retail
    keeps the scene's %hi in $s7 for the whole body and adds %lo at each use, which is gcse's
@@ -8,7 +9,6 @@
    being set twice, loop does not hoist the constants (retail rebuilds each in $f12 and copies
    it to $f13), and the step call comes before the count decrement, which fills its slot. */
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct SnivelakScene {
     unsigned char pad0[0x30];
@@ -51,7 +51,7 @@ extern void DeleteMoby(char *);
 /* Updates the boss room scene each frame and spawns the smoke and flash effects at the key moments. */
 void snivelak_room_scene_update(void)
 {
-    union { Quadword q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float orientation[16], step[4], randomPosition[4];
     Moby *object;
     int i = 0;
@@ -113,7 +113,7 @@ void snivelak_room_scene_update(void)
                 position.f[1] = 2.0f;
                 matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
                 FastVecAdd(&position, &position, g_camera_l16_position.position);
-                *(Quadword *)object->position = position.q;
+                *(VecQuad *)object->position = position.q;
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 DeleteMoby(object);

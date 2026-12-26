@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/homing_projectile.h"
+#include "structs/camera_view.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySpawnVars {
@@ -127,16 +129,7 @@ void moby_spawn_effect_once(Moby *moby)
 extern void space_apply_hit_record(char *, char *);
 extern float fast_vec_dist(void *, void *);
 
-typedef struct {
-    char pad000[0x140];
-    float f140[4];
-    char pad150[0x10];
-    float f160;
-    int f164;
-    int f168;
-    int f16C;
-} ShakeCamera;
-extern ShakeCamera g_camera_l05_state;
+extern CameraShake g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
  * camera position to func_L05_003CFB90, calls func_002E5DA0 and starts a camera shake (weaker
@@ -146,17 +139,17 @@ void cam_shake_if_object_near(Moby *moby)
 {
     float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(moby->oclass));
 
-    if (fast_vec_dist(moby->position, g_camera_l05_state.f140) <= radius && moby->oclass != 0x956) {
-        space_apply_hit_record(moby, (char *)g_camera_l05_state.f140);
+    if (fast_vec_dist(moby->position, g_camera_l05_state.position) <= radius && moby->oclass != 0x956) {
+        space_apply_hit_record(moby, (char *)g_camera_l05_state.position);
         snd_play_from_class_bank(7, 0, moby, 0xFBF);
         if (moby->oclass == 0x955) {
-            g_camera_l05_state.f160 = 0.05f;
-            g_camera_l05_state.f168 = 0x1E;
-            g_camera_l05_state.f16C = 0;
+            g_camera_l05_state.shake = 0.05f;
+            g_camera_l05_state.shake_duration = 0x1E;
+            g_camera_l05_state.shake_timer = 0;
         } else {
-            g_camera_l05_state.f160 = 0.15f;
-            g_camera_l05_state.f168 = 0x3C;
-            g_camera_l05_state.f16C = 0;
+            g_camera_l05_state.shake = 0.15f;
+            g_camera_l05_state.shake_duration = 0x3C;
+            g_camera_l05_state.shake_timer = 0;
         }
     }
 }
@@ -173,16 +166,6 @@ typedef struct {
 } Record;
 
 /* The hit record func_00277F48 submits (func_L05_00397F48 builds the same one). */
-typedef struct {
-    float v[4];
-    char *owner;
-    int flags;
-    unsigned char kind;
-    unsigned char mode;
-    unsigned short id;
-    float value;
-    int one;
-} ProjectileHitRecord;
 
 extern Record g_effect_records[24];
 extern char g_projectile_target_pos[];
@@ -219,7 +202,7 @@ void homing_l05_projectile_update(Moby *moby)
 {
     float previous_position[4];
     float target_point[4];
-    ProjectileHitRecord hit;
+    HitInfo hit;
     HomingProjectileVars *pvars = moby->pvars;
     float speed;
     int i;
@@ -262,19 +245,19 @@ void homing_l05_projectile_update(Moby *moby)
         record_animate_owned(moby);
         gfx_add_draw_callback_third(record_update_owned_effects, moby);
 
-        hit.owner = moby;
+        hit.source = moby;
         hit.flags = 0x810000;
         if (pvars->unk_24)
-            hit.value = g_homing_hit_value_b;
+            hit.damage = g_homing_hit_value_b;
         else
-            hit.value = g_homing_hit_value_a;
-        hit.one = 1;
-        qcopy(hit.v, pvars);
-        vec_scale_to_length(hit.v, hit.v, 1.0f);
+            hit.damage = g_homing_hit_value_a;
+        hit.has_push = 1;
+        qcopy(hit.push.f, pvars);
+        vec_scale_to_length(hit.push.f, hit.push.f, 1.0f);
         hit.kind = 3;
-        hit.v[3] = 5627.925f;
-        hit.mode = 2;
-        hit.id = (u16)moby->oclass;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.strength = 2;
+        hit.source_class = (u16)moby->oclass;
         if (pvars->unk_24)
             speed = g_homing_speed_alt;
         else

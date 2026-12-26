@@ -1,13 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad quad;
-    float f[4];
-} Vector;
 
 typedef struct {
-    Vector vertex[4];
+    Vec4 vertex[4];
     u32 color[4];
     float uv[8];
     u64 primitive;
@@ -35,10 +31,10 @@ extern float FastVecLength(void *);
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,
  * and coreWidth, width and extend are f12, f13 and f14. */
-void DrawScrollingRibbonWithFadedEnds(Vector *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count)
+void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count)
 {
     RibbonPacket core, halo;
-    Vector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
+    Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
@@ -90,7 +86,7 @@ void DrawScrollingRibbonWithFadedEnds(Vector *points, u32 alpha, u32 outerAlpha,
     if (initialLength != zero)
         initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, coreWidth * initialLength);
-    FastVecAdd(&core.vertex[0], points, &normal);
+    FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
 
     for (i = 1; i < count - 1; i++) {
@@ -118,7 +114,7 @@ void DrawScrollingRibbonWithFadedEnds(Vector *points, u32 alpha, u32 outerAlpha,
         }
 
         draw_world_quad(&core, 0, 0);
-        qcopy(&core.vertex[0], &core.vertex[2]);
+        qcopy(core.vertex, &core.vertex[2]);
         qcopy(&core.vertex[1], &core.vertex[3]);
     }
 
@@ -154,7 +150,7 @@ void DrawScrollingRibbonWithFadedEnds(Vector *points, u32 alpha, u32 outerAlpha,
         if (haloLength != haloZero)
             haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(&halo.vertex[0], &first, &widthVector);
+        FastVecAdd(halo.vertex, &first, &widthVector);
         FastVecSub(&halo.vertex[1], &first, &widthVector);
         FastVecAdd(&halo.vertex[2], &last, &widthVector);
         FastVecSub(&halo.vertex[3], &last, &widthVector);

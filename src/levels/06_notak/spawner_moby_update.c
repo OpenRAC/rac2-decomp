@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpawnerMobyUpdateVars {
@@ -22,7 +23,6 @@ typedef struct SpawnerMobyUpdateVars {
     /* 0x134 */ s32 unk_134;
 } SpawnerMobyUpdateVars;
 
-typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer(char *, char *);
 extern int FastDecTimer(void *);

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 typedef struct {
     char pad00[0x28];
@@ -11,8 +11,7 @@ typedef struct {
     struct { int price; int value; int third; } cells[0];  
 } PurchaseModel;
 extern PurchaseModel g_purchase_menu_model;
-typedef struct { char pad[0x1C4]; unsigned int pressed; } PurchaseInput;
-extern PurchaseInput g_pad_state;
+extern PadState g_pad_state;
 extern int g_player_bolts;
 extern unsigned int g_previous_pad_pressed __attribute__((sda));
 extern int g_shop_purchase_state __attribute__((sda));
@@ -35,10 +34,10 @@ void UpdateSelectedItemPurchaseDialog_us2(int *answer, int *unused) {
         if (g_player_bolts < price) PlayMobySound(2, 17, g_purchase_menu_model.object);
         g_purchase_menu_model.state = 2;
     } else if (state == 2) {
-        if ((g_pad_state.pressed & 0x10) && !(g_previous_pad_pressed & 0x10)) {
+        if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && !(g_previous_pad_pressed & 0x10)) {
             *answer = 0;
             g_purchase_menu_model.state = 3;
-        } else if ((g_pad_state.pressed & 0x40) && !(g_previous_pad_pressed & 0x40)) {
+        } else if ((g_pad_state.pressed_unmasked & PAD_CROSS) && !(g_previous_pad_pressed & 0x40)) {
             *answer = 1;
             g_purchase_menu_model.state = 3;
         }

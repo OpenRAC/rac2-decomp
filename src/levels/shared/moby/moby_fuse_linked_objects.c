@@ -4,8 +4,8 @@
    The object fields are written as expressions at each use. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int moby_pack_handle(char *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -26,7 +26,7 @@ typedef struct {
 /* Spawns a helper moby that remembers a moby and up to three linked ones, with each link's
    offset and angles relative to the first. It hides the links, moves the first to the new pose
    and hides it too. Returns 1, or 0 if the helper could not be spawned. */
-int moby_fuse_linked_objects(Moby *moby, TI128 *position, TI128 *rotation, u8 **linked_mobys, int count) {
+int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u8 **linked_mobys, int count) {
     float inverse_rotation[16] __attribute__((aligned(16)));
     float relative_offset[4] __attribute__((aligned(16)));
     /* The three-row product occupies rows 0..2; the angle output shares row 3.
@@ -53,7 +53,7 @@ int moby_fuse_linked_objects(Moby *moby, TI128 *position, TI128 *rotation, u8 **
             fuse_data->owner[i + 1] = linked_mobys[i];
             fuse_data->flags[i + 1] = *(u16 *)(linked_mobys[i] + 0x34);
             fuse_data->handle[i + 1] = moby_pack_handle((char *)linked_mobys[i]);
-            FastVecSub(relative_offset, linked_mobys[i] + 0x10, (TI128 *)moby->position);
+            FastVecSub(relative_offset, linked_mobys[i] + 0x10, (VecQuad *)moby->position);
             matrix_mul_vec3(relative_offset, relative_offset, inverse_rotation);
             vec_pack_to_word(relative_offset, &fuse_data->offset[i]);
             multiply_matrix3x3(rotationWork.full, inverse_rotation, linked_mobys[i] + 0xC0);
@@ -65,9 +65,9 @@ int moby_fuse_linked_objects(Moby *moby, TI128 *position, TI128 *rotation, u8 **
             *(int *)(linked_mobys[i] + 0x98) = 0;
         }
     }
-    qcopy((TI128 *)moby->position, position);
-    qcopy((TI128 *)moby->rot, rotation);
-    euler_rotation_basis(moby->rot_rows, (TI128 *)moby->rot);
+    qcopy((VecQuad *)moby->position, position);
+    qcopy((VecQuad *)moby->rot, rotation);
+    euler_rotation_basis(moby->rot_rows, (VecQuad *)moby->rot);
     moby->collision = 0;
     moby->in_view = 0;
     moby->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_OWN_MATRIX;

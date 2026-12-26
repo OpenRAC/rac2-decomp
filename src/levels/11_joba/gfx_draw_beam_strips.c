@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw2Vars {
@@ -10,10 +11,8 @@ typedef struct JobaGfxDraw2Vars {
     /* 0x60 */ f32 unk_60;
 } JobaGfxDraw2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
-    Vector point[4];
+    Vec4 point[4];
     unsigned int color[4];
     float uv[8];
     u64 reserved, texture, setup, state;
@@ -21,7 +20,7 @@ typedef struct {
 extern unsigned int g_beam_strips_l11_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_inner_color __attribute__((sda));
-extern Vector g_beam_l11_camera_position;
+extern Vec4 g_beam_l11_camera_position;
 extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
 extern float math_random_float_range(float,float);
@@ -40,8 +39,8 @@ void gfx_l11_draw_beam_strips(Moby *moby)
 {
     EffectPacket middle_strip,outer_strip,inner_strip;
     u64 texture;
-    Vector basis[4];
-    Vector middle_offset,outer_offset,inner_offset;
+    Vec4 basis[4];
+    Vec4 middle_offset,outer_offset,inner_offset;
     JobaGfxDraw2Vars *pvars=moby->pvars;
     u64 setup=0xFF9000000260ULL;
     u64 state=0x8000000048ULL;
@@ -69,22 +68,22 @@ void gfx_l11_draw_beam_strips(Moby *moby)
     outer_strip.uv[0]=0; outer_strip.uv[1]=0; outer_strip.uv[2]=0; outer_strip.uv[3]=1; outer_strip.uv[4]=1; outer_strip.uv[5]=0; outer_strip.uv[6]=1; outer_strip.uv[7]=1;
     inner_strip.uv[0]=0; inner_strip.uv[1]=0; inner_strip.uv[2]=0; inner_strip.uv[3]=1; inner_strip.uv[4]=1; inner_strip.uv[5]=0; inner_strip.uv[6]=1; inner_strip.uv[7]=1;
     /* Builds a basis with the beam direction first and the start point as the origin. */
-    FastVecSub(&basis[0],pvars->unk_20,pvars->unk_10);
-    vec_scale_to_length(&basis[0],&basis[0],1.0f);
+    FastVecSub(basis,pvars->unk_20,pvars->unk_10);
+    vec_scale_to_length(basis,basis,1.0f);
     FastVecSub(&basis[1],&g_beam_l11_camera_position,pvars->unk_10);
-    FastVecCross(&basis[2],&basis[1],&basis[0]);
+    FastVecCross(&basis[2],&basis[1],basis);
     vec_scale_to_length(&basis[2],&basis[2],1.0f);
-    FastVecCross(&basis[1],&basis[0],&basis[2]);
+    FastVecCross(&basis[1],basis,&basis[2]);
     qcopy(&basis[3], pvars->unk_10);
-    qcopy(&middle_strip.point[0], &middle_offset); qcopy(&outer_strip.point[0], &outer_offset); qcopy(&inner_strip.point[0], &inner_offset);
-    FastVecScale(&middle_strip.point[1],&middle_strip.point[0],-1.0f);
-    FastVecScale(&outer_strip.point[1],&outer_strip.point[0],-1.0f);
-    FastVecScale(&inner_strip.point[1],&inner_strip.point[0],-1.0f);
-    transform_vector(&middle_strip.point[0],&middle_strip.point[0],basis);
+    qcopy(middle_strip.point, &middle_offset); qcopy(outer_strip.point, &outer_offset); qcopy(inner_strip.point, &inner_offset);
+    FastVecScale(&middle_strip.point[1],middle_strip.point,-1.0f);
+    FastVecScale(&outer_strip.point[1],outer_strip.point,-1.0f);
+    FastVecScale(&inner_strip.point[1],inner_strip.point,-1.0f);
+    transform_vector(middle_strip.point,middle_strip.point,basis);
     transform_vector(&middle_strip.point[1],&middle_strip.point[1],basis);
-    transform_vector(&outer_strip.point[0],&outer_strip.point[0],basis);
+    transform_vector(outer_strip.point,outer_strip.point,basis);
     transform_vector(&outer_strip.point[1],&outer_strip.point[1],basis);
-    transform_vector(&inner_strip.point[0],&inner_strip.point[0],basis);
+    transform_vector(inner_strip.point,inner_strip.point,basis);
     transform_vector(&inner_strip.point[1],&inner_strip.point[1],basis);
     qcopy(&basis[3], pvars->unk_20);
     qcopy(&middle_strip.point[2], &middle_offset); qcopy(&outer_strip.point[2], &outer_offset); qcopy(&inner_strip.point[2], &inner_offset);

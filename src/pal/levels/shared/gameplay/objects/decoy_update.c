@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DecoyVars {
@@ -14,10 +15,8 @@ typedef struct DecoyVars {
     /* 0x40 */ s32 unk_40;
 } DecoyVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 typedef struct {
-    Vector previous, position, velocity;
+    Vec4 previous, position, velocity;
     char *owner;
     int *ignore;
     int ignoreCount;
@@ -26,7 +25,7 @@ typedef struct {
     float maxTurn;
 } CollisionQuery;
 extern int g_hero_action_blocked_flag MACRO_ADDR;
-extern Vector g_hero_l00_velocity;
+extern Vec4 g_hero_l00_velocity;
 extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
 extern void anim_start_blended_pal(char *, int, int, int), moby_get_facing_direction(void *, float *);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
@@ -48,14 +47,14 @@ void decoy_update_pal(Moby *actor) {
     /* The 96-byte collision query and following attachment transform have
      * disjoint lifetimes and occupy the same measured stack workspace. */
     struct {
-        Vector oldPosition, desired, forward, quaternion, axis;
-        Vector rotation[3];
+        Vec4 oldPosition, desired, forward, quaternion, axis;
+        Vec4 rotation[3];
         int ignore[2];
         union {
             CollisionQuery query;
-            struct { Vector transform[4], angles, adjusted; } attachment;
+            struct { Vec4 transform[4], angles, adjusted; } attachment;
         } phase;
-        Vector scatter;
+        Vec4 scatter;
     } scratch;
     DecoyVars *state = actor->pvars;
     ++state->unk_3C;

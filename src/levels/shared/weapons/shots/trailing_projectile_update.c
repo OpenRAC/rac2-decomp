@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TrailingProjectileVars {
@@ -7,8 +8,7 @@ typedef struct TrailingProjectileVars {
     /* 0x20 */ void *unk_20;
 } TrailingProjectileVars;
 
-typedef int Quad __attribute__((mode(TI)));
-extern Quad g_projectile_pos_scratch;
+extern VecQuad g_projectile_pos_scratch;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
 extern unsigned char g_part_tex_l05_by_type[];
 extern void FastVecAdd(char *, char *, char *);
@@ -28,13 +28,13 @@ extern char *part_spawn_trailing_spark(char *, char *, unsigned int, unsigned in
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void trailing_projectile_update(Moby *object) {
-    struct { Quad previous, point, step, velocity; } local;
+    struct { VecQuad previous, point, step, velocity; } local;
     TrailingProjectileVars *state = object->pvars;
     char *particle;
     unsigned char *textures;
     float size, limit, first, second;
     int i, contact;
-    local.previous = *(Quad *)object->position;
+    local.previous = *(VecQuad *)object->position;
     FastVecAdd(object->position, object->position, state);
     size = object->scale + 0.07f;
     object->scale = size;
@@ -49,7 +49,7 @@ void trailing_projectile_update(Moby *object) {
             contact = 0;
             if (coll_test_point(object->position, 16, 1.0f, state->unk_20)) {
                 contact = 1;
-                *(Quad *)object->position = g_projectile_pos_scratch;
+                *(VecQuad *)object->position = g_projectile_pos_scratch;
             }
             if (!contact && !CollLine(&local.previous, object->position, 16, state->unk_20, 0)) goto trail;
 

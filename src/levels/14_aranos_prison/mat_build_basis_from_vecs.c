@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 
 extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -10,7 +9,7 @@ extern void FastVecCross(void *, void *, void *);
 
 /* Builds a set of three axis vectors (a rotation basis) from two input vectors and a fixed direction. */
 void mat_build_basis_from_vecs(char *output, char *first, char *second) {
-    Vector direction;
+    Vec4 direction;
     qcopy(&direction, g_hero.gravity_dir);
     FastVecScale(&direction, &direction, -1.0f);
     qcopy(output + 0x30, first);

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void *moby_get_hit(char *a0, int a1, int a2);
-typedef int TI128 __attribute__((mode(TI)));
 extern char g_beam_piece_data_a[8] __attribute__((sda));
 extern char g_beam_piece_data_b[8] __attribute__((sda));
 extern int g_beam_piece_param __attribute__((sda));
@@ -28,7 +28,7 @@ void beam_to_target_update_pal(Moby *moby) {
         effect_slot = (char *)moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0 && *(int *)vars == 0) {
             float off[4] __attribute__((aligned(16)));
-            *(TI128 *)off = 0;
+            *(VecQuad *)off = 0;
             off[0] = 3.0f;
             off[1] = 3.0f;
             vec_scale_to_length(pts[0], effect_slot + 0x10, 8.0f);

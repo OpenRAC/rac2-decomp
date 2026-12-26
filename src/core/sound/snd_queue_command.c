@@ -27,16 +27,17 @@ extern char g_str_snd_busy_message[];
 extern char g_str_snd_queue_wait[];
 extern char g_str_snd_queue_overflow[];
 
-extern void snd_prepare_reply_buffer(void *, int);
+extern void snd_PrepareReturnBuffer(void *, int);
 extern int sif_rpc_is_handle_valid(void *);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, int);
 extern void printf(char *, ...);
 extern void FlushCache(int);
 extern int snd_Pump(void);
-extern void snd_commit_queued_command(void);
+extern void snd_PostMessage(void);
 
-/* Queues a sound command with its data and an optional reply callback. Waits if the queue is full. */
-void snd_queue_command(int command, int size, unsigned char *data, int callback, long callback_data)
+/* Puts command COMMAND with SIZE bytes of DATA in the current batch. CALLBACK gets the answer and CALLBACK_DATA when it is
+   there. When the batch is full it is sent first. */
+void snd_SendIOPCommandNoWait(int command, int size, unsigned char *data, int callback, long callback_data)
 {
     int padded_size;
     int wait_count;
@@ -47,7 +48,7 @@ void snd_queue_command(int command, int size, unsigned char *data, int callback,
 
     held_flag = 0;
     if (g_snd_dma_busy == 0 && g_snd_rpc_reply_ptr == 0 && size == 0 && callback == 0) {
-        snd_prepare_reply_buffer(g_sound_rpc_reply, 1);
+        snd_PrepareReturnBuffer(g_sound_rpc_reply, 1);
         while (sif_rpc_is_handle_valid(g_sound_rpc_client) != 0) {
             if (g_snd_quiet_flag == 0)
                 printf(g_str_snd_busy_message);
@@ -86,5 +87,5 @@ void snd_queue_command(int command, int size, unsigned char *data, int callback,
     buf_idx = g_snd_active_buffer_index;
     g_snd_callback_tables[buf_idx][*g_snd_command_buffers[buf_idx]].fn = callback;
     g_snd_callback_tables[buf_idx][*g_snd_command_buffers[buf_idx]].data = callback_data;
-    snd_commit_queued_command();
+    snd_PostMessage();
 }

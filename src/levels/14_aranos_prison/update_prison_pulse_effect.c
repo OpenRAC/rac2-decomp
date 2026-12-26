@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
-extern char g_sound_state[];
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
+extern SoundVoices g_sound_state;
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern void snd_stop_voice(int);
 extern void moby_set_state(char *,int,int);
@@ -102,8 +102,8 @@ void UpdatePrisonPulseEffect(Moby *self)
         moby_set_state(self,1,-1);
         break;
     case 1:
-        if (((PrisonSoundAnchor *)(g_sound_state+s->sound*112))->owner!=self ||
-            !((PrisonSoundAnchor *)(g_sound_state+s->sound*112))->active)
+        if ((void *)g_sound_state.voices[s->sound].moby!=self ||
+            !g_sound_state.voices[s->sound].state)
             s->sound=prisonStartSound(0,4,self);
         gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
         if(flag_is_third_pending_set(self)) {
@@ -113,8 +113,8 @@ void UpdatePrisonPulseEffect(Moby *self)
         break;
     case 2: {
         int sound=s->sound;
-        if(sound!=-1 && ((PrisonSoundAnchor *)(g_sound_state+sound*112))->owner==self &&
-            ((PrisonSoundAnchor *)(g_sound_state+sound*112))->active) snd_stop_voice(sound);
+        if(sound!=-1 && (void *)g_sound_state.voices[sound].moby==self &&
+            g_sound_state.voices[sound].state) snd_stop_voice(sound);
         s->sound=-1;
         if(flag_set_first_pending(self)) self->collision=0;
         if(s->baseScale>0.5f) {

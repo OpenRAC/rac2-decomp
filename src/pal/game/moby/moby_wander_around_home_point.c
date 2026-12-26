@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_range(int, int);
 extern float math_random_signed_float_range(float, float);
 extern int moby_move_over_ground(char *, char *, float *, int, float, float, float, float);
@@ -24,7 +24,7 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
 {
     Moby *obj = moby;
     WanderState *st = home;
-    Quadword *pos;
+    VecQuad *pos;
     float v[4];
     float f;
     float limit;
@@ -39,8 +39,8 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
         if (FastDecTimer((u8 *)st + 0x2A) != 0)
             st->turning = 0;
     }
-    pos = (Quadword *)obj->position;
-    *(Quadword *)v = *pos;
+    pos = (VecQuad *)obj->position;
+    *(VecQuad *)v = *pos;
     v[0] = v[0] + FastCos(obj->rot[2]) * st->speed;
     v[1] = v[1] + FastSin(obj->rot[2]) * st->speed;
     r = moby_move_over_ground(obj, (char *)pos, v, 0, speed, st->height, max_step, 0.52359885f);

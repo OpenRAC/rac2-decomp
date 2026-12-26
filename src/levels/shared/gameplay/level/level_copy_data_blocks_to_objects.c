@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupVars {
@@ -18,9 +20,8 @@ typedef struct {
     char padding[0xB8];
     ShopEntry entries[0];
 } PurchaseModel;
-typedef struct { char prefix[0x88]; unsigned short price; char rest[0x56]; } ShopClass;
-extern unsigned char g_item_slot_to_record[];
-extern char g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_menu_call_number __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
@@ -245,14 +246,12 @@ void mem_store_int_if_not_null(int value, long address) {
 }
 
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef void (*DrawCallback)(void *);
 extern int g_game_l00_mode __attribute__((sda));
 extern char *g_launch_moby_list[];
 extern short g_pickup_key_ids[2] MACRO_ADDR;
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern Vector g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 extern char g_hero_position[];
 
 extern unsigned int g_pad_held_flags;
@@ -285,9 +284,9 @@ extern int level_release_matching_resource(int);
 
 /* Updates a pickup that glows and can be used when Ratchet stands close, or is riding the vehicle. */
 void pickup_update_interactive(Moby *object) {
-    Vector position;
-    Vector offset;
-    Vector angles;
+    Vec4 position;
+    Vec4 offset;
+    Vec4 angles;
     PickupVars *private = object->pvars;
     char **slot;
     int index;
@@ -601,7 +600,7 @@ void DrawVendorPurchasePanel(void) {
     index = model->index;
     if (model->entries[index].kind == 1) {
         int selected_id = model->entries[index].id;
-        unit_price = ((ShopClass *)g_weapon_l00_table)[g_item_slot_to_record[selected_id]].price;
+        unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
             copy.field[9] = 1;
             copy.field[5] = (short)((float)(copy.field[0] + 12) * g_menu_slide_scale + 0.5f);
@@ -610,7 +609,7 @@ void DrawVendorPurchasePanel(void) {
             copy.field[5] = (short)((float)(copy.field[0] + 40) * g_menu_slide_scale + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
-                ((ShopClass *)g_weapon_l00_table)[g_item_slot_to_record[model->entries[model->index].id]].price);
+                g_weapon_l00_table[g_item_slot_to_record[model->entries[model->index].id]].round_price);
             text_draw_right_aligned_medium(256, (int)(g_menu_slide_scale * 180.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
             seed.colors[0] = 0x60F0F0B0;
             seed.colors[1] = 0x60F0F0B0;

@@ -1,20 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 /* Four position vectors, colours and UV pairs, followed by GS register words. */
-typedef struct {
-    float p[4][4];
-    u32 color[4];
-    float uv[8];
-    u64 tag, tex0, tex1, alpha;
-} QuadPacket;
 
 typedef struct {
     u8 pad[0x140];
     float position[4];
 } DoorCamera;
 
-extern QuadPacket g_effect_quad_packets_c[], g_effect_quad_packets_a[], g_effect_quad_packets_b[];
+extern WorldQuad g_effect_quad_packets_c[], g_effect_quad_packets_a[], g_effect_quad_packets_b[];
 extern float g_flare_z_offset __attribute__((sda));
 extern float g_flare_time_scale __attribute__((sda));
 extern float g_flare_y_scale __attribute__((sda));
@@ -62,49 +57,49 @@ void DrawLayeredDoorQuads(Moby *moby)
     if (vars[0x23]) {
         float x, y, y2, wave;
         float row = -radius, col;
-        g_effect_quad_packets_c[0].p[0][2] = g_effect_quad_packets_c[0].p[1][2] = g_effect_quad_packets_c[0].p[2][2] =
-            g_effect_quad_packets_c[0].p[3][2] = quad_z + side_sign * 0.1f;
+        g_effect_quad_packets_c[0].corners[0][2] = g_effect_quad_packets_c[0].corners[1][2] = g_effect_quad_packets_c[0].corners[2][2] =
+            g_effect_quad_packets_c[0].corners[3][2] = quad_z + side_sign * 0.1f;
         g_effect_quad_packets_c[0].tex0 = GetEffectTextureDescriptor(-1);
-        g_effect_quad_packets_c[0].color[0] = g_effect_quad_packets_c[0].color[1] = g_effect_quad_packets_c[0].color[2] =
-            g_effect_quad_packets_c[0].color[3] = *(u32 *)(vars + 0x20);
+        g_effect_quad_packets_c[0].colors[0] = g_effect_quad_packets_c[0].colors[1] = g_effect_quad_packets_c[0].colors[2] =
+            g_effect_quad_packets_c[0].colors[3] = *(u32 *)(vars + 0x20);
         wave = IntToFloat(g_frame_l08_counter) * g_flare_time_scale;
         wave = math_wrap_angle_to_pi(wave);
         wave = FastSin(wave);
         y = moby->position[1] - radius + wave * g_flare_y_scale;
-        g_effect_quad_packets_c[0].p[0][1] = y;
-        g_effect_quad_packets_c[0].p[1][1] = y;
+        g_effect_quad_packets_c[0].corners[0][1] = y;
+        g_effect_quad_packets_c[0].corners[1][1] = y;
         y2 = y + g_flare_quad_size;
-        g_effect_quad_packets_c[0].p[3][1] = y2;
-        g_effect_quad_packets_c[0].p[2][1] = y2;
+        g_effect_quad_packets_c[0].corners[3][1] = y2;
+        g_effect_quad_packets_c[0].corners[2][1] = y2;
         x = moby->position[0] - radius + wave * g_flare_x_scale;
-        g_effect_quad_packets_c[0].p[2][0] = g_effect_quad_packets_c[0].p[0][0] = x;
-        g_effect_quad_packets_c[0].p[1][0] = g_effect_quad_packets_c[0].p[3][0] = x + g_flare_quad_size;
-        gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[0], g_effect_quad_packets_c[0].uv + 2, g_effect_quad_packets_c[0].uv + 3);
-        gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[2], g_effect_quad_packets_c[0].uv + 6, g_effect_quad_packets_c[0].uv + 7);
+        g_effect_quad_packets_c[0].corners[2][0] = g_effect_quad_packets_c[0].corners[0][0] = x;
+        g_effect_quad_packets_c[0].corners[1][0] = g_effect_quad_packets_c[0].corners[3][0] = x + g_flare_quad_size;
+        gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[0], ((float *)g_effect_quad_packets_c[0].uv[0]) + 2, ((float *)g_effect_quad_packets_c[0].uv[0]) + 3);
+        gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[2], ((float *)g_effect_quad_packets_c[0].uv[0]) + 6, ((float *)g_effect_quad_packets_c[0].uv[0]) + 7);
         while (row < radius) {
             col = -radius;
             while (col < radius) {
-                g_effect_quad_packets_c[0].uv[0] = g_effect_quad_packets_c[0].uv[2];
-                g_effect_quad_packets_c[0].uv[1] = g_effect_quad_packets_c[0].uv[3];
-                g_effect_quad_packets_c[0].uv[4] = g_effect_quad_packets_c[0].uv[6];
-                g_effect_quad_packets_c[0].uv[5] = g_effect_quad_packets_c[0].uv[7];
-                gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[1], g_effect_quad_packets_c[0].uv + 2, g_effect_quad_packets_c[0].uv + 3);
-                gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[3], g_effect_quad_packets_c[0].uv + 6, g_effect_quad_packets_c[0].uv + 7);
+                g_effect_quad_packets_c[0].uv[0][0] = g_effect_quad_packets_c[0].uv[1][0];
+                g_effect_quad_packets_c[0].uv[0][1] = g_effect_quad_packets_c[0].uv[1][1];
+                g_effect_quad_packets_c[0].uv[2][0] = g_effect_quad_packets_c[0].uv[3][0];
+                g_effect_quad_packets_c[0].uv[2][1] = g_effect_quad_packets_c[0].uv[3][1];
+                gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[1], ((float *)g_effect_quad_packets_c[0].uv[0]) + 2, ((float *)g_effect_quad_packets_c[0].uv[0]) + 3);
+                gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[3], ((float *)g_effect_quad_packets_c[0].uv[0]) + 6, ((float *)g_effect_quad_packets_c[0].uv[0]) + 7);
                 draw_world_quad(g_effect_quad_packets_c, 0, 1);
-                qcopy(g_effect_quad_packets_c[0].p[0], g_effect_quad_packets_c[0].p[1]);
-                qcopy(g_effect_quad_packets_c[0].p[2], g_effect_quad_packets_c[0].p[3]);
-                g_effect_quad_packets_c[0].p[2][0] = g_effect_quad_packets_c[0].p[0][0] = g_effect_quad_packets_c[0].p[1][0];
-                g_effect_quad_packets_c[0].p[1][0] = g_effect_quad_packets_c[0].p[3][0] = g_effect_quad_packets_c[0].p[3][0] +
+                qcopy(g_effect_quad_packets_c[0].corners[0], g_effect_quad_packets_c[0].corners[1]);
+                qcopy(g_effect_quad_packets_c[0].corners[2], g_effect_quad_packets_c[0].corners[3]);
+                g_effect_quad_packets_c[0].corners[2][0] = g_effect_quad_packets_c[0].corners[0][0] = g_effect_quad_packets_c[0].corners[1][0];
+                g_effect_quad_packets_c[0].corners[1][0] = g_effect_quad_packets_c[0].corners[3][0] = g_effect_quad_packets_c[0].corners[3][0] +
                     g_flare_quad_size;
                 col += g_flare_quad_size;
             }
-            g_effect_quad_packets_c[0].p[1][1] = g_effect_quad_packets_c[0].p[0][1] = g_effect_quad_packets_c[0].p[2][1];
-            g_effect_quad_packets_c[0].p[2][1] = g_effect_quad_packets_c[0].p[3][1] = g_effect_quad_packets_c[0].p[3][1] +
+            g_effect_quad_packets_c[0].corners[1][1] = g_effect_quad_packets_c[0].corners[0][1] = g_effect_quad_packets_c[0].corners[2][1];
+            g_effect_quad_packets_c[0].corners[2][1] = g_effect_quad_packets_c[0].corners[3][1] = g_effect_quad_packets_c[0].corners[3][1] +
                 g_flare_quad_size;
-            g_effect_quad_packets_c[0].p[2][0] = g_effect_quad_packets_c[0].p[0][0] = g_effect_quad_packets_c[0].p[0][0] - width;
-            g_effect_quad_packets_c[0].p[1][0] = g_effect_quad_packets_c[0].p[3][0] = g_effect_quad_packets_c[0].p[3][0] - width;
-            gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[0], g_effect_quad_packets_c[0].uv + 2, g_effect_quad_packets_c[0].uv + 3);
-            gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[2], g_effect_quad_packets_c[0].uv + 6, g_effect_quad_packets_c[0].uv + 7);
+            g_effect_quad_packets_c[0].corners[2][0] = g_effect_quad_packets_c[0].corners[0][0] = g_effect_quad_packets_c[0].corners[0][0] - width;
+            g_effect_quad_packets_c[0].corners[1][0] = g_effect_quad_packets_c[0].corners[3][0] = g_effect_quad_packets_c[0].corners[3][0] - width;
+            gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[0], ((float *)g_effect_quad_packets_c[0].uv[0]) + 2, ((float *)g_effect_quad_packets_c[0].uv[0]) + 3);
+            gfx_world_to_screen_unit(g_effect_quad_packets_c[0].corners[2], ((float *)g_effect_quad_packets_c[0].uv[0]) + 6, ((float *)g_effect_quad_packets_c[0].uv[0]) + 7);
             row += g_flare_quad_size;
         }
     }
@@ -122,17 +117,17 @@ void DrawLayeredDoorQuads(Moby *moby)
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
-        qcopy(g_effect_quad_packets_a[0].p[0], position);
-        g_effect_quad_packets_a[0].p[0][2] = quad_z + side_sign * 0.06f;
-        qcopy(g_effect_quad_packets_a[0].p[1], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[2], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[3], g_effect_quad_packets_a[0].p[0]);
-        g_effect_quad_packets_a[0].color[0] = g_effect_quad_packets_a[0].color[1] = g_effect_quad_packets_a[0].color[2] =
-            g_effect_quad_packets_a[0].color[3] = *(u32 *)(vars + 0x14);
-        g_effect_quad_packets_a[0].p[2][0] = g_effect_quad_packets_a[0].p[0][0] = g_effect_quad_packets_a[0].p[0][0] - radius;
-        g_effect_quad_packets_a[0].p[3][0] = g_effect_quad_packets_a[0].p[1][0] = g_effect_quad_packets_a[0].p[1][0] + radius;
-        g_effect_quad_packets_a[0].p[1][1] = g_effect_quad_packets_a[0].p[0][1] = g_effect_quad_packets_a[0].p[0][1] - radius;
-        g_effect_quad_packets_a[0].p[3][1] = g_effect_quad_packets_a[0].p[2][1] = g_effect_quad_packets_a[0].p[2][1] + radius;
+        qcopy(g_effect_quad_packets_a[0].corners[0], position);
+        g_effect_quad_packets_a[0].corners[0][2] = quad_z + side_sign * 0.06f;
+        qcopy(g_effect_quad_packets_a[0].corners[1], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[2], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[3], g_effect_quad_packets_a[0].corners[0]);
+        g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
+            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
+        g_effect_quad_packets_a[0].corners[2][0] = g_effect_quad_packets_a[0].corners[0][0] = g_effect_quad_packets_a[0].corners[0][0] - radius;
+        g_effect_quad_packets_a[0].corners[3][0] = g_effect_quad_packets_a[0].corners[1][0] = g_effect_quad_packets_a[0].corners[1][0] + radius;
+        g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] - radius;
+        g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] + radius;
         g_effect_quad_packets_a[0].tex0 = GetEffectTextureDescriptor(*(int *)(vars + 0x10) + 0x3F);
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
@@ -147,17 +142,17 @@ void DrawLayeredDoorQuads(Moby *moby)
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
-        qcopy(g_effect_quad_packets_a[0].p[0], position);
-        g_effect_quad_packets_a[0].p[0][2] = quad_z + side_sign * 0.04f;
-        qcopy(g_effect_quad_packets_a[0].p[1], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[2], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[3], g_effect_quad_packets_a[0].p[0]);
-        g_effect_quad_packets_a[0].p[2][0] = g_effect_quad_packets_a[0].p[0][0] = g_effect_quad_packets_a[0].p[0][0] + radius;
-        g_effect_quad_packets_a[0].p[3][0] = g_effect_quad_packets_a[0].p[1][0] = g_effect_quad_packets_a[0].p[1][0] - radius;
-        g_effect_quad_packets_a[0].p[1][1] = g_effect_quad_packets_a[0].p[0][1] = g_effect_quad_packets_a[0].p[0][1] - radius;
-        g_effect_quad_packets_a[0].p[3][1] = g_effect_quad_packets_a[0].p[2][1] = g_effect_quad_packets_a[0].p[2][1] + radius;
-        g_effect_quad_packets_a[0].color[0] = g_effect_quad_packets_a[0].color[1] = g_effect_quad_packets_a[0].color[2] =
-            g_effect_quad_packets_a[0].color[3] = *(u32 *)(vars + 0x14);
+        qcopy(g_effect_quad_packets_a[0].corners[0], position);
+        g_effect_quad_packets_a[0].corners[0][2] = quad_z + side_sign * 0.04f;
+        qcopy(g_effect_quad_packets_a[0].corners[1], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[2], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[3], g_effect_quad_packets_a[0].corners[0]);
+        g_effect_quad_packets_a[0].corners[2][0] = g_effect_quad_packets_a[0].corners[0][0] = g_effect_quad_packets_a[0].corners[0][0] + radius;
+        g_effect_quad_packets_a[0].corners[3][0] = g_effect_quad_packets_a[0].corners[1][0] = g_effect_quad_packets_a[0].corners[1][0] - radius;
+        g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] - radius;
+        g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] + radius;
+        g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
+            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
     for (i = 0; i < g_flare_quad_count; i++) {
@@ -165,17 +160,17 @@ void DrawLayeredDoorQuads(Moby *moby)
         radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
-        qcopy(g_effect_quad_packets_a[0].p[0], moby->position);
-        g_effect_quad_packets_a[0].p[0][2] = quad_z;
-        qcopy(g_effect_quad_packets_a[0].p[1], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[2], g_effect_quad_packets_a[0].p[0]);
-        qcopy(g_effect_quad_packets_a[0].p[3], g_effect_quad_packets_a[0].p[0]);
-        g_effect_quad_packets_a[0].p[2][0] = g_effect_quad_packets_a[0].p[0][0] = g_effect_quad_packets_a[0].p[0][0] + radius;
-        g_effect_quad_packets_a[0].p[3][0] = g_effect_quad_packets_a[0].p[1][0] = g_effect_quad_packets_a[0].p[1][0] - radius;
-        g_effect_quad_packets_a[0].p[1][1] = g_effect_quad_packets_a[0].p[0][1] = g_effect_quad_packets_a[0].p[0][1] + radius;
-        g_effect_quad_packets_a[0].p[3][1] = g_effect_quad_packets_a[0].p[2][1] = g_effect_quad_packets_a[0].p[2][1] - radius;
-        g_effect_quad_packets_a[0].color[0] = g_effect_quad_packets_a[0].color[1] = g_effect_quad_packets_a[0].color[2] =
-            g_effect_quad_packets_a[0].color[3] = *(u32 *)(vars + 0x14);
+        qcopy(g_effect_quad_packets_a[0].corners[0], moby->position);
+        g_effect_quad_packets_a[0].corners[0][2] = quad_z;
+        qcopy(g_effect_quad_packets_a[0].corners[1], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[2], g_effect_quad_packets_a[0].corners[0]);
+        qcopy(g_effect_quad_packets_a[0].corners[3], g_effect_quad_packets_a[0].corners[0]);
+        g_effect_quad_packets_a[0].corners[2][0] = g_effect_quad_packets_a[0].corners[0][0] = g_effect_quad_packets_a[0].corners[0][0] + radius;
+        g_effect_quad_packets_a[0].corners[3][0] = g_effect_quad_packets_a[0].corners[1][0] = g_effect_quad_packets_a[0].corners[1][0] - radius;
+        g_effect_quad_packets_a[0].corners[1][1] = g_effect_quad_packets_a[0].corners[0][1] = g_effect_quad_packets_a[0].corners[0][1] + radius;
+        g_effect_quad_packets_a[0].corners[3][1] = g_effect_quad_packets_a[0].corners[2][1] = g_effect_quad_packets_a[0].corners[2][1] - radius;
+        g_effect_quad_packets_a[0].colors[0] = g_effect_quad_packets_a[0].colors[1] = g_effect_quad_packets_a[0].colors[2] =
+            g_effect_quad_packets_a[0].colors[3] = *(u32 *)(vars + 0x14);
         draw_world_quad(g_effect_quad_packets_a, 0, 1);
     }
     if (*(int *)(vars + 0x18) == -1)
@@ -184,24 +179,24 @@ void DrawLayeredDoorQuads(Moby *moby)
         moby = g_moby_pointer_table[i];
         radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
-        qcopy(g_effect_quad_packets_b[0].p[0], moby->position);
-        g_effect_quad_packets_b[0].p[0][2] = quad_z;
-        qcopy(g_effect_quad_packets_b[0].p[1], g_effect_quad_packets_b[0].p[0]);
-        qcopy(g_effect_quad_packets_b[0].p[2], g_effect_quad_packets_b[0].p[0]);
-        qcopy(g_effect_quad_packets_b[0].p[3], g_effect_quad_packets_b[0].p[0]);
-        g_effect_quad_packets_b[0].p[2][0] = g_effect_quad_packets_b[0].p[0][0] = g_effect_quad_packets_b[0].p[0][0] - radius;
-        g_effect_quad_packets_b[0].p[3][0] = g_effect_quad_packets_b[0].p[1][0] = g_effect_quad_packets_b[0].p[1][0] + radius;
-        g_effect_quad_packets_b[0].p[1][1] = g_effect_quad_packets_b[0].p[0][1] = g_effect_quad_packets_b[0].p[0][1] - radius;
-        g_effect_quad_packets_b[0].p[3][1] = g_effect_quad_packets_b[0].p[2][1] = g_effect_quad_packets_b[0].p[2][1] + radius;
+        qcopy(g_effect_quad_packets_b[0].corners[0], moby->position);
+        g_effect_quad_packets_b[0].corners[0][2] = quad_z;
+        qcopy(g_effect_quad_packets_b[0].corners[1], g_effect_quad_packets_b[0].corners[0]);
+        qcopy(g_effect_quad_packets_b[0].corners[2], g_effect_quad_packets_b[0].corners[0]);
+        qcopy(g_effect_quad_packets_b[0].corners[3], g_effect_quad_packets_b[0].corners[0]);
+        g_effect_quad_packets_b[0].corners[2][0] = g_effect_quad_packets_b[0].corners[0][0] = g_effect_quad_packets_b[0].corners[0][0] - radius;
+        g_effect_quad_packets_b[0].corners[3][0] = g_effect_quad_packets_b[0].corners[1][0] = g_effect_quad_packets_b[0].corners[1][0] + radius;
+        g_effect_quad_packets_b[0].corners[1][1] = g_effect_quad_packets_b[0].corners[0][1] = g_effect_quad_packets_b[0].corners[0][1] - radius;
+        g_effect_quad_packets_b[0].corners[3][1] = g_effect_quad_packets_b[0].corners[2][1] = g_effect_quad_packets_b[0].corners[2][1] + radius;
         g_effect_quad_packets_b[0].tex0 = GetEffectTextureDescriptor(*(int *)(vars + 0x18) + 0x3F);
-        g_effect_quad_packets_b[0].color[0] = g_effect_quad_packets_b[0].color[1] = g_effect_quad_packets_b[0].color[2] =
-            g_effect_quad_packets_b[0].color[3] = *(u32 *)(vars + 0x1C);
+        g_effect_quad_packets_b[0].colors[0] = g_effect_quad_packets_b[0].colors[1] = g_effect_quad_packets_b[0].colors[2] =
+            g_effect_quad_packets_b[0].colors[3] = *(u32 *)(vars + 0x1C);
         for (j = 0; j < 4; j++) {
-            FastVecSub(from_hero, g_effect_quad_packets_b[0].p[j], g_hero_position_vec);
+            FastVecSub(from_hero, g_effect_quad_packets_b[0].corners[j], g_hero_position_vec);
             reflect_vector(view_dir, from_hero, g_normalize_length_vec);
             vec_scale_to_length(view_dir, view_dir, 1.0f);
-            g_effect_quad_packets_b[0].uv[j * 2] = view_dir[0];
-            g_effect_quad_packets_b[0].uv[j * 2 + 1] = view_dir[1];
+            g_effect_quad_packets_b[0].uv[0][j * 2] = view_dir[0];
+            g_effect_quad_packets_b[0].uv[0][j * 2 + 1] = view_dir[1];
         }
         draw_world_quad(g_effect_quad_packets_b, 0, 1);
     }

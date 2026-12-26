@@ -1,10 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* Stick or d-pad selection among direction ranges: the stick's angle is looked up in the
    [start, end) table at +0x144 (a range may wrap through +/-pi or through zero), the d-pad picks
    entries 3, 1, 2 or 0. +0x14C is the selection, +0x150 keeps it while the stick is released and
    +0x154 is a 10-frame repeat delay. Reading the table field at each use gives retail's copy of
    the first table pointer. Its own unit: the nops before the divisions need -g. */
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern float g_list_menu_input_threshold __attribute__((sda));
 extern float square_root(float);
 extern float fast_arc_tan(float, float);
@@ -24,7 +26,7 @@ int UpdateDirectionSelection(char *object)
     if (--*(int *)(object + 0x154) < 0)
         *(int *)(object + 0x154) = 0;
     if (*(int *)(object + 0x154) == 0) {
-        pad = g_pad_state;
+        pad = (char *)&g_pad_state;
         stick_x = *(float *)(pad + 0x148);
         stick_y = *(float *)(pad + 0x14C);
         stick_length = square_root(stick_x*stick_x + stick_y*stick_y);

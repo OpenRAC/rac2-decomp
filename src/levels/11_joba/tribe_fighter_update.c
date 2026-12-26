@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TribeFighterVars {
@@ -69,7 +70,6 @@ typedef struct TribeFighterVars {
    The moby table base is read-only here; its const qualifier lets sched1 order the
    0x548 load before the 0x290 store as retail does. */
 
-typedef int TI128 __attribute__((mode(TI)));
 /* The hero block at g_hero; 0x80 is the position read as D_00189EA0 elsewhere. */
 
 extern u8 *const g_moby_l11_table[] __attribute__((sda));
@@ -733,7 +733,7 @@ void tribe_fighter_update(Moby *moby) {
     case 24:
         vars->unk_290 = 0;
         moby_set_controller_speed_limits(moby, 0.003888889f, 0.116666675f, 0.0033936962f, 0.27925274f);
-        *(TI128 *)work_vec = *(TI128 *)&g_arena_camera_table[0][(vars->unk_57C << 7) + 0x30];
+        *(VecQuad *)work_vec = *(VecQuad *)&g_arena_camera_table[0][(vars->unk_57C << 7) + 0x30];
         moby_l01_turn_toward_target(moby, work_vec);
         if (vec_distance_xy(moby->position, work_vec) < 1.5f) {
             if (moby->next_seq != 0x12)
@@ -980,12 +980,12 @@ void tribe_fighter_update(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(work_vec, work_vec, offset_vec);
                 work_vec[2] = work_vec[2] - 0.05f;
-                *(TI128 *)((u8 *)vars + 0x580) = *(TI128 *)work_vec;
+                *(VecQuad *)((u8 *)vars + 0x580) = *(VecQuad *)work_vec;
                 FastVecSub(vars->unk_5A0, g_hero.motion.near_ground_point, work_vec);
                 vars->unk_578 = 0;
                 moby_set_flag_bit(moby, 0);
-                *(TI128 *)start_vec = *(TI128 *)((u8 *)vars + 0x580);
-                *(TI128 *)end_vec = *(TI128 *)vars->unk_5A0;
+                *(VecQuad *)start_vec = *(VecQuad *)((u8 *)vars + 0x580);
+                *(VecQuad *)end_vec = *(VecQuad *)vars->unk_5A0;
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->unk_28C);
                 FastVecSub(start_vec, g_hero.motion.near_ground_point, work_vec);
                 vec_scale_to_length(start_vec, start_vec, 0.8333334f);
@@ -996,7 +996,7 @@ void tribe_fighter_update(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(work_vec, work_vec, offset_vec);
                 work_vec[2] = work_vec[2] - 0.05f;
-                *(TI128 *)((u8 *)vars + 0x580) = *(TI128 *)work_vec;
+                *(VecQuad *)((u8 *)vars + 0x580) = *(VecQuad *)work_vec;
                 offset_vec[0] = FastCos(moby->rot[2]) * 25.0f;
                 offset_vec[1] = FastSin(moby->rot[2]) * 25.0f;
                 offset_vec[2] = 0.0f;
@@ -1004,8 +1004,8 @@ void tribe_fighter_update(Moby *moby) {
                 FastVecSub(vars->unk_5A0, offset_vec, work_vec);
                 vars->unk_578 = 0;
                 moby_set_flag_bit(moby, 0);
-                *(TI128 *)start_vec = *(TI128 *)((u8 *)vars + 0x580);
-                *(TI128 *)end_vec = *(TI128 *)vars->unk_5A0;
+                *(VecQuad *)start_vec = *(VecQuad *)((u8 *)vars + 0x580);
+                *(VecQuad *)end_vec = *(VecQuad *)vars->unk_5A0;
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->unk_28C);
             }
         }
@@ -1051,12 +1051,12 @@ void tribe_fighter_update(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(work_vec, work_vec, offset_vec);
                 work_vec[2] = work_vec[2] - 0.05f;
-                *(TI128 *)((u8 *)vars + 0x580) = *(TI128 *)work_vec;
+                *(VecQuad *)((u8 *)vars + 0x580) = *(VecQuad *)work_vec;
                 FastVecSub(vars->unk_5A0, g_hero.motion.near_ground_point, work_vec);
                 vars->unk_578 = 0;
                 moby_set_flag_bit(moby, 0);
-                *(TI128 *)start_vec = *(TI128 *)((u8 *)vars + 0x580);
-                *(TI128 *)end_vec = *(TI128 *)vars->unk_5A0;
+                *(VecQuad *)start_vec = *(VecQuad *)((u8 *)vars + 0x580);
+                *(VecQuad *)end_vec = *(VecQuad *)vars->unk_5A0;
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->unk_28C);
             } else {
                 moby_transform_joint_to_world((u32)vars->unk_278, 0, work_vec);
@@ -1065,7 +1065,7 @@ void tribe_fighter_update(Moby *moby) {
                 offset_vec[2] = 0.0f;
                 FastVecAdd(work_vec, work_vec, offset_vec);
                 work_vec[2] = work_vec[2] - 0.05f;
-                *(TI128 *)((u8 *)vars + 0x580) = *(TI128 *)work_vec;
+                *(VecQuad *)((u8 *)vars + 0x580) = *(VecQuad *)work_vec;
                 offset_vec[0] = FastCos(moby->rot[2]) * 25.0f;
                 offset_vec[1] = FastSin(moby->rot[2]) * 25.0f;
                 offset_vec[2] = 0.0f;
@@ -1073,8 +1073,8 @@ void tribe_fighter_update(Moby *moby) {
                 FastVecSub(vars->unk_5A0, offset_vec, work_vec);
                 vars->unk_578 = 0;
                 moby_set_flag_bit(moby, 0);
-                *(TI128 *)start_vec = *(TI128 *)((u8 *)vars + 0x580);
-                *(TI128 *)end_vec = *(TI128 *)vars->unk_5A0;
+                *(VecQuad *)start_vec = *(VecQuad *)((u8 *)vars + 0x580);
+                *(VecQuad *)end_vec = *(VecQuad *)vars->unk_5A0;
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->unk_28C);
             }
         }
@@ -1108,7 +1108,7 @@ void tribe_fighter_update(Moby *moby) {
                     anim_start_blended(moby, 3, 0, 0xA);
                 moby_set_state(moby, 0x17, -1);
             }
-            *(TI128 *)work_vec = *(TI128 *)&g_arena_camera_table[0][(vars->unk_57C << 7) + 0x30];
+            *(VecQuad *)work_vec = *(VecQuad *)&g_arena_camera_table[0][(vars->unk_57C << 7) + 0x30];
             moby_l01_turn_toward_target(moby, work_vec);
             if (vec_distance_xy(moby->position, work_vec) < 1.5f) {
                 if (vars->unk_5B4 != 0) {

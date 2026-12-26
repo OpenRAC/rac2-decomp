@@ -1,12 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef struct {
-    float x, y, z, w;
-} ModelPoint;
 typedef float TrailVector[4] __attribute__((aligned(16)));
 /* Compiles only while a point is 16 bytes. */
-typedef char PointExtent[sizeof(ModelPoint) == 16 ? 1 : -1];
+typedef char PointExtent[sizeof(Vec4f) == 16 ? 1 : -1];
 
 /* What is behind moby_get_private_value_4, as far as this function reads it. */
 typedef struct {
@@ -25,7 +23,7 @@ typedef struct {
 #define TO_RADIANS 0.017453294f
 
 extern char *moby_get_private_value_4(u8 *moby);
-extern int coll_scatter_points_in_shapes(float density, char *moby, int limit, ModelPoint *out, int mask);
+extern int coll_scatter_points_in_shapes(float density, char *moby, int limit, Vec4f *out, int mask);
 extern void *part_spawn_trail(void *position, float *start_velocity, float *end_velocity, int start_color,
                               int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 extern float D_L00_001B0660_gp SDATA(D_L00_001B0660); /* points for each unit (assumed) */
@@ -48,7 +46,7 @@ extern int g_trail_duration_max __attribute__((sda));
    degrees on its way. */
 void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
 {
-    ModelPoint points[MAX_POINTS] __attribute__((aligned(16)));
+    Vec4f points[MAX_POINTS] __attribute__((aligned(16)));
     TrailVector start_velocity, end_velocity; /* w: the size */
     const ModelInfo *model;
     float angle, speed, size;

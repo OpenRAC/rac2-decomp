@@ -13,6 +13,7 @@
    V source $s7 and the U destination $fp. Direct loads do not: they also move the lui+lw. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarGfxDrawVars {
@@ -24,7 +25,6 @@ typedef struct MaktarGfxDrawVars {
     /* 0x1C */ f32 unk_1C;
 } MaktarGfxDrawVars;
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     float vertex[4][4];
     unsigned int color[4];
@@ -70,7 +70,7 @@ void gfx_draw_energy_sheet(Moby *actor) {
     calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, 3.1415927f)) * 0.5f + 0.5f;
     blend = calculated;
     count = FloatToInt(FastVecLength(g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x10));
-    *(Quad *)normal = 0;
+    *(VecQuad *)normal = 0;
     normal[3] = 1.0f;
     step = 2.0f / (float)count;
     mask = 0x00FFFFFF;

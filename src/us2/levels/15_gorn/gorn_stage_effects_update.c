@@ -1,13 +1,9 @@
 /* func_US2_L15_00316058, the USA v2.00 copy of func_L15_00315428: the same C, plus a level test (0x33) before the
  * 0xFA0 effect. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union Vec {
-    Quad q;
-    float f[4];
-} Vec;
-#define FIELD(t, p, o) (*(t *)((char *)(p) + (o)))
 
 typedef struct Stage {
     char pad[0x30];
@@ -49,10 +45,10 @@ void gorn_stage_effects_update_us2(void)
 {
     /* The joint transform reuses the earlier effect vectors and writes 64 bytes. */
     union {
-        struct { Vec a, b, c; } effect;
-        Vec joint[4];
+        struct { Vec4 a, b, c; } effect;
+        Vec4 joint[4];
     } scratch;
-    Vec matrix[3], offset, velocity, first, second, third, fourth;
+    Vec4 matrix[3], offset, velocity, first, second, third, fourth;
     char *moby;
     int i;
     float sign;
@@ -62,16 +58,16 @@ void gorn_stage_effects_update_us2(void)
     for (i = 0; i < g_gorn_stage_state.count; i++) {
         /* Stage.objects[i], word 99 of the stage. */
         char **slot = (char **)&g_gorn_stage_state + i;
-        char *moby = slot[99];
-        if (moby && FIELD(short, moby, 0xAA) == 0xE29) {
-            FIELD(unsigned short, moby, 0x34) |= 0x800;
+        Moby *moby = slot[99];
+        if (moby && (moby->oclass) == 0xE29) {
+            (moby->flags) |= 0x800;
         }
-        if (FIELD(short, moby, 0xAA) == 0xD54) {
+        if ((moby->oclass) == 0xD54) {
             UpdateEquipmentPieces_us2(moby);
         }
-        if (moby && FIELD(short, moby, 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
-            if (FIELD(char *, moby, 0x68)) {
-                math_store_angle_update_result(moby, FIELD(char *, moby, 0x68) + 0xC,
+        if (moby && (moby->oclass) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
+            if ((moby->pvars)) {
+                math_store_angle_update_result(moby, (moby->pvars) + 0xC,
                                  0x80AAAAD2, 0x80396464, 0.061086535f);
             }
         }
@@ -82,7 +78,7 @@ void gorn_stage_effects_update_us2(void)
 
     moby = g_gorn_stage_state.objects[2];
     if (g_gorn_stage_state.frame == 13) {
-        vec_fast_to_int_helper(FIELD(char *, moby, 0x58) + 0x10, &scratch.effect.b);
+        vec_fast_to_int_helper((*(char * *)((char *)(moby) + 0x58)) + 0x10, &scratch.effect.b);
         quaternion_to_rotation_basis(&scratch.effect.b, moby + 0xC0);
         moby_compute_local_point(moby, &scratch.effect.a, 4, 3, 5);
         part_spawn_shockwave_burst(&scratch.effect.a, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
@@ -115,9 +111,9 @@ void gorn_stage_effects_update_us2(void)
         matrix_mul_vec3(&first, &offset, matrix);
         FastVecAdd(&first, &first, moby + 0x10);
         first.f[3] = 0;
-        second.q = first.q;
-        third.q = first.q;
-        fourth.q = first.q;
+        second.q = (VecQuad)first.q;
+        third.q = (VecQuad)first.q;
+        fourth.q = (VecQuad)first.q;
         vec_add_random_offset(&first, .3f);
         vec_add_random_offset(&second, .3f);
         vec_add_random_offset(&third, .3f);

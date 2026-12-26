@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 float level_get_water_height_pal(void);
 
@@ -15,7 +16,6 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern float fast_vec_dist(void *,void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_set_state(void *,int,int);
-typedef int OozlaQuad __attribute__((mode(TI)));
 extern float g_camera_l01_position[];
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern void moby_update_ground_check(void *);
@@ -34,7 +34,7 @@ extern int GetNextMobyInGroup(void *,void *,int,int);
 /* Main behaviour for a swimming creature. It checks for the player, steers toward its goal, makes bubbles near the surface and picks its group mates (PAL version). */
 void swamp_beast_update_awareness_pal(Moby *moby)
 {
-    OozlaQuad saved[2];
+    VecQuad saved[2];
     Moby *iterator;
     u8 *common;
     u8 *state = moby->pvars;
@@ -44,13 +44,13 @@ void swamp_beast_update_awareness_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
-    saved[0] = *(OozlaQuad *)(state+0x230);
-    saved[1] = *(OozlaQuad *)(state+0x240);
+    saved[0] = *(VecQuad *)(state+0x230);
+    saved[1] = *(VecQuad *)(state+0x240);
     if (weapon_select_aim_target(moby,*(int *)((u8 *)state + 0x398),0,0,*(float *)((u8 *)state + 0x388),0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
         if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(moby->position,target+0x10) < *(float *)((u8 *)state + 0x39C)) {
-            *(OozlaQuad *)(state+0x230) = saved[0];
-            *(OozlaQuad *)(state+0x240) = saved[1];
+            *(VecQuad *)(state+0x230) = saved[0];
+            *(VecQuad *)(state+0x240) = saved[1];
             target = *(u8 **)((u8 *)state + 0x240);
             if (target == g_hero.moby) {
                 qcopy(state+0x230, g_hero.motion.near_ground_point);

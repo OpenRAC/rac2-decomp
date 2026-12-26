@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The effect's tuning, four resident tables copied onto the stack: the spread and fall speed of
    the sparks, the two sizes, the two colours and the two byte ranges of the kind. */
@@ -36,7 +33,7 @@ void part_throw_front_sparks_pal(u8 *moby) {
     float front[4];
     float spot[4];
 
-    *(TI128 *)front = 0;
+    *(VecQuad *)front = 0;
     front[2] = 1.5f;
     matrix_mul_vec3(front, front, moby + 0xC0);
     FastVecAdd(front, front, moby + 0x10);

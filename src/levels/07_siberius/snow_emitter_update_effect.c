@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_snowfall_moby __attribute__((sda));
 
@@ -57,14 +58,6 @@ extern L07Mat g_followed_points_matrix;
 extern int g_followed_point_vec __attribute__((sda));
 
 /* The object the level object names. */
-typedef struct {
-    u8 pad00[0x24];
-    void *f24;
-    u8 pad28[0x04];
-    f32 f2C;
-    u8 pad30[0x28];
-    void *f58;
-} L07Obj;
 
 extern void vec_fast_to_int_helper(void *src, Vec2 *dst);
 
@@ -112,12 +105,12 @@ void moby_build_followed_points(void) {
 
     g = &g_followed_points_matrix;
     g_followed_points_state.f50 = g;
-    p = &g->m[0];
+    p = g->m;
     q = (Vec2 *)&g_followed_point_vec;
 
-    vec_fast_to_int_helper((u8 *)((L07Obj *)obj)->f58 + 0x10, buf);
+    vec_fast_to_int_helper((u8 *)((Moby *)obj)->cur_frame_data + 0x10, buf);
     quaternion_to_rotation_basis(buf, mat);
-    scale = ((L07Obj *)obj)->f2C / *(f32 *)((u8 *)((L07Obj *)obj)->f24 + 0x24);
+    scale = ((Moby *)obj)->scale / *(f32 *)((u8 *)((void *)((Moby *)obj)->pclass) + 0x24);
 
     for (i = 0; i < 4; i++) {
         matrix_mul_vec3(p, q, mat);

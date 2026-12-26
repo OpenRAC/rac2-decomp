@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum.h"
@@ -26,7 +27,7 @@ typedef struct UpdateMuseumParticleTesterVars {
 } UpdateMuseumParticleTesterVars;
 
 extern int g_museum_tweak_menu_active __attribute__((sda));
-extern unsigned long long g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_tweak_item_types[];
 extern void *g_tweak_item_ptrs[];
 extern int g_tweak_item_ranges[][2];
@@ -104,20 +105,20 @@ void museum_tweak_menu_update(Moby *moby) {
     g_museum_tweak_menu_active = 1;
     g_hero.move_lock_timer = 5;
     func_2EDB20(museum_tweak_menu_draw, moby);
-    if (g_pad_state[0x1A0 / 8] & 0x9000000000ULL) {
+    if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_TRIANGLE | PAD_SQUARE)) {
         func_316DB8(moby);
         return;
     }
-    if (((int *)g_pad_state)[0x1A4 / 4] & 0x4000) {
+    if (g_pad_state.pressed & PAD_DOWN) {
         func_323FB0(vars, vars[1] - 1, 1);
         if (vars[2] < vars[0] - 15) vars[2]++;
-    } else if (((int *)g_pad_state)[0x1A4 / 4] & 0x1000) {
+    } else if (g_pad_state.pressed & PAD_UP) {
         func_323FB0(vars, 0, 1);
         if (vars[0] < vars[2]) vars[2]--;
-    } else if (((int *)g_pad_state)[0x1A0 / 4] & 0x2000) {
-        step = (((int *)g_pad_state)[0x1A0 / 4] & 15) ? 5 : 1;
-    } else if (((int *)g_pad_state)[0x1A0 / 4] & 0x8000) {
-        step = (((int *)g_pad_state)[0x1A0 / 4] & 15) ? -5 : -1;
+    } else if (g_pad_state.held & PAD_RIGHT) {
+        step = (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) ? 5 : 1;
+    } else if (g_pad_state.held & PAD_LEFT) {
+        step = (g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) ? -5 : -1;
     }
     if (step && moby->state_time >= 5) {
         moby->state_time = 0;

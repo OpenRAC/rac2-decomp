@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct {
     char pad[0x50];
@@ -10,7 +10,7 @@ typedef struct {
 
 
 extern unsigned char g_seeker_weapon_index[];
-extern AngleRecord g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_cam_follow_matrix[];
 extern void vec_scale_to_length(void *, void *, float);
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
@@ -24,7 +24,7 @@ char *hero_fire_effect_from_facing(char *position, char *moby) {
     Hero *hero;
     void *owner;
 
-    timing = &g_weapon_l00_table[g_seeker_weapon_index[0]];
+    timing = (AngleRecord *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
     angle = timing->angle * 0.01666666753590107f;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         vec_scale_to_length(velocity, g_cam_follow_matrix, angle);

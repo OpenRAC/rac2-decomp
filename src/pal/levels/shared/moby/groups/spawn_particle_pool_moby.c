@@ -7,8 +7,9 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef int L00PoolQuad __attribute__((mode(TI)));
 
 /* Measured partial layouts (moby fields named after rac1-decomp's Moby); original types and
    game roles are unknown. */
@@ -19,19 +20,6 @@ typedef struct {
     unsigned int word_0C;
 } L00PoolSlot;
 
-typedef struct {
-    char pad_00[0x10];
-    float position[4];
-    unsigned char state;
-    char pad_21[0xF];
-    unsigned char update_dist;
-    char pad_31;
-    short draw_dist;
-    char pad_34[0x34];
-    char *pvars;
-    char pad_6C[0x3E];
-    short field_AA;
-} L00PoolMoby;
 
 typedef struct {
     float direction[4];
@@ -66,7 +54,7 @@ extern int g_sheepinator_pool_initialized __attribute__((sda));
 extern L00PoolParticle *g_pool_particles MACRO_ADDR;
 extern L00PoolTrail *g_pool_trails MACRO_ADDR;
 extern int sheepinator_is_mode_four(void);
-extern L00PoolMoby *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern char *mem_round_up_to_16(char *);
@@ -78,10 +66,10 @@ extern void part_spawn_pool_particle(void *);
    also carves the 64 particle records (D_L00_001B2AD4) and 12 trail records (D_L00_001B2AD8)
    out of the owner's pvars + 8 buffer and clears them; each call then seeds 20 particles
    through func_L00_003CB538. */
-L00PoolMoby *SpawnParticlePoolMoby_pal(L00PoolMoby *owner, int value, void *position, void *direction)
+Moby *SpawnParticlePoolMoby_pal(Moby *owner, int value, void *position, void *direction)
 {
     char saved[16] __attribute__((aligned(16)));
-    L00PoolMoby *object;
+    Moby *object;
     L00PoolState *state;
     char *p;
     float scale;
@@ -97,13 +85,13 @@ L00PoolMoby *SpawnParticlePoolMoby_pal(L00PoolMoby *owner, int value, void *posi
         object->update_dist = object->draw_dist = 255;
         state = (L00PoolState *)object->pvars;
         object->state = 0;
-        *(L00PoolQuad *)object->position = *(L00PoolQuad *)position;
+        *(VecQuad *)object->position = *(VecQuad *)position;
         scale = 1.2f;
 
         qcopy(saved, object->position);
-        *(L00PoolQuad *)object->position = *(L00PoolQuad *)&g_hero.motion;
+        *(VecQuad *)object->position = *(VecQuad *)&g_hero.motion;
         state->effect_slot = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
-        *(L00PoolQuad *)object->position = *(L00PoolQuad *)saved;
+        *(VecQuad *)object->position = *(VecQuad *)saved;
         vec_scale_to_length(state, direction, scale);
         state->lifetime = 133;
         state->timer = 17;
@@ -116,7 +104,7 @@ L00PoolMoby *SpawnParticlePoolMoby_pal(L00PoolMoby *owner, int value, void *posi
         state->field_1C = 0;
         state->field_34 = 0;
         state->field_38 = 0;
-        state->owner_field_AA = owner->field_AA;
+        state->owner_field_AA = owner->oclass;
 
         p = owner->pvars;
         if (!g_sheepinator_pool_initialized) {

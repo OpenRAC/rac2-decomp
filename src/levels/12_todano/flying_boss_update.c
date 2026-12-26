@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingBossVars {
@@ -59,8 +61,7 @@ extern s32 g_flying_boss_debris_ids[4] __attribute__((sda));
 typedef struct { u8 pad[0x74]; u8 active; u8 gap[0x13]; u8 *owner; } L12Sound;
 /* Updates a boss-like flying object. It has health, takes hits, goes through a set of moves, drops down and finally breaks into pieces. */
 void flying_boss_update(Moby *self) {
-    typedef u32 Q __attribute__((mode(TI)));
-    union { Q q; f32 f[4]; } posv, vecv;
+    union { VecQuad q; f32 f[4]; } posv, vecv;
 #define pos posv.f
 #define vec vecv.f
     FlyingBossVars *pvars = self->pvars;
@@ -92,8 +93,8 @@ void flying_boss_update(Moby *self) {
             others_alive=0;
             for (other_moby=g_moby_list_start;other_moby<g_moby_l12_list_end;other_moby+=0x100)
                 if (*(s16 *)(other_moby+0xaa)==self->oclass && other_moby[0x20]<2 && other_moby!=self) others_alive++;
-            if (!others_alive && !g_item_enabled_flags[9]) {
-                g_item_enabled_flags[9]=1;
+            if (!others_alive && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
+                g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index(0x1233,-1);
                 g_scene_trigger_flag=1;

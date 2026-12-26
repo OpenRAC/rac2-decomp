@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterFireVars {
@@ -41,7 +42,7 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     float speed = g_shot_speed_default;
     int mask;
     float muzzle_pos[4] __attribute__((aligned(16)));
-    struct { float vec[4]; void *owner; int flags; unsigned char a, b; unsigned short kind; float value; int one; } hit __attribute__((aligned(16)));
+    HitInfo hit __attribute__((aligned(16)));
 
     switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */: func_002C27F0(g_shooter_class_data, 0xEC0 /* moby class 3776 */); break;
@@ -54,26 +55,26 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     if (!moby->unk_BC)
         mask = 0x10000;
     if (func_00336F00(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)((unsigned char *)pvars)[0x34], g_shot_hit_height)) {
-        hit.owner = moby;
+        hit.source = moby;
         hit.flags = 0x810001;
-        hit.value = (float)((unsigned char *)pvars)[0x34];
-        hit.one = 1;
-        qzero_nc(hit.vec);
-        hit.vec[2] = g_shot_hit_height;
-        hit.vec[3] = 5627.925f;
-        hit.a = 2;
-        hit.b = 3;
-        hit.kind = (u16)moby->oclass;
+        hit.damage = (float)((unsigned char *)pvars)[0x34];
+        hit.has_push = 1;
+        qzero_nc(hit.push.f);
+        hit.push.f[2] = g_shot_hit_height;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.kind = 2;
+        hit.strength = 3;
+        hit.source_class = (u16)moby->oclass;
         func_0033A400(moby, g_shooter_explosion_table, muzzle_pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         func_002FB998(muzzle_pos, 16, moby, &hit, 1.0f);
     } else {
         speed *= 0.016666668f;
-        func_00308BD8(hit.vec, moby->rot_rows, speed);
+        func_00308BD8(hit.push.f, moby->rot_rows, speed);
         if (!moby->unk_BC) {
             float flight_frames = func_00308AD0(muzzle_pos, (unsigned char *)pvars + 0x220) / speed;
-            hit.vec[2] = (pvars->unk_228 - muzzle_pos[2]) / flight_frames;
+            hit.push.f[2] = (pvars->unk_228 - muzzle_pos[2]) / flight_frames;
         }
-        return receiver_bot_spawn_streak_projectile(muzzle_pos, moby, hit.vec, 1, 3, (float)((unsigned char *)pvars)[0x34], range, g_shot_hit_height);
+        return receiver_bot_spawn_streak_projectile(muzzle_pos, moby, hit.push.f, 1, 3, (float)((unsigned char *)pvars)[0x34], range, g_shot_hit_height);
     }
     return 0;
 }

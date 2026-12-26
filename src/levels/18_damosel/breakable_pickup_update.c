@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakablePickupVars {
@@ -7,7 +8,6 @@ typedef struct BreakablePickupVars {
     /* 0x04 */ s32 unk_04;
 } BreakablePickupVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
 extern float math_random_float_range(float, float);
@@ -34,7 +34,7 @@ void breakable_pickup_update(Moby *moby) {
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
         if(hit && !*(int *)vars) {
-            *(Quad *)spread=0;
+            *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
             *(float *)(hit+0x18)=1.0f;

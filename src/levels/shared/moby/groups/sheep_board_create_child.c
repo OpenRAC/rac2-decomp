@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L00_00384CA8 is a unit of its own: the two sixteen-byte blocks the level
    copies need the opt-in grouped quadword-copy profile (-frac2-qcopy
@@ -8,7 +9,6 @@
    addresses in registers, and holds the copies in front of the call's argument
    moves. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern void moby_set_state(void *object, unsigned char mode, int value);
 
@@ -24,8 +24,8 @@ void *sheep_board_create_child(void *owner, void *position, void *velocity, unsi
         object->parent = owner;
         object->update_dist = 0xFF;
         object->unk_BC = index;
-        *(Quadword *)object->position = *(Quadword *)position;
-        *(Quadword *)child = *(Quadword *)velocity;
+        *(VecQuad *)object->position = *(VecQuad *)position;
+        *(VecQuad *)child = *(VecQuad *)velocity;
         moby_set_state(object, 2, -1);
     }
     return object;

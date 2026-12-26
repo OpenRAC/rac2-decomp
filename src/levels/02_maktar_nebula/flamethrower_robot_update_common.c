@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "pvars/blade_ball.h"
 #include "pvars/flamethrower_robot.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MessageSequenceVars {
@@ -64,7 +65,6 @@ extern void IncrementMaktarTypeCounter(void *, int);
 extern int arena_take_enemy_quota(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern int FloatToInt(float);
@@ -556,7 +556,7 @@ void part_throw_front_sparks(u8 *moby) {
     float front[4];
     float spot[4];
 
-    *(TI128 *)front = 0;
+    *(VecQuad *)front = 0;
     front[2] = 1.5f;
     matrix_mul_vec3(front, front, moby + 0xC0);
     FastVecAdd(front, front, moby + 0x10);
@@ -639,7 +639,7 @@ typedef struct Pair {
 
 extern const Pair g_spark_pod_sizes_a;
 extern const Pair g_spark_pod_sizes_b;
-extern const TI128 g_spark_pod_colors[2];
+extern const VecQuad g_spark_pod_colors[2];
 extern s32 g_hovering_object_count __attribute__((sda));
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
@@ -653,7 +653,7 @@ void spark_pod_update(Moby *moby) {
     u8 *state = moby->pvars;
     Pair sizesA = g_spark_pod_sizes_a;
     Pair sizesB = g_spark_pod_sizes_b;
-    TI128 colors[2];
+    VecQuad colors[2];
     float localOffset[4] __attribute__((aligned(16)));
     float flashPoint[4] __attribute__((aligned(16)));
     float flashStep[4] __attribute__((aligned(16)));
@@ -662,7 +662,7 @@ void spark_pod_update(Moby *moby) {
     colors[1] = g_spark_pod_colors[1];
     switch (moby->state) {
     case 0:
-        *(TI128 *)localOffset = 0;
+        *(VecQuad *)localOffset = 0;
         localOffset[2] = 4.0f;
         part_spawn_object_following_effect(localOffset, moby, 0x28208080, -1, 0, -1, 0, 0x60, 409500.0f, 0.0f);
         part_spawn_object_following_effect(localOffset, moby, 0x20208080, -1, 1, -1, 0, 0x60, 367500.0f, 0.75f);
@@ -680,17 +680,17 @@ void spark_pod_update(Moby *moby) {
     case 2:
         part_explode_object_into_pieces(moby, colors, &sizesB, &sizesA, 0xB, 0, 1, 5, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 1, 4.0f);
-        *(TI128 *)localOffset = 0;
+        *(VecQuad *)localOffset = 0;
         localOffset[1] = -0.10000001f;
         localOffset[2] = 0.050000004f;
         matrix_mul_vec3(localOffset, localOffset, moby->rot_rows);
         cam_moby_create(moby, 1, moby->oclass, 1, moby->position, moby->rot, localOffset, 0xFF, 0.0f, 15.0f);
-        *(TI128 *)flashPoint = 0;
+        *(VecQuad *)flashPoint = 0;
         flashPoint[1] = 0.2f;
         flashPoint[2] = 4.3f;
         matrix_mul_vec3(flashPoint, flashPoint, moby->rot_rows);
         FastVecAdd(flashPoint, flashPoint, moby->position);
-        *(TI128 *)flashStep = 0;
+        *(VecQuad *)flashStep = 0;
         flashStep[1] = 0.050000004f;
         flashStep[2] = 0.025000002f;
         matrix_mul_vec3(flashStep, flashStep, moby->rot_rows);

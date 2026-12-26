@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MothershipRelatchVars {
@@ -260,13 +261,12 @@ extern s32 g_effect_pool_counts[3] __attribute__((sda));
 
 extern s32 g_effect_pools[3][60];
 
-typedef int TI128 __attribute__((mode(TI)));
 
-extern char *SpawnLinkedScaledObject(char *, TI128 *, s32, float);
+extern char *SpawnLinkedScaledObject(char *, VecQuad *, s32, float);
 
-extern char *linked_scaled_object_spawn_spin_shrink(char *, TI128 *, s32, float);
+extern char *linked_scaled_object_spawn_spin_shrink(char *, VecQuad *, s32, float);
 
-extern char *linked_scaled_object_spawn_spinning_effect(char *, TI128 *, s32, float);
+extern char *linked_scaled_object_spawn_spinning_effect(char *, VecQuad *, s32, float);
 
 /* Spawns an object of kind TYPE at POS in the first free slot of its row, counts it, and gives
  * it the position as it was on entry. Returns the slot index, or -1 when the row is full.
@@ -276,13 +276,13 @@ extern char *linked_scaled_object_spawn_spinning_effect(char *, TI128 *, s32, fl
  * the search instead doubles its reference weights, and local-alloc then gives the first word
  * $v0 ahead of the table address. The vector is kept in memory (a TI128 local is kept in a
  * register pair across the calls), and the table pointer is read back by D[type][i]. */
-s32 part_spawn_effect_in_free_slot(char *obj, TI128 *pos, s32 type, s32 effectArg) {
+s32 part_spawn_effect_in_free_slot(char *obj, VecQuad *pos, s32 type, s32 effectArg) {
     float saved[4] __attribute__((aligned(16)));
     char *slot;
     s32 i;
 
     do {
-        *(TI128 *)saved = *pos;
+        *(VecQuad *)saved = *pos;
     } while (0);
     for (i = 0; i < 50; i++) {
         if (g_effect_pools[type][i] == 0)
@@ -308,7 +308,7 @@ s32 part_spawn_effect_in_free_slot(char *obj, TI128 *pos, s32 type, s32 effectAr
         if (slot != 0) {
             g_effect_pool_total++;
             g_effect_pool_counts[type]++;
-            *(TI128 *)(slot + 0x10) = *(TI128 *)saved;
+            *(VecQuad *)(slot + 0x10) = *(VecQuad *)saved;
         }
     }
     return i;

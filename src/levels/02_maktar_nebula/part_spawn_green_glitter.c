@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_003DBB70 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_moby_l02_pool[] __attribute__((sda));
 extern void vec_add_random_offset(float *, float);
@@ -43,7 +43,7 @@ void part_spawn_green_glitter(Moby *actor, char *baseVel) {
         vel[0] += FastCos(angle) * 0.016666668f * radius;
         vel[1] += FastSin(angle) * 0.016666668f * radius;
         vel[2] += lift * 0.016666668f;
-        *(TI128 *)endVel = *(TI128 *)vel;
+        *(VecQuad *)endVel = *(VecQuad *)vel;
         endVel[2] -= 0.33333334f;
         for (i = 0; i < 20; i++) {
             float scale = math_random_float_range(0.5f, 1.5f);

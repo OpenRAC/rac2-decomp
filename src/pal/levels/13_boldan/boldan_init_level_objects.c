@@ -1,18 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L13_00308A88, the PAL copy of func_L13_00306F38: the same C, where the 0xFA0 mobs
    are also skipped when the game state is 0x33 and the float argument is scaled 6/5 for 50 Hz.
    The new test adds three insns to the loop. The count read through `list` takes two back, so
    loop.c still hoists 0xFA0 on its first pass and 0x33 on its second, as retail does. */
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -20,7 +12,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList ref_L13_00306F38_00;
@@ -40,17 +32,17 @@ void boldan_init_level_objects_pal(void) {
         MobList *list;
 
         do {
-            Mob *mob;
+            Moby *mob;
 
             list = &ref_L13_00306F38_00;
             mob = list->mobs[i];
 
-            if (mob != 0 && mob->type == 0xE29 /* moby class 3625 */)
+            if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
                 mob->flags |= 0x800;
-            if (mob->type == 0xD54 /* moby class 3412 */)
+            if (mob->oclass == 0xD54 /* moby class 3412 */)
                 UpdateEquipmentPieces(mob);
-            if (mob != 0 && mob->type == 0xFA0 /* moby class 4000 */ && g_current_map_index != 0x33 && mob->p68 != 0)
-                math_store_angle_update_result(mob, (unsigned char *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+            if (mob != 0 && mob->oclass == 0xFA0 /* moby class 4000 */ && g_current_map_index != 0x33 && (unsigned int)mob->pvars != 0)
+                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
             i++;
         } while (i < list->count);
     }

@@ -14,9 +14,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_drone.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { TI128 q; } Vec;
+typedef struct { VecQuad q; } Vec;
 
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern f32 g_drone_target_angle_a __attribute__((sda));
@@ -96,7 +96,7 @@ void drone_update_pal(Moby *self)
         return;
     drone_launcher_update_state_pal(self);
     if (vars->unk_1C4 != 0) {
-        *(TI128 *)target_pos = *(TI128 *)(((u8 *)vars->unk_1C4) + 0x10);
+        *(VecQuad *)target_pos = *(VecQuad *)(((u8 *)vars->unk_1C4) + 0x10);
         fast_arc_tan(*(f32 *)(((u8 *)vars->unk_1C4) + 0x10) - self->position[0],
                       *(f32 *)(((u8 *)vars->unk_1C4) + 0x14) - self->position[1]);
     } else {
@@ -342,9 +342,9 @@ void drone_update_pal(Moby *self)
         vars->motion[2] = vars->motion[2] - vars->unk_8C;
         hero_set_control_motion_and_step(self, vars->motion);
         FastVecScale(vars->unk_1B0, vars->unk_1B0, 0.98f);
-        *(TI128 *)step = 0;
+        *(VecQuad *)step = 0;
         step[2] = vars->unk_30;
-        *(TI128 *)goal = *(TI128 *)step;
+        *(VecQuad *)goal = *(VecQuad *)step;
         moby_rotate_about_point(self, goal, vars->unk_1B0[0], vars->unk_1B0[1], vars->unk_1B0[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
         ring_center = arena_get_center_point(self->parent);

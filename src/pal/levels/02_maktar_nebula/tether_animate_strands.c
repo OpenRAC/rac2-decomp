@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
 extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_l02_height_phase_speed __attribute__((sda));

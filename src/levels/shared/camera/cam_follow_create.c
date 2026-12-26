@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
 
 extern void *moby_find_record_by_handle_id(int target);
 extern void cam_switch_active(void *target);
@@ -20,7 +22,7 @@ extern s16 g_cam_follow_state_flag __attribute__((nosda));
 /* Creates a new camera that follows the given target and sets up its starting blend values. Returns the new camera. */
 void *cam_follow_create(u8 *target) {
     u8 *target_obj = target;
-    u8 *camera;
+    Camera *camera;
     u8 *state;
     f32 zero;
 
@@ -28,11 +30,11 @@ void *cam_follow_create(u8 *target) {
     g_cam_follow_state_flag = 0;
     cam_switch_active(camera);
     cam_follow_update_target(camera, target_obj);
-    state = *(u8 **)(camera + 0x70);
+    state = camera->state_buf;
     qcopy(state + 0xB0, state + 0x80);
     zero = 0.0f;
     vec_copy5_blend_first(state + 0x14, &g_cam_follow_default_blend_a, zero);
-    vec_copy5_blend_first(camera + 0x50, state + 0x14, zero);
+    vec_copy5_blend_first(&camera->type_data[16], state + 0x14, zero);
     cam_l00_init_blend_values_2(camera);
     *(int *)(state + 0x9C) = 1;
     vec_copy5_blend_first(state + 0x28, &g_cam_follow_default_blend_b, zero);

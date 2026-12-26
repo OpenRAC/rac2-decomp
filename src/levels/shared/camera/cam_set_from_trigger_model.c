@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
 
 typedef struct {
     char pad0[0x10];
@@ -63,13 +62,13 @@ void cam_set_from_trigger_model(Self *camera)
     settings->f30 = math_fabs(g_cam_trigger_model_param_a);
     settings->f34 = g_cam_trigger_model_param_b;
     model = settings->model;
-    *(TI128 *)settings->v60 = *(TI128 *)model->mE0;
+    *(VecQuad *)settings->v60 = *(VecQuad *)model->mE0;
     vec_scale_to_length(back_offset, model->mC0, settings->f28);
     vec_scale_to_length(rise_offset, settings->model->mE0, settings->f2C);
     FastVecAdd(point, rise_offset, back_offset);
     FastVecAdd(camera->m30, point, settings->model->m10);
     FastVecAdd(point, camera->m30, back_offset);
-    *(TI128 *)world_up = 0;
+    *(VecQuad *)world_up = 0;
     world_up[2] = 1.0f;
     world_up[3] = 1.0f;
     FastVecSub(camera->m0, camera->m30, point);

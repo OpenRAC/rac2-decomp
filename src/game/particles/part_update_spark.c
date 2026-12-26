@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int g_game_time SDATA(D_001B1688);
 extern int g_ground_check_inhibit;
@@ -56,11 +56,11 @@ void part_update_spark(Particle *particle)
         particle->position[3] = 2.0f;
     }
     if (motion->has_trail && (g_game_time & 1)) {
-        *(Quad *)random_dir = 0;
+        *(VecQuad *)random_dir = 0;
         random_dir[0] = math_random_float_range(-1.0f, 1.0f);
         random_dir[1] = math_random_float_range(-1.0f, 1.0f);
         random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-        *(Quad *)child_velocity = *(Quad *)random_dir;
+        *(VecQuad *)child_velocity = *(VecQuad *)random_dir;
         speed = FastVecLength(motion->velocity);
         child = child_velocity;
         speed *= math_random_float_range(0.15f, 0.25f);

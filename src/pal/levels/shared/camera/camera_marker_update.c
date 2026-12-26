@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
+#include "structs/vector.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -19,11 +18,11 @@ extern CameraTargetView g_camera_target_view;
 /* Updates a marker object that follows the camera's target, and pushes it far away when the player is moving past it (PAL). */
 void camera_marker_update_pal(char *object)
 {
-    Vector4 difference, projected;
+    Vec4 difference, projected;
     float amount;
     if (g_camera_target_view.target) {
-        FIELD(Quadword,object,0x10)=FIELD(Quadword,g_camera_target_view.target,0x30);
-        FastVecSub(&difference,object+0x10,(Vector4 *)g_hero.motion.pos);
+        FIELD(VecQuad,object,0x10)=FIELD(VecQuad,g_camera_target_view.target,0x30);
+        FastVecSub(&difference,object+0x10,(Vec4 *)g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
@@ -37,7 +36,7 @@ void camera_marker_update_pal(char *object)
                 amount=FastVecDot(object+0x10,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecSub(&difference,object+0x10,&projected);
-                amount=FastVecDot((Vector4 *)g_hero.motion.pos,g_hero.moby->rot_rows[2]);
+                amount=FastVecDot((Vec4 *)g_hero.motion.pos,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecAdd(object+0x10,&difference,&projected);
             }

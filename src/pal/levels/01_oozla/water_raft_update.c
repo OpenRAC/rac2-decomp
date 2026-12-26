@@ -22,6 +22,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WaterRaftVars {
@@ -36,7 +37,6 @@ typedef struct WaterRaftVars {
     /* 0xA0 */ s32 unk_A0;
 } WaterRaftVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern u8 *g_moby_l01_table;
 extern u8 g_str_water_raft_debug[];
 extern f32 g_raft_water_splash_margin __attribute__((sda));
@@ -106,8 +106,8 @@ void water_raft_update_pal(Moby *moby)
             offset_y=FastVecDot(relative,moby->rot_rows[1]);
             tilt=g_raft_tilt_scale;
             pitch=-tilt*offset_y;
-            *(Quad *)old_angle=*(Quad *)vars->rotation_b;
-            *(Quad *)old_pos=*(Quad *)moby->position;
+            *(VecQuad *)old_angle=*(VecQuad *)vars->rotation_b;
+            *(VecQuad *)old_pos=*(VecQuad *)moby->position;
             scale=tilt*offset_x;
             math_approach_with_velocity(vars->rotation_b,pitch,(u8 *)vars+0x70,g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);
             math_approach_with_velocity(&vars->rotation_b[1],scale,(u8 *)vars+0x74,g_raft_tilt_approach_accel*1.44f,g_raft_tilt_approach_max_speed*1.44f,g_raft_tilt_approach_damping*1.2f,0);

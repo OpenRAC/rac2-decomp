@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AmmoPickupUpdateVars {
@@ -22,7 +24,6 @@ typedef struct AmmoPickupUpdateVars {
     /* 0x7C */ s32 timer;
 } AmmoPickupUpdateVars;
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
 extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 typedef struct {
@@ -31,7 +32,7 @@ typedef struct {
     char pad_40[0x4E]; u16 capacity;
     char pad_90[0x50];
 } PickupResource;
-extern PickupResource g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_sound_last_frame[] MACRO_ADDR;
@@ -81,7 +82,7 @@ void AmmoPickupUpdate_pal(Moby *moby)
     case 0:
         *(u8 *)((u8 *)moby + 0x20)=1;
         for(j=0;j<56;j++) {
-            entry=&g_weapon_l00_table[g_item_slot_to_record[j]];
+            entry=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[j]].is_weapon;
             if(entry->moby_class==*(s16 *)((u8 *)moby + 0xaa))vars->unk_68=j;
         }
         break;
@@ -105,7 +106,7 @@ void AmmoPickupUpdate_pal(Moby *moby)
                vec_distance_xy(moby->position,(&g_hero.motion))<g_hero.reach_distance)vars->timer=3;
         }
         if(g_item_ammo_counts[vars->unk_68] >=
-           ((PickupResource *)(g_item_slot_to_record[vars->unk_68] * 224 + (unsigned int)g_weapon_l00_table))->capacity)can_pickup=0;
+           g_weapon_l00_table[g_item_slot_to_record[vars->unk_68]].max_ammo)can_pickup=0;
         if(g_hero_locked_flag[0]) {
             if(gravity_get_center_distance(moby->position)<vars->unk_78-2.0f)goto force_pickup;
         } else if(*(float *)((u8 *)moby + 0x18)<vars->unk_78-2.0f)goto force_pickup;
@@ -120,10 +121,10 @@ check_enabled:
             if(old_count<g_item_ammo_counts[i]) {
                 delta=g_item_ammo_counts[i]-old_count;
                 if(delta==1) {
-                    entry=&g_weapon_l00_table[g_item_slot_to_record[i]];
+                    entry=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
                     sound=entry->single_sound;
                 } else {
-                    entry=&g_weapon_l00_table[g_item_slot_to_record[i]];
+                    entry=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
                     sound=entry->multiple_sound;
                 }
                 part_reset_effects_pal(sound,delta,-1);
@@ -156,7 +157,7 @@ check_enabled:
         FastVecAdd(moby->position,moby->position,vars);
         FastVecCross(spin_axis,(&g_hero.rot_matrix[8]),vars);
         vec_set_direction_with_complement(spin_axis,spin_axis,0.10471977f);
-        *(Quadword *)up=0;up[2]=0.3f;
+        *(VecQuad *)up=0;up[2]=0.3f;
         matrix_mul_vec3(up_before,up,moby->rot_rows);
         quaternion_to_rotation_basis(spin_axis,matrix);
         multiply_matrix3x3(moby->rot_rows,matrix,moby->rot_rows);

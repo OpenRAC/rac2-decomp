@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern void part_kill(char *);
 extern void FastVecAdd(char *, char *, char *);
-typedef int TI __attribute__((mode(TI)));
-extern float coll_get_heightmap_height(TI *pos);
+extern float coll_get_heightmap_height(VecQuad *pos);
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
@@ -15,7 +15,7 @@ void part_update_falling_pal(char *part)
     float *vel = f + 0xC;
     float floor_z = vel[3];
     float step[4] __attribute__((aligned(16)));
-    TI pos_a, pos_b;
+    VecQuad pos_a, pos_b;
     int cell_x, cell_y;
     float height;
 
@@ -34,10 +34,10 @@ void part_update_falling_pal(char *part)
     FastVecAdd((char *)(f + 8), (char *)(f + 8), (char *)step);
     FastVecAdd((char *)(f + 4), (char *)(f + 4), (char *)step);
     if (*(short *)(part + 0xA) != 2 && (cell_x != (int)f[8] || cell_y != (int)f[9])) {
-        pos_a = *(TI *)(f + 8);
+        pos_a = *(VecQuad *)(f + 8);
         height = coll_get_heightmap_height(&pos_a);
         if (height >= g_particle_ground_vector[4]) {
-            pos_b = *(TI *)(f + 8);
+            pos_b = *(VecQuad *)(f + 8);
             floor_z = coll_get_heightmap_height(&pos_b);
         } else {
             floor_z = g_particle_ground_vector[4];

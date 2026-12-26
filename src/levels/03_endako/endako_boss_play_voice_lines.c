@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
@@ -9,8 +10,7 @@ extern float func_31BA88(float, float);
 extern void func_31B640(int, int, int, int);
 extern void func_32ECF8(void);
 extern void func_2EEBF0(void *);
-typedef struct { u8 pad[0x6C]; short id; u8 pad2[4]; short mode; } Voice;
-extern Voice g_music_state;
+extern MusicStreamState g_music_state;
 extern float g_endako_boss_health_ratio __attribute__((sda));
 /* Picks boss voice lines to play based on its health, its state and what the hero is doing. */
 void endako_boss_play_voice_lines(Moby *entity) {
@@ -45,7 +45,7 @@ void endako_boss_play_voice_lines(Moby *entity) {
         }
         g_endako_boss_health_ratio = ratio;
     }
-    if (g_music_state.mode == 3 && g_music_state.id < 6000) {
+    if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000) {
         func_31B640((int)state->unk_2C4, 1, 0, 10);
         func_32ECF8();
     }

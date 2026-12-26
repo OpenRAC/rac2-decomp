@@ -6,12 +6,12 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern int g_ground_check_inhibit __attribute__((sda));
 extern int weapon_is_target_in_range(char *p, char *q, float f12, float f13);
 extern float weapon_rate_aim_target(char *object, char *target);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 
 
@@ -26,13 +26,13 @@ extern float *moby_get_private_value_0(char *);
 extern void vec_add_transformed_point(char *, char *, float, float, float);
 
 /* Picks what the object should aim at: a chosen target, or the best-rated one among the player, decoys, other objects in a table and a fourth group, and records it. */
-int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, float range, float height)
+int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, float range, float height)
 {
     float origin[4] __attribute__((aligned(16)));
     int kind;
     AimTarget *aim;
     char *best;
-    char *mob;
+    Moby *mob;
     float best_distance;
     int best_kind;
     int i;
@@ -41,9 +41,9 @@ int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, 
         return 0;
     aim = ((MobyBlocks *)self->pvars)->aim;
     if (point != 0)
-        *(Quadword *)origin = *point;
+        *(VecQuad *)origin = *point;
     else
-        *(Quadword *)origin = *(Quadword *)self->position;
+        *(VecQuad *)origin = *(VecQuad *)self->position;
     aim->moby = g_hero.moby;
     qcopy(aim->position, g_hero.motion.near_ground_point);
     aim->kind = 0;
@@ -62,7 +62,7 @@ int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, 
             aim->kind = kind;
             if (mob != g_hero.moby) {
                 float *info;
-                qcopy(aim->position, mob + 0x10);
+                qcopy(aim->position, mob->position);
                 info = moby_get_private_value_0(mob);
                 if (info != 0) {
                     if (g_ground_check_inhibit == 0)
@@ -88,10 +88,10 @@ int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, 
         }
         for (i = 1; i <= g_projectile_moby_index_list[0]; i++) {
             mob = g_moby_pool_start + (g_projectile_moby_index_list[i] << 8);
-            if (mob != 0 && *(short *)(mob + 0xAA) == MOBY_CLASS_DECOY
-                && *(unsigned char *)(mob + 0x20) != 0xFE
-                && *(unsigned char *)(mob + 0x20) != 0xFD
-                && *(unsigned char *)(mob + 0x20) == 3
+            if (mob != 0 && mob->oclass == MOBY_CLASS_DECOY
+                && mob->state != 0xFE
+                && mob->state != 0xFD
+                && mob->state == 3
                 && weapon_is_target_in_range(mob, (char *)origin, range, height)) {
                 float distance = weapon_rate_aim_target(self, mob);
                 if (distance < best_distance) {
@@ -114,9 +114,9 @@ int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, 
         }
         for (i = 1; i <= g_explosion_moby_index_list[0]; i++) {
             mob = g_moby_pool_start + (g_explosion_moby_index_list[i] << 8);
-            if (mob != 0 && *(short *)(mob + 0xAA) == MOBY_CLASS_DARK_SHEEP
-                && *(unsigned char *)(mob + 0x20) != 0xFE
-                && *(unsigned char *)(mob + 0x20) != 0xFD
+            if (mob != 0 && mob->oclass == MOBY_CLASS_DARK_SHEEP
+                && mob->state != 0xFE
+                && mob->state != 0xFD
                 && weapon_is_target_in_range(mob, (char *)origin, range, height)) {
                 float distance = weapon_rate_aim_target(self, mob);
                 if (distance < best_distance) {

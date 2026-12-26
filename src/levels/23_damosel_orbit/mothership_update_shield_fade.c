@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_shield_fade_state __attribute__((sda));
 
@@ -32,7 +32,7 @@ void mothership_update_shield_fade(Moby *obj) {
     float scale;
     float active_fade, inactive_fade, active_duration, inactive_duration;
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } vec;
 

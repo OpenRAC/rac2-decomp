@@ -1,10 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 #ifndef RAC2_T_V4_F0FBA48D3
 #define RAC2_T_V4_F0FBA48D3
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern void func_00282CF0_2(void *b, void *c, void *d);
@@ -41,23 +43,22 @@ extern char *g_weapon_view_state;
 
 extern void func_00282CF0_8(char *dst, char *a, char *b);
 
-extern void cam_steer_toward_target(char *a0, char *a1, float t);
+extern void follow_camera_turn_to_point(Camera *a0, char *a1, float t);
 
-extern float cam_steer_toward_direction(char *a0, char *a1, float t);
+extern float follow_camera_turn_to_direction(char *a0, char *a1, float t);
 
 /* func_L00_004224D0 is in L00_004224D0-main-g8.c (-G8, -frac2-qcopy). */
 
-typedef struct { float x, y, z, w; } Vector;
-typedef struct { Vector row[3]; } Matrix;
+typedef struct { Vec4f row[3]; } Matrix;
 typedef struct {
-    Vector up, scaled, delta, endpoint, transformed, offset;
+    Vec4f up, scaled, delta, endpoint, transformed, offset;
     Matrix basis;
-    Vector difference;
+    Vec4f difference;
 } CameraScratch;
 extern char *g_follow_camera_object;
 extern int g_cam_collision_line_mask MACRO_ADDR;
-extern Vector g_hero_l00_position;
-extern Vector g_camera_up_vector;
+extern Vec4f g_hero_l00_position;
+extern Vec4f g_camera_up_vector;
 extern void copy_matrix3x4(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -72,22 +73,22 @@ void cam_follow_update_orientation(int reposition)
 {
     CameraScratch scratch;
     char *object = g_follow_camera_object;
-    char *state = *(char **)(object + 0x70);
-    char *movement = state + 0x160;
-    char *transform = state + 0x60;
+    FollowCameraState *state = *(char **)(object + 0x70);
+    FollowCameraOrbit *movement = &state->orbit;
+    FollowCameraTarget *transform = &state->target;
     char *position;
     char *target;
     float length;
     if (reposition) {
-        scratch.offset.x = -*(float *)(movement + 0x2C);
+        scratch.offset.x = -movement->distance;
         scratch.offset.y = 0.0f;
-        scratch.offset.z = *(float *)(movement + 0x30);
+        scratch.offset.z = movement->height;
         scratch.offset.w = 0.0f;
         copy_matrix3x4(&scratch.basis, &g_hero);
-        matrix_mul_vec3(&scratch.transformed, &scratch.offset, *(char **)(transform + 0xC0) + 0xC0);
+        matrix_mul_vec3(&scratch.transformed, &scratch.offset, transform->moby->rot_rows);
         target = object + 0x30;
         FastVecAdd(target, transform, &scratch.transformed);
-        FastVecScale(&scratch.scaled, *(char **)(transform + 0xC0) + 0xE0, *(float *)(transform + 0xB0));
+        FastVecScale(&scratch.scaled, transform->moby->rot_rows[2], transform->look_height);
         FastVecAdd(&scratch.endpoint, transform, &scratch.scaled);
         if (CollLine(&scratch.endpoint, target, g_cam_collision_line_mask, g_hero.moby, 0)) {
             FastVecSub(&scratch.difference, &g_hero_l00_position, &scratch.endpoint);
@@ -108,7 +109,7 @@ void cam_follow_update_orientation(int reposition)
         previous[2] = *(float *)(position + 8);
     }
     qcopy(&scratch.up, &g_camera_up_vector);
-    vec_scale_to_length(&scratch.scaled, &scratch.up, *(float *)(transform + 0xB0));
+    vec_scale_to_length(&scratch.scaled, &scratch.up, transform->look_height);
     FastVecAdd(&scratch.endpoint, &scratch.scaled, transform);
     FastVecSub(&scratch.delta, &scratch.endpoint, position);
     vec_scale_to_length(object, &scratch.delta, 1.0f);
@@ -138,11 +139,11 @@ int cam_check_noop(void)
 }
 
 /* reads a pointer from the field at +112 of the first argument, advances it by 176, then runs three 16-byte records and two float parameters through a fixed sequence of seven calls that alternate between three helpers */
-void cam_compute_push_out(char *camera, void *result, void *point, void *direction,
+void cam_compute_push_out(Camera *camera, void *result, void *point, void *direction,
                                       void *original, float push_amount, float blend)
 {
-    Quadword delta, scaled, to_goal, blended;
-    void *movement = (void *)(*(int *)(camera + 112));
+    VecQuad delta, scaled, to_goal, blended;
+    void *movement = (void *)((int)camera->state_buf);
 
     movement = (void *)((int)movement + 176);
 
@@ -183,15 +184,15 @@ extern char *g_follow_camera_object;
 /* Checks whether the camera request slot holds this request and, if so, clears it. Returns -1 if the camera is not in the normal mode. */
 int cam_release_request_slot(int request)
 {
-    char *camera = g_follow_camera_object;
-    char *state;
+    Camera *camera = g_follow_camera_object;
+    FollowCameraState *state;
 
-    if (*(short *)(camera + 134) != 0) {
+    if (camera->id != 0) {
         return -1;
     }
-    state = *(char **)(camera + 112);
-    if (*(int *)(state + 576) == request) {
-        *(int *)(state + 576) = 0;
+    state = camera->state_buf;
+    if (state->control.volume == request) {
+        state->control.volume = 0;
         return 1;
     }
     return 0;
@@ -202,17 +203,17 @@ int cam_release_request_slot(int request)
 /* Sets a new camera goal value and its speed, and can also set the current value straight away. */
 void follow_camera_set_distance(int also_set_current, float goal, float rate)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 352;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraOrbit *block = &state->orbit;
 
-        *(short *)(block + 60) = 1;
-        *(float *)(block + 72) = rate;
-        *(float *)(block + 64) = goal;
+        block->distance_set = 1;
+        block->distance_stiffness = rate;
+        block->distance_goal = goal;
         if (also_set_current) {
-            *(float *)(block + 88) = goal;
+            block->rest_distance = goal;
         }
     }
 }
@@ -220,142 +221,142 @@ void follow_camera_set_distance(int also_set_current, float goal, float rate)
 /* Stores the two incoming floats and a flag into the block at +352 of the owner object. */
 void follow_camera_set_height(float first_value, float second_value)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 352;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraOrbit *block = &state->orbit;
 
-        *(short *)(block + 62) = 1;
-        *(float *)(block + 76) = first_value;
-        *(float *)(block + 84) = second_value;
+        block->height_set = 1;
+        block->height_goal = first_value;
+        block->height_stiffness = second_value;
     }
 }
 
 /* Sets a flag and a value on the block at +96; the value is offset by a shared float when a0 is set. */
-void cam_set_aim_offset_target(int add_base, float offset, float speed)
+void follow_camera_set_look_height(int add_base, float offset, float speed)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 0x60;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraTarget *block = &state->target;
 
-        *(short *)(block + 0xDA) = 1;
-        *(float *)(block + 0xB8) = speed;
+        block->look_height_set = 1;
+        block->look_height_stiffness = speed;
         if (add_base) {
-            *(float *)(block + 0xB4) = *(float *)(g_weapon_view_state + 0x110) + offset;
+            block->look_height_goal = *(float *)(g_weapon_view_state + 0x110) + offset;
         } else {
-            *(float *)(block + 0xB4) = offset;
+            block->look_height_goal = offset;
         }
     }
 }
 
 /* Stores one float and two scaled by an arcsecond-sized constant into the block at +32. */
-void cam_set_turn_limits(float distance, float yaw, float pitch)
+void follow_camera_set_view_offset(float distance, float yaw, float pitch)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 32;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraView *block = &state->view;
 
-        *(float *)(block + 44) = distance;
-        *(float *)(block + 52) = yaw * 4.848137450608192e-06f;
-        *(float *)(block + 56) = pitch * 4.848137450608192e-06f;
+        block->side_offset = distance;
+        block->yaw_limit = yaw * 4.848137450608192e-06f;
+        block->pitch_limit = pitch * 4.848137450608192e-06f;
     }
 }
 
 /* Sets one camera tuning value. */
-void cam_set_tuning_value(float value)
+void follow_camera_set_auto_pitch(float value)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        *(float *)(state + 484) = value;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        state->turn.auto_pitch = value;
     }
 }
 
 /* Sets the camera's on/off value. */
 void set_follow_camera_orbit_clamp_mode(int value)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        *(short *)(state + 16) = (short)value;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        state->keep_orbit = (short)value;
     }
 }
 
 /* Stores each incoming float only when it is not zero. */
-void cam_set_speeds_if_nonzero(float first, float second)
+void follow_camera_set_lateral_spring(float first, float second)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 0x60;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraTarget *block = &state->target;
 
         if (first != 0.0f) {
-            *(float *)(block + 0xDC) = first;
+            block->side_stiffness = first;
         }
         if (second != 0.0f) {
-            *(float *)(block + 0xE0) = second;
+            block->side_damping = second;
         }
     }
 }
 
 /* Sets two camera speed values, skipping any that are zero. */
-void cam_set_turn_speeds_if_nonzero(float first, float second)
+void follow_camera_set_up_spring(float first, float second)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 0x60;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraTarget *block = &state->target;
 
         if (first != 0.0f) {
-            *(float *)(block + 228) = first;
+            block->up_stiffness = first;
         }
         if (second != 0.0f) {
-            *(float *)(block + 232) = second;
+            block->up_damping = second;
         }
     }
 }
 
 /* Turns on a camera flag. */
-void cam_set_snap_flag(void)
+void follow_camera_no_pull_back(void)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        *(short *)(state + 582) = 1;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        state->control.no_pull_back = 1;
     }
 }
 
 /* Turns on a camera lock flag. */
-void cam_set_lock_flag(void)
+void follow_camera_start_slide(void)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        *(char *)(state + 310) = 1;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        state->target.sliding = 1;
     }
 }
 
 /* Turns on two input flags for the camera. */
-void cam_set_input_flags(void)
+void follow_camera_lock_stick(void)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
-        char *block = state + 448;
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
+        FollowCameraTurn *block = &state->turn;
 
-        *(int *)(block + 16) |= 3;
+        block->flags |= 3;
     }
 }
 
@@ -370,17 +371,17 @@ extern float math_fabs(float);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Turns the camera sideways to face a direction. It works out the signed angle between the camera and the target and stores a steering amount. */
-float cam_steer_toward_direction(char *object, char *vector, float threshold)
+float follow_camera_turn_to_direction(char *object, char *vector, float threshold)
 {
     float temporary[4] __attribute__((aligned(16)));
     float first[4] __attribute__((aligned(16)));
     float second[4] __attribute__((aligned(16)));
     float cross[4] __attribute__((aligned(16)));
-    char *state = *(char **)(object + 0x70);
-    char *output = state + 0x1C0;
-    char *direction = state + 0x160;
-    char *camera = g_camera_move_state;
-    char *up = camera + 0x20;
+    FollowCameraState *state = *(char **)(object + 0x70);
+    FollowCameraTurn *output = &state->turn;
+    FollowCameraOrbit *direction = &state->orbit;
+    CameraFollow *camera = g_camera_move_state;
+    char *up = camera->up;
     float dot;
     float length;
     float angle;
@@ -404,42 +405,42 @@ float cam_steer_toward_direction(char *object, char *vector, float threshold)
     if (threshold != 0.0f && math_fabs(signed_angle) > threshold) return signed_angle;
     factor = cubic_hermite_scalar(-1.0f, 0.0f, 1.0f, 0.0f, signed_angle * 0.63661975f);
     if (factor > 1.0f) factor = 1.0f;
-    *(float *)(output + 0x1C) = factor * sign;
+    output->auto_yaw = factor * sign;
     return signed_angle;
 }
 
 /* Builds a vector from a1 and the +96 source block, then feeds it to the inner routine. */
-void cam_steer_toward_target(char *camera, char *target, float threshold)
+void follow_camera_turn_to_point(Camera *camera, char *target, float threshold)
 {
     char direction[16];
 
-    func_00282CF0_8(direction, target, *(char **)(camera + 112) + 96);
-    cam_steer_toward_direction(camera, direction, threshold);
+    func_00282CF0_8(direction, target, ((char *)camera->state_buf) + 96);
+    follow_camera_turn_to_direction(camera, direction, threshold);
 }
 
 /* Stores a non-zero value, then hands it to the inner routine. */
-void cam_set_strength_and_steer(char *target, float strength, float threshold)
+void follow_camera_turn_to_direction_at(char *target, float strength, float threshold)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0 && strength != 0.0f) {
-        char *state = *(char **)(camera + 112);
+    if (camera->id == 0 && strength != 0.0f) {
+        FollowCameraState *state = camera->state_buf;
 
-        *(float *)(state + 468) = strength;
-        cam_steer_toward_direction(camera, target, threshold);
+        state->turn.yaw_speed = strength;
+        follow_camera_turn_to_direction(camera, target, threshold);
     }
 }
 
 /* Stores the value, then builds a vector and hands it to the inner routine. */
-void cam_set_strength_and_steer_target(char *target, float strength, float threshold)
+void follow_camera_turn_to_point_at(char *target, float strength, float threshold)
 {
-    char *camera = g_follow_camera_object;
+    Camera *camera = g_follow_camera_object;
 
-    if (*(short *)(camera + 134) == 0) {
-        char *state = *(char **)(camera + 112);
+    if (camera->id == 0) {
+        FollowCameraState *state = camera->state_buf;
 
-        *(float *)(state + 468) = strength;
-        cam_steer_toward_target(camera, target, threshold);
+        state->turn.yaw_speed = strength;
+        follow_camera_turn_to_point(camera, target, threshold);
     }
 }
 
@@ -447,32 +448,32 @@ void cam_set_strength_and_steer_target(char *target, float strength, float thres
 /* func_L00_00425118 is in L00_00425118-g8.c. */
 
 /* Builds three vectors from an owner block, blends the stored value toward the closest of the sampled vector length and the stored reference gap, and writes the remaining gap back. */
-void cam_follow_update_reach(char *camera)
+void follow_camera_keep_reach(Camera *camera)
 {
-    char *state = *(char **)(camera + 112);
-    char *follow = state + 496;
-    char *movement = state + 352;
+    FollowCameraState *state = camera->state_buf;
+    FollowCameraCollision *follow = &state->collision;
+    FollowCameraOrbit *movement = &state->orbit;
     float offset[4];
     float reach, max_reach, current;
 
-    if (*(short *)(state + 16) <= 0) return;
-    func_00282CF0_4(offset, state, state + 176);
+    if (state->keep_orbit <= 0) return;
+    func_00282CF0_4(offset, state, state->target.origin);
     lerp_vector((float *)movement, movement, (char *)offset, g_follow_cam_lerp_factor);
     reach = FastVecLength((float *)movement);
-    max_reach = *(float *)(movement + 44);
+    max_reach = movement->distance;
     if (max_reach < reach) {
         reach = max_reach;
         func_00282F20_3((float *)movement, (float *)movement, reach);
-        current = *(float *)(movement + 44);
+        current = movement->distance;
     } else {
-        float min_reach = max_reach - *(float *)(follow + 48);
+        float min_reach = max_reach - follow->pull_in;
         if (reach < min_reach) {
             reach = min_reach;
             func_00282F20_3((float *)movement, (float *)movement, reach);
         }
-        current = *(float *)(movement + 44);
+        current = movement->distance;
     }
-    *(float *)(follow + 48) = current - reach;
+    follow->pull_in = current - reach;
 }
 
 /* func_L00_00425560 is in L00_004224D0-follow-g8.c. */

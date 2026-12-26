@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -54,43 +55,28 @@ extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
 extern char *part_spawn_flying_fragment(void *, s32, void *, void *, s32, s32, void *, void *, void *, f32);
 extern void global_object_start(s32, s32);
 
-typedef struct {
-    u8 pad00[0x10];
-    V position;
-    u8 state;
-    u8 pad21[3];
-    u8 *classData;
-    u8 pad28[0xc];
-    u16 flags;
-    u8 pad36[0x32];
-    Vars *vars;
-    u8 pad6c[0x2c];
-    s32 collision;
-    u8 pad9c[0x54];
-    f32 rotation[4];
-} Obj;
 
 /* Raises the object, emits particles, and expands a damaging ring before reset. */
-void expanding_ring_blast_update(Obj *self)
+void expanding_ring_blast_update(Moby *self)
 {
     V vec;
     u8 damage[0x30] __attribute__((aligned(16)));
     V next;
-    Vars *vars = self->vars;
+    Vars *vars = self->pvars;
 
     switch (self->state) {
     case 0:
-        qcopy(&vars->origin, &self->position);
+        qcopy(&vars->origin, (V *)self->position);
         self->state = 1;
         break;
     case 1: {
         f32 distance;
         distance = 100000;
         if (tracked_object_is_open())
-            distance = fast_vec_dist(&self->position, g_tracked_object_ptr + 0x10);
+            distance = fast_vec_dist((V *)self->position, g_tracked_object_ptr + 0x10);
         else if (second_tracked_object_is_open())
-            distance = fast_vec_dist(&self->position, g_second_tracked_object + 0x10);
-        if (vec_distance_xy(&self->position, ((V *)&g_hero.motion)) < g_ring_blast_hero_range ||
+            distance = fast_vec_dist((V *)self->position, g_second_tracked_object + 0x10);
+        if (vec_distance_xy((V *)self->position, ((V *)&g_hero.motion)) < g_ring_blast_hero_range ||
            moby_get_hit(self, 0x30000, 0) || distance < g_ring_blast_hero_range * 0.5f) {
             self->state = 2;
             vars->timer = FloatToInt(g_ring_blast_duration_seconds * 60);
@@ -107,9 +93,9 @@ void expanding_ring_blast_update(Obj *self)
             PlayMobySound(0, 0, self);
         gfx_add_draw_callback_first(DrawAnimatedRings, self);
         vars->age += g_ring_blast_expand_speed * 0.016666668f;
-        math_step_value_toward_target(&self->position.z, &vars->heightSpeed, vars->origin.z + 0.5f, 1, 0.008333334f, 1);
+        math_step_value_toward_target(&self->position[2], &vars->heightSpeed, vars->origin.z + 0.5f, 1, 0.008333334f, 1);
         ApproachValue(&vars->angularSpeed, 0.4188791f, 0.1f);
-        self->rotation[2] = FastAddRotations(self->rotation[2], vars->angularSpeed);
+        self->rot[2] = FastAddRotations(self->rot[2], vars->angularSpeed);
         step = g_ring_blast_expand_speed * 0.016666668f;
         ratio = g_ring_blast_max_radius / step;
         angle = math_random_float_range(-15, 15) * 0.017453294f;
@@ -124,7 +110,7 @@ void expanding_ring_blast_update(Obj *self)
         size = math_random_float_range(g_ring_blast_spark_size_min, g_ring_blast_spark_size_max);
         life = FloatToInt(math_random_float_range(1, 1.5f) * 7) & 255;
         alpha = math_random_int_below(255) & 255;
-        part_spawn_hero_relative(&self->position, &vec, color, size, life, alpha, 0);
+        part_spawn_hero_relative((V *)self->position, &vec, color, size, life, alpha, 0);
         if (fast_dec_word_timer(&vars->timer)) {
             self->state = 3;
             vars->timer = 20;
@@ -144,11 +130,11 @@ void expanding_ring_blast_update(Obj *self)
                 size = math_random_float_range(g_ring_blast_spark_size_min, g_ring_blast_spark_size_max);
                 life = FloatToInt(ratio * math_random_float_range(1, 1.5f)) & 255;
                 alpha = math_random_int_below(255) & 255;
-                part_spawn_hero_relative(&self->position, &vec, color, size, life, alpha, 0);
+                part_spawn_hero_relative((V *)self->position, &vec, color, size, life, alpha, 0);
             }
             vec_random_direction(&vec, 0.016666668f, 0.033333335f);
             vec.z = math_random_float_range(5, 8) * 0.016666668f;
-            part_spawn_flying_fragment(self, 0xFF6, &self->position, self->rotation, 0, 0, &vec, &g_zero_l12_vec, &g_zero_l12_vec, 0);
+            part_spawn_flying_fragment(self, 0xFF6, (V *)self->position, self->rot, 0, 0, &vec, &g_zero_l12_vec, &g_zero_l12_vec, 0);
         }
         break;
     }
@@ -160,8 +146,8 @@ void expanding_ring_blast_update(Obj *self)
         if (g_ring_blast_max_radius < vars->radius) {
             if (g_ring_blast_spark_enabled) {
                 self->flags = (self->flags & 0xEFBE) | 0x1000;
-                self->collision = *(s32 *)(self->classData + 0x10);
-                qcopy(&self->position, &vars->origin);
+                self->collision = *(s32 *)(((u8 *)self->pclass) + 0x10);
+                qcopy((V *)self->position, &vars->origin);
                 self->state = 1;
                 vars->angularSpeed = 0;
                 vars->radius = 0;
@@ -177,20 +163,20 @@ void expanding_ring_blast_update(Obj *self)
         vec.x = FastCos(angle) * vars->radius;
         vec.y = FastSin(angle) * vars->radius;
         vec.z = 0;
-        FastVecAdd(&vec, &vec, &self->position);
+        FastVecAdd(&vec, &vec, (V *)self->position);
         angle = 0.52359885f;
         for (i = 11; i >= 0; i--) {
             next.x = FastCos(angle) * vars->radius;
             next.y = FastSin(angle) * vars->radius;
             next.z = 0;
-            FastVecAdd(&next, &next, &self->position);
+            FastVecAdd(&next, &next, (V *)self->position);
             CollLine(&next, &vec, 9, self, damage);
             angle = FastAddRotations(angle, 0.52359885f);
             qcopy(&vec, &next);
         }
-        if (tracked_object_is_open() && fast_vec_dist(&self->position, g_tracked_object_ptr + 0x10) < vars->radius)
+        if (tracked_object_is_open() && fast_vec_dist((V *)self->position, g_tracked_object_ptr + 0x10) < vars->radius)
             tracked_moby_set_state(1, 0);
-        if (second_tracked_object_is_open() && fast_vec_dist(&self->position, g_second_tracked_object + 0x10) < vars->radius)
+        if (second_tracked_object_is_open() && fast_vec_dist((V *)self->position, g_second_tracked_object + 0x10) < vars->radius)
             global_object_start(1, 0);
         break;
     }

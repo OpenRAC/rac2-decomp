@@ -1,15 +1,16 @@
 /* func_L00_003A8E28: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef int qword __attribute__((mode(TI)));
-typedef union { qword q; float f[4]; } Vec;
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 typedef struct {
-    Vec pos;            /* 0x00 */
-    Vec a;              /* 0x10 */
-    Vec b;              /* 0x20 */
-    Vec c;              /* 0x30 */
-    Vec d;              /* 0x40 */
+    Vec4 pos;            /* 0x00 */
+    Vec4 a;              /* 0x10 */
+    Vec4 b;              /* 0x20 */
+    Vec4 c;              /* 0x30 */
+    Vec4 d;              /* 0x40 */
     short flag;         /* 0x50 */
     short count;        /* 0x52 */
     float t;            /* 0x54 */
@@ -25,7 +26,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x10];
-    Vec pos;            /* 0x10 */
+    Vec4 pos;            /* 0x10 */
     char pad20[0x48];
     Source *source;     /* 0x68 */
 } Actor;
@@ -44,7 +45,7 @@ void trail_store_sample(Actor *self)
 {
     Slot *slots;
     Source *source;
-    Vec forward, up, side;
+    Vec4 forward, up, side;
     char *base;
 
     source = self->source;
@@ -72,14 +73,11 @@ void trail_store_sample(Actor *self)
 
 /* func_L00_003B14D0: a burst of particles and glows where a consumed trail
  * group ends (flags in config/cflags.txt: the zeroed vectors are por/sq). */
-typedef struct { float x, y, z, w; } Vec16;
-typedef int EffectQuad __attribute__((mode(TI)));
-typedef struct { unsigned char pad[0x23]; unsigned char index; } EffectSelector;
 typedef struct { unsigned int tag; unsigned char enabled; unsigned char tail[0xDB]; } EffectMaterial;
 typedef struct { int v[6]; } EffectSix;
 
-extern EffectSelector g_item_slot_to_record __attribute__((nosda));
-extern EffectMaterial g_weapon_l00_table[] __attribute__((nosda));
+extern u8 g_item_slot_to_record[] __attribute__((nosda));
+extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
 extern char g_area_hit_targets[] __attribute__((nosda));
 extern char g_camera_l00_position[] __attribute__((nosda));
 extern EffectSix g_burst_effect_a __attribute__((nosda));
@@ -102,8 +100,8 @@ extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsi
 /* Makes a burst of sparks and glows where a group of trail points is used up. */
 void trail_spawn_group_burst(float x, float y, float z)
 {
-    Vec16 position, velocity;
-    Vec16 delta;
+    Vec4f position, velocity;
+    Vec4f delta;
     EffectSix colors_a, colors_b;
     int flash_red, flash_green, flash_blue, tint_red, tint_green, tint_blue;
     /* The initial value only changes gcse's table size, which orders the three
@@ -111,14 +109,14 @@ void trail_spawn_group_burst(float x, float y, float z)
     int total = 0, spark_color, spark_end_color, spark_life, t1;
     float distance, fade, speed, one;
 
-    *(EffectQuad *)&position = 0;
+    *(VecQuad *)&position = 0;
     position.x = x;
     position.y = y;
     position.z = z;
     total = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
     one = 1.0f;
     moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_area_hit_targets, total, 0, 0x830000, 2, 1, 8.0f, one, one);
-    *(EffectQuad *)&velocity = 0;
+    *(VecQuad *)&velocity = 0;
     velocity.z = 1.0f / 30.0f;
     FastVecSub(&delta, g_camera_l00_position, &position);
     distance = FastVecLength(&delta);
@@ -135,10 +133,10 @@ void trail_spawn_group_burst(float x, float y, float z)
             colors_b = g_burst_effect_b;
             {
                 int choice = math_random_int_below(6);
-                EffectMaterial *entry = g_weapon_l00_table + g_item_slot_to_record.index;
+                EffectMaterial *entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
                 spark_color = gfx_swap_packed_color_channels(colors_a.v[choice], entry->enabled != 0);
                 choice = math_random_int_below(6);
-                entry = g_weapon_l00_table + g_item_slot_to_record.index;
+                entry = (EffectMaterial *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
                 spark_end_color = gfx_swap_packed_color_channels(colors_b.v[choice], entry->enabled != 0);
             }
             spark_life = math_random_int_range(15, 20);
@@ -151,22 +149,22 @@ void trail_spawn_group_burst(float x, float y, float z)
         tint_red = 127;
         tint_green = 32;
         tint_blue = 0;
-        swap_color_channel_words(&tint_red, &tint_green, &tint_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
+        swap_color_channel_words(&tint_red, &tint_green, &tint_blue, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
         part_create_explosion((int)g_hero.moby, &position, &velocity, 24, tint_red, tint_green, tint_blue, 32, one * 4.0f);
     }
     flash_red = 127;
     flash_green = 63;
     flash_blue = 0;
-    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 20, flash_red, flash_green, flash_blue, 48, one * 4.0f);
     flash_red = 96;
     flash_green = 16;
     flash_blue = 0;
-    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 27, flash_red, flash_green, flash_blue, 64, one * 3.5f);
     flash_red = 32;
     flash_green = 0;
     flash_blue = 0;
-    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
+    swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 29, flash_red, flash_green, flash_blue, 32, one * 3.0f);
 }

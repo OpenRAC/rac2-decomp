@@ -2,6 +2,7 @@
 /* Selects the closest eligible object and transfers the source's group state. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TransferStateToNearestEligibleObjectVars {
@@ -19,7 +20,6 @@ typedef struct TransferStateToNearestEligibleObjectVars {
     /* 0x424 */ s32 unk_424;
 } TransferStateToNearestEligibleObjectVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_max_l09_group_id __attribute__((sda));
 
@@ -41,7 +41,7 @@ extern int trooper_legs_count_with_value(unsigned char *, int);
 /* Finds the nearest suitable enemy and hands it this enemy's path and job. */
 void TransferStateToNearestEligibleObject(Moby *object) {
     TransferStateToNearestEligibleObjectVars *source_data = object->pvars;
-    TI128 position;
+    VecQuad position;
     unsigned short *list;
     Moby *candidate;
     unsigned char *pool;

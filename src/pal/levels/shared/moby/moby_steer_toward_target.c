@@ -3,13 +3,12 @@
 
 extern void vec_clear_128(void *target);
 extern void vec_clear_128(void *target);
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecSub(float *out, const float *a, const float *b);
 extern void FastVecSub(float *out, const float *a, const float *b);
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
 #include "common.h"
-typedef union { TI128 q; float f[4]; } MotionVector;
-extern float moby_measure_step_angle(char *, TI128 *, char *);
+#include "structs/vector.h"
+extern float moby_measure_step_angle(char *, VecQuad *, char *);
 extern float fast_vec_dist(void *, void *);
 extern float square_root(float);
 extern void moby_build_forward_vector(char *, float *, float);
@@ -28,8 +27,8 @@ extern float gravity_get_center_distance(char *p);
 /* Steers the moby toward the target: aims it, works out the wanted speed from the distance and
    limits, eases the current velocity toward it and keeps the moby near the ground (PAL: 50 Hz
    timings). */
-void moby_l02_steer_toward_target_pal(char *object, char *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
-    MotionVector desired, change;
+void moby_l02_steer_toward_target_pal(char *object, char *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+    Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(*(unsigned int *)(data + 0x38) & 0x10))

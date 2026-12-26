@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntitySenderVars {
@@ -14,7 +15,6 @@ typedef struct SiberiusEntitySenderVars {
     /* 0x20 */ s32 unk_20;
 } SiberiusEntitySenderVars;
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 extern float coll_get_ground_distance_below(void *, void *, void *);
 extern char *moby_get_private_value_2(void *);
 extern int IsPointInCuboid(void *, int);
@@ -89,12 +89,12 @@ void entity_sender_update(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) {
             target=entity_find_last_idle_member(*(int *)vars,&count);
             if (target) {
-                *(u128 *)probe_pos=0;
+                *(VecQuad *)probe_pos=0;
                 probe_pos[2]=0.7f;
                 matrix_mul_vec3(probe_pos,probe_pos,moby->rot_rows);
                 FastVecAdd(probe_pos,probe_pos,moby->position);
                 if (!coll_test_point(probe_pos,0.5f,0,moby)) {
-                    *(u128 *)aim_pos=0;
+                    *(VecQuad *)aim_pos=0;
                     aim_pos[2]=0.5f;
                     FastVecAdd(aim_pos,aim_pos,moby->position);
                     entity_send_and_shrink(target,moby->position,aim_pos,vars->platform);

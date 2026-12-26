@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemy2Vars {
@@ -52,7 +54,6 @@ typedef struct DamoselEnemy2Vars {
    - func_002A8F70 is void (002A7750-records.c): a result would change the post-reload ranking of
      its argument setup. */
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct Moby_003BF9B0 Moby_003BF9B0;
 typedef struct {
     u8 reserved_00[0x18]; u8 enabled,count,kind;
@@ -94,7 +95,7 @@ extern void enemy_snap_to_ground_pal(char *,int);
 extern void path_following_update_pal(u8 *);
 extern float gravity_get_center_distance(char *);
 extern void FastVecSub(void *,void *,void *);
-extern float moby_measure_step_angle(char *,Quad *,char *);
+extern float moby_measure_step_angle(char *,VecQuad *,char *);
 extern float fast_vec_dist(void *,void *),FastVecLength(void *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
@@ -138,7 +139,7 @@ void enemy_update_state_machine_pal(Moby *moby)
     if (moby->state!=13) {
         vars->unk_270=gravity_get_center_distance(moby->position);
         FastVecSub(difference,(&g_hero.motion),moby->position);
-        if (moby_measure_step_angle((char *)moby,(Quad *)difference,0)<=0.7853982f) facing=1;
+        if (moby_measure_step_angle((char *)moby,(VecQuad *)difference,0)<=0.7853982f) facing=1;
         distance=fast_vec_dist((&g_hero.motion),moby->position);
         range=g_enemy_range;
         vars->distance=distance;
@@ -155,8 +156,8 @@ void enemy_update_state_machine_pal(Moby *moby)
         }
         if (moby->next_seq==8 && FastVecLength((char *)vars+0x1C0)>0.0f) {
             if (vars->unk_270<g_mothership_surface_radius) mothership_project_point_onto_surface(moby->position,0.0f);
-            *(Quad *)local=0; local[2]=vars->unk_174;
-            *(Quad *)point=*(Quad *)local;
+            *(VecQuad *)local=0; local[2]=vars->unk_174;
+            *(VecQuad *)point=*(VecQuad *)local;
             matrix_mul_vec3(point,point,moby->rot_rows);
             FastVecAdd(point,point,moby->position);
             vec_scale_to_length(difference,vars->unk_1C0,4.0f);
@@ -309,7 +310,7 @@ void enemy_update_state_machine_pal(Moby *moby)
         if (fast_vec_dist(difference,g_boss_hit_point)<g_enemy_arrive_distance) {
             vec_scale_to_length(point,((char *)vars->unk_2A0)+0xE0,0.25f);
             FastVecAdd(point,point,((char *)vars->unk_2A0)+0xC0);
-            FastVecScale(point,point,15.0f); point[3]=5627.9248f;
+            FastVecScale(point,point,15.0f); point[3]=HIT_PUSH_MARK;
             moby_queue_hit((int)g_hero.moby,(int)moby,0x10007,(int)moby->position,(int)point,g_mothership_impact_param);
             actuator_play_pattern(43);
             SpawnExplosion_pal(g_boss_hit_point,1,10,10,10,10,45,0,1.2f,20.0f,0,1,0,0);

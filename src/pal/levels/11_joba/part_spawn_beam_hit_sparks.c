@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L11_003F8E90, the PAL copy of func_L11_003F4A58: 1/60 becomes 0.02f, the particle lifetimes take the 50 Hz scale, and D_L11_001B0664 is scaled by 1.44f. */
 
@@ -16,7 +17,6 @@ extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_joba_spark_speed_min __attribute__((sda));
 extern float g_joba_spark_speed_max __attribute__((sda));
@@ -36,7 +36,7 @@ void part_spawn_beam_hit_sparks_pal(char *pos, int count) {
     float size, angle, speed;
     u8 *particle;
 
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     FastVecSub(direction, g_camera_l11_position, (float *)pos);
     direction[2] = 0.0f;

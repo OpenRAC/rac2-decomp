@@ -27,7 +27,7 @@
 
 extern s32 snd_SendCommandSync();
 
-/* Sends sound command 0x4A, which has no data. */
-void snd_send_cmd4a(void) {
-    snd_SendCommandSync(0x4A, 0, 0);
+/* Sends sound command 0x4A, which has no data; returns its answer. */
+s32 snd_send_cmd4a(void) {
+    return snd_SendCommandSync(0x4A, 0, 0);
 }

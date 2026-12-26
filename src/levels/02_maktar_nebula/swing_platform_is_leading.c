@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/swing_platform.h"
+#include "structs/vector.h"
 
 /* func_L02_003EAE10 is a unit of its own: it reads $gp data (hence -G8) and needs the opt-in
    clear profile (-frac2-zero-ti-barrier, docs/build/compiler-notes.md): with it, the load of the
    state's +0x3C float follows the 16-byte clear at once, as retail has it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
@@ -33,7 +33,7 @@ int swing_platform_is_leading(Moby *actor) {
 
     if (actor->group == MOBY_NO_GROUP)
         return 1;
-    *(TI128 *)angles = 0;
+    *(VecQuad *)angles = 0;
     angles[2] = state->unk_30[3];
     euler_rotation_basis(rotation, angles);
     matrix_from_basis_rows(inverse, rotation);

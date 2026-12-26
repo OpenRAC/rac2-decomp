@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     u8 pad0[0x14];
     u8 *target;
@@ -71,9 +71,9 @@ have:
             u8 *hook;
             moby_transform_joint_to_world(moby, 0, data->target + 0x10);
             hook = data->target;
-            *(TI128 *)(hook + 0xC0) = *(TI128 *)moby->rot_rows;
-            *(TI128 *)(hook + 0xD0) = *(TI128 *)moby->rot_rows[1];
-            *(TI128 *)(hook + 0xE0) = *(TI128 *)moby->rot_rows[2];
+            *(VecQuad *)(hook + 0xC0) = *(VecQuad *)moby->rot_rows;
+            *(VecQuad *)(hook + 0xD0) = *(VecQuad *)moby->rot_rows[1];
+            *(VecQuad *)(hook + 0xE0) = *(VecQuad *)moby->rot_rows[2];
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SHOOT || (g_hero.state.control_mode == HERO_MODE_GRIND && g_hero.grind_hook_flying != 0)) {
             if (vars != 0) {

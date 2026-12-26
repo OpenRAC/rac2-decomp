@@ -2,6 +2,7 @@
 /* func_PAL_L18_0042CD70, the PAL copy of func_L18_00428138: the same C, with 50 Hz rate constants and the 5/6 scale on D_L18_001B1240. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnemyTryVars {
@@ -18,8 +19,7 @@ typedef struct EnemyTryVars {
 } EnemyTryVars;
 
 extern int g_hero_frozen_flag;
-typedef struct { u8 pad[0x1E0]; s16 guard; u8 pad2[0x20B2]; int mode; } Player;
-extern Player g_player_l18_state;
+extern Hero g_player_l18_state;
 extern float g_shot_range_receiver __attribute__((sda));
 extern float g_shot_range_default __attribute__((sda));
 extern float g_enemy_notice_distance __attribute__((sda));
@@ -34,11 +34,11 @@ extern void func_002C27F0(void *, int);
 int enemy_try_notice_player_pal(Moby *moby) {
     EnemyTryVars *vars = moby->pvars;
     float range;
-    if (g_hero_frozen_flag || g_player_l18_state.guard || g_player_l18_state.mode == 0x6F) return 0;
+    if (g_hero_frozen_flag || g_player_l18_state.move_lock_timer || g_player_l18_state.state.current == 0x6F) return 0;
     range = g_shot_range_receiver;
     switch (moby->oclass) {
     case 0xEC0: /* moby class 3776 */
-        if (func_00308AD0(moby->position, (u8 *)vars + 0x220) < g_enemy_notice_distance && !vars->unk_396 && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
+        if (func_00308AD0(moby->position, (u8 *)vars + 0x220) < g_enemy_notice_distance && !vars->unk_396 && !g_hero_frozen_flag && g_player_l18_state.state.current != 0x6F) {
             func_003476C8(moby, vars->unk_3CC * 0.00040000002f, vars->unk_3C8 * 0.020000001f, vars->unk_3DC * 6.981318e-06f, vars->unk_3D8 * 0.0003490659f);
             vars->unk_392 = (g_enemy_timer_reset_value * 5 + 2) / 6;
             moby_start_or_forward_anim_pal(moby, 10, 0, 10.0f);
@@ -49,7 +49,7 @@ int enemy_try_notice_player_pal(Moby *moby) {
     case 0xED4: /* moby class 3796 */
         range = g_shot_range_default;
     case MOBY_CLASS_RECEIVER_BOT:
-        if (func_00308AD0(moby->position, (u8 *)vars + 0x220) < range && !vars->unk_396 && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
+        if (func_00308AD0(moby->position, (u8 *)vars + 0x220) < range && !vars->unk_396 && !g_hero_frozen_flag && g_player_l18_state.state.current != 0x6F) {
             moby_start_or_forward_anim_pal(moby, 10, 0, 10.0f);
             func_00335668(moby, 6, -1);
             return 1;

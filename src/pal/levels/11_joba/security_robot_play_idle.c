@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
+#include "structs/vector.h"
 extern void func_32C9E0();
 extern void func_32C700();
 extern s32 func_441868(s32 a0, s32 a1);
@@ -23,7 +24,6 @@ void security_robot_play_idle_pal(Moby *object)
     }
 }
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 extern int joba_group_has_three_live_objects(char *object);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_get_heading_angle(char *object, float *src, char *third);
@@ -49,9 +49,9 @@ int security_robot_try_start_attack_pal(Moby *object)
         return 0;
     p = state->partner;
     if (p != 0)
-        *(Rac2TI128 *)v = *(Rac2TI128 *)(p + 0x10);
+        *(VecQuad *)v = *(VecQuad *)(p + 0x10);
     else
-        *(Rac2TI128 *)v = *(Rac2TI128 *)&g_hero.motion;
+        *(VecQuad *)v = *(VecQuad *)&g_hero.motion;
     if (state->active != 0) {
         FastVecSub(tmp, v, object->position);
         ang = vec_get_heading_angle(object, tmp, state->unk_2F0);

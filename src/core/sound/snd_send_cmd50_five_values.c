@@ -24,17 +24,18 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command(s32 a, s32 b, s32 *c, s32 d, s32 e);
+extern void snd_SendIOPCommandNoWait(s32 a, s32 b, s32 *c, s32 d, s32 e);
 
-/* Sends the sound driver its reverb settings (command 0x50). p0 is probably the sound core. */
-void snd_send_cmd50_five_values(s32 p0, s32 reverb_type, s32 depth, s32 delay, s32 feedback) {
+/* Sets the reverb of CORE: type, depth, delay and feedback. */
+void snd_set_reverb_ex(s32 core, s32 type, s32 depth, s32 delay, s32 feedback) {
     s32 payload[5];
 
-    payload[0] = p0;
-    payload[1] = reverb_type;
+    payload[0] = core;
+    payload[1] = type;
     payload[2] = depth;
     payload[3] = delay;
     payload[4] = feedback;
-    snd_queue_command(0x50, 0x14, payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_SET_REVERB, 0x14, payload, 0, 0);
 }

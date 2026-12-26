@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpinningCollectibleVars {
@@ -13,7 +14,6 @@ typedef struct SpinningCollectibleVars {
     /* 0x68 */ f32 unk_68;
 } SpinningCollectibleVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int g_current_map_index MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern u8 g_level_progress_flags[];

@@ -1,9 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int u128 __attribute__((mode(TI), aligned(16)));
+#include "structs/vector.h"
 typedef struct {
     float axis0[4], axis1[4], axis2[4], position[4];
     u8 pad40[0x30];
@@ -22,7 +23,7 @@ typedef struct {
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_line_end_point[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern BeamVolume *g_path_waypoint_table MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_tracked_object_ptr MACRO_ADDR;
@@ -112,7 +113,7 @@ Destroy:
                 euler_rotation_basis(obj->rot_rows, obj->rot);
                 obj->in_view = 0;
                 obj->flags |= MOBY_HIDDEN | MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
-                *(u128 *)local = 0;
+                *(VecQuad *)local = 0;
                 local[1] = -1.0f;
                 local[2] = -1.0f;
                 matrix_mul_vec3(delta, local, &g_path_waypoint_table[state->index]);
@@ -179,17 +180,17 @@ Destroy:
             j++;
         } while (j < 3);
         if (clear) {
-            u8 *sound = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *sound = VOICE_ROW(state->sound);
 
-            if (*(u8 **)(sound + 0x88) != self || !sound[0x74])
+            if ((u8 *)sound->voice.moby != self || !sound->voice.state)
                 state->sound = PlayMobySound(1, 4, self);
         } else {
             int id = state->sound;
 
             if (id != -1) {
-                u8 *sound = g_sound_state + id * 0x70;
+                VoicePoolRow *sound = VOICE_ROW(id);
 
-                if (*(u8 **)(sound + 0x88) == self && sound[0x74])
+                if ((u8 *)sound->voice.moby == self && sound->voice.state)
                     snd_stop_voice(id);
             }
             state->sound = -1;

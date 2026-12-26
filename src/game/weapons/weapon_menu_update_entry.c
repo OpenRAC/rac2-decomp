@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 
 extern int g_weapon_menu_disabled SDATA(D_001A8FBC);
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 typedef struct { int active; unsigned char pad04[0x38]; unsigned short label; unsigned char pad3E[0x50]; unsigned short value; unsigned char pad90[0x50]; } MapClass;
-extern MapClass g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 typedef struct { int active; int selected; int handle; int busy; } MapMenuGlobals;
 extern MapMenuGlobals g_weapon_menu_entry MACRO_ADDR;
 extern int D_001A8FB0_gp SDATA(D_001A8FB0);
@@ -32,8 +33,8 @@ void weapon_menu_update_entry(void)
     if (g_weapon_menu_disabled != 0) return;
     if (D_001A8FB0_gp != 0) return;
     selected = weapon_get_usable_selected();
-    lookup = g_item_slot_to_record + selected;
-    record = (MapClass *)(*lookup * 0xE0 + (unsigned int)g_weapon_table);
+    lookup = &g_item_slot_to_record[selected];
+    record = (MapClass *)&g_weapon_table[*lookup].is_weapon;
     label = record->label;
     is_active = record->active;
     if (selected != 0 && is_active != 0) {
@@ -41,7 +42,7 @@ void weapon_menu_update_entry(void)
         g_weapon_menu_entry.handle = hud_set_slot_contents(0x10, label,
             menu_init_small_panel, gauge_update_fade_counters, hud_return_zero,
             (int)&g_item_ammo_counts[selected],
-            ((MapClass *)(*lookup * 0xE0 + (unsigned int)g_weapon_table))->value);
+            g_weapon_table[*lookup].max_ammo);
         return;
     }
     state = &g_hero;

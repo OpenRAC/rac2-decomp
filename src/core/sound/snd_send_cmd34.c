@@ -24,10 +24,11 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 52, which has no data. */
-void snd_send_cmd34(void) {
-    snd_queue_command(52, 0, 0, 0, 0);
+/* Stops every VAG stream. */
+void snd_StopAllStreams(void) {
+    snd_SendIOPCommandNoWait(SND_CMD_STOP_ALL_STREAMS, 0, 0, 0, 0);
 }

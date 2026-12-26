@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "enums/item_id.h"
 
 extern void *F449e2f67_FUN_003361A8(char *menu);
 extern char *F449e2f67_FUN_00336968(char *menu);
@@ -280,10 +281,9 @@ void grid_menu_handle_input_single_choice_us2(char *menu, unsigned int buttons)
 /* func_US2_00345298, the v2.00 copy of func_00344378: the same lookup, where mode 2 has its own
    case: at index 7, with flag 0x31 set and flag 7 clear, it reads entry 0x31. The shared body is
    reached by goto, and the one `return 0` follows that case, because retail keeps both there. */
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern unsigned char g_weapon_table[];
-typedef struct { unsigned char pad[0x42]; short field42; unsigned char rest[0xE0 - 0x44]; } Entry224;
+extern WeaponRow g_weapon_table[];
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
 
@@ -299,20 +299,20 @@ int grid_menu_get_selected_text_id_us2(DobboGridState312 *state)
         index = state->index;
 common:
         if (g_item_owned_flags[index] != 0) {
-            value = ((Entry224 *)g_weapon_table)[g_item_slot_to_record[index]].field42;
+            value = (short)g_weapon_table[g_item_slot_to_record[index]].vendor_text;
             break;
         }
         goto none;
     case 1:
-        if (g_item_owned_flags[6] != 0) {
-            value = ((Entry224 *)g_weapon_table)[g_item_slot_to_record[6]].field42;
+        if (g_item_owned_flags[ITEM_COMMANDO_SUIT] != 0) {
+            value = (short)g_weapon_table[g_item_slot_to_record[ITEM_COMMANDO_SUIT]].vendor_text;
             break;
         }
         goto none;
     case 2:
         index = state->index;
-        if (index == 7 && g_item_owned_flags[0x31] != 0 && g_item_owned_flags[7] == 0) {
-            value = ((Entry224 *)g_weapon_table)[g_item_slot_to_record[0x31]].field42;
+        if (index == 7 && g_item_owned_flags[ITEM_QWARK_STATUETTE] != 0 && g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
+            value = (short)g_weapon_table[g_item_slot_to_record[ITEM_QWARK_STATUETTE]].vendor_text;
             break;
         }
         goto common;

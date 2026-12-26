@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
+#include "structs/vector.h"
 
 /* Every 60th frame draws two new table indices into the state; then combines each table vector with the object matrix and stores the two results in the state. */
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_frame_l18_counter;
 
@@ -26,7 +26,7 @@ void banner_pick_table_vectors(Moby *moby) {
     BannerVars *pvars;
     u8 *moby_pos;
     u8 *moby_matrix;
-    TI128 point;
+    VecQuad point;
     s32 i;
     s32 frame = g_frame_l18_counter;
     s32 frame_in_cycle = frame % 60;
@@ -43,10 +43,10 @@ void banner_pick_table_vectors(Moby *moby) {
     i = pvars->unk_160;
     matrix_mul_vec3(&point, g_emitter_offset_vectors + i * 16, moby_matrix);
     FastVecAdd(&point, moby_pos, &point);
-    *(TI128 *)((u8 *)pvars + 0x10) = *(TI128 *)&point;
+    *(VecQuad *)((u8 *)pvars + 0x10) = *(VecQuad *)&point;
     i = pvars->unk_164;
     matrix_mul_vec3(&point, g_emitter_offset_vectors + i * 16, moby_matrix);
     FastVecAdd(&point, moby_pos, &point);
-    *(TI128 *)((u8 *)pvars + 0xB0) = *(TI128 *)&point;
+    *(VecQuad *)((u8 *)pvars + 0xB0) = *(VecQuad *)&point;
     spinning_part_update_angles(moby);
 }

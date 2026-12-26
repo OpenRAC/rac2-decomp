@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct GrelbinMoby {
     u8 pad0[0x10];
@@ -34,8 +35,6 @@ typedef struct GrelbinMoby {
     u8 padBD[0x3];
     float transform[4][4];
 } GrelbinMoby;
-#define I(p,o) (*(int *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
 extern int g_current_map_index __attribute__((sda));
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
@@ -128,7 +127,7 @@ typedef struct {
 int leviathan_update_helper(GrelbinMoby *moby)
 {
     GrelbinUpdateState *vars=moby->pvars;
-    void *other_moby;
+    Moby *other_moby;
     GrelbinMoby *spawn;
     u8 *effect_vars;
     int i;
@@ -206,9 +205,9 @@ int leviathan_update_helper(GrelbinMoby *moby)
         spawn->state=0;spawn->bBC=0;spawn->b31=1;
         qcopy(spawn->position,vars->source->position);
         spawn->position[2]+=1.f;func_00310760(spawn);func_0031CA60(spawn);
-        effect_vars=spawn->pvars;F(effect_vars,0)=0.1f;
+        effect_vars=spawn->pvars;*(float *)(effect_vars + 0)=0.1f;
         func_00317F60(spawn,1,0,20);
-        { float duration=F(effect_vars,0); spawn->state=2;spawn->f48=duration+duration; }
+        { float duration=*(float *)(effect_vars + 0); spawn->state=2;spawn->f48=duration+duration; }
         goto success;
     }
     func_0031CDC8(moby,&vars->damageState);
@@ -216,10 +215,10 @@ int leviathan_update_helper(GrelbinMoby *moby)
     other_moby=func_0031A8C8(moby,0x10000,0);
     if(!func_002EB5C0((u8 *)vars+0x26)) other_moby=0;
     if(other_moby) {
-        float damage=F(other_moby,0x2C);
+        float damage=other_moby->scale;
         if(vars->damageScale!=0.f) {
-            GrelbinMoby *source=*(GrelbinMoby **)(other_moby+0x20);
-            if(source && moby->classId==source->classId) F(other_moby,0x2C)=damage*vars->damageScale;
+            GrelbinMoby *source=*(GrelbinMoby **)&other_moby->state;
+            if(source && moby->classId==source->classId) other_moby->scale=damage*vars->damageScale;
         }
         {
             float damage=func_0031A928(moby,other_moby);
@@ -254,13 +253,13 @@ int leviathan_update_helper(GrelbinMoby *moby)
     if(g_hero.state.current==HERO_STATE_RIDE) qcopy(vars->targetPosition,g_hero.motion.pos);
     other_moby=g_leviathan_other_moby;
     while(other_moby) {
-        if(((GrelbinMoby *)other_moby)->classId==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && vars->health>0.f) {
+        if(other_moby->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && vars->health>0.f) {
             if(moby->state==7 && moby->timer>=16) break;
-            if(func_002EBB00(moby->position,((GrelbinMoby *)other_moby)->position)<16.f && func_002EBB00(moby->position,((GrelbinMoby *)other_moby)->position)>15.f && ((GrelbinMoby *)other_moby)->ai_mode && I(((GrelbinMoby *)other_moby)->pvars,0x254)) {
+            if(func_002EBB00(moby->position,((GrelbinMoby *)other_moby)->position)<16.f && func_002EBB00(moby->position,((GrelbinMoby *)other_moby)->position)>15.f && other_moby->behavior && *(int *)((other_moby->pvars) + 0x254)) {
                 vars->target=other_moby;vars->targetSet=1;qcopy(vars->targetPosition,((GrelbinMoby *)other_moby)->position);break;
             }
         }
-        other_moby=((GrelbinMoby *)other_moby)->next;
+        other_moby=(GrelbinMoby *)other_moby->next;
     }
     }
     {

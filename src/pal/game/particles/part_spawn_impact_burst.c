@@ -1,11 +1,6 @@
 #include "common.h"
-typedef int ParticleWord __attribute__((mode(TI)));
-typedef union { ParticleWord word; float f[4]; } ParticleVector;
-typedef struct {
-    float horizontalLow, horizontalHigh, verticalLow, verticalHigh;
-    float rotation, sizeLow, sizeHigh;
-} ParticleBurstSettings;
-extern ParticleVector ref_PAL_00307900_00 __attribute__((nosda));
+#include "structs/vector.h"
+extern Vec4 ref_PAL_00307900_00 __attribute__((nosda));
 extern float ref_PAL_00307900_01 __attribute__((sda)); /* horizontalLow */
 extern float ref_PAL_00307900_02 __attribute__((sda)); /* horizontalHigh */
 extern float ref_PAL_00307900_03 __attribute__((sda)); /* verticalLow */
@@ -30,7 +25,7 @@ extern int FloatToInt(float);
 /* Scatter paired impact particles in the plane around the supplied point. */
 void part_spawn_impact_burst_pal(void *origin, int count)
 {
-    ParticleVector velocity, position, side, axis, projection, pull;
+    Vec4 velocity, position, side, axis, projection, pull;
     char *particle;
     float size, speed, angle, projectionLength;
     int random, spin, i;
@@ -48,7 +43,7 @@ void part_spawn_impact_burst_pal(void *origin, int count)
         speed=math_random_float_range(ref_PAL_00307900_01,ref_PAL_00307900_02)*0.020000001f;
         vec_scale_to_length(&velocity,&velocity,speed);
         velocity.f[2]=math_random_float_range(ref_PAL_00307900_03,ref_PAL_00307900_04)*0.020000001f;
-        position.word=*(ParticleWord *)origin;
+        position.q=*(VecQuad *)origin;
         position.f[0]+=math_random_signed_float_range(0.0f,0.15f);
         position.f[1]+=math_random_signed_float_range(0.0f,0.15f);
         position.f[2]+=math_random_signed_float_range(0.0f,0.15f);

@@ -5,9 +5,11 @@
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
 static inline u16 moby_timer(char *m)
@@ -56,7 +58,7 @@ typedef struct {
     f32 mat[4][4];
 } ClassRec;
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char g_hero_origin_vec[];
@@ -229,14 +231,14 @@ void train_l19_update_pal(char *moby)
                 FastVecAdd(moby + 0x10, moby + 0x10, vars->v80);
             }
             if (vars->iE4 == -1
-                || *(char **)((sound = (char *)g_sound_state + vars->iE4 * 0x70) + 0x88) != moby
-                || *(u8 *)(sound + 0x74) == 0) {
+                || *(char **)((sound = VOICE_ROW(vars->iE4)) + 0x88) != moby
+                || ((VoicePoolRow *)sound)->voice.state == VOICE_FREE) {
                 vars->iE4 = snd_play_from_class_bank(0, 4, moby, 0xD5C);
             }
             if (vars->iB8 != -1 && vars->iC8 == -1 && IsPointInCuboid(moby + 0x10, vars->iB8) != 0) {
                 if (vars->iE4 != -1) {
-                    sound = (char *)g_sound_state + vars->iE4 * 0x70;
-                    if (*(char **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0) {
+                    sound = VOICE_ROW(vars->iE4);
+                    if ((char *)((VoicePoolRow *)sound)->voice.moby == moby && ((VoicePoolRow *)sound)->voice.state != VOICE_FREE) {
                         snd_stop_voice(vars->iE4);
                     }
                 }
@@ -258,7 +260,7 @@ void train_l19_update_pal(char *moby)
                     if (target == g_hero.moby) {
                         FastVecScale(vecs[1], moby + 0xC0, -g_train_scale_neg);
                         vecs[1][2] = g_train_scale_neg * 4.0f;
-                        vecs[1][3] = 5627.9248f;
+                        vecs[1][3] = HIT_PUSH_MARK;
                         hero_l19_set_move_state_pal(HERO_STATE_IDLE, 1);
                         force = (f32)g_player_stats[0] * 30.0f;
                         moby_queue_hit(target, moby, 0x10001, &g_hero.motion, vecs[1], force > 100.0f ? force : 100.0f);
@@ -266,7 +268,7 @@ void train_l19_update_pal(char *moby)
                         SpawnExplosion_pal(&g_hero.motion, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                     } else {
                         FastVecScale(vecs[1], moby + 0xC0, g_train_scale_pos);
-                        vecs[1][3] = 5627.9248f;
+                        vecs[1][3] = HIT_PUSH_MARK;
                         vecs[1][2] = g_train_scale_pos * 4.0f;
                         moby_queue_hit(target, moby, 0x10001, target + 0x10, vecs[1], 50.0f);
                     }
@@ -381,8 +383,8 @@ void train_l19_update_pal(char *moby)
             }
         }
         if (vars->iE4 == -1
-            || *(char **)((sound = (char *)g_sound_state + vars->iE4 * 0x70) + 0x88) != moby
-            || *(u8 *)(sound + 0x74) == 0) {
+            || *(char **)((sound = VOICE_ROW(vars->iE4)) + 0x88) != moby
+            || ((VoicePoolRow *)sound)->voice.state == VOICE_FREE) {
             vars->iE4 = snd_play_from_class_bank(0, 4, moby, 0xD5C);
         }
         if (*(u8 *)(moby + 0x31) != 0) {

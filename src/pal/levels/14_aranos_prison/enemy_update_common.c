@@ -1,9 +1,7 @@
 /* func_PAL_L14_0042ED80, the PAL copy of func_L14_004295D0: the same C, with the rates scaled for 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
-#define INT_AT(p, n) (*(int *)((p) + (n)))
-#define U16_AT(p, n) (*(unsigned short *)((p) + (n)))
-#define FLOAT_AT(p, n) (*(float *)((p) + (n)))
 
 typedef struct {
     char pad0[0x10];
@@ -39,11 +37,11 @@ extern int g_enemy_u16_params[] __attribute__((sda));
 
 /* Initializes the entity on its first frame, then handles the player coming close, damage
    and the state-2 update. */
-int enemy_update_common_pal(unsigned char *moby)
+int enemy_update_common_pal(Moby *moby)
 {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     float turn;
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         vars[0x48] = FloatToInt(15.0f);
         vars[0x4A] = FloatToInt(9.6f);
         DAMAGE(vars)->hit_anim = 6;
@@ -51,40 +49,40 @@ int enemy_update_common_pal(unsigned char *moby)
         DAMAGE(vars)->hit_anim_mode = 2;
         DAMAGE(vars)->f34 = DAMAGE(vars)->f30 = 1.0f;
         turn = g_enemy_turn_degrees * 0.017453294f;
-        DAMAGE(vars)->f40 = FLOAT_AT(moby, 0x18) - 3.0f;
-        FLOAT_AT(vars, 0x54) = 0.3f;
-        FLOAT_AT(vars, 0x50) = 1.0f;
-        FLOAT_AT(vars, 0x78) = 0.120000005f;
-        FLOAT_AT(vars, 0x74) = FLOAT_AT(vars, 0x70) = 0.0072000003f;
-        FLOAT_AT(vars, 0x68) = FLOAT_AT(vars, 0x64) = 0.005026549f;
-        FLOAT_AT(vars, 0x60) = 3.1415927f;
-        FLOAT_AT(vars, 0x12C) = math_random_int_below(2) ? -turn : turn;
-        U16_AT(vars, 0x132) = ((s32)(g_enemy_u16_param_a) * 5 + 2) / 6;
-        U16_AT(vars, 0x134) = ((s32)(g_enemy_u16_params[0]) * 5 + 2) / 6;
+        DAMAGE(vars)->f40 = moby->position[2] - 3.0f;
+        *(float *)(vars + 0x54) = 0.3f;
+        *(float *)(vars + 0x50) = 1.0f;
+        *(float *)(vars + 0x78) = 0.120000005f;
+        *(float *)(vars + 0x74) = *(float *)(vars + 0x70) = 0.0072000003f;
+        *(float *)(vars + 0x68) = *(float *)(vars + 0x64) = 0.005026549f;
+        *(float *)(vars + 0x60) = 3.1415927f;
+        *(float *)(vars + 0x12C) = math_random_int_below(2) ? -turn : turn;
+        *(unsigned short *)(vars + 0x132) = ((s32)(g_enemy_u16_param_a) * 5 + 2) / 6;
+        *(unsigned short *)(vars + 0x134) = ((s32)(g_enemy_u16_params[0]) * 5 + 2) / 6;
         vars[0x2E] = 1;
-        qcopy(vars + 0x2E0, moby + 0x10);
-        INT_AT(vars, 0x31C) = 1;
-        FLOAT_AT(vars, 0x2B4) = 4.0f;
+        qcopy(vars + 0x2E0, moby->position);
+        *(int *)(vars + 0x31C) = 1;
+        *(float *)(vars + 0x2B4) = 4.0f;
         enemy_spawn_child_parts(moby, vars + 0x300, 0, 2);
-        FLOAT_AT(vars, 0x20) = 3.0f;
-        U16_AT(vars, 0x24) = 3;
-        FLOAT_AT(moby, 0x18) += 0.5f;
-        coll_get_ground_distance_below(moby + 0x10, moby, moby + 0x10);
-        if (INT_AT(vars, 0x2BC) != -1) {
+        *(float *)(vars + 0x20) = 3.0f;
+        *(unsigned short *)(vars + 0x24) = 3;
+        moby->position[2] += 0.5f;
+        coll_get_ground_distance_below(moby->position, moby, moby->position);
+        if (*(int *)(vars + 0x2BC) != -1) {
             moby_set_state(moby, 7, 3);
-            if (moby[0x43]) anim_start_blended_pal(moby, 0, 0, 0);
+            if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 0);
         } else {
             moby_set_state(moby, 1, 0);
-            if (moby[0x43] != 2) anim_start_blended_pal(moby, 2, 0, 0);
+            if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 0);
         }
-        if (INT_AT(vars, 0x2B8) != -1)
-            moby_init_with_callback((char *)g_moby_l14_pool + INT_AT(vars, 0x2B8) * 256);
+        if (*(int *)(vars + 0x2B8) != -1)
+            moby_init_with_callback((char *)g_moby_l14_pool + *(int *)(vars + 0x2B8) * 256);
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_tether_l14_origin_vec) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
-    if (moby_apply_damage_to_object_pal(moby, (char *)DAMAGE(vars), 0) && FLOAT_AT(vars, 0x20) <= 0.0f) {
+    if (moby_apply_damage_to_object_pal(moby, (char *)DAMAGE(vars), 0) && *(float *)(vars + 0x20) <= 0.0f) {
         climbing_enemy_die_pal(moby);
         return 1;
     }
@@ -93,6 +91,6 @@ int enemy_update_common_pal(unsigned char *moby)
             group_destroy_attached_parts(moby, vars + 0x300);
         return 1;
     }
-    INT_AT(vars, 0x2F0) = weapon_select_aim_target(moby, INT_AT(vars, 0x2B0), 0, 0, FLOAT_AT(vars, 0x2B4), 1.5f);
+    *(int *)(vars + 0x2F0) = weapon_select_aim_target(moby, *(int *)(vars + 0x2B0), 0, 0, *(float *)(vars + 0x2B4), 1.5f);
     return 0;
 }

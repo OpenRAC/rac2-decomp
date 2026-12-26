@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 
-typedef int TI128_L22 __attribute__((mode(TI)));
 
 extern void part_update_scrolling_effect(char *object);
 
@@ -20,22 +21,22 @@ extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
  * test that promotes the record to state 2); state 2 destroys the record and returns; every other
  * state, and the end of the state-1 body, re-arms the record through the level callback. */
 /* Per-frame update for moby class 3933 (also used for 4494): moves the object, hands it to the level callback and removes it once its sub-object finishes. */
-void timed_record_update(char *a0)
+void timed_record_update(Moby *a0)
 {
-    char *handle = *(char **)(a0 + 0x68);
+    char *handle = a0->pvars;
     char local[16];
 
-    switch (*(unsigned char *)(a0 + 0x20)) {
+    switch (a0->state) {
     case 0:
-        *(unsigned char *)(a0 + 0x20) = 1;
+        a0->state = 1;
     case 1: {
-        char *p = a0 + 0x10;
+        char *p = (char *)a0->position;
 
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode(a0, local);
         if (fast_dec_word_timer(handle + 0x10) != 0)
-            *(unsigned char *)(a0 + 0x20) = 2;
+            a0->state = 2;
         break;
     }
     case 2:

@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int EffectQuad10 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(void *,int,int),DeleteMoby(void *);
 extern char *moby_get_hit(void *,int,int);
 extern float math_random_float_range(float,float);
@@ -22,7 +22,7 @@ void hit_l00_flash_update_pal(Moby *object) {
     case 1:
         hit=moby_get_hit(object,0x04010000,0);
         if(hit && !state[0]) {
-            *(EffectQuad10 *)size=0;
+            *(VecQuad *)size=0;
             size[0]=3.5f;size[1]=3.5f;
             *(float *)(hit+0x18)=1.0f;
             FastVecScale(minimum,hit+0x10,math_random_float_range(4.0f,8.0f));

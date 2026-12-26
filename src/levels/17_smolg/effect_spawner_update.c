@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -34,23 +35,23 @@ extern s32 g_hit_burst_piece_table_a __attribute__((sda));
    does it again (moby class 2477). */
 void effect_l17_spawner_update(s32 moby)
 {
-    s32 moby_addr = moby;
-    u32 *vars = *(u32 **)(moby_addr + 0x68);
+    Moby *moby_addr = moby;
+    u32 *vars = moby_addr->pvars;
     u32 packed;
     s32 frames;
     f32 scale;
 
-    if (*(u8 *)(moby_addr + 0x20) == 0) {
+    if (moby_addr->state == 0) {
         u8 one = 1;
 
-        *(u8 *)(moby_addr + 0x30) = 0xFF;
-        *(u16 *)(moby_addr + 0x96) = one;
-        *(u8 *)(moby_addr + 0x20) = one;
+        moby_addr->update_dist = 0xFF;
+        moby_addr->state_time = one;
+        moby_addr->state = one;
     }
     {
-        s32 remaining = (s32)*(u16 *)(moby_addr + 0x96) - 1;
+        s32 remaining = (s32)moby_addr->state_time - 1;
 
-        *(u16 *)(moby_addr + 0x96) = remaining;
+        moby_addr->state_time = remaining;
         if ((u16)remaining != 0)
             return;
     }
@@ -61,17 +62,17 @@ void effect_l17_spawner_update(s32 moby)
     scale = *(f32 *)&vars[4] * 210000.0f;
     frames = FloatToInt(g_effect_spawner_seconds * 60.0f);
     if (part_l17_spawn_fading(scale, moby_addr, packed, frames) != 0)
-        *(u16 *)(moby_addr + 0x96) = FloatToInt(g_effect_spawner_seconds * 60.0f);
+        moby_addr->state_time = FloatToInt(g_effect_spawner_seconds * 60.0f);
     else
-        *(u16 *)(moby_addr + 0x96) = 1;
+        moby_addr->state_time = 1;
 }
 
 /* Sets the object's stage up: the first stage asks the level's own spawner for a child and
    gives up its handle, the second one only releases the handle. */
 /* Waits until something hits it, then bursts into an effect and removes itself. */
-void hit_l17_burst_update(s32 moby)
+void hit_l17_burst_update(Moby *moby)
 {
-    u8 state = *(u8 *)(moby + 0x20);
+    u8 state = moby->state;
 
     switch (state) {
     case 0:
@@ -80,14 +81,14 @@ void hit_l17_burst_update(s32 moby)
     case 1:
         if (moby_get_hit(moby, 0x4010001, 0) != 0) {
             moby_set_state(moby, 2, -1);
-            *(u8 *)(moby + 0xA8) = 0xFF;
+            moby->hit_slot = 0xFF;
         }
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_hit_burst_piece_table_c, &g_hit_burst_piece_table_b, &g_hit_burst_piece_table_a,
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
-        SpawnExplosion(moby + 0x10, 0, 12, 10, 10, 10, 0, 0,
-                      *(f32 *)(moby + 0x2C) * 10.0f, 20.0f, 1, 0, 0, 0);
+        SpawnExplosion((int)moby->position, 0, 12, 10, 10, 10, 0, 0,
+                      moby->scale * 10.0f, 20.0f, 1, 0, 0, 0);
         DeleteMoby(moby);
         break;
     }
@@ -96,7 +97,6 @@ void hit_l17_burst_update(s32 moby)
 
 extern char *g_moby_l17_pool __attribute__((sda));
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
 typedef struct {
@@ -153,7 +153,7 @@ typedef struct {
     s32 iF0;
     f32 fF4;
     u8 pad0F8[0x18];
-    Quad v110;
+    VecQuad v110;
     f32 f120;
     u8 pad124[0x1C];
     L17Timer t140;
@@ -166,7 +166,7 @@ typedef struct {
     u8 pad334[0xC];
     f32 f340;
     u8 pad344[0x8C];
-    union { Quad q; f32 f[4]; } v3D0;
+    union { VecQuad q; f32 f[4]; } v3D0;
     u8 pad3E0[0x20];
     s16 h400;
     u8 pad402[2];
@@ -257,7 +257,7 @@ void grulch_init_state_check_hits(Moby *obj)
         vars->t140.f04 = g_grulch_frame_scalar;
         vars->t140.f24 = vars->f40C * (1.0f / 60.0f);
         if (vars->v3D0.f[3] != 12439.4f) {
-            vars->v3D0.q = *(Quad *)obj->position;
+            vars->v3D0.q = *(VecQuad *)obj->position;
             vars->v3D0.f[3] = 12439.4f;
         }
         qcopy_nc(&vars->v110, &vars->v3D0);

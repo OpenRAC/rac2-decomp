@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
 
 /* func_PAL_002F6F08, the PAL copy of func_002F5FB8 (src/game/gameplay/reset_frame_counters.c): the same C, with PAL's own
    callees, and like v2.00 it clears the queued dialog voice before waiting for the sound streams. */
@@ -10,9 +11,7 @@ typedef struct {
     TocFile files[0];
 } Toc;
 extern char g_copy_setup_data[];
-/* The dialog voice block: the queued voice id, -1 for none. */
-typedef struct { char pad[0x24]; int pendingVoice; } Voice_6F08;
-extern Voice_6F08 g_music_state;
+extern MusicStreamState g_music_state;
 extern int cutscene_map_id_to_index(int);
 extern void gfx_reset_packet_buffer(void);
 typedef unsigned long long U64_5FB8;
@@ -29,7 +28,7 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern int g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void resident_msg_box_init_short(int, int);
 extern void req_flush_queue(void *);
@@ -46,7 +45,7 @@ extern void mc_update_state_pal(void);
 extern int load_read_disc_with_pause_pal(char *,int,int);
 extern int mpeg_play_movie_2_pal(void *,void *,char *,char *,int,int);
 extern int req_pop_queue(void *,int *,int *);
-extern int func_00126DC0(void *);
+extern int sceGsSyncVCallback(void *);
 extern void gfx_reset_record_list(void);
 extern int request_begin_slot(int,int,int,int,unsigned char *);
 void mpeg_play_movie_pal(void)
@@ -96,8 +95,8 @@ void mpeg_play_movie_pal(void)
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     snd_CheckLoadInProgress(0);
-    g_music_state.pendingVoice = -1;
-    while (g_memcard_state[0x15C/4] >= 3 || g_memcard_state[0x164/4] >= 0) mc_update_state_pal();
+    g_music_state.queued_secondary_track = -1;
+    while (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) mc_update_state_pal();
     frame = 0;
     status = -1;
     done = 0;
@@ -137,7 +136,7 @@ void mpeg_play_movie_pal(void)
         if (done) break;
     }
     snd_CheckLoadInProgress(0);
-    func_00126DC0(g_str_movie_name);
+    sceGsSyncVCallback(g_str_movie_name);
     gfx_wait_paths_idle(0,0);
     slot = &g_movie_display_slots[textureIndex];
     sceGsExecLoadImage(packet,g_movie_texture_base + slot->tex1 * 16);

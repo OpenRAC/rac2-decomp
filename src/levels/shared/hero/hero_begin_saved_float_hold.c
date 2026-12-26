@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
@@ -45,12 +46,12 @@ extern void follow_camera_set_height(f32, f32);
 /* The prototype's order is the one the call site uses: the first float, then the
    flag, then the second float. The registers are the same either way (the int
    in $a0, the floats in $f12 and $f13). */
-extern void cam_set_aim_offset_target(f32, s32, f32);
-extern void cam_set_tuning_value(f32);
-extern void cam_set_speeds_if_nonzero(f32, f32);
-extern void cam_set_turn_speeds_if_nonzero(f32, f32);
-extern void cam_set_snap_flag(void);
-extern void cam_set_lock_flag(void);
+extern void follow_camera_set_look_height(f32, s32, f32);
+extern void follow_camera_set_auto_pitch(f32);
+extern void follow_camera_set_lateral_spring(f32, f32);
+extern void follow_camera_set_up_spring(f32, f32);
+extern void follow_camera_no_pull_back(void);
+extern void follow_camera_start_slide(void);
 extern s32 IsPointInCuboid(void *, s32);
 extern f32 IntToFloat(s32);
 
@@ -65,16 +66,16 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
         *(s32 *)((u8 *)*(u8 **)((u8 *)g_camera_l08_state_ptr + 0x70) + 0x250) = 2;
     }
 
-    cam_set_aim_offset_target(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
+    follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (*(s32 *)((u8 *)owner + 0xC8) >= 0 &&
         IsPointInCuboid(&g_hero.motion, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
-        cam_set_tuning_value(0.52359885f);
+        follow_camera_set_auto_pitch(0.52359885f);
     }
 
     follow_camera_set_height(g_aim_camera_height, 0.003f);
-    cam_set_lock_flag();
+    follow_camera_start_slide();
 
     fade = IntToFloat(*counter) / IntToFloat(0x5A);
     if (fade > 1.0f)
@@ -84,9 +85,9 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
     scale_b = fade * 0.8f + 0.2f;
     scale_c = fade * 0.044999998062849045f + 0.015f;
 
-    cam_set_speeds_if_nonzero(scale_a, scale_b);
-    cam_set_turn_speeds_if_nonzero(scale_c, 0.2f);
-    cam_set_snap_flag();
+    follow_camera_set_lateral_spring(scale_a, scale_b);
+    follow_camera_set_up_spring(scale_c, 0.2f);
+    follow_camera_no_pull_back();
 
     if (*counter < 0x5A)
         *counter = *counter + 1;
@@ -96,7 +97,7 @@ extern f32 math_ease_out_quad(f32);
 
 /* Resident data: a pair of floats at 0x189E20 + 0x1FB0, the aim values at
    0x138180 + 0x124, and the mode word at 0x1A79F0. */
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern s32 g_current_map_index;
 
 /* Reads the player's aim and stick values and gives back six values clamped to the range -1 to 1. */
@@ -104,22 +105,22 @@ void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, 
     Hero *player_data = &g_hero;
     f32 value;
     {
-        char *settings = (char *)g_pad_state;
+        char *settings = (char *)&g_pad_state;
         *out_x = -player_data->stick_x;
         *out_z = -player_data->stick_y;
         *out_y = math_ease_out_quad(*(f32 *)(settings + 0x128)) - math_ease_out_quad(*(f32 *)(settings + 0x124));
     }
     if (g_current_map_index == 8 || g_current_map_index == 0x1E || g_current_map_index == 0x15) {
-        char *settings = (char *)g_pad_state;
+        char *settings = (char *)&g_pad_state;
         *out_a = *(f32 *)(settings + 0x12C);
         *out_c = 0;
     } else {
-        char *settings = (char *)g_pad_state;
+        char *settings = (char *)&g_pad_state;
         *out_c = *(f32 *)(settings + 0x12C);
         *out_a = 0;
     }
     {
-        char *settings = (char *)g_pad_state;
+        char *settings = (char *)&g_pad_state;
         *out_b = math_ease_out_quad(*(f32 *)(settings + 0x138)) - math_ease_out_quad(*(f32 *)(settings + 0x13C));
     }
 

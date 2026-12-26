@@ -1,6 +1,7 @@
 #include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
+#include "enums/item_id.h"
 
 typedef struct {
     char pad0[0x174];
@@ -27,7 +28,7 @@ void hero_apply_pending_change(void)
         return;
     altValue = g_menu_choice_table;
     newValue = g_current_item_slot;
-    if (g_hero.items[0].item_id == 10)
+    if (g_hero.items[0].item_id == ITEM_WRENCH)
         newValue = altValue;
     g_hero.unk_2538 = 0;
     if (newValue == 0)

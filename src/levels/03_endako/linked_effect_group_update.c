@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 ref_L03_00384340_00(s32);
 extern void ref_L03_00384340_01(void *, s32, s32);
@@ -36,10 +37,10 @@ extern s8 g_linked_effect_camera_position[];
 
 
 /* Updates a group of linked effect objects. At start it fills in each entry from two values, then it switches between two states depending on a timed check. */
-void linked_effect_group_update(void *moby) {
+void linked_effect_group_update(Moby *moby) {
     void *moby_copy  = moby;
-    s32 *id_list  = (*(s32 **)((s8 *)(moby) + (0x68)));
-    s32 state_or_base  = (*(u8 *)((s8 *)(moby) + (0x20)));
+    s32 *id_list  = (moby->pvars);
+    s32 state_or_base  = (moby->state);
     s32 remaining ;
     s32 none_id ;
     s32 entry_addr ;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char reserved00[0x1C];
     char *row;
@@ -9,10 +9,10 @@ typedef struct {
 extern char *g_hero_l05_moby;
 extern TableEntry *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern TI128 g_ship_saved_position MACRO_ADDR;
-extern TI128 g_ship_saved_matrix_row0 MACRO_ADDR;
-extern TI128 g_ship_saved_matrix_row1 MACRO_ADDR;
-extern TI128 g_ship_saved_matrix_row2 MACRO_ADDR;
+extern VecQuad g_ship_saved_position MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row0 MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row1 MACRO_ADDR;
+extern VecQuad g_ship_saved_matrix_row2 MACRO_ADDR;
 extern void cam_init_state_pal(char *);
 
 /* Saves the four 16-byte blocks of the state record and hands its bound block on. */
@@ -23,14 +23,14 @@ void ship_save_transform_state_pal(void)
     if (*(short *)(state + 0x86) != 0x19)
         return;
     cam_init_state_pal(state);
-    g_ship_saved_position = *(TI128 *)(state + 0x30);
-    g_ship_saved_matrix_row0 = *(TI128 *)(state + 0x00);
-    g_ship_saved_matrix_row1 = *(TI128 *)(state + 0x10);
-    g_ship_saved_matrix_row2 = *(TI128 *)(state + 0x20);
+    g_ship_saved_position = *(VecQuad *)(state + 0x30);
+    g_ship_saved_matrix_row0 = *(VecQuad *)(state + 0x00);
+    g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);
+    g_ship_saved_matrix_row2 = *(VecQuad *)(state + 0x20);
     {
         char *sub = g_path_l05_entry_table[*(short *)(state + 0x84)].row;
         char *dst = g_feltzin_target_mobys + (*(int *)(sub + 0x20) << 8) + 0x10;
 
-        *(TI128 *)dst = *(TI128 *)(state + 0x30);
+        *(VecQuad *)dst = *(VecQuad *)(state + 0x30);
     }
 }

@@ -9,7 +9,9 @@
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
@@ -68,27 +70,13 @@ typedef struct {
     int sound;
 } PlatformState;
 
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    PlatformState *vars;
-    u8 pad6C[0x96 - 0x6C];
-    u16 frames;
-    u8 pad98[0xA8 - 0x98];
-    u8 flag_a8;
-    u8 padA9[0xC0 - 0xA9];
-    float matrix[3][4];
-    float rotation[4];
-} PlatformObject;
 
 /* The sound slots: 0x70 bytes apart, the owner at +0x88 and the active byte at +0x74. */
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Runs the launch platform (moby class 4588). It shakes and bounces while the hero is on it, then fires out its cargo and blows up. (PAL: 50 Hz timings) */
-void launch_platform_update_pal(PlatformObject *self) {
-    PlatformState *vars = self->vars;
+void launch_platform_update_pal(Moby *self) {
+    PlatformState *vars = self->pvars;
     float dt;
     float zero;
     int count;
@@ -106,7 +94,7 @@ void launch_platform_update_pal(PlatformObject *self) {
             moby_set_state(self, 3, -1);
         }
     }
-    self->flag_a8 = 0xFF;
+    self->hit_slot = 0xFF;
     gfx_update_color_fade(self, vars->effect);
 
     switch (self->state) {
@@ -134,18 +122,18 @@ void launch_platform_update_pal(PlatformObject *self) {
         if (math_random_int_below(2) == 0 && IsPointInCuboid(&g_hero.motion, vars->stop_id)) {
             moby_set_state(self, 3, -1);
             if (vars->sound != -1) {
-                u8 *slot = g_sound_state + vars->sound * 0x70;
+                VoicePoolRow *slot = VOICE_ROW(vars->sound);
 
-                if (*(PlatformObject **)(slot + 0x88) == self && slot[0x74] != 0) {
+                if (slot->voice.moby == self && slot->voice.state != VOICE_FREE) {
                     snd_stop_voice(vars->sound);
                 }
             }
             vars->sound = -1;
         }
         if (flag_set_first_pending(self)) {
-            self->rotation[0] = 0;
-            self->rotation[1] = 0;
-            zero = self->rotation[0];
+            self->rot[0] = 0;
+            self->rot[1] = 0;
+            zero = self->rot[0];
             self->position[2] = vars->rest_height;
             vars->vertical_speed += math_random_float_range(zero, g_launch_platform_lift_max * 0.020000001f);
             vars->spin_x = math_random_float_range(zero, g_launch_platform_spin_x_max * 0.0003490659f);
@@ -153,9 +141,9 @@ void launch_platform_update_pal(PlatformObject *self) {
             self->position[2] = vars->rest_height;
         }
         {
-            u8 *slot = g_sound_state + vars->sound * 0x70;
+            VoicePoolRow *slot = VOICE_ROW(vars->sound);
 
-            if (*(PlatformObject **)(slot + 0x88) != self || slot[0x74] == 0) {
+            if (slot->voice.moby != self || slot->voice.state == VOICE_FREE) {
                 vars->sound = PlayMobySound(0, 4, self);
             }
         }
@@ -163,11 +151,11 @@ void launch_platform_update_pal(PlatformObject *self) {
             self->position[2] += vars->vertical_speed;
             vars->vertical_speed -= g_launch_platform_gravity * 0.00040000002f;
             if (vars->vertical_speed > 0.0f) {
-                self->rotation[0] = FastAddRotations(vars->spin_x, self->rotation[0]);
-                self->rotation[1] = FastAddRotations(vars->spin_y, self->rotation[1]);
+                self->rot[0] = FastAddRotations(vars->spin_x, self->rot[0]);
+                self->rot[1] = FastAddRotations(vars->spin_y, self->rot[1]);
             } else {
-                self->rotation[0] = FastAddRotations(-vars->spin_x, self->rotation[0]);
-                self->rotation[1] = FastAddRotations(-vars->spin_y, self->rotation[1]);
+                self->rot[0] = FastAddRotations(-vars->spin_x, self->rot[0]);
+                self->rot[1] = FastAddRotations(-vars->spin_y, self->rot[1]);
             }
         } else {
             moby_set_state(self, 2, -1);
@@ -177,14 +165,14 @@ void launch_platform_update_pal(PlatformObject *self) {
         count = 0;
         for (protopet = protopet_count_group(vars->group, &count); protopet != 0; protopet = protopet_count_group(vars->group, &count)) {
             vec_scale_to_length(velocity, g_launch_platform_direction, g_launch_platform_speed * 0.020000001f);
-            matrix_mul_vec3(velocity, velocity, self->matrix);
+            matrix_mul_vec3(velocity, velocity, self->rot_rows);
             vec_add_random_offset(velocity, g_launch_platform_jitter * 0.020000001f);
-            matrix_mul_vec3(position, g_launch_platform_spawn_offset, self->matrix);
+            matrix_mul_vec3(position, g_launch_platform_spawn_offset, self->rot_rows);
             FastVecAdd(position, position, self->position);
             vec_scale_to_length(offset, velocity, 0.3f);
             add_vectors(tip, position, offset);
             protopet_launch_shot(protopet, position, velocity);
-            *(PlatformObject **)(protopet + 0xB8) = self;
+            *(Moby **)(protopet + 0xB8) = self;
             vars->spawn_timer = ((s32)math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max) * 5 + 2) / 6;
         }
         SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
@@ -194,7 +182,7 @@ void launch_platform_update_pal(PlatformObject *self) {
         DeleteMoby(self);
         return;
     }
-    if (self->frames <= 0xFFFE) {
-        self->frames++;
+    if (self->state_time <= 0xFFFE) {
+        self->state_time++;
     }
 }

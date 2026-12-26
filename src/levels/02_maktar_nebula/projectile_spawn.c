@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_L02_004216F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -33,8 +33,8 @@ u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
         vars = spawned->pvars;
         *(float *)(vars + 0x64) = speed;
         vec_scale_to_length(vars + 0x40, direction, frameTime);
-        *(TI128 *)spawned->position = *(TI128 *)position;
-        *(TI128 *)spawned->rot_rows = *(TI128 *)(vars + 0x40);
+        *(VecQuad *)spawned->position = *(VecQuad *)position;
+        *(VecQuad *)spawned->rot_rows = *(VecQuad *)(vars + 0x40);
         FastVecCross(spawned->rot_rows[1], spawned->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spawned->rot_rows[1], spawned->rot_rows[1], -1.0f);
         FastVecCross(spawned->rot_rows[2], spawned->rot_rows[1], spawned->rot_rows);

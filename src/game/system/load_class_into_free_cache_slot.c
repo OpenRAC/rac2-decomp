@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 
 
@@ -11,8 +12,8 @@ extern int load_is_class_cached(int);
 extern void load_class_into_cache_slot(int, int);
 
 typedef struct { char pad[20]; int value; char rest[200]; } CacheRecord;
-extern CacheRecord g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern short g_sequence_active_flag;
 extern int g_menu_choice_table __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));
@@ -31,14 +32,14 @@ void LoadClassIntoFreeCacheSlot(int value)
         Hero *hero = &g_hero;
         int primary_index = hero->selected_item[0];
         int second_index = g_menu_choice_table;
-        CacheRecord *rec = &g_weapon_table[g_item_slot_to_record[primary_index]];
-        CacheRecord *rec2 = &g_weapon_table[g_item_slot_to_record[second_index]];
+        CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[primary_index]].is_weapon;
+        CacheRecord *rec2 = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[second_index]].is_weapon;
 
         primary_value = rec->value;
         second_value = rec2->value;
     }
     if (second_value == primary_value) {
-        CacheRecord *rec = &g_weapon_table[g_item_slot_to_record[g_current_item_slot]];
+        CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[g_current_item_slot]].is_weapon;
 
         second_value = rec->value;
     }
@@ -71,7 +72,7 @@ void LoadClassIntoFreeCacheSlot(int value)
 
             if (slot_id != -1) {
                 Table1 *toc = &g_copy_setup_data;
-                CacheRecord *rec = &g_weapon_table[g_item_slot_to_record[cur]];
+                CacheRecord *rec = (CacheRecord *)&g_weapon_table[g_item_slot_to_record[cur]].is_weapon;
 
                 if (rec->value == toc->slots[slot_id].w)
                     hero->pending_item[0] = 0;

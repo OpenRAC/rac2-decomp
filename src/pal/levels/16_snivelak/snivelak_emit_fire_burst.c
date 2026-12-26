@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_snivelak_fire_speed_min __attribute__((sda));
 extern float g_snivelak_fire_speed_max;
@@ -33,10 +33,10 @@ void snivelak_emit_fire_burst_pal(char *moby) {
     float speed;
 
     for (i = 0; i < 2; i++) {
-        *(TI128 *)down_velocity = 0;
+        *(VecQuad *)down_velocity = 0;
         speed = math_random_float_range(g_snivelak_fire_speed_min, g_snivelak_fire_speed_max);
         down_velocity[2] = -(speed * 0.020000001f);
-        *(TI128 *)velocity = *(TI128 *)down_velocity;
+        *(VecQuad *)velocity = *(VecQuad *)down_velocity;
         moby_transform_joint_to_world(moby, i, position);
         if (g_frame_l16_counter & 1) {
             part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, (math_random_int_range(0x12, 0x16) * 5 + 2) / 6, g_snivelak_fire_big_end_param, -10, 1);

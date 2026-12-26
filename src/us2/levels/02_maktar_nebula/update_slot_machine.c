@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -20,7 +21,7 @@ extern u8 g_game_flag_table[];
 #define FLAG (((GameFlags *)D_001395B8)->b[0x8F])
 extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern int g_hovering_object_count, g_player_bolts;
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
@@ -106,8 +107,8 @@ void UpdateSlotMachine_us2(Moby *actor) {
             anim_start_blended(actor, 0, 0, 1);
             moby_set_state(actor, 3, -1);
         } else if (math_is_value_within_step_us2(actor, 10.0f)) {
-            char *slot = g_sound_state + state->sound * 0x70;
-            if (*(char **)(slot + 0x88) != actor || *(unsigned char *)(slot + 0x74) == 0)
+            VoicePoolRow *slot = VOICE_ROW(state->sound);
+            if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
                 state->sound = PlayMobySound(1, 4, actor);
         }
     }
@@ -117,12 +118,12 @@ void UpdateSlotMachine_us2(Moby *actor) {
         break;
     case 4:
     if (flag_set_first_pending(actor)) {
-        char *slot;
+        VoicePoolRow *slot;
         index = state->sound;
         state->unk_50 = 60;
         if (index != -1) {
-            slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == actor && *(unsigned char *)(slot + 0x74)) snd_stop_voice(index);
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
         state->sound = -1;
     }
@@ -130,11 +131,11 @@ void UpdateSlotMachine_us2(Moby *actor) {
         break;
     case 5:
     {
-        char *slot;
+        VoicePoolRow *slot;
         index = state->sound;
         if (index != -1) {
-            slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == actor && *(unsigned char *)(slot + 0x74)) snd_stop_voice(index);
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
         }
     }
     state->sound = -1;

@@ -3,8 +3,8 @@
  * three callees taking their PAL names, as in src/pal/levels/shared/moby/rise_fall_moby_update.c. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
-#define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern float math_random_float_range(float,float);
 extern int fast_dec_word_timer(int *);
 extern void surface_grid_build_control(void *);
@@ -19,26 +19,26 @@ extern int flag_set_first_pending(unsigned char *);
 extern float math_step_value_toward_target(float *,float *,float,float,float,float);
 typedef struct { float x,y,a,b; float pad[4]; } Spark;
 extern Spark g_surface_grid_noise_table[];
-void moby_update_rise_hold_fall_pal(unsigned char *object)
+void moby_update_rise_hold_fall_pal(Moby *object)
 {
-    char *work=FIELD(char *,object,0x68);
+    char *work=(object->pvars);
     int i,ticks;
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0:
-        if(FIELD(int,work,0x1C)<=0)FIELD(int,work,0x1C)=20;
-        ticks=(FIELD(int,work,0x1C)*5+2)/6;
-        FIELD(int,work,4)=0;
-        FIELD(int,work,0x1C)=ticks;
-        FIELD(float,work,0x14)=(FIELD(float,work,0x18)+FIELD(float,work,0x18))/(float)ticks;
-        FIELD(float,work,0)=FIELD(float,work,0x18)*4/(float)(ticks*ticks);
+        if((*(int *)((char *)(work)+0x1C))<=0)(*(int *)((char *)(work)+0x1C))=20;
+        ticks=((*(int *)((char *)(work)+0x1C))*5+2)/6;
+        (*(int *)((char *)(work)+4))=0;
+        (*(int *)((char *)(work)+0x1C))=ticks;
+        (*(float *)((char *)(work)+0x14))=((*(float *)((char *)(work)+0x18))+(*(float *)((char *)(work)+0x18)))/(float)ticks;
+        (*(float *)((char *)(work)+0))=(*(float *)((char *)(work)+0x18))*4/(float)(ticks*ticks);
         surface_grid_build_control(object);
-        FIELD(int,work,0x8C)=(FIELD(int,work,0x84)*5+2)/6;
-        FIELD(float,work,0x30)=1/FIELD(float,work,0x30);
-        FIELD(int,work,0x98)=-1;
-        if(!FIELD(int,work,0x40)) {
+        (*(int *)((char *)(work)+0x8C))=((*(int *)((char *)(work)+0x84))*5+2)/6;
+        (*(float *)((char *)(work)+0x30))=1/(*(float *)((char *)(work)+0x30));
+        (*(int *)((char *)(work)+0x98))=-1;
+        if(!(*(int *)((char *)(work)+0x40))) {
             {
                 int alpha=255;
-                object[0x30]=alpha;
+                object->update_dist=alpha;
             }
             for(i=0;i<64;++i) {
                 g_surface_grid_noise_table[i].a=math_random_float_range(0.5f,2);
@@ -47,27 +47,27 @@ void moby_update_rise_hold_fall_pal(unsigned char *object)
         }
         moby_set_state(object,1,-1);return;
     case 1:
-        if(flag_set_first_pending(object)){FIELD(int,work,8)=0;FIELD(int,work,0x20)=FIELD(int,work,0x1C);}
+        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,2,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),FIELD(float,work,0x18),FIELD(float,work,0),FIELD(float,work,0),FIELD(float,work,0x14));
+        math_step_value_toward_target((float *)(work+4),(float *)(work+8),(*(float *)((char *)(work)+0x18)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
         break;
     case 2:
-        if(flag_set_first_pending(object)){FIELD(int,work,0x20)=(FIELD(int,work,12)*5+2)/6;FIELD(float,work,4)=FIELD(float,work,0x18);}
+        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+0x20))=((*(int *)((char *)(work)+12))*5+2)/6;(*(float *)((char *)(work)+4))=(*(float *)((char *)(work)+0x18));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(object)){FIELD(int,work,8)=0;FIELD(int,work,0x20)=FIELD(int,work,0x1C);}
+        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,4,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,FIELD(float,work,0),FIELD(float,work,0),FIELD(float,work,0x14));
+        math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
         break;
     case 4:
-        if(flag_set_first_pending(object)){FIELD(int,work,0x20)=(FIELD(int,work,16)*5+2)/6;FIELD(int,work,4)=0;}
+        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+0x20))=((*(int *)((char *)(work)+16))*5+2)/6;(*(int *)((char *)(work)+4))=0;}
         if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,1,-1);
         break;
     case 5:break;
     default:break;
     }
-    if(!FIELD(int,work,0x40))surface_grid_update_wave_tables_pal(object);
+    if(!(*(int *)((char *)(work)+0x40)))surface_grid_update_wave_tables_pal(object);
     surface_grid_update_heights(object);surface_grid_update_pal(object);surface_grid_spawn_effect_pal(object);
     gfx_register_early_draw_callback(surface_grid_draw,object);
 }

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselRobotVars {
@@ -63,7 +65,6 @@ extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
 
-typedef int u128 __attribute__((mode(TI)));
 
 extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object(char *, char *, int);
@@ -183,12 +184,12 @@ after:
         break;
     }
     case 1: {
-        u8 *hero = &g_hero;
-        if (*(u32 *)(hero + 0x2294) == 0x3E) {
+        Hero *hero = &g_hero;
+        if ((u32)hero->state.current == 0x3E) {
             vars->unk_08 = 0;
-        } else if (IsPointInCuboid(hero + 0x80, vars->cuboid_index_04) != 0) {
-            if (g_item_enabled_flags[7] == 0) {
-                g_item_enabled_flags[7] = step;
+        } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
+            if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
+                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index(0x1233, -1);
                 g_two_step_trigger_step[0] = step;
@@ -203,9 +204,9 @@ end:
 
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. */
-void robot_l18_update(s32 moby)
+void robot_l18_update(Moby *moby)
 {
-    u8 state_byte = *(u8 *)(moby + 0x20);
+    u8 state_byte = moby->state;
 
     if (state_byte == 0) {
         func_3F7CD8(moby);
@@ -301,9 +302,9 @@ void robot_handle_hits(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    *(u128 *)offset = 0;
+    *(VecQuad *)offset = 0;
     offset[2] = vars->unk_114 + vars->unk_110;
-    *(u128 *)offset_temp = *(u128 *)offset;
+    *(VecQuad *)offset_temp = *(VecQuad *)offset;
     FastVecAdd(world_pos, moby->position, offset_temp);
     coll_sweep_from_object(moby, world_pos, vars->unk_110 + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);

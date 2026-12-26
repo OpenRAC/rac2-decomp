@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { TI128 row[4]; } SnivelakMatrix;
+#include "structs/vector.h"
+typedef struct { VecQuad row[4]; } SnivelakMatrix;
 extern void anim_start_blended(void *, s32, s32, s32);
 extern float math_interpolate_between_limits(s32, s32, float, float);
 extern void vec_store_transformed_entry(void *, s32, float, float, void *);
@@ -22,8 +22,8 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
     u8 *pos;
     float scale;
     s32 n;
-    TI128 *dst;
-    TI128 *src;
+    VecQuad *dst;
+    VecQuad *src;
     obj = CreateMoby(0xF4E);
     if (obj) {
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
@@ -34,7 +34,7 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
         pos = obj->position;
         qcopy(pos, matrix->row);
         SpawnExplosion(pos, 0, 0, 0, 0, 20, 45, 1, 2.0f, 20.0f, 1, 0, 0, 0);
-        dst = (TI128 *)state;
+        dst = (VecQuad *)state;
         src = matrix->row;
         n = 3;
         do { qcopy(dst, src); src++; dst++; } while (--n >= 0);

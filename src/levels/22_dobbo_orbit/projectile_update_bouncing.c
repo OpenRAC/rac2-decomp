@@ -1,7 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboProjectileVars {
@@ -32,15 +36,12 @@ extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
 extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bouncing_projectile_model __attribute__((sda));
 extern int g_water_surface __attribute__((sda)), g_water_l22_ripple_state __attribute__((sda));
-extern char g_weapon_l22_table[];
+extern WeaponRow g_weapon_l22_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -69,7 +70,6 @@ extern int CollLine(void *, void *, int, void *, int);
 extern struct { char pad[0x18]; char *target; } g_collision_l22_result;
 extern void QueueMobyImpact(void *, void *);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
@@ -103,17 +103,9 @@ extern void text_show_message_with_sound(s32, s32, s32);
 /* Moves a thrown projectile one step. It bounces off what it hits and sprays sparks when it lands in the water or hits the ground. */
 void projectile_l22_update_bouncing(Moby *moby) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } work;
     DobboProjectileVars *vars = moby->pvars;
     char *position = moby->position;
@@ -131,24 +123,24 @@ void projectile_l22_update_bouncing(Moby *moby) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
-    work.packet.moby = moby;
+    work.packet.source = moby;
     work.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         work.packet.flags = 0x830001;
-    work.packet.enabled = 1;
-    work.packet.material =
-        ((Material *)((u32)g_weapon_l22_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&work.packet.vector, vars);
-    vec_set_length_xy(&work.packet.vector, &work.packet.vector, 1.0f);
-    work.packet.vector.f[2] = 1.0f;
-    work.packet.vector.f[3] = 5627.925f;
+    work.packet.has_push = 1;
+    work.packet.damage =
+        (&g_weapon_l22_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&work.packet.push, vars);
+    vec_set_length_xy(&work.packet.push, &work.packet.push, 1.0f);
+    work.packet.push.f[2] = 1.0f;
+    work.packet.push.f[3] = HIT_PUSH_MARK;
     work.packet.kind = 2;
-    work.packet.class_id = (u16)moby->oclass;
-    work.packet.active = 1;
+    work.packet.source_class = (u16)moby->oclass;
+    work.packet.strength = 1;
     if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *splash;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_water_surface, g_water_l22_ripple_state, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -217,16 +209,8 @@ finish:
 /* Moves a projectile one step along its velocity and bounces it off walls and objects it hits. */
 void projectile_update_motion(Moby *moby) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } work;
     DobboProjectileVars *vars = moby->pvars;
     char *position = moby->position;
@@ -242,19 +226,19 @@ void projectile_update_motion(Moby *moby) {
     gravity_get_up_direction(position, &work.surface, 0);
     FastVecScale(&work.surface, &work.surface, 0.0003055556f);
     part_spawn_random_bubble(moby);
-    work.packet.moby = moby;
+    work.packet.source = moby;
     work.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         work.packet.flags = 0x830001;
-    work.packet.enabled = 1;
-    work.packet.material = ((Material *)g_weapon_l22_table + g_bouncing_weapon_index)->material;
-    qcopy(&work.packet.vector, vars);
-    vec_set_length_xy(&work.packet.vector, &work.packet.vector, 1.0f);
+    work.packet.has_push = 1;
+    work.packet.damage = (&g_weapon_l22_table[g_bouncing_weapon_index])->damage;
+    qcopy(&work.packet.push, vars);
+    vec_set_length_xy(&work.packet.push, &work.packet.push, 1.0f);
     work.packet.kind = 2;
-    work.packet.vector.f[3] = 5627.925f;
-    work.packet.class_id = (u16)moby->oclass;
-    work.packet.vector.f[2] = 1.0f;
-    work.packet.active = 1;
+    work.packet.push.f[3] = HIT_PUSH_MARK;
+    work.packet.source_class = (u16)moby->oclass;
+    work.packet.push.f[2] = 1.0f;
+    work.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
         collision = ((Collision *)&g_collision_l22_result);
@@ -312,11 +296,11 @@ finish:
 /* func_L22_003E87B8 is in L22_003E87B8.c. */
 
 /* Shows the message effect for this object and clears one of its flags. */
-void text_show_message_clear_flag(s32 moby) {
-    s32 vars_ptr = *(u32 *)(moby + 0x68);
+void text_show_message_clear_flag(Moby *moby) {
+    s32 vars_ptr = (u32)moby->pvars;
 
     text_show_message_at_moby(moby, vars_ptr, vars_ptr);
-    *(u8 *)(moby + 0x30) = 0xFF;
+    moby->update_dist = 0xFF;
 }
 
 /* Shows a text message with a sound at the object and starts its effect. Does nothing if the object has no target. */
@@ -338,11 +322,11 @@ void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
 
 
 /* Shows the message effect with sound for this object and clears one of its flags. */
-void text_show_message_sound_clear_flag(s32 moby) {
-    s32 vars_ptr = *(u32 *)(moby + 0x68);
+void text_show_message_sound_clear_flag(Moby *moby) {
+    s32 vars_ptr = (u32)moby->pvars;
 
     text_show_message_with_sound(moby, vars_ptr, vars_ptr);
-    *(u8 *)(moby + 0x30) = 0xFF;
+    moby->update_dist = 0xFF;
 }
 
 
@@ -352,13 +336,13 @@ void text_show_message_sound_clear_flag(s32 moby) {
 
 /* Updates the timers and animation of an object each frame, and ages it by one tick. */
 void flyer_update_timers_anim(s32 moby) {
-    s32 moby_copy = moby;
-    s32 vars = *(u32 *)(moby_copy + 0x68);
+    Moby *moby_copy = moby;
+    s32 vars = (u32)moby_copy->pvars;
 
     func_2F36F0(vars + 0x258);
     func_2F3720(vars + 0x25C);
-    if (*(u16 *)(moby_copy + 0x96) <= 0xFFFE)
-        *(u16 *)(moby_copy + 0x96) = *(u16 *)(moby_copy + 0x96) + 1;
+    if (moby_copy->state_time <= 0xFFFE)
+        moby_copy->state_time = moby_copy->state_time + 1;
     if (*(u8 *)(vars + 0x211) == 0)
         func_3167E8(moby_copy, 7, vars + 0x210);
     func_2F4788(vars + 0x220, 2, *(f32 *)(vars + 0x26C));
@@ -397,52 +381,37 @@ typedef struct {
     int f18;
     float scale;
 } TrailVars;
-typedef struct {
-    u8 pad0[0x10];
-    float pos[4];
-    u8 flag20;
-    u8 pad21[0xF];
-    u8 alpha;
-    u8 pad31;
-    short colour;
-    u8 pad34[0x34];
-    TrailVars *vars;
-    u8 pad6C[0x54];
-    float p0[4];
-    float p1[4];
-    float p2[4];
-} TrailMoby;
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 
 /* Creates a trail effect object at a position moving along a velocity, and fills in its size, lifetime and three trail points. */
-TrailMoby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
+Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
 {
     float ref[4];
     float scaled[4];
-    TrailMoby *moby;
+    Moby *moby;
     TrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(0xF5D /* moby class 3933 */);
     if (moby != 0) {
-        vars = moby->vars;
+        vars = moby->pvars;
         vars->scale = *scale;
         vars->life = 0x50;
-        moby->alpha = 0xFF;
-        moby->colour = 0xFF;
-        moby->flag20 = 0;
-        qcopy(moby->pos, pos);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->state = 0;
+        qcopy(moby->position, pos);
         qcopy(vars->vel, vel);
         vars->f18 = 0;
         vars->f14 = 0;
         vec_scale_to_length(scaled, vel, 1.0f);
-        qcopy(moby->p0, scaled);
-        FastVecCross(moby->p1, moby->p0, ref);
-        vec_scale_to_length(moby->p1, moby->p1, 1.0f);
-        FastVecCross(moby->p2, moby->p1, moby->p0);
-        moby->p0[3] = moby->p1[3] = moby->p2[3] = 0.0f;
+        qcopy(moby->rot_rows[0], scaled);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows[0], ref);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows[0]);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
     }
     return moby;
 }

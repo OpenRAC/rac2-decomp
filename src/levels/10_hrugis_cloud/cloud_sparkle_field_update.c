@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CloudSparkleVars {
@@ -8,8 +9,7 @@ typedef struct CloudSparkleVars {
     /* 0x08 */ f32 unk_08;
 } CloudSparkleVars;
 
-typedef int CloudQuad __attribute__((mode(TI)));
-typedef union { struct { float x,y,z,w; } v; CloudQuad q; } CloudVec;
+typedef union { struct { float x,y,z,w; } v; VecQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
 extern unsigned short **g_cloud_sparkle_lists MACRO_ADDR;
 extern char *g_cloud_sparkle_prims MACRO_ADDR;

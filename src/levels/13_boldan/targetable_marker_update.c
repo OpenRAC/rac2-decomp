@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int HeroQ __attribute__((mode(TI)));
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
-typedef struct { Vector128 position,offset; CollisionRequest request; Vector128 direction; } MarkerWorkspace;
+typedef struct { VecQuad position,offset; CollisionRequest request; VecQuad direction; } MarkerWorkspace;
 extern float math_random_angle(void);
 extern void moby_set_state(unsigned char *,int,int);
 extern void vec_scale_to_length(void *,void *,float);

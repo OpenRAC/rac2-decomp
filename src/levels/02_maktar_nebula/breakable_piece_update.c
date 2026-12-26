@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_00423520 is a unit of its own: retail clears its vector as plain C, with the zero
    materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_hovering_object_count __attribute__((sda));
 extern float g_breakable_piece_speed_min __attribute__((sda));
@@ -67,7 +67,7 @@ void breakable_piece_update(Moby *moby) {
                 cam_moby_create((char *)moby, 2, 0xD0D /* moby class 3341 */, i, (char *)moby->position, (char *)moby->rot, velocity, sizeB, sizeA, 0xFF);
             }
         }
-        *(TI128 *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[0] = -0.8f;
         velocity[2] = 1.5f;
         matrix_mul_vec3(velocity, velocity, moby->rot_rows);

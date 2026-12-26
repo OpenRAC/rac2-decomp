@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WaterSheetVars {
@@ -15,12 +16,11 @@ typedef struct WaterSheetVars {
     /* 0x38 */ s32 unk_38;
 } WaterSheetVars;
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { float u, v; } ScrollLayer;
 
 extern float g_frame_delta_scale;
 extern int g_dobbo_limits[];
-extern Quad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
+extern VecQuad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
 extern u8 g_camera_l09_position[];
 extern u8 *g_dobbo_point_table;
 extern ScrollLayer g_water_layer_uv_offsets[] MACRO_ADDR;

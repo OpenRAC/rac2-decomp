@@ -2,13 +2,14 @@
  * advances the charge/recovery cycle and spawns a projectile toward a target.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) WeaponVec;
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } WeaponMaterial;
-extern WeaponMaterial g_action_table[];
-typedef struct { char pad[0x1A0]; int pressed, released; } WeaponInput;
-extern WeaponInput g_pad_state;
+extern WeaponRow g_action_table[];
+extern PadState g_pad_state;
 typedef struct { float values[18]; char pad[8]; WeaponVec a, b; char tail[16]; } WeaponEffect;
 extern WeaponEffect g_weapon_effect_table[];
 extern char g_camera_l01_position[0x100];
@@ -46,20 +47,19 @@ extern char *SpawnParticlePoolMoby(void *,int,void *,void *);
 extern void gfx_queue_draw_callback(void *,void *),plasma_coil_draw_beams(void);
 extern float fast_subtract_rotations(float,float),FastSin(float),FastCos(float);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; WeaponVec origin; float gap, sine, gap2, cosine; } WeaponVars;
-typedef struct { char position[0x20]; unsigned char state; char pad21[0x22]; unsigned char animation; char pad44[0x1C]; unsigned char flags; char pad61[7]; WeaponVars *vars; } WeaponMoby;
 /* Updates the Plasma Coil weapon moby: aims, charges, and fires a shot at the target. */
-void UpdateAimedChargedWeapon(WeaponMoby *obj) {
+void UpdateAimedChargedWeapon(Moby *obj) {
     WeaponVec velocity, origin, target, delta, point;
     int unused;
     char *hit = 0;
-    WeaponVars *vars = obj->vars;
-    WeaponMaterial *material = &g_action_table[g_charged_beam_weapon_index];
+    WeaponVars *vars = obj->pvars;
+    WeaponMaterial *material = (WeaponMaterial *)&g_action_table[g_charged_beam_weapon_index].is_weapon;
     float speed = material->speed * 0.016666668f;
     int i, enabled, count;
     switch (obj->state) {
     case 0: {
         int i;
-        if (obj->animation != 0 || (obj->flags&2)) anim_start_blended(obj,1,0,0);
+        if (obj->next_seq != 0 || (obj->anim_flags&2)) anim_start_blended(obj,1,0,0);
         AttachManipulator(obj,0,&vars->origin);
         vars->timer=0.36666667f;
         vars->unknown=-1;
@@ -126,7 +126,7 @@ void UpdateAimedChargedWeapon(WeaponMoby *obj) {
             }
         }
         if (fast_dec_float_timer(vars) && !g_hero.item_use_locked) {
-            if ((g_pad_state.pressed&g_hero.items[0].button_mask) && enabled && !sheepinator_is_mode_four() && g_hero.items[0].ready_frames>=23) {
+            if ((g_pad_state.held&g_hero.items[0].button_mask) && enabled && !sheepinator_is_mode_four() && g_hero.items[0].ready_frames>=23) {
                 if (weapon_spend_ammo(-1,1)) {
                     g_weapon_effects.active=1;
                     PlayMobySound(2,0,obj);
@@ -138,7 +138,7 @@ void UpdateAimedChargedWeapon(WeaponMoby *obj) {
                         g_weapon_charge_state=1; vars->timer=0.5f;
                         break;
                     }
-                } else if ((g_pad_state.released&g_hero.items[0].button_mask) || g_weapon_effects.active==1) {
+                } else if ((g_pad_state.pressed&g_hero.items[0].button_mask) || g_weapon_effects.active==1) {
                     PlayMobySound(7,0,obj); g_weapon_effects.active=0;
                 }
             }
@@ -184,7 +184,7 @@ void UpdateAimedChargedWeapon(WeaponMoby *obj) {
                     vec_scale_to_length(&velocity,&velocity,speed);
                 }
                 g_weapon_charge_particle_moby=SpawnParticlePoolMoby(obj,vars->handle,&target,&velocity);
-                if (g_weapon_charge_particle_moby) *(WeaponMoby **)(g_weapon_charge_particle_moby+0xB8)=obj;
+                if (g_weapon_charge_particle_moby) *(Moby **)(g_weapon_charge_particle_moby+0xB8)=obj;
                 g_weapon_charge_cooldown=50; g_weapon_charge_state=2;
             }
             break;

@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
+#include "structs/vector.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern void FastVecScale(void *,void *,float);
 extern void DeleteMoby(void *);
@@ -13,7 +12,7 @@ extern void *moby_get_hit(void *,unsigned int,int);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
 extern void vec_local_offset_to_world(char *,char *,float,float,float);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,void *,int,int,float,float,float,float,float);
-extern Vector4 g_lamp_piece_vectors[2] __attribute__((sda));
+extern Vec4 g_lamp_piece_vectors[2] __attribute__((sda));
 extern float g_lamp_piece_params_b[2] __attribute__((sda));
 extern float g_lamp_piece_params_c[2] __attribute__((sda));
 extern int g_lamp_piece_color __attribute__((sda));
@@ -21,9 +20,9 @@ extern int g_lamp_piece_color __attribute__((sda));
 /* Updates a Lamp: when it breaks it throws out a burst of sparks and then removes itself (PAL). */
 void lamp_update_pal(Moby *object)
 {
-    Vector4 velocity,zero,acceleration;
+    Vec4 velocity,zero,acceleration;
     int *work=FIELD(int *,object,0x68);
-    velocity.bits=0; velocity.f[2]=-23;
+    velocity.q=0; velocity.f[2]=-23;
     switch(object->state) {
     case 0:
         FastVecScale(&velocity,&velocity,FIELD(float,object,0x2C));
@@ -34,8 +33,8 @@ void lamp_update_pal(Moby *object)
         object->hit_slot=MOBY_NO_HIT; break;
     case 2:
         part_explode_object_into_pieces_pal(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
-        zero.bits=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
-        acceleration.bits=0; acceleration.f[2]=-0.10000001f;
+        zero.q=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
+        acceleration.q=0; acceleration.f[2]=-0.10000001f;
         part_l00_spawn_spark_burst_pal(object,&velocity,&acceleration,40,0,FIELD(float,object,0x2C)+FIELD(float,object,0x2C),0.24000001f,1,5,1);
         DeleteMoby(object); break;
     }

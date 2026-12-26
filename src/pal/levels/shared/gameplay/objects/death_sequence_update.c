@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
+#include "structs/vector.h"
 extern int math_random_int_below(int);
 extern void anim_start_immediate(void *, int, int);
 extern void moby_set_state(void *, int, int);
@@ -22,7 +21,7 @@ extern float g_death_piece_params_c[] SDATA(D_L09_001AF9D0);
    closing effects and retires itself. */
 void death_sequence_update_pal(Moby *moby)
 {
-    EffectVector offset;
+    Vec4 offset;
     u8 *effect;
 
     switch (moby->state) {
@@ -45,8 +44,8 @@ void death_sequence_update_pal(Moby *moby)
             part_explode_object_into_pieces_pal(effect, g_death_piece_params_a, g_death_piece_params_b, g_death_piece_params_c, 0xFFFF, 0,
                               -1, 0x16, 0xFFFF, 0xFF, 0);
         SpawnExplosion_pal(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
-        offset.bits = 0;
-        offset.value[2] = 0.24000001f;
+        offset.q = 0;
+        offset.f[2] = 0.24000001f;
         part_spawn_glow_fade_effects_pal(moby, moby->position, 0x14, 0, &offset, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
         DeleteMoby(effect);
         DeleteMoby(moby);

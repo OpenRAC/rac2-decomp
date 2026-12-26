@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int HeroHistoryVector __attribute__((mode(TI)));
 typedef struct {
     char pad[0x1454];
     short timer;
@@ -15,7 +16,7 @@ typedef struct {
     char pad274[0x1454 - 0x274];
     short timer;
     char pad1456[0x1d90 - 0x1456];
-    HeroHistoryVector positions[32];
+    VecQuad positions[32];
     char pad1f90[0x1fb0 - 0x1f90];
     float stick_x, stick_y;
     char pad1fb8[0x2294 - 0x1fb8];
@@ -29,16 +30,8 @@ typedef struct {
     float speed, raw_speed;
 } HeroFrame;
 
-typedef struct {
-    char pad[0x108];
-    float x, y;
-    char pad2[0x1a0 - 0x110];
-    int flags;
-    char pad3[0xc];
-    int buttons;
-} InputState;
 
-extern InputState g_pad_state;
+extern PadState g_pad_state;
 extern void func_L00_002EDD78(void *);
 extern int hero_get_movement_mode(void);
 extern float func_L00_002EE268(void *);
@@ -58,7 +51,7 @@ void UpdateHeroInputAndHistory(void)
     int bits;
 
     qcopy(((char *)&g_hero + 0x2030), ((char *)&g_hero + 0x2030) - 0x1fb0);
-    if (g_pad_state.flags & 3) {
+    if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
         if (((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer <= 0)
             ((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer = 1;
     } else {
@@ -69,14 +62,14 @@ void UpdateHeroInputAndHistory(void)
         p->timer = 0;
     {
         int active = hero_get_movement_mode();
-        p->stick_x = g_pad_state.x;
+        p->stick_x = g_pad_state.analog[2];
         p->gravity_mode = active;
-        p->stick_y = g_pad_state.y;
+        p->stick_y = g_pad_state.analog[3];
     }
     p->field270 = 0;
     p->raw_speed = hero_get_stick_magnitude();
     if (func_L00_002EE268(&p->stick_x) < 0.25f) {
-        bits = g_pad_state.buttons;
+        bits = g_pad_state.raw_held;
         {
             int right = (bits >> 13) & 1;
             int left = (bits >> 15) & 1;
@@ -95,7 +88,7 @@ void UpdateHeroInputAndHistory(void)
     if (++p->yaw_count > 32)
         p->yaw_count = 32;
     {
-        HeroHistoryVector *history = p->positions;
+        VecQuad *history = p->positions;
         /* The next accesses update the ring counters, outside the copied vector. */
         qcopy_nc(&history[p->position_index], (char *)p + 0x80);
     }

@@ -1,7 +1,11 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_drone.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FighterVars {
@@ -18,24 +22,11 @@ typedef struct FighterVars {
 } FighterVars;
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 stage;
-    u8 pad21[0x10];
-    u8 active;
-    u8 pad32[0x68 - 0x32];
-    void *state;
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0xAA - 0x70];
-    s16 id;
-} JobaObject;
 
 /* What func_002A9640 finds: the object that was hit, and a field cleared on it. */
 typedef struct {
     u8 pad00[0x20];
-    JobaObject *object;
+    Moby *object;
     u8 pad24[8];
     s32 f2C;
 } HitRecord;
@@ -98,7 +89,7 @@ typedef struct {
 
 extern int coll_process_hit(int, int, void *, int, float);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
-extern JobaObject *g_damage_target_list[];
+extern Moby *g_damage_target_list[];
 extern int FloatToInt(float);
 extern HitRecord *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
@@ -111,7 +102,6 @@ extern float fast_subtract_rotations(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void gfx_add_draw_callback_third(void *, char *);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void func_00282D30_2(char *dst, char *src, float scale);
@@ -217,7 +207,7 @@ extern void vec_clear_128(void *);
 
 extern int moby_spawn_linked(char *, int, float, float);
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern void fighter_reset_to_idle(Moby *);
 extern void fighter_update_lock_on(Moby *);
@@ -328,11 +318,11 @@ void drone_reset_to_idle(Moby *moby)
 {
     JobaDroneVars *vars = moby->pvars;
     int slot = vars->slot;
-    char *entry;
+    VoicePoolRow *entry;
 
     if (slot != -1) {
-        entry = g_sound_state + slot * 0x70;
-        if (*(char **)(entry + 0x88) == moby && *(unsigned char *)(entry + 0x74) != 0)
+        entry = VOICE_ROW(slot);
+        if ((char *)entry->voice.moby == moby && entry->voice.state != VOICE_FREE)
             snd_stop_voice(slot);
     }
     vars->slot = -1;
@@ -358,13 +348,13 @@ void drone_reset_to_idle(Moby *moby)
 
 /* Sets up the actor's tuning on its first stage, handles contacts while active, and runs the
    attack-state update. */
-void fighter_update_contacts(JobaObject *obj)
+void fighter_update_contacts(Moby *obj)
 {
-    JobaActorState *state = obj->state;
+    JobaActorState *state = obj->pvars;
     HitRecord *hit;
-    JobaObject *other;
+    Moby *other;
 
-    if (obj->stage == 0) {
+    if (obj->state == 0) {
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(12.0f);
         state->f80 = 0.5f;
@@ -387,11 +377,11 @@ void fighter_update_contacts(JobaObject *obj)
         fighter_reset_to_idle((char *)obj);
     }
 
-    if (obj->active) {
-        if (obj->stage >= 3) {
+    if (obj->in_view) {
+        if (obj->state >= 3) {
             hit = moby_get_hit(obj, 0x10000, 1);
-            if (hit && (other = hit->object) && !obj->active) {
-                if (other->id == 0xDF9 /* moby class 3577 */ || other->id == 0xB89 /* moby class 2953 */)
+            if (hit && (other = hit->object) && !obj->in_view) {
+                if (other->oclass == 0xDF9 /* moby class 3577 */ || other->oclass == 0xB89 /* moby class 2953 */)
                     hit->f2C = 0;
             }
             if (moby_apply_damage_to_object(obj, state->contact, 0) == 5) {
@@ -399,13 +389,13 @@ void fighter_update_contacts(JobaObject *obj)
                 state->fE4 = 0.837758183f;
             }
         }
-        if (obj->active && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
+        if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(obj);
-            obj->f6F = 22;
+            obj->shadow_range = 22;
         }
     }
 
-    if (obj->stage >= 2 && state->f2E == 2)
+    if (obj->state >= 2 && state->f2E == 2)
         fighter_reset_to_idle((char *)obj);
     fighter_update_lock_on((char *)obj);
 }
@@ -492,7 +482,7 @@ void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
 
 /* Damages and knocks back every object within radius of the source, with separate damage,
    scale and lift for the player and for everything else. */
-void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, float playerDamage,
+void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float playerDamage,
                        float otherDamage, float playerScale, float otherScale, float playerZ,
                        float otherZ)
 {
@@ -500,10 +490,10 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
     float impulseStorage[4];
     float *impulse;
     int count = coll_process_hit(kind, 0, source, 0, radius);
-    JobaObject **entry;
+    Moby **entry;
     Hero *resident;
     int remaining;
-    JobaObject *target;
+    Moby *target;
     float *point;
     float scale, z, damage;
 
@@ -524,7 +514,7 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
                     damage = playerDamage;
                     point = target->position;
                 } else {
-                    if (target->id == 0xDF9 /* moby class 3577 */)
+                    if (target->oclass == 0xDF9 /* moby class 3577 */)
                         goto next;
                     qcopy_nc(pos, target->position);
                     point = target->position;
@@ -536,7 +526,7 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
                 impulseStorage[2] = 0.0f;
                 vec_scale_to_length(impulse, impulse, scale);
                 impulseStorage[2] = z;
-                impulseStorage[3] = 5627.925f;
+                impulseStorage[3] = HIT_PUSH_MARK;
                 moby_queue_hit(target, source, 0x10001, damage, point, impulse);
             next:
                 remaining--;
@@ -547,18 +537,18 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
 }
 
 /* Keeps the ring's points inside the configured radial and angular limits. */
-void joba_ring_effect_update(JobaObject *obj)
+void joba_ring_effect_update(Moby *obj)
 {
-    JobaRingState *state = obj->state;
+    JobaRingState *state = obj->pvars;
     float *point;
     int i, j;
     float scratch[4];
     float radius, azimuth, elevation, step;
 
-    if (obj->stage == 0) {
+    if (obj->state == 0) {
         if (state->count > 8)
             state->count = 8;
-        obj->stage = 1;
+        obj->state = 1;
         for (i = 0; i < state->count; i++) {
             float newRadius, newAzimuth;
 
@@ -569,7 +559,7 @@ void joba_ring_effect_update(JobaObject *obj)
         }
     }
 
-    if (obj->stage == 1) {
+    if (obj->state == 1) {
         gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, (char *)obj);
         for (j = 0; j < state->count; j++) {
             point = state->points[j];
@@ -714,34 +704,34 @@ void joba_effect_update_particles(char *moby)
 
 /* shared native body of family a04928c6 */
 /* Fills a draw packet with a plain square that is four units wide. */
-void gfx_init_square_packet(char *packet)
+void gfx_init_square_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Defined in L11_00459F30-g8.c. */

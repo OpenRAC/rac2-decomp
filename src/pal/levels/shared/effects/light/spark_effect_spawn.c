@@ -2,48 +2,27 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecCross(void *, void *, void *);
 extern char g_camera_l00_state[];
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 typedef struct AttachedSpawnState {
     int life;
     int kind;
     char *parent;
 } AttachedSpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
-extern Vector128 g_hero_l00_position;
+extern VecQuad g_hero_l00_position;
 
 /* Creates a spark effect object (moby class 5022) that can be attached to a parent. */
-char *spark_effect_spawn_pal(Vector128 *position, int kind, char *parent)
+char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
 {
-    Vector128 direction[1], up[1];
+    VecQuad direction[1], up[1];
     Moby *object = CreateMoby(0x139E /* moby class 5022 */);
     if (object != 0) {
-        SpawnObject *self = (SpawnObject *)object;
-        AttachedSpawnState *state = (AttachedSpawnState *)self->state;
+        Moby *self = (Moby *)object;
+        AttachedSpawnState *state = (AttachedSpawnState *)self->pvars;
         char *first = object->position;
         char *second;
         char *third;
@@ -61,7 +40,7 @@ char *spark_effect_spawn_pal(Vector128 *position, int kind, char *parent)
         FastVecCross(third, second, up);
         vec_scale_to_length(third, third, 1.0f);
         FastVecCross(object->rot_rows[2], third, second);
-        self->forward[3] = self->right[3] = self->up[3] = 0.0f;
+        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
         state->life = 50;
         state->kind = kind;
         state->parent = parent;

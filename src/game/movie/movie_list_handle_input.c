@@ -1,13 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* func_002D0930 in its own unit, a sibling of func_002D01D0: the cursor and the D_001A7478 write
    go through $gp, so the file is compiled at -G32 (config/cflags.txt). */
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_movie_list_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
@@ -31,7 +32,7 @@ typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0
 int movie_list_handle_input(void)
 {
     int result = 0;
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int oldCursor = g_movie_list_cursor;
 
     if (flags & 0x10) {
@@ -62,7 +63,7 @@ finish:
             if (++g_movie_list_cursor >= 0x21)
                 g_movie_list_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_movie_entries[g_movie_list_cursor].enabled != 0) {
                 char *obj;
                 snd_play_from_global_bank(4, 0, 0);

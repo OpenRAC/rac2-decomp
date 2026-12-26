@@ -2,16 +2,16 @@
 /* Allocate a flock member and initialize its complete vectors and orientation. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern float math_random_float_range(float, float);
 extern void func_002A0F48(char *);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Creates a flock member (moby class 1886) at the given position with the given starting motion
    vector, a random orientation and 30% of its class scale. field1a and field1c are stored as
    bytes at +0x1A and +0x1C of its pvars. Returns the new moby, or 0 if none could be created. */
-char *flock_create_member(char *owner, TI128 *position, TI128 *motion, int field1a, int field1c)
+char *flock_create_member(char *owner, VecQuad *position, VecQuad *motion, int field1a, int field1c)
 {
     char *vars;
     Moby *member;

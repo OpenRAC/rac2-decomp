@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern int g_ground_check_inhibit __attribute__((sda)), g_hero_effect_inhibit;
 extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
@@ -26,17 +25,17 @@ extern void FastVecAdd(void *,void *,void *);
 extern char *moby_get_private_value_0(u8 *);
 
 /* Works out the launch velocity to throw something from a start point to a target (or where the player aims). */
-void CalculateAimedLaunchVelocity_pal(Vector *output, Vector *origin, char *targetObject,
+void CalculateAimedLaunchVelocity_pal(Vec4 *output, Vec4 *origin, char *targetObject,
                    float minimum, float maximum,
                    float speed, float acceleration, char *sourceObject)
 {
-    Vector projected, temporary, normal, target;
-    Vector displacement, correction, originProjection, targetProjection;
-    Vector gravity, working, sourcePosition;
+    Vec4 projected, temporary, normal, target;
+    Vec4 displacement, correction, originProjection, targetProjection;
+    Vec4 gravity, working, sourcePosition;
     float sourceBasis[12];
-    Vector quaternion, axis, forward;
+    Vec4 quaternion, axis, forward;
     float orientedBasis[12], rotation[12];
-    Vector testVector;
+    Vec4 testVector;
     float duration, reciprocal, angle, projection, planeOffset, factor, reach;
     float *targetData;
     if(sourceObject) {

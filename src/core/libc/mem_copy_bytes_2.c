@@ -19,7 +19,7 @@ void mem_copy_bytes_2(void *dest, const void *src, int n)
 }
 
 extern int CdStartRead(int, int, void *, unsigned char *);
-extern void snd_clear_flag_and_update(void);
+extern void snd_release_command_batches(void);
 extern int snd_Pump(void);
 extern int snd_CheckLoadInProgress(int);
 
@@ -32,7 +32,7 @@ void load_start_request(int first, int second, void *third) {
     mode[2] = 0;
     mode[3] = 0;
     CdStartRead(first, second, third, mode);
-    snd_clear_flag_and_update();
+    snd_release_command_batches();
     snd_Pump();
     snd_CheckLoadInProgress(0);
 }

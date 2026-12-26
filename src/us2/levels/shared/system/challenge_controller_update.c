@@ -1,11 +1,13 @@
 /* func_US2_L02_003C3B7C, the USA v2.00 copy of func_L02_003C26F0: the same C, where the sound id 0x27BD becomes
    0x130F, entering state 9 saves fovScale and sets it to tan(0.56217057f), and leaving state 6 by the button restores it. */
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad bits; float f[4]; } Vector;
-typedef struct { Vector row[4]; } Matrix;
+typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
 typedef struct {
@@ -25,10 +27,10 @@ typedef struct {
 
 typedef struct {
     u8 unknown00[0x80];
-    Vector position;
+    Vec4 position;
     float unknown90[2], heading;
     u8 unknown9C[0x100 - 0x9C];
-    Vector velocity;
+    Vec4 velocity;
     u8 unknown110[0x222 - 0x110];
     u16 control_mode;
     u8 unknown224[0xC28 - 0x224];
@@ -41,20 +43,16 @@ typedef struct {
     int camera_request;
 } PlayerView;
 
-typedef struct {
-    u8 unknown00[0x1A0];
-    union { u64 all; struct { u32 low, high; } word; } buttons;
-} InputView;
 
 extern PlayerView g_hero;
-extern InputView g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
-extern s16 g_music_state[];
+extern MusicStreamState g_music_state;
 extern u8 g_item_slot_to_record[];
 typedef struct { u8 unknown00[0x14]; int sound; u8 unknown18[0xE0 - 0x18]; } SlotInfo;
-extern SlotInfo g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 typedef struct { u8 unknown[0x464]; u8 completed[0]; } ChallengeProgress;
 extern ChallengeProgress g_cell_flags;
 extern int g_challenge_pad_flags __attribute__((nosda));
@@ -62,13 +60,13 @@ extern int g_arena_state_words;
 extern char *g_moby_l02_pool;
 extern char *g_matrix_l02_record_table;
 extern u16 *g_entity_group_lists[];
-extern Vector g_challenge_row_vector __attribute__((sda));
-extern Vector g_challenge_axis_vector __attribute__((sda));
+extern Vec4 g_challenge_row_vector __attribute__((sda));
+extern Vec4 g_challenge_axis_vector __attribute__((sda));
 extern float g_challenge_height_offset __attribute__((sda));
 extern float g_challenge_ground_height __attribute__((nosda));
 typedef struct { u8 unknown00[0x380]; Matrix transform; } ChallengeGlobals;
 extern ChallengeGlobals g_challenge_globals;
-typedef struct { Vector from, to; u8 unknown20[0x30]; char *view; } CameraPath;
+typedef struct { Vec4 from, to; u8 unknown20[0x30]; char *view; } CameraPath;
 extern CameraPath g_camera_l02_position;
 extern float g_screen_brightness, g_screen_alpha;
 typedef struct { u8 unknown00[0xB0]; float fov_scale; } CameraTuning;
@@ -136,14 +134,14 @@ extern void SpawnOpposedParticles(void *, int, u32, int, u32);
 void challenge_controller_update_us2(Moby *object)
 {
     ChallengeState *state = object->pvars;
-    Vector position, target, rotation;
+    Vec4 position, target, rotation;
     Matrix transform;
     u32 status;
     char *record;
 
     switch ((u8)object->state) {
     case 0: {
-        char *actor;
+        Moby *actor;
         char *records;
         u16 *list;
         u16 id;
@@ -173,7 +171,7 @@ void challenge_controller_update_us2(Moby *object)
         records = g_matrix_l02_record_table;
         *(float *)(records + state->record * 0x80 + 0x38) += 2.0f;
         qcopy(&g_challenge_globals.transform.row[1], records + state->record * 0x80 + 0x30);
-        qcopy(&g_challenge_globals.transform.row[0], &g_challenge_row_vector);
+        qcopy(g_challenge_globals.transform.row, &g_challenge_row_vector);
         qzero_nc(&g_challenge_globals.transform.row[3]);
         qzero_nc(&g_challenge_globals.transform.row[2]);
         g_challenge_globals.transform.row[1].f[3] = 0.0f;
@@ -181,21 +179,21 @@ void challenge_controller_update_us2(Moby *object)
             list = g_entity_group_lists[(u8)object->group];
             do {
                 actor = g_moby_l02_pool + (*list & 0x7FFF) * 0x100;
-                if (*(short *)(actor + 0xAA) != 0x896)
+                if (actor->oclass != 0x896)
                     gfx_pack_render_command_fields((u64 *)actor, 0x505010, 14, 14, 14);
-                if (*(short *)(actor + 0xAA) == 0xA24 && state->gate_count < 20) {
+                if (actor->oclass == 0xA24 && state->gate_count < 20) {
                     state->gates[state->gate_count] = actor;
-                    *(float *)(*(char **)(actor + 0x68) + 0x10) = (float)state->delay_frames * 0.016666668f;
-                    *(u16 *)(actor + 0x34) |= 0x41;
+                    *(float *)(actor->pvars + 0x10) = (float)state->delay_frames * 0.016666668f;
+                    actor->flags |= 0x41;
                     state->gate_count++;
                 }
-                if (*(short *)(actor + 0xAA) == 0xA55 && state->platform_count < 20) {
+                if (actor->oclass == 0xA55 && state->platform_count < 20) {
                     state->platforms[state->platform_count] = actor;
-                    *(float *)(*(char **)(actor + 0x68) + 4) = (float)state->delay_frames * 0.016666668f;
-                    *(u16 *)(actor + 0x34) |= 0x41;
+                    *(float *)(actor->pvars + 4) = (float)state->delay_frames * 0.016666668f;
+                    actor->flags |= 0x41;
                     state->platform_count++;
                 }
-                if (*(short *)(actor + 0xAA) == 0x873 && state->rotator_count < 20) {
+                if (actor->oclass == 0x873 && state->rotator_count < 20) {
                     state->rotators[state->rotator_count] = actor;
                     state->rotator_count++;
                 }
@@ -239,10 +237,10 @@ void challenge_controller_update_us2(Moby *object)
         if (nearby && g_challenge_nearby_flag) {
             ForceClaimNotice(12, 0x130F, 1);
             ids = g_item_slot_to_record;
-            slots = g_material_l02_table;
+            slots = (SlotInfo *)&g_material_l02_table[0].is_weapon;
             if (load_is_class_cached(slots[ids[0x26]].sound) == 0) {
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].sound);
-            } else if (g_pad_state.buttons.word.high & 0x10) {
+            } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 state->saved_camera = g_hero.camera;
                 g_hero.camera_request = 0x26;
                 moby_show_angles_debug(object);
@@ -332,7 +330,7 @@ void challenge_controller_update_us2(Moby *object)
             record = g_matrix_l02_record_table + state->record * 0x80;
             qcopy(&target, record + 0x30);
             qcopy(&rotation, record + 0x70);
-            qcopy(&transform.row[0], &target);
+            qcopy(transform.row, &target);
             transform.row[0].f[2] += 30.0f;
             SetCamera5Pose(&transform, &rotation, 2, 480, 0);
             *(int *)(*(char **)(g_camera_l02_position.view + 0x70) + 0xE0) = 0x1C2;
@@ -354,7 +352,7 @@ void challenge_controller_update_us2(Moby *object)
             state->saved_alpha = g_screen_alpha;
             g_screen_brightness = 100.0f;
             g_screen_alpha = 255.0f;
-            state->previous_selector = g_music_state[0x1E] != -1 ? g_music_state[0x1E] : g_music_state[0x24];
+            state->previous_selector = g_music_state.requested_track != -1 ? g_music_state.requested_track : g_music_state.primary.track;
             script_queue_keyed_request(state->selector, state->selector_mode);
             {
                 float angle = 0.56217057f;
@@ -370,7 +368,7 @@ void challenge_controller_update_us2(Moby *object)
 
     }
     case 9: {
-        char *actor;
+        Moby *actor;
         char *actors;
         u16 *list;
         ForceClaimNotice(1, 0, 1);
@@ -384,9 +382,9 @@ void challenge_controller_update_us2(Moby *object)
                     actors = g_moby_l02_pool;
                     do {
                         actor = actors + (*list & 0x7FFF) * 0x100;
-                        *(u16 *)(actor + 0x34) &= 0xFF7F;
-                        if (*(short *)(actor + 0xAA) == 0x873) {
-                            *(u16 *)(*(char **)(*(char **)(actor + 0x68) + 0x1C) + 0x34) &= 0xFF7F;
+                        actor->flags &= 0xFF7F;
+                        if (actor->oclass == 0x873) {
+                            *(u16 *)(*(char **)(actor->pvars + 0x1C) + 0x34) &= 0xFF7F;
                         }
                     } while (*(short *)list++ >= 0);
                 }
@@ -415,9 +413,9 @@ void challenge_controller_update_us2(Moby *object)
         int status;
         if (g_arena_state_words == 7) {
             gfx_add_draw_callback_first(menu_draw_challenge_us2, object);
-            if (g_pad_state.buttons.all & 0xE000000000ULL) {
+            if (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 moby_flip_element_turn_directions(object);
-            } else if (g_pad_state.buttons.word.high & 0x10) {
+            } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 g_hero.camera_request = state->saved_camera;
                 cam_set_mode_state(3);
                 g_hero.camera_request = state->saved_camera;
@@ -450,14 +448,14 @@ void challenge_controller_update_us2(Moby *object)
             }
             for (i2 = 0; i2 < state->platform_count; i2++) {
                 AdvancePathFollower(state->platforms[i2], 0);
-                position.bits = *(Quad *)(state->platforms[i2] + 0x10);
+                position.q = *(VecQuad *)(state->platforms[i2] + 0x10);
                 SpawnOpposedParticles(&position, 6, 0x88802020, 4, 0x7F6F6FFF);
             }
             for (i3 = 0; i3 < state->gate_count; i3++) {
                 status = gate_move_along_path(state->gates[i3]);
                 switch (status) {
                 case 0:
-                    position.bits = *(Quad *)(state->gates[i3] + 0x10);
+                    position.q = *(VecQuad *)(state->gates[i3] + 0x10);
                     SpawnOpposedParticles(&position, 6, 0x88802020, 4, 0x7F6F6FFF);
                     break;
                 case 2:
@@ -521,10 +519,10 @@ void challenge_controller_update_us2(Moby *object)
             gfx_add_draw_callback_first(menu_draw_challenge_us2, object);
             for (i = 0; i < state->platform_count; i++) {
                 AdvancePathFollower(state->platforms[i], 1);
-                position.bits = *(Quad *)(state->platforms[i] + 0x10);
+                position.q = *(VecQuad *)(state->platforms[i] + 0x10);
                 SpawnOpposedParticles(&position, 60, 0x8800FF00, 4, 0x7F6F6FFF);
             }
-            if (!(g_pad_state.buttons.word.high & 0x10) && object->state_time < 241)
+            if (!(g_pad_state.pressed & PAD_TRIANGLE) && object->state_time < 241)
                 break;
             id = (u16)object->uid;
             if (id & 1) {
@@ -596,7 +594,7 @@ void challenge_controller_update_us2(Moby *object)
             gfx_add_draw_callback_first(menu_draw_challenge_us2, object);
             if (state->retry_timer != 0) {
                 state->retry_timer--;
-            } else if (g_pad_state.buttons.word.high & 0x10) {
+            } else if (g_pad_state.pressed & PAD_TRIANGLE) {
                 cam_set_mode_state(3);
                 g_hero.camera_request = state->saved_camera;
                 hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
@@ -615,7 +613,7 @@ void challenge_controller_update_us2(Moby *object)
                 script_queue_keyed_request(state->previous_selector, state->selector_mode);
                 request_end_slot(0, 0);
                 moby_set_state((u8 *)object, 1, -1);
-            } else if (g_pad_state.buttons.all & 0xE000000000ULL) {
+            } else if (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 puzzle_reset_linked_part_group(object);
                 moby_set_state((u8 *)object, 10, -1);
             }
@@ -624,7 +622,7 @@ void challenge_controller_update_us2(Moby *object)
                 vars = *(char **)(actor + 0x68);
                 if (*(int *)(*(char **)(vars + 8) + 4) != 1) {
                     if (*(int *)(vars + 0x14) >= **(int **)(vars + 0x18) - 1) {
-                        position.bits = *(Quad *)(actor + 0x10);
+                        position.q = *(VecQuad *)(actor + 0x10);
                         SpawnOpposedParticles(&position, 6, 0x5026A883, 4, 0x7F6F6FFF);
                         if (object->state_time < 2) {
                             SpawnExplosion(state->gates[i] + 0x10, 0, 0, 0, 0, 0, 0, 1,
@@ -632,13 +630,13 @@ void challenge_controller_update_us2(Moby *object)
                             part_spawn_ripple(state->gates[i] + 0x10, 0, 0x5026A883, 2.0f, 10500.0f);
                         }
                     } else {
-                        position.bits = *(Quad *)(actor + 0x10);
+                        position.q = *(VecQuad *)(actor + 0x10);
                         SpawnOpposedParticles(&position, 6, 0x88802020, 4, 0x7F6F6FFF);
                     }
                 }
             }
             for (i = 0; i < state->platform_count; i++) {
-                position.bits = *(Quad *)(state->platforms[i] + 0x10);
+                position.q = *(VecQuad *)(state->platforms[i] + 0x10);
                 SpawnOpposedParticles(&position, 6, 0x88802020, 4, 0x7F6F6FFF);
             }
         } else {

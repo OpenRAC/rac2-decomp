@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 
 extern void *CreateMoby(s32 class_id);
 extern void func_002A0F48(void *object);
 
 /* Partial object view; only the constructor's measured fields are described. */
-typedef int ObjVec __attribute__((mode(TI)));
 
 typedef struct SpawnedObjectPrefix {
     u8 reserved00[0x10];
-    ObjVec position;
+    VecQuad position;
     u8 state;
     u8 reserved21[15];
     u8 unk30, unk31;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 
 typedef struct {
     int state, timer, width, height, y, x, drawWidth, drawHeight;
@@ -16,15 +17,6 @@ typedef struct {
     unsigned int time, levels;
 } SubtitleHistory;
 
-typedef struct {
-    char pad00[0x24];
-    int key, selection;
-    char pad2C[0x3C];
-    int active;
-    short id;
-    char pad6E[4];
-    short state;
-} SubtitleOwnerUpdate;
 
 /* GCC's zero-length tail describes the voice table following the TOC header. */
 typedef struct {
@@ -35,7 +27,7 @@ typedef struct {
 extern SubtitleStateUpdate g_subtitle_state;
 extern SubtitleEntryUpdate *g_subtitle_entries[] __attribute__((sda));
 extern SubtitleHistory g_subtitle_history[];
-extern SubtitleOwnerUpdate g_music_state;
+extern MusicStreamState g_music_state;
 extern SubtitleDiscToc g_copy_setup_data;
 extern unsigned short g_subtitles_option MACRO_ADDR;
 extern int g_current_map_index[] __attribute__((sda));
@@ -89,9 +81,9 @@ void subtitle_update_state_machine(void)
     }
     g_subtitle_state.timer++;
     if (!SUBTITLES_OPTION) {
-        if (SUBTITLE_VOICE_ID == g_music_state.id - 6000 &&
-            (unsigned short)(g_music_state.state - 6) > 1)
-            g_music_state.state = 5;
+        if (SUBTITLE_VOICE_ID == g_music_state.secondary.track - 6000 &&
+            (unsigned short)(g_music_state.secondary.state - 6) > 1)
+            g_music_state.secondary.state = STREAM_STOP;
     }
     switch (g_subtitle_state.state) {
     case 8:
@@ -128,9 +120,9 @@ void subtitle_update_state_machine(void)
     case 2:
         if (SUBTITLES_OPTION) {
             if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-                !g_music_state.active && g_music_state.key == -1) {
-                g_music_state.selection = 0;
-                g_music_state.key = g_subtitle_state.selection + 6000;
+                !(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
+                g_music_state.queued_volume = 0;
+                g_music_state.queued_secondary_track = g_subtitle_state.selection + 6000;
             }
         }
         if (g_pad_held_flags & 16) {
@@ -142,9 +134,9 @@ void subtitle_update_state_machine(void)
         }
         if (g_subtitle_state.timer <= 0)
             return;
-        if ((g_music_state.state == 3 && g_music_state.id >= 6000) ||
+        if ((g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track >= 6000) ||
             SUBTITLE_VOICE_ID == -1 || !HAS_AUDIO(SUBTITLE_VOICE_ID) ||
-            SUBTITLE_VOICE_ID != g_music_state.id - 6000) {
+            SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000) {
             g_subtitle_state.state = 3;
             g_subtitle_state.timer = 0;
         }
@@ -177,12 +169,12 @@ void subtitle_update_state_machine(void)
             return;
         subtitles = SUBTITLES_OPTION;
         if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-            SUBTITLE_VOICE_ID != g_music_state.id - 6000 && subtitles)
+            SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000 && subtitles)
             goto next_phase;
         if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-            (g_music_state.state != 3 || g_music_state.id < 6000) && subtitles)
+            (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track < 6000) && subtitles)
             return;
-        if (subtitles && SUBTITLE_VOICE_ID == g_music_state.id - 6000)
+        if (subtitles && SUBTITLE_VOICE_ID == g_music_state.secondary.track - 6000)
             snd_resume_music_stream();
         g_subtitle_state.state = 5;
         g_subtitle_state.timer = 0;
@@ -202,7 +194,7 @@ void subtitle_update_state_machine(void)
         }
         if (*(volatile unsigned char *)&g_subtitles_option) {
             if (SUBTITLE_VOICE_ID != -1 && HAS_AUDIO(SUBTITLE_VOICE_ID) &&
-                SUBTITLE_VOICE_ID != g_music_state.id - 6000)
+                SUBTITLE_VOICE_ID != g_music_state.secondary.track - 6000)
                 goto close;
         }
         if (!(g_pad_held_flags & 16))
@@ -221,9 +213,9 @@ void subtitle_update_state_machine(void)
         break;
     case 7:
         ForceClaimNotice(5, 0, 1);
-        if (SUBTITLE_VOICE_ID == g_music_state.id - 6000 &&
-            (unsigned short)(g_music_state.state - 6) > 1)
-            g_music_state.state = 5;
+        if (SUBTITLE_VOICE_ID == g_music_state.secondary.track - 6000 &&
+            (unsigned short)(g_music_state.secondary.state - 6) > 1)
+            g_music_state.secondary.state = STREAM_STOP;
         if (g_subtitle_state.timer < 8)
             return;
         if (g_subtitle_state.flag38) {

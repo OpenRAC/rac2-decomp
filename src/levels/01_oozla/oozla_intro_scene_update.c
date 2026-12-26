@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
     float target[4];
@@ -49,7 +49,7 @@ void oozla_intro_scene_update(void)
     int i;
     Moby *actor;
     char *trail;
-    Quadword angle;
+    VecQuad angle;
 
     anim_start_startup_animations();
     for (i = 0; i < g_ship_trail_state.count; ++i) {

@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } V;
-typedef struct { V vertex[4]; unsigned color[4]; union { float uv[4][2]; unsigned uvBits[4][2]; } tex; unsigned long long flags,texture,mode,prim; } Packet;
+typedef struct { Vec4 vertex[4]; unsigned color[4]; union { float uv[4][2]; unsigned uvBits[4][2]; } tex; unsigned long long flags,texture,mode,prim; } Packet;
 extern char g_camera_l00_state[];
 extern int g_trail_ribbon_shade;
 extern unsigned long long GetEffectTextureDescriptor(int);
@@ -13,15 +12,15 @@ extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,
 extern void draw_world_quad(void *,int,int);
 extern float IntToFloat(int);
 /* Draws a glowing trail as two ribbons through a list of points. The second one is wider and fainter. */
-void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,V *points,int count)
+void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
 {
     /* As in the resident trail renderer, retail never initializes wide.color[1].
        The assembly consumer transfers that packet word unchanged. The caller
        does not read it as narrow C value or claim narrow fully initialized packet. */
     Packet narrow,wide;
-    V frame[4], inner,outer;
+    Vec4 frame[4], inner,outer;
     unsigned color;
-    V *previous;
+    Vec4 *previous;
     int i;
     float u_start,u_end;
     if(*(int *)(object->pvars+4)==0) color=0x800000ff;
@@ -49,32 +48,32 @@ void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,V *points,int count)
     wide.tex.uvBits[0][0]=0; wide.tex.uvBits[0][1]=0; wide.tex.uvBits[1][0]=0;
     wide.tex.uv[1][1]=1; wide.tex.uv[2][0]=.33f; wide.tex.uvBits[2][1]=0;
     wide.tex.uv[3][0]=.33f;wide.tex.uv[3][1]=1;
-    FastVecSub(&frame[0],previous,points);
-    vec_scale_to_length(&frame[0],&frame[0],1);
+    FastVecSub(frame,previous,points);
+    vec_scale_to_length(frame,frame,1);
     FastVecSub(&frame[1],g_camera_l00_state+0x140,points);
-    FastVecCross(&frame[2],&frame[1],&frame[0]);
+    FastVecCross(&frame[2],&frame[1],frame);
     vec_scale_to_length(&frame[2],&frame[2],1);
-    FastVecCross(&frame[1],&frame[0],&frame[2]);
+    FastVecCross(&frame[1],frame,&frame[2]);
     qcopy(&frame[3],points);
-    qcopy(&narrow.vertex[0],&inner);
-    FastVecScale(&narrow.vertex[1],&narrow.vertex[0],-1);
-    transform_vector(&narrow.vertex[0],&narrow.vertex[0],frame);
+    qcopy(narrow.vertex,&inner);
+    FastVecScale(&narrow.vertex[1],narrow.vertex,-1);
+    transform_vector(narrow.vertex,narrow.vertex,frame);
     transform_vector(&narrow.vertex[1],&narrow.vertex[1],frame);
-    qcopy(&wide.vertex[0],&outer);
-    FastVecScale(&wide.vertex[1],&wide.vertex[0],-1);
-    transform_vector(&wide.vertex[0],&wide.vertex[0],frame);
+    qcopy(wide.vertex,&outer);
+    FastVecScale(&wide.vertex[1],wide.vertex,-1);
+    transform_vector(wide.vertex,wide.vertex,frame);
     transform_vector(&wide.vertex[1],&wide.vertex[1],frame);
     for(i=1;i<count-1;i++) {
         qcopy(&narrow.vertex[2],&inner);
         FastVecScale(&narrow.vertex[3],&narrow.vertex[2],-1);
         qcopy(&wide.vertex[2],&outer);
         FastVecScale(&wide.vertex[3],&wide.vertex[2],-1);
-        FastVecSub(&frame[0],&points[i+1],&points[i]);
-        vec_scale_to_length(&frame[0],&frame[0],1);
+        FastVecSub(frame,&points[i+1],&points[i]);
+        vec_scale_to_length(frame,frame,1);
         FastVecSub(&frame[1],g_camera_l00_state+0x140,&points[i]);
-        FastVecCross(&frame[2],&frame[1],&frame[0]);
+        FastVecCross(&frame[2],&frame[1],frame);
         vec_scale_to_length(&frame[2],&frame[2],1);
-        FastVecCross(&frame[1],&frame[0],&frame[2]);
+        FastVecCross(&frame[1],frame,&frame[2]);
         qcopy(&frame[3],&points[i]);
         transform_vector(&narrow.vertex[2],&narrow.vertex[2],frame);
         transform_vector(&narrow.vertex[3],&narrow.vertex[3],frame);
@@ -87,7 +86,7 @@ void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,V *points,int count)
         if(u_start>=1){u_start-=1;u_end-=1;}
         wide.tex.uv[1][0]=wide.tex.uv[0][0]=u_start;
         wide.tex.uv[3][0]=wide.tex.uv[2][0]=u_end;
-        qcopy(&narrow.vertex[0],&narrow.vertex[2]);qcopy(&narrow.vertex[1],&narrow.vertex[3]);
-        qcopy(&wide.vertex[0],&wide.vertex[2]);qcopy(&wide.vertex[1],&wide.vertex[3]);
+        qcopy(narrow.vertex,&narrow.vertex[2]);qcopy(&narrow.vertex[1],&narrow.vertex[3]);
+        qcopy(wide.vertex,&wide.vertex[2]);qcopy(&wide.vertex[1],&wide.vertex[3]);
     }
 }

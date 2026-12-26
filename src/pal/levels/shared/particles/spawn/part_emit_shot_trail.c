@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
-#define FIELD_F32(p,o) (*(float *)((char *)(p)+(o)))
+#include "structs/vector.h"
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 /* The EE assigns integer and floating-point arguments to independent register banks. */
@@ -30,8 +29,8 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  float *cursor;
  int n,type,time,flags,color;
  char *particle;
- *(Quadword *)start=*(Quadword *)previous;
- scale=FIELD_F32(moby->pvars,0x18);
+ *(VecQuad *)start=*(VecQuad *)previous;
+ scale=*(float *)((u8 *)moby->pvars + 0x18);
  n=FloatToInt(scale*10.0f);
  point=position;
  qcopy(point,start);

@@ -1,25 +1,27 @@
 /* func_US2_L00_00406CF8, the USA v2.00 copy of func_L00_00405808: the same C, where rename func_L00_002C42E0 becomes func_US2_L00_002C4560; rename func_002B0A18 becomes func_US2_002B1880; rename func_L00_00408800 becomes func_US2_L00_00409CF0. */
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
 typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
 typedef struct { int present; unsigned char type; char pad[219]; } Upgrade;
 typedef struct { float color[4]; float pos[3]; float radius; } Light;
 typedef struct { float pos[4]; char *target; float total, left; short timer, seen;
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
-typedef struct { char pad0[0x74]; unsigned char playing; char pad75[0x88-0x75]; char *owner; } Voice;
 extern Stats g_statistics_table;
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
-extern Inventory g_item_slot_to_record;
-extern char g_sound_state[];
-extern Upgrade g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern SoundVoices g_sound_state;
+extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_state[];
 extern Light g_light_table[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
-extern unsigned char g_item_enabled_flags[32] __attribute__((sda));
+extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 extern int g_pad_pressed_flags __attribute__((nosda));
 extern int g_sheepinator_l00_light_2 MACRO_ADDR;
 extern int g_sheepinator_l00_light_timer_2 MACRO_ADDR;
@@ -98,12 +100,12 @@ void MorphorayUpdate_us2(Moby *morphoray)
             g_statistics_table.levels = (g_statistics_table.levels | (1<<g_current_map_index)) | 0x80000000;
         }
         if (!beam->timer) beam->timer=15;
-        *(Quad *)&offset=0;
+        *(VecQuad *)&offset=0;
         offset.x=0.15f; offset.y=-1.0f; offset.z=0.06f; offset.w=1.0f;
         matrix_mul_vec3(&offset,&offset,morphoray->rot_rows);
         FastVecAdd(beam,morphoray->position,&offset);
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON,1);
-        *(Quad *)&direction=0;
+        *(VecQuad *)&direction=0;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             copy_matrix3x4(matrix,g_camera_l00_state);
             matrix_from_basis_rows(basis,matrix);
@@ -117,7 +119,7 @@ void MorphorayUpdate_us2(Moby *morphoray)
         beam->yaw=fast_arc_tan(direction.x,direction.y);
         value=vec_length_xy(&direction);
         beam->pitch=fast_arc_tan(value,direction.z);
-        *(Quad *)matrix=*(Quad *)beam;
+        *(VecQuad *)matrix=*(VecQuad *)beam;
         target=sheepinator_find_target(morphoray,matrix,&beam->yaw,&beam->pitch);
         fast_dec_word_timer(&beam->delay);
         if (beam->target) {
@@ -139,8 +141,8 @@ clear_target:
                 }
             }
             {
-            Inventory *inventory=&g_item_slot_to_record;
-            Upgrade *upgrades=g_weapon_l00_table;
+            Inventory *inventory=(Inventory *)g_item_slot_to_record;
+            Upgrade *upgrades=(Upgrade *)&g_weapon_l00_table[0].is_weapon;
             rate=1.0f;
             if (upgrades[inventory->equipped].type) rate=1.33f;
             boosted=upgrades[inventory->current].present!=0 && upgrades[inventory->current].type==3;
@@ -154,8 +156,8 @@ clear_target:
         if (beam->target && beam->left<=0.0f) {
             int target_class=*(short *)((u8 *)beam->target + 0xaa);
             if (g_current_map_index==12 && target_class==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-                if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[22]) {
-                    g_item_enabled_flags[22]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(4659,-1); g_collection_progress_flag=1;
+                if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
+                    g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(4659,-1); g_collection_progress_flag=1;
                 }
             }
             PlayMobySound(3,0,morphoray);
@@ -186,7 +188,7 @@ clear_target:
     if (g_sheepinator_l00_light_2>=0 && !g_sheepinator_l00_light_timer_2) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
     index=g_sheepinator_l00_sound_2;
     if (index>=0) {
-        if (index!=-1 && ((Voice *)(g_sound_state+index*112))->owner==morphoray && ((Voice *)(g_sound_state+index*112))->playing) snd_stop_voice(index);
+        if (index!=-1 && (char *)g_sound_state.voices[index].moby==morphoray && g_sound_state.voices[index].state) snd_stop_voice(index);
         g_sheepinator_l00_sound_2=-1;
     }
     if (morphoray->anim_flags&2) anim_start_blended_with_flags(morphoray,1,0,1,0);

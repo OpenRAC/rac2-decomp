@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L00_003EAE90, the PAL copy of func_L00_003E6C10: the same C, where the
    fade threshold 38 becomes 32, the fade length is scaled to 50 Hz and 30/55 become 25/46.
@@ -10,9 +11,8 @@
    would hoist it out of the loop (life 3 * threshold about 61 >= 181 insns) and reload would
    then load it twice. */
 
-typedef struct { float x, y, z, w; } Vector;
 typedef struct {
-    Vector position, direction;
+    Vec4f position, direction;
     float unused20, scale, spinStart, spin, spinEnd, phase;
     float offsetStart, offset, offsetEnd, sizeStart, size, sizeEnd;
     int unused50, remaining, duration, initialCount, count;
@@ -36,7 +36,7 @@ extern void gravity_get_up_direction(void *, void *, int);
 /* Updates every effect record owned by an object: fades, moves and spins them, then frees them when they are done (PAL: 50 Hz timings). */
 void part_update_owned_effect_pal(char *owner)
 {
-    Vector displacement, axis, velocity;
+    Vec4f displacement, axis, velocity;
     Effect *record;
     Moby *object;
     char *data;

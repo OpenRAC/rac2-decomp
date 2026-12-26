@@ -1,20 +1,21 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* func_US2_L00_003F51EC, the USA v2.00 copy of func_L00_003F3D70: the same C, where each of the three
  * shots passes a fifth argument to func_US2_L00_003AB8F8: 5, then 5 or 10, then 5 or 15 with a target. */
 
-typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } HeroView;
-extern unsigned char g_pad_state[];
+typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
+extern PadState g_pad_state;
 
-typedef int ShotWord128 __attribute__((mode(TI)));
-typedef union { ShotWord128 word; float f[4]; } ShotVector;
 typedef struct { char prefix[0x50]; float speed, cooldown; char suffix[0xE0-0x58]; } ShotTuning;
-extern ShotTuning g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale[];
@@ -38,7 +39,7 @@ extern void vec_rotate_by_quaternion(void *, void *, void *);
 /* Updates the HK22: keeps its aim and ammo marker, and fires three spread shots when the button is pressed (US2 copy of hk22_update). */
 void hk22_update_us2(Moby *hk22) {
     char *vars = hk22->pvars;
-    ShotVector aim, velocity, position, direction, rotation, rotated;
+    Vec4 aim, velocity, position, direction, rotation, rotated;
     char *spawn, *target;
     unsigned int color;
     int allowed;
@@ -67,16 +68,16 @@ void hk22_update_us2(Moby *hk22) {
         if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) allowed = 0;
     } else g_hero.weapon_cooldown = 0x28;
     if (fast_dec_float_timer(vars) && !g_hero.item_use_locked && g_hero.items[0].ready_frames > 22 && allowed) {
-        if ((((HeroView *)g_pad_state)->u[104] & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
+        if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
             moby_transform_joint_to_world((char *)hk22, 0, (char *)&aim);
             PlayMobySound(0, 0, (char *)hk22);
             anim_start_blended_with_flags(hk22, 2, 0, 2, 0);
-            speed = (g_weapon_l00_table + g_item_slot_to_record[0x18])->speed * 0.016666668f;
+            speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]])->shot_speed * 0.016666668f;
             if (g_hero.item_near_wall == 1) {
                 vec_scale_to_length(&velocity, hk22->rot_rows[1], -speed);
                 qcopy(&position, &aim);
             } else {
-                vec_scale_to_length(&velocity, &(*(ShotVector *)g_hero.facing), speed);
+                vec_scale_to_length(&velocity, &(*(Vec4 *)g_hero.facing), speed);
                 qcopy(&position, &aim);
                 if (g_hero.item_mode)
                     math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, 0.6981318f);
@@ -107,9 +108,9 @@ void hk22_update_us2(Moby *hk22) {
             spawn = effect_spawn_owned_moby_us2(&position, &rotated, hk22, target, third);
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = hk22;
-            entry = g_weapon_l00_table + g_item_slot_to_record[0x18];
+            entry = (ShotTuning *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
             *(float *)vars = 1.0f / entry->cooldown;
-        } else if ((((HeroView *)g_pad_state)->u[105] & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)hk22);
         }
     }

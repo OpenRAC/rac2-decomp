@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpinningObjectVars {
@@ -13,8 +14,7 @@ typedef struct SpinningObjectVars {
     /* 0x34 */ f32 unk_34;
 } SpinningObjectVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
-typedef struct { Vector128 difference, local, previous, velocity, lateral; } MotionWorkspace;
+typedef struct { VecQuad difference, local, previous, velocity, lateral; } MotionWorkspace;
 extern float g_spinning_move_length __attribute__((sda));
 extern void hero_resolve_stick_direction(int,float);
 extern void FastVecSub(void *,void *,void *);

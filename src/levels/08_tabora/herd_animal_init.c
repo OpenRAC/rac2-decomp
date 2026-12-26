@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 extern int FloatToInt(float);
 extern void moby_store_ground_height(void *);
@@ -12,7 +14,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-typedef int InitVector __attribute__((mode(TI)));
 typedef struct {
     int f0;
     char pad4[8];
@@ -115,31 +116,11 @@ typedef struct {
     u8 pad438[0x18];
     int f450;
 } InitState;
-typedef struct {
-    u8 pad0[0x18];
-    float f18;
-    u8 pad1c[0x8];
-    char *f24;
-    u8 pad28[0x4];
-    float f2C;
-    u8 f30;
-    u8 f31;
-    u8 pad32[0x2];
-    u16 f34;
-    u8 pad36[0xD];
-    u8 f43;
-    u8 pad44[0x24];
-    InitState *f68;
-    u8 pad6c[0x2C];
-    int f98;
-    u8 pad9c[0x16];
-    u16 fB2;
-} InitObject;
 
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with. */
-void herd_animal_init(InitObject *object)
+void herd_animal_init(Moby *object)
 {
-    InitState *vars = object->f68;
+    InitState *vars = object->pvars;
     float position[4], depth;
     int linked_entry;
     unsigned short linked_flag;
@@ -148,14 +129,14 @@ void herd_animal_init(InitObject *object)
     vars->f4A = FloatToInt(9.6f);
     vars->f29 = 1;
     if (g_init_context.fC) {
-        if (object->f18 < g_init_context.f28 && g_init_context.f0 == 1)
+        if (object->position[2] < g_init_context.f28 && g_init_context.f0 == 1)
             return;
-        if (object->f18 > g_init_context.f28 && g_init_context.f0 == 0)
+        if (object->position[2] > g_init_context.f28 && g_init_context.f0 == 0)
             return;
         if (g_init_context.fC == 2) {
-            if (object->f18 > g_init_context.f38 && g_init_context.f0 == 1)
+            if (object->position[2] > g_init_context.f38 && g_init_context.f0 == 1)
                 return;
-            if (object->f18 < g_init_context.f38 && g_init_context.f0 == 2)
+            if (object->position[2] < g_init_context.f38 && g_init_context.f0 == 2)
                 return;
         }
     }
@@ -168,7 +149,7 @@ void herd_animal_init(InitObject *object)
             if (g_moby_spawn_state_flags_b.flags[(short)linked_flag] ||
                 ((flag_bits = (u8)g_moby_nibble_table[((short)linked_flag >> 1) + (g_current_map_index << 10)]),
                  (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {
-                unsigned short saved_flag = object->fB2;
+                unsigned short saved_flag = (u16)object->uid;
                 flag_bits = (u8)g_moby_nibble_table[((short)saved_flag >> 1) + (g_current_map_index << 10)];
                 if ((saved_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7) {
                     DeleteMoby(object);
@@ -179,13 +160,13 @@ void herd_animal_init(InitObject *object)
     }
     qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
     moby_store_ground_height(object);
-    vars->f408 = object->f30;
-    *(InitVector *)position = *(InitVector *)((char *)object + 0x10);
+    vars->f408 = object->update_dist;
+    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
     depth = coll_point_depth_in_volumes(position, vars->f410, vars->f418, vars->f414, -1);
     if (depth > 0)
-        object->f30 = FloatToInt(depth + 2.0f);
-    vars->f408 = vars->f40A = object->f30;
-    *(InitVector *)position = *(InitVector *)((char *)object + 0x10);
+        object->update_dist = FloatToInt(depth + 2.0f);
+    vars->f408 = vars->f40A = object->update_dist;
+    *(VecQuad *)position = *(VecQuad *)((char *)object + 0x10);
     depth = coll_point_depth_in_volumes(position, vars->f41C, vars->f424, vars->f420, -1);
     if (depth > 0)
         vars->f408 = FloatToInt(depth + 2.0f);
@@ -228,36 +209,36 @@ void herd_animal_init(InitObject *object)
     vars->f450 = 0;
     switch (vars->f40C) {
     case 0:
-        object->f18 = vars->f434;
+        object->position[2] = vars->f434;
         qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
         qzero_nc((char *)vars + 0x1C0);
-        if (object->f43 != 11)
+        if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
         moby_set_state(object, 1, -1);
-        object->f31 = 0;
-        object->f98 = 0;
-        object->f34 = (object->f34 & 0xEFFF) | 1;
+        object->in_view = 0;
+        object->collision = 0;
+        object->flags = (object->flags & 0xEFFF) | 1;
         break;
     case 1:
     case 3:
-        object->f18 = vars->f434;
+        object->position[2] = vars->f434;
         qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
         qzero_nc((char *)vars + 0x1C0);
-        if (object->f43 != (func_001163B0() & 1))
+        if (object->next_seq != (func_001163B0() & 1))
             anim_start_blended(object, func_001163B0() & 1, 0, 2);
         moby_set_state(object, 6, -1);
-        object->f31 = 1;
-        object->f34 = (object->f34 | 0x1000) & 0xFFFE;
+        object->in_view = 1;
+        object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
     case 2:
         qzero_nc((char *)vars + 0x1C0);
         FastVecAdd((char *)object + 0x10, (char *)object + 0x10, (char *)vars + 0xD0);
         qcopy_nc((char *)vars + 0x3E0, (char *)object + 0x10);
-        if (object->f43 != 14)
+        if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
-        object->f2C = *(float *)(object->f24 + 0x24) * 0.5f;
-        object->f31 = 1;
-        object->f34 = (object->f34 | 0x1000) & 0xFFFE;
+        object->scale = *(float *)(((char *)object->pclass) + 0x24) * 0.5f;
+        object->in_view = 1;
+        object->flags = (object->flags | 0x1000) & 0xFFFE;
         moby_set_state(object, 4, -1);
         break;
     }

@@ -1,12 +1,11 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 /* func_00313678 - 84 bytes, 28 places.  qcopy needs the copy source kept in a
  * char * local while the call passes the same pointer; folding the load made
  * the source address a constant offset.  Matches in all three releases. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void gravity_offset_position(void *p, float *a1, float *a2, float f);
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
@@ -17,7 +16,7 @@ int is_nanotech_ball_target_line_clear(char *ball)
     char start_point[16];
     char *position = ball + 0x10;
 
-    *(TI128 *)start_point = *(TI128 *)position;
+    *(VecQuad *)start_point = *(VecQuad *)position;
     gravity_offset_position(position, (float *)start_point, (float *)start_point, -0.5f);
     return CollLine(start_point, g_hero.motion.body_center, 0x12, 0, 0) == 0;
 }
@@ -50,7 +49,7 @@ void moby_compute_throw_velocity(float *start, float *destination, float *veloci
         vec_scale_to_length(end_point, end_point, limit - 0.01f);
         FastVecAdd(end_point, end_point, start);
     } else {
-        *(TI128 *)end_point = *(TI128 *)destination;
+        *(VecQuad *)end_point = *(VecQuad *)destination;
     }
     range = vec_distance_xy(start, end_point);
     rise = end_point[2] - start[2];

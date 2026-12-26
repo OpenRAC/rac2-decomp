@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } HeroView;
-extern unsigned char g_pad_state[];
+#include "structs/vector.h"
+#include "structs/pad.h"
+typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
+extern PadState g_pad_state;
 #define PAD ((HeroView *)D_00138180)
 
 extern u8 g_hoverbomb_weapon_index[];
@@ -15,7 +17,7 @@ extern u16 g_hoverbomb_fire_repeat __attribute__((sda));
 extern void moby_init_vars_once(char *);
 extern void moby_fire_shot(char *, void *);
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern AimEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state(int, int);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int FastDecTimer(s16 *);
@@ -81,7 +83,7 @@ void hoverbomb_gun_update(Moby *object) {
     phase = (u8)object->state;
     if (phase == 1) {
         if (g_game_l00_mode != 0 || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
-            (u8)object->seq > 1 || !(PAD->u[104] & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23 || !allowed) return;
+            (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23 || !allowed) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_hoverbomb_fire_held = phase;
@@ -91,11 +93,11 @@ void hoverbomb_gun_update(Moby *object) {
             object->state = 2;
             state->delay = g_hoverbomb_fire_delay;
             state->repeat = g_hoverbomb_fire_repeat;
-        } else if ((PAD->u[105] & g_hero.items[0].button_mask) || g_hoverbomb_fire_held == 1) {
+        } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_hoverbomb_fire_held == 1) {
             PlayMobySound(1, 0, object);
             g_hoverbomb_fire_held = 0;
         }
-        entry = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
+        entry = (AimEntry *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
         state->timer = 1.0f / entry->rate;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;
@@ -104,7 +106,7 @@ void hoverbomb_gun_update(Moby *object) {
     } else {
         member = state->target;
         if ((member == 0 || *(s16 *)(member + 0xAA) != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member[0x20] == 0xFE ||
-             (u8)member[0x20] == 0xFD) && !(PAD->u[104] & g_hero.items[0].button_mask)) {
+             (u8)member[0x20] == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
             state->target = 0;
             object->state = 1;
         }

@@ -4,7 +4,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { float dir[4]; float spin; float speed; int life; void *owner; float scale; char pad24[0xC]; } Debris;
 extern Debris g_debris_pieces[];
 extern float math_random_angle(void);
@@ -22,8 +22,8 @@ void part_claim_debris_piece_pal(void *owner)
     Debris *debris;
     int i;
     float out[4];
-    Quadword delta;
-    Quadword pos;
+    VecQuad delta;
+    VecQuad pos;
 
     for (i = 0; i < 12; i++) {
         debris = &g_debris_pieces[i];

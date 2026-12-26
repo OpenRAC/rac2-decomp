@@ -2,6 +2,7 @@
 /* func_PAL_L05_0041CA40, the PAL copy of func_L05_00417D48: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern void moby_start_forward_light(void *);
 extern void vec_clear_128(char *);
@@ -76,21 +77,12 @@ typedef struct {
     int unk_27C;
 } State_L05_00417D48;
 
-typedef struct {
-    char pad0[0x10];
-    char pos[0x10];
-    unsigned char state;
-    char pad21[0x13];
-    unsigned short mode_bits;
-    char pad36[0x32];
-    State_L05_00417D48 *vars;
-} ObjectView;
 
 /* State 0 spawns the equipment parts chosen by the D_001A7AF0 selector bits; state 1 updates timers and the
  * position copy. */
-void equipment_holder_update_pal(ObjectView *obj)
+void equipment_holder_update_pal(Moby *obj)
 {
-    State_L05_00417D48 *state = obj->vars;
+    State_L05_00417D48 *state = obj->pvars;
     int mode = obj->state;
     int part_class;
     unsigned int selector;
@@ -117,13 +109,13 @@ void equipment_holder_update_pal(ObjectView *obj)
         state->unk_26C = 0;
         state->unk_27C = 0;
         obj->state = 1;
-        obj->mode_bits |= 0x100;
+        obj->flags |= 0x100;
         moby_start_forward_light(obj);
         vec_clear_128(g_light_spot_sum);
         g_hero.ship_moby = obj;
         selector = g_equipment_bits & 3;
         g_light_spot_count = 0;
-        obj->mode_bits |= 0x41;
+        obj->flags |= 0x41;
         state->unk_40 = equipment_spawn_part_moby(obj, 0.05f, 0, g_equipment_part_class_a[selector]);
         if (state->unk_40) *(int *)(state->unk_40 + 0x98) = 0;
         selector = (g_equipment_bits >> 2) & 3;
@@ -184,7 +176,7 @@ void equipment_holder_update_pal(ObjectView *obj)
         }
         if (!snd_is_voice_playing_for_owner(obj, state->unk_30)) state->unk_30 = PlayMobySound(0, 4, obj);
         wobbling_light_update(obj);
-        qcopy(g_light_spot_position, obj->pos);
+        qcopy(g_light_spot_position, ((char *)obj->position));
         load_forward_resident_address(obj);
         break;
     }

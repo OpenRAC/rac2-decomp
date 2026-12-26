@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SwingingArmVars {
@@ -12,11 +13,6 @@ typedef struct SwingingArmVars {
     /* 0x10 */ void *unk_10;
 } SwingingArmVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 extern char *g_group_l20_member_table __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern float fast_subtract_rotations(float, float);

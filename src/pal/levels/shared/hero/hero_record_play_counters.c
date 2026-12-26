@@ -1,5 +1,7 @@
+#include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/moby.h"
 /* func_PAL_L00_002B3000, the PAL copy of func_L00_002B30E8: the same C. */
 
 extern void UpdateHeroSlotCallbacks(void);
@@ -32,39 +34,13 @@ extern void hero_clear_speeds(void);
 #endif
 
 
-typedef struct {
-    char pad0[6];
-    unsigned char flag;
-} HeroItemMobyClass;
-
-typedef struct {
-    char pad0[0x24];
-    HeroItemMobyClass *cls;
-    char pad28[9];
-    unsigned char visible;
-    short drawDistance;
-    unsigned short flags;
-    char pad36[2];
-    long long spawnFrame;
-    char pad40[0x23];
-    unsigned char mode;
-    void (*update)(char *);
-} HeroItemMoby;
 
 
-extern unsigned char g_item_slot_to_record[];
+
+extern u8 g_item_slot_to_record[];
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
-typedef struct {
-    char pad0[0x14];
-    int object;
-    int other;
-    unsigned char flag;
-    char pad1[0x71];
-    unsigned short ammo;
-    char pad2[0x50];
-} HeroItemDefinition;
-extern HeroItemDefinition g_weapon_l00_table[];
-extern HeroItemMoby *CreateMoby(int);
+extern WeaponRow g_weapon_l00_table[];
+extern Moby *CreateMoby(int);
 /* calls three measured no-argument functions in sequence */
 #define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
 

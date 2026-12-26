@@ -1,17 +1,16 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern char g_camera_l00_position[];
 extern void func_002A0F48(void *);
 extern void FastVecScale(char *, char *, float);
 extern float math_random_angle(void);
 extern unsigned char g_kilonoid_weapon_index;
-typedef struct { char pad[0x50]; float speed; char rest[0x8C]; } ProjectileTuning;
-extern ProjectileTuning g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_hero_l00_position[];
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -28,7 +27,7 @@ extern float math_random_float_range(float, float);
 /* Allocate a projectile and initialize its position, velocity and random phases. */
 char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
 {
-    Vector vec_a,vec_b,vec_c,vec_d;
+    Vec4 vec_a,vec_b,vec_c,vec_d;
     Moby *object = CreateMoby(0xCBB);
     char *state, *private_data;
     float speed;
@@ -40,7 +39,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
         object->parent = source;
         object->state = 0;
         state = object->pvars;
-        speed = (*(ProjectileTuning *)(g_kilonoid_weapon_index * 224 + (char *)g_weapon_l00_table)).speed * 0.020000001f;
+        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * 0.020000001f;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             qcopy(object->position,g_camera_l00_position);
             FastVecScale((char *)&vec_a,g_camera_l00_position+0x250,-0.5f);

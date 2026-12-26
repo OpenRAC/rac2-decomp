@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Q128 __attribute__((mode(TI)));
 
 extern int g_tweak_item_ptrs[16];
 extern int g_tweak_item_labels[16];
@@ -15,7 +15,7 @@ char *museum_tweak_menu_spawn(char *owner)
     int i;
 
     if (menu != 0) {
-        *(Q128 *)menu->position = *(Q128 *)(owner + 0x10);
+        *(VecQuad *)menu->position = *(VecQuad *)(owner + 0x10);
         menu->parent = owner;
         menu->update_dist = 0xFF;
         for (i = 0; i < 16; i++) {

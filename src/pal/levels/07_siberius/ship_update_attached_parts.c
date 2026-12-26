@@ -1,9 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void copy_matrix_rotation(void *,void *);
 extern void moby_init_child_from_parent(void *,void *);
 extern void euler_rotation_basis(void *,void *);
@@ -15,7 +16,7 @@ extern void mat_get_euler_angles(void *,void *);
 extern void mat_combine_and_store(void *,void *,void *,void *);
 extern f32 ApproachValue(void *,f32,f32);
 extern void snd_stop_voice(s32);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
@@ -79,8 +80,8 @@ void ship_update_attached_parts_pal(Moby *moby)
    if(vars->unk_16C4>=vars->unk_16C8) {
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
-     sound_slot=g_sound_state+sound_id*0x70;
-     if(*(u8 **)(sound_slot+0x88)==moby && sound_slot[0x74]) snd_stop_voice(sound_id);
+     sound_slot=VOICE_ROW(sound_id);
+     if((u8 *)((VoicePoolRow *)sound_slot)->voice.moby==moby && ((VoicePoolRow *)sound_slot)->voice.state) snd_stop_voice(sound_id);
     }
     vars->sound_id=-1;
     attachment->in_view=0;
@@ -91,7 +92,7 @@ void ship_update_attached_parts_pal(Moby *moby)
   qcopy(attachment->position,&g_ship_attach_offsets_right[side_index]);
   attachment->position[2]+=vars->unk_16C4;
   transform_vector(attachment->position,attachment->position,matrix);
-  *(TI128 *)old_position=0;
+  *(VecQuad *)old_position=0;
   old_position[2]=1.5707964f;
   euler_rotation_basis(attachment->rot_rows,old_position);
   multiply_matrix3x3(attachment->rot_rows,matrix,attachment->rot_rows);

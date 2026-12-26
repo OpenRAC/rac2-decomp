@@ -3,13 +3,10 @@
    calls, which keeps the 0.3f limit in a local beside turnRate. */
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
-typedef struct {
-    u8 pad[0x80];
-    s32 cost;
-    u8 tail[0x5C];
-} VendorItem;
 
 typedef struct {
     u8 pad[0xE0];
@@ -39,7 +36,7 @@ extern s32 g_player_bolts[] MACRO_ADDR;
 extern u8 g_level_flag_byte;
 extern u8 g_item_slot_to_record[];
 extern s32 g_pad_held_flags;
-extern u8 g_action_table[];
+extern WeaponRow g_action_table[];
 extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions[] MACRO_ADDR;
 extern s32 g_hero_l01_control_mode MACRO_ADDR;
@@ -115,7 +112,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
             goto remove_self;
         flag = g_level_flag_byte;
         if (flag >> 7) {
-            if (g_player_bolts[0] < ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost)
+            if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
@@ -158,28 +155,28 @@ void item_vendor_update_pal(PurchaseMoby *moby)
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
-            if (g_player_bolts[0] < ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost)
+            if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if (((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost < g_player_bolts[0]) {
+        if ((&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price < g_player_bolts[0]) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x1300, ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost, -1);
+            text_print_localized_formatted(0x1300, (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost) {
+        if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x12FE, ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost, -1);
+            text_print_localized_formatted(0x12FE, (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price, -1);
             level_apply_index_for_key(moby);
             if ((g_pad_held_flags & 0x10) && req_push_queue(g_cutscene_vars, 40)) {
                 req_launch_queued(g_cutscene_vars);
@@ -205,7 +202,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
             STATE_CHILD[0x31] = 1;
             moby_set_byte_on_group(moby->group, 1);
             if (!g_removal_trigger_flag[0]) {
-                g_player_bolts[0] = g_player_bolts[0] - ((VendorItem *)(g_action_table + g_item_slot_to_record[0x2E] * sizeof(VendorItem)))->cost;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_action_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(46);
                 moby_handle_request_slot_state(46);

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 /* Measured purchase panel: 28-byte rows up to the selection limit at +0x740. */
 typedef struct { int cost, value4, value8, item, remainder[3]; } PurchaseRow;
 typedef struct {
@@ -27,7 +29,7 @@ typedef struct {
     int last_item;
 } PlayerProgress;
 extern PlayerProgress g_player_bolts __attribute__((sda));
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern int g_previous_pad_pressed __attribute__((sda));
 extern int PlayMobySound(int, int, int);
 extern void shop_build_vendor_list_by_flags(void);
@@ -44,10 +46,10 @@ void UpdatePurchaseConfirmationDialog(int *result, int *unused)
         if (g_player_bolts.balance < cost) PlayMobySound(2, 17, model->owner);
         model->state = 2;
     } else if (model->state == 2) {
-        if ((g_pad_state[0x1C4 / 4] & 16) && !(g_previous_pad_pressed & 16)) {
+        if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && !(g_previous_pad_pressed & 16)) {
             *result = 0;
             g_purchase_menu_model.state = 3;
-        } else if ((g_pad_state[0x1C4 / 4] & 64) && !(g_previous_pad_pressed & 64)) {
+        } else if ((g_pad_state.pressed_unmasked & PAD_CROSS) && !(g_previous_pad_pressed & 64)) {
             *result = 1;
             g_purchase_menu_model.state = 3;
         }

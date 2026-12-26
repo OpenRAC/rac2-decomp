@@ -2,9 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -46,9 +47,9 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Checks whether the hero touches a hit object and, if asked, shoves the hero away and changes the hero state. */
 s32 hero_l19_apply_contact_push(s32 apply_push) {
-    TI16 push;
+    VecQuad push;
     Entry *contact;
-    u8 *hero_moby;
+    Moby *hero_moby;
     u8 *source_moby;
     s32 strong_push;
     s32 bits;
@@ -67,10 +68,10 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
     }
     g_hero.damage_source_moby = 0;
     hero_moby = g_hero.moby;
-    if (hero_moby[0xA8] == 0xFF) {
+    if (hero_moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact = &g_contact_l19_push_table[hero_moby[0xA8]];
+    contact = &g_contact_l19_push_table[hero_moby->hit_slot];
     if (contact->owner != hero_moby) {
         return 0;
     }
@@ -106,7 +107,7 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
     hero_clear_tracked_slots();
     if (contact->f30 & 1) {
         qcopy(&push, &contact->push_x);
-        if (contact->push_w == 5627.9248046875f) {
+        if (contact->push_w == HIT_PUSH_MARK) {
             strong_push = 1;
         }
     } else if (contact->source != 0) {

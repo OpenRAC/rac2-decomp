@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern u8 *g_moby_l01_table;
@@ -12,7 +13,7 @@ extern u8 g_moby_group_flags[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern LevelSaveState g_level_l01_save_state;
 extern LevelSaveState g_level_save_state_backup;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_water_l01_height[] MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
@@ -56,7 +57,7 @@ void bursting_pod_update_pal(Moby *moby)
 {
     HandlerState *state = moby->pvars;
     u8 *parent;
-    u8 *entry;
+    VoicePoolRow *entry;
     int flag, hit, i, color, persist_id;
     float size;
     float pos[4] __attribute__((aligned(16)));
@@ -82,9 +83,9 @@ void bursting_pod_update_pal(Moby *moby)
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
             if (state->parent_index != -1) {
-                u8 *parent = g_moby_l01_table + (state->parent_index << 8);
+                Moby *parent = g_moby_l01_table + (state->parent_index << 8);
                 if (parent) {
-                    if (*(u8 **)(parent + 0x68) && *(int *)(*(u8 **)(parent + 0x68) + 0xC8))
+                    if (parent->pvars && *(int *)(parent->pvars + 0xC8))
                         anim_start_immediate(moby, 6, 0);
                     else
                         anim_start_immediate(moby, 9, 0);
@@ -268,8 +269,8 @@ delete_current:
         state->sound_index = -1;
         for (i = 0; i < 52; i++) {
             state->sound_index = -1;
-            entry = g_sound_state + i * 0x70;
-            if (*(u8 **)(entry + 0x88) == moby && entry[0x74]) {
+            entry = VOICE_ROW(i);
+            if ((u8 *)entry->voice.moby == moby && entry->voice.state) {
                 state->sound_index = i;
                 break;
             }

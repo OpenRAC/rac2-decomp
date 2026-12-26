@@ -1,15 +1,11 @@
 /* func_PAL_L17_00423A58, the PAL copy of func_L17_0041E208: the same C, with the frame counts, the
    random timers and the joint speed and rate scaled for 50 Hz, and 0x27d7/0x27d8 becoming 0x1329/0x132a. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } V;
 
-#define I(p, o) (*(s32 *)((p) + (o)))
-#define B(p, o) (*(u8 *)((p) + (o)))
-#define H(p, o) (*(u16 *)((p) + (o)))
-#define F(p, o) (*(float *)((p) + (o)))
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
@@ -53,13 +49,13 @@ extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void moby_update_eased_node(s32, s32, s32, float, float);
 
 /* Runs a machine that sells something for bolts: it checks the price, takes the bolts and gives the item, while its head follows the player (PAL: 50 Hz timings). */
-void bolt_purchase_moby_update_pal(s32 obj) {
-    V target, raised, delta;
-    s32 data = I(obj, 0x68), active;
+void bolt_purchase_moby_update_pal(Moby *obj) {
+    Vec4 target, raised, delta;
+    s32 data = (s32)obj->pvars, active;
     float speed, rate, yaw, pitch, ang;
 
     moby_reset_matching_effects(obj);
-    switch (B(obj, 0x20)) {
+    switch (obj->state) {
     case 0:
         if (g_level_flag_bytes[2]) goto destroy;
         if (g_object_state_flags_g & 0x200) {
@@ -72,7 +68,7 @@ void bolt_purchase_moby_update_pal(s32 obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion), I(data, 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid((&g_hero.motion), *(s32 *)(data + 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -81,17 +77,17 @@ void bolt_purchase_moby_update_pal(s32 obj) {
     case 2:
         g_message_switch_busy_flags[1] = 1;
         if (g_spark_effect_state == 2) {
-            B(obj, 0x31) = 0;
-            H(obj, 0x34) |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_message_switch_busy_flags[1] = 0;
             {
-                s32 p = g_linked_moby_base + (I(data, 0x120) << 7);
+                s32 p = g_linked_moby_base + (*(s32 *)(data + 0x120) << 7);
                 hero_reset_position_and_direction(p + 0x30, p + 0x70, 0, 1);
             }
-            B(obj, 0x31) = 1;
-            H(obj, 0x34) &= 0xfffe;
+            obj->in_view = 1;
+            obj->flags &= 0xfffe;
             {
                 s32 bolts = g_player_bolts;
                 if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -137,13 +133,13 @@ void bolt_purchase_moby_update_pal(s32 obj) {
     case 5:
         g_message_switch_busy_flags[1] = 1;
         if (g_spark_effect_state == 2) {
-            B(obj, 0x31) = 0;
-            H(obj, 0x34) |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_message_switch_busy_flags[1] = 0;
-            B(obj, 0x31) = 1;
-            H(obj, 0x34) &= 0xfffe;
+            obj->in_view = 1;
+            obj->flags &= 0xfffe;
             if (!g_level_flag_bytes[2]) {
                 {
                     s32 bolts = g_player_bolts;
@@ -152,7 +148,7 @@ void bolt_purchase_moby_update_pal(s32 obj) {
                 module_call_table_handler(150);
                 moby_mark_flag_and_append_to_list(0x12);
                 snd_play_indexed(0x12);
-                if (I(data, 0x124) != -1) B((I(data, 0x124) << 8) + g_moby_l17_pool, 0xbc) = 1;
+                if (*(s32 *)(data + 0x124) != -1) *(u8 *)(((*(s32 *)(data + 0x124) << 8) + g_moby_l17_pool) + 0xbc) = 1;
                 MemcardSave(0, -1);
 destroy:
                 DeleteMoby(obj);
@@ -162,36 +158,36 @@ destroy:
         break;
     }
 
-    if (B(obj, 0x20)) {
-        if (!B(obj, 0x43) && FastDecTimer(data + 0x11e))
-            H(data, 0x11e) = FloatToInt((math_random_float_range(1200.f, 2400.f) * 5.f + 2.f) * 0.16666667f);
-        else if ((B(obj, 0x60) & 2) && B(obj, 0x43))
+    if (obj->state) {
+        if (!obj->next_seq && FastDecTimer(data + 0x11e))
+            *(u16 *)(data + 0x11e) = FloatToInt((math_random_float_range(1200.f, 2400.f) * 5.f + 2.f) * 0.16666667f);
+        else if ((obj->anim_flags & 2) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 8);
     }
 
     speed = .02f;
     rate = .3f;
     active = 0;
-    if (!B(obj, 0x43)) {
+    if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy(obj + 0x10, (&g_hero.motion)) < 8.f
-            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(obj, 0x10),
-                                                         g_hero.motion.body_center[1] - F(obj, 0x14))) < 1.5707964897155762f) {
-            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(data, 0x114) = 100;
+        if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
+            && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
+                                                         g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
+            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) *(s32 *)(data + 0x114) = 100;
             else fast_dec_word_timer(data + 0x114);
-        } else if (I(data, 0x114)) {
-            I(data, 0x114) = 0;
-            qcopy((void *)(data + 0x100), (V *)g_hero.motion.body_center);
+        } else if (*(s32 *)(data + 0x114)) {
+            *(s32 *)(data + 0x114) = 0;
+            qcopy((void *)(data + 0x100), (Vec4 *)g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(data + 0x118)) {
-            I(data, 0x118) = FloatToInt((math_random_float_range(180.f, 300.f) * 5.f + 2.f) * 0.16666667f);
-            ang = FastAddRotations(F(obj, 0xf8), math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
+            *(s32 *)(data + 0x118) = FloatToInt((math_random_float_range(180.f, 300.f) * 5.f + 2.f) * 0.16666667f);
+            ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
             vec_build_spherical_offset(data + 0x100, 6.f, ang, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, obj + 0x10);
+            FastVecAdd(data + 0x100, data + 0x100, (int)obj->position);
         }
-        if (I(data, 0x114)) {
-            qcopy(&target, (V *)g_hero.motion.body_center);
+        if (*(s32 *)(data + 0x114)) {
+            qcopy(&target, (Vec4 *)g_hero.motion.body_center);
             speed = .04f;
             rate = .3f;
         } else {
@@ -200,21 +196,21 @@ destroy:
     }
 
     if (active) {
-        qcopy(&raised, (void *)(obj + 0x10));
+        qcopy(&raised, (void *)obj->position);
         raised.f[2] += 2.f;
         FastVecSub(&delta, &target, &raised);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), F(obj, 0xf8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), obj->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > .52359885f) pitch = .52359885f;
         else if (pitch < -.52359885f) pitch = -.52359885f;
-        F(data, 0x64) = pitch;
-        F(data, 0x68) = yaw * .6f;
-        F(data, 0xe8) = yaw * .4f;
+        *(float *)(data + 0x64) = pitch;
+        *(float *)(data + 0x68) = yaw * .6f;
+        *(float *)(data + 0xe8) = yaw * .4f;
     }
 
-    if (g_unlocked_item_flags) F(data, 0x70) = 2.75f;
+    if (g_unlocked_item_flags) *(float *)(data + 0x70) = 2.75f;
     moby_update_eased_node(obj, data, 0, speed * 1.44f, rate * 1.44f);
     moby_update_eased_node(obj, data + 0x80, 1, speed * 1.44f, rate * 1.44f);
 }

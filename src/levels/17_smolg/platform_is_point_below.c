@@ -1,6 +1,5 @@
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern float g_platform_half_width __attribute__((sda));
 extern float g_platform_half_height __attribute__((sda));
 extern void matrix_from_basis_rows(void *,void *);
@@ -8,15 +7,15 @@ extern void FastVecSub(void *,void *,void *);
 extern void transform_vector(void *,void *,void *);
 extern float math_fabs(float);
 /* Checks whether a point is just under an object and inside its footprint. Returns 1 if so. */
-int platform_is_point_below(u8 *object,Vector *point)
+int platform_is_point_below(u8 *object,Vec4 *point)
 {
-    Vector origin;
+    Vec4 origin;
     float matrix[16];
-    Vector transformed,delta;
-    origin.q=point->q;
+    Vec4 transformed,delta;
+    origin.q=(VecQuad)point->q;
     matrix_from_basis_rows(matrix,object+0xc0);
     FastVecSub(&delta,&origin,object+0x10);
-    transformed.q=delta.q;
+    transformed.q=(VecQuad)delta.q;
     transform_vector(&transformed,&transformed,matrix);
     if (math_fabs(transformed.f[0])<g_platform_half_width &&
         math_fabs(transformed.f[1])<g_platform_half_height &&

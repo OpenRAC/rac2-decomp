@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Built with -g: retail has the two-nop floor that the line label before the division
    gives (docs/build/compiler-notes.md, "Division/root scheduling and padding"). */
 
-typedef int Quad __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad00[0x24];
@@ -27,7 +27,7 @@ typedef struct {
     float forward[4];           /* 0xC0: first row of the rotation matrix */
     u8 padD0[0xE0 - 0xD0];
     float up[4];                /* 0xE0: third row */
-    Quad rotation;              /* 0xF0 */
+    VecQuad rotation;              /* 0xF0 */
 } Moby;
 
 /* The instance data of the stream's owner. */
@@ -68,7 +68,7 @@ void UpdateChildMobyStream(Moby *moby)
     float alpha;
     int id;
     int i;
-    Quad shift;
+    VecQuad shift;
 
     if (moby->oClass == 0xCEF /* moby class 3311 */) {
         first = -2;

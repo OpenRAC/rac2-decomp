@@ -1,6 +1,12 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GuidedRocketVars {
@@ -30,7 +36,6 @@ typedef struct GuidedRocketVars {
     /* 0x6C */ s32 unk_6C;
 } GuidedRocketVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* the level-class table entry, 0xE0 bytes */
 typedef struct {
@@ -44,14 +49,6 @@ typedef struct {
 } LevelClass;
 
 /* the collision query's result */
-typedef struct {
-    u8 pad0[0x18];
-    char *moby;
-    s32 count;
-    f32 pos[4];
-    u8 pad30[0x10];
-    f32 normal[4];
-} CollResult;
 
 /* the query passed to func_002761F8 */
 typedef struct {
@@ -66,9 +63,9 @@ typedef struct {
 } CollQuery;
 
 extern u8 g_item_slot_to_record[];
-extern u8 g_sound_state[];
-extern LevelClass g_weapon_l00_table[];
-extern CollResult g_collision_result __attribute__((aligned(16)));
+extern SoundVoices g_sound_state;
+extern WeaponRow g_weapon_l00_table[];
+extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char g_camera_l00_position[];
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 
@@ -239,11 +236,11 @@ void guided_rocket_update(Moby *rocket)
         hit_query.mask = 0x10000;
         hit_query.moby = rocket;
         hit_query.i20 = 1;
-        hit_query.damage = (&g_weapon_l00_table[g_item_slot_to_record[0x16]])->damage;
+        hit_query.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
         qcopy(hit_query.v, vars);
         vec_scale_to_length(hit_query.v, hit_query.v, 1.0f);
         hit_query.b18 = 1;
-        hit_query.v[3] = 5627.9248f;
+        hit_query.v[3] = HIT_PUSH_MARK;
         hit_query.b19 = 1;
         hit_query.source_class = (u16)rocket->oclass;
         FastVecAdd(rocket->position, rocket->position, vars);
@@ -256,8 +253,8 @@ void guided_rocket_update(Moby *rocket)
                 vars->unk_30 = -1;
             }
             if (vars->sound != -1) {
-                voice = (char *)g_sound_state + vars->sound * 0x70;
-                if (*(char **)(voice + 0x88) == rocket && *(u8 *)(voice + 0x74) != 0) {
+                voice = VOICE_ROW(vars->sound);
+                if ((char *)((VoicePoolRow *)voice)->voice.moby == rocket && ((VoicePoolRow *)voice)->voice.state != VOICE_FREE) {
                     snd_stop_voice(vars->sound);
                 }
             }
@@ -274,15 +271,15 @@ void guided_rocket_update(Moby *rocket)
             coll_flags = 0;
         }
         if (CollLine(previous_position, rocket->position, coll_flags | 0x10, g_hero.moby, query_out) != 0) {
-            qcopy(rocket->position, g_collision_result.pos);
-            part_l00_spawn_hit_sparks(g_collision_result.pos, 10, vars->unk_68 == 0);
+            qcopy(rocket->position, g_collision_result.point.f);
+            part_l00_spawn_hit_sparks(g_collision_result.point.f, 10, vars->unk_68 == 0);
             vars->unk_36 = 0;
             hit_moby = 0;
-            if (g_collision_result.moby != 0) {
-                hit_moby = g_collision_result.count < 1;
+            if ((char *)g_collision_result.moby != 0) {
+                hit_moby = g_collision_result.surface < 1;
             }
             if (hit_moby != 0) {
-                info = moby_get_private_value_0(g_collision_result.moby);
+                info = moby_get_private_value_0((char *)g_collision_result.moby);
                 if (info != 0) {
                     if (*(u8 *)((char *)info + 9) == 1) {
                         PlayMobySound(3, 0, rocket);
@@ -292,8 +289,8 @@ void guided_rocket_update(Moby *rocket)
                 } else {
                     PlayMobySound(2, 0, rocket);
                 }
-                if (g_collision_result.moby == vars->info) {
-                    weapon = &g_weapon_l00_table[g_item_slot_to_record[0x16]];
+                if ((char *)g_collision_result.moby == vars->info) {
+                    weapon = (LevelClass *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
                     damage = weapon->damage;
                     if (info != 0 && info[0] <= damage) {
                         vars->info = 0;
@@ -301,14 +298,14 @@ void guided_rocket_update(Moby *rocket)
                     }
                 }
                 vars->unk_2C += 1;
-                max_bounces = g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded ? 2 : 3;
+                max_bounces = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
                 if (vars->unk_2C >= max_bounces) {
                     rocket->state = 1;
                 }
-                if (g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded != 0) {
-                    StartAttachedEffect(g_collision_result.moby, 0x41, (int)rocket->parent);
+                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
+                    StartAttachedEffect((char *)g_collision_result.moby, 0x41, (int)rocket->parent);
                 } else {
-                    StartAttachedEffect(g_collision_result.moby, 0x16, (int)rocket->parent);
+                    StartAttachedEffect((char *)g_collision_result.moby, 0x16, (int)rocket->parent);
                 }
             } else {
                 PlayMobySound(2, 0, rocket);
@@ -319,9 +316,9 @@ void guided_rocket_update(Moby *rocket)
                 vars->unk_1C = 2.0f;
             } else {
                 if (hit_moby != 0) {
-                    qcopy(vec_a, g_collision_result.moby + 0xE0);
+                    qcopy(vec_a, (char *)g_collision_result.moby + 0xE0);
                 } else {
-                    FastVecScale(vec_a, g_collision_result.normal, 0.0009765625f);
+                    FastVecScale(vec_a, g_collision_result.normal.f, 0.0009765625f);
                     vec_scale_to_length(vec_a, vec_a, 1.0f);
                 }
                 reflect_vector(vars, vars, vec_a);
@@ -336,7 +333,7 @@ void guided_rocket_update(Moby *rocket)
                 vars->timer_18 = 10;
                 vars->unk_1A = 1;
                 vars->unk_12 = 0;
-                if (g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded != 0 && vars->unk_68 != 0) {
+                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->unk_68 != 0) {
                     vars->unk_68 = 0;
                     gravity_get_up_direction(rocket->position, vec_a, 1);
                     split_angle = math_random_signed_float_range(0.785398245f, 1.3962636f);
@@ -422,7 +419,7 @@ void guided_rocket_update(Moby *rocket)
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
         }
         rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-        speed = (&g_weapon_l00_table[g_item_slot_to_record[0x16]])->speed * 0.016666668f;
+        speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * 0.016666668f;
         vec_scale_to_length(vars, vars, speed + (0.25f - speed) * turn);
         if (vars->unk_30 >= 0) {
             for (n = vars->unk_54 - 1; n > 0; n--) {
@@ -485,7 +482,7 @@ void guided_rocket_update(Moby *rocket)
         }
         vars->unk_64 = FastAddRotations(vars->unk_64, g_guided_rocket_turn_rate * 0.000290888245f);
         glow = FastSin(vars->unk_64) * 0.5f + 0.5f;
-        if (g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded != 0) {
+        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
             if (vars->unk_68 != 0) {
                 glow_color_a = 0xFF0A0A;
                 glow_color_b = 0xFF7F7F;
@@ -514,8 +511,8 @@ void guided_rocket_update(Moby *rocket)
             vars->unk_30 = -1;
         }
         if (vars->sound != -1) {
-            ended_voice = (char *)g_sound_state + vars->sound * 0x70;
-            if (*(char **)(ended_voice + 0x88) == rocket && *(u8 *)(ended_voice + 0x74) != 0) {
+            ended_voice = VOICE_ROW(vars->sound);
+            if ((char *)((VoicePoolRow *)ended_voice)->voice.moby == rocket && ((VoicePoolRow *)ended_voice)->voice.state != VOICE_FREE) {
                 snd_stop_voice(vars->sound);
             }
         }

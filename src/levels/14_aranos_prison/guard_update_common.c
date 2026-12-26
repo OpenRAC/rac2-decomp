@@ -7,9 +7,9 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
-typedef int PrisonQword __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x28 - 0x0];
@@ -58,7 +58,7 @@ typedef struct {
     int i214;
     int i218;
     char pad21C[0x2E0 - 0x21C];
-    PrisonQword v2E0;
+    VecQuad v2E0;
     char pad2F0[0x300 - 0x2F0];
     char area300[0x10];
     char pad310[0x314 - 0x310];
@@ -162,7 +162,7 @@ void guard_update_common(Moby *self)
             if (self->next_seq != 0)
                 anim_start_blended(self, 0, 0, 0);
         }
-        vars->v2E0 = *(PrisonQword *)self->position;
+        vars->v2E0 = *(VecQuad *)self->position;
     }
 
     if (self->in_view != 0) {

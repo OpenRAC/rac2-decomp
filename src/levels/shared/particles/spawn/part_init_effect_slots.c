@@ -1,9 +1,10 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 /* Moby.pvars of a tether ring. */
 typedef struct {
@@ -53,12 +54,12 @@ void part_init_effect_slots(Moby *moby)
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors[0], x, g_effect_anchor_init_length);
         axes = g_effect_anchor_axes;
-        *(TI *)axes[0] = *(TI *)z;
+        *(VecQuad *)axes[0] = *(VecQuad *)z;
         y = moby->rot_rows[1];
         vec_scale_to_length(anchors[1], y, g_effect_anchor_init_length);
-        *(TI *)axes[1] = *(TI *)x;
+        *(VecQuad *)axes[1] = *(VecQuad *)x;
         vec_scale_to_length(anchors[2], z, g_effect_anchor_init_length);
-        *(TI *)axes[2] = *(TI *)y;
+        *(VecQuad *)axes[2] = *(VecQuad *)y;
         FastVecAdd(anchors[3], x, z);
         vec_scale_to_length(anchors[3], anchors[3], g_effect_anchor_init_length);
         FastVecCross(axes[3], anchors[3], y);

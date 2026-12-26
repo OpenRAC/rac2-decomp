@@ -1,8 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
+#include "structs/vector.h"
 extern int g_game_l00_mode;
 extern s32 g_trail_particle_params_a __attribute__((sda));
 extern s32 g_trail_particle_params_b __attribute__((sda));
@@ -16,7 +15,7 @@ extern void *part_spawn_object_relative_particle(char *, void *, void *, void *,
 /* Spawns three trail marks at the object's tail unless the game is in state 2. */
 void moby_spawn_trail_marks_pal(char *obj)
 {
-    V4 dir, drift, tail, mark1, mark2, mark3;
+    Vec4 dir, drift, tail, mark1, mark2, mark3;
     float k;
 
     if (g_game_l00_mode == 2) return;
@@ -27,7 +26,7 @@ void moby_spawn_trail_marks_pal(char *obj)
     matrix_mul_vec3(&tail, &dir, obj + 0xC0);
     FastVecAdd(&tail, &tail, obj + 0x10);
     k = 0.4f;
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

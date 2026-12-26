@@ -1,12 +1,9 @@
 /* KEPT: built with -fno-gcse, because retail works out the offsets of the moby again in each round of the loop. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int EmissionQuad __attribute__((mode(TI)));
-typedef union {
-    EmissionQuad q;
-    float f[4];
-} EmissionVector;
 
 /* The moby's own data, as far as this function reads it. */
 typedef struct {
@@ -33,7 +30,7 @@ extern void *part_spawn_trail(void *position, float *start_velocity, float *end_
    to the top. Without is_full there are a fifth as many. */
 void part_emit_column(Moby *moby, int is_full)
 {
-    EmissionVector position, start_velocity, end_velocity; /* w of the velocities: the size */
+    Vec4 position, start_velocity, end_velocity; /* w of the velocities: the size */
     ColumnVars *vars = moby->pvars;
     float height = vars->height;
     float count = (height * 7.2900004f) * D_L22_001B0A20_gp[0];
@@ -59,7 +56,7 @@ void part_emit_column(Moby *moby, int is_full)
             start_velocity.f[0] = math_random_signed_float_range(zero, radius);
             start_velocity.f[1] = math_random_signed_float_range(zero, radius);
             start_velocity.f[2] = z;
-            position.q = start_velocity.q;
+            position.q = (VecQuad)start_velocity.q;
             matrix_mul_vec3(position.f, position.f, moby->rot_rows);
             FastVecAdd(position.f, position.f, moby->position);
             start_color = FastTweenColor(D_L22_001B0A28_gp[0], g_column_color_table[1],

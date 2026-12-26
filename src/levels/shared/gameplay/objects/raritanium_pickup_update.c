@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int PickupQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));

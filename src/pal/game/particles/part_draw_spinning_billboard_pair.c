@@ -2,6 +2,7 @@
 /* func_PAL_002FEC30, the PAL copy of func_002FDBD8: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
 
 /* func_PAL_002FEC30 (from 002FC8D0.c): two textured quads at ORIGIN, turned to face
    DIRECTION and spun in opposite senses, drawn with textures 17 and 18.  Its own
@@ -20,17 +21,11 @@ extern void multiply_matrix(float *, float *, float *);
 extern u64 GetEffectTextureDescriptor(int);
 extern void FastVecScale(float *, float *, float);
 extern void draw_world_quad(void *, float *, int);
-typedef struct {
-    float corners[4][4];
-    int colors[4];
-    float tex[8];
-    u64 zero, texture, blend, test;
-} DrawPacketDB;
 
 /* Draws two flat glowing squares that face a given direction and spin in opposite ways. */
 void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, float scale, int *colors)
 {
-    DrawPacketDB packet;
+    WorldQuad packet;
     float transform[16];
     float rotation[16];
     float angles[4];
@@ -77,15 +72,15 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
                 off = n * 4;
                 color = *(int *)(off + (int)colors);
                 n++;
-                p = packet.colors;
+                p = ((int *)packet.colors);
                 for (; i >= 0; i--)
                     *p++ = color;
             }
         }
-        packet.texture = GetEffectTextureDescriptor(odd ? 18 : 17);
-        packet.blend = 0xFF9000000260ULL;
-        packet.test = 0x8000000044ULL;
-        packet.zero = 0;
+        packet.tex0 = GetEffectTextureDescriptor(odd ? 18 : 17);
+        packet.tex1 = 0xFF9000000260ULL;
+        packet.alpha = 0x8000000044ULL;
+        packet.clamp = 0;
         packet.corners[0][0] = -1.0f; packet.corners[0][1] = 0; packet.corners[0][2] = 1.0f; packet.corners[0][3] = 1.0f;
         packet.corners[1][0] = 1.0f; packet.corners[1][1] = 0; packet.corners[1][2] = 1.0f; packet.corners[1][3] = 1.0f;
         packet.corners[2][0] = -1.0f; packet.corners[2][1] = 0; packet.corners[2][2] = -1.0f; packet.corners[2][3] = 1.0f;
@@ -94,8 +89,8 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
         FastVecScale(packet.corners[1], packet.corners[1], scale);
         FastVecScale(packet.corners[2], packet.corners[2], scale);
         FastVecScale(packet.corners[3], packet.corners[3], scale);
-        packet.tex[0] = 0; packet.tex[1] = 1; packet.tex[2] = 1; packet.tex[3] = 1;
-        packet.tex[4] = 0; packet.tex[5] = 0; packet.tex[6] = 1; packet.tex[7] = 0;
+        packet.uv[0][0] = 0; packet.uv[0][1] = 1; packet.uv[1][0] = 1; packet.uv[1][1] = 1;
+        packet.uv[2][0] = 0; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 0;
         draw_world_quad(&packet, transform, 1);
     } while (n < 2);
 }

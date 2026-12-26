@@ -2,9 +2,11 @@
  * More particles, the sampling of a path, and the pause menu: its state, its frame and the input
  * of its screens. The functions stay together because they are one compiled object.
  */
+#include "common.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
-#include "names.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/color_changing.h"
 #include "structs/particles/growing_fading.h"
@@ -659,7 +661,7 @@ extern int g_current_game_mode __attribute__((sda));
 extern int g_challenge_score_words __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
-extern void snd_send_cmd22(int group);
+extern void snd_PauseAllSoundsInGroup(int group);
 extern void music_Pause(int arg);
 extern int snd_Pump(void);
 extern void ConfigureMenuChoiceList(void);
@@ -671,7 +673,7 @@ extern void menu_update_unlock_entries(void);
    page is only there when there is something to see in it. */
 void menu_init_pause_state(int mode)
 {
-    snd_send_cmd22(93);
+    snd_PauseAllSoundsInGroup(93);
     music_Pause(0);
     g_pause_menu_state.unk_DB = 0;
     snd_Pump();
@@ -754,16 +756,10 @@ void menu_restore_saved_screen_image(int from_end)
 
 /* ---- Pause menu: one frame ---- */
 
-typedef struct {
-    u8 unk_00[0x15C];
-    /* 0x15C */ s32 state; /* below 3: idle */
-    /* 0x160 */ s32 unk_160;
-    /* 0x164 */ s32 job; /* below 0: none */
-} MemcardState;
 
 #define COUNT_MAX 32000 /* where update_count stops */
 
-extern MemcardState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
@@ -788,7 +784,7 @@ void menu_update_pause(void)
     if (g_pause_menu_state.select_cooldown) {
         --g_pause_menu_state.select_cooldown;
     }
-    if ((g_memcard_state.state < 3) && (g_memcard_state.job < 0)) {
+    if ((g_memcard_state.state < CARD_FORMAT) && (g_memcard_state.job < 0)) {
         ++g_pause_menu_state.card_idle_frames;
     } else {
         g_pause_menu_state.card_idle_frames = 0;
@@ -870,7 +866,7 @@ typedef struct {
 
 extern s16 g_sequence_active_flag;
 extern int g_selected_map_index;
-extern WeaponRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern u8 g_item_slot_to_record[];
 extern s16 snd_pump_music_and_disc_read(int arg);
 extern void LoadClassIntoFreeCacheSlot(int moby_class);
@@ -909,7 +905,7 @@ void menu_handle_pause_fade_timer(void)
 
         snd_pump_music_and_disc_read(1);
         item = g_pause_menu_state.equipped[0];
-        record = &g_weapon_table[g_item_slot_to_record[item]];
+        record = (WeaponRecord *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
         LoadClassIntoFreeCacheSlot(record->moby_class);
         snd_pump_music_and_disc_read(1);
     }

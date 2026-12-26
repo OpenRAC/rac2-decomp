@@ -4,8 +4,10 @@
  * rates become x * 6 / 5 (and x * 36 / 25 for accelerations), and PAL's own callees take their names.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RobotL02UpdateVars {
@@ -60,10 +62,9 @@ typedef struct RobotL02UpdateVars {
     /* 0x300 */ f32 unk_300[4];
 } RobotL02UpdateVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_current_game_mode MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u32 g_path_table[];
 extern char g_str_robot_debug[];
 
@@ -276,7 +277,7 @@ void robot_l02_update_pal(Moby *self)
             child = vars->child;
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
                 DeleteMoby(child);
-            *(Quadword *)v = 0;
+            *(VecQuad *)v = 0;
             v[2] = 0.75f;
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
@@ -362,10 +363,10 @@ void robot_l02_update_pal(Moby *self)
         moby_scale_owner_words_by_angles(self, (char *)vars + 0x298, (char *)vars + 0x29C, 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case 5: {
-        u8 *slot = g_sound_state + vars->sound * 0x70;
+        VoicePoolRow *slot = VOICE_ROW(vars->sound);
         float height;
         float y;
-        if (*(char **)(slot + 0x88) != self || slot[0x74] == 0)
+        if ((char *)slot->voice.moby != self || slot->voice.state == VOICE_FREE)
             vars->sound = PlayMobySound(0xB, 4, self);
         vars->unk_2BC += 1;
         moby_turn_toward_position(self, vars->target, (char *)vars + 0x28C, 0.001f, 0.01f, 0.1f);
@@ -378,8 +379,8 @@ void robot_l02_update_pal(Moby *self)
         } else {
             int index = vars->sound;
             if (index != -1) {
-                u8 *other = g_sound_state + index * 0x70;
-                if (*(char **)(other + 0x88) == self && other[0x74] != 0)
+                VoicePoolRow *other = VOICE_ROW(index);
+                if ((char *)other->voice.moby == self && other->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->sound = -1;
@@ -410,8 +411,8 @@ void robot_l02_update_pal(Moby *self)
             int index = vars->sound;
             char *child;
             if (index != -1) {
-                u8 *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == self && slot->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->sound = -1;

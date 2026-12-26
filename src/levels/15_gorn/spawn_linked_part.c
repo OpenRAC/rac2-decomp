@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int GornQuad __attribute__((mode(TI)));
 
 /* Copies one 16-byte quadword from src to dst. */
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(GornQuad *)dst = *(GornQuad *)src;
+    *(VecQuad *)dst = *(VecQuad *)src;
 }
 
 extern void FastVecSub(void *, void *, void *);

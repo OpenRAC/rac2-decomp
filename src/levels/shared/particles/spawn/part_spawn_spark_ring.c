@@ -1,15 +1,11 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
 
 extern float g_spark_ring_radius __attribute__((sda)); /* the radius the ring is turned from */
 extern int g_spark_ring_spark_count __attribute__((sda));
@@ -37,7 +33,7 @@ void part_l00_spawn_spark_ring(Moby *moby)
     float angle_step;
     int i;
 
-    radius.bits = 0;
+    radius.q = 0;
     radius.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, moby->position);
     angle_step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);

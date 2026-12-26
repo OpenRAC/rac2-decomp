@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 extern void gfx_append_draw_list_header(void);
 
-typedef long s64;
 
 extern void menu_draw_pause_panels(s64);
 
@@ -219,7 +218,6 @@ void gfx_refresh_engine_and_view(void) {
 /* func_L00_002EBE88 is in L00_002E5918-beams.c. */
 
 
-typedef struct { float x,y,z,w; } BurstVector;
 extern void vec_random_direction(void *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
@@ -235,7 +233,7 @@ void part_l00_spawn_spark_burst(char *object, void *positionOffset, void *veloci
                      int count, int palette, float positionSpread, float velocitySpread,
                      float width, float gravity, float duration)
 {
-    BurstVector position, velocity, endpoint;
+    Vec4f position, velocity, endpoint;
     int start, end, i;
     int first, middle, last;
     int texture = 0x1003C;

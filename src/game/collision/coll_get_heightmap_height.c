@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 extern u8 *g_heightmap_data MACRO_ADDR;
 extern f32 g_heightmap_origin[] __attribute__((sda));
@@ -16,13 +16,13 @@ extern float IntToFloat(int);
 extern int FloatToInt(float);
 
 /* Looks up the terrain height under a position from a height map, giving a large default when the position is off the map. */
-float coll_get_heightmap_height(TI *position) {
+float coll_get_heightmap_height(VecQuad *position) {
     float world_pos[4] __attribute__((aligned(16)));
     float rel[4] __attribute__((aligned(16)));
     s32 cell_index;
     u8 height_byte;
 
-    *(TI *)world_pos = *position;
+    *(VecQuad *)world_pos = *position;
     if (g_heightmap_data == 0) {
         return 0.0f;
     }

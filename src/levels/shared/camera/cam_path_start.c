@@ -1,7 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 extern void func_0032F620(int, int, int);
 
@@ -33,20 +35,20 @@ extern float FastVecDot(void *, void *);
 extern void cam_path_init(char *);
 
 /* Starts the path camera: copies the current camera view, measures the path segments and checks which way the player faces along the path. */
-void cam_path_start(char *camera) {
+void cam_path_start(Camera *camera) {
     float projected[4] __attribute__((aligned(16)));
     float tangent[4] __attribute__((aligned(16)));
     float difference[4] __attribute__((aligned(16)));
     int segment;
     float fraction;
     char *source;
-    char *settings = *(char **)(g_cam_settings_table[0] + *(short *)(camera + 0x84) * 32 + 0x1C);
+    char *settings = *(char **)(g_cam_settings_table[0] + camera->def_index * 32 + 0x1C);
     source = g_camera_path_source;
-    qcopy(camera + 0x30, source + 0x30);
+    qcopy(camera->pos, source + 0x30);
     qcopy(camera, source);
-    qcopy(camera + 0x10, source + 0x10);
-    qcopy(camera + 0x20, source + 0x20);
-    qcopy(camera + 0x40, camera);
+    qcopy(camera->basis[1], source + 0x10);
+    qcopy(camera->basis[2], source + 0x20);
+    qcopy(camera->type_data, camera);
     if (*(int *)(settings + 0x20) >= 0) {
         CameraPath *path = g_guard_path_table[*(int *)(settings + 0x20)];
         int i;
@@ -66,7 +68,7 @@ void cam_path_start(char *camera) {
             FastVecSub(tangent, &path->point[next], &path->point[segment]);
             if (FastVecLength(tangent) != 0.0f && next != segment) {
                 vec_scale_to_length(tangent, tangent, 1.0f);
-                FastVecSub(difference, camera + 0x30, (&g_hero.motion));
+                FastVecSub(difference, camera->pos, (&g_hero.motion));
                 if (FastVecDot(difference, tangent) > 0.0f)
                     *(short *)(settings + 0x36) = 1;
             }

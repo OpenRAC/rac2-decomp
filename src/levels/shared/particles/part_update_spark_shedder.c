@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Particle.position[3]: not 0, the particle moves along with what the hero stands on (assumed), from its second frame
    on. */
@@ -44,11 +45,11 @@ void part_update_spark_shedder(Particle *particle)
         particle->position[3] = CARRIED_FROM_NOW;
     }
     if (spark->has_trail && (g_frame_l00_counter & 1)) {
-        *(Quad *)direction = 0;
+        *(VecQuad *)direction = 0;
         direction[0] = math_random_float_range(-1.0f, 1.0f);
         direction[1] = math_random_float_range(-1.0f, 1.0f);
         direction[2] = math_random_float_range(-1.0f, 1.0f);
-        *(Quad *)trail_velocity = *(Quad *)direction;
+        *(VecQuad *)trail_velocity = *(VecQuad *)direction;
         speed = FastVecLength(spark);
         vec_scale_to_length(trail_velocity, trail_velocity, speed * math_random_float_range(0.15f, 0.25f));
         FastVecAdd(trail_velocity, trail_velocity, spark);

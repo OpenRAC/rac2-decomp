@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Vector __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern void func_002A0F48(char *);
 extern void hero_queue_glow_draw_routine(void);
@@ -34,8 +34,8 @@ void UpdateHeroJointEffect_pal(void)
             g_hero.antenna_glow_color = 0x301432D7;
             {
                 char *placed = g_hero.antenna_moby;
-                qcopy_nc(placed + 0x10, (Vector *)g_hero.motion.pos);
-                qcopy_nc(placed + 0xF0, (Vector *)g_hero.motion.rot);
+                qcopy_nc(placed + 0x10, (VecQuad *)g_hero.motion.pos);
+                qcopy_nc(placed + 0xF0, (VecQuad *)g_hero.motion.rot);
                 *(short *)(placed + 0x32) = 0x40;
                 g_hero.antenna_moby->in_view = 1;
                 g_hero.antenna_moby->update_dist = 0;
@@ -48,7 +48,7 @@ void UpdateHeroJointEffect_pal(void)
     }
     if ((g_hero.moby->flags ^ 1) & 1) {
         moby_transform_joint_to_world(g_hero.moby, 7, (char *)joint);
-        qcopy((Vector *)g_hero.glow_pos[3], joint);
+        qcopy((VecQuad *)g_hero.glow_pos[3], joint);
         hero_queue_glow_draw_routine();
         if (g_hero.antenna_moby) {
             moby_transform_joint_point(g_hero.moby, 7, (char *)matrix);

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Tuning words read by func_PAL_L08_003D7F30. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
@@ -39,7 +39,7 @@ extern int FastTweenColor(int, int, float);
 /* Spawns sparks and draws four glowing rings around the object that pulse with the frame counter (PAL: 50 Hz timings). */
 void spawn_particles_and_draw_glow_rings_pal(Moby *obj)
 {
-    TI128 joint, velocity, step, ring, ring_step;
+    VecQuad joint, velocity, step, ring, ring_step;
     int count;
     int k;
     int spacing;

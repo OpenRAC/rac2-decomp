@@ -1,17 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef signed char s8;
-typedef unsigned char u8;
-typedef signed short s16;
-typedef signed int s32;
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 *g_path_zone_table[];
 
 typedef struct {
     char pad0[0x10];
-    TI128 f10;
+    VecQuad f10;
 } Todano_Pos;
 
 typedef struct {
@@ -46,16 +41,16 @@ extern void STUB_printf(void *);
 s32 guard_is_line_of_sight_blocked(Todano_Obj *moby, s32 checkHitKind, s32 useAnchor, s32 crouched)
 {
     Todano_Owned *vars = moby->f68;
-    TI128 pos[1];
-    TI128 aim[1];
-    TI128 probe[1];
+    VecQuad pos[1];
+    VecQuad aim[1];
+    VecQuad probe[1];
     s32 blocked;
 
     if (vars->f30F != 0)
         return 1;
-    pos[0] = *(TI128 *)((char *)moby + 0x10);
+    pos[0] = *(VecQuad *)((char *)moby + 0x10);
     if (useAnchor != 0 && vars->f2DC != -1 && vars->f1CA != -1)
-        pos[0] = *(TI128 *)((char *)g_path_zone_table[vars->f2DC] + vars->f1CA * 16 + 0x10);
+        pos[0] = *(VecQuad *)((char *)g_path_zone_table[vars->f2DC] + vars->f1CA * 16 + 0x10);
     if (crouched != 0)
         ((float *)pos)[2] += 1.0f;
     else
@@ -67,7 +62,7 @@ s32 guard_is_line_of_sight_blocked(Todano_Obj *moby, s32 checkHitKind, s32 useAn
         blocked = 1;
     STUB_printf(g_str_guard_line_of_sight);
     if (checkHitKind != 0 && blocked == 0) {
-        probe[0] = *(TI128 *)(g_hit_l12_result + 8);
+        probe[0] = *(VecQuad *)(g_hit_l12_result + 8);
         if (coll_test_point(probe, 1, moby, 0.5f) != 0) {
             Todano_Hit *h = *(Todano_Hit **)g_hit_l12_result;
             if (h == 0 || h->f24 == 0 || *(s16 *)(h->f24 + 0x46) != 5)

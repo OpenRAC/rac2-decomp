@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FerryUpdateVars {
@@ -39,8 +40,6 @@ typedef struct FerryUpdateVars {
     /* 0x2F0 */ s32 unk_2F0;
 } FerryUpdateVars;
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float v[4]; } Vector;
 struct RumbleWave;
 typedef struct {
     float f0;
@@ -106,17 +105,11 @@ extern int actuator_play_waves(struct RumbleWave *);
 extern void actuator_end_looping_waves(int);
 extern PoolRecord64 *cam_alloc_override_slot_pal(int);
 extern void cam_end_override(unsigned char *);
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short f34;
-    unsigned char pad36[0x62];
-    int f98;
-} ObjectView;
 
 /* Updates the swamp ferry: it waits for its levers, carries the hero along a path over the water, bobs on the surface and kicks up bubbles. */
 void ferry_update_pal(Moby *moby)
 {
-    Vector old_position, old_rotation, direction, target, velocity;
+    Vec4 old_position, old_rotation, direction, target, velocity;
     FerryUpdateVars *context = moby->pvars;
     char *outbound = g_path_l01_table[context->unk_290];
     char *inbound = g_path_l01_table[context->unk_294];
@@ -146,8 +139,8 @@ void ferry_update_pal(Moby *moby)
             context->unk_8C |= 0x10;
             if (context->unk_2D8 != 0) {
                 moby->in_view = 0;
-                ((ObjectView *)moby)->f98 = 0;
-                ((ObjectView *)moby)->f34 |= 1;
+                ((Moby *)moby)->collision = 0;
+                ((Moby *)moby)->flags |= 1;
                 moby_set_state(moby, 1, -1);
             } else {
                 moby_set_state(moby, 2, -1);
@@ -157,8 +150,8 @@ void ferry_update_pal(Moby *moby)
     case 1: {
         int i, index, ready, bank;
         moby->in_view = 0;
-        ((ObjectView *)moby)->f98 = 0;
-        ((ObjectView *)moby)->f34 |= 1;
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags |= 1;
         bank = g_current_map_index*16;
         ready = 1;
         for (i = 0; i < 5; ++i) {
@@ -167,8 +160,8 @@ void ferry_update_pal(Moby *moby)
         }
         if (ready) {
             moby->in_view = 1;
-            ((ObjectView *)moby)->f34 &= ~1;
-            ((ObjectView *)moby)->f98 = moby->pclass->collision;
+            ((Moby *)moby)->flags &= ~1;
+            ((Moby *)moby)->collision = moby->pclass->collision;
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -182,14 +175,14 @@ void ferry_update_pal(Moby *moby)
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 5, 3);
             moby_set_state(moby, 3, -1);
         } else {
-            rate = vec_distance_xy(moby->position, (Vector *)g_hero.motion.pos);
+            rate = vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos);
             if (rate < 10.0f) {
                 if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, math_random_int_range(10, 20));
                 moby_transform_joint_to_world(moby, 0, (char *)&direction);
-                FastVecSub(&direction, (Vector *)g_hero.motion.body_center, &direction);
-                yaw = fast_arc_tan(direction.v[0], direction.v[1]);
+                FastVecSub(&direction, (Vec4 *)g_hero.motion.body_center, &direction);
+                yaw = fast_arc_tan(direction.f[0], direction.f[1]);
                 yaw = fast_subtract_rotations(yaw, moby->rot[2]);
-                rate = -fast_arc_tan(vec_length_xy(&direction), direction.v[2]);
+                rate = -fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
                 if (yaw > 2.2689283f) yaw = 2.2689283f;
                 else if (yaw < -2.2689283f) yaw = -2.2689283f;
                 if (rate > 0.52359885f) rate = 0.52359885f;
@@ -241,7 +234,7 @@ void ferry_update_pal(Moby *moby)
             math_step_value_toward_target(&context->lookahead, (float *)((char *)context+0x2BC), (float)(*(int *)((u8 *)outbound + 0)-1), rate*0.0072000003f, rate*0.0024f, context->unk_2D0*(rate*0.020000001f));
         }
         path_sample_position(outbound, 0, moby->position, &direction, 0, context->lookahead);
-        moby->rot[2] = math_move_angle_toward_target(moby->rot[2], direction.v[2], 0.5f);
+        moby->rot[2] = math_move_angle_toward_target(moby->rot[2], direction.f[2], 0.5f);
         lookahead = context->lookahead+6.0f;
         qzero_nc(&target);
         if (lookahead < (float)(*(int *)((u8 *)outbound + 0)-1)) {
@@ -250,20 +243,20 @@ void ferry_update_pal(Moby *moby)
             qcopy(&velocity, moby->rot);
             path_sample_position(outbound, 0, &target, &velocity, 0, lookahead);
             FastVecSub(&target, &target, moby->position);
-            yaw = fast_arc_tan(target.v[0], target.v[1]);
+            yaw = fast_arc_tan(target.f[0], target.f[1]);
             yaw = fast_subtract_rotations(yaw, moby->rot[2]);
             context->yaw = yaw; context->unk_F8 = yaw*0.5f;
             context->unk_174 = yaw*0.33333334f; context->unk_1F4 = -yaw*0.5f;
         }
-        target.v[0] = FastCos(moby->rot[2])*10.0f;
-        target.v[1] = FastSin(moby->rot[2])*10.0f;
-        target.v[2] = 0.0f;
+        target.f[0] = FastCos(moby->rot[2])*10.0f;
+        target.f[1] = FastSin(moby->rot[2])*10.0f;
+        target.f[2] = 0.0f;
         FastVecAdd(&target, &target, moby->position);
-        target.v[3] = 12345.0f;
+        target.f[3] = 12345.0f;
         if (!math_random_int_below(4)) {
             qcopy(&velocity, moby->position);
-            vec_add_random_offset(velocity.v, 0.05f);
-            velocity.v[2] = surface;
+            vec_add_random_offset(velocity.f, 0.05f);
+            velocity.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f);
             i = math_random_int_below(6);
             child = part_spawn_ripple(&velocity, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
@@ -279,7 +272,7 @@ void ferry_update_pal(Moby *moby)
             context->unk_2C0 = 17;
             context->lookahead = 0.0f;
         }
-        if ((context->unk_298 == -1 && target.v[3] != 12345.0f) ||
+        if ((context->unk_298 == -1 && target.f[3] != 12345.0f) ||
             g_hero.ground_moby != (char *)moby || !g_hero.grounded_frames) {
             if (context->child) { cam_end_override(context->child); context->child = 0; }
             break;
@@ -289,16 +282,16 @@ void ferry_update_pal(Moby *moby)
             other = g_moby_l01_table + index*0x100;
             if (vec_distance_xy(moby->position, other+0x10) < context->unk_29C) {
                 qcopy(&target, other+0x10);
-                target.v[3] = 12345.0f;
+                target.f[3] = 12345.0f;
             }
         }
-        if (target.v[3] == 12345.0f) {
+        if (target.f[3] == 12345.0f) {
             if (!context->child) {
                 context->child = (char *)cam_alloc_override_slot_pal(5);
                 if (!context->child) break;
             }
             child = context->child;
-            FastVecSub(child+0x20, &target, (Vector *)g_hero.motion.pos);
+            FastVecSub(child+0x20, &target, (Vec4 *)g_hero.motion.pos);
             ((PoolRecord64 *)child)->f31 = 1;
             ((PoolRecord64 *)child)->f52 = 3;
         }
@@ -310,26 +303,26 @@ void ferry_update_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 0, (char *)&target);
         if (moby->state == 5) {
             qcopy(&direction, inbound+0x10);
-            direction.v[2] -= 1.5f;
+            direction.f[2] -= 1.5f;
         } else {
             qcopy(&direction, outbound+0x10);
         }
         if (moby->state == 5)
-            yaw = fast_arc_tan(*(float *)((u8 *)inbound + 0x20)-direction.v[0], *(float *)((u8 *)inbound + 0x24)-direction.v[1]);
+            yaw = fast_arc_tan(*(float *)((u8 *)inbound + 0x20)-direction.f[0], *(float *)((u8 *)inbound + 0x24)-direction.f[1]);
         else
-            yaw = fast_arc_tan(*(float *)((u8 *)outbound + 0x20)-direction.v[0], *(float *)((u8 *)outbound + 0x24)-direction.v[1]);
+            yaw = fast_arc_tan(*(float *)((u8 *)outbound + 0x20)-direction.f[0], *(float *)((u8 *)outbound + 0x24)-direction.f[1]);
         FastVecSub(&velocity, &direction, moby->position);
         rate = FastVecLength(&velocity);
         math_approach_target_with_braking(&context->max_length, rate, 0.0024f, 0.0024f, 0.120000005f);
-        vec_clamp_length(velocity.v, context->max_length);
+        vec_clamp_length(velocity.f, context->max_length);
         FastVecAdd(moby->position, moby->position, &velocity);
         if (moby->state == 5) moby->position[2] = *(float *)((u8 *)outbound + 0x18) + g_ferry_height_offsets_alt[moby->state_time];
         else moby->position[2] = *(float *)((u8 *)outbound + 0x18) + g_ferry_height_offsets[moby->state_time];
         if (moby->state_time < 180) {
             moby->state_time++;
             if (!math_random_int_below(8)) {
-                vec_add_random_offset(target.v, 0.01f);
-                target.v[2] = surface;
+                vec_add_random_offset(target.f, 0.01f);
+                target.f[2] = surface;
                 rate = math_random_float_range(0.02f, 0.1f); i = math_random_int_below(6);
                 part_spawn_ripple(&target, rate, 9.6e+03f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             }
@@ -341,9 +334,9 @@ void ferry_update_pal(Moby *moby)
                 context->lookahead = 0.0f;
             }
         }
-        if (surface < target.v[2] && !math_random_int_below(6)) {
+        if (surface < target.f[2] && !math_random_int_below(6)) {
             qcopy(&target, moby->position);
-            vec_add_random_offset(target.v, 0.5f); target.v[2] = surface;
+            vec_add_random_offset(target.f, 0.5f); target.f[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f); i = math_random_int_below(6);
             child = part_spawn_ripple(&target, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;

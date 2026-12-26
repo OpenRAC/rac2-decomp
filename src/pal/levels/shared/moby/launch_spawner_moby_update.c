@@ -5,8 +5,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_game_tick_counter MACRO_ADDR;
 extern L04_EE090Vec g_camera_l04_position;
@@ -63,7 +63,7 @@ typedef struct {
     char pad88[8];
     int targets[4]; /* indices into D_L04_001B25CC, -1 for an empty slot */
     char padA0[0x50];
-    UpdateQuad goal;
+    VecQuad goal;
     char pad100[0x30];
     unsigned char *link;
     int linkState;
@@ -209,14 +209,14 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, scale, -0.00392f);
-        *(UpdateQuad *)position = *(UpdateQuad *)moby->position;
+        *(VecQuad *)position = *(VecQuad *)moby->position;
         child = SpawnChildMoby(moby, position);
         child->scale = child->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);
         rotation[2] += 1.0f;
-        *(UpdateQuad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = 3.0f;
         level_build_spawn_record(child, rotation, velocity, position, velocity, g_effect_default_params, 50, 0, 0);
         vars->timer = ((s32)(vars->delay) * 5 + 2) / 6;

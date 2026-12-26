@@ -1,9 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int Copy128 __attribute__((mode(TI)));
-typedef union { Copy128 q; float f[4]; } Vector16;
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -19,7 +17,7 @@ extern void DeleteMoby(void *);
    stack constant 1 ahead of the 20.0f. */
 void moby_l06_explode_and_remove_pal(char *object)
 {
-    Vector16 position, offset, impulse;
+    Vec4 position, offset, impulse;
     char *origin = object + 0x10;
     SetDeathBits_pal(object, 0, 3);
     PlayMobySound(1, 0, object);

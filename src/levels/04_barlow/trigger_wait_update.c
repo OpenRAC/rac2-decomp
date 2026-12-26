@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 g_barlow_trigger_camera_position[];
 extern s8 ref_L04_00407F80_01[];
@@ -34,17 +35,17 @@ extern s32 ref_L04_00407F80_06(s8 *, s32);
 extern void ref_L04_00407F80_07(s8 *, void *);
 
 /* Sets up the object on its first frame, then keeps registering its update routine until the linked trigger fires. */
-void trigger_wait_update(void *moby) {
+void trigger_wait_update(Moby *moby) {
     void *vars;
     s32 trigger_id;
 
-    vars = (*(void **)((s8 *)(moby) + (0x68)));
-    if ((*(u8 *)((s8 *)(moby) + (0x20))) == 0) {
+    vars = (moby->pvars);
+    if ((moby->state) == 0) {
         ref_L04_00407F80_05(moby, g_barlow_trigger_color_r, g_barlow_trigger_color_g, g_barlow_trigger_color_b);
-        (*(u8 *)((s8 *)(moby) + (0x30))) = 0xC4;
-        (*(u8 *)((s8 *)(moby) + (0x20))) = 1;
-        (*(u16 *)((s8 *)(moby) + (0x34))) = (u16) ((*(u16 *)((s8 *)(moby) + (0x34))) | 1);
-        (*(s16 *)((s8 *)(moby) + (0x32))) = 0;
+        (moby->update_dist) = 0xC4;
+        (moby->state) = 1;
+        (moby->flags) = (u16) ((moby->flags) | 1);
+        (moby->draw_dist) = 0;
         return;
     }
     trigger_id = (*(s32 *)((s8 *)(vars) + (8)));

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_004184A0, the PAL copy of func_L12_004135A8: the same C, where rename func_L02_0032B468 becomes func_PAL_L02_0032D5F8; rename func_002B3380 becomes func_PAL_002B3F18; rename func_L12_00412E50 becomes func_PAL_L12_00417C90. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
 extern InitBytes g_guard_init_bytes;
@@ -9,16 +10,15 @@ extern void *g_path_zone_table[];
 extern float g_guard_child_scale __attribute__((sda));
 extern float g_guard_anim_rate_a __attribute__((sda)),g_guard_anim_rate_b __attribute__((sda)),g_guard_anim_rate_c __attribute__((sda)),g_guard_anim_rate_d __attribute__((sda)),g_guard_acceleration __attribute__((sda));
 extern int FloatToInt(float),func_001163B0(void),math_random_int_range(int,int);
-extern u8 *CreateMoby(int),*part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
+extern u8 *part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
 extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
 extern float path_l01_compute_segment_lengths(u8 *);
 extern int part_spawn_damage_debris_pal(void *,void *,void *),enemy_select_path(void *,int,int);
 extern void FastVecSub(void *,void *,void *), shared_counter_release(void *), moby_set_state(void *,int,int), guard_switch_animation_pal(void *,int,int,int);
-extern void moby_transform_joint_to_world(void *,int,void *);
 /* Sets up a guard: fills its movement and animation tuning, creates its flame partner object and the two hand children, picks its path and puts it in its first state (PAL: 50 Hz rates). */
-void guard_init_state_with_partner_pal(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68), *flame,*flame_vars; InitBytes bytes=g_guard_init_bytes; float pos[4]; int i,j; u8 *parameters; float acceleration; int animation=9; float slow=0.006f;
-    *(float *)(moby+0x2C)*=g_guard_child_scale;
+void guard_init_state_with_partner_pal(Moby *moby) {
+    u8 *vars=moby->pvars, *flame,*flame_vars; InitBytes bytes=g_guard_init_bytes; float pos[4]; int i,j; u8 *parameters; float acceleration; int animation=9; float slow=0.006f;
+    moby->scale*=g_guard_child_scale;
     vars[0x60]=14;
     *(int *)(vars+0x98)=animation;
     vars[0x61]=18;
@@ -67,19 +67,19 @@ void guard_init_state_with_partner_pal(u8 *moby) {
     if(*(int *)(vars+0x2B8)!=-1)path_l01_compute_segment_lengths(g_path_zone_table[*(int *)(vars+0x2B8)]);
     flame=CreateMoby(0x114B);
     if(flame) {
-        *(u8 **)(vars+0x2F8)=flame;*(u16 *)(flame+0x32)=*(u16 *)(moby+0x32);flame[0x30]=moby[0x30];
-        *(u64 *)(flame+0x38)=*(u64 *)(moby+0x38);*(int *)(flame+0x78)=*(int *)(moby+0x78);flame[0x31]=1;
-        *(float *)(flame+0x2C)*=g_guard_child_scale;
-        moby_transform_joint_to_world(moby,0,flame+0x10);qcopy(flame+0xF0,moby+0xF0);
-        flame_vars=*(u8 **)(flame+0x68);*(InitBlock *)(flame_vars+0x20)=*(InitBlock *)(vars+0x20);
+        *(u8 **)(vars+0x2F8)=flame;((Moby *)flame)->draw_dist=(u16)moby->draw_dist;((Moby *)flame)->update_dist=moby->update_dist;
+        ((Moby *)flame)->light=moby->light;((Moby *)flame)->glow_color=moby->glow_color;((Moby *)flame)->in_view=1;
+        ((Moby *)flame)->scale*=g_guard_child_scale;
+        moby_transform_joint_to_world(moby,0,((Moby *)flame)->position);qcopy(((Moby *)flame)->rot,moby->rot);
+        flame_vars=((Moby *)flame)->pvars;*(InitBlock *)(flame_vars+0x20)=*(InitBlock *)(vars+0x20);
         *(float *)(flame_vars+0x20)=*(float *)(vars+0x20);*(u16 *)(flame_vars+0x24)=*(u16 *)(vars+0x24);flame_vars[0x28]=vars[0x28];
         *(float *)(flame_vars+0x30)=0.7f;flame_vars[0x2F]=4;flame_vars[0x2A]=2;flame_vars[0x4A]=3;flame_vars[0x4D]=1;*(u8 **)(flame_vars+0x70)=moby;
         for(i=0;i<2;i++) {
-            u8 *child;
+            Moby *child;
             moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),i,pos);FastVecSub(pos,pos,*(u8 **)(vars+0x2F8)+0x10);
             child=part_spawn_flying_fragment_pal(*(u8 **)(vars+0x2F8),0xD66,pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
-            if(child && *(s16 *)(child+0xAA)==0xD66 && child[0x20]!=254 && child[0x20]!=253) {
-                *(u16 *)(child+0x32)=*(u16 *)(moby+0x32);*(u8 **)(vars+0x2F0+i*4)=child;*(u16 *)(child+0x34)|=2;
+            if(child && child->oclass==0xD66 && child->state!=254 && child->state!=253) {
+                child->draw_dist=(u16)moby->draw_dist;*(u8 **)(vars+0x2F0+i*4)=child;child->flags|=2;
             }
         }
         parameters=flame_vars+0x50;

@@ -5,7 +5,10 @@
    func_L15_00432008 and func_0029B3E0, and calls func_002AD7B8 first instead of last. */
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CutsceneVars {
@@ -18,9 +21,6 @@ typedef struct CutsceneVars {
 } CutsceneVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; u8 *target; char pad1C[4]; Vector pos; } Hit;
 
 extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern int g_gorn_cutscene_started_flag __attribute__((sda));
@@ -33,10 +33,10 @@ extern float camera_pos[4] SDATA(D_L15_001B1550);
 extern int g_gorn_cutscene_basis_flag NOT_SDA;
 extern u8 *g_gorn_path_first_node __attribute__((sda));
 extern u8 *g_gorn_path_next_node __attribute__((sda));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_gorn_challenge_count;
 extern u8 *g_moby_base;
-extern Hit g_hit_l15_result;
+extern CollisionHit g_hit_l15_result;
 
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
@@ -68,7 +68,7 @@ void gorn_cutscene_update_us2(Moby *moby)
 {
     Vector step;
     Vector ahead;
-    Vec up;
+    Vec4 up;
     Vector basis[3];
     CutsceneVars *vars = moby->pvars;
 
@@ -80,9 +80,9 @@ void gorn_cutscene_update_us2(Moby *moby)
         int voice_id = *(int *)(owner_data + 0x270);
 
         if (voice_id != -1) {
-            u8 *entry = g_sound_state + voice_id * 0x70;
+            VoicePoolRow *entry = VOICE_ROW(voice_id);
 
-            if (*(u8 **)(entry + 0x88) == owner_moby && entry[0x74] != 0)
+            if ((u8 *)entry->voice.moby == owner_moby && entry->voice.state != VOICE_FREE)
                 snd_stop_voice(voice_id);
         }
         *(int *)(owner_data + 0x270) = -1;
@@ -128,10 +128,10 @@ void gorn_cutscene_update_us2(Moby *moby)
         dist = 25.0f;
         FastVecAdd(ahead, pos, step);
         if (CollLine(pos, ahead, 0, stage_moby, 0) != 0) {
-            Hit *hit = &g_hit_l15_result;
+            CollisionHit *hit = &g_hit_l15_result;
 
-            if (hit->target != 0 && *(short *)(hit->target + 0xAA) == 0x1211)
-                dist = fast_vec_dist(hit->pos, pos);
+            if ((u8 *)hit->moby != 0 && *(short *)((u8 *)hit->moby + 0xAA) == 0x1211)
+                dist = fast_vec_dist(hit->point.f, pos);
         }
         if (dist < 16.0f)
             dist = -32.0f;

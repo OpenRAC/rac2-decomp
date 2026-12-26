@@ -1,10 +1,10 @@
+#include "common.h"
 #include "structs/explosion.h"
-#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
 
 extern void gravity_get_up_direction(float *position, void *out, int unk_mode);
 /* Whether a sphere is in view, not further than a distance. */
@@ -21,7 +21,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
                         int puff_count_3, int glow_count, int trail_count, int has_flash, int has_shockwave,
                         int unk_1C)
 {
-    Vector128 direction[1], view[1], sphere[1], difference[1];
+    VecQuad direction[1], view[1], sphere[1], difference[1];
     Moby *moby = CreateMoby(3777);
     ExplosionVars *vars;
     char *camera;

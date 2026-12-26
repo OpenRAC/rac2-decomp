@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "include_asm.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -70,7 +71,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 
 /* func_L23_00425AF8 is defined in L23_00425AF8-g8.c. */
 
-typedef int TI16 __attribute__((mode(TI)));
 
 extern void FastVecSub(float *, float *, float *);
 
@@ -92,10 +92,10 @@ extern float g_camera_l23_position[];
 
 /* builds two vectors from the sources, rotates one by the measured angle and writes the result */
 /* Works out a curve control point by turning a sideways direction by a random angle. */
-void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *src2, float scale) {
-    TI16 loc[6];
-    TI16 va;
-    TI16 vb;
+void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQuad *src2, float scale) {
+    VecQuad loc[6];
+    VecQuad va;
+    VecQuad vb;
     MathVars *vars;
     s16 randRange;
     s32 angle_deg;
@@ -107,8 +107,8 @@ void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *s
     loc[1] = va;
     loc[0] = vb;
     vars = obj->pvars;
-    FastVecSub((float *)&loc[2], (float *)&loc[0], (float *)&loc[1]);
-    FastVecSub((float *)&loc[3], (float *)&loc[0], g_camera_l23_position);
+    FastVecSub((float *)&loc[2], (float *)loc, (float *)&loc[1]);
+    FastVecSub((float *)&loc[3], (float *)loc, g_camera_l23_position);
     FastVecCross((float *)&loc[4], (float *)&loc[3], (float *)&loc[2]);
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
     randRange = vars->unk_0C;
@@ -117,7 +117,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *s
     angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
     offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);
-    FastVecAdd(dst, (float *)&loc[0], (float *)&loc[5]);
+    FastVecAdd(dst, (float *)loc, (float *)&loc[5]);
 }
 
 /* func_L23_00426248 is defined in L23_00426248-g8.c. */

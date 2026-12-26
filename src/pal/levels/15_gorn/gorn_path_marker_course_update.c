@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathMarkerVars {
@@ -13,16 +14,13 @@ typedef struct GornPathMarkerVars {
     /* 0x64 */ s32 timer;
 } GornPathMarkerVars;
 
-typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
-typedef int PathQuad __attribute__((mode(TI)));
-typedef union { PathQuad q; float f[4]; } PathVector;
-typedef struct { int point_count; int pad[3]; PathVector point[1]; } PathRoute;
+typedef struct { int point_count; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
 extern PathPhase g_gorn_challenge_vars NOT_SDA;
 extern PathRoute *g_path_l15_table[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;
 extern char *g_moby_base MACRO_ADDR;
-extern PathVector g_camera_l15_position NOT_SDA;
+extern Vec4 g_camera_l15_position NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag_pal(char *, int);
@@ -61,7 +59,7 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 /* Gorn path challenge: lays out ring markers along a route, scores the hero and camera passing each one, and ends the stage when they run out. */
 void gorn_path_marker_course_update_pal(Moby *self)
 {
-    PathVector up, camera, from_hero, from_camera;
+    Vec4 up, camera, from_hero, from_camera;
     GornPathMarkerVars *state = self->pvars;
     char *object, *hero;
     PathRoute *path;
@@ -144,7 +142,7 @@ void gorn_path_marker_course_update_pal(Moby *self)
         while (!next && index != path->point_count) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A);
-            ((PathObject *)object)->alpha = 0xFF; ((PathObject *)object)->colour = 0x1FF; ((PathObject *)object)->flags |= 0x100;
+            ((Moby *)object)->update_dist = 0xFF; ((Moby *)object)->draw_dist = 0x1FF; ((Moby *)object)->flags |= 0x100;
             next = object;
             if (index == path->point_count - 1) {
                 FastVecSub(object + 0xC0, &path->point[index - 1], &path->point[index]);

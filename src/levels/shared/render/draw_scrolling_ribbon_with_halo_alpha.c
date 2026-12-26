@@ -1,7 +1,6 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
+#include "structs/vector.h"
+typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_camera_l11_position[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
@@ -14,9 +13,9 @@ extern u32 g_trail_core_color __attribute__((sda)), g_trail_halo_color __attribu
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI independently orders integer and FP arguments: count is a3,
  * unused is f12, width is f13, and extend is f14. */
-void DrawScrollingRibbonWithHaloAlpha(Vector *points, u32 color, u32 outerColor, float unused, float width, float extend, int count) {
+void DrawScrollingRibbonWithHaloAlpha(Vec4 *points, u32 color, u32 outerColor, float unused, float width, float extend, int count) {
     RibbonPacket core, halo;
-    Vector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
+    Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
@@ -43,7 +42,7 @@ void DrawScrollingRibbonWithHaloAlpha(Vector *points, u32 color, u32 outerColor,
     initialLength = FastVecLength(&normal);
     if (initialLength != zero) initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, g_trail_width_scale * initialLength);
-    FastVecAdd(&core.vertex[0], points, &normal);
+    FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
     for (i = 1; i < count - 1; i++) {
         float coreZero = 0.0f;
@@ -59,7 +58,7 @@ void DrawScrollingRibbonWithHaloAlpha(Vector *points, u32 color, u32 outerColor,
         else if (i == count - 2) { core.color[3] = g_trail_core_color; core.color[2] = g_trail_core_color; }
         else if (i == 2) { core.color[1] = coreColor; core.color[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
-        qcopy(&core.vertex[0], &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
+        qcopy(core.vertex, &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
     }
     for (i = 0; i < count - 2; i++) {
         float haloZero = 0.0f;
@@ -83,7 +82,7 @@ void DrawScrollingRibbonWithHaloAlpha(Vector *points, u32 color, u32 outerColor,
         haloLength = FastVecLength(&normal);
         if (haloLength != haloZero) haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(&halo.vertex[0], &first, &widthVector);
+        FastVecAdd(halo.vertex, &first, &widthVector);
         FastVecSub(&halo.vertex[1], &first, &widthVector);
         FastVecAdd(&halo.vertex[2], &last, &widthVector);
         FastVecSub(&halo.vertex[3], &last, &widthVector);

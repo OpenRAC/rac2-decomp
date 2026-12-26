@@ -4,22 +4,14 @@
    func_PAL_L00_002B3000. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 extern int g_frame_l22_counter;
 
-#define BS(p, o) (*(short *)((p)+(o)))
-#define BU(p, o) (*(unsigned short *)((p)+(o)))
-#define BP(p, o) (*(unsigned char **)((p)+(o)))
 
-typedef struct {
-    unsigned char pad[0x1A0];
-    int held;
-    int pressed;
-    unsigned char pad1[0x2C];
-    int no_direction;
-} TimerPadState;
 
-extern TimerPadState g_pad_state;
+extern PadState g_pad_state;
 extern unsigned char *g_nearby_l22_moby_list[];
 extern unsigned char g_hero_l22_timer_records[];
 extern int D_L22_001A8F00_abs __asm__("D_L22_001A8F00");
@@ -89,7 +81,7 @@ void hero_update_timers_and_reach_pal(void) {
     FastDecTimer(&g_hero.charge_hit_timer);
     FastDecTimer(&g_hero.unk_226);
 
-    if (!(g_pad_state.held&4)) g_hero.unk_20C = 0;
+    if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
     if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
     if (g_hero.item_anim_active) (g_hero.item_anim_frames)++;
     else g_hero.item_anim_frames = 0;
@@ -120,7 +112,7 @@ void hero_update_timers_and_reach_pal(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(nearby_moby = g_nearby_l22_moby_list[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(nearby_moby) || (nearby_moby && BP(nearby_moby, 0x24) && BS(BP(nearby_moby, 0x24), 0x46) == 22)) {
+            if (moby_is_in_special_class_range(nearby_moby) || (nearby_moby && *(unsigned char **)(nearby_moby + 0x24) && *(short *)(*(unsigned char **)(nearby_moby + 0x24) + 0x46) == 22)) {
                 if ((g_frame_l22_counter&7) == (((int)nearby_moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     moby_pos = nearby_moby+0x10;
@@ -190,8 +182,8 @@ history_done:
     {
         unsigned char *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
-            if (!(BU(heldMoby, 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
-            if (g_hero.lock_moby && g_hero.items[0].item_id != 46) g_hero.lock_moby = 0;
+            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
     if (g_hero.motion.pos[2]<1) hero_record_play_counters_pal();

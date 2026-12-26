@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct Sub {
     s8 *p00;
     f32 f04;
@@ -25,10 +25,10 @@ typedef struct Fr {
     f32 c[4];
     f32 a[4];
     f32 b[4];
-    TI m0;
-    TI m1;
-    TI m2;
-    TI pad;
+    VecQuad m0;
+    VecQuad m1;
+    VecQuad m2;
+    VecQuad pad;
 } Fr;
 extern f32 FastSin(f32);
 extern f32 FastCos(f32);
@@ -52,9 +52,9 @@ void part_update_spiral_fade_pal(Obj *o)
     if (s->f10 != 0.0f) {
         s8 *m = s->p00;
         f32 *vec = o->vec;
-        fr.m0 = *(TI *)m;
-        fr.m1 = *(TI *)(m + 0x10);
-        fr.m2 = *(TI *)(m + 0x20);
+        fr.m0 = *(VecQuad *)m;
+        fr.m1 = *(VecQuad *)(m + 0x10);
+        fr.m2 = *(VecQuad *)(m + 0x20);
         fr.a[1] = FastSin(s->f14) * s->f10;
         fr.a[2] = FastCos(s->f14) * s->f10;
         fr.a[0] = 0.0f;

@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
 extern u8 g_hero_state_byte_view[];
 typedef struct {
     u8 pad0[0x98];
@@ -75,7 +73,7 @@ void UpdateHeroSlotCallbacks_pal(void)
     for (i = 0; i < 7; i++) {
         u8 *base = g_hero_state_byte_view;
         u8 *slot = base + i * 80;
-        u8 *entry = *(u8 **)(slot + 0x1220);
+        Moby *entry = *(u8 **)(slot + 0x1220);
         void (*callback)(char *);
 
         if (entry != 0) {
@@ -83,13 +81,13 @@ void UpdateHeroSlotCallbacks_pal(void)
             case 2:
                 ++*(int *)(slot + 0x1240);
                 ApplyHeroEquipmentRequest_pal(i);
-                if ((entry[0x60] & 2) && entry[0x43] == 0
-                    && (*(u8 **)(entry + 0x24))[0xC] >= 2)
+                if ((entry->anim_flags & 2) && entry->next_seq == 0
+                    && ((u8 *)entry->pclass)[0xC] >= 2)
                     anim_start_blended_pal(entry, 1, 0, 2);
                 break;
             case 3:
                 ++slot[0x123B];
-                if ((entry[0x60] & 2) || i == 1 || i == 0)
+                if ((entry->anim_flags & 2) || i == 1 || i == 0)
                     hero_release_item_slot(i, g_ring_animation_counter[0] + 2);
                 break;
             }
@@ -100,8 +98,8 @@ void UpdateHeroSlotCallbacks_pal(void)
                     && *(int *)(block + 0x1248) != 10)
                     continue;
             }
-            if (entry != 0 && entry[0x20] != 254 && entry[0x20] != 253 && i != 6) {
-                callback = *(void (**)(char *))(entry + 0x64);
+            if (entry != 0 && entry->state != 254 && entry->state != 253 && i != 6) {
+                callback = entry->update;
                 if (callback != 0)
                     callback((char *)entry);
             }

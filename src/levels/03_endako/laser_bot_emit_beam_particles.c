@@ -1,6 +1,5 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern float fast_vec_dist(void *, void *);
 extern int fast_bsphere_check(void *, float);
 extern int math_random_int_range(int, int);
@@ -28,8 +27,8 @@ extern int D_L03_001B1C60_1[] MACRO_ADDR;
 extern int g_laser_beam_type_range __attribute__((sda));
 extern float D_L03_001B1C70_1[] MACRO_ADDR;
 /* Emits two particle families along the visible segment between from and to. */
-void laser_bot_emit_beam_particles(u8 *entity, Vector *from, Vector *to, int enabled) {
-    Vector test, velocity, point, aux;
+void laser_bot_emit_beam_particles(u8 *entity, Vec4 *from, Vec4 *to, int enabled) {
+    Vec4 test, velocity, point, aux;
     int i, count, color, rotation;
     float life, step;
     qcopy(&test, from);
@@ -56,8 +55,8 @@ void laser_bot_emit_beam_particles(u8 *entity, Vector *from, Vector *to, int ena
             aux.q = 0;
             point.f[3] = g_laser_beam_particle_size;
             aux.f[3] = D_L03_001B1C70_1[1];
-            velocity.q = point.q;
-            point.q = aux.q;
+            velocity.q = (VecQuad)point.q;
+            point.q = (VecQuad)aux.q;
             life = math_random_float_range(0, step);
             lerp_vector(&aux, from, to, life + (float)j * step);
             aux.f[2] += 0.02f;

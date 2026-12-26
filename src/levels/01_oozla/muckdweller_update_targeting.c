@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaMuckdwellerVars {
@@ -25,9 +26,7 @@ typedef struct OozlaMuckdwellerVars {
     /* 0x41C */ s32 unk_41C;
 } OozlaMuckdwellerVars;
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union { Quadword whole; float f[4]; } Vector;
-extern Vector g_camera_l01_position;
+extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char *g_moby_l01_table __attribute__((sda));
 extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), level_get_water_height(void);
@@ -61,7 +60,7 @@ void muckdweller_update_targeting(Moby *object)
     if (object->behavior >= 3 && (state->unk_2F4 == 1 || state->unk_408 != -1) && state->unk_1FC != -1) {
         if (state->unk_41C != -1) state->unk_3F8 = state->unk_41C;
         if (state->unk_3C0 != -1) state->unk_1FC = state->unk_3C0;
-        ((Vector *)((char *)state + 0x390))->whole = ((Vector *)(((char *)state->linked) + 0x10))->whole;
+        ((Vec4 *)((char *)state + 0x390))->q = ((Vec4 *)(((char *)state->linked) + 0x10))->q;
     }
     if (object->group != MOBY_NO_GROUP && *((int *)state->unk_3FC) != g_oozla_intro_stage) {
         if (*((int *)state->unk_400) != -1 && g_oozla_intro_stage - 10 <= *((int *)state->unk_3FC)) goto ground;
@@ -70,7 +69,7 @@ void muckdweller_update_targeting(Moby *object)
         GetFirstMobyInGroup(&cursor, object->group, 0, 0);
         while (cursor) {
             if (cursor->oclass == object->oclass) {
-                distance = vec_distance_xy(cursor->position, (Vector *)g_hero.motion.pos);
+                distance = vec_distance_xy(cursor->position, (Vec4 *)g_hero.motion.pos);
                 if (distance < nearest && cursor->behavior == 3 && cursor->state != 4) {
                     *state->unk_400 = cursor->uid;
                     nearest = distance;

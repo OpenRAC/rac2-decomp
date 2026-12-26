@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     unsigned char pad0[4];
     unsigned char flag;
@@ -13,8 +15,8 @@ extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(float, int, int, int, int);
 extern int StartAttachedEffect_pal(int, int, int);
 extern void moby_queue_knockback_for_nodes(void *, void *, int *, int, int, int, int, int, float, float, float);
-extern unsigned char g_item_slot_to_record[];
-extern Entry262570b g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_area_hit_targets[];
 typedef struct {
     float head[4];
@@ -33,15 +35,15 @@ void homing_shot_spawn_explosion_pal(Moby *moby, void *direction, int node_arg)
 
     knockback.arg = node_arg;
     FastVecScale(knockback.head, direction, -3.0f);
-    entry = &g_weapon_l00_table[g_item_slot_to_record[0x1B]];
+    entry = (Entry262570b *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
     scale = entry->scale;
     count = coll_process_hit(entry->flag != 0 ? 3.0f : 4.0f, (int)moby->position, 0x10, (int)moby, 0);
     for (i = 0; i < count; i++) {
-        if ((g_weapon_l00_table + g_item_slot_to_record[0x1B])->flag != 0)
+        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]])->level != 0)
             StartAttachedEffect_pal(g_area_hit_targets[i], 0x45, (int)moby->parent);
         else
             StartAttachedEffect_pal(g_area_hit_targets[i], 0x1B, (int)moby->parent);
     }
-    *(TI128 *)knockback.vec = *(TI128 *)moby->position;
+    *(VecQuad *)knockback.vec = *(VecQuad *)moby->position;
     moby_queue_knockback_for_nodes(moby, knockback.vec, g_area_hit_targets, count, knockback.arg, 0x810000, 3, 1, scale, 1.0f, 1.0f);
 }

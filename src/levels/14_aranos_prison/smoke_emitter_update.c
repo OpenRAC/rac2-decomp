@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 extern float math_random_float_range(float, float);
 extern int fast_dec_word_timer(int *counter);
@@ -19,7 +19,7 @@ extern float math_lerp_float(float a, float b, float t);
    rotation floats among the integer arguments: the EE ABI keeps each register bank's order. */
 extern void *part_spawn_spinning_particle(void *position, void *velocity, int color, int value, float life, int size,
                                int extra, float rotation, int texture, int flags, int weight);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* The state block of a particle emitter. */
@@ -49,9 +49,9 @@ typedef struct {
 void smoke_emitter_update(Moby *self)
 {
     Emitter *st = self->pvars;
-    Vec pos;
-    Vec vel;
-    Vec tmp;
+    Vec4 pos;
+    Vec4 vel;
+    Vec4 tmp;
     float rate;
 
     switch (self->state) {
@@ -99,8 +99,8 @@ void smoke_emitter_update(Moby *self)
             st->remaining = st->total;
         }
         if (st->entry != -1) {
-            char *e = g_sound_state + st->entry * 0x70;
-            if (*(int *)(e + 0x88) == (int)self && *(unsigned char *)(e + 0x74) != 0) {
+            VoicePoolRow *e = VOICE_ROW(st->entry);
+            if ((int)e->voice.moby == (int)self && e->voice.state != VOICE_FREE) {
                 snd_stop_voice(st->entry);
             }
         }
@@ -147,11 +147,11 @@ void smoke_emitter_update(Moby *self)
         break;
     }
     case 3: {
-        char *e;
+        VoicePoolRow *e;
 
         flag_set_first_pending(self);
-        e = g_sound_state + st->entry * 0x70;
-        if (*(int *)(e + 0x88) != (int)self || *(unsigned char *)(e + 0x74) == 0) {
+        e = VOICE_ROW(st->entry);
+        if ((int)e->voice.moby != (int)self || e->voice.state == VOICE_FREE) {
             st->entry = PlayMobySound(0, 4, self);
         }
         if (st->trigger == 0.0f) {

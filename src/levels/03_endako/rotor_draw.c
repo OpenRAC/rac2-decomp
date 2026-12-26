@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct { float u, v; } UV;
 typedef struct {
-    TI128 pos[4];
+    VecQuad pos[4];
     int color[4];
     UV uv[4];
     u64 tag;
@@ -37,7 +37,7 @@ extern float g_rotor_uv_v_c[] MACRO_ADDR;
 extern int g_rotor_color_table_a[] SDATA(D_L03_001B00E8);
 extern int g_rotor_color_table_b[] SDATA(D_L03_001B00F8);
 extern int g_rotor_color_table_c[] SDATA(D_L03_001B0108);
-extern TI128 g_rotor_quad_corners[] SDATA(D_L03_001B0120);
+extern VecQuad g_rotor_quad_corners[] SDATA(D_L03_001B0120);
 
 /* Draws the spinning rotor obj as stacked flat rings, using its spin, wobble and fade values. */
 void rotor_draw(Moby *obj)
@@ -73,7 +73,7 @@ void rotor_draw(Moby *obj)
             qcopy(&quad.pos[i], &g_rotor_quad_corners[side]);
         }
     }
-    *(TI128 *)angle = 0;
+    *(VecQuad *)angle = 0;
     angle[0] = 0.19634954631328583f;
     euler_rotation_basis(rotation, angle);
     matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
@@ -100,7 +100,7 @@ void rotor_draw(Moby *obj)
             color = FastTweenColor(g_rotor_color_table_b[side], g_rotor_color_table_b[side+2], intensity);
             quad.color[i] = color;
             quad.color[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
-            qcopy(&quad.pos[i], &g_rotor_quad_corners[0]);
+            qcopy(&quad.pos[i], g_rotor_quad_corners);
             if (side) ((float *)&quad.pos[i])[2] -= intensity * 0.1f + 0.5f;
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }
@@ -143,7 +143,7 @@ void rotor_draw(Moby *obj)
             quad.uv[i].v = g_rotor_uv_v_c[i*2];
             color = g_rotor_color_table_c[i];
             quad.color[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
-            qcopy(&quad.pos[i], &g_rotor_quad_corners[0]);
+            qcopy(&quad.pos[i], g_rotor_quad_corners);
             ((float *)&quad.pos[i])[2] = g_rotor_quad_depths[i&1];
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }
@@ -167,7 +167,7 @@ void rotor_draw(Moby *obj)
     {
         int i;
         for (i = 0; i < 4; i++) {
-            qcopy(&quad.pos[i], &g_rotor_quad_corners[0]);
+            qcopy(&quad.pos[i], g_rotor_quad_corners);
             ((float *)&quad.pos[i])[2] = g_rotor_quad_depths[(i&1)+2];
             matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
         }

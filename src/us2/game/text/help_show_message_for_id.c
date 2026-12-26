@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "enums/item_id.h"
 
 typedef struct {
     unsigned int marker;
@@ -7,9 +8,8 @@ typedef struct {
     unsigned short class_code;
     unsigned char reserved3E[0xa2];
 } MappedClassEntry;
-typedef unsigned char u8;
-extern unsigned char g_item_slot_to_record[];
-extern MappedClassEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct {
     void *slot[6];
     int flag;
@@ -37,7 +37,7 @@ void help_show_message_for_id_us2(int param)
     code = -1;
     table = g_help_message_id_tables;
     {
-        MappedClassEntry *entry = &g_weapon_l00_table[g_item_slot_to_record[param]];
+        MappedClassEntry *entry = (MappedClassEntry *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
         int *p = 0;
         if (entry->reserved04[0] < 6) {
             p = (int *)table.slot[((u8 *)entry)[4]];
@@ -49,7 +49,7 @@ void help_show_message_for_id_us2(int param)
         }
     }
     if (param == 10) {
-        u8 *entry2 = (u8 *)&g_weapon_l00_table[g_item_slot_to_record[10]];
+        u8 *entry2 = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int kind2 = entry2[4];
         if (kind2 >= 2) code = 0x1296;
         if (kind2 >= 3) code = 0x1297;

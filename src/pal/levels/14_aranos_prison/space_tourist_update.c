@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 extern void func_423000();
 extern void func_423240();
@@ -8,9 +9,9 @@ extern void func_423B30();
 extern void func_423BD8();
 
 /* Updates the tourist actor: sets it up on its first update, then runs its per-frame handlers. (PAL) */
-void space_l14_tourist_update_pal(char *moby)
+void space_l14_tourist_update_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         func_423000(moby);
     } else {
         func_423240(moby);
@@ -28,14 +29,14 @@ extern int moby_turn_toward_target_and_step(char *object, char *bone, float fact
 extern void *jtbl_002AA360[];
 
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
-void actor_play_bone_anim_pal(char *moby)
+void actor_play_bone_anim_pal(Moby *moby)
 {
     static void * volatile tab[] = { &&cA, &&cC };
     char *vars;
     unsigned int anim_step;
 
-    anim_step = *(unsigned char *)(moby + 0x42) - 1;
-    vars = *(char **)(moby + 0x68);
+    anim_step = moby->seq - 1;
+    vars = moby->pvars;
     if (anim_step < 19) {
         goto *jtbl_002AA360[anim_step];
     }
@@ -59,7 +60,6 @@ end:
 }
 
 #include "common.h"
-#include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorRestartVars {

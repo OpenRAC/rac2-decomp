@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 
 
@@ -17,12 +18,12 @@ extern int moby_step_controller(char *, char *, float);
 extern int moby_l01_turn_toward_target(char *, char *);
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. (PAL) */
-void moby_chase_target_update_pal(char *moby, char *target, float speed) {
-    char *state = *(char **)(moby + 0x68);
+void moby_chase_target_update_pal(Moby *moby, char *target, float speed) {
+    char *state = moby->pvars;
 
-    coll_sweep_from_object(moby, moby + 0x10, 0x04010000, 0,
+    coll_sweep_from_object(moby, moby->position, 0x04010000, 0,
                   *(float *)(state + 0x50) + 0.5f, 50.0f, 1.0f, 1, 0);
-    if (vec_distance_xy(moby + 0x10, target) <= *(float *)(state + 0x84)) {
+    if (vec_distance_xy(moby->position, target) <= *(float *)(state + 0x84)) {
         moby_step_controller(moby, target, speed);
     } else {
         moby_l01_turn_toward_target(moby, target);
@@ -32,7 +33,6 @@ void moby_chase_target_update_pal(char *moby, char *target, float speed) {
 
 
 #include "common.h"
-#include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilEnemyChooseVars {

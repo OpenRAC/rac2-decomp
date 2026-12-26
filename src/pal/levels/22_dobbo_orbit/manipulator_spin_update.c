@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 extern s32 math_random_int_below(s32 a0);
 extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
@@ -26,13 +27,13 @@ extern f32 g_space_ship_param_y __attribute__((sda));
 
 /* Updates a ship enemy: ticks its timers, counts its age, attaches the manipulator and spins its rotation. */
 void l22_manipulator_spin_update_pal(s32 moby_arg) {
-    s32 moby = moby_arg;
-    s32 vars = *(u32 *)(moby + 0x68);
+    Moby *moby = moby_arg;
+    s32 vars = (u32)moby->pvars;
 
     fast_dec_word_timer(vars + 0x258);
     FastDecTimer(vars + 0x25C);
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE)
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time = moby->state_time + 1;
     if (*(u8 *)(vars + 0x211) == 0)
         AttachManipulator(moby, 7, vars + 0x210);
     build_axis_rotation_quaternion(vars + 0x220, 2, *(f32 *)(vars + 0x26C));
@@ -44,7 +45,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern s32 func_2F36F0(s32);
 extern f32 func_2F4AD0(f32, f32);
 extern void vec_scale_to_length(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void vec_scale_to_length(void *, void *, f32);

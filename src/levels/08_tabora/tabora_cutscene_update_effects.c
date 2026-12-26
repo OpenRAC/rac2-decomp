@@ -4,8 +4,9 @@
  * rematerializing PRE's spilled reaching register for %hi(D_L08_001BD800).
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 typedef struct TaboraParticleData {
     int pad00;
@@ -22,16 +23,6 @@ typedef struct TaboraParticle {
     char pad0C[0x14];
     TaboraParticleData data;
 } TaboraParticle;
-typedef struct TaboraObject {
-    char pad00[0x10];
-    float position[4];
-    char pad20[0x14];
-    unsigned short flags;
-    char pad36[0x32];
-    char *vars;
-    char pad6C[0x3E];
-    short classId;
-} TaboraObject;
 typedef struct TaboraScene {
     char pad00[0x30];
     int phase;
@@ -39,7 +30,7 @@ typedef struct TaboraScene {
     char pad38[0xC];
     short count;
     char pad46[0x146];
-    TaboraObject *objects[0]; /* Variable-length actor list; only a prefix is described. */
+    Moby *objects[0]; /* Variable-length actor list; only a prefix is described. */
 } TaboraScene;
 typedef struct TaboraEffectEntry {
     float position[4];
@@ -116,13 +107,13 @@ void tabora_cutscene_update_effects(void) {
     anim_start_startup_animations();
     {
         int j = 0;
-        TaboraObject *moby;
+        Moby *moby;
         for (; j < g_tabora_scene.count; ++j) {
             moby = g_tabora_scene.objects[j];
-            if (moby && moby->classId==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
-            if (moby->classId==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(moby);
-            if (moby && moby->classId==MOBY_CLASS_TV_SCREENS && moby->vars)
-            math_store_angle_update_result(moby,moby->vars+12,0x80AAAAD2,0x80396464,0.061086535f);
+            if (moby && moby->oclass==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
+            if (moby->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(moby);
+            if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && moby->pvars)
+            math_store_angle_update_result(moby,((char *)moby->pvars)+12,0x80AAAAD2,0x80396464,0.061086535f);
         }
     }
     if (g_current_map_index != 8) return;
@@ -133,7 +124,7 @@ void tabora_cutscene_update_effects(void) {
             for (j=0;j<4;++j) {
                 TaboraEffectEntry *entry=&g_tabora_effect_entries[j];
                 if (g_tabora_scene.frame==entry->frame) {
-                    *(u128 *)vec_a=*(u128 *)entry->position;
+                    *(VecQuad *)vec_a=*(VecQuad *)entry->position;
                     FastVecAdd(vec_a,vec_a,g_cutscene_effect_offset);
                     SpawnExplosion(vec_a,0,25,20,20,20,45,1,1,1,0,0,entry->radius,20.0f);
                     if (entry->shake>0.0f) {
@@ -149,7 +140,7 @@ void tabora_cutscene_update_effects(void) {
     {
         if (g_tabora_scene.phase==1) moby_copy_group_word_to_members();
         if (g_tabora_scene.phase==2) {
-            TaboraObject *moby;
+            Moby *moby;
             int burst_count;
             int i;
             int colour, life, alpha, spin, packed;
@@ -162,7 +153,7 @@ void tabora_cutscene_update_effects(void) {
             if (g_tabora_scene.frame==53) {moby=g_tabora_scene.objects[1];scale=0.7f;burst_count=30;}
             else if (g_tabora_scene.frame==58) {moby=g_tabora_scene.objects[0];burst_count=50;}
             if (moby) {
-                *(u128 *)vec_a = 0;
+                *(VecQuad *)vec_a = 0;
                 vec_a[2]=0.01f;
                 vec_a[3]=1.0f;
                 frameStep=0.008333334f;
@@ -200,8 +191,8 @@ void tabora_cutscene_update_effects(void) {
         }
     }
     if (g_tabora_scene.phase==3 && g_tabora_scene.frame==g_cutscene_effect_frame) {
-        TaboraObject *first=g_tabora_scene.objects[1];
-        TaboraObject *second=g_tabora_scene.objects[2];
+        Moby *first=g_tabora_scene.objects[1];
+        Moby *second=g_tabora_scene.objects[2];
         qcopy(vec_a,second->position);
         vec_a[2]+=0.8f;
         FastVecSub(vec_b,first->position,second->position);
@@ -227,7 +218,7 @@ void tabora_cutscene_update_effects(void) {
         g_tabora_rotation_angles[2]=0;
     }
     if ((unsigned)(g_tabora_scene.frame-421)>=177) return;
-    *(u128 *)vec_a=*(u128 *)g_tabora_scene.objects[3]->position;
+    *(VecQuad *)vec_a=*(VecQuad *)g_tabora_scene.objects[3]->position;
     vec_a[2]+=0.5f;
     if (g_tabora_scene.frame<568) {
         int j;
@@ -262,7 +253,7 @@ void tabora_cutscene_update_effects(void) {
         int alpha;
         int j;
         int duration, lifeStep;
-        *(u128 *)vec_b=*(u128 *)vec_a;
+        *(VecQuad *)vec_b=*(VecQuad *)vec_a;
         vec_b[2]+=1.0f;
         if (math_random_int_below(4)==0) {
             FastVecSub(forward,g_hero_position_vec,vec_b);

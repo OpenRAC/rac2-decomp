@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef union { int q __attribute__((mode(TI))); f32 f[4]; } Vector;
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 flag_is_third_pending_set(u8 *);
 extern void anim_start_immediate(u8 *, s32, s32);
@@ -14,7 +14,7 @@ extern void DeleteMoby(u8 *);
 /* Updates a door (Factory Door and similar, moby class 4933 too). It opens and closes with animations and throws out small pieces of itself each time. The pieces fly off and are then removed. */
 void factory_door_update(Moby *object)
 {
-    Vector position, velocity;
+    Vec4 position, velocity;
     f32 scale;
     u8 *vars;
     switch (object->state) {

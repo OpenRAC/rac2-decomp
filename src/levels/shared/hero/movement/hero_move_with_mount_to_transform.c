@@ -1,21 +1,21 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void func_002A0F48(char *);
 /* The caller deliberately supplies source even though this callee reloads it. */
-extern void hero_copy_mount_transform_to_object(char *, Quadword *);
+extern void hero_copy_mount_transform_to_object(char *, VecQuad *);
 
 /* Moves the hero and the object it is riding to a new position and rotation, then syncs this object to it. */
-void hero_move_with_mount_to_transform(char *context, Quadword *source)
+void hero_move_with_mount_to_transform(char *context, VecQuad *source)
 {
     char *actor;
-    Quadword *transform = (Quadword *)&g_hero.motion;
+    VecQuad *transform = (VecQuad *)&g_hero.motion;
     transform[0] = source[0];
     transform[1] = source[1];
     actor = g_hero.moby;
     if (actor != 0) {
-        *(Quadword *)(actor + 0x10) = transform[0];
-        *(Quadword *)(actor + 0xF0) = transform[1];
+        *(VecQuad *)(actor + 0x10) = transform[0];
+        *(VecQuad *)(actor + 0xF0) = transform[1];
         func_002A0F48(actor);
     }
     hero_copy_mount_transform_to_object(context, source);

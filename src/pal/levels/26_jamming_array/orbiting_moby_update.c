@@ -7,6 +7,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OrbitingMobyUpdateVars {
@@ -21,11 +22,9 @@ typedef struct OrbitingMobyUpdateVars {
     /* 0x18C */ s32 timer;
 } OrbitingMobyUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 extern int g_hero_tether_enabled;
-extern Vector g_trail_ribbon_template[6];
-extern Vector g_orbit_center_offset MACRO_ADDR;
+extern Vec4 g_trail_ribbon_template[6];
+extern Vec4 g_orbit_center_offset MACRO_ADDR;
 /* Random ranges, { lower, upper }. */
 extern float g_orbit_tilt_min[] __attribute__((sda));
 extern float g_orbit_spin_min[] __attribute__((sda));
@@ -53,10 +52,10 @@ extern int fast_dec_word_timer(int *);
 extern void trail_advance_samples(unsigned char *);
 
 void orbiting_moby_update_pal(Moby *object) {
-    Vector position;
+    Vec4 position;
     union {
         float init_matrix[12];
-        struct { Vector tangent; Vector rotation; Vector rotation_seed; } motion;
+        struct { Vec4 tangent; Vec4 rotation; Vec4 rotation_seed; } motion;
     } workspace;
     float matrix[12];
     OrbitingMobyUpdateVars *private;
@@ -114,7 +113,7 @@ void orbiting_moby_update_pal(Moby *object) {
         mat_align_to_dir(object->rot_rows, &workspace.motion.tangent, 0);
         workspace.motion.rotation_seed.q = 0;
         workspace.motion.rotation_seed.f[2] = private->unk_188;
-        workspace.motion.rotation.q = workspace.motion.rotation_seed.q;
+        workspace.motion.rotation.q = (VecQuad)workspace.motion.rotation_seed.q;
         euler_rotation_basis(matrix, &workspace.motion.rotation);
         multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
         if ((g_frame_l26_counter & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);

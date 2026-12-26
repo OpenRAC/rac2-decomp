@@ -1,19 +1,15 @@
 /* func_PAL_L00_0035B058, the PAL copy of func_L00_00358B30: the same C, where rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_L00_002B2A40 becomes func_PAL_L00_002B2958. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad00[0x64];
-    int field64;
-    unsigned char field68, field69, field6A, field6B;
-} GameState;
-extern GameState g_sound_state;
+extern SoundVoices g_sound_state;
 extern unsigned short g_current_music_id[];
 typedef struct {
     int active, reserved04[3];
-    Quadword position, rotation;
+    VecQuad position, rotation;
     int field30, field34, field38;
     unsigned char field3C, field3D, field3E, field3F, field40, field41;
     unsigned char reserved42[2];
@@ -55,15 +51,15 @@ void RestoreSavedHeroState_pal(void) {
         return;
     }
     mem_copy_aligned(g_level_work_area, &g_controller_level_state, 0xC70);
-    qcopy((Quadword *)g_hero.motion.pos, &g_controller_level_state.position);
-    qcopy((Quadword *)g_hero.motion.rot, &g_controller_level_state.rotation);
+    qcopy((VecQuad *)g_hero.motion.pos, &g_controller_level_state.position);
+    qcopy((VecQuad *)g_hero.motion.rot, &g_controller_level_state.rotation);
     *(int *)&g_hero.moby->light = g_controller_level_state.field30;
     *(int *)((char *)g_hero.moby + 0x3C) = g_controller_level_state.field34;
-    g_sound_state.field64 = g_controller_level_state.field38;
-    g_sound_state.field68 = g_controller_level_state.field3C;
-    g_sound_state.field69 = g_controller_level_state.field3D;
-    g_sound_state.field6A = g_controller_level_state.field3E;
-    g_sound_state.field6B |= 7;
+    g_sound_state.reverb_depth = g_controller_level_state.field38;
+    g_sound_state.reverb_type = g_controller_level_state.field3C;
+    g_sound_state.reverb_delay = g_controller_level_state.field3D;
+    g_sound_state.reverb_feedback = g_controller_level_state.field3E;
+    g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
     g_current_music_id[0] = g_controller_level_state.fieldC64;
     if (g_tutorial_points[0] != g_controller_level_state.fieldC68)
         load_scene_chunk_pal(g_controller_level_state.fieldC68, *(int *)&g_controller_level_state.fieldC64);
@@ -95,7 +91,7 @@ void RestoreSavedHeroState_pal(void) {
     }
 done:
     func_002A0F48(g_hero.moby);
-    euler_rotation_basis(g_hero.moby->rot_rows, (Quadword *)g_hero.motion.rot);
+    euler_rotation_basis(g_hero.moby->rot_rows, (VecQuad *)g_hero.motion.rot);
     cam_reset_default();
     level_apply_data_blocks();
 }

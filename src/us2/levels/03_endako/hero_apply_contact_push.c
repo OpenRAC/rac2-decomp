@@ -3,7 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI16 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef struct {
     u8 pad0[0x10];
     float f10;
@@ -40,7 +41,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Lets the hero be pushed by a touched object. Returns 1 if the push was applied, 0 if ignored. */
 s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
-    TI16 push_vec;
+    VecQuad push_vec;
     Entry *entry;
     Moby *moby;
     Moby *other;
@@ -94,11 +95,11 @@ s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
     hero_clear_tracked_slots();
     if (entry->f30 & 1) {
         qcopy(&push_vec, &entry->f10);
-        if (entry->f1C == 5627.9248046875f) {
+        if (entry->f1C == HIT_PUSH_MARK) {
             flag = 1;
         }
     } else if (entry->f20 != 0) {
-        FastVecSub(&push_vec, (TI16 *)g_hero.motion.pos, entry->f20 + 0x10);
+        FastVecSub(&push_vec, (VecQuad *)g_hero.motion.pos, entry->f20 + 0x10);
     } else {
         hero_build_relative_point(&push_vec, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -145,8 +146,8 @@ s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
         hero_flatten_push_vector(&push_vec, flag, 0.083333336f, 0.050000004f);
         break;
     }
-    FastVecAdd((TI16 *)g_hero.motion.velocity, (TI16 *)g_hero.motion.velocity, &push_vec);
-    FastVecAdd((TI16 *)g_hero.motion.displacement, (TI16 *)g_hero.motion.displacement, &push_vec);
+    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push_vec);
+    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push_vec);
     return 1;
 }
 

@@ -3,6 +3,7 @@
    sub-object's fields are struct members, so its stores do not order the object table's load
    (retail loads the table pointer before the index). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -35,7 +36,7 @@ typedef struct Sub {
 /* The table of live objects, 0x100 bytes each. */
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 /* The sound records, 0x70 bytes each. */
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern void *state_get_stored_pointer_value(char *);
 extern Sub *moby_get_motion_data(char *);
@@ -97,9 +98,9 @@ void space_enemy_aim_and_fire(Moby *obj)
             sub->targetMode = mode;
             sub->target = g_feltzin_target_mobys + (state->unk_260 << 8);
             if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
-                char *sound1 = g_sound_state + state->sound_2F4 * 0x70;
+                VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
-                if ((*(char **)(sound1 + 0x88) != obj || !*(unsigned char *)(sound1 + 0x74))
+                if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
                     && !math_random_int_below(750))
                     state->sound_2F4 = snd_play_from_class_bank(14, 0, obj, 0xfbf);
             }
@@ -129,9 +130,9 @@ void space_enemy_aim_and_fire(Moby *obj)
         space_draw_exhaust_trails(obj);
     }
     {
-        char *sound2 = g_sound_state + state->sound_2F0 * 0x70;
+        VoicePoolRow *sound2 = VOICE_ROW(state->sound_2F0);
 
-        if (*(char **)(sound2 + 0x88) != obj || !*(unsigned char *)(sound2 + 0x74))
+        if ((char *)sound2->voice.moby != obj || !sound2->voice.state)
             state->sound_2F0 = snd_play_from_class_bank(1, 6, obj, 0x97c);
     }
 }

@@ -1,10 +1,10 @@
 /* func_PAL_L02_00417A48, the PAL copy of func_L02_00412D50: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L02_00413730 becomes func_PAL_L02_00418428. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float f[4]; } LiftVector;
 typedef struct {
     u8 pad0[0x60];
     s32 launch_nodes[2];
@@ -14,30 +14,29 @@ typedef struct {
     s32 stops[2];
     s32 sound;
     u8 pad88[8];
-    LiftVector position;
-    LiftVector rotation;
+    Vec4 position;
+    Vec4 rotation;
     u8 padB0[12];
     s32 side;
     u8 padC0[12];
     float speed;
 } LiftState;
 extern u8 g_moby_group_flags[];
-typedef struct { u8 bytes[0x70]; } LiftSoundStride;
-extern LiftSoundStride g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern s32 g_current_map_index[] MACRO_ADDR;
 typedef struct {
-    LiftVector axes[3];
-    LiftVector position;
+    Vec4 axes[3];
+    Vec4 position;
     u8 pad40[0x30];
-    LiftVector rotation;
+    Vec4 rotation;
 } LiftNode;
 extern LiftNode *g_matrix_l02_record_table MACRO_ADDR;
 extern s32 g_frame_l02_counter[] MACRO_ADDR;
 extern float g_grab_highlight_level[] MACRO_ADDR;
 extern float g_lift_target_speed __attribute__((sda));
 extern float g_lift_accel_step __attribute__((sda));
-extern LiftVector g_lift_probe_offset __attribute__((sda));
+extern Vec4 g_lift_probe_offset __attribute__((sda));
 extern float g_lift_sweep_radius[] MACRO_ADDR;
 extern char g_str_lift_distance[];
 extern u8 g_camera_l02_position[];
@@ -85,13 +84,13 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
  */
 void lift_l02_update_pal(Moby *object)
 {
-    LiftVector old_position;
-    LiftVector old_rotation;
-    LiftVector delta;
-    LiftVector point;
-    LiftVector aim;
-    LiftVector launch;
-    LiftVector rotation;
+    Vec4 old_position;
+    Vec4 old_rotation;
+    Vec4 delta;
+    Vec4 point;
+    Vec4 aim;
+    Vec4 launch;
+    Vec4 rotation;
     LiftState *state = object->pvars;
     s32 side;
     float distance;
@@ -152,7 +151,7 @@ void lift_l02_update_pal(Moby *object)
         }
         if (g_hero.ground_moby == object && g_hero.grounded_frames) {
             FastVecSub(&delta, (&g_hero.motion), object->position);
-            point.quad = 0;
+            point.q = 0;
             point.f[0] = -1.2f;
             point.f[2] = -0.69f;
             matrix_mul_vec3(&point, &point, object->rot_rows);
@@ -194,7 +193,7 @@ void lift_l02_update_pal(Moby *object)
         }
         if (flag_set_first_pending(object)) {
             SetCamera5Pose(g_camera_l02_position, g_camera_l02_position + 0x10, 1, 0, 0);
-            delta.quad = 0;
+            delta.q = 0;
             delta.f[0] = -1.2f;
             delta.f[2] = -0.69f;
             matrix_mul_vec3(&delta, &delta, object->rot_rows);
@@ -238,15 +237,15 @@ void lift_l02_update_pal(Moby *object)
                 object->state_time = stored;
             }
             if (previous >= 101)
-                ApproachValue(&g_grab_highlight_level[0], 1.0f, 0.040000003f);
+                ApproachValue(g_grab_highlight_level, 1.0f, 0.040000003f);
             else {
                 s32 slot;
-                u8 *sound_record;
+                VoicePoolRow *sound_record;
                 if ((u16)ticks == 37)
                     hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
                 slot = state->sound;
-                sound_record = (u8 *)&g_sound_state[slot];
-                if (*(u8 **)(sound_record + 0x88) != object || !sound_record[0x74])
+                sound_record = VOICE_ROW(slot);
+                if ((u8 *)sound_record->voice.moby != object || !sound_record->voice.state)
                     state->sound = PlayMobySound(0, 4, (char *)object);
             }
         }
@@ -255,8 +254,8 @@ void lift_l02_update_pal(Moby *object)
             hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             slot = state->sound;
             if (slot != -1) {
-                u8 *sound_record = (u8 *)&g_sound_state[slot];
-                if (*(u8 **)(sound_record + 0x88) == object && sound_record[0x74])
+                VoicePoolRow *sound_record = VOICE_ROW(slot);
+                if ((u8 *)sound_record->voice.moby == object && sound_record->voice.state)
                     snd_stop_voice(slot);
             }
             state->sound = -1;
@@ -282,7 +281,7 @@ void lift_l02_update_pal(Moby *object)
         break;
     }
     case 3:
-        ApproachValue(&g_grab_highlight_level[0], 0.0f, 0.040000003f);
+        ApproachValue(g_grab_highlight_level, 0.0f, 0.040000003f);
         if (g_grab_highlight_level[0] <= 0.0f) {
             state->speed = 0.0f;
             moby_set_state(object, 1, -1);

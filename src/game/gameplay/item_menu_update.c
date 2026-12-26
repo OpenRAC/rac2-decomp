@@ -1,6 +1,5 @@
-typedef float f32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 
 extern f32 g_item_menu_first_offset_x __attribute__((sda));
@@ -61,8 +60,8 @@ extern void menu_list_draw_entries(void *a0);
 extern int menu_list_get_selected_id(void *a0);
 extern char *GetLocalizedString(int);
 extern void hud_set_widget_field_b(void *a0, int a1);
-extern unsigned char g_item_slot_to_record[];
-extern char g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 
 /* Draws the item menu: its frame, list, and the description of the selected item. */
 void item_menu_draw(char *self)
@@ -77,7 +76,7 @@ void item_menu_draw(char *self)
         text_label_draw(self + 0x1B0);
         menu_list_draw_entries(self + 0x298);
         itemId = menu_list_get_selected_id(self + 0x298);
-        itemRecord = g_weapon_table + g_item_slot_to_record[itemId] * 224;
+        itemRecord = (char *)&g_weapon_table[g_item_slot_to_record[itemId]].is_weapon;
         hud_set_widget_field_b(self + 0x1F8, GetLocalizedString(*(int *)(itemRecord + 8)));
         text_label_draw(self + 0x1F8);
         text_label_draw(self + 0x240);

@@ -2,8 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
+#include "structs/moby.h"
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
@@ -40,12 +40,12 @@ typedef struct {
     char pad2C[0xC];
     float high;
 } DobboLimits;
-typedef struct DobboMoby DobboMoby;
+typedef Moby DobboMoby;
 typedef struct {
     float direction[4];
     float velocity[4];
-    DobboMoby *owner;
-    DobboMoby *partner;
+    Moby *owner;
+    Moby *partner;
     float radius;
     float f2c;
     int timer;
@@ -57,44 +57,16 @@ typedef struct {
     char pad00[0x24];
     float scale;
 } DobboMobyClass;
-struct DobboMoby {
-    char pad00[0x10];
-    float position[4];
-    unsigned char state;
-    char pad21[2];
-    unsigned char alpha;
-    DobboMobyClass *cls;
-    char pad28[4];
-    float scale;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned short f32;
-    unsigned short flags;
-    char pad36[0x43 - 0x36];
-    unsigned char f43;
-    char pad44[4];
-    float f48;
-    char pad4C[0x60 - 0x4C];
-    unsigned char f60;
-    char pad61[0x68 - 0x61];
-    DobboLinkState *data;
-    char pad6C[0xAA - 0x6C];
-    short type;
-    char padAC[0xBC - 0xAC];
-    unsigned char f_bc;
-    char padBD[0xF0 - 0xBD];
-    float rotation[3];
-};
 extern DobboLimits g_dobbo_limits;
 
 /* Steps a beam link (class 0xD09) once per frame: spins it, runs its state (ramp up, hold, fade
    out and destroy once its owner is gone, too far or past the level limits), damages what the
    beam touches near the player and passes the link's basis to func_L09_003FB908. */
-void UpdateBeamLink_pal(DobboMoby *moby)
+void UpdateBeamLink_pal(Moby *moby)
 {
     DobboLinkState *state;
-    DobboMoby *owner;
-    Vec ray_start, ray_end, basis[4];
+    Moby *owner;
+    Vec4 ray_start, ray_end, basis[4];
     float distance;
     int hit;
 
@@ -110,23 +82,23 @@ void UpdateBeamLink_pal(DobboMoby *moby)
                 goto destroy;
         }
     }
-    state = moby->data;
+    state = moby->pvars;
     /* each axis draws its own random turn */
-    moby->rotation[0] = FastAddRotations(moby->rotation[0],
+    moby->rot[0] = FastAddRotations(moby->rot[0],
         math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
-    moby->rotation[1] = FastAddRotations(moby->rotation[1],
+    moby->rot[1] = FastAddRotations(moby->rot[1],
         math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
-    moby->rotation[2] = FastAddRotations(moby->rotation[2],
+    moby->rot[2] = FastAddRotations(moby->rot[2],
         math_random_float_range(g_beam_angle_min * 0.017453294f, g_beam_angle_max * 0.017453294f));
     switch (moby->state) {
     case 0:
         moby_set_state((unsigned char *)moby, 1, -1);
         break;
     case 1:
-        if (moby->f60 & 2) {
-            if (moby->f43 != 1)
+        if (moby->anim_flags & 2) {
+            if (moby->next_seq != 1)
                 anim_start_blended_pal((unsigned char *)moby, 1, 0, 10);
-            moby->f48 = 2;
+            moby->anim_speed = 2;
         }
         moby_blend_pos_toward_target((unsigned char *)moby,
             g_beam_l09_scale_factor * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
@@ -137,10 +109,10 @@ void UpdateBeamLink_pal(DobboMoby *moby)
         break;
     case 2:
     case 3:
-        if (moby->f60 & 2) {
-            if (moby->f43 != 1)
+        if (moby->anim_flags & 2) {
+            if (moby->next_seq != 1)
                 anim_start_blended_pal((unsigned char *)moby, 1, 0, 10);
-            moby->f48 = 2;
+            moby->anim_speed = 2;
         }
         moby_blend_pos_toward_target((unsigned char *)moby, g_beam_blend_rate);
         moby_rescale_vector((unsigned char *)moby);
@@ -163,11 +135,11 @@ void UpdateBeamLink_pal(DobboMoby *moby)
     distance = vec_distance_xy(moby->position, g_hero.motion.pos);
     if (distance < state->radius * 2 + 1) {
         owner = state->owner;
-        if (owner && owner->type == 0xCEA && owner->state != 254 && owner->state != 253) {
-            DobboMoby *partner = state->partner;
-            if (partner && partner->type == 0xD09 && partner->state != 254 && partner->state != 253) {
+        if (owner && owner->oclass == 0xCEA && owner->state != 254 && owner->state != 253) {
+            Moby *partner = state->partner;
+            if (partner && partner->oclass == 0xD09 && partner->state != 254 && partner->state != 253) {
                 hit = 0;
-                if (moby->f_bc == 1 && owner->data) {
+                if (moby->unk_BC == 1 && owner->pvars) {
                     qcopy(&ray_start, moby->position);
                     qcopy(&ray_end, partner->position);
                     vec_add_random_offset(&ray_start, 0.1f);
@@ -180,7 +152,7 @@ void UpdateBeamLink_pal(DobboMoby *moby)
                 }
                 if (!math_random_int_below(4) && distance < 2 &&
                     coll_sweep_from_object(state->owner, moby->position, 0x210001, 0, 1, 0,
-                                  moby->scale * 0.4f / moby->cls->scale, state->f2c, 1)) {
+                                  moby->scale * 0.4f / ((DobboMobyClass *)moby->pclass)->scale, state->f2c, 1)) {
                     if (g_collision_hit_object == g_hero.moby)
                         hit = 1;
                 }
@@ -194,8 +166,8 @@ void UpdateBeamLink_pal(DobboMoby *moby)
         if (moby->alpha > g_beam_alpha_max)
             moby->alpha = g_beam_alpha_max;
     }
-    if (moby->f_bc == 1) {
-        DobboMoby *partner = state->partner;
+    if (moby->unk_BC == 1) {
+        Moby *partner = state->partner;
         if (partner && partner->state != 254 && partner->state != 253) {
             FastVecSub(basis[0].f, partner->position, moby->position);
             vec_scale_to_length(basis, basis, 1);

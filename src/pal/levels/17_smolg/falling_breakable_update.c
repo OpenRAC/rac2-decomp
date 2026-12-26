@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingBreakableVars {
@@ -22,15 +23,14 @@ extern int fast_dec_word_timer(void *);
 extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-typedef unsigned int StateQuad __attribute__((mode(TI)));
 
 /* Falling breakable (PAL): drops to the ground while idle, and after it is hit it swaps to its broken model, plays the break animation, and removes itself when the timer runs out. */
 void falling_breakable_update_pal(Moby *self) {
-    union { StateQuad q; float f[4]; } oldpos, delta;
+    union { VecQuad q; float f[4]; } oldpos, delta;
     FallingBreakableVars *data = self->pvars;
     float ground;
     unsigned char index;
-    oldpos.q = *(StateQuad *)self->position;
+    oldpos.q = *(VecQuad *)self->position;
     switch (self->state) {
     case 0:
         if (data->unk_90 != -1) {

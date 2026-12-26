@@ -1,16 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 f20;
-    u8 pad21[0x68 - 0x21];
-    struct Mount *f68;
-} Ent;
 
 typedef struct Mount {
     u8 pad00[0x158];
@@ -27,16 +21,16 @@ extern f32 coll_find_ground_height(void *, f32, f32, f32, f32);
 
 /* The mount's floor under the entry, raised to its minimum, and the ceiling over the hero. */
 /* Works out how low and how high the ridden vehicle may go, from the ground below it and the hero's height. */
-void vehicle_compute_height_limits(Ent *entry)
+void vehicle_compute_height_limits(Moby *entry)
 {
-    Mount *mount = entry->f68;
+    Mount *mount = entry->pvars;
     f32 pos[4] __attribute__((aligned(16)));
     f32 floor_top, hero;
-    qcopy(pos, entry->pos);
-    if (entry->f20 == 0) {
+    qcopy(pos, entry->position);
+    if (entry->state == 0) {
         mount->f1B0 = coll_find_ground_height(pos, mount->f158 + 20.0f, mount->f158 - 10.0f, mount->f1D4, mount->f1D0);
     } else {
-        mount->f1B0 = coll_find_ground_height(pos, entry->pos[2] + 2.0f, entry->pos[2] - 10.0f, mount->f1D4, mount->f1D0);
+        mount->f1B0 = coll_find_ground_height(pos, entry->position[2] + 2.0f, entry->position[2] - 10.0f, mount->f1D4, mount->f1D0);
     }
     if (mount->f1B0 < mount->f1D4) mount->f1B0 = mount->f1D4;
     floor_top = mount->f1B0 + 1.7f;

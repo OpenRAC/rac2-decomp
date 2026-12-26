@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyComputeVars {
@@ -63,7 +64,6 @@ void moby_place_by_state(char *object) {
 
 #ifndef RAC2_T_TI128_L02
 #define RAC2_T_TI128_L02
-typedef int TI128 __attribute__((mode(TI)));
 #endif
 
 extern float g_spark_direction_scale __attribute__((sda));
@@ -99,8 +99,8 @@ void part_spawn_fading_spark(void *owner)
 {
     void *object = owner;
     void *direction = (char *)object + 0xE0;
-    TI128 spawn_point;
-    TI128 to_camera;
+    VecQuad spawn_point;
+    VecQuad to_camera;
     float dot;
     int color_word;
     int alpha;
@@ -188,7 +188,7 @@ extern char *g_matrix_l02_record_table;
 int moby_compute_aligned_direction(Moby *object, char *output)
 {
     MobyComputeVars *pvars = object->pvars;
-    TI128 scratch, axis, side_offset, opposite_offset, from_pivot;
+    VecQuad scratch, axis, side_offset, opposite_offset, from_pivot;
     int result;
 
     if (pvars->unk_334 == -1) {
@@ -216,7 +216,7 @@ int moby_compute_aligned_direction(Moby *object, char *output)
         if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
     }
-    scratch = *(TI128 *)pvars->unk_340;
+    scratch = *(VecQuad *)pvars->unk_340;
     path_clamp_move_to_area(&scratch, output, output, pvars->path, pvars->radius);
     return result;
 }

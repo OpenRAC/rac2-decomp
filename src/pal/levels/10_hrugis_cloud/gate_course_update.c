@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int GateQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef union {
     struct {
         float x, y, z, w;
     } v;
-    GateQuad q;
+    VecQuad q;
 } GateVec;
 typedef struct GatePath {
     int count;

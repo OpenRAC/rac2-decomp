@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern char *moby_get_motion_data(char *);
 extern void donor_transform_copy(char *);
 extern void FastVecSub(char *, char *, char *);
@@ -9,8 +10,6 @@ extern void FastVecScale(char *, char *, float);
 extern void vec_clear_128(char *);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void feltzin_helper_clear_slot(int, int);
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern int fast_dec_word_timer(void *);
 extern int moby_get_sub_object_stored_value(void *);
 extern void euler_rotation_basis(void *, void *);
@@ -33,7 +32,7 @@ void homing_helper_update_pal(char *object)
 {
     char matrix[0x30];
     char delta[0x10], rot0[0x10], rot1[0x10], rot2[0x10], point[0x10];
-    Vec up;
+    Vec4 up;
     char *target, *position;
     char *state = *(char **)(object + 0x68);
     target = moby_get_motion_data(*(char **)(state + 0x50));

@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RingOfVars {
@@ -18,23 +20,11 @@ typedef struct RingOfVars {
  * -g: the nop pair before the div.s of the angle step.
  */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vec;
 
 
-typedef struct {
-    unsigned char pad[4];
-    unsigned char active;
-    unsigned char gap[0x13];
-    char *object;
-    unsigned char tail[0x54];
-} SoundSlot;
 
-extern SoundSlot g_sound_state[];
-extern Vec g_hero_l00_position;
+extern SoundVoices g_sound_state;
+extern Vec4 g_hero_l00_position;
 extern float FastCos(float);
 extern float FastSin(float);
 extern float IntToFloat(int);
@@ -60,14 +50,14 @@ extern void snd_stop_voice(int);
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close. */
 void ring_of_light_update(Moby *obj) {
     struct {
-        Vec offset, direction, rotated, position;
+        Vec4 offset, direction, rotated, position;
     } frame;
     RingOfVars *ctx = obj->pvars;
     char *p;
     int i, handle, sign;
     int particle_count;
     char *camera;
-    SoundSlot *sound;
+    VoicePoolRow *sound;
     float angle, step, size, yaw, pitch, speed;
 
     if ((unsigned char)obj->state == 0) {
@@ -109,13 +99,13 @@ void ring_of_light_update(Moby *obj) {
             ctx->unk_204 = 0;
             qcopy(obj->position, ctx->unk_210);
         }
-        if (IsPointInCuboid(&(*(Vec *)&g_hero.motion), ctx->cuboid_index_220)) {
+        if (IsPointInCuboid((Vec4 *)&g_hero.motion, ctx->cuboid_index_220)) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, obj);
         }
     }
-    camera = (char *)&(*(Vec *)&g_hero.motion);
+    camera = (char *)(Vec4 *)&g_hero.motion;
     if (IsPointInCuboid(camera, ctx->cuboid_index_20C)) {
-        qcopy(&frame.offset, &(*(Vec *)&g_hero.motion));
+        qcopy(&frame.offset, (Vec4 *)&g_hero.motion);
         frame.offset.f[2] += 0.75f;
         camera -= 0x80;
         if (coll_test_point(&frame.offset, 2, *(char **)(camera + 0x2290), 0.5f)) {
@@ -147,8 +137,8 @@ void ring_of_light_update(Moby *obj) {
         /* Stop the sound if it is still the player's. Written out on each path: jump2 merges their tails. */
         handle = ctx->handle;
         if (handle != -1) {
-            sound = &g_sound_state[handle];
-            if (sound[1].object == *(char **)(camera + 0x2290) && sound[1].active) {
+            sound = VOICE_ROW(handle);
+            if (sound->voice.moby == *(char **)(camera + 0x2290) && sound->voice.state) {
                 snd_stop_voice(handle);
             }
         }
@@ -156,8 +146,8 @@ void ring_of_light_update(Moby *obj) {
     } else {
         handle = ctx->handle;
         if (handle != -1) {
-            sound = &g_sound_state[handle];
-            if (sound[1].object == *(char **)(camera + 0x2210) && sound[1].active) {
+            sound = VOICE_ROW(handle);
+            if (sound->voice.moby == *(char **)(camera + 0x2210) && sound->voice.state) {
                 snd_stop_voice(handle);
             }
         }

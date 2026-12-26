@@ -1,17 +1,11 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern int r1_func_0011D960(void);
 
 extern void r1_func_0011D9A8(void);
 
-typedef struct {
-    unsigned char pad0[0x838];
-    int bit_window;
-    int bits_left;
-    unsigned char pad840[0x18];
-    void *cbData;
-} MpegDec;
 
 extern char r1_D_00153888[];
 
@@ -32,49 +26,18 @@ extern void r1_func_00125880(struct MpegDecoder *d, int bx, int by, int mb_type,
                           int pmv[2][2][2], int mvfs[2][2], int *dmvector);
 extern void r1_func_0012A0F8(void *);
 extern char r1_D_001537E8[];
-typedef struct {
-    char pad0[0x128];
-    int out_addr;
-    int unk12C;
-    int is_intra;
-    int unk134;
-    int needs_motion_comp;
-    int unk13C;
-} Elem;
-typedef struct {
-    int unk0;
-    int pad4[3];
-    int unk10;
-} Ref;
-typedef struct {
-    char pad0[0x11C];
-    int error_flag;
-    char pad120[0xC];
-    int mb_width;
-    char pad130[0x44];
-    int pictureStructure;
-    char pad178[0x48];
-    Ref *ref_frame0;
-    char pad1C4[0xC];
-    Ref *ref_frame1;
-    char pad1D4[0xC];
-    Ref *ref_frame2;
-    char pad1E4[0x3AC];
-    Elem e[2];
-    int cur_slot;
-} Dec;
 
 /* rac1-decomp src/core/00125630.c: func_00129450 */
 /* Motion-compensate one macroblock (or wait for the intra IDCT) and record its output slot. */
 int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbType, int motionType,
                   void *pmv, void *mvfs, void *dmv) {
-    Dec *d = (Dec *)decoder;
+    MpegDecoder *d = (MpegDecoder *)decoder;
     int intra;
     int x;
     int y;
     int bx;
     int by;
-    Ref *ref;
+    MpegRefImage *ref;
 
     intra = mbType & 1;
     y = mbAddr / d->mb_width;
@@ -84,11 +47,11 @@ int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbT
     if (intra) {
         while ((D9_CHCR >> 8) & 1)
             ;
-        d->e[d->cur_slot].needs_motion_comp = 0;
+        d->mb_buf[d->mb_buf_index].predicted = 0;
     } else {
         if ((unsigned int)(motionType - 1) >= 3) {
             r1_func_0012C430(d, r1_D_001537E8, motionType);
-            d->error_flag = 1;
+            d->slice_error = 1;
             return 0;
         }
         r1_func_00125880((struct MpegDecoder *)d, bx, by, mbType, motionType,
@@ -96,23 +59,23 @@ int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbT
         while ((D9_CHCR >> 8) & 1)
             ;
         r1_func_0012A0F8(d);
-        d->e[d->cur_slot].needs_motion_comp = 1;
+        d->mb_buf[d->mb_buf_index].predicted = 1;
     }
     if (mb_inc == 1 && (mbType & 2)) {
-        d->e[d->cur_slot].unk134 = mb_inc;
+        d->mb_buf[d->mb_buf_index].unk_134 = mb_inc;
     } else {
-        d->e[d->cur_slot].unk134 = 0;
+        d->mb_buf[d->mb_buf_index].unk_134 = 0;
     }
-    d->e[d->cur_slot].is_intra = intra;
-    if (d->pictureStructure == 3) {
-        d->e[d->cur_slot].out_addr = d->ref_frame0->unk0 + (x * d->ref_frame0->unk10 + y) * 0x180;
+    d->mb_buf[d->mb_buf_index].intra = intra;
+    if (d->picture_structure == MPEG_FRAME_PICTURE) {
+        d->mb_buf[d->mb_buf_index].dest = (int)d->ref_images[2]->data + (x * d->ref_images[2]->mb_height + y) * 0x180;
     } else {
-        if (d->pictureStructure == 2) {
-            ref = d->ref_frame2;
+        if (d->picture_structure == MPEG_BOTTOM_FIELD) {
+            ref = d->ref_images[10];
         } else {
-            ref = d->ref_frame1;
+            ref = d->ref_images[6];
         }
-        d->e[d->cur_slot].out_addr = ref->unk0 + (x * ref->unk10 + y) * 0x180;
+        d->mb_buf[d->mb_buf_index].dest = (int)ref->data + (x * ref->mb_height + y) * 0x180;
     }
     return 1;
 }
@@ -133,23 +96,9 @@ int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbT
    The error strings are at 0x13BA20/0x13BA40/0x13BA60 and the two MC routine
    tables at 0x137ED0/0x137EF0. */
 
-typedef struct {
-    u8 *base; /* 0x00 */
-    u8 pad04[0xC];
-    int width; /* 0x10 */
-} MpegRefImageC;
 
 typedef void (*MpegMcFuncC)(void);
 
-typedef struct {
-    u8 *addr;
-    int x;
-    int n0;
-    int n1;
-    int step;
-    u8 *p0;
-    u8 *p1;
-} MpegMcFetchC; /* 0x1C */
 
 typedef struct {
     u8 *buf; /* 0x00 */
@@ -158,8 +107,8 @@ typedef struct {
     u8 *cref[4]; /* 0x18 */
     MpegMcFuncC yfunc[4]; /* 0x28 */
     MpegMcFuncC cfunc[4]; /* 0x38 */
-    MpegMcFetchC y[4]; /* 0x48 */
-    MpegMcFetchC c[4]; /* 0xB8 */
+    MpegMcFetch y[4]; /* 0x48 */
+    MpegMcFetch c[4]; /* 0xB8 */
     int pad128;
     int n; /* 0x12C */
     u8 pad130[0x10];
@@ -173,7 +122,7 @@ typedef struct {
     u8 pad154[0x174 - 0x154];
     int picture_structure; /* 0x174 */
     u8 pad178[0x1B8 - 0x178];
-    MpegRefImageC *ref_images[12]; /* 0x1B8 */
+    MpegRefImage *ref_images[12]; /* 0x1B8 */
     u8 pad1E8[0x590 - 0x1E8];
     MpegMcQueueC mc[2]; /* 0x590 */
     int cur; /* 0x810 */
@@ -181,7 +130,7 @@ typedef struct {
     u8 *work; /* 0x81C */
 } MpegDecoderC;
 
-extern void _getRef0(MpegDecoderC *d, MpegRefImageC *ref, int sfield, int dfield,
+extern void _getRef0(MpegDecoderC *d, MpegRefImage *ref, int sfield, int dfield,
                           int yofs, int h, int bx, int by, int dx, int dy,
                           int fieldpred, int avg);
 
@@ -206,7 +155,7 @@ extern MpegMcFuncC g_mpeg_mc_c_func_table[];
 void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, int motion_type,
                    int pmv[2][2][2], int mvfs[2][2], int *dmvector) {
     int dmv[2][2];
-    MpegRefImageC *refs[2][2];
+    MpegRefImage *refs[2][2];
     int one = 1;
     int avg;
     int currentfield;
@@ -216,8 +165,8 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
 
     d->mc[d->cur].n = 0;
 
-    if ((mb_type & 8) || d->picture_coding_type == 2) {
-        if (d->picture_structure == 3) {
+    if ((mb_type & 8) || d->picture_coding_type == MPEG_PICTURE_P) {
+        if (d->picture_structure == MPEG_FRAME_PICTURE) {
             if (motion_type == 2 || !(mb_type & 8)) {
                 _getRef0(d, d->ref_images[0], 0, 0, 0, 16, bx, by, pmv[0][0][0],
                               pmv[0][0][1], 0, 0);
@@ -240,7 +189,7 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
                 func_00130250_msg(d, g_str_mpeg_ref_fetch_a, motion_type);
             }
         } else {
-            currentfield = d->picture_structure == 2;
+            currentfield = d->picture_structure == MPEG_BOTTOM_FIELD;
             /* Keep the retail stack order: two field choices per reference set. */
             refs[0][0] = d->ref_images[4];
             refs[0][1] = d->ref_images[8];
@@ -276,7 +225,7 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
     }
 
     if (mb_type & 4) {
-        if (d->picture_structure == 3) {
+        if (d->picture_structure == MPEG_FRAME_PICTURE) {
             same = 1;
             if (motion_type == 2) {
                 _getRef0(d, d->ref_images[1], 0, 0, 0, 16, bx, by, pmv[0][1][0],
@@ -302,11 +251,11 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
 }
 
 /* Queues the copy of one block from a reference picture, working out where to read it and which copy or average routine to use. */
-void _getRef0(MpegDecoderC *d, MpegRefImageC *ref, int sfield, int dfield,
+void _getRef0(MpegDecoderC *d, MpegRefImage *ref, int sfield, int dfield,
                    int yofs, int h, int bx, int by, int dx, int dy, int fieldpred,
                    int avg) {
-    MpegMcFetchC *ye;
-    MpegMcFetchC *ce;
+    MpegMcFetch *ye;
+    MpegMcFetch *ce;
     int n;
     u8 *buf;
     u8 *cbuf;
@@ -334,7 +283,7 @@ void _getRef0(MpegDecoderC *d, MpegRefImageC *ref, int sfield, int dfield,
     }
     xm = x >> 4;
     ym = y >> 4;
-    mb = xm * ref->width + ym;
+    mb = xm * ref->mb_height + ym;
     xr = x - xm * 16;
     y = y - ym * 16;
     ye->x = xr;
@@ -405,13 +354,13 @@ void _getRef0(MpegDecoderC *d, MpegRefImageC *ref, int sfield, int dfield,
         }
     }
     cbuf = ((cxm - xm) * 2 + (cym - ym)) * 0x180 + buf;
-    base = ref->base;
+    base = ref->data;
     ce->p0 = cbuf + (y * 8 + 0x100);
     ce->p1 = cbuf + (y * 8 + 0x400);
     ce->step = 8 << fieldpred;
     d->mc[d->cur].yfunc[n] = g_mpeg_mc_y_func_table[yidx];
     d->mc[d->cur].yref[n] = base + mb * 0x180;
-    d->mc[d->cur].cref[n] = base + (mb + ref->width) * 0x180;
+    d->mc[d->cur].cref[n] = base + (mb + ref->mb_height) * 0x180;
     d->mc[d->cur].cfunc[n] = g_mpeg_mc_c_func_table[avg | xh << 1 | yh];
     d->mc[d->cur].n++;
 }
@@ -420,50 +369,29 @@ extern void r1_func_0012C468(void *, void *);
 extern void r1_func_00127318(int, int);
 extern void r1_func_001272B8(int, int, int);
 extern char r1_D_00153870[];
-typedef struct {
-    int unk0;
-    int unk4;
-    char pad8[0x20];
-    void (*fa[4])(void *);
-    void (*fb[4])(void *);
-    char a[4][0x1C];
-    char b[4][0x1C];
-    int out_addr;
-    int count;
-    int is_intra;
-    int pad134;
-    int needs_motion_comp;
-    int unk13C;
-} Elem001263A8;
-typedef struct {
-    char pad0[0x590];
-    Elem001263A8 e[2];
-    char pad810[0xC];
-    int work_buf;
-} Dec001263A8;
 
 
 /* rac1-decomp src/core/00125630.c: func_0012A1C8 */
 /* Run a channel's per-block callbacks, then hand its buffer to the output routine. */
 void mpeg_run_block_callbacks(void *decoder_ptr, int idx) {
-    Dec001263A8 *decoder = (Dec001263A8 *)decoder_ptr;
+    MpegDecoder *decoder = (MpegDecoder *)decoder_ptr;
     int i;
 
-    if (decoder->e[idx].needs_motion_comp != 0) {
-        for (i = 0; i < decoder->e[idx].count; i++) {
-            decoder->e[idx].fa[i](decoder->e[idx].a[i]);
-            decoder->e[idx].fb[i](decoder->e[idx].b[i]);
+    if (decoder->mb_buf[idx].predicted != 0) {
+        for (i = 0; i < decoder->mb_buf[idx].fetch_count; i++) {
+            decoder->mb_buf[idx].luma_func[i](((char *)&decoder->mb_buf[idx].luma[i].addr));
+            decoder->mb_buf[idx].chroma_func[i](((char *)&decoder->mb_buf[idx].chroma[i].addr));
         }
     }
-    if (decoder->e[idx].is_intra != 0 && decoder->e[idx].unk13C != 0) {
+    if (decoder->mb_buf[idx].intra != 0 && decoder->mb_buf[idx].skipped != 0) {
         r1_func_0012C468(decoder, r1_D_00153870);
     }
-    if (decoder->e[idx].is_intra != 0) {
-        r1_func_00127318(decoder->e[idx].out_addr, decoder->e[idx].unk4);
-    } else if (decoder->e[idx].unk13C != 0) {
-        r1_func_00127318(decoder->e[idx].out_addr, decoder->work_buf);
+    if (decoder->mb_buf[idx].intra != 0) {
+        r1_func_00127318(decoder->mb_buf[idx].dest, (int)decoder->mb_buf[idx].ipu_out);
+    } else if (decoder->mb_buf[idx].skipped != 0) {
+        r1_func_00127318(decoder->mb_buf[idx].dest, (int)decoder->mc_work);
     } else {
-        r1_func_001272B8(decoder->e[idx].out_addr, decoder->work_buf, decoder->e[idx].unk4);
+        r1_func_001272B8(decoder->mb_buf[idx].dest, (int)decoder->mc_work, (int)decoder->mb_buf[idx].ipu_out);
     }
 }
 
@@ -512,7 +440,7 @@ void mpeg_set_control_flag(int bit_value) {
 /* _waitBdecOut (libmpeg). Adapted from Lombyte (GPL-3.0) for PAL. */
 /* Waits for the video decoder chip to finish its current block, and resets it if it hit an error. */
 int mpeg_wait_block_decode_done(void *decoder_ptr) {
-    MpegDec *d = decoder_ptr;
+    MpegDecoder *d = decoder_ptr;
     int cb1[8];
     int cb2[8];
     int ret;
@@ -527,26 +455,26 @@ int mpeg_wait_block_decode_done(void *decoder_ptr) {
         do {
             if (D4_QWC == 0 && !(D4_CHCR & 0x100)) {
                 cb1[0] = 1;
-                r1_func_0012BC78((int)d->cbData, cb1);
+                r1_func_0012BC78((int)d->mpeg, cb1);
             }
         } while (D3_QWC != 0 && !(IPU_CTRL & 0x4000));
     }
     bp = IPU_BP;
     top = IPU_TOP;
-    d->bit_window = top;
+    d->bit_buffer = top;
     if (top < 0) {
         rest = bp & 0x1F;
-        d->bits_left = rest ? 32 - rest : 0;
+        d->bit_count = rest ? 32 - rest : 0;
     } else {
-        d->bits_left = 32;
+        d->bit_count = 32;
     }
     if (IPU_CTRL & 0x4000) {
         r1_func_0012C468(d, r1_D_00153888);
         cb2[0] = 2;
-        r1_func_0012BC78((int)d->cbData, cb2);
+        r1_func_0012BC78((int)d->mpeg, cb2);
         *(unsigned int *)0x10002010 = 0x40000000;
         cb2[0] = 3;
-        r1_func_0012BC78((int)d->cbData, cb2);
+        r1_func_0012BC78((int)d->mpeg, cb2);
         intr = r1_func_0011D960();
         D_ENABLEW = D_ENABLER | 0x10000;
         D3_CHCR = 0;

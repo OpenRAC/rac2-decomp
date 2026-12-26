@@ -1,26 +1,21 @@
-#include "names.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
+
 
 extern void FastVecSub(char *local, char *first, char *second);
 extern void FastVecScale(char *a, char *b, float value);
 extern void FastVecAdd(char *target, char *first, char *local);
 
 /* Finds the point part-way between two points, at the given amount from 0 to 1. */
-void vec_interpolate(float t, Vec16 *result, Vec16 *from, Vec16 *to)
+void vec_interpolate(float t, Vec4f *result, Vec4f *from, Vec4f *to)
 {
-    Vec16 offset;
+    Vec4f offset;
 
     if (t == 0.0f) {
-        *(TI128 *)result = *(TI128 *)from;
+        *(VecQuad *)result = *(VecQuad *)from;
     } else if (t == 1.0f) {
-        *(TI128 *)result = *(TI128 *)to;
+        *(VecQuad *)result = *(VecQuad *)to;
     } else {
         FastVecSub((char *)&offset, (char *)to, (char *)from);
         FastVecScale((char *)&offset, (char *)&offset, t);

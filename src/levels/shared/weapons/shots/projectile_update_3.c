@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile5Vars {
@@ -10,7 +12,6 @@ typedef struct Projectile5Vars {
     /* 0x24 */ s32 unk_24;
 } Projectile5Vars;
 
-typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
     Quad16 vector;
@@ -20,7 +21,7 @@ typedef struct {
     float distance;
     int active;
 } CollisionRequest;
-typedef struct { Vector128 next; CollisionRequest move; Vector128 direction; CollisionRequest area; } ProjectileWorkspace;
+typedef struct { VecQuad next; CollisionRequest move; VecQuad direction; CollisionRequest area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
 extern void moby_set_state(unsigned char *,int,int);
 extern void FastVecAdd(void *,void *,void *);
@@ -29,7 +30,7 @@ extern int CollLine(void *,void *,int,void *,void *);
 extern int coll_test_point(void *,int,void *,float);
 extern void FastVecScale(void *,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern void vec_clear_128(Vector128 *);
+extern void vec_clear_128(VecQuad *);
 extern char *part_create_flash(float,char *,int,int,int,int,int,int,int,int,int);
 extern int PlayMobySound(int,int,char *);
 extern void DeleteMoby(void *);
@@ -64,7 +65,7 @@ void projectile_l16_update(Moby *object)
                     qcopy(&local.direction,state);
                     FastVecScale(&local.direction,&local.direction,1.5f);
                     ((float *)&local.direction)[2]=1.0f;
-                    ((float *)&local.direction)[3]=5627.9248f;
+                    ((float *)&local.direction)[3]=HIT_PUSH_MARK;
                     make_hit_descriptor((char *)&local.area,(int)object,0x10003,state->unk_14,(Quad16 *)&local.direction);
                     local.area.kind=1;
                     local.area.id=(u16)object->oclass;
@@ -77,7 +78,7 @@ void projectile_l16_update(Moby *object)
                 qcopy(&local.direction,state);
                 FastVecScale(&local.direction,&local.direction,3.0f);
                 ((float *)&local.direction)[2]=1.0f;
-                ((float *)&local.direction)[3]=5627.9248f;
+                ((float *)&local.direction)[3]=HIT_PUSH_MARK;
                 make_hit_descriptor((char *)&local.area,(int)object,0x10003,state->unk_14,(Quad16 *)&local.direction);
                 local.area.kind=1;
                 local.area.id=(u16)object->oclass;
@@ -89,7 +90,7 @@ void projectile_l16_update(Moby *object)
         }
         qcopy(object->position,&local.next);
         FastVecScale(&local.direction,state,-0.5f);
-        vec_clear_128((Vector128 *)&local.area);
+        vec_clear_128((VecQuad *)&local.area);
         break;
     case 1:
         part_create_flash(0.25f,object->position,0,25,20,20,20,0,0,1,0);

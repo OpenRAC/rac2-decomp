@@ -1,12 +1,12 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "include_asm.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern SelectionCallback g_pause_menu_state;
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
@@ -26,7 +26,7 @@ extern void data_set_small_value_and_refresh(int, int);
 int menu_handle_eight_entry_input_pal(void)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
@@ -58,7 +58,7 @@ finish:
             if (++g_eight_entry_cursor >= 8)
                 g_eight_entry_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 if ((unsigned)g_eight_entry_cursor < 8)

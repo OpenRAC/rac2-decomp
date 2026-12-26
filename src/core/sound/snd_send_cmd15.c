@@ -24,12 +24,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 0x15 with one value. */
-void snd_send_cmd15(s32 value) {
+/* Stops the sound with HANDLE. */
+void snd_stop_sound(s32 handle) {
     s32 payload[1];
-    payload[0] = value;
-    snd_queue_command(0x15, 4, payload, 0, 0);
+    payload[0] = handle;
+    snd_SendIOPCommandNoWait(SND_CMD_STOP_SOUND, 4, payload, 0, 0);
 }

@@ -1,7 +1,9 @@
 #include "names.h"
 /* Test the camera trigger volumes, marking the descriptor done when none apply. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
 extern float math_fabs(float);
@@ -15,21 +17,21 @@ extern Entry_b0898 *g_aranos_launch_poses __attribute__((section(".sdata")));
    speed allow it and the hero is inside one of its cuboid, record or sphere volumes. When no
    volume matches, it sets the entry's done flag and returns 0; a failed hero condition returns 0
    without setting it. */
-int cam_test_trigger_volumes(char *camera)
+int cam_test_trigger_volumes(Camera *camera)
 {
     char *follow_camera = g_follow_camera_object;
-    char *follow_vars = *(char **)(follow_camera + 0x70);
-    char *move = follow_vars + 0x160;
-    char *rot = follow_vars + 0x1C0;
-    char *settings = *(char **)(g_camera_def_table + *(short *)(camera + 0x84) * 32 + 28);
+    FollowCameraState *follow_vars = *(char **)(follow_camera + 0x70);
+    FollowCameraOrbit *move = &follow_vars->orbit;
+    FollowCameraTurn *rot = &follow_vars->turn;
+    char *settings = *(char **)(g_camera_def_table + camera->def_index * 32 + 28);
     unsigned int in_hero_mode_1_or_2;
     if (*(short *)(follow_camera + 0x86) != 0) return 0;
     in_hero_mode_1_or_2 = g_hero.vehicle_mode - 1U < 2U;
     if (*(short *)(settings + 0x4A) && !in_hero_mode_1_or_2) return 0;
     if (*(short *)(settings + 0x48) && in_hero_mode_1_or_2) return 0;
     if (*(int *)(settings + 0x34)) {
-        if (math_fabs(*(float *)(move + 0x34)) > 0.01f) return 0;
-        if (math_fabs(*(float *)(rot + 8)) > 0.01f) return 0;
+        if (math_fabs(move->yaw_step) > 0.01f) return 0;
+        if (math_fabs(rot->pitch) > 0.01f) return 0;
     }
     /* Outside hero states 0x62 and 0x63 the hero must be almost still. */
     if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > 0.016666668f) return 0;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 extern int math_random_int_below(int);
 extern float IntToFloat(int);

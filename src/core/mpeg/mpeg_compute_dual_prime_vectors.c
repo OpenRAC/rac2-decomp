@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/mpeg.h"
 
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 /* Adapted mechanically from Lombyte src/sdk/library/dual_prime_vector.c.
  * Source last change f18ea57e965bf7e88630871cc3b230b05b07c587;
@@ -37,16 +36,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-typedef struct {
-    u8 pad0[0x174];
-    s32 pictStruct;
-    s32 topFieldFirst;
-} MpegDec;
 
 /* Works out the two extra dual-prime motion vectors from the main vector and the small offset read from the stream. */
-void mpeg_compute_dual_prime_vectors(MpegDec *d, s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
-    if (d->pictStruct == 3) {
-        if (d->topFieldFirst) {
+void mpeg_compute_dual_prime_vectors(MpegDecoder *d, s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
+    if (d->picture_structure == MPEG_FRAME_PICTURE) {
+        if (d->top_field_first) {
             DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
             DMV[0][1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1] - 1;
             DMV[1][0] = ((3 * mvx + (mvx > 0)) >> 1) + dmvector[0];
@@ -60,7 +54,7 @@ void mpeg_compute_dual_prime_vectors(MpegDec *d, s32 DMV[][2], s32 *dmvector, s3
     } else {
         DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
         DMV[0][1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1];
-        if (d->pictStruct == 1) {
+        if (d->picture_structure == MPEG_TOP_FIELD) {
             DMV[0][1]--;
         } else {
             DMV[0][1]++;

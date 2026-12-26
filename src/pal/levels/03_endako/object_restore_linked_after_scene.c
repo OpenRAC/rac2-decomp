@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoObjectRestoreVars {
@@ -46,7 +47,6 @@ extern void SetHeroMode_pal(s32 moby, s32 a1, char *a2);
 extern void cam_reset_entry(s32 moby);
 extern void script_queue_keyed_request(s32 moby, s32 a1);
 extern u8   g_clank_scene_done_flag;
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The actor's per-frame update: the entry's flags are cleared, its record is copied
    and rotated by pi/3, and the resident block's float is turned the other way. */
@@ -57,7 +57,7 @@ void clank_scene_finish_pal(Moby *moby)
     u16 flags = record->flags;
     char *rotation_ptr = record->rot;
     s32 info_ptr = (s32)record->pclass;
-    TI128 rotation;
+    VecQuad rotation;
     f32 *yaw;
     Hero *hero_base;
 

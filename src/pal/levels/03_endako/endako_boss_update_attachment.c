@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void moby_init_child_from_parent(void *, void *);
 extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -25,8 +25,8 @@ void endako_boss_update_attachment_pal(Moby *entity) {
         }
         return;
     }
-    *(TI128 *)obj->position = *(TI128 *)entity->position;
-    *(TI128 *)obj->rot = *(TI128 *)entity->rot;
+    *(VecQuad *)obj->position = *(VecQuad *)entity->position;
+    *(VecQuad *)obj->rot = *(VecQuad *)entity->rot;
     if (entity->flags & MOBY_HIDDEN) {
         obj->flags |= MOBY_HIDDEN;
         (((char *)state->unk_2C4))[0x31] = 0;

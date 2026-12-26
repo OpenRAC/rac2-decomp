@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* func_US2_L05_00420420, the v2.00 copy of func_L05_0041EF00 (src/levels/05_feltzin_system/menu_draw_feltzin_mission_result.c): draws this level's menu panel
    (two sprites, two button icons, the header line, the selected entry's title, text box,
@@ -16,7 +17,7 @@ extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_hero_mode_state MACRO_ADDR;
 extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_language_settings[] __attribute__((sda)); /* the language byte is [4] */
-extern s32 g_pad_state[];
+extern PadState g_pad_state;
 extern u8 *g_feltzin_mission_data MACRO_ADDR;
 extern f32 g_screen_l05_scale;
 extern s32 g_label_mode MACRO_ADDR;
@@ -140,11 +141,11 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
         else
             fade = (f32)t * 0.04f;
         blend = FastTweenColor(0x80FFDE8D, 0x60442D00, fade);
-        color = (g_pad_state[0x68] & 0x2000) ? 0x80007FFF : blend;
+        color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blend;
         sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4A);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
-        color = (g_pad_state[0x68] & 0x8000) ? 0x80007FFF : blend;
+        color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blend;
         sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);

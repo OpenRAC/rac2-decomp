@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgFollowerVars {
@@ -14,17 +16,9 @@ typedef struct SmolgFollowerVars {
     /* 0xA0 */ s32 sound;
 } SmolgFollowerVars;
 
-typedef int Quad __attribute__((mode(TI)));
 
-/* Partial view from a sound-slot anchor; anchors are spaced 0x70 bytes apart. */
-typedef struct {
-    char pad[0x74];
-    unsigned char active;
-    char pad75[0x13];
-    void *owner;
-} SoundAnchor;
 
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char *g_moby_l17_pool;
 extern float FastCos(float);
 extern float FastSin(float);
@@ -65,7 +59,7 @@ void follower_l17_update(Moby *obj)
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);
-        *(Quad *)target = *(Quad *)delta;
+        *(VecQuad *)target = *(VecQuad *)delta;
         dir[0] = FastCos(obj->rot[2]);
         dir[1] = FastSin(obj->rot[2]);
         dir[2] = 0;
@@ -79,14 +73,14 @@ void follower_l17_update(Moby *obj)
 
     if (math_fabs(obj->anim_speed) < 0.1f) {
         if (state->sound != -1) {
-            SoundAnchor *effect = (SoundAnchor *)(g_sound_state + state->sound * 0x70);
-            if (effect->owner == obj && effect->active)
+            VoicePoolRow *effect = VOICE_ROW(state->sound);
+            if (effect->voice.moby == obj && effect->voice.state)
                 snd_stop_voice(state->sound);
         }
         state->sound = -1;
     } else {
-        SoundAnchor *effect = (SoundAnchor *)(g_sound_state + state->sound * 0x70);
-        if (effect->owner != obj || !effect->active)
+        VoicePoolRow *effect = VOICE_ROW(state->sound);
+        if (effect->voice.moby != obj || !effect->voice.state)
             state->sound = PlayMobySound(0, 4, obj);
     }
 }

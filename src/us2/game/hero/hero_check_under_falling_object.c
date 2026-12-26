@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -19,7 +20,7 @@ typedef struct HeroCheckVars {
 } HeroCheckVars;
 
 extern unsigned char *g_hit_result[];
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern int snd_resume_music_stream(void);
 extern void moby_set_byte_on_group(int, int);
 extern void STUB_printf(const char *, ...);
@@ -40,7 +41,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
     char *probe;
     float aux[4];
     float result[4];
-    char *context;
+    MusicStreamState *context;
     int mode;
 
     if (target == 0) {
@@ -55,7 +56,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
         object_vars = object->pvars;
         if (object_vars != 0) {
             if (*(short *)(object_vars + 0x16) == 0) {
-                *(int *)&result[0] = 0;
+                *(int *)result = 0;
                 if (mode != 2)
                     SampleSurfaceHeightMap(result, aux, moby->position[0], moby->position[1], moby->position[2]);
                 else
@@ -71,8 +72,8 @@ void hero_check_under_falling_object_us2(Moby *moby)
                     if (stub_empty_30() == 0) {
                         object->unk_BC += 1;
                         if (object->unk_BC >= 25) {
-                            context = g_music_state;
-                            if (*(short *)(context + 0x72) == 3 && *(short *)(context + 0x6C) < 6000)
+                            context = &g_music_state;
+                            if (context->secondary.state == STREAM_READY && context->secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (object->group != MOBY_NO_GROUP)

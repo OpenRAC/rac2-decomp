@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw10Vars {
@@ -9,8 +11,6 @@ typedef struct GfxDraw10Vars {
     /* 0xC4 */ u32 unk_C4;
 } GfxDraw10Vars;
 
-typedef int VectorBits __attribute__((mode(TI)));
-typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } GlowQuad;
 extern float g_camera_l18_position[4];
 extern float g_quad_l18_corner_table[][4] __attribute__((sda));
 extern float g_glow_quad_basis_x_length __attribute__((sda));
@@ -29,15 +29,15 @@ extern void draw_world_quad(void *, void *, s32);
 void gfx_draw_glow_quad(Moby *object)
 {
     float basis[4][4], up[4], offset[4];
-    GlowQuad packet;
+    WorldQuad packet;
     GfxDraw10Vars *state = object->pvars;
     float *source;
     float *vertex;
     s32 i;
-    *(VectorBits *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    *(VectorBits *)basis[3] = *(VectorBits *)((u8 *)state + 0x90);
+    *(VecQuad *)basis[3] = *(VecQuad *)((u8 *)state + 0x90);
     FastVecSub(basis[0], g_camera_l18_position, basis[3]);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], up);
@@ -48,27 +48,27 @@ void gfx_draw_glow_quad(Moby *object)
     vec_scale_to_length(basis[2], basis[2], g_glow_quad_basis_z_length[0]);
     FastVecScale(offset, basis[0], g_glow_quad_offset_scale);
     FastVecAdd(basis[3], basis[3], offset);
-    packet.flags = 0x8000000048ULL;
-    packet.mode = 0xFF9000000260ULL;
-    packet.primitive = 5;
-    packet.uv[0] = 0;
-    packet.uv[1] = 0;
-    packet.uv[2] = 0;
-    packet.uv[3] = 1;
-    packet.uv[4] = 1;
-    packet.uv[5] = 0;
-    packet.uv[6] = 1;
-    packet.uv[7] = 1.0f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = state->unk_C4;
+    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.clamp = 5;
+    packet.uv[0][0] = 0;
+    packet.uv[0][1] = 0;
+    packet.uv[1][0] = 0;
+    packet.uv[1][1] = 1;
+    packet.uv[2][0] = 1;
+    packet.uv[2][1] = 0;
+    packet.uv[3][0] = 1;
+    packet.uv[3][1] = 1.0f;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = state->unk_C4;
     source = g_quad_l18_corner_table[0];
-    for (i = 3, vertex = packet.vertex[0]; i >= 0; i--) {
+    for (i = 3, vertex = packet.corners[0]; i >= 0; i--) {
         FastVecScale(vertex, source, state->unk_C0);
         source += 4;
         transform_vector(vertex, vertex, basis);
         vertex += 4;
     }
-    packet.texture = GetEffectTextureDescriptor(11);
+    packet.tex0 = GetEffectTextureDescriptor(11);
     draw_world_quad(&packet, 0, 0);
-    packet.texture = GetEffectTextureDescriptor(6);
+    packet.tex0 = GetEffectTextureDescriptor(6);
     draw_world_quad(&packet, 0, 0);
 }

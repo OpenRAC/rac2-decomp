@@ -1,6 +1,6 @@
-#include "names.h"
-typedef int CurveWord128 __attribute__((mode(TI)));
-typedef union { CurveWord128 word; float values[4]; } CurveVector;
+#include "common.h"
+#include "structs/vector.h"
+
 extern float IntToFloat(int);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
@@ -12,21 +12,21 @@ extern void ref_L00_003BC228_01(void *, int, void *, int);
 
 /* Builds a wobbly 16-point curve from a state block and draws it as a lightning bolt. */
 void lightning_draw_curve(char *object, char *state) {
-    CurveVector points[17];
-    CurveVector start, end, jitter;
+    Vec4 points[17];
+    Vec4 start, end, jitter;
     int i;
     float t;
     for (i = 0; i < 16; i++) {
         t = IntToFloat(i) / IntToFloat(15);
-        start.word = *(CurveWord128 *)state;
-        end.word = *(CurveWord128 *)(state + 0x10);
+        start.q = *(VecQuad *)state;
+        end.q = *(VecQuad *)(state + 0x10);
         FastVecAdd(&start, &start, state + 0x20);
         FastVecAdd(&end, &end, state + 0x30);
         ref_L00_003BC228_00(&points[i], state + 0x20, state + 0x30, &start, &end, t);
-        jitter.values[3] = 0;
-        jitter.values[0] = math_random_float_range(-0.5f, 0.5f);
-        jitter.values[1] = math_random_float_range(-0.5f, 0.5f);
-        jitter.values[2] = math_random_float_range(-0.5f, 0.5f);
+        jitter.f[3] = 0;
+        jitter.f[0] = math_random_float_range(-0.5f, 0.5f);
+        jitter.f[1] = math_random_float_range(-0.5f, 0.5f);
+        jitter.f[2] = math_random_float_range(-0.5f, 0.5f);
         vec_scale_to_length(&jitter, &jitter, 0.075f);
         FastVecAdd(&points[i], &points[i], &jitter);
     }

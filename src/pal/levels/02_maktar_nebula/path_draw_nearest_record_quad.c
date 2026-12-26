@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { u8 reserved_00[0x34]; int timer; } L02_State;
 extern L02_State g_mob_list;
 extern void FastVecAdd(void *, void *, void *);
@@ -34,7 +34,7 @@ void path_draw_nearest_record_quad_pal(Moby *moby) {
         if (i == 0) {
             if (g_mob_list.timer >= 0x318) {
                 if (g_mob_list.timer < 0x466) {
-                    *(TI128 *)anchor_src = 0;
+                    *(VecQuad *)anchor_src = 0;
                     anchor_src[0] = 495.0f;
                     anchor_src[1] = 587.0f;
                     anchor_src[2] = 513.0f;
@@ -46,7 +46,7 @@ void path_draw_nearest_record_quad_pal(Moby *moby) {
         if (i == 1) {
             if (g_mob_list.timer >= 0x3E8) {
                 if (g_mob_list.timer < 0x4E3) {
-                    *(TI128 *)anchor_src = 0;
+                    *(VecQuad *)anchor_src = 0;
                     anchor_src[0] = 515.0f;
                     anchor_src[1] = 596.0f;
                     anchor_src[2] = 512.0f;

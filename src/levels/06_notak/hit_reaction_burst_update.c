@@ -7,8 +7,7 @@
  * It has a unit of its own for that flag and for its prototypes, which differ from L06_0033BDC0.c's.
  */
 #include "common.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
 extern char *moby_get_hit(char *, int, int);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
@@ -25,19 +24,19 @@ extern void part_spawn_masked_debris(char *, int, float, void *, float, float, f
 extern void DeleteMoby(char *);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
-typedef struct { char pad[0x140]; Vec position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
+typedef struct { char pad[0x140]; Vec4 position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
 extern Effect g_camera_state;
 
 extern unsigned char *g_particle_l06_byte_ptr;
-typedef struct { int timer; float speed, height; int handle; Vec velocity; } UpdateState;
+typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
 /* Updates an object (moby class 2232) that waits to be hit, then either floats up trailing smoke or bursts with a blast, and goes away. */
 void hit_reaction_burst_update(char *moby) {
-    struct { Vec pos, direction, random; } frame;
+    struct { Vec4 pos, direction, random; } frame;
     UpdateState *vars = *(UpdateState **)(moby+0x68);
     char *hit, *particle;
     float speed;
     char *position;
-    Vec *velocity;
+    Vec4 *velocity;
 
     switch ((unsigned char)moby[0x20]) {
     case 0:

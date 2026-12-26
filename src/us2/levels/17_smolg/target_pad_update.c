@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -40,10 +41,6 @@ void hit_l17_burst_update(s32 a0);
 
 extern char *g_moby_l17_pool __attribute__((sda));
 
-typedef int Quad __attribute__((mode(TI)));
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define H(p,o) (*(short *)((u8 *)(p)+(o)))
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
 
 /* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
 

@@ -1,10 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } Vector;
 typedef struct {
-    Vector position, direction;
+    Vec4f position, direction;
     float unused20, scale, spinStart, spin, spinEnd, phase;
     float offsetStart, offset, offsetEnd, sizeStart, size, sizeEnd;
     int unused50, remaining, duration, initialCount, count;
@@ -28,7 +28,7 @@ extern int fast_dec_word_timer(void *);
    its life, it moves, and it is freed when its time runs out. */
 void blast_update_pool_records(char *owner)
 {
-    Vector displacement, velocity;
+    Vec4f displacement, velocity;
     Effect *record;
     Moby *object;
     char *data;

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { u8 prefix[0x2C0]; float waypoint[4]; float previous_position[4]; } WaypointView;
 typedef struct {
@@ -201,8 +202,8 @@ void chainblade_update_us2(char *self)
         if (*(unsigned short *)(self+0x96)>60) {
             int story_active = g_chainblade_story_active;
             *(float *)(self+0x48)=1.0f;
-            if (story_active && !g_item_enabled_flags[1]) {
-                g_item_enabled_flags[1]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(0x1233,-1); g_one_shot_flag=1;
+            if (story_active && !g_item_enabled_flags[ITEM_PLAIN_PACK]) {
+                g_item_enabled_flags[ITEM_PLAIN_PACK]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(0x1233,-1); g_one_shot_flag=1;
             }
             part_queue_moby_for_glow(self,0,chainblade_reset_to_idle);
             if (P(0x310) && (u8)P(0x310)[0x20]!=254 && (u8)P(0x310)[0x20]!=253 && (u8)P(0x310)[0x20]>2) {

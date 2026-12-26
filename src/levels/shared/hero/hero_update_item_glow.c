@@ -9,15 +9,17 @@
  * in each 22B8 arm so the arms cross-jump; case 18 builds the colour in a fresh temp over separate statements.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 #define F(b, T, o) (((struct { u8 pad[o]; T v; } *)(b))->v)
 #define HERO(T, o) F(g_hero, T, o)
 #define NULL ((void *)0)
 
 extern u8 g_hero[];
 extern u8 g_item_slot_to_record[];
-extern u8 g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern float FastSin(float);
 extern float FastAddRotations(float, float);
@@ -27,13 +29,12 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void hero_queue_glow_point(void *, int, float, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 
-#define ARMED(k) (F(D_L00_00262570 + D_00139568[k] * 0xE0, u8, 4) != 0)
 #define CAP(a, m) ((a) < (m) ? (a) : (m))
 
 /* Makes the equipped item glow and pulse in the hero's hand. Each item type has its own colors, speed and sparkle spots. */
 void hero_update_item_glow(void)
 {
-    u8 *moby;
+    Moby *moby;
     s32 max_alpha;
     f32 *phase;
     f32 glow_pos[4] __attribute__((aligned(16)));
@@ -46,7 +47,7 @@ void hero_update_item_glow(void)
     if (HERO(s32, 0x2294) == 0x61) {
         return;
     }
-    if (!((F(moby, u16, 0x34) ^ 1) & 1)) {
+    if (!((moby->flags ^ 1) & 1)) {
         return;
     }
     if (HERO(s32, 0x1240) < 0x17) {
@@ -83,7 +84,7 @@ void hero_update_item_glow(void)
         }
         color = (blue << 16) | 0x80000000;
         color |= green << 8;
-        F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), color | red, 0.15f);
+        moby->glow_color = FastTweenColor(moby->glow_color, color | red, 0.15f);
         break;
     }
     case 14: {
@@ -95,53 +96,53 @@ void hero_update_item_glow(void)
         if (wave > 0.0f && wave < 2.0943954f) {
             color = 0x281414D2;
         }
-        F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), color, 0.05f);
+        moby->glow_color = FastTweenColor(moby->glow_color, color, 0.05f);
         moby_transform_joint_to_world(moby, 0, glow_pos);
-        hero_queue_glow_point(glow_pos, F(moby, s32, 0x78), 0.1f, 0.03f);
+        hero_queue_glow_point(glow_pos, moby->glow_color, 0.1f, 0.03f);
         break;
     }
     case 42:
-        if (ARMED(42)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[42]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF204090, 0xFF804040, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF204090, 0xFF804040, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[2] = 0.1263f;
             glow_pos[0] = 0.423f;
             glow_pos[1] = -0.0555f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x40FFFFFF, 57750.0f, -1, 1, 0.15f, 2, 0, -1);
-            *(TI128 *)glow_pos2 = 0;
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x40FFFFFF, 57750.0f, -1, 1, 0.15f, 2, 0, -1);
+            *(VecQuad *)glow_pos2 = 0;
             glow_pos2[0] = 0.423f;
             glow_pos2[1] = -0.0555f;
             glow_pos2[2] = -0.1263f;
-            part_spawn_object_following_effect(glow_pos2, moby, F(moby, s32, 0x78) & 0x40FFFFFF, 57750.0f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos2, moby, moby->glow_color & 0x40FFFFFF, 57750.0f, -1, 1, 0.15f, 2, 0, -1);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.052359886f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.333f;
             glow_pos[1] = -0.05f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x35FFFFFF, 73500.0f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x35FFFFFF, 73500.0f, -1, 1, 0.15f, 2, 0, -1);
         }
         break;
     case 30:
-        if (ARMED(30)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[30]].level != 0)) {
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.20362177f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f), 0.15f);
+                moby->glow_color = FastTweenColor(moby->glow_color, FastTweenColor(0xFF0040FF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f), 0.15f);
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.040724356f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040AA, 0xFF104046, FastSin(wave) * 0.5f + 0.5f), 0.15f);
+                moby->glow_color = FastTweenColor(moby->glow_color, FastTweenColor(0xFF0040AA, 0xFF104046, FastSin(wave) * 0.5f + 0.5f), 0.15f);
             }
-            F(moby, s32, 0x78) = FastTweenColor(0xFF0020FF, 0xFF104080, FastSin(*phase) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF0020FF, 0xFF104080, FastSin(*phase) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = -0.059f;
             glow_pos[1] = -0.516f;
             {
@@ -149,281 +150,281 @@ void hero_update_item_glow(void)
                 if (max_alpha < alpha_mask) {
                     alpha_mask = max_alpha;
                 }
-                part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 77700.0f, -1, 1, 0.2f, 2, 0, -1);
+                part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 77700.0f, -1, 1, 0.2f, 2, 0, -1);
             }
         } else {
-            *(TI128 *)glow_pos = 0;
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.195f;
             glow_pos[1] = -0.317f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.1163553f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF10BEBE, FastSin(wave) * 0.5f + 0.5f), 0.22f);
+                moby->glow_color = FastTweenColor(moby->glow_color, FastTweenColor(0xFF0040FF, 0xFF10BEBE, FastSin(wave) * 0.5f + 0.5f), 0.22f);
                 {
                     s32 alpha_mask = 0x32FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 50400.0f, -1, 1, 0.15f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 50400.0f, -1, 1, 0.15f, 2, 0, -1);
                 }
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.040724356f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0028C8, 0xFF10B4B4, FastSin(wave) * 0.5f + 0.5f), 0.15f);
+                moby->glow_color = FastTweenColor(moby->glow_color, FastTweenColor(0xFF0028C8, 0xFF10B4B4, FastSin(wave) * 0.5f + 0.5f), 0.15f);
                 {
                     s32 alpha_mask = 0x38FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 50400.0f, -1, 1, 0.15f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 50400.0f, -1, 1, 0.15f, 2, 0, -1);
                 }
             }
         }
         break;
     case 29:
-        if (ARMED(29)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[29]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = -0.07f;
             glow_pos[1] = -0.67f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x30FFFFFF, 99750.0f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x30FFFFFF, 99750.0f, -1, 1, 0.15f, 2, 0, -1);
         } else {
-            *(TI128 *)glow_pos = 0;
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.06f;
             glow_pos[1] = -0.509f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.10762865f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x28FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 57750.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 57750.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.05817765f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x30FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 73500.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 73500.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             }
         }
         break;
     case 16:
-        if (ARMED(16)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[16]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00BFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF00BFFF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.16f;
             glow_pos[1] = -0.41f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x30FFFFFF, 105000.0f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x30FFFFFF, 105000.0f, -1, 1, 0.15f, 2, 0, -1);
         } else {
-            *(TI128 *)glow_pos = 0;
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.16f;
             glow_pos[1] = -0.41f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.10762865f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x28FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.05817765f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x30FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             }
         }
         break;
     case 22:
-        if (ARMED(22)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[22]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20BF, 0xFFFF2070, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFFFF20BF, 0xFFFF2070, FastSin(wave) * 0.5f + 0.5f);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.05817765f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20FF, 0xFFFF2090, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFFFF20FF, 0xFFFF2090, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 24:
-        if (ARMED(24)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[24]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.046542123f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = -0.158f;
             glow_pos[1] = -0.194f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x30FFFFFF, 109199.99f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x30FFFFFF, 109199.99f, -1, 1, 0.15f, 2, 0, -1);
         } else {
-            *(TI128 *)glow_pos = 0;
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = -0.158f;
             glow_pos[1] = -0.194f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.10762865f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x28FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 98700.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 98700.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.05817765f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x30FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 98700.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 98700.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             }
         }
         break;
     case 25:
-        if (ARMED(25)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[25]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.046542123f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
-            *(TI128 *)glow_pos = 0;
+            moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.05f;
             glow_pos[1] = -0.35f;
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & 0x15FFFFFF, 102900.0f, -1, 1, 0.15f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & 0x15FFFFFF, 102900.0f, -1, 1, 0.15f, 2, 0, -1);
         } else {
-            *(TI128 *)glow_pos = 0;
+            *(VecQuad *)glow_pos = 0;
             glow_pos[0] = 0.05f;
             glow_pos[1] = -0.45f;
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.10762865f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x20FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             } else {
                 f32 wave;
                 wave = FastAddRotations(*phase, 0.06399541f);
                 *phase = wave;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
+                moby->glow_color = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
                 {
                     s32 alpha_mask = 0x30FFFFFF;
                     if (max_alpha < alpha_mask) {
                         alpha_mask = max_alpha;
                     }
-                    part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
+                    part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 94500.0f, -1, 1, 0.1f, 2, 0, -1);
                 }
             }
         }
         break;
     case 26:
-        if (ARMED(26)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[26]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.043633237f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(wave) * 0.5f + 0.5f);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.05817765f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 27:
-        if (ARMED(27)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[27]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF20205F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF20205F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 28:
-        if (ARMED(28)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[28]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.05817765f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 32:
-        if (ARMED(32)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[32]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.049451005f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 41:
-        if (ARMED(41)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[41]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, 0.040724356f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         } else {
             f32 wave;
             wave = FastAddRotations(*phase, 0.049451005f);
             *phase = wave;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
+            moby->glow_color = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(wave) * 0.5f + 0.5f);
         }
         break;
     case 23:
-        if (ARMED(23)) {
+        if ((g_weapon_l00_table[g_item_slot_to_record[23]].level != 0)) {
             moby_transform_joint_to_world(moby, 1, glow_pos);
             hero_queue_glow_point(glow_pos, 0x7F1010FF, 0.14f, 0.03f);
-            *(TI128 *)glow_pos2 = 0;
+            *(VecQuad *)glow_pos2 = 0;
             glow_pos2[0] = 0.399f;
             glow_pos2[1] = 0.035f;
             part_spawn_object_following_effect(glow_pos2, moby, 0x7F1010FF, 42000.0f, -1, 1, 0.0f, 2, 0, -1);
@@ -436,18 +437,18 @@ void hero_update_item_glow(void)
         break;
     case 43: {
         f32 wave;
-        *(TI128 *)glow_pos = 0;
+        *(VecQuad *)glow_pos = 0;
         glow_pos[0] = -0.1245f;
         glow_pos[1] = -0.8f;
         wave = FastAddRotations(*phase, 0.06399541f);
         *phase = wave;
-        F(moby, s32, 0x78) = FastTweenColor(0xFF9F4F7F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
+        moby->glow_color = FastTweenColor(0xFF9F4F7F, 0xFFDFDFDF, FastSin(wave) * 0.5f + 0.5f);
         {
             s32 alpha_mask = 0x20FFFFFF;
             if (max_alpha < alpha_mask) {
                 alpha_mask = max_alpha;
             }
-            part_spawn_object_following_effect(glow_pos, moby, F(moby, s32, 0x78) & alpha_mask, 76650.0f, -1, 1, 0.1f, 2, 0, -1);
+            part_spawn_object_following_effect(glow_pos, moby, moby->glow_color & alpha_mask, 76650.0f, -1, 1, 0.1f, 2, 0, -1);
         }
         moby_transform_joint_to_world(moby, 0, glow_pos2);
         hero_queue_glow_point(glow_pos2, 0x421010FF, 0.031f, 0.03f);
@@ -457,7 +458,7 @@ void hero_update_item_glow(void)
         f32 wave;
         wave = FastAddRotations(*phase, 0.031997707f);
         *phase = wave;
-        F(moby, s32, 0x78) = FastTweenColor(0xFFDF6060, 0xFFDFBFBF, FastSin(wave) * 0.5f + 0.5f);
+        moby->glow_color = FastTweenColor(0xFFDF6060, 0xFFDFBFBF, FastSin(wave) * 0.5f + 0.5f);
         break;
     }
     }

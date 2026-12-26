@@ -1,16 +1,17 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/moby_attached.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *ref_L00_0033E220_00; /* the pictures of the type; this is the linker's name for them */
 
 /* Spawns a particle that stays at an offset from a moby or one of its joints, or at the offset itself when there is no
    moby. to_camera draws it that far towards the camera, and a draw distance above 0 is used instead of the moby's. */
-Particle *part_spawn_object_following_effect(Quad *offset, Moby *moby, int color, int joint, int picture, int life,
+Particle *part_spawn_object_following_effect(VecQuad *offset, Moby *moby, int color, int joint, int picture, int life,
                                              int fades_by_facing, int draw_dist, f32 size, f32 to_camera)
 {
     Particle *particle = part_alloc(PARTICLE_MOBY_ATTACHED);
@@ -33,13 +34,13 @@ Particle *part_spawn_object_following_effect(Quad *offset, Moby *moby, int color
             attachment->joint = joint;
             attachment->to_camera = to_camera;
             attachment->fades_by_facing = fades_by_facing;
-            *(Quad *)attachment->offset = *offset;
+            *(VecQuad *)attachment->offset = *offset;
             if (picture == 0) {
                 attachment->spins_with_view = 1;
             }
         }
         if (moby != 0) {
-            *(Quad *)particle->position = *(Quad *)moby->position;
+            *(VecQuad *)particle->position = *(VecQuad *)moby->position;
             FastVecAdd(particle->position, particle->position, ((Attachment *)particle->data)->offset);
             if (draw_dist > 0) {
                 particle->draw_range = ((draw_dist >> 5) << 4) + FloatToInt(near);
@@ -47,7 +48,7 @@ Particle *part_spawn_object_following_effect(Quad *offset, Moby *moby, int color
                 particle->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(near);
             }
         } else {
-            *(Quad *)particle->position = *offset;
+            *(VecQuad *)particle->position = *offset;
         }
     }
     return particle;

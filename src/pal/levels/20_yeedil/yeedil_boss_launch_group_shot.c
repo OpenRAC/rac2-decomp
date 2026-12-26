@@ -1,17 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
-extern char *turret_spawn_from_group_pal(char *, int, TI128 *, TI128 *);
+extern char *turret_spawn_from_group_pal(char *, int, VecQuad *, VecQuad *);
 
 /* Launches the group shot from the enemy muzzle toward the hero. (PAL) */
 char *yeedil_boss_launch_group_shot_pal(Moby *moby) {
-    TI128 launch_pos;
-    TI128 launch_velocity;
-    TI128 *pa = &launch_pos;
-    TI128 *pb = &launch_velocity;
+    VecQuad launch_pos;
+    VecQuad launch_velocity;
+    VecQuad *pa = &launch_pos;
+    VecQuad *pb = &launch_velocity;
     YeedilBossVars *state;
     float aim_angle;
 

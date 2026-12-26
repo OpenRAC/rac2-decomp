@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void coll_probe_ground_ahead(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern u8 g_arena_anchor_pos[] MACRO_ADDR;
@@ -61,7 +61,7 @@ void coll_update_ground_contact(Self *self, Ctl *ctl, void *target, void *newpos
     }
     position = self->pos;
     if (changed) {
-        *(Quadword *)position = *(Quadword *)newpos;
+        *(VecQuad *)position = *(VecQuad *)newpos;
         coll_probe_ground_ahead(self, ctl);
         dist = fast_vec_dist(position, g_arena_anchor_pos);
     }

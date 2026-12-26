@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 /* func_L00_0037FA90 is a unit of its own: the 16-byte constant the level copies into
    the local vector needs the opt-in grouped quadword-copy profile (-frac2-qcopy,
@@ -11,7 +11,6 @@
    The block is built from the level's stored vectors, placed, and the reach against
    the level's limit decides the near or the far branch. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -23,7 +22,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 
-extern Quadword g_hero_l00_position;
+extern VecQuad g_hero_l00_position;
 /* The input at +0x230 and the lower vector share this measured data block. */
 extern char g_camera_l00_position[0x240];
 
@@ -41,7 +40,7 @@ void math_compute_aim_direction(char *result, char *target, float blend, float l
     origin -= 0x230;
     FastVecAdd(probe, probe, origin);
     if (CollLine(origin, probe, 0, g_hero.moby, 0) != 0)
-        *(Quadword *)probe = g_hero_l00_position;
+        *(VecQuad *)probe = g_hero_l00_position;
     FastVecSub(result, probe, target);
     vec_scale_to_length(result, result, 1.0f);
     alignment = FastVecDot(result, (g_hero.facing));

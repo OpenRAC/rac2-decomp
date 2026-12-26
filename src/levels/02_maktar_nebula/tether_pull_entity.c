@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_L02_003E8CE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
@@ -40,7 +40,7 @@ void tether_pull_entity(Moby *actor) {
     float distance;
     float speed;
 
-    *(TI128 *)pos = *(TI128 *)actor->position;
+    *(VecQuad *)pos = *(VecQuad *)actor->position;
     pos[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
         FastVecSub(vec, g_hero.motion.body_center, pos);
@@ -49,7 +49,7 @@ void tether_pull_entity(Moby *actor) {
         vec_scale_to_length(vec, vec, step);
         FastVecAdd(vec, vec, pos);
     } else {
-        *(TI128 *)vec = *(TI128 *)pos;
+        *(VecQuad *)vec = *(VecQuad *)pos;
     }
     goal = vec;
     FastVecSub(diff, target + 0x10, goal);

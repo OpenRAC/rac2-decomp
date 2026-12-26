@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef float f32;
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     u8 b0;
     u8 b1;
@@ -17,7 +11,7 @@ typedef struct {
     u8 b9;
     u16 s_a;
     f32 f_c;
-    Quadword v10;
+    VecQuad v10;
 } ObjectView;
 extern void *part_alloc(s32 kind);
 extern s32 FloatToInt(f32 value);
@@ -30,7 +24,7 @@ ObjectView *part_spawn_glow_effect_pal(char *src1, int index, f32 value)
     ObjectView *o = (ObjectView *)part_alloc(0x46);
 
     if (o != 0) {
-        o->v10 = *(Quadword *)src1;
+        o->v10 = *(VecQuad *)src1;
         o->w4 = 0x5A404040;
         o->b9 = FloatToInt(1.0f) + 0x20;
         o->b3 = 0x44;

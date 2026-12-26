@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad128 __attribute__((mode(TI)));
 
 /* A 0x90-byte packet: four corners, then their colours, UVs and the GS header. */
 typedef struct {
-    Quad128 vertex[4];            /* 0x00 */
+    VecQuad vertex[4];            /* 0x00 */
     unsigned int color[4];        /* 0x40 */
     float uv[4][2];               /* 0x50 */
     long header[4];               /* 0x70 */
@@ -12,8 +12,8 @@ typedef struct {
 
 /* One 0x530-byte effect slot (see func_L00_0041B840). */
 typedef struct {
-    Quad128 first, second;        /* 0x00 */
-    Quad128 point[2];             /* 0x20 */
+    VecQuad first, second;        /* 0x00 */
+    VecQuad point[2];             /* 0x20 */
     char pad40[0x20];
     BeamPacket source[2];         /* 0x60 */
     char pad180[0x120];
@@ -32,7 +32,7 @@ typedef struct {
 extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern char g_camera_l00_position[];
 extern int FloatToInt(float);
-extern void gfx_draw_directional_glow_sprite(void *, Quad128 *, EffectSlot *, int, float);
+extern void gfx_draw_directional_glow_sprite(void *, VecQuad *, EffectSlot *, int, float);
 extern long long GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -60,9 +60,9 @@ static inline int BeamAlpha(EffectSlot *slot)
  * point and passes the scaled packet and the matrix to func_00280B90. */
 void DrawEffectSlots(void *unused)
 {
-    Quad128 matrix[4], eye, normal;
+    VecQuad matrix[4], eye, normal;
     EffectSlot *slot;
-    Quad128 *point;
+    VecQuad *point;
     float *scroll;
     int part, alpha;
     int rgb;
@@ -112,21 +112,21 @@ void DrawEffectSlots(void *unused)
             point = &slot->point[part];
             FastVecSub(&eye, g_camera_l00_position, point);
             gravity_get_up_direction(point, &normal, 1);
-            vec_scale_to_length(&matrix[0], &eye, 1.0f);
-            FastVecCross(&matrix[1], &matrix[0], &normal);
+            vec_scale_to_length(matrix, &eye, 1.0f);
+            FastVecCross(&matrix[1], matrix, &normal);
             vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
-            FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
+            FastVecCross(&matrix[2], &matrix[1], matrix);
             ((float *)&matrix[3])[0] = ((float *)point)[0];
             ((float *)&matrix[3])[1] = ((float *)point)[1];
             ((float *)&matrix[3])[2] = ((float *)point)[2];
             ((float *)&matrix[3])[3] = 1.0f;
             if (slot->fading == 1) {
-                FastVecScale(&slot->packet[part].vertex[0], &slot->source[part].vertex[0], 0.5f);
+                FastVecScale(slot->packet[part].vertex, slot->source[part].vertex, 0.5f);
                 FastVecScale(&slot->packet[part].vertex[1], &slot->source[part].vertex[1], 0.5f);
                 FastVecScale(&slot->packet[part].vertex[2], &slot->source[part].vertex[2], 0.5f);
                 FastVecScale(&slot->packet[part].vertex[3], &slot->source[part].vertex[3], 0.5f);
             } else {
-                FastVecScale(&slot->packet[part].vertex[0], &slot->source[part].vertex[0], slot->scale);
+                FastVecScale(slot->packet[part].vertex, slot->source[part].vertex, slot->scale);
                 FastVecScale(&slot->packet[part].vertex[1], &slot->source[part].vertex[1], slot->scale);
                 FastVecScale(&slot->packet[part].vertex[2], &slot->source[part].vertex[2], slot->scale);
                 FastVecScale(&slot->packet[part].vertex[3], &slot->source[part].vertex[3], slot->scale);

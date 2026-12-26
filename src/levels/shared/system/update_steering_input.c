@@ -1,12 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
    -frac2-zero-ti-por gives the quadword zero of the axis vector (por + sq) and
    -frac2-hazard-labels keeps the deadzone division's join label on its mtc1 hazard nop. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x108];
@@ -134,7 +134,7 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
     } else if (state->mode == 1) {
         state->changed = 0;
     }
-    *(Quad *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[3] = axis[2] = 1.0f;
     if (state->mode < 2 && ((g_pad_state.input.words.pressed & 3) || path_is_touching_linked_point(obj))) {
         if (math_fabs(FastVecDot(axis, obj)) < 0.7f)

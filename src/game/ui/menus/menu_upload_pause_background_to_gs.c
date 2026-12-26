@@ -6,8 +6,8 @@
    clears the mode. */
 
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad0[0x20];
@@ -22,15 +22,15 @@ extern s32 g_screen_height MACRO_ADDR;
 extern s32 g_vram_frame_base __attribute__((sda));
 extern void gfx_wait_for_dma_status_bits(s32);
 extern int sceGsSyncV(s32);
-extern s32 func_00126470(void *, s16, s32, s32, s32, s32, s32, s32);
+extern s32 sceGsSetDefStoreImage(void *, s16, s32, s32, s32, s32, s32, s32);
 extern void FlushCache(s32);
-extern s32 func_00126730(void *, s32);
+extern s32 sceGsExecStoreImage(void *, s32);
 extern int gfx_wait_paths_idle(s32, s32);
 
 /* Waits for vertical sync, then copies the saved pause-menu background to video memory in 16 KB
    blocks and clears the pause menu's mode. */
 void menu_upload_pause_background_to_gs(void) {
-    TI128 buf[7];
+    VecQuad buf[7];
     s32 size;
     s32 dst;
     s32 src;
@@ -45,10 +45,10 @@ void menu_upload_pause_background_to_gs(void) {
         dst = 0x3FB000 - size;
     }
     for (; size >= 0; size -= 16384) {
-        func_00126470(buf, dst >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefStoreImage(buf, dst >> 8, 1, 0, 0, 0, 64, 64);
         dst += 16384;
         FlushCache(0);
-        func_00126730(buf, src);
+        sceGsExecStoreImage(buf, src);
         src += 16384;
         gfx_wait_paths_idle(0, 0);
     }

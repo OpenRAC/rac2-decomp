@@ -1,20 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/moby.h"
 
 typedef struct {
     int entries[64];     
     int count;           
 } Table;
 extern Table g_recorded_moby_classes;
-typedef struct {
-    char pad_00[0x20];         
-    unsigned char state;       
-    char pad_21[0x0F];
-    unsigned char flag;        
-    char pad_31[0x37];
-    Table *table;       
-} ObjectView;
 extern int IsPointInCuboid(void *, int);
 extern void FadeToBlack(int);
 extern void hero_record_play_counters(void);
@@ -25,9 +17,9 @@ extern void ref_L13_0038C1B8_00(int, int);
  * halves of thirty-two, and any other state does nothing.  g_hero.motion.pos is the pointer the
  * entry test hands to func_002ACBC8, and the map selection block g_hero sits 0x80
  * before it. */
-void trigger_list_check_hero_pal(ObjectView *obj)
+void trigger_list_check_hero_pal(Moby *obj)
 {
-    Table *table = obj->table;
+    Table *table = obj->pvars;
     int *second_half;
     Hero *hero_state;
     unsigned char *hero_base;
@@ -38,7 +30,7 @@ void trigger_list_check_hero_pal(ObjectView *obj)
     switch (obj->state) {
     case 0:
         obj->state = 1;
-        obj->flag = 0xFF;
+        obj->update_dist = 0xFF;
         break;
     case 1:
         hero_state = &g_hero;

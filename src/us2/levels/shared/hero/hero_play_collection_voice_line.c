@@ -3,6 +3,7 @@
  * move up four and the last call runs once, behind a byte at +0xAB of D_001395B8 that it
  * sets (as in PAL's func_PAL_L00_002B20F8, which also has 250 for 300). */
 #include "common.h"
+#include "enums/item_id.h"
 
 extern int g_collection_progress_flag;
 extern int g_voice_line_cooldown __attribute__((sda));
@@ -38,7 +39,7 @@ void hero_play_collection_voice_line_us2(void)
         value_set_entry_by_index_us2(0x1b93, -1);
     state = g_game_flag_table;
     if (state[0xAB] == 0) {
-        if (g_item_enabled_flags[0] != 0) {
+        if (g_item_enabled_flags[ITEM_NONE] != 0) {
             value_set_entry_by_index_us2(0x1b93, -1);
             state[0xAB] = 1;
         }

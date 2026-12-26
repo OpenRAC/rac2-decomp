@@ -49,12 +49,12 @@ void guard_handle_hit_handover_pal(Moby *moby) {
     int old, result;
     if (!moby->behavior) guard_init_state_with_partner_pal(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
-        u8 *partner=vars->target;
-        if (partner && *(short *)(partner+0xAA)==0x114B && partner[0x20]!=254 && partner[0x20]!=253) {
+        Moby *partner=vars->target;
+        if (partner && partner->oclass==0x114B && partner->state!=254 && partner->state!=253) {
             int index;
-            if (partner[0xA8]!=255) {
+            if (partner->hit_slot!=255) {
                 TodanoPartnerSlot *slots=g_contact_l12_push_table;
-                index=partner[0xA8];
+                index=partner->hit_slot;
                 if (slots[index].object==partner) {
                     moby->hit_slot=index;
                     slots[moby->hit_slot].object=moby;

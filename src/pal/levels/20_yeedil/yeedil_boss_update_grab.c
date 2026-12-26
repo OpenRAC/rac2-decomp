@@ -4,10 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} Vec;
+#include "structs/vector.h"
 extern char g_effect_color_table[] __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 extern float fast_arc_tan(float, float);
@@ -30,9 +27,9 @@ extern int path_push_point_away(void *, void *, void *, float);
 int yeedil_boss_update_grab_pal(Moby *obj) {
     YeedilBossVars *state = obj->pvars;
     char *basis;
-    char *hero;
+    Moby *hero;
     char *turret;
-    Vec pos;
+    Vec4 pos;
     float angle;
     float rate;
 
@@ -47,7 +44,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     basis = (char *)state + 0xF0;
     moby_move_to_target_temp_limits_pal(obj, g_effect_color_table, 0x10, obj->rot[2], -1.0f, -1.0f);
     hero = g_hero.moby;
-    *(int *)(hero + 0x98) = *(int *)(*(char **)(hero + 0x24) + 0x10);
+    hero->collision = *(int *)((char *)hero->pclass + 0x10);
     vec_transform_by_object_or_given(obj, basis, basis, 0);
     state->unk_F4 = 0;
     matrix_mul_vec3(basis, basis, obj->rot_rows);

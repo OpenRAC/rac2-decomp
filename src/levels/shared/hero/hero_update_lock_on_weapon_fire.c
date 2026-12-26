@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int Vec128 __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x46];
@@ -26,11 +28,7 @@ extern int fast_dec_word_timer(void *);
 extern Obj2318 *g_target_l00_list[];
 extern char *moby_get_private_value_0(void *);
 extern float vec_length_xy(void *);
-typedef struct {
-    char pad[9];
-    unsigned char index;
-} ItemSelector2318;
-extern ItemSelector2318 g_item_slot_to_record;
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_weapon_misc_byte;
 typedef struct {
     char pad0[4];
@@ -39,7 +37,7 @@ typedef struct {
     int count;
     char pad2[224 - 0x5c];
 } Record2318;
-extern Record2318 g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void *clank_zapper_spawn(void *, int, void *, int);
 extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
@@ -75,7 +73,7 @@ void hero_update_lock_on_weapon_fire(void) {
     Record2318 *record;
 
     if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_inventory_have_flags[1] || g_inventory_have_flags[0x41])) {
-        if ((hero_slot_item_id(3) == 3 || hero_slot_item_id(3) == 2) && !g_hero.pack_disabled) {
+        if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (fast_dec_word_timer((int *)&g_hero.beam_timer)) {
                 Obj2318 *object;
                 for (object_index = 0; (object = g_target_l00_list[object_index]) != 0; object_index++) {
@@ -88,30 +86,30 @@ void hero_update_lock_on_weapon_fire(void) {
                     && CollLine((g_hero.glow_pos[3]), (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
                     FastVecSub(scratch_vec, (((Obj2318 *)g_hero.beam_target))->pos, (&g_hero.motion));
                     if (vec_length_xy(scratch_vec) < 16.0f) {
-                        record = &g_weapon_l00_table[g_item_slot_to_record.index];
+                        record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->count > 0) {
                             if (record->flag) clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 1);
                             else clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 0);
-                            { Record2318 *slot_record = &g_weapon_l00_table[g_item_slot_to_record.index];
+                            { Record2318 *slot_record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                             g_hero.beam_timer = 120;
                             slot_record->count--; }
                         } else {
                             g_hero.beam_hit = 0;
-                            g_weapon_l00_table[g_item_slot_to_record.index].count = 30;
+                            g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].unk_58 = 30;
                         }
                     }
                 }
             } else {
                 angle = FastDiffRots(fast_arc_tan((((Obj2318 *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((Obj2318 *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
-                if (angle > 1.3962636f && g_weapon_l00_table[g_item_slot_to_record.index].flag) {
+                if (angle > 1.3962636f && g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
                     Obj2318 *weapon = g_hero.items[3].moby2;
                     weapon->colour = 0x800000ff;
                     weapon->flags |= 0x10;
                     qcopy(scratch_vec, (g_hero.glow_pos[3]));
                     moby_transform_joint_to_world(weapon, 6, spark_a);
                     moby_transform_joint_to_world(weapon, 7, spark_b);
-                    *(Vec128 *)offset_a = 0;
-                    *(Vec128 *)offset_b = 0;
+                    *(VecQuad *)offset_a = 0;
+                    *(VecQuad *)offset_b = 0;
                     offset_a[0] = -0.025f; offset_a[1] = 0.01f; offset_a[2] = 0.04f;
                     offset_b[0] = -0.025f; offset_b[1] = -0.01f; offset_b[2] = 0.04f;
                     matrix_mul_vec3(offset_a, offset_a, weapon->mat);
@@ -137,7 +135,7 @@ void hero_update_lock_on_weapon_fire(void) {
                         spark_a[0] = scratch_vec[0] + math_random_signed_float_range(0.0f, 0.04f);
                         spark_a[1] = scratch_vec[1] + math_random_signed_float_range(0.0f, 0.04f);
                         spark_a[2] = scratch_vec[2] + math_random_signed_float_range(0.0f, 0.04f);
-                        record = &g_weapon_l00_table[g_item_slot_to_record.index];
+                        record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         /* Identical arms: retail still reads this flag into $v0 and the next call clobbers it, the
                            dead load jump2's cross-jump leaves. One arm is 36 bytes short of retail. */
                         if (record->flag) {

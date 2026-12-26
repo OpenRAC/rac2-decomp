@@ -1,21 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef struct MovieAdpcmDecoder {
-    int mode;           /* 0x0 */
-    char pad4[0x14];
-    int nch;            /* 0x18 */
-    int chunk;          /* 0x1C */
-    char pad20[0x14];
-    unsigned char *buf; /* 0x34 */
-    int rd;             /* 0x38 */
-    int cnt;            /* 0x3C */
-    int size;           /* 0x40 */
-    char pad44[0xC];
-    int bytes;          /* 0x50 */
-    char pad54[0xC];
-    int pos;            /* 0x60 */
-} MovieAdpcmDecoder;
 
 
 extern char *func_L00_0042BCF8_1(void *p);
@@ -54,20 +39,18 @@ extern void UpdateItemStatusHud(void *);
 extern void hud_update_subobject_primary(int);
 extern void resident_update_bolt_counter(void);
 
-typedef int s32;
 
 /* lot15 -- first CALL-BEARING body: the call family is now open. */
 extern void RotateThreadReadyQueue(s32);
 
 /* lot15 -- two twins of the first call-bearing body (same form, 32 bytes).
    The matched wrappers use a `nop` delay slot and return 1; the slot alone does not establish the callee parameter list. */
-extern void snd_send_cmd3c();
+extern void snd_close_movie_sound();
 
-typedef unsigned char u8;
 
-extern void snd_send_cmd3e(s32, s32, s32, s32, s32);
+extern void snd_StartMovieSound(s32, s32, s32, s32, s32);
 
-extern s32 snd_send_cmd3d(void);
+extern s32 snd_ResetMovieSound(void);
 
 extern void FlushCache(s32);
 
@@ -75,7 +58,7 @@ extern s32 sceSifSetDma(s32 *, s32);
 
 extern s32 sceSifDmaStat(s32);
 
-extern s32 snd_send_cmd5a(s32, s32);
+extern s32 snd_UpdateMovieADPCM(s32, s32);
 
 extern volatile unsigned int g_mpeg_field_flag __attribute__((sda));
 
@@ -416,7 +399,6 @@ void hud_reset_render_state(void *owner)
 
 /* The two "slot" sub-objects of a level object: each holds an index into the
    entry table, and the entry gives the packet the slot writes to. */
-typedef unsigned int u32;
 
 typedef struct {
     u8 pad00[8];
@@ -434,18 +416,6 @@ typedef struct {
     u32 f1c[8];
 } Entry;
 
-typedef struct {
-    u8 pad00[0x24];
-    EntryTable *f24;
-    u8 pad28[0x18];
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
-    u8 pad44[0x14];
-    char *f58;
-    char *f5c;
-} SlotObject;
 
 extern void stub_empty_16(char *, long long);
 extern void func_002A05A8(char *);
@@ -456,23 +426,23 @@ extern void func_002A0F48(char *);
 void menu_attach_slot_packets(char *menu)
 {
     char *slots_address = menu + 0xC00;
-    SlotObject *slots = (SlotObject *)slots_address;
+    Moby *slots = (Moby *)slots_address;
 
     stub_empty_16(slots_address, 0);
     func_002A05A8(slots_address);
-    if (slots->f42 != 0xFF) {
-        EntryTable *table = slots->f24;
-        Entry *entry = table->f48[slots->f42];
+    if (slots->seq != 0xFF) {
+        EntryTable *table = slots->pclass;
+        Entry *entry = table->f48[slots->seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        func_002A1130(target, entry->f1c[slots->f40], (long long)menu, table->f08);
-        slots->f58 = menu;
+        func_002A1130(target, entry->f1c[slots->frame], (long long)menu, table->f08);
+        slots->cur_frame_data = menu;
     }
-    if (slots->f43 != 0xFF) {
-        EntryTable *table = slots->f24;
-        Entry *entry = table->f48[slots->f43];
+    if (slots->next_seq != 0xFF) {
+        EntryTable *table = slots->pclass;
+        Entry *entry = table->f48[slots->next_seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        func_002A1130(target, entry->f1c[slots->f41], (long long)(menu + 0x600), table->f08);
-        slots->f5c = menu + 0x600;
+        func_002A1130(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->f08);
+        slots->next_frame_data = menu + 0x600;
     }
     func_002A0F48(slots_address);
 }
@@ -537,21 +507,21 @@ void proceedAudio(void) {
 
 /* Resets the movie sound transfer and reports success. */
 s32 mpeg_reset_audio_dma(void) {
-    snd_send_cmd3c();
+    snd_close_movie_sound();
     return 1;
 }
 
 
 /* Starts playing the movie sound. */
 void mpeg_start_audio_playback(u8 *decoder) {
-    snd_send_cmd3e(*(s32 *)(decoder+0x48), *(s32 *)(decoder+0x4c) / 1024 * 1024,
+    snd_StartMovieSound(*(s32 *)(decoder+0x48), *(s32 *)(decoder+0x4c) / 1024 * 1024,
                 *(s32 *)(decoder+0x5c), *(s32 *)(decoder+0x14), *(s32 *)(decoder+0x18));
     *(s32 *)decoder = 2;
 }
 
 /* Stops the movie sound and clears its counters. */
 void mpeg_stop_audio_playback(u8 *decoder) {
-    snd_send_cmd3d();
+    snd_ResetMovieSound();
     *(volatile s32 *)(decoder + 0x5c) = 0;
     *(volatile s32 *)(decoder + 0x00) = 0;
     *(volatile s32 *)(decoder + 0x30) = 0;
@@ -622,12 +592,12 @@ void mpeg_send_audio_block_to_spu(u8 *decoder, s32 data, s32 size, s32 spu_offse
     transfer[0] = data; transfer[1] = *(s32 *)(decoder+0x48); transfer[2] = size; transfer[3] = 0;
     do { dma_id = sceSifSetDma(transfer,1); } while (dma_id == 0);
     while (sceSifDmaStat(dma_id) >= 0) {}
-    snd_send_cmd5a(size,spu_offset);
+    snd_UpdateMovieADPCM(size,spu_offset);
 }
 
 /* sendADPCM(_AudioDec *) */
 extern s32 g_movie_audio_buffer __attribute__((section(".sdata")));
-extern s32 snd_send_cmd5b(void);
+extern s32 snd_GetMovieNAX(void);
 
 /* Feeds the movie sound data to the sound chip in blocks, one per channel. */
 void mpeg_send_audio_blocks(void *decoder_ptr) {
@@ -644,7 +614,7 @@ void mpeg_send_audio_blocks(void *decoder_ptr) {
         free_bytes = 0x1000 - decoder[20];
         break;
     case 2:
-        free_bytes = (snd_send_cmd5b() - decoder[24]) & 0xFFF;
+        free_bytes = (snd_GetMovieNAX() - decoder[24]) & 0xFFF;
         break;
     case 3:
         return;

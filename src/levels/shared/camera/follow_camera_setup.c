@@ -5,7 +5,7 @@
  */
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int CameraQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_camera_setup_state_a SDATA(D_L00_001B1580), g_camera_setup_state_b SDATA(D_L00_001B1584);
 extern unsigned short g_camera_default_angle_short SDATA(D_L00_001B1514), g_camera_default_frame_count SDATA(D_L00_001B1518);
 extern float g_camera_default_view_x SDATA(D_L00_001B14A0), g_camera_default_view_y SDATA(D_L00_001B14A4);
@@ -24,9 +24,6 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecLength(void *);
-#define CF(p, o) (*(float *)((p) + (o)))
-#define CI(p, o) (*(int *)((p) + (o)))
-#define CS(p, o) (*(short *)((p) + (o)))
 
 typedef struct {
     short h0, h2;
@@ -71,7 +68,7 @@ typedef struct {
 /* Resets the follow camera to its starting settings (speeds, limits, counters). It then places the camera behind the hero. */
 void follow_camera_setup(CameraOwner *owner)
 {
-    CameraQuad projected, difference;
+    VecQuad projected, difference;
     CameraSettings *camera = &owner->state->camera;
     MovementState *movement;
     FollowState *root;
@@ -87,7 +84,7 @@ void follow_camera_setup(CameraOwner *owner)
     qcopy(camera, initialPosition);
     hero = initialPosition - 0x80;
     camera->fB0 = 1.5f;
-    camera->iC0 = CI(hero, 0x2290);
+    camera->iC0 = *(int *)(hero + 0x2290);
     camera->bC4 = 0;
     camera->bD6 = 0;
     camera->fE0 = 0.2f;
@@ -174,8 +171,8 @@ void follow_camera_setup(CameraOwner *owner)
     vec_clear_128(tracker->direction);
     if (owner->handoff == 2) {
         cam_follow_init_from_hero((unsigned char *)owner);
-        *(CameraQuad *)(owner->previous) = *(CameraQuad *)owner;
-        if (g_camera_control_ptr[0]->mode == 7 && CS(hero, 0x34C) == 0)
+        *(VecQuad *)(owner->previous) = *(VecQuad *)owner;
+        if (g_camera_control_ptr[0]->mode == 7 && *(short *)(hero + 0x34C) == 0)
             orientation->h0 = 0;
         else {
             orientation->h0 = g_camera_default_frame_count;
@@ -186,11 +183,11 @@ void follow_camera_setup(CameraOwner *owner)
         cam_follow_update_orientation(1);
     }
     FastVecSub(movement, owner->pos, camera->direction);
-    *(CameraQuad *)(movement->previous) = *(CameraQuad *)movement;
-    *(CameraQuad *)root = *(CameraQuad *)(owner->pos);
-    *(CameraQuad *)(tracker->previous) = *(CameraQuad *)(owner->pos);
-    distance = FastVecDot(movement, ((CameraQuad *)g_hero.gravity_dir));
-    FastVecScale(&projected, ((CameraQuad *)g_hero.gravity_dir), distance);
+    *(VecQuad *)(movement->previous) = *(VecQuad *)movement;
+    *(VecQuad *)root = *(VecQuad *)(owner->pos);
+    *(VecQuad *)(tracker->previous) = *(VecQuad *)(owner->pos);
+    distance = FastVecDot(movement, ((VecQuad *)g_hero.gravity_dir));
+    FastVecScale(&projected, ((VecQuad *)g_hero.gravity_dir), distance);
     FastVecSub(&difference, movement, &projected);
     distance = movement->f2C - FastVecLength(&difference);
     tracker->f30 = distance;
@@ -199,6 +196,3 @@ void follow_camera_setup(CameraOwner *owner)
     orientation->f4 = camera->fB0;
     owner->transition = 0;
 }
-#undef CF
-#undef CI
-#undef CS

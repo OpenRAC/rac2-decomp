@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
 
@@ -7,7 +8,6 @@
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
 
@@ -17,5 +17,5 @@ void laser_bot_set_state_copy_vector(Moby *moby, char *vector) {
     char *state = moby->pvars;
 
     moby_set_state(moby, 7, 2);
-    *(TI128 *)(state + 0x1B0) = *(TI128 *)vector;
+    *(VecQuad *)(state + 0x1B0) = *(VecQuad *)vector;
 }

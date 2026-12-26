@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -32,7 +33,7 @@ extern void ref_L01_003D9830_01(void *, s32, s32);
 extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 
 /* Checks whether a swamp monster has touched the platform, and if so starts the platform sinking. */
-void platform_sink_when_hit(void *moby) {
+void platform_sink_when_hit(Moby *moby) {
     s16 class_id;
     u8 attached_state;
     void *vars;
@@ -40,7 +41,7 @@ void platform_sink_when_hit(void *moby) {
     void *hit_class_data;
     void *attached;
 
-    vars = (*(void **)((s8 *)(moby) + (0x68)));
+    vars = (moby->pvars);
     hit_source = ref_L01_003D9830_00(moby, 1, 0);
     if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)(hit_source) + (0x20))), (hit_class_data != NULL))) {
         class_id = (*(s16 *)((s8 *)(hit_class_data) + (0xAA)));
@@ -55,5 +56,5 @@ void platform_sink_when_hit(void *moby) {
             }
         }
     }
-    (*(u8 *)((s8 *)(moby) + (0xA8))) = 0xFF;
+    (moby->hit_slot) = 0xFF;
 }

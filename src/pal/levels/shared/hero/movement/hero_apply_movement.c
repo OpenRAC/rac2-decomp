@@ -2,19 +2,19 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void UpdateHeroAttachment_pal(int,void *,void *);
 extern float cam_get_view_space_vector_length(char *);
 extern float cam_get_view_space_height(char *);
 extern void cam_set_view_space_vector_length(char *,char *,float);
-extern void cam_set_view_space_height(Quad *,Quad *,float);
+extern void cam_set_view_space_height(VecQuad *,VecQuad *,float);
 extern float vec_length_xy(void *);
 extern void vec_set_length_xy(void *,void *,float);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecSub(void *,void *,void *);
-extern void vec_clear_128(Quad *);
+extern void vec_clear_128(VecQuad *);
 extern float FastVecDot(void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void hero_resolve_collision_with_rewind(void);
@@ -37,7 +37,7 @@ void hero_apply_movement_pal(void)
         if (cam_get_view_space_height(g_hero.motion.velocity) < -g_hero.ground_distance) {
             limit=-g_hero.ground_distance-0.02f;
             if (limit>0.0f) limit=0.0f;
-            cam_set_view_space_height((Quad *)g_hero.motion.velocity,(Quad *)g_hero.motion.velocity,limit);
+            cam_set_view_space_height((VecQuad *)g_hero.motion.velocity,(VecQuad *)g_hero.motion.velocity,limit);
         }
     } else if (g_hero.state.control_mode==HERO_MODE_GRIND) {
         if (g_hero.collision_off_frames==0 && vec_length_xy(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
@@ -51,7 +51,7 @@ void hero_apply_movement_pal(void)
 moved:
     FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.motion.velocity);
     FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.move_impulse);
-    vec_clear_128((Quad *)g_hero.move_impulse);
+    vec_clear_128((VecQuad *)g_hero.move_impulse);
     g_hero.wall_hit=0;
     *(int *)&g_hero.coll_hit_moby=0;
     if (FastVecLength(g_hero.motion.platform_delta)<=0.0001f) {
@@ -89,7 +89,7 @@ moved:
     }
     g_hero.motion.full_speed=FastVecLength(g_hero.motion.resolved_velocity);
     g_hero.motion.flat_speed=cam_get_view_space_vector_length(g_hero.motion.resolved_velocity);
-    *(Quad *)horizontal=*(Quad *)g_hero.motion.resolved_velocity;
+    *(VecQuad *)horizontal=*(VecQuad *)g_hero.motion.resolved_velocity;
     g_hero.motion.forward_speed=hero_get_speed_along_forward(horizontal);
     g_hero.motion.vertical_speed=cam_get_view_space_height(g_hero.motion.resolved_velocity);
     if (g_hero.motion.forward_speed<0.0f) g_hero.motion.forward_speed=0.0f;
@@ -97,7 +97,7 @@ moved:
     if (FastVecLength(g_hero.motion.platform_delta)>0.0001f) {
         FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.motion.platform_delta);
         saved=g_hero.motion.platform_delta[3];
-        vec_clear_128((Quad *)g_hero.motion.platform_delta);
+        vec_clear_128((VecQuad *)g_hero.motion.platform_delta);
         g_hero.motion.platform_delta[3]=saved;
         hero_resolve_collision_with_rewind();
         hero_probe_ground();

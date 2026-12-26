@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void euler_rotation_basis(void *, void *);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -17,7 +17,7 @@ extern u8 g_particle_template[] __attribute__((sda));
 /* Spawns the 0xEBD object at the position with the velocity, aims it along the velocity,
    hands it to its owner and starts two particle bursts on it. */
 /* Spawns a flying shot at the position, aims it along its velocity and starts two particle bursts. */
-u8 *snivelak_spawn_aimed_shot(float speed, u8 *owner, float *velocity, TI128 *position)
+u8 *snivelak_spawn_aimed_shot(float speed, u8 *owner, float *velocity, VecQuad *position)
 {
     Moby *obj;
     u8 *state;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyInitVars {
@@ -54,7 +55,6 @@ void moby_init_private_vars_pal(Moby *object)
     state->unk_38 = 3.5f;
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_pickup_glow_away_point[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
@@ -77,7 +77,7 @@ void pickup_draw_glow_sprites_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)moby->position;
+    *(VecQuad *)src = *(VecQuad *)moby->position;
     src[2] += 0.25f;
     FastVecSub(m, g_pickup_glow_away_point, src);
     vec_scale_to_length(m, m, -0.3f);

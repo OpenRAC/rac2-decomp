@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncerVars {
@@ -12,8 +14,7 @@ typedef struct BouncerVars {
     /* 0x2C */ s32 timer;
 } BouncerVars;
 
-typedef struct { char pad000[0x1A0]; u32 held; u32 pressed; } AimPad;
-extern AimPad g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_hoverbomb_weapon_index;
 extern u8 g_bouncer_weapon_index[];
 extern int g_game_l00_mode;
@@ -25,7 +26,7 @@ extern u16 g_tetrabomb_gun_delay_next __attribute__((sda));
 extern u16 g_tetrabomb_gun_repeat __attribute__((sda));
 extern int g_spread_shot_count __attribute__((sda));
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern AimEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void moby_init_private_data(char *);
 extern s32 hero_l00_set_move_state(int a0, int a1);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
@@ -121,7 +122,7 @@ void bouncer_update(Moby *object) {
                 state->handle = -1;
             }
         }
-        entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
+        entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
         state->was_running = 1.0f / entry->rate;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, object);

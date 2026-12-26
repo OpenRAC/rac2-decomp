@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int);
 extern u8 *protopet_count_group(int, int *);
@@ -39,17 +40,6 @@ typedef struct {
     float restHeight,  verticalSpeed,  period,  amplitude;
     int spawnCount;
 } LauncherState;
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 state;
-    u8 pad21[0x47];
-    LauncherState *vars;
-    u8 pad6c[0x2A];
-    u16 timer;
-    u8 pad98[0x58];
-    float rotation[4];
-} LauncherObject;
 
 /* Updates the launcher: it bounces up and down, throws out Protopets on a trigger, and finally wobbles until it settles. (PAL: 50 Hz timings) */
 void group_launcher_update_pal(u8 *moby)
@@ -57,8 +47,8 @@ void group_launcher_update_pal(u8 *moby)
     float velocity[4], position[4];
     int count1, count2, count, i;
     u8 *protopet;
-    LauncherObject *object = (LauncherObject *)moby;
-    LauncherState *vars = object->vars;
+    Moby *object = (Moby *)moby;
+    LauncherState *vars = object->pvars;
     float zero, duration;
 
     switch (object->state) {
@@ -75,9 +65,9 @@ void group_launcher_update_pal(u8 *moby)
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            object->rotation[0] = 0;
-            object->rotation[1] = 0;
-            zero = object->rotation[0];
+            object->rot[0] = 0;
+            object->rot[1] = 0;
+            zero = object->rot[0];
             object->position[2] = vars->restHeight;
             vars->verticalSpeed += math_random_float_range(zero, g_leader_vertical_speed_max * 0.020000001f);
             vars->angles[0] = math_random_float_range(zero, g_debris_angle_x_max_deg * 0.0003490659f);
@@ -89,11 +79,11 @@ void group_launcher_update_pal(u8 *moby)
             object->position[2] += vars->verticalSpeed;
             vars->verticalSpeed -= g_debris_l18_gravity * 0.00040000002f;
             if (vars->verticalSpeed > 0) {
-                object->rotation[0] = FastAddRotations(vars->angles[0], object->rotation[0]);
-                object->rotation[1] = FastAddRotations(vars->angles[1], object->rotation[1]);
+                object->rot[0] = FastAddRotations(vars->angles[0], object->rot[0]);
+                object->rot[1] = FastAddRotations(vars->angles[1], object->rot[1]);
             } else {
-                object->rotation[0] = FastAddRotations(-vars->angles[0], object->rotation[0]);
-                object->rotation[1] = FastAddRotations(-vars->angles[1], object->rotation[1]);
+                object->rot[0] = FastAddRotations(-vars->angles[0], object->rot[0]);
+                object->rot[1] = FastAddRotations(-vars->angles[1], object->rot[1]);
             }
         } else {
             moby_set_state(moby, 2, -1);
@@ -106,8 +96,8 @@ void group_launcher_update_pal(u8 *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            object->rotation[0] = 0;
-            object->rotation[1] = 0;
+            object->rot[0] = 0;
+            object->rot[1] = 0;
             object->position[2] = vars->restHeight;
             count = 50;
             for (i = 0; i < vars->spawnCount && count > 0; i++) {
@@ -136,9 +126,9 @@ void group_launcher_update_pal(u8 *moby)
         if (object->position[2] >= vars->restHeight) {
             object->position[2] += vars->verticalSpeed;
             vars->verticalSpeed -= g_debris_l18_gravity * 0.00040000002f;
-            object->rotation[0] = FastAddRotations(vars->angles[0], object->rotation[0]);
-            object->rotation[1] = FastAddRotations(vars->angles[1], object->rotation[1]);
-            object->rotation[2] = FastAddRotations(vars->angles[2], object->rotation[2]);
+            object->rot[0] = FastAddRotations(vars->angles[0], object->rot[0]);
+            object->rot[1] = FastAddRotations(vars->angles[1], object->rot[1]);
+            object->rot[2] = FastAddRotations(vars->angles[2], object->rot[2]);
         } else {
             moby_set_state(moby, 4, -1);
         }
@@ -153,17 +143,17 @@ void group_launcher_update_pal(u8 *moby)
             PlayMobySound(0, 0, moby);
         }
         if (vars->amplitude >= 0.1f) {
-            object->rotation[0] = vars->amplitude * FastSin(FastNormalizeAngle(
-                IntToFloat(object->timer) * 6.28318548f / vars->period));
-            object->rotation[1] = vars->amplitude * FastCos(FastNormalizeAngle(
-                IntToFloat(object->timer) * 6.28318548f / vars->period));
+            object->rot[0] = vars->amplitude * FastSin(FastNormalizeAngle(
+                IntToFloat(object->state_time) * 6.28318548f / vars->period));
+            object->rot[1] = vars->amplitude * FastCos(FastNormalizeAngle(
+                IntToFloat(object->state_time) * 6.28318548f / vars->period));
             vars->amplitude *= g_debris_wave_scale;
             vars->period *= g_debris_wave_scale;
         } else {
-            object->rotation[0] = object->rotation[1] = object->rotation[2] = 0.0f;
+            object->rot[0] = object->rot[1] = object->rot[2] = 0.0f;
             moby_set_state(moby, 5, -1);
         }
     }
-    if (object->timer <= 0xFFFE)
-        ++object->timer;
+    if (object->state_time <= 0xFFFE)
+        ++object->state_time;
 }

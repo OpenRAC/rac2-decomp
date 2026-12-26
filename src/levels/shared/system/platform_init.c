@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(u8 *, s32, s32);
 
@@ -21,7 +21,7 @@ extern int g_snd_emitter_cooldown NOT_SDA;
 void platform_init(char *moby_arg) {
     Moby *moby = moby_arg;
     char *vars = moby->pvars;
-    TI128 rotation[2];
+    VecQuad rotation[2];
     float seconds;
 
     if (moby->state != 0)
@@ -34,7 +34,7 @@ void platform_init(char *moby_arg) {
     rotation[1] = 0;
     *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0002908882452175021f;
     rotation[0] = rotation[1];
-    euler_rotation_basis((char *)(vars + 0x80), (char *)&rotation[0]);
+    euler_rotation_basis((char *)(vars + 0x80), (char *)rotation);
     seconds = 180.0f / g_platform_rotation_speed_degrees;
     moby->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = (int)(seconds * 60.0f);

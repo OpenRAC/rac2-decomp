@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
 
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -15,11 +16,8 @@ extern short g_load_entry_index[];
 
 int load_start_disc_entry(int, int, int, int);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
 /* --- verbatim preprocessed fp-bit.c ends here --- */
 
@@ -54,17 +52,10 @@ extern int g_map_overlay_state[];
 
 extern void F6df9730c_FUN_00282B50(char *dst, int *src, int count);
 
-/* Find a mapped record by its unsigned halfword class and return its opaque word. */
-typedef struct {
-    unsigned int marker;
-    unsigned char reserved04[0x38];
-    unsigned short class_code;
-    unsigned char reserved3E[0xa2];
-} MappedClassEntry;
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
-extern MappedClassEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 /* Substitute the first percent selector in a record's localized text. */
 typedef struct {
@@ -617,7 +608,7 @@ void text_format_localized_amount(int index, unsigned char *output)
     ++source;
     if (*source == 'b') {
         int key = g_format_root.rows[index].mapped_key;
-        DobboFormatMapped396 *record = (DobboFormatMapped396 *)&g_weapon_l00_table[g_item_slot_to_record[key]];
+        DobboFormatMapped396 *record = (DobboFormatMapped396 *)&g_weapon_l00_table[g_item_slot_to_record[key]].is_weapon;
         sprintf((char *)temporary, g_str_amount_format, record->amount);
     } else {
         sprintf((char *)temporary, g_str_amount_plain);
@@ -688,7 +679,7 @@ typedef struct {
     char reserved16c[0x10];
     int field17c;
 } SharedState;
-extern SharedState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern int g_save_menu_screen[] __attribute__((sda));
 
 extern unsigned int g_save_menu_flags[] __attribute__((sda));
@@ -700,9 +691,9 @@ void map_update_state_machine(void)
 {
     int prevState;
     int flags;
-    char *state = (char *)&g_memcard_state;
-    if (*(int *)(state + 0x16c) != 0 ||
-        *(int *)(state + 0x10) != 0 || *(int *)(state + 0x24) > 0)
+    MemoryCardState *state = &g_memcard_state;
+    if (state->error != 0 ||
+        state->card[0].result != 0 || state->card[0].outdated_parts > 0)
         g_map_state_flag = 1;
     flags = *(int *)g_save_menu_flags;
     prevState = g_save_menu_screen[0];
@@ -724,8 +715,8 @@ void map_update_state_machine(void)
 /* Goes back to the default state 3 and clears the shared state fields. */
 void map_reset_state(void) {
     g_save_menu_screen[0] = 3;
-    g_memcard_state.field17c = 0;
-    g_memcard_state.field10 = 0;
+    g_memcard_state.save_requests = 0;
+    g_memcard_state.card[0].result = 0;
 }
 
 /* Resolve pending state requests after clearing the two transient flag bits. */
@@ -735,14 +726,14 @@ void map_resolve_state_requests(void)
     int cleared = flags & ~4;
     int kept_flags = cleared & ~2;
     int new_flags, new_screen;
-    SharedState *state = &g_memcard_state;
+    MemoryCardState *state = &g_memcard_state;
 
     g_save_menu_flags[0] = kept_flags;
-    if (state->field17c == 0) {
+    if (state->save_requests == 0) {
         g_save_menu_screen[0] = 3;
         return;
     }
-    if ((flags & 0x80) || *(int *)((char *)state + 0x16C) != 0) {
+    if ((flags & 0x80) || state->error != 0) {
         int other_flags = kept_flags & ~0x80;
         g_save_menu_screen[0] = 21;
         g_save_menu_flags[0] = other_flags | 0x40;
@@ -754,8 +745,8 @@ void map_resolve_state_requests(void)
         g_save_menu_flags[0] = card_flags;
         return;
     }
-    if (state->field10 != 0) {
-        state->field17c = 0;
+    if (state->card[0].result != 0) {
+        state->save_requests = 0;
         if (g_menu_panel_active[0] != 0 || g_menu_panel_flag[0] != 0) {
             g_save_menu_screen[0] = 3;
             return;
@@ -784,7 +775,7 @@ void map_return_to_default_state(void) {
 
 /* Enters state 4 and sets two shared fields to -1. */
 void map_set_alt_state(void) {
-    g_memcard_state.field164 = -1;
+    g_memcard_state.job = CARD_NO_JOB;
     g_save_menu_screen[0] = 4;
-    g_memcard_state.field168 = -1;
+    g_memcard_state.job_card = -1;
 }

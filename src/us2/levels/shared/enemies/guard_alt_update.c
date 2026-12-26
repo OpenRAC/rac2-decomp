@@ -5,11 +5,11 @@
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
-typedef struct { u8 pad0[0x30]; TI128 v; u8 pad40[0x40]; } L13Cam;
+typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
@@ -570,7 +570,7 @@ void guard_alt_update_us2(Moby *moby)
                 }
             }
         }
-        *(TI128 *)m = ((L13Cam *)g_moby_slot_table)[st->attack_point].v;
+        *(VecQuad *)m = ((L13Cam *)g_moby_slot_table)[st->attack_point].v;
         if (st->on_curved_ground != 0) {
             creature_move_along_ground(moby, m);
         } else {
@@ -596,7 +596,7 @@ void guard_alt_update_us2(Moby *moby)
         break;
     }
     case 29:
-        *(TI128 *)m = *(TI128 *)st->start_position;
+        *(VecQuad *)m = *(VecQuad *)st->start_position;
         if (st->on_curved_ground != 0) {
             creature_move_along_ground(moby, m);
         } else {

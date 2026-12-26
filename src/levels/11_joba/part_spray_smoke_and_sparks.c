@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEffectPrepareVars {
@@ -146,7 +148,7 @@ extern float g_effect_offset_angle __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 
 /* The shared table of the level's live projectiles. */
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* The aiming target the level's spot checks measure against. */
 extern char g_camera_l11_position[];
@@ -402,7 +404,7 @@ void drone_launcher_update_state(Moby *moby)
     float len;
     int slot;
     char *hit;
-    char *entry;
+    VoicePoolRow *entry;
     Moby *other;
 
     if (moby->state == 0) {
@@ -452,8 +454,8 @@ void drone_launcher_update_state(Moby *moby)
         if (snd_is_voice_playing_for_owner(moby, vars->sound)) {
             slot = vars->sound;
             if (slot != -1) {
-                entry = g_sound_state + slot * 0x70;
-                if (*(char **)(entry + 0x88) == moby && *(u8 *)(entry + 0x74) != 0)
+                entry = VOICE_ROW(slot);
+                if ((char *)entry->voice.moby == moby && entry->voice.state != VOICE_FREE)
                     snd_stop_voice(slot);
             }
             vars->sound = -1;
@@ -483,7 +485,7 @@ void drone_launcher_update_state(Moby *moby)
             FastVecAdd(vec0, vec0, vec1);
             if (vars->unk_1FC == 0) {
                 vec0[2] = math_random_float_range(0.0f, 0.0f) * 0.00027777778450399637f;
-                vec0[3] = 5627.9248046875f;
+                vec0[3] = HIT_PUSH_MARK;
             } else {
                 FastVecSub(vec2, arena_get_center_point(moby->parent),
                               moby->position);
@@ -537,35 +539,35 @@ extern void func_002A0F48(char *p);
 
 /* Initialises a spawned object: clears its state flags, copies the two start vectors and the
    caller's parameters into the object and its state block, and aims it along the first vector. */
-void joba_shot_init(char *moby, int owner, int controller, int goal_object, float gravity, float damage, void *start_pos,
+void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, float gravity, float damage, void *start_pos,
                        float *velocity, int fade_time)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     int flags_word;
 
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    flags_word = *(int *)(*(char **)(moby + 0x24) + 0x10);
-    *(unsigned short *)(moby + 0x34) &= 0xEFFF;
-    *(int *)(moby + 0x98) = flags_word;
-    *(unsigned char *)(moby + 0x30) = 0xFF;
-    *(unsigned short *)(moby + 0x32) = 0xFF;
-    moby[0x20] = 2;
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    flags_word = *(int *)((char *)moby->pclass + 0x10);
+    moby->flags &= 0xEFFF;
+    moby->collision = flags_word;
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0xFF;
+    moby->state = 2;
     *(int *)(vars + 0x15C) = owner;
-    *(int *)(moby + 0xB8) = controller;
-    qcopy(moby + 0x10, start_pos);
+    *(int *)&moby->parent = controller;
+    qcopy(moby->position, start_pos);
     qcopy(vars + 0xC0, velocity);
     *(unsigned short *)(vars + 0x16C) = g_joba_shot_lifetime;
     *(int *)(vars + 0x150) = fade_time;
     *(float *)(vars + 0x4C) = gravity;
     *(unsigned short *)(vars + 0x16E) = 0;
-    *(int *)(moby + 0xF0) = 0;
-    *(int *)(moby + 0xF4) = 0;
-    *(float *)(moby + 0xF8) = fast_arc_tan(velocity[0], velocity[1]);
+    *(int *)moby->rot = 0;
+    *(int *)&moby->rot[1] = 0;
+    moby->rot[2] = fast_arc_tan(velocity[0], velocity[1]);
     *(float *)(vars + 0x158) = damage;
     func_002A0F48(moby);
     *(int *)(vars + 0x164) = goal_object;
-    *(int *)(moby + 0x78) = 0xFF84E643;
+    moby->glow_color = 0xFF84E643;
 }
 
 extern void part_l11_spawn_spark_ring(void *, int);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ArmShotVars {
@@ -9,7 +10,6 @@ typedef struct ArmShotVars {
     /* 0x240 */ s32 unk_240;
 } ArmShotVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_snivelak_target __attribute__((sda));
 extern float g_snivelak_arm_spread_a __attribute__((sda));
@@ -52,10 +52,10 @@ void snivelak_fire_arm_shot(Moby *moby)
         moby_transform_joint_point(*(u8 **)((u32)children + (state->unk_240 << 2)), 0, matrix);
         children = (u8 **)((u32)children + (state->unk_240 << 2));
         anim_start_blended(*children, 1, 0, 3);
-        *(TI128 *)origin = *(TI128 *)(matrix + 12);
+        *(VecQuad *)origin = *(VecQuad *)(matrix + 12);
         vec_scale_to_length(forward, matrix, 20.0f);
         FastVecAdd(forward, forward, origin);
-        *(TI128 *)hero = *(TI128 *)(g_snivelak_target + 0x10);
+        *(VecQuad *)hero = *(VecQuad *)(g_snivelak_target + 0x10);
         hero[2] += 2.0f;
         zero = 0.0f;
         degree = 0.017453294f;
@@ -68,11 +68,11 @@ void snivelak_fire_arm_shot(Moby *moby)
         snivelak_spawn_shot_from_matrix(moby, origin, 180);
         index = (state->unk_240 + 1) & 1;
         state->unk_240 = index;
-        *(TI128 *)child = *(TI128 *)g_snivelak_child_template;
+        *(VecQuad *)child = *(VecQuad *)g_snivelak_child_template;
         if (index) child[1] = -child[1];
         matrix_mul_vec3(child, child, ((u8 *)state->unk_1F0) + 0xC0);
         FastVecAdd(child, child, ((u8 *)state->unk_1F0) + 0x10);
-        *(TI128 *)target = *(TI128 *)(g_snivelak_target + 0x10);
+        *(VecQuad *)target = *(VecQuad *)(g_snivelak_target + 0x10);
         target[2] += 4.0f;
         if (CollLine(child, target, 2, state->unk_1F0, 0))
             state->unk_240 = (state->unk_240 + 1) & 1;

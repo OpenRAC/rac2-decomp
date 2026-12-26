@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_00284268: sets up the anti-aliased frame-buffer state D_001A6480 and writes its seven
  * strip and sprite packet loops (adapted from RAC1 framebuf.c, SetupFS_AA_buffer). A unit of its
  * own for -fno-rerun-loop-opt and -frac2-no-extra-increment-givs (config/cflags.txt): every loop
@@ -7,7 +9,6 @@
  * (docs/build/compiler-notes.md). The two D_001A6860 loops index q[n] with n++ after each store, so
  * the cursor is a reduced giv of n whose init comes last in the pre-header; the other five use
  * *p++. */
-typedef unsigned int u128_FAB40 __attribute__((mode(TI)));
 
 typedef struct {
     unsigned long NLOOP:15;
@@ -143,7 +144,7 @@ void SetupFS_AA_buffer(int display_width, int display_height, int storage_width,
     g_fs_aa_buffer_table->frame0.FBP = g_screen_adjust_offsets.fbp0;
     *(long *)&g_fs_aa_buffer_table->draw0[1] =
         (long)g_screen_adjust_offsets.zbp | ((unsigned long)(g_screen_adjust_offsets.zpsm & 0xF) << 24);
-    *(u128_FAB40 *)&g_fs_aa_buffer_table->giftag0 = 0;
+    *(VecQuad *)&g_fs_aa_buffer_table->giftag0 = 0;
     g_fs_aa_buffer_table->giftag0.NLOOP = 8;
     g_fs_aa_buffer_table->giftag0.EOP = 1;
     g_fs_aa_buffer_table->giftag0.NREG = 1;
@@ -152,7 +153,7 @@ void SetupFS_AA_buffer(int display_width, int display_height, int storage_width,
                   g_screen_adjust_offsets.storage_height, 0, 0);
     g_fs_aa_buffer_table->frame1.FBP = g_screen_adjust_offsets.fbp1;
     *(long *)&g_fs_aa_buffer_table->draw1[1] = 1UL << 32;
-    *(u128_FAB40 *)&g_fs_aa_buffer_table->giftag1 = 0;
+    *(VecQuad *)&g_fs_aa_buffer_table->giftag1 = 0;
     g_fs_aa_buffer_table->giftag1.NLOOP = 8;
     g_fs_aa_buffer_table->giftag1.EOP = 1;
     g_fs_aa_buffer_table->giftag1.NREG = 1;

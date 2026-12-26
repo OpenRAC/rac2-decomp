@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 typedef struct {
     char pad000[0x1B0];
@@ -20,13 +21,6 @@ typedef struct {
     int hasTarget;               
     char *targetObject;          
 } ObjCommon;
-typedef struct {
-    char pad00[0x74];
-    unsigned char live;          
-    char pad75[0x13];
-    char *owner;                 
-    char pad8C[0x54];
-} SoundSlot;
 extern ObjCommon *moby_get_motion_data(char *);
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_reach_and_position_pal(char *);
@@ -46,7 +40,7 @@ extern void follower_start_wander_pal(char *);
 extern int fast_dec_word_timer(void *);
 extern int fast_bsphere_check(void *, float);
 extern void moby_spawn_trail_marks_pal(char *);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* The object'vars three-state update. State 1 also aims at a target from the object table; states
    1 and 2 restart the looping sound when its slot no longer belongs to this object. */
@@ -75,8 +69,8 @@ void follower_moby_update_pal(Moby *obj)
                 target = (char *)(g_feltzin_target_mobys + (vars->target << 8));
                 common->targetObject = target;
                 if (fast_vec_dist(target + 0x10, obj->position) < 10.0f) {
-                    SoundSlot *sound = (SoundSlot *)(g_sound_state + vars->nearSound * 0x70);
-                    if ((sound->owner != obj || sound->live == 0) && math_random_int_below(400) == 0)
+                    VoicePoolRow *sound = VOICE_ROW(vars->nearSound);
+                    if (((char *)sound->voice.moby != obj || sound->voice.state == VOICE_FREE) && math_random_int_below(400) == 0)
                         vars->nearSound = snd_play_from_class_bank(14, 0, obj, 0xFBF);
                 }
             }
@@ -101,8 +95,8 @@ void follower_moby_update_pal(Moby *obj)
         break;
     }
     {
-        SoundSlot *sound = (SoundSlot *)(g_sound_state + vars->loopSound * 0x70);
-        if (sound->owner != obj || sound->live == 0)
+        VoicePoolRow *sound = VOICE_ROW(vars->loopSound);
+        if ((char *)sound->voice.moby != obj || sound->voice.state == VOICE_FREE)
             vars->loopSound = snd_play_from_class_bank(3, 6, obj, 0x957);
     }
 }

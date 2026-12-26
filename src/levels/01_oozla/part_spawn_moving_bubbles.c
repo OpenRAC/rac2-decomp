@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
-typedef int V4 __attribute__((mode(TI)));
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
 extern int GetCollHitMaterial(void);
 extern void vec_add_random_offset(float *v, float f);
@@ -30,7 +30,7 @@ void part_spawn_moving_bubbles(Moby *moby)
         u8 *velocity_vec = state + 0x190;
         i = 0;
         while (i >= 0) {
-            *(V4 *)bubble_pos = *(V4 *)obj_pos;
+            *(VecQuad *)bubble_pos = *(VecQuad *)obj_pos;
             vec_add_random_offset(bubble_pos, 0.1f);
             bubble_pos[2] = level_get_water_height();
             size = math_random_float_range(0.2f, 2.0f);

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/pad.h"
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_b __attribute__((sda));
 extern float g_menu_screen_y_scale_c __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern char *g_resident_data_base;
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern void *table_find_by_id(void *, int);
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void set_identity_matrix(void *);
@@ -41,7 +42,7 @@ void menu_draw_scroll_arrows_and_frame(void) {
     vectors[10] = 0.0f;
     FastVecScale(vectors, vectors, *(float *)((char *)arrow_sprite + 12));
     FastVecScale(vectors+8, vectors+8, *(float *)((char *)arrow_sprite + 12));
-    arrow_color = g_pad_state[0x1c0/4] & 0x1000 ? 0x80F0F0F0 : dim_color;
+    arrow_color = g_pad_state.held_unmasked & PAD_UP ? 0x80F0F0F0 : dim_color;
     DrawNativeQuads(arrow_sprite, arrow_color, vectors, 58.0f, (float)menu_screen_y(457.0f, g_menu_screen_y_scale_b), 0.0f);
     vectors[0] = 0.0f;
     vectors[2] = menu_vector_offset(-g_menu_alpha_scale, -0.07f);
@@ -49,7 +50,7 @@ void menu_draw_scroll_arrows_and_frame(void) {
     vectors[10] = 0.0f;
     FastVecScale(vectors, vectors, *(float *)((char *)arrow_sprite + 12));
     FastVecScale(vectors+8, vectors+8, *(float *)((char *)arrow_sprite + 12));
-    arrow_color = g_pad_state[0x1c0/4] & 0x4000 ? 0x80F0F0F0 : dim_color;
+    arrow_color = g_pad_state.held_unmasked & PAD_DOWN ? 0x80F0F0F0 : dim_color;
     DrawNativeQuads(arrow_sprite, arrow_color, vectors, 44.0f, (float)menu_screen_y(187.0f, g_menu_screen_y_scale_b), 0.0f);
     top_y = menu_screen_y(278.0f, g_menu_screen_y_scale_c);
     bottom_y = menu_screen_y(369.0f, g_menu_screen_y_scale_c);

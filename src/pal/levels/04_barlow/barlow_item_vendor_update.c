@@ -3,8 +3,11 @@
    120 becomes 100, the two text ids change, the idle timer gets the 50 Hz scale, and the blend
    and smoothing rates are multiplied by 1.44 (1.2 squared) at the end. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowItemVendorUpdateVars {
@@ -27,15 +30,13 @@ typedef struct BarlowItemVendorUpdateVars {
     /* 0x12C */ s32 unk_12C;
 } BarlowItemVendorUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_unlocked_item_flags;
 extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_request_flag_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 prefix[0x80]; int cost; u8 tail[0x5C]; } WeaponSettings;
-extern u8 g_item_l04_record_table[];
+extern WeaponRow g_item_l04_record_table[];
 extern u8 g_item_slot_to_record[];
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern int g_game_tick_counter, g_game_l04_mode;
@@ -88,7 +89,7 @@ extern int moby_handle_request_slot_state(int);
 void barlow_item_vendor_update_pal(Moby *moby)
 {
     BarlowItemVendorUpdateVars *vars = moby->pvars;
-    union { Quad q; float f[4]; } target, rotation, difference;
+    union { VecQuad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend;
     int facing;
@@ -173,25 +174,25 @@ void barlow_item_vendor_update_pal(Moby *moby)
             moby->in_view = 1;
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
-            if (g_player_bolts[0] < ((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost) moby_set_state(moby,3,-1);
+            if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
         }
         break;
     case 3:
-        if (((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost < g_player_bolts[0]) moby_set_state(moby,4,-1);
+        if ((&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x12F2,((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost,-1);
+            text_print_localized_formatted(0x12F2,(&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < ((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost) {
+        if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby,3,-1);
         } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x12F1,((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost,-1);
+            text_print_localized_formatted(0x12F1,(&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key((int)moby);
             if (g_pad_held_flags & 16) {
                 req_push_queue((u8 *)g_request_l04_queue,60);
@@ -221,7 +222,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
-                g_player_bolts[0] = g_player_bolts[0] - ((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_item_l04_record_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(39);
                 moby_handle_request_slot_state(39);

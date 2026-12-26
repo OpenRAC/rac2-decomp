@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/voice.h"
 
 extern s32  g_movie_sector;
 
@@ -36,10 +37,10 @@ extern s32  g_movie_file_entry;
 extern s32  g_movie_mode;
 
 extern s32 g_movie_flag __attribute__((sda));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s16 g_current_music_id[];
 extern void FlushCache(s32 a);
-extern void func_00133710(s32 a, s32 b, s32 c, s32 d, s32 e);
+extern void snd_set_reverb_ex(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern void FadeToBlack(s32 a);
 extern void subtitle_clear_state(void);
 extern void snd_wait_for_music_idle(void);
@@ -48,11 +49,11 @@ extern void snd_clear_all_voices(void);
 /* Starts playing a movie: remembers where it is on the disc and fades out to begin it. */
 void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag)
 {
-    u8 *flags;
+    SoundVoices *flags;
 
-    flags = g_sound_state;
-    flags[0x6B] = flags[0x6B] | 8;
-    func_00133710(2, 0, 0, 0, 0);
+    flags = &g_sound_state;
+    flags->reverb_commands = flags->reverb_commands | REVERB_OFF;
+    snd_set_reverb_ex(2, 0, 0, 0, 0);
     FlushCache(0);
     snd_clear_all_voices();
     snd_wait_for_music_idle();

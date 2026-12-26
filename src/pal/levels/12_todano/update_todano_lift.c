@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateTodanoLiftVars {
@@ -15,11 +17,10 @@ typedef struct UpdateTodanoLiftVars {
     /* 0x80 */ s32 sound;
 } UpdateTodanoLiftVars;
 
-typedef int LiftQuad __attribute__((mode(TI)));
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 extern int g_pad_held_flags NOT_SDA;
 typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; u8 *owner; } LiftSound;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state(u8 *object, int animation, int frame);
 extern int flag_is_third_pending_set(u8 *object);
 extern float math_fabs(float x);
@@ -43,8 +44,8 @@ extern u8 g_lift_sound_table_alt[];
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it (PAL: 50 Hz timings). */
 void UpdateTodanoLift_pal(Moby *object)
 {
-    LiftQuad old_position;
-    LiftQuad displacement;
+    VecQuad old_position;
+    VecQuad displacement;
     UpdateTodanoLiftVars *vars = object->pvars;
 
     float target;

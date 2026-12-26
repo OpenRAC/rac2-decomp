@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 extern char g_grab_slot_table[];
 extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
@@ -70,7 +71,7 @@ int hero_try_grab_object_pal(int apply)
     special = 0;
     if (SI(0x30) & 1) {
         qcopy(v, slot + 0x10);
-        if (SF(0x1c) == 5627.925f)
+        if (SF(0x1c) == HIT_PUSH_MARK)
             special = 1;
     } else if (SI(0x20)) {
         FastVecSub(v, g_hero.motion.pos,

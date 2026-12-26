@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
-    TI128 position[4];
+    VecQuad position[4];
     u32 color[4];
     float uv[4][2];
     unsigned long primitive, texture, mode, registers;
@@ -13,8 +13,8 @@ typedef struct {
     float beam_dir[4];
     float side[4];
     float normal[4];
-    TI128 origin;
-    TI128 width_offset;
+    VecQuad origin;
+    VecQuad width_offset;
 } Frame;
 
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -65,12 +65,12 @@ void gfx_draw_beam_quad_between_points_b(Moby *moby)
     FastVecCross(work.side, work.beam_dir, work.normal);
     /* The three basis vectors and this origin form the matrix that places each pair of corners
        at one end of the beam. */
-    work.origin = *(TI128 *)start_point;
+    work.origin = *(VecQuad *)start_point;
     work.packet.position[0] = work.width_offset;
-    FastVecScale(&work.packet.position[1], &work.packet.position[0], -1.0f);
-    transform_vector(&work.packet.position[0], &work.packet.position[0], work.beam_dir);
+    FastVecScale(&work.packet.position[1], work.packet.position, -1.0f);
+    transform_vector(work.packet.position, work.packet.position, work.beam_dir);
     transform_vector(&work.packet.position[1], &work.packet.position[1], work.beam_dir);
-    work.origin = *(TI128 *)end_point;
+    work.origin = *(VecQuad *)end_point;
     work.packet.position[2] = work.width_offset;
     FastVecScale(&work.packet.position[3], &work.packet.position[2], -1.0f);
     transform_vector(&work.packet.position[2], &work.packet.position[2], work.beam_dir);

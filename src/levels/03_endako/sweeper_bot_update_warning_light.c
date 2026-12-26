@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/sweeper_bot.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
 extern int g_frame_l03_counter;
 extern int FastDecTimer(short *);
@@ -19,7 +18,7 @@ void sweeper_bot_update_warning_light(Moby *entity)
     SweeperBotVars *state = entity->pvars;
     unsigned int timer;
     int colour;
-    EffectVector effect;
+    Vec4 effect;
 
     FastDecTimer((short *)((u8 *)state + 0x2D0));
     FastDecTimer((short *)((u8 *)state + 0x2D2));
@@ -45,10 +44,10 @@ void sweeper_bot_update_warning_light(Moby *entity)
     else entity->glow_color = FastTweenColor(entity->glow_color, colour, 0.2f);
 
     if (entity && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
-        effect.bits = 0;
-        effect.value[0] = 0.33f;
-        effect.value[2] = 0.075f;
-        part_spawn_object_following_effect(effect.value, entity, entity->glow_color,
+        effect.q = 0;
+        effect.f[0] = 0.33f;
+        effect.f[2] = 0.075f;
+        part_spawn_object_following_effect(effect.f, entity, entity->glow_color,
                          0, 1, 2, 0, -1, 94500.0f, 0.1f);
     }
     value_set_and_smooth(entity, (float *)((u8 *)state + 0x210), 1.8f, 0, 1);

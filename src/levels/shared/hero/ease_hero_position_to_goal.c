@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef struct {
-    f32 x, y, z, w;
-} HeroVec4;
 
 
 
 extern float math_fabs(float);
-extern float cam_get_view_space_height(HeroVec4 *);
-extern float vec_distance_xy(HeroVec4 *, HeroVec4 *);
-extern float vec_spring_to_target(HeroVec4 *, HeroVec4 *, float *, float, float, float);
+extern float cam_get_view_space_height(Vec4f *);
+extern float vec_distance_xy(Vec4f *, Vec4f *);
+extern float vec_spring_to_target(Vec4f *, Vec4f *, float *, float, float, float);
 /* Declared with the EE's independent bank order (a0, f12, a1, f13-f15), as in
  * src/game/enemies/robot_update.c: the value, the target, the rate, then the three gains. */
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
@@ -30,16 +28,16 @@ void EaseHeroPositionToGoal(void)
     if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
         if (g_hero.air_frames == 0 && g_hero.ground_distance < 0.0f) {
             d = math_fabs(g_hero.ground_distance);
-            if (d < math_fabs(cam_get_view_space_height((HeroVec4 *)hero->motion.velocity)) + 0.01f) {
+            if (d < math_fabs(cam_get_view_space_height((Vec4f *)hero->motion.velocity)) + 0.01f) {
                 if (g_hero.wall_hit == 0
-                    || vec_distance_xy((HeroVec4 *)hero->wall_contact_point, (HeroVec4 *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
-                    qcopy((HeroVec4 *)hero->motion.pos, (HeroVec4 *)hero->ground_point);
+                    || vec_distance_xy((Vec4f *)hero->wall_contact_point, (Vec4f *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    qcopy((Vec4f *)hero->motion.pos, (Vec4f *)hero->ground_point);
                     return;
                 }
-                vec_spring_to_target((HeroVec4 *)hero->motion.pos, (HeroVec4 *)hero->ground_point, &hero->ground_spring_velocity,
+                vec_spring_to_target((Vec4f *)hero->motion.pos, (Vec4f *)hero->ground_point, &hero->ground_spring_velocity,
                               0.05f, 0.21f, 0.0833333358f);
             } else {
-                vec_spring_to_target((HeroVec4 *)g_hero.motion.pos, (HeroVec4 *)g_hero.ground_point, &g_hero.ground_spring_velocity,
+                vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
                               0.05f, 0.21f, 0.0833333358f);
             }
         } else {
@@ -50,7 +48,7 @@ void EaseHeroPositionToGoal(void)
             d = math_fabs(g_hero.motion.pos[2] - g_hero.ground_z);
             if (d < math_fabs(g_hero.motion.velocity[2]) + 0.01f) {
                 if (g_hero.wall_hit == 0
-                    || vec_distance_xy((HeroVec4 *)hero->wall_contact_point, (HeroVec4 *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    || vec_distance_xy((Vec4f *)hero->wall_contact_point, (Vec4f *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
                     g_hero.motion.pos[2] = g_hero.ground_z;
                     return;
                 }

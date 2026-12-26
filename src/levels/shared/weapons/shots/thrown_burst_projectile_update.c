@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/thrown_burst.h"
+#include "structs/vector.h"
 
 /* Advances a falling object through impact, particle emission and fade-out. */
-typedef int Quad __attribute__((mode(TI)));
 extern int g_burst_projectile_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
 extern ParticleRecord g_particle_record_table[100];
-typedef struct { char pad[0x24]; int kind; char *owner; char tail[0x3C]; int active; } OwnerContext;
-extern OwnerContext g_music_state;
+extern MusicStreamState g_music_state;
 extern char g_hero_l00_position[0x30];
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_clear_128(void *);
@@ -47,16 +47,16 @@ void thrown_burst_projectile_update(Moby *self)
             }
         }
         {
-            OwnerContext *context = &g_music_state;
-            if (!context->active && context->kind == -1) {
-                context->owner = self;
-                context->kind = 0xDB9;
+            MusicStreamState *context = &g_music_state;
+            if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
+                *(Moby * *)&context->queued_volume = self;
+                context->queued_secondary_track = 0xDB9;
             }
         }
     }
     /* Fall through to move the object on its first update. */
     case 1:
-        *(Quad *)previous = *(Quad *)self->position;
+        *(VecQuad *)previous = *(VecQuad *)self->position;
         FastVecAdd(self->position, self->position, state);
         state->unk_08 -= 0.00305555575f;
         self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
@@ -73,7 +73,7 @@ void thrown_burst_projectile_update(Moby *self)
             PlayMobySound(0, 0, self);
             FastVecScale(state->unk_20, g_hero_l00_position + 0x20, 0.0009765625f);
             vec_scale_to_length(state->unk_20, state->unk_20, 1.0f);
-            *(Quad *)((char *)state + 0x30) = *(Quad *)g_hero_l00_position;
+            *(VecQuad *)((char *)state + 0x30) = *(VecQuad *)g_hero_l00_position;
             if (!state->unk_54) {
                 float *v = velocity;
                 int i;

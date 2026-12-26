@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TriggerHintVars {
@@ -19,7 +21,7 @@ extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 extern f32 vec_distance_xy(void *, void *);
 extern f32 fast_vec_dist(void *, void *);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u8 g_game_flag_table[];
@@ -91,8 +93,8 @@ void trigger_hint_update_pal(Moby *self)
         hero = &g_hero;
         if (hero->state.current == HERO_STATE_GRIND_HURT) {
             state->unk_0E = 0;
-        } else if (IsPointInCuboid(&hero->motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[4] == 0) {
-            g_item_enabled_flags[4] = 1;
+        } else if (IsPointInCuboid(&hero->motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
+            g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_pal(0x1233, -1);
             g_scene_trigger_flag[0] = 1;

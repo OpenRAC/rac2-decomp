@@ -2,21 +2,17 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int LaunchQuad __attribute__((mode(TI)));
-typedef union {
-    LaunchQuad q;
-    float f[4];
-} LaunchVec;
+#include "structs/vector.h"
 typedef struct {
     int count;
     char pad04[12];
-    LaunchVec points[0];
+    Vec4 points[0];
 } AranosLaunchPath;
 typedef struct {
     char pad00[0x30];
-    LaunchVec position;
+    Vec4 position;
     char pad40[0x30];
-    LaunchVec rotation;
+    Vec4 rotation;
 } AranosLaunchPose;
 typedef struct LaunchMoby LaunchMoby;
 typedef struct {
@@ -32,7 +28,7 @@ typedef struct {
 } AranosLaunchCtx;
 struct LaunchMoby {
     char pad00[0x10];
-    LaunchVec position;
+    Vec4 position;
     unsigned char state;
     char pad21[0xF];
     unsigned char f30;
@@ -47,7 +43,7 @@ struct LaunchMoby {
     int f98;
     char pad9C[0x24];
     char matrix[0x30];
-    LaunchVec rotation;
+    Vec4 rotation;
 };
 extern AranosLaunchPose *g_aranos_launch_poses __attribute__((sda));
 extern AranosLaunchPath *g_launch_path_table[];
@@ -100,7 +96,7 @@ extern void SnapMobyListToParent(void *);
 
 /* State machine for the launch object: drives its child along a path, then hands off to the next state. */
 void aranos_launch_update_pal(LaunchMoby *moby) {
-    LaunchVec offset;
+    Vec4 offset;
     AranosLaunchCtx *launch_ctx = moby->ctx;
     AranosLaunchPath *path;
     int i;
@@ -119,10 +115,10 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         moby_init_child_from_parent(launch_ctx->child = CreateMoby(0xD54), moby);
         initial_path = g_launch_path_table[launch_ctx->path_index];
         /* The copies write only the child position, so the no-clobber form is enough. */
-        qcopy_nc(&launch_ctx->child->position, &initial_path->points[0]);
+        qcopy_nc(&launch_ctx->child->position, initial_path->points);
         SpawnEquipmentPieces(launch_ctx->child);
         child = launch_ctx->child;
-        qcopy_nc(&child->position, &initial_path->points[0]);
+        qcopy_nc(&child->position, initial_path->points);
         child->f32 = 0x28F;
         launch_ctx->child->rotation.f[2] = fast_arc_tan(initial_path->points[1].f[0] - moby->position.f[0],
                                                   initial_path->points[1].f[1] - moby->position.f[1]);

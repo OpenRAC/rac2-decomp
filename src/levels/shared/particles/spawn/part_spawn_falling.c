@@ -1,14 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
-#include "structs/hit_descriptor.h"
+#include "structs/hit_info.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} Quad;
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 
@@ -37,7 +34,7 @@ extern int g_frame_l09_counter MACRO_ADDR;
 void part_spawn_falling(Moby *moby)
 {
     FallingVars *vars = moby->pvars;
-    Quad position, velocity, down;
+    Vec4 position, velocity, down;
     int i, j, life, size;
 
     for (i = 5; i < 8; i++) {
@@ -53,7 +50,7 @@ void part_spawn_falling(Moby *moby)
             || math_random_int_below(2)) {
             down.q = 0;
             down.f[2] = -(math_random_float_range(4.5f, 5.5f) * PER_FRAME);
-            velocity.q = down.q;
+            velocity.q = (VecQuad)down.q;
             if (g_frame_l09_counter & 1) {
                 part_spawn_scaling(&position, &velocity, 0xCF0000FF, 0xCF, math_random_int_range(18, 22), 180, -10, 1);
             } else {
@@ -259,9 +256,9 @@ extern void *part_spawn_cloud(void *position, void *velocity, int life, int alph
 extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int end_color, int life,
                                        int has_trail, float size);
 extern void make_hit_descriptor(void *hit, Moby *source, int flags, float damage, void *push);
-extern int CollLine(void *from, void *to, int flags, void *ignored, HitDescriptor *hit);
+extern int CollLine(void *from, void *to, int flags, void *ignored, HitInfo *hit);
 extern int coll_test_point(void *position, int flags, void *ignored, float radius);
-extern int coll_process_hit(void *position, int flags, void *ignored, HitDescriptor *hit, float radius);
+extern int coll_process_hit(void *position, int flags, void *ignored, HitInfo *hit, float radius);
 extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage, int sparks,
                                   int flashes, int smoke, float glow, float white, float cutoff, float scale,
                                   int sound, float blast, int shake, int debris, int quality, int channels, int flags);
@@ -277,9 +274,9 @@ void projectile_update_trail_impact(Moby *moby)
         /* KEPT: retail uses the same part of the stack for both. */
         union {
             struct {
-                Quad point, velocity, random;
+                Vec4 point, velocity, random;
             } effects;
-            HitDescriptor hit;
+            HitInfo hit;
         } shared;
     } f;
     ProjectileVars *vars = moby->pvars;
@@ -301,7 +298,7 @@ void projectile_update_trail_impact(Moby *moby)
         f.shared.effects.random.f[0] = math_random_float_range(-1.0f, 1.0f);
         f.shared.effects.random.f[1] = math_random_float_range(-1.0f, 1.0f);
         f.shared.effects.random.f[2] = math_random_float_range(-1.0f, 1.0f);
-        f.shared.effects.velocity.q = f.shared.effects.random.q;
+        f.shared.effects.velocity.q = (VecQuad)f.shared.effects.random.q;
         vec_scale_to_length(f.shared.effects.velocity.f, f.shared.effects.velocity.f,
                             math_random_float_range(0.04f, 0.08f) * PER_FRAME);
         FastVecScale(f.shared.effects.point.f, vars->velocity, math_random_float_range(0.2f, 0.99f));
@@ -324,10 +321,10 @@ void projectile_update_trail_impact(Moby *moby)
     make_hit_descriptor(&f.shared.hit, vars->owner, 0x10001, vars->damage, vars->velocity);
     f.shared.hit.source_class = (u16)moby->oclass;
     /* It pushes away from the owner. */
-    FastVecSub(f.shared.hit.push, moby->position, vars->owner->position);
-    f.shared.hit.push[2] = 0.0f;
-    vec_scale_to_length(f.shared.hit.push, f.shared.hit.push, 1.6666667f);
-    f.shared.hit.push[3] = HIT_PUSH_W;
+    FastVecSub(f.shared.hit.push.f, moby->position, vars->owner->position);
+    f.shared.hit.push.f[2] = 0.0f;
+    vec_scale_to_length(f.shared.hit.push.f, f.shared.hit.push.f, 1.6666667f);
+    f.shared.hit.push.f[3] = HIT_PUSH_MARK;
     f.shared.hit.has_push |= 1;
     f.shared.hit.kind = 4;
     has_hit = CollLine(moby->position, f.next_position, 0, moby, &f.shared.hit);

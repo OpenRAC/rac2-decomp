@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef union { u8 b[0x30]; u16 h[0x18]; int i[0xC]; float f[0xC]; void *p[0xC]; } View;
 typedef union { u8 b[0x40]; float f[0x10]; int i[0x10]; } State;
 extern float g_spark_hit_value_a MACRO_ADDR;
@@ -42,20 +43,20 @@ void spark_l18_shot_update(Moby *moby) {
         float speed = FastVecLength(pvars);
         {
         float path_point[4], particle_velocity[4], spark_dir[4], local_offset[4];
-        *(TI *)spark_dir = 0;
+        *(VecQuad *)spark_dir = 0;
         spark_dir[0] = math_random_float_range(-1.0f,1.0f);
         spark_dir[1] = math_random_float_range(-1.0f,1.0f);
         spark_dir[2] = math_random_float_range(-1.0f,1.0f);
-        *(TI *)particle_velocity = *(TI *)spark_dir;
+        *(VecQuad *)particle_velocity = *(VecQuad *)spark_dir;
         vec_scale_to_length(particle_velocity,particle_velocity,math_random_float_range(g_spark_params.f[0],g_spark_params.f[1]) * (1.0f/60.0f));
         FastVecScale(path_point,pvars,math_random_float_range(g_spark_params.f[2],g_spark_params.f[3]));
         FastVecAdd(particle_velocity,particle_velocity,path_point);
         vec_scale_to_length(path_point,pvars,math_random_float_range(0.0f,1.0f)*speed);
         FastVecAdd(path_point,path_point,moby->position);
         part_spawn_cloud(moby->position,particle_velocity,g_spark_params.i[4],g_spark_params.i[5],g_spark_params.i[6],g_spark_params.i[7],g_spark_params.f[8],g_spark_params.f[9],g_spark_params.f[10],g_spark_params.f[11],0.0f);
-        *(TI *)local_offset = 0;
+        *(VecQuad *)local_offset = 0;
         local_offset[2] = g_spark_params.f[12];
-        *(TI *)spark_dir = *(TI *)local_offset;
+        *(VecQuad *)spark_dir = *(VecQuad *)local_offset;
         matrix_mul_vec3(spark_dir,spark_dir,moby->rot_rows);
         math_apply_axis_rotation_to_quat(spark_dir,spark_dir,moby->rot_rows,math_random_angle());
         if (func_001163B0() & 1)
@@ -70,7 +71,7 @@ void spark_l18_shot_update(Moby *moby) {
     hit.i[8] = 1;
     qcopy(&hit,pvars);
     vec_scale_to_length(&hit,&hit,pvars->f[9]);
-    hit.f[3] = 5627.925f;
+    hit.f[3] = HIT_PUSH_MARK;
     hit.b[0x18] = pvars->b[0x28];
     hit.b[0x19] = pvars->b[0x2C];
     hit.h[0x1A/2] = (u16)moby->oclass;

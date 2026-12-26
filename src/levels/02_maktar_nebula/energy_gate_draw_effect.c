@@ -4,6 +4,7 @@
    carries over to later functions of a unit, so nothing else shares this file. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnergyGateVars {
@@ -15,14 +16,12 @@ typedef struct EnergyGateVars {
     /* 0x2C */ f32 unk_2C;
 } EnergyGateVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 quad; float f[4]; } EffectVector;
-typedef struct { EffectVector vertex[4]; } EffectQuad;
+typedef struct { Vec4 vertex[4]; } EffectQuad;
 typedef struct { float uv[8]; } EffectUV;
 typedef struct { u32 word[5]; } EffectPalette;
 /* The builder and renderer walk 0x90-byte packets, including the last header word. */
 typedef struct {
-    EffectVector vertex[4];
+    Vec4 vertex[4];
     u8 header[0x10];
     float uv[4][2];
     u8 tail[0x20];
@@ -35,7 +34,7 @@ extern const EffectQuad g_energy_gate_left_quad;
 extern const EffectQuad g_energy_gate_right_quad;
 extern u32 g_energy_gate_primary_packet_flags __attribute__((sda));
 extern u32 g_energy_gate_secondary_packet_flags __attribute__((sda));
-extern EffectVector g_camera_l02_position;
+extern Vec4 g_camera_l02_position;
 extern void copy_matrix_rotation(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -43,7 +42,7 @@ extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 extern void FastVecScale(void *, void *, float);
 extern float FastSin(float);
 extern u32 FastTweenColor(u32, u32, float);
-extern void FillQuadPacket(EffectPacket *, u32, u32, float *, EffectVector *, s32);
+extern void FillQuadPacket(EffectPacket *, u32, u32, float *, Vec4 *, s32);
 extern void *memset(void *, s32, u32);
 extern void euler_rotation_basis(void *, void *);
 extern void gfx_transform_and_draw_entries(EffectPacket *, s32, void *, s32, void *);
@@ -58,16 +57,16 @@ void energy_gate_draw_effect(Moby *object)
     EffectQuad primary;
     EffectQuad left;
     EffectQuad right;
-    EffectVector context[4];
-    EffectVector direction;
+    Vec4 context[4];
+    Vec4 direction;
     EffectPacket packets[7];
     u32 wave_color[2];
-    EffectVector transform_parameters[2];
-    EffectVector expansion[2];
-    EffectVector zero_expansion[2];
-    EffectVector matrix[3];
+    Vec4 transform_parameters[2];
+    Vec4 expansion[2];
+    Vec4 zero_expansion[2];
+    Vec4 matrix[3];
     EnergyGateVars *state = object->pvars;
-    EffectVector *position = (EffectVector *)object->position;
+    Vec4 *position = (Vec4 *)object->position;
     u32 primary_color;
     u32 secondary_color;
     float phase;
@@ -75,18 +74,18 @@ void energy_gate_draw_effect(Moby *object)
     s32 i;
     s32 j;
 
-    primary.vertex[0].quad = g_energy_gate_primary_quad.vertex[0].quad;
-    primary.vertex[1].quad = g_energy_gate_primary_quad.vertex[1].quad;
-    primary.vertex[2].quad = g_energy_gate_primary_quad.vertex[2].quad;
-    primary.vertex[3].quad = g_energy_gate_primary_quad.vertex[3].quad;
-    left.vertex[0].quad = g_energy_gate_left_quad.vertex[0].quad;
-    left.vertex[1].quad = g_energy_gate_left_quad.vertex[1].quad;
-    left.vertex[2].quad = g_energy_gate_left_quad.vertex[2].quad;
-    left.vertex[3].quad = g_energy_gate_left_quad.vertex[3].quad;
-    right.vertex[0].quad = g_energy_gate_right_quad.vertex[0].quad;
-    right.vertex[1].quad = g_energy_gate_right_quad.vertex[1].quad;
-    right.vertex[2].quad = g_energy_gate_right_quad.vertex[2].quad;
-    right.vertex[3].quad = g_energy_gate_right_quad.vertex[3].quad;
+    primary.vertex[0].q = (VecQuad)g_energy_gate_primary_quad.vertex[0].q;
+    primary.vertex[1].q = (VecQuad)g_energy_gate_primary_quad.vertex[1].q;
+    primary.vertex[2].q = (VecQuad)g_energy_gate_primary_quad.vertex[2].q;
+    primary.vertex[3].q = (VecQuad)g_energy_gate_primary_quad.vertex[3].q;
+    left.vertex[0].q = (VecQuad)g_energy_gate_left_quad.vertex[0].q;
+    left.vertex[1].q = (VecQuad)g_energy_gate_left_quad.vertex[1].q;
+    left.vertex[2].q = (VecQuad)g_energy_gate_left_quad.vertex[2].q;
+    left.vertex[3].q = (VecQuad)g_energy_gate_left_quad.vertex[3].q;
+    right.vertex[0].q = (VecQuad)g_energy_gate_right_quad.vertex[0].q;
+    right.vertex[1].q = (VecQuad)g_energy_gate_right_quad.vertex[1].q;
+    right.vertex[2].q = (VecQuad)g_energy_gate_right_quad.vertex[2].q;
+    right.vertex[3].q = (VecQuad)g_energy_gate_right_quad.vertex[3].q;
     copy_matrix_rotation(context, object->rot_rows);
     qcopy(&context[3], position);
     context[3].f[3] = 1.0f;
@@ -130,15 +129,15 @@ void energy_gate_draw_effect(Moby *object)
         packets[5].vertex[i].f[2] -= state->fade_24 + state->fade_24;
         packets[6].vertex[i].f[2] += state->fade_24 + state->fade_24;
     }
-    transform_parameters[0].quad = 0;
-    transform_parameters[1].quad = 0;
+    transform_parameters[0].q = 0;
+    transform_parameters[1].q = 0;
     transform_parameters[0].f[2] = -0.19634955f;
     transform_parameters[1].f[2] = 6.0f;
     memset(zero_expansion, 0, sizeof(zero_expansion));
     zero_expansion[0].f[2] = state->fade_20 + state->fade_20;
     zero_expansion[1].f[2] = state->fade_24 + state->fade_24;
-    expansion[0].quad = zero_expansion[0].quad;
-    expansion[1].quad = zero_expansion[1].quad;
+    expansion[0].q = (VecQuad)zero_expansion[0].q;
+    expansion[1].q = (VecQuad)zero_expansion[1].q;
     euler_rotation_basis(matrix, transform_parameters);
     gfx_transform_and_draw_entries(packets, 7, matrix, 16, context);
     for (j = 0; j < 4; j++) {
@@ -149,8 +148,8 @@ void energy_gate_draw_effect(Moby *object)
         FastVecAdd(&packets[4].vertex[j], &right.vertex[j], &transform_parameters[1]);
         FastVecAdd(&packets[5].vertex[j], &left.vertex[j], &transform_parameters[1]);
         FastVecAdd(&packets[6].vertex[j], &right.vertex[j], &transform_parameters[1]);
-        FastVecSub(&packets[3].vertex[j], &packets[3].vertex[j], &expansion[0]);
-        FastVecAdd(&packets[4].vertex[j], &packets[4].vertex[j], &expansion[0]);
+        FastVecSub(&packets[3].vertex[j], &packets[3].vertex[j], expansion);
+        FastVecAdd(&packets[4].vertex[j], &packets[4].vertex[j], expansion);
         FastVecSub(&packets[5].vertex[j], &packets[5].vertex[j], &expansion[1]);
         FastVecAdd(&packets[6].vertex[j], &packets[6].vertex[j], &expansion[1]);
     }

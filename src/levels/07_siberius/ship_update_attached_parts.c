@@ -1,8 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void func_2E4DD8(void *,void *);
 extern u8 *func_306498(s32);
 extern void func_31F9E0(void *,void *);
@@ -15,7 +16,7 @@ extern void func_3152C0(void *,void *);
 extern void func_317618(void *,void *,void *,void *);
 extern void func_313DD8(void *,f32,f32);
 extern void func_355188(s32);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
@@ -78,8 +79,8 @@ void ship_update_attached_parts(Moby *moby)
    if(vars->unk_16C4>=vars->unk_16C8) {
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
-     sound=g_sound_state+sound_id*0x70;
-     if(*(u8 **)(sound+0x88)==moby && sound[0x74]) func_355188(sound_id);
+     sound=VOICE_ROW(sound_id);
+     if((u8 *)((VoicePoolRow *)sound)->voice.moby==moby && ((VoicePoolRow *)sound)->voice.state) func_355188(sound_id);
     }
     vars->sound_id=-1;
     attachment->in_view=0;
@@ -90,7 +91,7 @@ void ship_update_attached_parts(Moby *moby)
   qcopy(attachment->position,&g_ship_attach_offsets_right[side]);
   attachment->position[2]+=vars->unk_16C4;
   func_2E47F8(attachment->position,attachment->position,mat);
-  *(TI128 *)oldpos=0;
+  *(VecQuad *)oldpos=0;
   oldpos[2]=1.5707964f;
   func_2E4B70(attachment->rot_rows,oldpos);
   func_2E4EB8(attachment->rot_rows,mat,attachment->rot_rows);

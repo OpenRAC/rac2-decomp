@@ -6,6 +6,7 @@
    0.008f; func_002B0A68 becomes func_PAL_002B15D8; func_L00_00326110 becomes
    func_PAL_L00_003281C0; 0x78 becomes 0x64. */
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,7 +15,6 @@ typedef struct BreakableL01DebrisUpdate2Vars {
     /* 0x08 */ s32 timer;
 } BreakableL01DebrisUpdate2Vars;
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } DebrisVector;
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
@@ -46,11 +46,10 @@ extern void part_spawn_scaled_bolts_pal(char *, s32, float);
 extern void part_explode_object_into_pieces_pal(char *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void part_l01_spawn_spark_burst_pal(float, float, float, void *, void *, s32, u32, s32);
 
-typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 /* Breakable object that throws debris: on a hit it bursts into pieces, a camera effect and sparks, then hides and deletes itself after a short count (PAL copy). */
 void breakable_l01_debris_update_2_pal(Moby *moby)
 {
-    DebrisVector velocity, jitter, position;
+    Vec4 velocity, jitter, position;
     BreakableL01DebrisUpdate2Vars *vars = moby->pvars;
 
     switch (moby->state) {
@@ -74,7 +73,7 @@ void breakable_l01_debris_update_2_pal(Moby *moby)
             jitter.f[0] = math_random_float_range(-1.0f, 1.0f) * 0.020000001f;
             jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * 0.020000001f;
             jitter.f[2] = 0.10000001f;
-            velocity.q = jitter.q;
+            velocity.q = (VecQuad)jitter.q;
             cam_moby_create_pal(moby, 2, moby->oclass, 0, moby->position, moby->rot,
                 &velocity, 255, math_random_float_range(180.0f, 360.0f), 15.0f);
             jitter.q = 0;
@@ -92,11 +91,11 @@ void breakable_l01_debris_update_2_pal(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            RetiringObject *retiring = (RetiringObject *)moby;
+            Moby *retiring = (Moby *)moby;
             unsigned int flags = retiring->flags;
             int count;
-            retiring->active = 0;
-            retiring->target = 0;
+            retiring->in_view = 0;
+            retiring->collision = 0;
             count = D_L01_001B3468_1;
             retiring->flags = flags | 1;
             vars->timer = 0x64;

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int EffectQuadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);

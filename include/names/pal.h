@@ -1633,7 +1633,7 @@
 #define cam_follow_constrain_distance_pal              func_PAL_L00_00428C98
 #define cam_follow_sweep_probe_pal                     func_PAL_L00_004295B8
 #define follow_camera_hide_obstructions_pal            func_PAL_L00_004298B0
-#define cam_set_turn_limits_pal                        func_PAL_L00_00429FC8
+#define follow_camera_set_view_offset_pal              func_PAL_L00_00429FC8
 #define ship_read_steer_and_throttle_pal               func_PAL_L00_0042A488
 #define cam_follow_get_ease_speeds_pal                 func_PAL_L00_0042AFB0
 #define cam_follow_move_eye_pal                        func_PAL_L00_0042B1E8

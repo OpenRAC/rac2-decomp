@@ -1,14 +1,14 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-typedef struct { float x, y, z; } V3;
-extern V3 g_target_point __attribute__((aligned(1)));
+#include "structs/vector.h"
+extern Vec3f g_target_point __attribute__((aligned(1)));
 extern float *moby_get_private_value_0(u8 *);
 extern u8 *SelectBestTargetInCone(void *, void *, float, float, float, float, float, void *, int, int, int, void *, void *);
 /* Returns the hero's current target if it is still alive (not in state 0xFD or 0xFE, health
    above 0), otherwise searches a cone for a new one among the listed classes. */
 u8 *moby_get_or_find_target(void *origin, void *direction, float cone_angle, float vertical_angle, float range, float vertical_min, float angle_min, void *allow_special)
 {
-    V3 class_list;
+    Vec3f class_list;
     float found_count[4];
     Hero *hero = &g_hero;
     u8 *target = hero->lock_target;

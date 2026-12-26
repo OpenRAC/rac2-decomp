@@ -1,6 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 
 extern u8 g_item_slot_to_record[];
@@ -16,7 +15,7 @@ typedef struct {
    gates are clear returns the armed item's word, otherwise the health/state pair
    picks the fallback id. */
 /* Looks up which id to use for the current screen from the hero state. */
-int hero_get_screen_id(char *hero)
+int hero_get_screen_id(Hero *hero)
 {
     Hero *heroBase = &g_hero;
 
@@ -27,8 +26,8 @@ int hero_get_screen_id(char *hero)
         return ((WeaponEntry *)(g_weapon_records + g_item_slot_to_record[weaponIndex] * 224))->v;
     }
     hero = &g_hero;
-    if (*(int *)(hero + 0x24CC) != 1)
-        return *(u8 *)(hero + 0x1492) ? 0x67 : 0;
+    if (hero->health.hp != 1)
+        return hero->on_ice_ground ? 0x67 : 0;
     return 0x51;
 }
 

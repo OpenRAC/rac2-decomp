@@ -1,16 +1,17 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/particle_trail.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern u8 *g_spinning_particle_bytes; /* the pictures */
 
 /* Spawns a spark that falls and changes its colour, like part_spawn_spark but with gravity, in units per second
    squared. Picture and blend may be -1 for the usual ones. It does nothing when life is 0. */
-Particle *part_spawn_spinning_particle(float size, float gravity, Quad *position, Quad *velocity, int color,
+Particle *part_spawn_spinning_particle(float size, float gravity, VecQuad *position, VecQuad *velocity, int color,
                                        int end_color, int life, int has_trail, int picture, int blend, int position_w)
 {
     Particle *particle;
@@ -22,7 +23,7 @@ Particle *part_spawn_spinning_particle(float size, float gravity, Quad *position
     if (particle) {
         FadingTrail *trail;
 
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         particle->position[3] = IntToFloat(position_w);
         particle->color = color;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 10);
@@ -46,7 +47,7 @@ Particle *part_spawn_spinning_particle(float size, float gravity, Quad *position
         trail->start_color = color;
         trail->end_color = end_color;
         trail->has_trail = has_trail;
-        *(Quad *)trail->velocity = *velocity;
+        *(VecQuad *)trail->velocity = *velocity;
         trail->gravity = gravity * 0.00027777778f /* 1 / (60 * 60) */;
     }
     return particle;

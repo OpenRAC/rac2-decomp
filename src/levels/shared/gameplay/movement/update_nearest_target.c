@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateItemTraderNpcVars {
@@ -40,10 +42,9 @@ extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
    then clamps the three still free outputs to [-1, 1]. */
 
 
-extern int g_pad_state[];
+extern PadState g_pad_state;
 
 /* 128-bit copies reach lq/sq only through TImode. */
-typedef int TI128 __attribute__((mode(TI)));
 
 /* A resident word: the same address and the same value in every program.  It is
    read as a symbol here (the `sda` declaration leaves the one- or two-instruction
@@ -58,7 +59,7 @@ extern float vec_distance_xy(char *, void *);
 
 /* Two 0x30-byte target records: [0] the tracked owner, [1] the nearest one seen. */
 typedef struct {
-    TI128 pos;      /* 0x00 */
+    VecQuad pos;      /* 0x00 */
     void *owner;    /* 0x10 */
     float dist;     /* 0x14 */
     s32 unk18;      /* 0x18 */
@@ -112,16 +113,7 @@ extern void moby_update_eased_node(void *, void *, int, float, float);
 
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
-typedef struct {
-    u8 pad0[0x31];
-    u8 x31;
-    u8 pad32[2];
-    u16 x34;
-    u8 pad36[0xBC - 0x36];
-    u8 xBC;
-    u8 padBD[0x100 - 0xBD];
-} L08Moby;
-extern L08Moby *g_moby_array MACRO_ADDR;
+extern Moby *g_moby_array MACRO_ADDR;
 
 /* Words retail never moves into a delay slot are fields read at an offset from
    an earlier symbol; bare names are loaded by $gp in a slot (docs/build/compiler-notes.md). */
@@ -199,11 +191,11 @@ void hit_effect_update(Moby *moby)
         SpawnDirectedEffectObject(moby, position, direction, 0x5A);
         sparks_left = 4;
         do {
-            *(TI128 *)random_dir = 0;
+            *(VecQuad *)random_dir = 0;
             random_dir[0] = math_random_float_range(-1.0f, 1.0f);
             random_dir[1] = math_random_float_range(-1.0f, 1.0f);
             random_dir[2] = math_random_float_range(-1.0f, 1.0f);
-            *(TI128 *)velocity = *(TI128 *)random_dir;
+            *(VecQuad *)velocity = *(VecQuad *)random_dir;
             vec_scale_to_length(velocity, velocity, FastVecLength(direction)*0.65f);
             FastVecAdd(velocity, direction, velocity);
             vec_scale_to_length(velocity, velocity, math_random_float_range(0.050000004f, 0.10000001f));
@@ -250,14 +242,14 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
 
     *stick_x = -g_hero.stick_x;
     *stick_y = -g_hero.stick_y;
-    buttons = g_pad_state[104];
+    buttons = g_pad_state.held;
     up_down = 0.0f;
     if (buttons & 0x40)
         up_down = 1.0f;
     axis = (buttons & 0x20) ? (up_down - 1.0f) : up_down;
     *lift_axis = axis;
-    *throttle = *(float *)&g_pad_state[75];
-    buttons = g_pad_state[104];
+    *throttle = g_pad_state.analog[11];
+    buttons = g_pad_state.held;
     axis = 0.0f;
     if (buttons & 0x1)
         axis = 1.0f;
@@ -294,7 +286,7 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
 /* Stores one 16-byte block through the pointer at 0x68 of the argument. */
 void moby_store_position_private(Moby *moby, void *source)
 {
-    *(volatile TI128 *)*(u32 *)&moby->pvars = *(TI128 *)source;
+    *(volatile VecQuad *)*(u32 *)&moby->pvars = *(VecQuad *)source;
 }
 
 /* func_L08_004356B8 is defined in L08_004356B8-g8.c. */
@@ -395,8 +387,8 @@ void UpdateItemTraderNpc(Moby *mystic)
             mystic->flags |= 1;
         }
         if (vars->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            g_moby_array[vars->unk_124].x34 |= 1;
-            g_moby_array[vars->unk_124].x31 = 0;
+            g_moby_array[vars->unk_124].flags |= 1;
+            g_moby_array[vars->unk_124].in_view = 0;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
@@ -404,8 +396,8 @@ void UpdateItemTraderNpc(Moby *mystic)
             mystic->in_view = 1;
             mystic->flags &= 0xFFFE;
             if (vars->unk_124 != -1) {
-                g_moby_array[vars->unk_124].x34 &= 0xFFFE;
-                g_moby_array[vars->unk_124].x31 = 1;
+                g_moby_array[vars->unk_124].flags &= 0xFFFE;
+                g_moby_array[vars->unk_124].in_view = 1;
             }
             if (QUANTITY < PRICE)
                 moby_set_state(mystic, 3, -1);
@@ -459,7 +451,7 @@ void UpdateItemTraderNpc(Moby *mystic)
                 vars->unk_124 = -1;
             }
             if (vars->unk_120 != -1)
-                g_moby_array[vars->unk_120].xBC = 1;
+                g_moby_array[vars->unk_120].unk_BC = 1;
             MemcardSave(0, -1);
             if (QUANTITY <= 0)
                 moby_set_state(mystic, 6, -1);

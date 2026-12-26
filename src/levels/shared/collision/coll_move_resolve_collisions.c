@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_L02_00332D28 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_check_sphere_hit(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -16,7 +16,7 @@ extern int fast_dec_word_timer(void *);
 
 /* Moves an object by its velocity and pushes it out of any walls it touched, trying up to 8 times. It slows the object, keeps it above the ground and counts how long it has been touching. */
 void coll_move_resolve_collisions(char *object, char *data, void *originalPosition, void *scratch, char *transform) {
-    TI128 before;
+    VecQuad before;
     int hit, i;
     float speed, height;
     FastVecAdd(object + 0x10, object + 0x10, data + 0xA0);

@@ -62,7 +62,8 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
                     FastVecAdd(base, base, offset);
                 }
                 for (i = 0; i < g_burst_outer_count_table[index]; i++) {
-                    char *p, *s;
+                    Moby *p;
+                    char *s;
                     float size, a, b;
 
                     pos[0] = obj->position[0] + math_random_signed_float_range(0.0f, radius);
@@ -70,13 +71,13 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
                     pos[2] = obj->position[2] + math_random_signed_float_range(0.0f, radius);
                     p = space_debris_spawn_piece(obj, pos, kind);
                     if (p) {
-                        s = *(char **)(p + 0x68);
+                        s = p->pvars;
                         size = g_burst_speed_size * 0.010000001f;
                         a = math_random_angle();
                         b = math_random_angle();
                         vec_build_spherical_offset(center, size, a, b);
                         FastVecAdd(s + 0x10, base, center);
-                        p[0x20] = 2;
+                        p->state = 2;
                     }
                 }
             }

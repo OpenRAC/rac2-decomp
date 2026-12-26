@@ -4,8 +4,7 @@
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } Vec;
+#include "structs/vector.h"
 typedef struct FighterState {
     u8 pad0[0x26];
     u16 f26;
@@ -74,7 +73,7 @@ typedef struct FighterState {
     u8 pad6A8[0x10];
     int platform_index;
     u8 pad6BC[0x4];
-    Vec start_position;
+    Vec4 start_position;
     u8 pad6D0[0x18];
     int f6E8;
     int f6EC;
@@ -130,7 +129,7 @@ void snapper_init_state_check_hits(Moby *moby)
         moby->scale=moby->pclass->scale*0.85f;
         platform_index=pvars->platform_index;
         if((unsigned)(platform_index+1)>=2) moby->position[2]=*(float *)((u8 *)(g_moby_l17_pool+platform_index*256) + 0x18)+1.4f;
-        pvars->start_position.q=*(Q *)moby->position;
+        pvars->start_position.q=*(VecQuad *)moby->position;
         pvars->f110=g_snapper_init_value;
         pvars->start_position.f[3]=moby->rot[2];pvars->f6E8=0;pvars->f6EC=0;
 t=15.0f;pvars->f48=FloatToInt(t);pvars->f4A=FloatToInt(12.8f);

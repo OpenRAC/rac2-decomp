@@ -9,12 +9,6 @@ typedef struct ProjectileSpawnVars {
     /* 0x08 */ void *unk_08;
 } ProjectileSpawnVars;
 
-typedef struct BFObject {
-    char pad[0x30];
-    unsigned char field_30;
-    unsigned char field_31;
-    unsigned short field_32;
-} BFObject;
 extern char *ref_L00_003DBF50_00(int);
 extern float ref_L00_003DBF50_01(void);
 extern float ref_L00_003DBF50_02(float, float);
@@ -46,8 +40,8 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
     if (object) {
         object->state = 0;
         state = object->pvars;
-        ((BFObject *)object)->field_30 = 255;
-        ((BFObject *)object)->field_32 = 255;
+        ((Moby *)object)->update_dist = 255;
+        ((Moby *)object)->draw_dist = 255;
         *(float *)(state + 0x64) = ref_L00_003DBF50_01();
         *(float *)(state + 0x68) = ref_L00_003DBF50_02(0.44680437f, 0.75398237f);
         *(int *)(state + 0x74) = parent->oclass;

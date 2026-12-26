@@ -2,11 +2,11 @@
 /* func_L04_0044D428: its own -G8 unit with -frac2-zero-ti-por (the stack clear of
  * the ground angles keeps retail's por + sq). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern f32 g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_probe_hit[];
-extern TI128 g_scratch_direction_quad;
+extern VecQuad g_scratch_direction_quad;
 extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 /* RAC1's counterpart MobySpringTurn (func_L00_002592B0, same body: clamp, spring
@@ -31,13 +31,13 @@ typedef struct {
     u8 pad0[0x10]; f32 position[4]; u8 state;
     u8 pad21[0x68-0x21]; BarlowEnemyMoveVars *data;
     u8 pad6c[0x95-0x6c]; u8 animation;
-    u8 pad96[0xf0-0x96]; union { TI128 q; f32 f[4]; } rotation;
+    u8 pad96[0xf0-0x96]; union { VecQuad q; f32 f[4]; } rotation;
 } D428Object;
 
 /* Turns the enemy toward its target while it walks and keeps it on the ground each frame, riding moving ground if there is any. */
 void barlow_enemy_update_movement(D428Object *object) {
-    union { TI128 q; f32 f[4]; } angles;
-    TI128 rotation;
+    union { VecQuad q; f32 f[4]; } angles;
+    VecQuad rotation;
     BarlowEnemyMoveVars *data = object->data;
     f32 heading, floor;
     if (object->state == 4) {

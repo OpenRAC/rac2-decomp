@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateSpinningBlastProjectileVars {
@@ -62,7 +63,7 @@ void UpdateSpinningBlastProjectile(Moby *object)
                         qcopy(&local.direction, state);
                         FastVecScale(&local.direction, &local.direction, 1.5f);
                         ((float *)&local.direction)[2] = 1.0f;
-                        ((float *)&local.direction)[3] = 5627.9248f;
+                        ((float *)&local.direction)[3] = HIT_PUSH_MARK;
                         make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
                         local.area.kind = 1;
                         local.area.id = (u16)object->oclass;
@@ -76,7 +77,7 @@ void UpdateSpinningBlastProjectile(Moby *object)
                     qcopy(&local.direction, state);
                     FastVecScale(&local.direction, &local.direction, 3.0f);
                     ((float *)&local.direction)[2] = 1.0f;
-                    ((float *)&local.direction)[3] = 5627.9248f;
+                    ((float *)&local.direction)[3] = HIT_PUSH_MARK;
                     make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
                     local.area.kind = 1;
                     local.area.id = (u16)object->oclass;

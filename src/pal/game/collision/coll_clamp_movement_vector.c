@@ -1,17 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_PAL_00274928, the PAL copy of func_00274A88: the same C. */
 /* func_PAL_00274928 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern float FastVecLength(void *);
 extern float FastSin(float);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern void multiply_quaternions(void *, void *, void *);
 
-void coll_clamp_movement_vector_pal(void *unused, float *output, const Quadword *input)
+void coll_clamp_movement_vector_pal(void *unused, float *output, const VecQuad *input)
 {
-    Quadword vector;
+    VecQuad vector;
     float half_length;
     float low_limit;
     float high_limit;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/pad.h"
 extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
 extern int g_mission_menu_flag __attribute__((sda));
 extern int g_mission_menu_ids[4] __attribute__((sda));
@@ -8,7 +9,7 @@ extern int g_notice_owner MACRO_ADDR;
 extern char *g_resident_data_base MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
-extern MenuInput g_pad_state;
+extern PadState g_pad_state;
 extern void menu_update_mission_select_enable_pal(void), RefreshMissionMenuItems_pal(void);
 extern void circle_menu_position_label_pal(void *), circle_menu_set_enabled_pal(void *, int), circle_menu_set_selection_pal(void *, int);
 extern int UpdateDirectionSelection_pal(void *, void *), table_find_last_used_entry(int);
@@ -28,9 +29,9 @@ int UpdateMissionSelectionMenu_pal(void) {
     case 1:
      changed = 0;
      RefreshMissionMenuItems_pal();
-     if (g_pad_state.flags & 0x10) {
+     if (g_pad_state.held_unmasked & PAD_TRIANGLE) {
       g_mission_menu_flag = 1;
-      g_pad_state.state = 2;
+      g_pad_state.mode = 2;
      } else if (g_mission_menu_flag != 0) {
       g_mission_menu_flag = 0;
       changed = 1;
@@ -42,7 +43,7 @@ int UpdateMissionSelectionMenu_pal(void) {
    }
    circle_menu_set_enabled_pal(g_resident_data_base + 0x3F860, enabled);
   }
-  result = UpdateDirectionSelection_pal(g_resident_data_base + 0x3CDF8, &g_pad_state);
+  result = UpdateDirectionSelection_pal(g_resident_data_base + 0x3CDF8, (MenuInput *)&g_pad_state);
   if (result >= 0 && table_find_last_used_entry(g_mission_menu_ids[result]) < 0) result = -1;
   if (changed) {
    menu_clear_field_150(D_001A8CFC_gp + 0x3CDF8);

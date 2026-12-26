@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 extern void hero_build_relative_point(void *, float, float, float, int);
 extern float cam_get_view_space_vector_length(void *);
 extern float vec_length_xy(void *);
@@ -11,11 +12,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern int GetCollHitMaterial(void);
 extern float cam_get_view_space_angle(void *);
 extern float FastVecDot(void *, void *);
-typedef struct {
-    char pad0[0x18]; void *object; int count;
-    char pad20[0x20]; float normal[4];
-} CollisionResult;
-extern CollisionResult g_collision_l22_result;
+extern CollisionHit g_collision_l22_result;
 
 /* Checks ahead of the hero for walls and slides the hero's speed along them so it does not run into the wall. */
 void hero_slide_along_walls(int force) {
@@ -54,28 +51,28 @@ void hero_slide_along_walls(int force) {
     hit = -1;
     FastVecAdd(extended_end, extended_end, extended_start);
     {
-        char *hero = &g_hero;
-        if (CollLine(extended_start, extended_end, 2, *(void **)(hero + 0x2290), 0) && g_collision_l22_result.count > 0)
+        Hero *hero = &g_hero;
+        if (CollLine(extended_start, extended_end, 2, (void *)hero->moby, 0) && g_collision_l22_result.surface > 0)
             hit = GetCollHitMaterial();
     }
     angle = 0;
     {
-        char *hero = &g_hero;
-        if (CollLine(start, end, 2, *(void **)(hero + 0x2290), 0) && g_collision_l22_result.count > 0)
-            angle = cam_get_view_space_angle(g_collision_l22_result.normal);
+        Hero *hero = &g_hero;
+        if (CollLine(start, end, 2, (void *)hero->moby, 0) && g_collision_l22_result.surface > 0)
+            angle = cam_get_view_space_angle(g_collision_l22_result.normal.f);
     }
     if (angle >= 0.8726647f || hit == 8 || hit == 12) {
-        char *hero = &g_hero;
-        CollisionResult *contact = &g_collision_l22_result;
-        float *normal = contact->normal;
+        Hero *hero = &g_hero;
+        CollisionHit *contact = &g_collision_l22_result;
+        float *normal = contact->normal.f;
         float dot;
-        *(void **)(hero + 0x270) = contact->object;
+        hero->moby_ahead = (void *)contact->moby;
         cam_set_view_space_height(normal, normal, 0);
         vec_scale_to_length(normal, normal, 1);
-        dot = FastVecDot(normal, hero + 0xF0);
+        dot = FastVecDot(normal, hero->motion.velocity);
         if (dot < 0) {
             FastVecScale(normal, normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, normal);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, normal);
         }
     }
 }

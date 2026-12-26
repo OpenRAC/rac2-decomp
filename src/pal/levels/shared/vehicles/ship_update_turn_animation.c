@@ -1,7 +1,6 @@
 /* func_PAL_L05_00449258, the PAL copy of func_L05_00442F90: the same C, with the turn time scaled for 50 Hz. */
 #include "common.h"
-typedef unsigned int TurnQuad __attribute__((mode(TI)));
-typedef union { TurnQuad q; float f[4]; } TurnVector;
+#include "structs/vector.h"
 extern float FastVecDot(void *, void *);
 extern float FastArcSin(float);
 extern float math_fabs(float);
@@ -17,7 +16,7 @@ extern int g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default
 /* Runs the ship's turn animation: when it is facing upside down it starts a timed blend of the ship's basis, returning 1 while it plays (PAL: 50 Hz). */
 int ship_update_turn_animation_pal(char *object)
 {
- TurnVector up, first, second, third, result;
+ Vec4 up, first, second, third, result;
  char *state = *(char **)(object+0x70)+0x50;
  up.q=0;up.f[2]=1.0f;up.f[3]=1.0f;
  {

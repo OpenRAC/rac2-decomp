@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WaterFloaterVars {
@@ -14,7 +15,6 @@ typedef struct WaterFloaterVars {
     /* 0x28 */ f32 unk_28;
 } WaterFloaterVars;
 
-typedef int Snapshot128 __attribute__((mode(TI)));
 extern u8 g_str_water_floater_debug[];
 extern float g_water_floater_scale __attribute__((sda));
 extern float g_water_floater_angle_a __attribute__((sda));
@@ -57,8 +57,8 @@ void water_floater_update_pal(Moby *moby)
         break;
     case 1:
         /* Retail takes two position snapshots before updating movement. */
-        *(Snapshot128 *)snapshots[0] = *(Snapshot128 *)moby->position;
-        *(Snapshot128 *)snapshots[1] = *(Snapshot128 *)snapshots[0];
+        *(VecQuad *)snapshots[0] = *(VecQuad *)moby->position;
+        *(VecQuad *)snapshots[1] = *(VecQuad *)snapshots[0];
         water_height = level_get_water_height_pal();
         moby_scale_owner_words_by_angles(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
                       g_water_floater_angle_a * 0.0003490659f,

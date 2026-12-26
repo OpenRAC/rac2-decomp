@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SwayVars {
@@ -16,9 +18,8 @@ typedef struct SwayVars {
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int PlayMobySound(int, int, char *);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -26,13 +27,13 @@ extern float FastSin(float);
 /* Makes the object wobble and sway a little each frame, and keeps its looping sound playing. */
 void sway_apply_wobble(Moby *moby) {
     SwayVars *vars = moby->pvars;
-    char *soundRecord = g_sound_state + vars->sound * 0x70;
+    VoicePoolRow *soundRecord = VOICE_ROW(vars->sound);
     float phase;
 
-    if (*(char **)(soundRecord + 0x88) != moby || *(u8 *)(soundRecord + 0x74) == 0)
+    if ((char *)soundRecord->voice.moby != moby || soundRecord->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(1, 4, moby);
-    *(TI128 *)moby->position = *(TI128 *)((char *)vars + 0x120);
-    *(TI128 *)moby->rot = *(TI128 *)((char *)vars + 0x130);
+    *(VecQuad *)moby->position = *(VecQuad *)((char *)vars + 0x120);
+    *(VecQuad *)moby->rot = *(VecQuad *)((char *)vars + 0x130);
     phase = FastAddRotations(vars->phase_148, 0.008726648f);
     vars->phase_148 = phase;
     moby->rot[0] += FastSin(phase) * 0.05f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 
 /* -G8 unit: the moby table's base is read through $gp in the first two group walks. */
 typedef struct JobaGroupMoby {
@@ -29,7 +30,7 @@ extern char *g_moby_l11_table MACRO_ADDR;
 extern short *g_group_id_lists[];
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int hero_is_current_selected_id(void *moby);
 extern int flag_is_third_pending_set(void *moby);
 extern int PlayMobySound(int sound, int mode, void *moby);
@@ -104,8 +105,8 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
             self->state = 2;
             PlayMobySound(1, 0, self);
             {
-                unsigned char *record = g_sound_state + data[5] * 0x70;
-                if (*(JobaGroupMoby **)(record + 0x88) != self || record[0x74] == 0) {
+                VoicePoolRow *record = VOICE_ROW(data[5]);
+                if ((JobaGroupMoby *)record->voice.moby != self || record->voice.state == VOICE_FREE) {
                     data[5] = PlayMobySound(2, 4, self);
                 }
             }
@@ -181,8 +182,8 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
         self->position[2] += 0.15f;
         if (++self->timer > 60) {
             if (data[5] != -1) {
-                unsigned char *record = g_sound_state + data[5] * 0x70;
-                if (*(JobaGroupMoby **)(record + 0x88) == self && record[0x74]) {
+                VoicePoolRow *record = VOICE_ROW(data[5]);
+                if ((JobaGroupMoby *)record->voice.moby == self && record->voice.state) {
                     snd_stop_voice(data[5]);
                 }
             }

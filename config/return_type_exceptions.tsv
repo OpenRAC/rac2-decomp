@@ -7,6 +7,7 @@ func_00122B00	int32	libgcc soft-double helper (double in $v0); L19_0041C3D8-rc2.
 func_00122DA8	int32	libgcc soft-double helper (double in $v0); L19_0041C3D8-rc2.c matched with the helpers called explicitly through integer prototypes: rewriting it as double arithmetic is a rematch
 func_001234F0	int32	libgcc soft-double helper (double in $v0); L19_0041C3D8-rc2.c matched with the helpers called explicitly through integer prototypes: rewriting it as double arithmetic is a rematch
 func_0012FA98	void	void prototypes in 0012CAB0-rc2.c: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)
+func_00131424	int32	double square root; src/levels/19_grelbin/moby_init_from_rotation.c matched with the double helpers called explicitly through integer prototypes: rewriting it as double arithmetic is a rematch
 func_001338F0	void	void prototypes in 0034CEA0.c: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)
 func_0027C878	int32	64-bit definition (its doubleword moves and shifts need the long type); callers read only the low 32 bits of $v0 through int prototypes, and a long prototype adds the truncation they do not have
 func_0027FAA8	void	void prototypes in 002D50F0-rc2.c and the PAL/v2.00 copies: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)

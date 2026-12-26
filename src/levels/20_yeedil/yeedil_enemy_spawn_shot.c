@@ -7,8 +7,8 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_init_child_from_parent(void *, void *);
 extern void FastVecSub(float *, void *, void *);

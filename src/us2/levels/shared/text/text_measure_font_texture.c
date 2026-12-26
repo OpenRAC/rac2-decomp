@@ -1,6 +1,8 @@
 /* func_US2_L18_00304470, the USA v2.00 copy of func_L18_00303A58: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
+#include "structs/pad.h"
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
 typedef unsigned char BatchA_A18_u8;
@@ -14,20 +16,10 @@ typedef int BatchA_A09_s32;
 
 
 /* func_L18_002D0C00 */
-/* Partial input record: only the observed axes and button words are modeled. */
-typedef struct {
-    u8 reserved000[0x108];
-    float horizontal, vertical;
-    u8 reserved110[0x90];
-    s32 held;
-    u8 reserved1A4[12];
-    s32 pressed;
-} InputRecordPrefix;
-extern InputRecordPrefix g_pad_state;
+extern PadState g_pad_state;
 /* func_L18_002D1998 */
 /* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
-typedef struct { u8 prefix[0x18]; s32 object; s32 count; u8 gap[0x20]; float normal[4]; } MotionCollision;
-extern MotionCollision g_hero_ground_hit;
+extern CollisionHit g_hero_ground_hit;
 /* func_L00_002D36E0(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
 extern void vec_scale_to_length(void *, void *, float);

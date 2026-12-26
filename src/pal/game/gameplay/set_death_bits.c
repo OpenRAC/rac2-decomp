@@ -1,7 +1,10 @@
 #include "names.h"
 /* func_PAL_002A7650, the PAL copy of func_002A6C58: the same C, where rename func_002A6AE0 becomes func_PAL_002A74D8; rename func_0029B720 becomes func_PAL_0029C0B8; rename func_002ADB78 becomes func_PAL_002AE6D8. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
 
@@ -20,22 +23,10 @@ typedef struct {
     unsigned char pad00[0x46];
     short kind;
 } RewardClass;
-typedef struct {
-    unsigned char pad00[0x10];
-    float position[4];
-    unsigned char pad20[4];
-    RewardClass *mclass;
-    unsigned char pad28[0x57];
-    unsigned char kills;
-    unsigned char pad80[0x30];
-    unsigned char owner, flags;
-    short id, bolts;
-    unsigned short count;
-} RewardMoby;
 extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
-extern RewardMoby *g_reward_moby_slots[2];
+extern Moby *g_reward_moby_slots[2];
 typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
 extern RewardState g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
@@ -49,17 +40,17 @@ typedef struct { u8 prefix[0x464]; u8 collected[0]; } BoltCollectionTable;
 extern BoltCollectionTable g_bolt_collection_table, g_bolt_collection_checkpoint;
 extern unsigned char g_render_command_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
-extern void moby_count_kill_or_event_pal(RewardMoby *, int);
+extern void moby_count_kill_or_event_pal(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
 extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern char *moby_get_private_value_0(RewardMoby *);
+extern char *moby_get_private_value_0(Moby *);
 extern void level_forward_value_b_pal(int);
 extern float fast_vec_dist(void *, void *);
 extern int FloatToInt(float);
-extern void moby_spawn_bolt_pickups_pal(RewardMoby *, int, int, int, int, int, float);
+extern void moby_spawn_bolt_pickups_pal(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (PAL). */
-void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
+void SetDeathBits_pal(Moby *moby, int flags, int arg)
 {
     int multiplier;
     int slot, bonus, reward, extra, i, j, total;
@@ -67,14 +58,14 @@ void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
     char *info;
     float bolts;
     int dropflags;
-    if (moby->id < 0 || (moby->flags & 0x80)) return;
-    moby->kills++;
+    if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
+    moby->unk_7F++;
     multiplier = 1;
-    if (moby->mclass && moby->mclass->kind == 5) {
+    if (moby->pclass && ((RewardClass *)moby->pclass)->kind == 5) {
         if (g_player_stats.multiplier) multiplier = g_player_stats.multiplier;
         moby_count_kill_or_event_pal(moby, 0);
     }
-    count = moby->count;
+    count = (unsigned short)moby->full_bolts;
     for (slot = 1; slot >= 0; slot--) if (moby == g_reward_moby_slots[slot]) break;
     if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero.vehicle_mode - 1) >= 2) {
         bonus = (g_player_stats.reserve + 49) / 50;
@@ -86,9 +77,9 @@ void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
             if (!reward) reward = 1;
             STUB_printf(g_str_reward_debug_format, g_reward_slot_index, (short)base, reward);
         } else {
-            int n = g_moby_nibble_table[(moby->id >> 1) + (g_current_map_index << 10)];
-            if (((unsigned short)moby->id & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->id);
-            else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->id);
+            int n = g_moby_nibble_table[(moby->uid >> 1) + (g_current_map_index << 10)];
+            if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->uid);
+            else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
         info = moby_get_private_value_0(moby);
         if (info && (unsigned char)info[0x17] != 255) {
@@ -114,14 +105,14 @@ void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
         bolts = base;
         if (slot >= 0) bolts *= 10.0f;
     } else {
-        int n = g_moby_nibble_table[(moby->id >> 1) + (g_current_map_index << 10)];
-        if (((unsigned short)moby->id & 1) ? (n >> 4) & 8 : n & 8) bolts = stat_scale_by_nibble_lookup(g_bolt_scale_table_b, moby->bolts, moby->id);
-        else bolts = stat_scale_by_nibble_lookup(g_bolt_scale_table_a, moby->bolts, moby->id);
+        int n = g_moby_nibble_table[(moby->uid >> 1) + (g_current_map_index << 10)];
+        if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) bolts = stat_scale_by_nibble_lookup(g_bolt_scale_table_b, moby->bolts, moby->uid);
+        else bolts = stat_scale_by_nibble_lookup(g_bolt_scale_table_a, moby->bolts, moby->uid);
     }
-    if (moby->id >= 0 && !(moby->flags & 0x80)) {
+    if (moby->uid >= 0 && !(moby->bolt_source & 0x80)) {
         unsigned short id;
         if (g_reward_slot_index != -1) g_reward_counts[g_reward_slot_index]++;
-        id = (unsigned short)moby->id;
+        id = (unsigned short)moby->uid;
         if (id & 1) {
             unsigned char *bits = g_moby_nibble_table + (((short)id >> 1) + (g_current_map_index << 10));
             if (((*bits >> 4) & 7) != 7) *bits += 16;
@@ -129,11 +120,11 @@ void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
             unsigned char *bits = g_moby_nibble_table + (((short)id >> 1) + (g_current_map_index << 10));
             if ((*bits & 7) != 7) *bits += 1;
         }
-        g_bolt_collection_table.collected[moby->id] = moby->owner + 2;
+        g_bolt_collection_table.collected[moby->uid] = moby->mission + 2;
         {
-            int k = moby->owner;
+            int k = moby->mission;
             if (k == 255 || (!(g_render_command_flags[k & 0xFF] & 0x80) && (g_moby_group_flags[(k & 0xFF) + (g_current_map_index << 4)] & 0x80)))
-                g_bolt_collection_checkpoint.collected[moby->id] = k + 2;
+                g_bolt_collection_checkpoint.collected[moby->uid] = k + 2;
         }
     }
     if (g_reward_slot_index == -1) bolts *= multiplier;
@@ -158,14 +149,8 @@ void SetDeathBits_pal(RewardMoby *moby, int flags, int arg)
     }
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 
-extern Quadword ref_L00_002A7470_00[];
+extern VecQuad ref_L00_002A7470_00[];
 
-typedef struct {
-    unsigned char pad0[0x8E];
-    unsigned short count;
-    unsigned char pad90[0x50];
-} Class;
 
-extern Class g_weapon_table[];
+extern WeaponRow g_weapon_table[];

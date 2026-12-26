@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TaboraMobyMoveVars {
@@ -13,7 +14,6 @@ typedef struct TaboraMobyMoveVars {
     /* 0x208 */ f32 speed;
 } TaboraMobyMoveVars;
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
@@ -32,7 +32,7 @@ int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,fl
     TaboraMobyMoveVars *vars=moby->pvars;
     float distance, velocity, limit, timer;
     int braking=0;
-    *(u128 *)old=*(u128 *)moby->position;
+    *(VecQuad *)old=*(VecQuad *)moby->position;
     speed *= 0.016666668f;
     accel *= 0.00027777778f;
     FastVecSub(dir,vars->unk_180,moby->position);

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecScale(void *,void *,float);
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
 extern void *moby_get_hit(void *,unsigned int,int);
@@ -21,10 +21,10 @@ extern int g_destructible_smoke_group_bit __attribute__((sda));
 /* Runs a destructible object: it smokes, then bursts into sparks and fire when destroyed, then keeps puffing for a while. */
 void destructible_smoke_burst_update(Moby *object)
 {
-    Vector128 position[1],velocity[1],zero[1];
+    VecQuad position[1],velocity[1],zero[1];
     int *state=object->pvars;
-    *(Vector128 *)position=0;
-    *(Vector128 *)velocity=0;
+    *(VecQuad *)position=0;
+    *(VecQuad *)velocity=0;
     ((float *)position)[0]=13.0f;
     ((float *)position)[2]=15.0f;
     ((float *)velocity)[0]=0.1666666716f;
@@ -42,7 +42,7 @@ void destructible_smoke_burst_update(Moby *object)
     case 2:
         part_explode_object_into_pieces(object,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
         part_l00_spawn_spark_burst(object,position,0.2f,velocity,0.1166666746f,40,1,1.0f,5.0f,1.0f);
-        *(Vector128 *)zero=0;
+        *(VecQuad *)zero=0;
         vec_local_offset_to_world(object,(char *)position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects(object,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
         if(state[1]!=0) part_kill((void *)state[1]);

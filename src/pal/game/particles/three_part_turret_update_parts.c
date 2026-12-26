@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -29,7 +30,7 @@ extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern int FastDecTimer(void *);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Turns the three attached parts toward the target and throws sparks from them while active. It keeps a looping sound going, and stops it when the object is not active (PAL: 50 Hz timings). */
 void three_part_turret_update_parts_pal(Moby *object)
@@ -81,9 +82,9 @@ void three_part_turret_update_parts_pal(Moby *object)
     } else {
         int handle = state->sound;
         if (handle != -1) {
-            char *sound = g_sound_state + handle * 112;
-            if (*(char **)(sound + 0x88) == state->target_278 &&
-                *(unsigned char *)(sound + 0x74) != 0)
+            VoicePoolRow *sound = VOICE_ROW(handle);
+            if ((char *)sound->voice.moby == state->target_278 &&
+                sound->voice.state != VOICE_FREE)
                 snd_stop_voice(handle);
         }
         state->sound = -1;

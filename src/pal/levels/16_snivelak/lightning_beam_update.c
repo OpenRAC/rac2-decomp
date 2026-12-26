@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int HeroQ __attribute__((mode(TI)));
 
 extern char *g_moby_instance_table;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_beam_active_flag __attribute__((sda));
 extern int g_beam_done_flag __attribute__((sda));
 extern int g_beam_age_limit __attribute__((sda));
@@ -25,12 +26,12 @@ static __inline__ void clear_link(char *state)
 {
     int owner = **(int **)(state + 1640);
     int index;
-    char *record;
+    VoicePoolRow *record;
     if (owner != 0) {
         index = **(int **)(state + 1636);
         if (index != -1) {
-            record = g_sound_state + index * 112;
-            if (*(int *)(record + 136) == owner && *(unsigned char *)(record + 116))
+            record = VOICE_ROW(index);
+            if ((int)record->voice.moby == owner && record->voice.state)
                 snd_stop_voice(index);
         }
         **(int **)(state + 1636) = -1;
@@ -44,7 +45,7 @@ void lightning_l16_beam_update_pal(Moby *object)
     char *state = object->pvars;
     char *target;
     int index;
-    char *record;
+    VoicePoolRow *record;
     if (object->state != 0) {
         if (object->state == 1) {
             target = g_moby_instance_table + *(int *)(state + 1576) * 256;
@@ -84,9 +85,9 @@ active:
         break;
     case 3:
         if (**(int **)(state + 1640) == 0 ||
-            (index = **(int **)(state + 1636), record = g_sound_state + index * 112,
-             *(int *)(record + 136) != **(int **)(state + 1640)) ||
-            *(unsigned char *)(record + 116) == 0) {
+            (index = **(int **)(state + 1636), record = VOICE_ROW(index),
+             (int)record->voice.moby != **(int **)(state + 1640)) ||
+            record->voice.state == VOICE_FREE) {
             **(int **)(state + 1636) = snd_play_from_class_bank(0, 4, object, 4347);
             **(char ***)(state + 1640) = object;
         }

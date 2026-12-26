@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FloatingPlatformUpdateVars {
@@ -15,7 +16,6 @@ typedef struct FloatingPlatformUpdateVars {
     /* 0xC8 */ void *attached;
 } FloatingPlatformUpdateVars;
 
-typedef int Quad __attribute__((mode(TI)));
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
@@ -47,14 +47,6 @@ typedef struct {
     u8 pad_40[0x40];
 } AnchorRecord;
 extern AnchorRecord *g_swamp_patrol_positions;
-typedef struct {
-    u8 pad_00[0x80];
-    Vec position;
-    u8 pad_90[0x33C - 0x90];
-    u8 *platform;
-    u8 pad_340[0x34E - 0x340];
-    s16 mode;
-} HeroView;
 extern char g_str_swing_debug_format[];
 extern float g_swing_object_scale __attribute__((sda));
 extern float g_swing_tilt_accel __attribute__((sda));
@@ -91,10 +83,10 @@ void floating_platform_update_pal(Moby *moby)
     qcopy_nc(old_rot,moby->rot);
     height=level_get_water_height_pal();
     if(moby->state!=0) {
-        u8 *attached;
+        Moby *attached;
         if(vars->unk_B0[2]+5.0f<height) return;
         attached=vars->attached;
-        if(attached!=0 && (attached[0x95]>=7 || *(float *)(*(u8 **)(attached+0x68)+0x20)==0.0f)) {
+        if(attached!=0 && (attached->behavior>=7 || *(float *)(attached->pvars+0x20)==0.0f)) {
             moby->position[0]=vars->unk_B0[0];
             moby->position[1]=vars->unk_B0[1];
             if(moby->position[2]<vars->unk_B0[2]-0.2f) moby->position[2]=vars->unk_B0[2];
@@ -128,19 +120,19 @@ void floating_platform_update_pal(Moby *moby)
         anchor[2]=moby->position[2];
         vec_scale_to_length(target,((u8 *)vars->attached)+0xC0,5.0f);
         FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
-        if(((HeroView *)&g_hero)->mode==0 && ((HeroView *)&g_hero)->platform==moby) {
+        if(((Hero *)&g_hero)->air_frames==0 && ((Hero *)&g_hero)->ground_moby==moby) {
             float dot_x,dot_y,tilt_y,tilt_x,scale;
-            FastVecSub(delta,((HeroView *)&g_hero)->position,moby->position);
+            FastVecSub(delta,((Hero *)&g_hero)->motion.pos,moby->position);
             dot_x=FastVecDot(delta,moby->rot_rows);
             dot_y=FastVecDot(delta,moby->rot_rows[1]);
             scale=g_swing_object_scale;
             tilt_y=-scale*dot_y;
             tilt_x=scale*dot_x;
-            *(Quad *)prev_rot=*(Quad *)vars->rotation_b;
-            *(Quad *)prev_pos=*(Quad *)moby->position;
+            *(VecQuad *)prev_rot=*(VecQuad *)vars->rotation_b;
+            *(VecQuad *)prev_pos=*(VecQuad *)moby->position;
             math_approach_with_velocity(vars->rotation_b,tilt_y,(float *)((u8 *)vars+0xA0),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
             math_approach_with_velocity(&vars->rotation_b[1],tilt_x,(float *)((u8 *)vars+0xA4),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
-            mat_transform_offset_two_matrices(((HeroView *)&g_hero)->position,out,moby->position,prev_rot,vars->rotation_b);
+            mat_transform_offset_two_matrices(((Hero *)&g_hero)->motion.pos,out,moby->position,prev_rot,vars->rotation_b);
         } else {
             math_approach_with_velocity(vars->rotation_b,0.0f,(float *)((u8 *)vars+0xA0),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
             math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)((u8 *)vars+0xA4),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);

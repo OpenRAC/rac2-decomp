@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorVars {
@@ -45,11 +46,6 @@ extern f32 g_helper_offset_b_z __attribute__((sda));
 extern f32 g_helper_offset_c_x __attribute__((sda));
 extern f32 g_helper_offset_c_y __attribute__((sda));
 extern f32 g_helper_offset_c_z __attribute__((sda));
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 /* In state 8 the actor's 0xC0 object is created through func_PAL_L00_002D7850(5) when missing,
    otherwise it gets one of three float triples: by the class (+0xAA, MOBY_CLASS_CHAINBLADE or MOBY_CLASS_B2_BRAWLER_LEGS) of the
@@ -62,7 +58,7 @@ void actor_update_helper_offsets_pal(Moby *moby) {
     MaktarActorVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3 *cam_slot = vars->unk_C0;
+        Vec3f *cam_slot = vars->unk_C0;
 
         if (cam_slot == 0) {
             vars->unk_C0 = cam_alloc_override_slot_pal(5);
@@ -72,17 +68,17 @@ void actor_update_helper_offsets_pal(Moby *moby) {
             if (target_moby != 0) {
                 if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_CHAINBLADE) {
                     cam_slot->x = g_helper_offset_b_x;
-                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_b_y;
-                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_b_z;
+                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_b_y;
+                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_b_z;
                 } else if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     cam_slot->x = g_helper_offset_c_x;
-                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_c_y;
-                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_c_z;
+                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_c_y;
+                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_c_z;
                 }
             } else {
                 cam_slot->x = g_helper_offset_a_x;
-                (((Vec3 *)vars->unk_C0))->y = g_helper_offset_a_y;
-                (((Vec3 *)vars->unk_C0))->z = g_helper_offset_a_z;
+                (((Vec3f *)vars->unk_C0))->y = g_helper_offset_a_y;
+                (((Vec3f *)vars->unk_C0))->z = g_helper_offset_a_z;
             }
         }
     } else {

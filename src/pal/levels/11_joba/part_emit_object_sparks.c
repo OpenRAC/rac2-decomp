@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef float V4_L11_447018[4] __attribute__((aligned(16)));
 typedef struct {
     float head[2];
@@ -65,7 +66,7 @@ extern u8 *g_moby_l11_table __attribute__((sda));
 extern s32 g_scene_effect_param_a __attribute__((sda));
 extern u8 g_scene_effect_param_bytes __attribute__((sda));
 extern s32 g_scene_effect_param_b;
-typedef struct JobObject JobObject;
+typedef Moby JobObject;
 typedef struct {
     u8 pad00[0x18];
     float *params;           
@@ -115,32 +116,13 @@ typedef struct {
     float basis[12];         
     float anchor[4];         
     u8 pad330[0x354 - 0x330];
-    JobObject *turret;       
+    Moby *turret;       
     float turn_rate;          
     u8 pad35C[0x364 - 0x35C];
     s16 fire_timer;           
     u8 pad366[0x36E - 0x366];
     s16 f36E;
 } JobState;
-struct JobObject {
-    u8 pad00[0x10];
-    float position[4];       
-    u8 stage;                
-    u8 pad21[0x31 - 0x21];
-    u8 f31;
-    u8 pad32[2];
-    u16 flags;               
-    u8 pad36[0x68 - 0x36];
-    JobState *state;         
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0x95 - 0x70];
-    u8 f95;
-    u8 pad96[0xB8 - 0x96];
-    s32 fB8;
-    u8 padBC[4];
-    float rotation[12];      
-};
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
@@ -162,13 +144,13 @@ extern void security_robot_kill_pal(void *, s32, s32);
    (including a random-sign turn rate of 10 to 30 degrees), then handles hits, firing, damage
    and the death sequence. The turn rate's sign is chosen in the store's own expression so the
    stored value does not cross the coin-flip call. */
-void turret_enemy_update_pal(JobObject *object)
+void turret_enemy_update_pal(Moby *object)
 {
-    JobState *state = object->state;
+    JobState *state = object->pvars;
     void *hit;
     float speed;
 
-    if (object->stage == 0) {
+    if (object->state == 0) {
         state->params = state->param_block;
         state->f48 = FloatToInt(15.0f);
         state->f4A = FloatToInt(16.0f);
@@ -201,16 +183,16 @@ void turret_enemy_update_pal(JobObject *object)
         state->turret = 0;
         security_robot_deactivate(object);
     }
-    if (state->f36E == 0 && object->stage != 18 && !g_enemy_ai_frozen) {
+    if (state->f36E == 0 && object->state != 18 && !g_enemy_ai_frozen) {
         object->flags |= 0x400;
-        if (object->f31 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
-            object->f6F = 22;
+            object->shadow_range = 22;
         }
     } else {
         object->flags &= 0xFBFF;
     }
-    if (object->stage >= 3) {
+    if (object->state >= 3) {
         state->fFC = 1.0f;
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
@@ -219,7 +201,7 @@ void turret_enemy_update_pal(JobObject *object)
                 state->f60 = 15;
                 moby_apply_damage_to_object_pal(object, state->hit_info, 1);
                 state->f60 = 16;
-                if (state->turret && state->fire_timer == 0 && object->f31) {
+                if (state->turret && state->fire_timer == 0 && object->in_view) {
                     part_spawn_dust_pairs_pal(state->turret->position, 2);
                     state->fire_timer = 50;
                 }
@@ -229,17 +211,17 @@ void turret_enemy_update_pal(JobObject *object)
         } else {
             moby_apply_damage_to_object_pal(object, state->hit_info, 0);
         }
-        if (state->health <= 0.0f && object->f95 != 7 && object->f95 != 8)
+        if (state->health <= 0.0f && object->behavior != 7 && object->behavior != 8)
             security_robot_kill_pal(object, 1, 0);
         if (state->f36E) {
-            matrix_from_basis_rows(state->basis, object->rotation);
+            matrix_from_basis_rows(state->basis, ((float *)object->rot_rows[0]));
             gravity_get_up_direction(object->position, state->anchor, 0);
-            if (!arena_is_point_in_inner_zone(object->fB8, object->position) && object->f95 != 8) {
+            if (!arena_is_point_in_inner_zone((s32)object->parent, object->position) && object->behavior != 8) {
                 state->health = 0;
                 moby_set_state(object, 18, 8);
             }
         }
-        if (object->stage >= 2 && state->f2E == 2)
+        if (object->state >= 2 && state->f2E == 2)
             security_robot_kill_pal(object, 1, 1);
         security_robot_update_pairing(object);
     }

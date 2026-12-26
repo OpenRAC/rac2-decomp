@@ -1,13 +1,14 @@
 #include "names.h"
 /* func_PAL_L04_00410920, the PAL copy of func_L04_0040C368: the same C, where rename func_0033BB18 becomes func_002A7878. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int EffectQuad __attribute__((mode(TI)));
-extern const EffectQuad g_exhaust_effect_offsets[3];
+extern const VecQuad g_exhaust_effect_offsets[3];
 extern unsigned char g_exhaust_effect_params_a[], g_exhaust_effect_params_b[];
 extern int g_exhaust_fade_timer __attribute__((sda));
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_add_random_offset(void *, float);
@@ -24,7 +25,7 @@ extern void snd_stop_voice(int);
    restores the parameter and leaves no copy in the output. */
 void racer_spawn_exhaust_effects_pal(unsigned char *self)
 {
-    EffectQuad offsets[3];
+    VecQuad offsets[3];
     float velocity[4];
     float point[4], first[4], second[4], third[4];
     unsigned char *vars;
@@ -32,7 +33,7 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
     float strength, scale, fade, spread;
     int i, handle;
 
-    *(EffectQuad *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     offsets[0] = g_exhaust_effect_offsets[0];
     offsets[1] = g_exhaust_effect_offsets[1];
     offsets[2] = g_exhaust_effect_offsets[2];
@@ -90,8 +91,8 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
                 } else {
                     handle = *(int *)(vars + 0x714);
                     if (handle != -1) {
-                        unsigned char *record = g_sound_state + handle * 0x70;
-                        if (*(unsigned char **)(record + 0x88) == moby && record[0x74]) snd_stop_voice(handle);
+                        VoicePoolRow *record = VOICE_ROW(handle);
+                        if ((unsigned char *)record->voice.moby == moby && record->voice.state) snd_stop_voice(handle);
                     }
                     *(int *)(vars + 0x714) = -1;
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * 0.020000001f;

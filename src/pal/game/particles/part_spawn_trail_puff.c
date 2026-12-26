@@ -2,6 +2,7 @@
 /* func_PAL_00303950, the PAL copy of func_00302848: the same C, where scale func_002A7820(D_001AE900_blk[5], D_001AE900_blk[6]). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnTrailPuffVars {
@@ -9,8 +10,6 @@ typedef struct PartSpawnTrailPuffVars {
     /* 0x41 */ u8 color;
 } PartSpawnTrailPuffVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
 
 extern s32 g_trail_puff_random_limit __attribute__((sda));
 extern s32 g_trail_puff_effect_id SDATA(D_001AE900);
@@ -40,8 +39,8 @@ extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsign
 /* Spawns the object's trail puff; when not suppressed and flag one of the resident word is set it also emits the tinted streak. */
 void part_spawn_trail_puff_pal(Moby *obj, s32 quiet)
 {
-    V4 zero;
-    V4 vec;
+    Vec4 zero;
+    Vec4 vec;
     PartSpawnTrailPuffVars *rec = obj->pvars;
     char *puff;
     char *pos;

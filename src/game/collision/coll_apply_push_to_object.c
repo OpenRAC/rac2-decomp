@@ -1,10 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 #ifndef RAC2_T_V4_002AD6F0
 #define RAC2_T_V4_002AD6F0
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 typedef struct { char pad[64]; } Matrix64;
@@ -65,7 +65,7 @@ int coll_apply_push_to_object(char *rider, char *carrier, char *local_position, 
 void mat_combine_and_store(void *info, void *movement, void *old_rotation, void *rotation)
 {
     Matrix64 old_matrix, old_inverse, new_matrix, delta_matrix;
-    Quadword *field;
+    VecQuad *field;
 
     euler_to_matrix((char *)&old_matrix, (char *)old_rotation);
     matrix_from_basis_rows((char *)&old_inverse, (char *)&old_matrix);
@@ -73,11 +73,11 @@ void mat_combine_and_store(void *info, void *movement, void *old_rotation, void 
     multiply_matrix((char *)&delta_matrix, (char *)&old_inverse, (char *)&new_matrix);
     mat_get_euler_angles((char *)&delta_matrix, (char *)info);
     if (*(int *)((char *)info + 0x3C) & 2) {
-        field = (Quadword *)((char *)info + 0x20);
-        *field = *(Quadword *)old_rotation;
+        field = (VecQuad *)((char *)info + 0x20);
+        *field = *(VecQuad *)old_rotation;
     }
-    field = (Quadword *)((char *)info + 0x10);
-    *field = *(Quadword *)movement;
+    field = (VecQuad *)((char *)info + 0x10);
+    *field = *(VecQuad *)movement;
 }
 
 extern void FastVecCross(float *dst, float *a, float *b);

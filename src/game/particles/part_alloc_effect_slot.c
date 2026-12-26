@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "structs/effect_slot.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
@@ -12,14 +12,14 @@ extern void gravity_get_up_direction(void *position, void *out, int mode);
 
 /* Takes the first free effect slot for an owner and keeps the up direction at a position in it, or at the owner's own
    when position is 0. Returns the slot's index, or -1 when all are used. */
-int part_alloc_effect_slot(Moby *owner, Quad *position, float ground_weight, float hero_weight, float attached_weight)
+int part_alloc_effect_slot(Moby *owner, VecQuad *position, float ground_weight, float hero_weight, float attached_weight)
 {
     int i = 0;
     EffectSlot *slot = g_effect_slot_table;
     f32 *up;
-    Quad source_position;
+    VecQuad source_position;
     Hero *hero;
-    Quad *owner_position = (Quad *)owner->position;
+    VecQuad *owner_position = (VecQuad *)owner->position;
 
     do {
         if (slot->owner == 0) {

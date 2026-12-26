@@ -11,10 +11,12 @@
    func_L04_0040A1D0 returns, and the time is drawn with func_0027FB40 at center + 50 (v1.01:
    func_0027FAA8 at center + 46). */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/pad.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_selected_race_index __attribute__((sda));
 extern unsigned char *g_race_controller __attribute__((sda));
@@ -107,8 +109,8 @@ static __inline__ int hud_coord1(float value, float scale, float half, int activ
 int race_draw_results_panel_us2(void)
 {
     char buffer[128];
-    unsigned char *controller = g_race_controller;
-    unsigned char *vars = *(unsigned char **)(controller + 0x68);
+    Moby *controller = g_race_controller;
+    unsigned char *vars = controller->pvars;
     int center = (int)((float)g_screen_width * 0.5f);
     float angle = 0.56217057f, tangent;
     unsigned int tint;
@@ -139,7 +141,7 @@ int race_draw_results_panel_us2(void)
     x = g_game_tick_counter % 50;
     count = FastTweenColor(0x80ffde8d,0x60442d00, x >= 25 ? 1.0f-(float)(x-25)*0.04f : (float)x*0.04f);
     one = 1;
-    input = g_pad_state;
+    input = (unsigned char *)&g_pad_state;
     tint = 0x80f0f0f0;
     if (!(*(int *)(input + 0x1a0) & 0x2000)) tint = count;
     icon = table_find_by_id(g_popup_resource_table+0x8710,0x4a);
@@ -148,7 +150,7 @@ int race_draw_results_panel_us2(void)
     if (!(*(int *)(input + 0x1a0) & 0x8000)) tint = count;
     icon = table_find_by_id(g_popup_resource_table+0x8710,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
-    if (controller[0x20] != 3) {
+    if (controller->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*0.008726647f;
         float sine = FastSin(projection_angle);
         g_water_camera[44] = sine / FastCos(projection_angle);

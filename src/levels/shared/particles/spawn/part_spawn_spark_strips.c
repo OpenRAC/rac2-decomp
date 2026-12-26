@@ -1,15 +1,12 @@
 /* KEPT: built with the qcopy options (config/cflags.txt), for retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword q;
-    float f[4];
-} Vector4;
 /* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 typedef struct {
-    Vector4 corners[4];
+    Vec4 corners[4];
     unsigned int colors[4];
     float uv[8];
     unsigned long clamp, tex0, tex1, alpha;
@@ -31,14 +28,14 @@ extern int func_001163B0(void); /* rand */
 extern unsigned long GetEffectTextureDescriptor(int texture);
 extern void draw_world_quad(void *quad, void *matrix, int flags);
 extern void sprite_reset_large_record(void *quad);
-extern Vector4 g_camera_l09_position;
+extern Vec4 g_camera_l09_position;
 
 /* Draws one spark: two quads that face the camera, a bright one and a wide faint one, from start to a random point 0.25
    to 0.65 away. They get narrower to the end and turn from white to a clear orange. */
-void part_spawn_spark_strips(Moby *moby, Vector4 *start)
+void part_spawn_spark_strips(Moby *moby, Vec4 *start)
 {
     SparkQuad inner, outer;
-    Vector4 basis[4], end, inner_edge, outer_edge;
+    Vec4 basis[4], end, inner_edge, outer_edge;
     SparkVars *vars = moby->pvars;
     float width;
     unsigned long alpha;
@@ -112,17 +109,17 @@ void part_spawn_spark_strips(Moby *moby, Vector4 *start)
     }
 
     /* The basis: along the spark, towards the camera, and across the two. */
-    FastVecSub(&basis[0], &end, start);
-    vec_scale_to_length(&basis[0], &basis[0], 1);
+    FastVecSub(basis, &end, start);
+    vec_scale_to_length(basis, basis, 1);
     FastVecSub(&basis[1], &g_camera_l09_position, start);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1);
-    FastVecCross(&basis[1], &basis[0], &basis[2]);
+    FastVecCross(&basis[1], basis, &basis[2]);
 
     /* The corners at the start. */
-    basis[3].q = start->q;
-    inner.corners[0].q = inner_edge.q;
-    outer.corners[0].q = outer_edge.q;
+    basis[3].q = (VecQuad)start->q;
+    inner.corners[0].q = (VecQuad)inner_edge.q;
+    outer.corners[0].q = (VecQuad)outer_edge.q;
     FastVecScale(&inner.corners[1], &inner, -1);
     FastVecScale(&outer.corners[1], &outer, -1);
     transform_vector(&inner, &inner, basis);
@@ -131,11 +128,11 @@ void part_spawn_spark_strips(Moby *moby, Vector4 *start)
     transform_vector(&outer.corners[1], &outer.corners[1], basis);
 
     /* The corners at the end. */
-    basis[3].q = end.q;
+    basis[3].q = (VecQuad)end.q;
     inner_edge.f[2] *= 0.15f;
     outer_edge.f[2] = inner_edge.f[2] + inner_edge.f[2];
-    inner.corners[2].q = inner_edge.q;
-    outer.corners[2].q = outer_edge.q;
+    inner.corners[2].q = (VecQuad)inner_edge.q;
+    outer.corners[2].q = (VecQuad)outer_edge.q;
     FastVecScale(&inner.corners[3], &inner.corners[2], -1);
     FastVecScale(&outer.corners[3], &outer.corners[2], -1);
     transform_vector(&inner.corners[2], &inner.corners[2], basis);

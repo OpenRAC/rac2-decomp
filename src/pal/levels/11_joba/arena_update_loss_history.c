@@ -21,7 +21,8 @@ void arena_update_loss_history_pal(Moby *object)
     short *groupList;
     int active, i, slot, kind;
     float total, weights, energy, motion;
-    u8 *member, *detail, *members;
+    Moby *member;
+    u8 *detail, *members;
     typedef struct { u8 pad[0x20]; float health; } MemberHealth;
     struct HistoryFields { int count; float energy, motion; int pad; };
     struct StateHistory { u8 pad[0x50]; struct HistoryFields history[4]; };
@@ -40,43 +41,43 @@ void arena_update_loss_history_pal(Moby *object)
     members=g_moby_l11_table;
     do {
         member = members + ((*list & 0x7fff) << 8);
-        if (member != 0 && member[0x20] != 254 && member[0x20] != 253 && member[0x20] != 1) {
-            kind = *(short *)(member + 0xaa);
+        if (member != 0 && member->state != 254 && member->state != 253 && member->state != 1) {
+            kind = member->oclass;
             if (kind == 0xd98) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xdcf) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xdf4) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xdf7) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xdf9) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xd37) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 state->unk_200++;
                 if (hp->health > 0.0f) active++;
             } else if (kind == 0xd4a) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 active++;
                 total += hp->health;
             } else if (kind == 0xd4b) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
             } else if (kind == MOBY_CLASS_ARACHNOID) {
-                MemberHealth *hp = *(MemberHealth **)(member+0x68);
+                MemberHealth *hp = member->pvars;
                 active++;
                 total += hp->health;
             }

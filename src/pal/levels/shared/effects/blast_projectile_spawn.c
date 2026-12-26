@@ -3,8 +3,8 @@
    effect durations become 12. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void euler_rotation_basis(void *, void *);
 extern float math_random_float_range(float, float);
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
@@ -16,7 +16,7 @@ extern u8 g_zero_l12_vec[] MACRO_ADDR;
 /* The func_L16_00413D10 spawner for the 0xEA5 object: places it at the position with the
    velocity, hands it to its owner, and starts two particle bursts on it. The burst table is a
    MACRO_ADDR object, so its lui/addiu pair is emitted again for each call. */
-u8 *blast_projectile_spawn_pal(u8 *owner, TI128 *velocity, TI128 *position, float speed)
+u8 *blast_projectile_spawn_pal(u8 *owner, VecQuad *velocity, VecQuad *position, float speed)
 {
     Moby *obj;
     u8 *state;

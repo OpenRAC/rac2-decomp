@@ -1,6 +1,7 @@
 #include "ps2_hw.h"
 #include "names.h"
 #include "include_asm.h"
+#include "enums/item_id.h"
 
 extern int func_00115DA8_1(char *, char *, ...);
 
@@ -53,11 +54,11 @@ extern void shop_mark_item_owned(int);
    flag that triggered it. */
 void shop_mark_bought_special_items_owned(void)
 {
-    if (g_special_items_bought_flags[0] & 1) shop_mark_item_owned(12);
-    if (g_special_items_bought_flags[0] & 2) shop_mark_item_owned(53);
-    if (g_special_items_bought_flags[0] & 4) shop_mark_item_owned(17);
-    if (g_special_items_bought_flags[0] & 8) shop_mark_item_owned(14);
-    if (g_special_items_bought_flags[0] & 16) shop_mark_item_owned(18);
+    if (g_special_items_bought_flags[0] & 1) shop_mark_item_owned(ITEM_BOMB_GLOVE);
+    if (g_special_items_bought_flags[0] & 2) shop_mark_item_owned(ITEM_WALLOPER);
+    if (g_special_items_bought_flags[0] & 4) shop_mark_item_owned(ITEM_DECOY_GLOVE);
+    if (g_special_items_bought_flags[0] & 8) shop_mark_item_owned(ITEM_VISIBOMB);
+    if (g_special_items_bought_flags[0] & 16) shop_mark_item_owned(ITEM_TESLA_CLAW);
     g_special_items_bought_flags[0] &= ~128;
 }
 

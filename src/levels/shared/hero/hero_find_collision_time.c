@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
@@ -13,7 +14,6 @@ extern int math_solve_quadratic(float *, float *, float, float, float);
 extern char g_hero_l00_velocity[];
 
 extern char g_hero_l00_position[];
-typedef int MotionQuad __attribute__((mode(TI)));
 
 /* Solve the forward collision time for each of the resident movement modes. */
 /* Works out how long the hero can keep moving before it hits the ground or a wall, for each way of moving. */
@@ -31,7 +31,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
             FastVecScale(end, state->motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(MotionQuad *)direction = *(MotionQuad *)&state->motion;
+            *(VecQuad *)direction = *(VecQuad *)&state->motion;
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x22, 0, 0)) {
@@ -62,7 +62,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(MotionQuad *)start = *(MotionQuad *)(pos);
+        *(VecQuad *)start = *(VecQuad *)(pos);
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x22, 0, 0)) {
             half = acceleration * -0.5f;
@@ -88,7 +88,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
         FastVecAdd(end, curve, end);
         FastVecAdd(end, pos, end);
-        *(MotionQuad *)start = *(MotionQuad *)(pos);
+        *(VecQuad *)start = *(VecQuad *)(pos);
         coll_push_vector_from_negative_axes(start, end);
         if (CollLine(pos, end, 0x22, 0, 0)) {
             half = acceleration * -0.5f;

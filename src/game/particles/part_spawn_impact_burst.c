@@ -1,13 +1,10 @@
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    f32 f[4];
-} VecQuad;
 
-extern VecQuad ref_00306680_00 __attribute__((nosda)); /* a place the burst turns to, the camera (assumed) */
+extern Vec4 ref_00306680_00 __attribute__((nosda)); /* a place the burst turns to, the camera (assumed) */
 extern float g_impact_burst_speed_min __attribute__((sda)); /* speeds are in units a second */
 extern float g_impact_burst_speed_max __attribute__((sda));
 extern float g_impact_burst_rise_speed_min __attribute__((sda));
@@ -29,8 +26,8 @@ extern Particle *part_spawn_ground_effect(void *position, int life, float size_s
    them fly up to 60 degrees off the way to the anchor, the other half also come towards it. */
 void part_spawn_impact_burst(void *origin, int count)
 {
-    VecQuad velocity, position, direction, axis, along_axis, pull;
-    VecQuad *anchor = &ref_00306680_00;
+    Vec4 velocity, position, direction, axis, along_axis, pull;
+    Vec4 *anchor = &ref_00306680_00;
     Particle *particle;
     float size, speed, angle, axis_length;
     int unused, side, i;
@@ -53,7 +50,7 @@ void part_spawn_impact_burst(void *origin, int count)
         vec_scale_to_length(&velocity, &velocity, speed);
         velocity.f[2] = math_random_float_range(g_impact_burst_rise_speed_min, g_impact_burst_rise_speed_max)
             * PER_FRAME;
-        position.q = *(Quad *)origin;
+        position.q = *(VecQuad *)origin;
         position.f[0] += math_random_signed_float_range(0.0f, 0.15f);
         position.f[1] += math_random_signed_float_range(0.0f, 0.15f);
         position.f[2] += math_random_signed_float_range(0.0f, 0.15f);

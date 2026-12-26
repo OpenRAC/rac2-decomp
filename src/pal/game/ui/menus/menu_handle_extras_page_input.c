@@ -6,13 +6,13 @@
    (lui/lw) and written through $gp, so it has a plain name and an sda name; D_001ABA08
    has both forms too: absolute at a constant index, $gp for its base. */
 #include "common.h"
+#include "structs/pad.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_extras_page_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
@@ -41,7 +41,7 @@ int menu_handle_extras_page_input_pal(void)
     int movie_a = -1;
     int movie_b = -1;
     int result = 0;
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int old_cursor = g_extras_page_cursor;
 
     if (flags & 0x10) {
@@ -72,7 +72,7 @@ finish:
             if (++g_extras_page_cursor >= 4)
                 g_extras_page_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             switch (g_extras_page_cursor) {
             case 2:
                 if (g_extras_page_unlocked[g_extras_page_cursor] != 0) { sound = 4; movie_a = 0xBD; movie_b = 0xBE; } else sound = 5;

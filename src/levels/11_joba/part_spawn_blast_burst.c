@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Own unit: -G8 -Wa,-G32 for the colour tables' $gp reads, -frac2-zero-ti-por for the
    velocity clear. */
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Spark colour tables, six words each. */
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
@@ -50,7 +50,7 @@ void part_spawn_blast_burst(char *owner, char *pos)
     int i, index, first_color, last_color, life;
     char *spark;
 
-    *(u128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     velocity[2] = 0.13333334f;
     damage_ring_radius = 4.0f;
     blast_radius = 5.0f;

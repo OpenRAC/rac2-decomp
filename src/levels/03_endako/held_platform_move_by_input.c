@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HeldPlatformVars {
@@ -12,13 +14,11 @@ typedef struct HeldPlatformVars {
     /* 0x108 */ s32 slot;
 } HeldPlatformVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-typedef struct { char pad[0x74]; u8 active; char pad75[0x13]; char *owner; } L03ControlEntry;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float FastAddRotations(float,float);
 extern void euler_rotation_basis(void *,void *);
 extern float FastVecLength(void *);
@@ -44,20 +44,20 @@ void held_platform_move_by_input(Moby *moby)
     if(moby->state==2) {
         /* b and c first hold the angles for the rotation basis; b is later the velocity change
            and c a joint position. */
-        *(TI128 *)c=0;
+        *(VecQuad *)c=0;
         c[2]=FastAddRotations(g_hero_l03_aux_state,g_held_platform_turn_degrees*0.017453294f);
-        *(TI128 *)(b)=*(TI128 *)(c);
+        *(VecQuad *)(b)=*(VecQuad *)(c);
         euler_rotation_basis(scratch.m,b);
         qcopy(target_velocity,(&g_hero.stick_x));
         if(FastVecLength(target_velocity)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
-            L03ControlEntry *control_entry=(L03ControlEntry *)(g_sound_state+vars->slot*0x70);
-            if(control_entry->owner!=moby || !control_entry->active)
+            VoicePoolRow *control_entry = VOICE_ROW(vars->slot);
+            if((char *)control_entry->voice.moby!=moby || !control_entry->voice.state)
                 vars->slot=PlayMobySound(0,4,moby);
         } else {
             slot=vars->slot;
             if(slot!=-1) {
-                L03ControlEntry *control_entry=(L03ControlEntry *)(g_sound_state+slot*0x70);
-                if(control_entry->owner==moby && control_entry->active) snd_stop_voice(slot);
+                VoicePoolRow *control_entry = VOICE_ROW(slot);
+                if((char *)control_entry->voice.moby==moby && control_entry->voice.state) snd_stop_voice(slot);
             }
             vars->slot=-1;
         }
@@ -71,8 +71,8 @@ void held_platform_move_by_input(Moby *moby)
     } else {
         slot=vars->slot;
         if(slot!=-1) {
-            L03ControlEntry *control_entry=(L03ControlEntry *)(g_sound_state+slot*0x70);
-            if(control_entry->owner==moby && control_entry->active) snd_stop_voice(slot);
+            VoicePoolRow *control_entry = VOICE_ROW(slot);
+            if((char *)control_entry->voice.moby==moby && control_entry->voice.state) snd_stop_voice(slot);
         }
         vars->slot=-1;
         vec_clear_128(target_velocity);

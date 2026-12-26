@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoverVars {
@@ -79,7 +80,6 @@ typedef struct HoverVars {
     /* 0x22C */ s32 child;
 } HoverVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern void moby_update_ground_probe(char *);
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
@@ -110,11 +110,11 @@ void hover_init_defaults(Moby *moby) {
         *vars->unk_200 = 0x4CB2F;
     }
     vars->unk_20E = moby->update_dist;
-    *(Quad *)probe = *(Quad *)moby->position;
+    *(VecQuad *)probe = *(VecQuad *)moby->position;
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
     if (floor_height > 0.0f) moby->update_dist = FloatToInt(floor_height + 2.0f);
     vars->unk_20E = vars->unk_20F = moby->update_dist;
-    *(Quad *)probe = *(Quad *)moby->position;
+    *(VecQuad *)probe = *(VecQuad *)moby->position;
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
     if (floor_height > 0.0f) vars->unk_20E = FloatToInt(floor_height + 2.0f);
     if (vars->unk_1E4 != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->unk_1E4]);

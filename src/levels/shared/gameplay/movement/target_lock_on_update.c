@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 /* The tuning words are one object in two addressing forms (MACRO_ADDR): a read before a  store of the same word keeps its order. The target is the last parameter of func_L00_003B8E58: integer and FP banks are separate. */
 
 
 typedef struct { float v[4]; } AimVector __attribute__((aligned(16)));
-extern unsigned char g_sound_state[];
-typedef struct { unsigned char pad0[0x1a0]; int held, pressed; } AimController;
-extern AimController g_pad_state;
+extern SoundVoices g_sound_state;
+extern PadState g_pad_state;
 typedef struct {
     unsigned char pad0[0x60];
     float pitch, f64, yaw;
@@ -131,8 +132,8 @@ void target_lock_on_update(unsigned char *object,AimState *state)
                     unsigned char *newDescriptor;
                     if (state->handle!=-1) {
                         int handle=state->handle;
-                        unsigned char *sound=g_sound_state+handle*0x70;
-                        if (*(unsigned char **)((u8 *)sound + 0x88)==object && *(unsigned char *)((u8 *)sound + 0x74)) snd_stop_voice(handle);
+                        VoicePoolRow *sound = VOICE_ROW(handle);
+                        if ((unsigned char *)sound->voice.moby==object && sound->voice.state) snd_stop_voice(handle);
                     }
                     state->target=candidate; state->handle=-1;
                     state->targetId=(unsigned short)candidate->oclass; state->height.bits=0; state->delay=g_target_lock_delay;
@@ -173,17 +174,17 @@ void target_lock_on_update(unsigned char *object,AimState *state)
         if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=16 || g_hero.vehicle_mode==4)) {
             if (!state->held) {
                 if (g_hero.vehicle_mode!=4) {
-                    unsigned char *sound;
-                    start_equipped_item_animation(); sound=g_sound_state+state->handle*0x70;
-                    if (*(unsigned char **)((u8 *)sound + 0x88)!=object || !*(unsigned char *)((u8 *)sound + 0x74)) state->handle=PlayMobySound(0,4,object);
+                    VoicePoolRow *sound;
+                    start_equipped_item_animation(); sound=VOICE_ROW(state->handle);
+                    if ((unsigned char *)sound->voice.moby!=object || !sound->voice.state) state->handle=PlayMobySound(0,4,object);
                 }
                 state->held=1;
             }
             if (g_hero.grounded_frames && !g_hero.air_frames && (g_pad_state.pressed&g_hero.items[0].button_mask)) {
-                unsigned char *sound;
+                VoicePoolRow *sound;
                 state->charge.bits=0; state->charge2=0;
-                sound=g_sound_state+state->handle*0x70;
-                if (*(unsigned char **)((u8 *)sound + 0x88)!=object || !*(unsigned char *)((u8 *)sound + 0x74)) state->handle=PlayMobySound(0,4,object);
+                sound=VOICE_ROW(state->handle);
+                if ((unsigned char *)sound->voice.moby!=object || !sound->voice.state) state->handle=PlayMobySound(0,4,object);
             }
         }
         if (state->charge.value>0.0f || (g_pad_state.held&g_hero.items[0].button_mask) || !g_hero.grounded_frames || g_hero.air_frames)
@@ -191,8 +192,8 @@ void target_lock_on_update(unsigned char *object,AimState *state)
         if (!(g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.item_anim_frames>=10 || !g_hero.item_anim_active || !g_hero.grounded_frames || g_hero.air_frames)) {
             if (state->handle!=-1) {
                 int handle=state->handle;
-                unsigned char *sound=g_sound_state+handle*0x70;
-                if (*(unsigned char **)((u8 *)sound + 0x88)==object && *(unsigned char *)((u8 *)sound + 0x74)) snd_stop_voice(handle);
+                VoicePoolRow *sound = VOICE_ROW(handle);
+                if ((unsigned char *)sound->voice.moby==object && sound->voice.state) snd_stop_voice(handle);
             }
             state->handle=-1;
             if (g_hero.vehicle_mode!=4) cancel_hero_item_animation();

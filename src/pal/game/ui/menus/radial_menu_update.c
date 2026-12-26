@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct { float x, y; } Pair;
 typedef struct { int value; } MenuColor;
@@ -8,9 +8,9 @@ typedef struct { int value; char pad[20]; int id; } Item;
 typedef struct { Item *items; } Items;
 extern Items *g_radial_menu_pages;
 extern char *g_resident_data_base;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
-extern char g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern struct { char pad[0x1C4]; int buttons; } g_pad_state;
 extern void *memset(void *, int, unsigned int);
 extern void object_set_first_float4(void *, float, float, float, float);
@@ -83,7 +83,7 @@ int radial_menu_update_pal(char *self, int buttons)
             object_set_first_pair(bar,first_color.value,second_color.value);
             menu_set_word_40_pal(bar,100);
             meter_set_value(bar,100);
-            row=g_weapon_table+g_item_slot_to_record[g_radial_menu_pages->items[i].id]*224;
+            row=(char *)&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages->items[i].id]].is_weapon;
             if (*(int *)row) {
                 int active = (unsigned char)row[4] != 0;
                 if (*(int *)(row+0x6C) || active) {
@@ -92,7 +92,7 @@ int radial_menu_update_pal(char *self, int buttons)
                         int *secondary = object_get_fourth_field(child);
                         *secondary = (*secondary & 0xFF000000) | (text_color.value & 0xFFFFFF);
                     }
-                    if (*(int *)(g_weapon_table+g_item_slot_to_record[g_radial_menu_pages->items[i].id]*224+0x6C)>0)
+                    if (g_weapon_table[g_item_slot_to_record[g_radial_menu_pages->items[i].id]].xp_next>0)
                         meter_set_value(bar,g_help_entry_state[g_radial_menu_pages->items[i].id]>>5);
                 }
             }

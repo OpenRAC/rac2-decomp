@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HomingFollowerVars {
@@ -11,7 +12,6 @@ typedef struct HomingFollowerVars {
     /* 0xE0 */ s32 unk_E0;
 } HomingFollowerVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern float FastVecDot(void *, void *);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -52,7 +52,7 @@ void homing_follower_update_pal(Moby *moby) {
                           moby->rot, to_target, forward);
             to_target[2] = 0.0f;
             FastVecSub(side_vel, to_target, moby->position);
-            *(Quadword *)to_target = *(Quadword *)side_vel;
+            *(VecQuad *)to_target = *(VecQuad *)side_vel;
             to_target[2] = 0.0f;
             forward[0] = FastCos(moby->rot[2] + 4.7123895f);
             forward[1] = FastSin(moby->rot[2] + 4.7123895f);

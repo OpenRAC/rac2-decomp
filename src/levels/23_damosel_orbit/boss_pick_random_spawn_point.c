@@ -1,13 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 /* func_L23_0041D0A0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_mothership_boss_moby __attribute__((sda));
 
@@ -55,7 +54,7 @@ int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffs
         break;
     }
     pointIndex = math_random_int_below(*list - 1);
-    *(TI128 *)outPos = *(TI128 *)((char *)list + pointIndex * 16 + 0x10);
+    *(VecQuad *)outPos = *(VecQuad *)((char *)list + pointIndex * 16 + 0x10);
     mothership_project_point_onto_surface(outPos, heightOffset);
     return 1;
 }

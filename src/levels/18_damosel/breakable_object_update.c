@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_breakable_corner_table[16] __attribute__((sda));
 extern int g_breakable_piece_lifetime __attribute__((sda));
@@ -58,7 +58,7 @@ void breakable_l18_object_update(Moby *obj) {
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit && !*(int *)state) {
-            *(TI128 *)pos_b = 0;
+            *(VecQuad *)pos_b = 0;
             pos_b[0] = 3.f;
             pos_b[1] = 3.f;
             *(float *)(hit + 0x18) = .75f;

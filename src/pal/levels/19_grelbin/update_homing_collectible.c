@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_warp_trigger_radius __attribute__((sda)), g_warp_trigger_speed_in __attribute__((sda));
@@ -94,8 +95,8 @@ void UpdateHomingCollectible_pal(Moby *moby)
             g_player_stats.pending_bolts++;
             snd_play_from_class_bank(3, 0, moby, 0x11C7);
             DeleteMoby(moby);
-            if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[6]) {
-                g_item_enabled_flags[6] = 1;
+            if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {
+                g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_warp_triggered_flags[0] = 1;

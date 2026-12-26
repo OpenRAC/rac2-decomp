@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 extern void moby_set_state(void *,int,int);
 extern int flag_set_first_pending(void *);
 extern int snd_start_in_slot(int,int,void *);
@@ -17,17 +18,13 @@ extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute_
 extern u8 *g_moby_l18_table;
 extern float g_burst_origin_position[] MACRO_ADDR;
 extern float g_fade_child_value;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef struct {
     int child[2];
     int color[2];
     float step;
     int sound;
 } DamoselController;
-typedef struct {
-    u8 pad[0x74], active, gap[0x13];
-    void *owner;
-} DamoselSound;
 typedef struct DamoselObject {
     u8 pad00[0x10];
     float position[4];
@@ -95,8 +92,8 @@ void two_child_fade_update(DamoselObject *moby) {
             if(!ACTIVE(0)) CHILD(0)->command=25;
             sound_id=s->sound;
             if(sound_id!=-1) {
-                DamoselSound *sound = (DamoselSound *)(g_sound_state+sound_id*0x70);
-                if(sound->owner==moby && sound->active) snd_stop_voice(sound_id);
+                VoicePoolRow *sound = VOICE_ROW(sound_id);
+                if(sound->voice.moby==moby && sound->voice.state) snd_stop_voice(sound_id);
             }
             s->sound=-1;
         } else if(!ACTIVE(0)||!ACTIVE(4)) moby_set_state(moby,4,-1);

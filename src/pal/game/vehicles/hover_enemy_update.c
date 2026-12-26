@@ -1,9 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoverEnemy2Vars {
@@ -91,12 +93,10 @@ extern void moby_set_controller_speed_limits(void *, float, float, float, float)
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
 extern float g_coll_ground_height;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[16] MACRO_ADDR;
-extern unsigned char g_sound_state[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
@@ -321,7 +321,7 @@ void hover_enemy_update_pal(Moby *obj)
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
         if (flag_set_first_pending(obj) != 0) {
-            *(Quadword *)pv->hover_place = *(Quadword *)obj->position;
+            *(VecQuad *)pv->hover_place = *(VecQuad *)obj->position;
             if (pv->takes_turns != 0)
                 pv->hover_place[2] = pv->fight_height + math_random_float_range(4.0f, 7.0f);
             else
@@ -503,16 +503,16 @@ void hover_enemy_update_pal(Moby *obj)
 
     state_now = obj->state;
     if (state_now == 12 || state_now == 13 || state_now == 14 || state_now == 16) {
-        u8 *recA;
-        recA = pv->hover_sound * 0x70 + g_sound_state;
-        if (*(char **)(recA + 0x88) != obj || recA[0x74] == 0)
+        VoicePoolRow *recA;
+        recA = VOICE_ROW(pv->hover_sound);
+        if ((char *)recA->voice.moby != obj || recA->voice.state == VOICE_FREE)
             pv->hover_sound = PlayMobySound(10, 4, obj);
     } else {
-        u8 *recB;
+        VoicePoolRow *recB;
         id = pv->hover_sound;
         if (id != -1) {
-            recB = id * 0x70 + g_sound_state;
-            if (*(char **)(recB + 0x88) == obj && recB[0x74] != 0)
+            recB = VOICE_ROW(id);
+            if ((char *)recB->voice.moby == obj && recB->voice.state != VOICE_FREE)
                 snd_stop_voice(id);
         }
         pv->hover_sound = -1;

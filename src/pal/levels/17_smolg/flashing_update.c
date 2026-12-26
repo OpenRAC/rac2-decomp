@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgPartBurstVars {
@@ -17,11 +19,11 @@ extern s32 g_flashing_frame;
 /* Scales the level's shared word by the object's own signed halfword, takes it modulo
    sixty and paints the object with 0x80FFFFFF when the remainder is under fifteen and
    with 0x80404040 otherwise; then it sets the sub-object's two flag words. */
-void flashing_update_pal(s32 moby)
+void flashing_update_pal(Moby *moby)
 {
     s32 counter = g_flashing_frame;
     s32 period = 50;
-    s32 value = *(short *)(moby + 0xB2);
+    s32 value = moby->uid;
     s32 dark_color = 0x80404040;
     s32 bright_color = 0x80FFFFFF;
     s32 color;
@@ -33,17 +35,15 @@ void flashing_update_pal(s32 moby)
         color = dark_color;
     else
         color = bright_color;
-    *(s32 *)(moby + 0x78) = color;
-    sub_object = *(s32 *)(moby + 0x68);
+    moby->glow_color = color;
+    sub_object = (s32)moby->pvars;
     *(u32 *)(sub_object + 0x8C) |= 1;
     *(u16 *)(sub_object + 0x3E) |= 8;
-    *(u8 *)(moby + 0x30) = 0;
+    moby->update_dist = 0;
 }
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern void euler_to_matrix(void *, void *);
@@ -61,7 +61,7 @@ extern void snd_stop_voice(int);
 void part_burst_update_pal(Moby *obj)
 {
     float matrix[16];
-    Vec position, velocity, step, jitter, random;
+    Vec4 position, velocity, step, jitter, random;
     SmolgPartBurstVars *state = obj->pvars;
     switch (obj->state) {
     case 0:
@@ -104,8 +104,8 @@ void part_burst_update_pal(Moby *obj)
             obj->state = 1;
             index = state->unk_10;
             if (index != -1) {
-                char *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == obj && *(unsigned char *)(slot + 0x74))
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == obj && slot->voice.state)
                     snd_stop_voice(index);
             }
             state->unk_10 = -1;

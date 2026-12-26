@@ -1,13 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 
-typedef struct {
-    char pad0[24];
-    float f18;
-    char pad1c[24];
-    unsigned short f34;
-    char pad36[134];
-    unsigned char fbc;
-} ObjectView;
 
 typedef struct {
     char pad0[40];
@@ -94,7 +87,7 @@ extern float g_swamp_monster_limit_turn_a __attribute__((sda));
 extern float g_swamp_monster_limit_step_a __attribute__((sda));
 
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation. */
-void swamp_monster_init(ObjectView *moby)
+void swamp_monster_init(Moby *moby)
 {
     State *vars = *(State **)((char *)moby + 0x68);
 
@@ -129,7 +122,7 @@ void swamp_monster_init(ObjectView *moby)
     vars->f40 = 6.0f;
     vars->f44 = 3.3f;
     vars->f30 = 2.0f;
-    moby->f34 |= 0x1000;
+    moby->flags |= 0x1000;
     vars->f16c = vars->f2c4;
     vars->f130 = 4.0f;
     vars->f134 = 0.35f;
@@ -143,7 +136,7 @@ void swamp_monster_init(ObjectView *moby)
                  g_swamp_monster_limit_angular_a * 0.0000048481375f,
                  g_swamp_monster_limit_turn_a * 0.00029088825f);
     vars->f28 = 3;
-    moby->fbc = 0;
+    moby->unk_BC = 0;
     if (vars->f2c8 != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[vars->f2c8]);
     }
@@ -157,7 +150,7 @@ void swamp_monster_init(ObjectView *moby)
     vars->f2e1 = 1;
     vars->f2e0 = 0;
     vars->f2e2 = 0;
-    vars->f2e8 = moby->f18;
+    vars->f2e8 = moby->position[2];
     vars->f2ec = g_swamp_monster_range_near;
     moby_set_state(moby, 0, 1);
     moby_set_animation_and_speed(moby, 0, 0, 2);

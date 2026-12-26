@@ -1,8 +1,10 @@
 /* func_PAL_L18_00445BB0, the PAL copy of func_L18_00440718: the same C, where the timers and fades take the 50 Hz scale,
    the text ids become 0x132B to 0x132D, and the two blend calls take speed and blend times 1.44f. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartsPurchaseNpcUpdateVars {
@@ -24,17 +26,14 @@ typedef struct PartsPurchaseNpcUpdateVars {
     /* 0x124 */ s32 unk_124;
 } PartsPurchaseNpcUpdateVars;
 
-#define U8_AT(p, o) (*((u8 *)(p) + (o)))
 
 typedef struct { u8 pad[0x84]; u8 first; u8 pad85; u8 second; u8 pad87[2]; u8 third; } PurchaseParts;
-typedef struct { u8 pad[0x37]; u8 planet; } PurchaseSave;
-typedef struct { u8 pad[0x80]; int cost; u8 tail[0x5C]; } PurchaseLevelInfo;
 typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
 
-extern u8 g_weapon_l18_table[];
+extern WeaponRow g_weapon_l18_table[];
 extern u8 g_request_l18_queue[];
 extern PurchaseParts g_game_flag_table;
-extern PurchaseSave g_item_slot_to_record;
+extern u8 g_item_slot_to_record[];
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern int g_pad_held_flags NOT_SDA;
@@ -78,7 +77,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
     int active;
 
     moby_reset_matching_effects(obj);
-    switch (U8_AT((u8 *)obj, 0x20)) {
+    switch ((*((u8 *)((u8 *)obj) + 0x20))) {
     case 0:
         if (g_mover_trigger_flag)
             goto remove_object;
@@ -98,13 +97,13 @@ void parts_purchase_npc_update_pal(Moby *obj)
     case 2:
         g_door_trigger_flags[1] = 1;
         if (g_game_l18_mode_state == 2) {
-            U8_AT((u8 *)obj, 0x31) = 0;
+            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             hero_reset_position_and_direction(g_waypoint_table + state->cuboid_index * 128 + 0x30,
                               g_waypoint_table + state->cuboid_index * 128 + 0x70, 0, 1);
-            U8_AT((u8 *)obj, 0x31) = 1;
+            (*((u8 *)((u8 *)obj) + 0x31)) = 1;
             obj->flags &= 0xFFFE;
             g_door_trigger_flags[1] = 0;
             moby_set_state(obj, 3, -1);
@@ -112,7 +111,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
         break;
     case 3:
         if (g_game_flag_table.first && g_game_flag_table.second && g_game_flag_table.third) {
-            if (g_player_bolts >= ((PurchaseLevelInfo *)g_weapon_l18_table)[g_purchase_level_index].cost)
+            if (g_player_bolts >= (&g_weapon_l18_table[g_purchase_level_index])->price)
                 moby_set_state(obj, 5, -1);
             else
                 moby_set_state(obj, 4, -1);
@@ -129,32 +128,32 @@ void parts_purchase_npc_update_pal(Moby *obj)
         }
         break;
     case 4:
-        if (((PurchaseLevelInfo *)g_weapon_l18_table)[g_item_slot_to_record.planet].cost < g_player_bolts) {
+        if ((&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price < g_player_bolts) {
             moby_set_state(obj, 5, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x132C, ((PurchaseLevelInfo *)g_weapon_l18_table)[g_item_slot_to_record.planet].cost, -1);
+            text_print_localized_formatted(0x132C, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 5:
-        if (g_player_bolts < ((PurchaseLevelInfo *)g_weapon_l18_table)[g_item_slot_to_record.planet].cost) {
+        if (g_player_bolts < (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price) {
             module_call_table_handler(150);
             moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x132D, ((PurchaseLevelInfo *)g_weapon_l18_table)[g_item_slot_to_record.planet].cost, -1);
+            text_print_localized_formatted(0x132D, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
-                moby_mark_table_entry_flagged(U8_AT((u8 *)obj, 0xB0));
+                moby_mark_table_entry_flagged((*((u8 *)((u8 *)obj) + 0xB0)));
             }
         }
         break;
     case 6:
         if (g_game_l18_mode_state == 2) {
-            U8_AT((u8 *)obj, 0x31) = 0;
+            (*((u8 *)((u8 *)obj) + 0x31)) = 0;
             obj->flags |= 1;
         }
         {
@@ -165,18 +164,18 @@ void parts_purchase_npc_update_pal(Moby *obj)
                 g_door_trigger_flags[1] = 1;
                 if (!game_is_either_mode_two()) {
                     g_door_trigger_flags[1] = 0;
-                    U8_AT((u8 *)obj, 0x31) = 1;
+                    (*((u8 *)((u8 *)obj) + 0x31)) = 1;
                     obj->flags &= 0xFFFE;
                     if (!g_mover_trigger_flag) {
-                        g_player_bolts -= ((PurchaseLevelInfo *)g_weapon_l18_table)[g_purchase_level_index].cost;
+                        g_player_bolts -= (&g_weapon_l18_table[g_purchase_level_index])->price;
                         module_call_table_handler(150);
                         if (state->unk_124 != -1)
-                            U8_AT(g_moby_l18_table + state->unk_124 * 256, 0xBC) = 1;
+                            (*((u8 *)(g_moby_l18_table + state->unk_124 * 256) + 0xBC)) = 1;
                         help_unlock_entry(55);
                         moby_handle_request_slot_state(55);
                     }
                     moby_set_state(obj, 7, -1);
-                    U8_AT((u8 *)obj, 0x31) = 0;
+                    (*((u8 *)((u8 *)obj) + 0x31)) = 0;
                     obj->flags |= 1;
                 }
             }
@@ -198,19 +197,19 @@ void parts_purchase_npc_update_pal(Moby *obj)
         break;
     }
     }
-    if (U8_AT((u8 *)obj, 0x20)) {
-        if (!U8_AT((u8 *)obj, 0x43) && FastDecTimer(&state->timer_11E)) {
+    if ((*((u8 *)((u8 *)obj) + 0x20))) {
+        if (!(*((u8 *)((u8 *)obj) + 0x43)) && FastDecTimer(&state->timer_11E)) {
             state->timer_11E = FloatToInt((math_random_float_range(1200, 2400) * 5 + 2) * 0.16666667f);
-            if (U8_AT((u8 *)obj, 0x43) != 1)
+            if ((*((u8 *)((u8 *)obj) + 0x43)) != 1)
                 anim_start_blended(obj, 1, 0, 8);
-        } else if ((U8_AT((u8 *)obj, 0x60) & 2) && U8_AT((u8 *)obj, 0x43)) {
+        } else if (((*((u8 *)((u8 *)obj) + 0x60)) & 2) && (*((u8 *)((u8 *)obj) + 0x43))) {
             anim_start_blended(obj, 0, 0, 8);
         }
     }
     speed = 0.02f;
     blend = 0.3f;
     active = 0;
-    if (!U8_AT((u8 *)obj, 0x43)) {
+    if (!(*((u8 *)((u8 *)obj) + 0x43))) {
         active = 1;
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],

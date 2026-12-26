@@ -1,16 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
+
 /* func_US2_002DDD30, the USA v2.00 copy of func_002DCFE8, at -G32 like v1.01's unit. The same C, where the
    word D_001B1A3C becomes the accessors func_US2_00299960/68 (one extra saved register), the back test also
    needs D_001A8C8C clear, the field offset is 0x3CEA0 and the delay 0x2C93. */
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x118]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
-typedef struct { int status; char p04[0x18]; } SaveSlot;
-typedef struct { char p00[8]; int mode; char p0c[4]; int f10; char p14[4]; short slot; char p1a[0x16]; SaveSlot slots[4]; char p0a0[0xA8]; int f148; char p14c[0x10]; int f15c; char p160[4]; int f164; int f168; int f16c; char p170[0xC]; int f17c; } SaveState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern MenuRoot g_pause_menu_state;
 extern PadState g_pad_state;
-extern SaveState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern char *g_resident_data_base;
 extern int g_menu_panel_flag;
 extern int g_save_menu_flags;
@@ -30,7 +30,7 @@ extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
 extern void snd_set_default_group_volumes(void);
 extern int snd_pump_music_and_disc_read(int);
-extern void snd_send_cmd11_one_value(int);
+extern void snd_SetPlaybackMode(int);
 extern void load_data_and_setup_callback(void);
 extern int menu_send_request(int, char *);
 extern void save_build_packet(char *);
@@ -48,23 +48,23 @@ int load_slot_menu_update_us2(SaveMenu *menu)
     if (g_resident_data_base != 0)
         popup_set_row_us2(g_resident_data_base + 0x3CEA0, old);
     if (g_pause_menu_state.busy != 0) {
-        if (g_memcard_state.f15c >= 3)
+        if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
-        if (g_memcard_state.f164 >= 0)
+        if (g_memcard_state.job >= 0)
             return 0;
         if (g_pause_menu_state.ready < 11)
             return 0;
         g_pause_menu_state.busy = 0;
-        if (g_memcard_state.f16c != 0 || g_memcard_state.f10 != 0 || pending_request_get_us2() != 0) {
-            g_memcard_state.f17c = 0;
+        if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || pending_request_get_us2() != 0) {
+            g_memcard_state.save_requests = 0;
             g_save_menu_flags |= 0x100;
             if (request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0) == 0)
                 return 0;
         } else {
-            g_memcard_state.f17c = 1;
+            g_memcard_state.save_requests = 1;
             snd_set_default_group_volumes();
             snd_pump_music_and_disc_read(1);
-            snd_send_cmd11_one_value(g_audio_mode_option == 0);
+            snd_SetPlaybackMode(g_audio_mode_option == 0);
             if (g_current_map_index <= 0 && g_map_unlocked_flags == 0)
                 load_data_and_setup_callback();
             else
@@ -107,13 +107,13 @@ done:
             return status;
         }
     }
-    if (g_memcard_state.f15c >= 3)
+    if (g_memcard_state.state >= CARD_FORMAT)
         return 0;
-    if (g_memcard_state.f164 >= 0)
+    if (g_memcard_state.job >= 0)
         return 0;
     if (g_pause_menu_state.ready < 11)
         return 0;
-    if (g_memcard_state.mode != 2)
+    if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
     if (menu->flags & 1)
         buttons = g_pad_state.alt;
@@ -126,16 +126,16 @@ done:
         menu->cursor = menu->cursor + 1;
     g_save_slot_cursor = menu->cursor;
     if (buttons & 0x40) {
-        SaveState *save = &g_memcard_state;
-        if (save->mode == 2 && save->slots[g_save_slot_cursor].status >= 0) {
+        MemoryCardState *save = &g_memcard_state;
+        if (save->card[0].type == CARD_TYPE_PS2 && save->card[0].slots[g_save_slot_cursor].level >= 0) {
             snd_play_from_global_bank(4, 0, 0);
-            save->f148 = 0;
-            save->slot = menu->cursor;
+            save->chosen_card = 0;
+            save->card[0].save_index = menu->cursor;
             save_build_packet(g_save_packet_scratch);
             menu_init_block_fields();
-            if (save->f164 < 0) {
-                save->f168 = 0;
-                save->f164 = 13;
+            if (save->job < 0) {
+                save->job_card = 0;
+                save->job = CARD_JOB_LOAD;
             }
             g_pause_menu_state.busy = 1;
             pending_request_take_us2();

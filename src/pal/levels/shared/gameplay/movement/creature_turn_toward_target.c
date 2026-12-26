@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Rac2TI128 __attribute__((mode(TI)));
 extern float vec_get_heading_angle(char *a0, void *out, char *a2);
 extern float math_approach_target_with_direction_mode(void *out, float f12, float f13, float f14, float f15, char *in, int a2);
 extern void euler_rotation_basis(void *out, void *in);
@@ -18,12 +17,12 @@ float creature_turn_toward_target_pal(char *moby, char *state, char *input, char
     char scratch[0x50];
     float heading;
 
-    *(Rac2TI128 *)scratch = *(Rac2TI128 *)input;
+    *(VecQuad *)scratch = *(VecQuad *)input;
     heading = vec_get_heading_angle(moby, scratch, transform);
     *(int *)(scratch + 0x40) = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, heading, 0.005026549f, 0.005026549f,
                   0.35744348f, state + 0xB4, 0);
-    *(Rac2TI128 *)scratch = 0;
+    *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby + 0xC0, moby + 0xC0, scratch + 0x10);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 
 /* A 4 x 6 item grid menu: the pad moves the cursor (sound 3, wrapping at the edges), the
    widgets are placed from the menu's origin, and an owned entry under the cursor gets its
@@ -40,8 +41,8 @@ extern char g_shop_cursor_pos[], g_shop_item_pos_a[], g_shop_item_pos_b[], g_sho
 extern char g_str_shop_label_format[], g_str_shop_ammo_format[], g_str_shop_ammo_split_format[], g_str_count_format[], g_str_shop_max_ammo_format[];
 extern char g_str_shop_no_ammo_format[];
 extern short g_menu_item_table_first[][5];
-extern ItemRecord g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_help_unlocked_flags[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
@@ -115,16 +116,16 @@ int UpdateItemGridMenu(ItemMenu *menu, int buttons)
     if (selection >= 0) {
         entry = g_menu_item_table_first[selection][3];
         item = g_item_slot_to_record[entry];
-        initialRecord = &g_weapon_table[item];
+        initialRecord = (ItemRecord *)&g_weapon_table[item].is_weapon;
         if (initialRecord->byte04) {
             g_item_owned_flags[entry] = 1;
             g_help_unlocked_flags[entry] = 1;
         }
         if (g_item_owned_flags[entry]) {
             text = menu->detail;
-            g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].material;
-            sprintf(menu->name, GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name));
-            record = &g_weapon_table[g_item_slot_to_record[entry]];
+            g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].unk_06;
+            sprintf(menu->name, GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
+            record = (ItemRecord *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
             maxAmmo = record->maxAmmo;
             if (record->usesAmmo) {

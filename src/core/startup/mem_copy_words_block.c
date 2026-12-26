@@ -86,13 +86,13 @@ void kernel_install_entries_boot(void) {
    delay slot is the store's constant, not a return value. */
 extern int g_shutdown_started;
 
-extern void func_0011FB98(void);
+extern void shutdown_run_callbacks(void);
 
 /* Runs the program shutdown code only once. */
 void shutdown_run_callbacks_once(void) {
     if (g_shutdown_started == 0) {
         g_shutdown_started = 1;
-        func_0011FB98();
+        shutdown_run_callbacks();
     }
 }
 

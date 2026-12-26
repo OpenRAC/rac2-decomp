@@ -1,10 +1,16 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "pvars/museum.h"
 #include "pvars/museum_info.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct InsomniacProjectileStepVars {
@@ -16,11 +22,8 @@ typedef struct InsomniacProjectileStepVars {
     /* 0x1C */ s32 unk_1C;
 } InsomniacProjectileStepVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -30,7 +33,7 @@ extern void part_spawn_random_bubble(void *);
 extern int g_thrown_l30_model_id __attribute__((sda));
 extern int g_ripple_pos_x __attribute__((sda)), g_ripple_pos_y __attribute__((sda));
 extern Collision g_collision_l30_result;
-extern Material g_item_l30_material_table[];
+extern WeaponRow g_item_l30_material_table[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -65,7 +68,7 @@ extern void *memset(char *, int, int);
 extern int IsPointInCuboid(char *, int);
 extern void anim_start_blended(char *, int, int, int);
 extern void cam_reset_entry(int);
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern char g_museum_entry_vec[];
 extern char g_museum_trigger_table[];
 extern char g_museum_exhibit_models[];
@@ -86,17 +89,8 @@ typedef struct {
 
 
 
-typedef struct {
-    unsigned char pad[0x124];
-    float f124;
-    float f128;
-    float f12C;
-    unsigned char pad2[8];
-    float f138;
-    float f13C;
-} HoverPadStateView;
 
-extern HoverPadStateView g_pad_state;
+extern PadState g_pad_state;
 
 extern float func_321018(float);
 
@@ -213,17 +207,17 @@ void museum_draw_selected_exhibit_entry(Moby *obj) {
 /* Starts the countdown for the picked entry if nothing else is running; returns 1 if it did, 0 if not. */
 int museum_start_exhibit_entry_timer(Moby *obj) {
     MuseumVars *vars = obj->pvars;
-    Moby *game_state = (char *)g_music_state;
+    MusicStreamState *game_state = &g_music_state;
     int idx;
 
-    if ((int)game_state->pvars == 0 && (int)game_state->pclass == -1) {
+    if (game_state->secondary.handle == 0 && game_state->queued_secondary_track == -1) {
         char *entry;
 
         idx = vars->unk_144;
         if (idx != -1) {
             entry = (char *)vars + idx * 4;
-            *(int *)&game_state->pclass = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
-            *(int *)&game_state->next = 0;
+            game_state->queued_secondary_track = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
+            game_state->queued_volume = 0;
             return 1;
         }
     }
@@ -235,17 +229,9 @@ int museum_start_exhibit_entry_timer(Moby *obj) {
 /* Moves a thrown object for one frame and checks what it hits. It bounces off surfaces and sprays sparks when it lands. */
 void projectile_step_thrown_sparks(Moby *obj) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     InsomniacProjectileStepVars *ctx = obj->pvars;
     char *position = obj->position;
@@ -263,24 +249,24 @@ void projectile_step_thrown_sparks(Moby *obj) {
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l30_material_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, ctx);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l30_material_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, ctx);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_pos_x, g_ripple_pos_y, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
@@ -349,16 +335,8 @@ finish:
 /* Moves a thrown object for one frame and bounces it off whatever it hits; after many bounces it ends in a different way. */
 void projectile_step_thrown(Moby *obj) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     InsomniacProjectileStepVars *ctx = obj->pvars;
     char *position = obj->position;
@@ -374,19 +352,19 @@ void projectile_step_thrown(Moby *obj) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(obj);
-    frame.packet.moby = obj;
+    frame.packet.source = obj;
     frame.packet.flags = 0x830000;
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l30_material_table)->material;
-    qcopy(&frame.packet.vector, ctx);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l30_material_table[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, ctx);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)obj->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)obj->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l30_result;
@@ -440,8 +418,8 @@ finish:
 void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, float *button) {
     *stick_x = -g_hero.stick_x;
     *stick_z = -g_hero.stick_y;
-    *stick_y = func_321018(g_pad_state.f128) - func_321018(g_pad_state.f124);
-    *button = g_pad_state.f12C;
+    *stick_y = func_321018(g_pad_state.analog[10]) - func_321018(g_pad_state.analog[9]);
+    *button = g_pad_state.analog[11];
     if (*stick_x > 1.0f) {
         *stick_x = 1.0f;
     } else if (*stick_x < -1.0f) {
@@ -501,16 +479,16 @@ void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, floa
 
     *stick_x = -g_hero.stick_x;
     *stick_z = -g_hero.stick_y;
-    *stick_y = func_321018(g_pad_state.f128) - func_321018(g_pad_state.f124);
+    *stick_y = func_321018(g_pad_state.analog[10]) - func_321018(g_pad_state.analog[9]);
     mode = g_current_map_index;
     if (mode == 8 || mode == 0x10 || mode == 0x15 || mode == 0x1E) {
-        *button_a = g_pad_state.f12C;
+        *button_a = g_pad_state.analog[11];
         *button_b = 0.0f;
     } else {
-        *button_b = g_pad_state.f12C;
+        *button_b = g_pad_state.analog[11];
         *button_a = 0.0f;
     }
-    *strafe = func_321018(g_pad_state.f138) - func_321018(g_pad_state.f13C);
+    *strafe = func_321018(g_pad_state.analog[14]) - func_321018(g_pad_state.analog[15]);
     if (*stick_x > 1.0f) {
         *stick_x = 1.0f;
     } else if (*stick_x < -1.0f) {

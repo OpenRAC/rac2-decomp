@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void hero_update_lean_reference_pal(void);
 extern void hero_rotate_matrix(float, float, float);
 extern float math_approach_with_velocity(float *position, float target, float *velocity,
@@ -12,7 +11,7 @@ extern float math_approach_with_velocity(float *position, float target, float *v
 void hero_ease_lean_to_upright_pal(void)
 {
     Hero *base = &g_hero;
-    Quadword v;
+    VecQuad v;
     int mode;
     int x;
 
@@ -29,7 +28,7 @@ void hero_ease_lean_to_upright_pal(void)
             return;
         if (x == HERO_STATE_FATAL_FALL || x == HERO_STATE_SLIDE || x == HERO_STATE_GRAPPLE_SWING_FALL || x == HERO_STATE_GRAPPLE_SWING)
             return;
-        v = *(Quadword *)base->motion.rot;
+        v = *(VecQuad *)base->motion.rot;
         math_approach_with_velocity((float *)&v, 0.0f, base->motion.rot_spring_vel, 0.0216f, 0.43200004f, 0.10471977f, 0);
         math_approach_with_velocity((float *)&v + 1, 0.0f, &base->motion.rot_spring_vel[1], 0.0216f, 0.43200004f, 0.10471977f, 0);
         hero_rotate_matrix(base->motion.rot_spring_vel[0], base->motion.rot_spring_vel[1], 0.0f);

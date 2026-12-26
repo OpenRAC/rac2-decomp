@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_debris_burst_back_speed __attribute__((sda)), g_debris_burst_radius_max __attribute__((sda)), g_debris_burst_vertical_speed_range __attribute__((sda)), g_debris_burst_param_a_range __attribute__((sda)), g_debris_burst_param_b_range __attribute__((sda));
 extern float g_debris_burst_state_value __attribute__((sda)), g_debris_burst_life __attribute__((sda));
@@ -57,11 +57,11 @@ void part_emit_debris_burst(Moby *obj)
     { int i;
     for (i = 0;i<g_debris_burst_particle_count;i++) {
         char *context = g_debris_burst_context;
-        *(TI128 *)particleVector = 0;
+        *(VecQuad *)particleVector = 0;
         particleVector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particleVector[1] = math_random_signed_float_range(0.0f, 1.4f);
         particleVector[2] = math_random_float_range(0.3f, 1.5f);
-        *(TI128 *)(vector) = *(TI128 *)(particleVector);
+        *(VecQuad *)(vector) = *(VecQuad *)(particleVector);
         matrix_mul_vec3(vector, vector, obj->rot_rows);
         FastVecAdd(vector, vector, obj->position);
         param_a = math_random_float_range(g_debris_burst_size_range, D_L03_001B0628_1[1])*210000.0f;
@@ -70,9 +70,9 @@ void part_emit_debris_burst(Moby *obj)
         color = FastTweenColor(g_debris_burst_color_pair, D_L03_001B0630_1[1], angle);
         alpha = color>>24;
         count = math_random_int_range(g_debris_burst_count_range, D_L03_001B0638_1[1]);
-        *(TI128 *)verticalVelocity = 0;
+        *(VecQuad *)verticalVelocity = 0;
         verticalVelocity[2] = math_random_float_range(0.0f, g_debris_burst_rise_speed*(1.0f/60.0f));
-        *(TI128 *)(particleVector) = *(TI128 *)(verticalVelocity);
+        *(VecQuad *)(particleVector) = *(VecQuad *)(verticalVelocity);
         color&=0xffffff;
         particle = part_spawn_cloud(vector, particleVector, count, alpha, color, math_random_int_below(3)-1, param_a, 500.0f, 1.0f, param_b, 0.0f);
         if (particle) {

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int EffectQuadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -17,9 +17,9 @@ extern void large_spark_trail_draw_ribbon(char *);
 /* Advance the emitter, spawn its paired particles, and discard out-of-bounds owners. */
 
 void large_spark_trail_update(Moby *object) {
-    EffectQuadword before;
-    EffectQuadword scratch;
-    EffectQuadword after;
+    VecQuad before;
+    VecQuad scratch;
+    VecQuad after;
     char *state = object->pvars;
     char *position = object->position;
     unsigned char *particle;

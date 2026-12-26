@@ -2,9 +2,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int GornQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 static __inline__ void GornCopyQuad(void *dst, void *src) {
-    *(GornQuad *)dst = *(GornQuad *)src;
+    *(VecQuad *)dst = *(VecQuad *)src;
 }
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);

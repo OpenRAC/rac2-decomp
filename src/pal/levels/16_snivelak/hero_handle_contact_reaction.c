@@ -3,8 +3,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -45,7 +46,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Applies the hit reaction (damage, sound, push) when the hero touches a contact object (PAL). Returns 1 when the contact counts. */
 s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
-    TI16 push;
+    VecQuad push;
     PlayerContactEntry *entry;
     Moby *moby;
     u8 *hit_moby;
@@ -98,11 +99,11 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     hero_clear_tracked_slots();
     if (entry->f30 & 1) {
         qcopy(&push, &entry->f10);
-        if (entry->f1C == 5627.9248046875f) {
+        if (entry->f1C == HIT_PUSH_MARK) {
             launch_flag = 1;
         }
     } else if (entry->f20 != 0) {
-        FastVecSub(&push, (TI16 *)g_hero.motion.pos, entry->f20 + 0x10);
+        FastVecSub(&push, (VecQuad *)g_hero.motion.pos, entry->f20 + 0x10);
     } else {
         hero_build_relative_point(&push, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -145,7 +146,7 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
         }
         break;
     }
-    FastVecAdd((TI16 *)g_hero.motion.velocity, (TI16 *)g_hero.motion.velocity, &push);
-    FastVecAdd((TI16 *)g_hero.motion.displacement, (TI16 *)g_hero.motion.displacement, &push);
+    FastVecAdd((VecQuad *)g_hero.motion.velocity, (VecQuad *)g_hero.motion.velocity, &push);
+    FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &push);
     return 1;
 }

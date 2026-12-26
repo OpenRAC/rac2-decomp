@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -116,9 +117,7 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-/* A sound slot as seen from D_00188660 plus 0x70 per slot number. */
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_searchlight_handler_data_a[], g_searchlight_handler_data_b[];
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
@@ -164,7 +163,7 @@ void searchlight_update(PrisonLight *object)
             level_l00_call_module_handler_with_arg_9((int)g_searchlight_handler_data_a, 240);
             moby_set_state(object, 2, -1);
         }
-        if (((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner != object || !((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
             state->sound = PlayMobySound(0, 4, object);
         break;
     case 2:
@@ -182,7 +181,7 @@ void searchlight_update(PrisonLight *object)
         object->frames = counter;
         if (previous >= 181)
             state->done = 1;
-        if (state->sound != -1 && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner == object && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
+        if (state->sound != -1 && (void *)g_sound_state.voices[state->sound].moby == object && g_sound_state.voices[state->sound].state)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
@@ -358,26 +357,13 @@ typedef struct {
     int joint_frame;
 } L14Cfg;
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char kind;
-    unsigned char group;
-    char pad1[0x31 - 0x22];
-    unsigned char live;
-    char pad2[0x68 - 0x32];
-    L14Cfg *cfg;
-    char pad3[0x78 - 0x6C];
-    int tint;
-    char pad4[0xAA - 0x7C];
-    short cls;
-} L14Obj;
 
 typedef struct {
     int a;
     int b;
 } L14ColorPair;
 
-extern void group_marker_draw(L14Obj *);
+extern void group_marker_draw(Moby *);
 extern L14ColorPair g_group_marker_colors[];
 extern void moby_transform_joint_point(void *moby, int joint, void *out);
 
@@ -385,12 +371,12 @@ extern void moby_transform_joint_point(void *moby, int joint, void *out);
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues
    func_L14_00428BA0 for the owner. */
-void group_marker_update_pulse(L14Obj *self)
+void group_marker_update_pulse(Moby *self)
 {
-    L14Cfg *vars = self->cfg;
+    L14Cfg *vars = self->pvars;
     L14ColorPair colors = g_group_marker_colors[0];
     unsigned short *id_entry;
-    L14Obj *member;
+    Moby *member;
     L14Cfg *member_vars;
     float angle;
     float blend;
@@ -399,21 +385,21 @@ void group_marker_update_pulse(L14Obj *self)
     vars->angle = angle;
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
-    self->tint = FastTweenColor(colors.a, colors.b, blend);
+    self->glow_color = FastTweenColor(colors.a, colors.b, blend);
     if (vars->joint_frame != g_frame_tick_counter) {
         for (id_entry = g_group_entity_lists[self->group];
              self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
              ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
              id_entry++) {
-            member = (L14Obj *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
+            member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
             if (member == 0)
                 break;
-            if (member->live != 0) {
-                if (member->cls == 0x112B /* moby class 4395 */) {
+            if (member->in_view != 0) {
+                if (member->oclass == 0x112B /* moby class 4395 */) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
-                    if (member->kind != 0xFE) {
-                        if (member->kind != 0xFD) {
-                            member_vars = member->cfg;
+                    if (member->state != 0xFE) {
+                        if (member->state != 0xFD) {
+                            member_vars = member->pvars;
                             moby_transform_joint_point(member, 0, &member_vars->joint_position);
                             member_vars->joint_frame = g_frame_tick_counter;
                         }
@@ -437,11 +423,11 @@ extern void gfx_l00_draw_billboard_quad(void *buf, int color, float f12, float f
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
    entity's size and stored position and hands it to func_L00_00325AE8 with the second colour
    pair blended by the entity's pulse. */
-void group_marker_draw(L14Obj *self)
+void group_marker_draw(Moby *self)
 {
     unsigned short *id_entry;
     unsigned short *list;
-    L14Obj *member;
+    Moby *member;
     L14Cfg *member_vars;
     float position[4];
 
@@ -453,14 +439,14 @@ void group_marker_draw(L14Obj *self)
     for (id_entry = list; self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
                 ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
          id_entry++) {
-        member = (L14Obj *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
+        member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
         if (member == 0)
             break;
-        if (member->live != 0) {
-            if (member->cls == 0x112B /* moby class 4395 */) {
-                if (member->kind != 0xFE) {
-                    if (member->kind != 0xFD) {
-                        member_vars = member->cfg;
+        if (member->in_view != 0) {
+            if (member->oclass == 0x112B /* moby class 4395 */) {
+                if (member->state != 0xFE) {
+                    if (member->state != 0xFD) {
+                        member_vars = member->pvars;
                         FastVecScale(position, &g_group_marker_scale_vec, member_vars->scale);
                         transform_vector(position, position, &member_vars->joint_position);
                         gfx_l00_draw_billboard_quad(position,

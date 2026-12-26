@@ -2,21 +2,14 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern void vec_add_random_offset(void *, float);
 extern float vec_distance_xy(void *, void *);
 extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
-typedef struct {
-    char pad00[0x88];
-    float height;
-    char pad8C[0x2290 - 0x8C];
-    void *owner;
-} ParticleHero;
 extern int FastTweenColor(int,int,float);
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; f32 f[4]; } SplitVector;
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int func_001163B0(void);
@@ -40,7 +33,7 @@ extern void vec_scale_to_length(void *, void *, float);
    1 spawns debris each frame and pushes the hero when close; 2 is flying debris that fades
    its colour and size. */
 void part_update_burst_effect_pal(char *p) {
- char *q=p+32; SplitVector v; int i; float f, a, speed;
+ char *q=p+32; Vec4 v; int i; float f, a, speed;
  switch(*(unsigned char *)(q+20)) {
  case 0: {
   float duration=IntToFloat(*(unsigned char *)(q+17));
@@ -59,13 +52,13 @@ void part_update_burst_effect_pal(char *p) {
    part_spawn_debris_pal(&v,2,*(unsigned char *)(q+17),*(unsigned char *)(q+18),*(unsigned char *)(q+19),*(unsigned char *)(q+21),*(int *)(q+24),*(float *)(q+28),speed);
   }
   if(FastDecTimer((short *)(p+10)))part_kill(p);
-  { char *pos=&g_hero.motion; ParticleHero *hero;
+  { char *pos=&g_hero.motion; Hero *hero;
   if(vec_distance_xy(p+16,pos)<0.3f) {
-   hero=(ParticleHero *)(pos-128);
-   if(hero->height<*(float *)(p+24)+1.2f) {
+   hero=(Hero *)(pos-128);
+   if(hero->motion.pos[2]<*(float *)(p+24)+1.2f) {
    FastVecSub(&v,pos,p+16);
    vec_scale_to_length(&v,&v,1.0f);v.f[2]=1.0f;
-   moby_queue_hit(hero->owner,*(int *)(q+24),1,p+16,&v,*(float *)(q+28));
+   moby_queue_hit(hero->moby,*(int *)(q+24),1,p+16,&v,*(float *)(q+28));
   }}
   }
   break;

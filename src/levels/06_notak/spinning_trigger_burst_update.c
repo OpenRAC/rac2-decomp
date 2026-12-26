@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpinningTriggerVars {
@@ -7,7 +8,6 @@ typedef struct SpinningTriggerVars {
     /* 0x04 */ s32 state_id;
 } SpinningTriggerVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -43,7 +43,7 @@ void spinning_trigger_burst_update(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        *(TI128 *)vec = 0;
+        *(VecQuad *)vec = 0;
         if (vars->state_id != 0) {
             vec[0] = -0.16666667f;
         } else {

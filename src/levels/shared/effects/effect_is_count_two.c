@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "include_asm.h"
+#include "enums/item_id.h"
 
 extern int g_effect_moby_count __attribute__((sda));
 
@@ -89,10 +91,10 @@ void trail_effect_update_draw(Moby *moby)
 }
 
 
-extern char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
 
-extern char g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
@@ -128,7 +130,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     int mode;
     void *new_moby;
 
-    class_record = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
+    class_record = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     value = *(float *)(class_record + 0x50);
     speed = value * 0.016666667f;
     mode = g_hero.item_near_wall;
@@ -137,7 +139,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     else
         vec_scale_to_length(velocity, (g_hero.facing), speed);
 
-    class_record2 = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
+    class_record2 = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(class_record2 + 0x70);
     part_l00_spawn_spark_shower(moby, shot, velocity);
 
@@ -218,7 +220,7 @@ void effect_draw_trails(Moby *owner)
             FastVecAdd(&vertices[index], &origin, dst);
             vertices[index].f[3] = 0.05f;
         }
-        head = &g_effect_trail_histories[i][0];
+        head = g_effect_trail_histories[i];
         math_build_axis_angle_quat(&change, &g_trail_up_vectors[i], 0.10471976548433304f);
         vec_rotate_by_quaternion(head, head, &change);
         vec_add_random_offset(head->f, 0.025f);
@@ -231,7 +233,7 @@ void effect_draw_trails(Moby *owner)
             if (length < limit)
                 FastVecScale(head, head, limit / length);
         }
-        FastVecAdd(&vertices[last], &origin, &g_effect_trail_histories[i][0]);
+        FastVecAdd(&vertices[last], &origin, g_effect_trail_histories[i]);
         vertices[last].f[3] = 0.05f;
         {
             int endpoint = g_trail_point_counts[i] - 1;

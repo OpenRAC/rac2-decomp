@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(char *a, int *b, char *c);
 extern void vec_transform_or_copy(char *a, char *b);
 extern void part_steer_effect_direction(int a, int *b, int c);
@@ -12,14 +12,14 @@ extern void sheep_shot_resolve_hit_pal(char *arg, void *p);
 extern void table_clear_entry_flag(int a);
 extern void DeleteMoby(char *arg);
 extern void DeleteMoby(char *arg);
-extern TI128 g_hero_l00_position;
+extern VecQuad g_hero_l00_position;
 
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. (PAL: 50 Hz timings) */
 void flying_l00_shot_update_pal(Moby *moby)
 {
     int *vars = moby->pvars;
     unsigned char state = moby->state;
-    TI128 old_position;
+    VecQuad old_position;
     char *position;
 
     switch (state) {
@@ -27,7 +27,7 @@ void flying_l00_shot_update_pal(Moby *moby)
         moby->state = 1;
     case 1:
         position = moby->position;
-        *(TI128 *)&old_position = *(TI128 *)position;
+        *(VecQuad *)&old_position = *(VecQuad *)position;
         FastVecAdd(position, vars, position);
         vec_transform_or_copy(position, position);
         part_steer_effect_direction(vars[7], vars, 0);

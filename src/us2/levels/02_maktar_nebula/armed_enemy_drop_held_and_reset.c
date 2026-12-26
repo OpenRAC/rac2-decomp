@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-extern void armed_enemy_release_held_object(char *, TI128 *);
+extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
 extern void moby_set_anim_type_three(char *, int, int);
 extern void part_queue_moby_for_glow(char *, int, void *);
@@ -20,8 +20,8 @@ void armed_enemy_drop_held_and_reset_us2(Moby *self, int flag1, int flag2) {
     float vec[4];
 
     if (state->child != 0) {
-        *(TI128 *)vec = *(TI128 *)(((char *)state->child) + 0x10);
-        armed_enemy_release_held_object(self, (TI128 *)vec);
+        *(VecQuad *)vec = *(VecQuad *)(((char *)state->child) + 0x10);
+        armed_enemy_release_held_object(self, (VecQuad *)vec);
     }
     if (state->unk_291 == 0) {
         FastMemSet((char *)state + 0x290, 0, 0x40);

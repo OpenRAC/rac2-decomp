@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyExplodeVars {
@@ -40,7 +41,7 @@ void moby_explode_damage_nearby(Moby *object)
     impact.attacker = object;
     qcopy(impact.direction, state);
     vec_scale_to_length(impact.direction, impact.direction, 1.0f);
-    impact.direction[3] = 5627.9248046875f;
+    impact.direction[3] = HIT_PUSH_MARK;
     impact.kind = 3;
     impact.mode = 2;
     impact.object_class = (u16)object->oclass;

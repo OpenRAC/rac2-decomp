@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_hit_check_projectile_speed __attribute__((sda));
 extern void FastVecAdd(void *a, void *b, void *c);
@@ -16,9 +16,9 @@ void projectile_l00_move_check_hit_2(void *moby)
     Moby *owner = moby;
     void *target = owner->position;
     void *source = owner->pvars;
-    TI128 local;
+    VecQuad local;
 
-    *(TI128 *)&local = *(TI128 *)target;
+    *(VecQuad *)&local = *(VecQuad *)target;
     FastVecAdd(target, target, source);
     vec_add_object_direction_scaled(target, source, g_hit_check_projectile_speed * 2.7777778e-05f);
     if (CollLine(&local, target, 0x10, owner, 0) != 0)

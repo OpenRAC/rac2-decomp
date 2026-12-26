@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 extern char *part_alloc(int);
 extern int FloatToInt(float);
@@ -145,11 +147,10 @@ typedef struct {
     int value;
 } State;
 
-extern State g_pad_state;
+extern PadState g_pad_state;
 
-typedef int TI __attribute__((mode(TI)));
 
-extern float coll_get_heightmap_height(TI *pos);
+extern float coll_get_heightmap_height(VecQuad *pos);
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
@@ -302,8 +303,8 @@ void music_remaining_time_callback(int value, long address)
 
 /* Clears the active flag and value of the first controller port state. */
 void pad_clear_port_state(void) {
-    g_pad_state.active = 0;
-    g_pad_state.value = 0;
+    g_pad_state.hist_idx = 0;
+    g_pad_state.hist_count = 0;
 }
 
 /* func_002B85F8 is in 002B7E28-g8.c. */
@@ -323,7 +324,7 @@ void ClearPadInput(u8 *pad) {
 void pad_poll_ports(void) {
     extern void poll_pad_device_state(void *);
     extern State g_pad_device_state;
-    poll_pad_device_state(&g_pad_state);
+    poll_pad_device_state((State *)&g_pad_state);
     poll_pad_device_state(&g_pad_device_state);
 }
 
@@ -363,7 +364,7 @@ void part_update_falling(char *particle)
     float *motion = fields + 0xC;
     float floor_height = motion[3];
     float step[4] __attribute__((aligned(16)));
-    TI pos1, pos2;
+    VecQuad pos1, pos2;
     int old_x, old_y;
     float ground_height;
 
@@ -382,10 +383,10 @@ void part_update_falling(char *particle)
     FastVecAdd((char *)(fields + 8), (char *)(fields + 8), (char *)step);
     FastVecAdd((char *)(fields + 4), (char *)(fields + 4), (char *)step);
     if (*(short *)(particle + 0xA) != 2 && (old_x != (int)fields[8] || old_y != (int)fields[9])) {
-        pos1 = *(TI *)(fields + 8);
+        pos1 = *(VecQuad *)(fields + 8);
         ground_height = coll_get_heightmap_height(&pos1);
         if (ground_height >= g_particle_ground_vector[4]) {
-            pos2 = *(TI *)(fields + 8);
+            pos2 = *(VecQuad *)(fields + 8);
             floor_height = coll_get_heightmap_height(&pos2);
         } else {
             floor_height = g_particle_ground_vector[4];

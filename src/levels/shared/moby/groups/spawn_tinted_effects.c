@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
-typedef union { TI q; float f[4]; } Vector;
 
 extern void vec_random_direction(void *, float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -15,10 +14,10 @@ extern void set_moby_color(char *, unsigned long, unsigned long, unsigned long);
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */
 void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
-                       void *velocity_origin, int color, Vector *fixed_rotation,
+                       void *velocity_origin, int color, Vec4 *fixed_rotation,
                        float radius, float speed, float low_scale, float high_scale)
 {
-    Vector velocity, position, rotation, random_rotation;
+    Vec4 velocity, position, rotation, random_rotation;
     Moby *effect;
     char *payload;
     int kind, variant;
@@ -34,7 +33,7 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
         random_rotation.q = 0;
         random_rotation.f[0] = math_random_angle();
         random_rotation.f[2] = math_random_angle();
-        rotation.q = random_rotation.q;
+        rotation.q = (VecQuad)random_rotation.q;
         if (fixed_rotation != 0)
             qcopy(&rotation, fixed_rotation);
         kind = mode ? 2 : 1;

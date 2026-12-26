@@ -4,8 +4,8 @@
    into w, then passes v and w to func_00335438, or to func_00335370 and func_003353C8
    when the +0x86 short of D_L01_001B9510's object is 5. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 extern f32 g_vehicle_beam_offset_length __attribute__((sda));
 extern u8 *g_vehicle_beam_object __attribute__((nosda));
@@ -19,9 +19,9 @@ extern void SetCamera5Pose(u8 *, u8 *, s32, s32, s32);
 /* Works out a point in front of the object and a second point, then draws a line or beam between them. */
 void gfx_draw_vehicle_beam(u8 *object)
 {
-    u128 start[1];
-    u128 end[1];
-    u128 offset[1];
+    VecQuad start[1];
+    VecQuad end[1];
+    VecQuad offset[1];
 
     qcopy(start, object + 0x10);
     vec_scale_to_length((u8 *)offset, object + 0xE0, g_vehicle_beam_offset_length);

@@ -36,6 +36,7 @@ time of now: delete what has not been used for a while to empty it (CI: .crow/sc
 kept). The C objects are reused from build/obj/ the same way (compile_c).
 """
 import ast
+import functools
 import hashlib
 import json
 import os
@@ -411,6 +412,13 @@ def address_in_name(symbol: str) -> int | None:
     return int(m.group(1), 16) if m else None
 
 
+@functools.lru_cache(maxsize=None)
+def boot_places() -> dict[str, int]:
+    """Where each boot function begins. The number in some names is that of the padding in front."""
+    rows = (line.split("\t") for line in levels.BOOT_FUNCTIONS.read_text().splitlines()[1:])
+    return {row[0]: int(row[1], 16) for row in rows}
+
+
 class Placement:
     """The C functions a program takes, where, and the symbol values their relocations need."""
 
@@ -433,8 +441,8 @@ class Placement:
         return b""
 
     def expected(self, symbol: str) -> int | None:
-        """The value a symbol must have here: a function of this program its place, else the
-        address its name states."""
+        """The value a symbol must have here: a function of this program its place, a boot
+        function its place in the boot, else the address its name states."""
         if symbol in self.functions and len(self.functions[symbol]) == 1:
             return self.functions[symbol][0][0]
         if levels.VERSION != "us":
@@ -444,7 +452,7 @@ class Placement:
         m = re.fullmatch(r"(?:D|f)_L(\d\d)_([0-9A-F]{8})", symbol)
         if m:        # data or code of level NN: there at its address, elsewhere where it reads
             return int(m.group(2), 16) if self.name[:2] == m.group(1) else None
-        address = address_in_name(symbol)
+        address = boot_places().get(symbol, address_in_name(symbol))
         if address is not None and self.name != "boot" and address >= levels.LEVEL_BASE:
             # a boot address in the memory a level replaces: the level has its own copy there
             return None

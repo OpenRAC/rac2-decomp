@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct Input { char pad000[0x1A4]; int buttons; } Input;
-extern Input g_pad_state;
+#include "structs/vector.h"
+#include "structs/pad.h"
+extern PadState g_pad_state;
 typedef struct Sub_15D0 {
     char pad0[0x8];
     signed char f8;
@@ -187,8 +187,7 @@ void space_ship_init_and_update(Obj_15D0 *moby) {
     Obj_15D0 *part;
     int i;
     char *moby_array;
-    typedef int Quad __attribute__((mode(TI)));
-    union { Quad q; float f[4]; } quad;
+    union { VecQuad q; float f[4]; } quad;
     anim_choose_next(moby);
     if (moby->f20 == 0) {
         float health_factor, health, damage_scale, range_scale;
@@ -236,9 +235,9 @@ health_done:
             moby_array=g_ship_slot_array_start;
         } while(moby_array+i*256<g_ship_slot_array_end);
         quad.q=0; quad.f[0]=0.00161f; quad.f[1]=0.29459f; quad.f[2]=1.57105f;
-        qcopy((Quadword *)g_hero.motion.rot,&quad); qcopy((Quadword *)g_hero.motion.pos,(char *)start_marker+0x10);
+        qcopy((VecQuad *)g_hero.motion.rot,&quad); qcopy((VecQuad *)g_hero.motion.pos,(char *)start_marker+0x10);
         g_hero.vehicle_hud_time=vars->f324;
-        FastVecSub(&quad,(char *)moby+0x10,(char *)(Quadword *)((char *)&g_hero + 0x90)+0x20);
+        FastVecSub(&quad,(char *)moby+0x10,(char *)(VecQuad *)((char *)&g_hero + 0x90)+0x20);
         g_planet_radius=FastVecLength(&quad);
         moby->f34|=0x100;
         random_delay=math_random_int_below(30);
@@ -310,8 +309,8 @@ health_done:
         if(moby->f95!=1) {
             vars->f350=0; vars->f3E4=vars->f3E8=0.0f; moby_set_state(moby,1,1);
         }
-        if(g_pad_state.buttons&0x50) {
-            g_space_ship_timer=0; moby_set_state(moby,5,0); g_pad_state.buttons=0; g_hero.move_lock_timer=20;
+        if(g_pad_state.pressed&(PAD_TRIANGLE | PAD_CROSS)) {
+            g_space_ship_timer=0; moby_set_state(moby,5,0); g_pad_state.pressed=0; g_hero.move_lock_timer=20;
         } else if(g_space_ship_timer<30) {
             g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation();
             release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);

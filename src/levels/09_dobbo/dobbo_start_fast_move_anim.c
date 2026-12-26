@@ -409,7 +409,7 @@ extern void func_317B40(int a0, int a1, int a2, int a3);
 /* Updates the indicator on a linked object, lighting it up once the item it needs has been collected. */
 void dobbo_update_item_indicator(Moby *moby) {
     DobboItemIndicatorVars *vars = moby->pvars;
-    char *linked;
+    Moby *linked;
     char *linked_vars;
     int item_id;
     int flags;
@@ -418,11 +418,11 @@ void dobbo_update_item_indicator(Moby *moby) {
     if (linked_index == -1)
         return;
     linked = (char *)((linked_index << 8) + (int)g_moby_record_table);
-    if (*(u8 *)(linked + 0x20) == 0xFE)
+    if (linked->state == 0xFE)
         return;
-    if (*(u8 *)(linked + 0x20) == 0xFD)
+    if (linked->state == 0xFD)
         return;
-    linked_vars = *(char **)(linked + 0x68);
+    linked_vars = linked->pvars;
     if (*(s32 *)(linked_vars + 0x70) == -1)
         return;
     if (vars->unk_50 != -1
@@ -453,19 +453,19 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
     if (g_hero.state.current == HERO_STATE_RIDE)
         return 0;
     if (vars->unk_2C != -1) {
-        char *linked = (char *)((vars->unk_2C << 8) + (s32)g_moby_record_table);
-        if (*(u8 *)(linked + 0x20) != 0xFE) {
-            if (*(u8 *)(linked + 0x20) != 0xFD) {
-                if (g_level_progress_flags[*(s32 *)*(char **)(linked + 0x68) + (g_current_map_index << 2)] == 0)
+        Moby *linked = (char *)((vars->unk_2C << 8) + (s32)g_moby_record_table);
+        if (linked->state != 0xFE) {
+            if (linked->state != 0xFD) {
+                if (g_level_progress_flags[*(s32 *)linked->pvars + (g_current_map_index << 2)] == 0)
                     return 0;
             }
         }
     }
     if (vars->unk_7C != -1) {
-        char *linked = (char *)((vars->unk_7C << 8) + (s32)g_moby_record_table);
-        if (*(u8 *)(linked + 0x20) != 0xFE) {
-            if (*(u8 *)(linked + 0x20) != 0xFD) {
-                if (*(u8 *)(*(s32 *)*(char **)(linked + 0x68) + (s32)g_collection_progress_flags) == 0)
+        Moby *linked = (char *)((vars->unk_7C << 8) + (s32)g_moby_record_table);
+        if (linked->state != 0xFE) {
+            if (linked->state != 0xFD) {
+                if (*(u8 *)(*(s32 *)linked->pvars + (s32)g_collection_progress_flags) == 0)
                     return 0;
             }
         }

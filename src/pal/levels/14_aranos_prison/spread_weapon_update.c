@@ -1,6 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L14_003E3E84, the PAL copy of func_L00_003D1D28: the same C, with its frame counts at 50 Hz. */
 
@@ -44,10 +47,10 @@ typedef struct {
 
 typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
-extern u8 g_pad_state[];
+extern PadState g_pad_state;
 extern u8 g_item_slot_to_record[];
 extern u8 g_hero_weapon_id_index NOT_SDA;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
 typedef struct { u8 pad[0x160]; float f160; int pad164; int i168; int i16C; float f170; int pad174; int i178; } Shake;
@@ -162,8 +165,8 @@ void spread_weapon_update_pal(Moby *self)
             g_hero.weapon_cooldown = (0x28 * 5 + 2) / 6;
         }
         if (self->state == 1 && g_hero.item_use_locked == 0 && st->timer == 0.0f && g_hero.items[0].ready_frames >= (0x17 * 5 + 2) / 6 && ready) {
-            if ((((HeroView *)g_pad_state)->i[0x1A0 / 4] & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
-                if (g_hero.moby->next_seq == ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_hero_weapon_id_index * 0xE0))->id || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
+            if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
+                if (g_hero.moby->next_seq == (&g_weapon_l00_table[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
                     delay = ((s32)(g_effect_state_param_a) * 5 + 2) / 6;
                     st->t40 = 1;
                     st->t6 = delay;
@@ -187,10 +190,10 @@ void spread_weapon_update_pal(Moby *self)
                 st->t44 = ((s32)(g_effect_timer_limit_b) * 5 + 2) / 6;
                 st->f48 = 1.0f / IntToFloat(st->t44);
                 st->t44 += 2;
-            } else if (((HeroView *)g_pad_state)->i[0x1A4 / 4] & g_hero.items[0].button_mask) {
+            } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
                 PlayMobySound(5, 0, self);
             }
-            if (!(((HeroView *)g_pad_state)->i[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
+            if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
                 if (st->handle >= 0) {
                     actuator_end_looping_waves(st->handle);
                     st->handle = -1;
@@ -289,7 +292,7 @@ void spread_weapon_update_pal(Moby *self)
                     hit.b18 = 3;
                     hit.b19 = 2;
                     hit.oclass = *(u16 *)(turret + 0xAA);
-                    hit.damage = ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_item_slot_to_record[0x1A] * 0xE0))->damage;
+                    hit.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]])->damage;
                     hit.source = turret;
                     FastVecScale(a, turret + 0xD0, -1.35f);
                     FastVecAdd(a, a, turret + 0x10);
@@ -348,7 +351,7 @@ void spread_weapon_update_pal(Moby *self)
                     for (r = 0; r < count; r++)
                         *(int *)(list[r] + 0x98) = saved[r];
                     {
-                        WeaponEntry *w = (WeaponEntry *)((u8 *)g_weapon_l00_table + g_item_slot_to_record[0x1A] * 0xE0);
+                        WeaponEntry *w = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
                         shot->timer = 1.0f / w->rate;
                     }
                 }

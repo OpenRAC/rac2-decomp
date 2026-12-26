@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Sway2Vars {
@@ -23,7 +24,6 @@ typedef struct MobyToggleVars {
     /* 0xCC */ s32 unk_CC;
 } MobyToggleVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident global is an array here on purpose: with a scalar declaration
  * cc1 folds the load and reuses the destination as the address base, while the
@@ -191,7 +191,7 @@ void sway_update_decaying(Moby *moby) {
     if (pvars->amplitude == 0.0f) {
         if (pvars->unk_C0 == 0.0f)
             return;
-        *(TI128 *)moby->rot_rows[2] = *(TI128 *)pvars;
+        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars;
         pvars->unk_C0 = 0.0f;
         return;
     }
@@ -328,8 +328,7 @@ void moby_toggle_linked_by_distance(Moby *moby) {
  * mesh is scaled, transformed by a basis built from the object's axis and
  * written to the shared vertex buffer as three strips; then 32 quads are drawn
  * from the ring's index table, the outer two corners pushed out by a factor. */
-typedef struct { f32 x, y, z; } RingVertex;
-extern RingVertex g_ring_vertices[];
+extern Vec3f g_ring_vertices[];
 extern f32 g_ring_vertex_offsets[][4];
 extern f32 g_ring_glint_params[][2];
 extern f32 g_ring_packet_vertices[][4];
@@ -365,17 +364,9 @@ typedef struct {
     f32 phase;
 } RingController;
 
-typedef struct {
-    char pad0[0x10];
-    f32 x, y, z;
-    char pad1C[0x68 - 0x1C];
-    RingController *controller;
-    char pad6C[0xE0 - 0x6C];
-    f32 axis[4];
-} RingObject;
 
 /* Draws a pulsing ring around an object, facing the camera. */
-void gfx_draw_pulsing_ring(RingObject *moby) {
+void gfx_draw_pulsing_ring(Moby *moby) {
     struct {
         f32 verts[4][4];
         int colors[4];
@@ -385,7 +376,7 @@ void gfx_draw_pulsing_ring(RingObject *moby) {
     f32 matrix[4][4], offset[4], to_camera[4], vertex[4];
     int vertex_colors[290];
     f32 scaled_offset[4];
-    RingController *pvars = moby->controller;
+    RingController *pvars = moby->pvars;
     int i;
     f32 alpha = 1.0f;
     f32 wave;
@@ -403,16 +394,16 @@ void gfx_draw_pulsing_ring(RingObject *moby) {
     packet.state[0] = 0;
     VU1_addGSregister(0x47, 0x53001);
 
-    matrix[3][0] = moby->x;
-    matrix[3][1] = moby->y;
-    matrix[3][2] = moby->z;
+    matrix[3][0] = moby->position[0];
+    matrix[3][1] = moby->position[1];
+    matrix[3][2] = moby->position[2];
     matrix[3][3] = 1.0f;
     wave = FastSin(pvars->phase);
-    FastVecScale(offset, moby->axis, g_ring_base_scale + g_ring_pulse_amplitude * wave);
+    FastVecScale(offset, moby->rot_rows[2], g_ring_base_scale + g_ring_pulse_amplitude * wave);
     FastVecAdd((char *)matrix[3], (char *)matrix[3], (char *)offset);
     FastVecSub(to_camera, g_camera_l22_position, matrix[3]);
     vec_scale_to_length(matrix[0], to_camera, 1.0f);
-    FastVecCross(matrix[1], matrix[0], moby->axis);
+    FastVecCross(matrix[1], matrix[0], moby->rot_rows[2]);
     vec_scale_to_length(matrix[1], matrix[1], 1.0f);
     FastVecCross(matrix[2], matrix[1], matrix[0]);
 
@@ -432,7 +423,7 @@ void gfx_draw_pulsing_ring(RingObject *moby) {
         g_ring_vertices[i].z = vertex[2];
         vertex_colors[i] = packet.colors[0];
     }
-    part_draw_glint_effect(148, &g_ring_vertices[0], &vertex_colors[0], g_ring_glint_params[0], 1);
+    part_draw_glint_effect(148, g_ring_vertices, vertex_colors, g_ring_glint_params[0], 1);
     part_draw_glint_effect(109, &g_ring_vertices[146], &vertex_colors[146], g_ring_glint_params[146], 1);
     part_draw_glint_effect(36, &g_ring_vertices[254], &vertex_colors[254], g_ring_glint_params[254], 1);
 

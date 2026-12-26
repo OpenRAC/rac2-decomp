@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_002FA720, the PAL copy of func_002F97A0: the same C, where the 0x80..0xa7 test is taken
    before the colours are stored, its arm comes first, and the grey arm masks `tint` in place. */
-typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 extern Shop g_vendor_menu_state;
 
 /* One font glyph: its texture cell, its top offset and its advance. */

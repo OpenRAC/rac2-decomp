@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
+#include "structs/vector.h"
 
 extern u8 *g_moby_record_base[] __attribute__((sda));
 extern f32  FastAddRotations(f32 moby, f32 a1);
@@ -11,7 +12,6 @@ extern void cam_reset_entry(s32 moby);
 extern void script_queue_keyed_request(s32 moby, s32 a1);
 extern u8   g_clank_scene_done_flag;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The actor's per-frame update: the entry's flags are cleared, its record is copied
    and rotated by pi/3, and the resident block's float is turned the other way. */
@@ -22,7 +22,7 @@ void clank_scene_finish(Moby *moby)
     u16 flags = entry->flags;
     char *record_ptr = entry->rot;
     s32 class_data = (s32)entry->pclass;
-    TI128 copy;
+    VecQuad copy;
     f32 *z_value;
     Hero *base;
 

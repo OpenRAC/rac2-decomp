@@ -74,39 +74,39 @@ extern void update_moby_animation_state(void *);
 extern void func_002A0F48(void *);
 
 /* Turns a moby into another class: copies the new class settings (animation, size, collision) from the class tables. */
-void moby_change_class_from_tables(void *moby, int class_id)
+void moby_change_class_from_tables(Moby *moby, int class_id)
 {
     unsigned char *type_data;
     unsigned char *type_data2;
     unsigned char *type_data3;
     int extra_value;
 
-    *(short *)(moby + 0xAA) = (short)class_id;
-    *(unsigned char *)(moby + 0x22) = g_class_index_table[(short)class_id];
-    *(void **)(moby + 0x24) = g_class_info_table[*(unsigned char *)(moby + 0x22)];
+    moby->oclass = (short)class_id;
+    moby->class_slot = g_class_index_table[(short)class_id];
+    moby->pclass = g_class_info_table[moby->class_slot];
     update_moby_animation_state(moby);
-    type_data = *(unsigned char **)(moby + 0x24);
-    *(unsigned char *)(moby + 0x62) = type_data[0xE];
-    *(float *)(moby + 0x2C) = *(float *)(type_data + 0x24);
-    *(int *)(moby + 0x98) = *(int *)(type_data + 0x10);
-    *(unsigned char *)(moby + 0x61) = 0xFF;
+    type_data = (unsigned char *)moby->pclass;
+    moby->lod_dist = type_data[0xE];
+    moby->scale = *(float *)(type_data + 0x24);
+    moby->collision = *(int *)(type_data + 0x10);
+    moby->bounds_frame = 0xFF;
     if (type_data) {
         extra_value = *(int *)(type_data + 0x40);
         if (extra_value) {
-            *(unsigned short *)(moby + 0x34) |= 0x10;
-            *(int *)(moby + 0x78) = *(int *)(type_data + 0x40);
+            moby->flags |= 0x10;
+            moby->glow_color = *(int *)(type_data + 0x40);
         }
-        type_data2 = *(unsigned char **)(moby + 0x24);
+        type_data2 = (unsigned char *)moby->pclass;
         if (type_data2[0xF]) {
-            *(unsigned char *)(moby + 0x6F) = 0x18;
-            *(unsigned short *)(moby + 0x34) |= 0x400;
-            *(int *)(moby + 0x70) = 0;
-            *(int *)(moby + 0x74) = 0;
-            *(unsigned char *)(moby + 0xBD) = 0;
+            moby->shadow_range = 0x18;
+            moby->flags |= 0x400;
+            *(int *)&moby->height_min = 0;
+            *(int *)&moby->height_max = 0;
+            moby->shadow_light = 0;
         }
-        type_data3 = *(unsigned char * volatile *)(moby + 0x24);
+        type_data3 = (unsigned char *volatile)moby->pclass;
         if (type_data3[6]) {
-            *(unsigned char *)(moby + 0x63) = 0x18;
+            moby->metal_dist = 0x18;
         }
     }
     func_002A0F48(moby);

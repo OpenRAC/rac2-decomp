@@ -10,8 +10,9 @@
  * orders the first loop's preheader. The emitters take their float parameters interleaved with the ints.
  */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern float g_explosion_l00_inner_scale __attribute__((sda)), g_explosion_l00_outer_scale __attribute__((sda));
 extern int g_explosion_l00_particle_kind __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
@@ -56,20 +57,12 @@ typedef struct BurstSettings {
     u8 pad18[8];
     int count20, count24, count28, count2C, count30, enabled34;
 } BurstSettings;
-typedef struct BurstObject {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0x48];
-    BurstSettings *settings;
-    u8 pad6C[0x54];
-    float forward[4], right[4];
-} BurstObject;
 /* Makes an explosion burst at the object: a fireball, flying sparks, smoke puffs and a shock ring, all scaled by the object's settings. (PAL: 50 Hz timings) */
-void burst_effects_spawn_pal(BurstObject *object, void *up)
+void burst_effects_spawn_pal(Moby *object, void *up)
 {
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
-    BurstSettings *state = object->settings;
+    BurstSettings *state = object->pvars;
 
     {
         float inner, outer;
@@ -77,7 +70,7 @@ void burst_effects_spawn_pal(BurstObject *object, void *up)
         u8 *effect;
         for (j = 0; j < 1; j++) {
             float *origin = object->position;
-            FastVecScale(position, object->forward, 0.5f);
+            FastVecScale(position, object->rot_rows[0], 0.5f);
             qcopy(velocity, origin);
             FastVecAdd(velocity, velocity, position);
             inner = g_explosion_l00_inner_scale * state->scale * 210000.0f;
@@ -178,9 +171,9 @@ void burst_effects_spawn_pal(BurstObject *object, void *up)
         }
     }
     if (state->enabled34) {
-        *(Quad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = state->scale * 0.16000001f;
-        *(Quad *)position = *(Quad *)velocity;
+        *(VecQuad *)position = *(VecQuad *)velocity;
         part_spawn_shockwave_ring(object, object->position, position, (16 * 5 + 2) / 6, 0, 0, 255, 40,
             state->scale * 3.5f);
     }

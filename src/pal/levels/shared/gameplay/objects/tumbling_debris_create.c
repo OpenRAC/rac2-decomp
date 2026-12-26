@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 /* func_PAL_L00_0040E0B0, the PAL copy of func_L00_00409558: the same C, with the spin range
    scaled by 6/5, the random delay and the duration scaled by 5/6 at 50 Hz, and the duration
    read as a word. Creates object 3790 with copied position/velocity and randomized rotation. */
 
-typedef int Quad __attribute__((mode(TI)));
 extern int math_random_int_range(int,int);
 extern float math_random_angle(void),math_random_float_range(float,float);
 extern void euler_rotation_basis(void *,void *),math_build_axis_angle_quat(void *,void *,float),func_002A0F48(void *);
@@ -13,7 +13,7 @@ extern int g_tumbling_debris_spin_min __attribute__((sda)),g_tumbling_debris_spi
 extern int g_tumbling_debris_duration __attribute__((sda));
 extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_debris_scale_alt __attribute__((sda));
 /* Creates a tumbling debris piece (moby class 3790) with the given position, velocity and lifetime, and a random spin. */
-char *tumbling_debris_create_pal(Quad *position,Quad *velocity,int lifetime,int mode)
+char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetime,int mode)
 {
     Moby *object;
     char *state;
@@ -23,7 +23,7 @@ char *tumbling_debris_create_pal(Quad *position,Quad *velocity,int lifetime,int 
     if(object) {
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;
-        *(Quad *)object->position=*position; *(Quad *)state=*velocity;
+        *(VecQuad *)object->position=*position; *(VecQuad *)state=*velocity;
         *(short *)(state+0x20)=((s32)(math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max))*5+2)/6;
         object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();

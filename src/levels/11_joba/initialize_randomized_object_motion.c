@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern void moby_set_state(void *, int, int);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
 /* Measured object flags are a 16-bit field at +0x34. */
-struct InitObjectFlags { char pad[0x34]; unsigned short flags; };
+typedef struct InitObjectFlags { char pad[0x34]; unsigned short flags; } InitObjectFlags;
 extern float g_l11_limit_min __attribute__((sda));
 extern float g_l11_limit_max __attribute__((sda));
 extern float g_l11_duration_min __attribute__((sda));
@@ -33,7 +33,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     *(float *)(pvars + 0x20) = (float)*(short *)(pvars + 0x24);
     moby->hit_slot = MOBY_NO_HIT;
     *(unsigned char *)(pvars + 0x2E) = 1;
-    *(TI128 *)(pvars + 0x2A0) = *(TI128 *)velocity;
+    *(VecQuad *)(pvars + 0x2A0) = *(VecQuad *)velocity;
     min_rotation = 0.0f;
     max_rotation = 3.14159274f;
     *(float *)(pvars + 0x2AC) = gravity;
@@ -47,7 +47,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
         spin_rate = -spin_rate;
     *(float *)(pvars + 0x2D4) = spin_rate;
     moby->hit_slot = MOBY_NO_HIT;
-    ((struct InitObjectFlags *)moby)->flags &= 0xFEFF;
+    ((InitObjectFlags *)moby)->flags &= 0xFEFF;
     limit = g_l11_limit_min + (g_l11_limit_max - g_l11_limit_min) * blend;
     duration = g_l11_duration_min + (g_l11_duration_max - g_l11_duration_min) * blend;
     *(float *)(pvars + 0x2E0) = limit;

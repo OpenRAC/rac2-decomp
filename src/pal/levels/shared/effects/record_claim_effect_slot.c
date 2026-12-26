@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float low, float high);
 extern float math_random_signed_float_range(float low, float high);
 extern void vec_clear_128(void *p);
@@ -21,8 +21,8 @@ void record_claim_effect_slot_pal(char *owner, char *vel, int life)
         if (*(int *)(slot + 0x9C) != 0)
             continue;
         *(char **)(slot + 0x9C) = owner;
-        *(Quadword *)(slot + 0x20) = *(Quadword *)origin;
-        *(Quadword *)(slot + 0x40) = *(Quadword *)vel;
+        *(VecQuad *)(slot + 0x20) = *(VecQuad *)origin;
+        *(VecQuad *)(slot + 0x40) = *(VecQuad *)vel;
         *(float *)(slot + 0x20) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x24) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x28) += math_random_float_range(-0.1f, 0.1f);

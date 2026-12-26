@@ -2,6 +2,7 @@
 /* Follows the attached target (two target kinds) and eases the object toward the computed position. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaMobyFollowVars {
@@ -11,7 +12,6 @@ typedef struct OozlaMobyFollowVars {
     /* 0x384 */ s32 unk_384;
 } OozlaMobyFollowVars;
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 /* The object table pointer: $gp-relative in delay slots, lui/lw in ordinary flow. */
 extern char *g_moby_l01_table MACRO_ADDR;
 extern float vec_distance_xy(void *, void *);

@@ -1,7 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JammingProjectileVars {
@@ -19,16 +23,13 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern void part_spawn_random_bubble(void *);
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern unsigned char g_item_slot_to_record[];
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
+extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l26_model_id __attribute__((sda));
 extern int g_ripple_l26_x __attribute__((sda)), g_ripple_l26_y __attribute__((sda));
 extern Collision g_projectile_l26_collision;
-extern Material g_item_l26_materials[];
+extern WeaponRow g_item_l26_materials[];
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
@@ -76,7 +77,6 @@ typedef struct {
     char *parts[0];
 } HeroView;
 extern HeroView g_hero_part_state;
-typedef struct { char pad[0x34]; unsigned short flags; char gap[0xAA - 0x36]; short id; } Object;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 /* Min/max pairs: the first three lower bounds are read through $gp, every other bound absolute.
@@ -104,10 +104,10 @@ extern int FloatToInt(float);
    hero mode is 0 and its timer below 260, emits eight particles from part 3's transform with
    ranged colour, kind, duration and size. */
 void hero_update_part_objects(void) {
-    Vec transform[4];
-    Vec position;
-    Vec velocity;
-    Vec acceleration;
+    Vec4 transform[4];
+    Vec4 position;
+    Vec4 velocity;
+    Vec4 acceleration;
     HeroView *hero;
     char **slot;
     char *object;
@@ -124,10 +124,10 @@ void hero_update_part_objects(void) {
         hero = &g_hero_part_state;
         slot = &hero->parts[i];
         object = *slot;
-        if (object && ((Object *)object)->id == 0xE29 /* moby class 3625 */) {
-            ((Object *)object)->flags |= 0x800;
+        if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
+            ((Moby *)object)->flags |= 0x800;
         }
-        if (((Object *)object)->id == 0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
+        if (((Moby *)object)->oclass == 0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
         if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && *(char **)(object + 0x68))
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.061086535f);
@@ -184,17 +184,9 @@ void vec_scale_triangle_vertices(u8 *tri, int swap_order) {
    it hits, and on impact bounces or bursts into a spray of sparks. */
 void projectile_update_thrown(Moby *moby) {
     struct {
-        Vec old, velocity, normal;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
-        Vec position, spread;
+        Vec4 old, velocity, normal;
+        HitInfo packet;
+        Vec4 position, spread;
     } frame;
     JammingProjectileVars *vars = moby->pvars;
     char *position = moby->position;
@@ -212,24 +204,24 @@ void projectile_update_thrown(Moby *moby) {
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material =
-        ((Material *)((u32)g_item_l26_materials + g_item_slot_to_record[12] * sizeof(Material)))->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.vector.f[3] = 5627.925f;
+    frame.packet.has_push = 1;
+    frame.packet.damage =
+        (&g_item_l26_materials[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.kind = 2;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.active = 1;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
-            Vec *spread;
+            Vec4 *spread;
             RippleDisturb(g_ripple_l26_x, g_ripple_l26_y, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
@@ -298,16 +290,8 @@ finish:
    something it bounces, then takes the normal or the stronger impact response depending on age. */
 void projectile_update_bouncing_aged(Moby *moby) {
     struct {
-        Vec velocity, normal, old, surface;
-        struct {
-            Vec vector;
-            char *moby;
-            int flags;
-            unsigned char kind, active;
-            unsigned short class_id;
-            float material;
-            int enabled;
-        } packet;
+        Vec4 velocity, normal, old, surface;
+        HitInfo packet;
     } frame;
     JammingProjectileVars *vars = moby->pvars;
     char *position = moby->position;
@@ -323,19 +307,19 @@ void projectile_update_bouncing_aged(Moby *moby) {
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(moby);
-    frame.packet.moby = moby;
+    frame.packet.source = moby;
     frame.packet.flags = 0x830000;
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
-    frame.packet.enabled = 1;
-    frame.packet.material = (g_bouncing_weapon_index + g_item_l26_materials)->material;
-    qcopy(&frame.packet.vector, vars);
-    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    frame.packet.has_push = 1;
+    frame.packet.damage = (&g_item_l26_materials[g_bouncing_weapon_index])->damage;
+    qcopy(&frame.packet.push, vars);
+    vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
-    frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = (u16)moby->oclass;
-    frame.packet.vector.f[2] = 1.0f;
-    frame.packet.active = 1;
+    frame.packet.push.f[3] = HIT_PUSH_MARK;
+    frame.packet.source_class = (u16)moby->oclass;
+    frame.packet.push.f[2] = 1.0f;
+    frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_projectile_l26_collision;

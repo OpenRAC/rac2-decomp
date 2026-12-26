@@ -6,31 +6,30 @@
  * a delay slot becomes the $gp form, as in retail. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { Vector sphere; int *path; int mode; int pad[2]; } RailEntry;
+typedef struct { Vec4 sphere; int *path; int mode; int pad[2]; } RailEntry;
 extern RailEntry *g_rail_table[] __attribute__((sda));
 extern int g_rail_count[] __attribute__((sda));
 extern float fast_vec_dist(const void *, const void *);
 extern float vec_distance_xy(const void *, const void *);
 extern float math_fabs(float);
-extern int CollLine(Vector *, Vector *, unsigned int, void *, void *);
-extern int find_nearest_path_point(void *, Vector *, Vector *, int *, float *, int, float, float, float);
+extern int CollLine(Vec4 *, Vec4 *, unsigned int, void *, void *);
+extern int find_nearest_path_point(void *, Vec4 *, Vec4 *, int *, float *, int, float, float, float);
 
 #define RAILS (D_L00_001B16C0[0])
 
 /* Find an eligible nearby path and return its projection and owner metadata. */
-int nearest_rail_point(Vector *source, void **pathOut, Vector *destination,
+int nearest_rail_point(Vec4 *source, void **pathOut, Vec4 *destination,
                       int *segmentOut, float *offsetOut, int *modeOut,
                       void *excludePath, void *requiredPath, int ignoreObstruction) {
-    Vector origin;
-    Vector upper, lower;
+    Vec4 origin;
+    Vec4 upper, lower;
     int index, segment, clear;
     float offset, radius, height, distance, vertical;
-    Vector *p = &origin;
+    Vec4 *p = &origin;
     Hero *hero;
-    origin.q = source->q;
+    origin.q = (VecQuad)source->q;
     for (index = 0; index < g_rail_count[0]; ++index) {
         if (excludePath && RAILS[index].path == excludePath) continue;
         if (requiredPath && RAILS[index].path != requiredPath) continue;

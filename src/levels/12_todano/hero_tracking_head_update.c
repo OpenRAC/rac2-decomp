@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -20,7 +21,7 @@ typedef struct TodanoHeroTrackingVars {
     /* 0x114 */ s32 effect_id;
 } TodanoHeroTrackingVars;
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_tracking_head_value __attribute__((sda));
 extern float g_tracking_head_max_yaw __attribute__((sda));
 extern float vec_distance_xy(void *, void *);
@@ -84,11 +85,11 @@ void hero_tracking_head_update(Moby *moby) {
         PlayMobySound(0, 0, moby);
         {
             int effect_id = vars->effect_id;
-            u8 *effect;
+            VoicePoolRow *effect;
 
             if (effect_id != -1) {
-                effect = g_sound_state + effect_id * 0x70;
-                if (*(u8 **)(effect + 0x88) == moby && effect[0x74])
+                effect = VOICE_ROW(effect_id);
+                if ((u8 *)effect->voice.moby == moby && effect->voice.state)
                     snd_stop_voice(effect_id);
             }
         }
@@ -97,17 +98,17 @@ void hero_tracking_head_update(Moby *moby) {
         return;
     }
     if (math_fabs(fast_subtract_rotations(yaw, vars->unk_100)) > g_tracking_head_max_yaw * 0.017453294f) {
-        u8 *effect = g_sound_state + vars->effect_id * 0x70;
+        VoicePoolRow *effect = VOICE_ROW(vars->effect_id);
 
-        if (*(u8 **)(effect + 0x88) != moby || !effect[0x74])
+        if ((u8 *)effect->voice.moby != moby || !effect->voice.state)
             vars->effect_id = PlayMobySound(1, 4, moby);
     } else {
         int effect_id = vars->effect_id;
-        u8 *effect;
+        VoicePoolRow *effect;
 
         if (effect_id != -1) {
-            effect = g_sound_state + effect_id * 0x70;
-            if (*(u8 **)(effect + 0x88) == moby && effect[0x74])
+            effect = VOICE_ROW(effect_id);
+            if ((u8 *)effect->voice.moby == moby && effect->voice.state)
                 snd_stop_voice(effect_id);
         }
         vars->effect_id = -1;

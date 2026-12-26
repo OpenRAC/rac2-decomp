@@ -2,11 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
+#include "structs/vector.h"
+#include "structs/moby.h"
 extern float g_vehicle_lean_rate __attribute__((sda));
 extern float g_vehicle_drag_coeff __attribute__((sda));
 extern float g_vehicle_ground_friction __attribute__((sda));
@@ -79,35 +76,34 @@ extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
-typedef struct { char pad[0x18]; char *hit; int count; Vec vector, point, normal; } Collision;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 vector, point, normal; } Collision;
 extern Collision g_collision_l30_result NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
-typedef struct { char pad[0x10]; int flags; char pad14[0x10]; float radius; } MobyClass;
 typedef struct {
-    Vec velocity, other;
+    Vec4 velocity, other;
     float lean, pitch, heading;
     float gap2C[3];
     float phase, bob, tilt_x, tilt_y, base_height, throttle, health;
 } HoverState;
 typedef struct {
-    char pad00[0x10]; Vec position;
+    char pad00[0x10]; Vec4 position;
     u8 state; char pad21[3]; MobyClass *mclass;
     char pad28[4]; float radius;
     u8 pad30, interaction; char pad32[0x68-0x32];
     HoverState *data; char pad6C[3]; u8 touch_timer;
     char pad70[0x98-0x70]; int flags;
     char pad9C[0xA8-0x9C]; u8 damage_flag;
-    char padA9[0xC0-0xA9]; Vec basis[3]; Vec rotation;
+    char padA9[0xC0-0xA9]; Vec4 basis[3]; Vec4 rotation;
 } HoverMoby;
 
 /* Updates the museum hover vehicle: damage, health, steering, bobbing and its states (PAL version). */
 void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     struct {
-        Vec dir, accel, old;
-        Vec matrix[4];
-        Vec pos;
-        union { Vec inverse[4]; struct { Vec delta, normal; } contact; } scratch;
+        Vec4 dir, accel, old;
+        Vec4 matrix[4];
+        Vec4 pos;
+        union { Vec4 inverse[4]; struct { Vec4 delta, normal; } contact; } scratch;
     } frame;
     struct { float x,y,z,w; int active; } in;
     float limit, speed, cap, sign, thrust, height, target;
@@ -116,8 +112,8 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     if (obj->state) {
         obj->position.f[2]=st->base_height;
         hit=moby_get_hit(obj,0x30001,0);
-        if (hit && P(hit,0x20) && *(short *)(P(hit,0x20)+0xAA)!=0x853) {
-            st->health-=F(hit,0x2c);
+        if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)(*(char **)((u8 *)hit + 0x20)+0xAA)!=0x853) {
+            st->health-=*(float *)((u8 *)hit + 0x2c);
             if(st->health<=0) obj->state=5;
         }
         obj->damage_flag=255;
@@ -127,7 +123,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     {
         MobyClass *cls=obj->mclass;
         in.active=0;
-        obj->radius=cls->radius*g_vehicle_radius_scale;
+        obj->radius=cls->scale*g_vehicle_radius_scale;
     }
     switch(obj->state) {
     case 0:
@@ -143,11 +139,11 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
         if(in.active) {
             hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);
             set_hero_animation_pal(g_vehicle_idle_anim,0,15.0f);
-            qcopy_nc((Vec *)g_hero.motion.rot,&obj->rotation);
-            qcopy_nc((Vec *)g_hero.motion.pos,&obj->position);
+            qcopy_nc((Vec4 *)g_hero.motion.rot,&obj->rotation);
+            qcopy_nc((Vec4 *)g_hero.motion.pos,&obj->position);
             g_hero.ship_moby=obj;
             obj->state=3;
-            I((char *)g_hero.moby,0x9c)=-1;
+            *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=-1;
         }
         /* fall through */
     case 3:
@@ -208,14 +204,14 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
                 st->velocity.f[1]*=drag;
             }
             {
-                Vec *right=&frame.matrix[0], *up, *ahead=&frame.matrix[2];
+                Vec4 *right=frame.matrix, *up, *ahead=&frame.matrix[2];
                 vec_scale_to_length(ahead,&g_collision_l30_result.normal,1.0f);
                 up=&frame.matrix[1];
                 FastVecCross(up,obj->basis,ahead);
                 FastVecCross(right,up,ahead);
             }
             qzero_nc(&frame.matrix[3]);
-            mat_get_euler_angles(&frame.matrix[0],&frame.pos);
+            mat_get_euler_angles(frame.matrix,&frame.pos);
             st->pitch=FastAddRotations(st->pitch,fast_subtract_rotations(FastAddRotations(-frame.pos.f[1],in.z),st->pitch)*g_vehicle_pitch_rate_moving);
             FastVecScale(st,st,g_vehicle_l30_velocity_damping);
             matrix_from_basis_rows(frame.scratch.inverse,obj->basis);
@@ -226,7 +222,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             FastVecAdd(st,st,&frame.accel);
         }
 physics:
-        make_hit_descriptor(&frame.matrix[0],obj,0x10000,st,g_vehicle_hit_damage);
+        make_hit_descriptor(frame.matrix,obj,0x10000,st,g_vehicle_hit_damage);
         qcopy_nc(&obj->position,&frame.old);
         moby_transform_joint_to_world(obj,0,&frame.matrix[3]);
         frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
@@ -243,22 +239,22 @@ physics:
         speed = FastVecLength(st);
         if(g_vehicle_l30_min_speed*(0.020000001f)<speed) {
             frame.matrix[3].f[2]+=g_vehicle_l30_ground_offset;
-            coll_process_hit(&frame.matrix[3],0,obj,&frame.matrix[0],g_vehicle_l30_probe_radius);
+            coll_process_hit(&frame.matrix[3],0,obj,frame.matrix,g_vehicle_l30_probe_radius);
             moby_transform_joint_to_world(obj,3,&frame.scratch.contact.delta);
-            coll_process_hit(&frame.scratch.contact.delta,0,obj,&frame.matrix[0],g_vehicle_contact_damage);
+            coll_process_hit(&frame.scratch.contact.delta,0,obj,frame.matrix,g_vehicle_contact_damage);
         }
-        if(!in.active && P(&g_hero.ship_moby,0)==obj && (g_pad_held_flags&16))obj->state=4;
+        if(!in.active && *(char **)((u8 *)(&g_hero.ship_moby) + 0)==obj && (g_pad_held_flags&16))obj->state=4;
         break;
     case 4:
-        obj->flags=obj->mclass->flags;
-        I((char *)g_hero.moby,0x9c)=0;
+        obj->flags=(int)obj->mclass->collision;
+        *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=0;
         hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
         g_hero.ship_moby=0;
         obj->state=1;
         break;
     case 5:
-        obj->flags=obj->mclass->flags;
-        I((char *)g_hero.moby,0x9c)=0;
+        obj->flags=(int)obj->mclass->collision;
+        *(int *)((u8 *)((char *)g_hero.moby) + 0x9c)=0;
         hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
         moby_transform_joint_to_world(obj,0,&frame.dir);
         SpawnExplosionEffects_pal(obj,st,&frame.dir,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
@@ -277,11 +273,11 @@ physics:
     obj->rotation.f[0]=FastAddRotations(obj->rotation.f[0],st->lean);
     obj->rotation.f[1]=FastAddRotations(obj->rotation.f[1],st->pitch);
     if(obj->state==3) {
-        moby_transform_joint_to_world(obj,1,(Vec *)&g_hero.motion);
-        qcopy_nc((Vec *)g_hero.motion.rot,&obj->rotation);
+        moby_transform_joint_to_world(obj,1,(Vec4 *)&g_hero.motion);
+        qcopy_nc((Vec4 *)g_hero.motion.rot,&obj->rotation);
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges_pal,obj);
     }
-    obj->flags=obj->mclass->flags;
+    obj->flags=(int)obj->mclass->collision;
     if(obj->interaction && fast_vec_dist(&obj->position,g_camera_l30_position)<64.0f) {
         moby_update_ground_check(obj);
         obj->touch_timer=60;

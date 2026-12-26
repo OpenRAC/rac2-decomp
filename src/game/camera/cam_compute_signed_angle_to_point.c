@@ -1,11 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 extern int g_camera_follow_state[];
 
-extern TI hero_copy_vector_to_out(int, TI *);
+extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -25,7 +25,7 @@ float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
     float length;
     float angle;
 
-    hero_copy_vector_to_out((int)moby, (TI *)base);
+    hero_copy_vector_to_out((int)moby, (VecQuad *)base);
     FastVecScale(offset, camera + 8, distance);
     FastVecAdd(offset, offset, base);
     FastVecSub(to_point, offset, moby + 0x30);

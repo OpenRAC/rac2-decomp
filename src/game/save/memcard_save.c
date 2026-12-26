@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/memcard.h"
 
 /* Start a memory-card save. Adapted from RAC1 memcard_Save (GPL-3.0),
  * using RAC2's slot layout and the observed byte-sized entry field. */
-extern char g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern char g_cd_clock_buffer[] MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
@@ -29,17 +30,17 @@ int MemcardSave(int request, int level) {
  map_copy_band_colours();
  map_fill_buffer(g_map_occlusion_data + (g_current_map_index << 11));
  {
-  char *card_state = g_memcard_state;
-  int active_card = *(int *)(card_state + 0x148);
+  MemoryCardState *card_state = &g_memcard_state;
+  int active_card = card_state->chosen_card;
   int pending;
-  if (active_card == -1 || *(short *)(card_state + active_card * 0xA0 + 0x18) < 0) return request == 0;
-  pending = *(int *)(card_state + 0x17C) | request;
-  *(int *)(card_state + 0x17C) = pending;
+  if (active_card == -1 || card_state->card[active_card].save_index < 0) return request == 0;
+  pending = card_state->save_requests | request;
+  card_state->save_requests = pending;
   if (pending == 0) goto done;
   if (request == 0) g_save_menu_flags |= 0x200;
-  if (*(int *)(card_state + 0x15C) >= 3) goto done;
-  if (*(int *)(card_state + 0x164) >= 0) goto done;
-  *(int *)(card_state + 0x150) = g_current_map_index;
+  if (card_state->state >= CARD_FORMAT) goto done;
+  if (card_state->job >= 0) goto done;
+  card_state->level_index = g_current_map_index;
   was_unlocked = 0;
   if (level >= 0) {
    g_current_map_index = level;
@@ -48,24 +49,24 @@ int MemcardSave(int request, int level) {
   }
  }
  {
-  char *memcard = g_memcard_state;
-  char *slot_dates = memcard + 0x40;
-  *(int *)(memcard + *(short *)(memcard + 0x18) * 0x1C + 0x34) = g_player_bolts;
-  *(int *)(memcard + *(short *)(memcard + 0x18) * 0x1C + 0x30) = g_current_map_index;
-  *(int *)(memcard + *(short *)(memcard + 0x18) * 0x1C + 0x3C) = g_frame_counter_2;
-  memcpy(slot_dates + *(short *)(memcard + 0x18) * 0x1C, g_cd_clock_buffer, 8);
-  *(int *)(memcard + *(short *)(memcard + 0x18) * 0x1C + 0x38) = g_extras_unlocked_flag;
+  MemoryCardState *memcard = &g_memcard_state;
+  SaveClock *slot_dates = &memcard->card[0].slots[0].clock;
+  memcard->card[0].slots[memcard->card[0].save_index].bolts = g_player_bolts;
+  memcard->card[0].slots[memcard->card[0].save_index].level = g_current_map_index;
+  memcard->card[0].slots[memcard->card[0].save_index].time = g_frame_counter_2;
+  memcpy((char *)slot_dates + memcard->card[0].save_index * sizeof(McSaveSlot), g_cd_clock_buffer, 8);
+  memcard->card[0].slots[memcard->card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
   save_pack_records(g_memcard_save_buffer, 0, g_save_record_layout_main);
-  save_pack_records(g_memcard_slot_buffer, *(int *)(memcard + 0x150), g_save_record_layout_slot);
+  save_pack_records(g_memcard_slot_buffer, memcard->level_index, g_save_record_layout_slot);
   if (level >= 0) {
    g_map_unlocked_flags[g_current_map_index] = was_unlocked;
-   g_current_map_index = *(int *)(memcard + 0x150);
+   g_current_map_index = memcard->level_index;
   }
-  if (*(int *)(memcard + 0x164) < 0) {
-   *(int *)(memcard + 0x164) = 0xF;
-   *(int *)(memcard + 0x168) = *(int *)(memcard + 0x148);
+  if (memcard->job < 0) {
+   memcard->job = CARD_SAVE_GAME;
+   memcard->job_card = memcard->chosen_card;
   }
  }
  done:
- { char *final_state = g_memcard_state; return *(int *)(final_state + 0x164) == 0xF; }
+ { MemoryCardState *final_state = &g_memcard_state; return final_state->job == CARD_SAVE_GAME; }
 }

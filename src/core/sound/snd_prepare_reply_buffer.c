@@ -28,8 +28,8 @@ extern void kernel_process_request_b();
 extern s32 *g_snd_rpc_reply_ptr __attribute__((sda));
 extern s32 g_snd_reply_count __attribute__((sda));
 
-/* Sets up a reply buffer for the next sound request and flushes it from the cache. */
-void snd_prepare_reply_buffer(s32 *buffer, s32 count) {
+/* Makes BUFFER, with room for COUNT return words, the buffer the IOP writes the command returns to. */
+void snd_PrepareReturnBuffer(s32 *buffer, s32 count) {
     s8 *base;
     s32 byte_offset;
     s32 end_addr;

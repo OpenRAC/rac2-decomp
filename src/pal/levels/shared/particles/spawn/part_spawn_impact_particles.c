@@ -2,9 +2,8 @@
 /* func_PAL_L02_00426DF8, the PAL copy of func_L02_00421DA0: the same C, at 50 Hz: lifetimes 60 and 40
    become 50 and 33, the per-frame scale becomes 0.020000001f, and D_L02_001B1FB8 gains a factor of 1.44f. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
 extern FlareTargetView g_camera_l02_state __attribute__((nosda));
 extern float g_impact_particle_speed_min __attribute__((sda)),g_impact_particle_speed_max __attribute__((sda));

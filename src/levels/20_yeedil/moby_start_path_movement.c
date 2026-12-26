@@ -2,6 +2,7 @@
 /* Initializes the movement state, full position and sixteen-byte zeroed vector. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyStartVars {
@@ -11,7 +12,6 @@ typedef struct YeedilMobyStartVars {
     /* 0xAC */ s32 unk_AC;
 } YeedilMobyStartVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_path_movement_seconds __attribute__((sda));
 

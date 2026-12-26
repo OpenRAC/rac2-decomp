@@ -6,14 +6,6 @@ typedef struct {
     f32 phase;
 } Vars;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    Vars *vars;
-    u8 pad6C[0xC0 - 0x6C];
-    f32 axis[4];
-} MobyView;
 
 extern u16 *g_group_moby_id_lists[];
 extern char *g_moby_base_table[] __attribute__((sda));
@@ -31,18 +23,18 @@ void pulsing_light_draw_group_glows(Moby *moby)
     f32 glow_pos[4] __attribute__((aligned(16)));
     u16 *first = g_group_moby_id_lists[moby->group];
     u16 *list;
-    MobyView *target;
+    Moby *target;
     Vars *vars;
     u32 color;
 
     if (first != 0) {
         list = first;
         do {
-            target = (MobyView *)(g_moby_base_table[0] + ((*list & 0x7FFF) << 8));
+            target = (Moby *)(g_moby_base_table[0] + ((*list & 0x7FFF) << 8));
             if (*(s32 *)(moby_get_motion_data(target) + 0x110) != 0) {
-                vars = target->vars;
-                FastVecScale(glow_pos, target->axis, 0.25f);
-                FastVecAdd(glow_pos, target->pos, glow_pos);
+                vars = target->pvars;
+                FastVecScale(glow_pos, target->rot_rows[0], 0.25f);
+                FastVecAdd(glow_pos, target->position, glow_pos);
                 color = (FloatToInt((FastCos(vars->phase) + 1.0f) * 0.5f * 64.0f) << 24) | 0x63B4FF;
                 gfx_draw_billboard_quad(glow_pos, 0x31, color, 1, 7.5f, 2.0f, math_random_angle());
             }

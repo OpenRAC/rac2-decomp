@@ -1,9 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+
 /* func_PAL_00341090, the PAL copy of func_0033F0A0: the same C, where swap locals *a *f. */
 
-typedef unsigned char u8;
 
-typedef int s32;
 
 /* a slot of a ring of eight chosen items: 0x1C bytes, the item's label first and the item last */
 typedef struct {
@@ -13,14 +13,8 @@ typedef struct {
     int item;
 } RecentSlot;
 
-/* an item's definition: 0xE0 bytes, the label at 0x3C */
-typedef struct {
-    char reserved00[0x3C];
-    unsigned short label;
-    char reserved3E[0xA2];
-} ItemDefinition;
 
-extern ItemDefinition g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Partial layouts shared with the point-index append operation. */
 typedef struct {
@@ -11,12 +12,6 @@ typedef struct {
     unsigned char count;
 } OozlaAppendDescriptor164;
 
-typedef struct {
-    char pad000[0x68];
-    OozlaAppendDescriptor164 *descriptor;
-    char pad06C[0x54];
-    float transform[3][4];
-} OozlaAppendObject164;
 
 extern void matrix_mul_vec3(float *, const float *, const float *);
 extern void func_00282F20_16(void *, void *, float);
@@ -27,14 +22,14 @@ extern void FastVecCross(void *, void *, void *);
 /* Compares the held touch point in slot `slot` with the other held points, with `direction`
    projected out, and drops the ones lying on the same side. With three points left it also drops
    one if their cross products disagree, so the rest can act as a pivot. */
-void coll_prune_index_set_by_projection(OozlaAppendObject164 *moby, int slot, const float *direction)
+void coll_prune_index_set_by_projection(Moby *moby, int slot, const float *direction)
 {
     float touch_point[4], vectors[3][4], along_direction[4];
     float cross_02[4], cross_12[4], cross_01[4], cross_10[4];
     int i = 0;
-    OozlaAppendDescriptor164 *hit_set = moby->descriptor;
+    OozlaAppendDescriptor164 *hit_set = moby->pvars;
 
-    matrix_mul_vec3(touch_point, hit_set->points[hit_set->indices[slot]], moby->transform[0]);
+    matrix_mul_vec3(touch_point, hit_set->points[hit_set->indices[slot]], moby->rot_rows[0]);
     func_00282F20_16(along_direction, (void *)direction,
                      func_00282DB0_3((void *)direction, touch_point));
     FastVecSub(touch_point, touch_point, along_direction);
@@ -45,7 +40,7 @@ void coll_prune_index_set_by_projection(OozlaAppendObject164 *moby, int slot, co
         } else {
             FastVecSub(vectors[i], hit_set->points[hit_set->indices[i]],
                          hit_set->points[hit_set->indices[slot]]);
-            matrix_mul_vec3(vectors[i], vectors[i], moby->transform[0]);
+            matrix_mul_vec3(vectors[i], vectors[i], moby->rot_rows[0]);
             func_00282F20_16(along_direction, (void *)direction,
                              func_00282DB0_3((void *)direction, vectors[i]));
             FastVecSub(vectors[i], vectors[i], along_direction);

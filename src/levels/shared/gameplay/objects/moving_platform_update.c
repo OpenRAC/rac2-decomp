@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x74]; u8 active; u8 pad2[0x13]; int object; } ESound;
-extern u8 g_sound_state[];
+#include "structs/vector.h"
+extern SoundVoices g_sound_state;
 extern u8 *g_collision_box_table __attribute__((sda));
 extern float math_fabs(float);
 extern int FloatToInt(float);
@@ -16,15 +16,13 @@ extern void FastVecAdd(void *, void *, void *);
 extern float math_move_angle_toward_target(float, float, float);
 extern void snd_stop_voice(int);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-#define E_I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define E_F(p,o) (*(float *)((u8 *)(p)+(o)))
-typedef struct { u8 pad[0x60]; TI128 pos; TI128 rot; int index; float duration; float progress; u8 pad2[2]; u8 trigger; u8 side; int sound; } EPlatform;
+typedef struct { u8 pad[0x60]; VecQuad pos; VecQuad rot; int index; float duration; float progress; u8 pad2[2]; u8 trigger; u8 side; int sound; } EPlatform;
 typedef struct { u8 pad[0xf0]; float rx, ry, rz; } EMob;
 /* Moves a platform back and forth between two spots when the hero stands on it,
    playing a sound while it moves. */
 void moving_platform_update(Moby *moby)
 {
-    TI128 old_pos, old_rot, delta;
+    VecQuad old_pos, old_rot, delta;
     EPlatform *platform = moby->pvars;
     float dist_to_start,dist_to_end,blend;
     qcopy(&old_pos,moby->position);
@@ -34,14 +32,14 @@ void moving_platform_update(Moby *moby)
         platform->sound=-1;
         qcopy(&platform->pos,moby->position);
         qcopy(&platform->rot,moby->rot);
-        if(E_F((u8 *)platform,0x68)<E_F(g_collision_box_table+platform->index*128,0x38)) platform->side=0; else platform->side=1;
+        if(*(float *)((u8 *)((u8 *)platform) + 0x68)<*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x38)) platform->side=0; else platform->side=1;
         platform->progress=0;
         moby->unk_BC=0;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        dist_to_start=math_fabs(E_F((u8 *)platform,0x68)-g_hero.motion.pos[2]);
-        dist_to_end=math_fabs(E_F(g_collision_box_table+platform->index*128,0x38)-g_hero.motion.pos[2]);
+        dist_to_start=math_fabs(*(float *)((u8 *)((u8 *)platform) + 0x68)-g_hero.motion.pos[2]);
+        dist_to_end=math_fabs(*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x38)-g_hero.motion.pos[2]);
         if (((!platform->trigger || FloatToInt(platform->progress)==platform->side) && (int)g_hero.ground_moby==(int)moby && g_hero.grounded_frames!=0) ||
             (platform->progress<0.1f && dist_to_end<dist_to_start) || (platform->progress>0.9f && dist_to_start<dist_to_end)) {
             moby->unk_BC^=1;
@@ -49,7 +47,7 @@ void moving_platform_update(Moby *moby)
         }
         break;
     case 2:
-        if(((ESound *)(g_sound_state+platform->sound*0x70))->object!=(int)moby || !((ESound *)(g_sound_state+platform->sound*0x70))->active)
+        if((int)g_sound_state.voices[platform->sound].moby!=(int)moby || !g_sound_state.voices[platform->sound].state)
             platform->sound=PlayMobySound(0,4,moby);
         if(moby->unk_BC) platform->progress+=1.0f/platform->duration;
         else platform->progress-=1.0f/platform->duration;
@@ -59,12 +57,12 @@ void moving_platform_update(Moby *moby)
         FastVecSub(&delta,g_collision_box_table+platform->index*128+0x30,&platform->pos);
         FastVecScale(&delta,&delta,blend);
         FastVecAdd(moby->position,&platform->pos,&delta);
-        ((EMob*)moby)->rz=math_move_angle_toward_target(E_F((u8 *)platform,0x78),E_F(g_collision_box_table+platform->index*128,0x78),blend);
-        ((EMob*)moby)->ry=math_move_angle_toward_target(E_F((u8 *)platform,0x74),E_F(g_collision_box_table+platform->index*128,0x74),blend);
-        ((EMob*)moby)->rx=math_move_angle_toward_target(E_F(platform,0x70),E_F(g_collision_box_table+platform->index*128,0x70),blend);
+        ((EMob*)moby)->rz=math_move_angle_toward_target(*(float *)((u8 *)((u8 *)platform) + 0x78),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x78),blend);
+        ((EMob*)moby)->ry=math_move_angle_toward_target(*(float *)((u8 *)((u8 *)platform) + 0x74),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x74),blend);
+        ((EMob*)moby)->rx=math_move_angle_toward_target(*(float *)((u8 *)platform + 0x70),*(float *)((u8 *)(g_collision_box_table+platform->index*128) + 0x70),blend);
         if(moby->unk_BC ? platform->progress>=1.0f : platform->progress<=0.0f) {
             int i=platform->sound;
-            if(i!=-1 && ((ESound *)(g_sound_state+i*0x70))->object==(int)moby && ((ESound *)(g_sound_state+i*0x70))->active) snd_stop_voice(i);
+            if(i!=-1 && (int)g_sound_state.voices[i].moby==(int)moby && g_sound_state.voices[i].state) snd_stop_voice(i);
             platform->sound=-1;
             if(moby->oclass!=0xd49 /* moby class 3401 */) PlayMobySound(1,0,moby);
             moby_set_state(moby,3,-1);

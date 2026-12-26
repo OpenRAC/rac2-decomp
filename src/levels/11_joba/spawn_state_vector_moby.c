@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chain_creature.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SlidingPartVars {
@@ -168,7 +170,7 @@ typedef struct RotorObject {
 } RotorObject;
 
 extern RotorPath *g_path_l11_table[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void func_3739C0(int);
 extern int PlayMobySound(int, int, char *);
 extern float IntToFloat(int);
@@ -192,14 +194,13 @@ extern void func_32C700();
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
 char *SpawnStateVectorMoby(char *obj, void *first_vector, void *second_vector, float value)
 {
-    typedef int Quadword __attribute__((mode(TI)));
-    Quadword vectors[2];
-    Quadword *saved = &vectors[1];
+    VecQuad vectors[2];
+    VecQuad *saved = &vectors[1];
     Moby *moby;
     char *vars;
 
-    vectors[0] = *(Quadword *)first_vector;
-    *saved = *(Quadword *)second_vector;
+    vectors[0] = *(VecQuad *)first_vector;
+    *saved = *(VecQuad *)second_vector;
     moby = CreateMoby(0xD1B /* moby class 3355 */);
     if (moby != 0) {
         moby->update_dist = 0xFF;
@@ -209,7 +210,7 @@ char *SpawnStateVectorMoby(char *obj, void *first_vector, void *second_vector, f
         vars = moby->pvars;
         *(unsigned long long *)&moby->light = *(unsigned long long *)(obj + 0x38);
         qcopy(moby->position, vars);
-        *(Quadword *)vars = vectors[0];
+        *(VecQuad *)vars = vectors[0];
         qcopy(vars + 0x20, saved);
         *(float *)(vars + 0x3C) = value;
         *(int *)(vars + 0x38) = 0;
@@ -219,7 +220,6 @@ char *SpawnStateVectorMoby(char *obj, void *first_vector, void *second_vector, f
 }
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void joba_draw_beam_first_stage(char *p, void *q);
 
@@ -230,10 +230,10 @@ extern void joba_draw_beam_second_stage(char *p, void *q);
 void projectile_run_trail_steps(Moby *moby)
 {
     char *state = moby->pvars;
-    TI128 v = *(TI128 *)state;
+    VecQuad v = *(VecQuad *)state;
 
     joba_draw_beam_first_stage(moby, &v);
-    v = *(TI128 *)state;
+    v = *(VecQuad *)state;
     joba_draw_beam_second_stage(moby, &v);
 }
 
@@ -291,9 +291,9 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
     int slot = state->sound;
 
     if (slot != -1) {
-        char *e = g_sound_state + slot * 0x70;
+        VoicePoolRow *e = VOICE_ROW(slot);
 
-        if (*(char **)(e + 0x88) == moby && *(unsigned char *)(e + 0x74))
+        if ((char *)e->voice.moby == moby && e->voice.state)
             func_3739C0(slot);
     }
     state->sound = -1;
@@ -319,9 +319,9 @@ void sliding_part_update(Moby *moby)
         moby->flags |= 0x800;
     case 1:
         if (*(unsigned char *)(parent + 0x20) == 2) {
-            char *e = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *e = VOICE_ROW(state->sound);
 
-            if (*(char **)(e + 0x88) != moby || !*(unsigned char *)(e + 0x74))
+            if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 2;
             state->unk_0C = 3.1415927f;
@@ -343,9 +343,9 @@ void sliding_part_update(Moby *moby)
         break;
     case 3:
         if (*(unsigned char *)(parent + 0x20) != 2) {
-            char *e = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *e = VOICE_ROW(state->sound);
 
-            if (*(char **)(e + 0x88) != moby || !*(unsigned char *)(e + 0x74))
+            if ((char *)e->voice.moby != moby || !e->voice.state)
                 state->sound = PlayMobySound(0, 4, moby);
             moby->state = 4;
         } else {
@@ -379,7 +379,7 @@ void sliding_part_update(Moby *moby)
 void enemy_count_frames_draw_glow(Moby *obj)
 {
     float tmp[3];
-    TI128 tmp2[2];
+    VecQuad tmp2[2];
     JobaEnemyCountVars *state;
     float second_value, first_value;
 
@@ -389,8 +389,8 @@ void enemy_count_frames_draw_glow(Moby *obj)
     second_value = state->unk_104;
     *(float *)((char *)&tmp2[1] + 8) = second_value + first_value;
     tmp2[0] = tmp2[1];
-    matrix_mul_vec3((float *)&tmp2[0], (float *)&tmp2[0], obj->rot_rows);
-    FastVecAdd((char *)tmp, obj->position, (char *)&tmp2[0]);
+    matrix_mul_vec3((float *)tmp2, (float *)tmp2, obj->rot_rows);
+    FastVecAdd((char *)tmp, obj->position, (char *)tmp2);
     if (obj->state_time <= 0xFFFE)
         obj->state_time = obj->state_time + 1;
     func_338398(obj, (char *)state + 0x290, 2.5f, 1, 1);
@@ -586,10 +586,6 @@ extern void vec_clear_128(void *);
 extern void FastVecScale(void *, void *, float);
 
 /* A 16-byte aligned vector, copied as one quadword. */
-typedef union Quad {
-    TI128 q;
-    float f[4];
-} Quad;
 
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
    from its old position plus a small downward pull, and the old position takes the point's
@@ -600,9 +596,9 @@ void IntegrateVerletChain(void *object)
     RotorState *state = obj->state;
     float (*pos)[4];
     float (*old)[4];
-    Quad saved;
-    Quad delta;
-    Quad gravity;
+    Vec4 saved;
+    Vec4 delta;
+    Vec4 gravity;
     float t;
     float damping;
     int i;
@@ -640,7 +636,7 @@ void LayOutVerletChain(void *object)
     float (*old)[4];
     float (*next)[4];
     float (*nextOld)[4];
-    Quad step;
+    Vec4 step;
     int i;
 
     euler_rotation_basis((char *)obj->basis, (char *)obj + 0xF0);
@@ -675,7 +671,7 @@ void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float 
     float out[4];
 
     vec_scale_to_length((char *)m[0], direction, 1.0f);
-    vec_clear_128((TI128 *)m[2]);
+    vec_clear_128((VecQuad *)m[2]);
     m[2][2] = 1.0f;
     FastVecCross((char *)m[1], (char *)m[0], (char *)m[2]);
     vec_scale_to_length((char *)m[1], (char *)m[1], 1.0f);
@@ -863,16 +859,16 @@ int chain_creature_follow_path(Moby *object)
 
     if (!state->unk_324) {
         if (state->sound != -1) {
-            char *entry = g_sound_state + state->sound * 0x70;
-            if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
+            VoicePoolRow *entry = VOICE_ROW(state->sound);
+            if ((char *)entry->voice.moby == object && entry->voice.state)
                 func_3739C0(state->sound);
         }
         state->sound = -1;
         return 1;
     }
     {
-        char *entry = g_sound_state + state->sound * 0x70;
-        if (*(char **)(entry + 0x88) != object || !*(unsigned char *)(entry + 0x74))
+        VoicePoolRow *entry = VOICE_ROW(state->sound);
+        if ((char *)entry->voice.moby != object || !entry->voice.state)
             state->sound = PlayMobySound(0, 4, object);
     }
     qcopy(target, (char *)state->unk_324 + state->unk_370 * 16 + 16);
@@ -901,8 +897,8 @@ int chain_creature_follow_path(Moby *object)
         return 0;
     state->unk_324 = 0;
     if (state->sound != -1) {
-        char *entry = g_sound_state + state->sound * 0x70;
-        if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
+        VoicePoolRow *entry = VOICE_ROW(state->sound);
+        if ((char *)entry->voice.moby == object && entry->voice.state)
             func_3739C0(state->sound);
     }
     state->sound = -1;
@@ -924,7 +920,6 @@ extern int func_373978(char *obj, int a);
 extern void func_3739C0(int a);
 
 extern RotorPath *g_path_l11_table[];
-extern char g_sound_state[];
 
 #define REC_L11_359C(o, t) ((*(int *)(*(char **)((o) + 0x68) + 0x358) << 8) + (int)(t))
 
@@ -941,9 +936,9 @@ void chain_creature_clear_sound_flags(Moby *obj)
     obj->collision = 0;
     if (func_373978(obj, state->sound) != 0) {
         if (state->sound != -1) {
-            char *entry = g_sound_state + state->sound * 0x70;
+            VoicePoolRow *entry = VOICE_ROW(state->sound);
 
-            if (*(char **)(entry + 0x88) == obj && *(unsigned char *)(entry + 0x74) != 0)
+            if ((char *)entry->voice.moby == obj && entry->voice.state != VOICE_FREE)
                 func_3739C0(state->sound);
         }
         state->sound = -1;
@@ -1094,9 +1089,9 @@ extern float FastSin(float);
 
 /* Places out at src plus dist along the heading from src to out's old position, the heading
    and the distance each jittered at random; z comes from src. */
-void PlacePointWithPolarJitterFlat(float *out, TI128 *src, float distance, float angle_jitter, float dist_jitter) {
-    TI128 vec = *src;
-    TI128 *p = &vec;
+void PlacePointWithPolarJitterFlat(float *out, VecQuad *src, float distance, float angle_jitter, float dist_jitter) {
+    VecQuad vec = *src;
+    VecQuad *p = &vec;
     float *v = (float *)&vec;
     float angle;
 

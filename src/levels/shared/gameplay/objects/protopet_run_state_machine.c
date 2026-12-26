@@ -7,8 +7,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_player_stats[] __attribute__((section(".sdata")));
 extern u8 *g_tether_l18_hit_result[];
@@ -97,9 +98,9 @@ void protopet_run_state_machine(Moby *moby)
                 moby_set_state(moby, 7, -1);
             }
         }
-        *(TI128 *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[2] = vars->unk_104 + vars->reach;
-        *(TI128 *)vec = *(TI128 *)offset;
+        *(VecQuad *)vec = *(VecQuad *)offset;
         FastVecAdd(point, moby->position, vec);
         coll_sweep_from_object(moby, point, 0x4000000, 0, 1, 0, vars->reach + 0.2f, 10.0f, 1.0f);
         break;
@@ -126,9 +127,9 @@ void protopet_run_state_machine(Moby *moby)
         if (moby->unk_BC != 1) {
             break;
         }
-        *(TI128 *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[2] = vars->unk_104 + vars->reach;
-        *(TI128 *)vec = *(TI128 *)offset;
+        *(VecQuad *)vec = *(VecQuad *)offset;
         FastVecAdd(point, moby->position, vec);
         coll_sweep_from_object(moby, point, 0x4000000, 0, 1, 0, vars->reach + vars->reach, 10.0f,
                       1.0f);
@@ -286,7 +287,7 @@ void protopet_run_state_machine(Moby *moby)
                     FastVecSub(offset, other->position, moby->position);
                     offset[2] = 0.0f;
                     vec_scale_to_length(offset, offset, 2.0f);
-                    offset[3] = 5627.925f;
+                    offset[3] = HIT_PUSH_MARK;
                     moby_queue_hit(other, moby, 0x10001, other->position, offset, ((u8 *)vars)[0x34]);
                 }
             }

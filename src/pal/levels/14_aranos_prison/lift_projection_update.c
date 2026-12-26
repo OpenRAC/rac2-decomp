@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LiftL14ProjectionUpdateVars {
@@ -16,10 +18,8 @@ typedef struct LiftL14ProjectionUpdateVars {
     /* 0x7C */ s32 unk_7C;
 } LiftL14ProjectionUpdateVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state();
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern float math_fabs(float);
@@ -41,7 +41,7 @@ extern float vec_distance_xy(void *, void *);
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
 void lift_l14_projection_update_pal(Moby *self) {
-    Vec delta, velocity;
+    Vec4 delta, velocity;
     LiftL14ProjectionUpdateVars *state = self->pvars;
     float target, speed;
     int active, blocked;
@@ -125,14 +125,14 @@ void lift_l14_projection_update_pal(Moby *self) {
         break;
     }
     if (math_fabs(state->unk_74) > 0.01f) {
-        unsigned char *voice = (unsigned char *)g_sound_state + state->sound * 0x70;
-        if (*(char **)(voice + 0x88) != self || !voice[0x74])
+        VoicePoolRow *voice = VOICE_ROW(state->sound);
+        if ((char *)voice->voice.moby != self || !voice->voice.state)
             state->sound = PlayMobySound(0, 4, self);
     } else {
         int voice_index = state->sound;
         if (voice_index != -1) {
-            unsigned char *voice = (unsigned char *)g_sound_state + voice_index * 0x70;
-            if (*(char **)(voice + 0x88) == self && voice[0x74])
+            VoicePoolRow *voice = VOICE_ROW(voice_index);
+            if ((char *)voice->voice.moby == self && voice->voice.state)
                 snd_stop_voice(voice_index);
         }
         state->sound = -1;

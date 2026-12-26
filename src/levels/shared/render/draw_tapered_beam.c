@@ -9,11 +9,10 @@
  *   points take them without an extra register copy.
  */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
 typedef struct {
-    Vector4 point[4];
+    Vec4 point[4];
     unsigned int color[4];
     float uv[8];
     unsigned long tag, tex, alpha, test;
@@ -35,20 +34,20 @@ extern char g_camera_l00_position[];
    inner one and a fainter outer one 1.5 times as wide. The width shrinks to 0.75 of itself at
    each segment, the texture advances by `u_step` along U per segment, and its V direction is
    flipped at random. */
-void DrawTaperedBeam(Vector4 *start, Vector4 *points, unsigned int color, int index, float u_offset, float u_step)
+void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, float u_offset, float u_step)
 {
     int count = index;
-    Vector4 origin;
-    Vector4 *origin_ptr = &origin;
+    Vec4 origin;
+    Vec4 *origin_ptr = &origin;
     Beam inner_beam, outer_beam;
-    Vector4 basis[4], inner_edge, outer_edge;
+    Vec4 basis[4], inner_edge, outer_edge;
     float width;
 
-    origin_ptr->bits = start->bits;
+    origin_ptr->q = (VecQuad)start->q;
     gfx_init_quad_packet_state(&inner_beam, 23, 1, 0x80);
     gfx_init_quad_packet_state(&outer_beam, 23, 1, 0x80);
-    inner_edge.bits = 0;
-    outer_edge.bits = 0;
+    inner_edge.q = 0;
+    outer_edge.q = 0;
     inner_beam.color[0] = inner_beam.color[1] = color | 0x7F000000;
     outer_beam.color[0] = outer_beam.color[1] = color | 0x3F000000;
     inner_edge.f[3] = 1;
@@ -67,21 +66,21 @@ void DrawTaperedBeam(Vector4 *start, Vector4 *points, unsigned int color, int in
         outer_beam.uv[0] = u_offset; outer_beam.uv[1] = 1; outer_beam.uv[2] = u_offset; outer_beam.uv[3] = 0;
         outer_beam.uv[4] = u_step + u_offset; outer_beam.uv[5] = 1; outer_beam.uv[6] = u_step + u_offset; outer_beam.uv[7] = 0;
     }
-    FastVecSub(&basis[0], points, origin_ptr); vec_scale_to_length(&basis[0], &basis[0], 1);
-    FastVecSub(&basis[1], g_camera_l00_position, origin_ptr); FastVecCross(&basis[2], &basis[1], &basis[0]);
-    vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], &basis[0], &basis[2]);
+    FastVecSub(basis, points, origin_ptr); vec_scale_to_length(basis, basis, 1);
+    FastVecSub(&basis[1], g_camera_l00_position, origin_ptr); FastVecCross(&basis[2], &basis[1], basis);
+    vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     qcopy(&basis[3], origin_ptr);
-    qcopy(&inner_beam.point[0], &inner_edge); qcopy(&outer_beam.point[0], &outer_edge);
+    qcopy(inner_beam.point, &inner_edge); qcopy(outer_beam.point, &outer_edge);
     FastVecScale(&inner_beam.point[1], &inner_beam, -1); FastVecScale(&outer_beam.point[1], &outer_beam, -1);
     transform_vector(&inner_beam, &inner_beam, basis); transform_vector(&inner_beam.point[1], &inner_beam.point[1], basis);
     transform_vector(&outer_beam, &outer_beam, basis); transform_vector(&outer_beam.point[1], &outer_beam.point[1], basis);
     for (index = 0; index < count - 1; index++) {
         float u_start, u_end;
-        Vector4 *to = &points[index + 1], *from = &points[index];
+        Vec4 *to = &points[index + 1], *from = &points[index];
         Beam *inner_quad = &inner_beam, *outer_quad = &outer_beam;
-        FastVecSub(&basis[0], to, from); vec_scale_to_length(&basis[0], &basis[0], 1);
-        FastVecSub(&basis[1], g_camera_l00_position, from); FastVecCross(&basis[2], &basis[1], &basis[0]);
-        vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], &basis[0], &basis[2]);
+        FastVecSub(basis, to, from); vec_scale_to_length(basis, basis, 1);
+        FastVecSub(&basis[1], g_camera_l00_position, from); FastVecCross(&basis[2], &basis[1], basis);
+        vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], from);
         inner_edge.f[2] *= 0.75f; outer_edge.f[2] = inner_edge.f[2] * 1.5f;
         qcopy(&inner_quad->point[2], &inner_edge); qcopy(&outer_quad->point[2], &outer_edge);
@@ -98,8 +97,8 @@ void DrawTaperedBeam(Vector4 *start, Vector4 *points, unsigned int color, int in
         outer_beam.uv[0] = u_start + u_offset; outer_beam.uv[4] = u_end + u_offset;
         outer_beam.uv[2] = u_start + u_offset; outer_beam.uv[6] = u_end + u_offset;
         draw_world_quad(inner_quad, 0, 0); draw_world_quad(outer_quad, 0, 0);
-        qcopy(&inner_quad->point[0], &inner_quad->point[2]); qcopy(&inner_quad->point[1], &inner_quad->point[3]);
-        qcopy(&outer_quad->point[0], &outer_quad->point[2]); qcopy(&outer_quad->point[1], &outer_quad->point[3]);
+        qcopy(inner_quad->point, &inner_quad->point[2]); qcopy(&inner_quad->point[1], &inner_quad->point[3]);
+        qcopy(outer_quad->point, &outer_quad->point[2]); qcopy(&outer_quad->point[1], &outer_quad->point[3]);
     }
     {
         float u_start, u_end;

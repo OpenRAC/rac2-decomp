@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityFinishVars {
@@ -12,7 +13,6 @@ typedef struct SiberiusEntityFinishVars {
    -frac2-qcopy flag. */
 
 /* The 16-byte vector the object and the entity keep. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int fast_dec_word_timer(char *);
 
@@ -39,7 +39,7 @@ void entity_finish_update(Moby *moby)
     SiberiusEntityFinishVars *vars;
     char *src;
     char *dst;
-    TI128 oldPos;
+    VecQuad oldPos;
     unsigned short timer;
     float smoothedAngle;
 
@@ -53,7 +53,7 @@ void entity_finish_update(Moby *moby)
     src = moby->position;
     dst = (char *)vars + 0x2E0;
     FastVecSub(&oldPos, src, dst);
-    *(TI128 *)dst = *(TI128 *)src;
+    *(VecQuad *)dst = *(VecQuad *)src;
     if (g_cutscene_l07_active_flag != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {

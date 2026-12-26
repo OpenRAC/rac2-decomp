@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CombatActorVars {
@@ -31,7 +32,6 @@ extern int math_random_int_below(int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern float fast_arc_tan(float, float);
 extern s32 flag_set_first_pending(u8 *);
-typedef int ActorVectorQuad __attribute__((mode(TI)));
 extern void swaying_actor_update_pal(char *);
 extern void actor_update_hit_timer(char *);
 extern void actor_record_position_history(char *);
@@ -90,12 +90,12 @@ void combat_actor_update_pal(Moby *object) {
         }
     }
     if (state->unk_4B0 != 0) {
-        *(ActorVectorQuad *)target = *(ActorVectorQuad *)(((char *)state->unk_4B0) + 0x10);
+        *(VecQuad *)target = *(VecQuad *)(((char *)state->unk_4B0) + 0x10);
         target_object = state->unk_4B0;
         heading = fast_arc_tan(*(float *)(target_object + 0x10) - object->position[0],
                                 *(float *)(target_object + 0x14) - object->position[1]);
     } else {
-        *(ActorVectorQuad *)target = *(ActorVectorQuad *)&g_hero.motion;
+        *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                 g_hero.motion.pos[1] - object->position[1]);
     }

@@ -30,6 +30,10 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [mobys.md](game/mobys.md) | The objects of the game: the record, its flags, its states and its private data |
 | [hero.md](game/hero.md) | How the player works: one frame, states, jumps, water, ground |
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
+| [audio.md](game/audio.md) | Sounds, music and speech: voices, volumes, the three streams |
+| [memory_card.md](game/memory_card.md) | Saving and loading, and the weapons from a save of the first game |
+| [weapons.md](game/weapons.md) | The table of weapons and items: prices, ammo, levels, damage, and where each one is in the code |
+| [camera.md](game/camera.md) | The cameras: who takes over, the one behind the hero, requests, blends |
 | [shared-enemies.md](game/shared-enemies.md) | The enemies that levels share, and how they behave |
 | [engine-symbol-names.md](game/engine-symbol-names.md) | Engine symbol names from the August 8 prototype |
 | [assert-message-names.md](game/assert-message-names.md) | Names from assert messages ([table](game/assert-message-names.tsv)) |

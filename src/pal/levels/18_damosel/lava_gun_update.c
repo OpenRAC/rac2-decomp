@@ -1,7 +1,12 @@
 /* func_PAL_L18_0044C9C0, the PAL copy of func_L18_00447128: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselLavaGunVars {
@@ -24,17 +29,8 @@ typedef struct DamoselLavaGunVars {
 } DamoselLavaGunVars;
 
 extern u8 g_sound_state[], g_item_slot_to_record[];
-typedef struct DamoselInputView {
-    u8 pad[0x1A0];
-    int held, pressed;
-} DamoselInputView;
-extern DamoselInputView g_pad_state;
-typedef struct DamoselWeaponView {
-    u8 pad[0x70];
-    float damage;
-    u8 tail[0x6C];
-} DamoselWeaponView;
-extern u8 g_weapon_l18_table[];
+extern PadState g_pad_state;
+extern WeaponRow g_weapon_l18_table[];
 typedef struct DamoselHitRecord {
     float direction[4];
     u8 pad10[8];
@@ -44,7 +40,6 @@ typedef struct DamoselHitRecord {
     u8 pad24[12];
 } __attribute__((aligned(16))) DamoselHitRecord;
 
-typedef int DamoselQuad __attribute__((mode(TI)));
 extern u8 *g_lava_gun_entries __attribute__((sda));
 extern u8 *g_lava_gun_slot_body __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
@@ -158,11 +153,11 @@ void lava_l18_gun_update_pal(Moby *obj)
                         vec_scale_to_length(direction, direction, 1.0f);
                         vec_scale_to_length(&hit, &hit, 1.0f);
                         make_hit_descriptor(&hit, obj, 0x910000,
-                            ((DamoselWeaponView *)(g_weapon_l18_table + g_item_slot_to_record[0x1D] * 0xE0))->damage,
+                            (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage,
                             direction);
                         hit.flag = 1;
-                        *(DamoselQuad *)&hit = *(DamoselQuad *)direction;
-                        hit.direction[3] = 5627.925f;
+                        *(VecQuad *)&hit = *(VecQuad *)direction;
+                        hit.direction[3] = HIT_PUSH_MARK;
                         hit.type = 9; hit.active = 1;
                         hit.classId = *(short *)(*targets + 0xAA);
                         QueueMobyImpact(*targets, &hit);

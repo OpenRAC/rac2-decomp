@@ -2,7 +2,7 @@
  * assembler gives it the lui/addiu pair retail rematerialises in the texture loop. */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { float point[3][4][4]; } StripGeometry __attribute__((aligned(16)));
 typedef struct {
     float corner[4][4];

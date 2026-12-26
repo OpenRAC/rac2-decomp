@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FastShotVars {
@@ -12,7 +14,6 @@ typedef struct FastShotVars {
     /* 0x2C */ s32 counter;
 } FastShotVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct Hit {
     u8 pad00[0x18];
     u8 f18;
@@ -66,10 +67,10 @@ void fast_shot_update_pal(Moby *moby) {
                     s16 hit_class = *(s16 *)(*(u8 **)(ray_hit + 0x18) + 0xAA);
 
                     if (hit_class != 0x7E5 && hit_class != 0xF7F && hit_class != 0xF7E) {
-                        *(TI128 *)shot_vec = *(TI128 *)vars;
+                        *(VecQuad *)shot_vec = *(VecQuad *)vars;
                         FastVecScale(shot_vec, shot_vec, 1.5f);
                         shot_vec[2] = 1.0f;
-                        shot_vec[3] = 5627.9248046875f;
+                        shot_vec[3] = HIT_PUSH_MARK;
                         make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->unk_14);
                         hit2.f19 = 1;
                         hit2.f1A = (u16)moby->oclass;
@@ -84,10 +85,10 @@ void fast_shot_update_pal(Moby *moby) {
                         return;
                     }
                 } else {
-                    *(TI128 *)shot_vec = *(TI128 *)vars;
+                    *(VecQuad *)shot_vec = *(VecQuad *)vars;
                     FastVecScale(shot_vec, shot_vec, 3.0f);
                     shot_vec[2] = 1.0f;
-                    shot_vec[3] = 5627.9248046875f;
+                    shot_vec[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->unk_14);
                     hit2.f19 = 1;
                     hit2.f1A = (u16)moby->oclass;
@@ -99,7 +100,7 @@ void fast_shot_update_pal(Moby *moby) {
                 }
             }
             if (moby->unk_BC == 0) {
-                *(TI128 *)moby->position = *(TI128 *)move;
+                *(VecQuad *)moby->position = *(VecQuad *)move;
             }
             FastVecScale(shot_vec, vars, -0.5f);
             vec_clear_128(&hit2);

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern long long GetEffectTextureDescriptor(int);
 extern void FastVecSub(char *, char *, char *);
@@ -25,7 +25,7 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     char *p;
     int i;
 
-    *(Quadword *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
     *(long long *)(work + 0x78) = GetEffectTextureDescriptor(0xB);

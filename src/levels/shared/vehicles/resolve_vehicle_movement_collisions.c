@@ -1,13 +1,13 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; int i[4]; } Vec;
 
 typedef struct {
     u8 pad[0x18];
     u8 *object;
     int pad1C;
-    Vec point, position, normal;
+    Vec4 point, position, normal;
     float distance;
 } Collision;
 
@@ -36,26 +36,21 @@ extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void part_l04_spawn_burst(void *, void *, int, int);
 
-#define I(p, o) (*(int *)((u8 *)(p) + (o)))
-#define F(p, o) (*(float *)((u8 *)(p) + (o)))
-#define S(p, o) (*(short *)((u8 *)(p) + (o)))
-#define B(p, o) (*((u8 *)(p) + (o)))
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 /* Moves a vehicle along its velocity in steps shorter than its collision radius,
    handles each hit by what was struck, and slides the velocity along the surface. */
-int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, Vec *hitpos,
-                      Vec *bounce, Vec *normalOut, int *flag, int mode, int *wall,
+int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *prev, Vec4 *hitpos,
+                      Vec4 *bounce, Vec4 *normalOut, int *flag, int mode, int *wall,
                       float friction, float slope, float slopeLimit, float height, float radius)
 {
-    Vec oldpos, cur, direction, step, up, horizontal, normal;
+    Vec4 oldpos, cur, direction, step, up, horizontal, normal;
     u8 damage[0x30] __attribute__((aligned(16)));
     int result = 0, ground, savedHit, type;
     float remaining, segment, dot, vertical, oldVertical, angle;
     int animation;
     u8 *a, *b, *other, *anim;
 
-    cur.q = oldpos.q = pos->q;
+    cur.q = oldpos.q = (VecQuad)pos->q;
     ground = 1;
     savedHit = 0;
     if (mode && g_race_mode_active_flag) {
@@ -84,119 +79,119 @@ int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, 
             vec_scale_to_length(&normal, &g_probe_hit.normal, 1.0f);
             if (g_probe_hit.object) {
                 vertical = cur.f[2];
-                cur.q = ((Vec *)(&g_probe_hit.position))->q;
-                horizontal.q = normal.q;
+                cur.q = (VecQuad)((Vec4 *)(&g_probe_hit.position))->q;
+                horizontal.q = (VecQuad)normal.q;
                 cur.f[2] = vertical;
                 horizontal.f[2] = 0;
                 func_001290E0(&horizontal, &horizontal);
                 if (!savedHit) {
-                    hitpos->q = ((Vec *)(&g_probe_hit.point))->q;
+                    hitpos->q = (VecQuad)((Vec4 *)(&g_probe_hit.point))->q;
                     savedHit = 1;
                 }
                 type = 0xA1F /* moby class 2591 */;
                 result = 1;
-                if (S(g_probe_hit.object, 0xAA) == type) {
+                if (*(short *)((u8 *)(g_probe_hit.object) + 0xAA) == type) {
                     result = 2;
-                } else if (!mode && S(g_probe_hit.object, 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                    a = P(g_probe_hit.object, 0x68);
-                    I(a, 0x178) = 40;
+                } else if (!mode && *(short *)((u8 *)(g_probe_hit.object) + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
+                    a = *(u8 **)((u8 *)(g_probe_hit.object) + 0x68);
+                    *(int *)((u8 *)a + 0x178) = 40;
                     FastVecScale(a + 0x100, &horizontal, -0.05f);
-                    a = P(object, 0x68);
-                    I(a, 0x178) = 40;
+                    a = object->pvars;
+                    *(int *)((u8 *)a + 0x178) = 40;
                     FastVecScale(a + 0x100, &horizontal, 0.05f);
-                } else if ((mode && S(g_probe_hit.object, 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
-                           || (!mode && S(g_probe_hit.object, 0xAA) == 0xBBC /* moby class 3004 */)) {
+                } else if ((mode && *(short *)((u8 *)(g_probe_hit.object) + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
+                           || (!mode && *(short *)((u8 *)(g_probe_hit.object) + 0xAA) == 0xBBC /* moby class 3004 */)) {
                     part_l04_spawn_burst(&g_probe_hit.point, vel, 2, 0);
                     if (mode) {
-                        b = P(object, 0x68);
+                        b = object->pvars;
                         other = g_probe_hit.object;
-                        a = P(other, 0x68);
+                        a = *(u8 **)((u8 *)other + 0x68);
                         FastVecScale(b + 0x2F0, &horizontal, 0.04f);
                         FastVecScale(a + 0x100, &horizontal, -0.04f);
                     } else {
-                        a = P(object, 0x68);
+                        a = object->pvars;
                         other = object;
-                        b = P(P(a, 0x164), 0x68);
-                        PlayMobySound(2, 0, P(a, 0x164));
+                        b = *(u8 **)((u8 *)*(u8 **)((u8 *)a + 0x164) + 0x68);
+                        PlayMobySound(2, 0, *(u8 **)((u8 *)a + 0x164));
                         FastVecScale(b + 0x2F0, &horizontal, -0.04f);
                         FastVecScale(a + 0x100, &horizontal, 0.04f);
-                        if (I(b, 0x1DC) != -1) {
-                            anim = g_moby_l04_pool + (I(b, 0x1DC) << 8);
-                            angle = fast_arc_tan(g_probe_hit.point.f[0] - F(object, 0x10),
-                                                  g_probe_hit.point.f[1] - F(object, 0x14));
-                            angle = fast_subtract_rotations(F(P(a, 0x164), 0xF8), angle);
+                        if (*(int *)((u8 *)b + 0x1DC) != -1) {
+                            anim = g_moby_l04_pool + (*(int *)((u8 *)b + 0x1DC) << 8);
+                            angle = fast_arc_tan(g_probe_hit.point.f[0] - object->position[0],
+                                                  g_probe_hit.point.f[1] - object->position[1]);
+                            angle = fast_subtract_rotations(*(float *)((u8 *)*(u8 **)((u8 *)a + 0x164) + 0xF8), angle);
                             if (angle > 0.52359885f && angle < 2.61799407f) {
                                 animation = 3;
                             } else {
                                 animation = 5;
                                 if (angle < -0.52359885f && angle > -2.61799407f) animation = 4;
                             }
-                            if (I(b, 0x36C) && S(b, 0x34A) == animation) {
-                                I(b, 0x36C) = 30;
+                            if (*(int *)((u8 *)b + 0x36C) && *(short *)((u8 *)b + 0x34A) == animation) {
+                                *(int *)((u8 *)b + 0x36C) = 30;
                             } else {
-                                I(b, 0x36C) = 30;
-                                S(b, 0x34A) = animation;
+                                *(int *)((u8 *)b + 0x36C) = 30;
+                                *(short *)((u8 *)b + 0x34A) = animation;
                                 anim_start_blended(anim, animation, 3, 3);
                             }
                         }
                     }
                     dot = FastVecDot(other + 0xD0, a + 0x100);
                     if (dot < 0) {
-                        F(a, 0x1F4) = 0.17453295f;
-                        F(b, 0x4C8) = -0.261799425f;
-                        F(a, 0x1F8) = 5;
+                        *(float *)((u8 *)a + 0x1F4) = 0.17453295f;
+                        *(float *)((u8 *)b + 0x4C8) = -0.261799425f;
+                        *(float *)((u8 *)a + 0x1F8) = 5;
                     } else {
-                        F(a, 0x1F4) = -0.17453295f;
-                        F(b, 0x4C8) = 0.261799425f;
-                        F(a, 0x1F8) = 5;
+                        *(float *)((u8 *)a + 0x1F4) = -0.17453295f;
+                        *(float *)((u8 *)b + 0x4C8) = 0.261799425f;
+                        *(float *)((u8 *)a + 0x1F8) = 5;
                     }
-                    if (I(a, 0x1C0) > 0) {
-                        I(a, 0x1BC)++;
-                        if (I(a, 0x1BC) >= 4) FastVecScale(&step, other + 0xC0, 0.02f);
+                    if (*(int *)((u8 *)a + 0x1C0) > 0) {
+                        (*(int *)((u8 *)a + 0x1BC))++;
+                        if (*(int *)((u8 *)a + 0x1BC) >= 4) FastVecScale(&step, other + 0xC0, 0.02f);
                         else FastVecScale(&step, other + 0xC0, 0.005f);
                         if (dot < 0) FastVecScale(a + 0x100, other + 0xD0, -0.035f);
                         else FastVecScale(a + 0x100, other + 0xD0, 0.035f);
                         FastVecAdd(a + 0x100, a + 0x100, &step);
-                        FastVecScale(a + 0x100, a + 0x100, (float)I(a, 0x1BC) * 0.05f + 1.0f);
+                        FastVecScale(a + 0x100, a + 0x100, (float)*(int *)((u8 *)a + 0x1BC) * 0.05f + 1.0f);
                         FastVecScale(b + 0x2F0, b + 0x2F0, 1.15f);
                     } else {
                         dot = 1.0f;
-                        if (I(b, 0x4D8)) dot = 1.5f;
+                        if (*(int *)((u8 *)b + 0x4D8)) dot = 1.5f;
                         FastVecScale(a + 0x100, a + 0x100, dot);
                     }
-                    if ((S(b, 0x274) || B(a, 0xA5)) && FastVecDot(&up, &normal) > 0.707f) {
-                        F(a, 0x138) *= 0.65f;
-                        F(a, 0x13C) *= 0.65f;
+                    if ((*(short *)((u8 *)b + 0x274) || (*((u8 *)(a) + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {
+                        *(float *)((u8 *)a + 0x138) *= 0.65f;
+                        *(float *)((u8 *)a + 0x13C) *= 0.65f;
                     }
-                    I(b, 0x71C) = 0;
-                    I(b, 0x64C) = 40;
-                    if (I(a, 0x178) <= 0) I(a, 0x178) = 40;
-                    if (I(a, 0x1C0) > 0 && I(a, 0x1F0) == 1) {
-                        I(b, 0x64C) = 58;
-                        F(a, 0x1E8) = 1;
+                    *(int *)((u8 *)b + 0x71C) = 0;
+                    *(int *)((u8 *)b + 0x64C) = 40;
+                    if (*(int *)((u8 *)a + 0x178) <= 0) *(int *)((u8 *)a + 0x178) = 40;
+                    if (*(int *)((u8 *)a + 0x1C0) > 0 && *(int *)((u8 *)a + 0x1F0) == 1) {
+                        *(int *)((u8 *)b + 0x64C) = 58;
+                        *(float *)((u8 *)a + 0x1E8) = 1;
                     }
                     *flag = 2;
-                } else if (S(g_probe_hit.object, 0xAA) == 0x8BA /* moby class 2234 */ || S(g_probe_hit.object, 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
+                } else if (*(short *)((u8 *)(g_probe_hit.object) + 0xAA) == 0x8BA /* moby class 2234 */ || *(short *)((u8 *)(g_probe_hit.object) + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(damage, object, 0x30000, &step, 1.0f);
-                    B(damage, 0x18) = 0;
-                    B(damage, 0x19) = 1;
-                    S(damage, 0x1A) = S(object, 0xAA);
+                    (*((u8 *)(damage) + 0x18)) = 0;
+                    (*((u8 *)(damage) + 0x19)) = 1;
+                    *(short *)((u8 *)damage + 0x1A) = object->oclass;
                     QueueMobyImpact(g_probe_hit.object, damage);
-                    if (friction > 0.25f || S(g_probe_hit.object, 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
+                    if (friction > 0.25f || *(short *)((u8 *)(g_probe_hit.object) + 0xAA) == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
                 }
             } else {
-                cur.q = ((Vec *)(&g_probe_hit.position))->q;
+                cur.q = (VecQuad)((Vec4 *)(&g_probe_hit.position))->q;
                 result = 1;
                 if (!savedHit) {
-                    hitpos->q = ((Vec *)(&g_probe_hit.point))->q;
+                    hitpos->q = (VecQuad)((Vec4 *)(&g_probe_hit.point))->q;
                     savedHit = 1;
                 }
                 dot = FastVecDot(&direction, &normal);
                 if (dot < -0.2f) *wall = 1;
                 else *wall = 0;
                 if ((slopeLimit < slope && dot < -0.866f) || GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) {
-                    cur.q = ((Vec *)(&g_probe_hit.position))->q;
+                    cur.q = (VecQuad)((Vec4 *)(&g_probe_hit.position))->q;
                     reflect_vector(bounce, vel, &normal);
                     result = 2;
                     ground = 0;
@@ -205,7 +200,7 @@ int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, 
                 if (GetCollHitMaterial() == 2 || GetCollHitMaterial() == 4) *flag = 1;
             }
             if (normal.f[2] > 0.707f && !g_probe_hit.object) {
-                normalOut->q = normal.q;
+                normalOut->q = (VecQuad)normal.q;
                 dot = FastVecDot(vel, normalOut);
                 FastVecScale(&step, normalOut, -dot);
                 FastVecAdd(vel, vel, &step);
@@ -226,11 +221,11 @@ int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, 
                 FastVecScale(&step, &normal, -dot);
                 FastVecAdd(vel, vel, &step);
                 if (mode) {
-                    a = P(object, 0x68);
+                    a = object->pvars;
                     dot = FastVecLength(vel);
-                    if (dot < (F(a, 0x30C) + F(a, 0x27C)) * 0.016666668f) {
-                        F(a, 0x27C) = 0;
-                        if (dot < F(a, 0x30C)) F(a, 0x30C) = dot;
+                    if (dot < (*(float *)((u8 *)a + 0x30C) + *(float *)((u8 *)a + 0x27C)) * 0.016666668f) {
+                        *(float *)((u8 *)a + 0x27C) = 0;
+                        if (dot < *(float *)((u8 *)a + 0x30C)) *(float *)((u8 *)a + 0x30C) = dot;
                     }
                 }
             }
@@ -239,12 +234,12 @@ int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, 
             FastVecAdd(&direction, &direction, &step);
         }
     }
-    pos->q = cur.q;
+    pos->q = (VecQuad)cur.q;
     if (ground) {
         pos->f[2] -= height;
         if (coll_test_point(pos, radius, 4, object)) {
             if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) result = 2;
-            pos->q = ((Vec *)(&g_probe_hit.position))->q;
+            pos->q = (VecQuad)((Vec4 *)(&g_probe_hit.position))->q;
             angle = fast_arc_tan(g_probe_hit.normal.f[2], vec_length_xy(&g_probe_hit.normal));
             if (angle < 0.785398245f) {
                 oldVertical = vel->f[2];
@@ -265,8 +260,8 @@ int ResolveVehicleMovementCollisions(u8 *object, Vec *pos, Vec *vel, Vec *prev, 
     }
     if (CollLine(&oldpos, pos, 4, object, 0)) {
         result = 2;
-        pos->q = oldpos.q;
+        pos->q = (VecQuad)oldpos.q;
     }
-    if (B(g_race_controller, 0xBC) == 1 || B(g_race_controller, 0xBC) == 3 || B(g_race_controller, 0xBC) == 4) result = 0;
+    if ((*((u8 *)(g_race_controller) + 0xBC)) == 1 || (*((u8 *)(g_race_controller) + 0xBC)) == 3 || (*((u8 *)(g_race_controller) + 0xBC)) == 4) result = 0;
     return result;
 }

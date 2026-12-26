@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L16_00412C28, the PAL copy of func_L16_0040DC70: the same C, with the tick at 50 Hz and both alphas scaled. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void vec_random_direction(void *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);

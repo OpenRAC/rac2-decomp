@@ -9,6 +9,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 extern char g_hero_state_ptr[];
 typedef struct HintFlags { u8 pad[0x75]; u8 intro, timers; u8 pad77[5]; u8 hint; } HintFlags;
 extern HintFlags g_game_flag_table;
@@ -101,7 +102,7 @@ void hint_trigger_update(Moby *moby) {
         }
         base=&g_subtitle_history;
         if(base->countF0<65535) {
-            if(g_item_owned_flags[0x2E]) base->countF0=65535;
+            if(g_item_owned_flags[ITEM_TRACTOR_BEAM]) base->countF0=65535;
             else if(IsPointInCuboid(&g_hero.motion,*(int *)((u8 *)hints + 0))) {
                 if(base->countF0) {
                     if(timer_sda-base->timeF4>1080 || !base->timeF4)subtitle_request_voice_line(0x9bd,0x14);
@@ -132,7 +133,7 @@ void hint_trigger_update(Moby *moby) {
         TriggerSubtitleInCuboid(0x9c2,0x19,1,hints->value30,hints->value34);
         if(!g_subtitle_history.count138) {
             if(!hints->value3C && unlock_sda)hints->value3C=1;
-            if(g_item_owned_flags[0x26])g_subtitle_history.count138=65535;
+            if(g_item_owned_flags[ITEM_ELECTROLYZER])g_subtitle_history.count138=65535;
             if(hints->value3C && IsPointInCuboid(&g_hero.motion,hints->value38))subtitle_request_voice_line(0x9c3,0x1a);
         }
         TriggerSubtitleInCuboid(0x9c4,0x1b,0,hints->value44,-1);
@@ -150,8 +151,8 @@ void hint_trigger_update(Moby *moby) {
         }
         if(IsPointInCuboid(&g_hero.motion,hints->value78) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         if(IsPointInCuboid(&g_hero.motion,hints->value38))g_game_flag_table.hint=1;
-        if(g_item_owned_flags[0x2E])TriggerSubtitleInCuboid(0x9f1,0x48,2,hints->value7C,-1);
-        if(g_frame_l02_counter<3 && g_item_owned_flags[0x26] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(&g_hero.motion,hints->value80)) {
+        if(g_item_owned_flags[ITEM_TRACTOR_BEAM])TriggerSubtitleInCuboid(0x9f1,0x48,2,hints->value7C,-1);
+        if(g_frame_l02_counter<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(&g_hero.motion,hints->value80)) {
             char *q;
             state_set_flag_one();q=g_matrix_l02_record_table+(hints->value84<<7);hero_reset_position_and_direction(q+0x30,q+0x70,0,1);
         }

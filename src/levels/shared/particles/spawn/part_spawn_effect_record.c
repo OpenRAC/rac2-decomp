@@ -1,13 +1,14 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_part_tex_l04_effect_record;
 
 /* Spawns a bright light that stands still for 2 frames, turned at random. */
-Particle *part_spawn_effect_record(Quad *position, int color, float size)
+Particle *part_spawn_effect_record(VecQuad *position, int color, float size)
 {
     Particle *particle = part_alloc(PARTICLE_EXPIRING_2);
 
@@ -20,7 +21,7 @@ Particle *part_spawn_effect_record(Quad *position, int color, float size)
         particle->size = size;
         particle->spin = math_random_int_below(255);
         particle->timer = 2;
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
     }
     return particle;
 }

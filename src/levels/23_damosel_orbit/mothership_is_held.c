@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MothershipMarkVars {
@@ -86,7 +88,6 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
     *(float *)(vars + 0x584) = fast_subtract_rotations(*(float *)(vars + 0x584), deltaB * g_joint_turn_speed_b * 0.00029088825f);
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void matrix_mul_vec3(char *, char *, char *);
 
@@ -99,7 +100,7 @@ extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, fl
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
 void part_l23_spawn_hit_sparks(char *hitMoby) {
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } hitOffset;
     Hero *heroBase = &g_hero;
@@ -527,7 +528,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x10];
-    TI128 pos;
+    VecQuad pos;
     unsigned char state;
 } C0E8Moby;
 
@@ -558,7 +559,7 @@ extern void FastVecSub(float *, float *, float *);
 
 extern void vec_scale_to_length(float *, float *, float);
 
-extern void cam_play_effect_on_target(void *, int, int, TI128 *, float *, int);
+extern void cam_play_effect_on_target(void *, int, int, VecQuad *, float *, int);
 
 extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
@@ -566,7 +567,7 @@ extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, fl
 void mothership_update_charged_blast(C0E8Moby *boss) {
     C0E8State *state = *(C0E8State **)(g_mothership_boss_moby + 0x68);
     float impulse[4] __attribute__((aligned(16)));
-    TI128 spawnPos;
+    VecQuad spawnPos;
 
     fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
@@ -626,7 +627,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
                 FastVecSub(impulse, (&hero->motion), (float *)&boss->pos);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = boss->pos;
-                impulse[3] = 5627.9248046875f;
+                impulse[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target((void *)state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_l23_blast_timer_2 = g_charged_blast_saved_value;
                 SpawnExplosion((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
@@ -646,7 +647,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
                     FastVecSub(impulse, (&hero->motion), (float *)&boss->pos);
                     vec_scale_to_length(impulse, impulse, g_blast_impulse_length);
                     spawnPos = boss->pos;
-                    impulse[3] = 5627.9248046875f;
+                    impulse[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target(boss, 0x10007, 0x46, &spawnPos, impulse, 0);
                     SpawnExplosion((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
                 }

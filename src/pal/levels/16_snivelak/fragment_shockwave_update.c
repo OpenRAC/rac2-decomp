@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FragmentShockwaveUpdateVars {
@@ -16,7 +17,6 @@ typedef struct FragmentShockwaveUpdateVars {
     /* 0x34 */ f32 unk_34;
 } FragmentShockwaveUpdateVars;
 
-typedef int quad __attribute__((mode(TI)));
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
 extern f32 g_shockwave_radius_limit __attribute__((sda));
@@ -34,7 +34,7 @@ extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update_pal(Moby *self) {
-    quad previous;
+    VecQuad previous;
     FragmentShockwaveUpdateVars *vars = self->pvars;
 
     switch (self->state) {

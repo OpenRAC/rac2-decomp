@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntitySpawnVars {
@@ -13,17 +14,15 @@ typedef struct SiberiusEntitySpawnVars {
     /* 0x338 */ s32 owner_338;
 } SiberiusEntitySpawnVars;
 
-typedef int Quad128 __attribute__((mode(TI)));
-extern void matrix_mul_vec3(Quad128 *, Quad128 *, char *);
-typedef int TI128 __attribute__((mode(TI)));
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void matrix_mul_vec3(TI128 *, TI128 *, char *);
-extern void FastVecAdd(TI128 *, TI128 *, char *);
-extern char *SpawnExplosion_pal(TI128 *, int, int, int, int, int, int, int, float, float, int, int, int,
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
+extern void FastVecAdd(VecQuad *, VecQuad *, char *);
+extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
                           int);
 extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(TI128 *, TI128 *, float);
-extern void part_spawn_masked_debris_pal(char *, int, TI128 *, float, float, float, float, int);
+extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
+extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* func_L07_003EB838 is in L07_003EB838.c. */
 
@@ -36,15 +35,15 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
     moby->collision = 0;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xefff;
     SetDeathBits_pal(moby, 0, 3);
-    *(TI128 *)position = 0;
+    *(VecQuad *)position = 0;
     position[2] = 0.75f;
-    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby->rot_rows);
-    FastVecAdd((TI128 *)position, (TI128 *)position, moby->position);
-    SpawnExplosion_pal((TI128 *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
+    matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
+    FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
+    SpawnExplosion_pal((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
                  1, 0, 0, vars->owner_314);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((TI128 *)direction, (TI128 *)vars->unk_1C0, 0.060000002f);
-    part_spawn_masked_debris_pal(moby, 0x7f8, (TI128 *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
+    vec_scale_to_length((VecQuad *)direction, (VecQuad *)vars->unk_1C0, 0.060000002f);
+    part_spawn_masked_debris_pal(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 
 

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "enums/item_id.h"
 extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
 extern void *table_find_by_id(char *, int);
@@ -57,7 +58,7 @@ int DrawUnlockableOptionsMenu_us2(void)
             if (available < limit) goto locked;
             goto enabled;
         }
-        if (g_item_enabled_flags[0]) goto enabled;
+        if (g_item_enabled_flags[ITEM_NONE]) goto enabled;
 locked:
         {
             color = 0x80808080;

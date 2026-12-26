@@ -2,33 +2,33 @@
    becomes 225. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
-struct SpawnHeader {
+typedef struct SpawnHeader {
     u8 unknown000[0x20];
     u8 mode;
     u8 unknown021[11];
     f32 rate;
     u8 flags, unknown031;
     u16 kind;
-};
+} SpawnHeader;
 
 
 extern void func_002A0F48(void *);
 
 /* Creates a projectile trail moby with the given position, velocity and settings (PAL: 225 frames). */
-char *part_spawn_trail_effect_moby_pal(TI128 *position, TI128 *velocity, TI128 *target, unsigned char count_min,
+char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, VecQuad *target, unsigned char count_min,
                         unsigned char count_max, unsigned char interval, float damage, float unk_param, float approach_rate) {
     Moby *moby;
     char *vars;
-    struct SpawnHeader *header;
+    SpawnHeader *header;
 
     moby = CreateMoby(0xB5A);
     if (moby == 0)
         goto end;
     qcopy(moby->position, position);
-    header = (struct SpawnHeader *)moby;
+    header = (SpawnHeader *)moby;
     header->rate = 0.014999999664723873f;
     header->kind = 0xFF;
     header->flags = 0xFF;

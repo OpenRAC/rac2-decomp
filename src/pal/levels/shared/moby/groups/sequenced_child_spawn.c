@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     int count0;
@@ -12,16 +12,6 @@ typedef struct {
     char pad0[0x20];
     float f20;
 } Sub;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];
-    char pad20[0x68 - 0x20];
-    void *node;
-    char pad6C[0xB8 - 0x6C];
-    void *owner;
-    char padBC[0xC0 - 0xBC];
-    float mtx[4];
-} ObjectView;
 extern int get_ammo(int);
 extern int weapon_spend_ammo(int, int);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -31,14 +21,14 @@ extern float g_sequenced_child_offset_table[4][4] __attribute__((sda));
 extern int g_sequenced_child_flag __attribute__((nosda));
 
 /* Spawns the next piece of a timed sequence at a spot picked from a table, then counts the sequence down. Ends the sequence when nothing more can be spawned. (PAL: 50 Hz timings) */
-void sequenced_child_spawn_pal(ObjectView *self)
+void sequenced_child_spawn_pal(Moby *self)
 {
-    Node *vars = self->node;
+    Node *vars = self->pvars;
     float offset[4];
     float position[4];
     float sign;
     int index;
-    ObjectView *child;
+    Moby *child;
 
     if (get_ammo(-1) == 0) {
         vars->n = -1;
@@ -49,21 +39,21 @@ void sequenced_child_spawn_pal(ObjectView *self)
     if (sign == 0.0f)
         sign = -1.0f;
     vars->n = index - 1;
-    matrix_mul_vec3(offset, g_sequenced_child_offset_table[index], self->mtx);
-    FastVecAdd(position, self->pos, offset);
+    matrix_mul_vec3(offset, g_sequenced_child_offset_table[index], self->rot_rows[0]);
+    FastVecAdd(position, self->position, offset);
     if (vars->n == -1) {
         if (vars->count0 != 0) {
             offset[2] = 0.0f;
             offset[0] = 0.0f;
         }
     }
-    child = (ObjectView *)projectile_spawn_targeted_pal((int)self, position, vars->count0, (char *)offset, vars->f8, 4.0f, 8.0f, 0.5f);
+    child = (Moby *)projectile_spawn_targeted_pal((int)self, position, vars->count0, (char *)offset, vars->f8, 4.0f, 8.0f, 0.5f);
     if (child != 0) {
         Sub *child_vars;
         weapon_spend_ammo(-1, 1);
         g_sequenced_child_flag = 1;
-        child->owner = self;
-        child_vars = child->node;
+        child->parent = self;
+        child_vars = child->pvars;
         {
             float spin_speed = child_vars->f20, z = 0.0f;
 

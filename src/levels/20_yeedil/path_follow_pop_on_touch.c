@@ -3,6 +3,7 @@
  * The two-dimensional limiter consumes the threshold in the floating argument bank. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilPathFollowVars {
@@ -15,7 +16,6 @@ typedef struct YeedilPathFollowVars {
     /* 0xAC */ s32 unk_AC;
 } YeedilPathFollowVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_frame_l20_counter __attribute__((sda));
 extern float g_pop_touch_radius __attribute__((sda));
@@ -48,8 +48,8 @@ void path_follow_pop_on_touch(Moby *moby) {
         }
     }
     {
-        TI128 path_point;
-        TI128 offset;
+        VecQuad path_point;
+        VecQuad offset;
         char *pos = moby->position;
 
         moby_local_to_world_point(state->unk_A4, (char *)&path_point);

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Vector __attribute__((mode(TI)));
 
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
 extern float hero_score_target_by_heading(void *, int *, float, float, float, float);
@@ -46,9 +46,9 @@ void hero_find_swingshot_node_in_front(void)
     }
     g_hero.swing_target = best;
     if (best) {
-        *(Vector *)first = *(Vector *)&g_hero.motion;
+        *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
         first[2] += 0.5f;
-        *(Vector *)second = *(Vector *)(best + 0x10);
+        *(VecQuad *)second = *(VecQuad *)(best + 0x10);
         if (!CollLine(first, second, 2, 0, 0)) {
             g_hero.swing_target_in_sight = 1;
             g_hero.swing_target_dist = closest;

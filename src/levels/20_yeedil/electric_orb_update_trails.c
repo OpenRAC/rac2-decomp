@@ -3,6 +3,7 @@
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilElectricOrbVars {
@@ -10,8 +11,6 @@ typedef struct YeedilElectricOrbVars {
     /* 0x04 */ u32 unk_04;
 } YeedilElectricOrbVars;
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
 extern int level_is_resident_flag_clear(void);
@@ -22,8 +21,8 @@ extern float FastVecLength(const void *);
 extern unsigned char *part_spawn_bluish_fade(void *, int, int, int);
 extern void gfx_draw_ribbon_strip(void *, int, int, int, unsigned int, unsigned int, unsigned int, unsigned int,
                              int, int, int, float, float, float);
-extern Vector g_orb_arm_vectors[][25];
-extern Vector g_electric_orb_basis_vectors[];
+extern Vec4 g_orb_arm_vectors[][25];
+extern Vec4 g_electric_orb_basis_vectors[];
 extern int g_orb_trail_counts[] __attribute__((sda));
 extern float g_electric_trail_offset_scale __attribute__((sda));
 extern float g_electric_basis_length __attribute__((sda));
@@ -37,8 +36,8 @@ extern unsigned char g_orb_trail_levels[];
 
 /* Updates and draws the eight lightning trails of the electric orb, adding sparks at their tips. */
 void electric_orb_update_trails(Moby *object) {
-    Vector points[25];
-    Vector origin, offset, rotation;
+    Vec4 points[25];
+    Vec4 origin, offset, rotation;
     int i = 0;
     int *counts = g_orb_trail_counts;
     unsigned char *level = g_orb_trail_levels;
@@ -50,7 +49,7 @@ void electric_orb_update_trails(Moby *object) {
     FastVecAdd(&origin, object->position, &offset);
     for (; i < 8; ++i) {
         if (level_is_resident_flag_clear()) {
-            Vector *head;
+            Vec4 *head;
             int historyIndex;
             ++counts[i];
             if (counts[i] > 24) counts[i] = 25;
@@ -83,7 +82,7 @@ void electric_orb_update_trails(Moby *object) {
         points[last].f[3] = 0.05f;
         if (level_is_resident_flag_clear()) {
             int top = counts[i] - 1;
-            Vector *tip = &points[top];
+            Vec4 *tip = &points[top];
             particle = part_spawn_bluish_fade(tip, 10, 0, 1);
             if (particle) {
                 float size = g_electric_trail_size * 210000.0f;

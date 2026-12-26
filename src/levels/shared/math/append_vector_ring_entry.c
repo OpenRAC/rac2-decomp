@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern void table_clear_entry_flag(int);
@@ -12,7 +12,7 @@ extern int func_001163B0(void);
 
 /* One 0x40-byte entry of the ring at D_L00_001B144C. */
 typedef struct {
-    Quad first, second;           /* 0x00 */
+    VecQuad first, second;           /* 0x00 */
     char pad20[0x10];
     int value;                    /* 0x30 */
     int f34;                      /* 0x34 */
@@ -35,7 +35,7 @@ typedef struct {
 } RingOwner;
 
 /* Append two vectors to the 35-entry ring and replace the entry's effect handle. */
-void AppendVectorRingEntry(char *self, Quad *first, Quad *second, int value)
+void AppendVectorRingEntry(char *self, VecQuad *first, VecQuad *second, int value)
 {
     RingState *state = ((RingOwner *)self)->state;
     RingEntry *slot = (RingEntry *)(state->head * 0x40 + g_lava_gun_ring_entries);
@@ -71,7 +71,7 @@ typedef struct {
 
 /* One 0x530-byte effect slot. */
 typedef struct {
-    Quad first, second;           /* 0x00 */
+    VecQuad first, second;           /* 0x00 */
     float point[2][4];            /* 0x20 */
     char pad40[0x20];
     EffectPacket matrix[2];       /* 0x60 */
@@ -95,19 +95,19 @@ extern char *g_lava_gun_beam_slots __attribute__((sda));
 /* Takes the first free one of the ten effect slots: resets its four packets, scales
    the first two at random, places two points around ORIGIN with random velocities,
    scrolls and phases, marks the slot in use and stores the two quadwords. */
-void SpawnRandomTaperedQuadPair(void *unused, float *origin, Quad *first, Quad *second)
+void SpawnRandomTaperedQuadPair(void *unused, float *origin, VecQuad *first, VecQuad *second)
 {
     EffectSlot *slot;
     PartView *view;
     float widthScale, heightScale, *scroll, *velocity;
     int index, part, *phase;
-    Quad *point, *quads;
+    VecQuad *point, *quads;
 
     for (index = 0; index < 10; index++) {
         slot = (EffectSlot *)(index * 0x530 + (int)g_lava_gun_beam_slots);
         if (slot->inUse != 0)
             continue;
-        quads = (Quad *)slot;
+        quads = (VecQuad *)slot;
         part = 0;
         phase = slot->phase;
         scroll = slot->scroll;

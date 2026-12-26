@@ -1,13 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_set_length_xy(void *, void *, float);
 extern int coll_process_hit(void *, int, int, void *, float);
 extern int g_collision_hero_owner;
 
-struct S {
+typedef struct S {
     float f0;
     float f4;
     float f8;
@@ -19,11 +20,11 @@ struct S {
     unsigned short h1A;
     float f1C;
     int f20;
-};
+} S;
 
 /* Hurts everything near a point, using the size and damage kept in a shot's data. */
 void shot_damage_around(char *moby, char *vars, char *position) {
-    struct S hit;
+    S hit;
     char *shot = vars;
     Moby *owner = moby;
     char *center = position;
@@ -32,10 +33,10 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.f1C = *(float *)(shot + 0x2C);
     hit.f20 = 1;
     hit.p10 = owner;
-    *(TI128 *)&hit.f0 = *(TI128 *)shot;
+    *(VecQuad *)&hit.f0 = *(VecQuad *)shot;
     vec_set_length_xy(&hit, &hit, 1.0f);
     hit.f8 = 1.0f;
-    hit.fC = 5627.925f;
+    hit.fC = HIT_PUSH_MARK;
     hit.b18 = 3;
     hit.b19 = 2;
     hit.h1A = (u16)owner->oclass;

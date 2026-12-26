@@ -2,6 +2,7 @@
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 typedef struct {
     int msg;          /* 0x0 */
@@ -43,33 +44,24 @@ extern char g_request_l18_queue[];
 extern short **g_trigger_message_table[];
 extern char g_str_l18_trigger_debug[];
 
-typedef struct {
-    char pad00[0x10]; char pos[0x10];
-    unsigned char state; char pad21[0x47];
-    TriggerVars *vars; char pad6C[0x3E];
-    short id; char padAC[4];
-    unsigned char group; char padB1; short oclass; char padB4[8];
-    unsigned char hit; char padBD[0x33];
-    char dir[0x10];
-} Thing;
 
 /* A trigger that waits for the player to step into its area, then plays a short scene or message, gives an item if one is set, and removes itself. */
-void message_l18_trigger_update(Thing *moby)
+void message_l18_trigger_update(Moby *moby)
 {
-    TriggerVars *trigger_vars = moby->vars;
+    TriggerVars *trigger_vars = moby->pvars;
     int notify, i, missing, fail;
     int played;
 
     switch (moby->state) {
     case 0:
         if ((trigger_vars->item != -1 && g_map_visited_flags[trigger_vars->item] != 0)
-            || (moby->group != 0xFF && (g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80))) {
+            || (moby->mission != 0xFF && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))) {
             DeleteMoby(moby);
             break;
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (trigger_vars->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->hit == 0)
+        if (trigger_vars->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->unk_BC == 0)
             break;
         trigger_vars->on = 1;
         moby_set_state(moby, 2, -1);
@@ -99,7 +91,7 @@ void message_l18_trigger_update(Thing *moby)
                         continue;
                 }
                 if (req_push_queue(g_request_l18_queue, entry_id) == 0 && i == 0) {
-                    STUB_printf(g_str_l18_trigger_debug, moby->id, moby->oclass, g_current_map_index, trigger_vars->idx, entry_id);
+                    STUB_printf(g_str_l18_trigger_debug, moby->oclass, moby->uid, g_current_map_index, trigger_vars->idx, entry_id);
                     return;
                 }
                 fail = 0;
@@ -145,8 +137,8 @@ void message_l18_trigger_update(Thing *moby)
                 snd_play_indexed(trigger_vars->item);
             notify = 1;
         }
-        if (moby->group != 0xFF && !(g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->group);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             notify = 1;
         }
         if (trigger_vars->count != 0 && (trigger_vars->tail.word & 0xFFFF0000)) {
@@ -154,7 +146,7 @@ void message_l18_trigger_update(Thing *moby)
                 char *waypoint = g_waypoint_table + (trigger_vars->link << 7);
                 level_capture_checkpoint_state(waypoint + 0x30, waypoint + 0x70);
             } else
-                level_capture_checkpoint_state(moby->pos, moby->dir);
+                level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
         }
         if (trigger_vars->tail.low != -1)
             data_set_small_value_and_refresh(trigger_vars->tail.low, 1);
@@ -169,8 +161,8 @@ void message_l18_trigger_update(Thing *moby)
                 snd_play_indexed(trigger_vars->item);
             played = 1;
         }
-        if (moby->group != 0xFF && !(g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->group);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             played = 1;
         }
         if (trigger_vars->count > 0 && (trigger_vars->tail.word & 0xFFFF0000)) {

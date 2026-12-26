@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
 extern int g_arena_l02_active_flag NOT_SDA;
 extern char *g_hit_l02_result NOT_SDA;
 typedef struct { float amount; int unk4; int time; int phase; char pad[0x10]; } ShakeSlot;
 typedef struct { char pad[0x160]; ShakeSlot slot[2]; } Shake;
 extern Shake g_camera_l02_state;
 extern u16 g_moby_link_id NOT_SDA;
-extern Vector g_camera_l02_position;
+extern Vec4 g_camera_l02_position;
 extern int g_actor_stop_flag __attribute__((sda));
 /* One table: [0] is a bare small symbol ($gp), [1] and [2] are symbol + offset: two-word tied absolute loads. */
 extern int g_platform_pulse_colors[] __attribute__((sda));
@@ -23,7 +22,7 @@ extern int coll_sweep_from_object(void *, float, float *, int, float, float, int
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 /* Drives the timed platform through activation, falling, detonation and respawn. */
 void UpdateCountdownExplosive(char *self) {
-    Vector point;
+    Vec4 point;
     char *state;
     float shake, radius;
     int timer, hits, i, old;

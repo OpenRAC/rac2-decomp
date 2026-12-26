@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_003DAE60 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_boss_glow_cam_size_a __attribute__((sda));
 extern float g_boss_glow_cam_size_b __attribute__((sda));
@@ -34,13 +34,13 @@ void boss_draw_joint_glow_facing_cam(Moby *moby, int jointIndex) {
     char *vars = moby->parent->pvars;
 
     moby_transform_joint_to_world(moby, jointIndex, jointPos);
-    *(TI128 *)jointPosCopy = *(TI128 *)jointPos;
+    *(VecQuad *)jointPosCopy = *(VecQuad *)jointPos;
     moby_transform_joint_point(moby, jointIndex, jointMatrix);
     transform_vector(localOffset, &g_boss_glow_cam_local_offset, jointMatrix);
     FastVecAdd(jointPos, jointPos, localOffset);
     FastVecSub(toCamera, g_camera_l02_position, jointPos);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
-    *(TI128 *)axisCopy = *(TI128 *)jointMatrix;
+    *(VecQuad *)axisCopy = *(VecQuad *)jointMatrix;
     alignment = FastVecDot(toCamera, axisCopy);
     if (g_boss_glow_cam_threshold < alignment) {
         color = *(unsigned int *)(vars + 0x250);

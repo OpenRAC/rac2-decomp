@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_PAL_002C7080, the PAL copy of func_002C6360: the same C, where rename func_002BFB38 becomes func_PAL_002C0838; wrap D_L00_001AA704 + f0 (({e}) * 1.44f); rename func_00282CC0_17 becomes func_00282CC0. */
 extern int FastDecTimer(short *);
 extern void FastVecAdd(char *, char *, char *);
@@ -13,7 +15,6 @@ extern void *part_spawn_water_drop_pal(char *, char *, int, int);
 
 #ifndef RAC2_T_V4_G8
 #define RAC2_T_V4_G8
-typedef int V4_G8 __attribute__((mode(TI)));
 #endif
 
 extern int math_random_int_below(int);
@@ -27,7 +28,7 @@ void part_update_spark_emitting_pal(char *self)
     char *part = self;
     char *state = self + 0x20;
     char *position = self + 0x10;
-    V4_G8 velocity;
+    VecQuad velocity;
     float temp;
     float pull;
     float new_fall;
@@ -40,7 +41,7 @@ void part_update_spark_emitting_pal(char *self)
     temp = *(float *)(state + 0x14) * new_growth * 210000.0f;
     *(float *)(state + 0x10) = new_growth;
     *(float *)(state + 8) = new_fall;
-    velocity = *(V4_G8 *)(part + 0x20);
+    velocity = *(VecQuad *)(part + 0x20);
     *(float *)(part + 0xC) = temp;
     ((int *)&velocity)[3] = 0;
     IntToFloat(*(short *)(part + 0xA));

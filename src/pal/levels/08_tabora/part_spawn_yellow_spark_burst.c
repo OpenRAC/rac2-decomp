@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L08_003DC0D0, the PAL copy of func_L08_003D7FB8: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.16666667f becomes 0.2f, 0.0083333338f becomes 0.010000001f, 10 and 30 go
@@ -9,8 +9,6 @@
    u leave in the first loop pass, in retail's order, so 5.0f goes first in the second pass, and
    col1's initial value holds that pass at 59 real insns, which keeps 2.0f in the loop. */
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef int s32;
 
 extern void vec_add_random_offset(float *, float);
 extern float math_random_angle(void);
@@ -35,7 +33,7 @@ void part_spawn_yellow_spark_burst_pal(char *moby, char *base_velocity) {
     char *src = moby + 0x10;
 
     for (n = 0; n < 20; n++) {
-        *(TI128 *)position = *(TI128 *)src;
+        *(VecQuad *)position = *(VecQuad *)src;
         vec_add_random_offset(position, 0.25f);
         position[2] += 0.25f;
         angle = math_random_angle();
@@ -45,7 +43,7 @@ void part_spawn_yellow_spark_burst_pal(char *moby, char *base_velocity) {
         velocity[0] += FastCos(angle) * 0.020000001f * r;
         velocity[1] += FastSin(angle) * 0.020000001f * r;
         velocity[2] += z * 0.020000001f;
-        *(TI128 *)acceleration = *(TI128 *)velocity;
+        *(VecQuad *)acceleration = *(VecQuad *)velocity;
         acceleration[2] -= 0.2f;
         for (i = 0; i < 10; i++) {
             float w = 0.125f;

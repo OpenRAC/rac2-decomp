@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/camera_view.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 /* The cutscene record: the group of L19_0042A860.c (entity count at 0x44,
  * entity list at 0x18C) with its state and frame counter at 0x30. */
 typedef struct {
@@ -16,13 +16,12 @@ typedef struct {
     char *items[1]; /* bounded by count */
 } L19Cutscene;
 extern L19Cutscene g_cutscene_l19_state;
-typedef struct { u8 prefix[0x160]; float strength; u8 unknown164[4]; int ticks, mode; } CameraShakeView;
-extern CameraShakeView g_hero_l19_state_block;
+extern CameraShake g_hero_l19_state_block;
 /* Separate scalars: only a plain symbol operand is one instruction to cc1, so
  * only these reach the delay slots where retail has their $gp forms. */
 extern int g_current_map_index MACRO_ADDR;
 extern char *g_cutscene_actor_ptr MACRO_ADDR;
-extern Vec g_cutscene_offset_vec MACRO_ADDR;
+extern Vec4 g_cutscene_offset_vec MACRO_ADDR;
 extern float g_cutscene_offset_y MACRO_ADDR;
 extern float g_cutscene_accum_rate_a MACRO_ADDR;
 extern float g_cutscene_accum_rate_b MACRO_ADDR;
@@ -50,7 +49,7 @@ extern void FastVecAdd(char *, char *, char *);
  * in USA v2.00, and PAL's callees. */
 void cutscene_l19_update_effects_pal(void)
 {
-    Vec position, direction, axis;
+    Vec4 position, direction, axis;
     Moby *actor;
     int i;
     anim_start_startup_animations();
@@ -83,11 +82,11 @@ void cutscene_l19_update_effects_pal(void)
                 g_cutscene_accum_b = 0.0f;
                 g_cutscene_frame = frame;
             }
-            g_cutscene_offset_vec.q = *(Quad *)(g_cutscene_actor_ptr + 0x10);
+            g_cutscene_offset_vec.q = *(VecQuad *)(g_cutscene_actor_ptr + 0x10);
             if (frame == 750) {
-                g_hero_l19_state_block.strength = 1.0f;
-                g_hero_l19_state_block.ticks = 15;
-                g_hero_l19_state_block.mode = 0;
+                g_hero_l19_state_block.shake = 1.0f;
+                g_hero_l19_state_block.shake_duration = 15;
+                g_hero_l19_state_block.shake_timer = 0;
             }
             if (g_cutscene_l19_state.frame >= 750 && g_cutscene_l19_state.frame <= 770) {
                 g_cutscene_accum_b += g_cutscene_accum_rate_b;

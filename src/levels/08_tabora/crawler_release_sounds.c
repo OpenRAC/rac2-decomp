@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -133,7 +134,6 @@ typedef struct {
     f32 fC;
 } Quad;
 
-typedef int V4 __attribute__((mode(TI)));
 
 /* a sub-object hung off Ent::f24 */
 typedef struct {
@@ -324,9 +324,9 @@ void crawler_update_hits_aim(u8 *object)
     if (object[0x20] < 9 && object[0x20] != 4) {
         pitchAngle = (float *)(object + 0xF4);
         rollAngle = (float *)(object + 0xF0);
-        *(V4 *)angles = 0;
+        *(VecQuad *)angles = 0;
         angles[2] = *(float *)(object + 0xF8);
-        *(V4 *)point = *(V4 *)angles;
+        *(VecQuad *)point = *(VecQuad *)angles;
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object + 0xC0);
@@ -469,7 +469,6 @@ void crawler_spawn_spit_effect(char *object)
 extern u32 g_far_target_flag;
 
 /* 128-bit copies reach lq/sq only through TImode. */
-typedef int Quadword __attribute__((mode(TI)));
 
 /* func_L08_003F79E0 is defined in L08_003F79E0-qcopy-barrier.c. */
 

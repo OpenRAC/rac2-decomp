@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VehicleEndVars {
@@ -16,12 +17,9 @@ typedef struct VehicleEndVars {
     /* 0x1A0 */ void *request;
 } VehicleEndVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 typedef union L08Scratch {
-    TI128 ti;
+    VecQuad ti;
     struct {
         u8 pad[8];
         f32 scale;
@@ -30,7 +28,7 @@ typedef union L08Scratch {
 } L08Scratch;
 
 extern float g_hero_l08_matrix[];
-extern Vec g_collision_l08_hit_point;
+extern Vec4 g_collision_l08_hit_point;
 
 extern void script_queue_keyed_request(void *, void *);
 extern int level_set_game_state_pair_us2(int, int, unsigned int);

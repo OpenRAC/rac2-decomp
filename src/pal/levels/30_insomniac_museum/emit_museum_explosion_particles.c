@@ -4,7 +4,7 @@
  * and particle lifetimes are scaled by 5/6. Each loop has its own counter and the two pairs count up. */
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     short life, initial_life, duration, pad;
     float inner, outer, strength, scale;
@@ -156,9 +156,9 @@ void EmitMuseumExplosionParticles_pal(Moby *obj) {
         }
     }
     if (state->count5) {
-        *(Quadword *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = state->scale*0.16000001f;
-        *(Quadword *)position = *(Quadword *)velocity;
+        *(VecQuad *)position = *(VecQuad *)velocity;
         part_spawn_shockwave_ring(obj,obj->position,position,13,state->scale*3.5f,(unsigned char)state->color,(unsigned char)(state->color>>8),(unsigned char)(state->color>>16),45);
     }
     SpawnExplosionEffects(obj,g_particle_spawn_template,obj->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);

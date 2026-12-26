@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakLightningBeamVars {
@@ -22,11 +24,10 @@ typedef struct SnivelakLightningBeamVars {
     /* 0x668 */ s32 *unk_668;
 } SnivelakLightningBeamVars;
 
-typedef int HeroQ __attribute__((mode(TI)));
 
 extern char *g_moby_instance_table;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_beam_active_flag __attribute__((sda));
 extern int g_beam_done_flag __attribute__((sda));
 extern int g_beam_age_limit __attribute__((sda));
@@ -47,12 +48,12 @@ static __inline__ void clear_link(SnivelakLightningBeamVars *pvars)
 {
     int owner = *((int *)pvars->unk_668);
     int voice;
-    char *voice_record;
+    VoicePoolRow *voice_record;
     if (owner != 0) {
         voice = *((int *)pvars->unk_664);
         if (voice != -1) {
-            voice_record = g_sound_state + voice * 112;
-            if (*(int *)(voice_record + 136) == owner && *(unsigned char *)(voice_record + 116))
+            voice_record = VOICE_ROW(voice);
+            if ((int)voice_record->voice.moby == owner && voice_record->voice.state)
                 snd_stop_voice(voice);
         }
         *pvars->unk_664 = -1;
@@ -66,7 +67,7 @@ void lightning_l16_beam_update(Moby *moby)
     SnivelakLightningBeamVars *pvars = moby->pvars;
     char *target;
     int voice;
-    char *voice_record;
+    VoicePoolRow *voice_record;
     if (moby->state != 0) {
         if (moby->state == 1) {
             target = g_moby_instance_table + pvars->unk_628 * 256;
@@ -106,9 +107,9 @@ active:
         break;
     case 3:
         if (*((int *)pvars->unk_668) == 0 ||
-            (voice = *((int *)pvars->unk_664), voice_record = g_sound_state + voice * 112,
-             *(int *)(voice_record + 136) != *((int *)pvars->unk_668)) ||
-            *(unsigned char *)(voice_record + 116) == 0) {
+            (voice = *((int *)pvars->unk_664), voice_record = VOICE_ROW(voice),
+             (int)voice_record->voice.moby != *((int *)pvars->unk_668)) ||
+            voice_record->voice.state == VOICE_FREE) {
             *pvars->unk_664 = snd_play_from_class_bank(0, 4, moby, 4347);
             *pvars->unk_668 = moby;
         }

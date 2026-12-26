@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 func_2F36F0(void *);
 extern void func_3330A8(void *);
@@ -33,7 +33,7 @@ void math_steer_along_direction(u8 *position, u8 *angle_ref, u8 *speed_ref, u8 *
     u8 *angle = angle_ref;
     u8 *dir_ptr = direction_ref;
     u8 *speed = speed_ref;
-    TI128 buf;
+    VecQuad buf;
     f32 keep;
     f32 q;
 
@@ -59,7 +59,7 @@ void math_steer_along_direction(u8 *position, u8 *angle_ref, u8 *speed_ref, u8 *
    the second float, the first byte at D_001FF814 and the handle, then the first float
    divided by a helper's value for the handle. Does nothing without a handle or when the
    allocation fails. */
-void part_spawn_glow_record(TI128 *source, u8 red, u8 green, u8 blue, s32 handle, f32 scale, f32 value)
+void part_spawn_glow_record(VecQuad *source, u8 red, u8 green, u8 blue, s32 handle, f32 scale, f32 value)
 {
     u8 *record;
     u8 *pair;

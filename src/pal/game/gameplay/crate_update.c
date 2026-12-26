@@ -1,12 +1,13 @@
 /* func_PAL_003122D0, the PAL copy of func_00310E98: the same C, where rename func_00312600 becomes func_PAL_00313A70; rename func_003120C8 becomes func_PAL_00313538; rename func_00311F70 becomes func_PAL_003133E0; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* func_PAL_003122D0: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
-typedef struct CrateMoby CrateMoby;
+typedef Moby CrateMoby;
 
 typedef struct {
     char pad00[0x10];
@@ -32,8 +33,8 @@ typedef struct {
     CrateColl coll;             /* 0x20 */
     char pad40[0x90 - 0x40];
     float f90[4];               /* 0x90 */
-    CrateMoby *above;           /* 0xA0: the crate stacked on this one */
-    CrateMoby *below;           /* 0xA4: the crate this one stands on */
+    Moby *above;           /* 0xA0: the crate stacked on this one */
+    Moby *below;           /* 0xA4: the crate this one stands on */
     int fA8;                    /* 0xA8 */
     int flags;                  /* 0xAC: 0xC runs the stack motion, clear bit 0 attaches to the ground */
     char padB0[4];
@@ -51,41 +52,11 @@ typedef struct {
     int f100;                   /* 0x100 */
 } CrateVars;
 
-struct CrateMoby {
-    char pad00[0x10];
-    float position[4];          /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    unsigned char group;        /* 0x21 */
-    char pad22[2];
-    CrateClass *pclass;         /* 0x24 */
-    char pad28[0x31 - 0x28];
-    unsigned char visible;      /* 0x31 */
-    short drawDistance;         /* 0x32 */
-    unsigned short flags;       /* 0x34 */
-    char pad36[2];
-    long long color;            /* 0x38 */
-    char pad40[0x68 - 0x40];
-    CrateVars *vars;            /* 0x68 */
-    char pad6C[0x98 - 0x6C];
-    int collision;              /* 0x98 */
-    char pad9C[0xA8 - 0x9C];
-    unsigned char hitSlot;      /* 0xA8 */
-    char padA9;
-    short oClass;               /* 0xAA */
-    char padAC[0xB4 - 0xAC];
-    short fB4;                  /* 0xB4 */
-    char padB6[0xBC - 0xB6];
-    unsigned char command;      /* 0xBC: the countdown of states 2, 4 and 5 */
-    char padBD[0xC0 - 0xBD];
-    float forward[4];           /* 0xC0 */
-    char padD0[0x10];
-    float up[4];                /* 0xE0 */
-};
 
 
 typedef struct {
     float position[4];          /* 0x00 */
-    CrateMoby *moby;            /* 0x10 */
+    Moby *moby;            /* 0x10 */
     int f14;                    /* 0x14 */
     char pad18[4];
     float f1C;                  /* 0x1C */
@@ -97,40 +68,40 @@ extern int g_game_time MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
 
 
-extern void UpdateCrateStackMotion_pal(CrateMoby *);
-extern CrateHit *moby_get_hit(CrateMoby *, int, int);
-extern int moby_is_in_special_class_range(CrateMoby *);
+extern void UpdateCrateStackMotion_pal(Moby *);
+extern CrateHit *moby_get_hit(Moby *, int, int);
+extern int moby_is_in_special_class_range(Moby *);
 extern void vec_clear_128(void *);
-extern void GroundAttachedUpdate(CrateMoby *);
-extern void *moby_spawn_linked_child(CrateMoby *, int);
-extern int flag_set_first_pending(CrateMoby *);
-extern void DestroyCrate_pal(CrateMoby *, int, CrateHit *);
-extern void crate_drop_loot_pal(CrateMoby *);
+extern void GroundAttachedUpdate(Moby *);
+extern void *moby_spawn_linked_child(Moby *, int);
+extern int flag_set_first_pending(Moby *);
+extern void DestroyCrate_pal(Moby *, int, CrateHit *);
+extern void crate_drop_loot_pal(Moby *);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float IntToFloat(int);
-extern int coll_process_hit(void *, int, CrateMoby *, void *, float);
-extern void moby_queue_knockback_for_nodes(CrateMoby *, void *, void *, int, CrateMoby *, int, int, int, float, float, float);
+extern int coll_process_hit(void *, int, Moby *, void *, float);
+extern void moby_queue_knockback_for_nodes(Moby *, void *, void *, int, Moby *, int, int, int, float, float, float);
 extern int math_random_int_range(int, int);
-extern void DeleteMoby(CrateMoby *);
+extern void DeleteMoby(Moby *);
 extern int fast_bsphere_check(void *, float);
 extern int fast_dec_byte_timer(unsigned char *);
-extern void moby_set_state(CrateMoby *, int, int);
-extern int GetFirstMobyInGroup(CrateMoby **, int, int, int);
-extern int GetNextMobyInGroup(CrateMoby **, CrateMoby *, int, int);
+extern void moby_set_state(Moby *, int, int);
+extern int GetFirstMobyInGroup(Moby **, int, int, int);
+extern int GetNextMobyInGroup(Moby **, Moby *, int, int);
 extern float vec_distance_xy(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern int PlayMobySound(int, int, CrateMoby *);
-extern void set_moby_color(CrateMoby *, int, int, int);
+extern int PlayMobySound(int, int, Moby *);
+extern void set_moby_color(Moby *, int, int, int);
 
-void crate_update_pal(CrateMoby *moby)
+void crate_update_pal(Moby *moby)
 {
     CrateBurst burst;
     float position[4] __attribute__((aligned(16)));
-    CrateMoby *found;
-    CrateVars *vars = moby->vars;
+    Moby *found;
+    CrateVars *vars = moby->pvars;
     CrateHit *hit;
     int touched;
     CrateColl *coll = &vars->coll;
@@ -160,7 +131,7 @@ void crate_update_pal(CrateMoby *moby)
         vec_clear_128(vars->f90);
         moby->state = 1;
         vars->fA8 = 0;
-        if (moby->oClass == MOBY_CLASS_AMMO_CRATE) {
+        if (moby->oclass == MOBY_CLASS_AMMO_CRATE) {
             vars->frame++;
         }
         if (vars->fCC == 0) {
@@ -170,11 +141,11 @@ void crate_update_pal(CrateMoby *moby)
             }
         }
         vars->linked = 0;
-        if (moby->oClass == MOBY_CLASS_AMMO_CRATE) {
+        if (moby->oclass == MOBY_CLASS_AMMO_CRATE) {
             vars->fC6 = 100;
-        } else if (moby->oClass == MOBY_CLASS_NANOTECH_CRATE) {
+        } else if (moby->oclass == MOBY_CLASS_NANOTECH_CRATE) {
             vars->linked = moby_spawn_linked_child(moby, 0);
-        } else if (moby->oClass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
+        } else if (moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             vars->linked = moby_spawn_linked_child(moby, 1);
         }
         break;
@@ -182,7 +153,7 @@ void crate_update_pal(CrateMoby *moby)
         if (flag_set_first_pending(moby)) {
             vars->f100 = 0;
         }
-        if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE &&
+        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE &&
             (g_hero.moby_ahead == moby || g_hero.coll_hit_moby == moby ||
              (g_hero.ground_moby == moby && g_hero.air_frames == 0) ||
              g_hero.ledge_moby == moby || touched)) {
@@ -191,49 +162,49 @@ void crate_update_pal(CrateMoby *moby)
                 crate_drop_loot_pal(moby);
                 break;
             }
-            moby->command = 0;
+            moby->unk_BC = 0;
             moby->state = 5;
             break;
         }
         if (hit != 0 && hit->f2C > 0.0f) {
             int do_hit = 1;
 
-            if (moby->oClass == 0x1F6 && !(hit->flags & 0x20000)) {
+            if (moby->oclass == 0x1F6 && !(hit->flags & 0x20000)) {
                 do_hit = 0;
             }
-            if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE) {
+            if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
                 moby->state = 5;
                 if (hit->flags & 0x20000) {
-                    moby->command = 1;
+                    moby->unk_BC = 1;
                 } else {
-                    moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+                    moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 }
-                vars->savedColor = moby->color;
+                vars->savedColor = (long long)moby->light;
                 do_hit = 0;
             }
             if (do_hit) {
-                DestroyCrate_pal(moby, moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE, hit);
+                DestroyCrate_pal(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, hit);
                 crate_drop_loot_pal(moby);
             }
-            moby->hitSlot = 255;
+            moby->hit_slot = 255;
         }
         break;
     case 2:
-        if (--moby->command == 255) {
-            moby->hitSlot = 255;
+        if (--moby->unk_BC == 255) {
+            moby->hit_slot = 255;
             moby->state = 1;
         }
         break;
     case 3:
-        if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE && vars->burstFrame < 18) {
+        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && vars->burstFrame < 18) {
             float radius;
             int target;
 
             burst.moby = moby;
             burst.f1C = 2.0f;
-            qcopy(&burst, moby->forward);
+            qcopy(&burst, moby->rot_rows[0]);
             burst.f20 = 0;
-            vec_scale_to_length(position, moby->up, 0.5f);
+            vec_scale_to_length(position, moby->rot_rows[2], 0.5f);
             FastVecAdd(position, position, moby->position);
             radius = IntToFloat(vars->burstFrame) * 0.05882353f;
             burst.f14 = 1;
@@ -247,8 +218,8 @@ void crate_update_pal(CrateMoby *moby)
         } else if (vars->respawns != 0) {
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby->collision = 0;
-            if (moby->fB4 >= 2) {
-                moby->fB4 = 1;
+            if (moby->bolts >= 2) {
+                moby->bolts = 1;
             }
             moby->state = 6;
             if (vars->respawnTimer != 255) {
@@ -258,7 +229,7 @@ void crate_update_pal(CrateMoby *moby)
             DeleteMoby(moby);
             break;
         }
-        moby->hitSlot = 255;
+        moby->hit_slot = 255;
         break;
     case 6:
         vars->f100++;
@@ -268,19 +239,19 @@ void crate_update_pal(CrateMoby *moby)
         qcopy(&burst, moby->position);
         burst.position[2] += 0.5f;
         burst.position[3] = 1.0f;
-        if (fast_bsphere_check(&burst, (float)moby->drawDistance) != -1 || !fast_dec_byte_timer(&vars->respawnTimer)) {
+        if (fast_bsphere_check(&burst, (float)moby->draw_dist) != -1 || !fast_dec_byte_timer(&vars->respawnTimer)) {
             goto done;
         }
         if (moby->group == 255) {
             moby_set_state(moby, 1, -1);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = moby->pclass->collision;
+            moby->collision = ((CrateClass *)moby->pclass)->collision;
             break;
         }
         GetFirstMobyInGroup(&found, moby->group, 0, 0);
         while (found != 0) {
             if (moby != found && !(vec_distance_xy(moby->position, found->position) > 0.1f) && found->state == 1) {
-                CrateVars *other = found->vars;
+                CrateVars *other = found->pvars;
 
                 if (other->above == 0) {
                     qcopy(moby->position, found->position);
@@ -289,9 +260,9 @@ void crate_update_pal(CrateMoby *moby)
                     vars->below = found;
                     vars->above = 0;
                     moby->state = 1;
-                    moby->visible = 1;
+                    moby->in_view = 1;
                     moby->flags &= 0xFFFE;
-                    moby->collision = moby->pclass->collision;
+                    moby->collision = ((CrateClass *)moby->pclass)->collision;
                     moby->flags |= 0x1000;
                     break;
                 }
@@ -303,41 +274,41 @@ void crate_update_pal(CrateMoby *moby)
             moby->state = 1;
             vars->above = 0;
             vars->below = 0;
-            moby->visible = 1;
+            moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            moby->collision = moby->pclass->collision;
+            moby->collision = ((CrateClass *)moby->pclass)->collision;
         }
         goto done;
     case 5:
-        if (moby->command == 0) {
-            moby->command = 149;
-            vars->savedColor = moby->color;
-        } else if (moby->command >= 13 && hit != 0) {
-            moby->command = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        if (moby->unk_BC == 0) {
+            moby->unk_BC = 149;
+            vars->savedColor = (long long)moby->light;
+        } else if (moby->unk_BC >= 13 && hit != 0) {
+            moby->unk_BC = FloatToInt(((math_random_float_range(5.0f, 15.0f)) * 5.0f + 2.0f) * 0.16666667f);
         }
-        if (moby->command % 50 == 47 || moby->command == 11) {
+        if (moby->unk_BC % 50 == 47 || moby->unk_BC == 11) {
             PlayMobySound(1, 32, moby);
         }
-        if (moby->command % 50 > 33 || moby->command < 12) {
+        if (moby->unk_BC % 50 > 33 || moby->unk_BC < 12) {
             set_moby_color(moby, 200, 64, 64);
         } else {
-            moby->color = vars->savedColor;
+            moby->light = vars->savedColor;
         }
-        if (moby->command == 1 || g_hero.state.control_mode == 22) {
-            moby->color = vars->savedColor;
+        if (moby->unk_BC == 1 || g_hero.state.control_mode == 22) {
+            moby->light = vars->savedColor;
             DestroyCrate_pal(moby, 1, 0);
             crate_drop_loot_pal(moby);
         }
-        moby->hitSlot = 255;
-        moby->command--;
+        moby->hit_slot = 255;
+        moby->unk_BC--;
         break;
     case 4:
-        if (fast_dec_byte_timer(&moby->command)) {
+        if (fast_dec_byte_timer(&moby->unk_BC)) {
             moby->state = 1;
             moby->flags &= 0xFFFE;
         }
 done:
-        moby->hitSlot = 255;
+        moby->hit_slot = 255;
         break;
     }
 }

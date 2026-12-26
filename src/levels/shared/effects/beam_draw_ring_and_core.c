@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamDrawVars {
@@ -17,7 +18,6 @@ typedef struct BeamDrawVars {
     /* 0x44 */ f32 unk_44;
 } BeamDrawVars;
 
-typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long registers[4]; } EffectQuad;
 extern float g_camera_l00_position[4];

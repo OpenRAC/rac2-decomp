@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int AmmoSpawnQuad __attribute__((mode(TI)));
 typedef struct {
     char pad00[0x8C];
     unsigned short pickupAmount;
@@ -20,8 +21,8 @@ typedef struct {
 } AmmoSpawnData;
 extern unsigned int stub_empty_19(int);
 extern int g_ground_check_inhibit;
-extern unsigned char g_item_slot_to_record[];
-extern AmmoSpawnWeapon g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
 extern float math_random_angle(void);
 extern float fast_arc_tan(float, float);
@@ -52,11 +53,11 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
 
     stub_empty_19(weapon);
     slots = g_item_slot_to_record;
-    weapons = g_weapon_table;
+    weapons = (AmmoSpawnWeapon *)&g_weapon_table[0].is_weapon;
     stride = sizeof(AmmoSpawnWeapon);
-    *(AmmoSpawnQuad *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
-    *(AmmoSpawnQuad *)rotation = *(AmmoSpawnQuad *)velocity;
+    *(VecQuad *)rotation = *(VecQuad *)velocity;
     if (g_ground_check_inhibit) {
         gravity_get_up_direction(position, velocity, 1);
         rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));

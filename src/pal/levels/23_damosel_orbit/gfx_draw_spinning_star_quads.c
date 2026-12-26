@@ -1,11 +1,11 @@
 /* func_PAL_L23_0042F560, the PAL copy of func_L23_0042A018: the same C. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L23_0042F560 is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
 
-typedef int TI16 __attribute__((mode(TI)));
 
 /* the state object word, read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -62,7 +62,7 @@ extern float g_star_offset_h __attribute__((sda));
 
 /* the quad record handed to the draw helper */
 typedef struct {
-    TI16 pos[4];
+    VecQuad pos[4];
     u32 col[4];
     float uv[4][2];
     s64 tail[4];
@@ -82,7 +82,7 @@ typedef struct {
 
 extern L23Corner g_star_quad_corners[][4];
 
-extern TI16 g_star_quad_vertices[];
+extern VecQuad g_star_quad_vertices[];
 
 extern float g_star_quad_uvs[][2];
 
@@ -114,9 +114,9 @@ extern void draw_world_quad(void *, void *, s32);
 void gfx_draw_spinning_star_quads_pal(Moby *moby) {
     L23Spin *vars;
     L23Quad pkt;
-    TI16 matrix[4];
-    TI16 axis[1];
-    TI16 rot_matrix[3];
+    VecQuad matrix[4];
+    VecQuad axis[1];
+    VecQuad rot_matrix[3];
     float wave;
     float offset_a;
     float offset_b;
@@ -149,7 +149,7 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
         pkt.tail[0] = 0;
         VU1_addGSregister(0x47, 0x53001);
         boss = D_L23_001B1484_2;
-        qcopy_nc(&matrix[0], boss + 0xC0);
+        qcopy_nc(matrix, boss + 0xC0);
         qcopy_nc(&matrix[1], boss + 0xD0);
         qcopy_nc(&matrix[2], boss + 0xE0);
         qcopy(&matrix[3], boss + 0x10);
@@ -171,12 +171,12 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
             pkt.col[1] = color;
             pkt.col[0] = color;
         }
-        for (i = 0, uv_x_start = &pkt.uv[0][0], uv_y_start = &pkt.uv[0][1]; i < 0x48; i++) {
+        for (i = 0, uv_x_start = pkt.uv[0], uv_y_start = &pkt.uv[0][1]; i < 0x48; i++) {
             L23Corner (*corner_table)[4] = g_star_quad_corners;
             L23Corner *corner = corner_table[i];
             float *uv_y = uv_y_start;
             float *uv_x = uv_x_start;
-            TI16 *pos = pkt.pos;
+            VecQuad *pos = pkt.pos;
 
             for (k = 3; k >= 0; k--) {
                 s32 uv_index = corner->b;

@@ -26,7 +26,6 @@ extern int PlayMobySound(s32, s32, char *);
 extern void part_spawn_scaled_bolts(char *, s32, float);
 
 /* Counts the objects of its kind: arms on the first tick, waits for the trigger, plays the sound on the third and retires once its timer runs out. */
-typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 /* Updates a breakable object. It adds itself to a counter on the first tick; once hit it takes
    itself off, throws debris and bolts with a sound, and is retired about 120 frames later. It
    throws the fuller set of debris only while it is flagged at +0x31 and few broken objects are
@@ -59,11 +58,11 @@ void breakable_object_update_basic(Moby *obj)
         return;
     case 3:
         if (flag_set_first_pending(obj) != 0) {
-            RetiringObject *retiring = (RetiringObject *)obj;
+            Moby *retiring = (Moby *)obj;
             unsigned int flags = retiring->flags;
             int count;
-            retiring->active = 0;
-            retiring->target = 0;
+            retiring->in_view = 0;
+            retiring->collision = 0;
             count = D_L01_001B3468_1;
             retiring->flags = flags | 1;
             vars->timer = 0x78;

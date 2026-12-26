@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Small data: the three tables the function reaches through $gp. Their addresses
    differ from program to program, so they carry no level address and are named
@@ -128,43 +128,18 @@ done:
     { int six = 6; g_scene_sequence_end_state = six; }
 }
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned long long u64;
 
-struct PartList {
+typedef struct PartList {
     u8 pad00[6];
     u8 flag;
     u8 pad07[5];
     u8 used;
     u8 pad0D[0x3B];
     u32 entries[1];
-};
+} PartList;
 
-struct MobyView {
-    u8 pad00[0x24];
-    struct PartList *parts;
-    u8 pad28[0x0A];
-    u16 unk32;
-    u16 unk34;
-    u8 pad36[2];
-    u64 color;
-    u8 pad40[2];
-    u8 idx;
-    u8 slot;
-    u8 pad44[0x1E];
-    u8 flag72;
-    u8 flag73;
-    u8 pad64[4];
-    u32 model;
-    u8 pad6C[0x2C];
-    u32 unk94;
-    u8 pad9C[0x0E];
-    short class_id;
-};
 
-struct ModelRec {
+typedef struct ModelRec {
     u16 flags;
     u8 pad02[2];
     u32 part_count;
@@ -174,9 +149,9 @@ struct ModelRec {
     u8 pad0E[2];
     u32 end_off;
     int part_off[1];
-};
+} ModelRec;
 
-struct State {
+typedef struct State {
     u8 pad00[0x38];
     u32 unk38;
     u8 pad3C[4];
@@ -191,25 +166,25 @@ struct State {
     u32 unk54;
     u8 pad58[0x10];
     u32 unk68;
-    struct ModelRec *rec;
+    ModelRec *rec;
     u32 unk70;
     u8 pad74[0x118];
-    struct MobyView *slots[1];
-};
+    Moby *slots[1];
+} State;
 
-extern struct State g_scene_playback_state;
-extern struct MobyView *g_scene_class_zero_moby __attribute__((sda));
+extern State g_scene_playback_state;
+extern Moby *g_scene_class_zero_moby __attribute__((sda));
 
 extern void FlushCache(int);
 extern int fast_decompress(int, int);
-extern struct MobyView *CreateMoby(int);
-extern void moby_init_instance(struct MobyView *, int);
+extern Moby *CreateMoby(int);
+extern void moby_init_instance(Moby *, int);
 
 /* Creates a moby for every part of a model record and links the parts to the model data. */
 void moby_spawn_model_parts(void)
 {
-    struct ModelRec *rec;
-    struct MobyView *mob;
+    ModelRec *rec;
+    Moby *mob;
     int *partOffsets;
     int *partData;
     int i;
@@ -256,29 +231,29 @@ void moby_spawn_model_parts(void)
             } else {
                 mob = CreateMoby(id);
             }
-            mob->unk32 = 0x1FF;
-            mob->unk34 |= 6;
-            mob->flag72 = 0xFF;
-            mob->color = 0x20202000000000ULL;
-            mob->unk94 = 0;
-            if (mob->parts->flag) {
-                if (mob->class_id == 0xD54 /* moby class 3412 */) {
-                    mob->flag73 = 0;
+            mob->draw_dist = 0x1FF;
+            mob->flags |= 6;
+            mob->lod_dist = 0xFF;
+            mob->light = 0x20202000000000ULL;
+            mob->collision = 0;
+            if (((PartList *)mob->pclass)->flag) {
+                if (mob->oclass == 0xD54 /* moby class 3412 */) {
+                    mob->metal_dist = 0;
                 } else {
-                    mob->flag73 = 8;
+                    mob->metal_dist = 8;
                 }
             }
-            idx = mob->parts->used;
-            mob->parts->used = idx + 1;
-            mob->idx = idx;
-            mob->slot = idx;
+            idx = ((PartList *)mob->pclass)->used;
+            ((PartList *)mob->pclass)->used = idx + 1;
+            mob->seq = idx;
+            mob->next_seq = idx;
             g_scene_playback_state.slots[i] = mob;
-            if (mob->class_id == 0xD54 /* moby class 3412 */) {
+            if (mob->oclass == 0xD54 /* moby class 3412 */) {
                 g_scene_playback_state.unk54 = (u32)mob;
             }
         }
-        mob->model = endp;
-        mob->parts->entries[mob->idx] = (u32)partData;
+        *(u32 *)&mob->pvars = endp;
+        ((PartList *)mob->pclass)->entries[mob->seq] = (u32)partData;
         for (k = 0; k < ((u8 *)partData)[0x10]; k++) {
             int *w = (int *)((u8 *)partData + 0x1C);
 

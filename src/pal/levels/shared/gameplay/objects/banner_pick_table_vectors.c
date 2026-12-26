@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern s32 g_frame_l18_counter;
 extern u8 g_emitter_offset_vectors[];
 extern s32 math_random_int_below(s32);
@@ -15,7 +15,7 @@ void banner_pick_table_vectors_pal(Moby *moby) {
     BannerVars *vars;
     u8 *dst;
     u8 *src;
-    TI128 scratch;
+    VecQuad scratch;
     s32 i;
     s32 frame = g_frame_l18_counter;
     s32 frame_mod = frame % 50;
@@ -32,10 +32,10 @@ void banner_pick_table_vectors_pal(Moby *moby) {
     i = vars->unk_160;
     matrix_mul_vec3(&scratch, g_emitter_offset_vectors + i * 16, src);
     FastVecAdd(&scratch, dst, &scratch);
-    *(TI128 *)((u8 *)vars + 0x10) = *(TI128 *)&scratch;
+    *(VecQuad *)((u8 *)vars + 0x10) = *(VecQuad *)&scratch;
     i = vars->unk_164;
     matrix_mul_vec3(&scratch, g_emitter_offset_vectors + i * 16, src);
     FastVecAdd(&scratch, dst, &scratch);
-    *(TI128 *)((u8 *)vars + 0xB0) = *(TI128 *)&scratch;
+    *(VecQuad *)((u8 *)vars + 0xB0) = *(VecQuad *)&scratch;
     spinning_part_update_angles(moby);
 }

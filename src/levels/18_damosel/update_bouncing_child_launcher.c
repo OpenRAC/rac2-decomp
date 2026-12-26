@@ -45,24 +45,10 @@ typedef struct {
     s32 fireTimer;
 } LauncherState;
 
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 mode;
-    u8 pad21[0x47];
-    LauncherState *state;
-    u8 pad6c[0x2a];
-    u16 timer;
-    u8 pad98[0x10];
-    u8 opacity;
-    u8 pada9[0x17];
-    float matrix[12];
-    float rotation[4];
-} LauncherObject;
 
 /* Updates a launcher (moby class 4440) that hops up and down and shoots out child objects when the player triggers it. It breaks when its health runs out. */
-void UpdateBouncingChildLauncher(LauncherObject *obj) {
-    LauncherState *vars = obj->state;
+void UpdateBouncingChildLauncher(Moby *obj) {
+    LauncherState *vars = obj->pvars;
     Moby *child;
     float damage, z;
     float velocity[4] __attribute__((aligned(16)));
@@ -81,9 +67,9 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
             return;
         }
     }
-    obj->opacity = 255;
+    obj->hit_slot = 255;
     gfx_update_color_fade(obj, vars->transform);
-    switch (obj->mode) {
+    switch (obj->state) {
     case 0:
         vars->baseZ = obj->position[2];
         if (!vars->initialized) {
@@ -100,9 +86,9 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
         break;
     case 2:
         if (flag_set_first_pending(obj)) {
-            obj->rotation[0] = 0;
-            obj->rotation[1] = 0;
-            z = obj->rotation[0];
+            obj->rot[0] = 0;
+            obj->rot[1] = 0;
+            z = obj->rot[0];
             obj->position[2] = vars->baseZ;
             vars->velocityZ += math_random_float_range(z, g_turret_velocity_z_max * (1.0f / 60.0f));
             vars->turnX = math_random_float_range(z, g_turret_turn_x_max_deg * 0.0002908882452175021f);
@@ -114,11 +100,11 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
             obj->position[2] += vars->velocityZ;
             vars->velocityZ -= g_turret_gravity * 0.00027777778450399637f;
             if (vars->velocityZ > 0) {
-                obj->rotation[0] = FastAddRotations(vars->turnX, obj->rotation[0]);
-                obj->rotation[1] = FastAddRotations(vars->turnY, obj->rotation[1]);
+                obj->rot[0] = FastAddRotations(vars->turnX, obj->rot[0]);
+                obj->rot[1] = FastAddRotations(vars->turnY, obj->rot[1]);
             } else {
-                obj->rotation[0] = FastAddRotations(-vars->turnX, obj->rotation[0]);
-                obj->rotation[1] = FastAddRotations(-vars->turnY, obj->rotation[1]);
+                obj->rot[0] = FastAddRotations(-vars->turnX, obj->rot[0]);
+                obj->rot[1] = FastAddRotations(-vars->turnY, obj->rot[1]);
             }
         } else {
             moby_set_state(obj, 2, -1);
@@ -128,9 +114,9 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
             child = protopet_count_group(vars->childId, &zero);
             if (child) {
                 vec_scale_to_length(velocity, g_turret_shot_direction, g_turret_shot_speed_max * (1.0f / 60.0f));
-                matrix_mul_vec3(velocity, velocity, obj->matrix);
+                matrix_mul_vec3(velocity, velocity, ((float *)obj->rot_rows[0]));
                 vec_add_random_offset(velocity, g_turret_muzzle_jitter * (1.0f / 60.0f));
-                matrix_mul_vec3(muzzle_pos, g_turret_l18_muzzle_offset, obj->matrix);
+                matrix_mul_vec3(muzzle_pos, g_turret_l18_muzzle_offset, ((float *)obj->rot_rows[0]));
                 FastVecAdd(muzzle_pos, muzzle_pos, obj->position);
                 protopet_launch_shot(child, muzzle_pos, velocity);
                 *(s32 *)&child->parent = (s32)obj;
@@ -142,7 +128,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
                 SpawnExplosion(obj->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                 PlayMobySound(1, 0, obj);
                 vec_scale_to_length(velocity, g_turret_shot_direction, g_turret_shot_speed_min * (1.0f / 60.0f));
-                matrix_mul_vec3(velocity, velocity, obj->matrix);
+                matrix_mul_vec3(velocity, velocity, ((float *)obj->rot_rows[0]));
                 vec_add_random_offset(muzzle_pos, g_turret_muzzle_jitter * (1.0f / 60.0f));
                 FastVecAdd(velocity, velocity, muzzle_pos);
                 part_spawn_masked_debris(obj, 5, velocity, 3, 6, 3, 6, 255);
@@ -152,6 +138,6 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
         }
         break;
     }
-    if (obj->timer < 65535)
-        (obj->timer)++;
+    if (obj->state_time < 65535)
+        (obj->state_time)++;
 }

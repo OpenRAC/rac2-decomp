@@ -1,5 +1,7 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/camera.h"
 extern char g_camera_follow_state[];
 extern int g_cam_collision_mask_alt __attribute__((section(".sdata")));
 extern int g_cam_collision_mask_saved __attribute__((section(".sdata")));
@@ -9,7 +11,7 @@ extern float g_camera_eye_z[];
 /* Chooses which things the camera collides with, based on what the hero is doing. */
 void cam_select_coll_masks(void) {
     Hero *hero = &g_hero;
-    char *camState = g_camera_follow_state;
+    CameraFollow *camState = g_camera_follow_state;
     g_cam_collision_mask_alt = 20;
     if ((unsigned)(hero->state.control_mode-17)<2 || hero->state.current==HERO_STATE_WADE) g_cam_collision_mask_alt = 52;
     {
@@ -26,25 +28,25 @@ void cam_select_coll_masks(void) {
     {
         Hero *heroGround = &g_hero;
         if (heroGround->on_burning_ground) {
-            *(int *)(camState+0xc0) = 0x100;
+            camState->coll_bits = 0x100;
             g_cam_collision_mask = 0x1b4;
         }
         else if (heroGround->on_deadly_ground) {
-            *(int *)(camState+0xc0) = 0xb00;
+            camState->coll_bits = 0xb00;
             g_cam_collision_mask = 0xbb4;
         }
         else if (heroGround->on_quicksand) {
-            *(int *)(camState+0xc0) = 0x300;
+            camState->coll_bits = 0x300;
             g_cam_collision_mask = 0x3b4;
         }
         else if (heroGround->on_ice_water) {
-            *(int *)(camState+0xc0) = 0xd00;
+            camState->coll_bits = 0xd00;
             g_cam_collision_mask = 0xdb4;
         }
         else if (heroGround->in_water) {
-            *(int *)(camState+0xc0) = 0;
+            camState->coll_bits = 0;
             g_cam_collision_mask = 180;
         }
-        else g_cam_collision_mask = *(int *)(camState+0xc0)|180;
+        else g_cam_collision_mask = camState->coll_bits|180;
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusGroupLaunchVars {
@@ -7,7 +8,6 @@ typedef struct SiberiusGroupLaunchVars {
     /* 0x180 */ s32 group;
 } SiberiusGroupLaunchVars;
 
-typedef int Q128 __attribute__((mode(TI)));
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
@@ -24,7 +24,7 @@ void group_launch_members(Moby *moby)
     char *member;
 
     moby_transform_joint_to_world(moby, 0, start);
-    *(Q128 *)offset = 0;
+    *(VecQuad *)offset = 0;
     offset[2] = 5.0f;
     vec_scale_to_length(velocity, moby->rot_rows, 2.0f);
     for (;;) {

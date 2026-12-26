@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
 extern int g_ribbon_l14_core_texture __attribute__((sda));
 extern int g_ribbon_l14_halo_texture __attribute__((sda));
@@ -17,10 +18,9 @@ extern void draw_world_quad(void *, void *, int);
 extern void VU1_addGSregister(int, long);
 typedef float RibbonVector[4] __attribute__((aligned(16)));
 typedef struct { float v[4]; } RibbonPoint;
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
-    TI128 pos;          /* 0x00 */
-    TI128 next;         /* 0x10 */
+    VecQuad pos;          /* 0x00 */
+    VecQuad next;         /* 0x10 */
     float height;       /* 0x20 */
     int handle;         /* 0x24 */
     int pad28;          /* 0x28 */

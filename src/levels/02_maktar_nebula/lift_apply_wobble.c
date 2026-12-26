@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaLiftVars {
@@ -9,7 +10,6 @@ typedef struct MaktarNebulaLiftVars {
     /* 0xB8 */ f32 unk_B8;
 } MaktarNebulaLiftVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern float g_lift_wobble_rot_rate __attribute__((sda));
@@ -27,8 +27,8 @@ void lift_apply_wobble(Moby *object)
     float next;
     float wave;
 
-    *(TI128 *)object->position = *(TI128 *)((u8 *)state + 0x90);
-    *(TI128 *)object->rot = *(TI128 *)((u8 *)state + 0xA0);
+    *(VecQuad *)object->position = *(VecQuad *)((u8 *)state + 0x90);
+    *(VecQuad *)object->rot = *(VecQuad *)((u8 *)state + 0xA0);
     step = 0.00029088825f;
     state->unk_B8 = FastAddRotations(state->unk_B8, g_lift_wobble_rot_rate * step);
     wave = FastSin(state->unk_B8);

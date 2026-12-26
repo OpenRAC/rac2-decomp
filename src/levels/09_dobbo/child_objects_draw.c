@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern int fast_bsphere_check(void *, float);
 extern int g_track_entry_ids[];
@@ -7,11 +8,6 @@ extern float IntToFloat(int);
 extern void gfx_draw_spinning_layered_quads(void *);
 extern void light_ring_draw(void *);
 extern void *track_find_farthest_entry(int index, int *table);
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4_L09;
 
 /* Unit of its own for -fno-gcse: with gcse, PRE keeps the table's high half in a saved
    register across the clear loop (324 bytes).
@@ -26,7 +22,7 @@ void child_objects_draw(unsigned char *moby)
     unsigned char *vars = *(unsigned char **)(moby_bytes + 0x68);
     int clear_value = -1;
     int i;
-    Vec4_L09 sphere;
+    Vec4 sphere;
 
     for (i = 19; i >= 0; i--) {
         g_track_entry_ids[i] = clear_value;

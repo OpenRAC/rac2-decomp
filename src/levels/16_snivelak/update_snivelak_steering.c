@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateSnivelakSteeringVars {
@@ -13,20 +15,19 @@ typedef struct UpdateSnivelakSteeringVars {
     /* 0xA4 */ s32 handle;
 } UpdateSnivelakSteeringVars;
 
-typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
     float high, low;
 } SteeringLimits;
 typedef struct {
-    Vector128 position, angles;
+    VecQuad position, angles;
     union {
         SteeringLimits bounds;
-        Vector128 delta;
+        VecQuad delta;
     } work;
     SteeringLimits limits;
 } SteeringWorkspace;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern float g_steering_filtered_turn __attribute__((sda));
 extern float g_steering_accel_rate __attribute__((sda));
 extern float g_steering_accel_rate_alt[] MACRO_ADDR;
@@ -140,14 +141,14 @@ void UpdateSnivelakSteering(Moby *object)
     }
     if (math_fabs(state->unk_80)>0.0f || math_fabs(state->speed)>0.0f) {
         int handle = state->handle;
-        char *sound = g_sound_state + 0x70*handle;
-        if ((*(char **)(sound + 0x88)) != object || (*(unsigned char *)(sound + 0x74)) == 0)
+        VoicePoolRow *sound = VOICE_ROW(handle);
+        if (((char *)sound->voice.moby) != object || (sound->voice.state) == VOICE_FREE)
             state->handle = PlayMobySound(4, 4, object);
     } else {
         int handle = state->handle;
         if (handle != -1) {
-            char *sound = g_sound_state + 0x70*handle;
-            if ((*(char **)(sound + 0x88)) == object && (*(unsigned char *)(sound + 0x74)) != 0)
+            VoicePoolRow *sound = VOICE_ROW(handle);
+            if (((char *)sound->voice.moby) == object && (sound->voice.state) != VOICE_FREE)
                 snd_stop_voice(handle);
         }
         state->handle = -1;

@@ -3,6 +3,7 @@
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 typedef struct {
     int msg;          /* 0x0 */
@@ -43,33 +44,24 @@ extern char g_request_l05_queue[];
 extern short **g_trigger_link_tables[];
 extern char g_str_l05_trigger_debug[];
 
-typedef struct {
-    char pad00[0x10]; char pos[0x10];
-    unsigned char state; char pad21[0x47];
-    TriggerVars *vars; char pad6C[0x3E];
-    short id; char padAC[4];
-    unsigned char group; char padB1; short oclass; char padB4[8];
-    unsigned char hit; char padBD[0x33];
-    char dir[0x10];
-} Thing;
 
 /* Touch trigger zone: when the hero enters its box, queues the zone's messages, then gives an item, saves the checkpoint and the game (USA v1.01: item_l05_trigger_update). */
-void item_l05_trigger_update_us2(Thing *moby)
+void item_l05_trigger_update_us2(Moby *moby)
 {
-    TriggerVars *vars = moby->vars;
+    TriggerVars *vars = moby->pvars;
     int notify, i, missing, fail;
     int played;
 
     switch (moby->state) {
     case 0:
         if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
-            || (moby->group != 0xFF && (g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80))) {
+            || (moby->mission != 0xFF && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))) {
             DeleteMoby(moby);
             break;
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (vars->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->hit == 0)
+        if (vars->on == 0 && flag_is_third_pending_set(moby) == 0 && moby->unk_BC == 0)
             break;
         vars->on = 1;
         moby_set_state(moby, 2, -1);
@@ -99,7 +91,7 @@ void item_l05_trigger_update_us2(Thing *moby)
                         continue;
                 }
                 if (req_push_queue(g_request_l05_queue, e) == 0 && i == 0) {
-                    STUB_printf(g_str_l05_trigger_debug, moby->id, moby->oclass, g_current_map_index, vars->idx, e);
+                    STUB_printf(g_str_l05_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->idx, e);
                     return;
                 }
                 fail = 0;
@@ -145,8 +137,8 @@ void item_l05_trigger_update_us2(Thing *moby)
                 snd_play_indexed_us2(vars->item);
             notify = 1;
         }
-        if (moby->group != 0xFF && !(g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->group);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             notify = 1;
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
@@ -154,7 +146,7 @@ void item_l05_trigger_update_us2(Thing *moby)
                 char *o = g_linked_point_table + (vars->link << 7);
                 level_capture_checkpoint_state(o + 0x30, o + 0x70);
             } else
-                level_capture_checkpoint_state(moby->pos, moby->dir);
+                level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
@@ -169,8 +161,8 @@ void item_l05_trigger_update_us2(Thing *moby)
                 snd_play_indexed_us2(vars->item);
             played = 1;
         }
-        if (moby->group != 0xFF && !(g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->group);
+        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
+            moby_mark_table_entry_flagged(moby->mission);
             played = 1;
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {

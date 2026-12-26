@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
+#include "structs/vector.h"
 /* The animation flag byte belongs to the incoming actor. All six measured
  * reads use this one field view, including the two snapshots taken before the
  * distance comparison even on its abandon path. This is a partial view, never
@@ -11,13 +12,10 @@ typedef struct {
     volatile unsigned char animation_flags;
 } ActorAnimationFlags;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { float x, y, z, w; } Position;
-typedef struct { char pad[0x10]; Position position; } ActorPosition;
+typedef struct { char pad[0x10]; Vec4f position; } ActorPosition;
 extern int g_armed_enemy_attack_counter __attribute__((sda));
 extern void armed_enemy_update_pal(char *), armed_enemy_return_to_idle_pal(char *), moby_start_anim_fast_pal(char *), moby_start_anim_slow_pal(char *), armed_enemy_finish_frame(char *), armed_enemy_update_attack_variant(char *);
-extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object_pal(char *, Quad *), enemy_release_effect_record(char *), moby_set_anim_type_three_pal(void *, int, int);
+extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object_pal(char *, VecQuad *), enemy_release_effect_record(char *), moby_set_anim_type_three_pal(void *, int, int);
 extern int AimAtGroupEntityInConeL02_pal(char *), armed_enemy_try_close_attack_pal(char *), flag_set_first_pending(u8 *), flag_set_second_pending(u8 *), math_random_int_below(int), arena_get_state_word(char *), coll_point_inside_record_volume(void *, int), cam_hook_return_minus_one(char *);
 extern char *arena_get_camera_point(char *);
 extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float), moby_get_anim_value(char *);
@@ -38,7 +36,7 @@ extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 
 /* Matches func_L02_003D0408 with PAL addresses, symbols, and 50Hz constants. */
 void armed_enemy_update_combat_pal(Moby *self) {
-    Vector target, scratch;
+    Vec4 target, scratch;
     ArmedEnemyVars *state;
     char *owner, *point;
     char *target_object;
@@ -59,7 +57,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     }
     target_object = state->partner;
     if (target_object) {
-        target.quad = *(Quad *)(target_object + 0x10);
+        target.q = *(VecQuad *)(target_object + 0x10);
         self_x = ((ActorPosition *)self)->position.x;
         self_y = ((ActorPosition *)self)->position.y;
         target_x = ((ActorPosition *)((char *)state->partner))->position.x;
@@ -68,7 +66,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
         target_y -= self_y;
         heading = fast_arc_tan(target_x, target_y);
     } else {
-        target.quad = *(Quad *)&g_hero.motion;
+        target.q = *(VecQuad *)&g_hero.motion;
         self_x = ((ActorPosition *)self)->position.x;
         self_y = ((ActorPosition *)self)->position.y;
         target_x = g_hero.motion.pos[0];
@@ -124,7 +122,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     case 7:
         flags = moby_dispatch_action_by_kind(self, &state->unk_50);
         if (state->unk_20 <= 1 && state->child) {
-            scratch.quad = *(Quad *)(((char *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.quad);
+            scratch.q = *(VecQuad *)(((char *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.q);
         }
         if (state->unk_20 <= 0 && !state->unk_291) {
             FastMemSet((char *)state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)((char *)state + 0x290));

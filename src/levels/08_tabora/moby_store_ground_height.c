@@ -4,6 +4,7 @@
    +0x434 of the state. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TaboraMobyStoreVars {
@@ -13,12 +14,11 @@ typedef struct TaboraMobyStoreVars {
     /* 0x434 */ f32 unk_434;
 } TaboraMobyStoreVars;
 
-typedef unsigned int ti_word __attribute__((mode(TI)));
 extern float coll_find_ground_height_between(void *, float, float);
 
 /* Finds the ground height below the object and stores it in its private data. */
 void moby_store_ground_height(Moby *moby) {
-    ti_word position;
+    VecQuad position;
     TaboraMobyStoreVars *vars = moby->pvars;
     float base_height;
     qcopy(&position, moby->position);

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -71,11 +71,6 @@ int menu_preview_helper_init(void)
     return 0;
 }
 
-typedef struct {
-    char reserved00[0x1C0];
-    int message;
-    int flags;
-} MenuGameState;
 
 typedef struct {
     char reserved00[0x14];
@@ -85,14 +80,14 @@ typedef struct {
     int fallback;
 } CallbackState;
 
-extern MenuGameState g_pad_state;
+extern PadState g_pad_state;
 extern CallbackState g_pause_menu_state;
 extern int resident_item_menu_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the current message to the page handler. */
 int menu_page_update_pass_message(void)
 {
-    int flags = g_pad_state.flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int result = 0;
     if (flags & 0x10) {
         int value = *(int *)(g_pause_menu_state.source + 0xE0);
@@ -109,7 +104,7 @@ return_value:
     if (flags & 0x900)
         result = 1;
     else
-        resident_item_menu_update(g_pad_state.message);
+        resident_item_menu_update((int)g_pad_state.held_unmasked);
     return result;
 }
 

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void Fc3cb9262_FUN_00282CC0(char *a, char *b, char *c);
 extern int Fc3cb9262_FUN_00283CF0(float f);
 extern int Fc3cb9262_FUN_00282978(char *a);
@@ -11,7 +11,7 @@ extern void Fc3cb9262_FUN_002B9180(char *a);
    (PAL: 50 Hz timings) */
 void part_update_growing_falling_pal(char *self)
 {
-    Quadword velocity;
+    VecQuad velocity;
     char *state = self + 32;
     float size;
     float growth;
@@ -22,7 +22,7 @@ void part_update_growing_falling_pal(char *self)
     *(float *)(state + 16) = growth;
     *(float *)(state + 8) = fall_speed;
     size = *(float *)(state + 20) * growth * 2.1000000000000000000000e+05f;
-    velocity = *(Quadword *)state;
+    velocity = *(VecQuad *)state;
     *(float *)(self + 12) = size;
     Fc3cb9262_FUN_00282CC0(self + 16, self + 16, (char *)&velocity);
     *(int *)(self + 4) = (Fc3cb9262_FUN_00283CF0((float)*(short *)(self + 10)) << 24) | 0x00FFD2D2;

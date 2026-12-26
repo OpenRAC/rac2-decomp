@@ -1,5 +1,6 @@
 /* func_PAL_L16_003ADB58, the PAL copy of func_L16_003AA3F0: the same C, at 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 typedef Vector Row[4];
 typedef struct {
@@ -14,12 +15,6 @@ typedef struct {
     char pad624[0x2c];
     float rotation[3];
 } Beam;
-typedef struct {
-    char pad0[0x10];
-    Vector position;
-    char pad20[0x48];
-    Beam *vars;
-} BeamMoby;
 extern int g_current_map_index;
 extern int g_beam_lifetime_min __attribute__((sda)), g_vendor_beam_lifetime_max __attribute__((sda));
 extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spread __attribute__((sda)), g_beam_jitter_w __attribute__((sda));
@@ -56,9 +51,9 @@ static inline void flipCoin(int *heads)
 }
 
 /* Builds the beam's random zigzag path and its four side branches, and spawns trail particles along it (PAL: 50 Hz timings). */
-void start_vendor_beam_pulse_pal(BeamMoby *object)
+void start_vendor_beam_pulse_pal(Moby *object)
 {
-    Beam *beam = object->vars;
+    Beam *beam = object->pvars;
     Vector positions[32], velocities[32], scratch, jitter;
     Vector transform[4];
     const float frame_time = 0.020000001f;
@@ -68,7 +63,7 @@ void start_vendor_beam_pulse_pal(BeamMoby *object)
     float spread;
     int i, smooth_index, branch_index, particle_index, j, k;
     int selected;
-    object->position.w = 1.0f;
+    object->position[3] = 1.0f;
     beam->lifetime = math_random_int_range((((int)(g_beam_lifetime_min) * 5 + 2) / 6),(((int)(g_vendor_beam_lifetime_max) * 5 + 2) / 6));
     beam->duration = beam->lifetime;
     if (g_current_map_index == 0xd5 || g_current_map_index == 16)
@@ -133,13 +128,13 @@ void start_vendor_beam_pulse_pal(BeamMoby *object)
             }
         }
     }
-    if (vec_distance_xy(&object->position, g_camera_l16_position) >= 4.0f) {
+    if (vec_distance_xy((Vector *)object->position, g_camera_l16_position) >= 4.0f) {
         char *definition = (char *)(beam->index * 128 + (int)g_beam_definition_table);
         beam->rotation[2] = *(float *)(definition + 0x78);
         beam->rotation[1] = *(float *)(definition + 0x74);
         beam->rotation[0] = math_random_angle();
         euler_to_matrix(transform, beam->rotation);
-        qcopy(&transform[3], &object->position);
+        qcopy(&transform[3], (Vector *)object->position);
         for (particle_index = 0; particle_index < 32; particle_index += 8) {
             int color, duration;
             transform_vector(&scratch, &beam->positions[particle_index], transform);

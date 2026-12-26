@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_00307298 - 148 bytes, 1 place (the boot); the G8 twin of func_00304AD0.
  * The qcopy barrier reproduces retail's first-call argument setup. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_megaturret_speed __attribute__((sda));
 extern void FastVecAdd(void *a, void *b, void *c);
@@ -17,9 +17,9 @@ void megaturret_update_fall(void *obj)
     Moby *moby = obj;
     void *posPtr = moby->position;
     void *vars = moby->pvars;
-    TI128 oldPosition;
+    VecQuad oldPosition;
 
-    *(TI128 *)&oldPosition = *(TI128 *)posPtr;
+    *(VecQuad *)&oldPosition = *(VecQuad *)posPtr;
     FastVecAdd(posPtr, posPtr, vars);
     vec_add_object_direction_scaled(posPtr, vars, g_megaturret_speed * 2.7777778e-05f);
     if (CollLine(&oldPosition, posPtr, 0x10, moby, 0) != 0)

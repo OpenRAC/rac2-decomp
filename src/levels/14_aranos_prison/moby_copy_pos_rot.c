@@ -1,8 +1,8 @@
-#include "names.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
 
 /* Copies the position and the rotation out of an object into two separate vectors. */
 void moby_copy_pos_rot(char *object, char *out_position, char *out_rotation) {
-    *(TI128 *)out_position = *(TI128 *)(object + 0x10);
-    *(TI128 *)out_rotation = *(TI128 *)(object + 0xF0);
+    *(VecQuad *)out_position = *(VecQuad *)(object + 0x10);
+    *(VecQuad *)out_rotation = *(VecQuad *)(object + 0xF0);
 }

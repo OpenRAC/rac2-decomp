@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float IntToFloat(int);
@@ -15,9 +15,9 @@ extern void ref_L00_003FCA40_02(void);
    header bytes), the second argument's vector is copied into it, the object is normalised
    twice and added to the first argument, and the level's own copy of func_L00_003FD178 runs
    on it. */
-char *large_spark_trail_create_pal(char *origin, char *direction, Quadword *position, int owner)
+char *large_spark_trail_create_pal(char *origin, char *direction, VecQuad *position, int owner)
 {
-    Quadword offset;
+    VecQuad offset;
     Moby *object;
     char *object_pos;
     int *vars;
@@ -36,7 +36,7 @@ char *large_spark_trail_create_pal(char *origin, char *direction, Quadword *posi
         velocity = (char *)vars + 0x20;
         object_pos = object->position;
         vec_scale_to_length(velocity, direction, 0.40000004f);
-        *(Quadword *)object_pos = *position;
+        *(VecQuad *)object_pos = *position;
         vec_scale_to_length(&offset, velocity, -0.25f);
         FastVecAdd((char *)vars + 0x50, origin, &offset);
         lifetime = (int)((s32)(g_large_spark_trail_lifetime) * 5 + 2) / 6;

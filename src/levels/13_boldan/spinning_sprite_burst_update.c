@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4;
 
 extern float g_default_l13_effect_vector;
 
@@ -20,7 +19,7 @@ extern void DeleteMoby(char *);
 /* Three-state effect object: arms its emitter, waits for the trigger, then spins a burst of four sprites and retires. */
 void spinning_sprite_burst_update(Moby *obj)
 {
-    V4 v;
+    Vec4 v;
     s32 *vars = obj->pvars;
     s32 i;
     char *pos, *rot;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/world_quad.h"
 extern int g_current_game_mode;
 extern int D_001A8BB0_gp SDATA(D_001A8BB0);
 extern short g_hero_moby_default[];
@@ -9,12 +10,6 @@ extern char g_ground_shadow_matrix[64] SDATA(D_001ABFB0);
 typedef struct {
     float v[4];
 } Vector;
-typedef struct {
-    Vector rows[4];
-    int colors[4];
-    char block[32];
-    long long tags[4];
-} Packet;
 extern void scale_vector(void *, void *, float);
 extern int bsphere_check_alpha(void *, int *, float);
 extern u64 GetEffectTextureDescriptor(int);
@@ -29,7 +24,7 @@ extern void draw_world_quad(void *, void *, int);
 void gfx_draw_ground_shadow_main_pal(char *object)
 {
     float projected[4];
-    Packet packet;
+    WorldQuad packet;
     float pos[4];
     int alpha;
     int i;
@@ -45,11 +40,11 @@ void gfx_draw_ground_shadow_main_pal(char *object)
         if (alpha <= 0)
             return;
     }
-    packet.tags[1] = GetEffectTextureDescriptor(0);
-    packet.tags[2] = 0xFF9000000260ULL;
-    packet.tags[3] = 0x8000000044ULL;
-    packet.tags[0] = 0;
-    FastMemCopy(packet.block, g_ground_shadow_header, 32);
+    packet.tex0 = GetEffectTextureDescriptor(0);
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = 0x8000000044ULL;
+    packet.clamp = 0;
+    FastMemCopy(((char *)packet.uv[0]), g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
     height = *(float *)(object + 24) + 0.1f;
     if (g_current_game_mode == 6 || g_current_game_mode == 0)
@@ -59,10 +54,10 @@ void gfx_draw_ground_shadow_main_pal(char *object)
         Vector *row;
 
         packet.colors[i] = ((alpha >> 1) << 24) | 0x808080;
-        row = &packet.rows[i];
+        row = (Vector *)packet.corners[i];
         matrix_mul_vec3(row, g_ground_shadow_matrix + 16 * i, object + 192);
         FastVecAdd(row, row, point);
         row->v[2] = height;
     }
-    draw_world_quad(packet.rows, 0, 0);
+    draw_world_quad(((Vector *)packet.corners[0]), 0, 0);
 }

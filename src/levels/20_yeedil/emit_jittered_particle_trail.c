@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 extern int math_random_int_below(int);
 /* The integer bank keeps its original order; the final integer occupies t3. */
 extern unsigned char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
@@ -11,14 +10,14 @@ extern float math_random_signed_float_range(float, float);
 extern void FastVecSub(void *, const void *, const void *);
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
-extern Vector g_effect_color_table __attribute__((sda));
+extern Vec4 g_effect_color_table __attribute__((sda));
 extern unsigned char *g_particle_color_ptr_b;
 extern unsigned char *g_particle_color_ptr_a;
 extern int g_frame_l20_counter[] __attribute__((sda));
 
 /* Throws glowing particles around the object and a few small ones along a line toward its target. */
 void EmitJitteredParticleTrail(Moby *object) {
-    Vector delta, position, jitter;
+    Vec4 delta, position, jitter;
     unsigned char *state = object->pvars;
     unsigned char *particle;
     int shade = math_random_int_below(255);

@@ -1,12 +1,12 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
-    Vector128 corners[3];
+    VecQuad corners[3];
 } Triangle;
 
 extern Particle *part_spawn_trail_2(void *position, void *velocity, int life, float gravity);
@@ -24,7 +24,7 @@ extern char g_particle_template[] __attribute__((sda)); /* the velocity */
 void part_spawn_sparkle_in_triangle(Moby *moby)
 {
     float weights[4];
-    Vector128 position[1], part[1];
+    VecQuad position[1], part[1];
     Triangle triangle;
     int life;
     float gravity, inverse_sum;
@@ -57,7 +57,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
     triangle.corners[0] = g_sparkle_triangle.corners[0];
     triangle.corners[1] = g_sparkle_triangle.corners[1];
     triangle.corners[2] = g_sparkle_triangle.corners[2];
-    FastVecScale(position, &triangle.corners[0], weights[0]);
+    FastVecScale(position, triangle.corners, weights[0]);
     FastVecScale(part, &triangle.corners[1], weights[1]);
     FastVecAdd(position, position, part);
     FastVecScale(part, &triangle.corners[2], weights[2]);

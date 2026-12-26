@@ -7,13 +7,12 @@
  * locals and func_00300A00's bank-preserving argument order (x before colour) are allowed by
  * owner rulings (2026-11-08/09). */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
-typedef struct {
-    u8 pad[0x1a0];
-    int buttons;
-} HelpInput;
 typedef struct {
     u8 pad[4];
     u8 available;
@@ -23,9 +22,9 @@ typedef struct {
 extern u8 *g_arena_menu_base;
 extern float g_hud_label_scale;
 extern int g_frame_l02_counter;
-extern HelpInput g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_item_slot_to_record[], g_game_flag_table[];
-extern HelpEntry g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
 extern void gfx_append_draw_list_packet_c(void);
@@ -104,7 +103,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             label = (char *)table_find_by_id(g_arena_menu_base + 0x8710, 0x4b);
             k3 = 1;
             x3 = (float)g_help_prompt_button_x;
-            if (g_pad_state.buttons & 0x8000) button_color = g_help_prompt_pressed_color; else button_color = color;
+            if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
             fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, k3);
             gfx_draw_scaled_object_two_axes(label, x3, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
@@ -112,16 +111,16 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
             if (i >= 12 && !flag_is_byte_set()) continue;
             if (i == 7) {
-                entry_record = &g_material_l02_table[g_item_slot_to_record[0x1e]];
+                entry_record = (HelpEntry *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (entry_record->available == 0) continue;
             }
             if (i == 8) {
-                entry_record = &g_material_l02_table[g_item_slot_to_record[0x2a]];
+                entry_record = (HelpEntry *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (entry_record->available == 0) continue;
             }
             label = (char *)table_find_by_id(g_arena_menu_base + 0x8710, 0x4a);
             one = 1;
-            button_color = (g_pad_state.buttons & 0x2000) ? g_help_prompt_alt_color : color;
+            button_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_alt_color : color;
             next_x = (float)g_help_l02_prompt_next_x;
             fy = (float)label_y(label, (float)g_help_l02_prompt_next_y, g_hud_label_scale, 0.5f, one);
             gfx_draw_scaled_object_two_axes(label, next_x, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);

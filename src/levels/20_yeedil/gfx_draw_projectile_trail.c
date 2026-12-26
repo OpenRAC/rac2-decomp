@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int EffectVectorWord __attribute__((mode(TI)));
-typedef union { float v[4]; EffectVectorWord word; } EffectVector;
+#include "structs/vector.h"
 typedef struct {
     u8 pad[0x70];
     long f70;
@@ -12,7 +11,7 @@ typedef struct {
 typedef union {
     QuadPacket header;
     struct {
-        EffectVector vertex[4];
+        Vec4 vertex[4];
         u32 color[4];
         float uv[8];
         long control[4];
@@ -32,7 +31,7 @@ extern char g_camera_l20_position[];
 
 typedef struct {
     u8 pad[0x10];
-    EffectVector axis;
+    Vec4 axis;
     u8 pad20[8];
     float scroll;
 } RibbonState;
@@ -40,10 +39,10 @@ typedef struct {
 /* Draws the glowing trail behind a shot as a scrolling ribbon with a brighter core. */
 void gfx_draw_projectile_trail(Moby *object) {
     EffectPacket packet;
-    EffectVector camera_delta;
-    EffectVector segment;
-    EffectVector midpoint;
-    EffectVector normal;
+    Vec4 camera_delta;
+    Vec4 segment;
+    Vec4 midpoint;
+    Vec4 normal;
     RibbonState *state = object->pvars;
     char *position;
     int i;
@@ -73,8 +72,8 @@ void gfx_draw_projectile_trail(Moby *object) {
     COLORS(packet)[0] = COLORS(packet)[2];
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[2] = COLORS(packet)[3] = 0x00801010;
-    *(EffectVectorWord *)VERTEX(packet,0) = *(EffectVectorWord *)VERTEX(packet,2);
-    *(EffectVectorWord *)VERTEX(packet,1) = *(EffectVectorWord *)VERTEX(packet,3);
+    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
+    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

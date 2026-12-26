@@ -2,6 +2,7 @@
 /* func_PAL_L03_003CFF40, the PAL copy of func_L03_003CBE58: the same C, where scale D_L03_001B0438; wrap D_L03_001B0438 (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -46,7 +47,7 @@ extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
 extern void snd_stop_voice(s32 a0);
 extern void moby_set_state_in_list(int a0, int a1);
 extern u8  *g_moby_record_base;
-extern u8   g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -75,13 +76,13 @@ void ant_bridge_update_pal(char *moby)
         }
         break;
     case 2: {
-        char *slot;
+        VoicePoolRow *slot;
 
         if (flag_is_third_pending_set(g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100) == 0) {
             break;
         }
-        slot = g_sound_state + *(s32 *)(vars + 0x7C) * 0x70;
-        if (*(char **)(slot + 0x88) != obj || *(u8 *)(slot + 0x74) == 0) {
+        slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+        if ((char *)slot->voice.moby != obj || slot->voice.state == VOICE_FREE) {
             *(s32 *)(vars + 0x7C) = PlayMobySound(0, 4, obj);
         }
         moby_set_state_in_list(obj->group, 4);
@@ -89,7 +90,7 @@ void ant_bridge_update_pal(char *moby)
         break;
     }
     case 3: {
-        char *slot;
+        VoicePoolRow *slot;
         char *target_pos;
         f32 angle;
         f32 rate;
@@ -101,8 +102,8 @@ void ant_bridge_update_pal(char *moby)
         if (1.69646013f < angle) {
             if (*(s32 *)(vars + 0x78) < 5) {
                 if (*(s32 *)(vars + 0x7C) != -1) {
-                    slot = g_sound_state + *(s32 *)(vars + 0x7C) * 0x70;
-                    if (*(char **)(slot + 0x88) == obj && *(u8 *)(slot + 0x74) != 0) {
+                    slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+                    if ((char *)slot->voice.moby == obj && slot->voice.state != VOICE_FREE) {
                         snd_stop_voice(*(s32 *)(vars + 0x7C));
                     }
                 }

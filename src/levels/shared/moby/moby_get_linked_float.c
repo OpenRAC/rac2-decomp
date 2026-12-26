@@ -1,9 +1,9 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* func_L16_002B5EE0 is in L16_002B5EE0-motion.c. */
 
@@ -30,9 +30,9 @@ extern void multiply_matrix3x3(char *a, char *b, char *c);
 /* func_L16_00395ED0 is in L16_00395ED0-blend-g8.c. */
 
 /* Read and return the float at linked offset 0x 34 through the pointer stored at owner+0x 68. */
-float moby_get_linked_float(const unsigned char *owner)
+float moby_get_linked_float(Moby *owner)
 {
-    const unsigned char *linked = *(const unsigned char * const *)(owner + 0x68);
+    const unsigned char *linked = owner->pvars;
     return *(const float *)(linked + 0x34);
 }
 

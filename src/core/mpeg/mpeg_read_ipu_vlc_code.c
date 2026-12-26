@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 /* func_0012C508 returns a short: its epilogue sign-extends $v0. */
@@ -8,21 +9,10 @@ extern int r1_D_00132F70[];
 
 extern void r1_func_0012BCC8(int);
 
-typedef struct {
-    unsigned char pad0[0x11C];
-    int error_flag;
-    unsigned char pad120[0x6F8];
-    int cmd_info;
-    unsigned char pad81C[0x1C];
-    int bit_window;
-    int bits_left;
-    unsigned char pad840[0x18];
-    void *cbData;
-} MpegVdec;
 
 extern int mpeg_peek_bits(void *, int);
 
-extern void mpeg_skip_bits(void *, int);
+extern void mpeg_skip_bits(MpegDecoder *, int);
 
 extern int mpeg_read_bits(void *, int);
 
@@ -30,7 +20,7 @@ extern int mpeg_read_bits(void *, int);
 /* _ipuVdec (libmpeg). Adapted from Lombyte (GPL-3.0) for PAL. */
 /* Reads one code from the video stream using one of the chip lookup tables, and sets the error flag if nothing matched. */
 short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
-    MpegVdec *d = (MpegVdec *)decoder_addr;
+    MpegDecoder *d = (MpegDecoder *)decoder_addr;
     int i;
     int j;
     unsigned int cmd;
@@ -42,30 +32,30 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
     j = 0;
     while ((IPU_CTRL & 0x80004000) == 0x80000000) {
         if (j++ > 5000) {
-            r1_func_0012BCC8((int)d->cbData);
+            r1_func_0012BCC8((int)d->mpeg);
             j = 0;
         }
     }
     cmd = (tbl << 26) | 0x30000000;
     IPU_CMD = cmd;
-    d->cmd_info = r1_D_00132F70[(int)cmd >> 28];
+    d->ipu_cmd_status = r1_D_00132F70[(int)cmd >> 28];
     r = IPU_CMD64;
     while (r < 0) {
         if (i++ > 5000) {
-            r1_func_0012BCC8((int)d->cbData);
+            r1_func_0012BCC8((int)d->mpeg);
             i = 0;
         }
         r = IPU_CMD64;
     }
     bp = IPU_BP;
     top = IPU_TOP;
-    d->bit_window = top;
+    d->bit_buffer = top;
     if (top < 0) {
-        d->bits_left = -(bp & 0x1F) & 0x1F;
+        d->bit_count = -(bp & 0x1F) & 0x1F;
     } else {
-        d->bits_left = 32;
+        d->bit_count = 32;
     }
-    d->error_flag = (int)r == 0;
+    d->slice_error = (int)r == 0;
     return (short)r;
 }
 extern int mpeg_peek_bits(void *arg, int count);
@@ -103,7 +93,7 @@ done:
     return (unsigned int)*(int *)(ctx + 0x838) >> (0x20 - count);
 }
 
-extern void mpeg_skip_bits(void *arg0, int arg1);
+extern void mpeg_skip_bits(MpegDecoder *arg0, int arg1);
 extern long r1_func_00128638();
 
 
@@ -123,21 +113,21 @@ extern long r1_func_00128638();
  * The stores go in source order 0x838 then 0x83C.
  */
 /* Skips a given number of bits in the video stream. */
-void mpeg_skip_bits(void *decoder_ptr, int bit_count) {
+void mpeg_skip_bits(MpegDecoder *decoder_ptr, int bit_count) {
     int counter = 0;
     unsigned int cmd;
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8(*(int *)((char *)decoder_ptr + 0x858));
+            r1_func_0012BCC8((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }
     cmd = bit_count | 0x40000000;
     IPU_CMD = cmd;
-    *(int *)((char *)decoder_ptr + 0x818) = r1_D_00132F70[cmd >> 28];
-    *(int *)((char *)decoder_ptr + 0x838) = r1_func_00128638(decoder_ptr);
-    *(int *)((char *)decoder_ptr + 0x83C) = 0x20;
+    decoder_ptr->ipu_cmd_status = r1_D_00132F70[cmd >> 28];
+    decoder_ptr->bit_buffer = r1_func_00128638(decoder_ptr);
+    decoder_ptr->bit_count = 0x20;
 }
 
 extern int mpeg_read_bits(void *arg0, int n);
@@ -153,7 +143,7 @@ extern int mpeg_read_bits(void *arg0, int n);
  */
 /* Reads the given number of bits from the video stream and moves past them. */
 int mpeg_read_bits(void *decoder_ptr, int n) {
-    char *s = (char *)decoder_ptr;
+    MpegDecoder *s = decoder_ptr;
     int counter = 0;
     unsigned int cmd;
     unsigned int idx;
@@ -162,25 +152,25 @@ int mpeg_read_bits(void *decoder_ptr, int n) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8(*(int *)(s + 0x858));
+            r1_func_0012BCC8((int)s->mpeg);
             counter = 0;
         }
     }
 
-    if (*(int *)(s + 0x818) != 0 || *(int *)(s + 0x83C) < n) {
+    if (s->ipu_cmd_status != 0 || s->bit_count < n) {
         IPU_CMD = 0x40000000;
-        *(int *)(s + 0x818) = r1_D_00132F70[4];
-        *(int *)(s + 0x838) = r1_func_00128638(s);
+        s->ipu_cmd_status = r1_D_00132F70[4];
+        s->bit_buffer = r1_func_00128638(s);
     }
 
-    *(int *)(s + 0x83C) = 0x20;
-    oldBits = *(unsigned int *)(s + 0x838);
+    s->bit_count = 0x20;
+    oldBits = s->bit_buffer;
     cmd = n | 0x40000000;
     idx = cmd >> 28;
     IPU_CMD = cmd;
     result = oldBits >> (0x20 - n);
-    *(int *)(s + 0x818) = r1_D_00132F70[idx];
-    *(int *)(s + 0x838) = r1_func_00128638(s);
+    s->ipu_cmd_status = r1_D_00132F70[idx];
+    s->bit_buffer = r1_func_00128638(s);
     return result;
 }
 

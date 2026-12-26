@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/miniturret.h"
+#include "structs/vector.h"
 
-typedef int ProjectileQuad __attribute__((mode(TI)));
-typedef union { ProjectileQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
-typedef struct { float x, y, z; } ProjectileOffset;
+typedef union { VecQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
 typedef struct {
     ProjectileVector previous, position, velocity;
     unsigned char *hitObject;
@@ -23,7 +22,7 @@ extern unsigned char *g_miniturret_l03_owner_table[] __attribute__((sda));
 typedef struct { int row0[64]; int row1[64]; int row2[8]; int count; int flag; int limit; } ProjectilePool;
 extern ProjectilePool g_miniturret_projectile_pool __attribute__((nosda));
 extern unsigned char *g_miniturret_l03_owner_table_2[] __attribute__((nosda));
-extern ProjectileOffset g_miniturret_projectile_offsets[] __attribute__((nosda));
+extern Vec3f g_miniturret_projectile_offsets[] __attribute__((nosda));
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
 extern void moby_get_facing_direction(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -169,9 +168,9 @@ void miniturret_update(Moby *object) {
                     transform_vector(&relative, &relative, inverse);
                     { int entry = state->counter * 12;
                     entry += (int)g_miniturret_projectile_offsets;
-                    ((ProjectileOffset *)entry)->x = relative.v.x;
-                    ((ProjectileOffset *)entry)->y = relative.v.y;
-                    ((ProjectileOffset *)entry)->z = relative.v.z; }
+                    ((Vec3f *)entry)->x = relative.v.x;
+                    ((Vec3f *)entry)->y = relative.v.y;
+                    ((Vec3f *)entry)->z = relative.v.z; }
                 } }
                 object->collision = object->pclass->collision;
             } else {
@@ -244,9 +243,9 @@ checkAttached:
         index = state->counter;
         { int entry = index * 12;
         entry += (int)g_miniturret_projectile_offsets;
-        normal.v.x = ((ProjectileOffset *)entry)->x;
-        normal.v.y = ((ProjectileOffset *)entry)->y;
-        normal.v.z = ((ProjectileOffset *)entry)->z; }
+        normal.v.x = ((Vec3f *)entry)->x;
+        normal.v.y = ((Vec3f *)entry)->y;
+        normal.v.z = ((Vec3f *)entry)->z; }
         normal.v.w = 0;
         matrix_mul_vec3(&normal, &normal, g_miniturret_l03_owner_table_2[state->counter] + 0xC0);
         FastVecAdd(object->position, g_miniturret_l03_owner_table_2[state->counter] + 0x10, &normal);

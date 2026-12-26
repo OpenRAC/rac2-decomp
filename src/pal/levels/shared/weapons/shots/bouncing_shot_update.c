@@ -1,6 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 extern void vec_transform_or_copy(void *, void *);
 extern int fast_dec_word_timer(void *);
@@ -47,7 +50,7 @@ typedef struct EffectPlayer {
     float scale;
     unsigned char suffix[0x6C];
 } EffectPlayer;
-extern EffectPlayer g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void *g_area_hit_targets[];
 extern int g_hero_locked_flag[] MACRO_ADDR, g_hero_action_blocked_flag[] MACRO_ADDR;
 extern float g_bouncing_shot_query_scale __attribute__((sda));
@@ -60,14 +63,12 @@ extern int g_bouncing_shot_timer __attribute__((sda));
 extern char g_collision_position[];
 extern unsigned char g_bouncing_shot_excluded_ids[8] NOT_SDA;
 
-typedef int EffectQuad __attribute__((mode(TI)));
-typedef union EffectVector { EffectQuad quad; float f[4]; } EffectVector;
 typedef struct EffectState {
-    EffectVector velocity, axis;
+    Vec4 velocity, axis;
     int timer, bounces, trail, charged, rotation;
 } EffectState;
 typedef struct SweepQuery {
-    EffectVector start, end, delta;
+    Vec4 start, end, delta;
     void *owner;
     int *params;
     int mode;
@@ -86,12 +87,12 @@ typedef struct HitQuery {
 } HitQuery;
 
 typedef struct EffectWorkspace {
-    EffectVector normal, old;
-    union { EffectVector point; int excluded[2]; } params;
-    EffectVector tmp;
+    Vec4 normal, old;
+    union { Vec4 point; int excluded[2]; } params;
+    Vec4 tmp;
     SweepQuery query;
     HitQuery hit;
-    EffectVector offset, step;
+    Vec4 offset, step;
 } EffectWorkspace;
 
 /* func_PAL_L00_00403780, the PAL copy of func_L00_003FEEA0: the same C at 50 Hz, where the life 50
@@ -125,7 +126,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
                 float unused_f;
                 float third = 0.33329999446868896f;
                 float one = 1.0f;
-                *(EffectQuad *)work.tmp.f = *(EffectQuad *)self->position;
+                *(VecQuad *)work.tmp.f = *(VecQuad *)self->position;
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);
                 id = math_random_int_below(6);
                 if (math_random_int_below(2)) {
@@ -178,12 +179,12 @@ void bouncing_l00_shot_update_pal(Moby *self)
         vec_rotate_by_quaternion(self->rot_rows[2], self->rot_rows[2], state->axis.f);
         work.hit.owner = self;
         work.hit.flags = 0x830000;
-        { EffectPlayer *entry = &g_weapon_l00_table[g_bouncer_weapon_index[0]]; work.hit.scale = entry->scale; }
+        { EffectPlayer *entry = (EffectPlayer *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon; work.hit.scale = entry->scale; }
         work.hit.enabled = 1;
         qcopy(work.hit.pos, state);
         vec_scale_to_length(work.hit.pos, work.hit.pos, 1.0f);
         work.hit.type = 3;
-        work.hit.radius = 5627.9248046875f;
+        work.hit.radius = HIT_PUSH_MARK;
         work.hit.class_id = (u16)self->oclass;
         work.hit.active = 1;
         result = coll_process_hit(self->position, 1, g_hero.moby, &work.hit, radius + 0.1f);

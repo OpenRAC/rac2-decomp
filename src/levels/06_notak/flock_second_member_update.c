@@ -1,9 +1,9 @@
 /* func_L06_0041CB10: per-frame update of a flock member (moby 0xB66): wall and sibling separation, hand-off fade. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quadword __attribute__((mode(TI)));
-typedef union { Quadword whole; float f[4] __attribute__((aligned(16))); } Vector;
+typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
 /* Collision-query prefix, including the three complete result vectors. */
 typedef struct { unsigned char prefix[0x18]; char *object; int polygon; Vector point, offset, normal; } CollisionView;
 extern unsigned char g_collision_l06_result[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad0[0x1a8];
@@ -41,15 +42,8 @@ typedef struct { int delay; char pad[0x3c]; } L04RaceDelay;
 /* D_001A7B90 is the 40-byte saved settings block; only its first word is read here. */
 typedef struct { int f00; char pad[0x24]; } L04Settings;
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char state;
-    char pad1[0x47];
-    L04RacerState *vars;
-    char pad2[0x94];
-} L04Moby;
 
-extern L04Moby *g_moby_l04_pool;
+extern Moby *g_moby_l04_pool;
 extern L04RacePath *g_route_path_table[];
 extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
@@ -57,7 +51,7 @@ extern float g_race_checkpoint_duration __attribute__((sda));
 extern L04Settings g_is_pal_video __attribute__((sda));
 extern int math_random_int_range(int, int);
 extern unsigned int race_get_course_finish_count(int);
-extern void racer_reset_for_race(L04Moby *);
+extern void racer_reset_for_race(Moby *);
 
 /* Sets up a race controller's participants: counts the 21 member slots, copies the route links of
    the first racer into the controller, gives each racer a random group (at most four per group),
@@ -81,7 +75,7 @@ void InitRaceParticipants(unsigned char *controller)
         used[i] = 0;
     for (i = 0; i < 21; i++) {
         if (race_state->slots[i] != -1) {
-            racer_vars = g_moby_l04_pool[race_state->slots[i]].vars;
+            racer_vars = g_moby_l04_pool[race_state->slots[i]].pvars;
             if (!first) {
                 int *dst = race_state->branches;
                 int *src = racer_vars->branches;

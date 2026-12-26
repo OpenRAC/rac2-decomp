@@ -2,14 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern u8 *level_get_slot_body(int,int);
 extern void table_clear_entry_flag(int);
 extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *,void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern void DrawFadingDualRibbon(Quad128 *,int,int,int,unsigned int,unsigned int,float,float,float);
+extern void DrawFadingDualRibbon(VecQuad *,int,int,int,unsigned int,unsigned int,float,float,float);
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 
 /* Moves the shot trail history, adds the current position and draws it as a fading ribbon. */
@@ -17,19 +17,19 @@ void shot_update_and_draw_trail_pal(void *self)
 {
     Moby *object=self;
     char *state=object->pvars;
-    Quad128 **table,*history;
+    VecQuad **table,*history;
     int bank=*(int *)state,index,count,n,first_count,alpha,glow;
     unsigned int color,edge;
     float fraction;
-    table=(Quad128 **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
+    table=(VecQuad **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
     if(!table) { table_clear_entry_flag(*(int *)(state+0x34)); DeleteMoby(object); return; }
     for(index=0;index<*(int *)(state+0x10);index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
     if(object->state==0) {
         *(int *)(state+0x10)+=1;
         if(*(int *)(state+0x10)>=40) *(int *)(state+0x10)=40;
         n=*(int *)(state+0x10)-1;
-        if(n>0) { Quad128 *h=table[bank]; for(;n>0;n--) h[n]=h[n-1]; }
-        history=table[bank]; *history=*(Quad128 *)object->position; ((float *)history)[3]=0.05f;
+        if(n>0) { VecQuad *h=table[bank]; for(;n>0;n--) h[n]=h[n-1]; }
+        history=table[bank]; *history=*(VecQuad *)object->position; ((float *)history)[3]=0.05f;
     }
     g_shot_trail_scroll_offset-=0.1f;
     if(g_shot_trail_scroll_offset<=-7.0f) g_shot_trail_scroll_offset+=7.0f;

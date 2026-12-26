@@ -1,4 +1,3 @@
-#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,8 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 /* The type's own data, at Particle.data. */
@@ -32,7 +33,6 @@ typedef struct {
     Moby *moby;
 } PulledLine;
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern f32 g_tether_scale_a __attribute__((sda));
 extern f32 g_tether_scale_b __attribute__((sda));
@@ -42,7 +42,7 @@ extern f32 g_tether_scale_b __attribute__((sda));
 void part_update_tethered(Particle *particle)
 {
     f32 scaled[4];
-    Quad result;
+    VecQuad result;
     Moby *moby;
     f32 *tail;
     f32 *position;
@@ -58,16 +58,16 @@ void part_update_tethered(Particle *particle)
     position = particle->position;
     FastVecSub(&result, ((PulledLine *)particle->data)->moby->position, position);
     tail = ((PulledLine *)particle->data)->tail;
-    *(Quad *)scaled = result;
+    *(VecQuad *)scaled = result;
     FastVecScale(scaled, scaled, (g_tether_scale_a - 1.0f) + 1.0f);
     FastVecAdd(&result, scaled, ((PulledLine *)particle->data)->moby->position);
-    *(Quad *)particle->position = result;
+    *(VecQuad *)particle->position = result;
 
     FastVecSub(&result, ((PulledLine *)particle->data)->moby->position, tail);
-    *(Quad *)scaled = result;
+    *(VecQuad *)scaled = result;
     FastVecScale(scaled, scaled, (g_tether_scale_b - 1.0f) + 1.0f);
     FastVecAdd(&result, scaled, ((PulledLine *)particle->data)->moby->position);
-    *(Quad *)((PulledLine *)particle->data)->tail = result;
+    *(VecQuad *)((PulledLine *)particle->data)->tail = result;
 
     if ((fast_vec_dist(position, tail) < 0.1f)
         || (fast_vec_dist(position, ((PulledLine *)particle->data)->moby->position) < 1.0f)) {

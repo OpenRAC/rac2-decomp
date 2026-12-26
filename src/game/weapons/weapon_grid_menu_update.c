@@ -2,6 +2,7 @@
    -G32 as its siblings (config/cflags.txt). The unlock table's address is built by one lui/addiu
    pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
 #include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x24]; int slots[4]; char p50[0xE4]; int fallback; char p138[0xC]; int wrap; int edge; char p14c[0xC]; int busy; } MenuRoot;
 typedef struct { char reserved[0x1C4]; int flags; } PadState;
@@ -12,8 +13,8 @@ typedef struct { char p00[0xC]; int slot; char p10[0xD0]; } WeaponInfo;
 extern MenuRoot g_pause_menu_state;
 extern PadState g_pad_state;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
-extern WeaponInfo g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern void snd_play_menu_sound_if_enabled(int, int);
 
 
@@ -161,7 +162,7 @@ finish:
             return 0;
         entry = (GridEntry *)menu->entries + menu->index;
         if (entry->item != 0 && g_item_owned_flags[entry->item] != 0) {
-            WeaponInfo *info = &g_weapon_table[g_item_slot_to_record[entry->item]];
+            WeaponInfo *info = (WeaponInfo *)&g_weapon_table[g_item_slot_to_record[entry->item]].is_weapon;
             slot = info->slot;
             snd_play_menu_sound_if_enabled(0, 0x11);
             root->busy = 10;

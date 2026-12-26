@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 /* Starts state 6, scales the object, and builds the affine basis used by the
  * level effect. The two tables use 32-byte slots and 256-byte model records. */
-typedef unsigned int Quadword __attribute__((mode(TI)));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_crash_recovery_time __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
@@ -20,7 +20,7 @@ extern void mat_get_euler_angles(void *,void *);
 /* Starts the ship's crash recovery. It remembers where the ship was and sets up the countdown before the ship is reset. */
 void ship_start_crash_recovery(char *obj)
 {
-    Quadword matrix[4];
+    VecQuad matrix[4];
     Entry *entry;
     float scale;
     if (g_ship_state != 6) {
@@ -44,7 +44,7 @@ void ship_start_crash_recovery(char *obj)
         if (g_current_map_index == 20) scale = 2.0f;
         ship_update_record_transform(obj, scale);
         g_ship_transition_timer = g_ship_crash_recovery_time;
-        qcopy(&matrix[0], obj);
+        qcopy(matrix, obj);
         qcopy(&matrix[1], obj + 0x10);
         qcopy(&matrix[2], obj + 0x20);
         qzero(&matrix[3]);

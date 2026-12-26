@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The callee reads component bounds through +0x18 and two-float ranges.
  * Keep the owning allocations incomplete; SDATA describes their measured GP binding. */

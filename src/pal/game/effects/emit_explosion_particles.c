@@ -4,6 +4,7 @@
  * pass through the 50 Hz scale ((x) * 5 + 2) / 6.  The two fixed-count loops count up here. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EmitExplosionParticlesVars {
@@ -58,7 +59,6 @@ typedef struct {
     char padC[16];
     float growth;
 } EffectParticleData;
-typedef unsigned int EffectQuad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVec __attribute__((aligned(16)));
 
 /* Emits the explosion layers, debris and spinning sparks configured by the object. */
@@ -186,9 +186,9 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
         }
     }
     if (state->unk_34) {
-        *(EffectQuad *)&velocity = 0;
+        *(VecQuad *)&velocity = 0;
         velocity.z = state->unk_14 * 0.16000001f;
-        *(EffectQuad *)&pos = *(EffectQuad *)&velocity;
+        *(VecQuad *)&pos = *(VecQuad *)&velocity;
         FastVecAdd(&pos, &pos, attachment);
         part_spawn_shockwave_ring(object, object->position, &pos, (16 * 5 + 2) / 6, 255, 0, 0, 40, state->unk_14 * 3.5f);
     }

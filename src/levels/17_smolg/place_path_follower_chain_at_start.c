@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePathFollowerChainVars {
@@ -13,8 +14,6 @@ typedef struct UpdatePathFollowerChainVars {
     /* 0x28 */ f32 unk_28;
 } UpdatePathFollowerChainVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
 /* One storage identity supplies the absolute loop entry and GP backedge load. */
 extern int g_flash_frame_counter[] __attribute__((sda));
@@ -43,7 +42,7 @@ extern float FastCos(float);
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
-    Vec points[2];              /* 0x10 */
+    Vec4 points[2];              /* 0x10 */
 } ChainPath;
 
 typedef struct ChainMoby ChainMoby;
@@ -63,7 +62,7 @@ typedef struct {
 
 struct ChainMoby {
     u8 pad0[0x10];
-    Vec position;               /* 0x10 */
+    Vec4 position;               /* 0x10 */
     u8 pad20[0x34 - 0x20];
     s16 flags;                  /* 0x34 */
     u8 pad36[0x68 - 0x36];
@@ -74,17 +73,17 @@ struct ChainMoby {
     s16 uid;                    /* 0xB2 */
     u8 padB4[0xC0 - 0xB4];
     float matrix[3][4];         /* 0xC0 */
-    Vec rotation;               /* 0xF0 */
+    Vec4 rotation;               /* 0xF0 */
 };
 
 /* Puts the leading link at the start of its path, facing along the first
    segment, and lines the following links up behind it. */
 int PlacePathFollowerChainAtStart(ChainMoby *moby)
 {
-    Vec rear;
-    Vec start;
-    Vec hitch;
-    Vec back;
+    Vec4 rear;
+    Vec4 start;
+    Vec4 hitch;
+    Vec4 back;
     float angle;
     int flash;
     ChainVars *vars = moby->vars;
@@ -148,7 +147,7 @@ int PlacePathFollowerChainAtStart(ChainMoby *moby)
    relative to the preceding object's transformed attachment point. */
 int UpdatePathFollowerChain(Moby *obj)
 {
-    Vec anchor, target, other, desired, delta;
+    Vec4 anchor, target, other, desired, delta;
     float *heading, *pitch;
     int index;
     int flash;

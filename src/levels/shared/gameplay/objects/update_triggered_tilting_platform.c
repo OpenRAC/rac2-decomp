@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
+#include "structs/vector.h"
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 *g_linked_object_table;
 extern int g_current_map_index[] MACRO_ADDR;
@@ -44,7 +43,6 @@ extern void part_spawn_masked_debris(char *, int, void *, float, float, float, f
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
     float, float, float, float, int, float, int, int, int, u8, int);
 
-#define F(p, o) (*(float *)((u8 *)(p) + (o)))
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packedGate; \
     if (gate_id & 1) { \
@@ -59,7 +57,7 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 typedef struct {
     u8 pad00[0x20], transformDelta[0x3c];
     int flags;
-    Vector startPosition, startRotation, tilt, tiltVelocity;
+    Vec4 startPosition, startRotation, tilt, tiltVelocity;
     int destination;
     float duration, progress;
     int trigger;
@@ -71,7 +69,7 @@ typedef struct {
 } PlatformState;
 
 typedef struct {
-    u8 pad00[0x10]; Vector position;
+    u8 pad00[0x10]; Vec4 position;
     u8 state, pad21[0x10], draw, pad32[2];
     unsigned short flags;
     u8 pad36[0x32]; PlatformState *vars;
@@ -79,14 +77,14 @@ typedef struct {
     u8 pad9C[0xc], distance, padA9[7], gateId, padB1;
     unsigned short packedGate;
     u8 padB4[8], triggered, padBD[3];
-    Vector forward, right, up, rotation;
+    Vec4 forward, right, up, rotation;
 } PlatformActor;
 
 /* Moves a platform to its destination when triggered, bobs it up and down, and tilts it as the hero stands on it. */
 void UpdateTriggeredTiltingPlatform(PlatformActor *actor)
 {
     PlatformState *state = actor->vars;
-    Vector old_position, old_rotation, temp, origin, point, camera_out;
+    Vec4 old_position, old_rotation, temp, origin, point, camera_out;
     u8 *saved_player;
     unsigned int saved_mode;
     unsigned int id;
@@ -183,9 +181,9 @@ initialized:
         FastVecAdd(&actor->position, &state->startPosition, &temp);
         state->height = actor->position.f[2];
         actor->position.f[2] = old_z;
-        actor->rotation.f[2] = math_move_angle_toward_target(state->startRotation.f[2], F(g_linked_object_table + state->destination * 0x80, 0x78), blend);
-        actor->rotation.f[1] = math_move_angle_toward_target(state->startRotation.f[1], F(g_linked_object_table + state->destination * 0x80, 0x74), blend);
-        actor->rotation.f[0] = math_move_angle_toward_target(state->startRotation.f[0], F(g_linked_object_table + state->destination * 0x80, 0x70), blend);
+        actor->rotation.f[2] = math_move_angle_toward_target(state->startRotation.f[2], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x78), blend);
+        actor->rotation.f[1] = math_move_angle_toward_target(state->startRotation.f[1], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x74), blend);
+        actor->rotation.f[0] = math_move_angle_toward_target(state->startRotation.f[0], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x70), blend);
         if (state->progress >= 1.0f) {
             moby_set_state(actor, 3, -1);
             goto finish_transition;
@@ -208,7 +206,7 @@ finish_transition:
                     g_hero.vehicle_mode = saved_mode;
                     g_hero.moby = saved_player;
                 } else
-                    level_capture_checkpoint_state((Vector *)&g_hero.motion, (Vector *)g_hero.motion.rot);
+                    level_capture_checkpoint_state((Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot);
             }
             moby_set_state(actor, 4, -1);
         }
@@ -228,12 +226,12 @@ finish_transition:
             if (!state->carryingPlayer)
                 state->velocity -= 1.0f / 60.0f;
             state->carryingPlayer = 1;
-            FastVecSub(&temp, (Vector *)g_hero.motion.pos, &actor->position);
+            FastVecSub(&temp, (Vec4 *)g_hero.motion.pos, &actor->position);
             forward_dot = FastVecDot(&temp, &actor->forward);
             right_dot = FastVecDot(&temp, &actor->right);
             gain = g_platform_sound_gain;
-            origin.q = state->tilt.q;
-            point.q = actor->position.q;
+            origin.q = (VecQuad)state->tilt.q;
+            point.q = (VecQuad)actor->position.q;
             target_y = gain * forward_dot;
             target_x = -gain;
             target_x *= right_dot;
@@ -241,8 +239,8 @@ finish_transition:
                 g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z);
             math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tiltVelocity.f[1]), 0, target_y,
                 g_platform_vec_a_x, g_platform_vec_a_y, g_platform_vec_a_z);
-            mat_transform_offset_two_matrices((Vector *)g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
-            FastVecSub((Vector *)g_hero.motion.platform_delta, &camera_out, (Vector *)g_hero.motion.pos);
+            mat_transform_offset_two_matrices((Vec4 *)g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
+            FastVecSub((Vec4 *)g_hero.motion.platform_delta, &camera_out, (Vec4 *)g_hero.motion.pos);
             g_hero.motion.platform_delta[2] += actor->position.f[2] - point.f[2];
         } else {
             state->carryingPlayer = 0;

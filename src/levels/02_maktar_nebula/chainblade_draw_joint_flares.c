@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_003D6388 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_transform_joint_to_world(char *, int, void *);
 
@@ -53,10 +52,10 @@ void chainblade_draw_joint_flares(char *self, int joint, int mirror) {
     unsigned int color;
 
     moby_transform_joint_to_world(self, joint, origin);
-    *(TI128 *)origin2 = *(TI128 *)origin;
+    *(VecQuad *)origin2 = *(VecQuad *)origin;
     moby_transform_joint_point(self, joint, matrix);
-    *(TI128 *)offsetA = *(TI128 *)g_joint_flare_offset_a;
-    *(TI128 *)offsetB = *(TI128 *)g_joint_flare_offset_b;
+    *(VecQuad *)offsetA = *(VecQuad *)g_joint_flare_offset_a;
+    *(VecQuad *)offsetB = *(VecQuad *)g_joint_flare_offset_b;
     if (mirror != 0) {
         offsetA[1] = -offsetA[1];
         offsetB[1] = -offsetB[1];

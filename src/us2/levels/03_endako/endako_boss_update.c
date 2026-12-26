@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoBossUs2Vars {
@@ -63,7 +64,6 @@ typedef struct EndakoBossUs2Vars {
     /* 0x3CC */ s32 sound;
 } EndakoBossUs2Vars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern u8 g_hero_l03_position[], g_str_clank_scene_key[], g_camera_pose_buffer[];
 typedef struct {u8 pad[0x80]; float position[4];} HeroState;
 extern HeroState g_hero_l03_state_block;
@@ -224,8 +224,8 @@ void endako_boss_update_us2(Moby *moby) {
                 *(float *)((u8 *)vars + (0x178+i*0x80))=((AttackState *)vars)->blend[i];
                 if(math_fabs(((AttackState *)vars)->blend[i]+((AttackState *)vars)->target[i])>0.01f) done=0;
                 if(((g_frame_l03_counter+i*4)&7)==0) {
-                    *(Quad *)((u8 *)velocity + 0)=0; velocity[1]=math_random_signed_float_range(0,0.1f);velocity[2]=math_random_signed_float_range(0,0.1f);velocity[3]=1;
-                    *(Quad *)((u8 *)position + 0)=*(Quad *)((u8 *)velocity + 0);moby_transform_joint_point(moby,i+2,work);transform_vector(position,position,work);
+                    *(VecQuad *)((u8 *)velocity + 0)=0; velocity[1]=math_random_signed_float_range(0,0.1f);velocity[2]=math_random_signed_float_range(0,0.1f);velocity[3]=1;
+                    *(VecQuad *)((u8 *)position + 0)=*(VecQuad *)((u8 *)velocity + 0);moby_transform_joint_point(moby,i+2,work);transform_vector(position,position,work);
                     vec_scale_to_length(velocity,work,g_endako_boss_move_speed_a*0.016666668f);
                     PlayMobySound(3,0,moby);count=spark_shot_spawn(moby,position,velocity,((u8 *)vars)[0x34]);endako_boss_add_target(moby,count);
                 }
@@ -266,11 +266,11 @@ void endako_boss_update_us2(Moby *moby) {
             {float limit=g_endako_boss_height_limit, height, side, lateral;
             count=g_endako_boss_turn_count; vars->side=-vars->side;
             height=limit-position[2];
-            *(Quad *)((u8 *)work + 0)=0; work[0]=0.016666668f;
+            *(VecQuad *)((u8 *)work + 0)=0; work[0]=0.016666668f;
             side=(float)vars->side*0.016666668f;
             lateral=g_endako_boss_lateral_offsets[vars->unk_3C2-1]*side;
             work[2]=2*height/(float)count; work[1]=lateral;}
-            *(Quad *)((u8 *)velocity + 0)=*(Quad *)((u8 *)work + 0);matrix_mul_vec3(velocity,velocity,moby->rot_rows);
+            *(VecQuad *)((u8 *)velocity + 0)=*(VecQuad *)((u8 *)work + 0);matrix_mul_vec3(velocity,velocity,moby->rot_rows);
             FastVecScale(work,velocity,(float)(count>>1));FastVecAdd(work,work,position);FastVecSub(work,vars->unk_50,work);work[2]=0;
             vec_scale_to_length(work,work,g_endako_boss_lateral_offsets[vars->unk_3C2-1]*0.016666668f);
             part_create_interpolated_emitter(moby,0,position,velocity,work,count,300,((u8 *)vars)[0x35]);
@@ -285,8 +285,8 @@ void endako_boss_update_us2(Moby *moby) {
         if(flag_set_first_pending(moby)) {if(moby->next_seq!=8)anim_start_blended(moby,8,0,5);}
         else if(moby->next_seq!=0)anim_start_blended(moby,0,0,5);
         if(*(u16 *)((u8 *)moby + 0x96)%45==0) {
-            *(Quad *)((u8 *)velocity + 0)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-4,4);velocity[2]=math_random_float_range(-1,3);
-            *(Quad *)((u8 *)position + 0)=*(Quad *)((u8 *)velocity + 0);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
+            *(VecQuad *)((u8 *)velocity + 0)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-4,4);velocity[2]=math_random_float_range(-1,3);
+            *(VecQuad *)((u8 *)position + 0)=*(VecQuad *)((u8 *)velocity + 0);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
             SpawnExplosion(position,0,25,20,20,20,45,1,0,0,0,0,1,20);
         }
         StepAngleTowardTarget(&vars->unk_2A0,0,0.26179942f,0.0014544413425028324f);
@@ -300,8 +300,8 @@ void endako_boss_update_us2(Moby *moby) {
         int count;
         float x;
         if(*(u16 *)((u8 *)moby + 0x96)%15==0) {
-            *(Quad *)((u8 *)velocity + 0)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-2,2);velocity[2]=math_random_float_range(0,3);
-            *(Quad *)((u8 *)position + 0)=*(Quad *)((u8 *)velocity + 0);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
+            *(VecQuad *)((u8 *)velocity + 0)=0;velocity[0]=math_random_float_range(-2,2);velocity[1]=math_random_float_range(-2,2);velocity[2]=math_random_float_range(0,3);
+            *(VecQuad *)((u8 *)position + 0)=*(VecQuad *)((u8 *)velocity + 0);matrix_mul_vec3(position,position,moby->rot_rows);FastVecAdd(position,position,moby->position);PlayMobySound(2,0,moby);
             SpawnExplosion(position,0,25,20,20,20,45,0,0,0,0,0,1,20);
         }
         StepAngleTowardTarget(&vars->unk_2A0,0,0.78539824f,0.02617994323372841f);StepAngleTowardTarget(&vars->angle,0,1.5707965f,0.02617994323372841f);

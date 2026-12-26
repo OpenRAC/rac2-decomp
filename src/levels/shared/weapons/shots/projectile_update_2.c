@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile4Vars {
@@ -34,15 +35,6 @@ extern void DeleteMoby(void *object);
 extern void projectile_update_orientation(void *object);
 
 
-typedef struct {
-    float v[4];
-    void *object;
-    int flags;
-    u8 a, b;
-    u16 id;
-    float radius;
-    int mode;
-} Hit;
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
@@ -52,23 +44,23 @@ void projectile_l09_update(Moby *moby)
     float previous_position[4] __attribute__((aligned(16)));
     float view_dir[4] __attribute__((aligned(16)));
     float start_position[4] __attribute__((aligned(16)));
-    Hit hit __attribute__((aligned(16)));
+    HitInfo hit __attribute__((aligned(16)));
 
     qcopy(previous_position, moby->position);
     gravity_get_up_direction(moby->position, view_dir, 1);
     qcopy(start_position, moby->position);
     if (moby->state == 0) {
         FastVecAdd(moby->position, moby->position, vars->unk_30);
-        hit.object = moby;
+        hit.source = moby;
         hit.flags = 0x10001;
-        hit.radius = vars->damage;
-        hit.mode = 1;
-        qcopy(hit.v, vars->unk_30);
-        vec_scale_to_length(hit.v, hit.v, vars->unk_60);
-        hit.v[3] = 5627.925f;
-        hit.a = vars->unk_64;
-        hit.b = vars->unk_68;
-        hit.id = (u16)moby->oclass;
+        hit.damage = vars->damage;
+        hit.has_push = 1;
+        qcopy(hit.push.f, vars->unk_30);
+        vec_scale_to_length(hit.push.f, hit.push.f, vars->unk_60);
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.kind = vars->unk_64;
+        hit.strength = vars->unk_68;
+        hit.source_class = (u16)moby->oclass;
         if (CollLine(start_position, moby->position, 0, vars->unk_40, &hit)
             || coll_test_point(0.2f, moby->position, 0, vars->unk_40)) {
             int effect_count_a, effect_count_b, effect_count_c;

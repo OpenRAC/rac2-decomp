@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TaboraPartSpawnVars {
@@ -7,7 +8,6 @@ typedef struct TaboraPartSpawnVars {
     /* 0x434 */ f32 unk_434;
 } TaboraPartSpawnVars;
 
-typedef unsigned int ti_word __attribute__((mode(TI)));
 
 
 extern void func_2F9E60(void *, void *, f32);
@@ -20,11 +20,11 @@ extern int *g_path_list_table[];
 
 extern float vec_distance_xy(void *, void *);
 
-extern float coll_box_max_depth_all(ti_word *, int, float);
+extern float coll_box_max_depth_all(VecQuad *, int, float);
 
-extern float coll_box_max_depth_faces(ti_word *, int, float);
+extern float coll_box_max_depth_faces(VecQuad *, int, float);
 
-extern float coll_box_max_depth_edges(ti_word *, int, float);
+extern float coll_box_max_depth_edges(VecQuad *, int, float);
 
 extern char g_water_spawn_table_zero[];
 
@@ -64,7 +64,7 @@ f32 coll_box_corner_max_dist(char *point, char *basis, char *origin, f32 minimum
 }
 
 /* Checks a point against all 27 corner, edge and face samples of a box and keeps the largest result. */
-float coll_box_max_depth_all(ti_word *object, int index, float minimum) {
+float coll_box_max_depth_all(VecQuad *object, int index, float minimum) {
     char *entry;
     float stepX, stepY, stepZ;
 
@@ -78,7 +78,7 @@ float coll_box_max_depth_all(ti_word *object, int index, float minimum) {
 }
 
 /* Checks a point against the six face centres of a box and keeps the largest result. */
-float coll_box_max_depth_faces(ti_word *object, int index, float minimum) {
+float coll_box_max_depth_faces(VecQuad *object, int index, float minimum) {
     char *entry;
     float sign;
 
@@ -94,7 +94,7 @@ float coll_box_max_depth_faces(ti_word *object, int index, float minimum) {
 }
 
 /* Checks a point against the edge samples of a box and keeps the largest result. */
-float coll_box_max_depth_edges(ti_word *object, int index, float minimum) {
+float coll_box_max_depth_edges(VecQuad *object, int index, float minimum) {
     char *entry;
     float stepX, stepY, stepZ;
 
@@ -110,7 +110,7 @@ float coll_box_max_depth_edges(ti_word *object, int index, float minimum) {
 }
 
 /* Checks a point against a list of planes and keeps the largest result. */
-float coll_plane_list_max_depth(ti_word *object, int index, float minimum) {
+float coll_plane_list_max_depth(VecQuad *object, int index, float minimum) {
     int *planeList;
     int i;
     if (index == -1) return minimum;
@@ -124,8 +124,8 @@ float coll_plane_list_max_depth(ti_word *object, int index, float minimum) {
 }
 
 /* Works out how deep a point is inside a combination of volumes, using the largest of the four checks. */
-float coll_point_depth_in_volumes(ti_word *point, int planeListIndex, int cornerBoxIndex, int faceBoxIndex, int edgeBoxIndex) {
-    ti_word pointCopy = *point;
+float coll_point_depth_in_volumes(VecQuad *point, int planeListIndex, int cornerBoxIndex, int faceBoxIndex, int edgeBoxIndex) {
+    VecQuad pointCopy = *point;
     float depth;
     depth = coll_plane_list_max_depth(&pointCopy, planeListIndex, 0.0f);
     depth = coll_box_max_depth_all(&pointCopy, cornerBoxIndex, depth);

@@ -2,6 +2,7 @@
 /* func_PAL_L18_0042D088, the PAL copy of func_L18_00428428: the same C, where rename-macro func_002ABBB8 becomes func_PAL_002AC718; rename func_002C27F0 becomes func_0026FEB8; rename func_0032C5E0 becomes func_0029FCC0; rename func_00336F00 becomes func_002A8C28; rename func_0033A400 becomes func_PAL_002AC718; rename func_002FB998 becomes func_00277F48; rename func_00308BD8 becomes func_00282F20; rename func_00308AD0 becomes func_00282E80. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShooterFireVars {
@@ -42,7 +43,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     float speed = g_shot_speed_default;
     int mask;
     float pos[4] __attribute__((aligned(16)));
-    struct { float vec[4]; void *owner; int flags; unsigned char a, b; unsigned short kind; float value; int one; } hit __attribute__((aligned(16)));
+    HitInfo hit __attribute__((aligned(16)));
 
     switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */: STUB_printf(g_shooter_class_data, 0xEC0); break;
@@ -55,26 +56,26 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     if (!moby->unk_BC)
         mask = 0x10000;
     if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)((unsigned char *)vars)[0x34], g_shot_hit_height)) {
-        hit.owner = moby;
+        hit.source = moby;
         hit.flags = 0x810001;
-        hit.value = (float)((unsigned char *)vars)[0x34];
-        hit.one = 1;
-        qzero_nc(hit.vec);
-        hit.vec[2] = g_shot_hit_height;
-        hit.vec[3] = 5627.925f;
-        hit.a = 2;
-        hit.b = 3;
-        hit.kind = (u16)moby->oclass;
+        hit.damage = (float)((unsigned char *)vars)[0x34];
+        hit.has_push = 1;
+        qzero_nc(hit.push.f);
+        hit.push.f[2] = g_shot_hit_height;
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.kind = 2;
+        hit.strength = 3;
+        hit.source_class = (u16)moby->oclass;
         SpawnExplosionEffects_pal(moby, g_shooter_explosion_table, pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         coll_process_hit(pos, 16, moby, &hit, 1.0f);
     } else {
         speed *= 0.020000001f;
-        vec_scale_to_length(hit.vec, moby->rot_rows, speed);
+        vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
         if (!moby->unk_BC) {
             float t = vec_distance_xy(pos, (unsigned char *)vars + 0x220) / speed;
-            hit.vec[2] = (vars->unk_228 - pos[2]) / t;
+            hit.push.f[2] = (vars->unk_228 - pos[2]) / t;
         }
-        return receiver_bot_spawn_streak_projectile(pos, moby, hit.vec, 1, 3, (float)((unsigned char *)vars)[0x34], range, g_shot_hit_height);
+        return receiver_bot_spawn_streak_projectile(pos, moby, hit.push.f, 1, 3, (float)((unsigned char *)vars)[0x34], range, g_shot_hit_height);
     }
     return 0;
 }

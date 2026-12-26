@@ -1,13 +1,16 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 typedef struct Moby Moby;
 struct Moby {
     u8 pad00[0x10];
-    Vector position;
+    Vec4 position;
     u8 state;
     u8 pad21[3];
     struct { u8 pad00[0x46]; s16 kind; } *model;
@@ -24,9 +27,9 @@ struct Moby {
     u8 pad6C[0x3E];
     s16 objectClass;
     u8 padAC[0x14];
-    Vector right;
-    Vector forward;
-    Vector up;
+    Vec4 right;
+    Vec4 forward;
+    Vec4 up;
 };
 typedef struct {
     Moby *target;
@@ -46,20 +49,19 @@ typedef struct {
     int chargeSound;
     int unknown34;
 } BlasterVars;
-typedef struct { u8 pad00[4]; u8 active; u8 pad05[0x13]; Moby *owner; u8 pad1C[0x54]; } SoundSlot;
 typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
 typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 extern u8 g_item_slot_to_record[];
-extern u32 g_pad_state[];
+extern PadState g_pad_state;
 extern int g_item_ammo_counts[];
 extern u16 g_subtitle_history[];
-extern SoundSlot g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_game_l00_mode MACRO_ADDR;
-extern Vector g_megarocket_nozzle_offset __attribute__((sda));
+extern Vec4 g_megarocket_nozzle_offset __attribute__((sda));
 extern float g_camera_l00_position[];
 extern Moby *g_area_hit_targets[];
 extern CollisionResult g_collision_result;
-extern WeaponEntry g_weapon_table_2[];
+extern WeaponRow g_weapon_table_2[];
 extern u8 g_megarocket_rumble_waves[];
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -88,19 +90,19 @@ extern void *part_spawn_cloud_pal(void *, void *, int, int, unsigned int, int, f
 extern int object_value_to_grade_pal(Moby *);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void particle_burst_around_object_pal(Moby *, int);
-extern void charge_shot_start_effect_pal(Moby *, Vector *, int);
+extern void charge_shot_start_effect_pal(Moby *, Vec4 *, int);
 extern void start_equipped_item_animation_pal(void);
 extern int actuator_play_waves(void *);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void actuator_end_looping_waves(int);
-extern void sequenced_child_spawn_pal(Moby *, Vector *);
-extern void light_flash_update_pal(Moby *, Vector *);
+extern void sequenced_child_spawn_pal(Moby *, Vec4 *);
+extern void light_flash_update_pal(Moby *, Vec4 *);
 
 /* Charges and fires the blaster: target acquisition, charge sparks and release. */
 void megarocket_cannon_update_pal(Moby *moby)
 {
     BlasterVars *vars = moby->vars;
-    Vector nozzle, direction, origin, aim, work, spark;
+    Vec4 nozzle, direction, origin, aim, work, spark;
     int ready, released, charged;
     float spread;
     Moby *candidate; /* the cone pick, then the locked target */
@@ -124,7 +126,7 @@ void megarocket_cannon_update_pal(Moby *moby)
         hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, &moby->right);
     FastVecAdd(&nozzle, &nozzle, &moby->position);
-    if ((s32)g_hero.lock_target != 0)
+    if (g_hero.lock_target != 0)
         *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (*(u16 *)(((char *)g_hero.moby) + 0x34) & 1)) {
@@ -206,11 +208,11 @@ void megarocket_cannon_update_pal(Moby *moby)
 
     released = 0;
     charged = 0;
-    if ((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1)) {
-        SoundSlot *slot = &g_sound_state[vars->chargeSound];
+    if ((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1)) {
+        VoicePoolRow *slot = VOICE_ROW(vars->chargeSound);
         int level;
         vars->charge++;
-        if (slot[1].owner != moby || !slot[1].active)
+        if (slot->voice.moby != moby || !slot->voice.state)
             vars->chargeSound = PlayMobySound(6, 4, moby);
         ref_L00_0040F6A0_00(charge_draw_glow_sprites_pal, moby);
         level = g_item_ammo_counts[g_hero.items[0].item_id];
@@ -230,12 +232,12 @@ void megarocket_cannon_update_pal(Moby *moby)
         }
     } else {
         if (vars->chargeSound != -1) {
-            SoundSlot *slot = &g_sound_state[vars->chargeSound];
-            if (slot[1].owner == moby && slot[1].active)
+            VoicePoolRow *slot = VOICE_ROW(vars->chargeSound);
+            if (slot->voice.moby == moby && slot->voice.state)
                 snd_stop_voice(vars->chargeSound);
         }
         vars->chargeSound = -1;
-        if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) && !get_ammo(-1))
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1))
             PlayMobySound(1, 0, moby);
         if (vars->charge != 0) {
             released = 1;
@@ -296,13 +298,13 @@ void megarocket_cannon_update_pal(Moby *moby)
             else if (g_subtitle_history[0x3A8 / 2] < 40 && ++g_subtitle_history[0x3A8 / 2] == 40)
                 subtitle_request_voice_line_pal(0x9F7, 0x4E);
         }
-        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
+        if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
             vars->sound >= 0) {
             actuator_end_looping_waves(vars->sound);
             vars->sound = -1;
         }
         {
-            WeaponEntry *weapon = g_weapon_table_2 + g_item_slot_to_record[0x1B];
+            WeaponEntry *weapon = (WeaponEntry *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
             vars->cooldown = 1.0f / weapon->rate;
         }
     }

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int SpawnQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int GetFirstMobyInGroup(u8 **out, int index, int activate, int reset);
 extern float fast_arc_tan(float x, float y);
 extern char *moby_get_private_value_4(u8 *object);
@@ -24,7 +24,7 @@ typedef struct {
 
 /* Takes a free object from the owner's two pool slots, sets it up at the given position facing
    the given direction, and returns it (or 0 if none is free). */
-u8 *pool_alloc_owned_object(Moby *owner, SpawnQuad *position, float *direction)
+u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
 {
     u8 *child;
     PoolSlotsPrefix *vars;
@@ -42,7 +42,7 @@ u8 *pool_alloc_owned_object(Moby *owner, SpawnQuad *position, float *direction)
         vars->activeCount++;
         {
             u8 *new_object = child;
-            *(SpawnQuad *)(new_object + 0x10) = *position;
+            *(VecQuad *)(new_object + 0x10) = *position;
             *(int *)(new_object + 0x1c) = 0;
         }
         child[0x20] = 0;
@@ -74,7 +74,7 @@ u8 *pool_alloc_owned_object(Moby *owner, SpawnQuad *position, float *direction)
         *(float *)(child + 0xf8) = fast_arc_tan(direction[0], direction[1]);
         head_part = (u8 *)moby_get_private_value_4(child);
         if (head_part != 0)
-            *(SpawnQuad *)(head_part + 0x80) = *(SpawnQuad *)direction;
+            *(VecQuad *)(head_part + 0x80) = *(VecQuad *)direction;
         else
             STUB_printf(g_str_pool_alloc_child_debug, *(short *)(child + 0xaa), *(short *)(child + 0xb2), g_frame_l08_counter);
         if (vars->smallScale)

@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float,float);
 extern int part_alloc_effect_slot(char *,int,float,float,float);
 extern void func_002A0F48(char *);
@@ -20,8 +20,8 @@ char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *directi
         object->draw_dist = stamp;
         object->update_dist = stamp;
         object->state = 0;
-        *(TI128 *)object->position = *(TI128 *)position;
-        *(TI128 *)state = *(TI128 *)direction;
+        *(VecQuad *)object->position = *(VecQuad *)position;
+        *(VecQuad *)state = *(VecQuad *)direction;
         object->scale = 0.01f;
         first = math_random_float_range(0.062831864f,0.12566373f);
         *(float *)(state + 0x10) = first;

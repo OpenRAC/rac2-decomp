@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
 
-typedef int TI16 __attribute__((mode(TI)));
 extern void moby_set_state(void *, s32, s32);
 extern s32 snd_start_in_slot(s32, s32, s32);
 extern void DeleteMoby(u8 *object);
@@ -14,12 +16,6 @@ typedef struct {
     u8 pad1C[0x14];
 } L23Probe;
 typedef struct {
-    u8 pad0[0x18];
-    u8 *hit;
-    u8 pad1C[4];
-    float point[4];
-} L23RayHit;
-typedef struct {
     float dir[4];
     u8 pad10[4];
     float radius;
@@ -28,7 +24,7 @@ typedef struct {
     u8 pad28[8];
     float vel[4];
 } L23Flight;
-extern L23RayHit g_last_ray_hit;
+extern CollisionHit g_last_ray_hit;
 extern float g_player_target_point[4] __attribute__((sda));
 extern float g_flying_shot_vel_max_a __attribute__((sda));
 extern float g_flying_shot_vel_step_a __attribute__((sda));
@@ -61,10 +57,10 @@ extern void blast_projectile_draw_glow(u8 *);
    registers the next update. */
 void flying_l23_shot_update_pal(Moby *moby) {
     L23Flight *vars = moby->pvars;
-    TI16 target[1];
+    VecQuad target[1];
     L23Probe hit_desc_1;
-    TI16 vec_a[1];
-    TI16 vec_b[1];
+    VecQuad vec_a[1];
+    VecQuad vec_b[1];
     L23Probe hit_desc_2;
 
     if (moby->unk_BC == 0) {
@@ -80,19 +76,19 @@ void flying_l23_shot_update_pal(Moby *moby) {
             make_hit_descriptor(&hit_desc_1, moby, 0x90003, vars, vars->radius);
             hit_desc_1.id = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
-                float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point);
+                float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point.f);
                 u8 *player = g_hero.moby;
-                s32 is_player = g_last_ray_hit.hit == player;
+                s32 is_player = (u8 *)g_last_ray_hit.moby == player;
 
                 if (is_player || dist < g_flying_shot_hit_distance) {
-                    TI16 origin;
+                    VecQuad origin;
                     s32 radius;
 
                     FastVecScale(vec_a, player + 0xE0, 3.5f);
                     FastVecAdd(vec_a, vec_a, (&g_hero.motion));
                     SpawnExplosion(vec_a, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
-                    origin = *(TI16 *)moby->position;
+                    origin = *(VecQuad *)moby->position;
                     vec_b[0] = origin;
                     cam_play_effect_on_target(moby, 0x10007, radius, vec_b, 0, 0);
                     if (is_player) {
@@ -102,10 +98,10 @@ void flying_l23_shot_update_pal(Moby *moby) {
                         moby_set_state(moby, 1, -1);
                     }
                 } else {
-                    vec_a[0] = *(TI16 *)vars;
+                    vec_a[0] = *(VecQuad *)vars;
                     FastVecScale(vec_a, vec_a, 3.0f);
                     ((float *)vec_a)[2] = 1.0f;
-                    ((float *)vec_a)[3] = 5627.9248046875f;
+                    ((float *)vec_a)[3] = HIT_PUSH_MARK;
                     make_hit_descriptor(&hit_desc_2, moby, 0x90003, vec_a, vars->radius);
                     hit_desc_2.b19 = 1;
                     hit_desc_2.id = (u16)moby->oclass;
@@ -117,7 +113,7 @@ void flying_l23_shot_update_pal(Moby *moby) {
                 return;
             }
             if (moby->unk_BC == 0) {
-                *(TI16 *)moby->position = target[0];
+                *(VecQuad *)moby->position = target[0];
             }
             FastVecScale(vec_a, vars, -0.5f);
             vec_clear_128(vec_b);

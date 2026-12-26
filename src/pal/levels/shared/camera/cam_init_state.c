@@ -3,6 +3,7 @@
    0.020000001f. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_ship_state __attribute__((sda));
 
@@ -17,12 +18,6 @@ extern float g_cam_yaw_param_third __attribute__((sda));
 extern float g_cam_param_c_default __attribute__((sda));
 extern float g_cam_param_d_default __attribute__((sda));
 
-typedef struct ListMoby {
-    char pad0[0x28];
-    struct ListMoby *next;
-    char pad2C[0x7E];
-    short oclass;
-} ListMoby;
 
 extern float g_cam_init_pos_x __attribute__((sda));
 extern float g_cam_init_pos_y __attribute__((sda));

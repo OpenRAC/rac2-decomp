@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     char *owner;
     float speed;
@@ -16,7 +16,6 @@ typedef struct {
     int field4c;
 } TetherState;
 /* The moby fields set at spawn (RAC1 struct Moby: state, update_dist, visible, draw_dist). */
-typedef struct { char pad00[0x20]; u8 state; char pad21[0xF]; u8 updateDist; u8 visible; s16 drawDist; } TetherActor;
 extern int g_cinematic_phase_flag[] __attribute__((sda)), g_visibomb_phase_flag[] __attribute__((sda));
 extern int g_hero_locked_flag;
 extern float g_visibomb_min_speed __attribute__((sda));
@@ -42,10 +41,10 @@ char *visibomb_create_missile(char *owner, char *position, float yaw, float pitc
         state = actor->pvars;
         g_cinematic_phase_flag[0] = 1;
         g_hero.unk_2280 = actor;
-        ((TetherActor *)actor)->updateDist = 0xFF;
-        ((TetherActor *)actor)->visible = 1;
-        ((TetherActor *)actor)->state = 1;
-        ((TetherActor *)actor)->drawDist = 0xFF;
+        ((Moby *)actor)->update_dist = 0xFF;
+        ((Moby *)actor)->in_view = 1;
+        ((Moby *)actor)->state = 1;
+        ((Moby *)actor)->draw_dist = 0xFF;
         if (g_hero_locked_flag) {
             actor->rot[2] = 0;
             actor->rot[1] = 0;
@@ -88,7 +87,7 @@ char *visibomb_create_missile(char *owner, char *position, float yaw, float pitc
         }
         hero_copy_field_to_moby((u8 *)actor);
         state->field2c = PlayMobySound(0, 4, actor);
-        *(Quad *)(start) = *(Quad *)(owner + 0x10);
+        *(VecQuad *)(start) = *(VecQuad *)(owner + 0x10);
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
             actor->unk_BC = 1;

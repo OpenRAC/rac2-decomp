@@ -1,8 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The own data of the moby that breaks. */
 typedef struct {
@@ -23,8 +23,8 @@ extern void part_spawn_masked_debris(Moby *moby, int part_mask, void *velocity, 
 void moby_explode_into_parts(Moby *moby)
 {
     BreakingMoby *vars;
-    TI128 center[1];
-    TI128 velocity;
+    VecQuad center[1];
+    VecQuad velocity;
 
     vars = moby->pvars;
     group_destroy_attached_parts(moby, vars->attached_parts);

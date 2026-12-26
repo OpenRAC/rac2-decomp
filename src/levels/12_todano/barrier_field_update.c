@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; struct { f32 x, y, z, w; } f; } V;
+typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
 
 /* The moby's variables (at +0x68). */
@@ -31,14 +32,13 @@ typedef struct {
     V rotation;             /* 0xF0 */
 } Moby7CA8;
 
-typedef struct { u8 pad[0x18]; u8 *hit; s32 count; V point; } Collision;
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
 extern Transform *D_L12_001B2F8C_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_tracked_object_ptr[] __attribute__((sda));
 extern LevelSaveState g_object_flags;
-extern Collision g_collision_l12_result;
+extern CollisionHit g_collision_l12_result;
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 D_001A79F0_gp SDATA(D_001A79F0) __attribute__((sda));
@@ -131,7 +131,7 @@ active:
         vars->hit = 0;
         push_dir.q = 0;
         if (CollLine(&ray_start, &ray_end, 0x12, 0, 0)) {
-            V *collision = &g_collision_l12_result.point;
+            V *collision = (V *)&g_collision_l12_result.point;
             V *transform = &g_path_waypoint_table[0][vars->transform].rows[3];
             vars->hit = 1;
             FastVecSub(&offset, collision, transform);
@@ -141,8 +141,8 @@ active:
                 f32 denominator = -length;
                 vars->depth = numerator / denominator;
             }
-            if (*(s16 *)(g_collision_l12_result.hit + 0xAA) == 0xFC4 /* moby class 4036 */) {
-                moby_transform_point_and_rotation_by_parent(self, g_collision_l12_result.hit, &self->position, &self->rotation, &point, &normal);
+            if (*(s16 *)((u8 *)g_collision_l12_result.moby + 0xAA) == 0xFC4 /* moby class 4036 */) {
+                moby_transform_point_and_rotation_by_parent(self, (u8 *)g_collision_l12_result.moby, &self->position, &self->rotation, &point, &normal);
                 point.f.z = 0;
                 FastVecSub(&tmp, &point, &self->position);
                 point.q = tmp.q;

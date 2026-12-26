@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateCollisionTriggeredSpawnerVars {
@@ -10,7 +11,6 @@ typedef struct UpdateCollisionTriggeredSpawnerVars {
     /* 0x84 */ s32 dialogue;
 } UpdateCollisionTriggeredSpawnerVars;
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     u8 header[0x464];
     u8 entries[0];
@@ -114,19 +114,19 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
             kind = 0x9D7;
             if (math_random_int_below(2))
                 kind = 0x9D4;
-            *(Quad *)temporary = 0;
+            *(VecQuad *)temporary = 0;
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(4, 8);
-            *(Quad *)velocity = *(Quad *)temporary;
+            *(VecQuad *)velocity = *(VecQuad *)temporary;
             value = FastVecLength(velocity);
             vec_scale_to_length(velocity, velocity, value * 0.0166666675f);
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
-            *(Quad *)angles = 0;
+            *(VecQuad *)angles = 0;
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(Quad *)temporary = *(Quad *)angles;
+            *(VecQuad *)temporary = *(VecQuad *)angles;
             child = cam_moby_create(moby, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * 0.000290888245f, 20.0f);
             if (child) {
@@ -148,7 +148,7 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & ~0x1000;
         mat_get_euler_angles(moby->rot_rows, moby->rot);
         part_spawn_masked_debris(moby, 0x1FF, g_effect_descriptor_default, 255, 3.0f, 5.0f, 5.0f, 10.0f);
-        *(Quad *)target = 0;
+        *(VecQuad *)target = 0;
         target[2] = 0.5f;
         matrix_mul_vec3(target, target, moby->rot_rows);
         FastVecAdd(target, target, moby->position);
@@ -158,21 +158,21 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
 
             vec_random_direction(position, 0, 0.5f);
             FastVecAdd(position, position, target);
-            *(Quad *)temporary = 0;
+            *(VecQuad *)temporary = 0;
             temporary[0] = math_random_signed_float_range(0, 2);
             temporary[1] = math_random_signed_float_range(0, 2);
             temporary[2] = math_random_float_range(5, 12);
-            *(Quad *)velocity = *(Quad *)temporary;
+            *(VecQuad *)velocity = *(VecQuad *)temporary;
             value = FastVecLength(velocity);
             vec_scale_to_length(velocity, velocity, value * 0.0166666675f);
             kind = 0x9D7;
             if (math_random_int_below(2))
                 kind = 0x9D4;
-            *(Quad *)angles = 0;
+            *(VecQuad *)angles = 0;
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
             angles[2] = math_random_angle();
-            *(Quad *)temporary = *(Quad *)angles;
+            *(VecQuad *)temporary = *(VecQuad *)angles;
             child = cam_moby_create(moby, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * 0.000290888245f, 20.0f);
             if (child)

@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateEndakoRespawningEnemyVars {
@@ -45,8 +47,6 @@ typedef struct UpdateEndakoRespawningEnemyVars {
     /* 0x2E4 */ s32 timer_2E4;
 } UpdateEndakoRespawningEnemyVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
 extern float g_sweeper_bot_idle_scale SDATA(D_L03_001B1B90) __attribute__((sda));
@@ -59,7 +59,7 @@ extern float D_L03_001B1B98_abs[] __asm__("D_L03_001B1B98") __attribute__((sda))
 extern int g_bot_hit_count;
 extern int g_bot_hit_flag[] __attribute__((sda));
 /* The 32 skill-point flags scanned by func_002B0E90. */
-extern u8 g_item_enabled_flags[32] __attribute__((sda));
+extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 /* The same path-table pointer is read absolutely and through GP. */
 extern u8 *g_linked_effect_records[] __attribute__((sda));
 extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
@@ -103,7 +103,7 @@ extern void sweeper_bot_update_warning_light_pal(void *);
 /* Updates the actor's combat and movement states, including hiding and respawning. */
 void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
     UpdateEndakoRespawningEnemyVars *state=moby->pvars;
-    Vec vec_a,vec_b;
+    Vec4 vec_a,vec_b;
     float speed,scale,angle;
     int hit;
     sweeper_bot_update_core_pal(moby);
@@ -152,8 +152,8 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
             part_spawn_masked_debris_pal(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
-                if(g_bot_hit_count>=10 && !g_item_enabled_flags[28]) {
-                    g_item_enabled_flags[28]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(0x1233,-1); g_bot_hit_flag[0]=1;
+                if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
+                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(0x1233,-1); g_bot_hit_flag[0]=1;
                 }
             }
             SetDeathBits_pal(moby,0,3);
@@ -173,7 +173,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
             state->unk_2C0=FastCos(angle)*speed;
             state->unk_2C4=FastSin(angle)*speed; state->unk_2C8=0;
             FastVecAdd(&state->unk_2C0,&state->unk_2C0,state->unk_2B0);
-            vec_a.q=*(Quad *)state->unk_2B0;
+            vec_a.q=*(VecQuad *)state->unk_2B0;
             path_clamp_move_to_area(&vec_a,&state->unk_2C0,&state->unk_2C0,state->path,1.5f);
             moby_set_state(moby,2,-1);
         }
@@ -202,7 +202,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
             state->unk_2C0=FastCos(angle)*speed;
             state->unk_2C4=FastSin(angle)*speed; state->unk_2C8=0;
             FastVecAdd(&state->unk_2C0,&state->unk_2C0,state->unk_2B0);
-            vec_a.q=*(Quad *)state->unk_2B0;
+            vec_a.q=*(VecQuad *)state->unk_2B0;
             path_clamp_move_to_area(&vec_a,&state->unk_2C0,&state->unk_2C0,state->path,1.0f);
         }
         {
@@ -266,7 +266,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
                 moby_set_state(moby,9,-1);
                 moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;
                 if(moby->next_seq)anim_start_blended_pal(moby,0,0,0);
-                vec_b.q=0;vec_b.f[2]=math_random_angle();vec_a.q=vec_b.q;
+                vec_b.q=0;vec_b.f[2]=math_random_angle();vec_a.q=(VecQuad)vec_b.q;
                 moby_fuse_linked_objects(moby,state->unk_2B0,&vec_a,0,0);
             }
         }

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int L06Quad __attribute__((mode(TI)));
 
 /* The spawner record of func_L04_00362768: flag bytes, a colour word, a halfword, a
    float, two sixteen-byte blocks and the fields after them. */
@@ -14,8 +14,8 @@ typedef struct {
     u8  field09;
     u16 field0A;
     f32 field0C;
-    L06Quad field10;
-    L06Quad field20;
+    VecQuad field10;
+    VecQuad field20;
 } L06Record;
 
 /* the second half of the record, at +0x20 */
@@ -42,10 +42,10 @@ extern u8 *g_particle_record_byte_ptr;
 void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate, f32 size, f32 speed) {
     L06Record *particle = (L06Record *)(u32)part_alloc(0x53);
     L06RecordTail *tail;
-    L06Quad end_copy;
+    VecQuad end_copy;
 
     if ((u32)particle != 0) {
-        particle->field10 = *(L06Quad *)start;
+        particle->field10 = *(VecQuad *)start;
         tail = (L06RecordTail *)((u8 *)particle + 0x20);
         particle->field04 = 0x50502010;
         particle->field09 = (u8)(FloatToInt(2.0f) + 0x40);
@@ -56,7 +56,7 @@ void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate
         particle->field08 = (u8)math_random_int_below(0xFF);
         spin_rate = ((s32)spin_rate * 5 + 2) / 6;
         particle->field0A = (u16)spin_rate;
-        end_copy = *(L06Quad *)end;
+        end_copy = *(VecQuad *)end;
         particle->field20 = end_copy;
         tail->field0C = IntToFloat((s16)spin_rate);
         tail->field10 = 0.5f;

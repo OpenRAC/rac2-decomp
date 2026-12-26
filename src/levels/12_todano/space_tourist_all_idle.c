@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SlotTimersVars {
@@ -308,7 +309,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
         if (IsPointInCuboid(&g_hero.motion, *(int *)vars) && (int)g_hero.lock_moby
             && !g_subtitle_history[121].count)
             subtitle_request_voice_line(0xA22, 121);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[0x33]) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
             if (g_subtitle_history[92].count) {
                 u32 now_time = g_frame_counter;
                 u32 last_time = g_subtitle_history[92].time;
@@ -339,7 +340,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                 }
             }
         }
-        if (g_item_owned_flags[7] && g_hero.state.current != HERO_STATE_STAND_STILL) {
+        if (g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] && g_hero.state.current != HERO_STATE_STAND_STILL) {
             u32 seen_before = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
 
             if (!seen_before)

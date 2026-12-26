@@ -1,13 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L14_0042BC18, the PAL copy of func_L14_004265B8: the same C, where the fade length 0x7D
    becomes 0x68 and both timers take the 50 Hz scale, the fade timer first. */
 extern char *g_platform_projection_table __attribute__((sda));
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
-typedef int PrisonQword __attribute__((mode(TI)));
 typedef struct {
     char pad00[0x18];
     int exitTrigger;            /* 0x18 */
@@ -90,7 +91,7 @@ void lift_scene_update_pal(Moby *moby) {
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
     unsigned char *panel = g_moby_l14_pool + state->panel * 256;
     unsigned char *guard = g_moby_l14_pool + state->guard * 256;
-    PrisonQword pos;
+    VecQuad pos;
 
     switch (moby->state) {
     case 0:
@@ -101,9 +102,9 @@ void lift_scene_update_pal(Moby *moby) {
                 hero_reset_position_and_direction_pal(g_platform_projection_table + state->doorCamera * 128 + 0x30,
                                   g_platform_projection_table + state->doorCamera * 128 + 0x70, 0, 1);
                 *(short *)(g_hero_position + 0x247C) = 0;
-                g_item_owned_flags[2] = 1;
+                g_item_owned_flags[ITEM_HELI_PACK] = 1;
                 g_help_unlocked_flags[2] = 1;
-                g_item_owned_flags[3] = 1;
+                g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
                 g_help_unlocked_flags[3] = 1;
             }
             if (g_moby_group_flags[state->zone60 + g_current_map_index * 16] & 0x80) {
@@ -113,9 +114,9 @@ void lift_scene_update_pal(Moby *moby) {
             moby_set_state(moby, 7, -1);
         } else {
             *(short *)(g_hero_position + 0x247C) = 1;
-            g_item_owned_flags[2] = 0;
+            g_item_owned_flags[ITEM_HELI_PACK] = 0;
             g_help_unlocked_flags[2] = 0;
-            g_item_owned_flags[3] = 0;
+            g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
             g_help_unlocked_flags[3] = 0;
             if (g_moby_group_flags[state->text58 + g_current_map_index * 16] & 0x80) {
                 moby_activate_group_entities(moby);
@@ -216,9 +217,9 @@ void lift_scene_update_pal(Moby *moby) {
             moby_mark_table_entry_flagged(state->text5C);
             level_capture_checkpoint_state(g_platform_projection_table + state->doorCamera * 128 + 0x30,
                           g_platform_projection_table + state->doorCamera * 128 + 0x70);
-            g_item_owned_flags[2] = 1;
+            g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_help_unlocked_flags[2] = 1;
-            g_item_owned_flags[3] = 1;
+            g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_help_unlocked_flags[3] = 1;
             *(short *)(g_hero_position + 0x247C) = 0;
             moby_set_state(moby, 7, -1);

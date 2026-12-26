@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyFadeVars {
@@ -8,8 +9,6 @@ typedef struct MobyFadeVars {
     /* 0x10 */ s32 timer;
 } MobyFadeVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad bits; float f[4]; } Vector;
 
 extern char *slot_get_by_index(int);
 extern void FastVecCross(void *, void *, void *);
@@ -21,16 +20,16 @@ extern void FastVecAdd(void *, void *, void *);
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
 void moby_l00_place_part_from_direction(Moby *owner, char *input)
 {
-    Vector local[7];
+    Vec4 local[7];
     char *transform = slot_get_by_index(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
-    qcopy(&local[0], &local[3]);
-    local[4].bits = 0;
+    qcopy(local, &local[3]);
+    local[4].q = 0;
     local[4].f[2] = 1.0f;
-    FastVecCross(&local[1], &local[0], &local[4]);
+    FastVecCross(&local[1], local, &local[4]);
     vec_scale_to_length(&local[1], &local[1], 1.0f);
-    FastVecCross(&local[2], &local[1], &local[0]);
-    mat_transform_via_copy(transform + 0x10, &local[0]);
+    FastVecCross(&local[2], &local[1], local);
+    mat_transform_via_copy(transform + 0x10, local);
     moby_transform_joint_to_world(owner, 0, &local[5]);
     matrix_mul_vec3(&local[3], input, owner->rot_rows);
     FastVecAdd(&local[6], &local[3], &local[5]);
@@ -39,16 +38,16 @@ void moby_l00_place_part_from_direction(Moby *owner, char *input)
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
 void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
 {
-    Vector local[7];
+    Vec4 local[7];
     char *transform = slot_get_by_index(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
-    qcopy(&local[0], &local[3]);
-    local[4].bits = 0;
+    qcopy(local, &local[3]);
+    local[4].q = 0;
     local[4].f[2] = 1.0f;
-    FastVecCross(&local[1], &local[0], &local[4]);
+    FastVecCross(&local[1], local, &local[4]);
     vec_scale_to_length(&local[1], &local[1], 1.0f);
-    FastVecCross(&local[2], &local[1], &local[0]);
-    mat_transform_via_copy(transform + 0x10, &local[0]);
+    FastVecCross(&local[2], &local[1], local);
+    mat_transform_via_copy(transform + 0x10, local);
     moby_transform_joint_to_world(owner, 0, &local[5]);
     matrix_mul_vec3(&local[3], input, owner->rot_rows);
     FastVecAdd(&local[6], &local[3], &local[5]);
@@ -61,11 +60,11 @@ extern int FloatToInt(float);
    neutral grey (128, 128, 128) at 30, shifting to light red (255, 64, 64) at zero. */
 void moby_fade_colour_by_countdown(Moby *object)
 {
-    Vector colour;
+    Vec4 colour;
     MobyFadeVars *pvars = object->pvars;
     float fraction;
     unsigned int red, green, blue, alpha_green;
-    colour.bits = 0;
+    colour.q = 0;
     colour.f[0] = 128.0f;
     colour.f[1] = 128.0f;
     colour.f[2] = 128.0f;
@@ -84,7 +83,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern int g_lens_flare_active[];
 extern float g_lens_flare_visibility[];
 extern int g_lens_flare_textures[] __attribute__((sda));
-extern Quad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
+extern VecQuad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
 extern float lens_flare_get_visibility(void *);
 extern void sparkle_init_table(void *);
 extern void DrawLevelLensFlare(void *);
@@ -92,7 +91,7 @@ extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* Updates the lens flare object. At first it picks which sun to show for the current level; after that it measures how visible the sun is and draws the flare. */
 void lens_flare_update(Moby *object)
 {
-    Quad *data=object->pvars;
+    VecQuad *data=object->pvars;
     switch (object->state) {
     case 0: {
         int level;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void r1_func_0012C468(void *, void *);
@@ -35,14 +36,14 @@ extern int mpeg_read_mb_address_increment(void *);
  */
 /* Reads the header of a slice (a row of macroblocks) and works out the first macroblock to decode. Returns 0 on success, nonzero on a stream error. */
 int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, int *mb_inc_out, void *block_info) {
-    char *dec = (char *)decoder_ptr;
+    MpegDecoder *dec = decoder_ptr;
     char *block_info_bytes = (char *)block_info;
     unsigned int code;
     int sliceB_result;
     int mbInc;
     int row;
 
-    *(int *)(dec + 0x11C) = 0;
+    dec->slice_error = 0;
     mpeg_skip_to_start_code(dec);
     code = mpeg_peek_bits(dec, 0x20);
 
@@ -56,15 +57,15 @@ int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, 
     mbInc = mpeg_read_mb_address_increment(dec);
     *mb_inc_out = mbInc;
 
-    if (*(int *)(dec + 0x11C) != 0) {
+    if (dec->slice_error != 0) {
         r1_func_0012C468(dec, r1_D_00153928);
         return 1;
     }
 
     row = (sliceB_result << 7) + (int)(code & 0xFF) - 1;
-    *start_mb_addr = row * (*(int *)(dec + 0x12C)) + mbInc - 1;
+    *start_mb_addr = row * (dec->mb_width) + mbInc - 1;
     *mb_inc_out = 1;
-    *(int *)(dec + 0x1B0) = 1;
+    dec->dc_reset = 1;
     *(int *)(block_info_bytes + 0x14) = 0;
     *(int *)(block_info_bytes + 0x10) = 0;
     *(int *)(block_info_bytes + 0x4) = 0;

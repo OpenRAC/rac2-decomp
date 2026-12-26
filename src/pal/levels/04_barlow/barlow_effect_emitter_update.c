@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BarlowEffectEmitterUpdateVars {
@@ -9,8 +10,6 @@ typedef struct BarlowEffectEmitterUpdateVars {
     /* 0x04 */ void *child;
 } BarlowEffectEmitterUpdateVars;
 
-typedef int BarlowEffectQuad __attribute__((mode(TI)));
-typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
@@ -28,7 +27,7 @@ extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 /* Launches a burst of effects from the object: it spawns a stream, waits, then fires the main burst and removes itself (PAL). */
 void barlow_effect_emitter_update_pal(Moby *moby)
 {
-    BarlowEffectVector velocity, lower, upper, min_offset, max_offset;
+    Vec4 velocity, lower, upper, min_offset, max_offset;
     BarlowEffectEmitterUpdateVars *vars = moby->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;
@@ -64,7 +63,6 @@ void barlow_effect_emitter_update_pal(Moby *moby)
     }
 }
 
-typedef int Quad __attribute__((mode(TI)));
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
@@ -132,7 +130,7 @@ typedef struct {
     s32 iF0;
     f32 fF4;
     u8 pad0F8[0x18];
-    Quad v110;
+    VecQuad v110;
     f32 f120;
     u8 pad124[0x1C];
     D0C0Timer t140;
@@ -143,7 +141,7 @@ typedef struct {
     u8 pad224[0xC];
     f32 f230;
     u8 pad234[0xAC];
-    union { Quad q; f32 f[4]; } v2E0;
+    union { VecQuad q; f32 f[4]; } v2E0;
     u8 pad2F0[4];
     f32 f2F4;
     u8 pad2F8[8];
@@ -210,7 +208,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         vars->t140.f04 = g_barlow_enemy_move_time;
         vars->t140.f24 = vars->f30C * (0.020000001f);
         if (vars->v2E0.f[3] != 12439.4f) {
-            vars->v2E0.q = *(Quad *)moby->position;
+            vars->v2E0.q = *(VecQuad *)moby->position;
             vars->v2E0.f[3] = 12439.4f;
         }
         qcopy(&vars->v110, &vars->v2E0);

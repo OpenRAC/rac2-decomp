@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 extern void gfx_draw_animated_water_background(void), gfx_finish_wave_grid_packet(void);
 extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern void FastVecCross(float *, float *, float *), vec_scale_to_length(float *, float *, float);
@@ -20,10 +20,10 @@ extern unsigned char *D_L01_001B2CC8_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
 /* All are complete 16-byte constants; their observed address forms differ. The MACRO_ADDR ones
    load through an unsplit la: split HIGH/LO_SUM insns would lengthen the packet base's life and
    lower its local-alloc priority below the cursor values, moving it from $a0 to $a1. */
-extern Quad g_water_quad_a __attribute__((sda));
-extern Quad g_water_quad_b MACRO_ADDR, g_water_quad_c MACRO_ADDR, g_water_quad_d MACRO_ADDR;
-extern Quad g_water_quad_e __attribute__((sda)), g_water_quad_f __attribute__((sda));
-extern Quad g_water_quad_g __attribute__((sda)), g_water_quad_h __attribute__((sda));
+extern VecQuad g_water_quad_a __attribute__((sda));
+extern VecQuad g_water_quad_b MACRO_ADDR, g_water_quad_c MACRO_ADDR, g_water_quad_d MACRO_ADDR;
+extern VecQuad g_water_quad_e __attribute__((sda)), g_water_quad_f __attribute__((sda));
+extern VecQuad g_water_quad_g __attribute__((sda)), g_water_quad_h __attribute__((sda));
 #define APPEND_QUAD(value) { cursor[offset] = (value); offset += 1; D_L01_001B2CC8[0] = (unsigned char *)(cursor + offset); }
 /* Builds the animated water wave grid. It works out the height and shading of each grid point, then writes the draw packet. */
 void BuildWaveGridPacket(void)
@@ -88,7 +88,7 @@ void BuildWaveGridPacket(void)
         { int k; for (k = 0; k < 9; k++) g_water_color_grid[k + 72] = g_water_color_grid[k]; }
         { int k; for (k = 0; k < 81; k += 9) { unsigned int *p = g_water_color_grid + k; p[8] = *p; } }
     }
-    { Quad *cursor = (Quad *)g_water_packet_headers[0]; int offset = 0;
+    { VecQuad *cursor = (VecQuad *)g_water_packet_headers[0]; int offset = 0;
     APPEND_QUAD(g_water_quad_e);
     APPEND_QUAD(g_water_quad_a);
     APPEND_QUAD(g_water_quad_f);

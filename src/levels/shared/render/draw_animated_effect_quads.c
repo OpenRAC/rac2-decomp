@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
-    Vector point[4];
+    Vec4 point[4];
     unsigned int color[4];
     float uv[4][2];
     u64 reserved, texture, setup, state;
@@ -80,9 +79,9 @@ static __inline__ float EffectTime(u8 *effect)
 void DrawAnimatedEffectQuads(u8 *object)
 {
     EffectPacket packet[4];
-    Vector frame[4];
-    Vector rotation[3];
-    Vector angle;
+    Vec4 frame[4];
+    Vec4 rotation[3];
+    Vec4 angle;
     u8 *effect=GetPointer(object,0x68);
     Hero *resident;
     float alpha,spread,shrink,time;
@@ -139,17 +138,17 @@ void DrawAnimatedEffectQuads(u8 *object)
             packet[i].point[j].f[0]=x;
             if(j&1) {
                 switch(i) {
-                case 0: { Vector *v=packet[0].point; float z=g_teleporter_effect_z_offset+spread; v[j].f[2]+=z; } break;
-                case 1: { Vector *v=packet[1].point; float z=g_teleporter_effect_z_offset+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
-                case 2: { Vector *v=packet[2].point; float z=(g_teleporter_effect_z_offset-spread*0.8f)+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
-                case 3: { Vector *v=packet[3].point; float z=(g_teleporter_effect_z_offset+spread*0.8f)+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 0: { Vec4 *v=packet[0].point; float z=g_teleporter_effect_z_offset+spread; v[j].f[2]+=z; } break;
+                case 1: { Vec4 *v=packet[1].point; float z=g_teleporter_effect_z_offset+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 2: { Vec4 *v=packet[2].point; float z=(g_teleporter_effect_z_offset-spread*0.8f)+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 3: { Vec4 *v=packet[3].point; float z=(g_teleporter_effect_z_offset+spread*0.8f)+g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
                 }
             } else {
                 switch(i) {
-                case 0: { Vector *v=packet[0].point; float z=g_teleporter_effect_z_offset-spread; v[j].f[2]+=z; } break;
-                case 1: { Vector *v=packet[1].point; float z=g_teleporter_effect_z_offset-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
-                case 2: { Vector *v=packet[2].point; float z=(g_teleporter_effect_z_offset-spread*0.8f)-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
-                case 3: { Vector *v=packet[3].point; float z=(g_teleporter_effect_z_offset+spread*0.8f)-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 0: { Vec4 *v=packet[0].point; float z=g_teleporter_effect_z_offset-spread; v[j].f[2]+=z; } break;
+                case 1: { Vec4 *v=packet[1].point; float z=g_teleporter_effect_z_offset-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 2: { Vec4 *v=packet[2].point; float z=(g_teleporter_effect_z_offset-spread*0.8f)-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
+                case 3: { Vec4 *v=packet[3].point; float z=(g_teleporter_effect_z_offset+spread*0.8f)-g_teleporter_effect_strip_half_width; v[j].f[2]+=z; } break;
                 }
             }
             j++;

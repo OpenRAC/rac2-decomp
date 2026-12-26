@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakPathGunnerVars {
@@ -86,10 +88,9 @@ extern void actor_tick_timers_spawn_dust_pal(void *);
 extern char g_up_vector[] MACRO_ADDR;
 extern char g_hero_l06_position[];
 extern char g_effect_vector[] MACRO_ADDR;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char *g_region_table MACRO_ADDR;
 extern int g_game_l06_frame_counter MACRO_ADDR;
-typedef int L06Quad __attribute__((mode(TI)));
 typedef struct {
     int count;
     int pad[3];
@@ -307,7 +308,7 @@ void path_gunner_update_pal(Moby *obj)
                     target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, obj->position, target);
-                    *(L06Quad *)state->unk_220 = *(L06Quad *)target;
+                    *(VecQuad *)state->unk_220 = *(VecQuad *)target;
                 }
                 if (state->unk_334) qcopy(state->unk_220, obj->position);
                 state->unk_220[2] = *(float *)(record + 0x38) + 1.0f;
@@ -370,8 +371,8 @@ void path_gunner_update_pal(Moby *obj)
             part_spawn_blast_effect_moby_pal(obj, obj->position, direction, 5.0f);
             PlayMobySound(3, 0, obj);
             if (state->voice_index != -1) {
-                rec = g_sound_state + state->voice_index * 0x70;
-                if (*(char **)(rec + 0x88) == obj && *(unsigned char *)(rec + 0x74))
+                rec = VOICE_ROW(state->voice_index);
+                if ((char *)((VoicePoolRow *)rec)->voice.moby == obj && ((VoicePoolRow *)rec)->voice.state)
                     snd_stop_voice(state->voice_index);
             }
             state->voice_index = -1;

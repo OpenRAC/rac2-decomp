@@ -1,11 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* Manual retail reconstruction, 2026-10-24. */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef long s64;
-typedef unsigned long long u64;
-typedef int QuadWord __attribute__((mode(TI)));
 /* Actual inputs: three pointers, full64-bit texture word, integer mode.
  * Both loaded32-bit colour/UV words are sign-extended by retail lw before sd.
  * Scope refs: boot001B22A8 cursor, boot001AC8B0 full16-byte descriptor.
@@ -18,7 +14,7 @@ typedef int QuadWord __attribute__((mode(TI)));
 typedef struct { u32 tag, address, vif0, vif1; } DmaTag;
 typedef union { DmaTag *tag; int *words; u8 *bytes; int address; } PacketCursor;
 extern PacketCursor g_quad_packet_cursor;
-extern QuadWord g_quad_gif_tag;
+extern VecQuad g_quad_gif_tag;
 /* Adds a picture quad with four corners and colours to the draw list. */
 void AppendDisplayListEntry(const s64 *vertices, const int *uv, const int *colors,
                   u64 texture, int enabled)
@@ -31,7 +27,7 @@ void AppendDisplayListEntry(const s64 *vertices, const int *uv, const int *color
     g_quad_packet_cursor.words[3] = 0x50000009;
     tag = g_quad_packet_cursor.words;
     g_quad_packet_cursor.words = tag + 4;
-    *(QuadWord *)(tag + 4) = g_quad_gif_tag;
+    *(VecQuad *)(tag + 4) = g_quad_gif_tag;
     packet = (u64 *)(tag + 8);
     g_quad_packet_cursor.words = tag + 8;
     if (enabled) packet[0] = 5;

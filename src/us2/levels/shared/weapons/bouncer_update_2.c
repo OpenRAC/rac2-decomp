@@ -1,17 +1,18 @@
 /* func_US2_L06_00446438, the USA v2.00 copy of func_L00_003FDE48: the same C, where the
  * per-object timer at state + 0x20 becomes one shared global, clamped when an object starts. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct { char pad000[0x1A0]; u32 held; u32 pressed; } AimPad;
-extern AimPad g_pad_state;
+#include "structs/pad.h"
+extern PadState g_pad_state;
 extern u8 g_bouncer_weapon_index[];
 extern float ref_US2_L06_00446438_00 __attribute__((sda));
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
 typedef struct { float f00[4]; float f10[4]; char pad20[4]; int result; int handle; int timer; } AimState;
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern AimEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int fast_dec_word_timer(int *);
@@ -52,7 +53,7 @@ void bouncer_update_l06_us2(Moby *object) {
 
     if (object->state == 0) {
         object->state = 1;
-        first_entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
+        first_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
         rate = 1.0f / first_entry->rate;
         if (rate < ref_US2_L06_00446438_00 || ref_US2_L06_00446438_00 < 0.0f) ref_US2_L06_00446438_00 = 0.0f;
         state->timer = 0;
@@ -101,7 +102,7 @@ void bouncer_update_l06_us2(Moby *object) {
                 state->handle = -1;
             }
         }
-        current_entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
+        current_entry = (AimEntry *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
         ref_US2_L06_00446438_00 = 1.0f / current_entry->rate;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, object);

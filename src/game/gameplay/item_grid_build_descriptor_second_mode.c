@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/weapon_row.h"
 
 /* The 23-word descriptor func_00337210 takes, filled from the object: the defaults
    first, then the object's own fields. The same shape as func_00344F98, in the -G8
@@ -107,12 +108,11 @@ void item_grid_build_descriptor_fourth_mode(char *menu)
    at +0x494 and, when available, its table value in D_001ADB10. */
 typedef struct { short v[5]; } SelectionEntry;
 typedef struct { char pad[0x48C]; int column, row, selected, state; } SelectionOwner;
-typedef struct { char pad[6]; short material; char tail[0xD8]; } SelectionMaterial;
 
 extern int snd_play_from_global_bank(int, int, void *);
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
-extern unsigned char g_item_slot_to_record[];
-extern char g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern int g_selection_grid_cursor[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];
@@ -169,7 +169,7 @@ void selection_grid_handle_input(SelectionOwner *owner, int buttons)
         int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
         owner->selected = id;
         if (id && g_item_owned_flags[id])
-            g_selected_item_material = ((SelectionMaterial *)(g_weapon_table + g_item_slot_to_record[id] * 0xE0))->material;
+            g_selected_item_material = g_weapon_table[g_item_slot_to_record[id]].unk_06;
     }
 }
 

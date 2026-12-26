@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemyProbeVars {
@@ -14,12 +15,11 @@ typedef struct DamoselEnemyProbeVars {
     /* 0x26E */ u16 unk_26E;
 } DamoselEnemyProbeVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_mothership_surface_radius MACRO_ADDR;
 extern int g_enemy_timer_base __attribute__((sda));
 
-extern TI128 g_coll_line_hit_point_2[];
+extern VecQuad g_coll_line_hit_point_2[];
 
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
@@ -36,13 +36,13 @@ extern int CollLine(void *, void *, int, int, int);
 
 /* Fires a ray ahead of the enemy; on a hit it picks a new point to move toward next to the wall and returns 1. */
 int enemy_probe_ahead_point(Moby *moby) {
-    TI128 loc[8];
+    VecQuad loc[8];
     DamoselEnemyProbeVars *vars = moby->pvars;
     int value;
-    TI128 *hit_info;
-    TI128 *hit_normal;
-    TI128 *follow_point;
-    TI128 *clamped_point;
+    VecQuad *hit_info;
+    VecQuad *hit_normal;
+    VecQuad *follow_point;
+    VecQuad *clamped_point;
 
     loc[1] = 0;
     F(1, 2) = vars->unk_54 + vars->unk_50;
@@ -53,11 +53,11 @@ int enemy_probe_ahead_point(Moby *moby) {
     F(2, 1) = (float)value * 0.4285714626f + -1.5f;
     F(2, 2) = vars->unk_54 + vars->unk_50;
     loc[1] = loc[2];
-    FastVecScale(&loc[0], moby->rot_rows[2], F(0, 2));
-    FastVecAdd(&loc[0], &loc[0], moby->position);
+    FastVecScale(loc, moby->rot_rows[2], F(0, 2));
+    FastVecAdd(loc, loc, moby->position);
     matrix_mul_vec3(&loc[1], &loc[1], moby->rot_rows);
     FastVecAdd(&loc[1], &loc[1], moby->position);
-    if (CollLine(&loc[0], &loc[1], 0x12, 0, 0) != 0) {
+    if (CollLine(loc, &loc[1], 0x12, 0, 0) != 0) {
     hit_info = &g_coll_line_hit_point_2[2];
     hit_normal = &loc[2];
     qcopy(hit_normal, hit_info);
@@ -68,12 +68,12 @@ int enemy_probe_ahead_point(Moby *moby) {
     func_L22_002F3B38(hit_normal, hit_normal, &loc[5]);
     hit_info -= 2;
     vec_scale_to_length(hit_normal, hit_normal, 1.0f);
-    FastVecSub(&loc[3], &loc[0], hit_info);
+    FastVecSub(&loc[3], loc, hit_info);
     { float distance = FastVecDot(&loc[3], hit_normal);
     FastVecScale(&loc[4], hit_normal, distance); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
-    follow_point = (TI128 *)((char *)vars + 0x2D0);
+    follow_point = (VecQuad *)((char *)vars + 0x2D0);
     FastVecAdd(follow_point, moby->position, &loc[6]);
     clamped_point = &loc[7];
     FastVecSub(clamped_point, follow_point, g_hero.motion.gravity_point);

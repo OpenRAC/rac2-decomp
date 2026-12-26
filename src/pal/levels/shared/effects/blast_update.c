@@ -1,13 +1,15 @@
 #include "names.h"
 /* func_PAL_L00_003F3210, the PAL copy of func_L00_003EEE90: the same C, where rename func_L00_003EF560 becomes func_PAL_L00_003F38E0; rename func_0032D758 becomes func_PAL_0032F0B8; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI4BF0 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
-typedef struct { char prefix[0x74]; float damage; char tail[0x68]; } Weapon4BF0;
-extern Weapon4BF0 g_weapon_l00_table[] __attribute__((nosda));
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
+extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
 extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_alloc_base __attribute__((sda));
@@ -99,10 +101,10 @@ void blast_l00_update_pal(Moby *object)
                 FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
-                make_hit_descriptor(((Weapon4BF0 *)((unsigned int)g_weapon_l00_table + g_item_slot_to_record[0x2A] * sizeof(Weapon4BF0)))->damage,&hit,object,0x830000,direction);
-                *(TI4BF0 *)hit.point = *(TI4BF0 *)direction;
+                make_hit_descriptor((&g_weapon_l00_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0],&hit,object,0x830000,direction);
+                *(VecQuad *)hit.point = *(VecQuad *)direction;
                 hit.flags=3; hit.type=5; hit.active=1;
-                hit.point[3]=5627.925f;
+                hit.point[3]=HIT_PUSH_MARK;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
                 QueueMobyImpact(g_area_hit_targets[i],&hit);
                 StartAttachedEffect_pal(g_area_hit_targets[i],42,(int)object->parent);

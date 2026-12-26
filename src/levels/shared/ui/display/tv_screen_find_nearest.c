@@ -4,8 +4,8 @@
    is read with the absolute macro (MACRO_ADDR), its end through $gp in the loop. */
 /* flags: -O2 -G0 -ffunction-sections -frac2-zero-ti-por */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int L01_1FD0TI __attribute__((mode(TI)));
 
 extern u8 *g_moby_l01_table MACRO_ADDR;
 extern u8 *g_moby_l01_table_end __attribute__((sda));
@@ -19,7 +19,7 @@ u8 *tv_screen_find_nearest(float x, float y, float z)
     float nearest_distance;
     u8 *candidate;
 
-    *(L01_1FD0TI *)query_point = 0;
+    *(VecQuad *)query_point = 0;
     query_point[0] = x; query_point[1] = y; query_point[2] = z;
     nearest_distance = 99999.0f;
     closest = 0;

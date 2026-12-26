@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TriggerSwitchVars {
@@ -13,7 +14,6 @@ extern char g_camera_l09_position[];
 extern s32 func_325E78(char *a0, s32 a1);
 extern void dobbo_apply_setting_group(char *a0, char *a1, s32 a2, s32 a3);
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Decides whether the object is on (state 0: any of its four ids passes func_325E78 against one
    of two positions; state 1: always) and, when that changed or +0x20 is still clear, records it
@@ -25,7 +25,7 @@ void trigger_switch_update(Moby *obj) {
     s32 flag;
     s32 state;
     s32 v;
-    Quadword buf;
+    VecQuad buf;
 
     if (g_frame_l09_counter >= 5) {
         vars = obj->pvars;

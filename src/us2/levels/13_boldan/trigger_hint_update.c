@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TriggerHintVars {
@@ -50,8 +51,8 @@ void trigger_hint_update_us2(Moby *self)
         hero = &g_hero;
         if (hero->state.current == HERO_STATE_GRIND_HURT) {
             state->unk_0E = 0;
-        } else if (IsPointInCuboid(&hero->motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[4] == 0) {
-            g_item_enabled_flags[4] = 1;
+        } else if (IsPointInCuboid(&hero->motion, state->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
+            g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_us2(0x1233, -1);
             g_scene_trigger_flag[0] = 1;

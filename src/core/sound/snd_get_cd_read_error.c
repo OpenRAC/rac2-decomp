@@ -29,8 +29,9 @@ extern s32 g_snd_cmd_result __attribute__((sda));
 
 extern s32 g_cd_read_error __attribute__((nosda));
 
-/* Returns the error code of the last disc read. */
-s32 snd_get_cd_read_error(void) {
+/* The error of the last read: the one the stream code gave when it owns the disc, else
+   sceCdGetError. */
+s32 snd_StreamSafeCdGetError(void) {
     if (g_snd_cmd_result == 0) {
         return sceCdGetError();
     }

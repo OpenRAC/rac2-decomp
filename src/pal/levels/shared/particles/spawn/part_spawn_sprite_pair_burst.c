@@ -2,8 +2,8 @@
 /* func_PAL_L05_0041EC50, the PAL copy of func_L05_00419F10: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int BurstVector __attribute__((mode(TI)));
 extern float g_sprite_burst_speed_min __attribute__((sda));
 extern float g_sprite_burst_speed_max __attribute__((sda));
 extern float g_sprite_burst_lift_min __attribute__((sda));
@@ -32,7 +32,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
     float size, angle;
     char *sprite;
 
-    *(BurstVector *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
     if (*(int *)(owner->pvars + 0x30)) {

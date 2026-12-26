@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkEffectVars {
@@ -7,9 +8,8 @@ typedef struct SparkEffectVars {
     /* 0x04 */ s32 unk_04;
 } SparkEffectVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern char g_spark_l00_records[];
-extern Quadword g_hero_l00_position;
+extern VecQuad g_hero_l00_position;
 extern int fast_dec_word_timer(void *);
 extern void part_emit_spark_burst_at_moby(char *);
 extern float math_random_angle(void);
@@ -27,7 +27,7 @@ extern void ref_L00_004170A8_00(void (*)(char *), char *);
 void spark_l00_effect_update(Moby *object)
 {
     SparkEffectVars *state = object->pvars;
-    Quadword target;
+    VecQuad target;
     float randA, randB;
     int i;
     char *record;

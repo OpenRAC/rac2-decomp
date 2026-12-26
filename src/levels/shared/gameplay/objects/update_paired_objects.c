@@ -1,17 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* The moby fields func_L00_003B8E58 reads. */
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];          /* 0x10 */
-    u8 state;                   /* 0x20: 0xFE (free) and 0xFD are not live */
-    u8 pad21[0x68 - 0x21];
-    void *vars;                 /* 0x68 */
-    u8 pad6C[0xAA - 0x6C];
-    short oClass;               /* 0xAA */
-} Moby;
 
 /* The instance data of a class 0xEE1 moby, as far as func_L00_003B8E58 reads it. */
 typedef struct {
@@ -32,20 +24,12 @@ extern char *SelectBestTargetInCone(void *origin, void *direction, int *count, M
                          float angle0, float angle1, float range, float angle2, float angle3);
 extern float vec_distance_xy(void *from, void *to);
 
-typedef struct OBJ {
-    char pad0[32];
-    unsigned char f20;
-    char pad1[0x64 - 33];
-    void (*f64)(struct OBJ *);
-    char pad2[0xAA - 0x68];
-    short fAA;
-} OBJ;
 
-extern OBJ *D_L06_001B2820_1 __attribute__((sda));
+extern Moby *D_L06_001B2820_1 __attribute__((sda));
 
-extern OBJ *D_L06_001B2824_1 __attribute__((sda));
+extern Moby *D_L06_001B2824_1 __attribute__((sda));
 
-extern OBJ *g_compared_object __attribute__((sda));
+extern Moby *g_compared_object __attribute__((sda));
 
 typedef struct NODE {
     char pad0[0x8];
@@ -149,7 +133,7 @@ void UpdatePairedObjects(NODE *object)
 void pair_game_destroy_objects(NODE *object)
 {
     void **b = (void **)object->f68;
-    OBJ *p;
+    Moby *p;
     short key;
 
     if (b[0] != 0)
@@ -157,15 +141,15 @@ void pair_game_destroy_objects(NODE *object)
     if (b[1] != 0)
         func_310440(b[1]);
 
-    key = g_compared_object->fAA;
-    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (OBJ *)((char *)p + 256)) {
+    key = g_compared_object->oclass;
+    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 256)) {
         if (p == 0)
             continue;
-        if (p->fAA != key)
+        if (p->oclass != key)
             continue;
-        if (p->f20 == 254)
+        if (p->state == 254)
             continue;
-        if (p->f20 == 253)
+        if (p->state == 253)
             continue;
         if (p == g_compared_object)
             continue;
@@ -204,21 +188,21 @@ void pair_game_wrap_coordinates(float *value_a, float *value_b)
 /* Calls the update function of every other live object of the same kind as the main object. */
 void moby_update_same_class(void *object)
 {
-    OBJ *p;
-    short key = g_compared_object->fAA;
+    Moby *p;
+    short key = g_compared_object->oclass;
 
-    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (OBJ *)((char *)p + 256)) {
+    for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 256)) {
         if (p == 0)
             continue;
-        if (p->fAA != key)
+        if (p->oclass != key)
             continue;
-        if (p->f20 == 254)
+        if (p->state == 254)
             continue;
-        if (p->f20 == 253)
+        if (p->state == 253)
             continue;
         if (p == g_compared_object)
             continue;
-        p->f64(p);
+        p->update(p);
     }
 }
 
@@ -277,8 +261,8 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
         for (i = 0; i < count; ++i) {
             candidate = candidates[i];
             if (candidate && candidate->state != 0xFE && candidate->state != 0xFD
-                && candidate == preferred && candidate->oClass == MOBY_CLASS_RECEIVER_BOT) {
-                vars = candidate->vars;
+                && candidate == preferred && candidate->oclass == MOBY_CLASS_RECEIVER_BOT) {
+                vars = candidate->pvars;
                 if ((vars->flags3B1 & 0x80) && vars->f20 > 0.0f) {
                     if (vars->maxDistance == 0.0f
                         || vec_distance_xy(origin, candidate->position) < vars->maxDistance)
@@ -292,8 +276,8 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     for (j = 0; j < count; ++j) {
         fallback = candidates[j];
         if (fallback && fallback->state != 0xFE && fallback->state != 0xFD
-            && fallback->oClass == MOBY_CLASS_RECEIVER_BOT) {
-            fallbackVars = fallback->vars;
+            && fallback->oclass == MOBY_CLASS_RECEIVER_BOT) {
+            fallbackVars = fallback->pvars;
             if ((fallbackVars->flags3B1 & 0x80) && fallbackVars->f20 > 0.0f) {
                 if (fallbackVars->maxDistance == 0.0f
                     || vec_distance_xy(origin, fallback->position) < fallbackVars->maxDistance)

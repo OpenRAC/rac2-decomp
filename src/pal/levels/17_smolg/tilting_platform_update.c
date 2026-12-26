@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L17_003CBDF4, the PAL copy of func_L17_003C7C70: the same C at 50 Hz. It has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -23,27 +24,25 @@ extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
 extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } UpdateVector;
 typedef struct {
     u8 pad00[0x3e];
     u16 flags3e;
     u8 pad40[0x4c];
     int flags8c;
-    UpdateVector origin;
+    Vec4 origin;
     float angle_a, angle_b, sway_angle_a, sway_angle_b;
     int b0, b4, b8;
 } UpdateState;
 typedef struct {
     u8 pad00[0x10];
-    UpdateVector position;
+    Vec4 position;
     u8 mode;
     u8 pad21[0x13];
     u16 flags34;
     u8 pad36[0x32];
     UpdateState *state;
     u8 pad6c[0x84];
-    UpdateVector rotation;
+    Vec4 rotation;
 } UpdateObject;
 /* Tilting platform (PAL: 50 Hz timings): bobs and sways, and once the player stands on it,
    shakes, then tilts over and drops away, and finally swings back to its place. */
@@ -57,8 +56,8 @@ void tilting_platform_update_pal(UpdateObject *obj)
     float first_rate;
     float rate_scale = 0.0003490659f;
     first_rate=360.0f/g_tilt_platform_period;
-    *(Quad *)oldpos=obj->position.q;
-    *(Quad *)oldrot=obj->rotation.q;
+    *(VecQuad *)oldpos=(VecQuad)obj->position.q;
+    *(VecQuad *)oldrot=(VecQuad)obj->rotation.q;
     state=obj->state;
     state->flags8c|=1;
     state->flags3e|=8;
@@ -67,7 +66,7 @@ void tilting_platform_update_pal(UpdateObject *obj)
     moby_scale_owner_words_by_angles(obj,&state->sway_angle_a,&state->sway_angle_b,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*rate_scale,(360.0f/g_tilt_platform_tilt_period)*rate_scale);
     switch(obj->mode) {
     case 0:
-        state->origin.q=*(Quad *)oldpos;
+        state->origin.q=*(VecQuad *)oldpos;
         obj->mode=1;
         break;
     case 1:
@@ -130,7 +129,7 @@ void tilting_platform_update_pal(UpdateObject *obj)
     case 4: {
         float t,f,b,c,ax,ay;
         t=IntToFloat(state->b8)/((g_tilt_platform_return_seconds*300.0f+2.0f)*0.16666667f);
-        *(Quad *)rot=obj->rotation.q;
+        *(VecQuad *)rot=(VecQuad)obj->rotation.q;
         c=1.0f-t;
         f=(1.0f-c)*g_tilt_platform_scale_a;
         obj->rotation.f[0]=FastNormalizeAngle((rot[0]*c+c*4.71238947f)+1.57079649f);
@@ -156,8 +155,8 @@ void tilting_platform_update_pal(UpdateObject *obj)
         if(fast_dec_word_timer(&state->b8)) {
             obj->mode=1;
             {
-                Quad home = state->origin.q;
-                obj->rotation.q=*(Quad *)rot;
+                VecQuad home = (VecQuad)state->origin.q;
+                obj->rotation.q=*(VecQuad *)rot;
                 obj->position.q=home;
             }
         }

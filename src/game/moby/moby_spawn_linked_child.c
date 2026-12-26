@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The func_L02_003A8770 spawn for a live owner: the child is bound to the owner and
    starts at its position. */
@@ -19,7 +19,7 @@ u8 *moby_spawn_linked_child(u8 *owner, int type) {
         data[0x57] = type;
         object->collision = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        *(TI128 *)object->position = *(TI128 *)(owner + 0x10);
+        *(VecQuad *)object->position = *(VecQuad *)(owner + 0x10);
     }
     return object;
 }

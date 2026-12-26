@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/moby.h"
 
 extern int g_class_cache_count __attribute__((section(".sdata")));
 extern int g_class_cache_next __attribute__((section(".sdata")));
@@ -51,27 +51,6 @@ typedef struct ColorSrc {
 
 
 /* A moby: the engine's object. */
-typedef struct Moby {
-    u8 pad00[0x24];
-    PartList *parts;    /* 0x24 */
-    u8 pad28[0x0A];
-    u16 unk32;                /* 0x32 */
-    u16 unk34;                /* 0x34 */
-    u8 pad36[2];
-    u64 color;                /* 0x38 */
-    u8 pad40[2];
-    u8 idx;                   /* 0x42 */
-    u8 slot;                  /* 0x43 */
-    u8 pad44[0x1E];
-    u8 flag72;                /* 0x62 */
-    u8 flag73;                /* 0x63 */
-    u8 pad64[4];
-    u32 model;                /* 0x68 */
-    u8 pad6C[0x2C];
-    u32 unk94;                /* 0x98 */
-    u8 pad9C[0x0E];
-    short class_id;           /* 0xAA */
-} Moby;
 
 /* The model record of a chunk: its parts, in the order the record lists them. */
 typedef struct ModelRec {
@@ -194,29 +173,29 @@ void load_relocate_world_object_parts(void)
             } else {
                 moby = CreateMoby(classId);
             }
-            moby->unk32 = 0x1FF;
-            moby->unk34 |= 6;
-            moby->flag72 = 0xFF;
-            moby->unk94 = 0;
+            moby->draw_dist = 0x1FF;
+            moby->flags |= 6;
+            moby->lod_dist = 0xFF;
+            moby->collision = 0;
             if (g_hero.moby == 0) {
-                moby->color = 0x38383800000000ULL;
+                moby->light = 0x38383800000000ULL;
             } else {
-                moby->color = (((ColorSrc *)g_hero.moby))->color;
+                moby->light = (((ColorSrc *)g_hero.moby))->color;
             }
-            if (moby->parts->flag) {
-                moby->flag73 = 0x18;
+            if (((PartList *)moby->pclass)->flag) {
+                moby->metal_dist = 0x18;
             }
-            partIndex = moby->parts->used;
-            moby->parts->used = partIndex + 1;
-            moby->idx = partIndex;
-            moby->slot = partIndex;
+            partIndex = ((PartList *)moby->pclass)->used;
+            ((PartList *)moby->pclass)->used = partIndex + 1;
+            moby->seq = partIndex;
+            moby->next_seq = partIndex;
             g_scene_playback_state.slots[i] = moby;
-            if (moby->class_id == 0xD54) {
+            if (moby->oclass == 0xD54) {
                 g_scene_playback_state.unk54 = (u32)moby;
             }
         }
-        moby->model = modelEnd;
-        moby->parts->entries[moby->idx] = (u32)partData;
+        *(u32 *)&moby->pvars = modelEnd;
+        ((PartList *)moby->pclass)->entries[moby->seq] = (u32)partData;
         for (k = 0; k < ((u8 *)partData)[0x10]; k++) {
             int *w = (int *)((u8 *)partData + 0x1C);
 

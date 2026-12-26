@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
@@ -23,8 +24,7 @@ extern RecordView *g_ship_path_table[];
 /* func_L22_003A1ED8 is defined in L22_003A1ED8.c. */
 
 
-typedef int Quad_2160 __attribute__((mode(TI)));
-typedef union Path_2160 { Quad_2160 q; float f[4]; int count; } Path_2160;
+typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
 typedef struct State_2160 {
     char pad000[0x190]; int f190;
@@ -43,7 +43,7 @@ typedef struct State_2160 {
 } State_2160;
 extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
-extern int WalkPathIsClear(char *, Quad_2160 *, Quad_2160 *);
+extern int WalkPathIsClear(char *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void arena_push_point_out(void *, float);
 extern void lane_store_nearest_point_as_current(void *, int);
@@ -62,11 +62,11 @@ void WalkPathUpdate_pal(Moby *obj) {
     qcopy_nc(flat, st->target);
     arena_push_point_out(flat, 0.0f);
     if (st->target == &g_hero.motion) hit = st->target_hit;
-    else hit = WalkPathIsClear(obj, (Quad_2160 *)obj->position, (Quad_2160 *)st->target);
+    else hit = WalkPathIsClear(obj, (VecQuad *)obj->position, (VecQuad *)st->target);
     if (!hit && st->state == 0) st->state = 1;
     active = 1;
     if (st->state == 2) {
-        if (WalkPathIsClear(obj, (Quad_2160 *)obj->position, (Quad_2160 *)st->waypoint)) {
+        if (WalkPathIsClear(obj, (VecQuad *)obj->position, (VecQuad *)st->waypoint)) {
             st->avoiding = 0; active = 0;
         }
     } else if (st->state == 4) {
@@ -105,7 +105,7 @@ void WalkPathUpdate_pal(Moby *obj) {
                 st->direction = 1;
                 func_00321298(st->waypoint, point, rec + (st->point + 2), obj->position);
             } else {
-                *(Quad_2160 *)st->waypoint = *(Quad_2160 *)point;
+                *(VecQuad *)st->waypoint = *(VecQuad *)point;
                 st->direction = -1;
             }
         } else if (st->point == rec->count - 1) {
@@ -113,7 +113,7 @@ void WalkPathUpdate_pal(Moby *obj) {
                 st->direction = -1;
                 func_00321298(st->waypoint, point, rec + st->point, obj->position);
             } else {
-                *(Quad_2160 *)st->waypoint = *(Quad_2160 *)point;
+                *(VecQuad *)st->waypoint = *(VecQuad *)point;
                 st->direction = 1;
             }
         } else {
@@ -164,7 +164,6 @@ finish:
     st->angle = func_0032A758(obj, point, 0);
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -190,7 +189,7 @@ extern void func_002F3D60(void *, void *, float);
 
 
 
-extern Quadword g_spawn_point;
+extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
 extern int math_random_int_below(int);
 extern void *memset(void *, int, unsigned int);

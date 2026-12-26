@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -16,7 +17,7 @@ typedef struct TriggeredMoverVars {
     /* 0x38 */ s32 unk_38;
 } TriggeredMoverVars;
 
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void func_00382AF8(int);
 extern float func_0030EFA8(void *,void *);
 typedef struct { char data[256]; } L04MoverTrigger;
@@ -53,8 +54,8 @@ void triggered_l04_mover_update(Moby *moby)
         func_0030F090(step,delta,0.07f);
         func_0030ED98(moby->position,moby->position,step);
         if (vars->unk_38==1) {
-            char *sound=(char *)g_sound_state+vars->unk_34*0x70;
-            if (*(char **)(sound+0x88)!=moby || !*(unsigned char *)(sound+0x74))
+            VoicePoolRow *sound = VOICE_ROW(vars->unk_34);
+            if ((char *)sound->voice.moby!=moby || !sound->voice.state)
                 vars->unk_34=func_00382DF8(0,4,moby);
         }
         if (func_0030EFA8(moby->position,&vars->unk_20)<0.4f) {
@@ -62,8 +63,8 @@ void triggered_l04_mover_update(Moby *moby)
             if (vars->unk_38==1) {
                 func_00382DF8(1,0,moby);
                 if (vars->unk_34!=-1) {
-                    char *sound=(char *)g_sound_state+vars->unk_34*0x70;
-                    if (*(char **)(sound+0x88)==moby && *(unsigned char *)(sound+0x74)) func_00382AF8(vars->unk_34);
+                    VoicePoolRow *sound = VOICE_ROW(vars->unk_34);
+                    if ((char *)sound->voice.moby==moby && sound->voice.state) func_00382AF8(vars->unk_34);
                 }
                 vars->unk_34=-1;
             }
@@ -82,8 +83,8 @@ void triggered_l04_mover_update(Moby *moby)
         func_0030F090(step,delta,0.07f);
         func_0030ED98(moby->position,moby->position,step);
         if (vars->unk_38==1) {
-            char *sound=(char *)g_sound_state+vars->unk_34*0x70;
-            if (*(char **)(sound+0x88)!=moby || !*(unsigned char *)(sound+0x74))
+            VoicePoolRow *sound = VOICE_ROW(vars->unk_34);
+            if ((char *)sound->voice.moby!=moby || !sound->voice.state)
                 vars->unk_34=func_00382DF8(0,4,moby);
         }
         if (func_0030EFA8(moby->position,vars->unk_10)<0.1f) {
@@ -92,8 +93,8 @@ void triggered_l04_mover_update(Moby *moby)
             if (vars->unk_38==1) {
                 func_00382DF8(1,0,moby);
                 if (vars->unk_34!=-1) {
-                    char *sound=(char *)g_sound_state+vars->unk_34*0x70;
-                    if (*(char **)(sound+0x88)==moby && *(unsigned char *)(sound+0x74)) func_00382AF8(vars->unk_34);
+                    VoicePoolRow *sound = VOICE_ROW(vars->unk_34);
+                    if ((char *)sound->voice.moby==moby && sound->voice.state) func_00382AF8(vars->unk_34);
                 }
                 vars->unk_34=-1;
             }

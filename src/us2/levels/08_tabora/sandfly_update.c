@@ -5,7 +5,6 @@
 #include "common.h"
 #include "structs/moby.h"
 
-#define FIELD(base, type, offset) (*(type *)((base) + (offset)))
 
 extern float math_fabs(float);
 extern float moby_get_anim_value(void *);
@@ -75,7 +74,7 @@ extern void moby_set_state(char *, int, int);
 extern void DeleteMoby(char *);
 
 /* Apply the height gates, dispatch the actor state, and update timers and bounds. */
-void sandfly_update_us2(char *actor) {
+void sandfly_update_us2(Moby *actor) {
     char *p;
     int ready;
     int condition;
@@ -83,7 +82,7 @@ void sandfly_update_us2(char *actor) {
     float z;
     int mode = g_init_context.mode;
     if (mode != 0) {
-        float height = *(float *)(actor + 0x18);
+        float height = actor->position[2];
         if (height < g_init_context.height && g_init_context.state == 1) return;
         if (g_init_context.height < height && g_init_context.state == 0) return;
         if (mode == 2) {
@@ -91,18 +90,18 @@ void sandfly_update_us2(char *actor) {
             if (height < g_init_context.second_height && g_init_context.state == mode) return;
         }
     }
-    p = *(char **)(actor + 0x68);
+    p = actor->pvars;
     if (g_hero.state == 0x6F) {
-        *(unsigned char *)(actor + 0x31) = 0;
-        *(unsigned short *)(actor + 0x34) |= 1;
+        actor->in_view = 0;
+        actor->flags |= 1;
         return;
     }
-    if ((*(unsigned short *)(actor + 0x34) & 1) && *(unsigned char *)(actor + 0x20) >= 4) {
-        *(unsigned short *)(actor + 0x34) &= 0xFFFE;
-        *(unsigned char *)(actor + 0x31) = 1;
+    if ((actor->flags & 1) && actor->state >= 4) {
+        actor->flags &= 0xFFFE;
+        actor->in_view = 1;
     }
     sandfly_check_hit(actor);
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0: {
         int id = *(int *)(p + 0x184);
         if (id != -1) {
@@ -111,7 +110,7 @@ void sandfly_update_us2(char *actor) {
                 unsigned short tag = (u16)other->uid;
                 if (g_moby_spawn_state_flags_b.flags[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
-                    unsigned short own_tag = *(unsigned short *)(actor + 0xB2);
+                    unsigned short own_tag = (unsigned short)actor->uid;
                     if ((g_moby_nibble_table[((short)own_tag >> 1) + (g_current_map_index << 10)] >> ((own_tag & 1) ? 4 : 0)) & 7) goto destroy;
                 }
             }
@@ -135,11 +134,11 @@ void sandfly_update_us2(char *actor) {
         case 1:
             if (*(int *)(p + 0x180) != -1) ready = moby_l08_is_linked_running_2(*(int *)(p + 0x180)) != 0;
             else {
-                STUB_printf(g_str_sandfly_debug, *(short *)(actor + 0xAA), *(short *)(actor + 0xB2));
+                STUB_printf(g_str_sandfly_debug, actor->oclass, actor->uid);
                 *(unsigned char *)(p + 0x18B) = 0;
             }
             break;
-        case 2: condition = *(u8 *)(actor + 0xBC); goto normalize;
+        case 2: condition = actor->unk_BC; goto normalize;
         case 3: ready = moby_l08_is_linked_gone_4(*(int *)(p + 0x1AC)) != 0; break;
         case 4: ready = moby_l08_is_linked_gone_3(*(int *)(p + 0x180)) != 0; break;
         case 5:
@@ -148,9 +147,9 @@ normalize:
             ready = condition != 0;
             break;
         }
-        if (*(unsigned char *)(actor + 0xBC) & 2) ready = 1;
+        if (actor->unk_BC & 2) ready = 1;
         if (ready) {
-            *(unsigned char *)(actor + 0x30) = *(unsigned char *)(p + 0x188);
+            actor->update_dist = *(unsigned char *)(p + 0x188);
             qzero(p + 0x170);
             *(short *)(p + 0x1B8) = math_random_int_range(0, 180);
             moby_set_state(actor, 3, -1);
@@ -158,106 +157,106 @@ normalize:
         break;
     case 3:
         if (FastDecTimer((short *)(p + 0x1B8))) {
-            if (*(unsigned char *)(actor + 0x43)) anim_start_blended(actor, 0, 0, 10);
-            *(unsigned char *)(actor + 0x31) = 1;
-            *(unsigned short *)(actor + 0x34) &= 0xFFFE;
+            if (actor->next_seq) anim_start_blended(actor, 0, 0, 10);
+            actor->in_view = 1;
+            actor->flags &= 0xFFFE;
             moby_set_state(actor, 2, 0);
         }
         break;
     case 2:
-        z = FIELD(actor, float, 0x18);
-        switch (FIELD(actor, u8, 0x95)) {
-        case 0: z = FIELD(p, float, 0x1B4); break;
-        case 1: z = FIELD(p, float, 0x1B0) - 1.7f; break;
+        z = (actor->position[2]);
+        switch ((actor->behavior)) {
+        case 0: z = (*(float *)(p + 0x1B4)); break;
+        case 1: z = (*(float *)(p + 0x1B0)) - 1.7f; break;
         }
         if (flag_set_first_pending(actor)) PlayMobySound(4, 0, actor);
-        math_step_value_toward_target(actor + 0x18, z, p + 0x178,
+        math_step_value_toward_target(&actor->position[2], z, p + 0x178,
                        0.0069444444961845875f, 0.004166666883975267f, 0.5f);
         if (moby_get_anim_value(actor) < 12.0f) {
-            qcopy(local, actor + 0x10);
-            local[2] = FIELD(p, float, 0x1B0);
+            qcopy(local, actor->position);
+            local[2] = (*(float *)(p + 0x1B0));
             part_spawn_dust_burst(actor, local, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
         }
-        if (math_fabs(FIELD(actor, float, 0x18) - z) < 0.2f) {
-            switch (FIELD(actor, u8, 0x95)) {
+        if (math_fabs((actor->position[2]) - z) < 0.2f) {
+            switch ((actor->behavior)) {
             case 0:
-                FIELD(actor, u16, 0x34) |= 0x1000;
-                if (FIELD(actor, u8, 0x43) != 3) anim_start_blended(actor, 3, 0, 3);
-                FIELD(p, s16, 0x1B8) = math_random_int_range(180, 360);
+                (actor->flags) |= 0x1000;
+                if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(180, 360);
                 moby_set_state(actor, 5, -1);
                 break;
             case 1:
-                FIELD(actor, u16, 0x34) &= 0xEFFF;
-                if (FIELD(actor, u8, 0x43) != 1) anim_start_blended(actor, 1, 0, 3);
-                FIELD(p, s16, 0x1B8) = 0;
-                FIELD(actor, u8, 0x31) = 0;
-                FIELD(actor, u16, 0x34) |= 1;
+                (actor->flags) &= 0xEFFF;
+                if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
+                (*(s16 *)(p + 0x1B8)) = 0;
+                (actor->in_view) = 0;
+                (actor->flags) |= 1;
                 moby_set_state(actor, 1, -1);
                 break;
             }
         }
         break;
     case 4:
-        FastVecAdd(actor + 0x10, actor + 0x10, p + 0x170);
-        FIELD(p, float, 0x178) -= 0.0027222223579883575f;
-        FIELD(actor, float, 0x18) += 0.75f;
-        if (coll_test_point(actor + 0x10, 0.75f, 0, actor)) {
-            if (g_hero_moby_target == 0 || FIELD(g_hero_moby_target, s16, 0xAA) != 0x945) {
-                if (FIELD(actor, u8, 0x43) != 3) anim_start_blended(actor, 3, 0, 3);
-                FIELD(p, s16, 0x1B8) = math_random_int_range(180, 360);
+        FastVecAdd(actor->position, actor->position, p + 0x170);
+        (*(float *)(p + 0x178)) -= 0.0027222223579883575f;
+        (actor->position[2]) += 0.75f;
+        if (coll_test_point(actor->position, 0.75f, 0, actor)) {
+            if (g_hero_moby_target == 0 || (*(s16 *)(g_hero_moby_target + 0xAA)) != 0x945) {
+                if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(180, 360);
                 moby_set_state(actor, 5, -1);
             }
         }
-        if (FIELD(p, float, 0x178) < 0 || FIELD(actor, u16, 0x96) > 240) {
-            if (FIELD(actor, u8, 0x43) != 3) anim_start_blended(actor, 3, 0, 3);
-            FIELD(p, s16, 0x1B8) = math_random_int_range(180, 360);
+        if ((*(float *)(p + 0x178)) < 0 || (actor->state_time) > 240) {
+            if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
+            (*(s16 *)(p + 0x1B8)) = math_random_int_range(180, 360);
             moby_set_state(actor, 5, -1);
         }
-        FIELD(actor, float, 0x18) -= 0.75f;
-        FIELD(p, float, 0x178) -= 0.0027222223579883575f;
-        if (FIELD(actor, float, 0x18) < FIELD(p, float, 0x1B0))
-            FIELD(actor, float, 0x18) = FIELD(p, float, 0x1B0);
+        (actor->position[2]) -= 0.75f;
+        (*(float *)(p + 0x178)) -= 0.0027222223579883575f;
+        if ((actor->position[2]) < (*(float *)(p + 0x1B0)))
+            (actor->position[2]) = (*(float *)(p + 0x1B0));
         break;
     case 5: {
-        float angle = FIELD(p, float, 0x16C);
+        float angle = (*(float *)(p + 0x16C));
         float phase;
-        if (FIELD(actor, u16, 0x96) == 0 || g_frame_l08_counter % 50 == FIELD(actor, s16, 0xB2) % 50) {
+        if ((actor->state_time) == 0 || g_frame_l08_counter % 50 == (actor->uid) % 50) {
             if (angle > 0.0f) angle = math_random_float_range(0.2f, 0.5f) * -1.5707963705062866f;
             else angle = math_random_float_range(0.2f, 0.5f) * 1.5707963705062866f;
         }
-        FIELD(p, float, 0x160) = FastCos(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
-        FIELD(p, float, 0x164) = FastSin(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
-        FIELD(p, s32, 0x168) = 0;
-        FastVecAdd(p + 0x160, p + 0x160, actor + 0x10);
+        (*(float *)(p + 0x160)) = FastCos(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
+        (*(float *)(p + 0x164)) = FastSin(FastAddRotations((actor->rot[2]), angle)) * 2.0f;
+        (*(s32 *)(p + 0x168)) = 0;
+        FastVecAdd(p + 0x160, p + 0x160, actor->position);
         phase = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
         sandfly_pick_flight_target(actor);
         if (sandfly_move_toward_target(actor, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
-                              FIELD(p, float, 0x15C) + 1.7f + 1.0f + FastSin(phase), -2.0f))
+                              (*(float *)(p + 0x15C)) + 1.7f + 1.0f + FastSin(phase), -2.0f))
             angle *= 1.025f;
-        FIELD(p, float, 0x16C) = angle;
-        if (FIELD(p, s16, 0x1B8) == 0) {
-            if (FIELD(actor, u8, 0x43) != 1) anim_start_blended(actor, 1, 0, 3);
+        (*(float *)(p + 0x16C)) = angle;
+        if ((*(s16 *)(p + 0x1B8)) == 0) {
+            if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
             moby_set_state(actor, 6, 0);
         }
         break;
     }
     case 6:
-        switch (FIELD(actor, u8, 0x95)) {
+        switch ((actor->behavior)) {
         case 0:
-            if (FIELD(p, s16, 0x1B8) == 0) {
-                FIELD(p, s16, 0x1B8) = math_random_int_range(30, 90);
-                if (FIELD(p, s16, 0x1B8) >= 7 && FIELD(actor, u8, 0x43) != 3)
+            if ((*(s16 *)(p + 0x1B8)) == 0) {
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(30, 90);
+                if ((*(s16 *)(p + 0x1B8)) >= 7 && (actor->next_seq) != 3)
                     anim_start_blended(actor, 3, 0, 3);
                 moby_set_state(actor, 6, 1);
             }
             break;
         case 1:
             sandfly_move_toward_target(actor, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f,
-                              FIELD(p, float, 0x15C) + 1.7f, 1.0f);
-            if (FIELD(p, s16, 0x1B8) == 0) {
+                              (*(float *)(p + 0x15C)) + 1.7f, 1.0f);
+            if ((*(s16 *)(p + 0x1B8)) == 0) {
                 sandfly_pick_random_target(actor);
-                FIELD(p, s16, 0x1B8) = math_random_int_range(0, 0);
-                if (FIELD(p, s16, 0x1B8) >= 7 && FIELD(actor, u8, 0x43) != 1)
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(0, 0);
+                if ((*(s16 *)(p + 0x1B8)) >= 7 && (actor->next_seq) != 1)
                     anim_start_blended(actor, 1, 0, 3);
                 moby_set_state(actor, 6, 0);
             }
@@ -265,54 +264,54 @@ normalize:
         case 2:
             qcopy(p + 0x160, p + 0x150);
             if (sandfly_move_toward_target(actor, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f,
-                                  FIELD(p, float, 0x15C) + 1.7f, 1.0f) & 8) {
-                if (FIELD(actor, u8, 0x43) != 2) anim_start_blended(actor, 2, 0, 10);
+                                  (*(float *)(p + 0x15C)) + 1.7f, 1.0f) & 8) {
+                if ((actor->next_seq) != 2) anim_start_blended(actor, 2, 0, 10);
                 moby_set_state(actor, 2, 1);
             }
             break;
         }
-        if (SelectNearestListedMoby(actor, p + 0x100, (float)FIELD(actor, s16, 0x32), 0.0f,
-                             FIELD(p, int, 0x19C), FIELD(p, int, 0x1A4), FIELD(p, int, 0x1A0), -1) != 2) {
+        if (SelectNearestListedMoby(actor, p + 0x100, (float)(actor->draw_dist), 0.0f,
+                             (*(int *)(p + 0x19C)), (*(int *)(p + 0x1A4)), (*(int *)(p + 0x1A0)), -1) != 2) {
             if (!math_random_int_below(9)) {
-                FIELD(p, s16, 0x1BA) = math_random_int_range(300, 360);
+                (*(s16 *)(p + 0x1BA)) = math_random_int_range(300, 360);
                 moby_set_state(actor, 7, 0);
             }
-        } else if (FIELD(actor, u8, 0x20) == 6 && FIELD(p, u8, 0x18A) == 0) {
+        } else if ((actor->state) == 6 && (*(u8 *)(p + 0x18A)) == 0) {
             moby_set_state(actor, 6, 2);
         }
         break;
     case 7:
-        switch (FIELD(actor, u8, 0x95)) {
+        switch ((actor->behavior)) {
         case 0:
-            if (FIELD(p, s16, 0x1B8) == 0) {
-                FIELD(p, s16, 0x1B8) = math_random_int_range(30, 90);
-                if (FIELD(p, s16, 0x1B8) >= 7 && FIELD(actor, u8, 0x43) != 3)
+            if ((*(s16 *)(p + 0x1B8)) == 0) {
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(30, 90);
+                if ((*(s16 *)(p + 0x1B8)) >= 7 && (actor->next_seq) != 3)
                     anim_start_blended(actor, 3, 0, 3);
                 moby_set_state(actor, 7, 1);
             }
             break;
         case 1:
             if (sandfly_move_toward_target(actor, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f,
-                                  FIELD(p, float, 0x15C) + 1.7f, 1.0f) & 8)
-                FIELD(p, s16, 0x1B8) = 0;
-            if (FIELD(p, s16, 0x1B8) == 0) {
+                                  (*(float *)(p + 0x15C)) + 1.7f, 1.0f) & 8)
+                (*(s16 *)(p + 0x1B8)) = 0;
+            if ((*(s16 *)(p + 0x1B8)) == 0) {
                 sandfly_pick_random_target(actor);
-                FIELD(p, s16, 0x1B8) = math_random_int_range(0, 0);
-                if (FIELD(p, s16, 0x1B8) >= 7 && FIELD(actor, u8, 0x43) != 1)
+                (*(s16 *)(p + 0x1B8)) = math_random_int_range(0, 0);
+                if ((*(s16 *)(p + 0x1B8)) >= 7 && (actor->next_seq) != 1)
                     anim_start_blended(actor, 1, 0, 3);
                 moby_set_state(actor, 7, 0);
             }
             break;
         }
-        if (SelectNearestListedMoby(actor, p + 0x100, (float)FIELD(actor, s16, 0x32), (float)FIELD(p, u8, 0x18D),
-                             FIELD(p, int, 0x19C), FIELD(p, int, 0x1A4), FIELD(p, int, 0x1A0), -1) == 2 ||
+        if (SelectNearestListedMoby(actor, p + 0x100, (float)(actor->draw_dist), (float)(*(u8 *)(p + 0x18D)),
+                             (*(int *)(p + 0x19C)), (*(int *)(p + 0x1A4)), (*(int *)(p + 0x1A0)), -1) == 2 ||
             g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
             g_hero.secondaryState == 0x12) {
-            FIELD(p, int, 0x144) = 2;
-            if (FIELD(p, s16, 0x1BA) == 0) moby_set_state(actor, 6, 0);
-        } else if (**(int **)(p + 0x1CC) < 3 && FIELD(p, s16, 0x1BC) == 0 &&
-                    vec_distance_xy(actor + 0x10, p + 0x120) < 12.0f) {
-            FIELD(p, u8, 0x18C) = 1;
+            (*(int *)(p + 0x144)) = 2;
+            if ((*(s16 *)(p + 0x1BA)) == 0) moby_set_state(actor, 6, 0);
+        } else if (**(int **)(p + 0x1CC) < 3 && (*(s16 *)(p + 0x1BC)) == 0 &&
+                    vec_distance_xy(actor->position, p + 0x120) < 12.0f) {
+            (*(u8 *)(p + 0x18C)) = 1;
             qcopy(p + 0x160, p + 0x120);
             moby_set_state(actor, 8, 0);
             ++**(int **)(p + 0x1CC);
@@ -320,12 +319,12 @@ normalize:
         break;
     case 8: {
         qcopy(p + 0x160, p + 0x120);
-        switch (FIELD(actor, u8, 0x95)) {
+        switch ((actor->behavior)) {
         case 0:
             sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.4f, 0.5f);
-            if (vec_distance_xy(actor + 0x10, p + 0x120) < 1.5f &&
-                math_fabs(FIELD(actor, float, 0x18) - FIELD(p, float, 0x128)) < 1.1f) {
-                if (FIELD(actor, u8, 0x43) != 4) anim_start_blended(actor, 4, 0, 3);
+            if (vec_distance_xy(actor->position, p + 0x120) < 1.5f &&
+                math_fabs((actor->position[2]) - (*(float *)(p + 0x128))) < 1.1f) {
+                if ((actor->next_seq) != 4) anim_start_blended(actor, 4, 0, 3);
                 moby_set_state(actor, 8, 1);
             }
             break;
@@ -334,15 +333,15 @@ normalize:
             moby_set_state(actor, 8, 2);
             break;
         case 2:
-            if (FIELD(actor, u8, 0x42) == 4) {
+            if ((actor->seq) == 4) {
                 if (moby_get_anim_value(actor) > 19.5f && moby_get_anim_value(actor) < 29.0f) {
                     moby_transform_joint_to_world(actor, 1, local);
-                    coll_sweep_from_object(actor, local, 0.5f, (float)FIELD(p, u8, 0x34), 1.0f, 1, 0, 1, 0);
+                    coll_sweep_from_object(actor, local, 0.5f, (float)(*(u8 *)(p + 0x34)), 1.0f, 1, 0, 1, 0);
                 }
-                if (FIELD(actor, u8, 0x60) & 2) {
-                    FIELD(p, s16, 0x1B8) = 120;
-                    FIELD(p, s16, 0x1BC) = math_random_int_range(180, 260);
-                    if (FIELD(actor, u8, 0x43) != 1) anim_start_blended(actor, 1, 0, 3);
+                if ((actor->anim_flags) & 2) {
+                    (*(s16 *)(p + 0x1B8)) = 120;
+                    (*(s16 *)(p + 0x1BC)) = math_random_int_range(180, 260);
+                    if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
                     moby_set_state(actor, 8, 3);
                 }
             }
@@ -350,9 +349,9 @@ normalize:
         case 3:
             sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.3f, 0.5f);
             if (FastDecTimer((s16 *)(p + 0x1B8))) {
-                if (vec_distance_xy(actor + 0x10, p + 0x120) < 1.5f &&
-                    math_fabs(FIELD(actor, float, 0x18) - FIELD(p, float, 0x128)) < 1.1f) {
-                    if (FIELD(actor, u8, 0x43) != 4) anim_start_blended(actor, 4, 0, 3);
+                if (vec_distance_xy(actor->position, p + 0x120) < 1.5f &&
+                    math_fabs((actor->position[2]) - (*(float *)(p + 0x128))) < 1.1f) {
+                    if ((actor->next_seq) != 4) anim_start_blended(actor, 4, 0, 3);
                     moby_set_state(actor, 8, 1);
                 } else {
                     qcopy(p + 0x160, p + 0x120);
@@ -361,24 +360,24 @@ normalize:
             }
             break;
         }
-        if (SelectNearestListedMoby(actor, p + 0x100, (float)FIELD(actor, s16, 0x32), (float)FIELD(p, u8, 0x18D),
-                             FIELD(p, int, 0x19C), FIELD(p, int, 0x1A4), FIELD(p, int, 0x1A0), -1) == 2 ||
+        if (SelectNearestListedMoby(actor, p + 0x100, (float)(actor->draw_dist), (float)(*(u8 *)(p + 0x18D)),
+                             (*(int *)(p + 0x19C)), (*(int *)(p + 0x1A4)), (*(int *)(p + 0x1A0)), -1) == 2 ||
             g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
             g_hero.secondaryState == 0x12) {
             snd_stop_queued(actor);
-            if (FIELD(p, s16, 0x1BA) != 0) {
-                FIELD(p, s16, 0x1B8) = 0;
-                if (FIELD(actor, u8, 0x43) != 3) anim_start_blended(actor, 3, 0, 3);
+            if ((*(s16 *)(p + 0x1BA)) != 0) {
+                (*(s16 *)(p + 0x1B8)) = 0;
+                if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
                 moby_set_state(actor, 6, 0);
             } else {
-                FastVecSub(p + 0x160, actor + 0x10, p + 0x160);
-                FastVecAdd(p + 0x160, p + 0x160, actor + 0x10);
+                FastVecSub(p + 0x160, actor->position, p + 0x160);
+                FastVecAdd(p + 0x160, p + 0x160, actor->position);
                 vec_scale_to_length(p + 0x160, p + 0x160, 5.0f);
                 sandfly_pick_flight_target(actor);
                 sandfly_move_toward_target(actor, 260.0f, 180.0f, 270.0f, 32.0f, 0.15f, 8.0f, 0.3f, 0.5f);
-                FIELD(p, s16, 0x1B8) = 0;
-                if (FIELD(actor, u8, 0x43) != 3) anim_start_blended(actor, 3, 0, 3);
-                FIELD(p, s16, 0x1BC) = math_random_int_range(180, 260);
+                (*(s16 *)(p + 0x1B8)) = 0;
+                if ((actor->next_seq) != 3) anim_start_blended(actor, 3, 0, 3);
+                (*(s16 *)(p + 0x1BC)) = math_random_int_range(180, 260);
                 moby_set_state(actor, 7, 0);
             }
         }
@@ -386,17 +385,17 @@ normalize:
     }
     case 9: {
         int result;
-        ++FIELD(p, u16, 0x1BE);
+        ++(*(u16 *)(p + 0x1BE));
         if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
         result = moby_dispatch_action_by_kind(actor, p + 0x50);
         if (result & 1) {
             moby_set_state(actor, 10, -1);
-        } else if ((result & 2) || FIELD(p, s16, 0x1BE) > 360) {
-            FIELD(p, u8, 0x6A) = 2;
-            if (FIELD(actor, u8, 0x43) != 1) anim_start_blended(actor, 1, 0, 3);
-            FIELD(p, s16, 0x1BE) = 0;
+        } else if ((result & 2) || (*(s16 *)(p + 0x1BE)) > 360) {
+            (*(u8 *)(p + 0x6A)) = 2;
+            if ((actor->next_seq) != 1) anim_start_blended(actor, 1, 0, 3);
+            (*(s16 *)(p + 0x1BE)) = 0;
             qzero(p + 0x170);
-            if (FIELD(p, float, 0x20) <= 0.0f) moby_set_state(actor, 10, -1);
+            if ((*(float *)(p + 0x20)) <= 0.0f) moby_set_state(actor, 10, -1);
             else moby_set_state(actor, 7, 0);
         }
         break;
@@ -411,14 +410,14 @@ normalize:
         SpawnExplosionEffects(actor, p + 0x170, 0, 0.0f, 0.0f, 4, 0, 0,
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 1, 0x810001);
         snd_stop_queued(actor);
-        SetDeathBits_us2(actor, FIELD(p, u8, 0x18A) == 2 ? 0x1000 : 0, 3);
-        g_moby_spawn_state_flags_a.flags[FIELD(actor, s16, 0xB2)] = FIELD(actor, u8, 0xB0) + 2;
-        kind = FIELD(actor, u8, 0xB0);
+        SetDeathBits_us2(actor, (*(u8 *)(p + 0x18A)) == 2 ? 0x1000 : 0, 3);
+        g_moby_spawn_state_flags_a.flags[(actor->uid)] = (actor->mission) + 2;
+        kind = (actor->mission);
         if (kind == 255 || (!(g_moby_state_flags[(u8)kind] & 0x80) &&
                             (g_moby_group_flags[(u8)kind + (g_current_map_index << 4)] & 0x80))) {
-            g_moby_spawn_state_flags_b.flags[FIELD(actor, s16, 0xB2)] = kind + 2;
+            g_moby_spawn_state_flags_b.flags[(actor->uid)] = kind + 2;
         }
-        tag = FIELD(actor, u16, 0xB2);
+        tag = ((u16)actor->uid);
         if (tag & 1) {
             bits = g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)];
             if (((bits >> 4) & 7) != 7)
@@ -434,7 +433,7 @@ destroy:
     }
     }
     sandfly_tick_timers(actor);
-    if (*(float *)(actor + 0x10) < 20.0f || 1003.0f < *(float *)(actor + 0x10) ||
-        *(float *)(actor + 0x14) < 20.0f || 1003.0f < *(float *)(actor + 0x14) ||
-        *(float *)(actor + 0x18) < 20.0f || 1003.0f < *(float *)(actor + 0x18)) DeleteMoby(actor);
+    if (actor->position[0] < 20.0f || 1003.0f < actor->position[0] ||
+        actor->position[1] < 20.0f || 1003.0f < actor->position[1] ||
+        actor->position[2] < 20.0f || 1003.0f < actor->position[2]) DeleteMoby(actor);
 }

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void *moby_get_hit(char *a0, int a1, int a2);
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char g_beam_piece_data_a[8] __attribute__((sda));
 extern char g_beam_piece_data_b[8] __attribute__((sda));
 extern int g_beam_piece_param __attribute__((sda));
@@ -29,7 +29,7 @@ void beam_to_target_update(Moby *self) {
         target = (char *)moby_get_hit(self, 0x4010000, 0);
         if (target != 0 && *(int *)state == 0) {
             float beamOffset[4] __attribute__((aligned(16)));
-            *(TI128 *)beamOffset = 0;
+            *(VecQuad *)beamOffset = 0;
             beamOffset[0] = 3.0f;
             beamOffset[1] = 3.0f;
             vec_scale_to_length(beamPoints[0], target + 0x10, 8.0f);

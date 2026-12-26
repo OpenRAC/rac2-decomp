@@ -447,6 +447,7 @@ int moby_aim_move_record_at_target(char *moby, char *target_position, float hori
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LampControllerVars {
@@ -475,7 +476,6 @@ typedef struct NanotechCrateVars {
     /* 0x100 */ u32 unk_100;
 } NanotechCrateVars;
 
-typedef union { TI128 q; float f[4]; } MotionVector;
 extern float moby_measure_step_angle(char *, TI128 *, char *);
 
 extern float fast_vec_dist(void *, void *);
@@ -494,7 +494,7 @@ extern void math_approach_target_with_braking(float *, float, float, float, floa
 
 /* Moves the object toward its target, speeding up and slowing down smoothly, and keeps it at the right height. */
 void moby_l02_steer_toward_target(char *object, char *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
-    MotionVector desired, change;
+    Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(*(unsigned int *)(data + 0x38) & 0x10))

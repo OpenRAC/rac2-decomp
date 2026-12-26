@@ -6,8 +6,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float vec_distance_xy(void *,void *);
@@ -46,7 +46,7 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
         FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
         if(CollLine(vars,&vars->unk_10,0,moby,collision)) {
             impact=(float *)g_aim_position;
-            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
+            *(VecQuad *)&vars->unk_10=*(VecQuad *)impact;
             if(!flag_is_third_pending_set(moby)) {
                 part_l11_spawn_impact_burst_pal(impact,6);
                 moby_set_flag_bit(moby,1);
@@ -73,7 +73,7 @@ void thrown_l11_projectile_update_pal(Moby *moby) {
             FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
             if(CollLine(vars,&vars->unk_10,0,moby,collision)) {
                 impact=(float *)g_aim_position;
-            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
+            *(VecQuad *)&vars->unk_10=*(VecQuad *)impact;
                 if(!flag_is_third_pending_set(moby)) {
                     part_l11_spawn_impact_burst_pal(impact,3);
                     moby_set_flag_bit(moby,1);

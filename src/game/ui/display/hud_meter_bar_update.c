@@ -2,9 +2,9 @@
 /* Updates the HUD bar range, position, visibility and colors. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern void object_set_flag_value(char *,int);
-typedef struct { float x, y, z, w; } UiCoordinates;
-extern UiCoordinates *object_get_first_field(char *);
+extern Vec4f *object_get_first_field(char *);
 extern void meter_set_max(char *,int),meter_set_value(char *,int);
 extern void object_set_first_pair(char *,unsigned,unsigned),object_set_second_pair(char *,unsigned,unsigned);
 extern void stub_empty_31(int *,int *,int *);
@@ -17,7 +17,7 @@ extern int ref_L00_0034AA30_03 MACRO_ADDR;
    experience bar. */
 void hud_meter_bar_update(char *meter)
 {
- UiCoordinates *bar_position=object_get_first_field(meter+0xf4);
+ Vec4f *bar_position=object_get_first_field(meter+0xf4);
  if(g_player_stats<80) {
   struct { int a,b,c; } range;
   float y, scale, offset_y;
@@ -28,11 +28,11 @@ void hud_meter_bar_update(char *meter)
   if(!range.a)stub_empty_31(&range.a,&range.b,&range.c);
   meter_set_max(meter+0xf4,range.b-range.a);
   meter_set_value(meter+0xf4,(g_experience_points>>5)-range.a);
-  bar_position->x=ref_L00_0034AA30_00+(*(UiCoordinates **)(meter+8))->x;
+  bar_position->x=ref_L00_0034AA30_00+(*(Vec4f **)(meter+8))->x;
   scale=ref_L00_0034AA30_02;
   mode=ref_L00_0034AA30_03;
   offset_y=ref_L00_0034AA30_01;
-  y=(offset_y+(*(UiCoordinates **)(meter+8))->y)*scale+0.5f;
+  y=(offset_y+(*(Vec4f **)(meter+8))->y)*scale+0.5f;
   if(mode==1)screen_y=(int)(y+-5.0f);
   else screen_y=(int)y;
   bar_position->y=screen_y;

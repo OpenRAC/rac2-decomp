@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,8 +15,7 @@ typedef struct UpdateTodanoPathMoverVars {
 } UpdateTodanoPathMoverVars;
 
 extern u8 g_moby_nibble_table[];
-typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; s32 owner; } SoundAnchor;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
@@ -106,8 +106,8 @@ void UpdateTodanoPathMover(Moby *self) {
         phase /= period;
         ((ColorActor *)self)->color = PulseColor(D_L12_001B1E10_gp, g_pulse_color_c1, phase - 3.14159274f);
         {
-        SoundAnchor *sound = (SoundAnchor *)(g_debris_sound_handle * 112 + (s32)g_sound_state);
-        if (sound->owner != g_debris_sound_owner || !sound->active) {
+        VoicePoolRow *sound = VOICE_ROW(g_debris_sound_handle);
+        if ((s32)sound->voice.moby != g_debris_sound_owner || !sound->voice.state) {
             g_debris_sound_handle = snd_play_from_class_bank(2, 0, self, 0x10e9);
             g_debris_sound_owner = (s32)self;
         }

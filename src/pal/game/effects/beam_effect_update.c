@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "enums/item_id.h"
 typedef struct {
     s32 i0;
     char pad4[4];
@@ -17,18 +19,6 @@ typedef struct {
     f32 f38;
     f32 f3C;
 } V_4198;
-typedef struct {
-    char pad00[0x18];
-    f32 f18;
-    char pad1C[4];
-    u8 state;
-    char pad21[0xF];
-    u8 u30;
-    char pad31[3];
-    u16 u34;
-    char pad36[0x32];
-    V_4198 *vars;
-} O_4198;
 extern s32 g_pad_pressed_flags;
 extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
 extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
@@ -37,12 +27,12 @@ extern s32 ref_PAL_0030A560_00(s32), fast_dec_word_timer(void *);
 
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 void beam_effect_update_pal(void *obj) {
-    O_4198 *beam = (O_4198 *)obj;
-    V_4198 *vars = beam->vars;
+    Moby *beam = (Moby *)obj;
+    V_4198 *vars = beam->pvars;
     s32 flag = 0;
     s32 hero_move;
 
-    if (g_hero.items[3].item_id == 3 || ref_PAL_0030A560_00(3) == 8) {
+    if (g_hero.items[3].item_id == ITEM_THRUSTER_PACK || ref_PAL_0030A560_00(3) == 8) {
         if (beam->state == 1 || beam->state == 3) {
             hero_move = g_hero.state.current;
             if ((u32)(hero_move - 0xB) < 4
@@ -68,10 +58,10 @@ void beam_effect_update_pal(void *obj) {
     }
     switch (beam->state) {
     case 0:
-        beam->f18 += 0.5f;
+        beam->position[2] += 0.5f;
         beam->state = 1;
-        beam->u30 = 0xFF;
-        beam->u34 |= 1;
+        beam->update_dist = 0xFF;
+        beam->flags |= 1;
         break;
     case 1:
         if ((ref_PAL_0030A560_00(3) != 3 && ref_PAL_0030A560_00(3) != 8) || !(s32)g_hero.items[3].moby2) {

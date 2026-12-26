@@ -13,9 +13,11 @@
  * below. It builds with the switches of tools/compiler/transformers/l04_17308_rules.py and
  * earlier ones (config/cflags.txt; docs/build/compiler-notes.md). */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/music.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; int i[4]; } Vec;
 typedef struct { s32 v[4]; } T4;
 typedef struct { s32 v[5]; } T5;
 typedef struct { s32 id; float y; } Slot;
@@ -23,7 +25,7 @@ typedef struct { s32 a; s32 flags; char pad[56]; } Rec;
 
 extern T4 g_race_ruler_quad_a;
 extern s32 g_race_ruler_quad_b[4] __attribute__((sda));
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern s32 g_debug_l04_tune_value_a_2 __attribute__((sda));
 extern s32 g_debug_l04_tune_value_b_2 __attribute__((sda));
 extern s32 g_debug_l04_tune_value_c_2 __attribute__((sda));
@@ -50,8 +52,7 @@ extern float g_route_frame_extra;
 extern float D_L04_001B31A0_view[] __asm__("D_L04_001B31A0") MACRO_ADDR;
 extern float g_race_ruler_scroll_offset;
 extern char g_water_camera[];
-typedef struct { char pad[0x24]; int kind; u8 *owner; char tail[0x3C]; int active; char pad2[6]; u16 state; } OwnerContext;
-extern OwnerContext g_music_state;
+extern MusicStreamState g_music_state;
 extern Slot g_race_ruler_slots[];
 extern Rec g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
@@ -100,8 +101,6 @@ extern void GetAnimationPathPoint(void *, void *, int, int, void *, void *, void
 
 typedef struct { char pad[0x1C4]; s32 m1C4, m1C8, m1CC, m1D0; float m1D4; s32 m1D8, m1DC, m1E0; } Marker;
 #define OM(o) ((Marker *)(o))
-#define I(b, o) (*(s32 *)((b) + (o)))
-#define F(b, o) (*(float *)((b) + (o)))
 #define CLAMP01(x) do { if ((x) > 1.0f) (x) = 1.0f; if ((x) < 0.0f) (x) = 0.0f; } while (0)
 
 extern int g_race_hud_mode;
@@ -235,23 +234,23 @@ static __inline__ int hud_y3(float value)
 s32 hud_draw_race_ruler_us2(void)
 {
     T4 A = g_race_ruler_quad_a;
-    char *pad = g_pad_state;
-    u8 *controller = g_race_controller;
+    char *pad = (char *)&g_pad_state;
+    Moby *controller = g_race_controller;
     T5 C = g_race_ruler_quad_c;
     u8 *vars;
     u8 *obj;
     u8 *o;
-    u8 *e;
+    Moby *e;
     char buf[16];
-    Vec m[4];
-    Vec v90[4];
-    Vec vec_d0, vec_e0, vec_f0;
+    Vec4 m[4];
+    Vec4 v90[4];
+    Vec4 vec_d0, vec_e0, vec_f0;
     float tmp;
     s32 sy, sy2, sy3;
     u8 *hp;
     s32 *psy, *psy2; /* FAKEMATCH: named &sy and &sy2 declared after hp and before pa: their alter_reg slots 0x108/0x10C follow hp's 0x104 and precede pa's 0x110 */
     u8 *pa, *pb, *arr;
-    Vec *m2; /* FAKEMATCH: named &m[2], declared last: its alter_reg slot 0x11C follows arr's 0x118 */
+    Vec4 *m2; /* FAKEMATCH: named &m[2], declared last: its alter_reg slot 0x11C follows arr's 0x118 */
     float fr, fs, fm, fe, f21, fa, fd;
     int n33, n20, ne, i, col, idx, v, va, v3, vy;
     int j;
@@ -265,7 +264,7 @@ s32 hud_draw_race_ruler_us2(void)
     float k15;
     float tenth;
     int mcol;
-    Vec *mv;
+    Vec4 *mv;
     char *s;
 
     if (*(unsigned long long *)(pad + 0x1A0) & 0x400000001ULL) {
@@ -289,15 +288,15 @@ s32 hud_draw_race_ruler_us2(void)
         STUB_printf(g_str_l04_debug_tune_format_2, g_debug_l04_tune_value_a_2, g_debug_l04_tune_value_b_2, g_debug_l04_tune_value_c_2, g_debug_l04_tune_value_d_2);
     }
     n20 = 1;
-    vars = *(u8 **)(controller + 0x68);
-    if (controller[0xBC] == n20)
+    vars = controller->pvars;
+    if (controller->unk_BC == n20)
         menu_draw_box_two_labels();
     if (g_race_banner_timer > 0) {
         DrawRaceTimerHud(controller);
         fast_dec_word_timer(&g_race_banner_timer);
         if (g_race_banner_timer == 0xAD)
             PlayMobySound(0xD, 0, controller);
-    } else if (math_fabs(F(vars, 0x4A4)) > 1.5707964f) {
+    } else if (math_fabs(*(float *)(vars + 0x4A4)) > 1.5707964f) {
         gfx_draw_rounded_box(HC(112.0f), HC(142.0f), 0xAF, g_screen_width - 0xAF, 0x60, 0x60442D00);
         hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f) /* FAKEMATCH: was HCN; drops one n20 ref so n20 lands at 23/250 */, 175.0f,
                       (float)(g_screen_width - 0xAF));
@@ -306,61 +305,61 @@ s32 hud_draw_race_ruler_us2(void)
             do { s = GetLocalizedString(0x2E2B); x = g_screen_width / 2; y = label_y((void *)x, 118.0f, g_race_hud_layout_scale, 0.5f, 1); } while (0); len = func_001157AC(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
-        if (I(vars, 0x76C) == 0) {
-            OwnerContext *context = &g_music_state;
-            I(vars, 0x76C) = n20;
-            if ((context->active != 0 || context->kind != -1) && (u16)(context->state - 6) >= 2)
-                context->state = 5;
+        if (*(s32 *)(vars + 0x76C) == 0) {
+            MusicStreamState *context = &g_music_state;
+            *(s32 *)(vars + 0x76C) = n20;
+            if ((context->secondary.handle != 0 || context->queued_secondary_track != -1) && (u16)((u16)context->secondary.state - 6) >= 2)
+                context->secondary.state = STREAM_STOP;
         }
-        if (I(vars, 0x76C) != 0) {
-            OwnerContext *context = &g_music_state;
-            if (!context->active && context->kind == -1) {
-                context->kind = I(vars, 0x760) + 0xBB8;
-                context->owner = controller;
+        if (*(s32 *)(vars + 0x76C) != 0) {
+            MusicStreamState *context = &g_music_state;
+            if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
+                context->queued_secondary_track = *(s32 *)(vars + 0x760) + 0xBB8;
+                *(u8 * *)&context->queued_volume = controller;
             }
             snd_resume_music_stream();
         }
     }
-    if (math_fabs(F(vars, 0x4A4)) < 1.5707964f && I(vars, 0x76C) != 0) {
-        OwnerContext *context = &g_music_state;
-        I(vars, 0x76C) = 0;
-        if ((u16)(context->state - 6) >= 2)
-            context->state = 5;
+    if (math_fabs(*(float *)(vars + 0x4A4)) < 1.5707964f && *(s32 *)(vars + 0x76C) != 0) {
+        MusicStreamState *context = &g_music_state;
+        *(s32 *)(vars + 0x76C) = 0;
+        if ((u16)((u16)context->secondary.state - 6) >= 2)
+            context->secondary.state = STREAM_STOP;
     }
-    if ((u32)(controller[0xBC] - 1) < 4 || g_race_time_ticks < 0x3C)
+    if ((u32)(controller->unk_BC - 1) < 4 || g_race_time_ticks < 0x3C)
         hud_draw_race_banner(controller);
     if (g_popup_resource_table != 0) {
-        { float q = FastSin(0.56217057f) / FastCos(0.56217057f); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
+        { float q = FastSin(0.56217057f) / FastCos(0.56217057f); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
         UpdateViewContext();
         { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2D); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2E); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        if (I(vars, 0x360) != 0) {
+        if (*(s32 *)(vars + 0x360) != 0) {
             float fr;
-            va = A.v[I(vars, 0x360) - 1];
+            va = A.v[*(s32 *)(vars + 0x360) - 1];
             vec_f0.i[0] = va;
             vec_f0.i[1] = va;
             vec_f0.i[2] = va;
             vec_f0.i[3] = va;
             idx = 0;
-            switch (I(vars, 0x360)) {
+            switch (*(s32 *)(vars + 0x360)) {
             case 1: idx = 0; break;
             case 2: idx = 1; break;
             case 3: idx = 2; break;
             }
             hud_draw_sprite_gradient(GetIconFrame(0x7568, idx), 0x3E, HC(17.0f), 0x28, HC(35.0f), &vec_f0);
-            fr = (float)I(vars, 0x364) / (float)C.v[I(vars, 0x360)];
+            fr = (float)*(s32 *)(vars + 0x364) / (float)C.v[*(s32 *)(vars + 0x360)];
             if (fr > 1.0f) fr = 1.0f;
             if (fr < 0.0f) fr = 0.0f;
             gfx_draw_screen_rectangle(0x6F, HC(28.0f), (int)(fr * 91.0f) + 0x6F, HC(41.0f), 0xFFFFF0, &vec_f0);
         }
-        n33 = I(vars, 0x33C);
+        n33 = *(s32 *)(vars + 0x33C);
         if (n33 > 0) {
             if (g_race_ruler_last_value != n33) {
                 if (g_race_ruler_last_value < n33)
                     g_race_ruler_flash_timer = 0x2D;
                 else
                     g_race_ruler_flash_timer = 0;
-                g_race_ruler_last_value = I(vars, 0x33C);
+                g_race_ruler_last_value = *(s32 *)(vars + 0x33C);
             }
             if (g_race_ruler_flash_timer > 0)
                 g_race_ruler_flash_timer = g_race_ruler_flash_timer - 1;
@@ -371,10 +370,10 @@ s32 hud_draw_race_ruler_us2(void)
         }
         {
         one4 = 1;
-        if (I(vars, 0x278) != 0)
-            fa = (float)I(vars, 0x278) / (float)I(vars, 0x650);
+        if (*(s32 *)(vars + 0x278) != 0)
+            fa = (float)*(s32 *)(vars + 0x278) / (float)*(s32 *)(vars + 0x650);
         else
-            fa = (float)I(vars, 0x338) * 0.004166667f;
+            fa = (float)*(s32 *)(vars + 0x338) * 0.004166667f;
         if (fa > 1.0f) fa = 1.0f;
         if (fa < 0.0f) fa = 0.0f;
         vec_f0.i[0] = 0x603F00B2;
@@ -393,7 +392,7 @@ s32 hud_draw_race_ruler_us2(void)
             { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x30); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (g_current_map_index == 4 && (g_race_challenge_table[g_current_race_index].flags & 4))
             { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x43); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60FFDE8D, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        n20 = I(vars, 0x320);
+        n20 = *(s32 *)(vars + 0x320);
         if ((u32)(n20 - 1) >= 0x14)
             n20 = 0x14;
         {
@@ -420,8 +419,8 @@ s32 hud_draw_race_ruler_us2(void)
         AppendScreenRectPacket(0x160, HC(45.0f), 0x1AB, HC(46.0f), 0x25F0C070, 0);
         one3 = 1; /* FAKEMATCH: before i = 0 so one3 is born before the &vec_f0 copy dies */
         i = 0;
-        FastVecScale(&vec_d0, controller + 0xC0, F(vars, 0x30C) + F(vars, 0x27C));
-        hp = controller + 0x10;
+        FastVecScale(&vec_d0, controller->rot_rows, *(float *)(vars + 0x30C) + *(float *)(vars + 0x27C));
+        hp = ((u8 *)controller->position);
         transform_vector(&vec_e0, &vec_d0, m);
         arr = vars + 0x1E4;
         fd = FastVecDot(&vec_e0, &g_route_frame_delta);
@@ -485,9 +484,9 @@ s32 hud_draw_race_ruler_us2(void)
             ne = *(s32 *)((int)arr + (j << 2));
             if (ne != none) {
                 e = g_moby_l04_pool + (ne << 8);
-                o = *(u8 **)(e + 0x68);
-                if (e[0x20] == 2 || controller[0xBC] == one2 || controller[0xBC] == 3) {
-                    FastVecSub(&vec_e0, e + 0x10, g_route_frame_origin);
+                o = e->pvars;
+                if (e->state == 2 || controller->unk_BC == one2 || controller->unk_BC == 3) {
+                    FastVecSub(&vec_e0, e->position, g_route_frame_origin);
                     transform_vector(&vec_d0, &vec_e0, m);
                     sy = (int)(vec_d0.f[0] + vec_d0.f[0]) + 0x183;
                     vy = (int)(vec_d0.f[1] * 4.0f);
@@ -507,7 +506,7 @@ s32 hud_draw_race_ruler_us2(void)
                         }
                         mcol = FastTweenColor(0x100040E4, 0x600040E4, fm);
                         {
-                        float t = fast_subtract_rotations(f21, F(e, 0xF8));
+                        float t = fast_subtract_rotations(f21, e->rot[2]);
                         float cur = OM(o)->m1D4; /* FAKEMATCH: set-once copy: the heading is read before tmp is stored */
 
                         tmp = t;
@@ -539,8 +538,8 @@ s32 hud_draw_race_ruler_us2(void)
                         vec_d0.f[0] = 0.0f;
                         vec_d0.f[2] = 0.0f;
                         euler_to_matrix(v90, &vec_d0);
-                        FastVecScale(v90, v90, F(obj, 0xC));
-                        FastVecScale(&v90[2], &v90[2], F(obj, 0xC));
+                        FastVecScale(v90, v90, *(float *)(obj + 0xC));
+                        FastVecScale(&v90[2], &v90[2], *(float *)(obj + 0xC));
                         DrawNativeQuads(obj, (float)OM(o)->m1CC, (float)label_y(o, (float)OM(o)->m1D0, g_race_hud_layout_scale, half, one2),
                                       mcol, 0.0f, v90);
                     } else {
@@ -551,7 +550,7 @@ s32 hud_draw_race_ruler_us2(void)
                         OM(o)->m1D8 = 0;
                         OM(o)->m1DC = 0;
                     }
-                    GetAnimationPathPoint(psy, psy2, I(o, 0x120), I(o, 0x124), o + 0x1C4, o + 0x1C8,
+                    GetAnimationPathPoint(psy, psy2, *(s32 *)(o + 0x120), *(s32 *)(o + 0x124), o + 0x1C4, o + 0x1C8,
                                       vars);
                     AppendScreenRectPacket(sy - 2, hud_coord_a((float)(sy2 - 1), g_race_hud_layout_scale, half, one2), sy + 2, hud_coord_a((float)(sy2 + 3), g_race_hud_layout_scale, half, one2),
                                   0x600040E4, 0);
@@ -559,33 +558,33 @@ s32 hud_draw_race_ruler_us2(void)
             }
             j++;
         } while (j < 0x15);
-        fa = fast_subtract_rotations(f21, F(controller, 0xF8));
-        if (F(vars, 0x4A4) == -1.0f)
-            F(vars, 0x4A4) = fa;
+        fa = fast_subtract_rotations(f21, controller->rot[2]);
+        if (*(float *)(vars + 0x4A4) == -1.0f)
+            *(float *)(vars + 0x4A4) = fa;
         else
             math_approach_target_with_direction_mode(vars + 0x4A4, fa, 0.002327106f, 0.002327106f, 4.712389f, vars + 0x4B0, 0);
-        I(vars, 0x49C) = 0x183;
-        v3 = I(vars, 0x4A0);
+        *(s32 *)(vars + 0x49C) = 0x183;
+        v3 = *(s32 *)(vars + 0x4A0);
         if (v3 == -1) {
-            I(vars, 0x4A0) = sy3;
+            *(s32 *)(vars + 0x4A0) = sy3;
         } else {
             tmp = (float)v3;
             math_step_value_toward_target(&tmp, vars + 0x4AC, (float)sy3, 0.1388889f, 0.1388889f, 5.8333335f);
-            I(vars, 0x4A0) = (int)tmp;
+            *(s32 *)(vars + 0x4A0) = (int)tmp;
         }
-        vec_d0.f[1] = F(vars, 0x4A4);
+        vec_d0.f[1] = *(float *)(vars + 0x4A4);
         vec_d0.f[0] = 0.0f;
         vec_d0.f[2] = 0.0f;
         euler_to_matrix(m, &vec_d0);
-        FastVecScale(m, m, F(obj, 0xC));
-        FastVecScale(m2, m2, F(obj, 0xC));
-        DrawNativeQuads(obj, (float)I(vars, 0x49C), (float)label_y(obj, (float)I(vars, 0x4A0), g_race_hud_layout_scale, 0.5f, 1), 0x8000A6E4, 0.0f, m);
-        GetAnimationPathPoint(psy, psy2, I(vars, 0x314), I(vars, 0x318), pa, pb, vars);
+        FastVecScale(m, m, *(float *)(obj + 0xC));
+        FastVecScale(m2, m2, *(float *)(obj + 0xC));
+        DrawNativeQuads(obj, (float)*(s32 *)(vars + 0x49C), (float)label_y(obj, (float)*(s32 *)(vars + 0x4A0), g_race_hud_layout_scale, 0.5f, 1), 0x8000A6E4, 0.0f, m);
+        GetAnimationPathPoint(psy, psy2, *(s32 *)(vars + 0x314), *(s32 *)(vars + 0x318), pa, pb, vars);
         AppendScreenRectPacket(sy, HC((float)sy2), sy + 4, HC((float)(sy2 + 4)), 0x8000A6E4, 0);
         VU1_addGSregister(0x47, 0x5360B);
-        if (controller[0x20] != 3) {
-            fe = F(vars, 0x28C) * 0.008726647f;
-            { float q = FastSin(fe) / FastCos(fe); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
+        if (controller->state != 3) {
+            fe = *(float *)(vars + 0x28C) * 0.008726647f;
+            { float q = FastSin(fe) / FastCos(fe); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
             UpdateViewContext();
         }
     }

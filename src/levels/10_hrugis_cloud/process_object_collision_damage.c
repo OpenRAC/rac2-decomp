@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A colour flash: func_002AB800 starts it, func_002AB8C0 plays it. */
 typedef struct {
@@ -15,16 +16,6 @@ typedef struct {
 } TargetVars;
 
 /* The moby, as far as func_L10_00423788 reads it. */
-typedef struct {
-    u8 pad00[0x10];
-    f32 position[4];            /* 0x10 */
-    u8 pad20[0x68 - 0x20];
-    TargetVars *vars;           /* 0x68 */
-    u8 pad6C[0xA8 - 0x6C];
-    u8 hitSlot;                 /* 0xA8 */
-    u8 padA9;
-    s16 oClass;                 /* 0xAA */
-} Moby;
 
 /* The hit func_002A9640 reports for a moby. */
 typedef struct {
@@ -65,17 +56,17 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
     s32 destroyed = 0;
 
     hit = moby_get_hit(moby, 0x230000, 0);
-    moby->hitSlot = 0xFF;
-    flash = moby->vars->flash;
-    health = moby->vars->health;
+    moby->hit_slot = 0xFF;
+    flash = ((TargetVars *)moby->pvars)->flash;
+    health = ((TargetVars *)moby->pvars)->health;
     if (flash != 0)
         gfx_update_color_fade(moby, flash);
     if (*health <= 0.0f)
         return 0;
 
     if (hit != 0) {
-        if (moby->oClass == 0xCBE /* moby class 3262 */) {
-            if (hit->source == 0 || hit->source->oClass != 0xF93 /* moby class 3987 */)
+        if (moby->oclass == 0xCBE /* moby class 3262 */) {
+            if (hit->source == 0 || hit->source->oclass != 0xF93 /* moby class 3987 */)
                 return 0;
         }
         if (flash != 0) {
@@ -83,9 +74,9 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
             gfx_start_color_fade(moby, flash);
         }
         *health -= hit->damage;
-        if (moby->oClass != 0xB73 /* moby class 2931 */ && moby->oClass != 0xF8E /* moby class 3982 */)
+        if (moby->oclass != 0xB73 /* moby class 2931 */ && moby->oclass != 0xF8E /* moby class 3982 */)
             snd_play_from_class_bank(0xD, 0, moby, 0xFBF);
-        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oClass == 0xF8E /* moby class 3982 */) {
+        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oclass == 0xF8E /* moby class 3982 */) {
             snd_play_from_class_bank(3, 0, moby, 0xF8E);
             g_collision_effect_timer = FloatToInt(math_random_float_range(10.0f, 20.0f));
         }

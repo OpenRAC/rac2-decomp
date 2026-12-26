@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void menu_init_panel_layout(char *);
@@ -35,7 +35,7 @@ extern s32 SetHeroMoveState(int a0, int a1);
 /* Resets the hero when a new area starts: clears the old target, copies the spawn position from the spawn object and sets up the two attached objects. */
 void hero_reset_for_area_start(void) {
     Hero *hero;
-    char *hero_moby;
+    Moby *hero_moby;
     int attached_item;
 
     attachment_reset_all();
@@ -59,14 +59,14 @@ void hero_reset_for_area_start(void) {
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     hero_moby = hero->moby;
-    if (*(unsigned char *)((char *)hero_moby + 0x42) != 0xFF) {
-        attached_item = anim_copy_entry_data(hero_moby, *(unsigned char *)((char *)hero_moby + 0x42),
-                              *(unsigned char *)((char *)hero_moby + 0x40), g_hero_buffer_a);
+    if (hero_moby->seq != 0xFF) {
+        attached_item = anim_copy_entry_data(hero_moby, hero_moby->seq,
+                              hero_moby->frame, g_hero_buffer_a);
         *(int *)&hero->moby->cur_frame_data = attached_item;
     }
     hero_moby = hero->moby;
-    attached_item = anim_copy_entry_data(hero_moby, *(unsigned char *)((char *)hero_moby + 0x43),
-                          *(unsigned char *)((char *)hero_moby + 0x41), g_hero_buffer_b);
+    attached_item = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
+                          hero_moby->next_frame, g_hero_buffer_b);
     *(int *)&hero->moby->next_frame_data = attached_item;
     if (hero->state.current != HERO_STATE_CUTSCENE ||
         (g_area_start_mode != 2 && g_area_start_mode != 6))

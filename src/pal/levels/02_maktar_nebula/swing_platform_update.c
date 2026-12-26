@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern int g_swing_platform_initialized __attribute__((sda));
@@ -10,7 +11,7 @@ extern float g_swing_platform_angle_step __attribute__((sda));
 extern int g_frame_l02_counter;
 typedef struct { unsigned char pad[3]; unsigned char active; } OwnerFlagView;
 extern OwnerFlagView g_game_flag_table __attribute__((nosda));
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void swing_platform_init_group(void *);
 extern int flag_is_third_pending_set(void *);
 extern int MemcardSave(int, int);
@@ -108,8 +109,8 @@ void swing_platform_update_pal(Moby *moby) {
     if (group_are_mobys_settled(moby)) {
         int voice_index = *(int *)(state + 0x2C);
         if (voice_index != -1) {
-            char *slot = g_sound_state + voice_index * 0x70;
-            if (*(char **)(slot + 0x88) == moby && *(unsigned char *)(slot + 0x74)) snd_stop_voice(voice_index);
+            VoicePoolRow *slot = VOICE_ROW(voice_index);
+            if ((char *)slot->voice.moby == moby && slot->voice.state) snd_stop_voice(voice_index);
         }
         *(int *)(state + 0x2C) = -1;
         group_reset_moby_hit_points(moby);

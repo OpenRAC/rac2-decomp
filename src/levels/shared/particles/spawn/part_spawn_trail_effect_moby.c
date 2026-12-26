@@ -1,7 +1,8 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Moby.pvars of the class that is spawned here. */
 typedef struct {
@@ -23,7 +24,7 @@ typedef struct {
 extern void func_002A0F48(Moby *moby);
 
 /* Spawns a moby at a position and fills in its pvars. It returns the moby, or 0 when there is no room. */
-Moby *part_spawn_trail_effect_moby(TI128 *position, TI128 *unk_00, TI128 *unk_10, u8 unk_75, u8 unk_76, u8 unk_77,
+Moby *part_spawn_trail_effect_moby(VecQuad *position, VecQuad *unk_00, VecQuad *unk_10, u8 unk_75, u8 unk_76, u8 unk_77,
                                    float unk_6C, float unk_68, float unk_64)
 {
     Moby *moby;

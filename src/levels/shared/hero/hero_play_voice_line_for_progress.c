@@ -1,5 +1,6 @@
 #include "common.h"
 #include "include_asm.h"
+#include "enums/item_id.h"
 
 extern int g_collection_progress_flag;
 extern int g_voice_line_cooldown __attribute__((sda));
@@ -32,7 +33,7 @@ void hero_play_voice_line_for_progress(void)
     }
     if (count == 7 || count == 20 || count == 30)
         value_set_entry_by_index(0x1B8F, -1);
-    if (g_item_enabled_flags[0] != 0)
+    if (g_item_enabled_flags[ITEM_NONE] != 0)
         value_set_entry_by_index(0x1B8F, -1);
     g_collection_progress_flag = 0;
     g_voice_line_cooldown = 300;

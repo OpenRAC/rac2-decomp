@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through D_L03_00189E20. */
@@ -104,12 +106,6 @@ extern void hero_start_pose_offset(float, float, float);
 extern float cam_get_view_space_vector_length(void *);
 
 /* Object (moby) header: its state pointer and class id. */
-typedef struct {
-    unsigned char pad_0[0x68];
-    unsigned char *state;
-    unsigned char pad_6C[0x3e];
-    short type;
-} Moby;
 
 /* Particle record returned by func_002BDCE8; its payload follows at 0x20. */
 typedef struct {
@@ -144,7 +140,6 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int func_2B3760(int);
 
@@ -158,7 +153,7 @@ extern int func_2EEC20(void *);
 
 extern void func_331270(void *);
 
-extern TI128 g_default_quad;
+extern VecQuad g_default_quad;
 
 extern void func_2EEFB0(void *, void *, void *);
 
@@ -435,7 +430,7 @@ void EmitScaledObjectParticles(Moby *object)
 {
     float matrix[16], point[4], velocity[4];
     float weight, radius, energy;
-    short type = object->type;
+    short type = object->oclass;
 
     if ((type != 0x2EE /* moby class 750 */ && type != 0xCE0 /* moby class 3296 */) || object == 0)
         return;
@@ -577,7 +572,7 @@ typedef struct {
 void moby_recenter_group_vertices(Moby *object)
 {
     float center[4];
-    VertexGroupState *state = (VertexGroupState *)object->state;
+    VertexGroupState *state = (VertexGroupState *)object->pvars;
     float (**table)[4] = g_path_l03_entry_table;
     float (*vertices)[4];
     int i, j;
@@ -615,15 +610,15 @@ int moby_l03_is_state_one(unsigned char *object) { return object[0x20] == 1; }
 float bot_compute_speed_from_turn(unsigned char *);
 
 /* Asks where a bot should go next and moves it that way, returning the result of the check. */
-int bot_move_toward_waypoint(unsigned char *object, int index, int use_extra) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
+    unsigned char *state = object->pvars;
     float extra = 0.0f;
     float out;
     int result;
 
     if (use_extra != 0)
         extra = bot_compute_speed_from_turn(object);
-    result = func_419B10(*(void **)(state + 0x220), object + 0x10, index, &out, state + 0x368, state + 0x36C, extra,
+    result = func_419B10(*(void **)(state + 0x220), object->position, index, &out, state + 0x368, state + 0x36C, extra,
                     *(float *)(state + 0x110));
     func_32D0F0(object, index, out);
     return result;
@@ -658,14 +653,14 @@ extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 extern char g_zero_l00_vector[];
 
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. */
-void bot_update_head_tilt(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void bot_update_head_tilt(Moby *object) {
+    unsigned char *state = object->pvars;
     float tilt_yaw;
     float tilt_pitch;
     int look_at_point;
 
     if (fast_dec_word_timer(state + 0x384) != 0) {
-        if (object[0x95] == 2) {
+        if (object->behavior == 2) {
             *(float *)(state + 0x388) = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
             *(float *)(state + 0x38C) = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;
             *(int *)(state + 0x384) = math_random_int_range(30, 45);
@@ -724,10 +719,10 @@ extern float math_fabs(float);
 /* Returns the entity nearest to the object, within 15.0, among its eight groups, that has bit 12
    of its flags at 0x34 set, a value of 5 at 0x46 of the record at 0x24, a height (at 0x18)
    within 1.5 of the object's and that func_L03_00419BD8 accepts, or 0. */
-unsigned char *moby_find_nearest_tilt_target(unsigned char *object) {
-    L03GroupState *vars = *(L03GroupState **)(object + 0x68);
+unsigned char *moby_find_nearest_tilt_target(Moby *object) {
+    L03GroupState *vars = object->pvars;
     unsigned short *id_list;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *best = 0;
     float best_distance = 15.0f;
     float distance;
@@ -741,15 +736,15 @@ unsigned char *moby_find_nearest_tilt_target(unsigned char *object) {
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity[0x20] == 0xFE)
+            if (entity->state == 0xFE)
                 continue;
-            if (entity[0x20] == 0xFD)
+            if (entity->state == 0xFD)
                 continue;
-            if (*(unsigned short *)(entity + 0x34) & 0x1000) {
-                if (*(short *)(*(unsigned char **)(entity + 0x24) + 0x46) == 5) {
-                    if (math_fabs(*(float *)(object + 0x18) - *(float *)(entity + 0x18)) < 1.5f) {
-                        if (route_check_points(vars->ref220, object + 0x10, entity + 0x10)) {
-                            distance = vec_distance_xy(object + 0x10, entity + 0x10);
+            if (entity->flags & 0x1000) {
+                if (*(short *)((unsigned char *)entity->pclass + 0x46) == 5) {
+                    if (math_fabs(object->position[2] - entity->position[2]) < 1.5f) {
+                        if (route_check_points(vars->ref220, object->position, entity->position)) {
+                            distance = vec_distance_xy(object->position, entity->position);
                             if (distance < best_distance) {
                                 best_distance = distance;
                                 best = entity;
@@ -765,8 +760,8 @@ unsigned char *moby_find_nearest_tilt_target(unsigned char *object) {
 
 /* Returns the entity of class 0xEF9 nearest to the object, within 15.0, among its eight groups
    (func_L03_004197A8 and func_L03_00419BD8 must both accept it), or 0. */
-unsigned char *moby_find_nearest_entity_a(unsigned char *object) {
-    L03GroupState *vars = *(L03GroupState **)(object + 0x68);
+unsigned char *moby_find_nearest_entity_a(Moby *object) {
+    L03GroupState *vars = object->pvars;
     unsigned short *id_list;
     unsigned char *entity;
     unsigned char *best = 0;
@@ -784,8 +779,8 @@ unsigned char *moby_find_nearest_entity_a(unsigned char *object) {
                 break;
             if (*(short *)(entity + 0xAA) == 0xEF9 /* moby class 3833 */) {
                 if (moby_get_count_in_state_two(entity)) {
-                    if (route_check_points(vars->ref220, object + 0x10, entity + 0x10)) {
-                        distance = vec_distance_xy(object + 0x10, entity + 0x10);
+                    if (route_check_points(vars->ref220, object->position, entity + 0x10)) {
+                        distance = vec_distance_xy(object->position, entity + 0x10);
                         if (distance < best_distance) {
                             best_distance = distance;
                             best = entity;
@@ -805,8 +800,8 @@ extern unsigned int moby_check_against_stored_value(unsigned char *, unsigned ch
    through a local pointer: with its address computed once outside the loops, the walk's other
    constants (0x97A, 0xFF, the player's address) all fit loop.c's budget for moving invariants
    out of the walk, as in retail. */
-unsigned char *moby_find_entity_nearby(unsigned char *object) {
-    L03GroupState *vars = *(L03GroupState **)(object + 0x68);
+unsigned char *moby_find_entity_nearby(Moby *object) {
+    L03GroupState *vars = object->pvars;
     unsigned short **group_table = g_entity_id_lists;
     unsigned short *id_list;
     unsigned char *entity;
@@ -821,7 +816,7 @@ unsigned char *moby_find_entity_nearby(unsigned char *object) {
             if (entity == 0)
                 break;
             if (*(short *)(entity + 0xAA) == 0x97A /* moby class 2426 */) {
-                if (moby_check_against_stored_value(entity, object + 0x10))
+                if (moby_check_against_stored_value(entity, object->position))
                     return entity;
                 if (moby_check_against_stored_value(entity, g_hero_l03_state_block + 0x80))
                     return entity;
@@ -835,8 +830,8 @@ extern int moby_is_first_state(unsigned char *);
 
 /* Returns the entity of class 0xE87 or 0xE88 in state 1 nearest to the object, within 14.0,
    among its eight groups, or 0. */
-unsigned char *moby_find_nearest_entity_b(unsigned char *object) {
-    L03GroupState *vars = *(L03GroupState **)(object + 0x68);
+unsigned char *moby_find_nearest_entity_b(Moby *object) {
+    L03GroupState *vars = object->pvars;
     unsigned short *id_list;
     unsigned char *entity;
     unsigned char *best = 0;
@@ -854,7 +849,7 @@ unsigned char *moby_find_nearest_entity_b(unsigned char *object) {
                 break;
             if (*(unsigned short *)(entity + 0xAA) == 0xE87 /* moby class 3719 */ || *(unsigned short *)(entity + 0xAA) == 0xE88 /* moby class 3720 */) {
                 if (moby_is_first_state(entity)) {
-                    distance = vec_distance_xy(object + 0x10, entity + 0x10);
+                    distance = vec_distance_xy(object->position, entity + 0x10);
                     if (distance < best_distance) {
                         best_distance = distance;
                         best = entity;
@@ -872,11 +867,11 @@ extern int moby_is_in_state_one(unsigned char *);
    nearest to the object, within 10.0, among its eight groups (entities in state 0xFE or 0xFD are
    skipped), or 0. The group table goes through a local pointer, as in func_L03_003C5128: that is
    what leaves 0xFE out of loop.c's budget for hoisting the walk's constants, as in retail. */
-unsigned char *moby_find_nearest_pickup_target(unsigned char *object) {
-    L03GroupState *vars = *(L03GroupState **)(object + 0x68);
+unsigned char *moby_find_nearest_pickup_target(Moby *object) {
+    L03GroupState *vars = object->pvars;
     unsigned short **group_table = g_entity_id_lists;
     unsigned short *id_list;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *best = 0;
     float best_distance = 10.0f;
     float distance;
@@ -891,15 +886,15 @@ unsigned char *moby_find_nearest_pickup_target(unsigned char *object) {
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity[0x20] == 0xFE)
+            if (entity->state == 0xFE)
                 continue;
-            if (entity[0x20] == 0xFD)
+            if (entity->state == 0xFD)
                 continue;
-            class_id = *(short *)(entity + 0xAA);
+            class_id = entity->oclass;
             if (class_id == 0xB10 /* moby class 2832 */ || class_id == 0xF4D /* moby class 3917 */) {
                 if (class_id == 0xF4D && moby_is_in_state_one(entity) == 0)
                     continue;
-                distance = vec_distance_xy(object + 0x10, entity + 0x10);
+                distance = vec_distance_xy(object->position, entity->position);
                 if (distance < best_distance) {
                     best_distance = distance;
                     best = entity;
@@ -927,8 +922,8 @@ typedef struct {
 /* Picks the object's target or a nearer reachable entity (type 0x972) from its eight groups,
    then copies that entity's position to a1 (height set by func_002A89A8) and its 0xF0 vector
    to a2. */
-void ChooseVisibleGroupTarget(unsigned char *object, float *out_position, float *out_forward) {
-    L03SeekState *vars = *(L03SeekState **)(object + 0x68);
+void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forward) {
+    L03SeekState *vars = object->pvars;
     unsigned char *chosen;
     unsigned char *reachable;
     unsigned char *entity;
@@ -939,9 +934,9 @@ void ChooseVisibleGroupTarget(unsigned char *object, float *out_position, float 
     int can_reach;
     int i;
 
-    best_distance = fast_vec_dist(object + 0x10, vars->target + 0x10);
+    best_distance = fast_vec_dist(object->position, vars->target + 0x10);
     chosen = vars->target;
-    if (route_check_points(vars->ref220, object + 0x10, chosen + 0x10))
+    if (route_check_points(vars->ref220, object->position, chosen + 0x10))
         reachable = vars->target;
     else
         reachable = 0;
@@ -954,13 +949,13 @@ void ChooseVisibleGroupTarget(unsigned char *object, float *out_position, float 
             if (entity == 0)
                 break;
             if (*(short *)(entity + 0xAA) == 0x972 /* moby class 2418 */) {
-                distance = vec_distance_xy(object + 0x10, entity + 0x10);
+                distance = vec_distance_xy(object->position, entity + 0x10);
                 if (distance < best_distance) {
                     qcopy(lifted, entity + 0x10);
                     lifted[2] += 1.0f;
                     if (coll_test_point(lifted, 0, object, 0.5f) == 0) {
                         chosen = entity;
-                        can_reach = route_check_points(vars->ref220, object + 0x10, entity + 0x10);
+                        can_reach = route_check_points(vars->ref220, object->position, entity + 0x10);
                         best_distance = distance;
                         if (can_reach)
                             reachable = chosen;
@@ -981,7 +976,7 @@ void ChooseVisibleGroupTarget(unsigned char *object, float *out_position, float 
 
 /* Works out a speed-like value from the bot's turn amount, capped, times its count. */
 float bot_compute_speed_from_turn(unsigned char *object) {
-    unsigned char *vars = *(unsigned char **)(object + 0x68);
+    unsigned char *vars = ((Moby *)object)->pvars;
     float amount = func_2EF670(*(float *)(vars + 0x1DC), 1.5f);
     float count;
 

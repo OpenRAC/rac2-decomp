@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/gorn_ship.h"
+#include "structs/vector.h"
 
 extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
@@ -13,7 +14,6 @@ extern void moby_set_record_callback(int, void *);
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
-typedef int GornQuad __attribute__((mode(TI)));
 extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -414,8 +414,8 @@ void gorn_ship_aim_parts(Moby *moby) {
     float angle, dot;
     GornShipVars *state = moby->pvars;
     char *motion_data = (char *)moby_get_motion_data((unsigned char *)moby);
-    *(GornQuad *)forward = 0; *(GornQuad *)up = 0; *(GornQuad *)side = 0;
-    *(GornQuad *)axis1 = 0; *(GornQuad *)axis2 = 0;
+    *(VecQuad *)forward = 0; *(VecQuad *)up = 0; *(VecQuad *)side = 0;
+    *(VecQuad *)axis1 = 0; *(VecQuad *)axis2 = 0;
     forward[0] = 1.0f; up[2] = 1.0f; side[1] = 1.0f;
     axis1[2] = 1.0f; axis2[1] = 1.0f;
     if (*(int *)(motion_data + 0x120) == 0) return;

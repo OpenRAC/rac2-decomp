@@ -13,11 +13,11 @@
  * cursor advances turned into address givs by this cc1 (docs/COMPILER-NOTES.md).
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128_00618 __attribute__((mode(TI)));
-typedef union { TI128_00618 q; float f[4]; int i[4]; } Vec00618;
 
 #define ALIGN64_00618(p) ((char *)(((int)(p) + 0x3F) & 0xFFFFFFC0u))
 #define SECTION_00618(off) (hdr + ((int *)hdr)[(off) / 4])
@@ -44,12 +44,11 @@ typedef struct { char pad00[0x529C]; int i529C; char pad52A0[0x18]; int i52B8; i
 typedef struct { char pad00[0x23C]; int i23C; int i240; int i244; } Cfg00618;
 typedef struct { void *hero; char pad04[0x3C]; int i40; int i44; int i48; } Sel00618;
 typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } Sound00618;  /* 0x90 */
-typedef struct { char pad00[0x1730]; int count; Sound00618 *table; } Slots00618;
 typedef struct { char pad00[0xC]; int count; int i10; unsigned short *bits; int i18; int i1C; float pos[2][4]; float dir[2][4]; } Tutorial00618;
 typedef struct { char pad00[4]; char *p4; char *p8; int iC; int i10; int i14; } Coll00618;
 
 typedef struct {
-    Vec00618 bounds;              /* 0x00 */
+    Vec4 bounds;              /* 0x00 */
     unsigned short h10;
     short h12;
     unsigned short h14;
@@ -62,7 +61,7 @@ typedef struct {
     unsigned char b1F;
 } Tie00618;                       /* 0x20 */
 
-typedef struct { Vec00618 row[4]; } Matrix00618;   /* 0x40 */
+typedef struct { Vec4 row[4]; } Matrix00618;   /* 0x40 */
 
 typedef struct {
     char pad00[0x20];
@@ -75,11 +74,11 @@ typedef struct {
     unsigned short h3E;
     float f40;
     char pad44[0xC];
-    Vec00618 sphere;              /* 0x50: centreXYZ and radius */
+    Vec4 sphere;              /* 0x50: centreXYZ and radius */
 } TieClass00618;
 
 typedef struct {
-    Vec00618 bounds;              /* 0x00 */
+    Vec4 bounds;              /* 0x00 */
     float f10;
     char pad14[3];
     unsigned char b17;
@@ -102,7 +101,7 @@ typedef struct {
 
 typedef struct {
     char pad00[0x10];
-    Vec00618 pos;                 /* 0x10 */
+    Vec4 pos;                 /* 0x10 */
     unsigned char state;          /* 0x20 */
     unsigned char b21;
     char pad22[2];
@@ -133,7 +132,6 @@ typedef struct {
     float rot[4];                 /* 0xF0 */
 } Moby00618;                      /* 0x100 */
 
-typedef struct { char pad00[0x24]; float f24; char pad28[0x1C]; unsigned short h44; } MobyClass00618;
 
 typedef struct {
     short h0, h2, h4, h6, h8;
@@ -168,7 +166,7 @@ extern char *g_collision_cylinder_table MACRO_ADDR;   /* cylinders */
 extern int g_collision_record_count MACRO_ADDR;
 extern int g_path_count MACRO_ADDR;     /* path count */
 extern char *g_path_data MACRO_ADDR;   /* path data */
-typedef struct { Vec00618 head; char *data; int i14; char pad18[8]; } Rail00618;   /* 0x20 */
+typedef struct { Vec4 head; char *data; int i14; char pad18[8]; } Rail00618;   /* 0x20 */
 extern Rail00618 *g_rail_table MACRO_ADDR;
 extern int g_rail_count MACRO_ADDR;
 extern char *g_level_data_block_ptr MACRO_ADDR;
@@ -249,7 +247,7 @@ extern unsigned char g_shrub_slot_by_class[];
 typedef struct { float f0, f4, f8; int iC; float f10, f14, f18; int i1C; } Cam00618;
 extern Cam00618 *g_camera_def_table MACRO_ADDR;
 extern int g_camera_def_count MACRO_ADDR;
-extern Slots00618 g_sound_state;
+extern SoundVoices g_sound_state;
 extern int g_collectible_value_table[][3];
 extern int g_collectible_bonus_table[][3];
 extern Moby00618 *g_moby_array_base[] MACRO_ADDR; /* moby array start (array: in-struct for alias analysis) */
@@ -589,7 +587,7 @@ char *load_level_data_us2(int reload)
             tie->b1C = draw;
             tie->b1F = 0xFF;
             occl = *(int *)(s + 0xC);
-            qcopy(&m->row[0], s + 0x10);
+            qcopy(m->row, s + 0x10);
             qcopy(&m->row[1], s + 0x20);
             qcopy(&m->row[2], s + 0x30);
             qcopy(&m->row[3], s + 0x40);
@@ -598,7 +596,7 @@ char *load_level_data_us2(int reload)
             tie->h12 = i;
             m->row[3].f[3] = g_tie_class_table[tie->b1D]->f40;
             matrix_mul_vec3(tie, &g_tie_class_table[tie->b1D]->sphere, m);
-            scale = FastVecLength(&m->row[0]);
+            scale = FastVecLength(m->row);
             scale = math_max_float(scale, FastVecLength(&m->row[1]));
             tie->bounds.f[3] = g_tie_class_table[tie->b1D]->sphere.f[3] * math_max_float(scale, FastVecLength(&m->row[2]));
             scale_vector(tie, tie, m->row[3].f[3]);
@@ -720,13 +718,13 @@ char *load_level_data_us2(int reload)
                 if (shrub->f10 < t)
                     shrub->f10 = t;
             }
-            qcopy(&m->row[0], s + 0x10);
+            qcopy(m->row, s + 0x10);
             qcopy(&m->row[1], s + 0x20);
             qcopy(&m->row[2], s + 0x30);
             qcopy(&m->row[3], s + 0x40);
             s += 0x50;
             m->row[3].f[3] = g_shrub_l00_class_table[cls]->f20;
-            a = (FastVecLength(&m->row[0]) + FastVecLength(&m->row[1])) * 0.5f;
+            a = (FastVecLength(m->row) + FastVecLength(&m->row[1])) * 0.5f;
             b = FastVecLength(&m->row[2]);
             w = FloatToInt(a * 4096.0f);
             h = FloatToInt(b * 4096.0f);
@@ -746,7 +744,7 @@ char *load_level_data_us2(int reload)
             shrub->h1C = *(unsigned short *)s;
             s += 0x10;
             matrix_mul_vec3(shrub, g_shrub_l00_class_table[cls], m);
-            scale = FastVecLength(&m->row[0]);
+            scale = FastVecLength(m->row);
             scale = math_max_float(scale, FastVecLength(&m->row[1]));
             shrub->bounds.f[3] = g_shrub_l00_class_table[cls]->fC * math_max_float(scale, FastVecLength(&m->row[2]));
             scale_vector(shrub, shrub, m->row[3].f[3]);
@@ -859,24 +857,24 @@ char *load_level_data_us2(int reload)
         int n = *(int *)s;
 
         s += 0x10;
-        g_sound_state.count = n;
+        g_sound_state.updater_count = n;
         if (n) {
             int size = n * 0x90;
             int i;
 
-            g_sound_state.table = (Sound00618 *)heap;
+            g_sound_state.updaters = (Sound00618 *)heap;
             heap += size;
             heap = ALIGN64_00618(heap);
-            FastMemSet(g_sound_state.table, 0, size);
-            for (i = 0; i < g_sound_state.count; i++) {
-                Sound00618 *e = g_sound_state.table + i;
+            FastMemSet((Sound00618 *)g_sound_state.updaters, 0, size);
+            for (i = 0; i < g_sound_state.updater_count; i++) {
+                Sound00618 *e = (Sound00618 *)g_sound_state.updaters + i;
 
                 mem_copy_aligned(e, s, 0x90);
                 s += 0x90;
                 resolve_lookup_record(e);
             }
         } else {
-            g_sound_state.table = 0;
+            g_sound_state.updaters = 0;
         }
     }
 
@@ -1025,7 +1023,7 @@ char *load_level_data_us2(int reload)
                 m->hB4 = b1;
                 m->hB6 = x1;
                 if (m->pClass)
-                    m->f2C = ((MobyClass00618 *)m->pClass)->f24 * *(float *)p;
+                    m->f2C = ((MobyClass *)m->pClass)->scale * *(float *)p;
                 p += 4;
                 m->h32 = *(unsigned short *)p;
                 p += 4;
@@ -1060,7 +1058,7 @@ char *load_level_data_us2(int reload)
                     m->h36 = 0;
                 p += 4;
                 if (m->pClass)
-                    ((MobyClass00618 *)m->pClass)->h44 |= *(unsigned short *)p;
+                    ((MobyClass *)m->pClass)->flags |= *(unsigned short *)p;
                 m->h34 |= *(unsigned short *)p;
                 p += 4;
                 if (m->pClass)
@@ -1122,16 +1120,16 @@ char *load_level_data_us2(int reload)
                 heap += size;
             }
         }
-        for (i = 0; i < g_sound_state.count; i++) {
-            int k = g_sound_state.table[i].i8;
+        for (i = 0; i < g_sound_state.updater_count; i++) {
+            int k = ((Sound00618 *)g_sound_state.updaters)[i].i8;
 
             if (k < 0) {
-                g_sound_state.table[i].i8 = 0;
+                ((Sound00618 *)g_sound_state.updaters)[i].i8 = 0;
             } else {
                 int size = tbl[k].size;
                 char *src = pv + tbl[k].offset;
 
-                g_sound_state.table[i].i8 = (int)heap;
+                ((Sound00618 *)g_sound_state.updaters)[i].i8 = (int)heap;
                 FastMemCopy(heap, src, size);
                 tbl[k].offset = (int)heap;
                 heap += size;

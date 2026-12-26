@@ -9,7 +9,10 @@
  * clear of the frame accumulator (docs/COMPILER-NOTES.md).
  * T1_COUNT (include/common.h) is the EE timer 1 count register, 0x10000800. */
 #include "common.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* Partial views of the resident settings, weapon table and per-level statistics. */
 typedef struct {
@@ -47,8 +50,8 @@ extern short g_budget_blocked_flag NOT_SDA;
 extern int g_iop_block_table, g_current_weapon_channel;
 extern short g_current_texture_pack;
 extern unsigned int g_equipment_bits;
-extern unsigned char g_item_slot_to_record[];
-extern WeaponResource g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern SoundSettings g_hero_moby_default;
 extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
 extern unsigned char g_skill_point_zone_flag;
@@ -59,19 +62,7 @@ extern unsigned int g_frame_counter;
 extern LevelStatistics g_statistics_table[];
 extern unsigned char g_gfx_rpc_client[] __attribute__((sda));
 extern long g_timer_base_count MACRO_ADDR;
-typedef struct {
-    unsigned char reserved00[0x10];
-    int held;
-    unsigned char reserved14[0x15c-0x14];
-    int pressed;
-    int reserved160;
-    int alternate;
-    int reserved168;
-    int transition;
-    unsigned char reserved170[0x17c-0x170];
-    int counter;
-} LevelLoopInput;
-extern LevelLoopInput g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern unsigned short g_hero_busy_flag_2 NOT_SDA;
 extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_history;
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
@@ -92,7 +83,7 @@ extern void map_setup_screen_pal(void), InitializeHudSlotsAndBuffers(void), leve
 extern void menu_reset_slots(void);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 extern void FadeToBlack(int), snd_start_music_stream_no_loop(int, int, int), music_Pause(int);
-extern void snd_set_current_buffer_flag(void);
+extern void snd_hold_command_batches(void);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern void mode_apply_pending_change_pal(void), music_Unpause(void);
 extern short snd_pump_music_and_disc_read_pal(int);
@@ -120,7 +111,7 @@ extern void DoGifPaging(void), gfx_wait_for_dma_status_bits(unsigned long);
 extern float IntToFloat(int);
 extern int sceGsSyncV(int);
 extern void counter_count_calls_bump(void), ResetGsRegistersPr(void), gfx_reset_packet_buffer(void);
-extern void snd_clear_flag_and_update(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);
+extern void snd_release_command_batches(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);
 extern void pad_reset_input_state(int), map_fill_buffer(void *), RunLevelTransition_pal(void);
 
 /* Clears level state, restores its settings and services frames until loading ends. */
@@ -143,16 +134,16 @@ void RunLevelLoop_pal(void)
     level_init_systems();
     if (g_iop_block_table != g_current_texture_pack) tex_load_pack_to_vram_pal(g_current_texture_pack);
     {
-        int weapon = g_item_slot_to_record[10];
-        if (g_current_weapon_channel != g_weapon_l00_table[weapon].channel)
-            LoadPackSingleTexture_pal(g_weapon_l00_table[weapon].channel);
+        int weapon = g_item_slot_to_record[ITEM_WRENCH];
+        if (g_current_weapon_channel != (&g_weapon_l00_table[weapon])->level)
+            LoadPackSingleTexture_pal((&g_weapon_l00_table[weapon])->level);
     }
     {
         int output = (g_equipment_bits >> 16) & 31;
         if (g_hero_moby_default.output != output) LoadDiscTableTexture_pal(output);
     }
     if (g_hero_moby_default.mode != (g_equipment_bits & 3)) load_disc_table_entry_for_draw_pal(g_equipment_bits & 3);
-    if (!g_weapon_l00_table[g_item_slot_to_record[g_hero.items[0].item_id]].active) moby_handle_request_slot_state(10);
+    if (!(&g_weapon_l00_table[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) moby_handle_request_slot_state(10);
     LoadLevelArchiveResources_pal(1, 0);
     map_setup_screen_pal();
     InitializeHudSlotsAndBuffers();
@@ -180,14 +171,14 @@ void RunLevelLoop_pal(void)
     if (((int)g_frame_counter * 5 + 2) / 6 > g_statistics_table[g_current_map_index].maximum)
         g_statistics_table[g_current_map_index].maximum = ((int)g_frame_counter * 5 + 2) / 6;
     g_statistics_table[g_current_map_index].visited = g_statistics_table[g_current_map_index].visited | (1u << g_current_map_index) | 0x80000000u;
-    snd_set_current_buffer_flag();
+    snd_hold_command_batches();
     sceSifCallRpc(g_gfx_rpc_client, 3, 0, 0, 0, 0, 0, 0, 0);
     mode_apply_pending_change_pal();
     if (!g_game_l00_mode[0]) music_Unpause();
     snd_pump_music_and_disc_read_pal(1);
-    LoadClassIntoFreeCacheSlot(g_weapon_l00_table[g_item_slot_to_record[g_menu_choice_table]].sound);
+    LoadClassIntoFreeCacheSlot((&g_weapon_l00_table[g_item_slot_to_record[g_menu_choice_table]])->moby_class[0]);
     snd_pump_music_and_disc_read_pal(1);
-    LoadClassIntoFreeCacheSlot(g_weapon_l00_table[g_item_slot_to_record[g_current_item_slot]].sound);
+    LoadClassIntoFreeCacheSlot((&g_weapon_l00_table[g_item_slot_to_record[g_current_item_slot]])->moby_class[0]);
     snd_pump_music_and_disc_read_pal(1);
     while (!g_startup_wait_flag) {
         g_packet_buffer_reset_flag[0] = 0;
@@ -267,9 +258,9 @@ void RunLevelLoop_pal(void)
         if (!g_game_l00_mode[0]) actuator_update();
         mc_update_state_pal();
         map_update_state_machine();
-        if ((unsigned)(g_memcard_state.pressed - 15) < 2 || g_memcard_state.alternate == 15 || g_memcard_input_latch[0]) {
-            if (g_memcard_state.transition || g_memcard_state.held) {
-                g_memcard_state.counter = 0;
+        if ((unsigned)(g_memcard_state.state - 15) < 2 || g_memcard_state.job == CARD_SAVE_GAME || g_memcard_input_latch[0]) {
+            if (g_memcard_state.error || g_memcard_state.card[0].result) {
+                g_memcard_state.save_requests = 0;
                 g_save_menu_screen = 21;
                 g_save_menu_flags = 64;
                 g_memcard_input_latch[0] = 0;
@@ -286,7 +277,7 @@ void RunLevelLoop_pal(void)
                 request_begin_slot(4, 1, 2, 0, 0);
                 g_memcard_input_latch[0] = -1;
             } else {
-                if ((unsigned)(g_memcard_state.pressed - 15) < 2 || g_memcard_state.alternate == 15)
+                if ((unsigned)(g_memcard_state.state - 15) < 2 || g_memcard_state.job == CARD_SAVE_GAME)
                     g_memcard_input_latch[0] = 25;
                 else
                     g_memcard_input_latch[0] = g_memcard_input_latch[0] - 1;
@@ -375,7 +366,7 @@ void RunLevelLoop_pal(void)
         if (!g_game_l00_mode[0] && g_hero.fall_fade_pending) { flush = 1; extra = 1; }
         if (flush) {
             gfx_reset_packet_buffer();
-            snd_clear_flag_and_update();
+            snd_release_command_batches();
             snd_Pump();
             snd_clear_all_voices();
             snd_wait_for_music_idle();

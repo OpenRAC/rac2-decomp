@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 extern void FastMemSet(unsigned int *, unsigned int, int);
 extern char *g_moby_spawn_pool_end[] __attribute__((sda));
 extern char *g_moby_spawn_pool_start[] __attribute__((sda));
@@ -180,7 +180,7 @@ void update_moby_animation_state(u8 *moby)
     *(int *)(moby + 92) = *(int *)(*(int *)(*(volatile int *)(moby + 36) + (moby[67] << 2) + 72) + (moby[65] << 2) + 28);
 }
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 
@@ -190,11 +190,11 @@ void moby_update_sound(void *object)
     u8 *moby = (u8 *)object;
 
     if (moby[0x6D] != 0xFF) {
-        u8 *soundSlot = g_sound_state + moby[0x6D] * 0x70;
+        VoicePoolRow *soundSlot = VOICE_ROW(moby[0x6D]);
 
-        if (*(int *)(soundSlot + 0x88) != (int)moby) {
+        if ((int)soundSlot->voice.moby != (int)moby) {
             moby[0x6D] = 0xFF;
-        } else if (*(short *)(soundSlot + 0x7E) != moby[0x6C] ||
+        } else if (soundSlot->voice.sound != moby[0x6C] ||
                    (*(unsigned short *)(moby + 0x34) & 0x40) != 0 ||
                    (*(unsigned short *)(moby + 0x7C) & 0x8000) != 0) {
             snd_stop_voice(moby[0x6D]);

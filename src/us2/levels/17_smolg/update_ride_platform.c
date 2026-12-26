@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
-typedef unsigned int PlatformQuad __attribute__((mode(TI)));
-typedef union { PlatformQuad q; float f[4]; } PlatformVector;
+#include "structs/vector.h"
 typedef struct { int paths[5]; } PlatformPathRow;
 typedef struct {
     u8 pad0[0x3E];
@@ -27,7 +27,7 @@ typedef struct {
 } PlatformVars;
 typedef struct {
     u8 pad0[0x10];
-    PlatformVector position;
+    Vec4 position;
     u8 state;
     u8 pad21[0x30 - 0x21];
     u8 opacity, field31;
@@ -43,12 +43,12 @@ typedef struct {
     u8 padB4[0xBC - 0xB4];
     u8 choice;
     u8 padBD[0xF0 - 0xBD];
-    PlatformVector rotation;
+    Vec4 rotation;
 } PlatformMoby;
 typedef struct {
     int count;
     u8 pad04[0xC];
-    PlatformVector points[2];
+    Vec4 points[2];
 } PlatformPath;
 extern PlatformPath *g_path_l17_table[];
 extern int g_platform_l17_sound_flag __attribute__((sda));
@@ -60,7 +60,7 @@ typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
 extern L17SaveState g_level_l17_save_state;
 extern int g_pad_held_flags NOT_SDA;
 extern u8 g_platform_l17_sound_flag_2[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int ride_platform_is_carrying(void *);
 extern void table_set_entry_field(void *, int);
 extern unsigned char *effect_create_timed(void *, void *, int, u32, int, int, int, float);
@@ -82,11 +82,11 @@ extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 static __inline__ void stop_sound(u8 *object, PlatformVars *data)
 {
-    char *sound;
+    VoicePoolRow *sound;
 
     if (data->sound != -1) {
-        sound = g_sound_state + data->sound * 0x70;
-        if (*(u8 **)(sound + 0x88) == object && *(u8 *)(sound + 0x74))
+        sound = VOICE_ROW(data->sound);
+        if ((u8 *)sound->voice.moby == object && sound->voice.state)
             snd_stop_voice(data->sound);
     }
     data->sound = -1;
@@ -97,7 +97,7 @@ static __inline__ void stop_sound(u8 *object, PlatformVars *data)
    moby->choice, forwards or back, and stop its sound on the way. */
 void UpdateRidePlatform_us2(u8 *object)
 {
-    PlatformVector old_position, old_rotation, delta;
+    Vec4 old_position, old_rotation, delta;
     PlatformMoby *moby = (PlatformMoby *)object;
     PlatformVars *data = moby->vars;
 
@@ -124,12 +124,12 @@ void UpdateRidePlatform_us2(u8 *object)
     case 0:
         if (data->entry_paths[0] != -1) {
             PlatformPath *path = g_path_l17_table[data->entry_paths[0]];
-            qcopy(&moby->position, &path->points[0]);
+            qcopy(&moby->position, path->points);
             moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
                                            path->points[1].f[1] - moby->position.f[1]);
         } else if (data->middle_paths[0] != -1) {
             PlatformPath *path = g_path_l17_table[data->middle_paths[0]];
-            qcopy(&moby->position, &path->points[0]);
+            qcopy(&moby->position, path->points);
             moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
                                            path->points[1].f[1] - moby->position.f[1]);
         }

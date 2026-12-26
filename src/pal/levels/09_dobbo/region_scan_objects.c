@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L09_003E76B0, the PAL copy of func_L09_003E3288: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
@@ -31,18 +32,7 @@ typedef struct {
     int count;
 } RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
-typedef struct {
-    char pad00[0x20];
-    unsigned char state;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31[0x37];
-    ScanVars *vars;
-    char pad6c[0x3e];
-    short oClass;
-    char padac[0x54];
-} ScanMoby;
-extern ScanMoby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
+extern Moby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
 extern int IsPointInCuboid(void *, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void value_set_entry_by_index_pal(int, int);
@@ -52,7 +42,7 @@ extern int snd_play_from_global_bank(int, int, void *);
 void region_scan_objects_pal(Moby *moby)
 {
     RegionState *vars = moby->pvars;
-    ScanMoby *scan_moby;
+    Moby *scan_moby;
     int i;
 
     if (!moby->state) {
@@ -72,16 +62,16 @@ void region_scan_objects_pal(Moby *moby)
        (a busy 0xD30 or an 0xD0F in state 5 is skipped). A full pass that counts none sets the
        done flag once and makes the two calls. The regions below are point-in-cuboid tests on the
        player'vars position that play hint lines. */
-    if (g_release_busy_flag[0] && !g_item_enabled_flags[12]) {
+    if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
             scan_moby = &g_moby_record_table[vars->scan];
-            if (scan_moby->oClass == 0xd0f || scan_moby->oClass == 0xd57 || scan_moby->oClass == 0xd30 ||
-                scan_moby->oClass == 0xcbc || scan_moby->oClass == 0xd90) {
-                if (scan_moby->oClass == 0xd30 && scan_moby->vars->busy) {
+            if (scan_moby->oclass == 0xd0f || scan_moby->oclass == 0xd57 || scan_moby->oclass == 0xd30 ||
+                scan_moby->oclass == 0xcbc || scan_moby->oclass == 0xd90) {
+                if (scan_moby->oclass == 0xd30 && ((ScanVars *)scan_moby->pvars)->busy) {
                     vars->scan++;
                     continue;
                 }
-                if (scan_moby->oClass == 0xd0f) {
+                if (scan_moby->oclass == 0xd0f) {
                     int state = scan_moby->state;
                     if (state == 5) {
                         vars->scan++;
@@ -96,8 +86,8 @@ void region_scan_objects_pal(Moby *moby)
             }
             vars->scan++;
             if (&g_moby_record_table[vars->scan] >= g_moby_record_table_end) {
-                if (!vars->count && !g_item_enabled_flags[12]) {
-                    g_item_enabled_flags[12] = 1;
+                if (!vars->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
+                    g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index_pal(0x1233, -1);
                     g_region_scan_flag[0] = 1;

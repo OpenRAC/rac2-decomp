@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L09_003F9040_00(s8 *, s32, s32, s32);
 extern s32 g_current_map_index;
@@ -32,7 +33,7 @@ extern s32 g_moby_tint_rgb_map20 __attribute__((sda));
 extern s32 g_moby_tint_colour_word_map20 __attribute__((sda));
 
 /* On two levels, applies that level's colour tint to the object. */
-void level_apply_colour_tint(s8 *moby) {
+void level_apply_colour_tint(Moby *moby) {
     s32 color_word;
     s32 alpha_mask;
     s32 packed_value;
@@ -58,7 +59,7 @@ void level_apply_colour_tint(s8 *moby) {
     return;
 block_9:
     if ((color_word & alpha_mask) != 0) {
-        (*(s32 *)((s8 *)(moby) + (0x78))) = color_word;
-        (*(u16 *)((s8 *)(moby) + (0x34))) = (*(u16 *)((s8 *)(moby) + (0x34))) | 0x10;
+        (moby->glow_color) = color_word;
+        (moby->flags) = (moby->flags) | 0x10;
     }
 }

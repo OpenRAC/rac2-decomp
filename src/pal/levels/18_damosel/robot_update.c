@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselRobotVars {
@@ -54,9 +55,9 @@ extern s32 FloatToInt(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. (PAL version) */
-void robot_l18_update_pal(s32 moby)
+void robot_l18_update_pal(Moby *moby)
 {
-    u8 mode = *(u8 *)(moby + 0x20);
+    u8 mode = moby->state;
 
     if (mode == 0) {
         func_3F7CD8(moby);
@@ -130,7 +131,6 @@ void robot_init_pal(Moby *object) {
 }
 
 
-typedef int u128 __attribute__((mode(TI)));
 extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void SetDeathBits_pal(char *, int, int);
@@ -166,9 +166,9 @@ void robot_handle_hits_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    *(u128 *)zero = 0;
+    *(VecQuad *)zero = 0;
     zero[2] = vars->unk_114 + vars->unk_110;
-    *(u128 *)temp = *(u128 *)zero;
+    *(VecQuad *)temp = *(VecQuad *)zero;
     FastVecAdd(position, moby->position, temp);
     coll_sweep_from_object(moby, position, vars->unk_110 + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);

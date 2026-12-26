@@ -1,5 +1,10 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L00_003C7B10, the PAL copy of func_L00_003C3D90: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
@@ -9,10 +14,10 @@
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_game_l00_mode;
-extern char g_sound_state[];
-extern unsigned char g_item_slot_to_record[];
+extern SoundVoices g_sound_state;
+extern u8 g_item_slot_to_record[];
 typedef struct { char pad0[4]; unsigned char active; char pad5[0x6b]; float strength; char pad74[0x6c]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct { char pad[0xb4]; int changed; } ChangedState;
 extern ChangedState g_help_entry_state;
 extern char g_camera_l00_position[];
@@ -83,20 +88,16 @@ extern void gfx_add_draw_callback_first(void *,void *);
 extern void trail_effect_update_draw(void *);
 typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
-typedef struct Moby { char pad0[0x10]; float x,y,z,w; unsigned char state; char pad21[3]; MobyInfo *info; char pad28[9]; unsigned char enabled; char pad32[0x68-0x32]; EffectContext *ctx; char pad6c[0xaa-0x6c]; short oclass; char padac[0xe0-0xac]; float forward[4]; } Moby;
 typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
 typedef struct { char pad0[2]; unsigned char sprite; char pad3; int colour; char pad8[4]; float size; float x,y,z; char pad1c[4]; ParticleOwner owner; char pad3c[0xb8-0x3c]; Moby *source; } Particle;
-typedef struct { float x,y,z; float damage; Moby *source; int flags; unsigned char kind; unsigned char mode; short oclass; float strength; int one; char pad24[0xc]; } HitPacket;
 struct EffectContext { float value; short timer; short pad6; int colour; int sound; float cooldown; int lock; short timers[4]; Moby *targets[4]; };
 extern Moby *g_area_hit_targets[];
-/* A sound slot as src/game/audio/snd_play_stream_by_id.c views it: D_00188660 + slot * 0x70. */
-typedef struct { char pad0[0x74]; unsigned char active; char pad75[0x13]; Moby *object; } SoundAnchor;
 static __inline__ void clearSound(Moby *self,EffectContext *ctx)
 {
     int id=ctx->sound;
     if(id!=-1) {
-        SoundAnchor *sound=(SoundAnchor *)(g_sound_state+id*0x70);
-        if(sound->object==self && sound->active)
+        VoicePoolRow *sound = VOICE_ROW(id);
+        if(sound->voice.moby==self && sound->voice.state)
             snd_stop_voice(id);
     }
     ctx->sound=-1;
@@ -104,17 +105,17 @@ static __inline__ void clearSound(Moby *self,EffectContext *ctx)
 void tesla_barrier_update_pal(Moby *self)
 {
     float offset[4],origin[4],position[4];
-    EffectContext *ctx=self->ctx;
+    EffectContext *ctx=self->pvars;
     float value,ratio,sign;
     int i,j,k,slot;
     if(g_game_l00_mode) return;
-    qcopy(&self->x,g_hero.motion.pos);
+    qcopy(self->position,g_hero.motion.pos);
     fade_tick_timer();
     if(!g_game_l00_mode) {
         if(!snd_is_voice_playing_for_owner(self,ctx->sound))
             ctx->sound=PlayMobySound(3,4,self);
     } else if(snd_is_voice_playing_for_owner(self,ctx->sound)) clearSound(self,ctx);
-    if(g_weapon_l00_table[g_item_slot_to_record[0x2d]].active && self->oclass==0xa5c) {
+    if(g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].level && self->oclass==0xa5c) {
         int saved=g_trail_owner;
         g_trail_owner=0;
         if(CreateTrailOwnerMoby_pal(1)) {
@@ -146,7 +147,7 @@ void tesla_barrier_update_pal(Moby *self)
     else ctx->colour=FastTweenColor(ratio,g_tesla_barrier_alt_color_a,g_tesla_barrier_alt_color_b);
     FastDecTimer(&ctx->timer);
     FastVecScale(offset,((char *)g_hero.moby)+0xe0,0.75f);
-    FastVecAdd(&self->x,(&g_hero.motion),offset);
+    FastVecAdd(self->position,(&g_hero.motion),offset);
     moby_transform_joint_to_world(g_hero.moby,10,origin);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
@@ -159,9 +160,9 @@ void tesla_barrier_update_pal(Moby *self)
             effect=(Particle *)(g_tesla_barrier_effects[i]=(int)part_spawn_bluish_fade(position,id,2,1));
             if(effect) {
                 ParticleOwner *sub=&effect->owner;
-                sub->dx=effect->x-self->x;
-                sub->dy=effect->y-self->y;
-                sub->dz=effect->z-self->z;
+                sub->dx=effect->x-self->position[0];
+                sub->dy=effect->y-self->position[1];
+                sub->dz=effect->z-self->position[2];
                 sub->moby=self;
                 effect->colour=g_tesla_effect_color|ctx->colour;
                 effect->size=g_tesla_effect_size*210000.0f;
@@ -171,9 +172,9 @@ void tesla_barrier_update_pal(Moby *self)
             effect=(Particle *)part_spawn_bluish_fade(position,id,2,1);
             if(effect) {
                 ParticleOwner *sub=&effect->owner;
-                sub->dx=effect->x-self->x;
-                sub->dy=effect->y-self->y;
-                sub->dz=effect->z-self->z;
+                sub->dx=effect->x-self->position[0];
+                sub->dy=effect->y-self->position[1];
+                sub->dz=effect->z-self->position[2];
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
                 effect->size=g_tesla_effect_size*63000.00390625f;
@@ -191,46 +192,46 @@ void tesla_barrier_update_pal(Moby *self)
     }
     }
     if(fast_dec_float_timer(&ctx->cooldown)) {
-        int count=coll_process_hit(&self->x,1,g_hero.moby,0,g_glow_sphere_scale*0.3f);
+        int count=coll_process_hit(self->position,1,g_hero.moby,0,g_glow_sphere_scale*0.3f);
         if(count) {
-            HitPacket packet;
+            HitInfo packet;
             float scaled[4],output[4];
             int p;
-            WeaponEntry *weapon=&g_weapon_l00_table[g_item_slot_to_record[0x2d]];
+            WeaponEntry *weapon=(WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
             packet.flags=65536;
-            packet.one=1;
-            packet.damage=5627.9248046875f;
+            packet.has_push=1;
+            packet.push.f[3]=HIT_PUSH_MARK;
             packet.kind=3;
-            packet.strength=weapon->strength;
-            packet.mode=2;
-            packet.oclass=self->oclass;
+            packet.damage=weapon->strength;
+            packet.strength=2;
+            packet.source_class=self->oclass;
             packet.source=self;
             for(p=0;p<count;p++) {
                 Moby *object=g_area_hit_targets[p];
                 float *health=0;
-                if(!object->enabled || !object || object->state==0xfe || object->state==0xfd || !object->info || object->info->category!=5) continue;
+                if(!object->in_view || !object || object->state==0xfe || object->state==0xfd || !object->pclass || ((MobyInfo *)object->pclass)->category!=5) continue;
                 health=moby_get_private_value_0(object);
                 if(health) {
                     if(health[0]<=0) continue;
-                    FastVecScale(scaled,self->forward,health[4]);
-                    FastVecAdd(position,&object->x,scaled);
-                } else qcopy(position,&object->x);
-                FastVecSub(&packet,position,&self->x);
+                    FastVecScale(scaled,self->rot_rows[2],health[4]);
+                    FastVecAdd(position,object->position,scaled);
+                } else qcopy(position,object->position);
+                FastVecSub(&packet,position,self->position);
                 vec_scale_to_length(&packet,&packet,1.0f);
                 QueueMobyImpact(object,&packet);
                 FastVecScale(scaled,&packet,g_glow_sphere_scale*0.3f);
-                FastVecAdd(output,&self->x,scaled);
+                FastVecAdd(output,self->position,scaled);
                 part_l00_spawn_spark_pairs_2_pal(output,ctx->colour);
                 ctx->cooldown=0.5f;
             }
         }
     }
     if(!g_game_l00_mode && slot && self->oclass==0x1192 && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
-        int hits=coll_process_hit(&self->x,1,g_hero.moby,0,g_tesla_hit_damage);
+        int hits=coll_process_hit(self->position,1,g_hero.moby,0,g_tesla_hit_damage);
         if(hits) for(j=0;j<hits;j++) {
             float *health=0;
             int freeSlot;
-            if(!g_area_hit_targets[j]->enabled || !g_area_hit_targets[j] || g_area_hit_targets[j]->state==0xfe || g_area_hit_targets[j]->state==0xfd || !g_area_hit_targets[j]->info || g_area_hit_targets[j]->info->category!=5) continue;
+            if(!g_area_hit_targets[j]->in_view || !g_area_hit_targets[j] || g_area_hit_targets[j]->state==0xfe || g_area_hit_targets[j]->state==0xfd || !g_area_hit_targets[j]->pclass || ((MobyInfo *)g_area_hit_targets[j]->pclass)->category!=5) continue;
             health=moby_get_private_value_0(g_area_hit_targets[j]);
             if(health && health[0]<=0) continue;
             freeSlot=-1;

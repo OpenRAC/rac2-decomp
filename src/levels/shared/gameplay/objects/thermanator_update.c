@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern int g_pad_pressed_flags;
 
@@ -33,17 +34,6 @@ typedef struct TargetClass {
     s16 type;
 } TargetClass;
 
-typedef struct Target {
-    char pad0[0x20];
-    u8 state;
-    u8 slot;
-    char pad22[2];
-    TargetClass *class;
-    char pad28[0x40];
-    void *vars;
-    char pad6C[0x50];
-    u8 progress;
-} Target;
 
 typedef struct TargetVars {
     char pad0[0x14];
@@ -62,17 +52,17 @@ typedef struct BeamVars {
     float smoothed;
     float fraction;
     float fade;
-    Target *hit;
+    Moby *hit;
     int countdown;
     int reverse;
     int disabled;
 } BeamVars;
 
 /* Per-frame update of a Thermanator moby (class 4016): it fires a beam at a target in front of it while the player holds the button, and shows the target progress on the HUD. */
-void thermanator_l24_update(Target *moby)
+void thermanator_l24_update(Moby *moby)
 {
-    BeamVars *pvars = moby->vars;
-    Target *hit;
+    BeamVars *pvars = moby->pvars;
+    Moby *hit;
     float *beam_start;
     float velocity[4] __attribute__((aligned(16)));
     float jittered_velocity[4] __attribute__((aligned(16)));
@@ -91,13 +81,13 @@ void thermanator_l24_update(Target *moby)
     coll_trace_projectile_to_impact(beam_start, velocity, pvars->endpoint, pvars->normal, moby, &pvars->hit, 0, 0.0030555558f);
     hit = pvars->hit;
     if (hit != 0) {
-        if (hit->class->type == 18) {
-            TargetVars *target = hit->vars;
+        if (((TargetClass *)hit->pclass)->type == 18) {
+            TargetVars *target = hit->pvars;
             target->maximum = 25;
-            if (pvars->hit->slot != 255) {
-                moby_set_entry_list_flag_byte(pvars->hit->slot, 25);
+            if (pvars->hit->group != 255) {
+                moby_set_entry_list_flag_byte(pvars->hit->group, 25);
             }
-            ratio = IntToFloat(pvars->hit->progress);
+            ratio = IntToFloat(pvars->hit->unk_BC);
             ratio /= IntToFloat(target->maximum);
             pvars->fraction = ratio;
             if (target->reverse) {

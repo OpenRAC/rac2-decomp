@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 #include "include_asm.h"
 #include "names.h"
 typedef struct {
@@ -11,7 +13,7 @@ typedef struct {
     char  pad1[0x1A0 - 0x110];
     s32   i1A0;                  
 } PadInputView;
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern s32 g_level_idle_frame_counts[];
 extern s32 g_idle_frame_counter __attribute__((sda));
 extern s32 g_frame_counter;
@@ -25,7 +27,7 @@ extern s32 g_idle_counter_reset;
    While the pause is shorter than 750 frames (PAL: 50 Hz) it also adds the frame to the current slot's total. */
 void game_update_idle_frame_counters_pal(void)
 {
-    PadInputView *pad = (PadInputView *)g_pad_state;
+    PadInputView *pad = (PadInputView *)&g_pad_state;
 
     if (pad->i1A0 != 0) goto mismatch;
     if (pad->f108 != 0.0f) goto mismatch;
@@ -74,22 +76,11 @@ typedef struct {
     char pad74[0x118];
     CutsceneMoby *mobys[1];    
 } CutsceneState;
-typedef struct {
-    char pad0[4];
-    short active;              
-    char pad6[0x1E];
-    int id;                    
-    int flag;                  
-    char pad2C[0x40];
-    short timer;               
-    char pad6E[4];
-    short state;               
-} CutsceneHelp;
 typedef struct { char pad[0xFC]; char *moby; } CutsceneMenu;
 typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 extern CutsceneState g_scene_playback_state;
-extern CutsceneHelp g_music_state;
+extern MusicStreamState g_music_state;
 extern CutsceneMenu g_pause_menu_state;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
@@ -172,12 +163,12 @@ void cutscene_start_pal(int cutscene_id)
         *(unsigned short *)(g_pause_menu_state.moby + 0x34) |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
-    if (g_music_state.active) {
+    if (g_music_state.read_state) {
         snd_pump_music_and_disc_read_pal(1);
         load_chunk_part_from_disc_pal(0);
     } else
         load_chunk_part_from_disc_pal(0);
-    if (g_music_state.active)
+    if (g_music_state.read_state)
         snd_pump_music_and_disc_read_pal(1);
     load_relocate_world_object_parts();
     gfx_empty_stub();
@@ -185,9 +176,9 @@ void cutscene_start_pal(int cutscene_id)
         if (!((unsigned char)moby_ptr[0x20] & 0x80) && *(short *)(moby_ptr + 0xAA) == 0xCB)
             *(unsigned short *)(moby_ptr + 0x34) |= 0x80;
     }
-    g_music_state.id = g_scene_playback_state.id;
-    g_music_state.flag = 0;
-    while (g_music_state.state != 3 || g_music_state.timer >= 6000) {
+    g_music_state.queued_secondary_track = g_scene_playback_state.id;
+    g_music_state.queued_volume = 0;
+    while (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000) {
         UpdateSoundVoices_pal();
         sceGsSyncV(0);
     }
@@ -234,8 +225,8 @@ void cutscene_end_pal(void)
     float hero_ground, scene_ground;
     int i;
 
-    if ((unsigned short)(g_music_state.state - 6) >= 2)
-        g_music_state.state = 5;
+    if ((unsigned short)(g_music_state.secondary.state - 6) >= 2)
+        g_music_state.secondary.state = STREAM_STOP;
     gfx_select_packet_buffer_setup();
     FadeToBlack(6);
     g_cutscene_active_flag = 0;

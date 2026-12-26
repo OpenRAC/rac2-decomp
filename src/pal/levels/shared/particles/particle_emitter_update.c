@@ -2,13 +2,12 @@
  * 0.005f, 0.0166667f becomes 0.02f, and the random value stored at particle+0xA is scaled to 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Initializes an emitter and its two slot ranges, then spawns nearby particles
  * and registers its render callback on subsequent updates. */
-typedef unsigned int EQ __attribute__((mode(TI)));
-typedef union { EQ q; float f[4]; } EVec;
 extern char *g_linked_record_table;
-extern EVec g_particle_positions[];
+extern Vec4 g_particle_positions[];
 extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
 extern float g_spark_bound_radius __attribute__((sda));
@@ -37,7 +36,7 @@ extern u32 math_add_to_running_total(u32);
 typedef struct { short first,count; int matrix; char pad08[0x40]; float radius; } EmitterView;
 /* Runs a particle emitter: sets up its particles on the first update, then spawns sparks near the player and registers the render callback (PAL: 50 Hz timings). */
 void particle_l04_emitter_update_pal(Moby *moby) {
-    EVec bound, velocity, position;
+    Vec4 bound, velocity, position;
     char *vars = moby->pvars, *matrix;
     int i,end,color,kind;
     float size,link_radius;

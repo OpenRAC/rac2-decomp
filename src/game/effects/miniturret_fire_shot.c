@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/miniturret.h"
 
 typedef float V4_F305058[4] __attribute__((aligned(16)));
 
 extern u8 g_item_slot_to_record[];
-extern char g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern s32 g_miniturret_shot_param __attribute__((sda));
 
 extern void moby_get_facing_direction(char *, void *);
@@ -18,7 +19,6 @@ extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern void part_add_trail_entry(char *, void *);
 extern s32 PlayMobySound(s32, s32, char *);
 
-#define ENTRY() (D_00239BA0 + D_00139568[0x29] * 0xE0)
 
 /* One step of an object's launch routine: aims the pending hit and counts it down. */
 /* Fires the Miniturret's shot at its target and uses up one round. */
@@ -43,7 +43,7 @@ void miniturret_fire_shot(Moby *moby)
                     FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
-                weapon_def = ENTRY();
+                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
                 speed = *(float *)(weapon_def + 0x50) * 0.016666668f;
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
@@ -54,7 +54,7 @@ void miniturret_fire_shot(Moby *moby)
                 vars->unk_44 = 6;
                 if (--vars->unk_60 <= 0)
                     moby->state = 8;
-                weapon_def = ENTRY();
+                weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
                 vars->timer_5C = 1.0f / *(float *)(weapon_def + 0x54);
             }
         }

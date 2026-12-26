@@ -2,9 +2,8 @@
    rescaled for 50 Hz and the two hop lengths go through the float form of the 5/6 scale. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 
-#define B(p,o) (*(u8 *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
 typedef struct PickupMoby PickupMoby;
 typedef struct {
     float position[4], rotation[4], velocity[4], spin[4];
@@ -33,11 +32,7 @@ typedef struct {
     u8 pad2294[0x210]; float pickupRadius, pickupHeight;
     u8 pad24AC[0x20]; int magnetEnabled;
 } BoltHeroMotion;
-typedef struct {
-    u8 pad00[0x18]; PickupMoby *surface; u8 pad1C[4];
-    float position[4]; u8 pad30[0x10]; float normal[4];
-} BoltCollision;
-extern BoltCollision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern char g_render_command_flags[] __attribute__((sda));
 extern char g_moby_group_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
@@ -99,24 +94,24 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         pickup->updateDistance=32;
         if(!math_random_int_below(2)) vars->flags55|=1;
         vec_scale_to_length(scratch.ground.vector,&pickup->orientation[8],0.2f);
-        FastVecAdd(scratch.ground.vector,scratch.ground.vector,&pickup->position[0]);
+        FastVecAdd(scratch.ground.vector,scratch.ground.vector,pickup->position);
         vec_scale_to_length(scratch.ground.other,&pickup->orientation[8],-3.0f);
-        FastVecAdd(scratch.ground.other,scratch.ground.other,&pickup->position[0]);
+        FastVecAdd(scratch.ground.other,scratch.ground.other,pickup->position);
         collided=CollLine(scratch.ground.vector,scratch.ground.other,0x22,0,0);
         if(!vars->flags54&&collided) {
-            qcopy_nc(vars->position,&g_collision_hit.position[0]);
-            vec_clear_128(&vars->rotation[0]);
-            vars->rotation[2]=fast_arc_tan(g_collision_hit.normal[0],g_collision_hit.normal[1]);
-            vars->rotation[1]=fast_arc_tan(g_collision_hit.normal[2],vec_length_xy(&g_collision_hit.normal[0]));
-            if(g_collision_hit.surface&&moby_get_private_value_2(g_collision_hit.surface)) {
-                PickupMoby *surface=g_collision_hit.surface;
+            qcopy_nc(vars->position,g_collision_hit.point.f);
+            vec_clear_128(vars->rotation);
+            vars->rotation[2]=fast_arc_tan(g_collision_hit.normal.f[0],g_collision_hit.normal.f[1]);
+            vars->rotation[1]=fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f));
+            if((PickupMoby *)g_collision_hit.moby&&moby_get_private_value_2((PickupMoby *)g_collision_hit.moby)) {
+                PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
                 vars->surface=surface;
-                moby_get_attachment_rotation_angles(pickup,surface,vars->position,&vars->rotation[0],vars->position,&vars->rotation[0]);
+                moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);
             }
         }
         else {
-            qcopy_nc(vars->position,&pickup->position[0]);
-            vec_clear_128(&vars->rotation[0]);
+            qcopy_nc(vars->position,pickup->position);
+            vec_clear_128(vars->rotation);
         }
         vars->random0=math_random_angle();
         vars->random1=math_random_angle();
@@ -126,80 +121,80 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         gfx_pack_render_command_fields(pickup,0,13,0,0);
         set_moby_color(pickup,color_r,color_g,color_b);
         switch((s16)(pickup->classId-13)) {
-        case 0:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_a;
+        case 0:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_a;
             break;
-        case 1:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_b;
+        case 1:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_b;
             break;
-        case 2:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_c;
+        case 2:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_c;
             break;
-        case 3:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_d;
+        case 3:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_d;
             break;
-        case 4:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_e;
+        case 4:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_e;
             break;
-        case 5:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_f;
+        case 5:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_f;
             break;
-        case 6:pickup->scale=F(pickup->pClass,0x24)*g_moby_scale_mult_g;
+        case 6:pickup->scale=*(float *)((u8 *)pickup->pClass + 0x24)*g_moby_scale_mult_g;
             break;
         }
         break;
     }
     case 1: {
         float distance, t;
-        distance=vec_distance_xy(&pickup->position[0],g_hero.motion.pos);
+        distance=vec_distance_xy(pickup->position,g_hero.motion.pos);
         if(!vars->activated&&distance<g_hero.reach_distance&&math_fabs(pickup->position[2]-g_hero.motion.pos[2])<g_hero.reach_height) vars->activated=1;
         vars->velocity[2]-=0.0043200003f;
-        FastVecAdd(&pickup->position[0],&pickup->position[0],&vars->velocity[0]);
-        quaternion_to_rotation_basis(&vars->spin[0],scratch.ground.basis);
-        multiply_matrix3x3(&pickup->orientation[0],scratch.ground.basis,&pickup->orientation[0]);
+        FastVecAdd(pickup->position,pickup->position,vars->velocity);
+        quaternion_to_rotation_basis(vars->spin,scratch.ground.basis);
+        multiply_matrix3x3(pickup->orientation,scratch.ground.basis,pickup->orientation);
         if(pickup->position[2]<vars->initialHeight-2.0f&&pickup->position[2]<g_hero.motion.pos[2]-2.0f) {
             t=math_random_float_range(-15.0f,15.0f);
             pickup_start_fly_to_target_pal(pickup,g_hero.moby,t*0.017453294f,0);
             goto sparkle;
         }
-        if(coll_test_point(&pickup->position[0],0x22,pickup,0.25f)) {
-            qcopy_nc(vars->position,&g_collision_hit.position[0]);
-            vec_clear_128(&vars->rotation[0]);
-            vars->rotation[2]=fast_arc_tan(g_collision_hit.normal[0],g_collision_hit.normal[1]);
-            vars->rotation[1]=fast_arc_tan(g_collision_hit.normal[2],vec_length_xy(&g_collision_hit.normal[0]));
-            FastVecSub(scratch.ground.vector,&pickup->position[0],&g_collision_hit.position[0]);
-            reflect_vector(&vars->velocity[0],&vars->velocity[0],scratch.ground.vector);
+        if(coll_test_point(pickup->position,0x22,pickup,0.25f)) {
+            qcopy_nc(vars->position,g_collision_hit.point.f);
+            vec_clear_128(vars->rotation);
+            vars->rotation[2]=fast_arc_tan(g_collision_hit.normal.f[0],g_collision_hit.normal.f[1]);
+            vars->rotation[1]=fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f));
+            FastVecSub(scratch.ground.vector,pickup->position,g_collision_hit.point.f);
+            reflect_vector(vars->velocity,vars->velocity,scratch.ground.vector);
             if(g_hero.health.hp && (vars->activated ||
-            (vec_distance_xy(&pickup->position[0],g_hero.motion.pos) < g_hero.reach_distance &&
+            (vec_distance_xy(pickup->position,g_hero.motion.pos) < g_hero.reach_distance &&
             math_fabs(pickup->position[2]-g_hero.motion.pos[2]) < g_hero.reach_height) ||
             GetCollHitMaterial() != -1)) {
-                vec_scale_to_length(&vars->velocity[0],&vars->velocity[0],0.16000001f);
+                vec_scale_to_length(vars->velocity,vars->velocity,0.16000001f);
                 pickup_start_fly_to_target_pal(pickup,g_hero.moby,0,0);
             }
-            else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&fast_arc_tan(g_collision_hit.normal[2],vec_length_xy(&g_collision_hit.normal[0]))<0.78539824f) {
+            else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f))<0.78539824f) {
                 pickup->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt((math_random_float_range(30,40)*5.0f+2.0f)*0.16666667f);
-                if(g_collision_hit.surface&&moby_get_private_value_2(g_collision_hit.surface)) {
-                    PickupMoby *surface=g_collision_hit.surface;
+                if((PickupMoby *)g_collision_hit.moby&&moby_get_private_value_2((PickupMoby *)g_collision_hit.moby)) {
+                    PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
                     vars->surface=surface;
-                    moby_get_attachment_rotation_angles(pickup,surface,vars->position,&vars->rotation[0],vars->position,&vars->rotation[0]);
+                    moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);
                 }
-                mat_get_euler_angles(&pickup->orientation[0],scratch.ground.other);
-                mat_build_rotation_from_angles(&vars->spin[0],scratch.ground.other);
+                mat_get_euler_angles(pickup->orientation,scratch.ground.other);
+                mat_build_rotation_from_angles(vars->spin,scratch.ground.other);
             }
         }
         goto sparkle;
     }
     case 2: {
         float distance, r, s;
-        distance=vec_distance_xy(&pickup->position[0],g_hero.motion.pos);
+        distance=vec_distance_xy(pickup->position,g_hero.motion.pos);
         if(!vars->activated&&distance<g_hero.reach_distance&&math_fabs(pickup->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)vars->activated=1;
         bolt_pickup_update_anchor(pickup,scratch.ground.other,0);
         scratch.ground.other[2]+=0.25f;
-        mat_get_euler_angles(&pickup->orientation[0],scratch.ground.vector);
+        mat_get_euler_angles(pickup->orientation,scratch.ground.vector);
         mat_build_rotation_from_angles(scratch.ground.basis,scratch.ground.vector);
         r=1.0f/
         IntToFloat(vars->hopRemaining);
         s=IntToFloat(vars->hopRemaining) / IntToFloat(vars->hopLength);
-        quaternion_nlerp(&vars->spin[0],&vars->spin[0],scratch.ground.basis,r);
-        lerp_vector(&pickup->position[0],&pickup->position[0],scratch.ground.other,s);
+        quaternion_nlerp(vars->spin,vars->spin,scratch.ground.basis,r);
+        lerp_vector(pickup->position,pickup->position,scratch.ground.other,s);
         s-=0.5f;
         pickup->position[2]+=(0.25f-s*s)*0.025f*vars->hopLength;
-        quaternion_to_rotation_basis(&vars->spin[0],&pickup->orientation[0]);
+        quaternion_to_rotation_basis(vars->spin,pickup->orientation);
         if(--vars->hopRemaining==0){
             pickup->state=3;
             vars->hopLength=vars->hopRemaining=FloatToInt((math_random_float_range(10,20)*5.0f+2.0f)*0.16666667f);
@@ -210,7 +205,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         int v;
         BoltHeroMotion *motion = (BoltHeroMotion *)&g_hero.motion;
         float distance, s;
-        distance=vec_distance_xy(&pickup->position[0],motion->position);
+        distance=vec_distance_xy(pickup->position,motion->position);
         if(vars->activated || (distance<g_hero.reach_distance&&math_fabs(pickup->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)) {
             pickup_start_fly_to_target_pal(pickup,motion->moby,0,0);
         }
@@ -257,34 +252,34 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
         float t, s;
         v=0;
         if((s16)vars->target->classId==0){
-            FastVecSub(scratch.ground.vector,&pickup->position[0],g_hero.ground_point);
+            FastVecSub(scratch.ground.vector,pickup->position,g_hero.ground_point);
             transform_vector(scratch.ground.vector,scratch.ground.vector,g_hero.inv_rot_matrix);
             if(scratch.ground.vector[2]<0)v=1;
         }
         if(v){
             vec_scale_to_length(scratch.ground.vector,&g_hero.rot_matrix[8],0.16000001f);
-            FastVecSub(scratch.ground.other,scratch.ground.vector,&vars->velocity[0]);
+            FastVecSub(scratch.ground.other,scratch.ground.vector,vars->velocity);
             vec_clamp_length(scratch.ground.other,0.020000001f);
-            FastVecAdd(&vars->velocity[0],&vars->velocity[0],scratch.ground.other);
+            FastVecAdd(vars->velocity,vars->velocity,scratch.ground.other);
         }
         else {
             t=0.0096f;
-            if(FastVecLength(&vars->velocity[0])>t){
-                vec_scale_to_length(scratch.ground.vector,&vars->velocity[0],t);
-                FastVecSub(&vars->velocity[0],&vars->velocity[0],scratch.ground.vector);
+            if(FastVecLength(vars->velocity)>t){
+                vec_scale_to_length(scratch.ground.vector,vars->velocity,t);
+                FastVecSub(vars->velocity,vars->velocity,scratch.ground.vector);
             }
             ApproachValue(&vars->acceleration,0.64000005f,t);
         }
         speed=FastVecLength(g_hero.motion.platform_carry);
         if(speed>0.080000006f){
             vec_scale_to_length(scratch.ground.vector,g_hero.motion.platform_carry,speed-0.080000006f);
-            FastVecAdd(&pickup->position[0],&pickup->position[0],scratch.ground.vector);
+            FastVecAdd(pickup->position,pickup->position,scratch.ground.vector);
         }
-        quaternion_to_rotation_basis(&vars->spin[0],scratch.attract.basis);
-        multiply_matrix3x3(&pickup->orientation[0],scratch.attract.basis,&pickup->orientation[0]);
-        FastVecAdd(&pickup->position[0],&pickup->position[0],&vars->velocity[0]);
-        if((s16)vars->target->classId==0)FastVecSub(scratch.attract.offset,g_hero.motion.body_center,&pickup->position[0]);
-        else FastVecSub(scratch.attract.offset,vars->target->position,&pickup->position[0]);
+        quaternion_to_rotation_basis(vars->spin,scratch.attract.basis);
+        multiply_matrix3x3(pickup->orientation,scratch.attract.basis,pickup->orientation);
+        FastVecAdd(pickup->position,pickup->position,vars->velocity);
+        if((s16)vars->target->classId==0)FastVecSub(scratch.attract.offset,g_hero.motion.body_center,pickup->position);
+        else FastVecSub(scratch.attract.offset,vars->target->position,pickup->position);
         if(FastVecLength(scratch.attract.offset)>vars->acceleration) {
             if(vars->angleZ!=0||vars->angleX!=0){
                 matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,g_hero.inv_rot_matrix);
@@ -298,7 +293,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
                 matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,(g_hero.rot_matrix));
             }
             vec_scale_to_length(scratch.attract.offset,scratch.attract.offset,vars->acceleration);
-            FastVecAdd(&pickup->position[0],&pickup->position[0],scratch.attract.offset);
+            FastVecAdd(pickup->position,pickup->position,scratch.attract.offset);
             goto sparkle_attract;
         }
         {
@@ -310,11 +305,11 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
                     int uid = pickup->uid;
                     if (uid != 255) {
                         int index = uid & 255;
-                        if (B(g_render_command_flags, index) & 128)
+                        if (*(u8 *)((u8 *)g_render_command_flags + index) & 128)
                             goto delete_pickup;
                         {
                             int row = 16 * g_current_map_index;
-                            if (!(B(g_moby_group_flags, index + row) & 128))
+                            if (!(*(u8 *)((u8 *)g_moby_group_flags + (index + row)) & 128))
                                 goto delete_pickup;
                         }
                     }

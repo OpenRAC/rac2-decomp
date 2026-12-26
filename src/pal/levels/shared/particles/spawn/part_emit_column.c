@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartEmitColumnVars {
@@ -14,8 +15,6 @@ typedef struct PartEmitColumnVars {
  * -fno-gcse: retail rebuilds the object offsets and the size table's GP base in
  * every iteration, which gcse's PRE would hoist into saved registers. */
 
-typedef int EmissionQuad __attribute__((mode(TI)));
-typedef union { EmissionQuad q; float f[4]; } EmissionVector;
 
 /* The level's emitter settings.  The first word of each pair is read through $gp,
  * the other words are absolute; `[1]` keeps a word out of a delay slot, as retail. */
@@ -44,7 +43,7 @@ extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int,
  * random spread transformed into the object's frame, with random colours and size. */
 void part_emit_column_pal(Moby *object, int full_density)
 {
-    EmissionVector position, scratch, to;
+    Vec4 position, scratch, to;
     PartEmitColumnVars *state = object->pvars;
     float height = state->height;
     float count = (height * 7.2900004386901855f) * D_L22_001B0A20_gp[0];
@@ -69,7 +68,7 @@ void part_emit_column_pal(Moby *object, int full_density)
             scratch.f[0] = math_random_signed_float_range(zero, spread);
             scratch.f[1] = math_random_signed_float_range(zero, spread);
             scratch.f[2] = progress;
-            position.q = scratch.q;
+            position.q = (VecQuad)scratch.q;
             matrix_mul_vec3(position.f, position.f, object->rot_rows);
             FastVecAdd(position.f, position.f, object->position);
             first_color = FastTweenColor(D_L22_001B0A28_gp[0], g_column_color_table[1],

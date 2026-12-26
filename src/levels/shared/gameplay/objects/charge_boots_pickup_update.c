@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *arg, int mode, int value);
 
@@ -205,7 +205,7 @@ void sheep_shot_spawn_hit_sparks(float *pos, int unused, int mode)
 
 /* func_L00_00404B48 is defined in L00_00404B48-g8.c. */
 
-extern TI128 g_hero_l00_position;
+extern VecQuad g_hero_l00_position;
 extern void func_00310440(char *arg);
 extern int func_002DE4B0(void *a, void *b, int c, void *d, int e);
 extern void func_0035F450(int a, int b, void *c, int d);

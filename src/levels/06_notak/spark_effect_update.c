@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int u128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
 extern void moby_set_state(char *, int, int);
 extern int func_0035CBA0(char *, int, int);
@@ -23,7 +23,7 @@ void spark_l06_effect_update(Moby *moby) {
     switch (moby->state) {
     case 0: {
         float scale;
-        *(u128 *)pos = 0;
+        *(VecQuad *)pos = 0;
         pos[2] = 3.75f;
         scale = moby->scale / moby->pclass->scale;
         pos[2] *= scale;

@@ -2,21 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];           
-    u8 state;                    
-    u8 pad21[0x68 - 0x21];
-    void *vars;                  
-    u8 pad6C[0x78 - 0x6C];
-    u32 color;                   
-    u8 pad7C[0xB0 - 0x7C];
-    u8 mission;                  
-    u8 padB1;
-    u16 uid;                     
-    u8 padB4[0xBC - 0xB4];
-    u8 fBC;                      
-} Moby;
+#include "structs/moby.h"
 typedef struct {
     int path;                    
     float tag;                   
@@ -70,7 +56,7 @@ static __inline__ void ClearPathTags(ButtonVars *vars)
    is complete), then counts the press in the level's progress and unblocks its path. */
 void floor_button_update_pal(Moby *moby)
 {
-    ButtonVars *vars = moby->vars;
+    ButtonVars *vars = moby->pvars;
     u8 *counter;
     int count;
     int intensity;
@@ -85,19 +71,19 @@ void floor_button_update_pal(Moby *moby)
     case 0:
         /* Settle into the floor; start pressed if it was pressed before or its mission is done. */
         vars->phase = math_random_angle();
-        id = moby->uid;
+        id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
         if (!g_controller_level_state.byUid[id]) {
             count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
-            if (moby->uid & 1)
+            if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;
             else
                 count &= 7;
             if (!count && !(vars->byMission && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80)))
                 goto waiting;
         }
-        moby->fBC = 2;
-        moby->color = 0x80208020;
+        moby->unk_BC = 2;
+        moby->glow_color = 0x80208020;
         moby->state = 2;
         ClearPathTags(vars);
         return;
@@ -116,7 +102,7 @@ waiting:
         grey = (u32)intensity;
         alpha_green = 0x80000000 | (grey << 8);
         blue = grey << 16;
-        moby->color = blue | alpha_green | grey;
+        moby->glow_color = blue | alpha_green | grey;
 
         /* Wait for the hero to stand on the button, or for its mission. */
         if (g_hero.ground_moby != moby || g_hero.air_frames) {
@@ -127,7 +113,7 @@ waiting:
         }
 
         /* Count the press (up to 7), then unblock the path. */
-        uid = moby->uid;
+        uid = (u16)moby->uid;
         if (uid & 1) {
             counter = &g_moby_nibble_table[((short)uid >> 1) + g_current_map_index * 0x400];
             value = *counter;
@@ -140,8 +126,8 @@ waiting:
                 *counter = value + 1;
         }
         moby->state = 2;
-        moby->fBC = 1;
-        moby->color = 0x80208020;
+        moby->unk_BC = 1;
+        moby->glow_color = 0x80208020;
         PlayMobySound(0, 0, moby);
         ClearPathTags(vars);
     }

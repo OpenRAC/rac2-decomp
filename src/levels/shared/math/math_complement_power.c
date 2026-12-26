@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 #define RAC2_T_V4_F36D8A248
 #define RAC2_T_M4_F36D8A248
@@ -10,59 +11,34 @@
 
 
 
-typedef struct {
-    f32 x, y, z, w;
-} V4;
 
 typedef struct {
-    V4 r[4];
+    Vec4f r[4];
 } M4;
 
-extern void func_00283410_3(M4 *, V4 *);
+extern void func_00283410_3(M4 *, Vec4f *);
 
 #ifndef RAC2_T_V4TI_F36D8A248
 #define RAC2_T_V4TI_F36D8A248
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
-extern void func_00283788_2(M4 *, M4 *, V4 *);
+extern void func_00283788_2(M4 *, M4 *, Vec4f *);
 
-extern void func_002AB6D8_2(M4 *, V4 *);
+extern void func_002AB6D8_2(M4 *, Vec4f *);
 
 typedef int BatchA_A06_s32;
 
 typedef short BatchA_A06_BatchAs16;
 
-typedef struct {
-    char pad0[35];        /* 0   */
-    unsigned char f35;    /* 35  */
-    char pad36[8];        /* 36  */
-    float f44;            /* 44  */
-    unsigned char f48;    /* 48  */
-    unsigned char f49;    /* 49  */
-    unsigned short f50;   /* 50  */
-    unsigned short f52;   /* 52  */
-    char pad54[2];        /* 54  */
-    long long f56;        /* 56  */
-    char pad64[34];       /* 64  */
-    unsigned char f98;    /* 98  */
-    char pad99[21];       /* 99  */
-    int f120;             /* 120 */
-    unsigned short f124;  /* 124 */
-    char pad126[26];      /* 126 */
-    int f152;             /* 152 */
-    char pad156[14];      /* 156 */
-    short f170;           /* 170 */
-} SourceView;
 
 typedef struct {
     char pad0[256];       /* 0   */
     int a[4];             /* 256 */
     int b[4];             /* 272 */
-    SourceView *c[4];            /* 288 */
+    Moby *c[4];            /* 288 */
     float d[4];           /* 304 */
     int pad320;           /* 320 */
-    SourceView *src;             /* 324 */
+    Moby *src;             /* 324 */
     int count;            /* 328 */
 } List;
 
@@ -97,11 +73,11 @@ extern float func_00283BE0_2(float a, float b);
 
 extern float func_00283B98_5(float a, float b);
 
-extern void func_00283410_3(M4 *, V4 *);
+extern void func_00283410_3(M4 *, Vec4f *);
 
-extern void func_00283788_2(M4 *, M4 *, V4 *);
+extern void func_00283788_2(M4 *, M4 *, Vec4f *);
 
-extern void func_002AB6D8_2(M4 *, V4 *);
+extern void func_002AB6D8_2(M4 *, Vec4f *);
 
 
 extern void func_0029F338_3(void *object);
@@ -207,15 +183,15 @@ float math_blend_scalar_toward_target(float from, float to, float phase)
 
 /* Blends between two vectors: at a phase of zero the first vector is copied, at one the
    second, and in between a sine-shaped weight scales the difference between them. */
-void math_blend_vector_sine_ease(Quadword *result, Quadword *from, Quadword *to, float phase)
+void math_blend_vector_sine_ease(VecQuad *result, VecQuad *from, VecQuad *to, float phase)
 {
     char delta[16];
     float weight;
 
     if (phase == 0.0f) {
-        *(volatile Quadword *)result = *(Quadword *)from;
+        *(volatile VecQuad *)result = *(VecQuad *)from;
     } else if (phase == 1.0f) {
-        *(volatile Quadword *)result = *(Quadword *)to;
+        *(volatile VecQuad *)result = *(VecQuad *)to;
     } else {
         weight = (1.0f - func_00283180_5(phase * 3.1415927f)) * 0.5f;
         FastVecSub(delta, to, from);
@@ -279,19 +255,19 @@ int math_lerp_int(int from, int to, float fraction) {
 /* Blends three components of a vector into a second one: for every component that is
    negative the two vectors are mixed through a helper, scaled by the angle between them
    and added back into the second vector. */
-void coll_push_vector_from_negative_axes(Quadword *basis, Quadword *vec)
+void coll_push_vector_from_negative_axes(VecQuad *basis, VecQuad *vec)
 {
-    V4 saved;
-    V4 push;
-    V4 *vecPtr = vec;
-    V4 *savedPtr = &saved;
-    V4 *pushPtr = &push;
+    Vec4f saved;
+    Vec4f push;
+    Vec4f *vecPtr = vec;
+    Vec4f *savedPtr = &saved;
+    Vec4f *pushPtr = &push;
     float *savedComp = (float *)&saved;
     float *vecComp = (float *)vec;
     float *pushComp = (float *)&push;
     int axis;
 
-    *(Quadword *)&saved = *(Quadword *)basis;
+    *(VecQuad *)&saved = *(VecQuad *)basis;
     for (axis = 0; axis < 3; axis++) {
         if (*vecComp < 0.0f) {
             FastVecSub(pushPtr, vecPtr, savedPtr);
@@ -335,16 +311,16 @@ int moby_is_ammo(Moby *moby) {
 
 /* builds two 64-byte blocks from a 3-float vector and from a vector inside the caller object, combines them, then scales one block again from the same source vector */
 void mat_apply_offset_to_object(u8 *object, f32 x, f32 y, f32 z) {
-    V4 offset;
+    Vec4f offset;
     M4 offsetMatrix;
     M4 objectMatrix;
     offset.x = x;
     offset.y = y;
     offset.z = z;
     func_00283410_3(&offsetMatrix, &offset);
-    func_00283410_3(&objectMatrix, (V4 *)(object + 240));
+    func_00283410_3(&objectMatrix, (Vec4f *)(object + 240));
     func_00283788_2(&objectMatrix, &objectMatrix, &offsetMatrix);
-    func_002AB6D8_2(&objectMatrix, (V4 *)(object + 240));
+    func_002AB6D8_2(&objectMatrix, (Vec4f *)(object + 240));
 }
 
 /* A06-inline-init-40 freshly exact-verified under family reservation */
@@ -362,7 +338,7 @@ void level_init_pending_slot(void *target, char *object){
 /* Appends a record to a fixed four-entry table: aborts when the table is full or an index argument is out of range, copies selected fields from one linked record into a helper-allocated record, then stores the three inputs and that record into four parallel tables and bumps the count. */
 void level_append_record_to_table(List *list, int color, int slot, float weight)
 {
-    SourceView *newItem;
+    Moby *newItem;
     short itemKind;
 
     if (list->count == 4)
@@ -370,23 +346,23 @@ void level_append_record_to_table(List *list, int color, int slot, float weight)
     if (slot >= 9)
         return;
 
-    newItem = CreateMoby(list->src->f170);
+    newItem = CreateMoby(list->src->oclass);
     if (newItem == 0)
         return;
 
-    itemKind = newItem->f170;
-    newItem->f124 = list->src->f124;
-    newItem->f50 = list->src->f50;
-    newItem->f56 = list->src->f56;
-    newItem->f44 = list->src->f44;
-    newItem->f120 = list->src->f120;
-    newItem->f49 = 1;
-    newItem->f52 = 2058;
-    newItem->f48 = 0;
-    newItem->f152 = 0;
+    itemKind = newItem->oclass;
+    newItem->parts_left = list->src->parts_left;
+    newItem->draw_dist = (unsigned short)list->src->draw_dist;
+    newItem->light = (long long)list->src->light;
+    newItem->scale = list->src->scale;
+    newItem->glow_color = list->src->glow_color;
+    newItem->in_view = 1;
+    newItem->flags = 2058;
+    newItem->update_dist = 0;
+    newItem->collision = 0;
     if (itemKind == 0)
-        newItem->f98 = 0;
-    newItem->f35 = color;
+        newItem->lod_dist = 0;
+    newItem->alpha = color;
 
     list->b[list->count] = slot;
     list->a[list->count] = color;

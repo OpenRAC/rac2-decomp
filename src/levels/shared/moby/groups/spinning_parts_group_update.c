@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L02_0042EDD0 is a unit of its own: it reads D_L02_001B2434 through $gp (hence -G8) and
    needs two opt-in profiles (docs/build/compiler-notes.md). -frac2-no-annulled-wide-stores keeps
@@ -13,7 +14,6 @@
    where its bytes read. */
 
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     float x, y, z, w;
@@ -66,7 +66,7 @@ void spinning_parts_group_update(Moby *object) {
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
-            *(TI128 *)angles = 0;
+            *(VecQuad *)angles = 0;
             angles[2] = 0.00785398297f;
             euler_rotation_basis(rotationMatrix, angles);
             multiply_matrix3x3(e, e, rotationMatrix);

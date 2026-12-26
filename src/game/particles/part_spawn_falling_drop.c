@@ -1,9 +1,10 @@
 /* KEPT: built with -G8 and the qcopy options (config/cflags.txt), for its small data and its 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/falling_drop.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern float g_frame_time_scale;
 /* KEPT: an array, so that its address is not taken from small data. */
@@ -35,7 +36,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         u8 *textures;
         int draw_range;
 
-        *(Quad *)particle->position = *(Quad *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position;
         particle->color = color;
         draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->shape = 0;
@@ -53,7 +54,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         drop->color_start = color;
         drop->color_end = end_color;
         drop->kind = kind;
-        *(Quad *)drop->velocity = *(Quad *)velocity;
+        *(VecQuad *)drop->velocity = *(VecQuad *)velocity;
         drop->floor_z = position[2] - 0.5f;
     }
     return particle;

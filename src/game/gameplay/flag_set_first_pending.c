@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
 
@@ -10,17 +11,17 @@ extern float func_00282E80_1(char *, float *);
 extern float func_00282C48_6(float);
 
 /* Sets the first pending flag on the object and reports whether it was newly set. */
-s32 flag_set_first_pending(u8 *moby) {
- u8 flags=moby[0xbe];
- if(((flags^1)&1)!=0) {moby[0xbe]=flags|1;return 1;}
+s32 flag_set_first_pending(Moby *moby) {
+ u8 flags=moby->pending_flags;
+ if(((flags^1)&1)!=0) {moby->pending_flags=flags|1;return 1;}
  return 0;
 }
 
 /* Sets the second pending flag and reports whether it was newly set. */
-s32 flag_set_second_pending(u8 *moby) {
-    u8 flags = moby[0xBE];
+s32 flag_set_second_pending(Moby *moby) {
+    u8 flags = moby->pending_flags;
     if ((flags & 2) == 0) {
-        moby[0xBE] = flags | 2;
+        moby->pending_flags = flags | 2;
         return 1;
     }
     return 0;
@@ -87,12 +88,11 @@ int save_is_record_value(int value, int index) {
     return g_effect_record_table_2[index].value == value;
 }
 
-typedef int PoseVector128 __attribute__((mode(TI)));
 typedef struct {
-    PoseVector128 initial, previous, current, delta;
-    PoseVector128 matrix[4];
+    VecQuad initial, previous, current, delta;
+    VecQuad matrix[4];
     float angles[4];
-    PoseVector128 change[4];
+    VecQuad change[4];
 } PoseWorkspace;
 extern void euler_to_matrix(void *, void *);
 extern void transform_vector(void *, void *, void *);
@@ -102,7 +102,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void mat_get_euler_angles(float *, float *);
 
 /* Turns the object by the given angles so that a chosen point stays where it is, moving the object to make up for it. */
-void moby_rotate_about_point(char *self, PoseVector128 *point, float x, float y, float z)
+void moby_rotate_about_point(char *self, VecQuad *point, float x, float y, float z)
 {
     PoseWorkspace work;
     work.initial = *point;

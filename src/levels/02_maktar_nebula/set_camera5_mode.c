@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 extern char g_camera_script_state[];
 
@@ -11,19 +13,19 @@ extern int cam_compute_direction_angles(void *, void *, void *);
 void SetCamera5Mode(int mode, int duration)
 {
     char *g = g_camera_script_state;
-    char *camera = *(char **)(g + 0x190);
-    char *state = *(char **)(camera + 0x70);
-    char *transition = state + 0xE0;
+    Camera *camera = *(char **)(g + 0x190);
+    PoseCameraState *state = camera->state_buf;
+    PoseCameraMove *transition = &state->move;
 
-    camera[0x88] = mode;
+    camera->mode = mode;
     switch (mode) {
     case 3:
-        qcopy(state + 0x110, g_hero.motion.pos);
-        cam_compute_direction_angles(state + 0xFC, g + 0x140, &g_hero.motion);
+        qcopy(state->move.center, g_hero.motion.pos);
+        cam_compute_direction_angles(state->move.polar, g + 0x140, &g_hero.motion);
         /* fall through */
     case 2:
-        *(int *)(transition + 4) = duration;
-        *(int *)(state + 0xE0) = duration;
+        transition->frames = duration;
+        state->move.frames_left = duration;
         break;
     }
 }

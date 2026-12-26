@@ -1,14 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x68 - 0x36];
-    unsigned int p68;
-    unsigned char pad6C[0xAA - 0x6C];
-    short type;
-} Mob;
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -16,7 +8,7 @@ typedef struct {
     unsigned char pad34[0x44 - 0x34];
     short count;
     unsigned char pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList ref_L11_0030F060_00;
@@ -36,17 +28,17 @@ void moby_update_list_flags_pal(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < ref_L11_0030F060_00.count; i++) {
-        Mob *mob = ref_L11_0030F060_00.mobs[i];
+        Moby *mob = ref_L11_0030F060_00.mobs[i];
 
-        if (mob != 0 && mob->type == 0xE29)
+        if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54)
+        if (mob->oclass == 0xD54)
             update_equipment_pieces_pal(mob);
         if (mob != 0) {
             int kind = 0xFA0;
 
-            if (mob->type == kind && g_current_map_index != 0x33 && mob->p68 != 0)
-                math_store_angle_update_result(mob, (unsigned char *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
+            if (mob->oclass == kind && g_current_map_index != 0x33 && (unsigned int)mob->pvars != 0)
+                math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index == 0xB && ref_L11_0030F060_00.mode == 2)

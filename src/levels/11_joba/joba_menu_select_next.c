@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaMenuSelectVars {
@@ -21,7 +23,7 @@ typedef struct {
     char pad1[0xDB];
 } Record;
 
-extern Record g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 
 extern s32 hero_l11_set_move_state(s32, s32);
 extern s32 PadPressedWithin(s32, s32, s32 *);
@@ -50,7 +52,7 @@ void joba_menu_select_next(Moby *moby) {
             if (i >= 0xB && flag_is_byte_set() == 0)
                 continue;
             if (i == 8) {
-                record = &g_item_l11_record_table[g_item_slot_to_record[0x1E]];
+                record = (Record *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }

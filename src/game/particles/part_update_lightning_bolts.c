@@ -1,8 +1,8 @@
+#include "common.h"
 #include "structs/lightning_bolt.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern char g_zero_l00_vector[];
 
@@ -28,7 +28,7 @@ void part_update_lightning_bolts(char *owner)
 
         /* The whole bolt moves along with its start. */
         FastVecSub(to_target, piece->target, piece->start);
-        *(Quad *)piece->start = *(Quad *)origin;
+        *(VecQuad *)piece->start = *(VecQuad *)origin;
         FastVecAdd(piece->target, piece->start, to_target);
 
         /* It twists twice as fast while the tip is on its way. */

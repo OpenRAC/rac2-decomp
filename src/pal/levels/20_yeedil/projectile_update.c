@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecAdd(char *, char *, char *);
 extern void make_hit_descriptor(char *, int, int, void *, float);
 extern int CollLine(void *, void *, int, int, void *);
@@ -22,7 +22,7 @@ void projectile_l20_update_pal(Moby *moby) {
     char *velocity;
     char buf[0x30];
 
-    *(TI128 *)vars = *(TI128 *)position;
+    *(VecQuad *)vars = *(VecQuad *)position;
     velocity = vars + 0x10;
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(buf, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
@@ -46,10 +46,10 @@ char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, floa
 
     if (shot != 0) {
         *(int *)&shot->parent = (int)moby;
-        *(TI128 *)shot->position = *(TI128 *)position;
+        *(VecQuad *)shot->position = *(VecQuad *)position;
         vars = shot->pvars;
         shot->update_dist = 0xFF;
-        *(TI128 *)(vars + 0x10) = *(TI128 *)direction;
+        *(VecQuad *)(vars + 0x10) = *(VecQuad *)direction;
         *(float *)(vars + 0x2C) = radius;
         *(int *)(vars + 0x20) = 0xFA;
     }

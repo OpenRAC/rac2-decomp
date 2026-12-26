@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 
@@ -11,7 +12,7 @@ typedef struct FlyingEnemyVars {
     /* 0x26C */ s32 handle;
 } FlyingEnemyVars;
 
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 *g_moby_base_table __attribute__((sda));
 extern u8 *g_flying_enemy_targets[];
 extern char ref_L10_00418D88_00[];
@@ -55,8 +56,8 @@ void flying_l10_enemy_update_pal(Moby *self) {
         if (moby_process_collision_hit(self, 0, 0, 0)) {
             handle = state->handle;
             if (handle != -1) {
-                char *e = g_sound_state + handle * 0x70;
-                if (*(u8 **)(e + 0x88) == self && *(u8 *)(e + 0x74)) snd_stop_voice(handle);
+                VoicePoolRow *e = VOICE_ROW(handle);
+                if ((u8 *)e->voice.moby == self && e->voice.state) snd_stop_voice(handle);
             }
             state->handle = -1;
             PlayMobySound(1, 0, (char *)self);
@@ -105,8 +106,8 @@ void flying_l10_enemy_update_pal(Moby *self) {
         break;
     }
     {
-    char *e = g_sound_state + state->handle * 0x70;
-    if (*(u8 **)(e + 0x88) != self || !*(u8 *)(e + 0x74))
+    VoicePoolRow *e = VOICE_ROW(state->handle);
+    if ((u8 *)e->voice.moby != self || !e->voice.state)
         state->handle = snd_play_from_class_bank(3, 6, (char *)self, 0xF93);
     }
 }

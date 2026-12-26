@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PairGameVars {
@@ -127,7 +128,6 @@ void part_l00_spawn_explosion_particles(char *object, float *position)
     }
 }
 
-typedef int Quad __attribute__((mode(TI)));
 extern int func_001163B0(void);
 extern void func_001163A0(int);
 extern float math_random_signed_float_range(float, float);
@@ -145,7 +145,7 @@ extern char g_default_vector[] MACRO_ADDR;
 /* Spawns a few random particles in front of the camera each frame for the minigame background. */
 void pair_game_spawn_background_particles(Moby *object)
 {
-    union { Quad q; float f[4]; } vectors[2];
+    union { VecQuad q; float f[4]; } vectors[2];
     PairGameVars *state = object->pvars;
     int saved = func_001163B0();
     int i = 0;
@@ -160,13 +160,13 @@ void pair_game_spawn_background_particles(Moby *object)
         vectors[1].f[1] = math_random_signed_float_range(0.0f, g_background_particle_spread_y);
         vectors[1].f[2] = math_random_signed_float_range(0.0f, g_background_particle_spread_z);
         vectors[0].q = vectors[1].q;
-        matrix_mul_vec3(&vectors[0], &vectors[0], g_camera_l00_position + 0x230);
-        FastVecAdd(&vectors[0], &vectors[0], g_camera_l00_position);
+        matrix_mul_vec3(vectors, vectors, g_camera_l00_position + 0x230);
+        FastVecAdd(vectors, vectors, g_camera_l00_position);
         speed = math_random_float_range(g_background_particle_speed_range[0], g_background_particle_speed_range[1]);
         blend = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_background_particle_colors[0], g_background_particle_colors[1], blend);
         random = math_random_int_below(255);
-        part_spawn_hero_relative(&vectors[0], g_default_vector, color, 2, speed, random, 0);
+        part_spawn_hero_relative(vectors, g_default_vector, color, 2, speed, random, 0);
     }
     func_001163A0(saved);
 }

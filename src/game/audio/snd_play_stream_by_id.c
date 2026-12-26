@@ -2,6 +2,8 @@
    from $gp and its flags are read with lhu 0x1A), so the file is built with -G8 and the
    assembler with -G32 (config/cflags.txt). */
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/music.h"
 
 typedef struct { int offset, size; } SoundEntry;
 
@@ -22,54 +24,31 @@ typedef struct {
     SoundEntry ids2000[1];      /* 0x5300 */
 } SoundToc;
 
-typedef struct {
-    unsigned int handle;
-    short track, volume, flags, state, fade, unknown, crossfade, unknown2;
-    int poll_interval, sample_rate;
-    void *object;
-    int slot;
-} StreamChannel;
 
-typedef struct { u8 pad[0x44]; StreamChannel channel[3]; } StreamState;
 
 typedef struct { u8 pad[0x1a]; unsigned short flags; u8 rest[4]; } StreamSoundDef;
 
-typedef struct {
-    u8 pad[0x70];
-    u32 handle;
-    u8 active, bits;
-    short unk;
-    void *def;
-    unsigned short defFlags;
-    short sentinel, volume, zero;
-    int zero2;
-    void *object;
-    int zero3;
-    float position[4];
-    u8 clear[16];
-} SoundAnchor;
 
-extern u8 g_music_state[];
+extern MusicStreamState g_music_state;
 extern SoundToc g_copy_setup_data;
 extern u8 g_stream_sound_table[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_language[] __attribute__((sda));
 extern u8 g_stream_sound_def[32] __attribute__((sda));
 extern int snd_find_free_voice(void *);
 extern void vec_clear_128(void *);
 extern void request_store_result_and_advance(int, long);
-extern int func_00133350(int, int, int, int, int, int, int, int, int, int,
+extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 
-#define STATE ((StreamState *)D_001A63A8)
 
 /* Starts a sound on the second stream channel by id, picking the right language, and attaches it to an object if given. */
 void snd_play_stream_by_id(int id, int mode, void *object, int volume)
 {
     int first, second, flags = 2, slot, bits;
-    SoundAnchor *sound;
+    VoicePoolRow *sound;
 
-    if (STATE->channel[1].handle) return;
+    if (g_music_state.secondary.handle) return;
     first = 0;
     second = 0;
     if (id >= 6000) {
@@ -116,49 +95,49 @@ void snd_play_stream_by_id(int id, int mode, void *object, int volume)
         }
     }
     if (!first) return;
-    STATE->channel[1].handle = 0xffffffff;
-    STATE->channel[1].state = 1;
-    STATE->channel[1].track = id;
-    STATE->channel[1].flags = mode;
-    STATE->channel[1].poll_interval = 10;
-    STATE->channel[1].sample_rate = 48000;
-    STATE->channel[1].volume = volume;
-    STATE->channel[1].crossfade = 0;
-    STATE->channel[1].object = object;
-    STATE->channel[1].slot = snd_find_free_voice(object);
+    g_music_state.secondary.handle = STREAM_PENDING;
+    g_music_state.secondary.state = STREAM_STARTING;
+    g_music_state.secondary.track = id;
+    g_music_state.secondary.flags = mode;
+    g_music_state.secondary.poll_interval = 10;
+    g_music_state.secondary.remaining_time = 48000;
+    g_music_state.secondary.volume = volume;
+    g_music_state.secondary.crossfade_enabled = 0;
+    g_music_state.secondary.object = object;
+    g_music_state.secondary.slot = snd_find_free_voice(object);
 #ifdef OPENRAC_HOSTGEN
     /* OpenRAC: func_002E5A50 returns 52 when no slot is free; retail then writes past the
        52 rows. The port takes it as no slot. */
-    if (STATE->channel[1].slot >= 52)
-        STATE->channel[1].slot = -1;
+    if (g_music_state.secondary.slot >= 52)
+        g_music_state.secondary.slot = -1;
 #endif
-    if (STATE->channel[1].slot >= 0) {
-        slot = STATE->channel[1].slot;
-        sound = (SoundAnchor *)(g_sound_state + slot * 0x70);
-        sound->def = g_stream_sound_def;
-        sound->defFlags = ((StreamSoundDef *)g_stream_sound_def)->flags;
-        sound->sentinel = -1;
-        sound->volume = volume;
-        sound->object = object;
-        sound->zero3 = 0;
+    if (g_music_state.secondary.slot >= 0) {
+        slot = g_music_state.secondary.slot;
+        sound = VOICE_ROW(slot);
+        sound->voice.definition = g_stream_sound_def;
+        sound->voice.number = ((StreamSoundDef *)g_stream_sound_def)->flags;
+        sound->voice.sound = -1;
+        sound->voice.volume = volume;
+        sound->voice.moby = object;
+        sound->voice.owner_context = 0;
         bits = 0;
-        qzero_nc(g_sound_state + slot * 0x70 + 0xA0);
+        qzero_nc((unsigned char *)g_sound_state.voices[slot].position_offset.i);
         if (object) {
-            qcopy_nc(g_sound_state + slot * 0x70 + 0x90, (u8 *)object + 0x10);
-            ((SoundAnchor *)(g_sound_state + slot * 0x70))->position[2] += 1.0f;
+            qcopy_nc((unsigned char *)g_sound_state.voices[slot].position.i, (u8 *)object + 0x10);
+            g_sound_state.voices[slot].position.f[2] += 1.0f;
         } else {
             bits = 0x11;
-            vec_clear_128(g_sound_state + slot * 0x70 + 0x90);
+            vec_clear_128((unsigned char *)g_sound_state.voices[slot].position.i);
         }
         {
-            SoundAnchor *anchor = (SoundAnchor *)(g_sound_state + slot * 0x70);
-            anchor->handle = 0xffffffff;
-            anchor->bits = bits;
-            anchor->active = 8;
-            anchor->zero2 = 0;
-            anchor->zero = 0;
+            VoicePoolRow *anchor = VOICE_ROW(slot);
+            anchor->voice.handle = VOICE_PENDING;
+            anchor->voice.flags = bits;
+            anchor->voice.state = VOICE_OF_STREAM;
+            anchor->voice.pitch_bend = 0;
+            anchor->voice.occlusion_history_position = 0;
         }
     }
-    func_00133350(first, second, 0, 0, STATE->channel[1].volume, 0, flags, 0, 0, 1,
-                  request_store_result_and_advance, (unsigned int)&STATE->channel[1]);
+    snd_PlayVAGStreamByLocEx_CB(first, second, 0, 0, g_music_state.secondary.volume, 0, flags, 0, 0, 1,
+                  request_store_result_and_advance, (unsigned int)&g_music_state.secondary.handle);
 }

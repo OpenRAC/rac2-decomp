@@ -1,8 +1,8 @@
 /* func_L23_0041CA58: the level-22 routine func_L22_003A36A0 without its second probe loop. Its `% 3` result is unused, as in L22: retail keeps only the zero-divisor guard. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     char pad[0x230];
@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     int count;
     int pad[3];
-    TI128 pts[1];
+    VecQuad pts[1];
 } Rec;
 
 extern Rec *g_path_lists[];
@@ -27,7 +27,7 @@ void part_spawn_random_path_effects(Moby *obj) {
     int cumulative[47];
     int selected[7];
     struct {
-        TI128 point, low, normal;
+        VecQuad point, low, normal;
     } v;
     State *st = obj->pvars;
     int total = 0, i, j, next, unused, chosen, duplicate;

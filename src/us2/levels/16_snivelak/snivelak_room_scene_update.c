@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_US2_L16_002F6CE0, the USA v2.00 copy of func_L16_002F60B8: the same C and the same unit
    flags (-G8, the quadword copy profile, gcse on), where the first loop's last test also skips
@@ -7,7 +8,6 @@
    pass still hoists it before the object pointer's giv; the 0x33 misses that pass's threshold
    and comes after the giv in the rerun. */
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct SnivelakScene {
     unsigned char pad0[0x30];
@@ -51,7 +51,7 @@ extern void DeleteMoby(char *);
    the room fade, the particle burst and the debris spawn at the scripted frames. */
 void snivelak_room_scene_update_us2(void)
 {
-    union { Quadword q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float orientation[16], step[4], random_position[4];
     Moby *object;
     int i = 0;
@@ -116,7 +116,7 @@ void snivelak_room_scene_update_us2(void)
                 position.f[1] = 2.0f;
                 matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
                 FastVecAdd(&position, &position, g_camera_l16_position.position);
-                *(Quadword *)object->position = position.q;
+                *(VecQuad *)object->position = position.q;
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 DeleteMoby(object);

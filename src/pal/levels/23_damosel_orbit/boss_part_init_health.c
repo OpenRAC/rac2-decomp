@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
+#include "structs/vector.h"
 
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern u8 *D_L23_001B1484_2;
@@ -20,11 +21,10 @@ extern s32 g_screen_effect[4] __attribute__((sda));
 extern s32 g_boss_fight_timer;
 extern s32 g_boss_fight_start_value __attribute__((sda));
 extern s32 math_random_int_below(s32);
-typedef int TI16 __attribute__((mode(TI)));
 extern s32 g_charged_shot_color_a[3] __attribute__((sda));
 extern s32 g_charged_shot_color_b[3] __attribute__((sda));
 extern s32 g_hero_special_mode;
-extern s16 gfx_add_point_light(TI16 *, s32, float, float);
+extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
 extern s32 snd_start_in_slot(s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void boss_part_handle_hit(u8 *);

@@ -5,19 +5,18 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; unsigned int color[4]; float uv[8]; unsigned long long reserved,texture,state,flags; } QuadPacket;
+#include "structs/vector.h"
+typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[8]; unsigned long long reserved,texture,state,flags; } QuadPacket;
 extern int g_electric_ball_texture __attribute__((sda));
 extern float g_electric_ball_basis_scale __attribute__((sda));
 extern float g_electric_ball_narrow_size __attribute__((sda));
 extern float g_electric_ball_wide_ratio __attribute__((sda));
 extern int g_electric_ball_alpha __attribute__((sda));
-extern Vector g_camera_l20_position;
+extern Vec4 g_camera_l20_position;
 extern float g_electric_orb_transformed_verts[][3];
-extern Vector g_electric_orb_mesh_vertices[];
+extern Vec4 g_electric_orb_mesh_vertices[];
 extern float g_electric_orb_glint_uvs[][2];
-extern Vector g_electric_orb_strip_directions[];
+extern Vec4 g_electric_orb_strip_directions[];
 extern short g_electric_orb_quad_faces[32][4];
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern void VU1_addGSregister(unsigned int,unsigned long long);
@@ -36,7 +35,7 @@ extern void draw_world_quad(QuadPacket *,void *,int);
 void electric_orb_draw_ball(Moby *object)
 {
     QuadPacket packet;
-    Vector basis[4], up, relative, transformed;
+    Vec4 basis[4], up, relative, transformed;
     unsigned int colors[290];
     ElectricOrbVars *state=object->pvars;
     short *face;
@@ -49,14 +48,14 @@ void electric_orb_draw_ball(Moby *object)
     packet.reserved=0;
     VU1_addGSregister(0x47,0x53001);
     set_vector_unit_z(&up);
-    basis[3].q=*(Quadword *)object->position;
+    basis[3].q=*(VecQuad *)object->position;
     basis[3].f[3]=1.0f;
     FastVecSub(&relative,&g_camera_l20_position,&basis[3]);
-    vec_scale_to_length(&basis[0],&relative,1.0f);
-    FastVecCross(&basis[1],&basis[0],&up);
+    vec_scale_to_length(basis,&relative,1.0f);
+    FastVecCross(&basis[1],basis,&up);
     vec_scale_to_length(&basis[1],&basis[1],1.0f);
-    FastVecCross(&basis[2],&basis[1],&basis[0]);
-    FastVecScale(&basis[0],&basis[0],g_electric_ball_basis_scale);
+    FastVecCross(&basis[2],&basis[1],basis);
+    FastVecScale(basis,basis,g_electric_ball_basis_scale);
     FastVecScale(&basis[1],&basis[1],g_electric_ball_basis_scale);
     FastVecScale(&basis[2],&basis[2],g_electric_ball_basis_scale);
     rgba=FloatToInt((float)g_electric_ball_alpha * state->unk_14);

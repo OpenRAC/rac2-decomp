@@ -24,6 +24,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusJointQueryVars {
@@ -33,17 +34,16 @@ typedef struct SiberiusJointQueryVars {
     /* 0x418 */ s32 unk_418;
 } SiberiusJointQueryVars;
 
-typedef int TI __attribute__((mode(TI)));
 
 extern void ref_L07_003F8BB0_00(s32, s32, s8 *);
-extern void ref_L07_003F8BB0_01(s8 *, s32, TI *);
-extern void ref_L07_003F8BB0_02(s8 *, TI *);
-extern void ref_L07_003F8BB0_03(s8 *, s32, TI *, TI *, f32);
+extern void ref_L07_003F8BB0_01(s8 *, s32, VecQuad *);
+extern void ref_L07_003F8BB0_02(s8 *, VecQuad *);
+extern void ref_L07_003F8BB0_03(s8 *, s32, VecQuad *, VecQuad *, f32);
 
 /* Looks up a joint position and direction on the object and passes them, with the target and a power value, to an effect routine. */
 void joint_query_pose_effect(Moby *moby) {
-    TI joint_pos;
-    TI joint_dir;
+    VecQuad joint_pos;
+    VecQuad joint_dir;
     SiberiusJointQueryVars *vars;
 
     vars = moby->pvars;

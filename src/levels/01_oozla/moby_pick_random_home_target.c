@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPartSpawn2Vars {
@@ -17,7 +18,6 @@ extern int CollLine(void *, void *, int, void *, int);
 extern char *g_path_l01_table[];
 extern char g_coll_line_hit_point[];
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct Buffer {
     float x;
@@ -48,12 +48,6 @@ typedef struct FireflyGlowLightMoby {
     FireflyGlowLightVars *f68;
 } FireflyGlowLightMoby;
 
-typedef struct SwampMonsterAnimMoby {
-    char pad0[0x43];
-    unsigned char f43;
-    char pad1[0x48 - 0x44];
-    float f48;
-} SwampMonsterAnimMoby;
 
 extern int fast_dec_word_timer(void *);
 
@@ -247,16 +241,6 @@ void moby_free_glow_light(FireflyGlowLightMoby *moby)
     }
 }
 
-typedef struct FireflyMoby {
-    char pad0[0x20];
-    unsigned char f20;
-    char pad21[0x68 - 0x21];
-    struct FireflyVars *f68;
-    char pad6C[0x96 - 0x6C];
-    unsigned short f96;
-    char pad98[0xBC - 0x98];
-    unsigned char fBC;
-} FireflyMoby;
 
 typedef struct FireflyVars {
     char pad0[0x114];
@@ -275,15 +259,15 @@ extern void set_moby_color(void *, int, int, int);
 extern int func_002E4600(unsigned int, unsigned int, float);
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark. */
-void firefly_update_timers_and_color(FireflyMoby *moby)
+void firefly_update_timers_and_color(Moby *moby)
 {
-    FireflyVars *vars = moby->f68;
+    FireflyVars *vars = moby->pvars;
     int red, green, blue;
     unsigned int target;
     int color;
 
-    if (moby->fBC != 0) {
-        moby->fBC = 0;
+    if (moby->unk_BC != 0) {
+        moby->unk_BC = 0;
         if (vars->timer238 < 200) {
             vars->timer238 = math_random_int_range(300, 360);
         }
@@ -291,8 +275,8 @@ void firefly_update_timers_and_color(FireflyMoby *moby)
     if (vars->f114 != 1) {
         fast_dec_word_timer(&vars->timer238);
     }
-    if (moby->f96 <= 0xFFFD) {
-        moby->f96 = moby->f96 + 1;
+    if (moby->state_time <= 0xFFFD) {
+        moby->state_time = moby->state_time + 1;
     }
     fast_dec_word_timer(&vars->timer230);
     fast_dec_word_timer(&vars->timer23C);
@@ -303,7 +287,7 @@ void firefly_update_timers_and_color(FireflyMoby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (vars->f290 != 0 && moby->f20 < 9) {
+    if (vars->f290 != 0 && moby->state < 9) {
         target = 0x8040E0F0;
         color = func_002E4600(color, target, 0.05f);
     } else {
@@ -321,18 +305,18 @@ void firefly_update_timers_and_color(FireflyMoby *moby)
 /* func_L01_003BFDC8 */
 
 /* Switches the moby to a new animation when it is not already playing it and sets its animation speed. */
-void moby_set_animation_and_speed(SwampMonsterAnimMoby *moby, int anim_index, int unused_param, int blend_frames)
+void moby_set_animation_and_speed(Moby *moby, int anim_index, int unused_param, int blend_frames)
 {
-    SwampMonsterAnimMoby *obj = moby;
+    Moby *obj = moby;
 
-    if (obj->f43 != anim_index) {
+    if (obj->next_seq != anim_index) {
         anim_start_blended(moby);
     }
     if (anim_index != 12) {
-        obj->f48 = 0.6666667f;
+        obj->anim_speed = 0.6666667f;
     }
     if ((unsigned int)(anim_index - 6) < 3) {
-        obj->f48 = obj->f48 * 1.25f;
+        obj->anim_speed = obj->anim_speed * 1.25f;
     }
 }
 

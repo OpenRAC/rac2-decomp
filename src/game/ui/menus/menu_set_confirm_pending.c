@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs.h"
 
    /* current buffer */
@@ -29,8 +30,8 @@ typedef struct {
     unsigned short f8E;
     char pad90[0x50];
 } Slot;
-extern Slot g_weapon_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
 extern int g_item_ammo_counts[];
 
@@ -40,7 +41,7 @@ extern int g_item_ammo_counts[];
 /* Moves an index to the next entry in its chain and raises its saved values to match that entry. */
 void menu_advance_chain_entry(int index)
 {
-    Slot *s = &g_weapon_table[g_item_slot_to_record[index]];
+    Slot *s = (Slot *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
     short v = s->next;
     if (v == 0) return;
     {
@@ -51,7 +52,7 @@ void menu_advance_chain_entry(int index)
         }
     }
     g_item_slot_to_record[index] = v;
-    if (g_weapon_table[g_item_slot_to_record[index]].f00 != 0) g_item_ammo_counts[index] = g_weapon_table[g_item_slot_to_record[index]].f8E;
+    if (g_weapon_table[g_item_slot_to_record[index]].is_weapon != 0) g_item_ammo_counts[index] = g_weapon_table[g_item_slot_to_record[index]].max_ammo;
 }
 
 /* Counts how many entries follow the first entry of the chain that contains the given slot. */
@@ -59,12 +60,12 @@ int menu_count_chain_entries_after_head(int index)
 {
     int count = 0;
     int i = index;
-    while (g_weapon_table[i].prev != 0) i = g_weapon_table[i].prev;
-    if (g_weapon_table[i].next != 0) {
+    while (g_weapon_table[i].prev_row != 0) i = g_weapon_table[i].prev_row;
+    if (g_weapon_table[i].next_row != 0) {
         do {
-            i = g_weapon_table[i].next;
+            i = g_weapon_table[i].next_row;
             count++;
-        } while (g_weapon_table[i].next != 0);
+        } while (g_weapon_table[i].next_row != 0);
     }
     return count;
 }
@@ -76,9 +77,9 @@ int menu_seek_chain_entry(int slot, int n)
     int i = slot;
     int k;
     if (menu_count_chain_entries_after_head(i) >= n) {
-        while (g_weapon_table[i].prev != 0) i = g_weapon_table[i].prev;
+        while (g_weapon_table[i].prev_row != 0) i = g_weapon_table[i].prev_row;
         if (n > 0) {
-            for (k = n; k != 0; k--) i = g_weapon_table[i].next;
+            for (k = n; k != 0; k--) i = g_weapon_table[i].next_row;
         }
         g_item_slot_to_record[slot] = (unsigned char)i;
         result = 1;

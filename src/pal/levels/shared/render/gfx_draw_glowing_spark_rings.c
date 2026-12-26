@@ -5,8 +5,8 @@
    constants and 0xFF inside; the 20 in a local keeps k * 20 a reduced counter. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Tuning words read by func_PAL_L08_003D0280. */
 extern float g_spark_velocity_min __attribute__((sda));
@@ -44,7 +44,7 @@ extern int FastTweenColor(int, int, float);
    is the counter's low byte, doubled and/or inverted by the ring index. */
 void gfx_draw_glowing_spark_rings_pal(Moby *obj)
 {
-    TI128 joint, velocity, step, ring, ring_step;
+    VecQuad joint, velocity, step, ring, ring_step;
     int count;
     int k;
     int spacing = 20;

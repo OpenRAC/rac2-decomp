@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct HrugisEffectCamera {
     char pad00[0x140];
@@ -29,7 +28,7 @@ void part_spawn_dark_smoke_radius(char *object, int joint, float radius) {
     unsigned char *particle;
     unsigned char *data;
 
-    *(TI128 *)initial = *(TI128 *)(object + 0x10);
+    *(VecQuad *)initial = *(VecQuad *)(object + 0x10);
     heading = func_003091E8(g_effect_camera.position[0] - *(float *)(object + 0x10),
                             g_effect_camera.position[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + func_003352B8(0, radius);

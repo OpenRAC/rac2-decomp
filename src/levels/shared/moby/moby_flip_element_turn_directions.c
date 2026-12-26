@@ -1,6 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyHasVars {
@@ -123,15 +126,10 @@ typedef struct Moby6Vars {
 extern void vec_clear_128(void *);
 extern void vec_random_direction(void *, float, float);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void DeleteMoby(void *);
 
 
-struct CD758Data {
-    char pad[0x370];
-    char *other;
-};
 
 extern int FastDecTimer(void *);
 
@@ -214,7 +212,7 @@ extern int moby_l01_turn_toward_target(char *, char *);
 
 extern int moby_turn_toward_target_and_step(char *, float *, float);
 
-extern struct MusicState g_music_state;
+extern MusicStreamState g_music_state;
 
 extern int g_tether_lock_active __attribute__((sda));
 
@@ -236,7 +234,7 @@ extern void euler_to_matrix(float *, float *);
 extern void draw_world_quad(char *, float *, int);
 
 /* The emitter table in the boot's resident memory, a ring of 0x70-byte records. */
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* The level's own emitter counter, in the level's data. */
 extern int g_snd_emitter_cooldown __attribute__((sda));
@@ -270,12 +268,6 @@ extern void ref_L02_003FFC48_00(char *);
 /* The vector scaler, in two copies as well. */
 extern void ref_L02_003FFC48_01(char *, float);
 
-struct MusicState {
-    char pad0[0x6C];
-    short f6C;
-    char pad1[4];
-    short f72;
-};
 
 typedef struct Sub {
     float f0;
@@ -522,27 +514,27 @@ extern float g_hero_target_point[];
 void turret_l02_aim_at_hero(char *moby) {
     Moby *self = moby;
     char *vars = self->pvars;
-    TI128 v[2];
+    VecQuad v[2];
     float yaw;
     float pitch;
 
     qcopy(&v[1], self->position);
     *(float *)((char *)&v[1] + 8) += 1.0f;
     if (self->state == 0xB) {
-        FastVecSub((float *)&v[0], (float *)(vars + 0x360), (float *)&v[1]);
+        FastVecSub((float *)v, (float *)(vars + 0x360), (float *)&v[1]);
     } else {
-        FastVecSub((float *)&v[0], g_hero_target_point, (float *)&v[1]);
+        FastVecSub((float *)v, g_hero_target_point, (float *)&v[1]);
     }
-    vec_transform_by_object_or_given((unsigned char *)self, (unsigned char *)&v[0],
-                 (unsigned char *)&v[0], 0);
-    yaw = fast_arc_tan(*(float *)&v[0], *(float *)((char *)&v[0] + 4));
+    vec_transform_by_object_or_given((unsigned char *)self, (unsigned char *)v,
+                 (unsigned char *)v, 0);
+    yaw = fast_arc_tan(*(float *)v, *(float *)((char *)v + 4));
     if (yaw > 0.7853982448577881f)
         yaw = 0.7853982448577881f;
     else if (yaw < -0.7853982448577881f)
         yaw = -0.7853982448577881f;
     *(float *)(vars + 0x278) = yaw;
-    pitch = vec_length_xy((char *)&v[0]);
-    pitch = -fast_arc_tan(pitch, *(float *)((char *)&v[0] + 8));
+    pitch = vec_length_xy((char *)v);
+    pitch = -fast_arc_tan(pitch, *(float *)((char *)v + 8));
     if (pitch > 0.523598849773407f)
         pitch = 0.523598849773407f;
     else if (pitch < -0.523598849773407f)
@@ -871,14 +863,14 @@ extern int coll_check_object_inside_polygon(unsigned char *object);
 /* Moves the object to a new place and facing, and switches it to its next state. It only works when the object is in state 0xD. */
 void moby_teleport_to_new_pose(Moby *moby, char *new_position, char *new_direction)
 {
-    union { TI128 q; float f[4]; } pose[2];
-    TI128 *position_quad = &pose[0].q;
-    TI128 *direction_quad = &pose[1].q;
+    union { VecQuad q; float f[4]; } pose[2];
+    VecQuad *position_quad = &pose[0].q;
+    VecQuad *direction_quad = &pose[1].q;
     MobyTeleportVars *vars;
     unsigned short flags;
 
-    pose[0].q = *(TI128 *)new_position;
-    pose[1].q = *(TI128 *)new_direction;
+    pose[0].q = *(VecQuad *)new_position;
+    pose[1].q = *(VecQuad *)new_direction;
     vars = moby->pvars;
     if (moby->state != 0xD)
         return;
@@ -936,20 +928,12 @@ typedef struct L02Kind330Entity {
     short type;
 } L02Kind330Entity;
 
-typedef struct L02Kind330Object {
-    char pad0[0x21];
-    unsigned char group;
-    char pad1[0x46];
-    L02Kind330 *obj;
-    char pad2[0x0C];
-    int f78;
-} L02Kind330Object;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter D_L02_001B30C8 differs from the object's word at +0x330, walks the object's group
    and refreshes every live entity of kind 0xA4E, then registers func_L02_003CEFD8. */
-void chickenbot_update_group_pulse_color(L02Kind330Object *owner) {
-    L02Kind330 *vars = owner->obj;
+void chickenbot_update_group_pulse_color(Moby *owner) {
+    L02Kind330 *vars = owner->pvars;
     L02PairWord color_pair = g_chickenbot_color_pair;
     float phase;
     unsigned short *cursor;
@@ -960,7 +944,7 @@ void chickenbot_update_group_pulse_color(L02Kind330Object *owner) {
     vars->f328 = phase;
     phase = FastSin(phase);
     vars->f32C = phase * 0.5f + 0.5f;
-    owner->f78 = FastTweenColor(color_pair.a, color_pair.b, vars->f32C);
+    owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->f32C);
     if (vars->f330 != g_frame_l02_counter) {
         for (cursor = (unsigned short *)g_entity_group_lists[owner->group];
              owner->group != MOBY_NO_GROUP && owner->group <= g_group_max_index && cursor != 0 &&
@@ -1049,11 +1033,11 @@ void moby_start_anim_slow(Moby *moby) {
 
 /* Builds three vectors, normalises the displacement and returns its dot product. */
 float vec_normalized_direction_dot(char *moby, char *target) {
-    TI128 vecs[3];
+    VecQuad vecs[3];
 
-    vecs[0] = *(TI128 *)target;
-    vecs[1] = *(TI128 *)(moby + 0xD0);
-    vec_subtract_vec4((char *)&vecs[2], (char *)&vecs[0], moby + 0x10);
+    vecs[0] = *(VecQuad *)target;
+    vecs[1] = *(VecQuad *)(moby + 0xD0);
+    vec_subtract_vec4((char *)&vecs[2], (char *)vecs, moby + 0x10);
     vec_scale_to_length((char *)&vecs[2], (char *)&vecs[2], 1.0f);
     return FastVecDot((char *)&vecs[1], (char *)&vecs[2]);
 }
@@ -1123,9 +1107,9 @@ void snd_emitter_update(char *moby)
         if (*(int *)(vars + 0xB4) != 0)
             return;
         if (*(short *)(vars + 0xC0) != -1) {
-            unsigned char *emitter = g_sound_state + *(short *)(vars + 0xC0) * 0x70;
+            VoicePoolRow *emitter = VOICE_ROW(*(short *)(vars + 0xC0));
 
-            if (*(int *)(emitter + 0x88) == (int)self && *(unsigned char *)(emitter + 0x74) != 0)
+            if ((int)emitter->voice.moby == (int)self && emitter->voice.state != VOICE_FREE)
                 snd_stop_voice(*(short *)(vars + 0xC0));
         }
         *(short *)(vars + 0xC0) = -1;
@@ -1291,7 +1275,7 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
 /* Below 6000 in the low half-word, while the high one reads three. */
 /* Calls a helper when the player's two values hit a certain setting. */
 void moby_check_hero_values_call_helper(void) {
-    if (g_music_state.f72 == 3 && g_music_state.f6C < 0x1770)
+    if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 0x1770)
         snd_resume_music_stream();
 }
 

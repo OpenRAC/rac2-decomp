@@ -1,24 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     int active;
     int timer;
 } OozlaCountdown;
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x10];
-    u8 visible;
-    u16 field32;
-    u16 flags;
-    u8 pad36[0x32];
-    OozlaCountdown *vars;
-    u8 pad6c[0x2C];
-    int collision_disable;
-    u8 pad9c[12];
-    u8 hit_slot;
-} OozlaStateMoby;
 
 extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_breakable_alpha_check_a, g_breakable_alpha_check_b;
@@ -35,9 +22,9 @@ extern int fast_dec_word_timer(void *);
 extern void DeleteMoby(void *);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
-void breakable_l01_object_update(OozlaStateMoby *moby)
+void breakable_l01_object_update(Moby *moby)
 {
-    OozlaCountdown *vars = moby->vars;
+    OozlaCountdown *vars = moby->pvars;
 
     switch (moby->state) {
     case 0: {
@@ -54,7 +41,7 @@ void breakable_l01_object_update(OozlaStateMoby *moby)
         moby->hit_slot = 255;
         break;
     case 2:
-        if (moby->visible && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
+        if (moby->in_view && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
             part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, 0.06666667f);
         else
@@ -67,8 +54,8 @@ void breakable_l01_object_update(OozlaStateMoby *moby)
     case 3:
         if (flag_set_first_pending(moby)) {
             moby->flags |= 1;
-            moby->visible = 0;
-            moby->collision_disable = 0;
+            moby->in_view = 0;
+            moby->collision = 0;
             vars->timer = 120;
             g_breakable_count++;
         }

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpawnerActivateVars {
@@ -17,7 +18,6 @@ typedef struct SpawnerActivateVars {
 
 /* func_PAL_L18_0042BF58, the PAL copy of func_L18_004273F0: unit of its own, -G8 and -frac2-qcopy as the template. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned int g_condition_target_lists[];
 extern char *g_moby_l18_table;
@@ -55,7 +55,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
             found_path_point = 1;
         }
     } else {
-        *(TI128 *)target_pos = *(TI128 *)(g_path_pointer_table[vars->unk_378] + 0x10);
+        *(VecQuad *)target_pos = *(VecQuad *)(g_path_pointer_table[vars->unk_378] + 0x10);
     }
 
     group_list = (u16 *)g_condition_target_lists[moby->group];

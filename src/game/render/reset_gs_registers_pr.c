@@ -1,9 +1,7 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* Rotated sprite construction follows RAC1 draw.c (GPL-3.0). */
-typedef struct { float x, y, z, w; } QuadPoint;
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
 union QuadCursor { QuadDmaTag *tag; int *words; unsigned char *bytes; int addr; };
 extern union QuadCursor g_dma_packet_cursor __attribute__((sda));
@@ -458,14 +456,14 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
                    unsigned char flip_u, unsigned char flip_v,
                    float pivot_u, float pivot_v)
 {
-    QuadPoint vertical_edge;
-    QuadPoint horizontal_edge;
-    QuadPoint center;
-    QuadPoint temporary;
-    QuadPoint top_left;
-    QuadPoint top_right;
-    QuadPoint bottom_left;
-    QuadPoint bottom_right;
+    Vec4f vertical_edge;
+    Vec4f horizontal_edge;
+    Vec4f center;
+    Vec4f temporary;
+    Vec4f top_left;
+    Vec4f top_right;
+    Vec4f bottom_left;
+    Vec4f bottom_right;
     QuadDmaTag *tag;
     unsigned long *packet_words;
     int texture_left;

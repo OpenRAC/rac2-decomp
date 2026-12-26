@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
     char pad[0x30];
     int mode, timer;
@@ -12,7 +12,6 @@ typedef struct {
     char *parts[0];
 } Hero;
 extern Hero g_hero_part_state;
-typedef struct { char pad[0x34]; unsigned short flags; char gap[0xAA - 0x36]; short id; } Object;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 extern float g_part_acceleration_params[] __attribute__((sda));
@@ -38,10 +37,10 @@ extern int math_random_int_range(int, int);
 /* func_US2_L26_002FD970, the USA v2.00 copy of func_L26_002FCCC0: the same C, where the id 4000 call
    to func_L00_00326048 also requires D_001A79F0 != 51, and func_002E64A0 becomes func_US2_002E72D8. */
 void hero_update_part_objects_us2(void) {
-    Vec transform[4];
-    Vec position;
-    Vec velocity;
-    Vec acceleration;
+    Vec4 transform[4];
+    Vec4 position;
+    Vec4 velocity;
+    Vec4 acceleration;
     Hero *hero;
     char **slot;
     char *object;
@@ -58,10 +57,10 @@ void hero_update_part_objects_us2(void) {
         hero = &g_hero_part_state;
         slot = &hero->parts[i];
         object = *slot;
-        if (object && ((Object *)object)->id == 0xE29) {
-            ((Object *)object)->flags |= 0x800;
+        if (object && ((Moby *)object)->oclass == 0xE29) {
+            ((Moby *)object)->flags |= 0x800;
         }
-        if (((Object *)object)->id == 0xD54) UpdateEquipmentPieces_us2(object);
+        if (((Moby *)object)->oclass == 0xD54) UpdateEquipmentPieces_us2(object);
         if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && *(char **)(object + 0x68))
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.061086535f);

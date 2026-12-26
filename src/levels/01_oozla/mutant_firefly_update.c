@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MutantFireflyVars {
@@ -61,7 +62,6 @@ typedef struct MutantFireflyVars {
    to gcse: written out at each use, its reaching registers reproduce retail's copies. Each state has
    its own locals so the block-local ones go through local-alloc, as in retail. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_firefly_random_min __attribute__((sda));
 extern s32 g_firefly_random_max __attribute__((sda));

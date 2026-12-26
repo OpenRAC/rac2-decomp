@@ -1,7 +1,10 @@
 #include "names.h"
 /* func_PAL_L04_00364B90, the PAL copy of func_L04_00362768: the same C, where scale a2. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 extern void FastVecCross(void *, void *, void *);
 
 extern void FastVecScale(void *, void *, float);
@@ -25,15 +28,11 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern unsigned char g_camera_l04_state[];
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} HopVector;
 typedef struct {
     unsigned char pad0[0x158];
     float yaw;
     unsigned char pad15C[0x370 - 0x15C];
-    HopVector direction;
+    Vec4 direction;
 } HopSavedState;
 #define HOP_SAVED (*(HopSavedState *)D_L04_001B9540)
 
@@ -51,7 +50,6 @@ typedef struct {
 extern int r1_D_0012FCF0 NOT_SDA;
 
 /* rac1-decomp src/core/00118A40.c: func_00118EC0 */
-typedef int L04Quad __attribute__((mode(TI)));
 
 /* the record the level's spawner builds: flag bytes, a halfword, a float,
    two sixteen-byte blocks and the fields that follow them */
@@ -65,8 +63,8 @@ typedef struct {
     u8  unk_09;
     u16 unk_0A;
     f32 unk_0C;
-    L04Quad unk_10;
-    L04Quad unk_20;
+    VecQuad unk_10;
+    VecQuad unk_20;
     f32 unk_30;
     f32 unk_34;
     u16 unk_38;
@@ -121,18 +119,8 @@ extern MobListStruct g_level_update_mob_list;
 extern f32 FastVecDot(void *a, void *b);
 extern void FastVecCross(void *dst, void *a, void *b);
 extern void transform_vector(void *a, void *b, void *c);
-/* Copies the caller's matrix into a local one, takes the two aim angles off
-   the target vector, springs one of them, and turns the copy by the three
-   angles before handing its axes to the caller. */
-typedef struct {
-    u8 pad00[0x18E];
-    s16 head;
-    s32 count;
-    u8 pad194[0x13C];
-    f32 history[30];
-} PadHistory;
 
-extern PadHistory g_pad_state;
+extern PadState g_pad_state;
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -175,10 +163,10 @@ extern s32 math_random_int_below(s32);
 void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 size) {
     L04Record *particle = (L04Record *)(u32)part_alloc(0x5E);
     L04RecordTail *tail;
-    L04Quad quad;
+    VecQuad quad;
 
     if ((u32)particle != 0) {
-        particle->unk_10 = *(L04Quad *)position;
+        particle->unk_10 = *(VecQuad *)position;
         tail = (L04RecordTail *)((u8 *)particle + 0x20);
         particle->unk_09 = (u8)(FloatToInt(2.0f) + 0x40);
         particle->unk_03 = 0x48;
@@ -187,7 +175,7 @@ void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 siz
         particle->unk_0C = size * 105000.0f;
         particle->unk_08 = (u8)math_random_int_below(0xFF);
         particle->unk_0A = (u16)(((int)(duration) * 5 + 2) / 6);
-        quad = *(L04Quad *)target;
+        quad = *(VecQuad *)target;
         particle->unk_20 = quad;
         tail->unk_0C = 0;
         tail->unk_10 = 0.5f;
@@ -246,12 +234,9 @@ typedef struct {
 } Tbl;
 extern Tbl g_water_splash_table;
 extern void FastVecScale(void *, void *, float);
-typedef unsigned int B352Quad __attribute__((mode(TI)));
-typedef union { B352Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern Collision g_probe_hit;
-extern Material g_item_l04_record_table[];
+extern WeaponRow g_item_l04_record_table[];
 extern int CollLine(void *, void *, int, void *, void *);
 /* func_L04_003C3BA0 is matched in L04-particle-emitter-g8.c. */
 
@@ -259,14 +244,8 @@ extern int CollLine(void *, void *, int, void *, void *);
    speed, size and lifetime from the emitter's three ranges, a zero age, the current
    colour, cleared flags and a start delay staggered by the particle's index. */
 /* A sixteen-byte record per spawn slot: three floats the level fills in. */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} L04SpawnRecord;
 
-extern L04SpawnRecord g_particle_positions[];
+extern Vec4f g_particle_positions[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -285,7 +264,7 @@ extern f32 math_random_float_range(f32 a0, f32 a1);
 
 /* A sixteen-byte record per spawn slot (L04SpawnRecord, above). */
 
-extern L04SpawnRecord g_particle_positions[];
+extern Vec4f g_particle_positions[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];

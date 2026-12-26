@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EffectInitVars {
@@ -27,7 +28,6 @@ typedef struct EffectInitVars {
     /* 0xE8 */ f32 unk_E8;
 } EffectInitVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_effect_init_flag __attribute__((sda));
 
@@ -54,7 +54,7 @@ void effect_init_moby_state(Moby *object) {
     state->unk_68 = 0x807F0000;
     state->unk_6C = 0x8000007F;
     source += 0x10;
-    *(TI128 *)((unsigned char *)state + 0xE0) = *(TI128 *)source;
+    *(VecQuad *)((unsigned char *)state + 0xE0) = *(VecQuad *)source;
     state->unk_D8 = -1;
     state->unk_DC = state->unk_DC << 3;
     state->unk_E8 = state->unk_E8 + 1.1f;

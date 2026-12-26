@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinTargetSpawnerVars {
@@ -11,7 +13,6 @@ typedef struct FeltzinTargetSpawnerVars {
     /* 0x26C */ s32 unk_26C;
 } FeltzinTargetSpawnerVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 func_003062A0(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
@@ -149,24 +150,24 @@ void feltzin_target_spawner_init(Moby *moby) {
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a block with default values: corner coordinates of -1 and 1, zeroed fields. */
-void corner_block_init_default(char *p)
+void corner_block_init_default(WorldQuad *p)
 {
-    *(long long *)(p + 112) = 0;
-    *(float *)(p + 8) = -1.0f;
-    *(float *)(p + 24) = 1.0f;
-    *(float *)(p + 40) = -1.0f;
-    *(float *)(p + 56) = 1.0f;
-    *(float *)(p + 4) = -1.0f;
-    *(float *)(p + 36) = 1.0f;
-    *(float *)(p + 52) = 1.0f;
-    *(int *)(p + 0) = 0;
-    *(int *)(p + 16) = 0;
-    *(int *)(p + 32) = 0;
-    *(int *)(p + 48) = 0;
-    *(float *)(p + 12) = 1.0f;
-    *(float *)(p + 28) = 1.0f;
-    *(float *)(p + 44) = 1.0f;
-    *(long long *)(p + 128) = 0x0000FF9000000260LL;
-    *(float *)(p + 20) = -1.0f;
-    *(float *)(p + 60) = 1.0f;
+    p->clamp = 0;
+    p->corners[0][2] = -1.0f;
+    p->corners[1][2] = 1.0f;
+    p->corners[2][2] = -1.0f;
+    p->corners[3][2] = 1.0f;
+    p->corners[0][1] = -1.0f;
+    p->corners[2][1] = 1.0f;
+    p->corners[3][1] = 1.0f;
+    p->corners[0][0] = 0.0f;
+    p->corners[1][0] = 0.0f;
+    p->corners[2][0] = 0.0f;
+    p->corners[3][0] = 0.0f;
+    p->corners[0][3] = 1.0f;
+    p->corners[1][3] = 1.0f;
+    p->corners[2][3] = 1.0f;
+    p->tex1 = TEX1_SMOOTH;
+    p->corners[1][1] = -1.0f;
+    p->corners[3][3] = 1.0f;
 }

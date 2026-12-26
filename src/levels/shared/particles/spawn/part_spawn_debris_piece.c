@@ -1,7 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct __attribute__((packed)) {
     int values[2];
 } Pair;
@@ -19,10 +20,10 @@ extern int g_debris_piece_counter __attribute__((sda));
 extern void *CreateType6DObject(void *position, void *velocity, int blend, float size);
 
 /* Creates a small piece that flies from a position in a direction. The pieces are drawn in two ways in turn. */
-void part_spawn_debris_piece(Moby *moby, void *position, Quad *direction)
+void part_spawn_debris_piece(Moby *moby, void *position, VecQuad *direction)
 {
     struct {
-        Quad velocity;
+        VecQuad velocity;
         Pair choices;
     } temp;
     DebrisVars *vars = moby->pvars;

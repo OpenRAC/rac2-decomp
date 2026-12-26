@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 typedef int Q128 __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *, void *, float);
@@ -8,9 +9,9 @@ extern void turret_start_swinging(char *);
 extern char *group_pick_random_active_entity(int);
 
 /* Launches every member of the object's group away from it at a fixed speed. */
-void group_launch_members_pal(char *moby)
+void group_launch_members_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float origin[4];
     float velocity[4];
     float extra[4];
@@ -19,7 +20,7 @@ void group_launch_members_pal(char *moby)
     moby_transform_joint_to_world(moby, 0, origin);
     *(Q128 *)extra = 0;
     extra[2] = 5.0f;
-    vec_scale_to_length(velocity, moby + 0xC0, 2.0f);
+    vec_scale_to_length(velocity, moby->rot_rows, 2.0f);
     for (;;) {
         member = group_pick_random_active_entity(*(int *)(vars + 0x180));
         if (member == 0) break;
@@ -31,7 +32,6 @@ void group_launch_members_pal(char *moby)
 
 
 #include "common.h"
-#include "structs/moby.h"
 #include "pvars/siberius_boss.h"
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));

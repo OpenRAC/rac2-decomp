@@ -1,18 +1,18 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
 
-typedef int VectorWord4140 __attribute__((mode(TI)));
-typedef union { VectorWord4140 q; float f[4]; } Vector4140;
 typedef struct {
     unsigned char pad0[128];
-    Vector4140 pos;
-    Vector4140 rot;
+    Vec4 pos;
+    Vec4 rot;
     unsigned char pada0[96];
-    Vector4140 f100;
+    Vec4 f100;
     unsigned char pad110[64];
-    Vector4140 f150;
-    Vector4140 f160;
+    Vec4 f150;
+    Vec4 f160;
     unsigned char pad170[52];
     float f1a4;
     unsigned char pad1a8[110];
@@ -23,15 +23,15 @@ typedef struct {
     int ground_platform;
     unsigned char pad340[14];
     short platform_timer;
-    Vector4140 f350;
-    Vector4140 f360;
-    Vector4140 f370;
+    Vec4 f350;
+    Vec4 f360;
+    Vec4 f370;
     unsigned char pad380[16];
-    Vector4140 platform_delta;
+    Vec4 platform_delta;
     int platform;
     int platform_flags;
     unsigned char pad3a8[424];
-    Vector4140 ledge_offset;
+    Vec4 ledge_offset;
     unsigned char pad560[20];
     float ledge_angle;
     unsigned char pad578[16];
@@ -68,7 +68,6 @@ extern float fast_subtract_rotations(float, float);
 
 #ifndef RAC2_T_V4_F6A70B950
 #define RAC2_T_V4_F6A70B950
-typedef int Quadword __attribute__((mode(TI)));
 #endif
 
 extern char g_hero_state_object_view[];
@@ -81,11 +80,10 @@ extern void func_00283410_4(float *m, char *src);
 
 extern void func_002830C0_6(float *dst, float *src, float *m);
 
-extern void func_00282CC0_16(Quadword *out, Quadword *in, float *v);
+extern void func_00282CC0_16(VecQuad *out, VecQuad *in, float *v);
 
 #ifndef RAC2_T_V4_FE23FE324
 #define RAC2_T_V4_FE23FE324
-typedef int PackedWord __attribute__((mode(TI)));
 #endif
 
 extern char g_hero_state_height_offset_view[];
@@ -112,7 +110,6 @@ extern char g_hero_state_vector_view[];
 
 #ifndef RAC2_T_V4_FC186F630
 #define RAC2_T_V4_FC186F630
-typedef int VectorBits __attribute__((mode(TI)));
 #endif
 
 extern unsigned char g_hero_state_transition_view[];
@@ -137,7 +134,6 @@ extern void func_002830C0_9(char *dst, char *src, char *extra);
 
 #ifndef RAC2_T_V4_FD337D953
 #define RAC2_T_V4_FD337D953
-typedef int QuadBits __attribute__((mode(TI)));
 #endif
 
 extern char g_hero_state_sideways_scale_view[];
@@ -180,7 +176,7 @@ extern void math_store_angle_update_result(int, float *, int, int, float);
 
 /* Dispatches on one byte of a fixed global table: when it is zero it copies a 16-byte block from the second argument to the first and then accumulates two table-derived floats, each scaled by the third argument, into the first two words of that block; when it is 1 or 2 it builds a 16-byte vector from two table-derived values and a zero, fills two 64-byte matrices through helper routines, composes them into a vector and passes that vector with the two pointers to a closing routine. */
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
-void cam_offset_point_by_side_direction(Quadword *out, Quadword *in, float scale)
+void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
 {
     char *hero_base = g_hero_state_object_view;
     unsigned char view_mode;
@@ -213,7 +209,7 @@ void cam_offset_point_by_side_direction(Quadword *out, Quadword *in, float scale
 
 /* Reads a byte state from a global root; when zero it copies a 16-byte vector and adds a float to its third element, otherwise (state 1 or 2) it builds a 4x4 matrix from a global object and transforms a vector by it. */
 /* Offsets a point by the given amount along the view height direction, turned by the current view mode. */
-void cam_offset_point_in_view_space(PackedWord *out, PackedWord *in, float amount)
+void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
 {
     char *hero_base = g_hero_state_height_offset_view;
     unsigned char mode_byte = hero_base[8899];
@@ -248,7 +244,7 @@ void cam_project_vector_onto_view_plane(char *dst, char *src)
     hero_base = g_hero_state_vector_view;
     switch (*(unsigned char *)(hero_base + 8899)) {
     case 0:
-        *(VectorBits *)dst = *(VectorBits *)src;
+        *(VecQuad *)dst = *(VecQuad *)src;
         *(int *)(dst + 8) = 0;
         break;
     case 1:
@@ -309,7 +305,7 @@ float cam_get_view_space_height(char *in)
 extern void transform_vector(void *a, void *b, void *c);
 
 /* Copies a vector into view space, sets its height to the given value, and turns it back. */
-void cam_set_view_space_height(Quadword *dst, Quadword *src, float k)
+void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
 {
     char *hero_base = (char *)&g_hero_state_record;
     int view_mode = *(unsigned char *)(hero_base + 8899);
@@ -359,7 +355,7 @@ void cam_scale_view_space_height(char *dst, char *src, float k)
     int view_mode = *(unsigned char *)(hero_base + 8899);
 
     if (view_mode == 0) {
-        *(QuadBits *)dst = *(QuadBits *)src;
+        *(VecQuad *)dst = *(VecQuad *)src;
         *(float *)(dst + 8) = *(float *)(dst + 8) * k;
         return;
     }
@@ -409,7 +405,7 @@ typedef struct {
 
 extern unsigned char g_weapon_ammo_type_table[];
 
-extern Entry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern int g_weapon_ammo_counts[];
 
@@ -427,7 +423,7 @@ int weapon_spend_ammo(int slot_index, int cost)
         slot = g_weapon_slot;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = &g_weapon_l00_table[type_index];
+    entry = (Entry *)&g_weapon_l00_table[type_index].is_weapon;
     if (entry->f8E == 0)
         return 1;
     current = g_weapon_ammo_counts[slot];
@@ -460,7 +456,6 @@ typedef struct {
 } Entry;
 #endif
 
-extern Entry g_weapon_l00_table[];
 
 extern int g_weapon_ammo_counts[];
 
@@ -477,7 +472,7 @@ int get_ammo(int slot_index)
         slot = g_weapon_slot;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = &g_weapon_l00_table[type_index];
+    entry = (Entry *)&g_weapon_l00_table[type_index].is_weapon;
     if (entry->f8E == 0)
         return 1;
     return g_weapon_ammo_counts[slot];
@@ -486,12 +481,12 @@ int get_ammo(int slot_index)
 extern s32 hero_l00_set_move_state(int, int);
 
 /* Stores a target, a mode and a time on the hero, and starts hero state 98 unless the hero is already in states 98 to 100. */
-void hero_start_target_state(Quadword *vec, int mode, float time)
+void hero_start_target_state(VecQuad *vec, int mode, float time)
 {
     char *hero_base = (char *)&g_hero_state_record + 0x18A0;
     int hero_state;
 
-    *(Quadword *)hero_base = *vec;
+    *(VecQuad *)hero_base = *vec;
     /* rebase the copy destination (base + 0x18A0) back to the record base */
     hero_base -= 0x18A0;
     hero_state = *(int *)(hero_base + 0x2294);
@@ -636,7 +631,7 @@ void UpdateHeroAttachment(void)
             moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
                     &g_hero_state_platform_view.rot, local_pos, local_rot);
             if (g_hero_state_platform_view.f226 == 0)
-                g_hero_state_platform_view.rot.q = *(Quadword *)local_rot;
+                g_hero_state_platform_view.rot.q = *(VecQuad *)local_rot;
             FastVecSub(delta, local_pos, &g_hero_state_platform_view.pos);
             qcopy(&g_hero_state_platform_view.platform_delta, delta);
         } else
@@ -646,7 +641,7 @@ void UpdateHeroAttachment(void)
         moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
                 &g_hero_state_platform_view.rot, local_pos, local_rot);
         if (g_hero_state_platform_view.f226 == 0)
-            g_hero_state_platform_view.rot.q = *(Quadword *)local_rot;
+            g_hero_state_platform_view.rot.q = *(VecQuad *)local_rot;
         FastVecSub(delta, local_pos, &g_hero_state_platform_view.pos);
         qcopy(&g_hero_state_platform_view.platform_delta, delta);
     } else if (mode == 2) {

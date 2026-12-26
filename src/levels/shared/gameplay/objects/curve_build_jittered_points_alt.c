@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* Samples the cubic segment, adds jitter only to interior points, then
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
-typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);

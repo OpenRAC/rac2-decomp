@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -20,19 +20,6 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 
 /* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
@@ -46,15 +33,15 @@ extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 /* Creates a blue explosion effect (moby class 5023). It sets up the sizes and timers and shakes the camera when close (PAL: 50 Hz timings). */
 char *blue_explosion_spawn_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
-    Vector128 direction[1], up[1], sphere[1], difference[1];
+    VecQuad direction[1], up[1], sphere[1], difference[1];
     Moby *object = CreateMoby(0x139F /* moby class 5023 */);
     SpawnState *state;
-    SpawnObject *self;
+    Moby *self;
     char *camera;
     float angle;
     if (object != 0) {
-        self = (SpawnObject *)object;
-        state = self->state;
+        self = (Moby *)object;
+        state = self->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
@@ -68,7 +55,7 @@ char *blue_explosion_spawn_pal(float size, char *position, int trigger, int kind
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        self->forward[3] = self->right[3] = self->up[3] = 0.0f;
+        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 50;
         state->outer = size + size;

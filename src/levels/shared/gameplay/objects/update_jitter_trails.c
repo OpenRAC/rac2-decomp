@@ -1,13 +1,12 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float v[4]; } Vector;
 
 extern short g_jitter_trail_timers[] MACRO_ADDR;
 extern short g_jitter_trail_alphas[] MACRO_ADDR;
-extern Vector g_trail_points[][5];    /* trail points: [trail][point] */
-extern Vector D_L00_0023D9E0_1[][5];  /* the same table: the name each point's predecessor is read through */
-extern Vector g_camera_l00_position;
+extern Vec4 g_trail_points[][5];    /* trail points: [trail][point] */
+extern Vec4 D_L00_0023D9E0_1[][5];  /* the same table: the name each point's predecessor is read through */
+extern Vec4 g_camera_l00_position;
 extern float g_jitter_effect_speed __attribute__((sda));
 extern void part_spawn_random_direction_effect(void *, float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -20,7 +19,7 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
    random bends, a live one jitters each segment. */
 void UpdateJitterTrails(unsigned char *object)
 {
-    Vector position, direction, axis, displacements[5];
+    Vec4 position, direction, axis, displacements[5];
     int i, j;
     float sign, angle;
 
@@ -37,7 +36,7 @@ void UpdateJitterTrails(unsigned char *object)
             *timer = 4;
             g_jitter_trail_alphas[i] = 64;
             part_spawn_random_direction_effect(&direction, g_jitter_effect_speed, g_jitter_effect_speed);
-            qcopy(&g_trail_points[i][0], &position);
+            qcopy(g_trail_points[i], &position);
             sign = 1.0f;
             for (j = 1; j < 5; j++) {
                 FastVecSub(&axis, &D_L00_0023D9E0_1[i][j - 1], &g_camera_l00_position);
@@ -49,11 +48,11 @@ void UpdateJitterTrails(unsigned char *object)
         } else {
             for (j = 1; j < 5; j++) {
                 FastVecSub(&displacements[j], &g_trail_points[i][j], &D_L00_0023D9E0_1[i][j - 1]);
-                displacements[j].v[0] += math_random_signed_float_range(0.0f, 0.1f);
-                displacements[j].v[1] += math_random_signed_float_range(0.0f, 0.1f);
-                displacements[j].v[2] += math_random_signed_float_range(0.0f, 0.1f);
+                displacements[j].f[0] += math_random_signed_float_range(0.0f, 0.1f);
+                displacements[j].f[1] += math_random_signed_float_range(0.0f, 0.1f);
+                displacements[j].f[2] += math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(&g_trail_points[i][0], &position);
+            qcopy(g_trail_points[i], &position);
             for (j = 1; j < 5; j++)
                 FastVecAdd(&g_trail_points[i][j], &D_L00_0023D9E0_1[i][j - 1], &displacements[j]);
             if (g_jitter_trail_timers[i] > 0)

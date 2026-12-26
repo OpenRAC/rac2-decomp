@@ -1,17 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
+#include "structs/pad.h"
+
 /* func_PAL_002DB6C8, the PAL copy of func_002DA9A8: the same C. */
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 /* A menu page: the page the back button opens and the menu taking input. */
 /* The menu system D_001F2840: its current page, the page to open next and the flag that
  * keeps the menu from closing. */
-extern int g_pad_state[];
+extern PadState g_pad_state;
 
 extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 /* func_002D7AC8: owner ABI/declaration review retained. */
-typedef int s32;
 
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
 typedef unsigned long long undefined8;
@@ -30,10 +33,9 @@ extern undefined4 release_menu_stream_buffer(undefined4);
 
 /* func_002D68D8 is in 002D5E98-g8.c. */
 
-typedef struct { char pad[4]; short mode; } Mode;
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern Mode g_music_state;
+extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern State g_pause_menu_state;
 extern void load_request_disc_read_break(void);
@@ -136,8 +138,7 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-typedef struct { char pad0[8]; int state; char padC[0x150]; int stage; char pad160[4]; int status; } Scene;
-extern Scene g_memcard_state;
+extern MemoryCardState g_memcard_state;
 
 /* D_001F2840 seen through the fields this function reads. */
 typedef struct {
@@ -172,8 +173,8 @@ int menu_panel_draw_pal(MenuPanel *menu)
     if (menu->active < 0 || request_is_current_slot(6)) return 0;
     if (menu->mode < 2) {
         if (!(menu->flags & 0x100)) return 1;
-        if (g_memcard_state.state == 2
-            && !(g_memcard_state.stage < 3 && g_memcard_state.status < 0 && (*(Menu *)&g_pause_menu_state).age > 10)) {
+        if (g_memcard_state.card[0].type == CARD_TYPE_PS2
+            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && (*(Menu *)&g_pause_menu_state).age > 10)) {
             SetupGifPaging(0);
             message = 0xc11;
             if ((*(Menu *)&g_pause_menu_state).message_override) message = (*(Menu *)&g_pause_menu_state).message;
@@ -253,11 +254,9 @@ extern int r1_D_0015EE84 MACRO_ADDR;
 /* rac1-decomp src/game/pause.c: func_00222D70 */
 /* `r1_D_001D48A8[(unsigned)r1_D_0015EE84 % 19]`; the older near-miss
    predated MACRO_ADDR. */
-extern int g_pad_state[];
 extern int g_menu_list_busy_flag;
 extern void snd_play_menu_sound_if_enabled(int, int);
 
-extern int g_pad_state[];
 extern int g_menu_list_busy_flag;
 extern void snd_play_menu_sound_if_enabled(int, int);
 

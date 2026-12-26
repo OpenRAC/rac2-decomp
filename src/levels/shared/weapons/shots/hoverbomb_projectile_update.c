@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoverbombProjectileVars {
@@ -24,7 +28,6 @@ typedef struct HoverbombProjectileVars {
     /* 0x50 */ f32 unk_50[4];
 } HoverbombProjectileVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void gravity_get_up_direction(void *,void *,int);
 extern void part_steer_effect_direction(int,void *,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
@@ -44,15 +47,14 @@ typedef struct { char pad0[10]; union { short lifetime; unsigned char bytes[2]; 
 typedef struct { char pad0[4]; int type; char pad8[2]; unsigned char alpha,life; } SparkParticleData;
 extern char g_default_vector[] MACRO_ADDR;
 extern char g_hero_l00_position[] MACRO_ADDR;
-typedef struct { char pad0[0x18]; char *hit; char pad1C[0x14]; float position[4],normal[4]; } Collision9C58;
-extern Collision9C58 g_collision_result;
+extern CollisionHit g_collision_result;
 extern char g_scratch_vec_pair[];
 typedef struct {
  char pad0[0x108]; float axis_x,axis_y; char pad110[0x1A0-0x110];
  int held,pressed;
 } PadState;
 extern PadState g_pad_state;
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_active_tether_object __attribute__((sda));
 /* Updates the Hoverbomb projectile: it flies with a wobble, bounces off what it hits and can be
    steered with the pad. Pressing the button again, letting go after 20 frames of steering, or
@@ -62,7 +64,7 @@ void hoverbomb_projectile_update(Moby *moby)
 {
  float previous_position[4],view_direction[4],a[4],b[4],c[4];
  HoverbombProjectileVars *vars=moby->pvars;
- char *voice;
+ VoicePoolRow *voice;
  int i,n,previous_fuse;float radius,speed,t,bounce;
  gravity_get_up_direction(moby->position,view_direction,1);
  vars->unk_14++;
@@ -75,7 +77,7 @@ void hoverbomb_projectile_update(Moby *moby)
  short life=50;
  for(i=0;i<3;i++) {
    float third=0.3333f; float one=1.0f; int type=2;
-   *(Quadword *)b=*(Quadword *)moby->position;
+   *(VecQuad *)b=*(VecQuad *)moby->position;
    LerpVector4(a,previous_position,b,IntToFloat(i)*third);
    n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
    t=vars->timer_2C/IntToFloat(50)*70000.0f+10000.0f;
@@ -103,15 +105,15 @@ void hoverbomb_projectile_update(Moby *moby)
  *(float *)((u8 *)moby + 0xF8)=FastAddRotations(*(float *)((u8 *)moby + 0xF8),vars->unk_38);
  fast_dec_word_timer(&vars->timer_44);
  if(coll_test_point(moby->position,0,(int)g_hero.moby,radius)) {
-   qcopy(moby->position,g_collision_result.position);
+   qcopy(moby->position,g_collision_result.pushed.f);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<0.033333335f)bounce=0.033333335f;
-   if(g_collision_result.hit) {
-     FastVecSub(a,moby->position,g_collision_result.hit+0x10);
+   if((char *)g_collision_result.moby) {
+     FastVecSub(a,moby->position,(char *)g_collision_result.moby+0x10);
      t=FastVecDot(view_direction,a);FastVecScale(b,view_direction,t);
-     FastVecAdd(c,g_collision_result.hit+0x10,b);
+     FastVecAdd(c,(char *)g_collision_result.moby+0x10,b);
      FastVecSub(a,moby->position,c);reflect_vector(vars,vars,a);
    } else {
-     FastVecScale(a,g_collision_result.normal,0.0009765625f);vec_scale_to_length(a,a,1.0f);
+     FastVecScale(a,g_collision_result.normal.f,0.0009765625f);vec_scale_to_length(a,a,1.0f);
      t=FastVecDot(a,view_direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
      reflect_vector(vars,vars,a);
    }
@@ -119,11 +121,11 @@ void hoverbomb_projectile_update(Moby *moby)
    vec_scale_to_length(vars,vars,bounce);
  }
  lerp_vector(vars,vars,vars->unk_50,0.01f);
- voice=g_sound_state+vars->sound*0x70;
- if(*(char **)(voice+0x88)!=moby || !*(unsigned char *)((u8 *)voice + 0x74)) vars->sound=PlayMobySound(0,4,moby);
+ voice=VOICE_ROW(vars->sound);
+ if((char *)voice->voice.moby!=moby || !voice->voice.state) vars->sound=PlayMobySound(0,4,moby);
  if(!((g_pad_state.pressed&g_hero.items[0].button_mask) ||
        (!(g_pad_state.held&g_hero.items[0].button_mask) && vars->unk_2E>20) ||
-       ((g_hero.items[0].item_id!=25 && g_hero.items[0].item_id!=70) || *(unsigned char *)((u8 *)moby + 0x20)==1)))goto steer;
+       ((g_hero.items[0].item_id!=ITEM_HOVERBOMB_GUN && g_hero.items[0].item_id!=70) || *(unsigned char *)((u8 *)moby + 0x20)==1)))goto steer;
  if(vars->unk_14>=21) {
    *(unsigned char *)((u8 *)moby + 0x20)=1;previous_fuse=vars->previous_fuse;
    if(FastDecTimer(&vars->previous_fuse)) {

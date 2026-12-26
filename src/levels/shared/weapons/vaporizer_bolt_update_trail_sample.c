@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *level_get_slot_body(int,int);
 extern char *level_get_slot_header(int,int);
 extern int FastDecTimer(char *);
@@ -15,7 +15,7 @@ extern float g_vaporizer_trail_step_speed __attribute__((sda));
    Returns 0 when the trail has ended, otherwise 1. */
 int vaporizer_bolt_update_trail_sample(Moby *object)
 {
-    TI128 step;
+    VecQuad step;
     int index;
     VaporizerBoltVars *state = object->pvars;
     char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER,state->unk_1A);

@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad00[4];
@@ -35,36 +37,15 @@ typedef struct {
     u8 f17;
 } Link;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[3];
-    Class *cls;
-    u8 pad28[8];
-    u8 alpha;
-    u8 f31;
-    s16 f32;
-    u16 flags;
-    u8 pad36[0x48 - 0x36];
-    f32 scale;
-    u8 pad4C[0x68 - 0x4C];
-    Vars *vars;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-    u8 pad9C[0xC0 - 0x9C];
-    f32 mtx[12];
-    f32 rot[4];
-} MobyView;
 
 extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern Weapon g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern void vec_clear_128(void *);
 extern void copy_matrix_rotation(void *, void *);
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits(void *, int, int);
@@ -80,9 +61,9 @@ extern void AddMobyToIndexList(void *, short *, short);
 /* Spawn class 0xEB0, initialize its timer and weapon-dependent rate,
    transfer the source link state, and add it to the short-index list. */
 /* Turns a thrown object into a Dark Sheep (moby class 3760) at the same spot. */
-MobyView *dark_sheep_spawn_from_object(MobyView *self) {
+Moby *dark_sheep_spawn_from_object(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
-    MobyView *m;
+    Moby *m;
     Vars *vars;
     Link *link;
     Weapon *w;
@@ -90,18 +71,18 @@ MobyView *dark_sheep_spawn_from_object(MobyView *self) {
 
     m = CreateMoby(MOBY_CLASS_DARK_SHEEP);
     if (m != 0) {
-        m->alpha = 0x7F;
-        m->f32 = 0x7F;
-        m->f31 = 1;
-        vars = m->vars;
-        m->scale = math_random_float_range(0.85f, 1.15f);
-        qcopy(m->pos, self->pos);
+        m->update_dist = 0x7F;
+        m->draw_dist = 0x7F;
+        m->in_view = 1;
+        vars = m->pvars;
+        m->anim_speed = math_random_float_range(0.85f, 1.15f);
+        qcopy(m->position, self->position);
         if (g_hero_action_blocked_flag[0] != 0 || g_hero_locked_flag[0] != 0) {
-            copy_matrix_rotation(mtx, self->mtx);
+            copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
             mat_get_euler_angles(mtx, m->rot);
         } else {
             vec_clear_128(m->rot);
-            m->rot[2] = fast_arc_tan(m->pos[0] - g_hero.motion.pos[0], m->pos[1] - g_hero.motion.pos[1]);
+            m->rot[2] = fast_arc_tan(m->position[0] - g_hero.motion.pos[0], m->position[1] - g_hero.motion.pos[1]);
         }
         m->state = 1;
         vars->f56 = 0;
@@ -111,8 +92,8 @@ MobyView *dark_sheep_spawn_from_object(MobyView *self) {
         vars->f5C = 0;
         vars->f78 = 0;
         m->state = 4;
-        m->f98 = m->cls->f10;
-        w = &g_weapon_l00_table[g_sheepinator_weapon_index[0]];
+        m->collision = ((Class *)m->pclass)->f10;
+        w = (Weapon *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (w->f4 != 0) {
             rate = 4.0f;

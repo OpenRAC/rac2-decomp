@@ -1,10 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 typedef float VecE[4] __attribute__((aligned(16)));
 extern VecE g_coll_hit_point, g_coll_hit_position;
-extern u8 g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
 extern s32 g_game_time[] __attribute__((sda));
@@ -30,7 +31,5 @@ extern s32 coll_test_point(void *, s32, s32, f32);
 extern s32 CollLine(void *, void *, s32, s32, s32);
 extern s32 FloatToInt(f32);
 extern s32 subtract_integer_with_clamp(s32);
-#define EF(p, n) (*(f32 *)((u8 *)(p) + (n)))
-#define EI(p, n) (*(s32 *)((u8 *)(p) + (n)))
 
 

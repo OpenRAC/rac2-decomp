@@ -2,7 +2,9 @@
 /* func_PAL_L11_004676D0, the PAL copy of func_L11_004618C0: the same C with 50 Hz timers, sound ids and
    both look rates scaled by 1.44 (1.2 squared), which the two calls at the end share. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_unlocked_item_flags;
 extern u32 g_object_state_flags_d NOT_SDA;
@@ -17,12 +19,7 @@ typedef struct {
     float rotation[4];
 } VendorRecord;
 extern VendorRecord *g_arena_camera_table[] MACRO_ADDR;
-typedef struct {
-    u8 pad[0x80];
-    int price;
-    u8 tail[0x5C];
-} VendorOffer;
-extern VendorOffer g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_arena_state[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
@@ -96,26 +93,26 @@ void joba_purchase_controller_update_pal(u8 *moby) {
             hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             moby[0x31] = 1;
             *(u16 *)(moby + 0x34) &= 0xFFFE;
-            if (g_player_bolts < ((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price) moby_set_state(moby, 3, -1);
+            if (g_player_bolts < (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(moby, 3, -1);
             else moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if (((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price < g_player_bolts) {
+        if ((&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x130E, ((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price, -1);
+            text_print_localized_formatted(0x130E, (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts < ((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price) {
+        if (g_player_bolts < (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x130D, ((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price, -1);
+            text_print_localized_formatted(0x130D, (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)moby);
             if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l11_queue, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
@@ -135,7 +132,7 @@ void joba_purchase_controller_update_pal(u8 *moby) {
             *(u16 *)(moby + 0x34) &= 0xFFFE;
             if (moby[0x21] != 0xFF) moby_set_byte_on_group(moby[0x21], 1);
             if (!g_inventory_have_flags) {
-                g_player_bolts = g_player_bolts - ((VendorOffer *)((u32)g_item_l11_record_table + g_item_slot_to_record[8] * sizeof(VendorOffer)))->price;
+                g_player_bolts = g_player_bolts - (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(8);
             }

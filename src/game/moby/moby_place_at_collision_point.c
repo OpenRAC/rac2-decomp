@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 extern char *g_coll_hit_moby_view;

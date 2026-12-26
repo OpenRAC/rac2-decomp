@@ -1,11 +1,11 @@
 #include "names.h"
 /* func_PAL_L00_003EC0E0, the PAL copy of func_L00_003E7E40: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap func_002A7820(D_L00_001B0690_gp, D_L00_001B0694). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } MmiPoint;
 typedef float TrailVector[4] __attribute__((aligned(16)));
 extern char *moby_get_private_value_4(u8 *);
-extern int coll_scatter_points_in_shapes(float, char *, int, MmiPoint *, int);
+extern int coll_scatter_points_in_shapes(float, char *, int, Vec4f *, int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -40,7 +40,7 @@ extern int g_trail_duration_max __attribute__((sda));
  * NOT_SDA plus the standard no-split-addresses profile retains that access. */
 void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *info, float opacity)
 {
-    MmiPoint points[32] __attribute__((aligned(16)));
+    Vec4f points[32] __attribute__((aligned(16)));
     TrailVector from, to;
     const unsigned char *model;
     float angle, speed, size;

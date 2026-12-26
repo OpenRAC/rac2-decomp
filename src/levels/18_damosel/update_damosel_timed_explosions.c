@@ -9,6 +9,7 @@
  * table address so that the hoisted state address comes first. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -33,24 +34,12 @@ typedef struct {
     float shake;
 } ExplosionSpot;
 
-typedef struct {
-    unsigned char pad00[0x140];
-    float position[4];
-    unsigned char pad150[0x10];
-    float shake;
-    int pad164, shakeTime, shakeTimer;
-    unsigned char pad170[0x10];
-    float secondaryShake;
-    int pad184, secondaryShakeTime;
-    unsigned char pad18C[0x370 - 0x18C];
-    float matrix[12];
-} SceneCamera;
 
 extern Scene18 g_scene_movables_state;
 extern int g_current_map_index __attribute__((sda));
 extern SceneMoby *g_moby_l18_table MACRO_ADDR;
 extern SceneMoby *g_moby_l18_table_end MACRO_ADDR;
-extern SceneCamera g_hero_l18_state_extra;
+extern CameraSystem g_hero_l18_state_extra;
 extern ExplosionSpot g_explosion_spots[];
 
 extern void anim_start_startup_animations(void);
@@ -101,16 +90,16 @@ void UpdateDamoselTimedExplosions(void)
         if (timer == spot->time) {
             qcopy(position, spot->position);
             if (spot->cameraRelative) {
-                matrix_mul_vec3(position, position, g_hero_l18_state_extra.matrix);
-                FastVecAdd(position, position, g_hero_l18_state_extra.position);
+                matrix_mul_vec3(position, position, ((float *)g_hero_l18_state_extra.matrix[0]));
+                FastVecAdd(position, position, g_hero_l18_state_extra.pos);
             }
             SpawnExplosion(position, 0, 25, 20, 20, 20, 45, 1, spot->scale, 20.0f, 1, 1, 0, 0);
             if (spot->shake > 0.0f) {
-                g_hero_l18_state_extra.shakeTime = 55;
-                g_hero_l18_state_extra.secondaryShakeTime = 70;
-                g_hero_l18_state_extra.shakeTimer = 0;
-                g_hero_l18_state_extra.shake = spot->shake * 0.08f;
-                g_hero_l18_state_extra.secondaryShake = spot->shake * 0.07f;
+                g_hero_l18_state_extra.shake[0].frames = 55;
+                g_hero_l18_state_extra.shake[2].frames = 70;
+                g_hero_l18_state_extra.shake[0].frames_max = 0;
+                g_hero_l18_state_extra.shake[0].amplitude = spot->shake * 0.08f;
+                g_hero_l18_state_extra.shake[2].amplitude = spot->shake * 0.07f;
             }
         }
     }

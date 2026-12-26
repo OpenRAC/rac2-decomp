@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LargeSparkVars {
@@ -13,8 +14,6 @@ typedef struct LargeSparkVars {
     /* 0x50 */ f32 unk_50[4];
 } LargeSparkVars;
 
-typedef int EffectVectorWord __attribute__((mode(TI)));
-typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
     u8 pad[0x70];
     long f70;
@@ -25,7 +24,7 @@ typedef struct {
 typedef union {
     QuadPacket header;
     struct {
-        EffectVector vertex[4];
+        Vec4 vertex[4];
         u32 color[4];
         float uv[8];
         long control[4];
@@ -59,10 +58,10 @@ extern u32 g_large_spark_ribbon_edge_color_b __attribute__((sda));
 
 void large_spark_trail_draw_ribbon(Moby *object) {
     EffectPacket packet;
-    EffectVector camera_delta;
-    EffectVector segment;
-    EffectVector midpoint;
-    EffectVector normal;
+    Vec4 camera_delta;
+    Vec4 segment;
+    Vec4 midpoint;
+    Vec4 normal;
     LargeSparkVars *state = object->pvars;
     char *position;
     float life;
@@ -105,8 +104,8 @@ void large_spark_trail_draw_ribbon(Moby *object) {
     COLORS(packet)[1] = COLORS(packet)[3];
     COLORS(packet)[3] = g_large_spark_ribbon_edge_color_a;
     COLORS(packet)[2] = g_large_spark_ribbon_edge_color_a;
-    *(EffectVectorWord *)VERTEX(packet,0) = *(EffectVectorWord *)VERTEX(packet,2);
-    *(EffectVectorWord *)VERTEX(packet,1) = *(EffectVectorWord *)VERTEX(packet,3);
+    *(VecQuad *)VERTEX(packet,0) = *(VecQuad *)VERTEX(packet,2);
+    *(VecQuad *)VERTEX(packet,1) = *(VecQuad *)VERTEX(packet,3);
     FastVecAdd(VERTEX(packet,2), VERTEX(packet,2), &segment);
     FastVecAdd(VERTEX(packet,3), VERTEX(packet,3), &segment);
     draw_world_quad(&packet, 0, 0);

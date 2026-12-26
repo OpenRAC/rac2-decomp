@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+
 /* A particle with three phases, one step of a talk with a moby, and the reading of a controller. */
 /* KEPT: built with -G8, so that the game time and the idle flag are reached with one lui/lw or lui/sw macro. */
 #include "structs/particle.h"
@@ -139,7 +141,7 @@ extern int g_player_bolts;
 extern s16 g_orb_counter;
 extern u8 g_language;
 extern u8 g_item_slot_to_record[];
-extern WeaponRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 
@@ -208,7 +210,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
             }
         }
         {
-            int price = (step->need_item[g_item_slot_to_record])[g_weapon_table].second_price;
+            int price = (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price;
 
             sprintf(number, g_str_price_format, price / 1000, separators.text[g_language % 6], price % 1000);
         }
@@ -227,7 +229,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
     }
     switch (step->need) {
     case DIALOG_NEEDS_PRICE:
-        met = g_player_bolts >= (step->need_item[g_item_slot_to_record])[g_weapon_table].price;
+        met = g_player_bolts >= (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].price;
         break;
     case DIALOG_NEEDS_ITEM:
         met = g_item_owned_flags[step->need_item] != 0;
@@ -239,7 +241,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
         met = save_count_items_above_baseline() >= step->need_item;
         break;
     case DIALOG_NEEDS_SECOND_PRICE:
-        met = (g_player_bolts >= (step->need_item[g_item_slot_to_record])[g_weapon_table].second_price) &&
+        met = (g_player_bolts >= (step->need_item[g_item_slot_to_record])[(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price) &&
               (save_count_items_above_baseline() >= 4);
         break;
     case DIALOG_NEEDS_ORBS:
@@ -301,8 +303,8 @@ enum PadProfileState {
 
 extern int scePad2GetState(int socket);
 extern int pad_read_button_mask(int socket, void *profile);
-extern int func_00128F50(int socket, void *profile); /* gets the profile of the motors */
-extern int func_00128A50(int socket, void *data); /* reads the controller */
+extern int pad_send_command(int socket, void *profile); /* gets the profile of the motors */
+extern int pad_read_record(int socket, void *data); /* reads the controller */
 extern int sceVibSetActParam(int socket, int profile_size, void *profile, int data_size, void *data);
 extern void ClearPadInput(void *pad);
 extern void pad_decode_reading(void *pad, void *data, int size);
@@ -347,7 +349,7 @@ void poll_pad_device_state(void *controller)
             for (i = size; i < 4; i++) {
                 pad->profile[i] = data[i];
             }
-            size = func_00128F50(pad->socket, data);
+            size = pad_send_command(pad->socket, data);
             if (size < 5) {
                 for (i = 0; i < size; i++) {
                     pad->act[i] = data[i];
@@ -362,7 +364,7 @@ void poll_pad_device_state(void *controller)
             break;
         }
         case PROFILE_OK:
-            size = func_00128A50(pad->socket, data);
+            size = pad_read_record(pad->socket, data);
             motors = 0;
             if (pad->act[0] & 2) {
                 motors = pad->large_motor;

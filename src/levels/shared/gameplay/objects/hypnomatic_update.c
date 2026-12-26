@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkMoveVars {
@@ -85,7 +87,6 @@ extern L00AimVector g_camera_l00_state;
 
 
 /* The 128-bit unit four of these bodies copy whole. */
-typedef int Rac2TI128 __attribute__((mode(TI)));
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct AnalysisOwner {
@@ -101,12 +102,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 #endif
 
 extern char g_hero_l00_velocity[];
@@ -354,38 +349,38 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Sets a sprite record to its starting values: unit-sized corners and a cleared state. */
-void sprite_reset_record(char *record)
+void sprite_reset_record(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -1.0f;
-    *(float *)(record + 24) = 1.0f;
-    *(float *)(record + 40) = -1.0f;
-    *(float *)(record + 56) = 1.0f;
-    *(float *)(record + 4) = -1.0f;
-    *(float *)(record + 36) = 1.0f;
-    *(float *)(record + 52) = 1.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 280993940374112LL;
-    *(float *)(record + 20) = -1.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -1.0f;
+    record->corners[1][2] = 1.0f;
+    record->corners[2][2] = -1.0f;
+    record->corners[3][2] = 1.0f;
+    record->corners[0][1] = -1.0f;
+    record->corners[2][1] = 1.0f;
+    record->corners[3][1] = 1.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -1.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_l00_derive_element_from_neighbours_2(Vec16 *object, int index)
+void vec_l00_derive_element_from_neighbours_2(Vec4f *object, int index)
 {
     char local[16];
 
@@ -578,12 +573,12 @@ void coll_compute_surface_direction(char *moby, char *out_vector, int keep_sign)
 }
 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
-unsigned int moby_get_vars_state_word(unsigned int moby)
+unsigned int moby_get_vars_state_word(Moby *moby)
 {
     unsigned int vars;
     unsigned int value;
 
-    vars = *(unsigned int *)(moby + 0x68);
+    vars = (unsigned int)moby->pvars;
     value = *(unsigned int *)(vars + 0x18);
     return value;
 }
@@ -611,11 +606,11 @@ float moby_aim_at_target(char *moby, char *state, char *start_block, char *extra
     char scratch[0x50];
     float angle;
 
-    *(Rac2TI128 *)scratch = *(Rac2TI128 *)start_block;
+    *(VecQuad *)scratch = *(VecQuad *)start_block;
     angle = vec_get_heading_angle(moby, (float *)scratch, extra);
     *(int *)(scratch + 0x40) = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, angle, *(float *)(state + 0x14), *(float *)(state + 0x18), 3.14159274f, state + 0xB4, 0);
-    *(Rac2TI128 *)scratch = 0;
+    *(VecQuad *)scratch = 0;
     *(float *)(scratch + 8) = *(float *)(state + 0xB4);
     euler_rotation_basis(scratch + 0x10, scratch);
     multiply_matrix3x3(moby + 0xC0, moby + 0xC0, scratch + 0x10);
@@ -624,34 +619,34 @@ float moby_aim_at_target(char *moby, char *state, char *start_block, char *extra
 
 /* shared native body of family a04928c6 */
 /* Sets a bigger sprite record to its starting values: corners twice the size and a cleared state. */
-void sprite_reset_large_record(char *record)
+void sprite_reset_large_record(WorldQuad *record)
 {
-    *(long long *)(record + 112) = 0LL;
-    *(int *)(record + 80) = 0;
-    *(int *)(record + 84) = 0;
-    *(float *)(record + 88) = 1.0f;
-    *(int *)(record + 92) = 0;
-    *(int *)(record + 96) = 0;
-    *(float *)(record + 100) = 1.0f;
-    *(float *)(record + 104) = 1.0f;
-    *(float *)(record + 108) = 1.0f;
-    *(float *)(record + 8) = -2.0f;
-    *(float *)(record + 24) = 2.0f;
-    *(float *)(record + 40) = -2.0f;
-    *(float *)(record + 56) = 2.0f;
-    *(float *)(record + 4) = -2.0f;
-    *(float *)(record + 36) = 2.0f;
-    *(int *)(record + 0) = 0;
-    *(int *)(record + 16) = 0;
-    *(int *)(record + 32) = 0;
-    *(int *)(record + 48) = 0;
-    *(float *)(record + 12) = 1.0f;
-    *(float *)(record + 28) = 1.0f;
-    *(float *)(record + 44) = 1.0f;
-    *(long long *)(record + 128) = 0x0000FF9000000260LL;
-    *(float *)(record + 20) = -2.0f;
-    *(float *)(record + 52) = 2.0f;
-    *(float *)(record + 60) = 1.0f;
+    record->clamp = 0;
+    record->uv[0][0] = 0.0f;
+    record->uv[0][1] = 0.0f;
+    record->uv[1][0] = 1.0f;
+    record->uv[1][1] = 0.0f;
+    record->uv[2][0] = 0.0f;
+    record->uv[2][1] = 1.0f;
+    record->uv[3][0] = 1.0f;
+    record->uv[3][1] = 1.0f;
+    record->corners[0][2] = -2.0f;
+    record->corners[1][2] = 2.0f;
+    record->corners[2][2] = -2.0f;
+    record->corners[3][2] = 2.0f;
+    record->corners[0][1] = -2.0f;
+    record->corners[2][1] = 2.0f;
+    record->corners[0][0] = 0.0f;
+    record->corners[1][0] = 0.0f;
+    record->corners[2][0] = 0.0f;
+    record->corners[3][0] = 0.0f;
+    record->corners[0][3] = 1.0f;
+    record->corners[1][3] = 1.0f;
+    record->corners[2][3] = 1.0f;
+    record->tex1 = TEX1_SMOOTH;
+    record->corners[1][1] = -2.0f;
+    record->corners[3][1] = 2.0f;
+    record->corners[3][3] = 1.0f;
 }
 
 /* Draws two glowing flat sprites between a point and the camera, one big and one half as big. */
@@ -725,7 +720,7 @@ void part_spawn_random_spark_rays(char *effect, char *origin_position, float rad
     char *origin_ptr = origin;
     int i;
 
-    *(Rac2TI128 *)origin_ptr = *(Rac2TI128 *)origin_position;
+    *(VecQuad *)origin_ptr = *(VecQuad *)origin_position;
     i = 0x13;
     do {
         vec_random_direction(ray_point, radius, radius);

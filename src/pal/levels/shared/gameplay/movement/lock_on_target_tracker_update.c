@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -9,13 +10,12 @@
    emit the bare symbol operand and the `.extern` the assembler needs. */
 
 /* Totals three table lookups into one $-gp word and returns it. */
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The three 0x30-byte target records of L08_003D3928.c: [0] the tracked owner, [1] the
    nearest one seen this frame, [2] last frame's [1]. MACRO_ADDR keeps every field access
    one assembler macro and every address taken one unsplit `la`. */
 typedef struct {
-    TI128 pos;      /* 0x00 */
+    VecQuad pos;      /* 0x00 */
     void *owner;    /* 0x10 */
     float dist;     /* 0x14 */
     s32 unk18;      /* 0x18 */
@@ -46,7 +46,7 @@ extern float g_lock_on_marker_x_a __attribute__((sda));
 extern float g_lock_on_marker_x_b __attribute__((sda));
 extern float g_lock_on_marker_xc __attribute__((sda));
 extern float g_lock_on_marker_x8 __attribute__((sda));
-extern TI128 g_hero_position_vec;
+extern VecQuad g_hero_position_vec;
 extern s32 g_lock_on_state MACRO_ADDR;
 
 extern void *memset(void *, int, unsigned int);
@@ -59,8 +59,8 @@ extern void cam_end_override(void *);
 
 static __inline__ void CopyTarget(L08Target *dst, L08Target *src)
 {
-    TI128 *d = (TI128 *)dst;
-    TI128 *s = (TI128 *)src;
+    VecQuad *d = (VecQuad *)dst;
+    VecQuad *s = (VecQuad *)src;
 
     d[0] = s[0];
     d[1] = s[1];
@@ -79,7 +79,7 @@ void lock_on_target_tracker_update_pal(Moby *object)
 
     switch (object->state) {
     case 0:
-        memset(&g_lock_on_targets[0], 0, 48);
+        memset(g_lock_on_targets, 0, 48);
         memset(&g_lock_on_targets[1], 0, 48);
         memset(&g_lock_on_targets[2], 0, 48);
         g_lock_on_targets[0].dist = 100000.0f;
@@ -127,11 +127,11 @@ void lock_on_target_tracker_update_pal(Moby *object)
             limit = g_lock_on_hold_frames;
         g_lock_on_targets[0].unk18++;
         if (g_lock_on_targets[0].unk18 >= limit) {
-            CopyTarget(&g_lock_on_targets[0], &g_lock_on_targets[1]);
+            CopyTarget(g_lock_on_targets, &g_lock_on_targets[1]);
             g_lock_on_targets[0].valid = 1;
         }
     } else if (g_lock_on_targets[0].valid == 0) {
-        CopyTarget(&g_lock_on_targets[0], &g_lock_on_targets[1]);
+        CopyTarget(g_lock_on_targets, &g_lock_on_targets[1]);
         g_lock_on_targets[0].valid = 1;
     }
     if (g_lock_on_targets[0].owner != 0) {

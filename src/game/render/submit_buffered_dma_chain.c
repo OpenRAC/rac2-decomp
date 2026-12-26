@@ -10,7 +10,7 @@ extern int g_packet_buffer_table[];
 extern int g_dma_packet_cursor;
 extern int sceDmaGetChan(unsigned int);
 extern void FlushCache(int);
-extern void func_00127220(void *, int);
+extern void dma_reset_channel_state(void *, int);
 extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern void gfx_swap_packet_buffer(void);
 extern void gfx_reset_record_list(void);
@@ -39,7 +39,7 @@ void SubmitBufferedDmaChain(void)
         packet = (char *)sceDmaGetChan(1);
         *(int *)packet |= 0xC0;
         FlushCache(0);
-        func_00127220(packet, g_packet_buffer_table[g_packet_buffer_index]);
+        dma_reset_channel_state(packet, g_packet_buffer_table[g_packet_buffer_index]);
         if (ready) {
             gfx_wait_for_dma_status_bits(1);
             gfx_swap_packet_buffer();

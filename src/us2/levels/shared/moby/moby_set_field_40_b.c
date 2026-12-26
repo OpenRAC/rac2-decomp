@@ -1,11 +1,11 @@
 /* func_US2_L00_0042DA48, the USA v2.00 copy of func_L00_0042C4B8: the same C. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int InitQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
-typedef struct { u8 pad[0x194]; InitQuad *transform; } PathCamera;
+typedef struct { u8 pad[0x194]; VecQuad *transform; } PathCamera;
 extern PathCamera g_camera_l00_state;
 /* Partial records follow only the fields used by the two path walks.
  * Retail reserves eight weight/index slots and assumes at most eight accepted

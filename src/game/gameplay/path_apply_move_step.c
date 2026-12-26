@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySlideVars {
@@ -44,9 +45,6 @@ extern void F4778f810_FUN_00282CF0(char *a, char *b, char *c);
 
 #ifndef RAC2_T_V4_F4778F810
 #define RAC2_T_V4_F4778F810
-typedef struct {
-    f32 x, y, z, w;
-} V4;
 #endif
 
 #ifndef RAC2_T_SUB_F4778F810
@@ -81,20 +79,14 @@ typedef struct {
     unsigned char count;
 } OozlaAppendDescriptor164;
 
-typedef struct {
-    unsigned char gap0[0x68];
-    OozlaAppendDescriptor164 *descriptor;
-    unsigned char gap6c[0x54];
-    float transform[3][4];
-} OozlaAppendObject164;
 
-extern void coll_prune_index_set_by_projection(OozlaAppendObject164 *, int, const float *);
+extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 
 extern void FastVecSub(float *, const float *, const float *);
 
 extern void matrix_mul_vec3(float *, const float *, const float *);
 
-extern void vec_scale_by_direction(OozlaAppendObject164 *, float *, const float *);
+extern void vec_scale_by_direction(Moby *, float *, const float *);
 
 extern void reflect_vector(void *a, void *b, void *c);
 
@@ -244,32 +236,32 @@ extern ScreenDimensions g_screen_adjust_offsets;
 /* Moves a game object toward its target using the saved path data, then turns it to match. */
 void path_apply_move_step(ObjectView *obj)
 {
-    V4 tmp[6];
+    Vec4f tmp[6];
     Sub *vars = (Sub *)obj->p068;
 
     F4778f810_FUN_002B00D8((char *)obj + 0x10, (char *)vars, (char *)vars, vars->f048);
     F4778f810_FUN_00282CC0((char *)obj + 0x10, (char *)obj + 0x10, (char *)vars);
-    F4778f810_FUN_00283098((char *)&tmp[0], (char *)vars + 0x20, (char *)obj + 0xC0);
+    F4778f810_FUN_00283098((char *)tmp, (char *)vars + 0x20, (char *)obj + 0xC0);
     F4778f810_FUN_00283958((char *)vars + 0x10, (char *)&tmp[3]);
     F4778f810_FUN_00283738((char *)obj + 0xC0, (char *)&tmp[3], (char *)obj + 0xC0);
     F4778f810_FUN_00283098((char *)&tmp[1], (char *)vars + 0x20, (char *)obj + 0xC0);
-    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)&tmp[0]);
+    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
     F4778f810_FUN_00282CF0((char *)obj + 0x10, (char *)obj + 0x10, (char *)&tmp[2]);
 }
 
 /* Same movement step as the one before it, kept as a separate copy for another group of objects. */
 void path_apply_move_step_copy(ObjectView *obj)
 {
-    V4 tmp[6];
+    Vec4f tmp[6];
     Sub *vars = (Sub *)obj->p068;
 
     F4778f810_FUN_002B00D8((char *)obj + 0x10, (char *)vars, (char *)vars, vars->f048);
     F4778f810_FUN_00282CC0((char *)obj + 0x10, (char *)obj + 0x10, (char *)vars);
-    F4778f810_FUN_00283098((char *)&tmp[0], (char *)vars + 0x20, (char *)obj + 0xC0);
+    F4778f810_FUN_00283098((char *)tmp, (char *)vars + 0x20, (char *)obj + 0xC0);
     F4778f810_FUN_00283958((char *)vars + 0x10, (char *)&tmp[3]);
     F4778f810_FUN_00283738((char *)obj + 0xC0, (char *)&tmp[3], (char *)obj + 0xC0);
     F4778f810_FUN_00283098((char *)&tmp[1], (char *)vars + 0x20, (char *)obj + 0xC0);
-    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)&tmp[0]);
+    F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
     F4778f810_FUN_00282CF0((char *)obj + 0x10, (char *)obj + 0x10, (char *)&tmp[2]);
 }
 
@@ -369,13 +361,13 @@ int moby_push_out_of_hit_point(ObjectView *obj)
 /* Tests one touch point of the object and pushes the object away from the hit surface. Returns 1 if there was a hit. */
 int moby_push_away_from_hit(ObjectView *obj)
 {
-    V4 vectors[2];
+    Vec4f vectors[2];
     HitNudge *pvars = (HitNudge *)obj->p068;
 
-    matrix_mul_vec3((char *)&vectors[0], (char *)pvars + 0x20, (char *)obj + 0xC0);
-    FastVecAdd((char *)&vectors[0], (char *)&vectors[0], (char *)obj + 0x10);
-    if (coll_test_point((float *)&vectors[0], 2, pvars->f02C, pvars->p054) != 0) {
-        FastVecSub((char *)&vectors[1], (char *)g_coll_hit_point, (char *)&vectors[0]);
+    matrix_mul_vec3((char *)vectors, (char *)pvars + 0x20, (char *)obj + 0xC0);
+    FastVecAdd((char *)vectors, (char *)vectors, (char *)obj + 0x10);
+    if (coll_test_point((float *)vectors, 2, pvars->f02C, pvars->p054) != 0) {
+        FastVecSub((char *)&vectors[1], (char *)g_coll_hit_point, (char *)vectors);
         FastVecAdd((char *)obj + 0x10, (char *)obj + 0x10, (char *)&vectors[1]);
         return 1;
     }
@@ -385,16 +377,16 @@ int moby_push_away_from_hit(ObjectView *obj)
 /* Adds point number `index` to the moby's held touch points and prunes redundant ones. If more
    than one remains, keeps only the part of the spin around the edge between the first two.
    Returns the number held. */
-unsigned int coll_append_hit_point_index(OozlaAppendObject164 *moby, unsigned int index, const float *direction)
+unsigned int coll_append_hit_point_index(Moby *moby, unsigned int index, const float *direction)
 {
     float edge[4];
-    OozlaAppendDescriptor164 *hit_set = moby->descriptor;
+    OozlaAppendDescriptor164 *hit_set = moby->pvars;
     hit_set->indices[hit_set->count] = index;
     ++hit_set->count;
     coll_prune_index_set_by_projection(moby, (int)hit_set->count - 1, direction);
     if (hit_set->count != 1) {
         FastVecSub(edge, hit_set->points[hit_set->indices[0]], hit_set->points[hit_set->indices[1]]);
-        matrix_mul_vec3(edge, edge, &moby->transform[0][0]);
+        matrix_mul_vec3(edge, edge, moby->rot_rows[0]);
         vec_scale_by_direction(moby, hit_set->plane, edge);
     }
     return hit_set->count;
@@ -402,7 +394,7 @@ unsigned int coll_append_hit_point_index(OozlaAppendObject164 *moby, unsigned in
 
 /* Keeps only the part of `vec` that lies along `direction`, probably by projecting it onto the
    unit direction. */
-void vec_scale_by_direction(OozlaAppendObject164 *moby, float *vec, const float *direction) {
+void vec_scale_by_direction(Moby *moby, float *vec, const float *direction) {
     float unit[4];
     float along;
     func_00282F20_16(unit, (void *)direction, 1.0f);
@@ -892,7 +884,7 @@ extern int gfx_wait_paths_idle(int, int);
 extern void SetupFS_AA_buffer(int, int, int, int, int, int);
 extern void gfx_append_draw_list_header(void);
 extern void gfx_append_draw_list_buffer_tag(int);
-extern int gfx_query_display_buffer(void);
+extern void gfx_query_display_buffer(void);
 extern int func_00126288(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
 extern int sceGsExecLoadImage(GsLoadImage *, unsigned char *);
 

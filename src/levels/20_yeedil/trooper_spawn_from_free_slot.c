@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* This unit is built with -G8: func_L20_0039DBC8 needs the -G8 profile. In a -G0 unit
    the loop's copies of the group index and the entry address are allocated to other
@@ -12,22 +14,14 @@
    `daddu $t1,$zero,$zero` + `bnez $t1`. The clear of the 16-byte buffer is qzero, which
    puts the `sq $zero` first after the found test, as in the retail. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The level's object table: 0x100 bytes per object. */
-typedef struct YeedilObject {
-    char reserved00[0x20];
-    unsigned char state;
-    char reserved21[0xB8 - 0x21];
-    struct YeedilObject *parent;
-    char reservedBC[0x100 - 0xBC];
-} YeedilObject;
 
 extern unsigned short *g_group_l20_id_lists[];
 
 extern int g_group_count;
 
-extern YeedilObject *g_group_l20_member_table;
+extern Moby *g_group_l20_member_table;
 
 
 extern int trooper_init_spawned(void *, const void *, void *);
@@ -36,10 +30,10 @@ extern float fast_arc_tan(float, float);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
-YeedilObject *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
-    YeedilObject *found = 0;
+Moby *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
+    Moby *found = 0;
     unsigned short *p = g_group_l20_id_lists[group];
-    YeedilObject *obj;
+    Moby *obj;
 
     if ((group & 0xFF) == 0xFF) {
         goto end;
@@ -81,7 +75,7 @@ YeedilObject *trooper_spawn_from_free_slot(void *parent, int group, const float 
     }
 end:
     if (found != 0) {
-        TI128 buf;
+        VecQuad buf;
 
         qzero(&buf);
 

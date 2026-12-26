@@ -1,16 +1,16 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L00_00423418, the PAL copy of func_L00_0041E168: the same C, where the particle life 60 becomes 50,
  * 1/60 becomes 0.02 and the last argument of both particle calls gains * 1.44f. */
 
 extern char g_camera_l00_position[];
-typedef struct { u8 pad0[4]; u8 flag; u8 pad5[224 - 5]; } Weapon;
-typedef struct { u8 pad0[0x16]; u8 slot; } Save;
-extern Weapon g_weapon_l00_table[];
-extern Save g_item_slot_to_record;
+extern WeaponRow g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_hero_locked_flag MACRO_ADDR;
 extern float g_hit_l00_sparks_size_min __attribute__((sda)), g_hit_l00_sparks_size_max __attribute__((sda));
 extern float g_hit_l00_sparks_speed_min __attribute__((sda)), g_hit_l00_sparks_speed_max __attribute__((sda));
@@ -67,7 +67,7 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
         origin[0] += math_random_signed_float_range(0.0f, 0.15f);
         origin[1] += math_random_signed_float_range(0.0f, 0.15f);
         origin[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if (((Weapon *)(g_item_slot_to_record.slot * sizeof(Weapon) + (unsigned int)g_weapon_l00_table))->flag)
+        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level)
             color = mode ? 0x802080 : 0x802020;
         else
             color = 0x202080;

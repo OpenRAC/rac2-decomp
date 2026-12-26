@@ -6,19 +6,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef struct ListMoby {
-    char pad0[0x28];
-    struct ListMoby *next;
-    char pad2C[0x7E];
-    short oclass;
-} ListMoby;
 extern u8 g_level_progress_flags[] MACRO_ADDR;
 extern int g_current_map_index_word;
 extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
-extern ListMoby *g_pickup_first_moby __attribute__((sda));
-extern ListMoby *g_moby_l05_list_head;
+extern Moby *g_pickup_first_moby __attribute__((sda));
+extern Moby *g_moby_l05_list_head;
 extern float math_random_angle(void);
 extern void moby_init_randomized_vars_pal(char *a0);
 extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
@@ -28,7 +22,7 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
 {
     Moby *moby;
     char *vars;
-    ListMoby *p;
+    Moby *p;
     u8 *collected = g_level_progress_flags;
 
     if (kind >= 4 || collected[kind + (g_current_map_index_word << 2)] != 0)

@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEnemyPickVars {
@@ -12,7 +13,6 @@ typedef struct JobaEnemyPickVars {
     /* 0x286 */ s16 unk_286;
 } JobaEnemyPickVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float fast_arc_tan(float f12, float f13);
 extern float math_random_float_range(float f12, float f13);
@@ -21,7 +21,7 @@ extern float FastSin(float f12);
 
 /* Same body as func_L11_0044C688, with this function's own callees. */
 /* Picks a random resting spot near a point, a short way from the object, and stores it as the object's home spot. */
-void enemy_pick_random_home_spot(Moby *moby, TI128 *target)
+void enemy_pick_random_home_spot(Moby *moby, VecQuad *target)
 {
     JobaEnemyPickVars *vars = moby->pvars;
     float f12, f13;

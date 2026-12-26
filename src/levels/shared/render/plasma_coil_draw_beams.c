@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_charge_weapon_effect_table[4][32];
 extern float g_plasma_coil_beam_points[5][4];
 extern float g_plasma_coil_anchor[4] MACRO_ADDR;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
 extern int g_trace_current_game_mode[] __attribute__((sda));
-typedef struct { char pad[0x1C]; int count; float point[4]; char rest[0x20]; } CollisionE5;
-extern CollisionE5 g_trace_collision_hit;
+extern CollisionHit g_trace_collision_hit;
 extern int g_current_map_index;
 extern float *g_trace_surface_height_ptr;
 extern float g_trace_camera_eye_state[];
@@ -46,9 +46,9 @@ int coll_trace_projectile_to_impact(float *start, float *motion, float *destinat
         }
         if (CollLine(previous, current, 18, owner, 0)) {
             type = GetCollHitMaterial();
-            if (g_trace_collision_hit.count > 0 || type != -1) {
+            if (g_trace_collision_hit.surface > 0 || type != -1) {
                 if (type_out) *type_out = type;
-                qcopy(destination, g_trace_collision_hit.point);
+                qcopy(destination, g_trace_collision_hit.point.f);
                 if (g_current_map_index == 1 && type == 3 && g_trace_surface_height_ptr) {
                     destination[2] = *g_trace_surface_height_ptr;
                     qcopy(adjustment, step);

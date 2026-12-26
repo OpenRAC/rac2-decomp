@@ -2,8 +2,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int TI16 __attribute__((mode(TI)));
 
 
 typedef struct {
@@ -44,7 +45,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Handles the player touching a damaging or pushing object: picks the hurt reaction and shoves the player away. */
 s32 hero_handle_contact_reaction(s32 apply_reaction) {
-    TI16 impulse;
+    VecQuad impulse;
     PlayerContactEntry *entry;
     Moby *moby;
     u8 *contact_moby;
@@ -97,7 +98,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     hero_clear_tracked_slots();
     if (entry->f30 & 1) {
         qcopy(&impulse, &entry->f10);
-        if (entry->f1C == 5627.9248046875f) {
+        if (entry->f1C == HIT_PUSH_MARK) {
             fixed_direction = 1;
         }
     } else if (entry->f20 != 0) {

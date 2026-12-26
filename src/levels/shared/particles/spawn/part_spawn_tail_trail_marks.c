@@ -1,15 +1,11 @@
 /* KEPT: the qcopy options keep retail's 16-byte copies (config/cflags.txt). */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    f32 f[4];
-    s32 w[4];
-} VecQuad;
 
 /* What the sparks of each mark share: each is a SparkDef. KEPT: s32, as the object holds a size of 4 for them. */
 extern s32 g_tail_trail_mark_first_params __attribute__((sda));
@@ -22,7 +18,7 @@ extern Particle *part_spawn_object_relative_particle(Moby *owner, void *position
 /* Spawns three sparks at the tail of a moby that fly off backwards. */
 void part_l05_spawn_tail_trail_marks(Moby *moby)
 {
-    VecQuad offset, velocity, tail, mark1, mark2, mark3;
+    Vec4 offset, velocity, tail, mark1, mark2, mark3;
     float speed_factor;
 
     offset.q = 0;
@@ -32,7 +28,7 @@ void part_l05_spawn_tail_trail_marks(Moby *moby)
     matrix_mul_vec3(&tail, &offset, moby->rot_rows);
     FastVecAdd(&tail, &tail, moby->position);
     speed_factor = 0.4f;
-    tail.w[3] = 0;
+    tail.i[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);
     qcopy(&mark3, &tail);

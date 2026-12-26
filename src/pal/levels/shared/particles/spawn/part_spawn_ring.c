@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L08_004239F0, the PAL copy of func_L08_0041E790, written as func_PAL_L08_003CA1C8: 1/60 becomes 1/50, the
  * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -9,8 +10,6 @@
  * nops before the div.s pairs. The acceleration clear is qzero_nc: cse forgets the frame
  * addresses there, so the constructor call builds them again, as retail does. */
 
-typedef int ParticleQuad __attribute__((mode(TI)));
-typedef union { ParticleQuad q; float f[4]; } ParticleVector;
 extern int g_ring_l08_color_start __attribute__((sda)), g_ring_l08_color_end __attribute__((sda));
 extern int g_ring_l08_color_start_2 __attribute__((sda)), g_ring_l08_color_end_2 __attribute__((sda));
 extern float g_ring_red_min __attribute__((sda)), g_ring_red_max __attribute__((sda));
@@ -32,7 +31,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
                       float speed, float rise, float outer_radius, float inner_radius,
                       float start_scale, float end_scale)
 {
-    struct { ParticleVector offset, velocity, acceleration, inherited; } frame;
+    struct { Vec4 offset, velocity, acceleration, inherited; } frame;
     char *state = object->pvars;
     int start_color = g_ring_l08_color_start;
     int end_color = g_ring_l08_color_end;
@@ -40,7 +39,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
     float component, length, magnitude;
     int kind, duration, size;
     unsigned char *particle;
-    ParticleVector *acceleration;
+    Vec4 *acceleration;
 
     if (!GetCollHitMaterial()) {
         start_color = g_ring_l08_color_start_2;
@@ -60,7 +59,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
                      math_random_float_range(magnitude / g_ring_speed_min_divisor, magnitude));
-        frame.inherited.q = *(ParticleQuad *)state;
+        frame.inherited.q = *(VecQuad *)state;
         frame.inherited.f[2] *= g_ring_boost_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);
         acceleration = &frame.acceleration;

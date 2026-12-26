@@ -1,17 +1,18 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "structs/particles/owner_orbiting.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern void *moby_get_private_value_0(Moby *moby);
 extern u8 *g_owned_particle_byte; /* the picture */
 
 /* Spawns a particle that circles its owner when it comes near; owner may be 0. turn is 0 for upright, 1 for an
    eighth of a turn, and random for the rest. Sizes are parts of PARTICLE_SIZE_ONE. */
-Particle *part_spawn_owned_particle(float end_size, float start_size, Quad *position, int life, int color, int turn,
+Particle *part_spawn_owned_particle(float end_size, float start_size, VecQuad *position, int life, int color, int turn,
                                     int spin_speed, float *velocity, Moby *owner)
 {
     Particle *particle = part_alloc(PARTICLE_OWNER_ORBITING);
@@ -19,7 +20,7 @@ Particle *part_spawn_owned_particle(float end_size, float start_size, Quad *posi
     if (particle) {
         OwnerOrbit *orbit = (OwnerOrbit *)particle->data;
 
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         particle->color = color;
         particle->blend = PARTICLE_ADDS;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 2);

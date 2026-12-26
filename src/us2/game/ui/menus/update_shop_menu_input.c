@@ -1,6 +1,8 @@
 #include "names.h"
 /* func_US2_002FA240, the USA v2.00 copy of func_002F93B0: the same C, where rename func_002F9198 becomes func_US2_002FA028. */
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 
 extern void UpdateViewContext(void);
 
@@ -9,7 +11,7 @@ extern void UpdateViewContext(void);
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
 
-extern char g_pad_state[];
+extern PadState g_pad_state;
 
 extern s32 g_level_idle_frame_counts[];
 
@@ -29,24 +31,16 @@ extern s32 g_idle_counter_reset;
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
 typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
-typedef struct {
-    u8 pad000[0x140];
-    f32 pos[4];
-    u8 pad150[0x370 - 0x150];
-    f32 row0[3];
-    f32 pad37C;
-    f32 row1[3];
-    f32 pad38C;
-    f32 row2[3];
-} CameraView;
 
 extern CamList g_scene_playback_state;
 extern CamView g_view_params;
-extern CameraView g_active_camera;
+extern CameraSystem g_active_camera;
 extern void UpdateViewContext(void);
 /* Publishes the slow-down factor and, while the frame rate is below one, asks
    for the six-frame path. */
@@ -54,31 +48,28 @@ extern void UpdateViewContext(void);
 
 extern void (*g_movie_end_callback)(int);
 /* func_002F6510: the copied records have the measured 0xE0-byte extent. */
-typedef int F6510Quad __attribute__((mode(TI)));
 typedef union {
-    F6510Quad raw[14];
+    VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
 typedef struct { int type; char pad[12]; int locked; int active; } F6510Row;
 typedef struct { char pad[0x80]; int selected; char pad84[0xBC]; F6510Row rows[1]; } F6510State;
 extern F6510State g_purchase_menu_model;
-extern unsigned char g_item_slot_to_record[];
-extern F6510Record g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 int GetSelectedShopItemPrice(void);
 
 extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-typedef struct { int active; char pad4[0x10]; int info; char pad18[0x80]; int channels[3]; char padA4[0x3C]; } F73Record;
-extern F73Record g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 typedef struct { unsigned char pad0[0x3C]; char *destination; unsigned char pad1[0x24]; int clear; } State;
 extern State g_shop_message_box;
-typedef unsigned int Quadword __attribute__((mode(TI), aligned(16)));
-typedef struct { Quadword a, b, c; } Three;
+typedef struct { VecQuad a, b, c; } Three;
 typedef struct { int words[5]; } Five;
-typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; Quadword saved; } Shop;
+typedef struct { int state; char pad4[0x24]; char *moby; char pad2C[0x24]; int mode; char pad54[0xC]; int restore; char pad64[0x7C]; VecQuad saved; } Shop;
 typedef struct { char *moby; char pad4[0x14]; int a; char pad1C[0x14]; int b; } HeroMenu;
 extern Shop g_vendor_menu_state;
 /* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail
@@ -117,7 +108,7 @@ void UpdateShopMenuInput_us2(void)
     char *record;
     if (state->busy) return;
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         if ((input->buttons & 0x2000) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->scroll < 57) {
@@ -144,7 +135,7 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         ShopInput_93 *state;
         if ((input->buttons & 0x8000) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
@@ -173,7 +164,7 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)g_pad_state;
+        Input_93 *input = (Input_93 *)&g_pad_state;
         ShopInput_93 *state;
         if (((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode != 3) ||
             ((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && F93State.mode == 3 &&
@@ -190,7 +181,7 @@ void UpdateShopMenuInput_us2(void)
                     {
                         int id = state->rows[state->selected].id;
                         int owned = g_item_ammo_counts[id];
-                        record = (char *)g_weapon_table + g_item_slot_to_record[id] * 224;
+                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
                         if (owned >= *(unsigned short *)(record + 0x8E)) goto rejected;
                     }
                     if ((*(int *)&g_player_bolts) < *(unsigned short *)(record + 0x88)) goto rejected;
@@ -208,7 +199,7 @@ rejected:
         }
     }
 finish:
-    if (((Input_93 *)g_pad_state)->buttons & 0x10) shop_close_sub_menu_us2();
+    if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) shop_close_sub_menu_us2();
 }
 
 extern void UpdateShopMenuInput_us2(void);

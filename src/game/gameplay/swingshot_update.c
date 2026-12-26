@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_0030F7B0: follower state machine (22 states) chasing the hero's
  * targets at 0xAA4/0xAD4/0xB10.  -g gives the pre-div.s nop pair (line
  * label floor); the 5/7 divisor is a conditional move after the call. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     u8 pad0[0x14];
@@ -79,9 +79,9 @@ have:
             u8 *hook;
             moby_transform_joint_to_world(moby, 0, swingshot_vars->hook + 0x10);
             hook = swingshot_vars->hook;
-            *(TI128 *)(hook + 0xC0) = *(TI128 *)moby->rot_rows;
-            *(TI128 *)(hook + 0xD0) = *(TI128 *)moby->rot_rows[1];
-            *(TI128 *)(hook + 0xE0) = *(TI128 *)moby->rot_rows[2];
+            *(VecQuad *)(hook + 0xC0) = *(VecQuad *)moby->rot_rows;
+            *(VecQuad *)(hook + 0xD0) = *(VecQuad *)moby->rot_rows[1];
+            *(VecQuad *)(hook + 0xE0) = *(VecQuad *)moby->rot_rows[2];
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SHOOT || (g_hero.state.control_mode == HERO_MODE_GRIND && g_hero.grind_hook_flying != 0)) {
             if (hook_vars != 0) {

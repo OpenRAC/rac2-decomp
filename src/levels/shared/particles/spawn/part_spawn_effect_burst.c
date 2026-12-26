@@ -1,9 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 #define POINT_COUNT 16
 
-typedef struct { float x, y, z, w; } Vec4;
 typedef struct { float min, max; } SpeedRange;
 
 extern SpeedRange g_effect_burst_range;
@@ -19,10 +20,10 @@ extern Moby *part_spawn_flying_fragment(void *source, int kind, void *position, 
 void part_spawn_effect_burst(Moby *moby, int first, int count, int random_first, int random_count, int limit,
                              int unk_flag, void *extra_velocity)
 {
-    Vec4 velocity;
+    Vec4f velocity;
     SpeedRange speed = g_effect_burst_range;
-    Vec4 points[POINT_COUNT]; /* limit must not be more than this */
-    Vec4 rotation;
+    Vec4f points[POINT_COUNT]; /* limit must not be more than this */
+    Vec4f rotation;
     int flags = unk_flag ? 2 : 0;
     int i, found;
 

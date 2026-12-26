@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
@@ -218,7 +220,7 @@ void hero_clear_objects_flag_bit(void)
 
     if (1) {
         Hero *heroBlock = &g_hero;
-        if ((heroBlock->hide_wrench != 0 && heroBlock->items[0].item_id == 10) ||
+        if ((heroBlock->hide_wrench != 0 && heroBlock->items[0].item_id == ITEM_WRENCH) ||
             heroBlock->hide_item != 0) {
             Hero *heroBlock2 = &g_hero;
             obj = heroBlock2->items[0].moby;
@@ -258,13 +260,12 @@ extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
 extern void euler_to_matrix(void *, void *);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Rotates the level state's aim vector: the two angles of the state's yaw and pitch
    drive two matrix builds, and the state's own vector is transformed between them. */
 float hero_compute_aim_angle(void)
 {
-    Quadword matrix[4];
+    VecQuad matrix[4];
     float aimVec[4];
     float rollRot[4];
     float yawRot[4];
@@ -280,7 +281,7 @@ float hero_compute_aim_angle(void)
     heroState = ((char *)&g_hero + 0x90) - 0x90;
 
     if (*(float *)(heroState + 0x2A0) != 0.0f || *(float *)(heroState + 0x2A4) != 0.0f) {
-        *(Quadword *)aimCopy = *(Quadword *)(heroState + 0x2A0);
+        *(VecQuad *)aimCopy = *(VecQuad *)(heroState + 0x2A0);
         vec_clear_128(rollRot);
         vec_clear_128(yawRot);
         angle = fast_arc_tan(*(float *)(heroState + 0x2A0), *(float *)(heroState + 0x2A4));

@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
 
 
@@ -22,11 +22,6 @@ extern s32 D_L00_001A8FF4_1 __attribute__((sda));
 
 #ifndef RAC2_T_FAMILYC94396F4VECTOR_FC94396F4
 #define RAC2_T_FAMILYC94396F4VECTOR_FC94396F4
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} HeroVector3;
 #endif
 
 #ifndef RAC2_T_FAMILYC94396F4STATE_FC94396F4
@@ -37,13 +32,13 @@ typedef struct {
 
 extern void func_00282F20_6(u8 *buffer, u8 *table, f32 parameter);
 
-extern void cam_set_view_space_vector_length(u8 *buffer, HeroVector3 *source, f32 zero);
+extern void cam_set_view_space_vector_length(u8 *buffer, Vec3f *source, f32 zero);
 
-extern void cam_set_view_space_height(HeroVector3 *destination,
-                    HeroVector3 *source, f32 zero);
+extern void cam_set_view_space_height(Vec3f *destination,
+                    Vec3f *source, f32 zero);
 
-extern void func_00282CC0_16(HeroVector3 *destination,
-                    HeroVector3 *source, u8 *buffer);
+extern void func_00282CC0_16(Vec3f *destination,
+                    Vec3f *source, u8 *buffer);
 
 extern float func_00283180_1(float v);
 
@@ -70,8 +65,8 @@ s32 hero_get_movement_mode(void) {
 }
 
 /* Dispatches a shared mode to update the destination Z component or compose two temporary transforms through the measured helper sequence. */
-void hero_apply_mode_transform(HeroVector3 *destination,
-                                      HeroVector3 *source,
+void hero_apply_mode_transform(Vec3f *destination,
+                                      Vec3f *source,
                                       f32 parameter)
 {
     u8 first[16];
@@ -134,8 +129,8 @@ void hero_build_relative_point(float *p, int flag, float x, float y, float z)
 }
 
 /* Applies the shared destination/source transform with the opposite amount. */
-void hero_apply_mode_transform_reversed(HeroVector3 *destination,
-                      HeroVector3 *source,
+void hero_apply_mode_transform_reversed(Vec3f *destination,
+                      Vec3f *source,
                       f32 amount) {
     hero_apply_mode_transform(destination, source, -amount);
 }

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
+
 typedef struct {
     char reserved00[0x14];
     char *source;
@@ -9,7 +10,7 @@ typedef struct {
 } CallbackState;
 typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
 typedef struct { short reserved00, key; int value; } MenuMessage;
-extern MenuGameState g_pad_state;
+extern PadState g_pad_state;
 extern CallbackState g_pause_menu_state;
 extern char *g_resident_data_base[] __attribute__((sda));
 extern int menu_get_counter(void);
@@ -33,7 +34,7 @@ int menu_popup_update_pal(void)
         return 1;
     }
     menu_clear_counter();
-    state = &g_pad_state;
+    state = (MenuGameState *)&g_pad_state;
     flags = state->flags;
     if (flags & 0x10) {
         int value = *(int *)(g_pause_menu_state.source + 0xE0);

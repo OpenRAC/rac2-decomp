@@ -7,6 +7,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern int flag_set_first_pending(void *);
 extern int PlayMobySound(int,int,void *);
 extern void FastVecAdd(char *,char *,char *);
@@ -34,13 +35,12 @@ extern void DeleteMoby(void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern float FastAddRotations(float,float);
-typedef int TI128 __attribute__((mode(TI)));
-extern TI128 g_default_quad MACRO_ADDR;
+extern VecQuad g_default_quad MACRO_ADDR;
 extern u8 g_hero_ground_hit[];
-typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; TI128 q[0x10]; } ObjectView;
+typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
-typedef union { u8 b[0x60]; float f[0x18]; u8 *p[0x18]; TI128 q[6]; } CollisionView;
+typedef union { u8 b[0x60]; float f[0x18]; u8 *p[0x18]; VecQuad q[6]; } CollisionView;
 extern u8 *g_nearby_hit_targets[];
 extern float g_fireball_delta_vector[3];
 extern float g_fireball_collision_radius __attribute__((sda));
@@ -90,7 +90,7 @@ void fireball_update_pal(u8 *obj) {
             for(i=0;i<g_fireball_spark_count;i++) {
                 float ratio, denominator, random, fraction;
                 Particle *spark;
-                *(TI128 *)temp=*(TI128 *)(obj+0x10);
+                *(VecQuad *)temp=*(VecQuad *)(obj+0x10);
                 fraction=(float)i; fraction*=0.3333f;
                 LerpVector4(pos,temp,delta,fraction);
                 amount=math_random_int_below(6);

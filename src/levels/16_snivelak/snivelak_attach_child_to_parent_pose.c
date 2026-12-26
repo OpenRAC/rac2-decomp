@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/snivelak_turret.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakSwitchFlyVars {
@@ -78,7 +79,6 @@ typedef struct SnivelakPartVars {
     /* 0x26C */ s32 unk_26C;
 } SnivelakPartVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 
 extern void moby_set_state(void *, s32, s32);

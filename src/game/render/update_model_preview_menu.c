@@ -1,17 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef unsigned int PreviewQuad __attribute__((mode(TI)));
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, unused;
 } PreviewChoice;
 extern PreviewChoice g_preview_choices[];
-typedef struct {
-    char pad0[0x140];
-    float analogX, analogY;
-    char pad148[0x7C];
-    int flags;
-} InputState;
 typedef struct {
     char pad0[0x14];
     char *source;
@@ -31,7 +26,7 @@ typedef struct {
     int timer;
 } PreviewDisplay;
 
-extern InputState g_pad_state;
+extern PadState g_pad_state;
 extern PreviewState g_pause_menu_state;
 extern PreviewDisplay g_preview_display;
 typedef struct { int selection; } PreviewSelection;
@@ -46,7 +41,7 @@ extern void func_002A0F48(void *);
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */
 int UpdateModelPreviewMenu(void)
 {
-    int result = 0, flags = g_pad_state.flags, old_selection = g_preview_selection.selection;
+    int result = 0, flags = (int)g_pad_state.pressed_unmasked, old_selection = g_preview_selection.selection;
     int i, color, type;
     float dx, dy;
     union { unsigned int q __attribute__((mode(TI))); float f[4]; } pos;
@@ -74,7 +69,7 @@ previous_failed:
 previous_done:
         if (g_preview_selection.selection < 0) g_preview_selection.selection = 0;
     }
-    if (g_pad_state.flags & 0x2000) {
+    if (g_pad_state.pressed_unmasked & PAD_RIGHT) {
         int selection;
         for (;;) {
             selection = ++g_preview_selection.selection;
@@ -118,8 +113,8 @@ default_rotation:
         math_ping_pong_blend_values(-1, 0xff606060, 30, 1, 1);
         g_preview_display.timer = -580;
     }
-    dx = g_pad_state.analogX * 0.02f;
-    dy = g_pad_state.analogY * 0.02f;
+    dx = g_pad_state.analog_unmasked[0] * 0.02f;
+    dy = g_pad_state.analog_unmasked[1] * 0.02f;
     pos.q = 0;
     g_preview_display.choice = g_preview_choices[g_preview_selection.selection].displayChoice;
     pos.f[0] = 270.0f;
@@ -129,7 +124,7 @@ default_rotation:
     for (i = 0; i < g_pause_menu_state.count; i++) {
         float step = 0.0057142856530845165f;
         preview_obj = g_pause_menu_state.entries + i * 0x100;
-        *(PreviewQuad *)preview_obj->position = pos.q;
+        *(VecQuad *)preview_obj->position = pos.q;
         if (g_pause_menu_state.timer <= 0) {
             preview_obj->rot[0] = FastAddRotations(preview_obj->rot[0], (g_pause_menu_state.x - preview_obj->rot[0]) * step);
             preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], (g_pause_menu_state.y - preview_obj->rot[1]) * step);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 
 
@@ -18,7 +19,6 @@ extern char g_camera_l04_position[];
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 **g_light_id_lists;
 extern u8 *g_light_record_table;

@@ -1,5 +1,5 @@
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern unsigned int g_frame_l16_counter MACRO_ADDR;
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
@@ -15,9 +15,9 @@ void EmitSnivelakBoneParticles(u8 *moby)
     float clear[4] __attribute__((aligned(16)));
     int bone, lifetime, size;
     for (bone = 5; bone < 8; bone++) {
-        *(TI128 *)clear = 0;
+        *(VecQuad *)clear = 0;
         clear[2] = -(math_random_float_range(4.5f, 5.5f) * 0.016666668f);
-        *(TI128 *)velocity = *(TI128 *)clear;
+        *(VecQuad *)velocity = *(VecQuad *)clear;
         moby_transform_joint_to_world(moby, bone, position);
         if (g_frame_l16_counter & 1) {
             size = math_random_int_range(18, 22);

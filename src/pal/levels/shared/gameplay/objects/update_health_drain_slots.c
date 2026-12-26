@@ -3,9 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { Vec vector; int owner, flags; u8 kind, active; unsigned short id; int pad; int enabled; } Impact;
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 extern Slot g_health_l00_drain_slots[30];
 extern float FastAddRotations(float, float);
@@ -29,8 +28,8 @@ extern void SpawnHealthDrainSparks_pal(char *);
    schedules func_PAL_L00_003FD600 for the object. */
 void UpdateHealthDrainSlots_pal(Moby *object)
 {
-    Vec direction;
-    Impact impact;
+    Vec4 direction;
+    HitInfo impact;
     int i;
 
     qcopy(object->position, &g_hero);
@@ -54,12 +53,12 @@ void UpdateHealthDrainSlots_pal(Moby *object)
                     vec_scale_to_length(&impact, &impact, 0.002f);
                     *(int *)&object->parent = record->owner;
                     make_hit_descriptor(&impact, object, 0x810000, 0.001f, &direction);
-                    impact.vector.q = direction.q;
-                    impact.vector.f[3] = 5627.925f;
-                    impact.enabled = 1;
+                    impact.push.q = (VecQuad)direction.q;
+                    impact.push.f[3] = HIT_PUSH_MARK;
+                    impact.has_push = 1;
                     impact.kind = 5;
-                    impact.active = 1;
-                    impact.id = *(unsigned short *)(record->object + 0xAA);
+                    impact.strength = 1;
+                    impact.source_class = *(unsigned short *)(record->object + 0xAA);
                     QueueMobyImpact(record->object, &impact);
                     remove = 1;
                 }

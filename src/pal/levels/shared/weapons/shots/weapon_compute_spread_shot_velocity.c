@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
 typedef struct {
     u8 pad00[0x50];
@@ -8,7 +9,7 @@ typedef struct {
     u8 pad54[0xE0 - 0x54];
 } TableEntry;
 extern u8 g_hoverbomb_weapon_index[];
-extern TableEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern u8 g_scratch_vec_secondary[];
 extern int g_spread_shot_count __attribute__((sda));
 extern float g_spread_shot_angle __attribute__((sda));
@@ -33,7 +34,7 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
 
     {
         int index = g_hoverbomb_weapon_index[0];
-        TableEntry *entry = g_weapon_l00_table + index;
+        TableEntry *entry = (TableEntry *)&g_weapon_l00_table[index].is_weapon;
 
         factor = entry->scale * 0.020000001f;
     }

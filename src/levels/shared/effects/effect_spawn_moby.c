@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
-typedef int Rac2TI128 __attribute__((mode(TI)));
 
 
 extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
@@ -41,9 +41,9 @@ void *effect_spawn_moby(Moby *owner, char *param, char *position, char *vector)
         *(float *)(vars + 0x4C) = 0.01f;
         *(int *)(vars + 0x40) = (int)param;
 
-        *(Rac2TI128 *)posPtr = *(Rac2TI128 *)position;
-        *(Rac2TI128 *)vars = *(Rac2TI128 *)vector;
-        *(Rac2TI128 *)(vars + 0x20) = *(Rac2TI128 *)vector;
+        *(VecQuad *)posPtr = *(VecQuad *)position;
+        *(VecQuad *)vars = *(VecQuad *)vector;
+        *(VecQuad *)(vars + 0x20) = *(VecQuad *)vector;
 
         *(int *)(vars + 0x50) = part_alloc_effect_slot(newMoby, 0, 1.0f, 1.0f, 1.0f);
         *(int *)(vars + 0x54) = 0;

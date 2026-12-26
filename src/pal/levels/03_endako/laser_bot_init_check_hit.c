@@ -7,6 +7,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 extern void snd_stop_voice(int);
 extern void moby_set_state(void *,int,int);
@@ -169,8 +170,8 @@ void laser_bot_init_check_hit_pal(Moby *moby) {
         part_spawn_masked_debris_pal(moby,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             D_L03_001A9044_gp=g_bot_hit_count[0]+1;
-            if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[0x1C]) {
-                g_item_enabled_flags[0x1C]=1;
+            if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
+                g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_pal(0x1233,-1);
                 g_bot_hit_flag[0]=1;

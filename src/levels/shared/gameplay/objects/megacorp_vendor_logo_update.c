@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MegacorpVendorVars {
@@ -32,7 +33,6 @@ typedef struct SpiderbotGloveVars {
     /* 0x2C */ s32 unk_2C;
 } SpiderbotGloveVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 
@@ -96,29 +96,13 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
 
 /* turns each of the three carried objects with a swinging pitch */
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec4;
 
 struct Carrier;
 
-typedef struct {
-    char pad0[0x10];
-    Vec4 pos;
-    char pad20[0x48];
-    struct Carrier *vars;
-    char pad6C[0x54];
-    Vec4 mtx;
-    char padD0[0x20];
-    Vec4 rot;
-} MobyView;
 
 typedef struct Carrier {
     char pad0[0x14];
-    MobyView *list[3];
+    Moby *list[3];
     float swing;
     float t;
 } Carrier;
@@ -131,30 +115,30 @@ extern float g_carried_object_lift_height __attribute__((sda));
 extern float g_carried_object_rot_y_degrees __attribute__((sda));
 
 /* Places each of the three carried child objects at the moby's position and tilts them with a swing. */
-void moby_position_carried_objects(MobyView *moby)
+void moby_position_carried_objects(Moby *moby)
 {
-    Carrier *moby_vars = moby->vars;
-    MobyView **list = moby_vars->list;
-    Vec4 *src = &moby->pos;
-    Vec4 v;
+    Carrier *moby_vars = moby->pvars;
+    Moby **list = moby_vars->list;
+    Vec4f *src = (Vec4f *)moby->position;
+    Vec4f v;
     float pitch;
     int i;
 
     for (i = 0; i < 3; i++) {
         if (list[i] != 0) {
-            Vec4 *rot;
+            Vec4f *rot;
 
-            qcopy_nc(&list[i]->pos, src);
-            list[i]->pos.z = list[i]->pos.z + g_carried_object_lift_height;
-            rot = &list[i]->rot;
+            qcopy_nc((Vec4f *)list[i]->position, src);
+            list[i]->position[2] = list[i]->position[2] + g_carried_object_lift_height;
+            rot = (Vec4f *)list[i]->rot;
             rot->y = g_carried_object_rot_y_degrees * 0.017453294f;
             pitch = moby_vars->swing * 2.4f - 1.2f;
-            euler_rotation_basis(&list[i]->mtx, &list[i]->rot);
-            vec_scale_to_length(&v, &list[i]->mtx, pitch);
-            FastVecAdd(&list[i]->pos, &list[i]->pos, &v);
-            rot = &list[i]->rot;
+            euler_rotation_basis((Vec4f *)list[i]->rot_rows[0], (Vec4f *)list[i]->rot);
+            vec_scale_to_length(&v, (Vec4f *)list[i]->rot_rows[0], pitch);
+            FastVecAdd((Vec4f *)list[i]->position, (Vec4f *)list[i]->position, &v);
+            rot = (Vec4f *)list[i]->rot;
             rot->y = moby_vars->t * -1.0471977f - 0.3490659f;
-            euler_rotation_basis(&list[i]->mtx, &list[i]->rot);
+            euler_rotation_basis((Vec4f *)list[i]->rot_rows[0], (Vec4f *)list[i]->rot);
             func_002A0F48(list[i]);
         }
     }
@@ -194,7 +178,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* Spawns three small sparkles at the moby, each with a random drift. */
 void part_spawn_sparkle_drift(Moby *moby)
 {
-    TI128 spark_pos, drift_a, drift_b;
+    VecQuad spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 
@@ -230,7 +214,7 @@ extern float g_ground_sparkle_scale_b __attribute__((sda));
 /* Spawns three small sparkles at the moby unless it is below the ground height. */
 void part_spawn_sparkle_trail_above_ground(Moby *moby)
 {
-    TI128 spark_pos, drift_a, drift_b;
+    VecQuad spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 

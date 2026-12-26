@@ -2,14 +2,15 @@
 /* func_L04_00419918, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
 
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } SoundSlot;
-extern SoundSlot g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_pad_pressed_flags NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern int g_current_map_index MACRO_ADDR;
@@ -128,7 +129,7 @@ extern void race_set_state_flags_c(void);
 extern int race_draw_results_panel(void);
 extern void racer_draw_glow_effects(void);
 extern s32 DrawRaceStandingsHud(void);
-extern void snd_send_cmd23(int);
+extern void snd_ContinueAllSoundsInGroup(int);
 extern int snd_Pump(void);
 
 #define M_(p, t, o) (((struct { u8 pad[o]; t v; } *)(p))->v)
@@ -245,7 +246,7 @@ void UpdateHoverbikeRace(Moby *self)
         for (k = 0; k < 6; k++) {
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
-        if (g_current_map_index == 11 && race_get_course_win_count(0) > 0 && g_item_owned_flags[0x36] == 0) {
+        if (g_current_map_index == 11 && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             help_unlock_entry(0x36);
         } else if (g_current_map_index == 4 && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
@@ -298,9 +299,9 @@ void UpdateHoverbikeRace(Moby *self)
             int sound = I(pvars, 0x330);
 
             if (sound != -1) {
-                SoundSlot *slot = (SoundSlot *)((char *)g_sound_state + sound * 0x70);
+                VoicePoolRow *slot = VOICE_ROW(sound);
 
-                if (slot->owner == (char *)self && slot->active) {
+                if ((char *)slot->voice.moby == (char *)self && slot->voice.state) {
                     snd_stop_voice(sound);
                 }
             }
@@ -621,7 +622,7 @@ void UpdateHoverbikeRace(Moby *self)
         if (g_race_state_value != 1) {
             return;
         }
-        snd_send_cmd23(0x5D);
+        snd_ContinueAllSoundsInGroup(0x5D);
         snd_Pump();
         D_L04_001A8ED0_flags[5] = 0;
         racer_release_link_state(self, pvars);

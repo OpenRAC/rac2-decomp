@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* func_L10_004227A0: draws a Hrugis Cloud menu panel: two sprites, two button icons, the header
    line, then for the selected entry (D_L10_001B143C) its title, a wrapped text box, the reward
@@ -26,8 +27,7 @@ extern void text_draw_medium(s32, s32, u64, char *, s32);
    func_L05_00302CE8 (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
 extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern s32 g_screen_width;
-typedef struct { u8 pad[0x1A0]; s32 buttons; } MenuInput;
-extern MenuInput g_pad_state;
+extern PadState g_pad_state;
 extern u8 g_extras_unlocked_flag;
 extern s32 g_mission_reward_state;
 extern u8 *g_hud_sprite_table_base;
@@ -120,11 +120,11 @@ s32 menu_draw_mission_reward(void) {
     if (blink_frame >= 25) pulse = 1.0f - (blink_frame - 25) * 0.04f;
     else pulse = blink_frame * 0.04f;
     blink_color = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
-    icon_color = (g_pad_state.buttons & 0x2000) ? 0x80007FFF : blink_color;
+    icon_color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink_color;
     sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x4A);
     icon_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, icon_color, 259.0f, icon_y, 1.0f, 1.0f, 0.0f);
-    icon_color = (g_pad_state.buttons & 0x8000) ? 0x80007FFF : blink_color;
+    icon_color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink_color;
     sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x4B);
     icon_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, icon_color, 251.0f, icon_y, 1.0f, 1.0f, 0.0f);

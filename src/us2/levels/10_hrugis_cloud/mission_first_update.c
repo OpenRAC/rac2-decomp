@@ -6,6 +6,7 @@
  * Their own unit for -G8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionFirstVars {
@@ -59,8 +60,7 @@ void mission_first_update_us2(Moby *object)
     char *group;
     int i;
     if (!g_mission_initialized) {
-        typedef int Quad __attribute__((mode(TI)));
-        union { Quad q; float f[4]; } start_point, end_point;
+        union { VecQuad q; float f[4]; } start_point, end_point;
         g_mission_progress_flag = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;

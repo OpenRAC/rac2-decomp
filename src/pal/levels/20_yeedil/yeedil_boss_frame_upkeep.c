@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilBossFrameVars {
@@ -17,7 +18,6 @@ typedef struct YeedilBossFrameVars {
     /* 0x1850 */ s32 linked_moby;
 } YeedilBossFrameVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern float IntToFloat(int);
 extern void hud_start_overlay(int, int, float);
 extern void yeedil_boss_update_camera_pal(char *);
@@ -40,7 +40,7 @@ void yeedil_boss_frame_upkeep_pal(Moby *moby) {
     char *linked_moby;
     char *saved_pos;
     char *moby_pos;
-    TI128 basis_before, basis_after, basis_delta;
+    VecQuad basis_before, basis_after, basis_delta;
     float tilt;
     unsigned short frame_count;
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SurfaceGridVars {
@@ -28,7 +29,6 @@ typedef struct SurfaceGridVars {
     /* 0x98 */ s32 unk_98;
 } SurfaceGridVars;
 
-typedef struct { float x, y, z, w; } V4;
 extern s32 log2dim(s32 value);
 extern char g_default_effect_vector[] __attribute__((sda));
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
     u8 pad150[0x3C8 - 0x150]; float heightOffset;
 } SurfaceCamera;
 extern SurfaceCamera g_active_camera;
-extern V4 g_surface_grid_height_points[];
+extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
 extern void ref_00302DA0_02(void);

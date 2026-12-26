@@ -54,14 +54,14 @@ extern void linked_object_activate_data(char *arg);
 /* Puts the global object into its start state and stores a countdown value (10 by default). */
 void global_object_start(char *arg, int value)
 {
-    unsigned char *p = g_global_object_data;
+    Moby *p = g_global_object_data;
     int *o;
 
     if (!p) {
         return;
     }
-    o = *(int **)(p + 104);
-    p[32] = (arg != 0) ? 5 : 7;
+    o = p->pvars;
+    p->state = (arg != 0) ? 5 : 7;
     linked_object_activate_data(arg);
     if (value != -1) {
         o[24] = value;

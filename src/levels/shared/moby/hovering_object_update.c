@@ -6,6 +6,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HoveringObjectVars {
@@ -30,8 +31,6 @@ typedef struct HoveringObjectVars {
     /* 0x50 */ s32 unk_50;
 } HoveringObjectVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 extern int g_hovering_object_count MACRO_ADDR;
 /* Two (low, high) spin-rate ranges in small data. */
 extern float g_hovering_object_spin_range_a[] __attribute__((sda));
@@ -73,13 +72,13 @@ extern void moby_pick_evasive_anim_state(void *);
 /* Advance the hovering object's idle, launch and impact states. */
 void hovering_object_update(Moby *object)
 {
-    Vector delta;
+    Vec4 delta;
     /* The tilt input dies after 833F0. The later inverse has four rows. */
     union {
-        struct { Vector angles; Vector rotation[3]; } tilt;
-        Vector inverse[4];
+        struct { Vec4 angles; Vec4 rotation[3]; } tilt;
+        Vec4 inverse[4];
     } workspace;
-    Vector destination;
+    Vec4 destination;
     HoveringObjectVars *effect=object->pvars;
     u8 *hit;
     int mode;
@@ -109,7 +108,7 @@ void hovering_object_update(Moby *object)
             workspace.tilt.angles.q=0;
             workspace.tilt.angles.f[0]=effect->unk_10;
             workspace.tilt.angles.f[2]=effect->unk_14;
-            delta.q=workspace.tilt.angles.q;
+            delta.q=(VecQuad)workspace.tilt.angles.q;
             euler_rotation_basis(workspace.tilt.rotation,&delta);
             FastVecScale(position,&workspace.tilt.rotation[1],g_hovering_object_sway_radius);
             FastVecAdd(position,position,effect);

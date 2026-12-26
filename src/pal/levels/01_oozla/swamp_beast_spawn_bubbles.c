@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int V4 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
 extern int GetCollHitMaterial(void);
 extern void vec_add_random_offset(float *v, float f);
@@ -30,7 +30,7 @@ void swamp_beast_spawn_bubbles_pal(Moby *moby)
         u8 *state_vel = state + 0xE0;
         i = 0;
         while (i >= 0) {
-            *(V4 *)bubble_pos = *(V4 *)moby_pos;
+            *(VecQuad *)bubble_pos = *(VecQuad *)moby_pos;
             vec_add_random_offset(bubble_pos, 0.15f);
             bubble_pos[2] = level_get_water_height_pal();
             value = math_random_float_range(0.3f, 2.5f);

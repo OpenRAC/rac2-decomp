@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboGfxDrawVars {
@@ -11,12 +12,6 @@ typedef struct DobboGfxDrawVars {
    (rac1-decomp, src/overlays/l14_oltanis/heavy_interceptor_and_turrets.c). Its corner table is a
    complete four-vector, 64-byte object read through $gp, hence this unit's -G64 -Wa,-G64. */
 
-typedef struct {
-    float m[4][4];
-    u32 col[4];
-    float uv[8];
-    u64 a, b, c, d;
-} DobboBeamQuad;
 
 extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners */
 extern char g_camera_l09_position[]; /* camera position */
@@ -34,7 +29,7 @@ extern void VU1_addGSregister(int, u64);
 void gfx_draw_spinning_layered_quads(Moby *moby) {
     DobboGfxDrawVars *pvars = moby->pvars;
     float joint_frame[4][4];    /* as in RAC1, only rows 0 and 3 are used: the frame keeps rows 1 and 2 */
-    DobboBeamQuad quad;
+    WorldQuad quad;
     float camera_mat[4][4];
     float spin_offset[4];
     float spin_dir[4];
@@ -54,10 +49,10 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
     joint_frame[0][0] = FastCos(angle);
     joint_frame[0][1] = FastSin(angle);
     joint_frame[0][2] = 0.0f;
-    quad.b = GetEffectTex(0xB);
-    quad.c = 0x0000FF9000000260ULL;
-    quad.d = 0x8000000048ULL;
-    quad.a = 0;
+    quad.tex0 = GetEffectTex(0xB);
+    quad.tex1 = 0x0000FF9000000260ULL;
+    quad.alpha = 0x8000000048ULL;
+    quad.clamp = 0;
     qcopy(spin_dir, joint_frame[0]);
     qcopy(camera_mat[3], joint_frame[3]);
     camera_mat[3][3] = 1.0f;
@@ -69,14 +64,14 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
     qcopy(camera_mat[0], camera_basis[0]);
     qcopy(camera_mat[1], camera_basis[1]);
     qcopy(camera_mat[2], camera_basis[2]);
-    quad.uv[0] = 1.0f;
-    quad.uv[1] = 1.0f;
-    quad.uv[3] = 1.0f;
-    quad.uv[4] = 1.0f;
-    quad.uv[2] = 0.0f;
-    quad.uv[5] = 0.0f;
-    quad.uv[6] = 0.0f;
-    quad.uv[7] = 0.0f;
+    quad.uv[0][0] = 1.0f;
+    quad.uv[0][1] = 1.0f;
+    quad.uv[1][1] = 1.0f;
+    quad.uv[2][0] = 1.0f;
+    quad.uv[1][0] = 0.0f;
+    quad.uv[2][1] = 0.0f;
+    quad.uv[3][0] = 0.0f;
+    quad.uv[3][1] = 0.0f;
     red = 127;
     green = 100;
     blue = 70;
@@ -88,20 +83,20 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
         /* red is or-ed in last, after the other three (RAC1 writes one expression) */
         color = (alpha << 24) | (blue << 16) | (green << 8);
         color |= red;
-        quad.col[3] = color;
-        quad.col[2] = color;
-        quad.col[1] = color;
-        quad.col[0] = color;
+        quad.colors[3] = color;
+        quad.colors[2] = color;
+        quad.colors[1] = color;
+        quad.colors[0] = color;
         FastVecScale(spin_offset, spin_dir, offset_distance);
         for (j = 0; j < 4; j++) {
-            FastVecScale(quad.m[j], g_quad_l09_corner_table[j], quad_size);
-            transform_vector(quad.m[j], quad.m[j], camera_mat);
-            FastVecAdd(quad.m[j], quad.m[j], spin_offset);
+            FastVecScale(quad.corners[j], g_quad_l09_corner_table[j], quad_size);
+            transform_vector(quad.corners[j], quad.corners[j], camera_mat);
+            FastVecAdd(quad.corners[j], quad.corners[j], spin_offset);
         }
         draw_world_quad(&quad, 0, 0);
         FastVecScale(spin_offset, spin_dir, offset_distance * -2.0f);
         for (j = 0; j < 4; j++)
-            FastVecAdd(quad.m[j], quad.m[j], spin_offset);
+            FastVecAdd(quad.corners[j], quad.corners[j], spin_offset);
         draw_world_quad(&quad, 0, 0);
         green -= 16;
         blue -= 16;
@@ -138,7 +133,7 @@ void beam_draw_tip_glow(Moby *moby)
     float mat[3][4];
     float pos[4];
     float offset[4];
-    DobboBeamQuad quad;
+    WorldQuad quad;
     float to_camera[4];
     float rot[4];
     DobboBeamState *state = moby->pvars;
@@ -148,38 +143,38 @@ void beam_draw_tip_glow(Moby *moby)
     pos[3] = 1.0f;
     FastVecScale(offset, state->glow_dir, 0.5f);
     FastVecAdd(pos, pos, offset);
-    quad.b = GetEffectTextureDescriptor(11);
-    quad.c = 0x0000FF9000000260ULL;
-    quad.d = 0x8000000048ULL;
-    quad.a = 0;
+    quad.tex0 = GetEffectTextureDescriptor(11);
+    quad.tex1 = 0x0000FF9000000260ULL;
+    quad.alpha = 0x8000000048ULL;
+    quad.clamp = 0;
     VU1_addGSregister(0x47, 0x51001);
     FastVecSub(to_camera, g_camera_l09_position, pos);
     rot[2] = fast_arc_tan(to_camera[0], to_camera[1]);
     rot[1] = -fast_arc_tan(vec_length_xy(to_camera), to_camera[2]);
     rot[0] = 0.0f;
     euler_rotation_basis(mat, rot);
-    quad.uv[0] = 1.0f;
-    quad.uv[1] = 1.0f;
-    quad.uv[2] = 0.0f;
-    quad.uv[3] = 1.0f;
-    quad.uv[5] = 0.0f;
-    quad.uv[6] = 0.0f;
-    quad.uv[7] = 0.0f;
-    quad.uv[4] = 1.0f;
+    quad.uv[0][0] = 1.0f;
+    quad.uv[0][1] = 1.0f;
+    quad.uv[1][0] = 0.0f;
+    quad.uv[1][1] = 1.0f;
+    quad.uv[2][1] = 0.0f;
+    quad.uv[3][0] = 0.0f;
+    quad.uv[3][1] = 0.0f;
+    quad.uv[2][0] = 1.0f;
     if (state->damaged != 0) {
-        quad.col[3] = 0x7F40407F;
-        quad.col[2] = 0x7F40407F;
-        quad.col[1] = 0x7F40407F;
-        quad.col[0] = 0x7F40407F;
+        quad.colors[3] = 0x7F40407F;
+        quad.colors[2] = 0x7F40407F;
+        quad.colors[1] = 0x7F40407F;
+        quad.colors[0] = 0x7F40407F;
     } else {
-        quad.col[3] = 0x7F7F7F7F;
-        quad.col[2] = 0x7F7F7F7F;
-        quad.col[1] = 0x7F7F7F7F;
-        quad.col[0] = 0x7F7F7F7F;
+        quad.colors[3] = 0x7F7F7F7F;
+        quad.colors[2] = 0x7F7F7F7F;
+        quad.colors[1] = 0x7F7F7F7F;
+        quad.colors[0] = 0x7F7F7F7F;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(quad.m[i], g_quad_l09_corner_table[i], 0.75f);
-        transform_vector(quad.m[i], quad.m[i], mat);
+        FastVecScale(quad.corners[i], g_quad_l09_corner_table[i], 0.75f);
+        transform_vector(quad.corners[i], quad.corners[i], mat);
     }
     draw_world_quad(&quad, 0, 0);
 }

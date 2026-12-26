@@ -3,15 +3,16 @@
    effect table. Its own unit because the slot array has its real type here, where 00327038.c
    only has an opaque search view of it. D_001A7A80 is reached by an unsplit lui/addiu pair. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 /* Declarations */
 extern s32 part_find_effect_slot_by_object(void *object);
 /* func_0032D758's effect type rows, kind flags and per-bank effect parameters. */
 typedef struct { int active; unsigned char type; char pad[0x47]; short kind; char tail[0x92]; } EffectType;
-extern EffectType g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 typedef struct { float scale; int ticks; char pad[8]; } EffectParams;
 extern EffectParams g_effect_params_table[2][119];
 extern float *moby_get_private_value_0(void *);
@@ -30,7 +31,7 @@ extern void get_moby_color(void *, int *, int *, int *);
    14, 17, 18 or 53. */
 static __inline__ int EffectAlternate(int kind)
 {
-    EffectType *type = &g_weapon_table[g_item_slot_to_record[kind]];
+    EffectType *type = (EffectType *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
     if (type->active) {
         if (type->type == 2) return 1;
         if (type->type == 1) {
@@ -47,7 +48,7 @@ static __inline__ int EffectAlternate(int kind)
 /* Returns 1 if the item's record is active and is of type 3. */
 static __inline__ int EffectThird(int kind)
 {
-    EffectType *type = &g_weapon_table[g_item_slot_to_record[kind]];
+    EffectType *type = (EffectType *)&g_weapon_table[g_item_slot_to_record[kind]].is_weapon;
     int result = 0;
     if (type->active) result = type->type == 3;
     return result;
@@ -58,7 +59,7 @@ static __inline__ int EffectThird(int kind)
    and not already affected. Returns 0 when it started and 1 otherwise. */
 int StartAttachedEffect(Moby *target, int weapon_id, int tag)
 {
-    int base_weapon_id = g_weapon_table[weapon_id].kind;
+    int base_weapon_id = g_weapon_table[weapon_id].prev_row;
     int result = 1, alternate;
     int i, red, green, blue;
     char *p;

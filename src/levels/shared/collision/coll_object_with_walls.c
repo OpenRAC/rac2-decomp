@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-extern Quad g_collision_position[2];
+extern VecQuad g_collision_position[2];
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int coll_test_point(void *,int,float,void *);
 extern void FastVecSub(float *,void *,void *);
@@ -12,7 +12,7 @@ extern void FastVecScale(float *,float *,float);
 extern void reflect_vector(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 
-typedef struct { char pad[0x10]; Quad position; char pad20[0x48]; char *data; } CollisionObject;
+typedef struct { char pad[0x10]; VecQuad position; char pad20[0x48]; char *data; } CollisionObject;
 
 /* Pushes a moving object out of walls and slides its speed along the wall it hit. */
 void coll_object_with_walls(CollisionObject *object)

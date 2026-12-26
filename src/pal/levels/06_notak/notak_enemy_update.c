@@ -127,38 +127,14 @@ void actor_alert_group_and_markers(u8 *arg0);
    while D_L06_001B2838 is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern int g_moby_l06_group_count;
-/* Overlays for an owner (L06Obj) and the state block it points to (L06Cfg); only the fields the
-   next two functions touch are named. */
-typedef struct {
-    char pad0[0x220];
-    float vec[4];
-    char pad1[0x324 - 0x230];
-    float scale;
-    float angle;
-    float blend;
-    int stamp;
-} L06Cfg;
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char kind;
-    unsigned char group;
-    char pad1[0x31 - 0x22];
-    unsigned char live;
-    char pad2[0x68 - 0x32];
-    L06Cfg *cfg;
-    char pad3[0x78 - 0x6C];
-    int tint;
-    char pad4[0xAA - 0x7C];
-    short cls;
-} L06Obj;
 
 typedef struct {
     int a;
     int b;
 } L06ColorPair;
 
-extern void marker_draw_group(L06Obj *);
+extern void marker_draw_group(Moby *);
 extern L06ColorPair g_marker_color_pairs[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
@@ -170,7 +146,7 @@ extern L06ColorPair g_marker_color_pairs[];
 /* For every live class-0xDB0 entity in the owner's group, builds the marker's vector from the
    entity's size and stored position and hands it to func_L00_00325AE8 with the colour pair
    blended by the entity's pulse. */
-void marker_draw_group(L06Obj *self);
+void marker_draw_group(Moby *self);
 
 /* The level's three turn angles, in degrees (37, 41 and 70); the step below turns them into
    radians per frame. The first one is read through $gp, the other two absolutely. */

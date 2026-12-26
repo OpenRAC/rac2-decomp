@@ -1,7 +1,7 @@
 /* Applies state-dependent clamps to hero pose rotation components. */
 #include "common.h"
 #include "structs/hero.h"
-typedef int Vec __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     unsigned char pad110[272];
     float f110;
@@ -42,7 +42,7 @@ extern float fast_vec_dist(void *, void *);
 /* Tilts the hero's head, spine and arms toward where the stick or aim points, with limits that depend on what the hero is doing. */
 void UpdateHeroTiltPoseTargets(void)
 {
-    union { Vec q; float f[4]; } vector;
+    union { VecQuad q; float f[4]; } vector;
     float limit, x, y, z;
     int flag;
 

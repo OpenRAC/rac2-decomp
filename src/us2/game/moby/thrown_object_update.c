@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
@@ -49,24 +50,24 @@ extern int ref_L00_003DD6A8_38(char *, char *, char *, char *, char *, char *);
 extern void ref_L00_003DD6A8_39(char *, char *), ref_L00_003DD6A8_40(char *, float);
 
 /* Updates the spider bot: it is thrown, flies, lands and walks around with a timer, then is removed (USA v2.00 copy of the level 0 bot code). */
-void thrown_object_update_us2(char *moby)
+void thrown_object_update_us2(Moby *moby)
 {
     char old_pos[16], ahead[16], behind[16];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     Hero *hero;
     int i, result;
     float (*randoms)[2];
-    if ((unsigned char)moby[0x20] >= 2) {
+    if ((unsigned char)(char)moby->state >= 2) {
         ref_L00_003DD6A8_00(moby, g_spider_bot_vector, 1);
     } else {
-        char *pos_ptr = moby + 0x10;
+        char *pos_ptr = (char *)moby->position;
         ref_L00_003DD6A8_01(pos_ptr, g_spider_bot_vector);
     }
     ref_L00_003DD6A8_02(g_spider_bot_vector, g_spider_bot_vector, -1.0f);
-    ref_L00_003DD6A8_02(ahead, moby + 0xE0, g_ground_probe_distance);
-    ref_L00_003DD6A8_03(ahead, moby + 0x10, ahead);
-    ref_L00_003DD6A8_02(behind, moby + 0xE0, -1.0f);
-    ref_L00_003DD6A8_03(behind, moby + 0x10, behind);
+    ref_L00_003DD6A8_02(ahead, moby->rot_rows[2], g_ground_probe_distance);
+    ref_L00_003DD6A8_03(ahead, moby->position, ahead);
+    ref_L00_003DD6A8_02(behind, moby->rot_rows[2], -1.0f);
+    ref_L00_003DD6A8_03(behind, moby->position, behind);
     if (ref_L00_003DD6A8_04(ahead, behind, 2, moby, 0)) {
         if (ref_L00_003DD6A8_05() == 2) {
             ref_L00_003DD6A8_02(g_spider_bot_vector, g_hero_l00_velocity, 0.0009765625f);
@@ -83,13 +84,13 @@ void thrown_object_update_us2(char *moby)
     ref_L00_003DD6A8_07(6, 0, 1);
     /* Each case is its own block: the address-taken locals leave their stack slots when the
      * switch ends, and the attachment block below reuses that space. */
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(char)moby->state) {
     case 0: {
-        moby[0x20] = 1;
+        moby->state = 1;
         *(int *)(vars + 0x18) = 0;
-        *(float *)(moby + 0x2C) = 0.00025f;
+        moby->scale = 0.00025f;
         g_spider_bot_timer = 1800;
-        *(int *)(moby + 0x98) = 0;
+        moby->collision = 0;
         randoms = g_wobbling_ball_angles;
         i = 97;
         do {
@@ -106,42 +107,42 @@ void thrown_object_update_us2(char *moby)
         if (hero->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || hero->state.current == HERO_STATE_STAND_STILL || hero->state.current == HERO_STATE_AT_TARGET_POSE || hero->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             hero->state.current == HERO_STATE_LEDGE_HANG_ENTRY || hero->state.current == HERO_STATE_LEDGE_HANG || hero->state.current == HERO_STATE_BOUNCE_JUMP || hero->state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
-            moby[0x20] = 7;
+            moby->state = 7;
             ref_L00_003DD6A8_12();
             *(int *)(vars + 0x20) = 0;
             break;
         }
-        *(float *)(moby + 0x2C) += 0.01f;
-        if (*(float *)(moby + 0x2C) > 0.0181099995970726f)
-            *(float *)(moby + 0x2C) = 0.0181099995970726f;
-        qcopy(old_pos, moby + 0x10);
-        ref_L00_003DD6A8_03(moby + 0x10, moby + 0x10, vars);
+        moby->scale += 0.01f;
+        if (moby->scale > 0.0181099995970726f)
+            moby->scale = 0.0181099995970726f;
+        qcopy(old_pos, moby->position);
+        ref_L00_003DD6A8_03(moby->position, moby->position, vars);
         ref_L00_003DD6A8_13(g_spider_bot_effect_slot[0], vars, 0);
-        ref_L00_003DD6A8_14(moby + 0x10, moby + 0x10);
+        ref_L00_003DD6A8_14(moby->position, moby->position);
         ref_L00_003DD6A8_15(vars, vars);
-        ref_L00_003DD6A8_16(moby + 0x10, vars, 0.003055555745959282f);
-        if (ref_L00_003DD6A8_04(old_pos, moby + 0x10, 2, moby, 0)) {
+        ref_L00_003DD6A8_16(moby->position, vars, 0.003055555745959282f);
+        if (ref_L00_003DD6A8_04(old_pos, moby->position, 2, moby, 0)) {
             char *hit_info = g_collision_result;
             char *hit = *(char **)(hit_info + 0x18);
             if (hit && (hit == hero->moby || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
-            qcopy(moby + 0x10, hit_info + 0x20);
+            qcopy(moby->position, hit_info + 0x20);
             ref_L00_003DD6A8_17(vars);
             ref_L00_003DD6A8_07(6, 0, 1);
             ref_L00_003DD6A8_18(28, 1);
-            ref_L00_003DD6A8_19(moby + 0x10, moby + 0xF0, moby);
-            moby[0x20] = 2;
+            ref_L00_003DD6A8_19(moby->position, moby->rot, moby);
+            moby->state = 2;
             ref_L00_003DD6A8_20(moby, 1, 0, 10);
-            *(int *)(moby + 0x48) = 0;
+            *(int *)&moby->anim_speed = 0;
             return;
         }
         break;
     }
     case 2: {
-        moby[0x20] = 3;
+        moby->state = 3;
         ref_L00_003DD6A8_21(2, 0, moby);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
-            moby[0x20] = 9;
+            moby->state = 9;
             *(int *)(vars + 0x20) = 0;
         }
         break;
@@ -153,16 +154,16 @@ void thrown_object_update_us2(char *moby)
         ref_L00_003DD6A8_25(moby);
         ref_L00_003DD6A8_26();
         if (ref_L00_003DD6A8_27((char *)&g_spider_bot_timer)) {
-            moby[0x20] = 9;
+            moby->state = 9;
             *(int *)(vars + 0x20) = 10;
         }
         if (g_pad_held_flags[0] & 0x20) {
-            moby[0x20] = 9;
+            moby->state = 9;
             *(int *)(vars + 0x20) = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
-            moby[0x20] = 9;
+            moby->state = 9;
             *(int *)(vars + 0x20) = 0;
         }
         break;
@@ -175,13 +176,13 @@ void thrown_object_update_us2(char *moby)
             float radius, friction, elasticity;
             int field48, field4c, enabled, surface, field58;
         } collision;
-        qcopy(old_pos, moby + 0x10);
-        ref_L00_003DD6A8_03(moby + 0x10, moby + 0x10, vars);
-        ref_L00_003DD6A8_16(moby + 0x10, vars, 0.006111111491918564f);
-        ref_L00_003DD6A8_14(moby + 0x10, moby + 0x10);
+        qcopy(old_pos, moby->position);
+        ref_L00_003DD6A8_03(moby->position, moby->position, vars);
+        ref_L00_003DD6A8_16(moby->position, vars, 0.006111111491918564f);
+        ref_L00_003DD6A8_14(moby->position, moby->position);
         ref_L00_003DD6A8_15(vars, vars);
         qcopy(collision.start, old_pos);
-        qcopy(collision.end, moby + 0x10);
+        qcopy(collision.end, moby->position);
         qcopy(collision.velocity, vars);
         collision.radius = 0.2f;
         collision.friction = 0.85f;
@@ -194,35 +195,35 @@ void thrown_object_update_us2(char *moby)
         collision.field4c = 0;
         collision.field58 = 0;
         result = ref_L00_003DD6A8_28((char *)&collision);
-        qcopy(moby + 0x10, collision.end);
+        qcopy(moby->position, collision.end);
         qcopy(vars, collision.velocity);
         if (result == 2) {
             if (ref_L00_003DD6A8_29(collision.surface) || collision.surface == 12) {
-                moby[0x20] = 9;
+                moby->state = 9;
                 *(int *)(vars + 0x20) = 10;
             } else {
-                moby[0x20] = result;
+                moby->state = result;
                 ref_L00_003DD6A8_17(vars);
             }
         } else if (ref_L00_003DD6A8_30(vars) > 0.4f) {
-            moby[0x20] = 9;
+            moby->state = 9;
             *(int *)(vars + 0x20) = 10;
         }
         break;
     }
     case 9: {
-        moby[0x20] = 5;
+        moby->state = 5;
         ref_L00_003DD6A8_12();
     }
         /* fall through */
     case 5: {
         char direction[16];
         if (ref_L00_003DD6A8_27(vars + 0x20)) {
-            ref_L00_003DD6A8_06(direction, moby + 0xC0, 1.0f);
-            ref_L00_003DD6A8_31(moby, moby + 0x10, direction, *(float *)(moby + 0x18));
+            ref_L00_003DD6A8_06(direction, moby->rot_rows, 1.0f);
+            ref_L00_003DD6A8_31(moby, moby->position, direction, moby->position[2]);
             ref_L00_003DD6A8_21(1, 0, moby);
-            moby[0x20] = 6;
-            *(unsigned short *)(moby + 0x34) |= 0x41;
+            moby->state = 6;
+            moby->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
                 ref_L00_003DD6A8_11();
                 *(int *)(vars + 0x20) = 0;
@@ -234,11 +235,11 @@ void thrown_object_update_us2(char *moby)
     case 6: {
         ref_L00_003DD6A8_32(moby);
         *(float *)(vars + 0x24) += g_spider_bot_timer_rate * (1.0f / 60.0f);
-        if (ref_L00_003DD6A8_27(vars + 0x20) && !*(int *)(vars + 0x28)) moby[0x20] = 8;
+        if (ref_L00_003DD6A8_27(vars + 0x20) && !*(int *)(vars + 0x28)) moby->state = 8;
         break;
     }
     case 7: {
-        if (ref_L00_003DD6A8_27(vars + 0x20)) moby[0x20] = 8;
+        if (ref_L00_003DD6A8_27(vars + 0x20)) moby->state = 8;
         break;
     }
     case 8: {
@@ -252,12 +253,12 @@ void thrown_object_update_us2(char *moby)
     }
     }
     ref_L00_003DD6A8_35(ref_L00_003DD6A8_42, moby);
-    if ((unsigned char)moby[0x20] >= 2 && g_active_tether_object[0]) {
+    if ((unsigned char)(char)moby->state >= 2 && g_active_tether_object[0]) {
         char angles[16], adjusted[16], matrix[64];
-        ref_L00_003DD6A8_36(matrix, moby + 0xC0);
+        ref_L00_003DD6A8_36(matrix, moby->rot_rows);
         ref_L00_003DD6A8_37(matrix, angles);
-        ref_L00_003DD6A8_38(moby, g_active_tether_object[0], moby + 0x10, angles, moby + 0x10, adjusted);
-        ref_L00_003DD6A8_39(moby + 0xC0, adjusted);
+        ref_L00_003DD6A8_38(moby, g_active_tether_object[0], moby->position, angles, moby->position, adjusted);
+        ref_L00_003DD6A8_39(moby->rot_rows, adjusted);
     }
     ref_L00_003DD6A8_40(moby, g_ground_probe_length);
 }

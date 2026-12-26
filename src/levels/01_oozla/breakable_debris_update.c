@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakableDebrisVars {
@@ -9,7 +10,6 @@ typedef struct BreakableDebrisVars {
 } BreakableDebrisVars;
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
-typedef int BC540Quad __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
 extern void DeleteMoby(void *);
@@ -76,7 +76,7 @@ initial_path:
         size_ratio=moby->scale/ moby->pclass->scale;
         scale=size_ratio;
         qcopy(position,moby->rot);
-        *(BC540Quad *)rotation=0;
+        *(VecQuad *)rotation=0;
         rotation[1]=-1.3790000f; rotation[2]=0.778f; rotation[3]=0.3f;
         PlayMobySound(0,0,moby);
         for(i=0;i<4;i++) {
@@ -89,7 +89,7 @@ initial_path:
             }
             scale*=0.85f;
         }
-        *(BC540Quad *)dimensions=0;
+        *(VecQuad *)dimensions=0;
         dimensions[0]=0.175f;dimensions[1]=0.136f;dimensions[2]=-0.691f;dimensions[3]=0.05f;
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);

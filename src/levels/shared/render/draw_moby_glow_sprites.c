@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 typedef float V4[4] __attribute__((aligned(16)));
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
-    TI128 corner[4];
+    VecQuad corner[4];
     s32 rgba[4];
     float uv[4][2];
     s64 d70;
@@ -55,7 +55,7 @@ extern f32 g_glow_alpha_value __attribute__((sda));
 extern f32 g_glow_edge_value_a __attribute__((sda));
 extern f32 g_glow_edge_value_b __attribute__((sda));
 extern f32 g_glow_edge_value_c __attribute__((sda));
-extern TI128 g_billboard_corner_table[];
+extern VecQuad g_billboard_corner_table[];
 extern char g_camera_l00_position[];
 
 extern void gfx_project_world_point_to_screen(void *, void *);
@@ -441,7 +441,7 @@ void draw_moby_glow_sprites(u8 *self)
                 vec_scale_to_length(v180, v180, g_glow_range_max);
                 FastVecAdd(v190, g_camera_l00_position, v170);
                 FastVecSub(v1A0, v190, moby->position);
-                FastVecAdd(&quad.corner[0], v190, v180);
+                FastVecAdd(quad.corner, v190, v180);
                 FastVecSub(&quad.corner[1], v190, v180);
                 FastVecAdd(v190, moby->position, v150);
                 FastVecAdd(v190, v1A0, v190);
@@ -478,7 +478,7 @@ void draw_moby_glow_sprites(u8 *self)
         FastVecCross(v180, v170, v140);
         vec_scale_to_length(v180, v180, g_glow_flare_length);
         FastVecAdd(v190, v160, v180);
-        FastVecAdd(&quad.corner[0], v190, v170);
+        FastVecAdd(quad.corner, v190, v170);
         FastVecSub(&quad.corner[1], v190, v170);
         FastVecSub(v190, v160, v180);
         FastVecAdd(&quad.corner[2], v190, v170);
@@ -511,7 +511,7 @@ void draw_moby_glow_sprites(u8 *self)
         FastVecCross(v180, v170, v140);
         vec_scale_to_length(v180, v180, sz);
         FastVecAdd(v190, v150, v180);
-        FastVecAdd(&quad.corner[0], v190, v170);
+        FastVecAdd(quad.corner, v190, v170);
         FastVecSub(&quad.corner[1], v190, v170);
         FastVecSub(v190, v150, v180);
         FastVecAdd(&quad.corner[2], v190, v170);
@@ -528,7 +528,7 @@ void draw_moby_glow_sprites(u8 *self)
             FastVecSub(shrunk_corner, &quad.corner[i11], v1A0);
             FastVecScale(shrunk_corner, shrunk_corner, 0.8f);
             FastVecAdd(shrunk_corner, v1A0, shrunk_corner);
-            gfx_world_to_screen_unit(&quad.corner[i11], &quad.uv[i11][0], &quad.uv[i11][1]);
+            gfx_world_to_screen_unit(&quad.corner[i11], quad.uv[i11], &quad.uv[i11][1]);
             if (quad.uv[i11][0] > 0.9f) {
                 quad.uv[i11][0] = 0.9f;
             } else if (quad.uv[i11][0] < 0.0f) {

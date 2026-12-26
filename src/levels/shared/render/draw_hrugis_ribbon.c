@@ -1,9 +1,8 @@
 /* Hrugis Cloud and Gorn variant of the colored polyline ribbon renderer (placed in levels 10 and 15).
  * It has its own unit because L10_0037D200.c declares the function with another prototype for its caller. */
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
+#include "structs/vector.h"
+typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_view_origin_vec[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
@@ -15,9 +14,9 @@ extern float FastVecLength(void *);
  * colour at both ends. The EE ABI independently orders integer and FP
  * arguments: count is a3, innerColor t0, outerColor t1, coreWidth f12,
  * width f13 and extend f14. */
-void DrawHrugisRibbon(Vector *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count, u32 innerColor, u32 outerColor) {
+void DrawHrugisRibbon(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count, u32 innerColor, u32 outerColor) {
     RibbonPacket core, halo;
-    Vector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
+    Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
@@ -43,7 +42,7 @@ void DrawHrugisRibbon(Vector *points, u32 alpha, u32 outerAlpha, float coreWidth
     initialLength = FastVecLength(&normal);
     if (initialLength != 0) initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, coreWidth * initialLength);
-    FastVecAdd(&core.vertex[0], points, &normal);
+    FastVecAdd(core.vertex, points, &normal);
     FastVecSub(&core.vertex[1], points, &normal);
     for (i = 1; i < count - 1; i++) {
         /* The core loop declares its own zero constant, as in func_L00_003D37E8. */
@@ -62,7 +61,7 @@ void DrawHrugisRibbon(Vector *points, u32 alpha, u32 outerAlpha, float coreWidth
         else if (i == count - 1) { core.color[3] = innerColor; core.color[2] = innerColor; }
         else if (i == 2) { core.color[1] = coreColor; core.color[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
-        qcopy(&core.vertex[0], &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
+        qcopy(core.vertex, &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
     }
     for (i = 0; i < count - 1; i++) {
         FastVecSub(&firstRay, points + i, g_view_origin_vec);
@@ -85,7 +84,7 @@ void DrawHrugisRibbon(Vector *points, u32 alpha, u32 outerAlpha, float coreWidth
         haloLength = FastVecLength(&normal);
         if (haloLength != 0) haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(&halo.vertex[0], &first, &widthVector);
+        FastVecAdd(halo.vertex, &first, &widthVector);
         FastVecSub(&halo.vertex[1], &first, &widthVector);
         FastVecAdd(&halo.vertex[2], &last, &widthVector);
         FastVecSub(&halo.vertex[3], &last, &widthVector);

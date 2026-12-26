@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaWanderingCreatureVars {
@@ -109,7 +110,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
             moby_set_state(moby, 4, -1);
             break;
         }
-        if (g_hero.items[0].item_id != 10 && g_hero.items[0].item_id != 13 && (g_pad_held_flags & 0x20)) {
+        if (g_hero.items[0].item_id != ITEM_WRENCH && g_hero.items[0].item_id != ITEM_SWINGSHOT && (g_pad_held_flags & 0x20)) {
             if (!(vec_distance_xy(moby->position, g_hero.motion.pos) < 64.0f) || vars->unk_150) break;
             vars->unk_134 = (float)math_random_int_range(170, 190);
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);

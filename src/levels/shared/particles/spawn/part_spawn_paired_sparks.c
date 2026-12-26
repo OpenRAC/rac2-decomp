@@ -1,15 +1,12 @@
+#include "common.h"
+#include "structs/voice.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/glow_rings.h"
-#include "structs/hit_descriptor.h"
+#include "structs/hit_info.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword q;
-    float f[4];
-} Vec;
 
 #define MOBY_CLASS_OF(moby) ((moby)->pclass)
 
@@ -99,8 +96,8 @@ void *moby_spawn_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         child->draw_dist = 0xFF;
         child->state = 0;
         child->scale = MOBY_CLASS_OF(child)->scale * scale_factor;
-        *(Quadword *)child->position = *(Quadword *)parent->position;
-        *(Quadword *)child->rot = *(Quadword *)parent->rot;
+        *(VecQuad *)child->position = *(VecQuad *)parent->position;
+        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
         child->lod_dist = 1;
         func_002A0F48(child);
     }
@@ -152,16 +149,16 @@ extern int ref_L04_003EDD40_08[] __attribute__((sda)); /* a number for the messa
 
 /* Takes the first free moby of the parent's group, sets it up from its class at a position and counts it as a child.
    Returns it, or 0 when there is no parent or no moby is left, which is reported. */
-Moby *SpawnChildMoby(Moby *parent, Vec *position)
+Moby *SpawnChildMoby(Moby *parent, Vec4 *position)
 {
     Moby *child;
     Moby *result;
     SpawnerVars *vars;
     ChildInfo *info;
-    Quadword start_copy;
+    VecQuad start_copy;
     float *start = (float *)&start_copy;
 
-    *(Quadword *)start = position->q;
+    *(VecQuad *)start = (VecQuad)position->q;
     if (!parent) {
         return 0;
     }
@@ -349,11 +346,11 @@ void glow_ring_init_variant(Moby *moby)
 
 /* Where the last collision query hit something. */
 typedef struct {
-    /* 0x00 */ Vec point;
+    /* 0x00 */ Vec4 point;
     u8 unk_10[0x10];
-    /* 0x20 */ Vec normal;
-    /* 0x30 */ Vec edge_end; /* these two are points on the surface (assumed) */
-    /* 0x40 */ Vec edge_start;
+    /* 0x20 */ Vec4 normal;
+    /* 0x30 */ Vec4 edge_end; /* these two are points on the surface (assumed) */
+    /* 0x40 */ Vec4 edge_start;
 } CollisionHit;
 
 /* The result of the last collision query. */
@@ -402,7 +399,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     float current[4];
     float unit[4];
     float step[4];
-    HitDescriptor hit;
+    HitInfo hit;
     float forward[4];
     float hit_point[4];
     float target[4];
@@ -415,18 +412,18 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     int line_hit;
     int has_hit = 0;
 
-    *(Quadword *)current = *(Quadword *)position;
+    *(VecQuad *)current = *(VecQuad *)position;
     hit.flags = 0x30000;
     hit.damage = 2;
     hit.source = projectile;
     hit.has_push = 1;
-    qcopy(hit.push, direction);
+    qcopy(hit.push.f, direction);
     vec_set_length_xy(&hit, &hit, 1);
     hit.strength = 1;
-    hit.push[3] = HIT_PUSH_W;
+    hit.push.f[3] = HIT_PUSH_MARK;
     hit.kind = 3;
     hit.source_class = projectile->oclass;
-    hit.push[2] = 1;
+    hit.push.f[2] = 1;
 
     FastVecAdd(step, current, direction);
     line_hit = CollLine(current, step, 0, vars->ignored, &hit);
@@ -476,7 +473,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
             vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
         } else if (collision->count > 0) {
-            *(Quadword *)forward = *(Quadword *)direction;
+            *(VecQuad *)forward = *(VecQuad *)direction;
             func_001290E0(&collision->hit.normal, &collision->hit.normal);
             func_001290E0(forward, forward);
             dot = FastVecDot(forward, &collision->hit.normal);
@@ -486,7 +483,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 add_vectors(target, current, direction);
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-                *(Quadword *)hit_point = collision->hit.point.q;
+                *(VecQuad *)hit_point = (VecQuad)collision->hit.point.q;
                 part_l04_spawn_burst(hit_point, direction, 4, 0);
             } else {
                 projectile->unk_BC = PROJECTILE_HIT_LEVEL;
@@ -500,7 +497,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
         }
     }
 done:
-    *(Quadword *)position = *(Quadword *)current;
+    *(VecQuad *)position = *(VecQuad *)current;
     return result;
 }
 
@@ -557,7 +554,7 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
         vars = rocket->pvars;
         if (target == 0) {
             ref_L04_003FA5A8_00(vectors, 0.33333334f, facing_yaw, facing_pitch);
-            *(Quadword *)start = *(Quadword *)position;
+            *(VecQuad *)start = *(VecQuad *)position;
             target = ref_L04_003FA5A8_01(rocket, start, vectors, &aim_yaw, &aim_pitch, &aim_height, ANGLE_20, 30.0f);
         }
         vars->owner = owner;
@@ -585,7 +582,7 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
             vars->delay_start = 1;
             vars->delay = 1;
         }
-        *(Quadword *)origin = *(Quadword *)owner->position;
+        *(VecQuad *)origin = *(VecQuad *)owner->position;
         origin[2] = position[2];
         ref_L04_003FA5A8_02(vectors, position, origin);
         if ((target != 0) && (target->oclass != ROCKET_CLASS_3004)) {
@@ -607,12 +604,6 @@ typedef struct {
     /* 0x78 */ s32 timer; /* 0 until it starts to end */
     /* 0x7C */ f32 age; /* in frames */
 } BlastVars;
-
-/* A HitDescriptor in whole 16-byte steps. KEPT: retail gives it this much of the stack. */
-typedef struct {
-    HitDescriptor hit;
-    s32 pad[2];
-} BlastHit;
 
 #define ANGLE_42_5 0.741765022277832f /* 42.5 degrees */
 #define ANGLE_30 0.523598849773407f /* 30 degrees */
@@ -662,21 +653,21 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
             }
         }
         if (fast_vec_dist(moby->position, g_special_moby_list[index]->position) > radius * 0.75f) {
-            BlastHit blast;
+            HitInfo blast;
 
-            blast.hit.source = vars->owner;
-            blast.hit.flags = BLAST_HIT_FLAGS;
-            blast.hit.kind = 2;
-            blast.hit.strength = 3;
-            blast.hit.source_class = moby->oclass;
-            blast.hit.damage = 1.0f;
-            blast.hit.has_push = BLAST_HIT_FLAGS;
+            blast.source = vars->owner;
+            blast.flags = BLAST_HIT_FLAGS;
+            blast.kind = 2;
+            blast.strength = 3;
+            blast.source_class = moby->oclass;
+            blast.damage = 1.0f;
+            blast.has_push = BLAST_HIT_FLAGS;
             angle = fast_arc_tan(g_special_moby_list[index]->position[0] - moby->position[0],
                                       g_special_moby_list[index]->position[1] - moby->position[1]);
-            blast.hit.push[0] = FastCos(angle);
-            blast.hit.push[1] = FastSin(angle);
-            blast.hit.push[2] = 1.0f;
-            blast.hit.push[3] = HIT_PUSH_W;
+            blast.push.f[0] = FastCos(angle);
+            blast.push.f[1] = FastSin(angle);
+            blast.push.f[2] = 1.0f;
+            blast.push.f[3] = HIT_PUSH_MARK;
             QueueMobyImpact(g_special_moby_list[index], &blast);
             PlayMobySound(sound, sound_flags, vars->owner);
         }
@@ -719,7 +710,7 @@ extern float StepAngleTowardTarget(void *angle, int a1, float target, float step
 extern void snd_stop_voice(int slot);
 extern void gfx_add_draw_callback_second(void *draw, void *moby);
 extern void DrawDomeEffect(void);
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda)); /* -1: none */
 
 /* Updates a blast that stays with its owner and grows. After 30 frames it stops hitting mobys, and 15 frames later its
@@ -730,13 +721,13 @@ void blast_effect_update(Moby *moby)
     int slot;
     SoundSlot *sound;
 
-    *(Quadword *)moby->position = *(Quadword *)vars->owner->position;
+    *(VecQuad *)moby->position = *(VecQuad *)vars->owner->position;
     StepAngleTowardTarget(&moby->rot[2], 0, vars->owner->rot[2], 0.026179943f /* 1.5 degrees */);
     vars->age = vars->age + 1.0f;
     if ((vars->timer != 0) && (fast_dec_word_timer(&vars->timer) != 0)) {
         slot = g_shield_dome_sound_handle;
         if (slot != -1) {
-            sound = (SoundSlot *)(g_sound_state + slot * SOUND_SLOT_SIZE);
+            sound = (SoundSlot *)((u8 *)&g_sound_state + (slot * SOUND_SLOT_SIZE) * 1);
             if ((sound->owner == vars->owner) && (sound->is_active != 0)) {
                 snd_stop_voice(slot);
             }
@@ -764,8 +755,8 @@ void *moby_create_at_parent_pose(Moby *parent, int oclass, float scale_factor)
         child->in_view = 1;
         child->state = 0;
         child->scale = MOBY_CLASS_OF(child)->scale * scale_factor;
-        *(Quadword *)child->position = *(Quadword *)parent->position;
-        *(Quadword *)child->rot = *(Quadword *)parent->rot;
+        *(VecQuad *)child->position = *(VecQuad *)parent->position;
+        *(VecQuad *)child->rot = *(VecQuad *)parent->rot;
         func_002A0F48(child);
     }
     return child;
@@ -860,7 +851,7 @@ typedef struct {
 #define PAD_RANGE_SQUARED 20.0f
 
 typedef struct {
-    Vec row[4];
+    Vec4 row[4];
 } Matrix;
 
 extern int GetFirstMobyInGroup(Moby **out, int group, int a2, int a3);
@@ -873,7 +864,7 @@ extern float ApproachValue(float *value, float target, float step);
    the boost comes and goes slowly. */
 void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
 {
-    Vec delta;
+    Vec4 delta;
     Matrix inverse;
     Moby *pad;
     BoostPadVars *pad_vars;
@@ -932,8 +923,8 @@ void racer_reset_for_race(Moby *racer)
     Route *route;
 
     vars->place = vars->start_place;
-    *(Quadword *)racer->position = *(Quadword *)vars->start_position;
-    *(Quadword *)racer->rot = *(Quadword *)vars->start_rot;
+    *(VecQuad *)racer->position = *(VecQuad *)vars->start_position;
+    *(VecQuad *)racer->rot = *(VecQuad *)vars->start_rot;
     vars->unk_0A0 = 0;
     places_behind = IntToFloat(vars->place - 1);
     vars->top_speed = 0.36916667f - places_behind * 0.011666667f
@@ -994,8 +985,8 @@ void racer_reset_for_race(Moby *racer)
 
         rider->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    *(Quadword *)vars->rider->position = *(Quadword *)racer->position;
-    *(Quadword *)vars->rider->rot = *(Quadword *)racer->rot;
+    *(VecQuad *)vars->rider->position = *(VecQuad *)racer->position;
+    *(VecQuad *)vars->rider->rot = *(VecQuad *)racer->rot;
     vars->rider->update_dist = 0;
     func_002A05A8(vars->rider);
     func_002A0F48(vars->rider);

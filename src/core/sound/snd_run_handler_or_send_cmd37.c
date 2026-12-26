@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/snd_command.h"
 
 /* One $gp-relative global (gp - 0x7B64): this unit is built with -G8 by its
    file name and the symbol is declared sda. Boot-time switch - with the flag
@@ -8,13 +9,13 @@ extern int g_snd_cmd_result __attribute__((sda));
 
 extern int sceCdBreak(void);
 
-extern void snd_queue_command(int arg0, int arg1, int arg2, int arg3, int arg4);
+extern void snd_SendIOPCommandNoWait(int arg0, int arg1, int arg2, int arg3, int arg4);
 
-/* Runs the local handler, or sends sound command 0x37 when the sound server is in use. */
-int snd_run_handler_or_send_cmd37(void) {
+/* sceCdBreak, through the IOP stream code when it owns the CD. */
+int snd_StreamSafeCdBreak(void) {
     if (g_snd_cmd_result == 0)
         return sceCdBreak();
-    snd_queue_command(0x37, 0, 0, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_CD_BREAK, 0, 0, 0, 0);
     return 1;
 }
 

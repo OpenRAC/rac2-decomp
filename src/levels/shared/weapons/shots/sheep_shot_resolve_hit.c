@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -29,7 +30,7 @@ typedef struct Globals {
 extern Globals g_collision_result;
 extern char *g_collision_hero_owner;
 extern u8 g_selected_weapon_index;
-extern Ent g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 
 extern int CollLine(void *, void *, int, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -57,7 +58,7 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
         (*(short *)(*(char **)(g_collision_result.hero + 0x24) + 0x46) == 5 ||
          (*(u16 *)(g_collision_result.hero + 0x34) & 0x4000) != 0)) {
         vec_scale_to_length(vec, st, 1.0f);
-        e = &g_weapon_l00_table[g_selected_weapon_index];
+        e = (Ent *)&g_weapon_l00_table[g_selected_weapon_index].is_weapon;
         scale = 1.0f;
         is2 = e->used != 0 && e->mode == 2;
         if (is2) {

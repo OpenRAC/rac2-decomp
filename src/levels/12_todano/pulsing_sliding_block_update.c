@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -18,7 +19,6 @@ extern float g_block_pull_strength __attribute__((sda));
 extern float g_block_spring_strength __attribute__((sda));
 extern float g_block_damping __attribute__((sda));
 typedef struct { char pad[0x78]; int color; } Actor;
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float origin[4]; float position, velocity, angle; } State;
 
 /* Todano's copy of func_L02_003EA180: the same pulsing actor and spring-driven slide. */
@@ -26,7 +26,7 @@ typedef struct { float origin[4]; float position, velocity, angle; } State;
    once the hero hits it. */
 void pulsing_sliding_block_update(Moby *actor) {
     State *vars = actor->pvars;
-    Quadword offset_vec;
+    VecQuad offset_vec;
     int brightness;
     float slide_dir;
 

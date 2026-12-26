@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The bodies that reach a global through $gp live in this -G8 sibling of
    L06_0033BDC0.c; the declarations carry the sda attribute so that cc1 emits
@@ -63,7 +65,7 @@ void spark_burst_on_hit_update(char *moby_in)
    level's step, and it is retired when its angle has turned too far */
 extern void oscillating_height_update(char *a0);
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern void snd_stop_voice(int);
 
@@ -76,7 +78,7 @@ void parent_linked_sound_update(char *moby_in)
     char *vars;
     char *parent_vars;
     char *parent_moby;
-    char *sound_slot;
+    VoicePoolRow *sound_slot;
     int parent_index;
     int sound_handle;
     long long saved_value;
@@ -108,9 +110,9 @@ void parent_linked_sound_update(char *moby_in)
                 if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0xC)) != 0) {
                     sound_handle = *(int *)(vars + 0xC);
                     if (sound_handle != -1) {
-                        sound_slot = g_sound_state + sound_handle * 0x70;
-                        if (*(int *)(sound_slot + 0x88) == (int)moby) {
-                            if (*(unsigned char *)(sound_slot + 0x74) != 0)
+                        sound_slot = VOICE_ROW(sound_handle);
+                        if ((int)sound_slot->voice.moby == (int)moby) {
+                            if (sound_slot->voice.state != VOICE_FREE)
                                 snd_stop_voice(sound_handle);
                         }
                     }
@@ -125,9 +127,9 @@ void parent_linked_sound_update(char *moby_in)
             if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0xC)) != 0) {
                 sound_handle = *(int *)(vars + 0xC);
                 if (sound_handle != -1) {
-                    sound_slot = g_sound_state + sound_handle * 0x70;
-                    if (*(int *)(sound_slot + 0x88) == (int)moby) {
-                        if (*(unsigned char *)(sound_slot + 0x74) != 0)
+                    sound_slot = VOICE_ROW(sound_handle);
+                    if ((int)sound_slot->voice.moby == (int)moby) {
+                        if (sound_slot->voice.state != VOICE_FREE)
                             snd_stop_voice(sound_handle);
                     }
                 }
@@ -160,7 +162,6 @@ extern int g_switch_explode_param_a __attribute__((sda));
 extern int g_switch_explode_param_b __attribute__((sda));
 extern int g_switch_explode_param_c __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 #define GROUP (*(unsigned char *)((u8 *)s1 + 0x21))
 #define FOR_EACH_ID(p) \
@@ -177,7 +178,7 @@ void group_switch_update(char *moby_in)
     char *vars;
     unsigned short *member_id;
     char *member;
-    char *sound_slot;
+    VoicePoolRow *sound_slot;
     char *member2;
     unsigned short *member_id2;
     int variant;
@@ -206,8 +207,8 @@ state_armed:
         moby_set_state(s1, 4, -1);
     }
     UpdatePathMobySpacing(s1);
-    sound_slot = g_sound_state + *(int *)(vars + 0x54) * 0x70;
-    if (*(int *)(sound_slot + 0x88) != (int)s1 || *(unsigned char *)(sound_slot + 0x74) == 0)
+    sound_slot = VOICE_ROW(*(int *)(vars + 0x54));
+    if ((int)sound_slot->voice.moby != (int)s1 || sound_slot->voice.state == VOICE_FREE)
         *(int *)(vars + 0x54) = PlayMobySound(0, 4, s1);
     if (s1->in_view == 0)
         goto done;
@@ -253,7 +254,7 @@ state_broken:
     euler_rotation_basis(s1->rot_rows, s1->rot);
     s1->position[2] = s1->position[2] - 0.0200000014f;
     if (math_random_int_below(4) == 0 && s1->oclass == 0x86B /* moby class 2155 */) {
-        *(TI128 *)spray_velocity = 0;
+        *(VecQuad *)spray_velocity = 0;
         spray_velocity[2] = 0.083333336f;
         moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "enums/item_id.h"
 
 /* func_US2_L11_004455E0: the Joba copy of func_US2_L02_003FF808 (src/us2/levels/02_maktar_nebula/
  * L02_003FF808-g8.c), v2.00's menu panel, with this level's data (named as in v1.01's
@@ -28,8 +30,7 @@ extern int g_selection_panel_window_arg_b;
 extern char g_str_count_line_format[], g_str_challenge_label_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
-typedef struct { unsigned char pad[4]; unsigned char enabled; unsigned char rest[0xdb]; } MenuRecord;
-extern unsigned char g_item_l11_record_table[];
+extern WeaponRow g_item_l11_record_table[];
 extern int g_selection_panel_header_color __attribute__((sda));
 extern int g_selection_panel_window_arg_d __attribute__((sda));
 extern int g_selection_panel_height __attribute__((sda));
@@ -135,7 +136,7 @@ counts:
     for(i=SEL+1;i<13;i++) {
         if(!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
         if(i>=11 && !flag_is_byte_set()) continue;
-        if(i==8 && !((MenuRecord *)(g_item_l11_record_table + g_item_slot_to_record[0x1e] * 0xe0))->enabled) continue;
+        if(i==8 && !(&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         text=((char *)GetLocalizedString(0x2dd7)); x5=&g_selection_panel_next_hint_x[g_language]; h=0.5f; y5=hud_coord1((float)g_selection_panel_next_hint_y, g_hud_label_y_param, h); do { c5=g_selection_panel_next_hint_color; } while(0); text_draw_small(*x5,y5,c5,text,func_001157AC(text)); break;
     }
     half=0.5f;

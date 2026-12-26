@@ -3,6 +3,7 @@
    special screen also requires the active menu to be D_0025E680 or D_0025A190. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/pad.h"
 
 extern char g_pause_menu_state[];
 typedef struct {
@@ -31,10 +32,6 @@ typedef struct {
     int page;               /* 0x230: current page, 0..27 */
 } PageMap;
 
-typedef struct {
-    u8 pad[0x1C4];
-    u32 buttons;            /* 0x1C4 */
-} PagePad;
 
 typedef struct {
     u8 pad[0x30];
@@ -50,7 +47,7 @@ typedef struct {
 } PagePreview;
 
 extern char g_map_overlay_state[];
-extern char g_pad_state[];
+extern PadState g_pad_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_level_page_root[];
@@ -84,11 +81,11 @@ int level_page_menu_update_input_us2(PageMenu *menu)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;
     }
-    if ((((PagePad *)g_pad_state)->buttons & 0xD00) && !((PageRoot *)g_pause_menu_state)->lock && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !((PageRoot *)g_pause_menu_state)->lock && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root)
         return 1;
 
     /* Next and previous_page available page. */
-    if (((PagePad *)g_pad_state)->buttons & 8) {
+    if (g_pad_state.pressed_unmasked & PAD_R1) {
         for (next_page = ((PageMap *)g_map_overlay_state)->page + 1; next_page < 28; next_page++) {
             if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
                 if (map_find_table_index(next_page) < 0)
@@ -98,7 +95,7 @@ int level_page_menu_update_input_us2(PageMenu *menu)
             }
         }
     }
-    if (((PagePad *)g_pad_state)->buttons & 4) {
+    if (g_pad_state.pressed_unmasked & PAD_L1) {
         for (next_page = ((PageMap *)g_map_overlay_state)->page - 1; next_page >= 0; next_page--) {
             if (g_map_visited_flags[next_page] || g_current_map_index == next_page) {
                 if (map_find_table_index(next_page) < 0)
@@ -117,7 +114,7 @@ int level_page_menu_update_input_us2(PageMenu *menu)
     row_count = menu_list_active_entries_us2((int *)0x70000000, 0, (int *)0x70000100, 1);
     menu->count = row_count;
     if (row_count) {
-        u32 buttons = ((PagePad *)g_pad_state)->buttons;
+        u32 buttons = g_pad_state.pressed_unmasked;
         int *selections = menu->selection;
         {
             int *entry = &selections[((PageMap *)g_map_overlay_state)->page];
@@ -147,7 +144,7 @@ int level_page_menu_update_input_us2(PageMenu *menu)
     }
 
     /* Back. */
-    if ((((PagePad *)g_pad_state)->buttons & 0x10) && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root) {
+    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root) {
         int back = *(int *)(((PageRoot *)g_pause_menu_state)->owner + 0xE0);
         int status;
         if (back)
@@ -162,7 +159,7 @@ done:
     }
 
     /* Open the page's special screen. */
-    if ((((PagePad *)g_pad_state)->buttons & 0x20) && ((PageMap *)g_map_overlay_state)->page >= 0) {
+    if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && ((PageMap *)g_map_overlay_state)->page >= 0) {
         if (((PageRoot *)g_pause_menu_state)->active)
             return 0;
         if (((PageMap *)g_map_overlay_state)->page == 0)

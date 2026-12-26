@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
 extern void DeleteMoby(void *);
@@ -17,16 +16,16 @@ extern float g_effect_explode_params_a __attribute__((sda));
 /* Three-state effect object: spawns its first effect, waits for the hit, then fires the closing effects and retires itself. */
 void three_state_effect_update_pal(Moby *moby)
 {
-    EffectVector offset;
-    EffectVector drift;
+    Vec4 offset;
+    Vec4 drift;
     u8 *vars = moby->pvars;
 
-    offset.bits = 0;
-    offset.value[1] = -0.14f;
-    offset.value[2] = 0.14f;
+    offset.q = 0;
+    offset.f[1] = -0.14f;
+    offset.f[2] = 0.14f;
     switch (moby->state) {
     case 0:
-        part_spawn_object_following_effect(offset.value, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
+        part_spawn_object_following_effect(offset.f, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -37,10 +36,10 @@ void three_state_effect_update_pal(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        drift.bits = 0;
-        drift.value[1] = -0.060000002f;
-        drift.value[2] = 0.020000001f;
-        part_l00_spawn_spark_burst_pal(moby, offset.value, drift.value, 25, 2, 0.2f, 0.10000001f, 1.5f, 6.0f, 0.8f);
+        drift.q = 0;
+        drift.f[1] = -0.060000002f;
+        drift.f[2] = 0.020000001f;
+        part_l00_spawn_spark_burst_pal(moby, offset.f, drift.f, 25, 2, 0.2f, 0.10000001f, 1.5f, 6.0f, 0.8f);
         part_explode_object_into_pieces_pal(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);

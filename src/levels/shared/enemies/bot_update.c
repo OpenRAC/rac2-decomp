@@ -4,8 +4,7 @@
 #include "structs/moby.h"
 #include "pvars/bot.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } MotionVector;
+#include "structs/vector.h"
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -77,7 +76,7 @@ extern int moby_step_at_own_position(char *);
 /* Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). */
 void bot_update(Moby *object)
 {
-    MotionVector point, other, delta;
+    Vec4 point, other, delta;
     BotVars *state = object->pvars;
     u8 *target, *parent, *member, *pos, *mtx, *rot;
     u32 dispatch;
@@ -380,7 +379,7 @@ void bot_update(Moby *object)
             else if (math_is_value_within_step((char *)object, 20.0f)) moby_set_flag_bit(state->work_place, 1);
             break;
         case 22: {
-            MotionVector *offset;
+            Vec4 *offset;
             FastVecAdd(object->position, object->position, state->move.velocity);
             qzero_nc(&point); qzero_nc(&other);
             type = object->oclass;

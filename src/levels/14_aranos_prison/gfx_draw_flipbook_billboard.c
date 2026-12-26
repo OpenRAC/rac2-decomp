@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Own unit: the 32-byte D_L14_001B03B8 table is gp-relative only under -G32. */
-typedef int Quad128 __attribute__((mode(TI)));
-typedef union { float f[4]; Quad128 q; } Vec;
-typedef struct { Vec pos[4]; u32 color[4]; float uv[4][2]; char tail[24]; u64 regs; } DrawPacket;
+typedef struct { Vec4 pos[4]; u32 color[4]; float uv[4][2]; char tail[24]; u64 regs; } DrawPacket;
 
 extern unsigned char *g_moby_l14_pool[] __attribute__((sda));
 extern unsigned char g_cheat_flags[] __attribute__((sda));

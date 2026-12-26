@@ -1,16 +1,17 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern u8 *g_pulled_particle_bytes; /* the pictures */
 extern float g_camera_position_vec[];
 
 /* Spawns a particle 0.9 nearer to the camera, which starts to move and change after a delay. turn is 0 for a quarter
    turn, 1 for 0x5A, 2 for random. Sizes are parts of PARTICLE_SIZE_ONE. */
-Particle *part_spawn_pulled_particle(float end_size, float start_size, Quad *position, int life, int color, int turn,
+Particle *part_spawn_pulled_particle(float end_size, float start_size, VecQuad *position, int life, int color, int turn,
                                      int spin_speed, float *velocity, int delay, int picture, short first_part,
                                      int position_w)
 {
@@ -20,7 +21,7 @@ Particle *part_spawn_pulled_particle(float end_size, float start_size, Quad *pos
         DelayedSizeAlpha *tween = (DelayedSizeAlpha *)particle->data;
         float to_camera[4] __attribute__((aligned(16)));
 
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         particle->position[3] = IntToFloat(position_w);
         particle->color = color;
         particle->blend = PARTICLE_ADDS;

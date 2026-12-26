@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselHeroLaunchVars {
@@ -8,14 +9,13 @@ typedef struct DamoselHeroLaunchVars {
     /* 0x2A0 */ void *unk_2A0;
 } DamoselHeroLaunchVars;
 
-typedef int TI16 __attribute__((mode(TI)));
 
 typedef struct Vecs {
-    TI16 a;
-    TI16 b;
-    TI16 unused[3];
-    TI16 c;
-    TI16 d;
+    VecQuad a;
+    VecQuad b;
+    VecQuad unused[3];
+    VecQuad c;
+    VecQuad d;
 } Vecs;
 
 

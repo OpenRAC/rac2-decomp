@@ -2,7 +2,9 @@
 /* func_PAL_L00_004266C8, the PAL copy of func_L00_004212B8: the same C, where the 15 and 16 frame limits
    become 12 and 13 and the timers are scaled by (D * 5 + 2) / 6. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 typedef struct {
     float base[4];
     float a10[4];
@@ -57,7 +59,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
 {
     float move_vec[4], tmp[4];
     Ctl *ctl = (Ctl *)(*(char **)(moby + 0x70) + 0x60);
-    char *cam = g_camera_move_state;
+    CameraFollow *cam = g_camera_move_state;
     char *axis;
     char *proj;
     int use_stored;
@@ -66,7 +68,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
         ctl->hEC = 0xC;
         ctl->fD6 = 1;
         ctl->hEE = 1;
-        FastVecScale(ctl->a10, cam + 0x30, FastVecDot(ctl, cam + 0x30));
+        FastVecScale(ctl->a10, cam->up_target, FastVecDot(ctl, cam->up_target));
         qcopy(ctl->a20, ctl->a10);
         if ((u32)(ctl->st - 5) < 3 || ctl->st == 3)
             cam_compute_offset(ctl->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -74,7 +76,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
         short st = ctl->hEE;
         if (st == 1) {
             float r;
-            FastVecScale(ctl->a10, cam + 0x30, FastVecDot(ctl, cam + 0x30));
+            FastVecScale(ctl->a10, cam->up_target, FastVecDot(ctl, cam->up_target));
             qcopy(ctl->a20, ctl->a10);
             if ((u32)(ctl->st - 5) < 3 || ctl->st == 3)
                 cam_compute_offset(ctl->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -84,7 +86,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
             ctl->hEE = 2;
         } else {
             if (st >= 2) {
-                FastVecScale(ctl->a10, cam + 0x30, FastVecDot(ctl, cam + 0x30));
+                FastVecScale(ctl->a10, cam->up_target, FastVecDot(ctl, cam->up_target));
                 qcopy(ctl->a20, ctl->a10);
                 if ((u32)(ctl->st - 5) < 3 || ctl->st == 3)
                     cam_compute_offset(ctl->a30, 1, g_weapon_aim15_level * 0.5f);
@@ -94,7 +96,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
             }
         }
     }
-    axis = cam + 0x30;
+    axis = cam->up_target;
     hero_copy_vector_to_out(moby, move_vec);
     if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
         FastVecScale(out, axis, FastVecDot(ctl, axis));
@@ -104,12 +106,12 @@ void cam_follow_compute_position_pal(char *moby, void *out)
         if (ctl->st != 0xB) {
             ctl->st = 0xB;
             {
-                char *o;
+                FollowCameraState *o;
                 int t;
                 qcopy(moby + 0x40, moby);
                 o = *(char **)(moby + 0x70);
                 t = (g_camera_default_frame_count * 5 + 2) / 6;
-                { char *m = o + 0x20;
+                { char *m = &o->view;
                 *(s16 *)m = t;
                 *(float *)(m + 0x24) = 1.0f / IntToFloat((s16)t); }
             }

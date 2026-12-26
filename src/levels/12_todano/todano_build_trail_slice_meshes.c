@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct HomingFollowerVars {
@@ -92,7 +93,6 @@ void todano_build_trail_slice_meshes(void)
         g_trail_slice_state.mesh = 0;
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern float FastVecDot(void *, void *);
 extern float FastCos(float);
@@ -134,7 +134,7 @@ void homing_follower_update(Moby *object) {
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);
-            *(Quadword *)targetOffset = *(Quadword *)push;
+            *(VecQuad *)targetOffset = *(VecQuad *)push;
             targetOffset[2] = 0.0f;
             sideDir[0] = FastCos(object->rot[2] + 4.7123895f);
             sideDir[1] = FastSin(object->rot[2] + 4.7123895f);

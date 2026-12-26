@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarMenuSelectVars {
@@ -396,7 +400,6 @@ void scene_start_count_views(Moby *moby, int sceneKind) {
     MemcardSave(0, -1);
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_spark_burst_vectors[8] __attribute__((sda));
 extern float g_spark_burst_speed_min __attribute__((sda));
@@ -437,10 +440,10 @@ void part_spawn_spark_bursts(char *moby, char *offsetVec) {
         matrix_mul_vec3(worldPos, vecPtr, moby + 0xC0);
         vecPtr += 0x10;
         FastVecAdd(worldPos, worldPos, moby + 0x10);
-        *(TI128 *)tempVec = 0;
+        *(VecQuad *)tempVec = 0;
         speed = math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max);
         tempVec[2] = -(speed * 0.016666668f);
-        *(TI128 *)sparkVelocity = *(TI128 *)tempVec;
+        *(VecQuad *)sparkVelocity = *(VecQuad *)tempVec;
         FastVecAdd(sparkVelocity, sparkVelocity, offsetVec);
         if (g_frame_l02_counter & 1) {
             part_spawn_scaling(worldPos, velocityPtr, g_spark_burst_a_word0, g_spark_burst_a_word1, math_random_int_range(0x12, 0x16), g_spark_burst_a_color, -10, 1);
@@ -521,7 +524,7 @@ typedef struct {
     char pad1[0xDB];
 } Record;
 
-extern Record g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 
 extern s32 hero_l00_set_move_state(s32, s32);
 extern s32 PadPressedWithin(s32, s32, s32 *);
@@ -555,12 +558,12 @@ void menu_select_next_usable(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                record = &g_material_l02_table[g_item_slot_to_record[0x1E]];
+                record = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }
             if (i == 8) {
-                record = &g_material_l02_table[g_item_slot_to_record[0x2A]];
+                record = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }
@@ -581,7 +584,7 @@ extern float g_actor_message_threshold __attribute__((sda));
 extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
@@ -605,7 +608,7 @@ extern s32 fast_dec_word_timer(void *);
 /* Picks a random idle message for the actor to say, from the ones not yet played. */
 void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float threshold) {
     MaktarActorPickVars *state = moby->pvars;
-    Moby *msgSystem = g_music_state;
+    MusicStreamState *msgSystem = &g_music_state;
     Hero *hero;
     Hero *hero2;
     s32 id23;
@@ -618,9 +621,9 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
     s32 count;
     float acc;
 
-    if ((s32)msgSystem->pvars != 0)
+    if (msgSystem->secondary.handle != 0)
         return;
-    if ((s32)msgSystem->pclass != -1)
+    if (msgSystem->queued_secondary_track != -1)
         return;
     if (state->unk_E4 != 0)
         return;
@@ -687,11 +690,6 @@ extern f32 g_helper_offset_c_x __attribute__((sda));
 extern f32 g_helper_offset_c_y __attribute__((sda));
 extern f32 g_helper_offset_c_z __attribute__((sda));
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 /* In state 8 the actor's 0xC0 object is created through func_L00_002D70A0(5) when missing,
    otherwise it gets one of three float triples: by the class (+0xAA, 0x9F8 or 0xA44) of the
@@ -705,7 +703,7 @@ void actor_update_helper_offsets(Moby *moby) {
     MaktarActorVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3 *obj = vars->unk_C0;
+        Vec3f *obj = vars->unk_C0;
 
         if (obj == 0) {
             vars->unk_C0 = cam_alloc_override_slot(5);
@@ -715,17 +713,17 @@ void actor_update_helper_offsets(Moby *moby) {
             if (attended != 0) {
                 if (*(s16 *)(attended + 0xAA) == MOBY_CLASS_CHAINBLADE) {
                     obj->x = g_helper_offset_b_x;
-                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_b_y;
-                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_b_z;
+                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_b_y;
+                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_b_z;
                 } else if (*(s16 *)(attended + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     obj->x = g_helper_offset_c_x;
-                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_c_y;
-                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_c_z;
+                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_c_y;
+                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_c_z;
                 }
             } else {
                 obj->x = g_helper_offset_a_x;
-                (((Vec3 *)vars->unk_C0))->y = g_helper_offset_a_y;
-                (((Vec3 *)vars->unk_C0))->z = g_helper_offset_a_z;
+                (((Vec3f *)vars->unk_C0))->y = g_helper_offset_a_y;
+                (((Vec3f *)vars->unk_C0))->z = g_helper_offset_a_z;
             }
         }
     } else {

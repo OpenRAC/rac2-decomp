@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef int s128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern u8 g_hero_option_flag __attribute__((sda));
 extern s32 nearest_rail_point(void *, void *, void *, void *, void *, void *, void *, s32, s32);
@@ -31,7 +31,7 @@ void FindGrindRail(void)
                 goto call;
             return;
 call:
-            *(s128 *)probe.position = *(s128 *)&g_hero.motion;
+            *(VecQuad *)probe.position = *(VecQuad *)&g_hero.motion;
             if (nearest_rail_point(probe.position, &probe.rail, probe.contact, &probe.segment, &probe.parameter, &probe.kind, 0, 0, 0) != 0) {
                 hero_base = ((char *)&g_hero + 0x80) - 0x80;
                 if (*(s32 *)(hero_base + 0x2294) == 0x28 && *(s32 *)(hero_base + 0x694) != 0 && probe.rail == *(s32 *)(hero_base + 0x630))

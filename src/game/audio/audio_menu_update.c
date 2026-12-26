@@ -5,7 +5,7 @@ extern void prompt_bar_update(void *);
 extern void menu_set_anchor_pos(void *, float, float);
 extern void object_set_first_float4(void *, float, float, float, float);
 extern int snd_play_from_global_bank(int, int, void *);
-extern void snd_send_cmd11_one_value(int);
+extern void snd_SetPlaybackMode(int);
 extern void meter_set_value(void *, int);
 extern void snd_set_default_group_volumes(void);
 
@@ -70,7 +70,7 @@ int audio_menu_update(char *object, int flags)
             snd_play_from_global_bank(4, 0, 0);
             value = *(int *)(g_subtitles_option + 4) == 0;
             *(int *)(g_subtitles_option + 4) = value;
-            snd_send_cmd11_one_value(!value);
+            snd_SetPlaybackMode(!value);
         } else {
             snd_play_from_global_bank(5, 0, 0);
         }

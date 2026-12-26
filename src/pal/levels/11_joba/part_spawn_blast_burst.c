@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int u128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
 extern int g_blast_burst_last_indices[6] __attribute__((sda));
 extern u8 g_blast_burst_ring_param_a __attribute__((sda));
@@ -40,7 +40,7 @@ void part_spawn_blast_burst_pal(char *obj, char *pos)
     int i, index, first, last, life;
     char *spark;
 
-    *(u128 *)velocity = 0;
+    *(VecQuad *)velocity = 0;
     velocity[2] = 0.16000001f;
     damage = 4.0f;
     size = 5.0f;

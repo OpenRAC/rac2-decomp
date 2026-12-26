@@ -4,13 +4,9 @@
  * order within each EE register bank.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-#define INT(p,o) (*(int *)((char *)(p)+(o)))
-#define FLOAT(p,o) (*(float *)((char *)(p)+(o)))
-#define HALF(p,o) (*(short *)((char *)(p)+(o)))
-#define UHALF(p,o) (*(u16 *)((char *)(p)+(o)))
-typedef struct { u8 pad0[0xAA]; s16 oclass; u8 padAC[0xF8 - 0xAC]; float rotz; u8 padFC[0x100 - 0xFC]; } Moby;
 extern int g_barlow_state_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern char *g_moby_l04_pool[] __attribute__((sda));
@@ -45,90 +41,90 @@ extern void enemy_turn_toward_hero(u8 *);
 extern void DeleteMoby(void *);
 
 /* Per-frame update for the Gadgetron Hound of Cuddly Death (moby class 4022): picks between idling, wandering, turning and attacking, falls back if it drops too low, and runs the shared enemy helpers. */
-void gadgetron_hound_update(u8 *object)
+void gadgetron_hound_update(Moby *object)
 {
     char *vars;
     u8 *other;
-    union { Quad q; float f[4]; } movement, position;
+    union { VecQuad q; float f[4]; } movement, position;
     unsigned int flags;
     int kind, choice, state;
     float delay;
     if (g_barlow_state_flags[0]) return;
-    vars=*(char **)(object+0x68);
+    vars=object->pvars;
     barlow_enemy_update_common(object);
-    kind=(u8)object[0x95];
+    kind=(u8)object->behavior;
     switch(kind) {
     case 0:
-        if(INT(vars,0x328)==-1 || INT(vars,0x32c)==-1 || (other=(u8 *)g_moby_l04_pool[0]+INT(vars,0x32c)*256)==object ||
+        if(*(int *)((u8 *)vars + 0x328)==-1 || *(int *)((u8 *)vars + 0x32c)==-1 || (other=(u8 *)g_moby_l04_pool[0]+*(int *)((u8 *)vars + 0x32c)*256)==object ||
             !other || other[0x20]==254 || other[0x20]==253) {
             fast_dec_word_timer((int *)(vars+0x31c));
-            if(INT(vars,0x254)==1) {
-                if(INT(vars,0x328)!=-1) {
+            if(*(int *)((u8 *)vars + 0x254)==1) {
+                if(*(int *)((u8 *)vars + 0x328)!=-1) {
                     Moby *pool=(Moby *)g_moby_l04_pool[0];
-                    UHALF(object,0x34)&=0xffbe;
-                    INT(object,0x98)=INT(*(char **)(object+0x24),0x10);
-                    if(pool[INT(vars,0x328)].oclass==0x929 /* moby class 2345 */) {
+                    object->flags&=0xffbe;
+                    object->collision=*(int *)((u8 *)(char *)object->pclass + 0x10);
+                    if(pool[*(int *)((u8 *)vars + 0x328)].oclass==0x929 /* moby class 2345 */) {
                         moby_set_state(object,7,3); anim_start_immediate(object,7,0);
-                        FLOAT(object,0xf8)=FLOAT(g_moby_l04_pool[0]+INT(vars,0x328)*256,0xf8);
-                        INT(vars,0x328)=-1;
+                        object->rot[2]=*(float *)((u8 *)(g_moby_l04_pool[0]+*(int *)((u8 *)vars + 0x328)*256) + 0xf8);
+                        *(int *)((u8 *)vars + 0x328)=-1;
                         goto heightCheck;
                     }
-                    INT(vars,0x328)=-1;
+                    *(int *)((u8 *)vars + 0x328)=-1;
                     moby_set_state(object,4,2);
-                    if(object[0x43]!=7) anim_start_blended(object,7,0,14);
+                    if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                 } else {
                     if(math_random_int_below(9)==0) {
                         if(math_random_int_below(2)!=0) {
                             moby_set_state(object,3,2);
-                            if(object[0x43]!=3) anim_start_blended(object,3,0,14);
-                            if(math_random_int_below(2)==1 && object[0x43]!=4) anim_start_blended(object,4,0,14);
+                            if(object->next_seq!=3) anim_start_blended(object,3,0,14);
+                            if(math_random_int_below(2)==1 && object->next_seq!=4) anim_start_blended(object,4,0,14);
                         } else {
                             moby_set_state(object,4,2);
-                            if(object[0x43]!=7) anim_start_blended(object,7,0,14);
+                            if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                         }
                     }
                 }
-                UHALF(object,0x34)&=0xffbe;
-                INT(object,0x98)=INT(*(char **)(object+0x24),0x10);
-            } else if(HALF(vars,0x306)!=0) {
+                object->flags&=0xffbe;
+                object->collision=*(int *)((u8 *)(char *)object->pclass + 0x10);
+            } else if(*(short *)((u8 *)vars + 0x306)!=0) {
                 moby_set_state(object,2,1);
-                HALF(vars,0x306)=0;
-                INT(vars,0x2fc)=FloatToInt(math_random_float_range(FLOAT(vars,0x2f8)*0.8f,FLOAT(vars,0x2f8)*1.2f)*60.0f);
-                HALF(vars,0x300)=0;
+                *(short *)((u8 *)vars + 0x306)=0;
+                *(int *)((u8 *)vars + 0x2fc)=FloatToInt(math_random_float_range(*(float *)((u8 *)vars + 0x2f8)*0.8f,*(float *)((u8 *)vars + 0x2f8)*1.2f)*60.0f);
+                *(short *)((u8 *)vars + 0x300)=0;
             }
         }
 
         break;
     case 1:
-        if(INT(vars,0x254)==1) {
+        if(*(int *)((u8 *)vars + 0x254)==1) {
             moby_set_state(object,4,2);
-            if(object[0x43]!=7) anim_start_blended(object,7,0,14);
-        } else if(INT(vars,0x2fc)==0) {
+            if(object->next_seq!=7) anim_start_blended(object,7,0,14);
+        } else if(*(int *)((u8 *)vars + 0x2fc)==0) {
             moby_set_state(object,1,0);
-            if(object[0x43]!=2) anim_start_blended(object,2,0,12);
+            if(object->next_seq!=2) anim_start_blended(object,2,0,12);
         }
 
         break;
     case 2:
-        if(INT(vars,0x254)!=1 && math_random_int_below(19)==0) {
+        if(*(int *)((u8 *)vars + 0x254)!=1 && math_random_int_below(19)==0) {
             moby_set_state(object,2,1);
-            INT(vars,0x2fc)=FloatToInt(math_random_float_range(FLOAT(vars,0x2f8)*0.8f,FLOAT(vars,0x2f8)*1.2f)*60.0f);
-            HALF(vars,0x300)=0;
+            *(int *)((u8 *)vars + 0x2fc)=FloatToInt(math_random_float_range(*(float *)((u8 *)vars + 0x2f8)*0.8f,*(float *)((u8 *)vars + 0x2f8)*1.2f)*60.0f);
+            *(short *)((u8 *)vars + 0x300)=0;
         }
 
         break;
     case 3:
-        if(object[0x20]!=7) {
+        if(object->state!=7) {
         flags=moby_dispatch_action_by_kind(object,vars+0x60);
-        if(flags&1) { HALF(vars,0x98)=0; SetDeathBits(object,0,3); part_queue_moby_for_glow(object,0,0); return; }
+        if(flags&1) { *(short *)((u8 *)vars + 0x98)=0; SetDeathBits(object,0,3); part_queue_moby_for_glow(object,0,0); return; }
         if(flags&2) {
-            if(INT(vars,0x254)==1) {
+            if(*(int *)((u8 *)vars + 0x254)==1) {
                 moby_set_state(object,4,2);
-                if(object[0x43]!=7) anim_start_blended(object,7,0,14);
+                if(object->next_seq!=7) anim_start_blended(object,7,0,14);
             } else {
                 moby_set_state(object,2,1);
-                INT(vars,0x2fc)=FloatToInt(math_random_float_range(FLOAT(vars,0x2f8)*0.8f,FLOAT(vars,0x2f8)*1.2f)*60.0f);
-                HALF(vars,0x300)=math_random_int_range(120,700);
+                *(int *)((u8 *)vars + 0x2fc)=FloatToInt(math_random_float_range(*(float *)((u8 *)vars + 0x2f8)*0.8f,*(float *)((u8 *)vars + 0x2f8)*1.2f)*60.0f);
+                *(short *)((u8 *)vars + 0x300)=math_random_int_range(120,700);
             }
         }
 
@@ -136,100 +132,100 @@ void gadgetron_hound_update(u8 *object)
         break;
     }
 heightCheck:
-    if(FLOAT(object,0x18)-FLOAT(vars,0x2e8)>10.0f || FLOAT(object,0x18)<10.0f) {
-        HALF(vars,0x98)=0; qzero(object+0xf0);
+    if(object->position[2]-*(float *)((u8 *)vars + 0x2e8)>10.0f || object->position[2]<10.0f) {
+        *(short *)((u8 *)vars + 0x98)=0; qzero(object->rot);
         SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
-    if(FLOAT(object,0x18)<75.0f && g_current_map_index==11) {
-        HALF(vars,0x98)=0; qzero(object+0xf0);
+    if(object->position[2]<75.0f && g_current_map_index==11) {
+        *(short *)((u8 *)vars + 0x98)=0; qzero(object->rot);
         SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
-    state=(u8)object[0x20];
+    state=(u8)object->state;
     switch(state) {
     case 1:
         FastDecTimer((short *)(vars+0x300));
-        if(object[0x43]==0 && HALF(vars,0x300)) anim_start_blended(object,7,0,14);
-        if (HALF(vars,0x300)>=21)
+        if(object->next_seq==0 && *(short *)((u8 *)vars + 0x300)) anim_start_blended(object,7,0,14);
+        if (*(short *)((u8 *)vars + 0x300)>=21)
             ApproachValue((float *)(vars+0x124),g_hound_move_speed*0.01666666753590107f,0.0019444444915279746f);
         else
             ApproachValue((float *)(vars+0x124),0.0f,0.0019444444915279746f);
-        if(object[0x43]==7) {
-            FLOAT(object,0x48)=0.8f;
-            if(HALF(vars,0x300)==0) {
-                if(object[0x43]!=math_random_int_below(3)) {
+        if(object->next_seq==7) {
+            object->anim_speed=0.8f;
+            if(*(short *)((u8 *)vars + 0x300)==0) {
+                if(object->next_seq!=math_random_int_below(3)) {
                     choice=math_random_int_below(3)+(0);
                     anim_start_blended(object,choice,0,12);
                 }
             }
             moby_wander_around_home_point(object,vars+0x110,0.35f,0.25f);
-        } else if(((u8)object[0x43]<=2) && (object[0x60]&2)) {
-            HALF(vars,0x300)=math_random_int_range(120,500);
-            if(object[0x43]!=7) anim_start_blended(object,7,0,12);
+        } else if(((u8)object->next_seq<=2) && (object->anim_flags&2)) {
+            *(short *)((u8 *)vars + 0x300)=math_random_int_range(120,500);
+            if(object->next_seq!=7) anim_start_blended(object,7,0,12);
         }
         break;
     case 2:
         FastDecTimer((short *)(vars+0x300));
-        if(object[0x43]==0 && HALF(vars,0x300)) anim_start_blended(object,7,0,14);
-        if (HALF(vars,0x300)>=21)
+        if(object->next_seq==0 && *(short *)((u8 *)vars + 0x300)) anim_start_blended(object,7,0,14);
+        if (*(short *)((u8 *)vars + 0x300)>=21)
             ApproachValue((float *)(vars+0x124),g_hound_move_speed*0.01666666753590107f,0.0019444444915279746f);
         else
             ApproachValue((float *)(vars+0x124),0.0f,0.0019444444915279746f);
-        if(object[0x43]==7) {
-            FLOAT(object,0x48)=0.8f;
-            if(HALF(vars,0x300)==0) {
-                if(object[0x43]!=math_random_int_below(2)+5) {
+        if(object->next_seq==7) {
+            object->anim_speed=0.8f;
+            if(*(short *)((u8 *)vars + 0x300)==0) {
+                if(object->next_seq!=math_random_int_below(2)+5) {
                     choice=math_random_int_below(2)+(5);
                     anim_start_blended(object,choice,0,12);
                 }
             }
             moby_wander_around_home_point(object,vars+0x110,0.35f,0.25f);
-        } else if(((u8)(object[0x43]-5)<2) && (object[0x60]&2)) {
-            HALF(vars,0x300)=math_random_int_range(120,500);
-            if(object[0x43]!=7) anim_start_blended(object,7,0,12);
+        } else if(((u8)(object->next_seq-5)<2) && (object->anim_flags&2)) {
+            *(short *)((u8 *)vars + 0x300)=math_random_int_range(120,500);
+            if(object->next_seq!=7) anim_start_blended(object,7,0,12);
         }
-        FLOAT(object,0x48)=1.0f;
+        object->anim_speed=1.0f;
         break;
     case 4:
-        FLOAT(object,0x48)=1.0f;
-        if(vec_distance_xy(object+0x10,vars+0x240)<=g_hound_chase_range) {
+        object->anim_speed=1.0f;
+        if(vec_distance_xy(object->position,vars+0x240)<=g_hound_chase_range) {
             moby_set_state(object,5,2);
-            if(object[0x43]!=8) anim_start_blended(object,8,2,6);
-            FLOAT(vars,0x314)=0.0f;
+            if(object->next_seq!=8) anim_start_blended(object,8,2,6);
+            *(float *)((u8 *)vars + 0x314)=0.0f;
         } else if(fast_dec_word_timer((int *)(vars+0x318))) {
             delay=math_random_float_range(0.2617994248867035f,0.523598849773407f);
             if(math_random_int_below(2)==0) delay=-delay;
-            FLOAT(vars,0x314)=delay;
-            INT(vars,0x318)=math_random_int_range(45,60);
+            *(float *)((u8 *)vars + 0x314)=delay;
+            *(int *)((u8 *)vars + 0x318)=math_random_int_range(45,60);
         }
         break;
     case 5:
-        if(object[0x42]!=8) break;
+        if(object->seq!=8) break;
         if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
-        if(object[0x42]!=8) break;
+        if(object->seq!=8) break;
         if(math_is_value_within_step(object,10.0f)) {
-            coll_test_hit_at_bone(0.75f,FLOAT(vars,0x330),1.0f,object,0,0x4000001,0,1,0);
+            coll_test_hit_at_bone(0.75f,*(float *)((u8 *)vars + 0x330),1.0f,object,0,0x4000001,0,1,0);
             break;
         }
-        if(object[0x42]!=8) break;
-        if((object[0x60]&2) && vec_distance_xy(object+0x10,vars+0x240)>g_hound_chase_range) {
+        if(object->seq!=8) break;
+        if((object->anim_flags&2) && vec_distance_xy(object->position,vars+0x240)>g_hound_chase_range) {
             moby_set_state(object,4,2);
-            if(object[0x43]!=7) anim_start_blended(object,7,0,6);
+            if(object->next_seq!=7) anim_start_blended(object,7,0,6);
         }
         break;
     case 7:
-        movement.f[0]=FastCos(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
-        movement.f[1]=FastSin(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
+        movement.f[0]=FastCos(object->rot[2])*0.01666666753590107f*(*(float *)((u8 *)vars + 0x30c)+*(float *)((u8 *)vars + 0x30c));
+        movement.f[1]=FastSin(object->rot[2])*0.01666666753590107f*(*(float *)((u8 *)vars + 0x30c)+*(float *)((u8 *)vars + 0x30c));
         movement.f[2]=0.0f;
-        add_vectors(&position,object+0x10,&movement);
-        if(vec_distance_xy(object+0x10,vars+0x2e0)>6.0f) moby_set_state(object,4,2);
+        add_vectors(&position,object->position,&movement);
+        if(vec_distance_xy(object->position,vars+0x2e0)>6.0f) moby_set_state(object,4,2);
         break;
     case 3:
-        delay=fast_arc_tan(FLOAT(vars,0x240)-FLOAT(object,0x10),FLOAT(vars,0x244)-FLOAT(object,0x14));
-        delay=FastAddRotations(delay,FLOAT(vars,0x314));
+        delay=fast_arc_tan(*(float *)((u8 *)vars + 0x240)-object->position[0],*(float *)((u8 *)vars + 0x244)-object->position[1]);
+        delay=FastAddRotations(delay,*(float *)((u8 *)vars + 0x314));
         MobySpringTurn(object,delay,(float *)(vars+0x310),0.05f,0.3f,0.10471977293491364f);
-        if(object[0x60]&2) {
+        if(object->anim_flags&2) {
             moby_set_state(object,4,-1);
-            if(object[0x43]!=7) anim_start_blended(object,7,0,15);
+            if(object->next_seq!=7) anim_start_blended(object,7,0,15);
         }
         break;
     case 8:
@@ -238,7 +234,7 @@ heightCheck:
         }
         break;
     }
-    if((unsigned)((u8)object[0x20]-7)>1) barlow_enemy_update_movement(object);
+    if((unsigned)((u8)object->state-7)>1) barlow_enemy_update_movement(object);
     enemy_turn_toward_hero((u8 *)object);
     return;
 }

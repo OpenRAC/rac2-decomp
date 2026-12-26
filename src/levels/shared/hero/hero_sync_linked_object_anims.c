@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
@@ -51,7 +52,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
 
         rate = 7;
         if (g_hero.state.prev == HERO_STATE_PACK_GLIDE) {
-            if (hero_slot_item_id(3) == 2)
+            if (hero_slot_item_id(3) == ITEM_HELI_PACK)
                 rate = 0x13;
         }
     }

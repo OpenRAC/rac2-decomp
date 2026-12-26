@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoSubtitleTriggersUpdateVars {
@@ -47,7 +48,7 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
         if (IsPointInCuboid(&g_hero.motion, *(int *)vars) && (int)g_hero.lock_moby
             && !g_subtitle_history[121].count)
             subtitle_request_voice_line_pal(0xA22, 121);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[0x33]) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
             if (g_subtitle_history[92].count) {
                 if (((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history[92].time > 0x384
                     || g_subtitle_history[92].time == 0)
@@ -76,7 +77,7 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
                 }
             }
         }
-        if (g_item_owned_flags[7] && g_hero.state.current != HERO_STATE_STAND_STILL) {
+        if (g_item_owned_flags[ITEM_ARMOR_MAGNETIZER] && g_hero.state.current != HERO_STATE_STAND_STILL) {
             u32 seen = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
 
             if (!seen)

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { int unused, timer, remaining, cooldown; int index[4]; char *child[4]; } SwitchState;
 extern char *g_moby_array_base;
 extern int g_switch_activator_timer __attribute__((sda)), g_switch_activator_cooldown __attribute__((sda));
@@ -42,7 +42,7 @@ void switch_child_activator_update(Moby *actor) {
                     if (*(unsigned char *)(state->child[i] + 0x20) == 0x50) {
                         *(unsigned char *)(state->child[i] + 0x20) = 0x51;
                         child = *slot;
-                        *(Quad *)child->position = *(Quad *)actor->position;
+                        *(VecQuad *)child->position = *(VecQuad *)actor->position;
                         child->hit_slot = MOBY_NO_HIT;
                         return;
                     }

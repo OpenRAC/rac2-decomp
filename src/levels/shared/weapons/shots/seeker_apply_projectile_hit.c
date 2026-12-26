@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 typedef float HitVector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -10,7 +12,7 @@ typedef struct {
     char tail[0x68];
 } WeaponDamageClass;
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern WeaponDamageClass ref_L00_003AB388_0[];
 extern char *g_collision_result_moby;
 extern char *ref_L00_003AB388_2[];
@@ -44,27 +46,27 @@ void seeker_apply_projectile_hit(Moby *moby, void *direction, void *position)
     hit.active = 1;
     hit.owner = moby;
     hit.damage = ((WeaponDamageClass *)(
-        g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].damage;
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].damage;
     qcopy(hit.dir, direction);
     func_2EE3D0(hit.dir, hit.dir, 1.0f);
     target = g_collision_result_moby;
-    hit.dir[3] = 5627.925f;
+    hit.dir[3] = HIT_PUSH_MARK;
     hit.type = 3;
     hit.mode = 2;
     hit.id = (u16)moby->oclass;
     if (target) {
         QueueMobyImpact(target, &hit);
         if (((WeaponDamageClass *)(
-        g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode)
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode)
             weapon_start_health_drain(target, 0x43, moby->parent);
         else
             weapon_start_health_drain(target, 0x18, moby->parent);
     }
     hit.damage = ((WeaponDamageClass *)(
-        g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].area;
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].area;
     count = coll_process_hit(position, 1, target, &hit, 2.0f);
     if (((WeaponDamageClass *)(
-        g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode) {
+        g_item_slot_to_record[ITEM_SEEKER_GUN] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode) {
         for (i = 0; i < count; i++)
             weapon_start_health_drain(ref_L00_003AB388_2[i], 0x43, moby->parent);
     } else {

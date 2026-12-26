@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     f32 rot[4];
     void *parent;
@@ -10,40 +11,23 @@ typedef struct {
     f32 f20;
     s32 f24;
 } Pvar;
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 f20;
-    u8 pad21[2];
-    u8 f23;
-    u8 pad24[8];
-    f32 f2C;
-    u8 f30;
-    u8 f31;
-    s16 f32;
-    u16 f34;
-    u8 pad36[2];
-    s64 f38;
-    u8 pad40[0x28];
-    Pvar *pvar;
-} MobyView;
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 
 /* Spawn class 0xB7F at a position, owned by a parent, with a random spin. */
-MobyView *part_spawn_spinning_effect_moby_pal(MobyView *parent, f32 *rot, f32 *pos, s32 unused, s32 arg, f32 scale)
+Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 unused, s32 arg, f32 scale)
 {
-    MobyView *m = CreateMoby(0xB7F);
+    Moby *m = CreateMoby(0xB7F);
     if (m != 0) {
         Pvar *pv;
-        m->f30 = 0xFF;
-        m->f32 = 0xFF;
-        m->f31 = 1;
-        m->f20 = 0;
-        m->f38 = parent->f38;
-        qcopy(m->pos, pos);
-        pv = m->pvar;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0xFF;
+        m->in_view = 1;
+        m->state = 0;
+        m->light = (s64)parent->light;
+        qcopy(m->position, pos);
+        pv = m->pvars;
         qcopy(pv->rot, rot);
         pv->parent = parent;
         pv->scale = scale;
@@ -51,9 +35,9 @@ MobyView *part_spawn_spinning_effect_moby_pal(MobyView *parent, f32 *rot, f32 *p
         pv->f1C = math_random_float_range(0.25132746f, 0.75398237f);
         pv->f20 = 1.0f;
         pv->f24 = arg;
-        m->f23 = 0x5D;
-        m->f34 |= 0x100;
-        m->f2C = math_random_float_range(0.01f, 0.0125f) * pv->f20;
+        m->alpha = 0x5D;
+        m->flags |= 0x100;
+        m->scale = math_random_float_range(0.01f, 0.0125f) * pv->f20;
     }
     return m;
 }

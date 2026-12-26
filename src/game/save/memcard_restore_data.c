@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
+
 /* Restores a memory card save packet into the registered blocks (rac1's
    memcard_restore_data): after the CRC check, copies each saved block into the matching
    entry's slot, marking it exact (1), short (-1) or long (-2); counts changed blocks,
@@ -17,19 +19,9 @@ typedef struct {
     unsigned char data[1];
 } RestoreBlock;
 
-typedef struct {
-    unsigned char pad0[0x24];
-    int errors;
-    unsigned char pad28[0x78];
-} CardSlot;
 
-typedef struct {
-    CardSlot slot[2];
-    unsigned char pad140[0xC];
-    int cur;
-} CardState;
 
-extern CardState g_memcard_state;
+extern MemoryCardState g_memcard_state;
 extern int g_restore_counter __attribute__((sda));
 extern int save_verify_block_checksum(char *);
 extern int memcard_GetDataSize(int *);
@@ -112,6 +104,6 @@ int MemcardRestoreData(unsigned char *save_packet, int slot, RestoreEntry *resto
             errors++;
         }
     }
-    g_memcard_state.slot[g_memcard_state.cur].errors = errors;
+    g_memcard_state.card[g_memcard_state.cur].outdated_parts = errors;
     return errors;
 }

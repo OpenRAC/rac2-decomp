@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilSmallEnemyVars {
@@ -26,11 +27,6 @@ typedef struct YeedilSmallEnemyVars {
     /* 0x288 */ f32 unk_288;
 } YeedilSmallEnemyVars;
 
-typedef int Q __attribute__((mode(TI)));
-typedef union {
-    Q q;
-    float f[4];
-} Vector;
 extern int g_hero_vehicle_mode, g_frame_l20_counter;
 extern int g_level_l20_progress_stage[];
 extern float g_yeedil_small_speed_a __attribute__((sda));
@@ -42,7 +38,7 @@ extern float g_yeedil_small_blend_frames __attribute__((sda));
 extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
-extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
+extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
 extern void yeedil_small_enemy_init_damage_pal(char *), DeleteMoby(char *);
 extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
 extern void SetDeathBits_pal(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
@@ -69,8 +65,8 @@ extern void moby_advance_frame_counter(char *);
 
 /* Runs the small Yeedil enemy each frame (moby class 4510). It circles the hero, chases, shoots when lined up, and falls over when it is hurt. (PAL: 50 Hz timings) */
 void yeedil_small_enemy_update_pal(Moby *obj) {
-    Vector v;
-    Q matrix[3];
+    Vec4 v;
+    VecQuad matrix[3];
     float length;
     YeedilSmallEnemyVars *st = obj->pvars;
     int hit;

@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingL17ObjectUpdateVars {
@@ -17,12 +18,10 @@ typedef struct FallingL17ObjectUpdateVars {
     /* 0xAC */ s32 unk_AC;
 } FallingL17ObjectUpdateVars;
 
-typedef unsigned int UpdateQuad __attribute__((mode(TI)));
-typedef union { UpdateQuad q; float f[4]; } UpdateVec;
 extern int g_flash_frame_counter MACRO_ADDR;
 extern int g_aim_hit_result NOT_SDA;
 extern float g_falling_object_rate __attribute__((sda));
-extern UpdateVec g_falling_object_vec __attribute__((sda));
+extern Vec4 g_falling_object_vec __attribute__((sda));
 extern char g_effect_color_params[] __attribute__((sda));
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int platform_is_player_inside_footprint(void *);
@@ -38,14 +37,14 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
    it lands on them, then breaks apart with a burst of effects and a sound. */
 void falling_l17_object_update_pal(Moby *self) {
-    UpdateVec old_position, delta;
+    Vec4 old_position, delta;
     char collision[0x30];
     char *position;
     FallingL17ObjectUpdateVars *data = self->pvars;
     float ground;
     if (data->unk_AC == 1) return;
     position = self->position;
-    old_position.q = *(UpdateQuad *)self->position;
+    old_position.q = *(VecQuad *)self->position;
     if (self->state == 0) {
         if (data->unk_90 != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);

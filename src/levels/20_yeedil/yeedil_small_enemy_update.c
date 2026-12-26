@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilSmallEnemyVars {
@@ -24,11 +25,6 @@ typedef struct YeedilSmallEnemyVars {
     /* 0x288 */ f32 unk_288;
 } YeedilSmallEnemyVars;
 
-typedef int Q __attribute__((mode(TI)));
-typedef union {
-    Q q;
-    float f[4];
-} Vector;
 extern int g_hero_vehicle_mode, g_frame_l20_counter;
 extern int g_level_l20_progress_stage[];
 extern float g_yeedil_small_speed_a __attribute__((sda));
@@ -40,7 +36,7 @@ extern float g_yeedil_small_blend_frames __attribute__((sda));
 extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
-extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
+extern Vec4 g_yeedil_small_local_vec SDATA(D_L20_001B2010);
 extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
 extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
 extern void SetDeathBits(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
@@ -67,8 +63,8 @@ extern void moby_advance_frame_counter(char *);
 
 /* Runs the small Yeedil enemy each frame (moby class 4510). It circles the hero, chases, shoots when lined up, and falls over when it is hurt. */
 void yeedil_small_enemy_update(Moby *moby) {
-    Vector point;
-    Q matrix[3];
+    Vec4 point;
+    VecQuad matrix[3];
     float length;
     YeedilSmallEnemyVars *st = moby->pvars;
     int hit;
@@ -213,11 +209,11 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
 void yeedil_small_enemy_init_damage(char *moby) {
-    char *st = *(char **)(moby + 0x68);
-    Vector offset_before;
-    Vector offset_after;
+    char *st = ((Moby *)moby)->pvars;
+    Vec4 offset_before;
+    Vec4 offset_after;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (((Moby *)moby)->state == 0) {
         *(float *)(st + 0x170) = 0.5f;
         *(unsigned char *)(st + 0x150) = 5;
         *(int *)(st + 0x188) = 2;
@@ -250,39 +246,39 @@ void yeedil_small_enemy_init_damage(char *moby) {
             *(short *)(st + 0x24) = 3;
             *(float *)(st + 0x20) = 3.0f;
         }
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
-        if (*(unsigned char *)(moby + 0x43) != 0) {
+        if (((Moby *)moby)->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0);
         }
     }
 
     *(float *)(st + 0x180) = g_level_shared_float;
-    if (*(unsigned char *)(moby + 0x20) == 6) {
+    if (((Moby *)moby)->state == 6) {
         return;
     }
     if (*(unsigned char *)(st + 0x2E) == 2) {
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        ((Moby *)moby)->collision = 0;
+        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
     *(unsigned char *)(st + 0x2E) = 1;
 
-    if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(st + 0x20) > 0.0f) {
+    if (((Moby *)moby)->state == 7 && *(float *)(st + 0x20) > 0.0f) {
         char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
         ApproachValue(st + 0x20, 0.0f, damage);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        ((Moby *)moby)->hit_slot = 0xFF;
         if (*(float *)(st + 0x20) <= 0.0f) {
-            *(float *)(moby + 0xF4) = 0.0f;
-            *(float *)(moby + 0xF0) = 0.0f;
-            matrix_mul_vec3(&offset_before, st + 0x230, moby + 0xC0);
-            euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-            matrix_mul_vec3(&offset_after, st + 0x230, moby + 0xC0);
+            ((Moby *)moby)->rot[1] = 0.0f;
+            ((Moby *)moby)->rot[0] = 0.0f;
+            matrix_mul_vec3(&offset_before, st + 0x230, ((Moby *)moby)->rot_rows);
+            euler_rotation_basis(((Moby *)moby)->rot_rows, ((Moby *)moby)->rot);
+            matrix_mul_vec3(&offset_after, st + 0x230, ((Moby *)moby)->rot_rows);
             FastVecSub(&offset_after, &offset_after, &offset_before);
-            FastVecSub(moby + 0x10, moby + 0x10, &offset_after);
+            FastVecSub(((Moby *)moby)->position, ((Moby *)moby)->position, &offset_after);
         }
     } else {
         moby_apply_damage_to_object(moby, st + 0x140, 0);

@@ -13,10 +13,11 @@
    center + 50. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/pad.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_selected_race_index __attribute__((sda));
 extern unsigned char *g_race_controller __attribute__((sda));
@@ -145,7 +146,7 @@ int race_draw_results_panel_pal(void)
     x = g_game_tick_counter % 50;
     count = FastTweenColor(0x80ffde8d,0x60442d00, x >= 25 ? 1.0f-(float)(x-25)*0.04f : (float)x*0.04f);
     one = 1;
-    input = g_pad_state;
+    input = (unsigned char *)&g_pad_state;
     tint = 0x80f0f0f0;
     if (!(*(int *)(input + 0x1a0) & 0x2000)) tint = count;
     icon = table_find_by_id(g_popup_resource_table+0x8710,0x4a);

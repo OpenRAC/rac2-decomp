@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 extern void euler_to_matrix(void *, void *);
@@ -16,17 +17,17 @@ void tether_attach_to_parent_pal(char *parent, char *context)
     Quad matrices[12];
     union { Quad quad; float f[4]; } offset;
     Quad result;
-    char *child;
+    Moby *child;
     float *height;
     if (*(char **)(context+0x20)==0) return;
     offset.quad=0;
     offset.f[1]=0.11f;
     child=*(char **)(context+0x20);
-    height=(float *)(*(char **)(child+0x68)+0xC);
+    height=(float *)(child->pvars+0xC);
     if (*height>0.45f) *height=*height-0.060000002f;
     else if (*height<0.45f) *height=*height+0.060000002f;
     child=*(char **)(context+0x20);
-    *(float *)(child+0xF8)=-1.8849558f;
+    child->rot[2]=-1.8849558f;
     euler_to_matrix(matrices+4, (*(char **)(context+0x20))+0xF0);
     copy_matrix_rotation(matrices+8,parent+0xC0);
     multiply_matrix(matrices,matrices+8,matrices+4);

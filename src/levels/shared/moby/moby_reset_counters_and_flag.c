@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 #include "include_asm.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -70,7 +72,6 @@ void moby_start_forward_light(char *moby)
     g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, one, 0.0f);
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *func_328508(int);
 
@@ -286,11 +287,6 @@ void space_pickup_home_and_reward_d(Moby *moby)
     glow_l05_ring_draw_4(moby);
 }
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
-typedef struct {
-    float direction[4]; void *attacker; int flags; u8 kind, mode; u16 object_class;
-    float damage; int enabled; float field24;
-} Impact;
 extern void stub_l05_empty(void *);
 extern int fast_dec_word_timer(void *);
 extern float vec_distance_xy(void *, void *);
@@ -303,7 +299,7 @@ extern void lerp_vector(void *, void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void QueueMobyImpact(void *, Impact *);
+extern void QueueMobyImpact(void *, HitInfo *);
 extern void light_spot_add_nearby_object(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
@@ -317,9 +313,9 @@ extern float g_equipment_trigger_radius __attribute__((sda));
    blast for drawing. */
 void UpdateFeltzinProjectile(Moby *moby)
 {
-    Vector previous_position;
-    Impact impact __attribute__((aligned(16)));
-    Vector point, delta, closest;
+    Vec4 previous_position;
+    HitInfo impact __attribute__((aligned(16)));
+    Vec4 point, delta, closest;
     UpdateFeltzinProjectileVars *pvars = moby->pvars;
     int hit_count, i;
 
@@ -346,19 +342,19 @@ void UpdateFeltzinProjectile(Moby *moby)
     }
     if (pvars->unk_38 != 0)
         goto finish;
-    impact.attacker = moby;
+    impact.source = moby;
     impact.flags = 0x110000;
     if (pvars->unk_30 != 0)
         impact.damage = 3.0f;
     else
         impact.damage = 1.0f;
-    impact.enabled = 1;
-    qcopy(impact.direction, pvars->unk_10);
-    vec_scale_to_length(impact.direction, impact.direction, 1.0f);
+    impact.has_push = 1;
+    qcopy(impact.push.f, pvars->unk_10);
+    vec_scale_to_length(impact.push.f, impact.push.f, 1.0f);
     impact.kind = 1;
-    impact.mode = 1;
-    impact.direction[3] = 5627.9248046875f;
-    impact.object_class = (u16)moby->oclass;
+    impact.strength = 1;
+    impact.push.f[3] = HIT_PUSH_MARK;
+    impact.source_class = (u16)moby->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     pvars->unk_3C += pvars->unk_40;
     if (CollLine(&previous_position, moby->position, 0, pvars->unk_04, &impact) != 0 &&

@@ -1,8 +1,9 @@
 /* KEPT: the 16-byte assignments with the qcopy options (config/cflags.txt) keep the position copy above the 4.0f. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Particle.data of PARTICLE_COLOR_BLEND. */
 typedef struct {
@@ -31,7 +32,7 @@ void part_spawn_color_blend(void *position, void *velocity, int color, int end_c
     if (particle == 0) {
         return;
     }
-    *(Quad *)particle->position = *(Quad *)position;
+    *(VecQuad *)particle->position = *(VecQuad *)position;
     particle->color = color;
     near = FloatToInt(4.0f);
     blend = (ColorBlend *)particle->data;
@@ -41,7 +42,7 @@ void part_spawn_color_blend(void *position, void *velocity, int color, int end_c
     *(s32 *)&particle->size = 0; /* KEPT: 0.0f is stored after the spin */
     particle->spin = 0;
     particle->texture = g_color_blend_textures[0];
-    *(Quad *)blend->velocity = *(Quad *)velocity;
+    *(VecQuad *)blend->velocity = *(VecQuad *)velocity;
     particle->timer = life;
     blend->life = life;
     size_rate = size / IntToFloat(life);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 
@@ -7,7 +8,7 @@ extern u8 g_save_baseline_count;
 extern int F9a90bcc4_FUN_002A77E0(int count);
 extern u8 g_smooth_value_flag __attribute__((sda));
 extern u8 g_item_slot_to_record[];
-extern u8 g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 
 /* func_002B1350 is defined in 002B00B0-reaction-g8.c. */

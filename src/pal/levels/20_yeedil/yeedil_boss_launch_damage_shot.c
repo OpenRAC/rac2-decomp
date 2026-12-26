@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilBossPalVars {
@@ -12,7 +13,6 @@ typedef struct YeedilBossPalVars {
 /* func_PAL_L20_00449B08, the PAL copy of func_L20_00444088: the same C, where the 1/60 step
  * becomes 0.02, the integer argument takes the 50 Hz scale and the created child is returned. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_yeedil_shot_speed __attribute__((sda));
 
@@ -27,8 +27,8 @@ extern void vec_scale_to_length(char *, char *, float);
 /* Launches a damaging shot from the enemy muzzle, scaled by its speed and damage settings. (PAL: 50 Hz timings) */
 char *yeedil_boss_launch_damage_shot_pal(Moby *moby) {
     YeedilBossPalVars *state = moby->pvars;
-    TI128 position;
-    TI128 velocity;
+    VecQuad position;
+    VecQuad velocity;
     float aim_angle;
 
     aim_angle = 0.78539824f;

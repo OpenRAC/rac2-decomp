@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -47,7 +48,6 @@ extern s32 g_hero_control_locked __attribute__((sda));
 
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern f32 vec_get_heading_angle(u8 *a0, f32 *a1, s32 a2);
 

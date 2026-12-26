@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void set_moby_color(void *, int, int, int);
 extern float math_random_float_range(float, float);
 extern void func_002A0F48(void *);
@@ -22,8 +22,8 @@ unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int 
         moby->alpha = 0x80;
         state = moby->pvars;
         set_moby_color(moby, 0x7F, 0x7F, 0x7F);
-        *(TI128 *)moby->position = *(TI128 *)position;
-        *(TI128 *)state = *(TI128 *)vector;
+        *(VecQuad *)moby->position = *(VecQuad *)position;
+        *(VecQuad *)state = *(VecQuad *)vector;
         lo = 0.12566373f;
         hi = 0.25132746f;
         *(float *)(state + 0x10) = math_random_float_range(lo, hi);

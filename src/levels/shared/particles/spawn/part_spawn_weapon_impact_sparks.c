@@ -1,13 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} Vector4;
 
 /* What this file reads of the owner's own data. */
 typedef struct {
@@ -18,23 +14,23 @@ typedef struct {
 /* The last hit that the collision code found. */
 typedef struct {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ Vector4 position;
+    /* 0x20 */ Vec4 position;
 } CollisionResult;
 
 extern CollisionResult g_collision_result;
-extern Vector4 g_camera_l00_position;
+extern Vec4 g_camera_l00_position;
 
 /* The angle of a direction. */
 extern Particle *part_spawn_streak_effect(void *position, void *velocity);
 extern Particle *part_spawn_trailing_spark(void *position, void *velocity, unsigned int color,
                                            unsigned int color_end, int life, int has_trail, float size);
-extern void part_l00_spawn_spark_pairs(Vector4 *position, int count);
+extern void part_l00_spawn_spark_pairs(Vec4 *position, int count);
 
 /* Throws 20 streaks and 10 sparks in random directions from where a shot hit, and 10 pairs of sparks more for weapon
    43. */
 void part_spawn_weapon_impact_sparks(Moby *owner)
 {
-    Vector4 velocity, position;
+    Vec4 velocity, position;
     float tilt, unused_heading, pitch;
     int i;
 

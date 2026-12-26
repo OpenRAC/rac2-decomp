@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L16_003F9F10, the PAL copy of func_L16_003F5708: the same C, where index_scale and lifetime take
    the 50 Hz scale and 60 becomes 50. */
@@ -15,7 +16,6 @@
    function into a slot either. The `sda` incomplete arrays are the bare absolute reads
    (compiler-notes.md); the sized `sda` declarations are the $gp ones. */
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern float g_burst_l16_particle_count __attribute__((sda));   /* particle count (200.0) */
 extern int g_burst_color_a_start __attribute__((sda));     /* color_a colour pair */
@@ -54,11 +54,11 @@ void part_emit_outside_central_box_pal(Moby *object)
     float blend;
 
     for (i = 0; (float)i < g_burst_l16_particle_count; ++i) {
-        *(Quadword *)random = 0;
+        *(VecQuad *)random = 0;
         random[0] = math_random_signed_float_range(0.0f, 26.0f);
         random[1] = math_random_signed_float_range(0.0f, 8.0f);
         random[2] = math_random_float_range(0.0f, 30.0f);
-        *(Quadword *)position = *(Quadword *)random;
+        *(VecQuad *)position = *(VecQuad *)random;
         if (math_fabs(position[0]) < 9.0f && math_fabs(position[2]) < 25.0f)
             continue;
         scale = object->scale / object->pclass->scale;

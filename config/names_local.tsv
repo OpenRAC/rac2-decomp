@@ -559,7 +559,7 @@ func_00127B40	mc_delay_thread	comment says mcDelayThread (was McDelayThread)
 func_00127B88	sceMcSync	comment says sceMcSync (was SceMcSync)	
 func_00127C68	mc_copy_get_info_reply	callback for get info (was CopyMcGetInfoReply)	
 func_00127CC0	sceMcGetInfo	RPC 1 (was SceMcGetInfo)	
-func_00127E40	sceMcSetFileInfo	RPC 0xD with name and info (was SceMcSetFileInfo)	
+func_00127E40	sceMcGetDir	getdir rpc 0xD, fills the directory table	
 func_00127F90	sceMcFormat	RPC 0x10 port slot (was SceMcFormat)	
 func_00128068	sceMcDelete	comment says sceMcDelete (was SceMcDelete)	
 func_00128180	sceMcUnformat	RPC 0x11 port slot (was SceMcUnformat)	
@@ -737,52 +737,52 @@ func_00131CA8	exit_ignoring_status	exit(0) (was ExitIgnoringStatus)
 func_00131CB0	ExitThread_2	syscall stub (was ExitThreadSyscall)	
 func_00131CB8	load_boot_bin_chunks	ParseBin copy (was LoadBootBinChunks)	
 func_00131D98	run_boot_binaries	loop of entry calls (was RunBootBinaries)	
-func_00132220	snd_poll_rpc_done	989snd RPC completion poll (was PollSoundRpcDone)	
-func_001322B8	snd_prepare_reply_buffer	sets reply buffer and flushes cache (was PrepareSoundReplyBuffer)	
-func_00132498	snd_start_bank_read	cd read with callback (was StartSoundBankRead)	
-func_001325E0	snd_start_cd_read	cd read with callback (was StartSoundCdRead)	
-func_00132818	snd_send_cmd8	cmd 8 no data (was SendSoundCommand8)	
-func_00132858	snd_send_cmd6	id 6 (was SendSoundCommand6)	
-func_00132888	snd_send_cmd9	id 9 (was SendSoundCommand9)	
+func_00132220	snd_GotReturns	989snd RPC completion poll; rac1-decomp's name	
+func_001322B8	snd_PrepareReturnBuffer	sets reply buffer and flushes cache; rac1-decomp's name	
+func_00132498	snd_BankLoadByLoc_CB	cd read with callback; rac1-decomp's name	
+func_001325E0	snd_BankLoadFromEE_CB	cd read with callback; rac1-decomp's name	
+func_00132818	snd_ResolveBankXREFS	cmd 8 no data; rac1-decomp's name	
+func_00132858	snd_UnloadBank	id 6; rac1-decomp's name	
+func_00132888	snd_SetMasterVolume	id 9; rac1-decomp's name	
 func_001328C0	snd_send_cmd96_with_settings	id 96 (was SendSoundCommand96)	
-func_00132938	snd_send_cmd11_one_value	id 11 (was SendSoundCommand11_00132938)	
-func_00132968	snd_send_cmd_0d	cmd 0xD two values (was SendSoundCommandD)	
-func_001329B0	snd_send_cmd78	id 78 (was SendSoundCommand78)	
-func_001329F0	snd_send_cmd11_six_values_callback	cmd 0x11 six values (was SendSoundCommand11_001329F0)	
-func_00132A58	snd_send_cmd15	cmd 0x15 one value (was SendSoundCommand15)	
-func_00132AA0	snd_send_cmd18	cmd 24 no data (was SendSoundCommand18)	
-func_00132AF8	snd_send_cmd22	id 22 (was SendSoundCommand22)	
-func_00132B28	snd_send_cmd23	id 23 (was SendSoundCommand23)	
-func_00132B58	snd_send_cmd25_with_settings	id 25 (was SendSoundCommand25)	
-func_00132B88	snd_send_cmd21_callback	cmd 0x21 six values (was SendSoundCommand21)	
-func_00132DF0	snd_queue_command	989snd NoWait command send (was QueueSoundCommand)	
-func_001330D0	snd_commit_queued_command	bumps count and pumps (was CommitQueuedSoundCommand)	
-func_00133108	snd_submit_dma_buffer	dma and swap buffers (was SubmitSoundDmaBuffer)	
-func_00133220	snd_set_current_buffer_flag	sets flag 1 (was SetSoundCurrentBufferFlag)	
-func_00133230	snd_clear_flag_and_update	 (was ClearSoundFlagAndUpdate)	
-func_00133250	snd_send_cmd2a_once	cmd 0x2A cached result (was SendSoundCommand2AOnce)	
-func_00133300	snd_send_cmd34	cmd 52 no data (was SendSoundCommand34)	
-func_00133340	snd_send_cmd2c_packed	cmd 0x2C packed values (was SendSoundCommand2C)	
-func_001333C0	snd_send_cmd2d	cmd 0x2D one value (was SendSoundCommand2D)	
-func_00133400	snd_send_cmd46	id 46 (was SendSoundCommand46)	
-func_00133430	snd_send_cmd50_with_settings	id 50 (was SendSoundCommand50_00133430)	
-func_00133460	snd_send_cmd79_with_settings	id 79 (was SendSoundCommand79)	
-func_00133490	snd_send_cmd36	cmd 0x36 one value (was SendSoundCommand36)	
-func_00133640	snd_run_handler_or_send_cmd37	local handler or cmd 0x37 (was RunHandlerOrSendSoundCommand37)	
-func_00133688	snd_get_cd_read_error	returns read error field (was GetCdReadError)	
-func_001336C0	snd_set_stop_callback	swaps stop callback (was SetSoundStopCallback)	
-func_00133700	snd_send_cmd50_five_values	cmd 0x50 five values (was SendSoundCommand50_00133700)	
-func_00133750	snd_send_cmd51	cmd 81 two values (was SendSoundCommand51)	
-func_00133788	snd_send_cmd10	cmd 16 four values (was SendSoundCommand10)	
+func_00132938	snd_SetPlaybackMode	id 11; rac1-decomp's name	
+func_00132968	snd_set_mixer_mode	cmd 0xD two values; rac1-decomp's name	
+func_001329B0	snd_SetGroupVoiceRange	id 78; rac1-decomp's name	
+func_001329F0	snd_play_sound_vol_pan_pmpb	cmd 0x11 six values; rac1-decomp's name	
+func_00132A58	snd_stop_sound	cmd 0x15 one value; rac1-decomp's name	
+func_00132AA0	snd_StopAllSounds	cmd 24 no data; rac1-decomp's name	
+func_00132AF8	snd_PauseAllSoundsInGroup	id 22; rac1-decomp's name	
+func_00132B28	snd_ContinueAllSoundsInGroup	id 23; rac1-decomp's name	
+func_00132B58	snd_SoundIsStillPlaying_CB	id 25; rac1-decomp's name	
+func_00132B88	snd_set_sound_params_cb	cmd 0x21 six values; rac1-decomp's name	
+func_00132DF0	snd_SendIOPCommandNoWait	989snd NoWait command send; rac1-decomp's name	
+func_001330D0	snd_PostMessage	bumps count and pumps; rac1-decomp's name	
+func_00133108	snd_SendCurrentBatch	dma and swap buffers; rac1-decomp's name	
+func_00133220	snd_hold_command_batches	sets flag 1; rac1-decomp's name	
+func_00133230	snd_release_command_batches	; rac1-decomp's name	
+func_00133250	snd_InitVAGStreamingEx	cmd 0x2A cached result; rac1-decomp's name	
+func_00133300	snd_StopAllStreams	cmd 52 no data; rac1-decomp's name	
+func_00133340	snd_PlayVAGStreamByLocEx_CB	cmd 0x2C packed values; rac1-decomp's name	
+func_001333C0	snd_PauseVAGStream	cmd 0x2D one value; rac1-decomp's name	
+func_00133400	snd_ContinueVAGStream	id 46; rac1-decomp's name	
+func_00133430	snd_GetVAGStreamTimeRemaining_CB	id 50; rac1-decomp's name	
+func_00133460	snd_IsVAGStreamBuffered_CB	id 79; rac1-decomp's name	
+func_00133490	snd_StreamSafeCheckCDIdle	cmd 0x36 one value; rac1-decomp's name	
+func_00133640	snd_StreamSafeCdBreak	local handler or cmd 0x37; rac1-decomp's name	
+func_00133688	snd_StreamSafeCdGetError	returns read error field; rac1-decomp's name	
+func_001336C0	snd_StreamSafeCdCallback	swaps stop callback; rac1-decomp's name	
+func_00133700	snd_set_reverb_ex	cmd 0x50 five values; rac1-decomp's name	
+func_00133750	snd_PreAllocReverbWorkArea	cmd 81 two values; rac1-decomp's name	
+func_00133788	snd_AutoReverb	cmd 16 four values; rac1-decomp's name	
 func_001337C8	snd_send_cmd4a	cmd 0x4A no data (was SendSoundCommand4A)	
 func_00133818	snd_send_cmd4b	cmd 0x4B no data (was SendSoundCommand4B)	
-func_00133848	snd_send_cmd3b	cmd 0x3B six values (was SendSoundCommand3B)	
-func_00133890	snd_send_cmd3d	cmd 61 no data (was SendSoundCommand3D)	
-func_001338C8	snd_send_cmd3c	cmd 0x3C no data (was SendSoundCommand3C)	
-func_001338F0	snd_send_cmd3e	cmd 62 five values (was SendSoundCommand3E)	
-func_00133930	snd_send_cmd5a	cmd 0x5A two values (was SendSoundCommand5A)	
-func_00133960	snd_send_cmd5b	cmd 91 no data (was SendSoundCommand5B)	
-func_00133988	snd_get_doppler_pitch_mod	989snd doppler pitch (was GetDopplerPitchMod)	
+func_00133848	snd_init_movie_sound	cmd 0x3B six values; rac1-decomp's name	
+func_00133890	snd_ResetMovieSound	cmd 61 no data; rac1-decomp's name	
+func_001338C8	snd_close_movie_sound	cmd 0x3C no data; rac1-decomp's name	
+func_001338F0	snd_StartMovieSound	cmd 62 five values; rac1-decomp's name	
+func_00133930	snd_UpdateMovieADPCM	cmd 0x5A two values; rac1-decomp's name	
+func_00133960	snd_GetMovieNAX	cmd 91 no data; rac1-decomp's name	
+func_00133988	snd_GetDopplerPitchMod	989snd doppler pitch; rac1-decomp's name	
 func_001339B0	timer_update_vsync_counters	vsync callback counters (was UpdateVsyncTimerCounters)	
 func_001339F0	mem_copy_bytes_2	byte copy loop (was MemcpyBytes)	
 func_00133A28	load_start_request	builds mode and calls loader steps (was StartLoadRequest)	
@@ -3969,21 +3969,21 @@ func_L00_00424070	cam_is_step_behind_plane	dot test returns 1 if negative (was I
 func_L00_004240D8	cam_follow_sweep_probe	steps probe and tests collisions (was SweepFollowCameraProbe)	
 func_L00_00424940	cam_release_request_slot	clears slot if it matches request (was ReleaseCameraRequestSlot)	
 func_L00_00424978	cam_claim_request_slot	claims slot by priority (was ClaimCameraRequestSlot)	
-func_L00_00424A88	cam_set_aim_offset_target	sets target with optional base (was SetCameraAimOffsetTarget)	
-func_L00_00424AD8	cam_set_turn_limits	distance plus two angle values (was SetCameraTurnLimits)	
-func_L00_00424B20	cam_set_tuning_value	stores one float (was SetCameraTuningValue)	
-func_L00_00424B70	cam_set_speeds_if_nonzero	stores nonzero floats (was SetCameraSpeedsIfNonZero)	
-func_L00_00424BB8	cam_set_turn_speeds_if_nonzero	stores nonzero floats (was SetCameraTurnSpeedsIfNonZero)	
-func_L00_00424C00	cam_set_snap_flag	sets halfword flag (was SetCameraSnapFlag)	
-func_L00_00424C28	cam_set_lock_flag	sets byte flag (was SetCameraLockFlag)	
-func_L00_00424C60	cam_set_input_flags	ors flags with 3 (was SetCameraInputFlags)	
-func_L00_00424C90	cam_steer_toward_direction	signed angle to steer value (was SteerCameraTowardDirection)	
-func_L00_00424EB0	cam_steer_toward_target	builds vector then steers (was SteerCameraTowardTarget)	
-func_L00_00424F00	cam_set_strength_and_steer	stores nonzero value then steers (was SetCameraStrengthAndSteer)	
-func_L00_00424F58	cam_set_strength_and_steer_target	stores value then steers (was SetCameraStrengthAndSteerToTarget)	
+func_L00_00424A88	follow_camera_set_look_height	sets target with optional base (was SetCameraAimOffsetTarget)	
+func_L00_00424AD8	follow_camera_set_view_offset	distance plus two angle values (was SetCameraTurnLimits)	
+func_L00_00424B20	follow_camera_set_auto_pitch	stores one float (was SetCameraTuningValue)	
+func_L00_00424B70	follow_camera_set_lateral_spring	stores nonzero floats (was SetCameraSpeedsIfNonZero)	
+func_L00_00424BB8	follow_camera_set_up_spring	stores nonzero floats (was SetCameraTurnSpeedsIfNonZero)	
+func_L00_00424C00	follow_camera_no_pull_back	sets halfword flag (was SetCameraSnapFlag)	
+func_L00_00424C28	follow_camera_start_slide	sets byte flag (was SetCameraLockFlag)	
+func_L00_00424C60	follow_camera_lock_stick	ors flags with 3 (was SetCameraInputFlags)	
+func_L00_00424C90	follow_camera_turn_to_direction	signed angle to steer value (was SteerCameraTowardDirection)	
+func_L00_00424EB0	follow_camera_turn_to_point	builds vector then steers (was SteerCameraTowardTarget)	
+func_L00_00424F00	follow_camera_turn_to_direction_at	stores nonzero value then steers (was SetCameraStrengthAndSteer)	
+func_L00_00424F58	follow_camera_turn_to_point_at	stores value then steers (was SetCameraStrengthAndSteerToTarget)	
 func_L00_00424F98	ship_read_steer_and_throttle	input read with stunt counter (was ReadVehicleSteerAndThrottle)	
 func_L00_00425118	cam_vehicle_update_turn	smooths turn and rotates movement (was UpdateVehicleCameraTurn)	
-func_L00_00425490	cam_follow_update_reach	blends reach toward closest gap (was UpdateCameraFollowReach)	
+func_L00_00425490	follow_camera_keep_reach	blends reach toward closest gap (was UpdateCameraFollowReach)	
 func_L00_00425A98	cam_follow_get_ease_speeds	picks easing speeds (was GetFollowCameraEaseSpeeds)	
 func_L00_00425CD0	cam_follow_move_eye	moves eye and pushes out of walls (was MoveFollowCameraEye)	
 func_L00_00426248	coll_visit_grid_entries	walks 64x64 grid type 5 entries (was VisitCollisionGridEntries)	
@@ -14358,7 +14358,7 @@ D_00137E68	g_mc_result_code	sceMc result (medium)
 D_00141B00	g_mc_rpc_client	client for sceMc rpc	
 D_001430C0	g_mc_rpc_result	rpc receive buffer (medium)	
 D_00137E6C	g_mc_sema	PollSema/SignalSema	
-D_00141BB0	g_mc_set_file_info_request	request in sceMcSetFileInfo (medium)	
+D_00141BB0	g_mc_get_dir_request	getdir rpc 0xD, fills the directory table	
 D_L00_001B1270	g_megarocket_nozzle_offset	vector transformed (medium)	
 D_0029FCC8	g_megarocket_rumble_waves	wave list passed only to actuator_play_waves, by megarocket_cannon_update (was g_megarocket_sound_records)	
 D_001AEC68	g_megaturret_shot_param	stored in vars (medium)	
@@ -15136,9 +15136,6 @@ D_L30_001AEBDC	g_museum_water_vector_length	scale to length (medium)
 D_L30_001AEC20	g_museum_water_wave_height	written into grid (medium)	
 D_L30_00256050	g_museum_weapon_effect_table	MuseumWeaponEffect	
 D_L30_001B3B40	g_museum_weapon_effects	struct type	
-D_002B7FF0	g_music_cmd25_settings	passed to snd cmd25 (medium)	
-D_002B8048	g_music_cmd50_settings	passed to snd cmd50 (medium)	
-D_002B7DF8	g_music_cmd79_settings	passed to snd cmd79 (medium)	
 D_001A7B9C	g_music_volume	group1 volume (medium)	
 D_L00_001B0104	g_muzzle_burst_count	burst arg (medium)	
 D_L00_001B0100	g_muzzle_burst_jitter	position random range (medium)	
@@ -22201,7 +22198,7 @@ func_PAL_002735D0	cam_moby_create_pal	PAL version of cam_moby_create (func_00273
 func_PAL_00273818	cam_moby_init_tracking_pal	PAL version of cam_moby_init_tracking (func_00273978; carry: changed)	
 func_PAL_00273D38	cam_moby_update_colliding_pal	PAL version of cam_moby_update_colliding (func_00273E98; carry: changed)	
 func_PAL_00273A10	cam_moby_update_pal	PAL version of cam_moby_update (func_00273B70; carry: changed)	
-func_PAL_L00_00429FC8	cam_set_turn_limits_pal	PAL version of cam_set_turn_limits (func_L00_00424AD8; carry: changed)	
+func_PAL_L00_00429FC8	follow_camera_set_view_offset_pal	PAL version of follow_camera_set_view_offset (func_L00_00424AD8; carry: changed)	
 func_PAL_L05_003D3800	cam_shake_if_object_near_pal	PAL version of cam_shake_if_object_near (func_L05_003CFAB8; carry: changed)	
 func_PAL_L00_0042DA78	cam_swingshot_init_pal	PAL version of cam_swingshot_init (func_L00_00428588; carry: changed)	
 func_PAL_L00_0042E3F0	cam_swingshot_update_node_switch_pal	PAL version of cam_swingshot_update_node_switch (func_L00_00428F00; carry: changed)	

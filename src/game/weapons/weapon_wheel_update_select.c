@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/pad.h"
 
 typedef struct { char pad[0x14]; int class_id; char pad18[0x70]; unsigned short sells_ammo; char pad8a[4]; unsigned short max_ammo; char pad90[0x50]; } Info;
-typedef struct { char pad[0x148]; float x, y; char pad150[0x70]; int held, pressed, pad1c8, inhibit, pad1d0, pad1d4, repeat; } Controller;
 typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
 typedef struct { int f0; int f4; int f8; int fC; int f10; int f14; int f18; } Slot;
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
@@ -20,10 +21,10 @@ extern float g_wheel_angle_delta;
 extern int g_weapon_wheel_selected;
 extern int g_weapon_wheel_state;
 extern int g_frame_counter_3, g_weapon_wheel_open_frame;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern Info g_weapon_table[];
-extern Controller g_pad_state;
+extern WeaponRow g_weapon_table[];
+extern PadState g_pad_state;
 extern char g_str_wheel_debug[];
 extern Stats g_progress_statistics;
 extern unsigned int g_frame_counter;
@@ -44,7 +45,7 @@ extern int hud_close_element_by_key(int);
 /* Returns the weapon record of item `item_id`, found through the item-to-record table. */
 static inline Info *InfoOf(int item_id)
 {
-    return &g_weapon_table[g_item_slot_to_record[item_id]];
+    return (Info *)&g_weapon_table[g_item_slot_to_record[item_id]].is_weapon;
 }
 
 /* Updates the round weapon-select menu: reads the stick, picks a slot, plays the click sound and equips the chosen weapon when the button is let go. */
@@ -71,9 +72,9 @@ void weapon_wheel_update_select(Selector *selector)
     }
     selector->timeout = 180;
     selector->timer = 24;
-    if (FastDecTimer(&g_hero.item_selector_timer) && !g_weapon_wheel_enabled) g_pad_state.inhibit = 2;
-    stick_x = g_pad_state.x;
-    stick_y = g_pad_state.y;
+    if (FastDecTimer(&g_hero.item_selector_timer) && !g_weapon_wheel_enabled) g_pad_state.mode = 2;
+    stick_x = g_pad_state.analog_unmasked[2];
+    stick_y = g_pad_state.analog_unmasked[3];
     stick_magnitude = square_root(stick_x * stick_x + stick_y * stick_y);
     if (stick_magnitude != 0.0f) {
         stick_x /= stick_magnitude;
@@ -81,14 +82,14 @@ void weapon_wheel_update_select(Selector *selector)
     }
     stick_angle = fast_arc_tan(stick_x, stick_y);
     if ((selector->state >> 24) == 0) {
-        if ((g_pad_state.pressed & 0xF000) || stick_magnitude < 0.5f || --selector->state == -1) {
+        if ((g_pad_state.pressed_unmasked & PAD_DIRECTIONS) || stick_magnitude < 0.5f || --selector->state == -1) {
             selector->selected = -1;
             selector->state = 0x10000FF;
         }
     }
     nudge = 0;
     old_selection = selector->selected;
-    if ((selector->state >> 24) == 1 && (g_pad_state.held & 0x10) && active) {
+    if ((selector->state >> 24) == 1 && (g_pad_state.held_unmasked & PAD_TRIANGLE) && active) {
         if (stick_magnitude > 0.9f) {
             shifted_angle = stick_angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)g_radial_slot_count;
             slot_position = shifted_angle * 0.15915494f * (float)g_radial_slot_count;
@@ -106,28 +107,28 @@ void weapon_wheel_update_select(Selector *selector)
                 g_wheel_angle_delta = FastNormalizeAngle(shifted_angle - ((float)slot * 0.78539824f + 0.39269912f));
                 if (g_wheel_angle_delta > 0.0f) nudge = 1;
             }
-        } else if (g_pad_state.repeat == 0 && (g_pad_state.pressed & 0xF000)) {
+        } else if (g_pad_state.stick_moved == 0 && (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)) {
             int wanted;
             wanted = old_selection;
-            if (g_pad_state.pressed & 0x1000) {
+            if (g_pad_state.pressed_unmasked & PAD_UP) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[4];
                 else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f10;
                 wanted = target;
             }
-            if (g_pad_state.pressed & 0x4000) {
+            if (g_pad_state.pressed_unmasked & PAD_DOWN) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[5];
                 else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f14;
                 wanted = target;
             }
-            if (g_pad_state.pressed & 0x8000) {
+            if (g_pad_state.pressed_unmasked & PAD_LEFT) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[2];
                 else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].f8;
                 wanted = target;
             }
-            if (g_pad_state.pressed & 0x2000) {
+            if (g_pad_state.pressed_unmasked & PAD_RIGHT) {
                 int target;
                 if (wanted == -1) target = g_wheel_default_choices[3];
                 else target = g_radial_menu_pages[g_radial_menu_page_index][wanted].fC;
@@ -154,7 +155,7 @@ void weapon_wheel_update_select(Selector *selector)
     if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->class_id)) {
         LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18)->class_id);
     } else {
-        if (!(g_pad_state.held & 0x10) && !g_sequence_active_flag) {
+        if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_sequence_active_flag) {
             if (fade[0]) fade[0]--;
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18) != 0) {
                 Info *info;

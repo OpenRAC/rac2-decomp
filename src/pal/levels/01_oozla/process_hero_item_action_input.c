@@ -1,10 +1,12 @@
 /* func_PAL_L01_002C1C58, the PAL copy of func_L01_002C1A70: the same C with PAL's moved fields,
  * resident addresses and 50 Hz timing windows. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
     unsigned char gap0[0x80];
@@ -81,18 +83,13 @@ typedef struct InputView {
     ButtonPair buttons;
 } InputView;
 extern InputView g_pad_state;
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern unsigned char g_action_flag;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
 extern char g_hero_anim_timing_table[][44];
-typedef struct ActionTableEntry {
-    unsigned char prefix[0x14];
-    int id;
-    unsigned char suffix[0xC8];
-} ActionTableEntry;
-extern ActionTableEntry g_action_table[];
+extern WeaponRow g_action_table[];
 extern unsigned int PadPressedWithin(unsigned int, int, int *);
 extern int moby_is_class_71(unsigned char *);
 extern void hero_setup_attached_object_transform_pal(void);
@@ -119,7 +116,7 @@ int ProcessHeroItemActionInput_pal(void)
     int previous_timer;
     unsigned int mask;
     struct {
-        Quadword position;
+        VecQuad position;
         int attack_buffered;
         int action_buffered;
         int wrench_buffered;
@@ -129,7 +126,7 @@ int ProcessHeroItemActionInput_pal(void)
     int window;
     float angle;
 
-    if (g_hero.item_use_locked && (g_hero.items[0].item_id != 10 || g_hero.magnet_mode != 1)) return 0;
+    if (g_hero.item_use_locked && (g_hero.items[0].item_id != ITEM_WRENCH || g_hero.magnet_mode != 1)) return 0;
     if (g_hero.vehicle_mode) return 0;
     if (!g_hero.items[0].moby) return 0;
     if (g_hero.items[0].thrown) return 0;
@@ -225,7 +222,7 @@ clearPending:
         }
         if (g_pad_state.buttons.word.pressed & 0x20)
             snd_play_from_class_bank(0, 0, g_hero.moby,
-                         (g_action_table + g_item_slot_to_record[request])->id);
+                         (&g_action_table[g_item_slot_to_record[request]])->moby_class[0]);
         break;
 
     case 46: {

@@ -1,6 +1,9 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThrownShotVars {
@@ -20,16 +23,13 @@ typedef struct ThrownShotVars {
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
 typedef struct { char *item; } Candidate;
-typedef struct { unsigned char pad[28]; unsigned char entry; } DamageClasses;
-typedef struct { char pad[112]; float value; char tail[108]; } DamageClass;
-typedef struct { char pad[132]; int value; } SoundRecord;
 
 extern char g_area_hit_targets[];
 extern const QueryParams g_thrown_shot_query_params;
-extern char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern char g_hero_l00_position[];
-extern char g_sound_state[];
-extern char g_weapon_l00_table[];
+extern SoundVoices g_sound_state;
+extern WeaponRow g_weapon_l00_table[];
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 
 extern void vec_transform_or_copy(void *, void *);
@@ -110,7 +110,7 @@ void thrown_shot_update(Moby *self)
             vec_clear_128(vars);
             vec_scale_to_length(scratch.v, scratch.v, 0.033333335f);
             make_hit_descriptor(message.raw, self, 0x210000, scratch.v,
-                          ((DamageClass *)g_weapon_l00_table)[((DamageClasses *)g_item_slot_to_record)->entry].value);
+                          (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
             *(unsigned char *)(message.raw + 24) = 1;
             *(unsigned char *)(message.raw + 25) = 3;
             *(short *)(message.raw + 26) = self->oclass;
@@ -194,12 +194,12 @@ void thrown_shot_update(Moby *self)
         if (!snd_is_voice_playing_for_owner(self, vars->sound))
             vars->sound = PlayMobySound(0, 4, self);
         if (vars->unk_24 == -1) {
-            char *sound_entry = g_sound_state + vars->sound * 112;
-            vars->unk_24 = ((SoundRecord *)sound_entry)->value;
+            VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+            vars->unk_24 = sound_entry->voice.pitch_bend;
         }
     } else if (vars->sound != -1) {
-        char *sound_entry = g_sound_state + vars->sound * 112;
-        if (*(char **)(sound_entry + 0x88) == self && *(unsigned char *)(sound_entry + 0x74))
+        VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+        if ((char *)sound_entry->voice.moby == self && sound_entry->voice.state)
             snd_stop_voice(vars->sound);
         vars->sound = -1;
     }

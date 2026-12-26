@@ -3,7 +3,9 @@
  * squared by 36/25), tick counts rescaled, and func_002A7820's timers through the 50 Hz scale.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingL07L00EnemyUpdateVars {
@@ -44,10 +46,9 @@ typedef struct FlyingL07L00EnemyUpdateVars {
     /* 0x380 */ f32 unk_380[4];
 } FlyingL07L00EnemyUpdateVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_game_l00_mode MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern char g_default_vector[] __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
@@ -197,8 +198,8 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         int flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
         int index = vars->sound;
         if (index != -1) {
-            u8 *slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == moby && slot[0x74] != 0)
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == moby && slot->voice.state != VOICE_FREE)
                 snd_stop_voice(index);
         }
         vars->sound = -1;
@@ -208,7 +209,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
             child = vars->child;
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
                 DeleteMoby(child);
-            *(Quadword *)point = 0;
+            *(VecQuad *)point = 0;
             point[2] = 0.75f;
             moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             moby->flags &= ~MOBY_IS_TARGET;
@@ -246,11 +247,11 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         moby_scale_owner_words_by_angles(moby, (char *)vars + 0x2A4, (char *)vars + 0x2A8, 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case 5: {
-        u8 *slot = g_sound_state + vars->sound * 0x70;
+        VoicePoolRow *slot = VOICE_ROW(vars->sound);
         float height;
         float moby_y;
         vars->unk_2A0 += 1;
-        if (*(char **)(slot + 0x88) != moby || slot[0x74] == 0)
+        if ((char *)slot->voice.moby != moby || slot->voice.state == VOICE_FREE)
             vars->sound = PlayMobySound(0xD, 4, moby);
         moby_turn_toward_position(moby, vars->target, (char *)vars + 0x28C, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal(&moby->rot[1], 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
@@ -262,8 +263,8 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         } else {
             int index = vars->sound;
             if (index != -1) {
-                u8 *other = g_sound_state + index * 0x70;
-                if (*(char **)(other + 0x88) == moby && other[0x74] != 0)
+                VoicePoolRow *other = VOICE_ROW(index);
+                if ((char *)other->voice.moby == moby && other->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->sound = -1;
@@ -296,8 +297,8 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
             STUB_printf(g_str_flying_enemy_debug, vars->unk_2A0);
             index = vars->sound;
             if (index != -1) {
-                u8 *slot = g_sound_state + index * 0x70;
-                if (*(char **)(slot + 0x88) == moby && slot[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(index);
+                if ((char *)slot->voice.moby == moby && slot->voice.state != VOICE_FREE)
                     snd_stop_voice(index);
             }
             vars->sound = -1;

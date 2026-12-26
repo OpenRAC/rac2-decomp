@@ -142,15 +142,15 @@ void platinum_bolt_update_pal(Moby *moby)
             }
         }
         {
-        char *player = &g_hero;
-        if (*(int *)(player+0xC28)&2) set_hero_animation_pal(0,0,25.0f);
+        Hero *player = &g_hero;
+        if (player->anim_flags&2) set_hero_animation_pal(0,0,25.0f);
         if (!moby->seq && fast_dec_word_timer((char *)vars+0x6C)) {
             g_platinum_bolt_timer=150;
             value_set_entry_by_index_pal(0x124B,-1);
             g_level_progress_flags[*(int *)(char *)vars+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_camera_lock_flag=0;
-            hero_reset_position_and_direction_pal(player+0x80,player+0x90,0,0);
+            hero_reset_position_and_direction_pal(player->motion.pos,player->motion.rot,0,0);
             cam_set_mode_state(0);
             MemcardSave(0,-1);
             DeleteMoby(moby);

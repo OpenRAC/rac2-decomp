@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaArenaActivateVars {
@@ -136,7 +138,7 @@ extern char g_hero_position[];
 
 extern int D_L02_002A5600[];
 
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 
 extern int D_0017A80;
 
@@ -155,7 +157,6 @@ void sway_update_piece_mask(Moby *actor) {
     }
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
@@ -199,9 +200,9 @@ void sway_update_pieces(Moby *actor) {
     } else {
         ApproachValue(&state->unk_88, 0.0f, 8.726647356525064e-4f);
     }
-    *(TI128 *)angles = 0;
+    *(VecQuad *)angles = 0;
     angles[2] = state->unk_88;
-    *(TI128 *)rotation = *(TI128 *)angles;
+    *(VecQuad *)rotation = *(VecQuad *)angles;
     euler_rotation_basis(matrix, rotation);
     for (i = 0; i < state->unk_80; i++) {
         char *piece;
@@ -1082,14 +1083,14 @@ s32 arena_start_announcer_message(Moby *actor, s32 messageId) {
         messageTime = *(s32 *)(table + index * 4);
     }
     {
-        Moby *hudState = g_music_state;
+        MusicStreamState *hudState = &g_music_state;
 
-        if ((s32)hudState->pvars != 0)
+        if (hudState->secondary.handle != 0)
             goto fail;
-        if ((s32)hudState->pclass != -1)
+        if (hudState->queued_secondary_track != -1)
             goto fail;
-        *(s32 *)&hudState->next = 0;
-        *(s32 *)&hudState->pclass = (messageTime & 0x3FFF) + 0x7D0;
+        hudState->queued_volume = 0;
+        hudState->queued_secondary_track = (messageTime & 0x3FFF) + 0x7D0;
     }
     {
         char *table = (char *)state + 0x1D0;

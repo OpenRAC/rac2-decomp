@@ -1,24 +1,20 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
+#include "structs/moby.h"
 
 /* func_PAL_L05_0042E518, the PAL copy of func_L05_00428AC8: the same C, where emitter
  * counts and lifetimes take the 50 Hz scale, per-frame rates become 6/5 (0.00405556 becomes
  * 0.00584, 1/60 becomes 0.02, 0.05 becomes 0.06), 16 becomes 13, and the two-pass loops
  * count up. It has the same instructions as func_PAL_L05_0042A900. */
 
-typedef int Quad __attribute__((mode(TI)));
 extern float g_fire_explosion_inner_scale __attribute__((sda)), g_fire_explosion_outer_scale __attribute__((sda));
 extern int g_blue_explosion_flash_life __attribute__((sda));
 /* Keep the full vector size: sda selects symbolic address formation in cc1,
  * while the assembler keeps this 16 - byte object absolute under -G8. */
 extern float g_effect_direction_vec[4] __attribute__((sda));
 typedef struct Cam_00435CE8 Cam_00435CE8;
-typedef struct CameraManager {
-    u8 pad000[0x140];
-    f32 f140[4];
-    u8 pad150[0x40];
-    Cam_00435CE8 *cam;
-} CameraManager;
-extern CameraManager g_camera_l05_state;
+extern CameraSystem g_camera_l05_state;
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
 extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
@@ -61,21 +57,13 @@ typedef struct BurstSettings {
     u8 pad18[8];
     int count20, count24, count28, count2C, count30, enabled34;
 } BurstSettings;
-typedef struct BurstObject {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0x48];
-    BurstSettings *settings;
-    u8 pad6C[0x54];
-    float forward[4], right[4];
-} BurstObject;
 /* Spawns the big fire explosion: layered glow and flame particles, sparks, a shockwave ring, and a flash if the hero is near (PAL: 50 Hz timings). */
-void part_spawn_blue_explosion_pal(BurstObject *object)
+void part_spawn_blue_explosion_pal(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float rotation[4];
-    BurstSettings *state = object->settings;
+    BurstSettings *state = object->pvars;
 
     /* The initial emitters share one result variable; later groups own theirs. */
     {
@@ -162,21 +150,21 @@ void part_spawn_blue_explosion_pal(BurstObject *object)
             float speed, roll, turn;
             int lifetime;
             speed = math_random_float_range(15.0f, 20.0f) * state->scale * 0.020000001f;
-            FastVecScale(position, object->forward, speed);
+            FastVecScale(position, object->rot_rows[0], speed);
             roll = math_random_signed_float_range(0.26179942f, 1.3962636f);
             turn = math_random_signed_float_range(0.26179942f, 1.3962636f);
-            math_build_axis_angle_quat(rotation, (int)(object->right), roll);
+            math_build_axis_angle_quat(rotation, (int)(object->rot_rows[1]), roll);
             vec_rotate_by_quaternion(velocity, position, rotation);
-            math_build_axis_angle_quat(rotation, (int)(object->forward), turn);
+            math_build_axis_angle_quat(rotation, (int)(object->rot_rows[0]), turn);
             vec_rotate_by_quaternion(velocity, velocity, rotation);
             lifetime = math_random_int_range(20, 35);
             part_spawn_trail_2(object->position, velocity, (lifetime * 5 + 2) / 6, 0.00584f);
         }
     }
     if (state->enabled34) {
-        *(Quad *)velocity = 0;
+        *(VecQuad *)velocity = 0;
         velocity[2] = state->scale * 0.060000002f;
-        *(Quad *)position = *(Quad *)velocity;
+        *(VecQuad *)position = *(VecQuad *)velocity;
         part_spawn_shockwave_ring(object, object->position, position, 13, 255, 0, 0, 40, state->scale * 3.0f);
     }
     SpawnExplosionEffects(object, g_effect_direction_vec, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
@@ -184,8 +172,8 @@ void part_spawn_blue_explosion_pal(BurstObject *object)
     {
         int sign = 1, i;
         float angle;
-        angle = fast_arc_tan(g_camera_l05_state.f140[0] - object->position[0],
-            g_camera_l05_state.f140[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l05_state.pos[0] - object->position[0],
+            g_camera_l05_state.pos[1] - object->position[1]);
         for (i = 0; i < state->count2C; i++) {
             float radius, roll, turn;
             u8 *effect;

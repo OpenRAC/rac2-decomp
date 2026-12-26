@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "names.h"
+#include "enums/item_id.h"
 
 typedef struct {
     short key;
@@ -27,9 +28,9 @@ int hero_pick_linked_anim_pair(int seq, int *outA, int *outB)
     int key;
 
     key = math_l00_return_argument(seq);
-    if (hero_slot_item_id(3) == 2) {
+    if (hero_slot_item_id(3) == ITEM_HELI_PACK) {
         table = &g_linked_anim_pair_table_b;
-    } else if (hero_slot_item_id(3) == 3) {
+    } else if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK) {
         table = &g_linked_anim_pair_table_a;
     } else if ((hero_slot_item_id(3) ^ 4) != 0) {
         table = 0;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SurfaceGrid3Vars {
@@ -18,7 +19,6 @@ typedef struct SurfaceGrid3Vars {
 } SurfaceGrid3Vars;
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
-typedef union { int q __attribute__((mode(TI))); float f[4]; } TI128;
 
 extern int fast_dec_word_timer(void *);
 extern void surface_grid_random_point(void *, void *);
@@ -33,8 +33,8 @@ extern char ref_00304128_00[];
 void surface_grid_spawn_effect(Moby *obj)
 {
     SurfaceGrid3Vars *state = obj->pvars;
-    TI128 position;
-    TI128 parameters;
+    Vec4 position;
+    Vec4 parameters;
     float distance;
 
     if (!(state->unk_4C & 8)) {

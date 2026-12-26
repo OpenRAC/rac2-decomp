@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaBeamShotVars {
@@ -13,11 +15,8 @@ typedef struct JobaBeamShotVars {
     /* 0x64 */ f32 unk_64;
 } JobaBeamShotVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
-typedef struct { Vector direction; u8 *source; u32 mask; u8 kind,enabled; u16 type; float strength; int mode; } ImpactInfo;
-typedef struct { Vector previous,normal,start; ImpactInfo impact; } BeamQuery;
-typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vector position; } HitView;
+typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
+typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
 extern HitView g_collision_l11_result __attribute__((nosda));
 extern float g_effect_size_min __attribute__((sda)),g_effect_size_max __attribute__((sda));
 extern float g_ground_effect_param __attribute__((sda));
@@ -44,7 +43,7 @@ extern void joba_effect_prepare_offsets(u8 *);
 void beam_shot_update(Moby *object)
 {
     BeamQuery query;
-    ImpactInfo impact;
+    HitInfo impact;
     JobaBeamShotVars *state=object->pvars;
 
     qcopy(&query.previous,object->position);
@@ -53,15 +52,15 @@ void beam_shot_update(Moby *object)
     if(object->state==0) {
         FastVecAdd(object->position,object->position,state->unk_40);
         query.impact.source=object;
-        query.impact.mask=0x10001;
-        query.impact.strength=state->unk_64;
-        query.impact.mode=1;
-        qcopy(&query.impact.direction,state->unk_40);
-        vec_scale_to_length(&query.impact.direction,&query.impact.direction,1.0f);
-        query.impact.direction.f[3]=5627.9248046875f;
+        query.impact.flags=0x10001;
+        query.impact.damage=state->unk_64;
+        query.impact.has_push=1;
+        qcopy(&query.impact.push,state->unk_40);
+        vec_scale_to_length(&query.impact.push,&query.impact.push,1.0f);
+        query.impact.push.f[3]=HIT_PUSH_MARK;
         query.impact.kind=1;
-        query.impact.enabled=1;
-        query.impact.type=(u16)object->oclass;
+        query.impact.strength=1;
+        query.impact.source_class=(u16)object->oclass;
         if(CollLine(&query.start,object->position,0,object,0)) {
             int same=0;
             if(g_collision_l11_result.other && state->unk_50)
@@ -70,8 +69,8 @@ void beam_shot_update(Moby *object)
             if(!g_collision_l11_result.other) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,0);
             else if(*(int *)(g_collision_l11_result.other+0x98)) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,1);
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->unk_64);
-            impact.kind=2;impact.enabled=1;
-            impact.type=*(u16 *)(((u8 *)state->unk_50)+0xAA);
+            impact.kind=2;impact.strength=1;
+            impact.source_class=*(u16 *)(((u8 *)state->unk_50)+0xAA);
             coll_process_hit(&g_collision_l11_result.position,16,object,&impact,0.2f);
             DeleteMoby(object);
             return;
@@ -86,13 +85,13 @@ void beam_shot_update(Moby *object)
         sign=math_random_int_below(2);if(sign==0)sign--;
         left=4;
         do {
-            query.impact.direction.f[2]=math_random_float_range(-1.0f,1.0f);
-            query.impact.direction.f[1]=math_random_float_range(-1.0f,1.0f);
-            query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
-            vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
-            query.impact.direction.f[2]=math_random_float_range(0,0.1f);
-            part_spawn_ground_effect(position,60,g_ground_effect_kind_a,size*0.35f,size,0,sign,&query.impact.direction,0,g_ground_effect_param);
-            part_spawn_ground_effect(position,60,g_ground_effect_kind_b,size*0.245f,size*0.7f,1,sign,&query.impact.direction,0,g_ground_effect_param);
+            query.impact.push.f[2]=math_random_float_range(-1.0f,1.0f);
+            query.impact.push.f[1]=math_random_float_range(-1.0f,1.0f);
+            query.impact.push.f[0]=math_random_float_range(-1.0f,1.0f);
+            vec_scale_to_length(&query.impact.push,&query.impact.push,0.025f);
+            query.impact.push.f[2]=math_random_float_range(0,0.1f);
+            part_spawn_ground_effect(position,60,g_ground_effect_kind_a,size*0.35f,size,0,sign,&query.impact.push,0,g_ground_effect_param);
+            part_spawn_ground_effect(position,60,g_ground_effect_kind_b,size*0.245f,size*0.7f,1,sign,&query.impact.push,0,g_ground_effect_param);
             sign=-sign;
         } while(--left>=0);
         DeleteMoby(object);
@@ -105,12 +104,12 @@ void beam_shot_update(Moby *object)
             float size;
             sign=math_random_int_below(2);if(sign==0)sign--;
             size=math_random_float_range(g_effect_size_min,g_effect_size_max);
-            query.impact.direction.f[2]=math_random_float_range(-1.0f,1.0f);
-            query.impact.direction.f[1]=math_random_float_range(-1.0f,1.0f);
-            query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
-            vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
-            part_spawn_ground_effect(object->position,60,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_param);
-            part_spawn_ground_effect(object->position,60,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_param);
+            query.impact.push.f[2]=math_random_float_range(-1.0f,1.0f);
+            query.impact.push.f[1]=math_random_float_range(-1.0f,1.0f);
+            query.impact.push.f[0]=math_random_float_range(-1.0f,1.0f);
+            vec_scale_to_length(&query.impact.push,&query.impact.push,0.025f);
+            part_spawn_ground_effect(object->position,60,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.push,0,g_ground_effect_param);
+            part_spawn_ground_effect(object->position,60,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.push,0,g_ground_effect_param);
         }
     }
     if(object->position[0]<2.0f || object->position[0]>1021.0f ||

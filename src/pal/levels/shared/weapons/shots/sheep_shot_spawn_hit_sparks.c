@@ -2,6 +2,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateExplodingTrailProjectileVars {
@@ -61,7 +64,6 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
 }
 
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
 extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),DeleteMoby(char *);
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
@@ -124,12 +126,12 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
-                    weapon=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[32];
+                    weapon=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
                     boosted=*(int *)weapon && (unsigned char)weapon[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,moby,force,0x810000,delta);
-                    *(TI128 *)(hit)=*(TI128 *)(delta);
-                    *(float *)(hit+12)=5627.9248046875f;
+                    *(VecQuad *)(hit)=*(VecQuad *)(delta);
+                    *(float *)(hit+12)=HIT_PUSH_MARK;
                     hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
                     *(unsigned short *)(hit+26)=(u16)target->oclass;
                     QueueMobyImpact(target,hit);
@@ -147,7 +149,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);
-    *(TI128 *)(delta)=*(TI128 *)moby->position;
+    *(VecQuad *)(delta)=*(VecQuad *)moby->position;
     part_spawn_spark_trail_between_points_pal(moby,delta,old);
     FastVecAdd((char *)delta,moby->position,ctx->unk_20);
     FastVecAdd(hit,(char *)old,ctx->unk_20);

@@ -1,8 +1,10 @@
 #include "names.h"
 /* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerVars {
@@ -114,10 +116,9 @@ extern signed char *g_moby_l04_pool __attribute__((sda));
 /* func_L04_0040BA68 reaches its small globals off $gp, so its body lives in
    L04_00402D90-select-g8.c. */
 
-typedef unsigned int L04Quad __attribute__((mode(TI)));
 /* The EE assigns the point, parameter and mode to a0-a2, and the two
  * float arguments to f12-f13, independently of their C interleaving. */
-void part_l04_spawn_burst_pal(L04Quad *position, L04Quad *direction, int count, int mode);
+void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, int mode);
 
 extern void racer_emit_exhaust_particles();
 
@@ -138,7 +139,7 @@ extern float IntToFloat(int);
    back to the floor. */
 void racer_emit_exhaust_particles(char *a0);
 
-extern BatchA_A04_u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
@@ -194,8 +195,8 @@ void racer_update_boost_pal(Moby *moby)
                 }
             }
             if (vars->unk_4C4) {
-                unsigned char *child = vars->unk_4C4;
-                unsigned char *child_state = *(unsigned char **)(child + 0x68);
+                Moby *child = vars->unk_4C4;
+                unsigned char *child_state = child->pvars;
                 if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
@@ -238,7 +239,7 @@ void racer_update_boost_pal(Moby *moby)
                 if (*data == 0 && vars->unk_33C < 3 && func_L00_002EE290(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst_pal((L04Quad *)item->position, (L04Quad *)vars->unk_290, 8, 0);
+                    part_l04_spawn_burst_pal((VecQuad *)item->position, (VecQuad *)vars->unk_290, 8, 0);
                     *data = 250;
                 }
             }
@@ -278,8 +279,8 @@ void racer_update_boost_pal(Moby *moby)
                 vars->unk_650 = *data;
                 other->unk_BC = 50;
                 if (vars->unk_4C4) {
-                    unsigned char *child = vars->unk_4C4;
-                    unsigned char *child_state = *(unsigned char **)(child + 0x68);
+                    Moby *child = vars->unk_4C4;
+                    unsigned char *child_state = child->pvars;
                     if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {

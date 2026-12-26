@@ -23,17 +23,18 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
 
 extern void ref_L00_002A6708_00(s32, void *);
 
 
-extern s8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
 void hero_clear_tracked_slots(void) {
     Hero *ctx = &g_hero;
-    s8 *table = g_sound_state;
+    s8 *table = &g_sound_state;
     void **owner_ptrs = ((void **)ctx->sound_slot_mobys);
     s32 *slot_ptr = ((s32 *)ctx->sound_slots);
     s32 byte_offset = 0;

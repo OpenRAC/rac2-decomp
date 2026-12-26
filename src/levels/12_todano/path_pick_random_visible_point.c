@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoPathPickVars {
@@ -10,7 +11,6 @@ typedef struct TodanoPathPickVars {
     /* 0x2B4 */ s32 unk_2B4;
 } TodanoPathPickVars;
 
-typedef int L12_25178Quad __attribute__((mode(TI)));
 
 extern s32 *g_path_zone_table[];
 extern f32 g_wanderer_min_sight_dist __attribute__((sda));
@@ -40,12 +40,12 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
 
     qcopy(from, object->position);
     from[2] += 0.5f;
-    qcopy(target, (L12_25178Quad *)list + state->unk_2B4 + 1);
+    qcopy(target, (VecQuad *)list + state->unk_2B4 + 1);
     for (i = 0; i < 30; i++) {
         pick = math_random_int_below(list[0]);
         if (pick == state->unk_2B0)
             continue;
-        qcopy(to, (L12_25178Quad *)list + pick + 1);
+        qcopy(to, (VecQuad *)list + pick + 1);
         to[2] += 0.5f;
         if (limit != 0) {
             dist = vec_distance_xy(to, target);

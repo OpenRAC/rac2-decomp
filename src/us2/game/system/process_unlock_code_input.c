@@ -1,8 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/pad.h"
 extern int snd_play_from_global_bank(int, int, int);
-extern char g_pad_state[];
+extern PadState g_pad_state;
 extern int g_unlock_code_length __attribute__((sda));
 extern short g_unlock_code_input[] MACRO_ADDR;
 extern u8 g_unlock_code_table[];
@@ -16,7 +17,7 @@ extern void value_set_entry_by_index_us2(int, int);
 
 /* Corresponds to RAC1 process_unlock_code_input. */
 void process_unlock_code_input_us2(void) {
-    char *pad = g_pad_state;
+    char *pad = (char *)&g_pad_state;
     int code_limit_init, code_limit;
     int moby_index, game_flag_index, enabled_index;
     int pressed, direction, j, code, index, matched;

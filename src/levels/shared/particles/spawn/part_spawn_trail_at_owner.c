@@ -1,13 +1,10 @@
 /* KEPT: built with -frac2-zero-ti-por and -G8 (config/cflags.txt), for how retail clears a vector and reads the
    colours. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Quad;
 
 /* The moby's own data, as far as this function reads it. */
 typedef struct {
@@ -25,7 +22,7 @@ extern void DrawTaperedBeam(void *start, void *points, int color, int count, flo
    depends on the moby's class. */
 void part_spawn_trail_at_owner(Moby *moby)
 {
-    Quad place;
+    Vec4 place;
     TrailVars *vars;
     int color;
 

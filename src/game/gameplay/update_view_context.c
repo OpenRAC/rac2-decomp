@@ -1,10 +1,9 @@
 /* View-state layout and reconstruction adapted from OpenRAC/rac1-decomp
  * src/game/draw.c, UpdateViewContext (GPL-3.0); RC2-specific conditions retained. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef u32 VecQuad __attribute__((mode(TI), aligned(16)));
-typedef union { VecQuad q; float f[4]; int i[4]; } Vec4;
-struct ViewP {
+typedef struct ViewP {
     s32 fog_color; s32 unk4; s32 unk8; s32 unkC;
     Vec4 regs[5]; Vec4 gif[4];
     f32 near_clip; f32 far_clip; f32 aspect_x; f32 aspect_y;
@@ -12,9 +11,9 @@ struct ViewP {
     Vec4 inverse_screen_scale, screen_scale, screen_bias, inverse_projection_scale, viewport_aspect, aspect_scale, clip_scale, clip_distances;
     f32 half_width, half_height, scr_x, scr_y, fog_mul, fog_add, fog_near_dist, fog_far_dist, fog_slope, fog_base, fog_near_int, fog_far_int;
     s32 fog_r, fog_g, fog_b;
-};
+} ViewP;
 
-extern struct ViewP g_view_params;
+extern ViewP g_view_params;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_game_mode MACRO_ADDR;
 extern unsigned char g_display_mode_flag MACRO_ADDR;
@@ -22,18 +21,18 @@ extern Vec4 g_clip_view_vectors[4], g_projection_view_vectors[3], g_projection_v
 extern float g_projection_params[4];
 extern float g_fog_multiplier MACRO_ADDR;
 extern float g_fog_multiplier_a, g_fog_multiplier_b;
-struct FogRegs2P { char pad[0x28]; int mul, max, far_int, near_int; };
-extern struct FogRegs2P g_fog_regs_a, g_fog_regs_b;
-struct FogPacketP { char pad[0x10]; int mul, far_int, near_int; char pad1c[0x44]; Vec4 constants[3]; char pad90[0x10]; int x, y; };
-extern struct FogPacketP g_fog_packet;
+typedef struct FogRegs2P { char pad[0x28]; int mul, max, far_int, near_int; } FogRegs2P;
+extern FogRegs2P g_fog_regs_a, g_fog_regs_b;
+typedef struct FogPacketP { char pad[0x10]; int mul, far_int, near_int; char pad1c[0x44]; Vec4 constants[3]; char pad90[0x10]; int x, y; } FogPacketP;
+extern FogPacketP g_fog_packet;
 extern float FastCos(float), fast_arc_tan(float, float);
 extern void SetTfragDists(void), mem_copy_aligned(void *, const void *, int);
 
 /* Rebuild clip, fog, projection and renderer packet constants for the current view. */
 void UpdateViewContext(void) {
-    struct ViewP *view;
-    struct ViewP *clip_view;
-    struct ViewP *packet_view;
+    ViewP *view;
+    ViewP *clip_view;
+    ViewP *packet_view;
     f32 depth_scale;
     f32 depth_bias;
     f32 horizontal_clip_scale;
@@ -86,7 +85,7 @@ void UpdateViewContext(void) {
     clip_view->clip_distances.f[1] = clip_view->near_clip;
     clip_view->aspect_scale.f[0] = clip_view->aspect_x;
     clip_view->aspect_scale.f[1] = clip_view->aspect_y;
-    qcopy(&g_clip_view_vectors[0], &clip_view->fov);
+    qcopy(g_clip_view_vectors, &clip_view->fov);
     qcopy(&g_clip_view_vectors[1], &clip_view->aspect_scale);
     qcopy(&g_clip_view_vectors[2], &clip_view->clip_scale);
     qcopy(&g_clip_view_vectors[3], &clip_view->clip_distances);
@@ -185,7 +184,7 @@ void UpdateViewContext(void) {
     clip_view->unk8 = 0xE;
     clip_view->unkC = 0;
     /* Clear the first register quadword before the packet is rebuilt below. */
-    qzero_nc(&clip_view->regs[0]);
+    qzero_nc(clip_view->regs);
 
     packet_view = &g_view_params;
     packet_view->gif[0].i[0] = *(s32 *)&packet_view->fog_mul;
@@ -204,19 +203,19 @@ void UpdateViewContext(void) {
     packet_view->gif[3].i[1] = 0x20264000;
     packet_view->gif[3].i[2] = 0x41;
     packet_view->gif[3].i[3] = 0;
-    qcopy(&packet_view->regs[0], &packet_view->gif[0]);
+    qcopy(packet_view->regs, packet_view->gif);
     qcopy(&packet_view->regs[1], &packet_view->viewport_aspect);
     qcopy(&packet_view->regs[2], &packet_view->inverse_screen_scale);
     qcopy(&packet_view->regs[3], &packet_view->screen_scale);
     qcopy(&packet_view->regs[4], &packet_view->screen_bias);
-    qcopy(&g_projection_view_vectors[0], &packet_view->screen_bias);
+    qcopy(g_projection_view_vectors, &packet_view->screen_bias);
     qcopy(&g_projection_view_vectors[1], &packet_view->screen_scale);
     qcopy(&g_projection_view_vectors[2], &packet_view->viewport_aspect);
-    qcopy(&g_fog_packet.constants[0], &packet_view->screen_bias);
+    qcopy(g_fog_packet.constants, &packet_view->screen_bias);
     qcopy(&g_fog_packet.constants[1], &packet_view->inverse_screen_scale);
     qcopy(&g_fog_packet.constants[2], &packet_view->screen_scale);
     g_fog_packet.x = packet_view->viewport_aspect.i[0];
     g_fog_packet.y = packet_view->viewport_aspect.i[1];
-    qcopy(&g_projection_view_vectors_alt[0], &packet_view->screen_scale);
+    qcopy(g_projection_view_vectors_alt, &packet_view->screen_scale);
     qcopy(&g_projection_view_vectors_alt[1], &packet_view->screen_bias);
 }

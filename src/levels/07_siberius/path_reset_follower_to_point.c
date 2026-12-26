@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusPathResetVars {
@@ -14,13 +15,12 @@ typedef struct SiberiusPathResetVars {
     /* 0xF0 */ f32 unk_F0[4];
 } SiberiusPathResetVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(unsigned char *, int, int);
 
-extern void scale_vector(TI128 *, char *, float);
+extern void scale_vector(VecQuad *, char *, float);
 
-extern int fast_bsphere_check(TI128 *, float);
+extern int fast_bsphere_check(VecQuad *, float);
 
 extern float fast_arc_tan(float, float);
 
@@ -31,7 +31,7 @@ extern EntryECE0 *g_shooter_mount_table __attribute__((nosda));
 /* Resets the object and snaps it to its current path point. It also remembers where it started and which way it must turn to reach the path point. */
 void path_reset_follower_to_point(Moby *moby)
 {
-    TI128 scratch;
+    VecQuad scratch;
     char *moby_alias = moby;
     SiberiusPathResetVars *vars;
     char *definition;

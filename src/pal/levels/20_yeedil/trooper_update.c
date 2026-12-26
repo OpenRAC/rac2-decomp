@@ -4,8 +4,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_trooper.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct {
     unsigned char reserved_00[0x18];
     unsigned char enabled, count, kind;
@@ -37,7 +36,7 @@ extern int g_level_l20_progress_stage;
 
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
 void trooper_update_pal(Moby *object) {
-    Vector position, velocity;
+    Vec4 position, velocity;
     YeedilTrooperVars *state = object->pvars;
     Moby *child;
     Moby *target;
@@ -65,7 +64,7 @@ void trooper_update_pal(Moby *object) {
     if (mode == 1) {
         flags = moby_dispatch_action_by_kind(object, (DispatchContext *)((unsigned char *)state + 0x140));
         if ((flags & 1UL) == 1UL) {
-            position.q = *(Quadword *)object->position;
+            position.q = *(VecQuad *)object->position;
             position.f[2] += 0.5f;
             SpawnExplosion_pal(&position, 0, 25, 20, 20, 20, 45, 0, mode, 0, 0, 0, 0.5f, 20.0f);
             SetDeathBits_pal(object, 0, 3);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
 extern int g_current_map_index __attribute__((sda));
@@ -9,7 +10,6 @@ extern u8 g_hero_input_enabled __attribute__((sda));
 extern void FastMemZero16(void *, int);
 extern float math_fabs(float);
 extern int hero_l19_set_move_state(int, int);
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Same body as func_L09_002AFC90, with this function's own callees. */
 /* Reads the newest button command and sets the hero's jump, attack, hover and grab requests, starting an attack state when allowed. */

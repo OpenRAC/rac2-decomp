@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateBlastProjectileVars {
@@ -12,7 +14,6 @@ typedef struct UpdateBlastProjectileVars {
     /* 0x24 */ s32 unk_24;
 } UpdateBlastProjectileVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -49,10 +50,10 @@ void UpdateBlastProjectile_pal(Moby *obj) {
         if (CollLine(obj->position,next,0,obj,&hit)) {
             if (*(void **)g_hit_l12_result) {
                 if (*(void **)g_hit_l12_result!=state->unk_10) {
-                    *(Quadword *)impact=*(Quadword *)state;
+                    *(VecQuad *)impact=*(VecQuad *)state;
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
-                    impact[3]=5627.9248046875f;
+                    impact[3]=HIT_PUSH_MARK;
                     make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
                     hit2.active=1;
                     hit2.owner=(u16)obj->oclass;
@@ -62,10 +63,10 @@ void UpdateBlastProjectile_pal(Moby *obj) {
                     return;
                 }
             } else {
-                *(Quadword *)impact=*(Quadword *)state;
+                *(VecQuad *)impact=*(VecQuad *)state;
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
-                impact[3]=5627.9248046875f;
+                impact[3]=HIT_PUSH_MARK;
                 make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
                 hit2.active=1;
                 hit2.owner=(u16)obj->oclass;
@@ -75,7 +76,7 @@ void UpdateBlastProjectile_pal(Moby *obj) {
                 return;
             }
         }
-        *(Quadword *)obj->position=*(Quadword *)next;
+        *(VecQuad *)obj->position=*(VecQuad *)next;
         FastVecScale(impact,state,-0.5f);
         break;
     case 1:

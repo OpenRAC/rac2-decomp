@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_ship.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(u8 *a, s32 b, s32 c);
 extern f32 g_ship_second_phase_pos __attribute__((sda));
@@ -17,7 +18,7 @@ extern f32 g_ship_approach_minutes_param __attribute__((sda));
 extern u16 **g_group_l07_id_lists;
 extern u8 *g_joint_record_table;
 extern s32 g_ship_phase_state;
-extern s32 g_music_state[];
+extern MusicStreamState g_music_state;
 extern void func_002A0F48(u8 *a);
 extern void math_approach_target_with_braking(void *a, f32 b, f32 c, f32 d, f32 e);
 extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
@@ -44,8 +45,8 @@ void ship_start_second_phase(Moby *moby, s32 group)
     moby->flags &= ~MOBY_NO_UPDATE;
     func_002A0F48(moby);
     vars = moby->pvars;
-    g_music_state[9] = (vars->unk_D4 & 0x3FFF) + 3000;
-    g_music_state[10] = 0;
+    g_music_state.queued_secondary_track = (vars->unk_D4 & 0x3FFF) + 3000;
+    g_music_state.queued_volume = 0;
     math_approach_target_with_braking(&vars->unk_11C, 400.0f - g_ship_second_phase_pos, 5.0f,
                   g_ship_approach_minutes_param * 0.00027777778f, g_ship_fade_seconds_param * 0.016666668f);
     vars->unk_16B0 = 0;
@@ -53,7 +54,7 @@ void ship_start_second_phase(Moby *moby, s32 group)
     vars->unk_16B8 = 1.0f;
     vars->unk_16BC = 0;
     hero_reset_position_and_direction(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
-    *(TI128 *)eye_pos = *(TI128 *)&g_hero.motion;
+    *(VecQuad *)eye_pos = *(VecQuad *)&g_hero.motion;
     eye_pos[2] = eye_pos[2] + 1.0f;
     qzero_nc(look_angles);
     camera_origin = &g_ship_second_phase_camera_origin;

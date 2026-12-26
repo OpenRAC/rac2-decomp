@@ -6,12 +6,11 @@
  * needs -frac2-qcopy with its barrier.
  */
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_L00_003F0198: the 320-record pool of 128-byte records, owned through their last word. */
-typedef int PoolWord128 __attribute__((mode(TI)));
-typedef union { PoolWord128 word; float values[4]; } PoolVector;
 typedef struct {
-    PoolVector position, velocity;
+    Vec4 position, velocity;
     float gravity, strength, randomA, randomB, angularSpeed, phase;
     float x, y, z, width, height, scale;
     int color, a, b, lifetime, maximumLife, colorA, colorB, shade;
@@ -30,8 +29,8 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Finds an unused particle record in the pool of 320 and fills it with random values for one
    of three smoke or spark kinds. Returns null if the pool or the owner's limit is full. */
-PoolRecord *blast_alloc_pool_record(char *owner, int kind, PoolVector *position, float angle) {
-    PoolVector direction, offset;
+PoolRecord *blast_alloc_pool_record(char *owner, int kind, Vec4 *position, float angle) {
+    Vec4 direction, offset;
     PoolRecord *slot;
     char *slotOwner;
     PoolRecord *pool = g_blast_l00_pool_2;

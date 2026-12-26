@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 
 typedef struct {
     short key;
@@ -18,9 +19,9 @@ int FindSlotTableKey(int id, int *out)
     TableEntry *table = 0;
     int index;
 
-    if (hero_slot_item_id(3) == 2)
+    if (hero_slot_item_id(3) == ITEM_HELI_PACK)
         table = g_linked_anim_pair_table_b;
-    else if (hero_slot_item_id(3) == 3)
+    else if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK)
         table = g_linked_anim_pair_table_a;
     else if ((hero_slot_item_id(3) ^ 4) != 0)
         table = 0;

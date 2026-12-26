@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw4Vars {
@@ -17,9 +18,7 @@ typedef struct GfxDraw4Vars {
    the _1 views have no declared size, so the assembler keeps them absolute
    and cc1 neither splits their %hi nor puts them in delay slots. */
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
-typedef struct { Vector vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
+typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
 extern float g_camera_l13_position[];
 extern unsigned int g_glow_strip_color_table __attribute__((sda));
 extern unsigned int D_L13_001B1A90_1[] __attribute__((sda));
@@ -27,9 +26,9 @@ extern int g_glow_strip_texture_pair __attribute__((sda));
 extern int D_L13_001B1A40_1[] __attribute__((sda));
 extern float g_glow_strip_main_uv_table[4][2] __attribute__((sda));
 extern float g_glow_strip_trim_uv_table[4][2] __attribute__((sda));
-extern Vector g_glow_strip_main_vertex_table[4] __attribute__((sda));
-extern Vector g_glow_strip_trim_vertex_table_a[4] __attribute__((sda));
-extern Vector g_glow_strip_trim_vertex_table_b[4] __attribute__((sda));
+extern Vec4 g_glow_strip_main_vertex_table[4] __attribute__((sda));
+extern Vec4 g_glow_strip_trim_vertex_table_a[4] __attribute__((sda));
+extern Vec4 g_glow_strip_trim_vertex_table_b[4] __attribute__((sda));
 extern float g_glow_strip_z_offset __attribute__((sda));
 extern float g_glow_strip_edge_scale __attribute__((sda));
 extern float g_glow_strip_rotation_divisor __attribute__((sda));
@@ -51,14 +50,14 @@ extern void FastVecAdd(void *, void *, void *);
 /* Draws a pulsing glowing strip made of layered quads whose edges fade out. */
 void gfx_draw_pulsing_glow_strip(Moby *object) {
     float transform[16];
-    Vector direction;
+    Vec4 direction;
     DrawPacket packet[7];
     unsigned int edge[2];
-    Vector rotation;
-    Vector setup;
-    Vector setup_source;
-    Vector subtract_offsets[2];
-    Vector offsets[2];
+    Vec4 rotation;
+    Vec4 setup;
+    Vec4 setup_source;
+    Vec4 subtract_offsets[2];
+    Vec4 offsets[2];
     float rotation_matrix[12];
     GfxDraw4Vars *private = object->pvars;
     unsigned int main_color;
@@ -112,17 +111,17 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
         packet[5].vertex[corner].f[2] -= private->fade_b * g_glow_strip_edge_scale;
         packet[6].vertex[corner].f[2] += private->fade_b * g_glow_strip_edge_scale;
     }
-    setup.quad = 0;
+    setup.q = 0;
     setup.f[2] = -3.1415927f / g_glow_strip_rotation_divisor;
-    setup_source.quad = 0;
+    setup_source.q = 0;
     setup_source.f[2] = g_glow_strip_z_offset;
-    rotation.quad = setup.quad;
-    setup.quad = setup_source.quad;
+    rotation.q = (VecQuad)setup.q;
+    setup.q = (VecQuad)setup_source.q;
     memset(offsets, 0, 32);
     offsets[0].f[2] = private->fade_a * g_glow_strip_edge_scale;
     offsets[1].f[2] = private->fade_b * g_glow_strip_edge_scale;
-    subtract_offsets[0].quad = offsets[0].quad;
-    subtract_offsets[1].quad = offsets[1].quad;
+    subtract_offsets[0].q = (VecQuad)offsets[0].q;
+    subtract_offsets[1].q = (VecQuad)offsets[1].q;
     euler_rotation_basis(rotation_matrix, &rotation);
     gfx_transform_and_draw_entries(packet, g_glow_strip_draw_arg_a, rotation_matrix, g_glow_strip_draw_arg_b, transform);
     for (i = 0; i < 4; i++) {

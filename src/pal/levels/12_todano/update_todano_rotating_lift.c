@@ -1,6 +1,7 @@
 /* func_PAL_L12_00422B60, the PAL copy of func_L12_0041D808: the same C, where template us2 func_US2_L12_0041EC70; rename func_L01_002C98B8 becomes func_PAL_L01_002C9B28; lit 0.0028000001f becomes 0.6f; lit 0.5f becomes 0.6f; lit 0.6f becomes 0.0028000001f. */
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct {
@@ -16,13 +17,7 @@ typedef struct {
     s32 timer;
 } LiftVars;
 extern u8 *g_path_waypoint_table MACRO_ADDR;
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad75[0x13];
-    u8 *owner;
-} LiftSound;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32 g_pad_held_flags NOT_SDA;
 extern f32 FastAddRotations(f32, f32);
 extern f32 math_fabs(f32);
@@ -124,18 +119,18 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
                 s32 index = vars->sound;
 
                 if (index != -1) {
-                    LiftSound *entry = (LiftSound *)(index * 0x70 + (s32)g_sound_state);
+                    VoicePoolRow *entry = VOICE_ROW(index);
 
-                    if (entry->owner == self && entry->active)
+                    if ((u8 *)entry->voice.moby == self && entry->voice.state)
                         snd_stop_voice(index);
                 }
             }
             vars->sound = -1;
             moby_set_state(self, 2, -1);
         } else {
-            LiftSound *entry = (LiftSound *)(vars->sound * 0x70 + (s32)g_sound_state);
+            VoicePoolRow *entry = VOICE_ROW(vars->sound);
 
-            if (entry->owner != self || !entry->active)
+            if ((u8 *)entry->voice.moby != self || !entry->voice.state)
                 vars->sound = PlayMobySound(0, 4, self);
         }
         math_approach_target_with_direction_mode(&self->rot[2], &vars->angularSpeed, vars->targetAngle,

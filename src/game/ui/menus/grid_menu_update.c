@@ -1,20 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
-struct vec2 {
+typedef struct vec2 {
     float x;
     float y;
-};
+} vec2;
 
-struct quad {
+typedef struct quad {
     int v[4];
-};
+} quad;
 
-struct row224 {
-    unsigned char pad[6];
-    short id;
-    unsigned char rest[0xD8];
-};
 
 extern int g_selected_item_material __attribute__((sda));
 /* D_001A7A18 is read as element 4 of the 8-byte object at D_001A7A10: an index past a small-data object
@@ -22,13 +17,13 @@ extern int g_selected_item_material __attribute__((sda));
    comes out $gp-relative in the call's delay slot */
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-extern unsigned char g_item_slot_to_record[];
-extern struct row224 g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 /* incomplete arrays and a 16-byte struct are not small data: D_00138344 stays a lui/lw pair on two registers and
    the copy sources D_001AE270/D_001AE2A8 are reached through a lui/addiu address, as in retail */
 extern int g_menu_input_flags[];
-extern struct quad g_grid_menu_quad_template;
-extern struct vec2 g_grid_menu_offsets[];
+extern quad g_grid_menu_quad_template;
+extern vec2 g_grid_menu_offsets[];
 extern float g_grid_menu_cursor_x_offset __attribute__((sda));
 extern float g_grid_menu_cursor_y_offset;
 extern float g_grid_menu_icon_x_offset __attribute__((sda));
@@ -75,7 +70,7 @@ int grid_menu_update(char *menu, unsigned int buttons)
         break;
     }
     if (*(int *)(menu + 0x448) == 3) {
-        struct quad table = g_grid_menu_quad_template;
+        quad table = g_grid_menu_quad_template;
         int idx = *(int *)(menu + 0x444);
 
         g_selected_item_material = table.v[idx];
@@ -83,12 +78,12 @@ int grid_menu_update(char *menu, unsigned int buttons)
         int idx = *(int *)(menu + 0x444);
 
         if (g_item_owned_flags[idx])
-            g_selected_item_material = (g_weapon_table + g_item_slot_to_record[idx])->id;
+            g_selected_item_material = g_weapon_table[g_item_slot_to_record[idx]].unk_06;
     }
     {
         float zero = 0.0f;
-        struct vec2 offset = g_grid_menu_offsets[0];
-        struct vec2 **pos = (struct vec2 **)(menu + 0x430);
+        vec2 offset = g_grid_menu_offsets[0];
+        vec2 **pos = (vec2 **)(menu + 0x430);
 
         object_set_first_float4(menu, g_grid_menu_cursor_x_offset + (*pos)->x, g_grid_menu_cursor_y_offset + (*pos)->y, zero, zero);
         object_set_first_float4(menu + 0x4C, g_grid_menu_frame_x_offset + (*pos)->x, g_grid_menu_frame_y_offset + (*pos)->y, zero, zero);

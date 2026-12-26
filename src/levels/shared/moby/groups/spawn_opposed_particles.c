@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
@@ -10,12 +10,12 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 /* Spawn one particle and, when both secondary parameters are set, its opposite. */
 void SpawnOpposedParticles(void *pos, void *primary_a, void *primary_b, void *secondary_a, void *secondary_b)
 {
-    TI128 pos_copy;
+    VecQuad pos_copy;
     float scale;
     float zero = 0.0f;
     int sign;
 
-    pos_copy = *(TI128 *)pos;
+    pos_copy = *(VecQuad *)pos;
     scale = math_random_float_range(2.0f, 4.0f);
     sign = math_random_int_below(2);
     if (sign == 0)

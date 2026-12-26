@@ -1,13 +1,14 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
-typedef struct { int q __attribute__((mode(TI))); } Vec4;
+typedef struct { int q __attribute__((mode(TI))); } QuadBlock;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_hero_frame_flag[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 typedef union { u8 b[0x1000]; s16 h[0x800]; u16 uh[0x800]; s32 i[0x400]; u32 ui[0x400]; f32 f[0x400]; u8 *p[0x400]; } View;
 extern u8 g_subtitle_history[];
 extern u8 g_moby_group_flags[];
@@ -29,7 +30,7 @@ extern float g_receiver_sway_angle __attribute__((sda));
 extern s32 g_door_trigger_flags[] __attribute__((sda));
 extern u8 g_map_flags_table[] MACRO_ADDR;
 extern s32 g_moby_l18_table MACRO_ADDR;
-extern Vec4 g_camera_l18_position[];
+extern QuadBlock g_camera_l18_position[];
 extern u8 g_trigger_flag_tables[][0x464];
 extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
@@ -217,7 +218,7 @@ void receiver_bot_update_us2(Moby *moby) {
     case 12: {
         u8 *m;
 
-        *(Vec4 *)moby->position = *(Vec4 *)((u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table) + 0x10);
+        *(QuadBlock *)moby->position = *(QuadBlock *)((u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table) + 0x10);
         m = (u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table);
         if (m[0xBC] == 2) {
             if (((View *)moby)->b[0x43] != 2)
@@ -275,8 +276,8 @@ void receiver_bot_update_us2(Moby *moby) {
         if (flag_set_second_pending(moby) != 0)
             snd_play_from_class_bank(6, 0, moby, 0xEE1);
         if (((View *)v)->i[0x3F0 / 4] != -1) {
-            u8 *e = g_sound_state + ((View *)v)->i[0x3F0 / 4] * 0x70;
-            if (*(u8 **)(e + 0x88) == moby && e[0x74] != 0)
+            VoicePoolRow *e = VOICE_ROW(((View *)v)->i[0x3F0 / 4]);
+            if ((u8 *)e->voice.moby == moby && e->voice.state != VOICE_FREE)
                 goto have;
         }
         ((View *)v)->i[0x3F0 / 4] = snd_play_from_class_bank(9, 4, moby, 0xEE1);
@@ -318,8 +319,8 @@ void receiver_bot_update_us2(Moby *moby) {
             moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             h = ((View *)v)->i[0x3F0 / 4];
             if (h != -1) {
-                u8 *e = g_sound_state + h * 0x70;
-                if (*(u8 **)(e + 0x88) == moby && e[0x74] != 0)
+                VoicePoolRow *e = VOICE_ROW(h);
+                if ((u8 *)e->voice.moby == moby && e->voice.state != VOICE_FREE)
                     snd_stop_voice(h);
             }
             ((View *)v)->i[0x3F0 / 4] = -1;
@@ -330,13 +331,13 @@ void receiver_bot_update_us2(Moby *moby) {
         else if (t < 0.0f)
             t = 0.0f;
         FastVecSub(c, g_hero.motion.pos, moby->position);
-        *(Vec4 *)b = *(Vec4 *)c;
+        *(QuadBlock *)b = *(QuadBlock *)c;
         b[2] = 0.0f;
         vec_scale_to_length(b, b, g_receiver_targeting_distance);
         add_vectors(c, b, moby->position);
         b[2] += g_receiver_offset_height;
         FastVecSub(c, ref, b);
-        *(Vec4 *)a = *(Vec4 *)c;
+        *(QuadBlock *)a = *(QuadBlock *)c;
         vec_scale_to_length(a, a, ((View *)v)->f[0x3B8 / 4] * IntToFloat(((View *)v)->h[0x396 / 2]));
         add_vectors(c, a, b);
         ang[2] = fast_arc_tan(((View *)moby)->f[0x10 / 4] - a[0], ((View *)moby)->f[0x14 / 4] - a[1]);

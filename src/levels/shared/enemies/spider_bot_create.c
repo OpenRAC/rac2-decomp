@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_L00_004005B0 is a unit of its own: it needs the opt-in quadword-copy profile and
    its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which
@@ -8,7 +9,6 @@
    around the copy on their own side of it.  The unit is a -G8 one: the body reaches the
    level's globals through $gp. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void euler_rotation_basis(char *a, char *b);
 extern int slot_alloc_for_object(char *a, int b);
@@ -25,7 +25,7 @@ char *spider_bot_create(char *position, char *velocity)
 {
     Moby *obj = CreateMoby(MOBY_CLASS_TURRET_SPIDER_BOT);
     char *rec;
-    TI128 tmp;
+    VecQuad tmp;
     int iv;
     unsigned short v;
 
@@ -35,8 +35,8 @@ char *spider_bot_create(char *position, char *velocity)
         v = 0xFF;
         obj->draw_dist = v;
         obj->update_dist = v;
-        *(TI128 *)obj->position = *(TI128 *)position;
-        *(TI128 *)rec = *(TI128 *)velocity;
+        *(VecQuad *)obj->position = *(VecQuad *)position;
+        *(VecQuad *)rec = *(VecQuad *)velocity;
 
         obj->scale = obj->scale * 0.25f;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
@@ -56,7 +56,7 @@ char *spider_bot_create(char *position, char *velocity)
 
         vec_clear_128(rec + 0x10);
         *(float *)(rec + 0x10) = 1.0f;
-        *(TI128 *)(rec + 0x20) = *(TI128 *)(rec + 0x10);
+        *(VecQuad *)(rec + 0x20) = *(VecQuad *)(rec + 0x10);
 
         g_object_effect_slot = part_alloc_effect_slot(obj, 0, 1.0f, 1.0f, 1.0f);
         *(float *)(rec + 0x7C) = 1.75f;

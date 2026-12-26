@@ -1,8 +1,9 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
 typedef struct {
@@ -21,7 +22,7 @@ extern void func_002A0F48(Moby *moby);
 
 /* Spawns a piece of debris with a velocity, turned at random on all three axes. It returns the moby, or 0 when there
    is no room. */
-Moby *part_l00_spawn_spinning_debris(TI128 *position, TI128 *velocity)
+Moby *part_l00_spawn_spinning_debris(VecQuad *position, VecQuad *velocity)
 {
     Moby *moby;
     SpinningDebrisVars *vars;
@@ -36,7 +37,7 @@ Moby *part_l00_spawn_spinning_debris(TI128 *position, TI128 *velocity)
         vars = moby->pvars;
         moby->state = 0;
         qcopy(moby->position, position);
-        *(TI128 *)vars->velocity = *velocity;
+        *(VecQuad *)vars->velocity = *velocity;
         min_angle = -3.1415927f;
         max_angle = 3.1415927f;
         vars->unk_14 = 0;

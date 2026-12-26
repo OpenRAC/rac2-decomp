@@ -1,15 +1,11 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec;
 
 #define ORANGE 0x407FFF
 #define FAINT 64
@@ -35,18 +31,18 @@ static inline void pick_alpha(int *alpha)
 
 /* Leaves a trail of small shrinking orange clouds from one point to another, ten for each unit the moby moves in a
    frame. Now and then also throws a spark back from the moby. */
-void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
+void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
 {
-    Vec start, end, velocity, point, step, spark_velocity;
-    Vec *start_pointer = &start, *end_pointer = &end;
+    Vec4 start, end, velocity, point, step, spark_velocity;
+    Vec4 *start_pointer = &start, *end_pointer = &end;
     f32 *moby_velocity = moby->pvars;
     Particle *particle;
     u8 **textures;
     float length, count_float, size_step, down_speed;
     int count, alpha, life, spin_speed;
 
-    start_pointer->q = from->q;
-    end_pointer->q = to->q;
+    start_pointer->q = (VecQuad)from->q;
+    end_pointer->q = (VecQuad)to->q;
     length = FastVecLength(moby_velocity);
     count = FloatToInt(length * 10.0f);
     qcopy(&point, end_pointer);
@@ -58,7 +54,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             down_speed = -(math_random_float_range(0.1f, 0.2f) * 0.016666668f /* 1 / 60 */);
-            FastVecScale(&velocity, ((Vec *)g_hero.gravity_dir), down_speed);
+            FastVecScale(&velocity, ((Vec4 *)g_hero.gravity_dir), down_speed);
             life = math_random_int_range(30, 45);
             size_step = -math_random_float_range(500.0f, 1000.0f);
             pick_alpha(&alpha);

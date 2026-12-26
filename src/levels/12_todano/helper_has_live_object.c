@@ -49,12 +49,6 @@ typedef struct {
     Sub114B *f2F8;          /* 0x2F8 */
 } Moby49B8;
 
-typedef struct {
-    char pad00[0x31];
-    u8 f31;                 /* 0x31 */
-    char pad32[0x68 - 0x32];
-    Moby49B8 *f68;          /* 0x68 */
-} Ent49B8;
 
 extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 extern void moby_set_state(void *, int, int);
@@ -156,9 +150,9 @@ void helper_clear_states(Moby *moby)
 /* the two bound sub-objects of the moby this driver walks */
 
 /* Walks the moby's two sub-objects, re-arms each one's parent link and releases it. */
-void guard_reattach_helpers(Ent49B8 *guard)
+void guard_reattach_helpers(Moby *guard)
 {
-    Moby49B8 *moby = guard->f68;
+    Moby49B8 *moby = guard->pvars;
     Sub114B *head = moby->f2F8;
     s32 i;
 
@@ -173,7 +167,7 @@ void guard_reattach_helpers(Ent49B8 *guard)
     for (i = 0; i < 2; i++) {
         if (moby->f2F0[i] != 0) {
             func_326F10(moby->f2F8, moby->f2F0[i], i, (i ^ 1) ? 0 : 6);
-            if (guard->f31 != 0) {
+            if (guard->in_view != 0) {
                 moby->f2F0[i]->f34 = moby->f2F0[i]->f34 & 0xFFFE;
                 moby->f2F0[i]->f31 = 1;
             } else {

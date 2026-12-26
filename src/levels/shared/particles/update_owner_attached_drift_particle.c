@@ -1,18 +1,15 @@
+#include "common.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
+#include "structs/camera.h"
 #include "structs/particles/moby_attached.h"
 #include "vector_math.h"
 
 extern void moby_transform_joint_point(void *moby, int joint, void *matrix); /* gives the joint's matrix */
 
 /* The camera state, from its position on. */
-typedef struct {
-    f32 position[4];
-    u8 unk_10[0x220];
-    f32 direction[4]; /* where it looks (assumed) */
-} CameraEye;
 
-extern CameraEye g_camera_l00_position[];
+extern CameraSystem g_camera_l00_position[];
 
 /* Keeps a particle at a joint of its moby, beside the moby, or at a place in the level, and draws it a little towards
    the camera. */
@@ -60,8 +57,8 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
             position = place;
         }
         if (attached->spins_with_view) {
-            FastVecSub(work.v[1], position, g_camera_l00_position->position);
-            particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->direction) * 6.0f);
+            FastVecSub(work.v[1], position, g_camera_l00_position->to_view[0]);
+            particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->follow.hero_delta_up) * 6.0f);
         }
         if (attached->fades_by_facing) {
             /* BUG: work.v[1] is only set when spins_with_view is on too. */
@@ -83,7 +80,7 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
         position = place;
     }
 to_camera:
-    FastVecSub(work.v[0], g_camera_l00_position->position, position);
+    FastVecSub(work.v[0], g_camera_l00_position->to_view[0], position);
     vec_scale_to_length(work.v[0], work.v[0], attached->to_camera);
     FastVecAdd(position, position, work.v[0]);
 }

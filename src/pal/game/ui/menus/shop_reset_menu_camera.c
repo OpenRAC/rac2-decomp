@@ -6,12 +6,12 @@
 /* Level reset: frees the two sound handles, restores the camera pose from the 16-byte
    default (a quadword copy of the small-data vector, so this unit is built with -G16). */
 #include "common.h"
+#include "structs/music.h"
 #include "structs/hero.h"
 typedef struct { char pad[0x28]; char *obj; char pad2[0x60 - 0x2C]; int f60; char pad3[0x78 - 0x64]; int f78; int f7C; char pad4[0x8C - 0x80]; int f8C; } Reset;
 typedef struct { float v[4]; } Vec4 __attribute__((aligned(16)));
-typedef struct { char pad[0x72]; unsigned short mode; } Mode;
 extern Reset g_vendor_menu_state;
-extern Mode g_music_state;
+extern MusicStreamState g_music_state;
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
 extern void set_animation_parameter(int, int);
@@ -26,7 +26,7 @@ extern float FastAddRotations(float, float);
 extern void cam_set_mode_state(int);
 extern void shop_clear_preview(void);
 extern void DeleteMoby(void *);
-extern void snd_send_cmd23(int);
+extern void snd_ContinueAllSoundsInGroup(int);
 extern void music_Unpause(void);
 extern int snd_Pump(void);
 
@@ -60,13 +60,13 @@ void shop_reset_menu_camera_pal(void)
         cam_set_mode_state(2);
     }
     g_vendor_menu_state.obj[0x20] = 1;
-    if ((unsigned short)(g_music_state.mode - 6) >= 2)
-        g_music_state.mode = 5;
+    if ((unsigned short)((unsigned short)g_music_state.secondary.state - 6) >= 2)
+        g_music_state.secondary.state = STREAM_STOP;
     if (g_vendor_menu_state.f8C != 0)
         shop_clear_preview();
     if (g_vendor_menu_state.f60 != 0)
         DeleteMoby(g_vendor_menu_state.obj);
-    snd_send_cmd23(0x5D);
+    snd_ContinueAllSoundsInGroup(0x5D);
     music_Unpause();
     snd_Pump();
 }

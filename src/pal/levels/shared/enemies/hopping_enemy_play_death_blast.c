@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void mat_get_euler_angles(void *, void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern int PlayMobySound(int, int, void *);
@@ -21,7 +21,7 @@ extern s32 g_hero_l12_lock_flag __attribute__((sda));
 /* Plays the death blast of the hopping enemy: sound, sparks and a puff of smoke, then removes it. */
 void hopping_enemy_play_death_blast_pal(Moby *obj) {
     char pos[16];
-    union { TI128 q; float f[4]; } offset;
+    union { VecQuad q; float f[4]; } offset;
     char dir[16];
     int color;
     if (*(short *)(obj->pvars + 0x358))

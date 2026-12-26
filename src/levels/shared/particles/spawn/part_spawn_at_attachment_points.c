@@ -1,8 +1,9 @@
 /* KEPT: built with -G64 (config/cflags.txt): retail reaches the joints and offsets as small data, which is why the
    arrays have sizes, and the table of 80 bytes and g_entity_id_lists by their address. */
+#include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 #define GLOW_SIZE_IN_W 3 /* w of an offset is the size of the glow */
 
@@ -18,10 +19,10 @@ extern int g_attachment_bone_ids_a[6] __attribute__((sda));
 extern int g_attachment_bone_ids_b[4] __attribute__((sda));
 extern int g_attachment_bone_ids_c[4] __attribute__((sda));
 extern int g_attachment_bone_ids_d[6] __attribute__((sda));
-extern TI128 g_attachment_offsets_a[3] __attribute__((sda));
-extern TI128 g_attachment_offsets_b[3] __attribute__((sda));
-extern TI128 g_attachment_offsets_c[3] __attribute__((sda));
-extern TI128 g_attachment_point_offsets[5];
+extern VecQuad g_attachment_offsets_a[3] __attribute__((sda));
+extern VecQuad g_attachment_offsets_b[3] __attribute__((sda));
+extern VecQuad g_attachment_offsets_c[3] __attribute__((sda));
+extern VecQuad g_attachment_point_offsets[5];
 
 /* Draws the glows of every moby in this one's group that is in view, in its glow colour: each class has them at its own
    joints. */
@@ -30,7 +31,7 @@ void part_spawn_at_attachment_points(Moby *moby)
     unsigned short *id_list;
     Moby *member;
     int *joints;
-    TI128 *offsets;
+    VecQuad *offsets;
     int count;
     int j;
     float size;

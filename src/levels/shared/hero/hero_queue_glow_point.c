@@ -1,13 +1,11 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 /* func_L00_002A7DE8 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
-#include "include_asm.h"
-#include "names.h"
-typedef int Quad __attribute__((mode(TI)));
 extern void hero_queue_glow_draw_routine(void);
 typedef struct {
     char pad[0x2080];
-    Quad ring[8];
+    VecQuad ring[8];
     int value[8];
     float first[8];
     float second[8];
@@ -15,7 +13,7 @@ typedef struct {
 } Ring;
 
 /* Adds a glow point to the hero effect queue, storing its position, color and two size values. The queue has room for eight. */
-void hero_queue_glow_point(Quad *position, int color, float size, float fade)
+void hero_queue_glow_point(VecQuad *position, int color, float size, float fade)
 {
     Ring *hero = (Ring *)((u8 *)&g_hero);
     int index = hero->index;

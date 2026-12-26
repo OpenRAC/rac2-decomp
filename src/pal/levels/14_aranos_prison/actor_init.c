@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int L14_TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int path_build_route_nodes(char *, int, void *, int);
 extern int math_random_int_below(int);
@@ -59,7 +59,7 @@ typedef struct {
     char area200[0x400];
     char area600[0x80];
     char area680[0x90];
-    L14_TI128 vec710;
+    VecQuad vec710;
     unsigned char pad720[0x730 - 0x720];
     int i730;
     unsigned char unknown734[4];
@@ -124,7 +124,7 @@ void actor_init_pal(Moby *moby)
     vars->i750 = path_build_route_nodes(moby, vars->i73C, vars->area200, 0x20);
     vars->h77C = math_random_int_below(2);
 
-    vars->vec710 = *(L14_TI128 *)moby->position;
+    vars->vec710 = *(VecQuad *)moby->position;
 
     start_state = vars->h774;
     if (start_state > 0 && (start_state != 3 || vars->i730 != -1))

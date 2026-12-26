@@ -2,11 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mini_nuke.h"
+#include "structs/vector.h"
 
-typedef int BounceWord128 __attribute__((mode(TI)));
-typedef union { BounceWord128 word; float f[4]; } BounceVector;
 typedef struct {
-    BounceVector previous, position, velocity;
+    Vec4 previous, position, velocity;
     unsigned char *hit;
     int *excluded;
     int mode;
@@ -26,7 +25,7 @@ extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int PlayMobySound(int, int, char *);
-extern char *ref_L00_003E7270_00(BounceWord128 *, BounceWord128 *);
+extern char *ref_L00_003E7270_00(VecQuad *, VecQuad *);
 extern void table_clear_entry_flag(int);
 extern void DeleteMoby(void *);
 extern float FastAddRotations(float, float);
@@ -41,10 +40,10 @@ extern unsigned char g_hero_l00_position[] __attribute__((nosda));
 /* Full transient query workspace. The exclusion list and vector members have
    the storage and natural alignment observed in the retail stack layout. */
 typedef struct {
-    BounceVector previous;
+    Vec4 previous;
     int excluded[2];
     BounceQuery query;
-    BounceVector point, normal, offset;
+    Vec4 point, normal, offset;
 } BounceWorkspace;
 
 /* Updates the Mini Nuke projectile: it flies and bounces, then explodes and removes itself when it lands or leaves the map. */
@@ -110,7 +109,7 @@ void mini_nuke_projectile_update(Moby *object) {
         break;
     case 2:
         PlayMobySound(0, 0, (char *)object);
-        spawn = ref_L00_003E7270_00((BounceWord128 *)object->position, (BounceWord128 *)&state->timer);
+        spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)&state->timer);
         *(int *)(spawn + 0xB8) = state->unk_30;
         table_clear_entry_flag(state->unk_34);
         DeleteMoby(object);

@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilProjectileVars {
@@ -15,15 +17,8 @@ typedef struct YeedilProjectileVars {
     /* 0x20 */ s32 timer;
 } YeedilProjectileVars;
 
-typedef int ProjectileQuadword __attribute__((mode(TI)));
-typedef struct {
-    u8 reserved00[0x18];
-    u8 *object;
-    int polygon;
-    float correction[4], point[4], normal[4];
-} CollisionView;
 extern int g_hero_vehicle_mode;
-extern CollisionView g_collision_contact;
+extern CollisionHit g_collision_contact;
 extern float g_yeedil_projectile_radius __attribute__((sda));
 extern float g_yeedil_projectile_spin_rate __attribute__((sda));
 extern float g_yeedil_projectile_bounce_min __attribute__((sda));
@@ -68,27 +63,27 @@ void yeedil_projectile_update_pal(Moby *moby)
     FastVecAdd(moby->position, moby->position, state);
     if (FastVecLength(state) > g_yeedil_projectile_radius * 0.1f && CollLine(previous, moby->position, 2, moby, 0)) {
         collided = 1;
-        vec_scale_to_length(moby->position, g_collision_contact.normal, 0.01f);
-        FastVecAdd(moby->position, moby->position, g_collision_contact.correction);
+        vec_scale_to_length(moby->position, g_collision_contact.normal.f, 0.01f);
+        FastVecAdd(moby->position, moby->position, g_collision_contact.point.f);
     }
     if (coll_test_point(moby->position, 0, moby, g_yeedil_projectile_radius * 0.1f)) {
         collided = 1;
-        if (g_collision_contact.polygon < 0 &&
-            (g_collision_contact.object != moby->parent || !state->timer) &&
-            *(short *)(g_collision_contact.object + 0xaa) != moby->oclass) {
-            projectile_explode_pal((char *)moby, (char *)(g_collision_contact.object == g_hero.moby ? 0x10001 : 0x10000));
+        if (g_collision_contact.surface < 0 &&
+            ((u8 *)g_collision_contact.moby != moby->parent || !state->timer) &&
+            *(short *)((u8 *)g_collision_contact.moby + 0xaa) != moby->oclass) {
+            projectile_explode_pal((char *)moby, (char *)((u8 *)g_collision_contact.moby == g_hero.moby ? 0x10001 : 0x10000));
             return;
         }
-        qcopy(moby->position, g_collision_contact.point);
+        qcopy(moby->position, g_collision_contact.pushed.f);
     }
     if (collided) state->unk_08 = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.020000001f;
     else state->unk_08 -= state->unk_10;
     rate = vec_length_xy(state);
     ApproachValue(&rate, g_yeedil_projectile_spin_rate * 0.020000001f, 0.002f);
     vec_set_length_xy(rate, state, state);
-    *(ProjectileQuadword *)rotation = 0;
+    *(VecQuad *)rotation = 0;
     rotation[2] = state->unk_14;
-    *(ProjectileQuadword *)angles = *(ProjectileQuadword *)rotation;
+    *(VecQuad *)angles = *(VecQuad *)rotation;
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);
     if (moby->in_view) {

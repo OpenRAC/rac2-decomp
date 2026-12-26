@@ -5,11 +5,13 @@
  * counter and random value in locals of its own.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; TI128 q[0x40]; } Blk;
-extern Blk g_item_slot_to_record;
+typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; VecQuad q[0x40]; } Blk;
+extern u8 g_item_slot_to_record[];
 typedef struct {
     unsigned char pad0[4];
     unsigned char b4;
@@ -17,7 +19,7 @@ typedef struct {
     float f70;
     unsigned char pad74[0x6C];
 } ClassEntry;
-extern ClassEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern Blk g_collision_result;
 extern Blk g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
@@ -161,12 +163,12 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
     switch (self->state) {
     case 0:
         /* Each arm repeats its whole setup; the compiler cross-jumps the shared tails away. */
-        weapons = g_weapon_l00_table;
-        if (weapons[g_item_slot_to_record.b[9]].b4 != 0) {
+        weapons = (ClassEntry *)&g_weapon_l00_table[0].is_weapon;
+        if (weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].b4 != 0) {
             hit.flags = 0x110000;
             hit.owner = (char *)self;
             hit.f20 = 1;
-            hit.f1C = weapons[g_item_slot_to_record.b[0x49]].f70;
+            hit.f1C = weapons[g_item_slot_to_record[73]].f70;
             qcopy(hit.v, vars->dir);
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;
@@ -177,7 +179,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             hit.flags = 0x10000;
             hit.owner = (char *)self;
             hit.f20 = 1;
-            hit.f1C = weapons[g_item_slot_to_record.b[9]].f70;
+            hit.f1C = weapons[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].f70;
             qcopy(hit.v, vars->dir);
             vec_scale_to_length(&hit, &hit, 0.2f);
             hit.b18 = 1;

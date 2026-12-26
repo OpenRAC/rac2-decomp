@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -23,7 +24,7 @@ extern void moby_set_flag_bit(void *, int);
 extern void moby_mark_table_entry_flagged(int);
 
 
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 /* The second read of the same pointer uses absolute addressing. */
 extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
@@ -52,8 +53,8 @@ void glow_marker_update(Moby *object)
         moby_set_state(object, 1, -1);
         state->sound = -1;
     } else if (object->state == 1) {
-        sound_slot = g_sound_state + state->sound * 112;
-        if (*(void **)(sound_slot + 0x88) != object || !sound_slot[0x74])
+        sound_slot = VOICE_ROW(state->sound);
+        if (((VoicePoolRow *)sound_slot)->voice.moby != object || !((VoicePoolRow *)sound_slot)->voice.state)
             state->sound = PlayMobySound(1, 4, object);
         moby_transform_joint_to_world(object, 0, pos);
         distance = vec_distance_xy(g_hero.motion.pos, pos);
@@ -62,8 +63,8 @@ void glow_marker_update(Moby *object)
             moby_set_state(object, 2, -1);
             sound_id = state->sound;
             if (sound_id != -1) {
-                entry = g_sound_state + sound_id * 112;
-                if (*(void **)(entry + 0x88) == object && entry[0x74])
+                entry = VOICE_ROW(sound_id);
+                if (((VoicePoolRow *)entry)->voice.moby == object && ((VoicePoolRow *)entry)->voice.state)
                     snd_stop_voice(sound_id);
             }
             state->sound = -1;

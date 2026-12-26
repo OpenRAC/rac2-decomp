@@ -1,6 +1,7 @@
 /* func_PAL_L01_003BD328, the PAL copy of func_L01_003B9798: the same C, where 0.00194444449f
    becomes 0.0028000001f; 0.00166666671f becomes 0.0024f; 0.100000009f becomes 0.120000005f. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
@@ -48,7 +49,7 @@ extern int PlayMobySound(int, int, void *);
 void lift_platform_update_pal(unsigned char *obj)
 {
     Vec old, oldRot, delta;
-    Lift *s = *(Lift **)(obj + 0x68);
+    Lift *s = ((Moby *)obj)->pvars;
     int id;
     unsigned char *p;
     int w;
@@ -57,14 +58,14 @@ void lift_platform_update_pal(unsigned char *obj)
     int w2;
     unsigned int u;
 
-    qcopy(old, obj + 0x10);
-    qcopy(oldRot, obj + 0xF0);
-    switch (obj[0x20]) {
+    qcopy(old, ((Moby *)obj)->position);
+    qcopy(oldRot, ((Moby *)obj)->rot);
+    switch (((Moby *)obj)->state) {
     case 0:
         s->active = 0;
         s->flags |= 1;
-        qcopy(s->home, obj + 0x10);
-        obj[0x20] = 1;
+        qcopy(s->home, ((Moby *)obj)->position);
+        ((Moby *)obj)->state = 1;
         if (s->startDown == 0) {
             s->upperZ = s->home[2];
             s->lowerZ = s->travel;
@@ -107,7 +108,7 @@ void lift_platform_update_pal(unsigned char *obj)
             }
         }
         if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 0 && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
-            if (s->active != 1 && !(g_moby_group_flags[obj[0xB0] + (g_current_map_index << 4)] & 0x80)) {
+            if (s->active != 1 && !(g_moby_group_flags[((Moby *)obj)->mission + (g_current_map_index << 4)] & 0x80)) {
                 w2 = W(obj);
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
                     v = g_moby_nibble_table[((short)w2 >> 1) + (g_current_map_index << 10)];
@@ -127,7 +128,7 @@ play:
         }
 second:
         if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z(obj)) {
-            if (s->active != 1 && !(g_moby_group_flags[obj[0xB0] + (g_current_map_index << 4)] & 0x80)) {
+            if (s->active != 1 && !(g_moby_group_flags[((Moby *)obj)->mission + (g_current_map_index << 4)] & 0x80)) {
                 w2 = W(obj);
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
                     v2 = g_moby_nibble_table[((short)w2 >> 1) + (g_current_map_index << 10)];
@@ -146,10 +147,10 @@ play2:
         }
         break;
     case 2:
-        qcopy(delta, obj + 0x10);
+        qcopy(delta, ((Moby *)obj)->position);
         delta[2] = s->upperZ;
-        if (fast_vec_dist(obj + 0x10, delta) > 0.04f) {
-            math_step_value_toward_target((float *)(obj + 0x18), (float *)&s->speed, delta[2], 0.0028000001f, 0.0024f, 0.120000005f);
+        if (fast_vec_dist(((Moby *)obj)->position, delta) > 0.04f) {
+            math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, delta[2], 0.0028000001f, 0.0024f, 0.120000005f);
             s->timer++;
         } else if (!hero_is_current_selected_id(obj)) {
             id = s->sound;
@@ -159,7 +160,7 @@ play2:
             }
             s->sound = -1;
             moby_set_state(obj, 1, -1);
-            qcopy(obj + 0x10, delta);
+            qcopy(((Moby *)obj)->position, delta);
             s->timer = 0;
         } else {
             id = s->sound;
@@ -174,11 +175,11 @@ play2:
         if (s->lowerZ < Z(obj)) {
             if (Z(obj) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(&g_hero.motion, s->contact) == 0) {
-                    math_step_value_toward_target((float *)(obj + 0x18), (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                    math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                     s->timer++;
                 }
             } else {
-                math_step_value_toward_target((float *)(obj + 0x18), (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                 s->timer++;
             }
         } else if (!hero_is_current_selected_id(obj) && Z(obj) <= s->lowerZ) {
@@ -199,6 +200,6 @@ play2:
         }
         break;
     }
-    FastVecSub(delta, obj + 0x10, old);
-    mat_combine_and_store(s->body, delta, oldRot, obj + 0xF0);
+    FastVecSub(delta, ((Moby *)obj)->position, old);
+    mat_combine_and_store(s->body, delta, oldRot, ((Moby *)obj)->rot);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void sceMpegReset(void *);
@@ -7,15 +8,13 @@ extern void mpeg_reset_hardware(void *arg0);
 
 extern void mpeg_restart_hardware(void *arg0);
 
-extern int mpeg_clear_buffer_flags(void *);
+extern int mpeg_clear_buffer_flags(sceMpeg *);
 
 /* The callback table at +0x40: {callback, data} pairs from +0xC, one
    per callback type. */
 typedef int (*MpegCbFn)(void *, void *, void *);
 
-typedef struct { MpegCbFn func; void *data; } MpegCbEnt;
 
-typedef struct { char pad[0xC]; MpegCbEnt cb[1]; } MpegCbTbl;
 
 extern void mpeg_send_event_one(int);
 
@@ -39,31 +38,31 @@ int mpeg_has_no_pictures_decoded(void *mpeg) {
  */
 /* Resets the video decoder back to its starting state. */
 void sceMpegReset(void *mpeg) {
-    char *wrapper = (char *)mpeg;
-    char *decoder = *(char **)(wrapper + 0x40);
+    sceMpeg *wrapper = mpeg;
+    MpegDecoder *decoder = wrapper->sys;
 
-    *(int *)(decoder + 0x0) = 0;
-    *(int *)(decoder + 0x4) = 0;
-    *(int *)(decoder + 0x8) = 0;
-    *(int *)(wrapper + 0x8) = 0;
-    *(int *)(decoder + 0xAC) = 0;
-    *(int *)(decoder + 0x80) = -1;
+    decoder->is_end = 0;
+    decoder->held_pictures = 0;
+    decoder->started = 0;
+    wrapper->frameCount = 0;
+    decoder->frame_base = 0;
+    decoder->last_pts = -1;
     mpeg_reset_hardware(decoder);
-    *(int *)(decoder + 0x118) = 0;
+    decoder->frame_count = 0;
     mpeg_restart_hardware(decoder);
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BBF8 */
 /* Clears one field in each of the six picture buffers of the video decoder. */
-int mpeg_clear_buffer_flags(void *mpeg) {
-    char *decoder = *(char **)((char *)mpeg + 0x40);
+int mpeg_clear_buffer_flags(sceMpeg *mpeg) {
+    MpegDecoder *decoder = mpeg->sys;
     char *buffer;
-    buffer = *(char **)(decoder + 0x1B8); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = *(char **)(decoder + 0x1C8); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = *(char **)(decoder + 0x1D8); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = *(char **)(decoder + 0x1BC); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = *(char **)(decoder + 0x1CC); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
-    buffer = *(char **)(decoder + 0x1DC); if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[0]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[4]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[8]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[1]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[5]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
+    buffer = decoder->ref_images[9]; if (buffer != 0) *(int *)(buffer + 0x28) = 0;
     return 1;
 }
 
@@ -80,12 +79,12 @@ int mpeg_clear_buffer_flags(void *mpeg) {
  * spelling was 12/36 under both.
  */
 /* Sets the function to call for one kind of video event and returns the previous one. */
-int sceMpegAddCallback(void *mpeg, int event_type, int callback, int callback_data) {
-    MpegCbTbl *table = *(MpegCbTbl **)((char *)mpeg + 0x40);
+int sceMpegAddCallback(sceMpeg *mpeg, int event_type, int callback, int callback_data) {
+    MpegDecoder *table = mpeg->sys;
     MpegCbFn old_callback;
-    table->cb[event_type].data = (void *)callback_data;
-    old_callback = table->cb[event_type].func;
-    table->cb[event_type].func = (MpegCbFn)callback;
+    table->handlers[event_type].data = (void *)callback_data;
+    old_callback = table->handlers[event_type].func;
+    table->handlers[event_type].func = (MpegCbFn)callback;
     return (int)old_callback;
 }
 
@@ -102,13 +101,13 @@ int sceMpegAddCallback(void *mpeg, int event_type, int callback, int callback_da
  * compilers (one `entry` pointer is SIZE 84/80; the old spelling 12/80).
  */
 /* Calls the function registered for a video event, if there is one, and returns its result. */
-void *mpeg_dispatch_callback(void *mpeg, int *event) {
+void *mpeg_dispatch_callback(sceMpeg *mpeg, int *event) {
     int result = 0;
     if (mpeg != 0) {
-        MpegCbTbl *table = *(MpegCbTbl **)((char *)mpeg + 0x40);
+        MpegDecoder *table = mpeg->sys;
         if (table != 0) {
-            if (table->cb[*event].func != 0) {
-                result = table->cb[*event].func(mpeg, event, table->cb[*event].data);
+            if (table->handlers[*event].func != 0) {
+                result = table->handlers[*event].func(mpeg, event, table->handlers[*event].data);
             }
         }
     }
@@ -139,6 +138,6 @@ void mpeg_init_counters(void *state, int start_value, int size) {
 /* rac1-decomp src/core/0012AC80.c: func_0012BD40 */
 /* Copies one counter in a small state block into the one next to it. */
 void mpeg_copy_counter(void *state) {
-    char *bytes = (char *)state;
-    *(int *)(bytes + 0xC) = *(int *)(bytes + 0x8);
+    MpegDecoder *bytes = state;
+    *(int *)&bytes->handlers[0].func = bytes->started;
 }

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
 
@@ -33,7 +35,7 @@ extern s32 PlayMobySound(s32, s32, void *);
 
 extern int FloatToInt(float);
 extern void snd_stop_voice(int);
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
 extern int func_001163B0(void);
@@ -41,28 +43,18 @@ extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
-extern char g_sound_state[];
 
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(s32 *)((u8 *)(p)+(o)))
-#define H(p,o) (*(s16 *)((u8 *)(p)+(o)))
-#define P(p,o) (*(u8 **)((u8 *)(p)+(o)))
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
 
 extern void part_spawn_beam_hit_sparks(char *,int);
 
 
-#undef F
-#undef I
-#undef H
-#undef P
 
 /* func_L18_00433B70 lives in L18_00433B70.c. */
 
@@ -85,7 +77,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
     float size, angle, speed;
     u8 *particle;
 
-    *(TI128 *)axis = 0;
+    *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     FastVecSub(direction, g_camera_l11_position, (float *)pos);
     direction[2] = 0.0f;

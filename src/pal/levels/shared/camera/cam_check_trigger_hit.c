@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 extern float FastVecDot(char *, char *);
 extern float FastVecLength(char *);
 extern float FastCos(float);
@@ -12,7 +14,7 @@ extern float FastArcSin(float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern char *FindIntersectingGridPrimitive(char *, float);
-extern void cam_set_strength_and_steer(char *, float, float);
+extern void follow_camera_turn_to_direction_at(char *, float, float);
 extern void cam_reset_default(void);
 extern int FastDecTimer(char *);
 typedef struct { char *table; } Table_b0898;
@@ -27,10 +29,9 @@ typedef struct { char pad[0x198]; unsigned short count; char pad19a[2]; unsigned
 extern Global_6C78C D_0018C750_6C78;
 
 typedef struct { char pad[0x20]; short count, active, timer; } TransitionState;
-typedef int CameraQuad __attribute__((mode(TI)));
 /* Counts the hero hits on a camera trigger: switches the camera when it is hit often enough (PAL: six
    hits, 25 frame timer), records the best time, and steers the camera back while the timer runs. */
-int cam_check_trigger_hit_pal(char *trigger, char *other)
+int cam_check_trigger_hit_pal(char *trigger, Camera *other)
 {
     float temp[4] __attribute__((aligned(16)));
     char v1[16] __attribute__((aligned(16)));
@@ -47,11 +48,11 @@ int cam_check_trigger_hit_pal(char *trigger, char *other)
     g_cam_trigger_skip_once = 0;
     if (type == identity || type == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_follow_camera_object;
-        otherType = *(short *)(other + 0x86);
+        otherType = other->id;
         if (!(otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2)) goto clear;
         ownerType = *(short *)(owner + 0x86);
         if (!(ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2)) goto clear;
-        *(CameraQuad *)temp = *(CameraQuad *)&g_hero.motion;
+        *(VecQuad *)temp = *(VecQuad *)&g_hero.motion;
         hit = FindIntersectingGridPrimitive((char *)temp, 0.25f);
         if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
         trans->timer = 0;
@@ -64,7 +65,7 @@ int cam_check_trigger_hit_pal(char *trigger, char *other)
         temp[0] = FastCos(g_hero.motion.rot[2]);
         temp[1] = FastSin(g_hero.motion.rot[2]);
         temp[2] = 0;
-        cam_set_strength_and_steer((char *)temp, 0.06981317698955536f, temp[2]);
+        follow_camera_turn_to_direction_at((char *)temp, 0.06981317698955536f, temp[2]);
         goto timer;
 clear:
         trans->count = 0;
@@ -100,7 +101,7 @@ timer:
         temp[0] = FastCos(g_hero.motion.rot[2]);
         temp[1] = FastSin(g_hero.motion.rot[2]);
         temp[2] = 0;
-        cam_set_strength_and_steer((char *)temp, 0.13962635397911072f, temp[2]);
+        follow_camera_turn_to_direction_at((char *)temp, 0.13962635397911072f, temp[2]);
     }
     return 0;
 }

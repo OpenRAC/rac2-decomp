@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MiniNuke2Vars {
@@ -7,17 +8,10 @@ typedef struct MiniNuke2Vars {
     /* 0x28 */ s32 unk_28;
 } MiniNuke2Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec16;
 
 extern int save_is_record_value(short id, int mode);
-extern int fast_bsphere_check(Vec16 *v, float scale);
+extern int fast_bsphere_check(Vec4f *v, float scale);
 extern void blast_clear_state(void);
 extern void DeleteMoby(char *object);
 extern void blast_draw_ring_mesh_large(char *object);
@@ -31,7 +25,7 @@ extern void blast_draw_records(char *object);
 void mini_nuke_blast_draw(Moby *object)
 {
     MiniNuke2Vars *data;
-    Vec16 local;
+    Vec4f local;
     int result;
 
     data = object->pvars;
@@ -40,7 +34,7 @@ void mini_nuke_blast_draw(Moby *object)
         DeleteMoby(object);
         return;
     }
-    *(TI128 *)&local = *(TI128 *)object->position;
+    *(VecQuad *)&local = *(VecQuad *)object->position;
     local.w = 2.0f;
     result = fast_bsphere_check(&local, 100.0f);
     if (result != -1) {

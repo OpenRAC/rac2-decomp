@@ -9,11 +9,11 @@
  * size, which orders the spill slots at sp+0x70..0x7C).
  */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; int i[4]; } Vec;
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -71,18 +71,7 @@ extern char g_str_vehicle_debug_message_b[];
 extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
-typedef struct {
-    u32 handle;
-    u8 active;
-    u8 unknown05[0x13];
-    void *owner;
-    u8 unknown1C[0x54];
-} VoiceCDF98;
-typedef struct {
-    u8 header[0x70];
-    VoiceCDF98 voice;
-} VoiceSlotCDF98;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
@@ -138,10 +127,10 @@ static __inline__ void SetAnimation(u8 *p, s32 animation, s32 mode, s32 blend)
 /* Updates a Glider (moby class 2309): it waits at its pad, lets the hero hop on, launches, then steers and glides with the stick, leaves a smoke trail, and lands or lets go at a target (PAL: 50 Hz values). */
 void glider_flight_update_pal(Moby *obj)
 {
-    Vec saved;
+    Vec4 saved;
     union {
-        Vec inverse[4];
-        struct { Vec velocity, point, joint; } v;
+        Vec4 inverse[4];
+        struct { Vec4 velocity, point, joint; } v;
     } scratch;
     u8 *d, *p;
     int i, n, id;
@@ -288,8 +277,8 @@ void glider_flight_update_pal(Moby *obj)
         break;
     case 5: {
         {
-            VoiceSlotCDF98 *slot = (VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70);
-            if (slot->voice.owner != obj || slot->voice.active == 0)
+            VoicePoolRow *slot = VOICE_ROW(DI(0xAC));
+            if (slot->voice.moby != obj || slot->voice.state == 0)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         cam_update_aim_values_pal(d + 0xA8, obj);
@@ -351,8 +340,8 @@ void glider_flight_update_pal(Moby *obj)
         float t;
         cam_update_aim_values_pal(d + 0xA8, obj);
         {
-            VoiceSlotCDF98 *slot = (VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70);
-            if (slot->voice.owner != obj || slot->voice.active == 0)
+            VoicePoolRow *slot = VOICE_ROW(DI(0xAC));
+            if (slot->voice.moby != obj || slot->voice.state == 0)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         vehicle_update_steering_pal(obj, d, 1.0f);
@@ -490,8 +479,8 @@ void glider_flight_update_pal(Moby *obj)
         cam_update_aim_values_pal(d + 0xA8, obj);
         if (flag_set_first_pending(obj) != 0) {
             if (DI(0xAC) != -1) {
-                if (((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.owner == obj
-                    && ((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.active != 0)
+                if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
+                    && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
                     snd_stop_voice(DI(0xAC));
             }
             DI(0xAC) = -1;
@@ -517,8 +506,8 @@ void glider_flight_update_pal(Moby *obj)
     case 10: {
         float dist, lim;
         if (DI(0xAC) != -1) {
-            if (((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.owner == obj
-                    && ((VoiceSlotCDF98 *)(g_sound_state + DI(0xAC) * 0x70))->voice.active != 0)
+            if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
+                    && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
                 snd_stop_voice(DI(0xAC));
         }
         DI(0xAC) = -1;

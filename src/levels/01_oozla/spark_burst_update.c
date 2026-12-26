@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef int BurstQuad __attribute__((mode(TI)));
-typedef union { BurstQuad q; f32 f[4]; } BurstVec;
+#include "structs/vector.h"
 extern s32 g_spark_burst_flag_bit __attribute__((sda));
 extern u8 g_spark_piece_params_a[8] __attribute__((sda));
 extern u8 g_spark_piece_params_b[8] __attribute__((sda));
@@ -19,14 +18,14 @@ extern void SpawnTintedEffects(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,
 extern void DeleteMoby(void *);
 /* Waits for a hit, then bursts into sparks and sound and removes itself or stays in a final state. */
 void spark_l01_burst_update(void *moby_arg) {
-    BurstVec offset, tmp, up;
+    Vec4 offset, tmp, up;
     f32 direction[4] __attribute__((aligned(16)));
     Moby *obj=moby_arg;
     u8 *state=obj->pvars;
     s32 i;
     tmp.q=0;
     tmp.f[2]=21.5f * obj->scale;
-    offset.q=tmp.q;
+    offset.q=(VecQuad)tmp.q;
     switch(obj->state) {
     case 0:
         part_spawn_object_following_effect(&offset,obj,0x28806020,-1,0,-1,0,0x60,409500.0f,0.0f);

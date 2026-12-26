@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void r1_func_00127378(int arg0);
@@ -34,12 +35,12 @@ extern void r1_func_00114438(void *, void *);
  * et al.
  */
 void mpeg_read_sequence_extension(void *decoder) {
-    char *bytes = (char *)decoder;
+    MpegDecoder *bytes = decoder;
     unsigned int bits1, bits2;
     unsigned int chroma_format, h_ext, v_ext, bitrate_ext;
     unsigned int progressive, profile, vbv_ext;
 
-    *(int *)(bytes + 0x848) = 1;
+    bytes->is_mpeg2 = 1;
     r1_func_00127378(0);
 
     bits1 = r1_func_00128A58(bytes, 0x1C);
@@ -48,13 +49,13 @@ void mpeg_read_sequence_extension(void *decoder) {
     v_ext = (bits1 >> 13) & 3;
     h_ext = (bits1 >> 15) & 3;
 
-    *(unsigned int *)(bytes + 0x140) = chroma_format;
+    bytes->chroma_format = chroma_format;
     if (chroma_format != 1) {
         mpeg_report_error(bytes, r1_D_00153C00);
     }
 
     progressive = (bits1 >> 19) & 1;
-    *(unsigned int *)(bytes + 0x13C) = progressive;
+    bytes->progressive_sequence = progressive;
     profile = bits1 >> 20;
 
     bits2 = r1_func_00128A58(bytes, 0x10);
@@ -64,10 +65,10 @@ void mpeg_read_sequence_extension(void *decoder) {
         mpeg_report_error(bytes, r1_D_00153C28);
     }
 
-    *(int *)(bytes + 0x124) = (h_ext << 12) | (*(int *)(bytes + 0x124) & 0xFFF);
-    *(int *)(bytes + 0x128) = (v_ext << 12) | (*(int *)(bytes + 0x128) & 0xFFF);
-    *(int *)(bytes + 0x134) += bitrate_ext << 18;
-    *(int *)(bytes + 0x138) += vbv_ext << 10;
+    bytes->horizontal_size = (h_ext << 12) | (bytes->horizontal_size & 0xFFF);
+    bytes->vertical_size = (v_ext << 12) | (bytes->vertical_size & 0xFFF);
+    bytes->bit_rate += bitrate_ext << 18;
+    bytes->vbv_buffer_size += vbv_ext << 10;
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012CBA0 */
@@ -84,17 +85,17 @@ void mpeg_read_sequence_extension(void *decoder) {
  * scheduler tie to the next call's argument setup, 8/140.)
  */
 void mpeg_read_sequence_display_ext(void *decoder) {
-    char *bytes = (char *)decoder;
+    MpegDecoder *bytes = decoder;
 
     r1_func_00128A58(bytes, 3);
     if (r1_func_00128A58(bytes, 1) != 0) {
         r1_func_00128A58(bytes, 8);
         r1_func_00128A58(bytes, 8);
-        *(int *)(bytes + 0x144) = r1_func_00128A58(bytes, 8);
+        bytes->matrix_coefficients = r1_func_00128A58(bytes, 8);
     }
-    *(int *)(bytes + 0x148) = r1_func_00128A58(bytes, 0xE);
+    bytes->display_horizontal_size = r1_func_00128A58(bytes, 0xE);
     r1_func_00128A58(bytes, 1);
-    *(int *)(bytes + 0x14C) = r1_func_00128A58(bytes, 0xE);
+    bytes->display_vertical_size = r1_func_00128A58(bytes, 0xE);
 }
 
 /* rac1-decomp src/core/00113A70.c: func_00113AC8 */
@@ -133,6 +134,6 @@ void mpeg_report_error_fixed_c(void *decoder) {
 extern void sceIpuStopDMA(void *arg0);
 
 /* Stops the picture DMA for this decoder and saves its state. */
-void mpeg_stop_dma(void *mpeg) {
-    sceIpuStopDMA(*(char **)((char *)mpeg + 0x40) + 0x4C);
+void mpeg_stop_dma(sceMpeg *mpeg) {
+    sceIpuStopDMA(&mpeg->sys->ipu_dma_state);
 }

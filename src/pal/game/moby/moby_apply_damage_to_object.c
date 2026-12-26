@@ -1,10 +1,12 @@
 #include "names.h"
 /* func_PAL_002B1A50, the PAL copy of func_002B0ED8: the same C, where rename func_002AB8C0 becomes func_PAL_002AC3C0; rename func_002A96A0 becomes func_PAL_002AA108; rename func_002B3380 becomes func_PAL_002B3F18; rename func_002B1350 becomes func_PAL_002B1EE8; scale timeout. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 extern void gfx_update_color_fade_pal(void *,void *);
 extern char *moby_get_hit(void *,int,int);
 extern int FastDecTimer(void *);
@@ -15,8 +17,7 @@ typedef struct { int frame; } DamageClock;
 extern DamageClock g_game_time;
 extern int D_001B1688_1;
 extern u8 g_item_slot_to_record[];
-typedef struct { char pad[0x54]; float scale; char tail[0x88]; } DamageClass;
-extern DamageClass g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern int subtract_integer_with_clamp(int);
 extern float vec_get_horizontal_offset_length(void *,void *,int);
 extern void FastVecSub(void *,void *,void *);
@@ -57,7 +58,7 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     state->attacker_slot=-1;
     if (hit && hit->source) state->attacker_slot=((char *)hit->source-g_moby_pool_start)>>8;
     kind=health->hit_kind;
-    if (damage*((DamageClass *)(g_item_slot_to_record[kind]*224+(char *)g_weapon_table))->scale>=health->max_health*state->small_hit) timeout=90;
+    if (damage*(&g_weapon_table[g_item_slot_to_record[kind]])->shots_per_second>=health->max_health*state->small_hit) timeout=90;
     else timeout=300;
     if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>(((int)(timeout) * 5 + 2) / 6)) {
         if (damage<health->max_health*state->small_hit) damage=health->max_health*state->small_hit;
@@ -82,7 +83,7 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     else {
         FastVecScale(vector,object->rot_rows,-1.0f);
         vector[2]=1.0f;
-        vector[3]=5627.925f;
+        vector[3]=HIT_PUSH_MARK;
     }
     if (moby_start_hit_reaction_pal(object,state,vector,result)) {
         state->last_time=D_001B1688_1;

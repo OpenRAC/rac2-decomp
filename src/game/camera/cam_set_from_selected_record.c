@@ -1,10 +1,10 @@
 /* Partial layouts measured from the selected-record table and output fields. */
 #include "common.h"
+#include "structs/vector.h"
 typedef struct { char pad[0x38]; int index; char gap[0x2c]; char *records; } Table;
 extern Table g_camera_record_table;
 extern float ref_L00_002E6A60_01;
-typedef struct { float x, y, z, w; } Vec;
-typedef struct { char pad[0x140]; Vec position; char gap[0x220]; Vec basis[3]; } Output;
+typedef struct { char pad[0x140]; Vec4f position; char gap[0x220]; Vec4f basis[3]; } Output;
 extern Output g_record_camera_pose;
 extern void UpdateViewContext(void);
 extern void func_00129178(void *);

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 extern char g_default_vector[16] MACRO_ADDR;
 extern char *g_launch_path_table[];
@@ -240,7 +241,7 @@ void shooting_enemy_update(Moby *moby)
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
         if (flag_set_first_pending(moby) != 0) {
-            *(Quadword *)vars->hover_place = *(Quadword *)moby->position;
+            *(VecQuad *)vars->hover_place = *(VecQuad *)moby->position;
             if (vars->takes_turns != 0)
                 vars->hover_place[2] = vars->fight_height + math_random_float_range(4.0f, 7.0f);
             else
@@ -424,16 +425,16 @@ void shooting_enemy_update(Moby *moby)
 
     state = moby->state;
     if (state == 12 || state == 13 || state == 14 || state == 16) {
-        u8 *held_voice;
-        held_voice = vars->hover_sound * 0x70 + g_sound_state;
-        if (*(char **)(held_voice + 0x88) != moby || held_voice[0x74] == 0)
+        VoicePoolRow *held_voice;
+        held_voice = VOICE_ROW(vars->hover_sound);
+        if ((char *)held_voice->voice.moby != moby || held_voice->voice.state == VOICE_FREE)
             vars->hover_sound = PlayMobySound(10, 4, moby);
     } else {
-        u8 *ending_voice;
+        VoicePoolRow *ending_voice;
         voice_slot = vars->hover_sound;
         if (voice_slot != -1) {
-            ending_voice = voice_slot * 0x70 + g_sound_state;
-            if (*(char **)(ending_voice + 0x88) == moby && ending_voice[0x74] != 0)
+            ending_voice = VOICE_ROW(voice_slot);
+            if ((char *)ending_voice->voice.moby == moby && ending_voice->voice.state != VOICE_FREE)
                 snd_stop_voice(voice_slot);
         }
         vars->hover_sound = -1;

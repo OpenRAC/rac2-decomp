@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void matrix_mul_vec3(float *, float *, float *);
@@ -29,7 +29,7 @@ void part_spawn_slot_machine_debris_pal(char *moby) {
         cam_moby_create_pal(moby, 0, i, -1, moby + 0x10, moby + 0xF0, velocity, 0xFF,
                       math_random_float_range(90.0f, 180.0f), math_random_float_range(15.0f, 25.0f));
     }
-    *(TI128 *)point = 0;
+    *(VecQuad *)point = 0;
     point[2] = 1.5f;
     matrix_mul_vec3(point, point, (float *)mat);
     FastVecAdd(point, point, (float *)pos);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "include_asm.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -9,7 +10,6 @@ typedef struct AranosLinkedPairVars {
     /* 0x08 */ s32 unk_08;
 } AranosLinkedPairVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, unsigned char, float, float, float, float);
@@ -21,7 +21,7 @@ void linked_pair_watcher_update(Moby *obj) {
     AranosLinkedPairVars *child;
     char *table;
     unsigned int value;
-    union { TI128 q; float f[4]; } words;
+    union { VecQuad q; float f[4]; } words;
 
     child = obj->pvars;
     switch (obj->state) {

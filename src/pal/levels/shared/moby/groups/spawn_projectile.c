@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -9,14 +11,9 @@
 
 /* The 16-byte value of func_PAL_L00_003AD088's vectors, the projectile's own variables and the game's
  * collision result. */
-typedef int ProjectileQuad __attribute__((mode(TI)));
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
-typedef union {
-    ProjectileQuad q;
-    float f[4];
-} ProjectileVector;
 typedef struct {
-    ProjectileVector velocity;
+    Vec4 velocity;
     char *owner;
     short age;
     short mode;
@@ -35,15 +32,15 @@ typedef struct {
     int pad44;
     int effect;
     int pad4C;
-    ProjectileVector backup;
+    Vec4 backup;
 } ProjectileVars;
 typedef struct {
     char pad[0x18];
     char *moby;
     int count;
-    ProjectileVector point;
-    ProjectileVector pushOut;
-    ProjectileVector normal;
+    Vec4 point;
+    Vec4 pushOut;
+    Vec4 normal;
 } ProjectileCollision;
 
 extern float math_random_angle(void);
@@ -112,9 +109,9 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         vars->target = -1;
         func_002A0F48(moby);
 
-        *(ProjectileQuad *)step = 0;
+        *(VecQuad *)step = 0;
         step[2] = 0.16000001f;
-        *(ProjectileQuad *)near = *(ProjectileQuad *)g_hero.moby->position;
+        *(VecQuad *)near = *(VecQuad *)g_hero.moby->position;
         near[2] = *(float *)((char *)position + 8);
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
@@ -171,16 +168,8 @@ extern void vec_scale_to_length(void *, void *, float);
 /* func_L00_003ADEA0 is defined in L00_003A8E28-g8.c. */
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    ArcVector point;
-    ArcVector unknown30;
-    ArcVector normal;
-} ArcCollision;
 extern int g_game_l00_mode MACRO_ADDR;
-extern ArcCollision g_collision_result;
+extern CollisionHit g_collision_result;
 extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void FastVecSub(void *, void *, void *);

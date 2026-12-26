@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSecurityRobotVars {
@@ -21,11 +22,10 @@ typedef struct JobaSecurityRobotVars {
     /* 0x366 */ s16 unk_366;
 } JobaSecurityRobotVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void FastMemSet(char *a0, int a1, int a2);
-extern void security_robot_destroy_held_item_pal(char *self, TI128 *pos);
+extern void security_robot_destroy_held_item_pal(char *self, VecQuad *pos);
 extern void AttachManipulator(char *a0, int a1, char *a2);
 extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
@@ -42,7 +42,7 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
 {
     JobaSecurityRobotVars *state = object->pvars;
     char *rig;
-    TI128 vector;
+    VecQuad vector;
     float rig_scale;
 
     state->unk_20 = 0;
@@ -51,7 +51,7 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
     state->unk_366 = 0;
     state->unk_350 = 0;
     if (state->unk_354 != 0) {
-        vector = *(TI128 *)((char *)(long)state->unk_354 + 0x10);
+        vector = *(VecQuad *)((char *)(long)state->unk_354 + 0x10);
         security_robot_destroy_held_item_pal(object, &vector);
     }
     if (state->unk_2B1 == 0) {

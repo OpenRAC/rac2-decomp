@@ -24,11 +24,14 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command(s32 a0, s32 a1, void *a2, s32 a3, s64 t0);
+extern void snd_SendIOPCommandNoWait(s32 a0, s32 a1, void *a2, s32 a3, s64 t0);
 
-/* Packs eight sound values and sends command 0x2C with a reply callback. */
-void snd_send_cmd2c_packed(s32 p0, s32 p1, s32 lo0, s32 lo1, s32 hi0, s32 hi1, s32 p4, s32 p5, s32 p6, s32 p7, s32 callback, s64 callback_data) {
+/* Plays a VAG stream: seven words, the third and fourth each packing two 16-bit
+   values; the last two arguments are passed through. AFTER_STREAM is the stream that
+   plays now and that this one follows, 0 for none; unk_1, unk_2, unk_3 and unk_5 are 0 in all calls. */
+void snd_PlayVAGStreamByLocEx_CB(s32 p0, s32 p1, s32 lo0, s32 lo1, s32 hi0, s32 hi1, s32 p4, s32 p5, s32 p6, s32 p7, s32 callback, s64 callback_data) {
     s32 payload[8];
     s32 packed02;
     s32 packed13;
@@ -43,5 +46,5 @@ void snd_send_cmd2c_packed(s32 p0, s32 p1, s32 lo0, s32 lo1, s32 hi0, s32 hi1, s
     payload[5] = p5;
     payload[6] = p6;
     payload[7] = p7;
-    snd_queue_command(0x2C, 0x20, payload, callback, callback_data);
+    snd_SendIOPCommandNoWait(SND_CMD_PLAY_VAG_STREAM, 0x20, payload, callback, callback_data);
 }

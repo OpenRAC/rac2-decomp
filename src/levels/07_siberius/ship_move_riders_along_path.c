@@ -4,6 +4,7 @@
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -35,7 +36,7 @@ extern void vec_transform_by_object_or_given(void *,void *,void *,s32);
 extern void hero_record_play_counters(void);
 extern s32 *g_path_l07_table[];
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_ship_sound_table[];
 extern u8 g_hero_position_block[];
 extern f32 g_ship_rider_height_step __attribute__((sda));
@@ -51,7 +52,7 @@ void ship_move_riders_along_path(Moby *moby)
  Moby *child;
  u8 *state;
  SiberiusSiberiusShipVars *vars=moby->pvars;
- u8 *sound;
+ VoicePoolRow *sound;
  s32 pathid=vars->pathid;
  s32 *path;
  State *path_state=(State *)vars;
@@ -60,8 +61,8 @@ void ship_move_riders_along_path(Moby *moby)
  target=path_state->target;
  speed=path_state->speed;
  ApproachValue(&vars->unk_11C,target,speed);
- sound=g_sound_state+vars->sound*0x70;
- if(*(u8 **)(sound+0x88)!=moby || !sound[0x74]) vars->sound=PlayMobySound(2,12,moby);
+ sound=VOICE_ROW(vars->sound);
+ if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound=PlayMobySound(2,12,moby);
  sound_id=vars->sound;
  if(sound_id!=-1) qcopy(g_ship_sound_table+sound_id*0x70,g_hero_position_block);
  {
@@ -94,9 +95,9 @@ void ship_move_riders_along_path(Moby *moby)
   if(g_snowfall_target_moby) {
    FastVecSub(relative,g_hero.motion.pos,g_snowfall_target_moby+0x10);
    vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);
-   if(relative[2]<-3.0f && (s32)g_hero.ground_moby==0) hero_record_play_counters();
+   if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters();
   }
-  if((s32)g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters();
+  if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters();
  }
 }
 }

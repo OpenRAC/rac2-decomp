@@ -1,13 +1,13 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 
 /* A lift path of D_L17_001FE880. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
-    Vec points[1];              /* 0x10: count points */
+    Vec4 points[1];              /* 0x10: count points */
 } LiftPath;
 
 /* The instance data of the lift. */
@@ -29,17 +29,17 @@ typedef struct {
     int hasRecord;              /* 0xD4 */
     float *record;              /* 0xD8: from func_L00_002D70A0(5) while the hero rides */
     u8 padDC[0xE0 - 0xDC];
-    Vec velocity;               /* 0xE0: movement per frame along the current segment */
+    Vec4 velocity;               /* 0xE0: movement per frame along the current segment */
 } LiftVars;
 
 typedef struct {
     u8 pad00[0x10];
-    Vec position;               /* 0x10 */
+    Vec4 position;               /* 0x10 */
     u8 state;                   /* 0x20 */
     u8 pad21[0x68 - 0x21];
     LiftVars *vars;             /* 0x68 */
     u8 pad6C[0xF0 - 0x6C];
-    Vec rotation;               /* 0xF0 */
+    Vec4 rotation;               /* 0xF0 */
 } Moby;
 
 /* The hero (g_hero), as far as the lift reads it. */
@@ -54,21 +54,10 @@ typedef struct {
     Moby *moby;                 /* 0x2290 */
 } Hero;
 
-/* The sound voices are 0x70-byte records after the pool's 0x70-byte header.
-   SoundVoice views voice n from record n, so its offsets include the header. */
-typedef struct {
-    u8 bytes[0x70];
-} SoundRecord;
 
-typedef struct {
-    u8 pad0[0x74];
-    u8 active;                  /* 0x74 */
-    u8 pad75[0x88 - 0x75];
-    Moby *owner;                /* 0x88 */
-} SoundVoice;
 
 extern Hero g_hero;
-extern SoundRecord g_sound_state[];
+extern SoundVoices g_sound_state;
 extern LiftPath *g_path_l17_table[];
 extern int g_pad_held_flags[];        /* the buttons pressed this frame; 0x10 is triangle */
 extern float g_lift_speed __attribute__((sda));
@@ -101,13 +90,13 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    than 10 units above or below it. Riders follow its movement. */
 void UpdateSmolgPathLift(Moby *moby)
 {
-    Quad old;
-    Quad delta;
+    VecQuad old;
+    VecQuad delta;
     LiftVars *vars = moby->vars;
     LiftPath *path;
     int sound;
     int point;
-    Vec *velocity;
+    Vec4 *velocity;
 
     qcopy(&old, &moby->position);
     path = g_path_l17_table[vars->path];
@@ -124,7 +113,7 @@ void UpdateSmolgPathLift(Moby *moby)
                     moby_set_state(moby, 4, -1);
                     velocity = &vars->velocity;
                     vars->point = 1;
-                    FastVecSub(velocity, &path->points[1], &path->points[0]);
+                    FastVecSub(velocity, &path->points[1], path->points);
                     vec_scale_to_length(velocity, velocity, g_lift_speed * 0.016666668f);
                 } else {
                     moby_set_state(moby, 5, -1);
@@ -138,7 +127,7 @@ void UpdateSmolgPathLift(Moby *moby)
             }
         }
         if (moby->position.f[2] + 10.0f < g_hero.moby->position.f[2] && vars->atLast) {
-            qcopy(&moby->position, &path->points[0]);
+            qcopy(&moby->position, path->points);
             vars->atLast = 0;
         } else if (g_hero.moby->position.f[2] < moby->position.f[2] - 10.0f && !vars->atLast) {
             qcopy(&moby->position, &path->points[path->count - 1]);
@@ -170,9 +159,9 @@ void UpdateSmolgPathLift(Moby *moby)
         if (flag_set_first_pending(moby))
             vars->verticalSpeed = 0.0f;
         {
-            SoundVoice *voice = (SoundVoice *)&g_sound_state[vars->sound];
+            VoicePoolRow *voice = VOICE_ROW(vars->sound);
 
-            if (voice->owner != moby || !voice->active)
+            if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
@@ -199,9 +188,9 @@ void UpdateSmolgPathLift(Moby *moby)
             moby_set_state(moby, 0, -1);
             sound = vars->sound;
             if (sound != -1) {
-                SoundVoice *voice = (SoundVoice *)&g_sound_state[sound];
+                VoicePoolRow *voice = VOICE_ROW(sound);
 
-                if (voice->owner == moby && voice->active)
+                if (voice->voice.moby == moby && voice->voice.state)
                     snd_stop_voice(sound);
             }
             vars->sound = -1;
@@ -217,9 +206,9 @@ void UpdateSmolgPathLift(Moby *moby)
         /* Stopped: when the count runs out, head back to the first point. */
         sound = vars->sound;
         if (sound != -1) {
-            SoundVoice *voice = (SoundVoice *)&g_sound_state[sound];
+            VoicePoolRow *voice = VOICE_ROW(sound);
 
-            if (voice->owner == moby && voice->active)
+            if (voice->voice.moby == moby && voice->voice.state)
                 snd_stop_voice(sound);
         }
         vars->sound = -1;
@@ -238,9 +227,9 @@ void UpdateSmolgPathLift(Moby *moby)
         if (flag_set_first_pending(moby))
             vars->verticalSpeed = 0.0f;
         {
-            SoundVoice *voice = (SoundVoice *)&g_sound_state[vars->sound];
+            VoicePoolRow *voice = VOICE_ROW(vars->sound);
 
-            if (voice->owner != moby || !voice->active)
+            if (voice->voice.moby != moby || !voice->voice.state)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
@@ -272,9 +261,9 @@ void UpdateSmolgPathLift(Moby *moby)
             }
             sound = vars->sound;
             if (sound != -1) {
-                SoundVoice *voice = (SoundVoice *)&g_sound_state[sound];
+                VoicePoolRow *voice = VOICE_ROW(sound);
 
-                if (voice->owner == moby && voice->active)
+                if (voice->voice.moby == moby && voice->voice.state)
                     snd_stop_voice(sound);
             }
             vars->sound = -1;

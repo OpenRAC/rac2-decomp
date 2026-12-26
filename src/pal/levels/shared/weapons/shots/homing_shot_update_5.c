@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/homing_shot.h"
-typedef int QuadWord __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
@@ -13,7 +14,6 @@ extern float FastVecDot(void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern int fast_dec_word_timer(void *);
-typedef struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; unsigned short kind; float radius; int active; } SweepProbe;
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
 extern void vec_set_length_xy(void *, void *, float);
@@ -45,7 +45,7 @@ void homing_l04_shot_update_pal(Moby *moby)
 {
     float old[4];
     TurnRecord turn = *(TurnRecord *)g_homing_turn_record;
-    SweepProbe probe;
+    HitInfo probe;
     float delta[4], random[4], spark[4], velocity[4];
     HomingShotVars *vars = moby->pvars;
     unsigned char *particle;
@@ -60,17 +60,17 @@ void homing_l04_shot_update_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    probe.owner = vars->unk_18;
+    probe.source = vars->unk_18;
     probe.flags = 0x30000;
-    probe.radius = 13;
-    probe.active = 1;
-    *(QuadWord *)probe.v = *(QuadWord *)vars;
+    probe.damage = 13;
+    probe.has_push = 1;
+    *(VecQuad *)probe.push.f = *(VecQuad *)vars;
     vec_set_length_xy(&probe, &probe, 1);
-    probe.v[2] = 1;
-    probe.v[3] = 5627.9248046875f;
-    probe.mode = 1;
-    probe.enabled = 1;
-    probe.kind = (u16)moby->oclass;
+    probe.push.f[2] = 1;
+    probe.push.f[3] = HIT_PUSH_MARK;
+    probe.kind = 1;
+    probe.strength = 1;
+    probe.source_class = (u16)moby->oclass;
     if (fast_dec_word_timer(&vars->timer_10)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
@@ -82,11 +82,11 @@ void homing_l04_shot_update_pal(Moby *moby)
         } else {
             qcopy(moby->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
-                *(QuadWord *)random = 0;
+                *(VecQuad *)random = 0;
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
-                *(QuadWord *)delta = *(QuadWord *)random;
+                *(VecQuad *)delta = *(VecQuad *)random;
                 reflect_vector(random, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)delta, (char *)delta, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, delta);

@@ -2,6 +2,7 @@
 /* func_PAL_L11_003E0F10, the PAL copy of func_L11_003DD068: the same C, with the speed scaled to 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
 
@@ -19,7 +20,6 @@ extern f32 g_bomb_velocity_scale __attribute__((sda));
 
 extern f32 g_bomb_speed __attribute__((sda));
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* Spawns a hoverbike bomb thrown from a start point to a target (PAL: speed scaled to 50 Hz). */
 u8 *hoverbike_bomb_spawn_pal(u8 *parent, u8 *start, u8 *target, f32 gravity_arg) {
@@ -31,18 +31,18 @@ u8 *hoverbike_bomb_spawn_pal(u8 *parent, u8 *start, u8 *target, f32 gravity_arg)
 
     if (bomb != 0) {
         u8 *temp;
-        TI128 *dst;
+        VecQuad *dst;
         f32 flight_time;
 
         temp = vars;
         vars = bomb->pvars;
         moby_init_child_from_parent(bomb, temp);
         temp = bomb->pclass;
-        dst = (TI128 *)bomb->position;
+        dst = (VecQuad *)bomb->position;
 
         bomb->scale = *(f32 *)(temp + 0x24) * g_bomb_velocity_scale;
         bomb->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
-        *dst = *(TI128 *)start_ptr;
+        *dst = *(VecQuad *)start_ptr;
         FastVecSub((f32 *)vars, (f32 *)target_ptr, (f32 *)start_ptr);
         *(s32 *)(vars + 0x8) = 0;
         flight_time = FastVecLength((f32 *)vars) / ((g_bomb_speed * 5.0f + 2.0f) * 0.16666667f);

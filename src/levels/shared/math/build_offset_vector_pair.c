@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int g_hero_locked_flag __attribute__((sda));
 extern void vec_scale_to_length(char *, void *, float);
@@ -16,7 +16,7 @@ extern void coll_push_vector_from_negative_axes(char *, char *);
 void BuildOffsetVectorPair(char *first_point, char *second_point, float first_height, float second_height, int along_hero_up)
 {
     char offset[16] __attribute__((aligned(16)));
-    Quad first_copy;
+    VecQuad first_copy;
     char *hero_position;
     float raised_z;
 
@@ -32,7 +32,7 @@ void BuildOffsetVectorPair(char *first_point, char *second_point, float first_he
         else
             vec_scale_to_length(offset, *(char **)(hero_position + 0x2210) + 0xe0, first_height);
         FastVecAdd(first_point, g_hero.motion.pos, offset);
-        first_copy = *(Quad *)first_point;
+        first_copy = *(VecQuad *)first_point;
         coll_push_vector_from_negative_axes((char *)&first_copy, second_point);
     } else {
         qcopy(offset, g_hero.motion.pos);

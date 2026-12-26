@@ -7,9 +7,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float v[4]; } Vector;
 extern int g_pad_pressed_flags;
 extern int g_hero_ledge_move_flag;
 extern s32 hero_l00_set_move_state(int mode, int flag);
@@ -20,7 +19,7 @@ int hero_try_start_ledge_move(void)
     Hero *pre = &g_hero;
     Hero *base;
     Moby *object;
-    Vector start, end;
+    Vec4 start, end;
     if (pre->state.control_mode == HERO_MODE_SWIM) {
         if (pre->water_surface_z + 0.4f < pre->motion.pos[2]) {
             g_hero_ledge_move_flag = 0;
@@ -39,9 +38,9 @@ int hero_try_start_ledge_move(void)
     if (base->state.control_mode != HERO_MODE_WATER_SURFACE)
         goto fail;
     qcopy(&start, base->motion.pos);
-    start.v[2] = base->water_surface_z + 0.01f;
+    start.f[2] = base->water_surface_z + 0.01f;
     qcopy(&end, &start);
-    end.v[2] += 0.3f;
+    end.f[2] += 0.3f;
     if (CollLine(&start, &end, 2, object, 0) == 0)
         goto fail;
     if (base->pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)

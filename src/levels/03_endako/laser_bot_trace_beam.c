@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaserBotVars {
@@ -12,15 +13,13 @@ typedef struct LaserBotVars {
     /* 0x33C */ f32 unk_33C;
 } LaserBotVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vector;
 
 extern int g_frame_l03_counter MACRO_ADDR;
-extern Vector g_laser_bot_beam_origin __attribute__((sda));
-extern Vector g_laser_bot_beam_end __attribute__((sda));
+extern Vec4 g_laser_bot_beam_origin __attribute__((sda));
+extern Vec4 g_laser_bot_beam_end __attribute__((sda));
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern u8 g_collision_direction[];
-extern Vector g_shared_trace_point MACRO_ADDR;
+extern Vec4 g_shared_trace_point MACRO_ADDR;
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
@@ -28,11 +27,11 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
 extern void QueueMobyImpact(void *, void *);
-extern void laser_bot_emit_beam_particles(u8 *, Vector *, Vector *, int);
+extern void laser_bot_emit_beam_particles(u8 *, Vec4 *, Vec4 *, int);
 
 /* Traces the entity's beam, applies hit damage and records its endpoints. */
 void laser_bot_trace_beam(Moby *self) {
-    Vector from, to;
+    Vec4 from, to;
     u8 hit[0x30];
     LaserBotVars *st = self->pvars;
     int enabled;
@@ -71,7 +70,7 @@ void laser_bot_trace_beam(Moby *self) {
 no_damage:
         if (st->unk_336 >= 3)
             laser_bot_emit_beam_particles(self, &to,
-                             (Vector *)((((st->unk_334 + 3) % 4) * 32) +
+                             (Vec4 *)((((st->unk_334 + 3) % 4) * 32) +
                                         (u32)(u8 *)st + 0x2B0), enabled);
         if (st->unk_298)
             qcopy(&g_shared_trace_point, &to);

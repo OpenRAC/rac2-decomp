@@ -3,12 +3,8 @@
  * count), the spread is multiplied by 1.2 (6/5, per-frame speed at 50 Hz), and 0.3f is written in the product. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union {
-    Quadword bits;
-    float f[4];
-} Vec4;
 
 extern float g_beam_particle_speed __attribute__((sda));
 
@@ -28,7 +24,7 @@ void spawn_effect_burst_pal(u8 *obj, int count)
     Vec4 spark_vel;
     int i;
 
-    origin.bits = 0;
+    origin.q = 0;
     origin.f[1] = -0.9f;
     matrix_mul_vec3(&origin, &origin, obj + 0xC0);
     FastVecAdd(&origin, &origin, obj + 0x10);

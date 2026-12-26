@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselEnemyProbeVars {
@@ -30,7 +31,6 @@ typedef struct DamoselChildVars {
     /* 0x2AC */ s32 brake;
 } DamoselChildVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern int g_child_orientation_timer __attribute__((sda));
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void moby_transform_joint_point(void *, int, void *);
@@ -48,7 +48,7 @@ extern void FastVecSub(void *, void *, void *);
 
 extern float g_mothership_surface_radius MACRO_ADDR;
 extern int g_enemy_timer_base __attribute__((sda));
-extern TI128 g_coll_line_hit_point_2[];
+extern VecQuad g_coll_line_hit_point_2[];
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -62,13 +62,13 @@ extern int CollLine(void *, void *, int, int, int);
 /* func_PAL_L23_003C4CE8, the PAL copy of func_L23_003C1420: the same C, with the follow timer scaled to 50 Hz. */
 /* Looks for a point to move to by casting a ray ahead; on a wall hit picks a point away from it and starts a timed dodge. Returns 1 if one was found. (PAL) */
 int enemy_probe_ahead_point_pal(Moby *moby) {
-    TI128 loc[8];
+    VecQuad loc[8];
     DamoselEnemyProbeVars *vars = moby->pvars;
     int random_index;
-    TI128 *hit_ptr;
-    TI128 *normal_ptr;
-    TI128 *target_ptr;
-    TI128 *dest_ptr;
+    VecQuad *hit_ptr;
+    VecQuad *normal_ptr;
+    VecQuad *target_ptr;
+    VecQuad *dest_ptr;
 
     loc[1] = 0;
     F(1, 2) = vars->unk_54 + vars->unk_50;
@@ -79,11 +79,11 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     F(2, 1) = (float)random_index * 0.4285714626f + -1.5f;
     F(2, 2) = vars->unk_54 + vars->unk_50;
     loc[1] = loc[2];
-    FastVecScale(&loc[0], moby->rot_rows[2], F(0, 2));
-    FastVecAdd(&loc[0], &loc[0], moby->position);
+    FastVecScale(loc, moby->rot_rows[2], F(0, 2));
+    FastVecAdd(loc, loc, moby->position);
     matrix_mul_vec3(&loc[1], &loc[1], moby->rot_rows);
     FastVecAdd(&loc[1], &loc[1], moby->position);
-    if (CollLine(&loc[0], &loc[1], 0x12, 0, 0) != 0) {
+    if (CollLine(loc, &loc[1], 0x12, 0, 0) != 0) {
     hit_ptr = &g_coll_line_hit_point_2[2];
     normal_ptr = &loc[2];
     qcopy(normal_ptr, hit_ptr);
@@ -94,12 +94,12 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     func_L22_002F3B38(normal_ptr, normal_ptr, &loc[5]);
     hit_ptr -= 2;
     vec_scale_to_length(normal_ptr, normal_ptr, 1.0f);
-    FastVecSub(&loc[3], &loc[0], hit_ptr);
+    FastVecSub(&loc[3], loc, hit_ptr);
     { float d = FastVecDot(&loc[3], normal_ptr);
     FastVecScale(&loc[4], normal_ptr, d); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
-    target_ptr = (TI128 *)((char *)vars + 0x2D0);
+    target_ptr = (VecQuad *)((char *)vars + 0x2D0);
     FastVecAdd(target_ptr, moby->position, &loc[6]);
     dest_ptr = &loc[7];
     FastVecSub(dest_ptr, target_ptr, g_hero.motion.gravity_point);
@@ -118,7 +118,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
 
 /* Turns the linked child part toward the hero (or toward its joint) with a timed twist and aligns it to the enemy's direction. (PAL) */
 void child_update_orientation_pal(Moby *moby) {
-    TI128 hero_dir[1], joint_matrix[3], twist_a[1], back_dir[1], twist_matrix[3], back_dir_2[1];
+    VecQuad hero_dir[1], joint_matrix[3], twist_a[1], back_dir[1], twist_matrix[3], back_dir_2[1];
     float zero_a, zero_b;
     DamoselChildVars *vars = moby->pvars;
     float heading;

@@ -1,5 +1,5 @@
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern char *part_alloc(int);
 extern int FloatToInt(float);
 extern unsigned char *g_effect_type_table;
@@ -12,7 +12,7 @@ unsigned char *effect_create_timed(void *position, void *data, int type, int own
     unsigned char *payload;
     if (effect != 0) {
         payload = effect + 0x20;
-        *(Quad *)(effect + 0x10) = *(Quad *)position;
+        *(VecQuad *)(effect + 0x10) = *(VecQuad *)position;
         *(int *)(effect + 4) = owner;
         if (marker == 0xFF) {
             effect[9] = ((flags >> 5) << 4) + FloatToInt(4.0f);

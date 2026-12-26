@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Q128 __attribute__((mode(TI)));
 
 extern void moby_set_light_color(void *a0, int a1);
 extern void moby_set_state(char *, int, int);
@@ -23,8 +23,8 @@ char *hoverbomb_create_projectile(char *owner, void *pos, void *vel)
         moby->draw_dist = 0xFF;
         moby->scale = moby->pclass->scale * g_hoverbomb_scale;
         *(void (**)(void *))&moby->update = goal_controller_update;
-        *(Q128 *)moby->position = *(Q128 *)pos;
-        *(Q128 *)vars = *(Q128 *)vel;
+        *(VecQuad *)moby->position = *(VecQuad *)pos;
+        *(VecQuad *)vars = *(VecQuad *)vel;
         moby_set_state(moby, 3, -1);
     }
     return moby;

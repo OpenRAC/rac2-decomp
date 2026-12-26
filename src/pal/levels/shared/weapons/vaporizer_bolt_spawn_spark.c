@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
+#include "structs/vector.h"
 
 /* func_PAL_L00_003FAD60, the PAL copy of func_L00_003F6900: the same C, where scale func_002A7820(D_L00_001B09C4, D_L00_001B09C8). */
-typedef int EffectWord128 __attribute__((mode(TI)));
-typedef union { EffectWord128 word; float xyzw[4]; } EffectVector;
 typedef struct {
-    EffectVector position;
+    Vec4 position;
     short lifetime, active;
     float inverseLifetime, phase, angularSpeed;
     float u0, v0, u1, v1;
@@ -34,7 +33,7 @@ extern float g_vaporizer_spark_angle_max __attribute__((sda));
 extern float g_vaporizer_spark_scale_min __attribute__((sda));
 extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
-void vaporizer_bolt_spawn_spark_pal(Moby *object, EffectVector *position) {
+void vaporizer_bolt_spawn_spark_pal(Moby *object, Vec4 *position) {
     VaporizerBoltVars *state = object->pvars;
     char *base = level_get_slot_body(0xC04, state->unk_1A);
     EffectRecord64 *record;
@@ -44,7 +43,7 @@ void vaporizer_bolt_spawn_spark_pal(Moby *object, EffectVector *position) {
     for (i = 0; i < 120; i++, record++) {
         if (record->active == 0) {
             record->active = 1;
-            record->position.word = position->word;
+            record->position.q = (VecQuad)position->q;
             record->lifetime = (((int)(math_random_int_range(g_vaporizer_spark_lifetime_min, g_vaporizer_spark_lifetime_max)) * 5 + 2) / 6);
             record->inverseLifetime = 1.0f / IntToFloat(record->lifetime);
             record->phase = math_random_angle();

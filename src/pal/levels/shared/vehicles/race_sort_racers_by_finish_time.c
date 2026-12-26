@@ -24,7 +24,8 @@ extern int FloatToInt(float);
 void race_sort_racers_by_finish_time_pal(Moby *object) {
     u8 *list[24], **out;
     RaceSortRacersByFinishTimeVars *state = object->pvars;
-    u8 *obj, *p, *route;
+    Moby *obj;
+    u8 *p, *route;
     int *slot = (int *)((u8 *)state + 0x1E4);
     int i, j, n = 1, a, b, k;
     float length, distance;
@@ -35,7 +36,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
     for (k = 19; k >= 0; k--, slot++) {
         if (*slot != -1) {
             obj = g_moby_l04_pool + (*slot << 8);
-            p = *(u8 **)(obj + 0x68);
+            p = obj->pvars;
             *out++ = obj;
             n++;
             if (*(int *)(p + 0x1A0) == 0) {
@@ -61,19 +62,19 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
                 a = 0;
                 b = 0;
                 {
-                    u8 *obj = list[j];
-                    if (*(s16 *)(obj + 0xAA) == 0xBBC) {
+                    Moby *obj = list[j];
+                    if (obj->oclass == 0xBBC) {
                         a = g_race_time_ticks[0];
-                    } else if (*(s16 *)(obj + 0xAA) == 0xB2D) /* moby class 2861: enemy hoverbike */ {
-                        a = *(int *)(*(u8 **)(obj + 0x68) + 0x1A0);
+                    } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+                        a = *(int *)(obj->pvars + 0x1A0);
                     }
                 }
                 {
-                    u8 *obj = list[j + 1];
-                    if (*(s16 *)(obj + 0xAA) == 0xBBC) {
+                    Moby *obj = list[j + 1];
+                    if (obj->oclass == 0xBBC) {
                         b = g_race_time_ticks[0];
-                    } else if (*(s16 *)(obj + 0xAA) == 0xB2D) /* moby class 2861: enemy hoverbike */ {
-                        b = *(int *)(*(u8 **)(obj + 0x68) + 0x1A0);
+                    } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+                        b = *(int *)(obj->pvars + 0x1A0);
                     }
                 }
                 if (b < a) {
@@ -86,17 +87,18 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
     }
     state->unk_39C = list[0];
     for (i = 0; i < n; i++) {
-        u8 *obj, *p;
+        Moby *obj;
+        u8 *p;
         obj = list[i];
-        if (*(s16 *)(obj + 0xAA) == 0xBBC) {
+        if (obj->oclass == 0xBBC) {
             state->unk_320 = i + 1;
             if (i == n - 1) {
                 state->unk_3A0 = 0;
             } else {
                 state->unk_3A0 = list[i + 1];
             }
-        } else if (*(s16 *)(obj + 0xAA) == 0xB2D) /* moby class 2861: enemy hoverbike */ {
-            p = *(u8 **)(obj + 0x68);
+        } else if (obj->oclass == 0xB2D) /* moby class 2861: enemy hoverbike */ {
+            p = obj->pvars;
             p[0xA2] = i + 1;
             if (i == n - 1) {
                 *(u8 **)(p + 0x1A4) = 0;

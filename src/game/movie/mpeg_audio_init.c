@@ -25,7 +25,7 @@
 #include "common.h"
 
 extern void FastMemZero16(void *decoder, s32 a1);
-extern s32 func_00133850(s32 decoder, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
+extern s32 snd_init_movie_sound(s32 decoder, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
 extern s32 g_movie_audio_buffer;
 
 struct S0 {
@@ -67,7 +67,7 @@ s32 mpeg_audio_init(struct S0 *decoder, s32 buffer, s32 buffer_size, s32 send_bu
     decoder->spu_position = 0;
     g_movie_audio_buffer = send_buffer;
     decoder->w4C = 0x400;
-    spu_address = func_00133850(0x400, 0x1000, 0x400, 0, 5, 3);
+    spu_address = snd_init_movie_sound(0x400, 0x1000, 0x400, 0, 5, 3);
     decoder->spu_address = spu_address;
     if (spu_address < 0) {
         failed = 1;

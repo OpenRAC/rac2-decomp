@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern int ref_L00_003D40D8_00(float *);
@@ -16,7 +17,7 @@ extern float g_kilonoid_projectile_speed __attribute__((sda));
 extern float g_kilonoid_projectile_param __attribute__((sda));
 extern char g_cam_follow_matrix[];
 extern char g_default_vector[] __attribute__((sda));
-extern char g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern unsigned char g_kilonoid_weapon_index __attribute__((nosda));
 extern unsigned char *g_effect_param_pointer_b __attribute__((nosda));
@@ -133,7 +134,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
             ref_L00_003D40D8_13(0, 0, moby);
         }
         {
-            char *v = g_weapon_l00_table + g_kilonoid_weapon_index * 0xe0;
+            char *v = (char *)&g_weapon_l00_table[g_kilonoid_weapon_index].is_weapon;
             float f = ref_L00_003D40D8_15(0.0f, 0.17f);
             float delay = 1.0f / *(float *)(v + 0x54);
 

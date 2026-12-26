@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int InputQuad __attribute__((mode(TI)));
 
 typedef struct {char pad[0x158];float angle;char gap[0x370-0x15c];char matrix[64];} InputCamera;
 extern InputCamera g_camera_l00_state;
@@ -32,7 +32,7 @@ void hero_resolve_stick_direction(int mode,float scale) {
     if(stick.x==0.0f && y==0.0f) {
         g_hero.target_speed=0.0f;
         if(g_hero.gravity_mode) g_hero.motion.move_yaw=hero_compute_aim_angle();else g_hero.motion.move_yaw=g_hero.motion.rot[2];
-        *(InputQuad *)z=0;z[0]=1.0f;
+        *(VecQuad *)z=0;z[0]=1.0f;
         matrix_mul_vec3(g_hero.motion.move_dir,z,g_hero.moby->rot_rows);
     } else {
         g_hero.motion.move_yaw=fast_arc_tan(-y,-stick.x);

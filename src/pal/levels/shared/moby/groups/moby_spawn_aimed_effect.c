@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hit_info.h"
 extern float fast_arc_tan(float x, float y);
 extern float vec_length_xy(char *a);
 extern void func_002A0F48(char *a);
@@ -55,55 +56,43 @@ extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float am
 extern int fast_dec_word_timer(void *timer);
 extern void DeleteMoby(void *object);
 extern void projectile_update_orientation_pal(void *object);
-#define I(p, o) (*(int *)((p) + (o)))
-#define F(p, o) (*(float *)((p) + (o)))
-#define B(p, o) (*(unsigned char *)((p) + (o)))
-typedef struct {
-    float v[4];
-    void *object;
-    int flags;
-    u8 a, b;
-    u16 id;
-    float radius;
-    int mode;
-} Hit;
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */
-void projectile_l09_update_pal(char *object)
+void projectile_l09_update_pal(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     float old[4] __attribute__((aligned(16)));
     float scratch[4] __attribute__((aligned(16)));
     float start[4] __attribute__((aligned(16)));
-    Hit hit __attribute__((aligned(16)));
+    HitInfo hit __attribute__((aligned(16)));
 
-    qcopy(old, object + 0x10);
-    gravity_get_up_direction(object + 0x10, scratch, 1);
-    qcopy(start, object + 0x10);
-    if (B(object, 0x20) == 0) {
-        FastVecAdd(object + 0x10, object + 0x10, data + 0x30);
-        hit.object = object;
+    qcopy(old, object->position);
+    gravity_get_up_direction(object->position, scratch, 1);
+    qcopy(start, object->position);
+    if (object->state == 0) {
+        FastVecAdd(object->position, object->position, data + 0x30);
+        hit.source = object;
         hit.flags = 0x10001;
-        hit.radius = F(data, 0x54);
-        hit.mode = 1;
-        qcopy(hit.v, data + 0x30);
-        vec_scale_to_length(hit.v, hit.v, F(data, 0x60));
-        hit.v[3] = 5627.925f;
-        hit.a = B(data, 0x64);
-        hit.b = B(data, 0x68);
-        hit.id = *(u16 *)(object + 0xAA);
-        if (CollLine(start, object + 0x10, 0, I(data, 0x40), &hit)
-            || coll_test_point(0.2f, object + 0x10, 0, I(data, 0x40))) {
+        hit.damage = *(float *)(data + 0x54);
+        hit.has_push = 1;
+        qcopy(hit.push.f, data + 0x30);
+        vec_scale_to_length(hit.push.f, hit.push.f, *(float *)(data + 0x60));
+        hit.push.f[3] = HIT_PUSH_MARK;
+        hit.kind = *(unsigned char *)(data + 0x64);
+        hit.strength = *(unsigned char *)(data + 0x68);
+        hit.source_class = (u16)object->oclass;
+        if (CollLine(start, object->position, 0, *(int *)(data + 0x40), &hit)
+            || coll_test_point(0.2f, object->position, 0, *(int *)(data + 0x40))) {
             int r, g, b;
 
             PlayMobySound(0, 0, object);
-            r = FloatToInt(F(data, 0x50) * 5.0f);
-            g = FloatToInt(F(data, 0x50) * 4.0f);
-            b = FloatToInt(F(data, 0x50) * 10.0f);
-            SpawnExplosionEffects_pal(object, data + 0x30, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, F(data, 0x50),
+            r = FloatToInt(*(float *)(data + 0x50) * 5.0f);
+            g = FloatToInt(*(float *)(data + 0x50) * 4.0f);
+            b = FloatToInt(*(float *)(data + 0x50) * 10.0f);
+            SpawnExplosionEffects_pal(object, data + 0x30, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, *(float *)(data + 0x50),
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
-            coll_process_hit(object + 0x10, 16, I(data, 0x40), &hit, 1.0f);
+            coll_process_hit(object->position, 16, *(int *)(data + 0x40), &hit, 1.0f);
             DeleteMoby(object);
             return;
         }
@@ -111,16 +100,16 @@ void projectile_l09_update_pal(char *object)
     if (fast_dec_word_timer(data + 0x48)) {
         int r, g, b;
 
-        r = FloatToInt(F(data, 0x50) * 5.0f);
-        g = FloatToInt(F(data, 0x50) * 4.0f);
-        b = FloatToInt(F(data, 0x50) * 10.0f);
-        SpawnExplosionEffects_pal(object, data + 0x30, 0, 2.0f, F(data, 0x54), r, g, b, 0.0f, 0.0f, 9.0f, F(data, 0x50),
+        r = FloatToInt(*(float *)(data + 0x50) * 5.0f);
+        g = FloatToInt(*(float *)(data + 0x50) * 4.0f);
+        b = FloatToInt(*(float *)(data + 0x50) * 10.0f);
+        SpawnExplosionEffects_pal(object, data + 0x30, 0, 2.0f, *(float *)(data + 0x54), r, g, b, 0.0f, 0.0f, 9.0f, *(float *)(data + 0x50),
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
         DeleteMoby(object);
         return;
     }
-    if (F(object, 0x10) < 2.0f || F(object, 0x10) > 1021.0f || F(object, 0x14) < 2.0f
-        || F(object, 0x14) > 1021.0f || F(object, 0x18) < 2.0f || F(object, 0x18) > 1021.0f) {
+    if (object->position[0] < 2.0f || object->position[0] > 1021.0f || object->position[1] < 2.0f
+        || object->position[1] > 1021.0f || object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         DeleteMoby(object);
         return;
     }

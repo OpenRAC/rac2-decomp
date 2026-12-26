@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef unsigned int EffectQuad __attribute__((mode(TI)));
-typedef union { EffectQuad word; float v[4]; } EffectVector;
 extern char g_default_vector[] MACRO_ADDR;
 typedef struct {
     char pad[0x140];
@@ -42,18 +41,18 @@ typedef struct {
 } EffectBurstState;
 typedef struct {
     char pad00[0x10];
-    EffectVector position;
+    Vec4 position;
     char pad20[0x48];
     EffectBurstState *state;
     char pad6C[0x54];
-    EffectVector forward;
+    Vec4 forward;
 } EffectBurstObject;
 
 /* Spawns a burst's particles: fixed sprites at the object, the three counted groups from the state record,
    an optional shockwave and the counted smoke group. */
 void SpawnBurstParticles(char *object, char *unused)
 {
-    EffectVector position, velocity;
+    Vec4 position, velocity;
     EffectBurstObject *self = (EffectBurstObject *)object;
     EffectBurstState *state = self->state;
     float heading;
@@ -88,21 +87,21 @@ void SpawnBurstParticles(char *object, char *unused)
         char *particle;
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
-                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
+        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
+                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[1] = self->position.v[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[2] = self->position.v[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.v[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.v[1] = FastSin(dir) * 0.01666666753590107f * speed;
-        velocity.v[2] = 0.0f;
+        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
+        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        velocity.f[2] = 0.0f;
         speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
-        velocity.v[2] = speed * 0.01666666753590107f;
+        velocity.f[2] = speed * 0.01666666753590107f;
         part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 1);
         particle = part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn * -2, 48, 48, size * 1260000.0f, state->scale * 4200.0f, 0.004055555909872055f, 0);
         if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->smoke)[0];
@@ -110,60 +109,60 @@ void SpawnBurstParticles(char *object, char *unused)
     for (i = 0; i < state->largeCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
-                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
+        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
+                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[1] = self->position.v[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[2] = self->position.v[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.75f, 1.5f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.v[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.v[1] = FastSin(dir) * 0.01666666753590107f * speed;
-        velocity.v[2] = 0.0f;
+        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
+        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        velocity.f[2] = 0.0f;
         speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
-        velocity.v[2] = speed * 0.01666666753590107f;
+        velocity.f[2] = speed * 0.01666666753590107f;
         part_spawn_fading_drift(&position, &velocity, life, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 5);
     }
     for (i = 0; i < state->smallCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
-                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
+        angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
+                               ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[1] = self->position.v[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.v[2] = self->position.v[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = math_random_float_range(9.0f, 12.0f) * state->scale;
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-        velocity.v[0] = FastCos(dir) * 0.01666666753590107f * speed;
-        velocity.v[1] = FastSin(dir) * 0.01666666753590107f * speed;
-        velocity.v[2] = 0.0f;
+        velocity.f[0] = FastCos(dir) * 0.01666666753590107f * speed;
+        velocity.f[1] = FastSin(dir) * 0.01666666753590107f * speed;
+        velocity.f[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * state->scale;
-        velocity.v[2] = speed * 0.01666666753590107f;
+        velocity.f[2] = speed * 0.01666666753590107f;
         part_spawn_fading_drift(&position, &velocity, life, 0xF71E00, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.004055555909872055f, 3);
     }
     if (state->shockwave) {
-        velocity.word = 0;
-        velocity.v[2] = state->scale * 0.13333334028720856f;
-        position.word = velocity.word;
+        velocity.q = 0;
+        velocity.f[2] = state->scale * 0.13333334028720856f;
+        position.q = velocity.q;
         part_spawn_shockwave_ring(object, &self->position, &position, 16, 0, 0, 255, 40, state->scale * 3.5f);
     }
-    heading = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
-                           ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
+    heading = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.f[0],
+                           ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.f[1]);
     sign = 1;
     for (i = 0; i < state->smokeCount; i++) {
         char *particle;
         float size, spread, angle;
 
         sign = -sign;
-        position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
-        position.v[1] = self->position.v[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
-        position.v[2] = self->position.v[2] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
         size = math_random_float_range(0.01666666753590107f, 0.03333333507180214f) * state->scale;
         spread = math_random_signed_float_range(0.0f, 1.396263599395752f);
         angle = math_random_signed_float_range(0.0f, 1.5707964897155762f);

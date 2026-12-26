@@ -2,8 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
 /* Collision query output; the push-out loop reads position, normal and point. */
@@ -11,9 +11,9 @@ typedef struct {
     unsigned char pad_0[0x8];
     void *moby;
     unsigned char pad_c[0x4];
-    Quad point;
-    Quad position;
-    Quad normal;
+    VecQuad point;
+    VecQuad position;
+    VecQuad normal;
 } CollisionView;
 
 extern unsigned char g_collision_view[];
@@ -23,7 +23,7 @@ typedef struct {
     unsigned char pad_0[0x20];
     Vec basis;
     unsigned char pad_30[0x50];
-    Quad position;
+    VecQuad position;
     unsigned char pad_90[0x156];
     short locked;
     unsigned char pad_1e8[0x8];
@@ -31,8 +31,8 @@ typedef struct {
     unsigned char pad_1f2[0x26];
     short timer;
     unsigned char pad_21a[0x16];
-    Quad wall_contact_normal;
-    Quad wall_contact_point;
+    VecQuad wall_contact_normal;
+    VecQuad wall_contact_point;
     float capsule_top;
     float capsule_bottom;
     unsigned char pad_258[0xc];
@@ -61,7 +61,7 @@ extern void vec_clear_128(void *);
 extern void hero_check_timed_condition(void);
 extern float FastVecDot(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void cam_offset_point_in_view_space(Quad *, Quad *, float);
+extern void cam_offset_point_in_view_space(VecQuad *, VecQuad *, float);
 extern void hero_build_relative_point(float *, int, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(float, void *, int, void *);
@@ -71,7 +71,6 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Same body as func_L11_002C51D0, with this function's own callees. */
 
@@ -83,7 +82,7 @@ int hero_push_out_of_collisions_pal(int mode)
     int facingUp, iteration, hit;
 
     if (g_hero.collision_off_frames) return 1;
-    qcopy(&previous, (Quad *)g_hero.motion.pos);
+    qcopy(&previous, (VecQuad *)g_hero.motion.pos);
     vec_clear_128(&offset);
     if (g_hero.path_constrain_pending) {
         hero_check_timed_condition();
@@ -102,11 +101,11 @@ int hero_push_out_of_collisions_pal(int mode)
     default:
         if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facingUp) {
             if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-                cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 5.0f);
+                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
             } else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_hero_l16_block_flag) {
-                cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 0.77f);
+                cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
             } else {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
             }
@@ -115,12 +114,12 @@ int hero_push_out_of_collisions_pal(int mode)
         }
         break;
     }
-    FastVecAdd((Quad *)g_hero.motion.pos, (Quad *)g_hero.motion.pos, &offset);
+    FastVecAdd((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
     for (iteration = 0; iteration < 8; ++iteration) {
         if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            if (!coll_test_point(0.6f, (Quad *)&g_hero.motion, 0x24, g_hero.moby)) break;
+            if (!coll_test_point(0.6f, (VecQuad *)&g_hero.motion, 0x24, g_hero.moby)) break;
         } else if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-            if (!coll_test_point(0.54f, (Quad *)&g_hero.motion, 0x24, g_hero.moby)) break;
+            if (!coll_test_point(0.54f, (VecQuad *)&g_hero.motion, 0x24, g_hero.moby)) break;
         } else {
             PlayerView *player = (((PlayerView *)&g_hero));
             if (player->gravity_mode || facingUp) {
@@ -138,14 +137,14 @@ int hero_push_out_of_collisions_pal(int mode)
                 if (!hit) break;
             }
         }
-        qcopy((Quad *)g_hero.motion.pos, &((CollisionView *)g_collision_view)->position);
-        qcopy((Quad *)g_hero.wall_contact_normal, &((CollisionView *)g_collision_view)->normal);
-        qcopy((Quad *)g_hero.wall_contact_point, &((CollisionView *)g_collision_view)->point);
+        qcopy((VecQuad *)g_hero.motion.pos, &((CollisionView *)g_collision_view)->position);
+        qcopy((VecQuad *)g_hero.wall_contact_normal, &((CollisionView *)g_collision_view)->normal);
+        qcopy((VecQuad *)g_hero.wall_contact_point, &((CollisionView *)g_collision_view)->point);
         g_hero.wall_hit = 1;
         g_hero.coll_hit_moby = ((CollisionView *)g_collision_view)->moby;
     }
-    FastVecSub((Quad *)g_hero.motion.pos, (Quad *)g_hero.motion.pos, &offset);
-    FastVecSub(&displacement, (Quad *)g_hero.motion.pos, &previous);
+    FastVecSub((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
+    FastVecSub(&displacement, (VecQuad *)g_hero.motion.pos, &previous);
     if (FastVecLength(&displacement) > g_hero.capsule_radius * 1.5f) {
         if (mode == 15) {
             if (displacement.x > 512.0f) displacement.x = 512.0f;
@@ -155,7 +154,7 @@ int hero_push_out_of_collisions_pal(int mode)
             if (displacement.z > 512.0f) displacement.z = 512.0f;
             else if (displacement.z < -512.0f) displacement.z = -512.0f;
             vec_scale_to_length(&displacement, &displacement, g_hero.capsule_radius);
-            FastVecAdd((Quad *)g_hero.motion.pos, &previous, &displacement);
+            FastVecAdd((VecQuad *)g_hero.motion.pos, &previous, &displacement);
         }
         return -1;
     }

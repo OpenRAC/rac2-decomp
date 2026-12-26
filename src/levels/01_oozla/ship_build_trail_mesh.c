@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void *part_alloc(int);
 
@@ -39,7 +39,7 @@ typedef struct {
     char f09;
     char pad2[2];
     float f0C;
-    TI128 f10;
+    VecQuad f10;
     Tail tail;
 } ObjectView;
 

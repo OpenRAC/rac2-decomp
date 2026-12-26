@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Vector128 __attribute__((mode(TI)));
 
 extern u8 *g_moby_l11_table;
-extern u8 g_sound_state[];
-extern Vector128 g_identity_l11_matrix __attribute__((sda));
+extern SoundVoices g_sound_state;
+extern VecQuad g_identity_l11_matrix __attribute__((sda));
 extern s32 g_pulsing_platform_linked_counter __attribute__((sda));
 extern f32 FastAddRotations(f32, f32);
 extern f32 FastCos(f32);
@@ -32,11 +33,11 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         qcopy(state + 0x80, entity->position);
         /* fall through */
     case 1: {
-        u8 *sound_slot;
+        VoicePoolRow *sound_slot;
         if (*(s32 *)(state + 0x60) && *(u8 *)(target + 0x20) == 2) {
-            sound_slot = (u8 *)(*(s32 *)(state + 0x74) * 0x70 + (s32)g_sound_state);
-            if (*(u8 **)(sound_slot + 0x88) == entity) {
-                if (!*(u8 *)(sound_slot + 0x74))
+            sound_slot = VOICE_ROW(*(s32 *)(state + 0x74));
+            if ((u8 *)sound_slot->voice.moby == entity) {
+                if (!sound_slot->voice.state)
                     *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
             } else {
                 *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
@@ -48,13 +49,13 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         break;
     }
     case 2: {
-        u8 *sound_slot;
+        VoicePoolRow *sound_slot;
         *(f32 *)(state + 0x70) += 0.05235988646745682f;
         *(f32 *)(state + 0x6C) = FastAddRotations(*(f32 *)(state + 0x6C), 0.05235988646745682f);
         if (*(f32 *)(state + 0x70) >= 3.1415927410125732f) {
             if (*(s32 *)(state + 0x74) != -1) {
-                sound_slot = (u8 *)(*(s32 *)(state + 0x74) * 0x70 + (s32)g_sound_state);
-                if (*(u8 **)(sound_slot + 0x88) == entity && *(u8 *)(sound_slot + 0x74))
+                sound_slot = VOICE_ROW(*(s32 *)(state + 0x74));
+                if ((u8 *)sound_slot->voice.moby == entity && sound_slot->voice.state)
                     snd_stop_voice(*(s32 *)(state + 0x74));
             }
             *(s32 *)(state + 0x74) = -1;
@@ -66,11 +67,11 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         break;
     }
     case 3: {
-        u8 *sound_slot;
+        VoicePoolRow *sound_slot;
         if (*(u8 *)(target + 0x20) != 2) {
-            sound_slot = (u8 *)(*(s32 *)(state + 0x74) * 0x70 + (s32)g_sound_state);
-            if (*(u8 **)(sound_slot + 0x88) == entity) {
-                if (!*(u8 *)(sound_slot + 0x74))
+            sound_slot = VOICE_ROW(*(s32 *)(state + 0x74));
+            if ((u8 *)sound_slot->voice.moby == entity) {
+                if (!sound_slot->voice.state)
                     *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
             } else {
                 *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
@@ -80,13 +81,13 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         break;
     }
     case 4: {
-        u8 *sound_slot;
+        VoicePoolRow *sound_slot;
         *(f32 *)(state + 0x70) += 0.05235988646745682f;
         *(f32 *)(state + 0x6C) = FastAddRotations(*(f32 *)(state + 0x6C), 0.05235988646745682f);
         if (*(f32 *)(state + 0x70) >= 6.2831854820251465f) {
             if (*(s32 *)(state + 0x74) != -1) {
-                sound_slot = (u8 *)(*(s32 *)(state + 0x74) * 0x70 + (s32)g_sound_state);
-                if (*(u8 **)(sound_slot + 0x88) == entity && *(u8 *)(sound_slot + 0x74))
+                sound_slot = VOICE_ROW(*(s32 *)(state + 0x74));
+                if ((u8 *)sound_slot->voice.moby == entity && sound_slot->voice.state)
                     snd_stop_voice(*(s32 *)(state + 0x74));
             }
             *(s32 *)(state + 0x74) = -1;

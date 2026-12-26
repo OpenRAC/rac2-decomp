@@ -3,11 +3,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword word; float f[4]; } Vector;
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 typedef struct {
     u8 prefix[0x10];
-    Vector direction;
+    Vec4 direction;
     u8 *object;
     unsigned int flags;
     u8 kind, pad29[3];
@@ -39,7 +39,7 @@ extern void cam_scale_view_space_height(char *, char *, float);
 /* Checks whether the hero is being hit or pushed by something. If asked to apply it, it changes the hero state and knocks the hero away. (USA v2.00) */
 int hero_handle_contact_hit_us2(long apply)
 {
-    Vector direction;
+    Vec4 direction;
     ContactEntry *entry;
     Moby *object;
     u8 *contact;
@@ -66,10 +66,10 @@ int hero_handle_contact_hit_us2(long apply)
     special = 0;
     hero_clear_tracked_slots();
     if (entry->direction_flags & 1) {
-        direction.word = entry->direction.word;
-        if (entry->direction.f[3] == 5627.9248046875f) special = 1;
+        direction.q = (VecQuad)entry->direction.q;
+        if (entry->direction.f[3] == HIT_PUSH_MARK) special = 1;
     } else if (entry->object) {
-        FastVecSub(&direction, (Vector *)g_hero.motion.pos, entry->object+0x10);
+        FastVecSub(&direction, (Vec4 *)g_hero.motion.pos, entry->object+0x10);
     } else hero_build_relative_point((float *)&direction, 0, -1.0f, 0.0f, 0.0f);
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
@@ -98,7 +98,7 @@ int hero_handle_contact_hit_us2(long apply)
         hero_flatten_push_vector((int)&direction, special, 0.083333336f, 0.050000004f);
         break;
     }
-    FastVecAdd((Vector *)g_hero.motion.velocity, (Vector *)g_hero.motion.velocity, &direction);
-    FastVecAdd((Vector *)g_hero.motion.displacement, (Vector *)g_hero.motion.displacement, &direction);
+    FastVecAdd((Vec4 *)g_hero.motion.velocity, (Vec4 *)g_hero.motion.velocity, &direction);
+    FastVecAdd((Vec4 *)g_hero.motion.displacement, (Vec4 *)g_hero.motion.displacement, &direction);
     return 1;
 }

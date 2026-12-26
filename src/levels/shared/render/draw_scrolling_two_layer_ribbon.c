@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawScrollingTwoLayerRibbonVars {
@@ -7,14 +8,9 @@ typedef struct DrawScrollingTwoLayerRibbonVars {
     /* 0x24 */ s32 unk_24;
 } DrawScrollingTwoLayerRibbonVars;
 
-typedef int Quad98A __attribute__((mode(TI)));
-typedef union {
-    Quad98A q;
-    float f[4];
-} Vec98A;
 
 typedef struct {
-    Vec98A p[4];
+    Vec4 p[4];
     int color[4];
     float uv[8];
     u64 zero, texture, mode, primitive;
@@ -34,10 +30,10 @@ extern char g_camera_l05_position[];
 
 /* Draw two textured strips along the points, scrolling the wider strip's U coordinate. */
 /* Draws a two-layer scrolling ribbon through a list of points, one band at a time. */
-void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec98A *points, int n)
+void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec4 *points, int n)
 {
     Ribbon98A inner, outer;
-    Vec98A tangent, view, right, pos, thin, wide;
+    Vec4 tangent, view, right, pos, thin, wide;
     int color = 0x80ff4000;
     DrawScrollingTwoLayerRibbonVars *data = obj->pvars;
     float u, v;
@@ -88,20 +84,20 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec98A *points, int n)
     vec_scale_to_length(&right, &right, 1.0f);
     FastVecCross(&view, &tangent, &right);
     qcopy(&pos, points);
-    qcopy(&inner.p[0], &thin);
-    FastVecScale(&inner.p[1], &inner.p[0], -1.0f);
-    transform_vector(&inner.p[0], &inner.p[0], &tangent);
+    qcopy(inner.p, &thin);
+    FastVecScale(&inner.p[1], inner.p, -1.0f);
+    transform_vector(inner.p, inner.p, &tangent);
     transform_vector(&inner.p[1], &inner.p[1], &tangent);
-    qcopy(&outer.p[0], &wide);
-    FastVecScale(&outer.p[1], &outer.p[0], -1.0f);
-    transform_vector(&outer.p[0], &outer.p[0], &tangent);
+    qcopy(outer.p, &wide);
+    FastVecScale(&outer.p[1], outer.p, -1.0f);
+    transform_vector(outer.p, outer.p, &tangent);
     transform_vector(&outer.p[1], &outer.p[1], &tangent);
     {
         int i;
 
         for (i = 1; i < n - 1; i++) {
-            Vec98A *following = points + (i + 1);
-            Vec98A *current = points + i;
+            Vec4 *following = points + (i + 1);
+            Vec4 *current = points + i;
 
             qcopy(&inner.p[2], &thin);
             FastVecScale(&inner.p[3], &inner.p[2], -1.0f);
@@ -134,9 +130,9 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec98A *points, int n)
             outer.uv[4] = v;
             outer.uv[2] = u;
             outer.uv[6] = v;
-            qcopy(&inner.p[0], &inner.p[2]);
+            qcopy(inner.p, &inner.p[2]);
             qcopy(&inner.p[1], &inner.p[3]);
-            qcopy(&outer.p[0], &outer.p[2]);
+            qcopy(outer.p, &outer.p[2]);
             qcopy(&outer.p[1], &outer.p[3]);
         }
     }

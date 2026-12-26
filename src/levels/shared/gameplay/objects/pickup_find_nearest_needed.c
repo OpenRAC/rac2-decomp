@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupFindVars {
@@ -7,7 +8,6 @@ typedef struct PickupFindVars {
     /* 0x20 */ f32 unk_20;
 } PickupFindVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct Ctl { int f0, f4, f8, fC; } Ctl;
 extern int g_space_ship_max_health[] MACRO_ADDR;
 extern Ctl *g_space_ship_pickup_slots[] MACRO_ADDR;
@@ -17,7 +17,7 @@ extern float fast_vec_dist(void *, void *);
 extern float gravity_get_center_distance(void *);
 
 /* Looks for the nearest spawned pickup that the ship needs and is close enough. Copies its position to the output and returns 1 if found. */
-int pickup_find_nearest_needed(Moby *obj, Quadword *out) {
+int pickup_find_nearest_needed(Moby *obj, VecQuad *out) {
     int count = g_space_ship_max_health[0];
     Ctl *ctl = g_space_ship_pickup_slots[0];
     int flags = 0, found = 0, i, bit;

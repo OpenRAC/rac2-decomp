@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/world_quad.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SurfaceGridVars {
@@ -63,7 +65,6 @@ typedef struct {
     u32 field20;
 } NativeCompactHeader;
 
-typedef struct { float x, y, z, w; } V4;
 
 typedef struct {
     unsigned char pad00[76];
@@ -156,15 +157,13 @@ extern void FastVecSub(void *out, void *a, void *b);
 
 extern void FastVecAdd(void *out, void *a, void *b);
 
-typedef int ParticleWord __attribute__((mode(TI)));
-typedef union { ParticleWord word; float f[4]; } ParticleVector;
 typedef struct { char pad00[0x14]; u32 selector; } SurfaceControlSettings;
 typedef struct { char pad00[0x50]; float x[4], y[4], z; } SurfaceGridControl;
 extern void FastVecScale(void *, void *, float);
 extern unsigned short *g_moby_group_lists[];
 extern int g_moby_group_count __attribute__((sda));
 extern char *g_moby_pool_start __attribute__((sda));
-extern V4 g_surface_grid_built_points[];
+extern Vec4f g_surface_grid_built_points[];
 extern int moby_count_group_not_in_state(int, int);
 
 extern char g_projectile_cleanup_table[];
@@ -204,7 +203,7 @@ typedef struct {
     u8 pad150[0x3C8 - 0x150]; float heightOffset;
 } SurfaceCamera;
 extern SurfaceCamera g_active_camera;
-extern V4 g_surface_grid_height_points[];
+extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
 extern void ref_00302DA0_02(void);
@@ -360,7 +359,7 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
    flying. */
 int pickup_start_fly_to_target(Moby *moby, char *target, float side_angle, float lift_angle)
 {
-    V4 axis, to_target, m2;
+    Vec4f axis, to_target, m2;
     char *vars;
     char *velocity;
     float zero;
@@ -536,7 +535,7 @@ void surface_grid_build_control(Moby *moby)
     unsigned short *entry;
     Moby *control;
     SurfaceControlSettings *settings;
-    ParticleVector first, second, right, left;
+    Vec4 first, second, right, left;
     float columnWeight;
     int column, row, surface;
     if (moby_count_group_not_in_state((u8)(s8)moby->group,-1)==5) {
@@ -705,34 +704,34 @@ void projectile_move_owner_entries(void *owner)
 }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
-void gfx_init_effect_packet(char *packet)
+void gfx_init_effect_packet(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
@@ -793,19 +792,19 @@ void gfx_draw_facing_glow(void *owner, float *position)
     matrix[3].z = position[2] + offset[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.3f,0.4f);
-    FastVecScale(&packet.position[0],&packet.position[0],scale);
+    FastVecScale(packet.position,packet.position,scale);
     FastVecScale(&packet.position[1],&packet.position[1],scale);
     FastVecScale(&packet.position[2],&packet.position[2],scale);
     FastVecScale(&packet.position[3],&packet.position[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x103080;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);
@@ -849,19 +848,19 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     matrix[3].z = position[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.03f,0.0625f);
-    FastVecScale(&packet.position[0],&packet.position[0],scale);
+    FastVecScale(packet.position,packet.position,scale);
     FastVecScale(&packet.position[1],&packet.position[1],scale);
     FastVecScale(&packet.position[2],&packet.position[2],scale);
     FastVecScale(&packet.position[3],&packet.position[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x1f1f1f;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);
@@ -961,34 +960,34 @@ void projectile_cleanup_table_2(void) {
 void projectile_draw_effects_2(Moby *owner) { void *vars = owner->pvars; if (fast_dec_word_timer((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
-void gfx_init_effect_packet_2(char *packet)
+void gfx_init_effect_packet_2(WorldQuad *packet)
 {
-    *(long long *)(packet + 112) = 0LL;
-    *(int *)(packet + 80) = 0;
-    *(int *)(packet + 84) = 0;
-    *(float *)(packet + 88) = 1.0f;
-    *(int *)(packet + 92) = 0;
-    *(int *)(packet + 96) = 0;
-    *(float *)(packet + 100) = 1.0f;
-    *(float *)(packet + 104) = 1.0f;
-    *(float *)(packet + 108) = 1.0f;
-    *(float *)(packet + 8) = -2.0f;
-    *(float *)(packet + 24) = 2.0f;
-    *(float *)(packet + 40) = -2.0f;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 4) = -2.0f;
-    *(float *)(packet + 36) = 2.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long long *)(packet + 128) = 0x0000FF9000000260LL;
-    *(float *)(packet + 20) = -2.0f;
-    *(float *)(packet + 52) = 2.0f;
-    *(float *)(packet + 60) = 1.0f;
+    packet->clamp = 0;
+    packet->uv[0][0] = 0.0f;
+    packet->uv[0][1] = 0.0f;
+    packet->uv[1][0] = 1.0f;
+    packet->uv[1][1] = 0.0f;
+    packet->uv[2][0] = 0.0f;
+    packet->uv[2][1] = 1.0f;
+    packet->uv[3][0] = 1.0f;
+    packet->uv[3][1] = 1.0f;
+    packet->corners[0][2] = -2.0f;
+    packet->corners[1][2] = 2.0f;
+    packet->corners[2][2] = -2.0f;
+    packet->corners[3][2] = 2.0f;
+    packet->corners[0][1] = -2.0f;
+    packet->corners[2][1] = 2.0f;
+    packet->corners[0][0] = 0.0f;
+    packet->corners[1][0] = 0.0f;
+    packet->corners[2][0] = 0.0f;
+    packet->corners[3][0] = 0.0f;
+    packet->corners[0][3] = 1.0f;
+    packet->corners[1][3] = 1.0f;
+    packet->corners[2][3] = 1.0f;
+    packet->tex1 = TEX1_SMOOTH;
+    packet->corners[1][1] = -2.0f;
+    packet->corners[3][1] = 2.0f;
+    packet->corners[3][3] = 1.0f;
 }
 
 extern EffectCameraView g_facing_glow_2_camera;
@@ -1021,19 +1020,19 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     matrix[3].z = position[2] + offset[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.3f,0.4f);
-    FastVecScale(&packet.position[0],&packet.position[0],scale);
+    FastVecScale(packet.position,packet.position,scale);
     FastVecScale(&packet.position[1],&packet.position[1],scale);
     FastVecScale(&packet.position[2],&packet.position[2],scale);
     FastVecScale(&packet.position[3],&packet.position[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x103080;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(&packet.position[0],&packet.position[0],0.5f);
+    FastVecScale(packet.position,packet.position,0.5f);
     FastVecScale(&packet.position[1],&packet.position[1],0.5f);
     FastVecScale(&packet.position[2],&packet.position[2],0.5f);
     FastVecScale(&packet.position[3],&packet.position[3],0.5f);

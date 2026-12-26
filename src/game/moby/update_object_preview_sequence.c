@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
 
 /* The object preview's sequencer (func_002FF450), in a unit of its own: it is
    built with -g, whose line label before each division keeps the two padding
@@ -28,25 +30,11 @@ typedef struct {
 } PreviewState;
 
 /* The camera (PreviewCameraPrefix in 002FC8D0.c). */
-typedef struct {
-    char reserved000[0x140];
-    float position[4];        /* 0x140 */
-    float rotation[4];        /* 0x150 */
-    char reserved160[0x370 - 0x160];
-    float forward[4];         /* 0x370 */
-} PreviewCamera;
 
-/* The subtitle owner (SubtitleOwnerUpdate in 00289178.c). */
-typedef struct {
-    char pad00[0x6C];
-    short id;
-    char pad6E[4];
-    short state;
-} PreviewSubtitleOwner;
 
 extern PreviewState g_object_preview_state __attribute__((sda));
-extern PreviewCamera g_active_camera;
-extern PreviewSubtitleOwner g_music_state;
+extern CameraSystem g_active_camera;
+extern MusicStreamState g_music_state;
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
 extern int g_preview_frame_count SDATA(D_001AD7F8) __attribute__((sda));
@@ -89,24 +77,24 @@ void UpdateObjectPreviewSequence(void)
     switch (g_object_preview_state.state) {
     case 0:
         if (FastDecTimer(&g_object_preview_state.frames)
-            && !(g_preview_music_flag && (g_music_state.state != 3 || g_music_state.id >= 6000)
+            && !(g_preview_music_flag && (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000)
                  && g_preview_timer++ < 181)) {
             snd_resume_music_stream();
-            g_active_camera.position[0] = 25.0f;
-            g_active_camera.position[2] = 900.0f;
-            g_active_camera.position[1] = 25.0f;
+            g_active_camera.pos[0] = 25.0f;
+            g_active_camera.pos[2] = 900.0f;
+            g_active_camera.pos[1] = 25.0f;
             g_preview_music_flag = 0;
             g_preview_timer = 0;
-            set_identity_rotation_rows(g_active_camera.forward);
+            set_identity_rotation_rows(g_active_camera.matrix[0]);
             object = g_object_preview_state.object;
             zero = 0.0f;
-            g_active_camera.rotation[2] = zero;
-            g_active_camera.rotation[1] = zero;
-            g_active_camera.rotation[0] = zero;
+            g_active_camera.rot[2] = zero;
+            g_active_camera.rot[1] = zero;
+            g_active_camera.rot[0] = zero;
             g_object_preview_state.state = 1;
             g_object_preview_state.frames = g_preview_start_frames_a;
             g_object_preview_state.s0E = 0;
-            qcopy(object->rot, g_active_camera.rotation);
+            qcopy(object->rot, g_active_camera.rot);
             if (g_object_preview_state.spin)
                 object->rot[1] = FastAddRotations(object->rot[1], -1.5707964897155762f);
             angle = 0.5621705651283264f;

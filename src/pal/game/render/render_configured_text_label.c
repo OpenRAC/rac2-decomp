@@ -17,6 +17,7 @@
  * The lists name insn UIDs, so they hold for this source and these flags only: any change to the
  * function needs new lists. */
 #include "common.h"
+#include "structs/weapon_row.h"
 typedef struct { short s[12]; } Win;
 typedef struct { char pad[0x3C]; int so; } LabelSO;
 typedef struct { char pad[0x14]; char *screen; } Screen;
@@ -37,8 +38,7 @@ extern char g_pause_page_c[];
 extern void VU1_addGSregister(int, long);
 extern int menu_list_active_entries(int *, unsigned int *, int *, int);
 extern int text_find_pair_in_table(short, int, unsigned short *);
-typedef struct { unsigned char pad[4]; unsigned char available; unsigned char tail[0xDB]; } ItemConfig;
-extern ItemConfig g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, int);
 extern void SetupGifPaging(int);
@@ -145,7 +145,7 @@ int render_configured_text_label_pal(unsigned char *text_label) {
         k = *(short *)(cell + 6);
         variant = 0;
         if (*(short *)(cell + 4) == 0)
-            variant = ((ItemConfig *)(g_item_slot_to_record[k] * 0xE0 + (int)g_weapon_table))->available != 0;
+            variant = g_weapon_table[g_item_slot_to_record[k]].level != 0;
         content = k;
     }
 

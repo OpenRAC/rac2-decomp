@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { unsigned char count[4]; int groups, runs; } RenderHeader;
 extern int g_loader_memory[];
@@ -57,16 +57,16 @@ typedef struct {
 extern DiscToc g_copy_setup_data;
 extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 
-extern void snd_clear_flag_and_update(void);
+extern void snd_release_command_batches(void);
 extern int snd_Pump(void);
 extern int snd_CheckLoadInProgress(int);
-extern int snd_run_handler_or_send_cmd37(void);
+extern int snd_StreamSafeCdBreak(void);
 extern int sceCdGetError(void);
 extern void snd_print_status(void);
 extern void snd_load_first_bank(void);
 extern void snd_load_bank_entry(int);
 /* The callee at 0x00132828 (the catalogue names it func_00132818). */
-extern void func_00132828(void);
+extern void snd_ResolveBankXREFS(void);
 /* As in RAC1: the disc wait-frame count, a flag set once the load has
    been stepped back, and a mode word that is 1 until then. */
 extern int g_cd_error_retry_count __attribute__((sda));
@@ -98,12 +98,6 @@ typedef struct {
     char pad00[0x1C];
     int f1C;
 } ClassEntry;
-typedef struct {
-    char pad00[0x0D];
-    unsigned char entry_count; /* 0x0D */
-    char pad0E[0x28 - 0x0E];
-    ClassEntry *entries;       /* 0x28 */
-} ClassData;
 /* The decode buffer; a texture part starts with a type word, has its width
    at 0x18 and its CLUT and pixels at 0x30 and 0x430. */
 typedef struct { int type; } DecodeHeader;
@@ -116,12 +110,12 @@ extern int g_vram_clut_third __attribute__((sda));
 extern int g_vram_pixel_base __attribute__((sda));
 extern int g_class_cache_count __attribute__((sda));
 extern int g_class_cache_sizes[];
-extern ClassData *g_class_cache_objects[];
+extern MobyClass *g_class_cache_objects[];
 extern unsigned char g_class_slot_lookup[];
 extern int fast_decompress(void *, void *);
 extern void load_register_class_cache_object(void *, void *, void *, int);
-extern int func_001337F0(void);
-extern int func_00133820(void);
+extern int snd_send_cmd4a(void);
+extern int snd_send_cmd4b(void);
 extern void STUB_printf(const char *, ...);
 
 /* Frozen Batch A A02-list-add-88; acknowledged claim 38ceeb041b6ba12996de10c402ca54295587db96246845b83b2ec894986b096f. */
@@ -131,9 +125,7 @@ typedef int BatchA_A02_s32;
 
 typedef struct { char _0[0x10]; BatchA_A02_u8 n; char _11[3]; BatchA_A02_s32 off; char _18[4]; BatchA_A02_s32 ent[1]; } BatchA_A02_Blk;
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
 
@@ -143,15 +135,15 @@ extern int F46b43b72_D_001B8840[];
 
 extern int F46b43b72_D_0014B540[];
 
-struct Slot { s32 w; s32 rest[4]; };
+typedef struct Slot { s32 w; s32 rest[4]; } Slot;
 
-struct Table1 { char pad[19264]; struct Slot slots[48]; };
+typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
 
-struct Table2 { char pad[52]; s32 slots[4]; };
+typedef struct Table2 { char pad[52]; s32 slots[4]; } Table2;
 
-extern struct Table1 Fee2b87d1_D_0014B540;
+extern Table1 Fee2b87d1_D_0014B540;
 
-extern struct Table2 Fee2b87d1_D_00152CD0;
+extern Table2 Fee2b87d1_D_00152CD0;
 
 /* Frees the old part data of a light and rebuilds its sections. */
 void gfx_refresh_light_parts(int param_1)
@@ -584,7 +576,7 @@ int LoadLevelChunkFromDisc(void)
    load is done. */
 int ServiceLevelArchiveLoad(void)
 {
-    snd_clear_flag_and_update();
+    snd_release_command_batches();
     snd_Pump();
     if (snd_CheckLoadInProgress(1)) {
         ++g_cd_error_retry_count;
@@ -593,7 +585,7 @@ int ServiceLevelArchiveLoad(void)
             g_load_read_mode = 0;
             if (g_loader_archives.stage < 3)
                 g_loader_archives.stage--;
-            snd_run_handler_or_send_cmd37();
+            snd_StreamSafeCdBreak();
         }
         return 0;
     }
@@ -641,7 +633,7 @@ int ServiceLevelArchiveLoad(void)
     case 5:
         snd_Pump();
         if (g_load_relocate_b != -1) {
-            func_00132828();
+            snd_ResolveBankXREFS();
             return 1;
         }
         break;
@@ -713,13 +705,13 @@ void load_parts_set_from_disc(int index, int flag)
     }
 }
 
-struct SegTable {
+typedef struct SegTable {
     int pad[0x1C];
     int cur;
     int entry[1];
-};
+} SegTable;
 
-extern struct SegTable g_scene_playback_part_table;
+extern SegTable g_scene_playback_part_table;
 extern int ref_00294070_01;
 extern int ref_00294070_02 __attribute__((sda));
 extern void load_relocate_world_object_parts(void);
@@ -728,7 +720,7 @@ extern void load_relocate_world_object_parts(void);
    update run, then store the sum of the two counters there. */
 void load_select_segment_update_world(int index)
 {
-    struct SegTable *table = &g_scene_playback_part_table;
+    SegTable *table = &g_scene_playback_part_table;
 
     table->cur = table->entry[index];
     load_relocate_world_object_parts();
@@ -739,7 +731,7 @@ void load_select_segment_update_world(int index)
 void load_clear_class_cache_table(void)
 {
     extern void FastMemSet(unsigned int *, unsigned int, int);
-    struct Table2 *table = &Fee2b87d1_D_00152CD0;
+    Table2 *table = &Fee2b87d1_D_00152CD0;
     int i;
     FastMemSet((unsigned int *)table, 0, 0x35840);
     *(short *)((char *)table + 0x14) = -1;
@@ -805,13 +797,13 @@ after2:
    slot's one-entry material map and with D_001B1B40 set to the slot for the
    call. The offsets in data are relative to slot index's disc sector. Each
    of the loaded class's 32-byte entries (count at +13, table at +0x28) then
-   gets 4 at +0x1C, and func_0026FEB8 prints the values of func_001337F0 and
-   func_00133820. The image transfer and the material map share one buffer. */
+   gets 4 at +0x1C, and func_0026FEB8 prints the values of snd_send_cmd4a and
+   snd_send_cmd4b. The image transfer and the material map share one buffer. */
 void load_cached_moby_class(int id, int index, int *data)
 {
     union { GsLoadImage image; unsigned char map[16]; } work;
     int saved, i;
-    ClassData *loaded;
+    MobyClass *loaded;
 
     if (data[3]) {
         char *src = (char *)data + data[2] - (g_copy_setup_data.slots[index].sector << 11);
@@ -858,12 +850,12 @@ void load_cached_moby_class(int id, int index, int *data)
         loaded = g_class_cache_objects[g_class_slot_lookup[id]];
         g_class_cache_count = saved;
     }
-    for (i = 0; i < loaded->entry_count; i++)
-        loaded->entries[i].f1C = 4;
+    for (i = 0; i < loaded->sound_count; i++)
+        ((ClassEntry *)loaded->sounds)[i].f1C = 4;
     {
         char *format = g_str_class_cache_format;
-        int first = func_001337F0();
-        int second = func_00133820();
+        int first = snd_send_cmd4a();
+        int second = snd_send_cmd4b();
 
         STUB_printf(format, first, second);
     }

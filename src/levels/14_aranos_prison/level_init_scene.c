@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "include_asm.h"
@@ -145,7 +146,7 @@ void level_init_scene(void) {
     func_385CB8(0x4E, 0x1000000 | (g_vram_zbuffer_address >> 13));
 }
 
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern float FastVecLength(void *);
@@ -183,7 +184,7 @@ void swinging_mover_update(Moby *self)
     int i;
     float distance;
     int side;
-    unsigned char *sound;
+    VoicePoolRow *sound;
 
     qcopy(pos, self->position);
     qcopy(rot, self->rot);
@@ -280,8 +281,8 @@ void swinging_mover_update(Moby *self)
         } else {
             if (vars->sound >= 0) {
                 if (vars->sound != -1) {
-                    sound = g_sound_state + vars->sound * 0x70;
-                    if (*(char **)(sound + 0x88) == self && sound[0x74]) {
+                    sound = VOICE_ROW(vars->sound);
+                    if ((char *)sound->voice.moby == self && sound->voice.state) {
                         snd_stop_voice(vars->sound);
                     }
                 }
@@ -301,8 +302,8 @@ void swinging_mover_update(Moby *self)
         } else {
             if (vars->sound >= 0) {
                 if (vars->sound != -1) {
-                    sound = g_sound_state + vars->sound * 0x70;
-                    if (*(char **)(sound + 0x88) == self && sound[0x74]) {
+                    sound = VOICE_ROW(vars->sound);
+                    if ((char *)sound->voice.moby == self && sound->voice.state) {
                         snd_stop_voice(vars->sound);
                     }
                 }
@@ -546,7 +547,7 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     frame.vec[1] = *(float *)(target + 4);
     frame.vec[2] = *(float *)(target + 8);
     frame.vec[3] = 1.0f;
-    FastVecScale(&frame.rec.v[0], &frame.rec.v[0], 1.0f);
+    FastVecScale(frame.rec.v, frame.rec.v, 1.0f);
     FastVecScale(&frame.rec.v[1], &frame.rec.v[1], 1.0f);
     FastVecScale(&frame.rec.v[2], &frame.rec.v[2], 1.0f);
     FastVecScale(&frame.rec.v[3], &frame.rec.v[3], 1.0f);
@@ -603,7 +604,7 @@ void gfx_calc_wobble_quad_corner(char *object, L14Swing *packet, int index, floa
     FastVecAdd(packet->rows[index], origin, offset);
     FastVecScale(offset, row_edge, (float)row * 0.125f);
     FastVecAdd(packet->rows[index], packet->rows[index], offset);
-    gfx_world_to_screen_unit(packet->rows[index], &packet->pairs[index][0], &packet->pairs[index][1]);
+    gfx_world_to_screen_unit(packet->rows[index], packet->pairs[index], &packet->pairs[index][1]);
     packet->pairs[index][0] += (1.0f - moby_get_state_progress(object)) * g_wobble_quad_offset
         * FastSin(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
                                           + (float)row * 3.1415927f / g_wobble_phase_divisor));

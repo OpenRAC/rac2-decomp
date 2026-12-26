@@ -90,8 +90,8 @@ static __inline__ int hud_coord(float value, float scale, float half)
 
 s32 DrawRaceStandingsHud_us2(void) {
     char text[64];
-    u8 *controller = g_race_controller;
-    u8 *vars = *(u8 **)(controller + 0x68);
+    Moby *controller = g_race_controller;
+    u8 *vars = controller->pvars;
     s32 row = 0, bottom, ahead, player_seen = 0;
     s32 rank, time, y, lap, flag;
     Moby *racer;
@@ -236,7 +236,7 @@ tick:
             sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0x2e19), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
         { int row_ = hud_coord((f32)y, g_race_hud_layout_scale, 0.5f); text_draw_medium(196, row_, 0x8000C0C0ULL, text, -1); }
     }
-    if (*(u8 *)(controller + 0x20) != 3) {
+    if (controller->state != 3) {
         f32 angle;
         angle = *(f32 *)(vars + 0x28C) * 0.008726647f;
         g_water_camera.tangent = FastSin(angle) / FastCos(angle);

@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecSub(float *, float *, float *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
-typedef int MovementQuadword __attribute__((mode(TI)));
 extern void UpdateHeroAttachment_pal(int, void *, void *);
 extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
@@ -108,7 +108,7 @@ void ApplyHeroVelocityAndResolveDisplacement_pal(void) {
 
     g_hero.motion.full_speed = FastVecLength((g_hero.motion.resolved_velocity));
     g_hero.motion.flat_speed = cam_get_view_space_vector_length((g_hero.motion.resolved_velocity));
-    *(MovementQuadword *)horizontal = *(MovementQuadword *)(g_hero.motion.resolved_velocity);
+    *(VecQuad *)horizontal = *(VecQuad *)(g_hero.motion.resolved_velocity);
     g_hero.motion.forward_speed = hero_get_speed_along_forward(horizontal);
     g_hero.motion.vertical_speed = cam_get_view_space_height((g_hero.motion.resolved_velocity));
     if (g_hero.motion.forward_speed < 0.0f)

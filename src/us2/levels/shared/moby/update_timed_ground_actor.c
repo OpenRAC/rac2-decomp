@@ -3,11 +3,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 typedef struct {
-    float x, y, z, w;
-} UpdateVec;
-typedef struct {
-    UpdateVec start, end, velocity;
+    Vec4f start, end, velocity;
     void *object;
     void *ignore;
     int ignore_count;
@@ -18,17 +17,11 @@ typedef struct {
 typedef union {
     UpdateQuery query;
     struct {
-        UpdateVec angles, adjusted, transform[4];
+        Vec4f angles, adjusted, transform[4];
     } attachment;
 } UpdateWorkspace;
-typedef struct {
-    char pad[0x18];
-    char *hit;
-    int count;
-    UpdateVec point, extra, normal;
-} UpdateCollision;
 extern char g_vehicle_gravity_direction[] MACRO_ADDR;
-extern UpdateCollision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern char g_coll_hit_normal[];
 extern char *g_camera_state_ptr __attribute__((nosda));
 extern int g_resident_data_base[] MACRO_ADDR;
@@ -87,9 +80,6 @@ extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming_us2(
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail(void *);
 extern void part_queue_ground_shadow(void *, float);
-#define I(p, n) (*(int *)((char *)(p) + (n)))
-#define F(p, n) (*(float *)((char *)(p) + (n)))
-#define P(p, n) (*(char **)((char *)(p) + (n)))
 #define STATE(p) (*(unsigned char *)((p) + 0x20))
 extern void ref_US2_L00_004010A0_00(void);
 
@@ -98,11 +88,11 @@ void UpdateTimedGroundActor_us2(char *actor)
 {
     /* The query and attachment transform use the same workspace in separate phases. */
     struct {
-        UpdateVec previous, ahead, behind;
+        Vec4f previous, ahead, behind;
         UpdateWorkspace workspace;
-        UpdateVec rotation;
+        Vec4f rotation;
     } scratch;
-    char *vars = P(actor, 0x68);
+    char *vars = ((Moby *)actor)->pvars;
     int i, hit, action;
     float (*particles)[2];
     Hero *hero;
@@ -110,12 +100,12 @@ void UpdateTimedGroundActor_us2(char *actor)
     if (STATE(actor) >= 2)
     moby_forward_position_call(actor, g_vehicle_gravity_direction, 1);
     else
-    moby_get_facing_direction(actor + 0x10, g_vehicle_gravity_direction);
+    moby_get_facing_direction(((Moby *)actor)->position, g_vehicle_gravity_direction);
     FastVecScale(g_vehicle_gravity_direction, g_vehicle_gravity_direction, -1.0f);
-    FastVecScale(&scratch.ahead, actor + 0xE0, g_ridden_vehicle_probe_lift);
-    FastVecAdd(&scratch.ahead, actor + 0x10, &scratch.ahead);
-    FastVecScale(&scratch.behind, actor + 0xE0, -1.0f);
-    FastVecAdd(&scratch.behind, actor + 0x10, &scratch.behind);
+    FastVecScale(&scratch.ahead, ((Moby *)actor)->rot_rows[2], g_ridden_vehicle_probe_lift);
+    FastVecAdd(&scratch.ahead, ((Moby *)actor)->position, &scratch.ahead);
+    FastVecScale(&scratch.behind, ((Moby *)actor)->rot_rows[2], -1.0f);
+    FastVecAdd(&scratch.behind, ((Moby *)actor)->position, &scratch.behind);
     if (CollLine(&scratch.ahead, &scratch.behind, 2, actor, 0)) {
         if (GetCollHitMaterial() == 2) {
             FastVecScale(g_vehicle_gravity_direction, g_coll_hit_normal, 0.0009765625f);
@@ -136,9 +126,9 @@ void UpdateTimedGroundActor_us2(char *actor)
     switch (STATE(actor)) {
     case 0:
         STATE(actor) = 1;
-        I(vars, 0x58) = 0;
-        F(actor, 0x2C) = 0.00025f;
-        I(actor, 0x98) = 0;
+        *(int *)((u8 *)vars + 0x58) = 0;
+        ((Moby *)actor)->scale = 0.00025f;
+        ((Moby *)actor)->collision = 0;
         particles = g_ring_angle_table;
         for (i = 97; i >= 0; i--) {
             (*particles)[0] = math_random_angle();
@@ -157,30 +147,30 @@ void UpdateTimedGroundActor_us2(char *actor)
             ref_US2_L00_004010A0_00();
             STATE(actor) = 7;
             linked_object_activate_data();
-            I(vars, 0x60) = 0;
+            *(int *)((u8 *)vars + 0x60) = 0;
             break;
         }
-        F(actor, 0x2C) += 0.01f;
-        if (F(actor, 0x2C) > 0.023f)
-            F(actor, 0x2C) = 0.023f;
-        qcopy(&scratch.previous, actor + 0x10);
-        FastVecAdd(actor + 0x10, actor + 0x10, vars);
+        ((Moby *)actor)->scale += 0.01f;
+        if (((Moby *)actor)->scale > 0.023f)
+            ((Moby *)actor)->scale = 0.023f;
+        qcopy(&scratch.previous, ((Moby *)actor)->position);
+        FastVecAdd(((Moby *)actor)->position, ((Moby *)actor)->position, vars);
         part_steer_effect_direction(g_vehicle_part_steer_effects[0], vars, 0);
-        vec_transform_or_copy(actor + 0x10, actor + 0x10);
+        vec_transform_or_copy(((Moby *)actor)->position, ((Moby *)actor)->position);
         shop_trigger_current_state_effect(vars, vars);
-        vec_add_object_direction_scaled(actor + 0x10, vars, 0.0030555557f);
-        if (CollLine(&scratch.previous, actor + 0x10, 0, actor, 0)) {
-            UpdateCollision *collision = &g_collision_hit;
-            Moby *other = collision->hit;
+        vec_add_object_direction_scaled(((Moby *)actor)->position, vars, 0.0030555557f);
+        if (CollLine(&scratch.previous, ((Moby *)actor)->position, 0, actor, 0)) {
+            CollisionHit *collision = &g_collision_hit;
+            Moby *other = (char *)collision->moby;
             if (other && (other == hero->moby || other->oclass == 0x907))
                 break;
-            qcopy(actor + 0x10, &collision->point);
+            qcopy(((Moby *)actor)->position, (Vec4f *)&collision->point);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state_us2(HERO_STATE_VISIBOMB, 1);
-            cam_switch_to_camera_27(actor + 0x10, actor + 0xF0, actor);
+            cam_switch_to_camera_27(((Moby *)actor)->position, ((Moby *)actor)->rot, actor);
             STATE(actor) = 2;
             anim_start_blended(actor, 1, 0, 10);
-            I(actor, 0x48) = 0;
+            *(int *)&((Moby *)actor)->anim_speed = 0;
         }
         break;
     case 2:
@@ -189,7 +179,7 @@ void UpdateTimedGroundActor_us2(char *actor)
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             ref_US2_L00_004010A0_00();
             STATE(actor) = 9;
-            I(vars, 0x60) = 0;
+            *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
     case 3:
@@ -200,26 +190,26 @@ void UpdateTimedGroundActor_us2(char *actor)
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_hud_timer_b)) {
             STATE(actor) = 9;
-            I(vars, 0x60) = 10;
+            *(int *)((u8 *)vars + 0x60) = 10;
         }
         if (g_pad_held_flags & 32) {
             STATE(actor) = 9;
-            I(vars, 0x60) = 10;
+            *(int *)((u8 *)vars + 0x60) = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             ref_US2_L00_004010A0_00();
             STATE(actor) = 9;
-            I(vars, 0x60) = 0;
+            *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
     case 4:
-        qcopy(&scratch.previous, actor + 0x10);
-        FastVecAdd(actor + 0x10, actor + 0x10, vars);
-        vec_add_object_direction_scaled(actor + 0x10, vars, 0.0061111115f);
-        vec_transform_or_copy(actor + 0x10, actor + 0x10);
+        qcopy(&scratch.previous, ((Moby *)actor)->position);
+        FastVecAdd(((Moby *)actor)->position, ((Moby *)actor)->position, vars);
+        vec_add_object_direction_scaled(((Moby *)actor)->position, vars, 0.0061111115f);
+        vec_transform_or_copy(((Moby *)actor)->position, ((Moby *)actor)->position);
         shop_trigger_current_state_effect(vars, vars);
         qcopy(&scratch.workspace.query.start, &scratch.previous);
-        qcopy(&scratch.workspace.query.end, actor + 0x10);
+        qcopy(&scratch.workspace.query.end, ((Moby *)actor)->position);
         qcopy(&scratch.workspace.query.velocity, vars);
         scratch.workspace.query.radius = 0.2f;
         scratch.workspace.query.friction = 0.85f;
@@ -232,19 +222,19 @@ void UpdateTimedGroundActor_us2(char *actor)
         scratch.workspace.query.mask = 0;
         scratch.workspace.query.gravity = 0;
         hit = CollideSweptSphere(&scratch.workspace.query);
-        qcopy(actor + 0x10, &scratch.workspace.query.end);
+        qcopy(((Moby *)actor)->position, &scratch.workspace.query.end);
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
                 STATE(actor) = 9;
-                I(vars, 0x60) = 10;
+                *(int *)((u8 *)vars + 0x60) = 10;
             } else {
                 STATE(actor) = 2;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
             STATE(actor) = 9;
-            I(vars, 0x60) = 10;
+            *(int *)((u8 *)vars + 0x60) = 10;
         }
         break;
     case 9:
@@ -254,22 +244,22 @@ void UpdateTimedGroundActor_us2(char *actor)
     case 5:
         if (fast_dec_word_timer(vars + 0x60)) {
             PlayMobySound(1, 0, actor);
-            vec_scale_to_length(&scratch.rotation, actor + 0xC0, 1.0f);
-            part_spawn_blast_effect_moby(actor, actor + 0x10, &scratch.rotation, F(actor, 0x18));
+            vec_scale_to_length(&scratch.rotation, ((Moby *)actor)->rot_rows, 1.0f);
+            part_spawn_blast_effect_moby(actor, ((Moby *)actor)->position, &scratch.rotation, ((Moby *)actor)->position[2]);
             STATE(actor) = 6;
-            *(unsigned short *)(actor + 0x34) |= 0x41;
+            ((Moby *)actor)->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
                 ref_US2_L00_004010A0_00();
-                I(vars, 0x60) = 0;
+                *(int *)((u8 *)vars + 0x60) = 0;
             } else
-                I(vars, 0x60) = g_ridden_vehicle_value;
-            I(vars, 0x64) = 0;
+                *(int *)((u8 *)vars + 0x60) = g_ridden_vehicle_value;
+            *(int *)((u8 *)vars + 0x64) = 0;
         }
         break;
     case 6:
         QueueRadialMobyImpacts(actor);
-        F(vars, 0x64) += g_ridden_vehicle_rate * 0.016666668f;
-        if (fast_dec_word_timer(vars + 0x60) && !I(vars, 0x68))
+        *(float *)((u8 *)vars + 0x64) += g_ridden_vehicle_rate * 0.016666668f;
+        if (fast_dec_word_timer(vars + 0x60) && !*(int *)((u8 *)vars + 0x68))
             STATE(actor) = 8;
         break;
     case 7:
@@ -282,21 +272,21 @@ void UpdateTimedGroundActor_us2(char *actor)
         if (*(short *)(g_camera_state_ptr + 0x86) == 27)
             ref_US2_L00_004010A0_00();
         table_clear_entry_flag(update_handle);
-        slot_free(I(vars, 0x6C));
-        slot_free(I(vars, 0x70));
-        slot_free(I(vars, 0x74));
+        slot_free(*(int *)((u8 *)vars + 0x6C));
+        slot_free(*(int *)((u8 *)vars + 0x70));
+        slot_free(*(int *)((u8 *)vars + 0x74));
         g_hud_timer_b_state = 0;
         level_store_value_pair_us2(0, 0);
         DeleteMoby(actor);
         return;
     }
     if (STATE(actor) >= 2 && g_turret_target_moby[0]) {
-        copy_matrix_rotation(scratch.workspace.attachment.transform, actor + 0xC0);
+        copy_matrix_rotation(scratch.workspace.attachment.transform, ((Moby *)actor)->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
-        moby_transform_point_and_rotation_by_parent(actor, g_turret_target_moby[0], actor + 0x10,
-                     &scratch.workspace.attachment.angles, actor + 0x10,
+        moby_transform_point_and_rotation_by_parent(actor, g_turret_target_moby[0], ((Moby *)actor)->position,
+                     &scratch.workspace.attachment.angles, ((Moby *)actor)->position,
                      &scratch.workspace.attachment.adjusted);
-        euler_rotation_basis(actor + 0xC0, &scratch.workspace.attachment.adjusted);
+        euler_rotation_basis(((Moby *)actor)->rot_rows, &scratch.workspace.attachment.adjusted);
     }
     if ((unsigned int)(STATE(actor) - 2) < 2)
         vehicle_update_gun_aiming_us2(actor);

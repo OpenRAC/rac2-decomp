@@ -24,17 +24,18 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
 extern s32 snd_SendCommandSync();
 
-/* Sends sound command 0x3B with six values. */
-void snd_send_cmd3b(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5) {
+/* Sets up the movie sound; returns what the IOP answers (the IOP buffer). */
+s32 snd_init_movie_sound(s32 block_size, s32 iop_size, s32 block_size_2, s32 unk_3, s32 unk_4, s32 unk_5) {
     s32 payload[6];
-    payload[0] = p0;
-    payload[1] = p1;
-    payload[2] = p2;
-    payload[3] = p3;
-    payload[4] = p4;
-    payload[5] = p5;
-    snd_SendCommandSync(0x3B, 0x18, payload);
+    payload[0] = block_size;
+    payload[1] = iop_size;
+    payload[2] = block_size_2;
+    payload[3] = unk_3;
+    payload[4] = unk_4;
+    payload[5] = unk_5;
+    return snd_SendCommandSync(SND_CMD_INIT_MOVIE_SOUND, 0x18, payload);
 }

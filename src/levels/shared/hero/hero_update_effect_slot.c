@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
 
 extern char g_hero[];
 
@@ -7,9 +7,9 @@ extern int g_current_map_index;
 
 extern int g_hero_aim_speed_start;
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
-extern char g_weapon_l22_table[];
+extern WeaponRow g_weapon_l22_table[];
 
 extern char g_pickup_entry_table[];
 
@@ -194,11 +194,8 @@ extern void ref_L22_002B70F8_01(void);
 
 extern void ref_L22_002B70F8_02(void);
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef float f32;
 
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.

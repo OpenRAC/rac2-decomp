@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     unsigned char unk00;
     unsigned char unk01;
@@ -12,9 +11,9 @@ typedef struct {
     unsigned char unk09;
     short life;
     float unk0C;
-    TI128 position;
+    VecQuad position;
     struct {
-        TI128 velocity;
+        VecQuad velocity;
         float unk10;
         short unk14;
         short unk16;
@@ -32,7 +31,7 @@ extern unsigned char *g_part_tex_smoke_table;
 
 /* Spawns a grey smoke particle at position with velocity; kinds below 5 get a
    random size and a shorter random life. */
-Particle *part_spawn_smoke_pal(TI128 *position, TI128 *velocity, unsigned char kind, int arg3)
+Particle *part_spawn_smoke_pal(VecQuad *position, VecQuad *velocity, unsigned char kind, int arg3)
 {
     Particle *p = part_alloc(0x2A);
     typeof(p->motion) *m = &p->motion;

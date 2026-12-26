@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern int r1_func_0011D960(void);
@@ -20,7 +21,7 @@ extern long r1_func_0012AAC8(void *, int);
    see c1-c4). */
 /* Sends data to the video chip with DMA for color conversion, then waits until it is done. */
 void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count) {
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     int intr_state;
     int event[8];
 
@@ -35,7 +36,7 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
     }
     r1_func_00128560(decoder, block_count | 0x70000000);
     event[0] = 4;
-    r1_func_0012BC78(*(int *)(dec + 0x858), event);
+    r1_func_0012BC78((int)dec->mpeg, event);
     while (((D3_CHCR >> 8) & 1) != 0) {
     }
     while (((int)IPU_CTRL) < 0) {
@@ -66,7 +67,7 @@ typedef struct {
 /* libmpeg chunked DMA copy: arm the channel-3 callback with a progress record, start the transfer, wait for all chunks. */
 /* Sends a large block to the video chip in chunks using DMA and waits for every chunk to finish. */
 void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte_count) {
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     int event[8];
     CscRec_2A558 progress;
     CscRec_2A558 *progress_ptr;
@@ -98,7 +99,7 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
     }
     IPU_CMD = 0x700003FF;
     event[0] = 4;
-    r1_func_0012BC78(*(void **)(dec + 0x858), event);
+    r1_func_0012BC78(dec->mpeg, event);
     while (progress.done < progress.total) {
     }
     if (progress.err != 0) {
@@ -147,7 +148,7 @@ extern void r1_func_0012A718();
 /* rac1-decomp src/core/0012A2F0.c: func_0012E608 */
 /* Copies a decoded picture to the video chip with DMA, then converts its colors. */
 void mpeg_store_reference_image(void *decoder, int *picture) {
-    char *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     int event[8];
     int transfer[4];
     int block_count, is_small, intr_state, pic_addr;
@@ -156,7 +157,7 @@ void mpeg_store_reference_image(void *decoder, int *picture) {
 
     event[0] = 2;
     block_count = picture[3] * picture[4];
-    r1_func_0012BC78_result(*(void **)(dec + 0x858), event);
+    r1_func_0012BC78_result(dec->mpeg, event);
     if ((IPU_CTRL & 0x4000) != 0) {
         IPU_CTRL = 0x40000000;
     }
@@ -184,9 +185,9 @@ void mpeg_store_reference_image(void *decoder, int *picture) {
         transfer[1] = (transfer[1] + 0xFFFF0) & mask;
         transfer[0] = transfer[0] - 0xFFFF;
         if (is_small) {
-            r1_func_0012A2F0(decoder, *(int *)(dec + 0xD8), block_count);
+            r1_func_0012A2F0(decoder, dec->out_addr, block_count);
         } else {
-            r1_func_0012A558(decoder, *(int *)(dec + 0xD8), block_count);
+            r1_func_0012A558(decoder, dec->out_addr, block_count);
         }
         r1_func_001193F8(4);
         r1_func_00118AD0(4, (int)handler_id);
@@ -200,11 +201,11 @@ void mpeg_store_reference_image(void *decoder, int *picture) {
         }
         transfer[0] = 0;
         if (is_small) {
-            r1_func_0012A2F0(decoder, *(int *)(dec + 0xD8), block_count);
+            r1_func_0012A2F0(decoder, dec->out_addr, block_count);
         } else {
-            r1_func_0012A558(decoder, *(int *)(dec + 0xD8), block_count);
+            r1_func_0012A558(decoder, dec->out_addr, block_count);
         }
     }
     event[0] = 3;
-    r1_func_0012BC78_result(*(void **)(dec + 0x858), event);
+    r1_func_0012BC78_result(dec->mpeg, event);
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RestoreSavedVars {
@@ -26,13 +27,10 @@ typedef struct UpdateDobboPaidOfferNpcVars {
     /* 0x08 */ s32 unk_08;
 } UpdateDobboPaidOfferNpcVars;
 
-typedef int Quad_Dobbo __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
 extern char *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
 extern void moby_set_group_flags();
 
@@ -99,32 +97,32 @@ extern void func_2E8450(char *a0, float *a1, float *a2, int a3, int a4, float f1
 
 /* Spawns red and white sparkle particles that float up from two joints of the object. */
 void part_spawn_joint_sparkles(Moby *obj) {
-    EffectVector origin;
-    EffectVector joint_pos;
-    EffectVector velocity;
-    EffectVector drift;
+    Vec4 origin;
+    Vec4 joint_pos;
+    Vec4 velocity;
+    Vec4 drift;
     int i;
     int j;
     char *particle;
 
-    qcopy(origin.value, obj->position);
-    origin.value[3] = 6.0f;
-    if (func_2EB698(origin.value, func_2EB5C0(obj->draw_dist)) == -1)
+    qcopy(origin.f, obj->position);
+    origin.f[3] = 6.0f;
+    if (func_2EB698(origin.f, func_2EB5C0(obj->draw_dist)) == -1)
         return;
     for (i = 12; i < 14; i++) {
-        drift.bits = 0;
-        drift.value[2] = -(func_316AC0(3.5f, 4.5f) * 0.016666668f);
-        velocity.bits = drift.bits;
+        drift.q = 0;
+        drift.f[2] = -(func_316AC0(3.5f, 4.5f) * 0.016666668f);
+        velocity.q = (VecQuad)drift.q;
         for (j = 0; j < 2; j++) {
-            func_30D8D0(obj, i, joint_pos.value);
-            joint_pos.value[2] += func_2EB5C0(j) * 0.015f + 0.5f;
+            func_30D8D0(obj, i, joint_pos.f);
+            joint_pos.f[2] += func_2EB5C0(j) * 0.015f + 0.5f;
             if (j & 1)
-                particle = func_32E560(joint_pos.value, velocity.value, 0x77FF0000, 0x00FF0060, 0x13, 200, -100, 1);
+                particle = func_32E560(joint_pos.f, velocity.f, 0x77FF0000, 0x00FF0060, 0x13, 200, -100, 1);
             else
-                particle = func_32E560(joint_pos.value, velocity.value, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
+                particle = func_32E560(joint_pos.f, velocity.f, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
             if (particle)
                 particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
-            particle = func_32E560(joint_pos.value, velocity.value, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
+            particle = func_32E560(joint_pos.f, velocity.f, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
             if (particle)
                 particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
         }
@@ -644,9 +642,9 @@ void part_spawn_death_sparks(char *obj)
     float vel[4];
     float initial[4];
     int i;
-    *(Quad_Dobbo *)initial = 0;
+    *(VecQuad *)initial = 0;
     initial[2] = -(math_random_float_range(3.5f, 4.5f) * 0.0166666675f);
-    *(Quad_Dobbo *)vel = *(Quad_Dobbo *)initial;
+    *(VecQuad *)vel = *(VecQuad *)initial;
     for (i = 0; i < 2; i++) {
         moby_transform_joint_to_world(obj, 2, pos);
         pos[2] += IntToFloat(i) * 0.015f;
@@ -693,14 +691,14 @@ void part_update_periodic_emitter(Moby *obj) {
     case 1:
         if (func_2EA0E0(vars)) {
             if (obj->in_view) {
-                EffectVector a;
-                EffectVector b;
-                a.bits = 0;
-                b.bits = 0;
-                a.value[1] = -0.033333335f;
-                a.value[2] = 0.016666668f;
-                b.value[2] = 2.0f;
-                func_2E8450(obj, b.value, a.value, func_316A68(3, 7), 0, 0.0f, 0.033333335f, 0.7f, 15.0f, 1.0f);
+                Vec4 a;
+                Vec4 b;
+                a.q = 0;
+                b.q = 0;
+                a.f[1] = -0.033333335f;
+                a.f[2] = 0.016666668f;
+                b.f[2] = 2.0f;
+                func_2E8450(obj, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.033333335f, 0.7f, 15.0f, 1.0f);
             }
             *(int *)vars = func_316A68(0x78, 0xF0);
         }

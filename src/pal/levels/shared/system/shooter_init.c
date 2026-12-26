@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L18_0042C210, the PAL copy of func_L18_00427688: the same C, where rename func_L18_00426F78 becomes func_PAL_L18_0042BAE0; rename func_L18_00426F28 becomes func_PAL_L18_0042BA90. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
 extern MotionDefaults g_shooter_motion_defaults __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -17,18 +18,18 @@ extern int func_001163B0(void);
 extern void moby_start_or_forward_anim_pal(unsigned char *,int,int,float);
 extern void moby_set_state(unsigned char *,int,int);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active) (PAL). */
-int shooter_init_pal(unsigned char *moby)
+int shooter_init_pal(Moby *moby)
 {
     unsigned char *vars;
     float random_angle;
     unsigned int owner_class;
-    if(moby[0xb0]!=0xff) {
-        if((g_moby_group_flags[moby[0xb0]+g_current_map_index*16]&0x80)!=0) {
-            if(g_trigger_l18_flags[1][*(short *)(moby+0xb2)]!=0) return 1;
+    if(moby->mission!=0xff) {
+        if((g_moby_group_flags[moby->mission+g_current_map_index*16]&0x80)!=0) {
+            if(g_trigger_l18_flags[1][moby->uid]!=0) return 1;
         }
     }
-    vars=*(unsigned char **)(moby+0x68);
-    owner_class=moby[0x30];
+    vars=moby->pvars;
+    owner_class=moby->update_dist;
     *(int *)(vars+0x98)=9;
     vars[0x61]=7; vars[0x62]=8;
     *(unsigned char *)(vars+0x67)=0xff;
@@ -62,8 +63,8 @@ int shooter_init_pal(unsigned char *moby)
     vars[0x1e8]=0; vars[0x1e9]=0;
     *(float *)(vars+0x130)=random_angle*0.017453294f;
     *(float *)(vars+0x12c)=speed*0.00040000002f; }
-    if(*(short *)(moby+0xaa)==0xed4) *(float *)(vars+0x100)=1.0f;
-    if(*(short *)(moby+0xaa)==0xee1) *(float *)(vars+0x100)=1.1f;
+    if(moby->oclass==0xed4) *(float *)(vars+0x100)=1.0f;
+    if(moby->oclass==0xee1) *(float *)(vars+0x100)=1.1f;
     if(*(float *)(vars+0x3c4)==0.0f && *(float *)(vars+0x3c0)==0.0f && *(float *)(vars+0x3cc)==0.0f && *(float *)(vars+0x3c8)==0.0f) {
         float a=g_shooter_motion_defaults.f0,b=g_shooter_motion_defaults.f4;
         float c=g_shooter_motion_defaults.f8,d=g_shooter_motion_defaults.fC;
@@ -83,7 +84,7 @@ int shooter_init_pal(unsigned char *moby)
     *(float *)(vars+0x1dc)=random_angle*0.017453294f;
     {
         void *initial_position=vars+0x1f0;
-        void *position=moby+0x10;
+        void *position=(unsigned char *)moby->position;
         qcopy(initial_position,position);
     }
     *(float *)(vars+0x200)=*(float *)(vars+0x100);
@@ -101,7 +102,7 @@ int shooter_init_pal(unsigned char *moby)
     if(vars[0x399]!=0) vars[0x399]=1;
     moby_apply_pending_speed_limits_pal(moby);
     moby_release_shared_resource(moby);
-    switch(*(short *)(moby+0xaa)) {
+    switch(moby->oclass) {
     case 0xec0: vars[0x39b]=0; *(int *)(vars+0x1c)=0; break;
     case 0xed4:
     case 0xee1: vars[0x39b]=2; break;
@@ -109,10 +110,10 @@ int shooter_init_pal(unsigned char *moby)
     moby_start_or_forward_anim_pal(moby,func_001163B0()&1,0,1.0f);
     if(vars[0x3e8]!=0) {
         moby_set_state(moby,0,1);
-        *(int *)(moby+0x48)=0;
+        *(int *)&moby->anim_speed=0;
     } else if(vars[0x39c]!=0) {
-        moby[0x31]=0;
-        *(unsigned short *)(moby+0x34)|=1;
+        moby->in_view=0;
+        moby->flags|=1;
         moby_set_state(moby,0,2);
     } else moby_set_state(moby,2,2);
     return 0;

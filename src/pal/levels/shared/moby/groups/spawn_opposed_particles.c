@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L02_003C91F0, the PAL copy of func_L02_003C5438: the same C, where scale (u32)a3; wrap (u32)a1 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
@@ -12,12 +12,12 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 /* Spawn one particle and, when both secondary parameters are set, its opposite. */
 void spawn_opposed_particles_pal(void *position, void *ticks_a, void *color_a, void *ticks_b, void *color_b)
 {
-    TI128 v;
+    VecQuad v;
     float size;
     float zero = 0.0f;
     int spin_sign;
 
-    v = *(TI128 *)position;
+    v = *(VecQuad *)position;
     size = math_random_float_range(2.0f, 4.0f);
     spin_sign = math_random_int_below(2);
     if (spin_sign == 0)

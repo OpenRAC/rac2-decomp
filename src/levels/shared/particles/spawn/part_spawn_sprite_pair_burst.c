@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* What this file reads of the owner's own data. */
 typedef struct {
@@ -35,7 +35,7 @@ void part_spawn_sprite_pair_burst(float *position, int count, int color, Moby *o
     float size, angle;
     Particle *particle;
 
-    *(Quad *)up = 0;
+    *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
     if (((SpriteBurstOwnerVars *)owner->pvars)->unk_30) {

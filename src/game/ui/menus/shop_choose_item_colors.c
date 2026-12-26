@@ -1,10 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "enums/item_id.h"
 
 /* func_00336F20's two colour tables are 4 and 2 words at $gp (0x001ADAF8, 0x001ADB08 in the
    boot; D_001ADB10 follows them), hence a unit of its own with -G16 and the assembler's -G16. */
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 typedef struct {
     int enabled;
     unsigned char level;
@@ -12,7 +13,7 @@ typedef struct {
     int cost;
     unsigned char pad70[0x70];
 } ItemRow;
-extern ItemRow g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern unsigned int g_item_level_colors[4] __attribute__((sda));
 extern unsigned int g_item_short_set_colors[2] __attribute__((sda));
 extern int menu_count_chain_entries_after_head(int);
@@ -30,7 +31,7 @@ static __inline__ int itemInShortSet(int item)
    first, or one for the items in the short set. */
 static __inline__ int itemCountReached(int item)
 {
-    if (g_weapon_table[g_item_slot_to_record[item]].enabled) {
+    if (g_weapon_table[g_item_slot_to_record[item]].is_weapon) {
         int count = menu_count_chain_entries_after_head(item);
         if (count >= 2 || (count == 1 && itemInShortSet(item))) return 1;
     }
@@ -41,7 +42,7 @@ static __inline__ int itemCountReached(int item)
    probably the item's highest level. */
 static __inline__ int itemLevelReached(int item)
 {
-    if (g_weapon_table[g_item_slot_to_record[item]].enabled) {
+    if (g_weapon_table[g_item_slot_to_record[item]].is_weapon) {
         if (g_weapon_table[g_item_slot_to_record[item]].level == 2
             || (g_weapon_table[g_item_slot_to_record[item]].level == 1 && itemInShortSet(item))) return 1;
     }
@@ -65,17 +66,17 @@ void shop_choose_item_colors(int item, unsigned int *first, unsigned int *second
     }
     *value = colour;
     if (item == 16) {
-        if (g_weapon_table[g_item_slot_to_record[16]].level >= 2)
-            *value = g_item_level_colors[g_weapon_table[g_item_slot_to_record[16]].level - 2];
+        if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level >= 2)
+            *value = g_item_level_colors[g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level - 2];
     }
-    if (g_weapon_table[g_item_slot_to_record[item]].enabled && menu_count_chain_entries_after_head(item) > 0) {
+    if (g_weapon_table[g_item_slot_to_record[item]].is_weapon && menu_count_chain_entries_after_head(item) > 0) {
         if (flag_is_byte_set() && itemCountReached(item)) {
             if (itemLevelReached(item)) {
                 *first = 0x60664088;
                 *second = 0x606600D8;
             }
         } else {
-            ItemRow *row = &g_weapon_table[g_item_slot_to_record[item]];
+            ItemRow *row = (ItemRow *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
             if (row->level == 0 && row->cost > 0) {
                 *first = 0x6049C1FF;
                 *second = 0x60001EFF;

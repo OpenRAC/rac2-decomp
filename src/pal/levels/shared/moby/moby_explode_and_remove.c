@@ -3,8 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Copy128 __attribute__((mode(TI)));
-typedef union { Copy128 q; float f[4]; } Vector16;
+#include "structs/vector.h"
 extern void mat_get_euler_angles(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -22,7 +21,7 @@ extern void DeleteMoby(void *);
 /* Spawn the destruction burst and ground impulse, then remove the object. */
 void moby_l02_explode_and_remove_pal(Moby *object)
 {
-    Vector16 position, offset;
+    Vec4 position, offset;
     float impulse[4];
     char *origin;
     int colour;

@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WalkPathIsClearVars {
@@ -53,8 +54,7 @@ extern RecordView *g_ship_path_table[];
 /* func_L22_003A1ED8 is defined in L22_003A1ED8.c. */
 
 
-typedef int Quad_2160 __attribute__((mode(TI)));
-typedef union Path_2160 { Quad_2160 q; float f[4]; int count; } Path_2160;
+typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
 typedef struct State_2160 {
     char pad000[0x190]; int f190;
@@ -73,7 +73,7 @@ typedef struct State_2160 {
 } State_2160;
 extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
-extern int WalkPathIsClear(Moby *, Quad_2160 *, Quad_2160 *);
+extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void arena_push_point_out(void *, float);
 extern void lane_store_nearest_point_as_current(void *, int);
@@ -92,11 +92,11 @@ void WalkPathUpdate(Moby *moby) {
     qcopy_nc(flat, ship->target);
     arena_push_point_out(flat, 0.0f);
     if (ship->target == &g_hero.motion) path_clear = ship->target_hit;
-    else path_clear = WalkPathIsClear(moby, (Quad_2160 *)moby->position, (Quad_2160 *)ship->target);
+    else path_clear = WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->target);
     if (!path_clear && ship->state == 0) ship->state = 1;
     avoid_active = 1;
     if (ship->state == 2) {
-        if (WalkPathIsClear(moby, (Quad_2160 *)moby->position, (Quad_2160 *)ship->waypoint)) {
+        if (WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->waypoint)) {
             ship->avoiding = 0; avoid_active = 0;
         }
     } else if (ship->state == 4) {
@@ -135,7 +135,7 @@ void WalkPathUpdate(Moby *moby) {
                 ship->direction = 1;
                 func_00321298(ship->waypoint, point, lane_path + (ship->point + 2), moby->position);
             } else {
-                *(Quad_2160 *)ship->waypoint = *(Quad_2160 *)point;
+                *(VecQuad *)ship->waypoint = *(VecQuad *)point;
                 ship->direction = -1;
             }
         } else if (ship->point == lane_path->count - 1) {
@@ -143,7 +143,7 @@ void WalkPathUpdate(Moby *moby) {
                 ship->direction = -1;
                 func_00321298(ship->waypoint, point, lane_path + ship->point, moby->position);
             } else {
-                *(Quad_2160 *)ship->waypoint = *(Quad_2160 *)point;
+                *(VecQuad *)ship->waypoint = *(VecQuad *)point;
                 ship->direction = 1;
             }
         } else {
@@ -194,7 +194,6 @@ finish:
     ship->angle = func_0032A758(moby, point, 0);
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -205,8 +204,8 @@ extern void arena_push_point_out(void *, float);
 /* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
  * returns 1 when no segment of the walk hits anything. Points over 50 units apart fail. */
 /* Checks that nothing blocks the straight way between two points. */
-int WalkPathIsClear(Moby *moby, Quadword *from, Quadword *to) {
-    struct { Quadword end, step, previous, next, cursor, scaled; } points;
+int WalkPathIsClear(Moby *moby, VecQuad *from, VecQuad *to) {
+    struct { VecQuad end, step, previous, next, cursor, scaled; } points;
     WalkPathIsClearVars *vars = moby->pvars;
     int last_step;
     float remaining;
@@ -434,9 +433,9 @@ typedef struct PathState {
 typedef struct PathRec {
     int count;
     int pad[3];
-    Quadword pts[1];
+    VecQuad pts[1];
 } PathRec;
-extern Quadword g_spawn_point;
+extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
 extern int math_random_int_below(int);
 extern void *memset(void *, int, unsigned int);
@@ -454,12 +453,12 @@ void pickup_spawn_initial(Moby *moby) {
     struct {
         int cumulative[32];
         int selected[7];
-        Quadword point, low, normal;
+        VecQuad point, low, normal;
     } work;
     PathState *vars = moby->pvars;
     PathRec *special_path;
     int segment_total = 0, i, j, next, unused, segment, duplicate, point_count, spawn_count;
-    Quadword *path_point;
+    VecQuad *path_point;
 
     pickup_reset_tables(moby);
     math_random_int_below(3);

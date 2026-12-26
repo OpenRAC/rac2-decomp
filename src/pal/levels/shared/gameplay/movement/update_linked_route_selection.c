@@ -1,13 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L04_00417578, the PAL copy of func_L04_00412EC0: the same C, where the switch timers scale
  * from 180 and 120 to 150 and 100, and the route timer becomes (x * 300 + 2) / 6 in float. The second loop's
  * route is its own block-scoped local: one local across both loops outranks state in global allocation. */
 
-typedef int s32;
-typedef unsigned char u8;
-typedef float f32;
 
 typedef struct {
     s32 count;
@@ -46,12 +43,6 @@ typedef struct {
     s32 switching;
 } RouteState;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    RouteState *state;
-} RouteObject;
 
 typedef struct {
     s32 value;
@@ -80,10 +71,10 @@ extern void FastVecSub(void *, void *, void *);
 extern f32 func_L00_002EE290(void *);
 
 /* Selects linked routes near the object and returns completed routes to the main route. */
-void update_linked_route_selection_pal(RouteObject *object)
+void update_linked_route_selection_pal(Moby *object)
 {
     f32 delta[4] __attribute__((aligned(16)));
-    RouteState *state = object->state;
+    RouteState *state = object->pvars;
     Route *route;
     s32 allowed = 1, i;
     f32 amount;
@@ -102,7 +93,7 @@ void update_linked_route_selection_pal(RouteObject *object)
             state->path_timer = -1000;
         }
         if (!state->switching && state->unk_314 == -1 && state->anim_frame >= 44 && state->anim_frame < 51) {
-            if (((RouteObject *)(g_racer_route_moby_base + (state->object_index << 8)))->state->unk_14 == 0) {
+            if (((RouteState *)((Moby *)(g_racer_route_moby_base + (state->object_index << 8)))->pvars)->unk_14 == 0) {
                 state->route = g_route_path_table[state->links[1]];
                 amount = IntToFloat(FindNearestRoutePointIndex(object, state->route, 0)) * state->route->unk_1C;
                 state->route_speed = amount + (g_racer_route_bike_mode ? 20.0f : 5.0f);
@@ -125,7 +116,7 @@ void update_linked_route_selection_pal(RouteObject *object)
 
     if (g_current_map_index == 4) {
         if (state->route == g_route_path_table[state->home_route] && state->anim_frame >= 426 &&
-            state->anim_frame < 432 && state->unk_70C >= 6 && IsPointInCuboid(object->pos, state->unk_1A0)) {
+            state->anim_frame < 432 && state->unk_70C >= 6 && IsPointInCuboid(object->position, state->unk_1A0)) {
             state->route = g_route_path_table[state->unk_708];
             state->path_point = 0;
             state->path_offset = 0;

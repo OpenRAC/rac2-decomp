@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vec4;
+#include "structs/vector.h"
 extern void part_spawn_sparks_around_moby(void *, void *, void *);
 extern float vec_length_xy(void *);
 extern f32 ApproachValue(float *, float, float);

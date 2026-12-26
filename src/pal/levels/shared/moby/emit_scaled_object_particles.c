@@ -1,12 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    unsigned char pad_0[0x68];
-    unsigned char *state;
-    unsigned char pad_6C[0x3e];
-    short type;
-} Moby;
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad_0[4];
     int mode;
@@ -40,7 +35,7 @@ void emit_scaled_object_particles_pal(Moby *object)
 {
     float matrix[16], point[4], velocity[4];
     float weight, radius, energy;
-    short type = object->type;
+    short type = object->oclass;
 
     if ((type != 0x2EE && type != 0xCE0) || object == 0)
         return;

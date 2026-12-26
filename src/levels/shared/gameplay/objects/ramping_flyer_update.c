@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* the two ends of the speed ramp, the three words of the direction vector and the
  * two scales the turn uses, all through $gp. */

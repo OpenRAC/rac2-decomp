@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } RibbonVector;
-struct RibbonQuad { RibbonVector position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; };
+typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern float g_camera_l11_position[4];
 extern float g_ribbon_u_step __attribute__((sda));
 extern long long GetEffectTextureDescriptor(int);
@@ -16,10 +15,10 @@ extern void draw_world_quad(void *, void *, int);
 extern float IntToFloat(int);
 
 /* Draws a fixed-UV ribbon and a scaled scrolling layer along a point chain. */
-void ribbon_draw_two_layer(RibbonVector *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
-    RibbonVector basis[4];
-    struct RibbonQuad mainQuad, innerQuad;
-    RibbonVector template0, template1;
+void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
+    Vec4 basis[4];
+    RibbonQuad mainQuad, innerQuad;
+    Vec4 template0, template1;
     float u, nextU;
     int i;
     mainQuad.texture = GetEffectTextureDescriptor(0x2B);
@@ -48,32 +47,32 @@ void ribbon_draw_two_layer(RibbonVector *points, int count, int flags, u32 color
     template1.f[3] = 1.0f;
     template0.f[2] = width;
     template1.f[2] = width * scale;
-    FastVecSub(&basis[0], &points[1], &points[0]);
-    vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecSub(&basis[1], g_camera_l11_position, &points[0]);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecSub(basis, &points[1], points);
+    vec_scale_to_length(basis, basis, 1.0f);
+    FastVecSub(&basis[1], g_camera_l11_position, points);
+    FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
-    FastVecCross(&basis[1], &basis[0], &basis[2]);
-    qcopy(&basis[3], &points[0]);
-    qcopy(&mainQuad.position[0], &template0);
-    FastVecScale(&mainQuad.position[1], &mainQuad.position[0], -1.0f);
-    transform_vector(&mainQuad.position[0], &mainQuad.position[0], basis);
+    FastVecCross(&basis[1], basis, &basis[2]);
+    qcopy(&basis[3], points);
+    qcopy(mainQuad.position, &template0);
+    FastVecScale(&mainQuad.position[1], mainQuad.position, -1.0f);
+    transform_vector(mainQuad.position, mainQuad.position, basis);
     transform_vector(&mainQuad.position[1], &mainQuad.position[1], basis);
-    qcopy(&innerQuad.position[0], &template1);
-    FastVecScale(&innerQuad.position[1], &innerQuad.position[0], -1.0f);
-    transform_vector(&innerQuad.position[0], &innerQuad.position[0], basis);
+    qcopy(innerQuad.position, &template1);
+    FastVecScale(&innerQuad.position[1], innerQuad.position, -1.0f);
+    transform_vector(innerQuad.position, innerQuad.position, basis);
     transform_vector(&innerQuad.position[1], &innerQuad.position[1], basis);
     for (i = 1; i < count - 1; i++) {
         qcopy(&mainQuad.position[2], &template0);
         FastVecScale(&mainQuad.position[3], &mainQuad.position[2], -1.0f);
         qcopy(&innerQuad.position[2], &template1);
         FastVecScale(&innerQuad.position[3], &innerQuad.position[2], -1.0f);
-        FastVecSub(&basis[0], &points[i + 1], &points[i]);
-        vec_scale_to_length(&basis[0], &basis[0], 1.0f);
+        FastVecSub(basis, &points[i + 1], &points[i]);
+        vec_scale_to_length(basis, basis, 1.0f);
         FastVecSub(&basis[1], g_camera_l11_position, &points[i]);
-        FastVecCross(&basis[2], &basis[1], &basis[0]);
+        FastVecCross(&basis[2], &basis[1], basis);
         vec_scale_to_length(&basis[2], &basis[2], 1.0f);
-        FastVecCross(&basis[1], &basis[0], &basis[2]);
+        FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], &points[i]);
         transform_vector(&mainQuad.position[2], &mainQuad.position[2], basis);
         transform_vector(&mainQuad.position[3], &mainQuad.position[3], basis);
@@ -93,9 +92,9 @@ void ribbon_draw_two_layer(RibbonVector *points, int count, int flags, u32 color
         }
         innerQuad.uv[0][0] = u; innerQuad.uv[1][0] = u;
         innerQuad.uv[2][0] = nextU; innerQuad.uv[3][0] = nextU;
-        qcopy(&mainQuad.position[0], &mainQuad.position[2]);
+        qcopy(mainQuad.position, &mainQuad.position[2]);
         qcopy(&mainQuad.position[1], &mainQuad.position[3]);
-        qcopy(&innerQuad.position[0], &innerQuad.position[2]);
+        qcopy(innerQuad.position, &innerQuad.position[2]);
         qcopy(&innerQuad.position[1], &innerQuad.position[3]);
     }
 }

@@ -1,17 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4f;
-typedef struct {
-    char pad[0x10];
-    Vec4f position;
-    unsigned char mode;
-    char pad21[0x47];
-    void *state;
-} Object9E60;
 extern void FastVecSub(char *, void *, char *);
 extern void clamp_vector_length(char *, char *, float);
 extern float FastDiffRots(float, float);
@@ -24,7 +15,7 @@ extern float func_002EB478(float, float);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *,char *);
 /* Moves the object toward a target point at a speed that depends on how far it must turn. Returns 0 when its path point changed, otherwise 1. */
-int path_move_moby_turn_speed(Object9E60 *obj, void *buf, float distance)
+int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
 {
     Moby *object = (char *)obj;
     struct State {
@@ -48,8 +39,8 @@ int path_move_moby_turn_speed(Object9E60 *obj, void *buf, float distance)
     char *pos;
     if (state->current != -1) {
         scale = 1.0f;
-        FastVecSub((char *)toTarget, buf, (char *)&obj->position);
-        pos = (char *)&obj->position;
+        FastVecSub((char *)toTarget, buf, (char *)(Vec4f *)obj->position);
+        pos = (char *)(Vec4f *)obj->position;
         clamp_vector_length((char *)toTarget, (char *)toTarget, state->field78);
         angle = func_002EAB28(toTarget[0], toTarget[1]);
         if (object->state < 4) {
@@ -59,8 +50,8 @@ int path_move_moby_turn_speed(Object9E60 *obj, void *buf, float distance)
             else if (scale < 0.0f) scale = 0.0f;
             scale = math_ease_out_quad(1.0f - scale);
         } else {
-            float y = obj->position.y;
-            float x = obj->position.x;
+            float y = obj->position[1];
+            float x = obj->position[0];
             angle = func_002EAB28(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
             math_approach_target_with_direction_mode(&object->rot[2], func_002EB478(angle, 1.5707964897155762f), state->field64, state->field68, state->field6C, (char *)&state->field104, 0);
         }

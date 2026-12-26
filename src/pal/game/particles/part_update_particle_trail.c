@@ -1,8 +1,7 @@
 #include "names.h"
 /* func_PAL_002C7D8C, the PAL copy of func_002C7050: the same C, where rename func_002BCB00 becomes func_PAL_002BD790; scale func_002A7820(15,30). */
 #include "common.h"
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; float f[4]; } SplitVector;
+#include "structs/vector.h"
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
@@ -20,7 +19,7 @@ extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,floa
 /* Trail particle that blends its colour over its life, spawns smaller fading sparks while
    its flag is set, and otherwise slows by 0.96. (PAL: 50 Hz timings) */
 void part_update_particle_trail_pal(char *self) {
-    SplitVector saved, motion, random;
+    Vec4 saved, motion, random;
     char *p = self + 0x20;
     float ratio, speed;
     int life;

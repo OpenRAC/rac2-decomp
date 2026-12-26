@@ -3,7 +3,9 @@
    func_PAL_L05_0041BD98, where the move time 2000000 becomes 1666667 and both random 180..240
    delays are scaled by 5/6 for 50 Hz. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinFollowerUpdateVars {
@@ -17,7 +19,6 @@ typedef struct FeltzinFollowerUpdateVars {
     /* 0x1C8 */ s32 timer;
 } FeltzinFollowerUpdateVars;
 
-typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_spawned_effect_pal(void *);
 extern void level_append_object(int, int, int, int);
@@ -41,13 +42,13 @@ extern int g_route_l05_flag __attribute__((sda));
 extern int g_gate_l05_path_index NOT_SDA;
 extern char *g_gate_l05_path_table[];
 extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 
 typedef struct { u8 pad[0x11C]; int mode; } Movement;
 /* Updates the Feltzin gate follower: waits for its start, walks the gate path to the end, then reacts to nearby targets with sounds (PAL: 50 Hz timings). */
 void feltzin_follower_update_pal(Moby *actor)
 {
-    Vector direction, facing;
+    Vec4 direction, facing;
     FeltzinFollowerUpdateVars *state = actor->pvars;
     u8 *movement;
     char *path;
@@ -118,8 +119,8 @@ void feltzin_follower_update_pal(Moby *actor)
         moby_spawn_tail_marks_pal(actor);
     }
     {
-        u8 *sound = g_sound_state + state->sound_1C0 * 0x70;
-        if (*(u8 **)(sound + 0x88) != actor || sound[0x74] == 0)
+        VoicePoolRow *sound = VOICE_ROW(state->sound_1C0);
+        if ((u8 *)sound->voice.moby != actor || sound->voice.state == VOICE_FREE)
             state->sound_1C0 = snd_play_from_class_bank(0, 6, actor, 0xF82);
     }
 }

@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef unsigned int UpdateBits __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern unsigned char g_game_flag_table;
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -31,7 +31,7 @@ extern int cam_is_trigger_ready(int);
 
 /* Turns the object by a set angle when triggered, with a sound and an optional camera cut, then settles at the final angle (PAL copy). */
 void triggered_turn_update_pal(Moby *obj) {
-    union { UpdateBits q; float f[4]; } first,second;
+    union { VecQuad q; float f[4]; } first,second;
     int *ctx=obj->pvars;
     if(!ctx) return;
     if((unsigned char)obj->state==0) {
@@ -50,8 +50,8 @@ void triggered_turn_update_pal(Moby *obj) {
                 g_game_flag_table=1;
                 cam_lock_entry(ctx[4]);
                 moby_mark_table_entry_flagged((unsigned char)obj->mission);
-                first.q=*(UpdateBits *)(g_aranos_launch_poses+ctx[3]*128+0x30);
-                second.q=*(UpdateBits *)(g_aranos_launch_poses+ctx[3]*128+0x70);
+                first.q=*(VecQuad *)(g_aranos_launch_poses+ctx[3]*128+0x30);
+                second.q=*(VecQuad *)(g_aranos_launch_poses+ctx[3]*128+0x70);
                 level_capture_checkpoint_state(&first,&second);
                 return;
             }

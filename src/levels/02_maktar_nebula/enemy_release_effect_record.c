@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarEnemyReleaseVars {
@@ -21,10 +22,9 @@ typedef struct MaktarEnemyReleaseVars {
    that function as assembly at an address of its own, and a call within one object can only
    reach the object's own copy. */
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void func_31E6A0(char *, int, int);
 extern void func_31E3C0(char *, int, int, int);
-extern void armed_enemy_release_held_object(char *, TI128 *);
+extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void enemy_release_effect_record(Moby *);
 extern void func_3FC1B0(char *, int);
 extern void func_315348(char *, char *);
@@ -36,7 +36,7 @@ void enemy_release_effect_record(Moby *self) {
     MaktarEnemyReleaseVars *state = self->pvars;
 
     if (state->unk_2E4 != 0) {
-        TI128 pos = *(TI128 *)(((char *)state->unk_2E4) + 0x10);
+        VecQuad pos = *(VecQuad *)(((char *)state->unk_2E4) + 0x10);
 
         armed_enemy_release_held_object(self, &pos);
     }

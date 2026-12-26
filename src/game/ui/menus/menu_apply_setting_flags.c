@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
@@ -35,7 +35,7 @@ extern int g_scroll_list_index_copy[];
 
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 
 extern int resident_tab_menu_update_alt(int);
 
@@ -109,7 +109,7 @@ finish:
 int menu_handle_input_send_selection(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = &g_pad_state;
+    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
     int flags = state->flags;
     int result = 0;
     if (flags & 0x10) {
@@ -143,7 +143,7 @@ int menu_handle_input_send_selection(void)
 int menu_handle_input_send_selection_or_refuse(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = &g_pad_state;
+    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
     int flags = state->flags;
     int result = 0;
     if (flags & 0x10) {
@@ -191,7 +191,7 @@ extern int g_eight_entry_jump_table[];
 int menu_handle_eight_entry_input(void)
 {
     static void *cases[8] = {&&entry_0, &&entry_1, &&entry_2, &&entry_3, &&entry_4, &&entry_5, &&entry_6, &&entry_7};
-    int flags = ((CallbackMenuState *)&g_pad_state)->flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
@@ -223,7 +223,7 @@ finish:
             if (++g_eight_entry_cursor >= 8)
                 g_eight_entry_cursor = 0;
         }
-        if (((CallbackMenuState *)&g_pad_state)->flags & 0x40) {
+        if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 if ((unsigned)g_eight_entry_cursor < 8)

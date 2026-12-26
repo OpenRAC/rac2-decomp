@@ -6,14 +6,14 @@
  * numerator stays a separate 1.0 that cse2 turns into retail's `mov.s $f13,$f21`.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/hero.h"
-typedef int Vector __attribute__((mode(TI)));
-typedef union { Vector q; float f[4]; } ChoiceVector;
+#include "structs/vector.h"
+#include "enums/item_id.h"
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
-typedef struct { unsigned char pad0[4]; unsigned char active; unsigned char pad1[0xE0 - 5]; } MappedClassEntry;
-extern MappedClassEntry g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 typedef struct {
     unsigned char pad0[0x50]; int selector;
     unsigned char pad1[4]; float weight;
@@ -30,7 +30,7 @@ int hero_choose_idle_anim_pal(int *selected)
 {
     int choices[20], count = 0, index;
     ChoiceRecord *entry;
-    ChoiceVector raised, origin;
+    Vec4 raised, origin;
     float sum, draw, value;
     if (g_hero.fidget_cooldown != 0) return 0;
     if (g_hero.health.hp == 1) {
@@ -87,7 +87,7 @@ int hero_choose_idle_anim_pal(int *selected)
             sum -= one / (float)(int)(*(float *)((char *)table + choice * size + 0x58) * rate);
             if (sum < draw) break;
         }
-        if (g_menu_choice_table == 30 && (g_weapon_l00_table + g_item_slot_to_record[30])->active == 0) {
+        if (g_menu_choice_table == 30 && g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]].level == 0) {
             if (*selected == 1) *selected = 0x91;
             else if (*selected == 2) *selected = 0x92;
         }

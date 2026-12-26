@@ -1,21 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/memcard.h"
 
-typedef struct {
-    int first, second, third, fourth;
-    char stamp[8];
-    int invalid;
-} SaveInfoEntry;
 
-typedef struct {
-    char header[0x30];
-    SaveInfoEntry entries[4];
-} SaveInfoSlot;
 
-extern SaveInfoSlot g_memcard_state[];
+extern MemoryCardState g_memcard_state;
 extern void *memcpy(void *, const void *, unsigned int);
 
-typedef int s32;
 
 extern void F2d5993bb_FUN_00282A60(char *p, int a1, int a2);
 
@@ -121,15 +111,15 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
 /* Slot indexing follows RAC1 memcard_RestoreInfo (src/game/memcard.c). */
 void FillSaveSlotInfo(char *src, int slot, int entry)
 {
-    g_memcard_state[slot].entries[entry].invalid = save_verify_block_checksum(src) == 0;
+    g_memcard_state.card[slot].slots[entry].is_broken = save_verify_block_checksum(src) == 0;
     src += 0x10;
-    g_memcard_state[slot].entries[entry].first = *(int *)src;
+    g_memcard_state.card[slot].slots[entry].level = *(int *)src;
     src += 0xC;
-    g_memcard_state[slot].entries[entry].second = *(int *)src;
-    g_memcard_state[slot].entries[entry].third = *(unsigned char *)(src + 0x12);
+    g_memcard_state.card[slot].slots[entry].bolts = *(int *)src;
+    g_memcard_state.card[slot].slots[entry].challenge_mode_count = *(unsigned char *)(src + 0x12);
     src += 0x48;
-    g_memcard_state[slot].entries[entry].fourth = *(int *)src;
-    memcpy(g_memcard_state[slot].entries[entry].stamp, src + 0xC, 8);
+    g_memcard_state.card[slot].slots[entry].time = *(int *)src;
+    memcpy((char *)&g_memcard_state.card[slot].slots[entry].clock.status, src + 0xC, 8);
 }
 
 

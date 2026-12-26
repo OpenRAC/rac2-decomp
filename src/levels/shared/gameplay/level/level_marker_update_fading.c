@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,7 +18,7 @@ typedef struct LevelMarkerVars {
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -62,9 +63,9 @@ void level_marker_update_fading(Moby *actor)
             moby_set_state(actor, 3, -1);
         break;
     case 1: {
-        u8 *link = g_sound_state + state->sound * 0x70;
+        VoicePoolRow *link = VOICE_ROW(state->sound);
         int index;
-        if (*(u8 **)(link + 0x88) != actor || link[0x74] == 0)
+        if ((u8 *)link->voice.moby != actor || link->voice.state == VOICE_FREE)
             state->sound = PlayMobySound(0, 4, (char *)actor);
         index = *(int *)state;
         if (index != -1) {
@@ -93,8 +94,8 @@ void level_marker_update_fading(Moby *actor)
     case 2: {
         int index = state->sound;
         if (index != -1) {
-            u8 *entry = g_sound_state + index * 0x70;
-            if (*(u8 **)(entry + 0x88) == actor && entry[0x74])
+            VoicePoolRow *entry = VOICE_ROW(index);
+            if ((u8 *)entry->voice.moby == actor && entry->voice.state)
                 snd_stop_voice(index);
         }
         state->unk_04 -= 0.05f;

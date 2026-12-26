@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 
 /* Update the four-mission selection menu and return a completed selection.
  * The four table entries are also read by func_0029B910's bounded loop. */
@@ -9,7 +10,7 @@ extern int g_notice_owner MACRO_ADDR;
 extern char *g_resident_data_base MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
-extern MenuInput g_pad_state;
+extern PadState g_pad_state;
 extern void menu_update_mission_select_enable(void), RefreshMissionMenuItems(void);
 extern void circle_menu_position_label(void *), circle_menu_set_enabled(void *, int), circle_menu_set_selection(void *, int);
 extern int UpdateDirectionSelection(void *, void *), table_find_last_used_entry(int);
@@ -82,9 +83,9 @@ int UpdateMissionSelectionMenu(void) {
     case 1:
      released = 0;
      RefreshMissionMenuItems();
-     if (g_pad_state.flags & 0x10) {
+     if (g_pad_state.held_unmasked & PAD_TRIANGLE) {
       g_mission_menu_flag = 1;
-      g_pad_state.state = 2;
+      g_pad_state.mode = 2;
      } else if (g_mission_menu_flag != 0) {
       g_mission_menu_flag = 0;
       released = 1;
@@ -96,7 +97,7 @@ int UpdateMissionSelectionMenu(void) {
    }
    circle_menu_set_enabled(g_resident_data_base + 0x3F138, show_menu);
   }
-  selection = UpdateDirectionSelection(g_resident_data_base + 0x3C950, &g_pad_state);
+  selection = UpdateDirectionSelection(g_resident_data_base + 0x3C950, (MenuInput *)&g_pad_state);
   if (selection >= 0 && table_find_last_used_entry(g_mission_menu_ids[selection]) < 0) selection = -1;
   if (released) {
    menu_clear_field_150(D_001A8CFC_gp + 0x3C950);

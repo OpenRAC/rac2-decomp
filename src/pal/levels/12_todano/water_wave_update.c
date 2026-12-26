@@ -1,8 +1,10 @@
 #include "names.h"
 /* func_PAL_L12_0038C940, the PAL copy of func_L12_00389BC0: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 typedef struct { float rows[4][4]; } TodanoMatrix;
 extern TodanoMatrix g_water_wave_matrix __attribute__((sda));
@@ -18,13 +20,10 @@ extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern float vec_distance_xy(void *, void *);
 
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
-typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
+typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_collision_l12_result;
-extern Material g_item_l12_material_table[];
+extern WeaponRow g_item_l12_material_table[];
 extern float math_random_float_range(float, float);
 extern float FastSin(float);
 /* func_L12_002CF7B0 is in the sibling file L12_002CF7B0-decider.c (its own profile). */

@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* libgraph StoreImage packet construction, adapted from the public RAC1
  * reconstruction src/core/00122818.c (GPL-3.0), revision bbb526cb.
  * The packet is 112 bytes; each incoming dimension/position is a signed short.
  */
 typedef unsigned long u_long_sd;
-typedef int u128_sd __attribute__((mode(TI)));
 typedef struct {
     unsigned long NLOOP:15; unsigned long EOP:1; unsigned long pad16:30; unsigned long PRE:1;
     unsigned long PRIM:11; unsigned long FLG:2; unsigned long NREG:4;
@@ -47,7 +47,7 @@ int sceGsSetDefStoreImage(SdStoreImage *packet, short sbp, short sbw, short spsm
     packet->vifcode[1] = 0x06008000;
     packet->vifcode[2] = 0x13000000;
     packet->vifcode[3] = 0x50000006;
-    *(u128_sd *)&packet->giftag = (u128_sd)0;
+    *(VecQuad *)&packet->giftag = (VecQuad)0;
     packet->giftag.NLOOP = 5;
     packet->giftag.EOP = 1;
     packet->giftag.NREG = 1;

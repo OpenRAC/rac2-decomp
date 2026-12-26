@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkRecordClaimVars {
@@ -10,8 +11,6 @@ typedef struct SparkRecordClaimVars {
     /* 0x08 */ void *unk_08;
 } SparkRecordClaimVars;
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } V4;
 extern float math_random_float_range(float low, float high);
 extern float math_random_signed_float_range(float low, float high);
 extern void vec_clear_128(void *p);
@@ -28,7 +27,7 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
     SparkRecordClaimVars *info = owner->pvars;
     char *origin = owner->position;
     char *slot;
-    V4 pos, offset;
+    Vec4 pos, offset;
     int i;
 
     for (i = 0; i < 24; i++) {
@@ -37,7 +36,7 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
             continue;
         *(char **)(slot + 0x9C) = owner;
         if (info->unk_04 == 0) {
-            *(Quadword *)(slot + 0x20) = *(Quadword *)origin;
+            *(VecQuad *)(slot + 0x20) = *(VecQuad *)origin;
         } else {
             offset.q = 0;
             offset.f[0] = -0.15f;
@@ -45,9 +44,9 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
             offset.f[3] = 1.0f;
             matrix_mul_vec3(&pos, &offset, ((char *)info->unk_08) + 0xC0);
             FastVecAdd(&pos, &pos, ((char *)info->unk_08) + 0x10);
-            *(Quadword *)(slot + 0x20) = pos.q;
+            *(VecQuad *)(slot + 0x20) = (VecQuad)pos.q;
         }
-        *(Quadword *)(slot + 0x40) = *(Quadword *)vel;
+        *(VecQuad *)(slot + 0x40) = *(VecQuad *)vel;
         *(float *)(slot + 0x20) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x24) += math_random_float_range(-0.1f, 0.1f);
         *(float *)(slot + 0x28) += math_random_float_range(-0.1f, 0.1f);

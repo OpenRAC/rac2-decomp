@@ -8,8 +8,8 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
     char pad00[0x24];
@@ -61,7 +61,7 @@ void sheep_board_update(Moby *owner)
 {
     Board *board;
     float base[4] __attribute__((aligned(16)));
-    union { TI128 q; float f[4]; } va;
+    union { VecQuad q; float f[4]; } va;
     float vb[4] __attribute__((aligned(16)));
     float vc[4] __attribute__((aligned(16)));
     int all, i, hit, chosen;
@@ -93,7 +93,7 @@ void sheep_board_update(Moby *owner)
     if (board->timer != 0 && board->timer % 5 == 0)
         PlayMobySound(0, 0, g_sheep_board_tiles[0]);
     fast_dec_word_timer(&board->timer);
-    *(TI128 *)base = *(TI128 *)g_sheep_board_base_vector;
+    *(VecQuad *)base = *(VecQuad *)g_sheep_board_base_vector;
     base[1] += board->x - board->drop;
     base[2] += board->y;
     if (board->sway == 0.0f)

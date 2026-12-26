@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void euler_rotation_basis(void *, void *);
 extern float math_random_float_range(float, float);
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
@@ -13,7 +13,7 @@ extern u8 g_particle_template[] __attribute__((sda));
 
 /* Spawns the 0xF7A object at the position with the velocity, hands it to its owner, and
    starts two particle bursts on it. */
-u8 *snivelak_spawn_spark_projectile_pal(u8 *owner, TI128 *velocity, TI128 *position, float speed)
+u8 *snivelak_spawn_spark_projectile_pal(u8 *owner, VecQuad *velocity, VecQuad *position, float speed)
 {
     Moby *obj;
     u8 *state;

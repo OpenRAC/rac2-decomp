@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnemyHoverbikeVars {
@@ -21,11 +22,10 @@ typedef struct EnemyHoverbikeVars {
     /* 0x244 */ s32 unk_244;
 } EnemyHoverbikeVars;
 
-typedef int Quad __attribute__((mode(TI)));
-typedef struct { Quad v[3]; } __attribute__((aligned(16))) Axes4045E0;
+typedef struct { VecQuad v[3]; } __attribute__((aligned(16))) Axes4045E0;
 
 extern char g_camera_l04_position[];
-extern Quad g_collision_quad;
+extern VecQuad g_collision_quad;
 /* const: retail loads the three rows past the flag stores before them. */
 extern const Axes4045E0 g_hoverbike_axes;
 
@@ -70,7 +70,7 @@ void enemy_hoverbike_update(Moby *bike)
     f32 target_distance;
     int nearest_point;
     int i;
-    Quad axis_row0, axis_row1, axis_row2;
+    VecQuad axis_row0, axis_row1, axis_row2;
     int j;
     f32 *phase_ptr;
 
@@ -90,9 +90,9 @@ void enemy_hoverbike_update(Moby *bike)
     switch (bike->state) {
     case 0:
         if (coll_test_point(bike->position, 4, bike, vars->unk_90))
-            *(Quad *)bike->position = g_collision_quad;
-        *(Quad *)((u8 *)vars + 0xB0) = *(Quad *)bike->position;
-        *(Quad *)((u8 *)vars + 0xC0) = *(Quad *)bike->rot;
+            *(VecQuad *)bike->position = g_collision_quad;
+        *(VecQuad *)((u8 *)vars + 0xB0) = *(VecQuad *)bike->position;
+        *(VecQuad *)((u8 *)vars + 0xC0) = *(VecQuad *)bike->rot;
         dst = (u8 *)vars + 0x200;
         phases = (f32 *)((u8 *)vars + 0x184);
         racer_compute_route_lengths(bike);
@@ -131,7 +131,7 @@ void enemy_hoverbike_update(Moby *bike)
     case 3:
         if (bike->state_time == 0) {
             nearest_point = FindNearestRoutePointIndex(bike, vars->path, 1);
-            *(Quad *)bike->position = *(Quad *)(((u8 *)vars->path) + nearest_point * 16 + 0x10);
+            *(VecQuad *)bike->position = *(VecQuad *)(((u8 *)vars->path) + nearest_point * 16 + 0x10);
             target_distance = IntToFloat(nearest_point) * *(f32 *)(((u8 *)vars->path) + 0x1C) +
                 (vars->unk_244 != 0 ? 15.0f : 5.0f);
             vars->target_distance = target_distance;

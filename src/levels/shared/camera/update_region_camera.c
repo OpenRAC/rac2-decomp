@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     char pad[0x1C];
@@ -10,7 +10,7 @@ typedef struct {
 
 /* A fixed camera view: its rotation and its field of view at +0x18. */
 typedef struct {
-    Quad rotation;
+    VecQuad rotation;
     float pad[2];
     float fov;
     float unused;

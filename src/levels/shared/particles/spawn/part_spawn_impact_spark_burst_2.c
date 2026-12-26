@@ -1,9 +1,8 @@
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef struct {
-    float x, y, z, w;
-} ImpactVector;
 
 extern float g_camera_l00_position[];
 extern float g_default_vector[] MACRO_ADDR; /* 0, 0, 0 (assumed) */
@@ -19,7 +18,7 @@ extern Particle *part_spawn_pulled_particle(float end_size, void *position, floa
 /* Spawns an orange flash where a shot hits, with two sparks that fly out of it. */
 void part_l00_spawn_impact_spark_burst_2(float *position, void *unused, int short_life)
 {
-    ImpactVector velocity, offset, point;
+    Vec4f velocity, offset, point;
     int i = 1;
     float pitch, yaw, size;
 

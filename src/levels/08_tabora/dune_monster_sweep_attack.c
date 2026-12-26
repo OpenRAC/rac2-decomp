@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DuneMonsterVars {
@@ -81,7 +82,7 @@ void dune_monster_sweep_attack(Moby *actor) {
         *(float *)(hit + 4) = FastSin(actor->rot[2]);
         *(u8 *)(hit + 25) = 1;
         *(u16 *)(hit + 26) = (u16)actor->oclass;
-        *(float *)(hit + 12) = 5627.9248046875f;
+        *(float *)(hit + 12) = HIT_PUSH_MARK;
         *(float *)(hit + 8) = 1.0f;
         *(u8 *)(hit + 24) = 0;
         vec_scale_to_length(start, origin, distance - 1.0f);

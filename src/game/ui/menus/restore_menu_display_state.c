@@ -1,5 +1,5 @@
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 /* The game's global state at 0x1F2840: the mode word, the reset counters, the
    spawn table and the flags the reset touches. */
@@ -8,8 +8,8 @@ typedef struct {
     int field_01C;
     int field_020;
     char reserved_024[0x2C];
-    TI128 field_050;
-    TI128 field_060;
+    VecQuad field_050;
+    VecQuad field_060;
     char reserved_070[0x60];
     int field_0D0;
     char reserved_0D4[0x7];
@@ -30,7 +30,7 @@ extern void gfx_select_packet_buffer_setup(void);
 extern void select_moby_context(int);
 extern void gfx_apply_display_config(void);
 extern void FadeToBlack(int);
-extern void snd_send_cmd23(int);
+extern void snd_ContinueAllSoundsInGroup(int);
 extern int flag_is_word_set(void);
 extern void music_Unpause(void);
 extern int snd_Pump(void);
@@ -42,15 +42,15 @@ extern void pad_clear_port_state(void);
 void RestoreMenuDisplayState(void)
 {
     GameState *pause_state = (GameState *)(void *)g_pause_menu_state;
-    TI128 *dst;
-    TI128 *src = (TI128 *)((char *)pause_state + 0x50);
+    VecQuad *dst;
+    VecQuad *src = (VecQuad *)((char *)pause_state + 0x50);
     int mode;
 
     *(int *)(void *)g_pause_menu_state = 0;
     gfx_select_packet_buffer_setup();
-    dst = (TI128 *)g_camera_eye_state;
+    dst = (VecQuad *)g_camera_eye_state;
     qcopy(dst, src);
-    src = (TI128 *)((char *)pause_state + 0x60);
+    src = (VecQuad *)((char *)pause_state + 0x60);
     qcopy(dst + 1, src);
     *(float *)g_fov_tangent = pause_state->field_0F8;
     select_moby_context(0);
@@ -63,7 +63,7 @@ void RestoreMenuDisplayState(void)
     if (mode == 3 || mode == 4 || mode == 6 || mode == 5) {
         FadeToBlack(0x10);
     }
-    snd_send_cmd23(0x5D);
+    snd_ContinueAllSoundsInGroup(0x5D);
     if (((GameState *)(void *)g_pause_menu_state)->field_01C != 2 || flag_is_word_set() == 0)
         music_Unpause();
     snd_Pump();

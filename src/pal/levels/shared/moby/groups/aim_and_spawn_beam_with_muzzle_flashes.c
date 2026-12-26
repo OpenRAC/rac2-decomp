@@ -1,8 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AimAndSpawnBeamWithMuzzleFlashesVars {
@@ -14,12 +17,9 @@ typedef struct AimAndSpawnBeamWithMuzzleFlashesVars {
     /* 0x2C */ void *unk_2C;
 } AimAndSpawnBeamWithMuzzleFlashesVars;
 
-typedef int HeroQ __attribute__((mode(TI)));
-typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { char prefix[0x50]; float speed; char tail[0x8C]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
-extern unsigned char g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
 extern int g_active_tether_object;
 extern char *g_collision_result[];
 extern void vec_scale_to_length(void *, void *, float);
@@ -43,7 +43,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     AimAndSpawnBeamWithMuzzleFlashesVars *state = moby->pvars;
 
     char *beam;
-    float speed = (g_weapon_l00_table + g_item_slot_to_record[0x17])->speed * 0.020000001f;
+    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.020000001f;
     int mode;
     char *model;
     char *collision;
@@ -90,7 +90,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
         if (beam)
             *(char **)(beam + 0xB8) = moby;
     }
-    *(VectorBits *)unit = 0;
+    *(VecQuad *)unit = 0;
     part_spawn_ground_effect(origin, 8, 0x401050FF, 2, 1, 7.0f, 0.1f, unit, 0.0f, 1);
     part_spawn_ground_effect(origin, 8, 0x401050FF, 2, -1, 5.0f, 0.1f, unit, 0.0f, 1);
     part_spawn_ground_effect(origin, 8, 0xC0FFFFFF, 2, 1, 3.5f, 0.1f, unit, 0.0f, 1);

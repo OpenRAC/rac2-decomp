@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_beast.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RelayHelperVars {
@@ -23,7 +25,6 @@ typedef struct OozlaPartSpawnVars {
     /* 0x1E8 */ s32 unk_1E8;
 } OozlaPartSpawnVars;
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
 
 extern void DeleteMoby(void *);
 
@@ -32,16 +33,6 @@ extern void *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
 
-typedef struct {
-    TI128 f00;
-    u32 f10;
-    u32 f14;
-    u8 f18;
-    u8 f19;
-    u16 f1A;
-    f32 f1C;
-    u32 f20;
-} Params;
 
 
 
@@ -61,7 +52,7 @@ extern int fast_dec_word_timer();
 void hit_relay_helper_update(Moby *object) {
     RelayHelperVars *vars = object->pvars;
     Moby *parent = (u8 *)vars->unk_50;
-    Params hit;
+    HitInfo hit;
     void *result;
 
     if (parent == 0 || parent->oclass != vars->unk_54 ||
@@ -75,14 +66,14 @@ void hit_relay_helper_update(Moby *object) {
         }
         result = moby_get_hit(object, -1, 0);
         if (result != 0) {
-            qcopy(&hit.f00, (u8 *)result + 0x10);
-            hit.f10 = *(u32 *)((u8 *)result + 0x20);
-            hit.f14 = *(u32 *)((u8 *)result + 0x24);
-            hit.f18 = ((u8 *)result)[0x28];
-            hit.f19 = ((u8 *)result)[0x29];
-            hit.f1A = *(u16 *)((u8 *)result + 0x2A);
-            hit.f1C = *(f32 *)((u8 *)result + 0x2C) * vars->unk_58;
-            hit.f20 = *(u32 *)((u8 *)result + 0x30);
+            qcopy(&hit.push.q, (u8 *)result + 0x10);
+            *(u32 *)&hit.source = *(u32 *)((u8 *)result + 0x20);
+            hit.flags = *(u32 *)((u8 *)result + 0x24);
+            hit.kind = ((u8 *)result)[0x28];
+            hit.strength = ((u8 *)result)[0x29];
+            hit.source_class = *(u16 *)((u8 *)result + 0x2A);
+            hit.damage = *(f32 *)((u8 *)result + 0x2C) * vars->unk_58;
+            hit.has_push = *(u32 *)((u8 *)result + 0x30);
             QueueMobyImpact(vars->unk_50, &hit);
         }
         object->hit_slot = 0xFF;

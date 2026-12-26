@@ -20,23 +20,6 @@ extern float FastCos(float);
 extern float FastSin(float);
 extern float FastAddRotations(float, float);
 typedef struct {
-    u8 pad00[0x20];
-    u8 f20;
-    u8 f21;
-    u8 pad22[0x24 - 0x22];
-    void *f24;
-    u8 pad28[0x2C - 0x28];
-    f32 f2C;
-    u8 pad30[0x68 - 0x30];
-    void *f68;
-    u8 pad6C[0x95 - 0x6C];
-    u8 f95;
-    u16 f96;
-    u8 pad98[0xBC - 0x98];
-    u8 fBC;
-    u8 padBD[0x100 - 0xBD];
-} Ent;
-typedef struct {
     f32 f0;
     f32 f4;
     f32 f8;
@@ -45,7 +28,7 @@ typedef struct {
 extern s32 func_2F9A60();
 extern s32 func_327898(s32, s32);
 extern s32 func_2EA300(void *, void *, s32, s32, s32);
-extern s32 func_3357E8(Ent *, void *, s32);
+extern s32 func_3357E8(Moby *, void *, s32);
 extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);

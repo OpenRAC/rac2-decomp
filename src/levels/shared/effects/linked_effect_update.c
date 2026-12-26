@@ -1,20 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 
-typedef struct MobyView {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x34 - 0x20];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    struct Vars *vars;
-    u8 pad6C[0x98 - 0x6C];
-    s32 f98;
-    u8 pad9C[0xAA - 0x9C];
-    u16 type;
-    u8 padAC[0xF0 - 0xAC];
-    f32 fF0;
-    f32 fF4;
-} MobyView;
 
 typedef struct Vars {
     u8 pad000[0x20];
@@ -31,27 +17,27 @@ typedef struct Vars {
     u8 pad33C[0x340 - 0x33C];
     f32 home[4];
     u8 pad350[0x370 - 0x350];
-    MobyView *link;
+    Moby *link;
 } Vars;
 
 extern int fast_dec_word_timer(void *);
-extern MobyView *CreateMoby(int);
+extern Moby *CreateMoby(int);
 extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void moby_init_child_from_parent(void *, void *);
 
 /* Keep the linked effect moby alive while the timer runs; delete both when it ends. */
-void linked_effect_update(MobyView *m)
+void linked_effect_update(Moby *m)
 {
-    Vars *v = m->vars;
+    Vars *v = m->pvars;
 
     if (v->timer == 0) {
-        if (v->link != 0 && (v->link->type == 0xA20 /* moby class 2592 */ || v->link->type == 0xA21 /* moby class 2593 */)) DeleteMoby(v->link);
+        if (v->link != 0 && ((u16)v->link->oclass == 0xA20 /* moby class 2592 */ || (u16)v->link->oclass == 0xA21 /* moby class 2593 */)) DeleteMoby(v->link);
         DeleteMoby(m);
         return;
     }
     fast_dec_word_timer(&v->timer);
-    if (v->link != 0 && !(v->link->type == 0xA20 /* moby class 2592 */ || v->link->type == 0xA21 /* moby class 2593 */)) {
+    if (v->link != 0 && !((u16)v->link->oclass == 0xA20 /* moby class 2592 */ || (u16)v->link->oclass == 0xA21 /* moby class 2593 */)) {
         if (v->h310 == 0) v->link = CreateMoby(0xA20 /* moby class 2592 */);
         else v->link = CreateMoby(0xA21 /* moby class 2593 */);
         if (v->link == 0) {
@@ -63,11 +49,11 @@ void linked_effect_update(MobyView *m)
     }
     v->link->flags |= 0x41;
     v->link->flags &= 0xEFFF;
-    v->link->f98 = 0;
-    qcopy(m->pos, v->home);
-    m->fF0 = m->fF4 = 0.0f;
+    v->link->collision = 0;
+    qcopy(m->position, v->home);
+    m->rot[0] = m->rot[1] = 0.0f;
     v->f20 = v->h24;
-    m->f98 = 0;
+    m->collision = 0;
     m->flags = (m->flags | 0x41) & 0xEFFF;
     v->h88 = 0;
     v->b2E = 1;

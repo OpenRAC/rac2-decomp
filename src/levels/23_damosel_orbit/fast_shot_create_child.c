@@ -5,8 +5,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_fast_shot_child_param __attribute__((sda));
 extern s32 g_fast_shot_trail_id __attribute__((sda));
@@ -24,7 +24,7 @@ extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float,
 
 /* Creates a second kind of child shot with a particle trail, launched from a parent object
    in a given direction. */
-u8 *fast_shot_create_child(u8 *parent, TI128 *direction, TI128 *position, s32 hit_state, float radius) {
+u8 *fast_shot_create_child(u8 *parent, VecQuad *direction, VecQuad *position, s32 hit_state, float radius) {
     Moby *obj = CreateMoby(0x1237 /* moby class 4663 */);
     u8 *payload;
     float rotationRandom;

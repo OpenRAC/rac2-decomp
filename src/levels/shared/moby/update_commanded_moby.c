@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } StateVector;
+#include "structs/vector.h"
 typedef struct { u16 count, padding; u32 tick, flags; } ChallengeProgress;
 extern ChallengeProgress g_subtitle_history[];
 typedef struct {
@@ -71,7 +70,7 @@ typedef struct {
     u8 padding_A9;
     s16 type;
     u8 padding_AC[0x14];
-    StateVector forward;
+    Vec4 forward;
 } TargetMoby;
 extern u32 g_frame_counter __attribute__((sda));
 extern int g_current_map_index;
@@ -132,7 +131,7 @@ extern void moby_place_held_object(void *);
 /* Updates a bot moby (Bridgebot, Gadgebot and similar) that follows the hero's commands: sets it up, counts it for challenges and switches its state. */
 void UpdateCommandedMoby(u8 *object)
 {
-    StateVector point, first, second;
+    Vec4 point, first, second;
     TargetMoby *mob = (TargetMoby *)object;
     TargetState *vars = mob->vars;
     u8 *state = (u8 *)vars;

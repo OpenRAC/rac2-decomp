@@ -1,27 +1,26 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 extern float math_random_float_range(float, float);
 extern void FastVecScale(void *, void *, float);
-extern void part_spawn_spark_effect(Vector *, void *, float);
-extern unsigned char *part_spawn_bubble(Vector *, Vector *, float, float);
+extern void part_spawn_spark_effect(Vec4 *, void *, float);
+extern unsigned char *part_spawn_bubble(Vec4 *, Vec4 *, float, float);
 
 /* Joint branches and velocity copy follow RAC1 emit_hero_randomized_motion_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */
 /* Emit particles either around the player or alternately from selected joints. */
 void EmitHeroRandomizedMotionEffects(int count, int sourceMode, int sparks) {
-    Vector position;
-    Vector velocity;
+    Vec4 position;
+    Vec4 velocity;
     Hero *player;
-    Vector *inheritedVelocity;
+    Vec4 *inheritedVelocity;
     int index;
     float size;
     for (index = 0; index < count; ++index) {
         player = &g_hero;
-        inheritedVelocity = (Vector *)player->motion.displacement;
+        inheritedVelocity = (Vec4 *)player->motion.displacement;
         if (sourceMode == 0) {
             position.f[0] = player->motion.pos[0] + math_random_float_range(-0.1f, 0.1f);
             position.f[1] = player->motion.pos[1] + math_random_float_range(-0.1f, 0.1f);

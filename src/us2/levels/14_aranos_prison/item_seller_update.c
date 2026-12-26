@@ -1,14 +1,10 @@
 /* func_US2_L14_00427280, the USA v2.00 copy of func_L14_00425CB0: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } V;
 
-#define I(p, o) (*(s32 *)((p) + (o)))
-#define B(p, o) (*(u8 *)((p) + (o)))
-#define H(p, o) (*(u16 *)((p) + (o)))
-#define F(p, o) (*(float *)((p) + (o)))
 
 extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
 extern u8 g_shop_flags[] MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
@@ -56,21 +52,21 @@ static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, floa
 
 /* Item seller (USA v2.00): a shopkeeper that sells one item for bolts, with a price check,
    a purchase prompt and idle head tracking of the hero. */
-void item_seller_update_us2(s32 moby) {
-    V target, raised, delta;
-    s32 vars = I(moby, 0x68), price_ptr;
+void item_seller_update_us2(Moby *moby) {
+    Vec4 target, raised, delta;
+    s32 vars = (s32)moby->pvars, price_ptr;
     float speed, yaw, pitch, ang;
 
     part_spawn_effect_on_matching_things(moby, 0, 0x11D3, 2.5f);
-    switch (B(moby, 0x20)) {
+    switch (moby->state) {
     case 0:
-        I(vars, 0x120) = 0;
-        if (g_item_seller_busy || g_item_seller_flags[1] || (price_ptr = (s32)g_request_flag_table, I(price_ptr, 0x7C) < 0)) {
+        *(s32 *)(vars + 0x120) = 0;
+        if (g_item_seller_busy || g_item_seller_flags[1] || (price_ptr = (s32)g_request_flag_table, *(s32 *)(price_ptr + 0x7C) < 0)) {
             DeleteMoby(moby);
             return;
         }
         moby_reset_vars_defaults(moby);
-        if (I(price_ptr, 0x7C) & 0x40000000) {
+        if (*(s32 *)(price_ptr + 0x7C) & 0x40000000) {
             if (moby_get_or_create_linked(moby)) moby_set_state(moby, 2, -1);
         } else {
             moby_set_state(moby, 1, -1);
@@ -88,16 +84,16 @@ void item_seller_update_us2(s32 moby) {
     case 2:
         g_seller_state_words[1] = 1;
         if (g_shop_mode == 2) {
-            B(moby, 0x31) = 0;
-            H(moby, 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            F(moby, 0xf8) = FastAddRotations(F(moby, 0xf8), 3.1415927f);
+            moby->rot[2] = FastAddRotations(moby->rot[2], 3.1415927f);
             g_seller_state_words[1] = 0;
-            B(moby, 0x31) = 1;
-            H(moby, 0x34) &= 0xfffe;
+            moby->in_view = 1;
+            moby->flags &= 0xfffe;
             if (moby_get_or_create_linked(moby)) {
-                if (B(moby, 0x43) != 1) anim_start_blended(moby, 1, 0, 10);
+                if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
                 {
                     s32 bolts = g_player_bolts;
                     if (PRICE_LT(bolts)) moby_set_state(moby, 3, -1);
@@ -148,78 +144,78 @@ void item_seller_update_us2(s32 moby) {
     case 5:
         g_seller_state_words[1] = 1;
         if (g_shop_mode == 2) {
-            B(moby, 0x31) = 0;
-            H(moby, 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
-        if (I(vars, 0x120) && g_shop_mode == 2) {
-            H(I(vars, 0x120), 0x34) |= 1;
-            B(I(vars, 0x120), 0x31) = 0;
+        if (*(s32 *)(vars + 0x120) && g_shop_mode == 2) {
+            *(u16 *)(*(s32 *)(vars + 0x120) + 0x34) |= 1;
+            *(u8 *)(*(s32 *)(vars + 0x120) + 0x31) = 0;
         }
         if (!game_is_either_mode_two()) {
             g_seller_state_words[1] = 0;
-            B(moby, 0x31) = 1;
-            H(moby, 0x34) &= 0xfffe;
-            if (B(moby, 0x21) != 0xff) moby_set_byte_on_group(B(moby, 0x21), 1);
-            if (I(vars, 0x120)) {
-                DeleteMoby(I(vars, 0x120));
-                I(vars, 0x120) = 0;
+            moby->in_view = 1;
+            moby->flags &= 0xfffe;
+            if (moby->group != 0xff) moby_set_byte_on_group(moby->group, 1);
+            if (*(s32 *)(vars + 0x120)) {
+                DeleteMoby(*(s32 *)(vars + 0x120));
+                *(s32 *)(vars + 0x120) = 0;
             }
             if (!g_item_seller_flags[1]) {
                 g_item_seller_flags[1] = 1;
                 g_item_seller_done_flag = 1;
             }
             MemcardSave(0, -1);
-            F(moby, 0xf8) = FastAddRotations(F(moby, 0xf8), 3.1415927f);
-            if (B(moby, 0x43)) anim_start_blended(moby, 0, 0, 10);
+            moby->rot[2] = FastAddRotations(moby->rot[2], 3.1415927f);
+            if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 6, -1);
         }
         break;
     }
 
-    if (B(moby, 0x20) == 1 || B(moby, 0x20) == 2 || B(moby, 0x20) == 6) {
-        if (!B(moby, 0x43) && fast_dec_word_timer(vars + 0x11C))
-            I(vars, 0x11C) = FloatToInt(math_random_float_range(1200.f, 2400.f));
-        else if ((B(moby, 0x60) & 2) && B(moby, 0x43))
+    if (moby->state == 1 || moby->state == 2 || moby->state == 6) {
+        if (!moby->next_seq && fast_dec_word_timer(vars + 0x11C))
+            *(s32 *)(vars + 0x11C) = FloatToInt(math_random_float_range(1200.f, 2400.f));
+        else if ((moby->anim_flags & 2) && moby->next_seq)
             anim_start_blended(moby, 0, 0, 10);
     }
 
     speed = .02f;
-    if (vec_distance_xy(moby + 0x10, (&g_hero.motion)) < 8.f
-        && FastDiffRots(F(moby, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(moby, 0x10),
-                                                     g_hero.motion.body_center[1] - F(moby, 0x14))) < 1.5707964897155762f) {
-        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(vars, 0x114) = 120;
+    if (vec_distance_xy((int)moby->position, (&g_hero.motion)) < 8.f
+        && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
+                                                     g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) *(s32 *)(vars + 0x114) = 120;
         else fast_dec_word_timer(vars + 0x114);
-    } else if (I(vars, 0x114)) {
-        I(vars, 0x114) = 0;
-        qcopy((void *)(vars + 0x100), (V *)g_hero.motion.body_center);
+    } else if (*(s32 *)(vars + 0x114)) {
+        *(s32 *)(vars + 0x114) = 0;
+        qcopy((void *)(vars + 0x100), (Vec4 *)g_hero.motion.body_center);
     }
     if (fast_dec_word_timer(vars + 0x118)) {
-        I(vars, 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
-        ang = FastAddRotations(F(moby, 0xf8), math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
+        *(s32 *)(vars + 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
+        ang = FastAddRotations(moby->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
         pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
         vec_build_spherical_offset(vars + 0x100, 6.f, ang, pitch);
-        FastVecAdd(vars + 0x100, vars + 0x100, moby + 0x10);
+        FastVecAdd(vars + 0x100, vars + 0x100, (int)moby->position);
     }
-    if (I(vars, 0x114)) {
-        qcopy(&target, (V *)g_hero.motion.body_center);
+    if (*(s32 *)(vars + 0x114)) {
+        qcopy(&target, (Vec4 *)g_hero.motion.body_center);
         speed = .04f;
     } else {
         qcopy(&target, (void *)(vars + 0x100));
     }
-    qcopy(&raised, (void *)(moby + 0x10));
+    qcopy(&raised, (void *)moby->position);
     raised.f[2] += 2.f;
     FastVecSub(&delta, &target, &raised);
-    yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), F(moby, 0xf8));
+    yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), moby->rot[2]);
     pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (yaw > .8726647f) yaw = .8726647f;
     else if (yaw < -.8726647f) yaw = -.8726647f;
     if (pitch > .52359885f) pitch = .52359885f;
     else if (pitch < -.017453294f) pitch = -.017453294f;
-    F(vars, 0x64) = pitch;
-    F(vars, 0x68) = yaw * .5f;
-    F(vars, 0xe8) = yaw * .3f;
-    if (I(vars, 0x120)) moby_copy_joint_transform_to_object(moby, I(vars, 0x120), 2, 0);
-    if (g_unlocked_item_flags) F(vars, 0x70) = 2.75f;
+    *(float *)(vars + 0x64) = pitch;
+    *(float *)(vars + 0x68) = yaw * .5f;
+    *(float *)(vars + 0xe8) = yaw * .3f;
+    if (*(s32 *)(vars + 0x120)) moby_copy_joint_transform_to_object(moby, *(s32 *)(vars + 0x120), 2, 0);
+    if (g_unlocked_item_flags) *(float *)(vars + 0x70) = 2.75f;
     update_joint(moby, vars, 0, speed, .3f);
     update_joint(moby, vars + 0x80, 1, speed, .3f);
 }

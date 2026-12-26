@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 
 typedef struct { char prefix[0x3C]; int abort; } SequencePlayback;
@@ -6,8 +7,7 @@ extern SequencePlayback g_request_l00_queue;
 extern float g_hero_scalar_transition_value __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
 extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attribute__((sda)), g_is_pal_video __attribute__((sda));
-typedef struct { char prefix[0x1A0]; union { unsigned long long all; struct { unsigned int low, high; } word; } buttons; } SequenceInput;
-extern SequenceInput g_pad_state;
+extern PadState g_pad_state;
 extern short g_sequence_active_flag;
 extern void req_flush_queue(void *);
 extern int request_end_slot(int, int);
@@ -87,8 +87,8 @@ void cutscene_update_frame(void) {
     ended = ((SequenceState *)g_tutorial_probe_context)->time >= ((SequenceState *)g_tutorial_probe_context)->end_time;
     abort = 0;
     if (((SequenceState *)g_tutorial_probe_context)->time > 17 && g_hero_scalar_transition_value == 0.0f) {
-        if (!(((g_player_stats[2] & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.buttons.word.high & 0x800)) abort = 1;
-        else { unsigned long long v = (g_pad_state.buttons.all & 0x8000000000FULL) ^ 0x8000000000FULL; abort = 1; if (v) abort = 0; }
+        if (!(((g_player_stats[2] & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.pressed & PAD_START)) abort = 1;
+        else { unsigned long long v = (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) ^ 0x8000000000FULL; abort = 1; if (v) abort = 0; }
     }
     if (abort) {
         g_request_l00_queue.abort = 1;

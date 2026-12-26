@@ -3,6 +3,7 @@
    position of the marker's target, then each marker's visibility. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* Only measured fields are named. The terminated entry list advances by 0x28. */
 typedef struct MapEntry {
@@ -21,14 +22,13 @@ typedef struct {
     int cachedX[21],cachedY[21];
 } MapEntryState;
 typedef struct { float x,y,z; unsigned int flags; } MapDefinition;
-typedef struct { u8 reserved00[0x10]; float x,y; u8 reserved18[0xE0]; float scale; } MapTarget;
 typedef struct { u8 reserved00[0x24]; s16 enabled; u8 reserved26[2]; } MapParent;
 
 /* These objects move between the boot and level placements (the levels read theirs
    from the bytes). The fallback position is two adjacent small-data floats. */
 extern MapEntryState g_map_overlay_state;
 extern MapEntry *g_map_selector_entries[];
-extern MapTarget *g_map_targets[];
+extern Moby *g_map_targets[];
 extern MapParent *g_menu_active_entries;
 extern int g_map_selector_locked __attribute__((sda));
 extern int g_map_selector_enabled __attribute__((sda));
@@ -160,9 +160,9 @@ void map_layout_markers(int map_index,int track_hero)
             else if (entry->key==-0x3E3) { entry->x=0.405f; entry->y=0.081f; }
             else if (map_index==g_current_map_index) {
                 if (g_map_targets[entry->key]) {
-                    map_convert_world_to_map_position(g_map_targets[entry->key]->x,g_map_targets[entry->key]->y,
+                    map_convert_world_to_map_position(g_map_targets[entry->key]->position[0],g_map_targets[entry->key]->position[1],
                         &g_map_overlay_state.entries[entry_index].x,&g_map_overlay_state.entries[entry_index].y,map_index);
-                    g_map_overlay_state.entries[entry_index].scale=g_map_targets[entry->key]->scale;
+                    g_map_overlay_state.entries[entry_index].scale=g_map_targets[entry->key]->rot[2];
                 }
             } else {
                 map_convert_world_to_map_position(g_map_marker_table[entry->key].x,g_map_marker_table[entry->key].y,

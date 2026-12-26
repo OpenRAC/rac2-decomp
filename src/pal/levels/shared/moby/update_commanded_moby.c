@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 /* func_PAL_L03_003C70B8, the PAL copy of func_L03_003C3220: the same C, where D_001A7390, D_L03_001AFEFC and the tilt timer
    are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } StateVector;
 typedef struct { u16 count, padding; u32 tick, flags; } ChallengeProgress;
 extern ChallengeProgress g_subtitle_history[];
 typedef struct {
@@ -73,7 +72,7 @@ typedef struct {
     u8 padding_A9;
     s16 type;
     u8 padding_AC[0x14];
-    StateVector forward;
+    Vec4 forward;
 } TargetMoby;
 extern u32 g_frame_counter;
 extern int g_current_map_index;
@@ -134,7 +133,7 @@ extern void moby_place_held_object(void *);
 /* Updates a bot moby (Bridgebot, Gadgebot and similar) that follows the hero's commands: sets it up, counts it for challenges and switches its state. (PAL: frame counts scaled to 50 Hz) */
 void update_commanded_moby_pal(u8 *object)
 {
-    StateVector point, first, second;
+    Vec4 point, first, second;
     TargetMoby *mob = (TargetMoby *)object;
     TargetState *vars = mob->vars;
     u8 *state = (u8 *)vars;

@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GrelbinCharacterLookAtUpdateVars {
@@ -26,8 +27,6 @@ typedef struct GrelbinCharacterLookAtUpdateVars {
     /* 0x124 */ s32 unk_124;
 } GrelbinCharacterLookAtUpdateVars;
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
@@ -67,7 +66,7 @@ extern void moby_update_eased_node(void *,void *,int,float,float);
 /* Updates a Grelbin character: tracks the hero with its head and body while it is close, wanders its gaze otherwise (USA v2.00). */
 void grelbin_character_look_at_update_us2(Moby *moby)
 {
-    Vector target, origin, direction;
+    Vec4 target, origin, direction;
     GrelbinCharacterLookAtUpdateVars *vars = moby->pvars;
     float rate, yaw, pitch, rotation, radians;
     int aiming;

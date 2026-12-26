@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/backdrop.h"
-typedef int GornQuad __attribute__((mode(TI)));
-typedef union { GornQuad q; float f[4]; } GornVector;
-typedef struct { GornVector position[4]; unsigned int color[4]; float uv[8]; char draw[32]; } GornLayer;
+#include "structs/vector.h"
+typedef struct { Vec4 position[4]; unsigned int color[4]; float uv[8]; char draw[32]; } GornLayer;
 extern char *g_moby_base;
-extern GornVector g_backdrop_basis_vectors[];
+extern Vec4 g_backdrop_basis_vectors[];
 extern int g_backdrop_fade_layers_enabled;
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void vec_scale_to_length(float, void *, void *);
@@ -19,13 +18,13 @@ extern void draw_world_quad(void *, void *, int);
 void backdrop_draw_fade_layers(Moby *moby)
 {
     GornLayer layer_v, layer_u, low_layer_v, low_layer_u;
-    GornVector center, up, side, corner;
+    Vec4 center, up, side, corner;
     BackdropVars *pvars = moby->pvars;
     char *tracked_moby = g_moby_base + (*(int *)pvars << 8);
     int alpha, fade;
     unsigned int color;
     gfx_init_quad_packet_state(&layer_v, 0x48, 0, 0x80);
-    qcopy(&center, &g_backdrop_basis_vectors[0]);
+    qcopy(&center, g_backdrop_basis_vectors);
     vec_scale_to_length(0.5f, &center, &center);
     FastVecAdd(&center, (char *)g_backdrop_basis_vectors - 0x230, &center);
     qcopy(&up, &g_backdrop_basis_vectors[1]);
@@ -34,10 +33,10 @@ void backdrop_draw_fade_layers(Moby *moby)
     vec_scale_to_length(0.35f, &side, &side);
     FastVecSub(&corner, &center, &up);
     FastVecAdd(&corner, &corner, &side);
-    qcopy(&layer_v.position[0], &corner);
-    qcopy(&layer_u.position[0], &corner);
-    qcopy(&low_layer_v.position[0], &corner);
-    qcopy(&low_layer_u.position[0], &corner);
+    qcopy(layer_v.position, &corner);
+    qcopy(layer_u.position, &corner);
+    qcopy(low_layer_v.position, &corner);
+    qcopy(low_layer_u.position, &corner);
     FastVecSub(&corner, &center, &up);
     FastVecSub(&corner, &corner, &side);
     qcopy(&layer_v.position[1], &corner);

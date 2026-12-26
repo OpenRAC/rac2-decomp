@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntitySpawnVars {
@@ -13,18 +14,16 @@ typedef struct SiberiusEntitySpawnVars {
     /* 0x338 */ s32 owner_338;
 } SiberiusEntitySpawnVars;
 
-typedef int Quad128 __attribute__((mode(TI)));
-extern void matrix_mul_vec3(Quad128 *, Quad128 *, char *);
-typedef int TI128 __attribute__((mode(TI)));
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 extern void group_destroy_attached_parts(char *, char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void matrix_mul_vec3(TI128 *, TI128 *, char *);
-extern void FastVecAdd(TI128 *, TI128 *, char *);
-extern char *SpawnExplosion_pal(TI128 *, int, int, int, int, int, int, int, float, float, int, int, int,
+extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
+extern void FastVecAdd(VecQuad *, VecQuad *, char *);
+extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
                           int);
 extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(TI128 *, TI128 *, float);
-extern void part_spawn_masked_debris_pal(char *, int, TI128 *, float, float, float, float, int);
+extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
+extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Arm the object's mode, then set up its position and hand it to the launcher.
    func_PAL_002B15D8's integer mask is its last parameter, and this compiler sets the
@@ -33,8 +32,8 @@ extern void part_spawn_masked_debris_pal(char *, int, TI128 *, float, float, flo
 void entity_spawn_death_effects_pal(Moby *moby)
 {
     SiberiusEntitySpawnVars *vars;
-    TI128 local_pos[1];
-    TI128 push_vel;
+    VecQuad local_pos[1];
+    VecQuad push_vel;
 
     vars = moby->pvars;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

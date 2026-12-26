@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* number of live effects of this kind, and the five slots they occupy */
 extern float g_active_slot_effect_count __attribute__((sda));
@@ -24,8 +24,8 @@ extern void part_spawn_blue_explosion(void *);
    camera when the hero is close. */
 void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
                         s32 a6, s32 a7, s32 aim_check, s32 a9, s32 a10, s32 a11, s32 a12) {
-    TI128 sphere;
-    TI128 from_hero;
+    VecQuad sphere;
+    VecQuad from_hero;
     s32 i;
     Moby *moby;
     u8 *pvars;

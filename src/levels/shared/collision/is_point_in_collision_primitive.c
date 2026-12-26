@@ -1,11 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
-typedef union {
-    Quad q;
-    float f[4];
-} Vec;
 
 /* The grid's primitive (func_L00_002DB350): its centre, then which shape it is. */
 typedef struct {
@@ -45,9 +41,9 @@ extern float fast_vec_dist(float *, float *);
    tested in its own space: a cuboid against the unit cube, a cylinder against the unit
    cylinder, and a pill against its cylinder and then the sphere at either end. */
 /* Tells whether a point is inside a collision shape. */
-int IsPointInCollisionPrimitive(Quad *position, CollisionPrimitive *primitive, float radius)
+int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive, float radius)
 {
-    Vec origin, axis, local, transformed;
+    Vec4 origin, axis, local, transformed;
     float *point = origin.f;
 
     origin.q = *position;

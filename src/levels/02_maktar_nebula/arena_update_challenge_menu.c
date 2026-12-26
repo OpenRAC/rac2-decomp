@@ -1,9 +1,12 @@
 #include "names.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -28,14 +31,14 @@ typedef struct {
     u8 gap[24];
     int field1c0, field1c4;
 } InputView;
-extern unsigned char g_pad_state[];
+extern PadState g_pad_state;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
 typedef struct {
     u8 pad[4];
     u8 enabled;
     u8 rest[0xdb];
 } MenuRecord;
-extern unsigned char g_material_l02_table[];
+extern WeaponRow g_material_l02_table[];
 #define MENU ((MenuRecord *)D_L02_00264A70)
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table_2 __attribute__((sda));
@@ -50,16 +53,16 @@ void arena_update_challenge_menu(Moby *object)
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);
     if (state->timer==0) {
-        if ((((InputView *)g_pad_state)->field1c4&0x2000) && state->unk_118<13) {
+        if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_118<13) {
             for (i=state->unk_118+1;i<14;i++) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x1e] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 state->unk_118=i;
@@ -68,7 +71,7 @@ void arena_update_challenge_menu(Moby *object)
                 snd_play_from_global_bank(3,0,0);
                 break;
             }
-        } else if ((((InputView *)g_pad_state)->field1c4&0x8000) && state->unk_118>0) {
+        } else if (((int)g_pad_state.pressed_unmasked&PAD_LEFT) && state->unk_118>0) {
             found=0;
             if (state->unk_118==1) {
                 state->unk_118=0;
@@ -78,11 +81,11 @@ void arena_update_challenge_menu(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x1e] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 if (i==8) {
-                    MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0);
+                    MenuRecord *choice = (MenuRecord *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->enabled) continue;
                 }
                 state->unk_118=i;
@@ -95,7 +98,7 @@ void arena_update_challenge_menu(Moby *object)
             snd_play_from_global_bank(3,0,0);
         }
     } else FastDecTimer((short *)&state->timer);
-    input = (InputView *)g_pad_state;
+    input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
         if (state->unk_118==0) {
             state->unk_120=(unsigned short)state->unk_118;
@@ -110,8 +113,8 @@ void arena_update_challenge_menu(Moby *object)
         } else {
             if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->unk_118][2])]) return;
             if (state->unk_118>=12 && !flag_is_byte_set()) return;
-            if (state->unk_118==7 && !MENU[g_item_slot_to_record[0x1e]].enabled) return;
-            if (state->unk_118==8 && !MENU[g_item_slot_to_record[0x2a]].enabled) return;
+            if (state->unk_118==7 && !g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (state->unk_118==8 && !g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
         }
         state->unk_120=(unsigned short)state->unk_118;
         state->unk_122=0;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_frame_l18_counter __attribute__((sda));
 extern s32 g_banner_x __attribute__((sda));
@@ -48,7 +48,7 @@ void banner_update(Moby *obj) {
 
     if (obj->state == 0) {
         state->phase = math_random_angle();
-        *(TI128 *)((u8 *)state + 0x140) = *(TI128 *)obj->position;
+        *(VecQuad *)((u8 *)state + 0x140) = *(VecQuad *)obj->position;
         ribbon_init_emitters(obj);
         moby_set_state(obj, 1, -1);
     }

@@ -1,12 +1,12 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 #define STREAK_COUNT 20
 #define SMOKE_COUNT 20
 
-typedef int Quad __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
 /* The parts of the hero that this file reads. */
@@ -56,7 +56,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     float angle = 0.0f;
     int i;
 
-    *(Quad *)base = 0;
+    *(VecQuad *)base = 0;
     base[0] = 0.3f;
     base[1] = -1.0f;
     base[3] = 1.0f;

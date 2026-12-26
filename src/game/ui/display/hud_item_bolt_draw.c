@@ -45,7 +45,7 @@ extern void TerminateThread(int);
 extern void DeleteThread(int);
 extern void kernel_process_queue_entry_c(int);
 extern void RemoveDmacHandler(int, int);
-extern int func_00126DC0(CleanupCallback);
+extern int sceGsSyncVCallback(CleanupCallback);
 extern int mpeg_dec_shutdown(void *);
 extern int mpeg_reset_audio_dma(void *);
 extern int mpeg_return_true(void *);
@@ -60,7 +60,7 @@ void mpeg_shutdown_player(void)
     DeleteThread(g_movie_player_thread_id);
     kernel_process_queue_entry_c(2);
     RemoveDmacHandler(2, *(int *)(g_movie_player_state[0] + 0xd8000 + 0x10f8));
-    func_00126DC0(timer_update_vsync_counters);
+    sceGsSyncVCallback(timer_update_vsync_counters);
     mpeg_dec_shutdown(g_movie_player_state[0] + 0xd9048);
     mpeg_reset_audio_dma(g_movie_player_state[0] + 0xd9100);
     mpeg_return_true(g_movie_player_state[0] + 0xd9040);

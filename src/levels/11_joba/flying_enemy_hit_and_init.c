@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char g_camera_l11_position[];
 extern int FloatToInt(float);
@@ -21,46 +22,45 @@ extern float func_L00_002EE290(void *);
 extern void FastVecAdd(char *,char *,char *);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(char *);
-#define F(p,t,o) (*(t *)((char *)(p)+(o)))
 /* Initializes the object, adjusts hit velocity, and keeps active movement near its target. */
-void flying_enemy_hit_and_init(char *moby) {
-    char *vars=F(moby,char *,0x68), *hit;
+void flying_enemy_hit_and_init(Moby *moby) {
+    char *vars=(moby->pvars), *hit;
     float v[4], angle, z;
-    if (F(moby,unsigned char,0x20)==0) {
-        F(vars,unsigned char,0x48)=FloatToInt(15.0f);
-        F(vars,unsigned char,0x4A)=FloatToInt(4.0f);
-        F(vars,unsigned char,0x29)=1;
-        F(vars,char *,0x18)=vars+0x100;
+    if ((moby->state)==0) {
+        (*(unsigned char *)((char *)(vars)+0x48))=FloatToInt(15.0f);
+        (*(unsigned char *)((char *)(vars)+0x4A))=FloatToInt(4.0f);
+        (*(unsigned char *)((char *)(vars)+0x29))=1;
+        (*(char * *)((char *)(vars)+0x18))=vars+0x100;
         angle=math_random_float_range(15.0f,40.0f)*0.017453294f;
         if(math_random_int_below(2)) angle=-angle;
-        F(vars,float,0x274)=angle;
-        if(math_random_int_below(2)==1) F(moby,unsigned short,0x34)|=0x8000;
-        F(vars,short,0x282)=0;
-        F(vars,unsigned char,0x60)=10;
-        F(vars,int,0x98)=4;
-        F(vars,float,0x84)=0.65f;
-        F(vars,float,0x80)=0.6f;
-        F(vars,float,0x100)=0.6f;
-        F(vars,float,0x104)=0.05f;
-        F(vars,float,0x8C)=0.4f;
-        F(vars,float,0x108)=0.4f;
-        F(vars,float,0x10C)=0.4f;
-        F(vars,float,0x134)=0.01f;
-        F(vars,float,0x110)=1.5707964897155762f;
-        F(vars,float,0x130)=0.523598849773407f;
-        F(vars,float,0x12C)=0.0027777778450399637f;
-        F(vars,unsigned char,0x28)=3;
+        (*(float *)((char *)(vars)+0x274))=angle;
+        if(math_random_int_below(2)==1) (moby->flags)|=0x8000;
+        (*(short *)((char *)(vars)+0x282))=0;
+        (*(unsigned char *)((char *)(vars)+0x60))=10;
+        (*(int *)((char *)(vars)+0x98))=4;
+        (*(float *)((char *)(vars)+0x84))=0.65f;
+        (*(float *)((char *)(vars)+0x80))=0.6f;
+        (*(float *)((char *)(vars)+0x100))=0.6f;
+        (*(float *)((char *)(vars)+0x104))=0.05f;
+        (*(float *)((char *)(vars)+0x8C))=0.4f;
+        (*(float *)((char *)(vars)+0x108))=0.4f;
+        (*(float *)((char *)(vars)+0x10C))=0.4f;
+        (*(float *)((char *)(vars)+0x134))=0.01f;
+        (*(float *)((char *)(vars)+0x110))=1.5707964897155762f;
+        (*(float *)((char *)(vars)+0x130))=0.523598849773407f;
+        (*(float *)((char *)(vars)+0x12C))=0.0027777778450399637f;
+        (*(unsigned char *)((char *)(vars)+0x28))=3;
         enemy_reset_to_idle(moby);
     }
-    if(F(moby,unsigned char,0x95)>=2) {
+    if((moby->behavior)>=2) {
         hit=moby_get_hit(moby,0x10000,1);
         if(hit) {
-            char *other=F(hit,char *,0x20);
-            if(other && !F(moby,unsigned char,0x31) &&
-            (F(other,short,0xAA)==0xA03 /* moby class 2563 */ || F(other,short,0xAA)==0xB89 /* moby class 2953 */)) F(hit,int,0x2C)=0;
-            if(F(vars,short,0x286)) {
+            char *other=(*(char * *)((char *)(hit)+0x20));
+            if(other && !(moby->in_view) &&
+            ((*(short *)((char *)(other)+0xAA))==0xA03 /* moby class 2563 */ || (*(short *)((char *)(other)+0xAA))==0xB89 /* moby class 2953 */)) (*(int *)((char *)(hit)+0x2C))=0;
+            if((*(short *)((char *)(vars)+0x286))) {
                 char *velocity=hit+0x10;
-                FastVecSub(v,(float *)arena_get_center_point(F(moby,int,0xB8)),(float *)(moby+0x10));
+                FastVecSub(v,(float *)arena_get_center_point(((int)moby->parent)),(float *)moby->position);
                 v[2]=0;
                 vec_scale_to_length((char *)v,(char *)v,1.0f);
                 vec_scale_to_length((char *)v,(char *)v,FastVecDot(velocity,v));
@@ -70,35 +70,35 @@ void flying_enemy_hit_and_init(char *moby) {
             }
         }
         if(moby_apply_damage_to_object(moby,vars+0x50,0)==5) {
-            F(vars,int,0xE0)=0;
-            F(vars,float,0xE4)=0.8377581834793091f;
+            (*(int *)((char *)(vars)+0xE0))=0;
+            (*(float *)((char *)(vars)+0xE4))=0.8377581834793091f;
         }
         enemy_update_target_lock(moby);
-        if(F(vars,short,0x286)) {
-            matrix_from_basis_rows(vars+0x210,moby+0xC0);
-            gravity_get_up_direction(moby+0x10,vars+0x240,0);
-            if(!arena_is_point_in_inner_zone(F(moby,int,0xB8),moby+0x10)) {
-                F(vars,int,0x20)=0;
+        if((*(short *)((char *)(vars)+0x286))) {
+            matrix_from_basis_rows(vars+0x210,moby->rot_rows);
+            gravity_get_up_direction(moby->position,vars+0x240,0);
+            if(!arena_is_point_in_inner_zone(((int)moby->parent),moby->position)) {
+                (*(int *)((char *)(vars)+0x20))=0;
                 moby_set_state(moby,11,4);
             }
-            if(F(moby,unsigned char,0x20)!=11) {
-                z=F(moby,float,0x18);
-                FastVecSub(v,(float *)(moby+0x10),(float *)arena_get_center_point(F(moby,int,0xB8)));
+            if((moby->state)!=11) {
+                z=(moby->position[2]);
+                FastVecSub(v,(float *)moby->position,(float *)arena_get_center_point(((int)moby->parent)));
                 v[2]=0;
                 if(func_L00_002EE290(v)>225.0f) {
                     vec_scale_to_length((char *)v,(char *)v,15.0f);
-                    FastVecAdd(moby+0x10,(char *)v,arena_get_center_point(F(moby,int,0xB8)));
-                    F(moby,float,0x18)=z;
+                    FastVecAdd(moby->position,(char *)v,arena_get_center_point(((int)moby->parent)));
+                    (moby->position[2])=z;
                 }
             }
         }
     }
-    if(!F(vars,short,0x286) && F(moby,unsigned char,0x20)!=11 && !g_hero_l11_input_blocked) {
-        F(moby,unsigned short,0x34)|=0x400;
-        if(F(moby,unsigned char,0x31) && fast_vec_dist(moby+0x10,g_camera_l11_position)<24.0f) {
+    if(!(*(short *)((char *)(vars)+0x286)) && (moby->state)!=11 && !g_hero_l11_input_blocked) {
+        (moby->flags)|=0x400;
+        if((moby->in_view) && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {
             moby_update_ground_check(moby);
-            F(moby,unsigned char,0x6F)=22;
+            (moby->shadow_range)=22;
         }
-    } else F(moby,unsigned short,0x34)&=0xFBFF;
-    if(F(moby,unsigned char,0x20)>=2 && F(vars,unsigned char,0x2E)==2) enemy_reset_to_idle(moby);
+    } else (moby->flags)&=0xFBFF;
+    if((moby->state)>=2 && (*(unsigned char *)((char *)(vars)+0x2E))==2) enemy_reset_to_idle(moby);
 }

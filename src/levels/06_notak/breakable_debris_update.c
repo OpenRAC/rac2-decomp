@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
 extern int func_0035CBA0(char *,int,int);
@@ -31,9 +31,9 @@ void breakable_l06_debris_update(Moby *obj)
     int state = obj->state;
     int i;
 
-    *(Quad *)vec_a = 0;
+    *(VecQuad *)vec_a = 0;
     vec_a[2] = obj->scale * 21.5f;
-    *(Quad *)pos = *(Quad *)vec_a;
+    *(VecQuad *)pos = *(VecQuad *)vec_a;
     switch (state) {
     case 0:
         part_spawn_object_following_effect(pos, obj, 0x50801420, -1, 0, -1, 0, 96, 430500.0f, 0.0f);
@@ -43,7 +43,7 @@ void breakable_l06_debris_update(Moby *obj)
     case 1:
         hit = func_0035CBA0(obj, 0x4010000, 0);
         if (hit && !*(int *)vars) {
-            *(Quad *)vec_a = 0;
+            *(VecQuad *)vec_a = 0;
             vec_a[1] = vec_a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;
             FastVecScale(vec_b, hit + 0x10, math_random_float_range(6.0f, 8.0f));

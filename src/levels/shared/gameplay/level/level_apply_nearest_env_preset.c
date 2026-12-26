@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/voice.h"
+
 extern int g_env_preset_count __attribute__((section(".sdata")));
 typedef struct {
     int objectValue;
@@ -12,7 +13,7 @@ typedef struct {
     unsigned short reserved;
 } EnvironmentPreset;
 extern EnvironmentPreset *g_env_preset_table __attribute__((section(".sdata")));
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern unsigned char g_fog_color_r[] __attribute__((section(".sdata"))), g_fog_color_g[] __attribute__((section(".sdata"))), g_fog_color_b[] __attribute__((section(".sdata")));
 extern float g_fog_near __attribute__((section(".sdata"))), g_fog_far __attribute__((section(".sdata"))), g_fog_near_intensity __attribute__((section(".sdata")));
 extern float g_fog_far_intensity __attribute__((section(".sdata")));
@@ -54,12 +55,12 @@ void level_apply_nearest_env_preset(unsigned char *object)
     {
         EnvironmentPreset *row = (EnvironmentPreset *)(best * 32 + (int)g_env_preset_table);
         if (row->audioEnabled) {
-            unsigned char *sound = g_sound_state;
-            *(int *)(sound + 0x64) = row->audioMode;
-            sound[0x68] = row->audio1;
-            sound[0x69] = row->audio2;
-            sound[0x6a] = row->audio3;
-            sound[0x6b] |= 7;
+            SoundVoices *sound = &g_sound_state;
+            sound->reverb_depth = row->audioMode;
+            sound->reverb_type = row->audio1;
+            sound->reverb_delay = row->audio2;
+            sound->reverb_feedback = row->audio3;
+            sound->reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
         }
     }
     snd_start_music_stream_no_loop(g_env_preset_table[best].musicTrack, 1, 1024);

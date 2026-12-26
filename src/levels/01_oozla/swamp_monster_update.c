@@ -11,6 +11,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
 extern int CollLine(void *,void *,int,void *,void *);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
@@ -32,7 +33,6 @@ extern f32 FastDiffRots(f32, f32);
 extern float IntToFloat(int);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(char *);
-typedef int TI128 __attribute__((mode(TI)));
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init(void *);
 extern void swamp_monster_update_timers(void *);

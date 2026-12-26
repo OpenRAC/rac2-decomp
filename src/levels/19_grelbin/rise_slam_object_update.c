@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera_view.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RiseSlamVars {
@@ -30,8 +31,7 @@ typedef struct RiseSlamVars {
 } RiseSlamVars;
 
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
-typedef struct { u8 prefix[0x160]; float strength; u8 unknown164[4]; int ticks,mode; } CameraShakeView;
-extern CameraShakeView g_hero_l19_state_block;
+extern CameraShake g_hero_l19_state_block;
 extern void moby_set_state(u8 *,u8,int);
 extern int IsPointInCuboid(void *,int);
 extern int flag_set_first_pending(u8 *);
@@ -87,9 +87,9 @@ void rise_slam_object_update(Moby *moby)
     case 4:
         if (flag_set_first_pending(moby)) {
             PlayMobySound(1,0,(char *)moby);
-            g_hero_l19_state_block.strength=1.0f;
-            g_hero_l19_state_block.ticks=20;
-            g_hero_l19_state_block.mode=0;
+            g_hero_l19_state_block.shake=1.0f;
+            g_hero_l19_state_block.shake_duration=20;
+            g_hero_l19_state_block.shake_timer=0;
         }
         if (math_fabs((moby->position[2]-vars->unk_08)+vars->unk_28)<0.03f)
             moby_set_state(moby,5,-1);

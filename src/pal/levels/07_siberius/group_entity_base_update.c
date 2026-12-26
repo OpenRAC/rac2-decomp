@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -60,7 +61,7 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
 extern char g_hero_position_block[];
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
    +0x30 last, as retail's store schedule requires). Then: within 24 units of D_L07_001B9200 while
@@ -70,7 +71,7 @@ extern char g_sound_state[];
 void group_entity_base_update_pal(Moby *moby)
 {
     SiberiusGroupEntityVars *vars = moby->pvars;
-    char *slot;
+    VoicePoolRow *slot;
     float accel, speed_limit;
 
     if (moby->state == 0) {
@@ -110,8 +111,8 @@ void group_entity_base_update_pal(Moby *moby)
         moby->shadow_range = 22;
     }
     if (moby->behavior != 4) {
-        slot = g_sound_state + vars->sound * 0x70;
-        if (*(char **)(slot + 0x88) != moby || !*(unsigned char *)(slot + 0x74))
+        slot = VOICE_ROW(vars->sound);
+        if ((char *)slot->voice.moby != moby || !slot->voice.state)
             vars->sound = PlayMobySound(1, 4, moby);
     }
     if (moby_apply_damage_to_object_pal(moby, (char *)vars + 0x50, 0) >= 2 || vars->unk_2E == 2) {
@@ -132,14 +133,6 @@ typedef struct {
     u8 pad230[0x260 - 0x230];
     u8 *target;
 } Vars;
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    Vars *vars;
-    u8 pad6C[0xC0 - 0x6C];
-    f32 rot[4];
-} MobyView;
 extern f32 g_group_entity_accel_step __attribute__((sda));
 extern f32 g_group_entity_speed_limit __attribute__((sda));
 extern f32 g_tracked_height_offset __attribute__((sda));
@@ -150,14 +143,14 @@ extern void math_approach_target_with_braking(void *, float, float, float, float
 extern int moby_turn_toward_target_and_step_pal(void *, float *, float);
 
 /* Follow the camera height between the moby's home and the hero, never under the floor. */
-float entity_move_to_tracked_height_pal(MobyView *moby, float *target_pos, float turn_rate)
+float entity_move_to_tracked_height_pal(Moby *moby, float *target_pos, float turn_rate)
 {
     f32 pos[4] __attribute__((aligned(16)));
-    Vars *vars = moby->vars;
+    Vars *vars = moby->pvars;
     f32 lo, hi, height, ground_height;
 
     if (vars->target != 0) {
-        matrix_mul_vec3(pos, vars->home, moby->rot);
+        matrix_mul_vec3(pos, vars->home, moby->rot_rows[0]);
         FastVecAdd(pos, pos, vars->target + 0x10);
     } else {
         qcopy(pos, vars->home);
@@ -167,9 +160,9 @@ float entity_move_to_tracked_height_pal(MobyView *moby, float *target_pos, float
     height = g_hero.ground_point[2] + g_tracked_height_offset;
     if (hi < height) height = hi;
     else if (height < lo) height = lo;
-    ground_height = coll_probe_ground_height_below(moby->pos, 0, 0.5f) + g_tracked_height_offset;
+    ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
     if (height < ground_height) height = ground_height;
-    math_approach_target_with_braking(vars->cam, height - moby->pos[2], g_group_entity_accel_step * 0.00040000002f, g_group_entity_accel_step * 0.00040000002f,
+    math_approach_target_with_braking(vars->cam, height - moby->position[2], g_group_entity_accel_step * 0.00040000002f, g_group_entity_accel_step * 0.00040000002f,
                   g_group_entity_speed_limit * 0.020000001f);
     moby_turn_toward_target_and_step_pal(moby, target_pos, turn_rate);
     return vars->f1EC;

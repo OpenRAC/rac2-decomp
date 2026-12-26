@@ -1,8 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ElevatorVars {
@@ -34,11 +36,6 @@ typedef struct CyclingPlatformVars {
 } CyclingPlatformVars;
 
 extern void moby_set_state(int, int, int);
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 extern void FastVecSub(void *, void *, void *);
 extern int flag_set_first_pending(char *);
 extern int flag_is_third_pending_set(char *);
@@ -54,8 +51,7 @@ extern int PlayMobySound(int, int, char *);
 extern void snd_stop_voice(int);
 extern int moby_is_hit_by_player_or_aim(char *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } SoundSlot;
-extern SoundSlot g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it (PAL: 50 Hz speed). */
 void elevator_l20_update_pal(Moby *moby) {
@@ -91,8 +87,8 @@ void elevator_l20_update_pal(Moby *moby) {
         if (math_fabs(state->unk_60-moby->position[1]) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
-                SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+i*0x70);
-                if (slot->owner==moby && slot->active) snd_stop_voice(i);
+                VoicePoolRow *slot = VOICE_ROW(i);
+                if ((char *)slot->voice.moby==moby && slot->voice.state) snd_stop_voice(i);
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -107,8 +103,8 @@ void elevator_l20_update_pal(Moby *moby) {
         if (math_fabs(moby->position[1]-state->unk_64) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
-                SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+i*0x70);
-                if (slot->owner==moby && slot->active) snd_stop_voice(i);
+                VoicePoolRow *slot = VOICE_ROW(i);
+                if ((char *)slot->voice.moby==moby && slot->voice.state) snd_stop_voice(i);
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -132,7 +128,7 @@ extern void yeedil_destroy_group_protopets_pal(char *);
    0x74-0x80 scaled to 50 Hz when the object starts (case 0). */
 void cycling_platform_update_pal(Moby *moby) {
     CyclingPlatformVars *state;
-    TI128 pos, rot, delta;
+    VecQuad pos, rot, delta;
     float accel;
 
     state = moby->pvars;

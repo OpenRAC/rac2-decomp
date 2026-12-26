@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern void func_2F3A80(void *, void *, void *);
@@ -22,16 +22,16 @@ void part_spawn_homing_trail_pal(u32 colour, Vector point, u8 *handle)
     Vector offset;
     u8 *record;
 
-    *(TI128 *)target = *(TI128 *)point;
+    *(VecQuad *)target = *(VecQuad *)point;
     record = func_332F58(0x1F);
     if (record == 0)
         return;
     func_2F3AB0(offset, target, handle + 0x10);
-    *(TI128 *)step = *(TI128 *)offset;
+    *(VecQuad *)step = *(VecQuad *)offset;
     func_2F3AF0(step, step, 0.25f);
     func_2F3A80(offset, handle + 0x10, step);
-    *(TI128 *)(record + 0x10) = *(TI128 *)offset;
-    *(TI128 *)(record + 0x20) = *(TI128 *)target;
+    *(VecQuad *)(record + 0x10) = *(VecQuad *)offset;
+    *(VecQuad *)(record + 0x20) = *(VecQuad *)target;
     *(u32 *)(record + 0x4) = colour;
     *(u32 *)(record + 0xC) = colour & 0xFFFFFF;
     record[0x9] = func_2F4BE0(4.0f) + 0x70;

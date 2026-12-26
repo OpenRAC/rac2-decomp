@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_L23_0042A018 is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
 
-typedef int TI16 __attribute__((mode(TI)));
 
 /* the state object word, read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -61,7 +61,7 @@ extern float g_star_offset_h __attribute__((sda));
 
 /* the quad record handed to the draw helper */
 typedef struct {
-    TI16 pos[4];
+    VecQuad pos[4];
     u32 col[4];
     float uv[4][2];
     s64 tail[4];
@@ -81,7 +81,7 @@ typedef struct {
 
 extern L23Corner g_star_quad_corners[][4];
 
-extern TI16 g_star_quad_vertices[];
+extern VecQuad g_star_quad_vertices[];
 
 extern float g_star_quad_uvs[][2];
 
@@ -113,9 +113,9 @@ extern void draw_world_quad(void *, void *, s32);
 void gfx_draw_spinning_star_quads(Moby *moby) {
     L23Spin *pvars;
     L23Quad quad;
-    TI16 m[4];
-    TI16 axis[1];
-    TI16 rot[3];
+    VecQuad m[4];
+    VecQuad axis[1];
+    VecQuad rot[3];
     float f;
     float u_scale;
     float u_offset;
@@ -148,7 +148,7 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
         quad.tail[0] = 0;
         VU1_addGSregister(0x47, 0x53001);
         boss = D_L23_001B1484_2;
-        qcopy_nc(&m[0], boss + 0xC0);
+        qcopy_nc(m, boss + 0xC0);
         qcopy_nc(&m[1], boss + 0xD0);
         qcopy_nc(&m[2], boss + 0xE0);
         qcopy(&m[3], boss + 0x10);
@@ -170,12 +170,12 @@ void gfx_draw_spinning_star_quads(Moby *moby) {
             quad.col[1] = color;
             quad.col[0] = color;
         }
-        for (i = 0, uvx0 = &quad.uv[0][0], uvy0 = &quad.uv[0][1]; i < 0x48; i++) {
+        for (i = 0, uvx0 = quad.uv[0], uvy0 = &quad.uv[0][1]; i < 0x48; i++) {
             L23Corner (*corner_table)[4] = g_star_quad_corners;
             L23Corner *corner = corner_table[i];
             float *uvy = uvy0;
             float *uvx = uvx0;
-            TI16 *pos = quad.pos;
+            VecQuad *pos = quad.pos;
 
             for (k = 3; k >= 0; k--) {
                 s32 uv_index = corner->b;

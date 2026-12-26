@@ -1,19 +1,12 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
-typedef struct {
-    char pad0[0x20];
-    unsigned char status;
-    char pad21[0x13];
-    unsigned short flags;
-    char pad36[0x74];
-    short type;
-    char padAC[0x54];
-} TransitionMoby;
 
 typedef struct {
-    TransitionMoby *object;
+    Moby *object;
     char pad4[4];
     int field8;
     char padC[20];
@@ -37,28 +30,19 @@ typedef struct {
     int end;
 } TransitionScene;
 
-typedef struct {
-    char pad[0x24];
-    int state;
-    int next;
-    char gap[0x40];
-    short limit;
-    char gap2[4];
-    short phase;
-} TransitionState;
 
 
 extern TransitionContext g_hero_moby_default;
 extern TransitionScene g_scene_playback_state;
 extern TransitionArchive g_loader_memory;
-extern TransitionState g_music_state;
+extern MusicStreamState g_music_state;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[];
 extern char g_cutscene_scratch_b[] MACRO_ADDR;
 extern int g_packet_buffer_size;
 extern float g_screen_fade;
 extern int g_screen_flash_alpha __attribute__((sda));
-extern TransitionMoby *g_moby_pool_end;
+extern Moby *g_moby_pool_end;
 
 extern void FastMemSet(void *, int, int);
 extern void gfx_select_packet_buffer_setup(void);
@@ -74,8 +58,8 @@ extern int snd_resume_music_stream(void);
 /* Sets up the scene for a screen transition: clears work areas, hides some objects, chooses the music and starting state, then waits until the scene is ready. */
 void level_transition_scene_start(int mode)
 {
-    TransitionMoby *p;
-    TransitionMoby *object;
+    Moby *p;
+    Moby *object;
     int offset;
     int state;
     int music;
@@ -105,8 +89,8 @@ void level_transition_scene_start(int mode)
     object = g_hero_moby_default.object;
     p = g_moby_pool_end;
     object->flags |= 1;
-    for (; p->status != 255; p++) {
-        if (!(p->status & 0x80) && (p->type == 0x4A /* moby class 74 */ || p->type == MOBY_CLASS_DECOY))
+    for (; p->state != 255; p++) {
+        if (!(p->state & 0x80) && (p->oclass == 0x4A /* moby class 74 */ || p->oclass == MOBY_CLASS_DECOY))
             p->flags |= 0x80;
     }
 
@@ -123,10 +107,10 @@ void level_transition_scene_start(int mode)
         load_parts_set_from_disc(music, channel);
     }
 
-    g_music_state.state = state + 5000;
-    g_music_state.next = 0;
+    g_music_state.queued_secondary_track = state + 5000;
+    g_music_state.queued_volume = 0;
     load_select_segment_update_world(0);
-    while (g_music_state.phase != 3 || g_music_state.limit >= 6000) {
+    while (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000) {
         UpdateSoundVoices();
         sceGsSyncV(0);
     }

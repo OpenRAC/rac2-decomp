@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
@@ -25,7 +25,7 @@ extern float g_breakable_piece_speeds[2] SDATA(D_L03_001B1AA0) __attribute__((sd
 void endako_breakable_update_pal(Moby *moby) {
     u8 *state = moby->pvars;
     float a[4] __attribute__((aligned(16)));
-    Quad zero = 0;
+    VecQuad zero = 0;
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
     int i;
@@ -48,7 +48,7 @@ void endako_breakable_update_pal(Moby *moby) {
     case 2:
         part_explode_object_into_pieces_pal(moby, g_breakable_piece_lifetimes, g_breakable_piece_spin, g_breakable_piece_speeds, 127, 0, g_breakable_flag_bit, 1, 65535, 255, 0);
         part_spawn_scaled_bolts_pal(moby, 1, 3.0f);
-        *(Quad *)b = zero;
+        *(VecQuad *)b = zero;
         moby_compute_local_point(moby, a, 0, 0, moby->scale*20.0f);
         SpawnExplosion_pal(a, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20.0f);
         SpawnExplosionEffects_pal(moby, b, a, 0.0f, 0.0f, 15, 0, 0, 0.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, 9.0f, 1.0f, 0.0f);

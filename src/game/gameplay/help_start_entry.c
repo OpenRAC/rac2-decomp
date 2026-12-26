@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+
 /* func_002887B0: the switch only sets a flag (retail's jump table lands on one shared
  * a1 = 1), one call per arm is cross-jumped into retail's single call, and the per-class
  * word is cleared when the call succeeds. The table it clears is D_00139868 (lui 0x14 /
@@ -31,9 +33,7 @@
  * second argument, and the remaining difference is that register coalescing.
  */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 typedef struct {
     int word00;
@@ -49,9 +49,9 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern ClassRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
 extern int g_help_entry_state[];
 
@@ -60,7 +60,7 @@ extern int menu_seek_chain_entry(int, int);
 /* Starts a help entry with the short or long variant depending on its id. Returns whether it started. */
 int help_start_entry(int helpId)
 {
-    ClassRecord *record = &g_weapon_table[g_item_slot_to_record[helpId]];
+    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
     int result = 0;
 
     if (record->word00 != 0) {

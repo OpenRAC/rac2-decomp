@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern int g_hero_mode_state[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
@@ -34,10 +36,6 @@ extern int FloatToInt(float);
 extern float FastVecDot(void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} HopVector;
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
                          f32 acceleration, f32 damping, f32 limit, s32 direction);
 typedef struct {
@@ -104,7 +102,7 @@ extern u32 g_running_total __attribute__((sda));
 int hero_check_surface_contact_pal(int update) {
     char *surface_entry;
     Moby *moby;
-    HopVector push;
+    Vec4 push;
     int is_special;
     float push_scale;
 
@@ -133,7 +131,7 @@ int hero_check_surface_contact_pal(int update) {
     is_special = 0;
     if (*(int *)((u8 *)surface_entry + 0x30) & 1) {
         qcopy(&push, surface_entry + 0x10);
-        if (*(float *)((u8 *)surface_entry + 0x1C) == 5627.925f) is_special = 1;
+        if (*(float *)((u8 *)surface_entry + 0x1C) == HIT_PUSH_MARK) is_special = 1;
     } else if (*(char **)((u8 *)surface_entry + 0x20)) {
         FastVecSub(push.f, (float *)((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x80),
                      (float *)(*(char **)((u8 *)surface_entry + 0x20) + 0x10));

@@ -17,36 +17,21 @@ typedef struct {
     char gap[8];
     int triggers[5], targets[5], fallback[5];
 } SelectData;
-typedef struct {
-    char pad[0x20];
-    unsigned char state;
-    char pad21[3];
-    char *model;
-    char pad28[0xA];
-    short timer;
-    unsigned short flags;
-    char pad36[0x32];
-    SelectData *data;
-    char pad6C[0x2C];
-    int animation;
-    char pad9C[0x20];
-    unsigned char choice;
-} SelectMoby;
 
 /* Checks the five entry slots of a ride platform. When one is selected, the platform moves to
    that slot's start point, turns to face along it and switches to its moving state (PAL: 50 Hz
    timings). */
 void ride_platform_select_entry_pal(Moby *self) {
-    SelectMoby *moby = (SelectMoby *)self;
-    SelectData *data = moby->data;
+    Moby *moby = (Moby *)self;
+    SelectData *data = moby->pvars;
     char *target;
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
             (IsPointInCuboid(&g_hero.motion, data->triggers[i]) || data->current == i)) {
-            moby->animation = *(int *)(moby->model + 0x10);
+            moby->collision = *(int *)(((char *)moby->pclass) + 0x10);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->animation = *(int *)(moby->model + 0x10);
+            moby->collision = *(int *)(((char *)moby->pclass) + 0x10);
             if (data->targets[i] != -1) {
                 target = g_path_l17_table[data->targets[i]];
                 qcopy(self->position, target + 0x10);
@@ -58,9 +43,9 @@ void ride_platform_select_entry_pal(Moby *self) {
                     self->rot[2] = fast_arc_tan(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
                 }
             }
-            moby->choice = i;
+            moby->unk_BC = i;
             moby->state = 2;
-            moby->timer = 0x80;
+            moby->draw_dist = 0x80;
             data->cooldown = g_platform_move_speed * 0.020000001f;
             data->active = 1;
             data->current = -1;

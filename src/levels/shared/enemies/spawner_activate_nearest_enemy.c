@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpawnerActivateVars {
@@ -18,7 +19,6 @@ typedef struct SpawnerActivateVars {
 /* func_L18_004273F0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned int g_condition_target_lists[];
 extern char *g_moby_l18_table;
@@ -56,7 +56,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
             foundPoint = 1;
         }
     } else {
-        *(TI128 *)targetPoint = *(TI128 *)(g_path_pointer_table[vars->unk_378] + 0x10);
+        *(VecQuad *)targetPoint = *(VecQuad *)(g_path_pointer_table[vars->unk_378] + 0x10);
     }
 
     listEntry = (u16 *)g_condition_target_lists[obj->group];

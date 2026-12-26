@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 extern char g_hero_moby_default[];
 extern void music_Unpause(void);
 extern void stub_empty_4(void);
@@ -33,7 +32,7 @@ void scene_end_playback_pal(void) {
         pad_clear_port_state();
     } else {
         state = mode_block + 0x80;
-        *(TI128 *)pose = *(TI128 *)state;
+        *(VecQuad *)pose = *(VecQuad *)state;
         pose[2] = FastAddRotations(pose[2], -2.3f);
         mode_block += 0x70;
         stub_empty_14(mode_block, pose, 0, 1);

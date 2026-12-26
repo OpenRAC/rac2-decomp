@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 /* Local vector transfers retain all four components. */
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
@@ -25,7 +24,7 @@ typedef struct { int enabled; void *handle; int timer; } DestructionState;
 /* Waits for a hit, then explodes with a burst of sparks and debris. */
 void UpdateDestructibleObjectEffects(Moby *moby) {
     DestructionState *vars=moby->pvars;
-    Vec effect_offset, offset_min_start,offset_max_start,offset_min_end,offset_max_end,velocity_min_start,velocity_max_start,velocity_min_end,velocity_max_end,offset_min,offset_max,velocity_min,velocity_max;
+    Vec4 effect_offset, offset_min_start,offset_max_start,offset_min_end,offset_max_end,velocity_min_start,velocity_max_start,velocity_min_end,velocity_max_end,offset_min,offset_max,velocity_min,velocity_max;
     effect_offset.q=0; effect_offset.f[2]=-8.0f;
     switch(moby->state) {
     case 0:

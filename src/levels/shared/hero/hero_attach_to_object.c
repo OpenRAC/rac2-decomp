@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
-typedef int VectorBits __attribute__((mode(TI)));
 typedef struct SmallSlotReset128Owner {
     unsigned char prefix_00[0x120]; void *slots_120[10]; int count_148; int active_14c;
 } SmallSlotReset128Owner;
@@ -45,8 +45,8 @@ void hero_attach_to_object(s32 mode, s32 index, u8 *object)
     func_002A677C(*(u8 **)(g_hero + 0x2290));
     *(s16 *)(g_hero + 0x24F2) = index;
     if (mode == 4) {
-        *(VectorBits *)(g_hero + 0x80) = *(VectorBits *)(object + 0x10);
-        *(VectorBits *)(g_hero + 0x90) = *(VectorBits *)(object + 0xF0);
+        *(VecQuad *)(g_hero + 0x80) = *(VecQuad *)(object + 0x10);
+        *(VecQuad *)(g_hero + 0x90) = *(VecQuad *)(object + 0xF0);
         *(s16 *)(g_hero + 0x24D4) = *(u16 *)(g_hero + 0x24CC);
         *(s32 *)(g_hero + 0x24CC) = 3;
     }

@@ -7,8 +7,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sweeper_bot.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } Vec;
+#include "structs/vector.h"
+#include "enums/item_id.h"
 extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
 extern void DeleteMoby(void *);
@@ -44,7 +44,7 @@ extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 void sweeper_bot_update_core(Moby *moby) {
     SweeperBotVars *vars=moby->pvars;
     float scale;
-    Vec hit_point,push_direction;
+    Vec4 hit_point,push_direction;
     if(moby->state==0) {
         if(vars->unk_29C) {
             scale=g_sweeper_bot_speed_fast;
@@ -106,8 +106,8 @@ void sweeper_bot_update_core(Moby *moby) {
         part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count++;
-            if(g_bot_hit_count>=10 && !g_item_enabled_flags[0x1C]) {
-                g_item_enabled_flags[0x1C]=1;
+            if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
+                g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index(0x1233,-1);
                 g_bot_hit_flag=1;

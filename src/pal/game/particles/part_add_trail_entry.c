@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartAddVars {
@@ -9,10 +10,9 @@ typedef struct PartAddVars {
     /* 0x64 */ s32 unk_64;
 } PartAddVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
-    TI128 a;
-    TI128 b;
+    VecQuad a;
+    VecQuad b;
     float life;
     void *owner;
     int pad28, pad2C;
@@ -23,7 +23,7 @@ extern Slot g_part_trail_entry_table[];
 void part_add_trail_entry_pal(Moby *obj, void *other)
 {
     PartAddVars *vars = obj->pvars;
-    TI128 joint_pos;
+    VecQuad joint_pos;
     int i;
 
     moby_transform_joint_to_world(obj, 1, &joint_pos);

@@ -1,18 +1,18 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "enums/hero_state.h"
 
 /* func_PAL_L00_0042E68C, the PAL copy of func_L00_004291A0: the same C, with the duration scaled
  * for 50 Hz at both uses and object + 0x30 named early, so it takes its stack slot ahead of gcse's
  * reaching registers. */
 
-typedef int InitQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
 extern u8 *g_launch_path_table[];
-typedef struct { u8 pad[0x194]; InitQuad *transform; } PathCamera;
+typedef struct { u8 pad[0x194]; VecQuad *transform; } PathCamera;
 extern PathCamera g_camera_l00_state;
 extern float fast_arc_tan(float x, float y);
-extern void vec_clear_128(InitQuad *v);
+extern void vec_clear_128(VecQuad *v);
 extern int hero_l00_set_move_state(int event, int value);
 extern float fast_vec_dist(char *a, char *b);
 extern float IntToFloat(int);
@@ -55,7 +55,7 @@ void cam_path_motion_init_pal(u8 *object)
     float *weights = data->weights;
     int accepted;
     float distance;
-    InitQuad *transform;
+    VecQuad *transform;
     u8 *position;
     data->active = 1;
     motion = (MotionPrefix *)(*(u8 **)(object + 0x70) + 0x40);
@@ -111,12 +111,12 @@ void cam_path_motion_init_pal(u8 *object)
     { u8 *saved = *(u8 **)(object + 0x70);
     *(float *)saved = 0.03f;
     *(float *)(saved + 4) = 0.2f;
-    vec_clear_128((InitQuad *)(saved + 0x10));
+    vec_clear_128((VecQuad *)(saved + 0x10));
     }
     { u8 *saved = *(u8 **)(object + 0x70);
     *(float *)(saved + 0x20) = 0.03f;
     *(float *)(saved + 0x24) = 0.2f;
-    vec_clear_128((InitQuad *)(saved + 0x30));
+    vec_clear_128((VecQuad *)(saved + 0x30));
     }
     transform = g_camera_l00_state.transform;
     qcopy(position, transform + 3);

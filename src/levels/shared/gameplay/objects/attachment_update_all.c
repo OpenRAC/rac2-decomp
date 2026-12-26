@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 #include "include_asm.h"
 
 extern u8 g_attachment_records[];
@@ -42,13 +43,12 @@ void attachment_update_all(void) {
 
 /* func_L00_002A5CB0 is built in L00_002A5CB0.c. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The hero block fields this body reads. */
 typedef struct {
     u8 pad000[0x80];
-    TI128 q080;
-    TI128 q090;
+    VecQuad q080;
+    VecQuad q090;
     u8 pad0a0[0x1860 - 0xa0];
     u8 *p1860;
     u8 pad1864[0x2290 - 0x1864];
@@ -84,8 +84,8 @@ void hero_update_held_object(void) {
             return;
         }
         p = obj->position;
-        qcopy(p, (TI128 *)g_hero.motion.pos);
-        qcopy(obj->rot, (TI128 *)g_hero.motion.rot);
+        qcopy(p, (VecQuad *)g_hero.motion.pos);
+        qcopy(obj->rot, (VecQuad *)g_hero.motion.rot);
         obj->draw_dist = 0x40;
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x31) = 1;
         *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x30) = 0;
@@ -103,7 +103,7 @@ void hero_update_held_object(void) {
         qcopy(held + 0x10, s.matrix[3]);
         func_002A0F48(held);
         vec_clear_128(s.euler);
-        s.euler[2] = -((float *)(TI128 *)g_hero.motion.rot)[2];
+        s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];
         euler_to_matrix(s.rotation, s.euler);
         multiply_matrix(s.matrix, s.matrix, s.rotation);
         copy_matrix3x4(*(u8 * *)((char *)&g_hero + 0x1860) + 0xC0, s.matrix);

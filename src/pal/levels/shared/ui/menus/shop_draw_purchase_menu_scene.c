@@ -1,7 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/camera.h"
 typedef struct {
     char pad00[8];
     int state, initialize;
@@ -22,23 +23,15 @@ typedef struct {
     char pad8c[4];
     int field90, field94;
     char pad98[0x48];
-    Quad saved;
+    VecQuad saved;
     char padf0[0x654];
     int auxiliary;
 } MenuState;
 extern char g_purchase_menu_model[];
 #define menu ((MenuState *)D_L00_0022F7C0)
-typedef struct {
-    char pad00[0x370];
-    float x;
-    char pad374[0x10];
-    float y;
-    char pad388[0x10];
-    float z, w;
-} CameraState;
-extern CameraState g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern char g_hero_saved_vector[];
-extern Quad g_shop_quad_buffer[] __attribute__((sda));
+extern VecQuad g_shop_quad_buffer[] __attribute__((sda));
 extern char g_scratch_vec_pair[], g_scratch_vec_secondary[];
 typedef struct {
     int words[2];
@@ -155,8 +148,8 @@ void shop_draw_purchase_menu_scene_pal(void)
                 qcopy(&menu->saved, g_hero_saved_vector);
                 /* Save the three camera basis vectors before resetting the view. */
                 {
-                    Quad * src = (Quad *)(g_hero_saved_vector + 0x220);
-                    Quad * dst = (Quad *)g_shop_quad_buffer;
+                    VecQuad * src = (VecQuad *)(g_hero_saved_vector + 0x220);
+                    VecQuad * dst = (VecQuad *)g_shop_quad_buffer;
                     dst[0] = src[0];
                     dst[1] = src[1];
                     dst[2] = src[2];
@@ -164,10 +157,10 @@ void shop_draw_purchase_menu_scene_pal(void)
                 qzero(g_hero_saved_vector + 0x220);
                 qzero(g_scratch_vec_pair);
                 qzero(g_scratch_vec_secondary);
-                g_camera_l00_state.x = 1;
-                g_camera_l00_state.y = 1;
-                g_camera_l00_state.z = 1;
-                g_camera_l00_state.w = 1;
+                g_camera_l00_state.matrix[0][0] = 1;
+                g_camera_l00_state.matrix[1][1] = 1;
+                g_camera_l00_state.matrix[2][2] = 1;
+                g_camera_l00_state.matrix[2][3] = 1;
                 gfx_build_view_matrices();
             }
             {

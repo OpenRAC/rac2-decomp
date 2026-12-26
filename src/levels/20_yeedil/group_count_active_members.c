@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilSwitchPlatformVars {
@@ -396,11 +398,6 @@ ret0:
 
 /* func_L20_00443790 is defined in L20_00443790-helpers-g8.c. */
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
@@ -416,11 +413,11 @@ void tumbling_debris_update(Moby *moby) {
     state->unk_08 = state->unk_08 - state->unk_20;
     work[2].q = 0;
     work[2].f[2] = 0.5f;
-    matrix_mul_vec3(&work[0], &work[2], moby->rot_rows);
+    matrix_mul_vec3(work, &work[2], moby->rot_rows);
     quaternion_to_rotation_basis((char *)state + 0x10, &work[3]);
     multiply_matrix3x3(moby->rot_rows, &work[3], moby->rot_rows);
     matrix_mul_vec3(&work[1], &work[2], moby->rot_rows);
-    FastVecSub(&work[2], &work[0], &work[1]);
+    FastVecSub(&work[2], work, &work[1]);
     FastVecAdd(moby->position, moby->position, (char *)&work[2]);
     if (fast_dec_word_timer((char *)state + 0x24) != 0) {
         DeleteMoby(moby);
@@ -437,8 +434,8 @@ extern u8 *ActivateGroupMemberAt(int, const float *, const float *, float);
 /* Finds the group member to activate along the enemy aim and returns it. */
 u8 *group_activate_member_along_aim(Moby *moby) {
     YeedilGroupActivateVars *state = moby->pvars;
-    TI128 origin;
-    TI128 direction;
+    VecQuad origin;
+    VecQuad direction;
     float spread;
 
     spread = 1.0471977f;
@@ -451,8 +448,8 @@ extern char *yeedil_projectile_spawn(char *, char *, char *, float, int, float);
 /* Fires a new projectile along the enemy aim with a random lifetime. */
 char *enemy_fire_projectile_along_aim(Moby *moby) {
     YeedilEnemyFireVars *state = moby->pvars;
-    TI128 origin;
-    TI128 direction;
+    VecQuad origin;
+    VecQuad direction;
     float spread;
     float spread_copy;
     int lifetime;
@@ -656,8 +653,7 @@ extern int PlayMobySound(int, int, char *);
 extern void snd_stop_voice(int);
 extern int moby_is_hit_by_player_or_aim(char *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } SoundSlot;
-extern SoundSlot g_sound_state[];
+extern SoundVoices g_sound_state;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it. */
 void elevator_l20_update(Moby *moby) {
@@ -693,8 +689,8 @@ void elevator_l20_update(Moby *moby) {
         if (math_fabs(state->unk_60-moby->position[1]) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
-                SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+slot_index*0x70);
-                if (slot->owner==moby && slot->active) snd_stop_voice(slot_index);
+                VoicePoolRow *slot = VOICE_ROW(slot_index);
+                if ((char *)slot->voice.moby==moby && slot->voice.state) snd_stop_voice(slot_index);
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -709,8 +705,8 @@ void elevator_l20_update(Moby *moby) {
         if (math_fabs(moby->position[1]-state->unk_64) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
-                SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+slot_index*0x70);
-                if (slot->owner==moby && slot->active) snd_stop_voice(slot_index);
+                VoicePoolRow *slot = VOICE_ROW(slot_index);
+                if ((char *)slot->voice.moby==moby && slot->voice.state) snd_stop_voice(slot_index);
             }
             state->slot_index=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
@@ -731,7 +727,7 @@ extern void yeedil_destroy_group_protopets(char *);
 /* Updates a platform that rises, waits, drops and waits again in a repeating cycle. */
 void cycling_platform_update(Moby *moby) {
     CyclingPlatformVars *state;
-    TI128 pos, rot, delta;
+    VecQuad pos, rot, delta;
     float accel;
 
     state = moby->pvars;

@@ -8,6 +8,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
 extern unsigned short **g_yeedil_death_lists __attribute__((section(".sdata")));
@@ -49,10 +50,6 @@ extern void moby_queue_hit(char *object, int kind, int bits, float strength, voi
 extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern char *debris_l20_spawn_piece(char *, char *, char *, char *);
 
-typedef union {
-    int q __attribute__((mode(TI)));
-    float f[4];
-} Vector;
 
 typedef struct {
     char pad0[0x21C];
@@ -73,9 +70,9 @@ void yeedil_boss_explode_death(Moby *self) {
     char *other;
     float height;
     float scale;
-    Vector position;
-    Vector velocity;
-    Vector accel;
+    Vec4 position;
+    Vec4 velocity;
+    Vec4 accel;
     int color_a;
     int color_b;
     int c;

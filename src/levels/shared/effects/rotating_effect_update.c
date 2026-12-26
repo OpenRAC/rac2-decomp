@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RotatingEffectVars {
@@ -13,7 +14,6 @@ typedef struct RotatingEffectVars {
     /* 0x58 */ f32 base_height;
 } RotatingEffectVars;
 
-typedef int EffectQuad __attribute__((mode(TI)));
 typedef struct { unsigned char b[256]; } EffectSlot;
 extern EffectSlot *g_moby_l04_pool;
 extern int g_game_tick_counter __attribute__((section(".data")));
@@ -45,12 +45,12 @@ void rotating_effect_update(Moby *m) {
     m->rot[2]=FastAddRotations(m->rot[2],0.05235988646745682f);
     math_update_wrapped_angle_offset(m,&s->phase,&delta,0.01f,0.10471977293491364f,s->base_height);
     mode=g_game_tick_counter;
-    *(EffectQuad *)(((unsigned char *)s->unk_04) + 0x10)=*(EffectQuad *)m->position;
-    *(EffectQuad *)(((unsigned char *)s->unk_08) + 0x10)=*(EffectQuad *)m->position;
-    *(EffectQuad *)(((unsigned char *)s->unk_0C) + 0x10)=*(EffectQuad *)m->position;
-    *(EffectQuad *)(((unsigned char *)s->unk_04) + 0xF0)=*(EffectQuad *)m->rot;
-    *(EffectQuad *)(((unsigned char *)s->unk_08) + 0xF0)=*(EffectQuad *)m->rot;
-    *(EffectQuad *)(((unsigned char *)s->unk_0C) + 0xF0)=*(EffectQuad *)m->rot;
+    *(VecQuad *)(((unsigned char *)s->unk_04) + 0x10)=*(VecQuad *)m->position;
+    *(VecQuad *)(((unsigned char *)s->unk_08) + 0x10)=*(VecQuad *)m->position;
+    *(VecQuad *)(((unsigned char *)s->unk_0C) + 0x10)=*(VecQuad *)m->position;
+    *(VecQuad *)(((unsigned char *)s->unk_04) + 0xF0)=*(VecQuad *)m->rot;
+    *(VecQuad *)(((unsigned char *)s->unk_08) + 0xF0)=*(VecQuad *)m->rot;
+    *(VecQuad *)(((unsigned char *)s->unk_0C) + 0xF0)=*(VecQuad *)m->rot;
     switch((mode%60)/15) {
     case 0: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x80000040;break;
     case 1: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x80000040;break;

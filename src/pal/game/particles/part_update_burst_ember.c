@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 extern void vec_add_random_offset(void *, float);
 extern int coll_process_hit(float, void *, int, int, int);
 extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int, float, float);
@@ -9,8 +11,6 @@ extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
 extern int g_game_time[] __attribute__((sda));
 extern int FastTweenColor(int,int,float);
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; f32 f[4]; } SplitVector;
 extern void vec_clear_128(void *);
 extern int func_001163B0(void);
 void part_kill(void *);
@@ -29,7 +29,7 @@ extern float IntToFloat(int v);
 /* Updates a burst ember in two modes: 0 emits debris and hurts the hero near it every ten
    frames; 1 is flying debris that fades its colour and size. */
 void part_update_burst_ember_pal(char *p) {
- char *q=p+32; SplitVector v; struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; short mask; float scale; int last; } c; int i; float f,a,speed;
+ char *q=p+32; Vec4 v; HitInfo c; int i; float f,a,speed;
  switch(*(unsigned char *)(q+20)) {
  case 0:
   for(i=0;i<*(unsigned char *)(q+19);i++) {
@@ -42,9 +42,9 @@ void part_update_burst_ember_pal(char *p) {
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   vec_clear_128(&c);
   { Hero *hero = &g_hero;
-  c.owner=hero->moby;c.flags=0x10000;c.mode=2;c.mask=0x820;c.enabled=1;c.scale=1.0f;c.last=0; }
+  c.source=hero->moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
   if((g_game_time[0]+*(unsigned char *)(q+23))%10==0)
-   coll_process_hit(0.2f,p+16,16,(int)c.owner,(int)&c);
+   coll_process_hit(0.2f,p+16,16,(int)c.source,(int)&c);
   break;
  case 1:
   FastVecAdd(p+16,p+16,q);
@@ -60,9 +60,9 @@ void part_update_burst_ember_pal(char *p) {
 }
 
 extern char *part_spawn_smoke_alt_pal(void *, void *, int, int);
-typedef struct { SplitVector v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; } FadeSplitMotion;
-typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; SplitVector pos; FadeSplitMotion e; } FadeSplitParticle;
-typedef struct { SplitVector v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
+typedef struct { Vec4 v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; } FadeSplitMotion;
+typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; Vec4 pos; FadeSplitMotion e; } FadeSplitParticle;
+typedef struct { Vec4 v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
 extern int CollLine(void *, void *, int, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);
@@ -83,7 +83,7 @@ extern void FastVecSub(void *, void *, void *);
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 void part_update_split_spark_low_gravity_pal(FadeSplitParticle *m) {
-    SplitVector v, p;
+    Vec4 v, p;
     FadeSplitCollision c;
     FadeSplitMotion *e = &m->e;
     FadeSplitParticle *n;

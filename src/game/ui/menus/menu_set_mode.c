@@ -29,7 +29,7 @@ extern s32 g_current_game_mode;
 extern s32 g_menu_mode __attribute__((sda));
 
 extern s32 mode_get_stack_top(void);
-extern void snd_send_cmd22(s32);
+extern void snd_PauseAllSoundsInGroup(s32);
 extern s32 menu_is_state_seven(void);
 extern void music_Pause(s32);
 extern int snd_play_from_global_bank(int, unsigned int, void *);
@@ -52,7 +52,7 @@ void menu_set_mode(s32 newMode, s32 modeArg)
     g_modal_state.field58 = 0;
     g_modal_state.field88 = (mode_get_stack_top() != 3);
     if (g_current_game_mode != 3) {
-        snd_send_cmd22(0x5D);
+        snd_PauseAllSoundsInGroup(0x5D);
         if (menu_is_state_seven() == 0) {
             music_Pause(0);
         }

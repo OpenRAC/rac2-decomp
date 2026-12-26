@@ -1,18 +1,19 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 /* func_L13_00438D88 (-g: its line labels give the nop pair before both div.s).
    Samples the camera's projected paths for the settings entry's mode, smooths
    the position and builds the camera frame.  The types differ from those of
    L13_0041B670.c, hence a unit of its own. */
 
-typedef int Quad __attribute__((mode(TI)));
-typedef union { Quad quad; float f[4]; } Vector;
 
-typedef struct { int count; int reserved[3]; Vector point[0]; } CameraPath;
+typedef struct { int count; int reserved[3]; Vec4 point[0]; } CameraPath;
 typedef struct { int index; float distance; } PathCursor;
 typedef struct { char pad[0x20]; float rate; char pad24[0x10]; float velocity; } TurnSpring;
-typedef struct { Vector saved; char pad[0x3C]; float elevation; } CameraMotion;
+typedef struct { Vec4 saved; char pad[0x3C]; float elevation; } CameraMotion;
 typedef struct { PathCursor cursor; int pad8[2]; int marker; } CameraRun;
 extern int g_current_map_index __attribute__((sda));
 
@@ -46,13 +47,13 @@ typedef struct { char pad0[0x38]; float sample_distance; } CameraSettings;
 
 /* Moves the camera along its route while following the player, and turns it smoothly to look at the point ahead. */
 void UpdatePathCamera(char *settings) {
-    Vector desired;
-    Vector eye_offset;
-    Vector direction;
-    Vector sampled;
-    Vector point;
-    Vector tangent;
-    Vector interpolated;
+    Vec4 desired;
+    Vec4 eye_offset;
+    Vec4 direction;
+    Vec4 sampled;
+    Vec4 point;
+    Vec4 tangent;
+    Vec4 interpolated;
     int selection_index;
     float selection_distance;
     int cursor_index;
@@ -90,12 +91,12 @@ void UpdatePathCamera(char *settings) {
     CameraPath *look_path;
     float direction_length;
     float angle;
-    char *camera = settings;
-    char *private = *(char **)(camera + 0x70);
+    Camera *camera = settings;
+    char *private = camera->state_buf;
     TurnSpring *turn = (TurnSpring *)(private + 0x30);
     CameraMotion *motion = (CameraMotion *)(private + 0x80);
     CameraRun *run = (CameraRun *)(private + 0x150);
-    settings = *(char **)(g_cam_settings_table[0] + *(short *)(camera + 0x84) * 32 + 0x1C);
+    settings = *(char **)(g_cam_settings_table[0] + camera->def_index * 32 + 0x1C);
     look_ahead = *(float *)settings;
     angular_rate = 0.01f;
     position_rate = 0.01f;
@@ -116,9 +117,9 @@ void UpdatePathCamera(char *settings) {
         FastVecSub(&tangent, &path0->point[cursor_index + 1], &path0->point[cursor_index]);
         vec_scale_to_length(&point, &tangent, interpolation_distance);
         FastVecAdd(&interpolated, &path0->point[cursor_index], &point);
-        *(float *)(camera + 0x30) = math_step_spring_damper_clamped((float *)private, *(float *)(camera + 0x30), interpolated.f[0], position_rate, 0.175f, 0.0f);
-        *(float *)(camera + 0x34) = math_step_spring_damper_clamped((float *)(private + 4), *(float *)(camera + 0x34), interpolated.f[1], position_rate, 0.175f, 0.0f);
-        *(float *)(camera + 0x38) = math_step_spring_damper_clamped((float *)(private + 8), *(float *)(camera + 0x38), interpolated.f[2], position_rate, 0.175f, 0.0f);
+        camera->pos[0] = math_step_spring_damper_clamped((float *)private, camera->pos[0], interpolated.f[0], position_rate, 0.175f, 0.0f);
+        camera->pos[1] = math_step_spring_damper_clamped((float *)(private + 4), camera->pos[1], interpolated.f[1], position_rate, 0.175f, 0.0f);
+        camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], interpolated.f[2], position_rate, 0.175f, 0.0f);
     } else if (mode == 2) {
         CameraPath *path2;
         CameraPath *route;
@@ -168,13 +169,13 @@ void UpdatePathCamera(char *settings) {
             *(float *)(private + 0x10) += 0.00015f;
         else
             *(float *)(private + 0x10) -= 0.00015f;
-        *(float *)(camera + 0x30) = math_step_spring_damper_clamped((float *)private, *(float *)(camera + 0x30), point.f[0], *(float *)(private + 0x10), 0.175f, 0.0f);
-        *(float *)(camera + 0x34) = math_step_spring_damper_clamped((float *)(private + 4), *(float *)(camera + 0x34), point.f[1], *(float *)(private + 0x10), 0.175f, 0.0f);
-        *(float *)(camera + 0x38) = math_step_spring_damper_clamped((float *)(private + 8), *(float *)(camera + 0x38), point.f[2], *(float *)(private + 0x10), 0.175f, 0.0f);
+        camera->pos[0] = math_step_spring_damper_clamped((float *)private, camera->pos[0], point.f[0], *(float *)(private + 0x10), 0.175f, 0.0f);
+        camera->pos[1] = math_step_spring_damper_clamped((float *)(private + 4), camera->pos[1], point.f[1], *(float *)(private + 0x10), 0.175f, 0.0f);
+        camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], point.f[2], *(float *)(private + 0x10), 0.175f, 0.0f);
     } else {
         other_path = g_guard_path_table[path_index];
         if (*(int *)(settings + 0x24) < 0) {
-            find_nearest_path_point(other_path, (Vector *)&g_hero.motion, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+            find_nearest_path_point(other_path, (Vec4 *)&g_hero.motion, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
             sample_distance = *(short *)(settings + 0x36) == 1 ? -(((CameraSettings *)settings)->sample_distance * 4.0f) : ((CameraSettings *)settings)->sample_distance;
             Spline_AdvanceByDistance(other_path, &sampled, &cursor_index, &cursor_distance, 1, sample_distance);
             qcopy(&desired, &sampled);
@@ -184,19 +185,19 @@ void UpdatePathCamera(char *settings) {
             Spline_AdvanceByDistance(g_hero.rail_spline, &sampled, &advance_index, &advance_distance, 1, ((CameraSettings *)settings)->sample_distance);
             find_nearest_path_point(other_path, &sampled, &desired, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
         }
-        *(float *)(camera + 0x30) = math_step_spring_damper_clamped((float *)private, *(float *)(camera + 0x30), desired.f[0], position_rate, 0.175f, 0.0f);
-        *(float *)(camera + 0x34) = math_step_spring_damper_clamped((float *)(private + 4), *(float *)(camera + 0x34), desired.f[1], position_rate, 0.175f, 0.0f);
-        *(float *)(camera + 0x38) = math_step_spring_damper_clamped((float *)(private + 8), *(float *)(camera + 0x38), desired.f[2], position_rate, 0.175f, 0.0f);
+        camera->pos[0] = math_step_spring_damper_clamped((float *)private, camera->pos[0], desired.f[0], position_rate, 0.175f, 0.0f);
+        camera->pos[1] = math_step_spring_damper_clamped((float *)(private + 4), camera->pos[1], desired.f[1], position_rate, 0.175f, 0.0f);
+        camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], desired.f[2], position_rate, 0.175f, 0.0f);
     }
     if (*(int *)(settings + 0x24) < 0) {
         look_path = g_guard_path_table[*(int *)(settings + 0x20)];
-        find_nearest_path_point(look_path, (Vector *)&g_hero.motion, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+        find_nearest_path_point(look_path, (Vec4 *)&g_hero.motion, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
         if (g_current_map_index == 14 && *(int *)(settings + 0x30) == 0)
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
         else
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);
         FastVecSub(&tangent, &tangent, &point);
-        FastVecAdd(&point, (Vector *)g_hero.motion.pos, &tangent);
+        FastVecAdd(&point, (Vec4 *)g_hero.motion.pos, &tangent);
     } else {
         final_advance_index = g_hero.rail_segment;
         final_advance_distance = g_hero.rail_seg_frac;
@@ -204,7 +205,7 @@ void UpdatePathCamera(char *settings) {
     }
     vec_scale_to_length(&eye_offset, g_camera_axis_vector, motion->elevation);
     FastVecAdd(&sampled, &eye_offset, &point);
-    FastVecSub(&direction, &sampled, camera + 0x30);
+    FastVecSub(&direction, &sampled, camera->pos);
     {
         direction_length = FastVecLength(&direction);
         if (direction_length != 0.0f) {
@@ -221,11 +222,11 @@ void UpdatePathCamera(char *settings) {
             turn->rate -= 0.00015f;
         smoothed_angle = math_step_spring_damper_stored((char *)&turn->velocity, 0.0f, angle, turn->rate, 0.175f, 0.0f);
     }
-    FastVecCross(&tangent, &direction, camera + 0x40);
-    math_apply_axis_rotation_to_quat(camera, camera + 0x40, &tangent, smoothed_angle);
-    vec_scale_to_length(camera + 0x40, camera, 1.0f);
+    FastVecCross(&tangent, &direction, camera->type_data);
+    math_apply_axis_rotation_to_quat(camera, camera->type_data, &tangent, smoothed_angle);
+    vec_scale_to_length(camera->type_data, camera, 1.0f);
     vec_scale_to_length(camera, camera, 1.0f);
-    FastVecCross(camera + 0x10, camera, g_camera_axis_vector);
-    vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
-    FastVecCross(camera + 0x20, camera + 0x10, camera);
+    FastVecCross(camera->basis[1], camera, g_camera_axis_vector);
+    vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
+    FastVecCross(camera->basis[2], camera->basis[1], camera);
 }

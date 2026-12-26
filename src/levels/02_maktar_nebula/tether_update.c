@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -17,7 +18,7 @@ typedef struct TetherVars {
 
 extern char *g_moby_l02_pool;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
-extern char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern unsigned short g_tether_link_id NOT_SDA;
 extern float g_tether_capture_distance __attribute__((sda));
 extern float g_tether_distance_offset __attribute__((sda));
@@ -42,9 +43,9 @@ extern float FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void tether_pull_entity(void *);
 extern int PlayMobySound(int, int, void *);
-extern void cam_set_strength_and_steer_target(char *, float, float);
-extern void cam_set_lock_flag(void);
-extern void cam_set_speeds_if_nonzero(float, float);
+extern void follow_camera_turn_to_point_at(char *, float, float);
+extern void follow_camera_start_slide(void);
+extern void follow_camera_set_lateral_spring(float, float);
 extern int flag_set_first_pending(void *);
 extern int tether_swing_entity(void *);
 extern void path_enemy_start_fall(void *, void *);
@@ -114,9 +115,9 @@ void tether_update(Moby *actor) {
                 moby_set_state(actor, 3, -1);
             } else {
                 g_hero.locked_on = 2;
-                cam_set_strength_and_steer_target(actor->position, 0.78539824f, 0.0f);
-                cam_set_lock_flag();
-                cam_set_speeds_if_nonzero(0.03f, 0.2f);
+                follow_camera_turn_to_point_at(actor->position, 0.78539824f, 0.0f);
+                follow_camera_start_slide();
+                follow_camera_set_lateral_spring(0.03f, 0.2f);
                 if (target->flags & MOBY_IS_TARGET)
                     break;
                 moby_set_state(actor, 1, -1);
@@ -141,16 +142,16 @@ void tether_update(Moby *actor) {
         break;
     }
     if (math_fabs(state->unk_40) > 0.004363324f) {
-        char *slot = g_sound_state + state->sound * 0x70;
-        if (*(char **)(slot + 0x88) != actor || *(unsigned char *)(slot + 0x74) == 0)
+        VoicePoolRow *slot = VOICE_ROW(state->sound);
+        if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
             state->sound = PlayMobySound(1, 4, actor);
         if (actor->state != 2)
             state->unk_40 = 0;
     } else {
         int index = state->sound;
         if (index != -1) {
-            char *slot = g_sound_state + index * 0x70;
-            if (*(char **)(slot + 0x88) == actor && *(unsigned char *)(slot + 0x74))
+            VoicePoolRow *slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state)
                 snd_stop_voice(index);
         }
         state->sound = -1;

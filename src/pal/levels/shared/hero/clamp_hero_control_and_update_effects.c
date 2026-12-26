@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Vector __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     unsigned char type;
     unsigned char active;
@@ -9,9 +9,9 @@ typedef struct {
     unsigned char enabled;
     unsigned char pad4[8];
     float fade;
-    Vector a;
-    Vector b;
-    Vector c;
+    VecQuad a;
+    VecQuad b;
+    VecQuad c;
 } Effect5518;
 typedef struct {
     unsigned char pad[0xEC0];
@@ -31,9 +31,9 @@ typedef struct {
     float out_yaw;
 } Control5518;
 extern Control5518 g_hero_item_attach_records;
-extern Vector g_hero_effect_vectors_a[7];
-extern Vector g_hero_effect_vectors_b[7];
-extern Vector g_hero_effect_vectors_c[7];
+extern VecQuad g_hero_effect_vectors_a[7];
+extern VecQuad g_hero_effect_vectors_b[7];
+extern VecQuad g_hero_effect_vectors_c[7];
 extern int g_hero_manipulator_ids[7] SDATA(D_L00_001A7E40);
 extern float g_hero_effect_fade_table[12] SDATA(D_L00_001A7E10);
 extern void hero_update_effect_delay_timer_pal(void);

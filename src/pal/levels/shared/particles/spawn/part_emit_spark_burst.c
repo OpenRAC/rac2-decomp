@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int BurstVector __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float math_random_float_range(float,float), math_random_signed_float_range(float,float), math_random_angle(void);
 extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
@@ -32,7 +32,7 @@ void part_l22_emit_spark_burst_pal(float *position, float *direction, int count)
         tilt = math_random_float_range(0.6981318f, 1.5358899f);
         speed = math_random_float_range(g_spinning_spark_min_speed * 0.020000001f, g_spinning_spark_max_speed * 0.020000001f);
         vec_build_spherical_offset(velocity, speed, yaw, tilt);
-        *(BurstVector *)scaled = *(BurstVector *)direction;
+        *(VecQuad *)scaled = *(VecQuad *)direction;
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         add_vectors(difference, velocity, scaled);
         qcopy(point, position);

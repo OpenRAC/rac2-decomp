@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 
 extern void hero_resolve_stick_direction(int, float);
@@ -20,7 +21,7 @@ void hero_l00_select_aim_target(float range, float cone_angle, float pitch_limit
     float yaw;
     float search_origin[4];
 
-    if (hero->items[0].item_id == 0x20 || hero->heading_locked != 0)
+    if (hero->items[0].item_id == ITEM_SPIDERBOT_GLOVE || hero->heading_locked != 0)
         return;
     yaw = hero->motion.rot[2];
     qcopy(search_origin, (hero->rot_matrix));

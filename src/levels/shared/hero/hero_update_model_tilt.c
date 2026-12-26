@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
@@ -23,7 +23,7 @@ void hero_update_model_tilt(void)
     if (hero->rail_switching != 0)
         return;
     hero->moby->rot[1] = hero->unk_6B0;
-    *(TI128 *)offset = 0;
+    *(VecQuad *)offset = 0;
     offset[2] = 2.0f;
     euler_to_matrix(matrix, hero->moby->rot);
     transform_vector(offset, offset, matrix);

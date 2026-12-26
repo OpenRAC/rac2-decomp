@@ -1,26 +1,11 @@
 #include "common.h"
+#include "structs/pad.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* func_002EB1E0 (cutscene_update_scripted_actors), split from 002E7018.c: this unit needs
    -frac2-gcse-unsplit-edges for the skip test's branch layout. */
 
-typedef struct {
-    char pad0[0x10];
-    float pos[4];                   /* 0x10 */
-    char pad20[0x20];
-    unsigned char key;              /* 0x40 */
-    unsigned char next_key;         /* 0x41 */
-    char pad42[2];
-    float blend;                    /* 0x44 */
-    char pad48[0x19];
-    unsigned char alpha;            /* 0x61 */
-    char pad62;
-    unsigned char flags;            /* 0x63 */
-    char pad64[4];
-    char *keys;                     /* 0x68: 16-byte key positions */
-    char pad6C[0x3E];
-    short type;                     /* 0xAA */
-} SceneActor;
 
 typedef struct {
     char pad0[0x30];
@@ -39,7 +24,7 @@ typedef struct {
     int start;                      /* 0x6C */
     int destination;                /* 0x70 */
     char pad74[0x118];
-    SceneActor *actors[17];         /* 0x18C */
+    Moby *actors[17];         /* 0x18C */
 } Scene;
 
 
@@ -61,10 +46,10 @@ typedef struct {
 } Global;
 
 extern Scene g_scene_playback_state;
-extern char g_pad_state[];
+extern PadState g_pad_state;
 #define INPUT ((Input *)D_00138180)
 extern char g_scene_music_state[];
-extern SceneActor *g_transition_effect_list;
+extern Moby *g_transition_effect_list;
 extern Global g_player_stats MACRO_ADDR;
 extern int g_loader_state_word MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
@@ -97,7 +82,7 @@ extern void game_update_idle_frame_counters(void);
    current keys. Returns 1 when the player skipped. */
 int cutscene_update_scripted_actors(void)
 {
-    SceneActor *actor;
+    Moby *actor;
     float first[4], last[4];
     float fade;
     int skip, done, camera, i;
@@ -124,9 +109,9 @@ int cutscene_update_scripted_actors(void)
     done = g_scene_playback_state.frame >= g_scene_playback_state.end;
     if (g_scene_playback_state.frame >= 18 && g_screen_fade == 0.0f) {
         if ((g_player_stats.x0A || g_player_stats.x0B || g_loader_state_word || g_current_map_index <= 0)
-            && (INPUT->buttons.words[1] & 0x800))
+            && (g_pad_state.pressed & PAD_START))
             skip = 1;
-        else if ((INPUT->buttons.held & 0x8000000000FULL) == 0x8000000000FULL)
+        else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL)
             skip = 1;
     }
 
@@ -149,26 +134,26 @@ int cutscene_update_scripted_actors(void)
 
             actor = g_scene_playback_state.actors[i];
             key = g_scene_playback_state.tick >> 1;
-            actor->next_key = key + 1;
-            actor->key = key;
+            actor->next_frame = key + 1;
+            actor->frame = key;
             update_moby_animation_state(actor);
-            actor->blend = IntToFloat(g_scene_playback_state.tick & 1) * 0.5f;
+            actor->anim_time = IntToFloat(g_scene_playback_state.tick & 1) * 0.5f;
             if (camera && (g_scene_playback_state.tick & 1))
-                actor->blend = 1.0f;
-            keys = actor->keys;
-            FastVecScale(first, keys + actor->key * 16, 1.0f - actor->blend);
-            FastVecScale(last, keys + actor->next_key * 16, actor->blend);
-            FastVecAdd(actor->pos, first, last);
-            type = actor->type;
+                actor->anim_time = 1.0f;
+            keys = actor->pvars;
+            FastVecScale(first, keys + actor->frame * 16, 1.0f - actor->anim_time);
+            FastVecScale(last, keys + actor->next_frame * 16, actor->anim_time);
+            FastVecAdd(actor->position, first, last);
+            type = actor->oclass;
             if (type == 0xD54 /* moby class 3412 */) {
-                actor->flags = 8;
+                actor->metal_dist = 8;
                 UpdateEquipmentPieces(actor);
-                if (!g_transition_effect_list || g_transition_effect_list->type == type)
+                if (!g_transition_effect_list || g_transition_effect_list->oclass == type)
                     gfx_register_overlay_draw_callback(render_environment_mapped_object, actor);
             }
-            actor->alpha = 255;
+            actor->bounds_frame = 255;
             func_002A0F48(actor);
-            if (actor->type == 0) {
+            if (actor->oclass == 0) {
                 g_hero.moby = actor;
                 stub_empty_16(actor, 1);
             }

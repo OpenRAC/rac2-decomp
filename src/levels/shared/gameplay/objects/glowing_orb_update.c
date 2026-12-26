@@ -1,18 +1,17 @@
 #include "common.h"
 #include "structs/hero.h"
-typedef unsigned int Quad __attribute__((mode(TI)));
-typedef union { Quad q; float f[4]; } UpdateVector;
+#include "structs/vector.h"
 typedef struct UpdateContext {
     int field0;
     short timer4, timer6, timer8, timerA;
     float rotC, rot10;
     int timer14;
     char pad18[8];
-    UpdateVector saved, velocity;
+    Vec4 saved, velocity;
 } UpdateContext;
 typedef struct UpdateObject {
     char pad0[0x10];
-    UpdateVector position;
+    Vec4 position;
     unsigned char state;
     char pad21[0x34-0x21];
     unsigned short flags;
@@ -31,7 +30,7 @@ extern unsigned short g_orb_duration_frames __attribute__((sda));
 extern float g_orb_hit_radius_max __attribute__((sda));
 extern float g_orb_hit_radius_min __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
-extern Quad g_collision_position;
+extern VecQuad g_collision_position;
 extern void FastVecAdd(void *,void *,void *),gravity_offset_position(void *,void *,void *,float);
 extern float FastAddRotations(float,float),FastVecDot(void *,void *),IntToFloat(int);
 extern int FastDecTimer(short *),fast_dec_word_timer(int *);
@@ -43,7 +42,7 @@ extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,f
 /* Updates the glowing orb weapon: it flies out, slows down, then hovers and pulses with rings and sparks, and finally bursts. It goes away at once if the weapon is no longer held. */
 void glowing_orb_update(UpdateObject *object)
 {
-    Quad previous;
+    VecQuad previous;
     UpdateContext *ctx=object->context;
     UpdateObject *hero_object=g_hero.items[0].moby;
     float fraction;

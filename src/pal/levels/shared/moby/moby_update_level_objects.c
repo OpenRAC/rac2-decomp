@@ -1,9 +1,5 @@
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef unsigned short u16;
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void SetBackgroundColor(int, int, int);
 extern int request_begin_slot(int, int, int, int, int);
@@ -20,18 +16,6 @@ extern void UpdateObjectPreviewSequence(void);
 extern void part_update_all(void);
 extern void game_update_idle_frame_counters(void);
 extern u32 g_save_menu_flags __attribute__((sda));
-typedef struct Object {
-    u8 pad00[0x20];
-    signed char field20;
-    u8 pad21[7];
-    struct Object *next;
-    u8 pad2C[8];
-    u16 field34;
-    u8 pad36[0x2e];
-    void (*field64)(struct Object *);
-    u8 pad68[0x42];
-    short fieldAA;
-} Object;
 extern int g_level_game_mode __attribute__((sda));
 extern u8 g_level_update_enable_flags[] __attribute__((sda));
 
@@ -39,7 +23,7 @@ extern u8 g_level_update_enable_flags[] __attribute__((sda));
 void moby_update_level_objects_pal(void)
 {
     u8 *head;
-    Object *object;
+    Moby *object;
     short id;
 
     SetBackgroundColor(0, 0, 0);
@@ -52,14 +36,14 @@ void moby_update_level_objects_pal(void)
     game_reset_frame_counters();
     UpdateSoundVoices();
     g_moby_l00_list_head = head = func_002A08A0();
-    object = (Object *)head;
+    object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
-            if (object->field20 >= 0) {
-                id = object->fieldAA;
+            if ((signed char)object->state >= 0) {
+                id = object->oclass;
                 if (id == 0xDC1) {
-                    object->field64(object);
-                    if ((object->field34 & 4) == 0)
+                    object->update(object);
+                    if ((object->flags & 4) == 0)
                         func_002A0F48(object);
                 } else if (id == MOBY_CLASS_SYNTHENOID || id == MOBY_CLASS_KILONOID || id == 0x259
                            || id == MOBY_CLASS_SHIELD_CHARGER || id == MOBY_CLASS_TESLA_BARRIER) {

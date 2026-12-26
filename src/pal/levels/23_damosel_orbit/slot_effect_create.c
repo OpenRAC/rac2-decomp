@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
 extern u8 g_hero_l23_state_block[];
@@ -20,8 +20,8 @@ extern void part_spawn_blue_explosion_pal(void *);
    point at D_L23_001BA500 + 0x140 */
 void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 value3, s32 value4, s32 value5,
                         s32 value6, s32 value7, s32 value8, s32 value9, s32 value10, s32 value11, s32 value12) {
-    TI128 sphere;
-    TI128 dir;
+    VecQuad sphere;
+    VecQuad dir;
     s32 i;
     Moby *effect;
     u8 *vars;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern char *FindLastGroupMemberInRange(char *, char *);
@@ -24,6 +24,6 @@ void trooper_choose_target(char *mobyIn) {
         }
         targetPtr = *(int *)(vars + 0x280);
         *(int *)(vars + 0x200) = targetPtr;
-        *(TI128 *)(vars + 0x1F0) = *(TI128 *)((char *)targetPtr + 0x10);
+        *(VecQuad *)(vars + 0x1F0) = *(VecQuad *)((char *)targetPtr + 0x10);
     }
 }

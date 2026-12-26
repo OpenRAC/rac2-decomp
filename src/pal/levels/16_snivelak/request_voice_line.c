@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -65,7 +66,7 @@ typedef struct {
     u8 pad2[0x3C];
     s32 active;
 } L16VoiceState;
-extern L16VoiceState g_music_state;
+extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
 extern void *moby_get_hit(void *, s32, s32);
@@ -76,20 +77,20 @@ extern s32 coll_test_point(void *, s32, void *, float);
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */
 void RequestVoiceLine_pal(Moby *moby, s32 idx)
 {
-    L16VoiceState *voice = &g_music_state;
+    MusicStreamState *voice = &g_music_state;
     SnivelakBossIntroVars *state;
 
     state = moby->pvars;
-    if (voice->active == 0) {
-        if (voice->key == -1 && idx != state->unk_354) {
+    if (voice->secondary.handle == 0) {
+        if (voice->queued_secondary_track == -1 && idx != state->unk_354) {
             if (idx < 20) {
                 s32 entry = *(s32 *)((u8 *)state + (idx << 2) + 0x280);
-                voice->selection = 0;
-                voice->key = (entry & 0x3FFF) + 0x7D0;
+                voice->queued_volume = 0;
+                voice->queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
             } else {
                 s32 entry = *(s32 *)((u8 *)state + ((idx - 20) << 2) + 0x2D0);
-                voice->selection = 0;
-                voice->key = (entry & 0x3FFF) + 0x7D0;
+                voice->queued_volume = 0;
+                voice->queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
             }
             STUB_printf(g_snivelak_anim_params);
             *(u8 *)((u8 *)state + idx + 0x310) = 1;

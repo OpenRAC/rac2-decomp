@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 extern const s32 g_player_stats;
@@ -38,17 +39,17 @@ extern void ref_L16_003D6D00_08(s8 *, s32, s32);
 extern void ref_L16_003D6D00_09(s32, s32);
 
 /* Pulls the hero to this object and hurts him when he is in range. */
-void hero_pull_and_hurt_on_contact(s8 *moby) {
+void hero_pull_and_hurt_on_contact(Moby *moby) {
     s32 *vars;
     s8 *hero;
     s8 *hero_base;
     s8 *hero_pos;
     s8 offset[0x10];
 
-    vars = (*(s32 **)((s8 *)(moby) + (0x68)));
-    if ((*(u8 *)((s8 *)(moby) + (0x20))) == 0) {
-        (*(u8 *)((s8 *)(moby) + (0x30))) = 0xFF;
-        (*(u8 *)((s8 *)(moby) + (0x20))) = 1;
+    vars = (moby->pvars);
+    if ((moby->state) == 0) {
+        (moby->update_dist) = 0xFF;
+        (moby->state) = 1;
     }
     hero = &g_hero.motion;
     if (ref_L16_003D6D00_02(hero, *vars) != 0) {

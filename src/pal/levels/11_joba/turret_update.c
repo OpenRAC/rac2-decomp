@@ -5,8 +5,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int TurretQuad __attribute__((mode(TI)));
-typedef union { f32 f[4]; TurretQuad q; } TurretVec __attribute__((aligned(16)));
+#include "structs/vector.h"
+typedef union { f32 f[4]; VecQuad q; } TurretVec __attribute__((aligned(16)));
 typedef struct {
  u8 pad0[0x10]; TurretVec unused; u8 pad20[0x20];
  s16 unk40, mount_delay; f32 pitch; s32 unk48, unk4C;
@@ -61,17 +61,11 @@ extern void object_copy_vector_to_selected(void *);
 extern void cam_set_state_rotation(void *);
 extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
-typedef struct {
- u8 pad0[0x10]; f32 pos[4]; u8 state; u8 pad21[0x13]; u16 flags;
- u8 pad36[0xc]; u8 seq, prev_seq; u8 pad44[4]; f32 speed;
- u8 pad4C[0x14]; u8 anim_flags; u8 pad61[7]; u8 *pvars;
- u8 pad6C[0x50]; u8 command; u8 padBD[3]; u8 matrix[0x30]; f32 rot[4];
-} TurretMoby;
 
 /* Updates a turret the hero can climb into. While mounted it follows the hero's stick to turn
    and tilt the gun, fires shots with a beam, and lets the hero climb out again (PAL: 50 Hz
    timings). */
-void turret_update_pal(TurretMoby *moby) {
+void turret_update_pal(Moby *moby) {
     TurretVec seat;
     TurretVec offset;
     TurretVec work;
@@ -94,7 +88,7 @@ void turret_update_pal(TurretMoby *moby) {
     moby_transform_joint_to_world(moby, 3, &seat);
     seat.f[2] += 0.4f;
     if (moby->state >= 4) {
-        if (FastDecTimer(&vars->mount_delay) != 0 && moby->command == 1 &&
+        if (FastDecTimer(&vars->mount_delay) != 0 && moby->unk_BC == 1 &&
             g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.current != HERO_STATE_DYING && g_hero_l11_action_block_flag == 0) {
             qcopy_nc((TurretVec *)g_hero.motion.pos, &seat);
             qcopy_nc((TurretVec *)g_hero.motion.rot, moby->rot);
@@ -106,37 +100,37 @@ void turret_update_pal(TurretMoby *moby) {
             if (g_pad_state.pressed & 0x10) {
                 cam_set_mode_state(0);
                 hero_l11_set_move_state(HERO_STATE_IDLE, 1);
-                moby->command = 2;
+                moby->unk_BC = 2;
                 moby->state = 4;
-                moby->speed = 1.0f;
+                moby->anim_speed = 1.0f;
                 anim_start_blended(moby, 0, 0, 1);
             } else {
                 if (moby->state != 5) {
                     vars->dismount_delay = 2;
                     SetCamera5Pose(g_hero.moby->position, g_hero.moby->rot, 0, 0, 0);
-                    if (moby->prev_seq != 4) {
+                    if (moby->next_seq != 4) {
                         anim_start_blended(moby, 4, 0, 4);
                     }
                 }
                 moby->state = 5;
-                moby->speed = 2.0f;
+                moby->anim_speed = 2.0f;
             }
-        } else if (moby->command == 2) {
+        } else if (moby->unk_BC == 2) {
             if (fast_vec_dist(&seat, g_hero.moby->position) > 1.2f || g_hero.ground_moby != moby) {
-                moby->command = 0;
+                moby->unk_BC = 0;
                 vars->mount_delay = 50;
             }
         } else if (g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT &&
                    g_hero.state.current != HERO_STATE_DYING && g_hero.ground_moby == moby &&
                    fast_vec_dist(&seat, g_hero.moby->position) < 1.2f && vars->mount_delay == 0 && D_L11_001A8FB4_block[0] == 0) {
-            moby->command = 1;
+            moby->unk_BC = 1;
             hero_l11_set_move_state(HERO_STATE_RIDE, 1);
         }
     }
     switch (moby->state) {
     case 0:
         moby->state = 4;
-        vars->rest_z = moby->pos[2];
+        vars->rest_z = moby->position[2];
         vars->pitch = 0.0f;
         moby->rot[2] = 0.0f;
         vars->beam = -1;
@@ -147,17 +141,17 @@ void turret_update_pal(TurretMoby *moby) {
         g_sound_state.owner = moby;
         return;
     case 4:
-        if (vec_distance_xy(moby->pos, (TurretVec *)g_hero.motion.pos) < 4.0f) {
-            moby->pos[2] += ((vars->rest_z - 1.0f) - moby->pos[2]) * 0.11f;
+        if (vec_distance_xy(moby->position, (TurretVec *)g_hero.motion.pos) < 4.0f) {
+            moby->position[2] += ((vars->rest_z - 1.0f) - moby->position[2]) * 0.11f;
             if (g_hero.ground_moby != moby) {
                 yaw = FastAddRotations(vars->yaw_speed,
                 FastAddRotations(fast_subtract_rotations(
-                    fast_arc_tan(g_hero.motion.pos[0] - moby->pos[0], g_hero.motion.pos[1] - moby->pos[1]),
+                    fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]),
                     moby->rot[2]), 3.14159298f) * 0.01f) * 0.9f;
                 vars->yaw_speed = yaw;
                 moby->rot[2] = FastAddRotations(moby->rot[2], yaw);
             } else vars->yaw_speed = 0.0f;
-            matrix_mul_vec3(&work, &g_l11_turret_muzzle_offset, moby->matrix);
+            matrix_mul_vec3(&work, &g_l11_turret_muzzle_offset, ((unsigned char *)moby->rot_rows[0]));
             FastVecAdd(&work, &work, &seat);
             if (vars->beam == -1) {
                 vars->beam_frames = 0;
@@ -180,10 +174,10 @@ void turret_update_pal(TurretMoby *moby) {
                 }
             }
         } else {
-            if (moby->pos[2] < vars->rest_z) {
-                moby->pos[2] += 0.020000001f;
+            if (moby->position[2] < vars->rest_z) {
+                moby->position[2] += 0.020000001f;
             } else {
-                moby->pos[2] = vars->rest_z;
+                moby->position[2] = vars->rest_z;
             }
             if (g_hero.ground_moby != moby && vars->beam != -1) {
                 PlayMobySound(0, 0, moby);
@@ -194,10 +188,10 @@ void turret_update_pal(TurretMoby *moby) {
         break;
     case 5:
         g_sound_state.owner = moby;
-        if (moby->pos[2] < vars->rest_z) {
-            moby->pos[2] += 0.020000001f;
+        if (moby->position[2] < vars->rest_z) {
+            moby->position[2] += 0.020000001f;
         } else {
-            moby->pos[2] = vars->rest_z;
+            moby->position[2] = vars->rest_z;
         }
         work.f[0] = g_hero.stick_x;
         invert = -1;
@@ -297,7 +291,7 @@ void turret_update_pal(TurretMoby *moby) {
                     anim_start_blended(moby, 2, 0, 1);
                 }
             }
-        } else if (moby->prev_seq != 4 && (moby->anim_flags & 2)) {
+        } else if (moby->next_seq != 4 && (moby->anim_flags & 2)) {
             anim_start_blended(moby, 4, 0, 1);
         }
         if (FastDecTimer(&vars->dismount_delay) != 0) {

@@ -10,8 +10,9 @@
  * 63 to 65 (measured from this unit's -dL dump).
  */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 typedef struct TaboraParticleData {
     int pad00;
@@ -28,16 +29,6 @@ typedef struct TaboraParticle {
     char pad0C[0x14];
     TaboraParticleData data;
 } TaboraParticle;
-typedef struct TaboraObject {
-    char pad00[0x10];
-    float position[4];
-    char pad20[0x14];
-    unsigned short flags;
-    char pad36[0x32];
-    char *vars;
-    char pad6C[0x3E];
-    short classId;
-} TaboraObject;
 typedef struct TaboraScene {
     char pad00[0x30];
     int phase;
@@ -45,7 +36,7 @@ typedef struct TaboraScene {
     char pad38[0xC];
     short count;
     char pad46[0x146];
-    TaboraObject *objects[0]; /* Variable-length actor list; only a prefix is described. */
+    Moby *objects[0]; /* Variable-length actor list; only a prefix is described. */
 } TaboraScene;
 typedef struct TaboraEffectEntry {
     float position[4];
@@ -122,13 +113,13 @@ void tabora_cutscene_update_effects_pal(void) {
     anim_start_startup_animations();
     {
         int j = 0;
-        TaboraObject *p;
+        Moby *p;
         for (; j < g_tabora_scene.count; ++j) {
             p = g_tabora_scene.objects[j];
-            if (p && p->classId==0xE29) p->flags |= 0x800;
-            if (p->classId==0xD54) update_equipment_pieces_pal(p);
-            if (p && p->classId==0xFA0 && g_current_map_index!=0x33 && p->vars)
-                math_store_angle_update_result(p,p->vars+12,0x80AAAAD2,0x80396464,0.07330384f);
+            if (p && p->oclass==0xE29) p->flags |= 0x800;
+            if (p->oclass==0xD54) update_equipment_pieces_pal(p);
+            if (p && p->oclass==0xFA0 && g_current_map_index!=0x33 && p->pvars)
+                math_store_angle_update_result(p,((char *)p->pvars)+12,0x80AAAAD2,0x80396464,0.07330384f);
         }
     }
     if (g_current_map_index != 8) return;
@@ -139,7 +130,7 @@ void tabora_cutscene_update_effects_pal(void) {
             for (j=0;j<4;++j) {
                 TaboraEffectEntry *entry=&g_tabora_effect_entries[j];
                 if (g_tabora_scene.frame==(((int)(entry->frame) * 5 + 2) / 6)) {
-                    *(u128 *)v=*(u128 *)entry->position;
+                    *(VecQuad *)v=*(VecQuad *)entry->position;
                     FastVecAdd(v,v,g_cutscene_effect_offset);
                     SpawnExplosion_pal(v,0,25,20,20,20,45,1,1,1,0,0,entry->radius,20.0f);
                     if (entry->shake>0.0f) {
@@ -155,7 +146,7 @@ void tabora_cutscene_update_effects_pal(void) {
     {
         if (g_tabora_scene.phase==1) moby_copy_group_word_to_members();
         if (g_tabora_scene.phase==2) {
-            TaboraObject *p;
+            Moby *p;
             int n;
             int i;
             int colour, life, alpha, spin, packed;
@@ -168,7 +159,7 @@ void tabora_cutscene_update_effects_pal(void) {
             if (g_tabora_scene.frame==44) {p=g_tabora_scene.objects[1];scale=0.7f;n=30;}
             else if (g_tabora_scene.frame==48) {p=g_tabora_scene.objects[0];n=50;}
             if (p) {
-                *(u128 *)v = 0;
+                *(VecQuad *)v = 0;
                 v[2]=0.01f;
                 v[3]=1.0f;
                 frame_step=0.010000001f;
@@ -206,8 +197,8 @@ void tabora_cutscene_update_effects_pal(void) {
         }
     }
     if (g_tabora_scene.phase==3 && g_tabora_scene.frame==(((int)(g_cutscene_effect_frame) * 5 + 2) / 6)) {
-        TaboraObject *first=g_tabora_scene.objects[1];
-        TaboraObject *second=g_tabora_scene.objects[2];
+        Moby *first=g_tabora_scene.objects[1];
+        Moby *second=g_tabora_scene.objects[2];
         qcopy(v,second->position);
         v[2]+=0.8f;
         FastVecSub(w,first->position,second->position);
@@ -233,7 +224,7 @@ void tabora_cutscene_update_effects_pal(void) {
         g_tabora_rotation_angles[2]=0;
     }
     if ((unsigned)(g_tabora_scene.frame-351)>=147) return;
-    *(u128 *)v=*(u128 *)g_tabora_scene.objects[3]->position;
+    *(VecQuad *)v=*(VecQuad *)g_tabora_scene.objects[3]->position;
     v[2]+=0.5f;
     if (g_tabora_scene.frame<473) {
         int j;
@@ -268,7 +259,7 @@ void tabora_cutscene_update_effects_pal(void) {
         int alpha;
         int j;
         int duration, life_step;
-        *(u128 *)w=*(u128 *)v;
+        *(VecQuad *)w=*(VecQuad *)v;
         w[2]+=1.0f;
         if (math_random_int_below(4)==0) {
             FastVecSub(forward,g_hero_position_vec,w);

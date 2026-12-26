@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* func_002AD0E0 in its own unit: its early-out copies 128 bits through lq/sq
    with both addresses in registers, which is the compiler's opt-in grouped
    copy (config/cflags.txt gives this file -frac2-qcopy), so the unit holds
    this function alone. */
 
-#include "include_asm.h"
-#include "names.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct { char pad[64]; } Matrix64;
 
@@ -28,8 +27,8 @@ int moby_transform_point_and_rotation_by_parent(void *unused, void *object, void
     char *target = (char *)moby_get_private_value_2((unsigned char *)object);
 
     if (target == 0) {
-        *(TI128 *)outPosition = *(TI128 *)position;
-        *(TI128 *)outRotation = *(TI128 *)rotation;
+        *(VecQuad *)outPosition = *(VecQuad *)position;
+        *(VecQuad *)outRotation = *(VecQuad *)rotation;
         return 0;
     }
     euler_to_matrix((char *)&targetMatrix, target);

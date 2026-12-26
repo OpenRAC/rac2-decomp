@@ -1,14 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    u32 p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 type;
-} Mob;
 
 typedef struct {
     u8 pad00[0x30];
@@ -16,7 +9,7 @@ typedef struct {
     u8 pad34[0x44 - 0x34];
     s16 count;
     u8 pad46[0x18C - 0x46];
-    Mob *mobs[1];
+    Moby *mobs[1];
 } MobList;
 
 extern MobList g_l14_mob_list;
@@ -46,14 +39,14 @@ void level_process_mob_list_us2(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < g_l14_mob_list.count; i++) {
-        Mob *mob = ((MobList *)((u8 *)&g_l14_mob_list + i * 4))->mobs[0];
+        Moby *mob = ((MobList *)((u8 *)&g_l14_mob_list + i * 4))->mobs[0];
 
-        if (mob != 0 && mob->type == 0xE29)
+        if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54)
+        if (mob->oclass == 0xD54)
             UpdateEquipmentPieces_us2(mob);
-        if (mob != 0 && mob->type == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && mob->p68 != 0)
-            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
+            math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
     }
     if (g_current_map_index == 0xE && g_l14_mob_list.mode == 0) {
         moby_copy_group_word_to_members();

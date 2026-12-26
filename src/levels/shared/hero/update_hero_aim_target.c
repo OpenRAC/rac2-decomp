@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern void hero_resolve_stick_direction(int, float);
 /* The EE assigns the integer and floating arguments in separate register banks. */
 extern char *SelectBestTargetInCone(void *, void *, int *, int, int, int, float, float, float, float, float, int, void *);
@@ -13,7 +13,7 @@ extern void cam_set_view_space_height(void *, void *, float);
 /* Finds what the hero is aiming at (the locked-on target or the best one in range) and stores the aim direction. */
 void UpdateHeroAimTarget(float range, float angle, float elevation)
 {
-    Quad position;
+    VecQuad position;
     float heading;
     char *target;
     char *candidate;

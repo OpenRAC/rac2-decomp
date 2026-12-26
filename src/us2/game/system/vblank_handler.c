@@ -1,5 +1,5 @@
 #include "names.h"
-/* func_US2_00350D08, the USA v2.00 copy of func_0034FFC0: the same C, where rename func_002B6480 becomes func_US2_002B73A0; rename func_00127220 becomes func_00127218. */
+/* func_US2_00350D08, the USA v2.00 copy of func_0034FFC0: the same C, where rename func_002B6480 becomes func_US2_002B73A0; rename dma_reset_channel_state becomes func_00127218. */
 #include "common.h"
 
 extern char *g_movie_player_state[] __attribute__((sda));

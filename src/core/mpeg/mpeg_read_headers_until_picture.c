@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/mpeg.h"
 
 extern void mpeg_skip_to_start_code(s8 *);
 extern s32 mpeg_read_bits(s8 *, s32);
@@ -32,7 +33,7 @@ extern void mpeg_read_gop_header(s8 *);
 extern void mpeg_dispatch_callback(s32, void *);
 
 /* Reads headers from the video stream until a picture begins, then returns its type. Returns 0 at the end of the stream. */
-s32 mpeg_read_headers_until_picture(s8 *decoder_ptr) {
+s32 mpeg_read_headers_until_picture(MpegDecoder *decoder_ptr) {
     struct {
         s32 a;
         s32 pad;
@@ -45,10 +46,10 @@ s32 mpeg_read_headers_until_picture(s8 *decoder_ptr) {
         mpeg_skip_to_start_code(decoder_ptr);
         start_code = mpeg_read_bits(decoder_ptr, 0x20);
         switch (start_code) {
-        case 0x1B3:
+        case MPEG_SEQUENCE_HEADER_CODE:
             mpeg_read_sequence_header(decoder_ptr);
             break;
-        case 0x1B8:
+        case MPEG_GROUP_START_CODE:
             mpeg_read_gop_header(decoder_ptr);
             break;
         case 0x100:
@@ -57,11 +58,11 @@ s32 mpeg_read_headers_until_picture(s8 *decoder_ptr) {
             event.a = 5;
             event.b = -1;
             event.c = -1;
-            mpeg_dispatch_callback(*(s32 *)(decoder_ptr + 0x858), &event);
-            *(s64 *)(decoder_ptr + 0x830) = event.c;
-            *(s64 *)(decoder_ptr + 0x828) = event.b;
-            return *(s32 *)(decoder_ptr + 0x150);
-        case 0x1B7:
+            mpeg_dispatch_callback((s32)decoder_ptr->mpeg, &event);
+            decoder_ptr->dts = event.c;
+            decoder_ptr->pts = event.b;
+            return decoder_ptr->picture_coding_type;
+        case MPEG_SEQUENCE_END_CODE:
             return 0;
         }
     }

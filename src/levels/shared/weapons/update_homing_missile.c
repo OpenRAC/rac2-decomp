@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/collision.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateHomingMissileVars {
@@ -50,11 +54,9 @@ extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 extern void ref_L00_003E2510_00(void *, void *);
 extern void table_clear_entry_flag(int);
 extern void DeleteMoby(void *);
-extern char g_item_slot_to_record[];
-typedef struct { unsigned char flag[4]; unsigned char enabled; char pad[0x6B]; float damage; char tail[0x6C]; } WeaponStatsEntry;
-extern WeaponStatsEntry g_weapon_l00_table[];
-typedef struct { char pad[0x18]; char *target; char pad1[4]; float position[4]; } B2510Hit;
-extern B2510Hit g_collision_result;
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
+extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_b;
 extern unsigned char *g_effect_param_pointer_a;
@@ -123,19 +125,19 @@ target_done:
         moby_update_pulsating_scale(missile);
         *(char **)(damage_info + 0x10) = missile;
         *(int *)(damage_info + 0x14) = 0x10000;
-        *(float *)(damage_info + 0x1C) = ((WeaponStatsEntry *)((unsigned char)g_item_slot_to_record[0x1E] * 0xE0 + (char *)g_weapon_l00_table))->damage;
+        *(float *)(damage_info + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
         *(int *)(damage_info + 0x20) = 1;
         qcopy(damage_info, vars->unk_20);
         vec_scale_to_length(damage_info, damage_info, 1.0f);
-        *(float *)(damage_info + 0xC) = 5627.925f;
+        *(float *)(damage_info + 0xC) = HIT_PUSH_MARK;
         *(short *)(damage_info + 0x1A) = (u16)missile->oclass;
         damage_info[0x18] = 1;
         damage_info[0x19] = 1;
         if (CollLine(previous, missile->position, 0, g_hero.moby, damage_info)) {
-            if (!g_collision_result.target) part_l00_spawn_spark_burst_3(g_collision_result.position, 15, 0);
-            else if (*(int *)(g_collision_result.target + 0x98)) {
-                part_l00_spawn_spark_burst_3(g_collision_result.position, 10, 1);
-                weapon_start_health_drain(g_collision_result.target, 0x1E, (int)missile->parent);
+            if (!(char *)g_collision_result.moby) part_l00_spawn_spark_burst_3(g_collision_result.point.f, 15, 0);
+            else if (*(int *)((char *)g_collision_result.moby + 0x98)) {
+                part_l00_spawn_spark_burst_3(g_collision_result.point.f, 10, 1);
+                weapon_start_health_drain((char *)g_collision_result.moby, 0x1E, (int)missile->parent);
             }
             PlayMobySound(0, 0, missile);
             missile->state = 1;

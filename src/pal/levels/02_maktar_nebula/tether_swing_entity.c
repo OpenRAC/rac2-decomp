@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TetherSwingVars {
@@ -8,7 +9,6 @@ typedef struct TetherSwingVars {
     /* 0x44 */ f32 radius;
 } TetherSwingVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
@@ -59,7 +59,7 @@ int tether_swing_entity_pal(Moby *moby) {
     FastVecSub(v2, entity_pos, moby->position);
     v2[2] = 0;
     if (0.0f < FastVecDot(point, v2)) {
-        *(TI128 *)point = *(TI128 *)v0;
+        *(VecQuad *)point = *(VecQuad *)v0;
         return 1;
     }
     return 0;

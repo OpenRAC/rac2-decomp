@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
 
-typedef int s32;
 
 extern int hero_get_weapon_or_form_id(void *p);
 
@@ -14,11 +14,6 @@ extern unsigned char g_hero_state_target_view[];
  * (OpenRAC/rac1-decomp src/overlays/shared/hero_animation_slots.c at 9bf26d62, GPL-3.0; the
  * first credits Lombyte's ui_help_0020c758.c, FUN_L00_0020e4c8). The RAC2 offsets, item rules,
  * timings and matrix buffers are measured from the retail code. */
-typedef int HeldQuad __attribute__((mode(TI)));
-typedef union {
-    HeldQuad q;
-    float f[4];
-} HeldVector;
 /* One of the hero's two held-item animation slots. */
 typedef struct {
     char reserved00[5];
@@ -36,7 +31,7 @@ typedef struct {
 typedef struct {
     char reserved00[0x80];
     float position[4];
-    HeldVector rotation;
+    Vec4 rotation;
     char reservedA0[0x64C - 0xA0];
     float railYaw, railPitch;
     char reserved654[0x6A0 - 0x654];
@@ -44,9 +39,9 @@ typedef struct {
     char reserved6A4[4];
     float *lookTarget;              /* a moby; its position is at word 4 */
     char reserved6AC[0x730 - 0x6AC];
-    HeldVector basis[3];
-    HeldVector facing;
-    HeldVector pose;
+    Vec4 basis[3];
+    Vec4 facing;
+    Vec4 pose;
     char reserved780[0xE98 - 0x780];
     HeldAnimationSlot *slots[2];
     char reservedEA0[4];
@@ -80,8 +75,8 @@ typedef struct {
     unsigned char second[0x600];
 } HeldMatrixBuffers;
 extern HeldAnimationHero g_hero;
-extern unsigned char g_item_slot_to_record[];
-extern HeldAnimationItem g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 /* What func_L00_00310BC8 allocates for each of the two slots, addressed $gp-relative. */
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
@@ -129,7 +124,7 @@ void start_equipped_item_animation(void)
     if (item == -1 || item == 0)
         return;
     g_hero.item = item;
-    definition = &g_weapon_l00_table[g_item_slot_to_record[item]];
+    definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->primaryAnimation;
     held = definition->heldAnimation;
     if (g_hero.controlMode == 12)
@@ -137,7 +132,7 @@ void start_equipped_item_animation(void)
     g_hero.active = 1;
     { int flags = definition->flags; g_hero.flags = flags; }
     duration = -1;
-    if (g_weapon_l00_table[g_item_slot_to_record[item]].category == 0)
+    if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 11;
     else if (primary == 0x36)
         duration = 2;
@@ -214,7 +209,7 @@ void update_hero_held_items_and_orientation(void)
         (*slot)->secondMatrices = g_item_matrix_buffers[i].second;
         item = hero_slot_item_id(0);
         if (item == slotOwner->item) {
-            HeldAnimationItem *definition = &g_weapon_l00_table[g_item_slot_to_record[item]];
+            HeldAnimationItem *definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
             animation = definition->heldAnimation;
             if (slotOwner->controlMode == 12)
                 animation = definition->alternateAnimation;
@@ -255,12 +250,12 @@ void update_hero_held_items_and_orientation(void)
         if (poseOwner->controlMode == 15) {
             float *target = poseOwner->lookTarget;
             if (target != 0) {
-                poseOwner->pose.q = poseOwner->rotation.q;
+                poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
                 poseOwner->pose.f[2] = fast_arc_tan(target[4] - poseOwner->position[0],
                                                      target[5] - poseOwner->position[1]);
                 poseOwner->pose.f[1] = -poseOwner->railPitch;
             } else {
-                poseOwner->pose.q = poseOwner->rotation.q;
+                poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
                 poseOwner->pose.f[2] = FastAddRotations(poseOwner->railYaw, poseOwner->railLean);
                 poseOwner->pose.f[1] = -poseOwner->railPitch;
             }
@@ -273,15 +268,15 @@ void update_hero_held_items_and_orientation(void)
             }
         } else {
             unsigned char *moby = poseOwner->moby;
-            HeldVector *basis = poseOwner->basis;
+            Vec4 *basis = poseOwner->basis;
             float *offset = poseOwner->facing.f;
-            basis[0].q = *(HeldQuad *)(moby + 0xC0);
-            basis[1].q = *(HeldQuad *)(moby + 0xD0);
-            basis[2].q = *(HeldQuad *)(moby + 0xE0);
+            basis[0].q = *(VecQuad *)(moby + 0xC0);
+            basis[1].q = *(VecQuad *)(moby + 0xD0);
+            basis[2].q = *(VecQuad *)(moby + 0xE0);
             vec_clear_128(offset);
             poseOwner->facing.f[0] = 1.0f;
             matrix_mul_vec3(offset, offset, basis);
-            poseOwner->pose.q = poseOwner->rotation.q;
+            poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
             if (poseOwner->transformed == 0)
                 poseOwner->pose.f[2] = FastAddRotations(poseOwner->pose.f[2], 0.0f);
         }

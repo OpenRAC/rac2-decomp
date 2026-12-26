@@ -1,10 +1,11 @@
 #include "names.h"
 /* func_PAL_L04_004125C8, the PAL copy of func_L04_0040DF90: the same C. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);
 extern int fast_dec_word_timer(void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
@@ -20,8 +21,8 @@ void racer_update_engine_sounds_pal(Moby *moby, unsigned char *vars)
     if (*(int *)(vars + 0x32c) && fast_dec_word_timer(vars + 0x324)) {
         int handle = *(int *)(vars + 0x328);
         if (handle != -1) {
-            unsigned char *record = g_sound_state + handle * 0x70;
-            if (*(void **)(record + 0x88) == moby && record[0x74])
+            VoicePoolRow *record = VOICE_ROW(handle);
+            if (record->voice.moby == moby && record->voice.state)
                 snd_stop_voice(handle);
         }
         *(int *)(vars + 0x32c) = 0;

@@ -4,25 +4,12 @@
 
 
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-typedef struct {
-    u8 pad0[0x10];
-    float pos[4];
-    u8 state;
-    u8 pad21[0x89];
-    short oclass;
-    u8 padAC[0xC];
-    void *owner;
-    u8 padBC[4];
-    float rot[12];
-    float fF0;
-    float fF4;
-    float fF8;
-} GroupMoby;
 typedef struct {
     u8 pad0[0xC0];
     int group;
@@ -36,13 +23,13 @@ extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 extern u8 *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
 extern u8 *g_arena_camera_table __attribute__((sda));
-extern u8 g_music_state[];
+extern MusicStreamState g_music_state;
 
 /* Launches the first free fighter of the object's group toward target: hands it to the object, puts
    it at target facing the arena centre and starts it (PAL: 50 Hz timings). */
 int arena_launch_fighter_toward_target_pal(Moby *object, float *target)
 {
-    GroupMoby *member;
+    Moby *member;
     unsigned short *list;
     unsigned short *cursor;
     int group;
@@ -56,16 +43,16 @@ int arena_launch_fighter_toward_target_pal(Moby *object, float *target)
         return 0;
     cursor = list;
     do {
-        member = (GroupMoby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
+        member = (Moby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
         if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
             member->oclass == 0xD37 && member->state == 1) {
-            member->owner = object;
-            qcopy(member->pos, target);
-            member->fF0 = 0.0f;
-            member->fF4 = -1.5707965f;
+            member->parent = object;
+            qcopy(member->position, target);
+            member->rot[0] = 0.0f;
+            member->rot[1] = -1.5707965f;
             dx = target[0] - ((float *)arena_get_center_point(object))[0];
-            member->fF8 = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
-            euler_rotation_basis(member->rot, &member->fF0);
+            member->rot[2] = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
+            euler_rotation_basis(((float *)member->rot_rows[0]), member->rot);
             enemy_init_state_pal(member, 0, 1);
             return 1;
         }

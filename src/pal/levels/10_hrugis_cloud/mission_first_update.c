@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionFirstVars {
@@ -66,8 +67,7 @@ void mission_first_update_pal(Moby *object)
     char *p;
     int i;
     if (!g_mission_initialized) {
-        typedef int Quad __attribute__((mode(TI)));
-        union { Quad q; float f[4]; } av, bv;
+        union { VecQuad q; float f[4]; } av, bv;
         g_mission_progress_flag = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;

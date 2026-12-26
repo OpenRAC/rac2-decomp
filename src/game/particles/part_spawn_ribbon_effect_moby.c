@@ -20,7 +20,7 @@ typedef struct {
 
 extern float IntToFloat(int value);
 extern void gfx_register_overlay_draw_callback(void (*draw)(Moby *), Moby *moby);
-extern void func_0032E708(Moby *moby); /* draws the ribbon */
+extern void gfx_draw_ribbon_effect(Moby *moby); /* draws the ribbon */
 
 /* Makes a ribbon with a glow around it, from a place to end_point, that lasts the given number of frames. Returns the
    moby, or 0. */
@@ -57,7 +57,7 @@ Moby *part_spawn_ribbon_effect_moby(f32 *position, f32 *end_point, s32 frames, f
         ribbon->width_middle = width_middle;
         ribbon->glow_width_start = glow_width_start;
         ribbon->unk_08 = 0;
-        gfx_register_overlay_draw_callback(func_0032E708, moby);
+        gfx_register_overlay_draw_callback(gfx_draw_ribbon_effect, moby);
     }
     return moby;
 }

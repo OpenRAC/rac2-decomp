@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselOrbitBossVars {
@@ -22,7 +23,6 @@ typedef struct DamoselOrbitBossVars {
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_gun_turn_speed_degrees __attribute__((sda));
 
@@ -72,7 +72,7 @@ void boss_turn_gun_toward_target(Moby *moby) {
         FastVecSub((char *)aimDir, (char *)aimPoint, state->unk_3E0);
         vec_scale_to_length((char *)aimDir, (char *)aimDir, 1.0f);
         moby_transform_joint_point(moby, state->unk_60C + 1, (char *)jointMatrix);
-        *(TI128 *)jointDir = *(TI128 *)(jointMatrix + 4);
+        *(VecQuad *)jointDir = *(VecQuad *)(jointMatrix + 4);
         if (FastVecDot((char *)jointDir, (char *)aimDir) < 0.95f) {
             FastVecCross((char *)turnAxis, (char *)jointDir, (char *)aimDir);
             vec_scale_to_length((char *)upDir, state->unk_410, 1.0f);

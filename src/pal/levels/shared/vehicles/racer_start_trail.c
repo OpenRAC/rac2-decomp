@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef float f32;
 extern s32 func_00342228(u8 *a0, s32 a1);
 extern f32 func_0030FE40(f32 x, f32 y);
 extern f32 func_0030F3A0(f32 x);
@@ -26,23 +21,12 @@ typedef struct RankState {
     u8 pad238[0x244 - 0x238];
     s32 unk_244;
 } RankState;
-typedef struct RankObject {
-    u8 pad0[0x20];
-    u8 active;
-    u8 pad21[0x68 - 0x21];
-    RankState *state;
-    u8 pad6c[0x100 - 0x6c];
-} RankObject;
-extern RankObject *g_moby_l04_pool __attribute__((sda));
-extern f32 UpdateNearestRoutePoint(RankObject *, RankState *, s32 *, s32 *, s32, s32);
+extern Moby *g_moby_l04_pool __attribute__((sda));
+extern f32 UpdateNearestRoutePoint(Moby *, RankState *, s32 *, s32 *, s32, s32);
 /* func_L04_00415E28 is a near miss: nonmatching/levels/func_L04_00415E28.c */
 
 /* func_L04_00415EA8 is a near miss: nonmatching/levels/func_L04_00415EA8.c */
 
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 typedef struct {
     f32 start[4];
     u8 pad10[0x80 - 0x10];

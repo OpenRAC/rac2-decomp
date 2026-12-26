@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SlidingPlatformVars {
@@ -14,7 +15,6 @@ typedef struct SlidingPlatformVars {
     /* 0x22 */ s16 timer_22;
 } SlidingPlatformVars;
 
-typedef int Vector __attribute__((mode(TI)));
 extern float g_sliding_platform_local_offset[4] __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -37,8 +37,8 @@ void sliding_l02_platform_update_pal(Moby *self) {
     float position[4] __attribute__((aligned(16)));
     float transformed[4] __attribute__((aligned(16)));
     SlidingPlatformVars *state = self->pvars;
-    Vector *source;
-    Vector *destination;
+    VecQuad *source;
+    VecQuad *destination;
     int i;
     qcopy(offset, self->position);
     switch (self->state) {
@@ -66,8 +66,8 @@ void sliding_l02_platform_update_pal(Moby *self) {
             func_002A0F48(child);
         }
         {
-            Vector *row = (Vector *)self->rot_rows;
-            Vector *out = (Vector *)(((char *)state->child) + 0xC0);
+            VecQuad *row = (VecQuad *)self->rot_rows;
+            VecQuad *out = (VecQuad *)(((char *)state->child) + 0xC0);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -143,8 +143,8 @@ void sliding_l02_platform_update_pal(Moby *self) {
         }
         {
         char *child_matrix = state->child;
-        source = (Vector *)self->rot_rows;
-        destination = (Vector *)(child_matrix + 0xC0);
+        source = (VecQuad *)self->rot_rows;
+        destination = (VecQuad *)(child_matrix + 0xC0);
         for (i = 0; i < 3; i++) {
             *destination = *source;
             source++;

@@ -1,8 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
@@ -18,15 +19,6 @@ extern int PlayMobySound(int, int, void *);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 typedef struct { int colors[6]; } __attribute__((packed)) BurstColors;
-typedef struct {
-    float origin[4];
-    void *owner;
-    int flags;
-    unsigned char kind, enabled;
-    unsigned short uid;
-    float damage;
-    int reserved;
-} ExplosionDamage;
 typedef struct { float vector[4], random[4]; } ExplosionVectors;
 extern BurstColors g_burst_colors_a, g_burst_colors_b;
 extern float g_frame_time_scale[] __attribute__((sda)), g_tick_time_scale[] __attribute__((sda));
@@ -62,7 +54,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     float delta[4];
     float distance;
     float load = g_tick_time_scale[0] + g_frame_time_scale[0];
-    *(Quad *)drift = 0;
+    *(VecQuad *)drift = 0;
     drift[2] = scale * 0.13333334028720856f;
     if (quality == -1 && load > 1.7000000476837158f) quality = 1;
     if (!position) {
@@ -71,11 +63,11 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     }
     if (radius > 0.0f) {
         {
-            ExplosionDamage message;
+            HitInfo message;
             part_init_effect_record(&message, owner, flags, damage);
             message.kind = 2;
-            message.enabled = 1;
-            message.uid = (u16)owner->oclass;
+            message.strength = 1;
+            message.source_class = (u16)owner->oclass;
             coll_process_hit(radius, position, 16, owner, &message);
         }
     }
@@ -104,11 +96,11 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
         {
             ExplosionVectors vectors;
             int i;
-            *(Quad *)vectors.random = 0;
+            *(VecQuad *)vectors.random = 0;
             vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
             vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
             vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
-            *(Quad *)vectors.vector = *(Quad *)vectors.random;
+            *(VecQuad *)vectors.vector = *(VecQuad *)vectors.random;
             if (distance < 14.0f) {
                 delta[2] += distance * 0.5f;
                 vec_scale_to_length(vectors.vector, vectors.vector, distance * 0.0033333336468786f);
@@ -186,11 +178,11 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 int color_a, color_b;
                 colors1 = g_burst_colors_a;
                 colors2 = g_burst_colors_b;
-                *(Quad *)vectors.random = 0;
+                *(VecQuad *)vectors.random = 0;
                 vectors.random[0] = math_random_float_range(-1.0f, 1.0f);
                 vectors.random[1] = math_random_float_range(-1.0f, 1.0f);
                 vectors.random[2] = math_random_float_range(-1.0f, 1.0f);
-                *(Quad *)vectors.vector = *(Quad *)vectors.random;
+                *(VecQuad *)vectors.vector = *(VecQuad *)vectors.random;
                 k = 0.01666666753590107f;
                 speed = math_random_float_range(0.0f, 3.0f);
                 vec_scale_to_length(vectors.vector, vectors.vector, scale * k * speed);
@@ -216,7 +208,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     if (shake) {
         {
             float vector[4];
-            *(Quad *)vector = *(Quad *)position;
+            *(VecQuad *)vector = *(VecQuad *)position;
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
                 ExplosionCamera *camera = &g_active_camera;

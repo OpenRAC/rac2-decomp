@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
+
 /* Copies the xyz of the first vector of the object's 32-byte entry in the D_L05_001B1EC4
    table (index at +0x84) to its record's +0x20 with w cleared and on into +0x30, then
    hands the entry's second vector, w cleared, to func_002833F0. */
-#include "include_asm.h"
-#include "names.h"
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_path_l05_entry_table MACRO_ADDR;
 extern void euler_rotation_basis(void *, void *);
@@ -36,7 +35,7 @@ void cam_load_entry_vectors(char *object)
     start->y = entry_position->y;
     start->z = entry_position->z;
     start->w = 0;
-    *(TI128 *)(object + 0x30) = *(TI128 *)start;
+    *(VecQuad *)(object + 0x30) = *(VecQuad *)start;
     entry_angles = (V4 *)(*(short *)(object + 0x84) * 32 + table);
     entry_angles++;
     angles->x = entry_angles->x;

@@ -3,17 +3,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern void moby_set_state(u8 *,s32,s32);
 extern u8 *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float,
                            int, int, int, void *);
-struct Pair {
+typedef struct Pair {
     float size_a;
     float size_b;
-};
-extern const struct Pair g_debris_burst_params_a;
-extern const struct Pair g_debris_burst_params_b;
-extern const TI128 g_debris_burst_colors[2];
+} Pair;
+extern const Pair g_debris_burst_params_a;
+extern const Pair g_debris_burst_params_b;
+extern const VecQuad g_debris_burst_colors[2];
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void vec_local_offset_to_world(char *, char *, float, float, float);
 extern int fast_dec_word_timer(void *);
@@ -25,15 +25,15 @@ extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,
 void debris_burst_update_pal(Moby *moby) {
     u8 *vars = moby->pvars;
     int state_id = moby->state;
-    struct Pair size_a = g_debris_burst_params_a;
-    struct Pair size_b = g_debris_burst_params_b;
-    TI128 colors[2];
+    Pair size_a = g_debris_burst_params_a;
+    Pair size_b = g_debris_burst_params_b;
+    VecQuad colors[2];
     float origin[4] __attribute__((aligned(16)));
     float world_pos[4] __attribute__((aligned(16)));
 
     colors[0] = g_debris_burst_colors[0];
     colors[1] = g_debris_burst_colors[1];
-    *(TI128 *)origin = 0;
+    *(VecQuad *)origin = 0;
     switch (state_id) {
     case 0:
         part_explode_object_into_pieces_pal(moby, colors, &size_b, &size_a, 0xFFFF, 0, -1, 0x10, 0xFFFF, 0xFF, 0);
@@ -56,7 +56,7 @@ void debris_burst_update_pal(Moby *moby) {
         break;
     case 2:
         if (fast_dec_word_timer(vars + 4) != 0 || *(s32 *)(vars + 4) >= 0x4C) {
-            *(TI128 *)world_pos = 0;
+            *(VecQuad *)world_pos = 0;
             world_pos[1] = -0.020000001f;
             world_pos[2] = 0.060000002f;
             matrix_mul_vec3(world_pos, world_pos, moby->rot_rows);

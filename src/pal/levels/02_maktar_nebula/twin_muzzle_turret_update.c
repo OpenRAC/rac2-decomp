@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef union {
     struct { float origin[4]; float difference[4]; } aim;
     struct { float angles[4]; float original[4]; } rotation;
@@ -90,7 +90,7 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
     unsigned int colour;
     int mode;
 
-    *(Quadword *)target = 0;
+    *(VecQuad *)target = 0;
     {
         char *target_object = state->target;
         if (target_object) qcopy(target, target_object + 0x10);
@@ -122,9 +122,9 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         limit = (fraction * -330.0f + 360.0f) * 6.981318e-06f;
         math_approach_target_with_direction_mode(&state->yaw, &state->yaw_speed, 0,
                 yaw, limit, limit, (fraction * -225.0f + 240.0f) * 0.0003490659f);
-        *(Quadword *)work.rotation.original = 0;
+        *(VecQuad *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
-        *(Quadword *)work.rotation.angles = *(Quadword *)work.rotation.original;
+        *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
         euler_rotation_basis(PROXY + 0xC0, &work);
         object = (TurretObject *)PROXY;
         mat_get_euler_angles(object->matrix, object->rotation);
@@ -134,7 +134,7 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         moby_transform_joint_to_world((char *)PROXY, 2, (char *)work.aim.origin);
         FastVecSub(work.aim.difference, state->target + 0x10, work.aim.origin);
         limit = vec_distance_xy(state->target + 0x10, work.aim.origin);
-        *(Quadword *)angles = 0;
+        *(VecQuad *)angles = 0;
         angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -1.5707964f;
         if (angles[1] > 1.5707965f) angles[1] = 1.5707965f;
         else if (angles[1] < -1.5707965f) angles[1] = -1.5707965f;
@@ -220,9 +220,9 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
             state->yaw += state->yaw_speed;
             state->yaw_speed *= 0.97f;
             state->yaw = FastNormalizeAngle(state->yaw);
-            *(Quadword *)work.rotation.original = 0;
+            *(VecQuad *)work.rotation.original = 0;
             work.rotation.original[2] = state->yaw;
-            *(Quadword *)work.rotation.angles = *(Quadword *)work.rotation.original;
+            *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
             euler_rotation_basis(PROXY + 0xC0, &work);
             object = (TurretObject *)PROXY;
             mat_get_euler_angles(object->matrix, object->rotation);
@@ -235,9 +235,9 @@ void twin_muzzle_turret_update_pal(TurretObject *self)
         state->yaw += state->yaw_speed;
         state->yaw_speed *= 0.97f;
         state->yaw = FastNormalizeAngle(state->yaw);
-        *(Quadword *)work.rotation.original = 0;
+        *(VecQuad *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
-        *(Quadword *)work.rotation.angles = *(Quadword *)work.rotation.original;
+        *(VecQuad *)work.rotation.angles = *(VecQuad *)work.rotation.original;
         euler_rotation_basis(PROXY + 0xC0, &work);
         object = (TurretObject *)PROXY;
         mat_get_euler_angles(object->matrix, object->rotation);

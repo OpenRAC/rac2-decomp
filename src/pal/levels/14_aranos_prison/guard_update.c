@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -88,8 +89,7 @@ extern void group_marker_update_pulse_pal(void *);
 /* Guard enemy update (PAL: rates and timers rescaled for 50 Hz): runs the common guard logic, picks idle, wander, chase, aim, shoot and flee behaviours by state, and keeps the group marker pulsing. */
 void guard_l14_update_pal(Moby *moby) {
     AranosPrisonGuardVars *vars = moby->pvars;
-    typedef int Quad __attribute__((mode(TI)));
-    Quad vec;
+    VecQuad vec;
     int flags;
     float angle, speed;
     guard_update_common_pal(moby);
@@ -169,7 +169,7 @@ void guard_l14_update_pal(Moby *moby) {
             vars->unk_2F8=0;
             FastVecAdd(&vars->unk_2F0,&vars->unk_2F0,vars->unk_2E0);
             if (*(int *)((char *)vars + 0x218)!=-1) {
-                vec=*(Quad *)vars->unk_2E0;
+                vec=*(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&vec,&vars->unk_2F0,&vars->unk_2F0,*(int *)((char *)vars + 0x218),1.5f);
             }
         }
@@ -220,7 +220,7 @@ void guard_l14_update_pal(Moby *moby) {
             vars->unk_2F8=0;
             FastVecAdd(&vars->unk_2F0,&vars->unk_2F0,vars->unk_2E0);
             if (vars->path!=-1) {
-                vec=*(Quad *)vars->unk_2E0;
+                vec=*(VecQuad *)vars->unk_2E0;
                 path_clamp_move_to_area(&vec,&vars->unk_2F0,&vars->unk_2F0,vars->path,1.5f);
             }
         }

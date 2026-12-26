@@ -1,29 +1,26 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-typedef union {
-    Quad q;
-    float f[4];
-} CameraVector;
+#include "structs/vector.h"
 typedef struct {
     char pad[0x30];
-    CameraVector position;
+    Vec4 position;
     char pad40[0x30];
     char *motion;
     char pad74[0x10];
     short index;
 } CameraObject;
 typedef struct {
-    CameraVector basis[8];
-    CameraVector position;
+    Vec4 basis[8];
+    Vec4 position;
 } CameraPlayer;
 typedef struct {
     char pad[0x18];
     char *hit;
     int count;
-    CameraVector point, position;
+    Vec4 point, position;
 } CameraCollision;
 typedef struct {
     char pad[0x1C];
@@ -58,21 +55,22 @@ extern int coll_test_point(void *, int, int, float);
 /* Smooth a player-relative camera offset, then resolve movement collisions.
  * Debug line labels preserve the horizontal scaling division's padding. */
 void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
-    CameraVector old, offset, negative, projection, axis, center, velocity, rotated, delta;
-    char *entry, *state, *hit;
-    CameraVector *motion;
+    Vec4 old, offset, negative, projection, axis, center, velocity, rotated, delta;
+    Moby *entry;
+    char *state, *hit;
+    Vec4 *motion;
     float scale;
     float smoothing;
-    old.q = obj->position.q;
+    old.q = (VecQuad)obj->position.q;
     entry = (char *)&g_moby_l04_pool[*(int *)(g_moby_definition_table[obj->index].definition + 0x60)];
-    state = *(char **)(entry + 0x68);
+    state = entry->pvars;
     smoothing = g_cam_smoothing;
-    motion = (CameraVector *)(obj->motion + 0x70);
+    motion = (Vec4 *)(obj->motion + 0x70);
     offset.f[0] = g_cam_offset_x;
     offset.f[1] = g_cam_offset_y;
     offset.f[2] = g_cam_offset_z;
     offset.f[3] = 1.0f;
-    if (*(unsigned char *)(entry + 0x20) == 3) {
+    if (entry->state == 3) {
         offset.f[0] += offset.f[0];
         if (g_cam_side_flip) offset.f[0] = -offset.f[0];
         g_cam_boost_timer = -1;
@@ -82,7 +80,7 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
         if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
     }
     FastVecScale(&negative, ((CameraPlayer *)&g_hero), -1.0f);
-    qcopy(&center, (CameraVector *)g_hero.motion.pos);
+    qcopy(&center, (Vec4 *)g_hero.motion.pos);
     velocity.q = 0;
     velocity.f[2] = 1.0f;
     velocity.f[3] = 1.0f;
@@ -91,9 +89,9 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
     vec_scale_to_length(&projection, &projection, 1.0f);
     FastVecCross(&negative, &axis, &projection);
     transform_vector(&rotated, &offset, &negative);
-    FastVecSub(&delta, &rotated, (CameraVector *)g_hero.motion.pos);
+    FastVecSub(&delta, &rotated, (Vec4 *)g_hero.motion.pos);
     lerp_vector(motion, motion, &delta, smoothing);
-    velocity.q = motion->q;
+    velocity.q = (VecQuad)motion->q;
     if (g_cam_boost_timer > 0) {
         if (g_cam_boost_timer >= 63) ApproachValue(&g_cam_boost_zoom, 1.0f, 0.050000004f);
         else ApproachValue(&g_cam_boost_zoom, 0.0f, 0.015000001f);
@@ -105,7 +103,7 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
         }
         fast_dec_word_timer(&g_cam_boost_timer);
     }
-    FastVecAdd(&obj->position, (CameraVector *)g_hero.motion.pos, &velocity);
+    FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
     if (CollLine(&old, &obj->position, 4, 0, 0)) {
         hit = g_probe_hit.hit;
         if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC && *(short *)(hit + 0xAA) != 0xA1F)) {
@@ -114,16 +112,16 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
             FastVecAdd(&obj->position, &old, &velocity);
         }
     }
-    if (CollLine((CameraVector *)g_hero.motion.pos, &obj->position, 2, 0, 0)) {
+    if (CollLine((Vec4 *)g_hero.motion.pos, &obj->position, 2, 0, 0)) {
         hit = g_probe_hit.hit;
         if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC && *(short *)(hit + 0xAA) != 0xA1F)) {
-            FastVecSub(&rotated, &g_probe_hit.point, (CameraVector *)g_hero.motion.pos);
+            FastVecSub(&rotated, &g_probe_hit.point, (Vec4 *)g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
-            FastVecAdd(&obj->position, (CameraVector *)g_hero.motion.pos, &velocity);
+            FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
         }
     }
     if (coll_test_point(&obj->position, 4, 0, 0.15f)) {
         hit = g_probe_hit.hit;
-        if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC)) obj->position.q = g_probe_hit.position.q;
+        if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC)) obj->position.q = (VecQuad)g_probe_hit.position.q;
     }
 }

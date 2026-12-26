@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_0042E680 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef unsigned char u8;
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -57,7 +55,7 @@ void part_throw_spark_fan(u8 *moby, float lo, float hi) {
         pull[3] = 0.01f;
         colorA = FastTweenColor(g_spark_fan_colors_a[0], g_spark_fan_colors_a[1], math_random_float_range(0.0f, 1.0f));
         colorB = FastTweenColor(g_spark_fan_colors_b[0], g_spark_fan_colors_b[1], math_random_float_range(0.0f, 1.0f));
-        *(TI128 *)sparkPos = *(TI128 *)origin;
+        *(VecQuad *)sparkPos = *(VecQuad *)origin;
         vec_add_random_offset(sparkPos, 0.25f);
         part_spawn_trail(sparkPos, velocity, pull, colorA, colorB, partA, partB, partC, 0x1003C);
     } while (--i >= 0);

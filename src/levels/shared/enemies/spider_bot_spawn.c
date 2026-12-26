@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Quad __attribute__((mode(TI)));
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_spider_bot_effect_slot;
 extern void euler_rotation_basis(void *out, void *vector);
@@ -10,7 +10,7 @@ extern void func_002A0F48(void *object);
 extern int part_alloc_effect_slot(void *object, int mode, float x, float y, float z);
 
 /* Spawns the object of type 0xB58 at position with velocity in its state, quarter size, and registers it as the shared one. */
-char *spider_bot_spawn(Quad *position, Quad *velocity)
+char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
 {
     Moby *object = CreateMoby(MOBY_CLASS_SPIDER_BOT);
     char *state;
@@ -20,8 +20,8 @@ char *spider_bot_spawn(Quad *position, Quad *velocity)
         state = object->pvars;
         object->draw_dist = 255;
         object->update_dist = 255;
-        *(Quad *)object->position = *position;
-        *(Quad *)state = *velocity;
+        *(VecQuad *)object->position = *position;
+        *(VecQuad *)state = *velocity;
         object->state = 0;
         object->flags |= MOBY_OWN_MATRIX;
         object->scale *= 0.25f;

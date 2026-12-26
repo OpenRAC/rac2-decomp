@@ -354,9 +354,9 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         if ((u32)(damage - 4) < 2 && g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
             u16 *ids = g_group_id_lists[object->group];
             do {
-                u8 *entry = g_moby_l11_table + ((*ids & 0x7FFF) << 8);
-                if (*(s16 *)(entry + 0xAA) == 0xCF6 && !*(s32 *)(*(u8 **)(entry + 0x68) + 0x294)) {
-                    *(s32 *)(*(u8 **)(entry + 0x68) + 0x294) = 1;
+                Moby *entry = g_moby_l11_table + ((*ids & 0x7FFF) << 8);
+                if (entry->oclass == 0xCF6 && !*(s32 *)(entry->pvars + 0x294)) {
+                    *(s32 *)(entry->pvars + 0x294) = 1;
                     break;
                 }
             } while (*(s16 *)ids++ >= 0);

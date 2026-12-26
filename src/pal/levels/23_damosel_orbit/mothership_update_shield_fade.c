@@ -1,6 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_shield_fade_state __attribute__((sda));
 
@@ -26,16 +27,16 @@ extern void build_axis_rotation_quaternion(void *, int, float);
 
 /* func_PAL_L23_0041EDC8, the PAL copy of func_L23_00419D60: the same C, with the two durations scaled for 50 Hz. */
 /* Advances the three-phase transition and updates its state vectors. */
-void mothership_update_shield_fade_pal(char *shield_moby) {
-    char *state = *(char **)(shield_moby + 0x68);
+void mothership_update_shield_fade_pal(Moby *shield_moby) {
+    char *state = shield_moby->pvars;
     float scale;
     float active_fade, inactive_fade, active_duration, inactive_duration;
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } axis;
 
-    if ((unsigned char)(*(unsigned char *)(shield_moby + 0x20) - 8) < 3) {
+    if ((unsigned char)(shield_moby->state - 8) < 3) {
         scale = 0.0f;
         if (g_shield_fade_state == 0) {
             g_shield_fade_state = 1;

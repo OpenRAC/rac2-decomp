@@ -1,24 +1,25 @@
 #include "include_asm.h"
 #include "names.h"
+#include "enums/snd_command.h"
 
 typedef int s32;
 
-extern s32 snd_send_cmd36(s32);
+extern s32 snd_StreamSafeCheckCDIdle(s32);
 
 extern int snd_SendCommandSync(int, int, void *);
 
 /* lot15 -- two twins of the first call-bearing body (same form, 32 bytes).
    The matched wrappers use a `nop` delay slot and return 1; the slot alone does not establish the callee parameter list. */
-extern void snd_send_cmd3c();
+extern void snd_close_movie_sound();
 
-extern s32 snd_send_cmd5a(s32, s32);
+extern s32 snd_UpdateMovieADPCM(s32, s32);
 
-/* Sends sound command 0x36 with one value. */
-int snd_send_cmd36(int value)
+/* Asks the IOP's stream code whether the disc is free (assumed: BLOCK says whether to wait). */
+int snd_StreamSafeCheckCDIdle(int block)
 {
     int payload[4];
-    payload[0] = value;
-    return snd_SendCommandSync(0x36, 4, payload);
+    payload[0] = block;
+    return snd_SendCommandSync(SND_CMD_CHECK_CD_IDLE, 4, payload);
 }
 
 /* func_001334B8 is matched in src/core/sound/cd_start_read.c. */
@@ -26,72 +27,72 @@ int snd_send_cmd36(int value)
 /* func_00133580 is matched in src/core/sound/snd_check_load_in_progress.c. */
 
 
-/* func_001336C0 is matched in its own unit, src/core/sound/snd_set_stop_callback.c (-O2 -G8 -ffunction-sections). */
+/* func_001336C0 is matched in its own unit, src/core/sound/snd_StreamSafeCdCallback.c (-O2 -G8 -ffunction-sections). */
 
 
-extern void snd_queue_command(int, int, void *, int, int);
+extern void snd_SendIOPCommandNoWait(int, int, void *, int, int);
 
-/* Sends sound command 81 with two values. */
-void snd_send_cmd51(int first, int second) {
+/* Reserves SPU memory for reverb TYPE on CORE (assumed). */
+void snd_PreAllocReverbWorkArea(int core, int type) {
     int payload[4];
-    payload[0] = first;
-    payload[1] = second;
-    snd_queue_command(81, 8, payload, 0, 0);
+    payload[0] = core;
+    payload[1] = type;
+    snd_SendIOPCommandNoWait(SND_CMD_PREALLOC_REVERB, 8, payload, 0, 0);
 }
 
-extern void snd_queue_command(int, int, void *, int, int);
+extern void snd_SendIOPCommandNoWait(int, int, void *, int, int);
 
-/* Sends sound command 16 with four values. */
-void snd_send_cmd10(int first, int second, int third, int fourth) {
+/* Turns on automatic reverb on CORE (assumed: depth, delay, channels). */
+void snd_AutoReverb(int core, int depth, int delay, int channels) {
     int payload[4];
-    payload[0] = first;
-    payload[1] = second;
-    payload[2] = third;
-    payload[3] = fourth;
-    snd_queue_command(16, 16, payload, 0, 0);
+    payload[0] = core;
+    payload[1] = depth;
+    payload[2] = delay;
+    payload[3] = channels;
+    snd_SendIOPCommandNoWait(SND_CMD_AUTO_REVERB, 16, payload, 0, 0);
 }
 
 
 
 
-/* Sends sound command 61, which has no data. */
-int snd_send_cmd3d(void) {
-    return snd_SendCommandSync(61, 0, 0);
+/* Resets the movie sound. */
+int snd_ResetMovieSound(void) {
+    return snd_SendCommandSync(SND_CMD_RESET_MOVIE_SOUND, 0, 0);
 }
 
 
-/* Sends sound command 0x3C, which has no data. */
-void snd_send_cmd3c(void)
+/* Closes the movie sound; returns what the IOP answers. */
+void snd_close_movie_sound(void)
 {
-  snd_SendCommandSync(0x3c, 0, 0);
+  snd_SendCommandSync(SND_CMD_CLOSE_MOVIE_SOUND, 0, 0);
 }
 
-/* Sends sound command 62 with five values. */
-int snd_send_cmd3e(int first, int second, int third, int fourth, int fifth) {
+/* Starts the sound of a movie from IOP_DATA, SIZE bytes, at RATE with CHANNELS. */
+int snd_StartMovieSound(int iop_data, int size, int unk_2, int rate, int channels) {
     int payload[8];
-    payload[0] = first;
-    payload[1] = second;
-    payload[2] = third;
-    payload[3] = fourth;
-    payload[4] = fifth;
-    return snd_SendCommandSync(62, 20, payload);
+    payload[0] = iop_data;
+    payload[1] = size;
+    payload[2] = unk_2;
+    payload[3] = rate;
+    payload[4] = channels;
+    return snd_SendCommandSync(SND_CMD_START_MOVIE_SOUND, 20, payload);
 }
 
 
-/* Sends sound command 0x5A with two values. */
-int snd_send_cmd5a(int first, int second)
+/* Tells the IOP about SIZE new bytes of movie sound at PLACE; returns what the IOP answers. */
+int snd_UpdateMovieADPCM(int size, int place)
 {
     struct {
-        unsigned int first;
-        unsigned int second;
+        unsigned int size;
+        unsigned int place;
         unsigned int pad[2];
     } payload;
-    payload.first = first;
-    payload.second = second;
-    return snd_SendCommandSync(0x5a, 8, &payload.first);
+    payload.size = size;
+    payload.place = place;
+    return snd_SendCommandSync(SND_CMD_UPDATE_MOVIE_ADPCM, 8, &payload.size);
 }
 
-/* Sends sound command 91, which has no data. */
-int snd_send_cmd5b(void) {
-    return snd_SendCommandSync(91, 0, 0);
+/* Asks the IOP where the movie sound is playing: NAX is the SPU's register for a voice's next address. */
+int snd_GetMovieNAX(void) {
+    return snd_SendCommandSync(SND_CMD_GET_MOVIE_NAX, 0, 0);
 }

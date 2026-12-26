@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
@@ -71,7 +72,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     moby_reset_matching_effects(moby);
     switch (moby->state) {
     case 0:
-        if (!g_item_owned_flags[7]) {
+        if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
             partner = CreateMoby(0x127B);
             vars->partner = partner;
             if (partner) {
@@ -119,19 +120,19 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             moby->flags &= ~MOBY_HIDDEN;
             *(u16 *)(vars->partner+0x34) &= ~1;
             vars->partner[0x31] = 1;
-            if (g_item_owned_flags[0x31]) moby_set_state(moby,4,-1);
+            if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(moby,4,-1);
             else moby_set_state(moby,3,-1);
         }
         break;
     case 3:
-        if (g_item_owned_flags[0x31]) moby_set_state(moby,4,-1);
+        if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1325),2);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
-        if (!g_item_owned_flags[0x31]) moby_set_state(moby,3,-1);
+        if (!g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(moby,3,-1);
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             text_print_localized_formatted(0x1326,-1);
             level_apply_index_for_key(moby);
@@ -162,8 +163,8 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             DeleteMoby(vars->partner);
             vars->partner = 0;
             if (moby->group != MOBY_NO_GROUP) moby_set_byte_on_group(moby->group,1);
-            if (!g_item_owned_flags[7]) {
-                g_item_owned_flags[0x31] = 0;
+            if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
+                g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
                 help_unlock_entry(7);
                 value_set_entry_by_index_pal(0x1245,-1);

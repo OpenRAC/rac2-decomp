@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-extern Quadword g_gfx_quad_template_table[4];
+extern VecQuad g_gfx_quad_template_table[4];
 
 /* The four 16-byte blocks the record carries and scales. */
 #ifndef RAC2_T_BLOCK_0031A340
@@ -67,7 +67,7 @@ typedef struct {
    and third components doubled, then the fixed fields. */
 void gfx_fill_quad_from_template(Loc *p)
 {
-    Quadword local[4];
+    VecQuad local[4];
     Block *src = (Block *)local;
     Block *out = &p->b0;
     int i;

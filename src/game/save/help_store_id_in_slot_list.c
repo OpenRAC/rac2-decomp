@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     int word00;
@@ -14,9 +15,9 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern ClassRecord g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
@@ -26,7 +27,7 @@ extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 /* Puts a help id into the first free slot of the 32-slot list. Returns 1 if it was stored. */
 int help_store_id_in_slot_list(int help_id)
 {
-    ClassRecord *record = &g_weapon_table[g_item_slot_to_record[help_id]];
+    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[help_id]].is_weapon;
     int result;
     int i;
 

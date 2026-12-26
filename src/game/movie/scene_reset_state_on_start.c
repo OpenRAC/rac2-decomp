@@ -180,7 +180,7 @@ void transition_draw_background(void)
 }
 
 
-extern void func_001325E8(void *, void (*)(int, long), long long);
+extern void snd_BankLoadFromEE_CB(void *, void (*)(int, long), long long);
 extern void FlushCache(int);
 extern int sceGsSyncV(int);
 extern int snd_Pump(void);
@@ -189,7 +189,7 @@ extern void snd_store_result(int, long);
 /* Starts a background load and waits until it reports back. */
 void load_run_async_and_wait(void *arg, int *status) {
     *status = -1;
-    func_001325E8(arg, snd_store_result, (unsigned long long)(unsigned int)status);
+    snd_BankLoadFromEE_CB(arg, snd_store_result, (unsigned long long)(unsigned int)status);
     {
         int sentinel = -1;
         do {

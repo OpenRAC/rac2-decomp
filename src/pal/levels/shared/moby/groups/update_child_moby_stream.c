@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct {
     u8 pad00[0x24];
     float scale;                 
@@ -23,7 +23,7 @@ typedef struct {
     float forward[4];            
     u8 padD0[0xE0 - 0xD0];
     float up[4];                 
-    Quad rotation;               
+    VecQuad rotation;               
 } Moby;
 typedef struct {
     u8 pad00[0x04];
@@ -60,7 +60,7 @@ void UpdateChildMobyStream_pal(Moby *moby)
     float alpha;
     int id;
     int i;
-    Quad shift;
+    VecQuad shift;
 
     if (moby->oClass == 0xCEF) {
         first = -2;

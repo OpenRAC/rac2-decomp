@@ -2,9 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } V4_PAL;
 
 extern s32 g_frame_l09_counter[];
 
@@ -16,7 +15,7 @@ extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 /* Sprays the flame sprites of the trooper's grabbed target (PAL). func_PAL_L09_003FC118, the PAL copy of func_L09_003F7840: the same C, where 1/60 becomes 1/50 and the random fifth argument of each burst takes the 5/6 scale. Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void trooper_draw_flame_sprays_pal(Moby *moby)
 {
-    V4_PAL a, b, velocity, zero;
+    Vec4 a, b, velocity, zero;
     TrooperVars *vars = moby->pvars;
     Moby *target = vars->torso;
     s32 big, small, target_state;
@@ -27,7 +26,7 @@ void trooper_draw_flame_sprays_pal(Moby *moby)
             if (target_state != 0xFD) {
                 zero.q = 0;
                 zero.f[2] = -(math_random_float_range(target, 1.7f, 3.0f) * 0.020000001f);
-                velocity.q = zero.q;
+                velocity.q = (VecQuad)zero.q;
                 FastVecAdd(&velocity, &velocity, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &a);
                 moby_transform_joint_to_world(vars->torso, 6, &b);

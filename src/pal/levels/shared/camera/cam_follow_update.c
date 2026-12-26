@@ -2,7 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#define B(p,n) (*(unsigned char *)((char *)(p)+(n)))
+#include "structs/pad.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -58,13 +58,7 @@ typedef struct CameraMoby {
     char pad40[0x70-0x40];
     CameraVars *vars;
 } CameraMoby;
-typedef struct CameraInput {
-    char pad0[0x100];
-    float stickX, stickY;
-    char pad108[0x1a0-0x108];
-    int buttons;
-} CameraInput;
-extern CameraInput g_pad_state;
+extern PadState g_pad_state;
 extern int g_current_map_index MACRO_ADDR;
 typedef struct CameraHooks {
     char pad0[0x10];
@@ -104,11 +98,11 @@ extern char *moby_get_private_value_0(char *);
 extern void cam_follow_update_orientation(int);
 /* func_L00_00424BB8 in most levels; its twin func_L16_0042FB58 in levels 16, 22, 23 and 26. */
 extern void ref_L00_004224D0_00(float,float);
-extern void cam_set_tuning_value(float);
-extern void cam_set_input_flags(void),cam_set_lock_flag(void),cam_set_snap_flag(void);
-extern void cam_set_strength_and_steer(char *,float,float),cam_set_strength_and_steer_target(char *,float,float);
+extern void follow_camera_set_auto_pitch(float);
+extern void follow_camera_lock_stick(void),follow_camera_start_slide(void),follow_camera_no_pull_back(void);
+extern void follow_camera_turn_to_direction_at(char *,float,float),follow_camera_turn_to_point_at(char *,float,float);
 extern void follow_camera_set_height(float,float),follow_camera_set_distance(int,float,float);
-extern void cam_set_aim_offset_target(int,float,float),cam_set_speeds_if_nonzero(float,float);
+extern void follow_camera_set_look_height(int,float,float),follow_camera_set_lateral_spring(float,float);
 extern void set_follow_camera_orbit_clamp_mode(int);
 
 /* Per-frame update of the follow camera: applies the hero state's distance, height and aim overrides,
@@ -135,16 +129,16 @@ void cam_follow_update_pal(CameraMoby *moby)
         ref_L00_004224D0_00(0.04f,0.2f);
     }
     if (g_current_map_index==1 && g_hero.state.current==HERO_STATE_SLIDE && g_hero.motion.pos[2]>75.0f && g_hero.motion.pos[2]<105.0f) {
-        cam_set_tuning_value(0.8726646900177002f);
-        cam_set_input_flags();
+        follow_camera_set_auto_pitch(0.8726646900177002f);
+        follow_camera_lock_stick();
     }
     if (g_hero.camera_id==HERO_CAMERA_LEDGE && g_hero.unk_21A) {
         a=FastAddRotations(g_hero.ledge_normal_yaw,3.1415929794311523f);
         local[0]=FastCos(a);
         local[1]=FastSin(a);
         local[2]=0;
-        cam_set_strength_and_steer((char *)local,0.20943953f,local[2]);
-        cam_set_lock_flag();
+        follow_camera_turn_to_direction_at((char *)local,0.20943953f,local[2]);
+        follow_camera_start_slide();
     }
     if (g_hero.state.control_mode==HERO_MODE_SWIM) {
         moby->vars->offsets.distance=0.25f;
@@ -171,7 +165,7 @@ void cam_follow_update_pal(CameraMoby *moby)
     }
     if (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK) {
         if (state[4]<2) {
-            cam_set_aim_offset_target(0,g_cam_follow_aim_distance,0.005f);
+            follow_camera_set_look_height(0,g_cam_follow_aim_distance,0.005f);
             follow_camera_set_distance(1,g_cam_follow_distance_target,0.003f);
             follow_camera_set_height(g_cam_follow_height_target,0.003f);
             if (g_camera_l00_state.state<2) {
@@ -210,7 +204,7 @@ void cam_follow_update_pal(CameraMoby *moby)
                 }
             }
         }
-        cam_set_snap_flag();
+        follow_camera_no_pull_back();
         {
             CameraRates *rates=&moby->vars->rates;
             rates->f3c=g_cam_follow_rate_a;
@@ -225,11 +219,11 @@ void cam_follow_update_pal(CameraMoby *moby)
     camera=(FollowCameraGlobal *)((char *)hooks-0x3a0);
     target=camera->target;
     if (target && state[4]<2) {
-        int target_state=B(target,0x20);
+        int target_state=*(unsigned char *)((u8 *)target + 0x20);
         if (target_state==254) camera->target=0;
         else if (target_state==253) camera->target=0;
         else {
-            if (math_fabs(g_pad_state.stickX)>=0.3f || math_fabs(g_pad_state.stickY)>=0.3f) camera->targetTicks=533;
+            if (math_fabs(g_pad_state.analog[0])>=0.3f || math_fabs(g_pad_state.analog[1])>=0.3f) camera->targetTicks=533;
             if (g_camera_l00_state.targetTicks>333) {
                 fast_dec_word_timer(&g_camera_l00_state.targetTicks);
                 if (g_camera_l00_state.targetTicks<334) g_camera_l00_state.targetTicks=0;
@@ -237,8 +231,8 @@ void cam_follow_update_pal(CameraMoby *moby)
                 g_camera_l00_state.targetTicks++;
                 if (g_camera_l00_state.targetTicks>333) g_camera_l00_state.targetTicks=333;
                 a=IntToFloat(g_camera_l00_state.targetTicks);a/=IntToFloat(333);
-                cam_set_strength_and_steer_target(g_camera_l00_state.target+0x10,a*1.5707964897155762f,0.0f);
-                cam_set_lock_flag();cam_set_speeds_if_nonzero(0.03f,0.2f);
+                follow_camera_turn_to_point_at(g_camera_l00_state.target+0x10,a*1.5707964897155762f,0.0f);
+                follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
             }
         }
     }
@@ -247,23 +241,23 @@ void cam_follow_update_pal(CameraMoby *moby)
         g_camera_l00_state.targetTicks++;
         if (g_camera_l00_state.targetTicks>333) g_camera_l00_state.targetTicks=333;
         a=IntToFloat(g_camera_l00_state.targetTicks);a/=IntToFloat(333);
-        cam_set_strength_and_steer_target(g_hero.lock_target->position,a*1.5707964897155762f,0.0f);
-        cam_set_lock_flag();cam_set_speeds_if_nonzero(0.03f,0.2f);
+        follow_camera_turn_to_point_at(g_hero.lock_target->position,a*1.5707964897155762f,0.0f);
+        follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
     }
     if (!g_camera_l00_state.target && !g_hero.lock_target) g_camera_l00_state.targetTicks=0;
     if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
-        cam_set_lock_flag();cam_set_speeds_if_nonzero(1,1);
-        ref_L00_004224D0_00(0.06f,0.2f);cam_set_snap_flag();
+        follow_camera_start_slide();follow_camera_set_lateral_spring(1,1);
+        ref_L00_004224D0_00(0.06f,0.2f);follow_camera_no_pull_back();
     }
     if (g_hero.state.current==HERO_STATE_CHARGE_BOOTS) {
-        cam_set_speeds_if_nonzero(0.04f,0.2f);
-        cam_set_strength_and_steer(g_hero.moby->rot_rows,0.7853982448577881f,0);
-        follow_camera_set_distance(0,3,0.003f);cam_set_snap_flag();
+        follow_camera_set_lateral_spring(0.04f,0.2f);
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows,0.7853982448577881f,0);
+        follow_camera_set_distance(0,3,0.003f);follow_camera_no_pull_back();
     }
     if (state[4]<2 && g_hero.state.current!=HERO_STATE_BOUNCE_JUMP &&
-        (g_hero.state.current==126 || g_hero.state.current==HERO_STATE_LEVITATOR || g_hero.locked_on) && (g_pad_state.buttons&3)) {
+        (g_hero.state.current==126 || g_hero.state.current==HERO_STATE_LEVITATOR || g_hero.locked_on) && (g_pad_state.held&(PAD_L2 | PAD_R2))) {
         CameraVars *reset_vars;
-        set_follow_camera_orbit_clamp_mode(0);cam_set_lock_flag();cam_set_speeds_if_nonzero(0.04f,0.2f);
+        set_follow_camera_orbit_clamp_mode(0);follow_camera_start_slide();follow_camera_set_lateral_spring(0.04f,0.2f);
         reset_vars=moby->vars;reset_vars->timer16=0;reset_vars->timer12=0;reset_vars->timer14=0;
     } else if (g_cam_follow_mode_flag) {
         CameraVars *timer_vars=moby->vars;a=0;
@@ -272,10 +266,10 @@ void cam_follow_update_pal(CameraMoby *moby)
         if (b<g_cam_follow_timer_threshold) timer_vars->timer12=27;
         if (timer_vars->timer12) {
             if (FastDecTimer(&timer_vars->timer12)) timer_vars->timer14=37;
-            cam_set_lock_flag();timer_vars->timer16++;
+            follow_camera_start_slide();timer_vars->timer16++;
             if (timer_vars->timer16>25) timer_vars->timer16=25;
             a=IntToFloat(timer_vars->timer16);a/=IntToFloat(25);
-            cam_set_speeds_if_nonzero((g_cam_follow_speed_max-0.015f)*a+0.015f,0.2f);
+            follow_camera_set_lateral_spring((g_cam_follow_speed_max-0.015f)*a+0.015f,0.2f);
             g_follow_cam_lerp_factor=0;
         } else {
             if (timer_vars->timer14) {
@@ -297,7 +291,7 @@ void cam_follow_update_pal(CameraMoby *moby)
     int target_index;
     for(target_index=0;target_index<count;target_index++) {
         char *candidate=moby_get_private_value_0(g_area_hit_targets[target_index]);
-        if (candidate && (float)B(candidate,0xd)!=0.0f) { state[4]=1;break; }
+        if (candidate && (float)*(unsigned char *)((u8 *)candidate + 0xd)!=0.0f) { state[4]=1;break; }
     }
     }
 }

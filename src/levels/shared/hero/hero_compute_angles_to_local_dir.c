@@ -1,7 +1,6 @@
-#include "names.h"
-typedef struct { float x, y, z, w; } Vec4;
+#include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 
 extern float square_root(float);
 
@@ -16,14 +15,14 @@ extern void transform_vector(void *, void *, void *);
 extern void *g_pHeroMoby;
 
 /* Turns a direction into the hero's own frame and gives back two angles (up/down and left/right) toward it. */
-void hero_compute_angles_to_local_dir(Vec4 *in, float *out)
+void hero_compute_angles_to_local_dir(Vec4f *in, float *out)
 {
-    Vec4 first[4];
-    Vec4 second[4];
-    Vec4 vector;
-    Vec4 *vp = &vector;
+    Vec4f first[4];
+    Vec4f second[4];
+    Vec4f vector;
+    Vec4f *vp = &vector;
 
-    *(volatile Quadword *)vp = *(Quadword *)in;
+    *(volatile VecQuad *)vp = *(VecQuad *)in;
     euler_to_matrix(first, (char *)g_pHeroMoby + 0xF0);
     matrix_from_basis_rows(second, first);
     transform_vector(vp, vp, second);

@@ -33,7 +33,7 @@ extern void mpeg_vobuf_init(void *, int, int, int);
 extern int CreateThread(struct AudioDecoderThreadArgs *);
 extern int StartThread(int, void *);
 extern int mpeg_set_read_buffer_range(u8 *, int, int);
-extern int func_00126DC0(void *);
+extern int sceGsSyncVCallback(void *);
 extern int AddDmacHandler(int, void *, int);
 extern void kernel_process_queue_entry_d(int);
 extern int vblankHandler();
@@ -76,7 +76,7 @@ int mpeg_start_player(int stream_source, int source_mode, int callback_context) 
     } else {
         opened = 1;
     }
-    func_00126DC0(vblankHandler);
+    sceGsSyncVCallback(vblankHandler);
     ((struct AudioDecoderState *)g_movie_player_state[0])->dmac_handler_id = AddDmacHandler(2, mpeg_release_video_frame, 0);
     kernel_process_queue_entry_d(2);
     return opened;

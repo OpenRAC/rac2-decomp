@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     f32 pos[3];
@@ -28,12 +29,6 @@ typedef struct {
     f32 extra;
 } Vars;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[3];
-    u8 pad1C[0x68 - 0x1C];
-    Vars *vars;
-} MobyView;
 
 extern Path *g_path_l09_table[];
 
@@ -41,11 +36,11 @@ extern f32 math_spring_float_to_goal(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 Spline_AdvanceByDistance(void *path, void *out, s32 *index, f32 *offset, s32 wrap, f32 step);
 
 /* Moves the object smoothly toward a point on its path that depends on how far along it should be. */
-void path_move_moby_smooth(MobyView *self) {
+void path_move_moby_smooth(Moby *self) {
     f32 out[4] __attribute__((aligned(16)));
     s32 index;
     f32 offset;
-    Vars *vars = self->vars;
+    Vars *vars = self->pvars;
     Path *path = g_path_l09_table[vars->path];
     f32 total = 0.0f;
     s32 i;
@@ -57,7 +52,7 @@ void path_move_moby_smooth(MobyView *self) {
     index = 0;
     offset = 0.0f;
     Spline_AdvanceByDistance(g_path_l09_table[vars->dest], out, &index, &offset, vars->wrap, total / vars->speed * vars->scale);
-    math_spring_float_to_goal(&self->pos[0], &vars->vel[0], out[0], 0.02f, 0.2f, 0.0f);
-    math_spring_float_to_goal(&self->pos[1], &vars->vel[1], out[1], 0.02f, 0.2f, 0.0f);
-    math_spring_float_to_goal(&self->pos[2], &vars->vel[2], out[2], 0.02f, 0.2f, 0.0f);
+    math_spring_float_to_goal(self->position, vars->vel, out[0], 0.02f, 0.2f, 0.0f);
+    math_spring_float_to_goal(&self->position[1], &vars->vel[1], out[1], 0.02f, 0.2f, 0.0f);
+    math_spring_float_to_goal(&self->position[2], &vars->vel[2], out[2], 0.02f, 0.2f, 0.0f);
 }

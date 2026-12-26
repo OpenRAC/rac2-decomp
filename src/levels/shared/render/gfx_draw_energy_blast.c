@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
 extern long long GetEffectTextureDescriptor(int);
@@ -48,8 +49,6 @@ extern char g_energy_blast_glint_indices_c[] SDATA(D_L05_001B11A0);
 extern float g_energy_blast_vertex_table[][4] SDATA(D_L05_001B10F0);
 extern float g_energy_blast_direction_table[][4] SDATA(D_L05_001B1160);
 extern int g_energy_blast_color_f __attribute__((sda));
-typedef struct { float x,y,z,w; } EffectVector;
-typedef struct { float x,y,z; } EffectPosition;
 
 typedef struct {
     int mode; char *owner; float radius, speed; char pad10[16];
@@ -60,8 +59,8 @@ typedef struct {
 void gfx_draw_energy_blast(Moby *object)
 {
     int colors[34];
-    EffectPosition vertices[34];
-    EffectVector point;
+    Vec3f vertices[34];
+    Vec4f point;
     float basis[4][4],view[4];
     union { int q __attribute__((mode(TI))); float f[4]; } uv;
     float rotation[4];
@@ -113,7 +112,7 @@ void gfx_draw_energy_blast(Moby *object)
         for(i=0;i<34;i++) {
         point.x=g_energy_blast_points[i][0]*width; point.y=g_energy_blast_points[i][1]*g_energy_blast_ring_scale; point.z=g_energy_blast_points[i][2]*g_energy_blast_ring_scale; point.w=1.0f;
         transform_vector(&point,&point,basis[0]);
-        {EffectPosition *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
+        {Vec3f *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
         colors[i]=g_energy_blast_color_a|effect->alpha;
         }
     }
@@ -128,7 +127,7 @@ void gfx_draw_energy_blast(Moby *object)
         for(i=0;i<8;i++) {
         point.x=g_energy_blast_outer_points[i][0]*width; point.y=g_energy_blast_outer_points[i][1]*g_energy_blast_ring_scale; point.z=g_energy_blast_outer_points[i][2]; point.w=1.0f;
         transform_vector(&point,&point,basis[0]);
-        {EffectPosition *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
+        {Vec3f *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
         colors[i]=g_energy_blast_color_b|effect->alpha;
         }
     }
@@ -141,7 +140,7 @@ void gfx_draw_energy_blast(Moby *object)
         for(i=0;i<8;i++) {
         point.x=g_energy_blast_outer_points[i][0]*width*scale_x; point.y=g_energy_blast_outer_points[i][1]*g_energy_blast_ring_scale*scale_y; point.z=g_energy_blast_outer_points[i][2]; point.w=1.0f;
         transform_vector(&point,&point,basis[0]);
-        {EffectPosition *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
+        {Vec3f *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
         colors[i]=g_energy_blast_color_c|effect->alpha;
         }
     }
@@ -153,7 +152,7 @@ void gfx_draw_energy_blast(Moby *object)
         for(i=0;i<4;i++) {
         vec_scale_to_length(&point,g_energy_blast_direction_table[i],g_energy_blast_length_a);
         transform_vector(&point,&point,basis[0]);
-        {EffectPosition *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
+        {Vec3f *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
         colors[i]=g_energy_blast_color_d|effect->alpha;
         }
     }
@@ -164,7 +163,7 @@ void gfx_draw_energy_blast(Moby *object)
         for(i=0;i<4;i++) {
         vec_scale_to_length(&point,g_energy_blast_direction_table[i],g_energy_blast_length_b);
         transform_vector(&point,&point,basis[0]);
-        {EffectPosition *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
+        {Vec3f *out=&vertices[i];out->x=point.x;out->y=point.y;out->z=point.z;}
         colors[i]=g_energy_blast_color_e|effect->alpha;
         }
     }

@@ -1,5 +1,6 @@
 /* func_PAL_L00_003B96A0, the PAL copy of func_L00_003B5BF8: the same C, where rename func_L00_003B6158 becomes func_PAL_L00_003B9C00; rename func_L00_002AF568 becomes func_PAL_L00_002AF458; rename func_L00_0041C2D0 becomes func_PAL_L00_00421578. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { int first,second,third; } AllocationOffsets;
@@ -7,7 +8,7 @@ typedef struct { void *data; int first,second; float cooldown; int timer; void *
 extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_chopper_weapon_index;
 typedef struct { char pad[0x54]; float rate; char rest[0x88]; } WeaponEntry;
-extern WeaponEntry g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern void weapon_update_target_lock_pal(void *), weapon_release_shot_slots(void);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
@@ -76,7 +77,7 @@ void chopper_update_pal(Moby *object)
             if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
                (g_pad_pressed_flags & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=19 &&
                (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
-                { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
+                { WeaponEntry *w=(WeaponEntry *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
                 *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
                 triggered=1;
             }
@@ -91,7 +92,7 @@ void chopper_update_pal(Moby *object)
                     initialize_moby_animation_blend(g_hero.moby,other,g_hero.item_hold_anim,1,1,1);
                 }
                 object->state=2;
-                { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
+                { WeaponEntry *w=(WeaponEntry *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
                 *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
                 *(int *)((u8 *)ctx + 0x10)=7;
             }

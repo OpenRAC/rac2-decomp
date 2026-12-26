@@ -2,17 +2,16 @@
  * Effects of level 5: a burst of four groups of points, rings of glows, a ring of sparkles and an explosion. The
  * functions stay together because they are one compiled object.
  */
+#include "common.h"
 #include "structs/camera_view.h"
-#include "names.h"
-#include "names.h"
 #include "structs/explosion.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/world_quad.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern int func_332AB8(int below); /* math_random_int_below (assumed) */
@@ -103,10 +102,10 @@ void gfx_init_beam_packet(WorldQuad *quad)
     quad->corners[0][1] = -1.0f;
     quad->corners[2][1] = 1.0f;
     quad->corners[3][1] = 1.0f;
-    *(int *)&quad->corners[0][0] = 0;
-    *(int *)&quad->corners[1][0] = 0;
-    *(int *)&quad->corners[2][0] = 0;
-    *(int *)&quad->corners[3][0] = 0;
+    *(int *)quad->corners[0] = 0;
+    *(int *)quad->corners[1] = 0;
+    *(int *)quad->corners[2] = 0;
+    *(int *)quad->corners[3] = 0;
     quad->corners[0][3] = 1.0f;
     quad->corners[1][3] = 1.0f;
     quad->corners[2][3] = 1.0f;
@@ -567,7 +566,7 @@ void glow_ring_draw_sprites(Moby *moby)
     float start[4];
     int i;
 
-    *(Quad *)start = *(Quad *)moby->position;
+    *(VecQuad *)start = *(VecQuad *)moby->position;
     start[2] += 0.25f;
     FastVecSub(position, ref_L05_00426348_00, start);
     vec_scale_to_length(position, position, -0.3f);
@@ -640,7 +639,7 @@ void glow_l05_ring_draw(Moby *moby)
     float start[4];
     int i;
 
-    *(Quad *)start = *(Quad *)moby->position;
+    *(VecQuad *)start = *(VecQuad *)moby->position;
     start[2] += 0.25f;
     FastVecSub(position, ref_L05_004268E8_00, start);
     vec_scale_to_length(position, position, -0.3f);

@@ -1,14 +1,10 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 /* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 
 /* Not a colour: the frames that a trail takes to fade in, stays and takes to fade out, when the caller gives none. */
 extern int g_spark_rgb __attribute__((sda));

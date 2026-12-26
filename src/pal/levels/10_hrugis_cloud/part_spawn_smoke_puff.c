@@ -1,8 +1,8 @@
 /* func_PAL_L10_0041C508, the PAL copy of func_L10_004177E8: the same C, where the
  * 1/60 and 4/60 speeds become 1/50 and 4/50 and two frame counts scale by 5/6. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct HrugisEffectCamera {
     char pad00[0x140];
@@ -29,7 +29,7 @@ void part_spawn_smoke_puff_pal(char *object, int joint, float radius) {
     unsigned char *data;
     int one = 1;
 
-    *(TI128 *)initial = *(TI128 *)(object + 0x10);
+    *(VecQuad *)initial = *(VecQuad *)(object + 0x10);
     heading = fast_arc_tan(g_effect_camera.position[0] - *(float *)(object + 0x10),
                             g_effect_camera.position[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);

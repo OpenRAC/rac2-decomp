@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
 extern u8 *g_moby_l02_pool;
 extern int g_frame_l02_counter;
 extern int moby_is_state_at_least_2(u8 *);
@@ -29,12 +29,12 @@ void wandering_l02_creature_update_pal(Moby *moby) {
     float fullness, orbit_angle, heading, delta;
     int anim;
     if (!moby_is_state_at_least_2(g_moby_l02_pool + *vars * 0x100)) return;
-    *(Quadword *)center = 0;
+    *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
     center[2] = moby->position[2];
     center[3] = 5.0f;
-    *(Quadword *)bounds = *(Quadword *)center;
+    *(VecQuad *)bounds = *(VecQuad *)center;
     if (fast_bsphere_check(bounds, 255.0f) <= 0) {
         moby->draw_dist = 0;
         return;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTriggeredMoverVars {
@@ -20,7 +21,6 @@ typedef struct DamoselTriggeredMoverVars {
     /* 0x98 */ s32 unk_98;
 } DamoselTriggeredMoverVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void vec_add_transformed_or_copy(char *,char *,char *);
 extern float fast_arc_tan(float,float);
 extern void func_002A0F48(char *);
@@ -42,8 +42,8 @@ char *fireball_spawn(int owner, char *position, char *velocity, int value, float
         object[0x31] = 1;
         object[0x20] = 0;
         *(int *)(state + 0x24) = owner;
-        *(TI128 *)(object + 0x10) = *(TI128 *)position;
-        *(TI128 *)(state + 0x10) = *(TI128 *)velocity;
+        *(VecQuad *)(object + 0x10) = *(VecQuad *)position;
+        *(VecQuad *)(state + 0x10) = *(VecQuad *)velocity;
         timer = g_fireball_lifetime_frames;
         *(float *)(state + 0x1c) = scale;
         *(int *)(state + 0x20) = value;
@@ -95,8 +95,8 @@ void triggered_l18_mover_update(Moby *obj)
     float offset[4] __attribute__((aligned(16)));
     DamoselTriggeredMoverVars *state = obj->pvars;
     float ease;
-    *(TI128 *)oldpos = *(TI128 *)obj->position;
-    *(TI128 *)oldrot = *(TI128 *)obj->rot;
+    *(VecQuad *)oldpos = *(VecQuad *)obj->position;
+    *(VecQuad *)oldrot = *(VecQuad *)obj->rot;
     switch (B(obj,0x20)) {
     case 0:
         if (state->unk_80==-1) {
@@ -106,8 +106,8 @@ void triggered_l18_mover_update(Moby *obj)
         }
         state->unk_88=0;
         state->unk_5C|=1;
-        *(TI128 *)state->unk_60 = *(TI128 *)obj->position;
-        *(TI128 *)&state->angle_70 = *(TI128 *)obj->rot;
+        *(VecQuad *)state->unk_60 = *(VecQuad *)obj->position;
+        *(VecQuad *)&state->angle_70 = *(VecQuad *)obj->rot;
         if (g_trigger_l18_flags.flags[state->unk_8C] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {

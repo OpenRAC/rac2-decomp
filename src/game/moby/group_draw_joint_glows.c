@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef unsigned int GroupEffectQuad __attribute__((mode(TI)));
 extern void moby_transform_joint_point(char *,int,float *);
 extern void transform_vector(float *,float *,float *);
 /* Integer and FP arguments retain their order in the separate EE banks. */
@@ -21,7 +21,7 @@ void group_draw_joint_glows(Moby *self)
     Moby *object;
     if ((unsigned char)self->group == MOBY_NO_GROUP) {
         if ((unsigned char)self->in_view) {
-            *(GroupEffectQuad *)offset = 0;
+            *(VecQuad *)offset = 0;
             offset[0] = 0.25f; offset[3] = 1.0f;
             moby_transform_joint_to_world(self,4,pos);
             moby_transform_joint_to_world(self,5,other);
@@ -39,7 +39,7 @@ void group_draw_joint_glows(Moby *self)
             if (object->state == MOBY_FREE) goto next;
             if (object->state == MOBY_DELETED) goto next;
             if ((unsigned char)object->in_view && object->oclass == self->oclass) {
-                *(GroupEffectQuad *)offset = 0;
+                *(VecQuad *)offset = 0;
                 offset[0] = 0.25f; offset[3] = 1.0f;
                 moby_transform_joint_to_world(object,4,pos);
                 moby_transform_joint_to_world(object,5,other);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void r1_func_0012C278();
@@ -9,7 +10,7 @@ extern void r1_func_0012C278(void *);
 
 extern void r1_func_00127378(int arg0);
 
-extern void mpeg_restart_hardware(void *arg0);
+extern void mpeg_restart_hardware(MpegDecoder *arg0);
 
 extern void mpeg_set_scratchpad_buffers(void *);
 
@@ -58,8 +59,8 @@ int mpeg_stop_decoding(void *mpeg) {
 /* Tail call: the constant argument setup lands in the jump's delay slot,
    so the field store precedes it. r1_func_00127378 is defined above. */
 /* Marks the decoder as not started and restarts the picture hardware. */
-void mpeg_restart_hardware(void *decoder) {
-    *(int *)((char *)decoder + 0x848) = 0;
+void mpeg_restart_hardware(MpegDecoder *decoder) {
+    decoder->is_mpeg2 = 0;
     r1_func_00127378(1);
 }
 
@@ -69,15 +70,15 @@ extern void mpeg_output_picture(void *, int, int);
 extern void mpeg_output_field_pair(void *, int, int, int);
 
 /* Finishes the last decoded picture, or reports an error if a decode was still in progress. */
-void mpeg_finish_picture(char *decoder) {
-    int frame_number = *(int *)(decoder + 0x118);
-    if (*(int *)(decoder + 0x120) != 0)
+void mpeg_finish_picture(MpegDecoder *decoder) {
+    int frame_number = decoder->frame_count;
+    if (decoder->second_field != 0)
         mpeg_report_error(decoder, g_str_mpeg_finish_picture_error);
-    else if (*(int *)(decoder + 0x174) == 3)
-        mpeg_output_picture(decoder, *(int *)(decoder + 0x1BC), frame_number - 1);
+    else if (decoder->picture_structure == MPEG_FRAME_PICTURE)
+        mpeg_output_picture(decoder, (int)decoder->ref_images[1], frame_number - 1);
     else
-        mpeg_output_field_pair(decoder, *(int *)(decoder + 0x1CC), *(int *)(decoder + 0x1DC), frame_number - 1);
-    *(int *)(decoder + 0x120) = 0;
+        mpeg_output_field_pair(decoder, (int)decoder->ref_images[5], (int)decoder->ref_images[9], frame_number - 1);
+    decoder->second_field = 0;
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C2F8 */
@@ -106,15 +107,15 @@ void mpeg_finish_picture(char *decoder) {
  */
 /* Points the decoder buffers at fast scratchpad memory and clears a flag. */
 void mpeg_set_scratchpad_buffers(void *decoder) {
-    char *bytes = (char *)decoder;
+    MpegDecoder *bytes = decoder;
     int scratchpad_base = 0x70000000;
 
     r1_func_00127378(1);
-    *(int *)(bytes + 0x590) = scratchpad_base;
-    *(int *)(bytes + 0x594) = 0x70001800;
-    *(int *)(bytes + 0x6D0) = 0x70001B00;
-    *(int *)(bytes + 0x6D4) = 0x70003300;
-    *(int *)(bytes + 0x810) = 0;
+    bytes->mb_buf[0].spr_base = scratchpad_base;
+    bytes->mb_buf[0].ipu_out = 0x70001800;
+    bytes->mb_buf[1].spr_base = 0x70001B00;
+    bytes->mb_buf[1].ipu_out = 0x70003300;
+    bytes->mb_buf_index = 0;
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C358 */
@@ -130,11 +131,11 @@ void mpeg_set_scratchpad_buffers(void *decoder) {
  */
 /* Resets the picture decoding hardware: its DMA channels and the picture unit. */
 void mpeg_reset_hardware(void *decoder) {
-    char *bytes = (char *)decoder;
+    MpegDecoder *bytes = decoder;
     int interrupts_were_on;
 
-    *(int *)(bytes + 0x818) = 1;
-    *(int *)(bytes + 0x1B0) = 0;
+    bytes->ipu_cmd_status = 1;
+    bytes->dc_reset = 0;
     interrupts_were_on = r1_func_0011D960();
 
     D_ENABLEW =

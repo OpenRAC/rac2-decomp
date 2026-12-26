@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 
 extern int g_current_map_index __attribute__((sda));
@@ -9,7 +10,6 @@ extern u8 g_hero_input_enabled __attribute__((sda));
 extern void FastMemZero16(void *, int);
 extern float math_fabs(float);
 extern int hero_l00_set_move_state(int, int);
-typedef int Quadword __attribute__((mode(TI)));
 
 /* Hand-adapted from func_L11_002C51D0. */
 /* Reads the newest button command and sets the hero action flags, then starts a new hero move if one is allowed. */

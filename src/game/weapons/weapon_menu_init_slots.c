@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 
 typedef struct {
     u32 value;
@@ -18,7 +19,7 @@ extern u32 g_radial_pages_data __attribute__((sda));
 extern u32 g_radial_menu_page_index __attribute__((sda));
 extern u32 g_weapon_menu_slots[] MACRO_ADDR;
 extern u8 g_item_slot_to_record[];
-extern RecordView g_weapon_table[];
+extern WeaponRow g_weapon_table[];
 extern Entry g_weapon_menu_slots_2[];
 
 /* Sets up the eight weapon menu slots from the current weapon list. */
@@ -33,7 +34,7 @@ void weapon_menu_init_slots(void)
     g_radial_menu_page_index = 0;
     for (i = 0; i < 8; i++) {
         weapon_id = g_weapon_menu_slots[i];
-        rec = &g_weapon_table[g_item_slot_to_record[weapon_id]];
+        rec = (RecordView *)&g_weapon_table[g_item_slot_to_record[weapon_id]].is_weapon;
         g_weapon_menu_slots_2[i].id = weapon_id;
         g_weapon_menu_slots_2[i].value = rec->value;
     }

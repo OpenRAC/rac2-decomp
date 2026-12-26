@@ -1,8 +1,9 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 /* Particle.data of PARTICLE_STEP_FADE. */
 typedef struct {
@@ -16,14 +17,14 @@ typedef struct {
 extern u8 *g_part_tex_bluish_fade_table;
 
 /* Spawns a bluish particle that fades out over its life. It returns the particle, or 0 when none is free. */
-Particle *part_spawn_bluish_fade(Quad *position, int life, int mode, int transforms)
+Particle *part_spawn_bluish_fade(VecQuad *position, int life, int mode, int transforms)
 {
     Particle *particle = part_alloc(PARTICLE_STEP_FADE);
 
     if (particle != 0) {
         StepFade *fade = (StepFade *)particle->data;
 
-        *(Quad *)particle->position = *position;
+        *(VecQuad *)particle->position = *position;
         particle->color = 0x7F7F4040;
         particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 4);
         particle->shape = 0;

@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
 
@@ -67,7 +68,7 @@ void hero_set_objects_flag_bit(void)
         tail = g_hero.antenna_moby;
         if (tail) *(u16 *)(tail + 0x34) |= 1;
     }
-    if (g_hero.items[0].item_id == 10) {
+    if (g_hero.items[0].item_id == ITEM_WRENCH) {
         tail = g_hero.items[0].moby;
         if (tail && g_game_l00_mode == 0 && tail[0x20])
             *(u16 *)(tail + 0x34) &= ~0x41;

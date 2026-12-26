@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkParticleUpdateVars {
@@ -16,11 +18,10 @@ typedef struct SparkParticleUpdateVars {
 /* func_PAL_L00_00391958 lives in L00_00391958-g8.c. */
 
 
-typedef int Quad __attribute__((mode(TI)));
 extern int g_frame_l00_counter __attribute__((section(".sdata")));
 extern void FastVecScale(void *, void *, float);
 extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(Quad *);
+extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *);
 extern float math_random_float_range(float, float);
 extern int FastTweenColor(int, int, float), FloatToInt(float);
 extern void gravity_offset_position(void *, float *, float *, float);
@@ -40,7 +41,7 @@ void part_emit_sparkle_pal(Moby *actor) {
         FastVecScale(offset, state, 0.5f);
         vec_random_direction(jitter_point, 0.0f, 0.020000001f);
         FastVecAdd(offset, jitter_point, offset);
-        vec_clear_128((Quad *)velocity_point);
+        vec_clear_128((VecQuad *)velocity_point);
         offset[3] = math_random_float_range(0.25f, 0.15f);
         velocity[3] = math_random_float_range(0.15f, 0.05f);
         first_color = FastTweenColor(0x804080FF, 0x8040FFFF, math_random_float_range(0.0f, 1.0f));
@@ -88,7 +89,6 @@ void part_spawn_random_bubble_pal(Moby *object)
 
 
 extern int math_random_int_below(int mode);
-typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     u8 pad00[0x23];
     u8 field23;
@@ -96,7 +96,6 @@ typedef struct {
     f32 field2C;
 } NativeUpdate775View;
 extern void DeleteMoby(NativeUpdate775View *object);
-typedef union { TI128 quad; float f[4]; } ParticleUpdateVector;
 typedef struct { int color[4]; } ParticleUpdateColors;
 extern ParticleUpdateColors g_spark_particle_colors;
 extern float math_random_float_range(float, float);
@@ -113,7 +112,7 @@ extern int FastDecTimer(short *);
 void spark_particle_update_pal(Moby *object)
 {
     ParticleUpdateColors colors;
-    ParticleUpdateVector direction, random;
+    Vec4 direction, random;
     SparkParticleUpdateVars *state = object->pvars;
     int enabled = 1;
     if (state->unk_20 != 0)
@@ -122,11 +121,11 @@ void spark_particle_update_pal(Moby *object)
     if ((object->unk_BC & 1) && enabled) {
         int color;
         colors = g_spark_particle_colors;
-        random.quad = 0;
+        random.q = 0;
         random.f[0] = math_random_float_range(-1.0f, 1.0f);
         random.f[1] = math_random_float_range(-1.0f, 1.0f);
         random.f[2] = math_random_float_range(-1.0f, 1.0f);
-        direction.quad = random.quad;
+        direction.q = (VecQuad)random.q;
         vec_scale_to_length(&direction, &direction, 0.020000001f);
         if (object->unk_BC & 0xFE) {
             color = gfx_swap_packed_color_channels(colors.color[math_random_int_below(4)],
@@ -163,8 +162,7 @@ void spark_particle_update_pal(Moby *object)
 typedef struct { char pad00[0xA8]; unsigned short launches; char padAA[2]; unsigned int bestTime, mask; } LaunchStats;
 extern LaunchStats g_statistics_table;
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
-typedef struct { char pad00[0x1A4]; unsigned int buttons; } LaunchInput;
-extern LaunchInput g_pad_state;
+extern PadState g_pad_state;
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern unsigned int g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
@@ -186,7 +184,7 @@ void visibomb_gun_update_pal(Moby *actor) {
     fast_dec_word_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
     else g_hero.weapon_cooldown = 33;
-    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.buttons & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
+    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
     if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 19) goto finish;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == 0x46F) && ready) goto finish;
@@ -211,7 +209,7 @@ void visibomb_gun_update_pal(Moby *actor) {
     state[0] = 50;
     goto finish;
 denied:
-    if (g_pad_state.buttons & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);
+    if (g_pad_state.pressed & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);
 finish:
     if ((actor->anim_flags & MOBY_ANIM_ENDED) && actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 0);
     actor->flags |= MOBY_NO_BOUNDS;

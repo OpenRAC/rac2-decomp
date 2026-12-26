@@ -2,18 +2,12 @@
    $gp, so the unit needs -G8 (given by its name). */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
-typedef struct {
-    u8 pad0[0x24]; AnimModel *model; u8 pad1[0x40-0x28];
-    u8 frame, nextFrame, seq, nextSeq; float time;
-    u8 pad2[0x58-0x48]; s32 current; s32 next;
-    u8 pad3[0x6C-0x60]; u8 sound; u8 voice; u8 triggers;
-    u8 pad4[0xA9-0x6F]; u8 prevSeq;
-} AnimObject;
 
 
 /* The resident hero state; the fields are those AdvanceHeroAnimation (func_L00_002D24E8) uses. */
@@ -43,12 +37,12 @@ extern void hero_start_linked_object_anim(s32, s32, float);
    otherwise -speed names a 1-based curve whose frame count is handed to the followers. */
 void set_hero_animation(s32 seq, s32 frame, float speed)
 {
-    AnimObject *obj;
+    Moby *obj;
     s32 id;
 
     obj = g_hero.moby;
     if (g_hero.anim_flags & 2)
-        obj->time = 0.0f;
+        obj->anim_time = 0.0f;
 
     if (g_state_flag_c[0] != 0) {
         if (seq == 0x31)
@@ -63,34 +57,34 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
         FlushCache(0);
         qcopy(g_hero_l00_animation_table + id * 16, obj);
         if (obj->seq != 0xFF)
-            obj->prevSeq = obj->seq;
+            obj->unk_A9 = obj->seq;
         qcopy(g_hero_l00_animation_table + id * 16, (u8 *)obj + 0x80);
         obj->seq = 0xFF;
         obj->frame = id;
     }
-    obj->nextFrame = frame;
-    obj->nextSeq = seq;
+    obj->next_frame = frame;
+    obj->next_seq = seq;
     update_moby_animation_state(obj);
 
     if (obj->seq != 0xFF)
-        obj->current = anim_copy_entry_data((char *)obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer);
-    obj->next = anim_copy_entry_data((char *)obj, obj->nextSeq, obj->nextFrame, (s32)g_hero_next_anim_buffer);
+        *(s32 *)&obj->cur_frame_data = anim_copy_entry_data((char *)obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer);
+    *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
 
     g_hero.anim_speed = 1.0f;
     if (speed > 0.0f) {
         g_hero.anim_frame_rate = 1.0f / speed;
-        obj->time = 0.0f;
+        obj->anim_time = 0.0f;
         g_hero.anim_blend_curve = -1;
     } else {
         g_hero.anim_frame_rate = 1.0f;
         g_hero.anim_blend_curve = FloatToInt(-speed) - 1;
         g_hero.anim_blend_step = 0;
-        obj->time = 0.0f;
+        obj->anim_time = 0.0f;
     }
 
     hero_clear_queued_anim();
 
-    obj->sound = obj->model->seqs[seq]->sound;
+    obj->loop_sound = ((AnimModel *)obj->pclass)->seqs[seq]->sound;
     g_hero.anim_changing = 1;
     if (speed < 0.0f)
         speed = g_hero_anim_speed_table[g_hero.anim_blend_curve];

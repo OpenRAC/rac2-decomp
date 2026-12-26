@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct { char pad[0x140]; float position[4]; float pad1; float pitch; float heading; } ScorerCamera;
-extern ScorerCamera g_camera_l00_state;
+#include "structs/camera.h"
+extern CameraSystem g_camera_l00_state;
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
@@ -27,8 +27,8 @@ float hero_score_target_by_heading(Moby *object, float heading, float range, int
     horizontal = sum;
     vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(position,object->position),object->position[2]-position[2]),0.0f);
     if (g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
-        horizontal = FastDiffRots(fast_arc_tan(object->position[0]-g_camera_l00_state.position[0],object->position[1]-g_camera_l00_state.position[1]),g_camera_l00_state.heading);
-        vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(g_camera_l00_state.position,object->position),object->position[2]-g_camera_l00_state.position[2]),-g_camera_l00_state.pitch);
+        horizontal = FastDiffRots(fast_arc_tan(object->position[0]-g_camera_l00_state.pos[0],object->position[1]-g_camera_l00_state.pos[1]),g_camera_l00_state.rot[2]);
+        vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(g_camera_l00_state.pos,object->position),object->position[2]-g_camera_l00_state.pos[2]),-g_camera_l00_state.rot[1]);
         sum = horizontal + vertical;
         horizontal = (horizontal > vertical ? horizontal : vertical);
     }

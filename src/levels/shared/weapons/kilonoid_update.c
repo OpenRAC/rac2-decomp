@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct KilonoidVars {
@@ -23,7 +24,6 @@ typedef struct KilonoidVars {
 
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
-typedef unsigned int KilonoidQuad __attribute__((mode(TI)));
 
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -72,16 +72,6 @@ static __inline__ void ReleaseSound(int slot, unsigned char *owner)
     }
 }
 
-typedef struct {
-    unsigned char pad000[0x34];
-    unsigned short flags;
-    unsigned char pad036[0x96];
-    float w0;
-    unsigned char pad0d0[0xc];
-    float w1;
-    unsigned char pad0e0[0xc];
-    float w2;
-} KilonoidObjectView;
 
 /* Per-frame update of a kilonoid: it follows the hero, runs its shooting helpers while it has
    shots left, then fades out and frees its slot. A jump of the hero too large for one frame also
@@ -89,7 +79,7 @@ typedef struct {
 void kilonoid_update(Moby *moby)
 {
     float scratch[4];
-    KilonoidQuad zero;
+    VecQuad zero;
     KilonoidVars *vars;
     char *hero_moby;
     int displaced, r, g, b, color, spin_direction, n;
@@ -101,10 +91,10 @@ void kilonoid_update(Moby *moby)
         return;
     if (g_game_l00_mode) {
         vars->unk_46 = 1;
-        ((KilonoidObjectView *)moby)->flags |= 0x41;
+        ((Moby *)moby)->flags |= 0x41;
         return;
     }
-    if (vars->unk_46 == 1) ((KilonoidObjectView *)moby)->flags &= 0xffbe;
+    if (vars->unk_46 == 1) ((Moby *)moby)->flags &= 0xffbe;
     moby->scale += (moby->pclass->scale-moby->scale)*0.1f;
     switch (moby->state) {
     case 0:
@@ -119,7 +109,7 @@ void kilonoid_update(Moby *moby)
         ((char *)vars)[0x25] = 0;
         vars->unk_30 = 0;
         vars->kilonoid_state = g_kilonoid_state_value;
-        *(KilonoidQuad *)((char *)vars + 0x60) = *(KilonoidQuad *)&g_hero.motion;
+        *(VecQuad *)((char *)vars + 0x60) = *(VecQuad *)&g_hero.motion;
         {
             unsigned char *current = g_sound_state + (signed char)((char *)vars)[0x27] * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
@@ -161,7 +151,7 @@ void kilonoid_update(Moby *moby)
                 goto destroy;
             }
         }
-        *(KilonoidQuad *)((char *)vars + 0x60) = *(KilonoidQuad *)&g_hero.motion;
+        *(VecQuad *)((char *)vars + 0x60) = *(VecQuad *)&g_hero.motion;
         if (vars->unk_20>20 && (moby->anim_flags&2)) {
             if (moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
             moby->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
@@ -188,7 +178,7 @@ void kilonoid_update(Moby *moby)
             moby->alpha = 128;
             qzero_nc((char *)vars+0x10);
 destroy:
-            ((KilonoidObjectView *)moby)->flags &= 0xfdff;
+            ((Moby *)moby)->flags &= 0xfdff;
             if (vars->unk_38 != -1)
                 g_kilonoid_slots[vars->unk_38] = 0;
             ref_L00_003D4A20_13(moby);
@@ -208,7 +198,7 @@ destroy:
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
         ref_L00_003D4A20_15(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00027777778f);
-        ((KilonoidObjectView *)moby)->flags |= 0x200;
+        ((Moby *)moby)->flags |= 0x200;
         moby->alpha -= 128/g_kilonoid_fade_frames;
         moby->rot[2] = ref_L00_003D4A20_16(moby->rot[2], 0.41887909f);
         break;
@@ -256,6 +246,6 @@ basis:
         ref_L00_003D4A20_25(moby->rot_rows[1], moby->rot_rows[1], scratch);
         ref_L00_003D4A20_25(moby->rot_rows[2], moby->rot_rows[2], scratch);
     }
-    ((KilonoidObjectView *)moby)->w0 = ((KilonoidObjectView *)moby)->w1 = ((KilonoidObjectView *)moby)->w2 = 0.0f;
+    ((Moby *)moby)->rot_rows[0][3] = ((Moby *)moby)->rot_rows[1][3] = ((Moby *)moby)->rot_rows[2][3] = 0.0f;
     return;
 }

@@ -1,19 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 stage;
-    u8 pad21[0x10];
-    u8 active;
-    u8 pad32[0x68 - 0x32];
-    void *state;
-    u8 pad6C[3];
-    u8 f6F;
-    u8 pad70[0xAA - 0x70];
-    s16 id;
-} JobaObject;
+#include "structs/moby.h"
 typedef struct {
     float points[8][4];
     s32 count;
@@ -27,7 +15,7 @@ typedef struct {
     float fA0;
     float fA4;
 } JobaRingState;
-extern JobaObject *g_damage_target_list[];
+extern Moby *g_damage_target_list[];
 extern float fast_vec_dist(void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -42,18 +30,18 @@ extern void FastVecSub(float *out, float *a, float *b);
 extern void joba_ring_effect_draw_sprites(void);
 
 /* Keeps the ring's points inside the configured radial and angular limits. */
-void joba_ring_effect_update_pal(JobaObject *obj)
+void joba_ring_effect_update_pal(Moby *obj)
 {
-    JobaRingState *state = obj->state;
+    JobaRingState *state = obj->pvars;
     float *point;
     int i, j;
     float scratch[4];
     float radius, azimuth, elevation, step;
 
-    if (obj->stage == 0) {
+    if (obj->state == 0) {
         if (state->count > 8)
             state->count = 8;
-        obj->stage = 1;
+        obj->state = 1;
         for (i = 0; i < state->count; i++) {
             float new_radius, new_azimuth;
 
@@ -64,7 +52,7 @@ void joba_ring_effect_update_pal(JobaObject *obj)
         }
     }
 
-    if (obj->stage == 1) {
+    if (obj->state == 1) {
         gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, (char *)obj);
         for (j = 0; j < state->count; j++) {
             point = state->points[j];

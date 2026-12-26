@@ -2,10 +2,9 @@
 /* func_PAL_L07_0037B708, the PAL copy of func_L07_00378AE0: the same C, where rename func_L07_00379020 becomes func_PAL_L07_0037BC50; rename func_L07_00336860 becomes func_PAL_L07_00338B98; expr 0.055555556f becomes 0.020000001f; expr 0.027777778f becomes 0.010000001f; expr 0.13888888f becomes 0.050000004f; lit 4.0f becomes 4.8f. */
 
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
 
-typedef struct {
-    float x, y, z, w;
-} V;
 
 /* Mixed address forms are deliberate: retail loads these with lui+lw (MACRO_ADDR),
  * a split %hi/%lo pair (nosda) or $gp (sda/SDATA). */
@@ -16,9 +15,9 @@ extern char *g_snowfall_moby __attribute__((sda));
 extern char *g_snowfall_target_moby MACRO_ADDR;
 extern float g_snowfall_side_min_table[] SDATA(D_L07_001AEC10);
 extern float g_snowfall_side_max_table[] MACRO_ADDR;
-extern V g_hero_position_block[];   /* hero position (hero + 0x140) */
+extern Vec4f g_hero_position_block[];   /* hero position (hero + 0x140) */
 extern float g_hero_l07_state_block[]; /* hero */
-extern V g_snow_velocity_vec MACRO_ADDR;
+extern Vec4f g_snow_velocity_vec MACRO_ADDR;
 
 extern void part_scatter_around_camera_pal(void *);
 extern void moby_set_state(void *, int, int);
@@ -33,16 +32,6 @@ extern int flag_set_first_pending(void *);
 extern int coll_point_inside_region(void *, int);
 extern char *part_spawn_snow_pal(void *, void *, int, int);
 
-typedef struct {
-    char pad00[0x20];
-    unsigned char state;
-    char pad21[0xF];
-    unsigned char alpha;
-    char pad31[3];
-    unsigned short flags;
-    char pad36[0x32];
-    void *data;
-} Object;
 
 typedef struct {
     float speed;
@@ -51,23 +40,23 @@ typedef struct {
     float scale;
     int group;
     char pad14[0x1C];
-    V axisA;
-    V axisB;
-    V origin;
-    V previous;
+    Vec4f axisA;
+    Vec4f axisB;
+    Vec4f origin;
+    Vec4f previous;
 } Data;
 
 /* Makes snow fall around the hero, with a stronger burst when the hero moves fast or is in a snow zone (PAL: 50 Hz timings). */
-void snowfall_update_pal(Object *moby) {
-    V pos, vel, tmp_vec, point;
-    Data *data = (Data *)moby->data;
+void snowfall_update_pal(Moby *moby) {
+    Vec4f pos, vel, tmp_vec, point;
+    Data *data = (Data *)moby->pvars;
     int j, i, k;
     float lo, hi;
-    V *hero_pos;
+    Vec4f *hero_pos;
 
     switch (moby->state) {
     case 0:
-        moby->alpha = 255;
+        moby->update_dist = 255;
         moby->flags |= 0x100;
         if (g_current_map_index == 7 && g_frame_l07_counter) {
             part_scatter_around_camera_pal(moby);

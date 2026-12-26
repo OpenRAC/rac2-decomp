@@ -7,12 +7,11 @@
  * needs -frac2-qcopy with its barrier.
  */
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_L00_003F4518: the 320-record pool of 128-byte records, owned through their last word. */
-typedef int PoolWord128 __attribute__((mode(TI)));
-typedef union { PoolWord128 word; float values[4]; } PoolVector;
 typedef struct {
-    PoolVector position, velocity;
+    Vec4 position, velocity;
     float gravity, strength, randomA, randomB, angularSpeed, phase;
     float x, y, z, width, height, scale;
     int color, a, b, lifetime, maximumLife, colorA, colorB, shade;
@@ -29,8 +28,8 @@ extern float math_random_signed_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
-PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, PoolVector *position, float angle) {
-    PoolVector direction, offset;
+PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, float angle) {
+    Vec4 direction, offset;
     PoolRecord *slot;
     char *slotOwner;
     PoolRecord *pool = g_blast_l00_pool_2;

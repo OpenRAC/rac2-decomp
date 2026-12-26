@@ -2,9 +2,8 @@
 /* func_PAL_L09_00427530, the PAL copy of func_L09_00421D60: the same C, where rename func_002A7750 becomes func_002A7820; rename-macro func_L00_002EC248 becomes func_PAL_L00_002ED7E8; scale func_316A68(0, 0xF0); scale func_316A68(0x78, 0xF0); rename func_316A68 becomes func_002A7820; rename func_316958 becomes func_002A7750; rename func_2EA0E0 becomes func_00282948; rename func_2E8450 becomes func_PAL_L00_002ED7E8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
@@ -95,14 +94,14 @@ void part_update_periodic_emitter_pal(Moby *moby) {
     case 1:
         if (func_2EA0E0(vars)) {
             if (moby->in_view) {
-                EffectVector a;
-                EffectVector b;
-                a.bits = 0;
-                b.bits = 0;
-                a.value[1] = -0.040000003f;
-                a.value[2] = 0.020000001f;
-                b.value[2] = 2.0f;
-                func_2E8450(moby, b.value, a.value, func_316A68(3, 7), 0, 0.0f, 0.040000003f, 0.7f, 15.0f, 1.0f);
+                Vec4 a;
+                Vec4 b;
+                a.q = 0;
+                b.q = 0;
+                a.f[1] = -0.040000003f;
+                a.f[2] = 0.020000001f;
+                b.f[2] = 2.0f;
+                func_2E8450(moby, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.040000003f, 0.7f, 15.0f, 1.0f);
             }
             *(int *)vars = (((int)(func_316A68(0x78, 0xF0)) * 5 + 2) / 6);
         }

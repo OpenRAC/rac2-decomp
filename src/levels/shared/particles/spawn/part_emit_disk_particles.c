@@ -1,15 +1,11 @@
-#include "names.h"
 /* KEPT: built with -g, for the nops that its line labels put before the divides, and -fno-gcse, which keeps the
    address of the matrix in the loop (config/cflags.txt). */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int ParticleQuad __attribute__((mode(TI)));
-typedef union {
-    ParticleQuad q;
-    float f[4];
-} ParticleVector;
 
 extern int g_disk_particle_start_color __attribute__((sda)), g_disk_particle_end_color __attribute__((sda));
 extern int g_disk_particle_alt_start_color __attribute__((sda)), g_disk_particle_alt_end_color __attribute__((sda));
@@ -29,7 +25,7 @@ void part_emit_disk_particles(Moby *moby, void *position, int count, float speed
                               float inner_radius, float start_size, float end_size)
 {
     struct {
-        ParticleVector offset, velocity, end_velocity, moby_velocity;
+        Vec4 offset, velocity, end_velocity, moby_velocity;
     } frame;
     void *pvars = moby->pvars; /* they start with the velocity */
     int start_color = g_disk_particle_start_color;
@@ -58,7 +54,7 @@ void part_emit_disk_particles(Moby *moby, void *position, int count, float speed
             max_speed = speed * ((outer_radius - distance) * (1.0f / 60.0f)) / outer_radius;
             vec_scale_to_length(&frame.velocity, &frame.offset,
                                 math_random_float_range(max_speed / g_disk_particle_speed_divisor, max_speed));
-            frame.moby_velocity.q = *(ParticleQuad *)pvars;
+            frame.moby_velocity.q = *(VecQuad *)pvars;
             frame.moby_velocity.f[2] *= g_disk_particle_inherit_scale;
             FastVecAdd(&frame.velocity, &frame.velocity, &frame.moby_velocity);
             frame.velocity.f[2] += math_random_float_range(rise / g_disk_particle_rise_divisor, rise) * (1.0f / 60.0f);

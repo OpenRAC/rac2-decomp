@@ -5,12 +5,7 @@
    then give retail's store order and registers. */
 #include "common.h"
 #include "structs/hero.h"
-typedef struct {
-    float points[4][4];
-    int colours[4];
-    float params[8];
-    u64 regs[4];
-} DrawPacket7C18;
+#include "structs/world_quad.h"
 extern float g_beam_l00_corner_table[4][4] __attribute__((sda));
 extern float g_beam_corner_scale_main __attribute__((sda));
 extern float g_beam_corner_scale_white __attribute__((sda));
@@ -32,18 +27,18 @@ extern void draw_world_quad(void *, int, int);
 /* Draws the glowing flare at the start of the Sheepinator beam. */
 void DrawTwoPassCameraQuad(char *object)
 {
-    DrawPacket7C18 packet;
+    WorldQuad packet;
     float basis[4][4];
     float vertex[4], offset[4];
     int i;
-    packet.regs[1] = GetEffectTextureDescriptor(11);
-    packet.regs[3] = 0x8000000048ULL;
-    packet.regs[2] = 0xFF9000000260ULL;
-    packet.regs[0] = 0;
-    packet.params[0] = 0; packet.params[1] = 0; packet.params[2] = 0; packet.params[3] = 1;
-    packet.params[4] = 1; packet.params[5] = 0; packet.params[6] = 1; packet.params[7] = 1;
-    packet.colours[0] = packet.colours[1] =
-        packet.colours[2] = packet.colours[3] = g_beam_l00_quad_color;
+    packet.tex0 = GetEffectTextureDescriptor(11);
+    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.clamp = 0;
+    packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
+    packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
+    packet.colors[0] = packet.colors[1] =
+        packet.colors[2] = packet.colors[3] = g_beam_l00_quad_color;
     vec_scale_to_length(offset, object + 0xD0, g_beam_quad_offset_scale);
     func_002EE108(basis[3], g_sheepinator_beam_points, offset);
     FastVecSub(offset, g_camera_l00_position, basis[3]);
@@ -53,13 +48,13 @@ void DrawTwoPassCameraQuad(char *object)
     FastVecCross(basis[2], basis[1], basis[0]);
     for (i = 3; i >= 0; i--) {
         FastVecScale(vertex, g_beam_l00_corner_table[3 - i], g_beam_corner_scale_main);
-        transform_vector(packet.points[3 - i], vertex, basis);
+        transform_vector(packet.corners[3 - i], vertex, basis);
     }
     draw_world_quad(&packet, 0, 0);
-    packet.colours[3] = -1; packet.colours[2] = -1; packet.colours[1] = -1; packet.colours[0] = -1;
+    *(int *)((u8 *)&packet + 0x4C) = -1; *(int *)((u8 *)&packet + 0x48) = -1; *(int *)((u8 *)&packet + 0x44) = -1; *(int *)((u8 *)&packet + 0x40) = -1;
     for (i = 3; i >= 0; i--) {
         FastVecScale(vertex, g_beam_l00_corner_table[3 - i], g_beam_corner_scale_white);
-        transform_vector(packet.points[3 - i], vertex, basis);
+        transform_vector(packet.corners[3 - i], vertex, basis);
     }
     draw_world_quad(&packet, 0, 0);
 }

@@ -24,6 +24,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
+#include "structs/vector.h"
 
 /* func_L11_00434580: a thrown projectile's per-frame update. Each frame it advances along its
    velocity and tests for a hit; frames below 25 always spawn the trail particles, frames 25-33
@@ -34,7 +35,6 @@
    which is why the object keeps $s2 and each arm loads the impact pointer before the shared
    burst call. The particle call's last two arguments are declared float-then-int (the same
    $t2/$f14 registers) so the $t2 zero lands in the call's delay slot as in retail. */
-typedef int Quadword __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float vec_distance_xy(void *,void *);
@@ -72,7 +72,7 @@ void thrown_l11_projectile_update(Moby *obj) {
         FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
         if(CollLine(vars,&vars->unk_10,0,obj,collision)) {
             impact=(float *)g_aim_position;
-            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
+            *(VecQuad *)&vars->unk_10=*(VecQuad *)impact;
             if(!flag_is_third_pending_set(obj)) {
                 part_l11_spawn_impact_burst(impact,6);
                 moby_set_flag_bit(obj,1);
@@ -99,7 +99,7 @@ void thrown_l11_projectile_update(Moby *obj) {
             FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
             if(CollLine(vars,&vars->unk_10,0,obj,collision)) {
                 impact=(float *)g_aim_position;
-            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
+            *(VecQuad *)&vars->unk_10=*(VecQuad *)impact;
                 if(!flag_is_third_pending_set(obj)) {
                     part_l11_spawn_impact_burst(impact,3);
                     moby_set_flag_bit(obj,1);

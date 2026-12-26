@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern u16 *g_moby_l12_group_lists[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-typedef unsigned int u128 __attribute__((mode(TI)));
 extern f32 fast_arc_tan(f32, f32);
 extern f32 math_random_float_range(f32, f32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -17,8 +17,8 @@ s32 space_tourist_launch_pal(s32 group_id, void *start_pos, void *target_pos)
     u16 *group_list;
     s32 result = 0;
     group_list = g_moby_l12_group_lists[group_id];
-    *(u128 *)start_vec = *(u128 *)start_pos;
-    *(u128 *)target_vec = *(u128 *)target_pos;
+    *(VecQuad *)start_vec = *(VecQuad *)start_pos;
+    *(VecQuad *)target_vec = *(VecQuad *)target_pos;
     if (!group_list) return 0;
     do {
         u16 entry = *group_list;

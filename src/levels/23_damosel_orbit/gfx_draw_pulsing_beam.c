@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselGfxDrawVars {
@@ -13,7 +14,6 @@ typedef struct DamoselGfxDrawVars {
     /* 0x3BC */ s16 unk_3BC;
 } DamoselGfxDrawVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_beam_width __attribute__((sda));
 extern float g_beam_end_scale __attribute__((sda));
@@ -43,16 +43,16 @@ extern void draw_world_quad(void *, int, int);
 
 /* Makes the beam strength swing up and down, then draws a glowing beam strip between the enemy and its helper object. */
 void gfx_draw_pulsing_beam(Moby *moby) {
-    TI128 pull_back;
-    TI128 sideways;
-    TI128 to_camera;
-    TI128 forward;
-    TI128 end_point;
-    TI128 start_point;
+    VecQuad pull_back;
+    VecQuad sideways;
+    VecQuad to_camera;
+    VecQuad forward;
+    VecQuad end_point;
+    VecQuad start_point;
     char packet[0x90] __attribute__((aligned(16)));
     DamoselGfxDrawVars *vars = moby->pvars;
-    TI128 *start_ptr;
-    TI128 *forward_ptr;
+    VecQuad *start_ptr;
+    VecQuad *forward_ptr;
     char *moby_pos;
     char *moby_forward;
     float width;

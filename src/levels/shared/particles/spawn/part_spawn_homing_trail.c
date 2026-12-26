@@ -1,10 +1,10 @@
 /* KEPT: built with -G8 (config/cflags.txt), because retail reads the scale and the aim limit as small data. */
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef int Quad __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
 /* ---- The line ---- */
@@ -33,17 +33,17 @@ void part_spawn_homing_trail(u32 color, Vector point, Moby *moby)
     Vector offset;
     Particle *particle;
 
-    *(TI128 *)target = *(TI128 *)point;
+    *(VecQuad *)target = *(VecQuad *)point;
     particle = func_332F58(PARTICLE_TETHERED);
     if (particle == 0) {
         return;
     }
     func_2F3AB0(offset, target, moby->position);
-    *(TI128 *)step = *(TI128 *)offset;
+    *(VecQuad *)step = *(VecQuad *)offset;
     func_2F3AF0(step, step, 0.25f);
     func_2F3A80(offset, moby->position, step);
-    *(TI128 *)particle->position = *(TI128 *)offset;
-    *(TI128 *)((PulledLine *)particle->data)->tail = *(TI128 *)target;
+    *(VecQuad *)particle->position = *(VecQuad *)offset;
+    *(VecQuad *)((PulledLine *)particle->data)->tail = *(VecQuad *)target;
     particle->color = color;
     *(u32 *)&particle->size = color & 0xFFFFFF; /* of a line: the colour of the far end, here a clear one */
     particle->draw_range = func_2F4BE0(4.0f) + (7 << 4); /* PARTICLE_DRAW_RANGE(1.0f, 7) */
@@ -59,7 +59,7 @@ void part_spawn_homing_trail(u32 color, Vector point, Moby *moby)
 typedef struct ProjectileData ProjectileData;
 typedef struct ProjectileObject {
     u8 unk_00[0x10];
-    /* 0x10 */ Quad position;
+    /* 0x10 */ VecQuad position;
     u8 unk_20[0xC];
     /* 0x2C */ f32 scale;
     u8 unk_30;
@@ -71,7 +71,7 @@ typedef struct ProjectileObject {
     u8 unk_6C[0x50];
     /* 0xBC */ u8 unk_BC; /* its use depends on the class */
     u8 unk_BD[3];
-    /* 0xC0 */ Quad rot_rows[3];
+    /* 0xC0 */ VecQuad rot_rows[3];
 } ProjectileObject;
 
 /* The shot's own data. */
@@ -85,7 +85,7 @@ struct ProjectileData {
     /* 0x24 */ s32 color;
     /* 0x28 */ s32 mode; /* not 0: it keeps its target without a check (assumed) */
     /* 0x2C */ s32 is_from_hero; /* (assumed) */
-    /* 0x30 */ Quad direction;
+    /* 0x30 */ VecQuad direction;
 };
 
 
@@ -113,15 +113,15 @@ extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
 /* KEPT: an array without a size, because retail reads it by its address and not through $gp. */
 extern ProjectileObject *g_homing_fallback_target[] __attribute__((sda));
-extern Quad g_homing_projectile_aim __attribute__((sda));
+extern VecQuad g_homing_projectile_aim __attribute__((sda));
 
 /* Creates a homing shot (moby class 256) that points the way its owner does. It follows the given target, else the
    fallback one, but not one that is too far away, too much higher or lower while near, or too far off to the side. A
    shot of the hero's also turns the hero's aim. Returns it, or 0. */
-ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, Quad *position, ProjectileObject *target, s32 mode,
+ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, VecQuad *position, ProjectileObject *target, s32 mode,
                                           s32 is_from_hero)
 {
-    Quad offset, target_ground, start, direction, facing;
+    VecQuad offset, target_ground, start, direction, facing;
     s32 is_too_steep;
     ProjectileObject *shot;
     ProjectileData *data;
@@ -181,7 +181,7 @@ ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, Quad *positio
             if ((distance < 5.0f) && (ref_L22_0039CDC0_9(owner_height - target_height) > 10.0f)) {
                 is_too_steep = 1;
             }
-            qcopy(&facing, &shot->rot_rows[0]);
+            qcopy(&facing, shot->rot_rows);
             dot = ref_L22_0039CDC0_10(&direction, &facing);
             if (((owner == g_hero.moby) && !data->target->in_view) || (dot < g_homing_dot_threshold)
                 || (distance > 50.0f) || is_too_steep) {

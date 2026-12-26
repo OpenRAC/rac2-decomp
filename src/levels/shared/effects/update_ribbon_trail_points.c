@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateRibbonTrailPointsVars {
@@ -16,7 +17,6 @@ typedef struct UpdateRibbonTrailPointsVars {
     /* 0x3C */ s32 unk_3C;
 } UpdateRibbonTrailPointsVars;
 
-typedef int Vec128_L11 __attribute__((mode(TI)));
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
 extern char *g_path_l11_table[];
@@ -59,7 +59,7 @@ void UpdateRibbonTrailPoints(Moby *object)
         count = g_lightning_point_count;
         /* The table is not read back here, so the row's base can stay out of the loop. */
         for (i = count - 4; i < count; i++) {
-            qcopy_nc(&((Vec128_L11 *)(g_ribbon_row_table + state->unk_38 * 640))[i], &((Vec128_L11 *)source)[i + 1]);
+            qcopy_nc(&((VecQuad *)(g_ribbon_row_table + state->unk_38 * 640))[i], &((VecQuad *)source)[i + 1]);
         }
         gfx_add_draw_callback_third(DrawObjectRibbonPair, object);
         if (!object->state) {

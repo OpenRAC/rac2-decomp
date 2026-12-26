@@ -3,6 +3,8 @@
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
 #include "pvars/chainblade_flight.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaTurretVars {
@@ -213,7 +215,6 @@ int chainblade_should_take_off(Moby *self) {
 
 /* func_L02_003D4ED0 is matched in L02_003D4ED0.c (built with -frac2-qcopy). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void func_321E78(char *, char *, float, float, float, float);
 
@@ -222,9 +223,9 @@ extern void func_322330(char *, char *, float, float, float, float, int);
 extern void func_327620(char *, char *, char *, float, float, float);
 
 /* Steers the Chainblade smoothly towards a goal position, a heading and a tilt. */
-void chainblade_steer_toward(Moby *self, TI128 *goal, float heading, float tilt) {
+void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float tilt) {
     ChainbladeVars *state = self->pvars;
-    TI128 vec = *goal;
+    VecQuad vec = *goal;
     float *v = (float *)&vec;
 
     func_321E78(self->position, (char *)state + 0x1B0, v[0], 0.025f, 0.025f, 1.5000001f);
@@ -580,7 +581,7 @@ typedef struct {
    Four rounds, for the joint pairs (1, 2), (3, 4), (5, 6) and (7, 8): the two joint positions
    (func_0029FCC0), func_L00_0031BDC0 on them and the target's position, the offset from the
    actor's position to its result, a vector made of the offset's first two floats turned a
-   quarter turn, scaled by func_00282D30 (2.0) and completed with 1.0 and 5627.925, an effect
+   quarter turn, scaled by func_00282D30 (2.0) and completed with 1.0 and HIT_PUSH_MARK, an effect
    record started from it (func_002A8C00), and two func_00277F48 calls on that record (0.65 and
    0.95). */
 /* Fires four beam hits from pairs of joints at the target, each leaving a hit effect. */
@@ -620,7 +621,7 @@ void turret_spawn_beam_hits(Moby *self) {
             perp[2] = 0.0f;
             FastVecScale(perp, perp, 2.0f);
             perp[2] = one;
-            perp[3] = 5627.925f;
+            perp[3] = HIT_PUSH_MARK;
             make_hit_descriptor(&rec, self, 0x10001, perp, (float)state->unk_35);
             rec.b18 = 0;
             rec.b19 = 1;

@@ -3,12 +3,12 @@
    file is compiled at -G32 (config/cflags.txt). The text table's address is built by one lui/addiu
    pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
 #include "common.h"
+#include "structs/pad.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern SelectionCallback g_pause_menu_state;
-extern CallbackMenuState g_pad_state;
+extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_page_viewer_long_cursor __attribute__((sda));
 extern int g_page_viewer_long_index[];
@@ -19,7 +19,7 @@ extern short g_page_viewer_icon_table[] MACRO_ADDR;
 int page_viewer_handle_input_long(void)
 {
     int result = 0;
-    int flags = g_pad_state.flags;
+    int flags = (int)g_pad_state.pressed_unmasked;
 
     if (flags & 0x10) {
         int value;

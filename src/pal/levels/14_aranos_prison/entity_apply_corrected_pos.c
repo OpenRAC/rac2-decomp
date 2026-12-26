@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosEntityApplyVars {
@@ -11,7 +12,6 @@ typedef struct AranosEntityApplyVars {
     /* 0x37C */ s32 unk_37C;
 } AranosEntityApplyVars;
 
-typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern int route_check_points(int, char *, char *);
 
@@ -30,5 +30,5 @@ void entity_apply_corrected_pos_pal(Moby *entity, char *position)
         return;
     moby_set_state(entity, 7, -1);
     state->unk_37C = 0x32;
-    *(TI128 *)((char *)state + 0x340) = *(TI128 *)position;
+    *(VecQuad *)((char *)state + 0x340) = *(VecQuad *)position;
 }

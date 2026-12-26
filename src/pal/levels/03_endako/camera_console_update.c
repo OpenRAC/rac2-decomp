@@ -7,6 +7,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoCameraConsoleVars {
@@ -17,7 +18,6 @@ typedef struct EndakoCameraConsoleVars {
     /* 0x30 */ s32 unk_30;
 } EndakoCameraConsoleVars;
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     char pad0[0x80];
@@ -109,7 +109,7 @@ void camera_console_update_pal(Moby *moby)
                 TryClaimNotice(8, 0x12FA, 1);
                 if (hero_is_allowed_for_mode(8) && (g_pad_held_flags & 0x10)) {
                     moby_set_state(moby, 3, -1);
-                    *(Quad *)pos = 0;
+                    *(VecQuad *)pos = 0;
                     pos[0] = 2.0f;
                     matrix_mul_vec3(pos, pos, moby->rot_rows);
                     FastVecAdd(pos, pos, moby->position);

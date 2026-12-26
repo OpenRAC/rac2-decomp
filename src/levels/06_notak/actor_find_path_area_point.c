@@ -1,5 +1,5 @@
-#include "names.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "common.h"
+#include "structs/vector.h"
 
 extern char *g_path_list[];
 extern int point_in_path_xy(float *, float *, int);
@@ -16,7 +16,7 @@ int actor_find_path_area_point(char *moby, char *stateArg)
     if (point_in_path_xy((float *)position,
                       (float *)((char *)g_path_list[*(int *)(vars + 0x230)] + 0x10),
                       *(int *)g_path_list[*(int *)(vars + 0x230)]) == 0) {
-        *(TI128 *)(vars + 0x5B0) = *(TI128 *)(vars + 0x460);
+        *(VecQuad *)(vars + 0x5B0) = *(VecQuad *)(vars + 0x460);
         *(float *)(vars + 0x5BC) = 1.0f;
         return 1;
     }
@@ -32,7 +32,7 @@ int actor_find_path_area_point(char *moby, char *stateArg)
             *(float *)(vars + 0x5BC) = 1.0f;
             found = 1;
         } else {
-            *(TI128 *)probePoint = *(TI128 *)position;
+            *(VecQuad *)probePoint = *(VecQuad *)position;
         }
     }
     return found;

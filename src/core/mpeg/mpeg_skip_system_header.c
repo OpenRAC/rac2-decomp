@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern int r1_func_0012AAA8(void *, int);
@@ -17,12 +18,12 @@ extern char r1_D_00153AC8[];
 
 extern char r1_D_00153AD8[];
 
-struct PES_BS {
+typedef struct PES_BS {
     unsigned char pad_0[0x18];
     long bit_position;
-};
+} PES_BS;
 
-struct PES_HDR {
+typedef struct PES_HDR {
     long start_code;
     int packet_length;
     int scrambling_control;
@@ -31,7 +32,7 @@ struct PES_HDR {
     int payload_position;
     int payload_length;
     int start_position;
-};
+} PES_HDR;
 
 struct PES_TBL {
     unsigned char v[16];
@@ -84,7 +85,7 @@ int mpeg_skip_system_header(void *stream) {
 /* Parse one MPEG-2 PES packet header from the bit stream into hdr (libmpeg _PES_packet).
    Adapted from Lombyte (GPL-3.0) for PAL: src/sdk/library/_PES_packet.c, _PES_packet. */
 /* Reads one packet header of a movie stream and records its type, length and timestamps. */
-int mpeg_read_pes_packet_header(int mpeg, struct PES_BS *bs, struct PES_HDR *hdr) {
+int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
     struct PES_TBL skip_bits_table;
     int mpeg_ctx;
     int escr_flag;
@@ -285,7 +286,7 @@ void sceMpegInit(void) {
 int sceMpegCreate(void *mpeg, void *workarea, int size) {
     char *mpeg_ptr = (char *)mpeg;
     unsigned int work_addr = (unsigned int)workarea;
-    char *decoder;
+    MpegDecoder *decoder;
     char *heap;
     unsigned int avail_bytes;
     int unset;
@@ -300,10 +301,10 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
         return 0;
     }
 
-    heap = decoder + 0x108;
+    heap = &decoder->heap;
     *(int *)(mpeg_ptr + 0x40) = (int)decoder;
     avail_bytes -= 0x10C0;
-    mpeg_init_counters(heap, (int)(decoder + 0x10C0), (int)avail_bytes);
+    mpeg_init_counters(heap, (int)((char *)decoder + 0x10C0), (int)avail_bytes);
     unset = -1;
 
     *(int *)(mpeg_ptr + 0x0) = 0;
@@ -316,66 +317,66 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     *(long *)(mpeg_ptr + 0x30) = -1;
     *(long *)(mpeg_ptr + 0x38) = 0;
 
-    *(int *)(decoder + 0xB4) = 0;
-    *(int *)(decoder + 0xB8) = 0;
-    *(int *)(decoder + 0xBC) = 0;
-    *(int *)(decoder + 0xC0) = 0;
-    *(int *)(decoder + 0xC4) = 0;
-    *(int *)(decoder + 0xC8) = 0;
-    *(int *)(decoder + 0xCC) = 0;
-    *(int *)(decoder + 0xD0) = 0;
-    *(int *)(decoder + 0xD4) = 0;
-    *(int *)(decoder + 0xD8) = 0;
-    *(int *)(decoder + 0xDC) = 0;
-    *(int *)(decoder + 0xE0) = 0;
-    *(int *)(decoder + 0xE4) = 0;
-    *(int *)(decoder + 0xE8) = 0;
-    *(int *)(decoder + 0xF8) = 0;
-    *(int *)(decoder + 0xC) = 0;
-    *(int *)(decoder + 0x14) = 0;
-    *(int *)(decoder + 0x2C) = 0;
-    *(int *)(decoder + 0x34) = 0;
-    *(int *)(decoder + 0x3C) = 0;
-    *(long *)(decoder + 0xF0) = -1;
-    *(int *)(decoder + 0x1C) = (int)r1_func_0012CC70;
-    *(int *)(decoder + 0x24) = (int)r1_func_0012CC80;
+    decoder->out_horizontal_offset[0] = 0;
+    decoder->out_horizontal_offset[1] = 0;
+    decoder->out_horizontal_offset[2] = 0;
+    decoder->out_vertical_offset[0] = 0;
+    decoder->out_vertical_offset[1] = 0;
+    decoder->out_vertical_offset[2] = 0;
+    decoder->out_display_width = 0;
+    decoder->out_display_height = 0;
+    decoder->first_picture_structure = 0;
+    decoder->out_addr = 0;
+    decoder->out_max_width = 0;
+    decoder->out_max_height = 0;
+    decoder->out_max_size = 0;
+    decoder->unk_E8 = 0;
+    decoder->replacement_pts_state = 0;
+    *(int *)&decoder->handlers[0].func = 0;
+    *(int *)&decoder->handlers[1].func = 0;
+    *(int *)&decoder->handlers[4].func = 0;
+    *(int *)&decoder->handlers[5].func = 0;
+    *(int *)&decoder->handlers[6].func = 0;
+    *(long *)((char *)decoder + 0xF0) = -1;
+    *(int *)&decoder->handlers[2].func = (int)r1_func_0012CC70;
+    *(int *)&decoder->handlers[3].func = (int)r1_func_0012CC80;
 
-    *(int *)(decoder + 0x44) = (int)mpeg_alloc_aligned(decoder, heap, 0x600, 8);
+    *(int *)&decoder->str_callbacks = (int)mpeg_alloc_aligned(decoder, heap, 0x600, 8);
 
-    *(int *)(decoder + 0x48) = 0;
-    *(int *)(decoder + 0xFC) = 0;
-    *(int *)(decoder + 0x100) = 0;
-    *(int *)(decoder + 0x104) = 0;
-    *(int *)(decoder + 0x70) = 0;
-    *(long *)(decoder + 0x78) = 0;
-    *(int *)(decoder + 0x80) = unset;
-    *(long *)(decoder + 0x88) = 0;
-    *(int *)(decoder + 0x90) = 0;
-    *(int *)(decoder + 0xAC) = 0;
-    *(int *)(decoder + 0x94) = unset;
-    *(int *)(decoder + 0x98) = unset;
-    *(int *)(decoder + 0x9C) = unset;
-    *(int *)(decoder + 0x858) = (int)mpeg_ptr;
-    *(int *)(decoder + 0xB0) = 1;
+    decoder->str_callback_count = 0;
+    decoder->frame_buffers[0] = 0;
+    decoder->frame_buffers[1] = 0;
+    decoder->frame_buffers[2] = 0;
+    decoder->guess_pts = 0;
+    decoder->frame_period = 0;
+    decoder->last_pts = unset;
+    decoder->last_fields = 0;
+    decoder->pts_rounding = 0;
+    decoder->frame_base = 0;
+    decoder->i_max = unset;
+    decoder->p_max = unset;
+    decoder->b_max = unset;
+    *(int *)&decoder->mpeg = (int)mpeg_ptr;
+    decoder->csc_output = 1;
 
     mpeg_set_scratchpad_buffers(decoder);
     sceMpegReset(mpeg_ptr);
     mpeg_clear_buffer_flags(mpeg_ptr);
 
-    *(int *)(decoder + 0x1B8) = (int)(decoder + 0x1E8);
-    *(int *)(decoder + 0x1BC) = (int)(decoder + 0x250);
-    *(int *)(decoder + 0x1C4) = (int)(decoder + 0x2B8);
-    *(int *)(decoder + 0x1C8) = (int)(decoder + 0x320);
-    *(int *)(decoder + 0x1CC) = (int)(decoder + 0x388);
-    *(int *)(decoder + 0x1D4) = (int)(decoder + 0x3F0);
-    *(int *)(decoder + 0x1D8) = (int)(decoder + 0x458);
-    *(int *)(decoder + 0x1DC) = (int)(decoder + 0x4C0);
-    *(int *)(decoder + 0x1E4) = (int)(decoder + 0x528);
+    *(int *)&decoder->ref_images[0] = (int)decoder->ref_image_store;
+    *(int *)&decoder->ref_images[1] = (int)&decoder->ref_image_store[1];
+    *(int *)&decoder->ref_images[3] = (int)&decoder->ref_image_store[2];
+    *(int *)&decoder->ref_images[4] = (int)&decoder->ref_image_store[3];
+    *(int *)&decoder->ref_images[5] = (int)&decoder->ref_image_store[4];
+    *(int *)&decoder->ref_images[7] = (int)&decoder->ref_image_store[5];
+    *(int *)&decoder->ref_images[8] = (int)&decoder->ref_image_store[6];
+    *(int *)&decoder->ref_images[9] = (int)&decoder->ref_image_store[7];
+    *(int *)&decoder->ref_images[11] = (int)&decoder->ref_image_store[8];
 
     mpeg_copy_counter(heap);
 
-    *(int *)(decoder + 0x850) = unset;
-    *(int *)(decoder + 0x84C) = 0;
-    *(int *)(decoder + 0x81C) = 0x70003600;
-    *(int *)(decoder + 0x854) = 0;
+    decoder->true_framenum_max = unset;
+    decoder->temporal_reference_base = 0;
+    *(int *)&decoder->mc_work = 0x70003600;
+    decoder->temporal_reference_gop_reset = 0;
 }

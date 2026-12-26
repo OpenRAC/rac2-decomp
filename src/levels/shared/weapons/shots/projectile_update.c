@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile3Vars {
@@ -18,7 +20,6 @@ typedef struct Projectile3Vars {
     /* 0x7C */ s32 sound_id;
 } Projectile3Vars;
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(void *, int, int);
 extern float fast_arc_tan(float, float);
@@ -31,7 +32,7 @@ extern void snd_stop_voice(int);
 extern int fast_dec_word_timer(void *);
 extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
-extern unsigned char g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int func_001163B0(void);
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -52,7 +53,7 @@ void projectile_l02_update(Moby *moby)
 {
     float old_position[4] __attribute__((aligned(16)));
     union {
-        TI128 q;
+        VecQuad q;
         float f[4];
     } tail_point;
     float step[4] __attribute__((aligned(16)));
@@ -87,7 +88,7 @@ void projectile_l02_update(Moby *moby)
     }
     /* Fall through to the first movement update. */
     case 1: {
-        unsigned char *sound_slot;
+        VoicePoolRow *sound_slot;
         int sound_id;
         moby->rot[2] = fast_arc_tan(*(float *)pvars, pvars->unk_04);
         moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->unk_08);
@@ -100,8 +101,8 @@ void projectile_l02_update(Moby *moby)
         qcopy(&old_position, moby->position);
         FastVecAdd(moby->position, moby->position, pvars);
         sound_id = pvars->sound_id;
-        sound_slot = g_sound_state + sound_id * 0x70;
-        if (*(char **)(sound_slot + 0x88) != moby || !sound_slot[0x74]) {
+        sound_slot = VOICE_ROW(sound_id);
+        if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state) {
             pvars->sound_id = PlayMobySound(0, 4, moby);
         }
         if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
@@ -162,12 +163,12 @@ void projectile_l02_update(Moby *moby)
         break;
     }
     case 2: {
-        unsigned char *sound_slot;
+        VoicePoolRow *sound_slot;
         int sound_id;
         sound_id = pvars->sound_id;
         if (sound_id != -1) {
-            sound_slot = g_sound_state + sound_id * 0x70;
-            if (*(char **)(sound_slot + 0x88) == moby && sound_slot[0x74]) {
+            sound_slot = VOICE_ROW(sound_id);
+            if ((char *)sound_slot->voice.moby == moby && sound_slot->voice.state) {
                 snd_stop_voice(sound_id);
             }
         }

@@ -1,13 +1,9 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union {
-    TI128 q;
-    float f[4];
-} Vec4;
 
 /* Moby.pvars of a fragment. */
 typedef struct {
@@ -24,8 +20,8 @@ extern void func_002A0F48(Moby *moby);
 
 /* Spawns a fragment of a class that flies off, with the size and light of the moby it comes from. A life, velocity,
    spin or bounding sphere of 0 gets a value by itself. */
-Moby *part_spawn_flying_fragment(Moby *source, int oclass, TI128 *position, void *rotation, int life, int flags,
-                                 TI128 *velocity, TI128 *spin, TI128 *bsphere, float gravity)
+Moby *part_spawn_flying_fragment(Moby *source, int oclass, VecQuad *position, void *rotation, int life, int flags,
+                                 VecQuad *velocity, VecQuad *spin, VecQuad *bsphere, float gravity)
 {
     Vec4 value;
     Moby *moby = CreateMoby(oclass);

@@ -1,13 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* the hero and the pad words, through byte views */
 typedef union { u8 b[0x400]; } Pad;
 
-extern u8 g_pad_state[];
+extern PadState g_pad_state;
 
 #define HERO(o, t) (*(t *)&hero->b[(o)])
 
@@ -44,12 +45,12 @@ void hero_find_ledge_candidate(void)
         if (ref_L00_002ADD30_00(probe_origin, &a, ledge, &b, &c, &d, 0, 0, 0) != 0) {
             height_above_ledge = probe_origin[2] - ledge_position[2];
             lowest_allowed = -0.7f;
-            if (*(u32 *)&((Pad *)g_pad_state)->b[0x1A4] & 0x80)
+            if (g_pad_state.pressed & PAD_SQUARE)
                 lowest_allowed = -1.2f;
             if (lowest_allowed < height_above_ledge && height_above_ledge < 0.4f) {
                 Hero *latched_hero;
 
-                qcopy(&(*(TI128 *)g_hero.grab_rail_point), ledge);
+                qcopy(&(*(VecQuad *)g_hero.grab_rail_point), ledge);
                 latched_hero = &g_hero;
                 *(s32 *)&latched_hero->zipline_spline = a;
                 latched_hero->zipline_segment = b;

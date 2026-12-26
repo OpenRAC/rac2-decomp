@@ -1,10 +1,10 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 /* func_L00_002D9D98: selects the default camera and copies its position and target. */
-typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     char pad0[0x140];
-    union { Quad q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     char pad150[0x40];
     char *active;
     char pad194[0xc];
@@ -45,7 +45,7 @@ void cam_reset_default(void)
     cam_copy_working_data();
     { char *camera_object=camera->active;
       float *position=camera->position.f;
-      *(Quad *)position=*(Quad *)(camera_object+0x30);
+      *(VecQuad *)position=*(VecQuad *)(camera_object+0x30);
       { float *saved_position=(float *)(camera_object+0x64);
         saved_position[0]=position[0]; saved_position[1]=position[1]; saved_position[2]=position[2];
       }

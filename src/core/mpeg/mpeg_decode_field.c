@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/mpeg.h"
 #include "structs.h"
 
 extern void mpeg_send_event_one(int);
@@ -15,30 +16,14 @@ extern void r1_func_00129600(void *, int, int);
 
 extern int mpeg_decode_field(void *, int, int);
 
-struct MpegFieldDec
-{
-  int unk0;
-  int unk4;
-  int unk8;
-  unsigned char pad_C[0xA0];
-  int unkAC;
-  unsigned char pad_B0[0x24];
-  int unkD4;
-  unsigned char pad_D8[0x40];
-  int unk118;
-  int unk11C;
-  int unk120;
-  unsigned char pad_124[0x50];
-  int unk174;
-};
 
-struct MpegHandle
+typedef struct MpegHandle
 {
   unsigned char pad_0[0x8];
   int unk8;
   unsigned char pad_C[0x34];
-  struct MpegFieldDec *unk40;
-};
+  MpegDecoder *unk40;
+} MpegHandle;
 
 extern int r1_func_00129530();
 
@@ -51,8 +36,8 @@ extern void r1_func_00129600();
 /* Decodes or skips one video field and moves the field counters forward. */
 int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
 {
-  struct MpegHandle *wrapper = mpeg;
-  struct MpegFieldDec *decoder;
+  MpegHandle *wrapper = mpeg;
+  MpegDecoder *decoder;
   int should_decode;
   unsigned int ref;
   int wanted_mode;
@@ -61,35 +46,35 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
   int has_reference;
   should_decode = 0;
   decoder = wrapper->unk40;
-  decoder->unk120 = 0;
+  decoder->second_field = 0;
   if ((field_limit == (-1)) || (field_index < field_limit))
   {
     should_decode = 1;
   }
-  if (decoder->unk8 == 0)
+  if (decoder->started == 0)
   {
     wrapper->unk8 = 0;
-    decoder->unk8 = 1;
+    decoder->started = 1;
   }
   status = r1_func_00129690(decoder, 0);
   if ((status != 0) && (should_decode != 0))
   {
     r1_func_00129530(decoder);
   }
-  decoder->unk120 = 1;
+  decoder->second_field = 1;
   status = r1_func_00128C90(decoder);
   if (status == 0)
   {
     mpeg_stop_decoding(wrapper);
-    decoder->unk0 = 1;
+    decoder->is_end = 1;
     return 0;
   }
   wanted_mode = 2;
-  if (decoder->unkD4 != 1)
+  if (decoder->first_picture_structure != MPEG_TOP_FIELD)
   {
     wanted_mode = 1;
   }
-  if (decoder->unk174 != wanted_mode)
+  if (decoder->picture_structure != wanted_mode)
   {
     return -1;
   }
@@ -113,12 +98,12 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
     }
   }
   out:
-  r1_func_00129600(decoder, decoder->unk118, decoder->unk4);
+  r1_func_00129600(decoder, decoder->frame_count, decoder->held_pictures);
 
-  decoder->unk120 = 0;
-  wrapper->unk8 = decoder->unk118 - decoder->unkAC;
-  decoder->unk118 = decoder->unk118 + 1;
-  decoder->unk4 = (unsigned long long) (decoder->unk4 + 1);
+  decoder->second_field = 0;
+  wrapper->unk8 = decoder->frame_count - decoder->frame_base;
+  decoder->frame_count = decoder->frame_count + 1;
+  decoder->held_pictures = (unsigned long long) (decoder->held_pictures + 1);
   if (should_decode == 0)
   {
     mpeg_send_event_one((int)wrapper);

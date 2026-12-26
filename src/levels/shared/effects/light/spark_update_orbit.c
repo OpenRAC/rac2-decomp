@@ -1,7 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int TI __attribute__((mode(TI)));
 
 typedef struct {
     f32 v0[4];
@@ -26,14 +27,6 @@ typedef struct {
     s32 count;
 } Vars;
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[0x68 - 0x20];
-    Vars *vars;
-    u8 pad6C[0xC0 - 0x6C];
-    f32 mtx[16];
-} MobyView;
 
 extern Orbit g_orbit_spark_records[16];
 
@@ -45,10 +38,10 @@ extern float FastSin(float);
 extern float FastAddRotations(float, float);
 
 /* Spins each orbiting spark owned by this moby around it and frees the ones that finish. */
-void spark_update_orbit(MobyView *self) {
+void spark_update_orbit(Moby *self) {
     f32 tmp[4] __attribute__((aligned(16)));
-    Vars *vars = self->vars;
-    f32 *pos = self->pos;
+    Vars *vars = self->pvars;
+    f32 *pos = self->position;
     Orbit *table = g_orbit_spark_records;
     Orbit *entry;
     s32 i;
@@ -68,7 +61,7 @@ void spark_update_orbit(MobyView *self) {
             entry->v1[0] = FastCos(entry->b[0]) * entry->rb[0];
             entry->v1[1] = FastSin(entry->b[1]) * entry->rb[1];
             entry->v1[2] = -FastSin(entry->b[2]) * entry->rb[2];
-            matrix_mul_vec3(tmp, entry->off, self->mtx);
+            matrix_mul_vec3(tmp, entry->off, ((float *)self->rot_rows[0]));
             qcopy(entry->at, pos);
             FastVecAdd(entry->out, tmp, pos);
             if (fast_dec_word_timer(&entry->timer)) {

@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SecurityRobotPalVars {
@@ -39,7 +40,6 @@ typedef struct SecurityRobotPalVars {
     /* 0x36E */ s16 active;
 } SecurityRobotPalVars;
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void security_robot_deactivate(char *);
 extern int g_hero_l11_input_blocked;
 extern void turret_enemy_update_pal(char *);
@@ -111,8 +111,8 @@ void security_robot_update_pal(Moby *self)
         phase=self->behavior;
         if (phase!=0 && phase!=2 && phase!=1 && phase!=7 && phase!=8) security_robot_play_idle_pal(self);
     }
-    if (state->partner) *(Quadword *)target=*(Quadword *)(((char *)state->partner)+0x10);
-    else *(Quadword *)target=*(Quadword *)&g_hero.motion;
+    if (state->partner) *(VecQuad *)target=*(VecQuad *)(((char *)state->partner)+0x10);
+    else *(VecQuad *)target=*(VecQuad *)&g_hero.motion;
     if (state->active) {
         FastVecSub(temp,target,self->position);
         point=self->position;
@@ -181,7 +181,7 @@ void security_robot_update_pal(Moby *self)
     case 7:
         flags=moby_dispatch_action_by_kind(self,(char *)state+0x50);
         if (state->health<=1.0f && state->unk_354) {
-            *(Quadword *)temp=*(Quadword *)(((char *)state->unk_354)+0x10);
+            *(VecQuad *)temp=*(VecQuad *)(((char *)state->unk_354)+0x10);
             security_robot_destroy_held_item_pal(self,temp);
         }
         if (state->health<=0.0f && !state->unk_2B1) {
@@ -322,9 +322,9 @@ void security_robot_update_pal(Moby *self)
           state->motion[2]=state->motion[2]-gravity; }
         hero_set_control_motion_and_step(self,state->motion);
         FastVecScale(state->unk_340,state->unk_340,0.98f);
-        *(Quadword *)matrix=0;
+        *(VecQuad *)matrix=0;
         matrix[2]=state->unk_30;
-        *(Quadword *)temp=*(Quadword *)matrix;
+        *(VecQuad *)temp=*(VecQuad *)matrix;
         moby_rotate_about_point(self,temp,state->unk_340[0],state->unk_340[1],state->unk_340[2]);
         euler_rotation_basis(self->rot_rows,self->rot);
         p=arena_get_center_point((int)self->parent);

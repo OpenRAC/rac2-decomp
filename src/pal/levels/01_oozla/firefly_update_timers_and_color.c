@@ -1,18 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int fast_dec_word_timer(void *);
 extern int math_random_int_range(int, int);
-typedef struct ObjectView {
-    char pad0[0x20];
-    unsigned char f20;
-    char pad21[0x68 - 0x21];
-    struct State *f68;
-    char pad6C[0x96 - 0x6C];
-    unsigned short f96;
-    char pad98[0xBC - 0x98];
-    unsigned char fBC;
-} ObjectView;
 typedef struct State {
     char pad0[0x114];
     int f114;
@@ -29,15 +20,15 @@ extern void set_moby_color(void *, int, int, int);
 extern int FastTweenColor(unsigned int, unsigned int, float);
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark (PAL: 50 Hz timings). */
-void firefly_update_timers_and_color_pal(ObjectView *moby)
+void firefly_update_timers_and_color_pal(Moby *moby)
 {
-    State *state = moby->f68;
+    State *state = moby->pvars;
     int red, green, blue;
     unsigned int target;
     int color;
 
-    if (moby->fBC != 0) {
-        moby->fBC = 0;
+    if (moby->unk_BC != 0) {
+        moby->unk_BC = 0;
         if (state->timer238 < 167) {
             state->timer238 = ((s32)(math_random_int_range(300, 360)) * 5 + 2) / 6;
         }
@@ -45,8 +36,8 @@ void firefly_update_timers_and_color_pal(ObjectView *moby)
     if (state->f114 != 1) {
         fast_dec_word_timer(&state->timer238);
     }
-    if (moby->f96 <= 0xFFFD) {
-        moby->f96 = moby->f96 + 1;
+    if (moby->state_time <= 0xFFFD) {
+        moby->state_time = moby->state_time + 1;
     }
     fast_dec_word_timer(&state->timer230);
     fast_dec_word_timer(&state->timer23C);
@@ -57,7 +48,7 @@ void firefly_update_timers_and_color_pal(ObjectView *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (state->f290 != 0 && moby->f20 < 9) {
+    if (state->f290 != 0 && moby->state < 9) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, 0.060000002f);
     } else {

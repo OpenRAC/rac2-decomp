@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
-typedef int SibQuad __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 typedef struct {
     u8 prefix[0x30];
-    SibQuad position;
+    VecQuad position;
     u8 middle[0x30];
-    SibQuad rotation;
+    VecQuad rotation;
 } SibRecord128;
 
 extern SibRecord128 *g_shooter_mount_table __attribute__((sda));
@@ -19,7 +19,7 @@ extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, 
 /* Briefly moves the object to its saved start position to build its attached joint pointers, then puts its real position back. */
 void ship_build_joint_pointers(Moby *moby)
 {
-    SibQuad saved[2];
+    VecQuad saved[2];
     SiberiusShipVars *vars = moby->pvars;
     SibRecord128 *records;
     int index;
@@ -28,7 +28,7 @@ void ship_build_joint_pointers(Moby *moby)
     int count;
     u8 *cursor;
     u8 tag;
-    qcopy(&saved[0], moby->position);
+    qcopy(saved, moby->position);
     qcopy(&saved[1], moby->rot);
     index = vars->unk_C8;
     records = g_shooter_mount_table;
@@ -54,7 +54,7 @@ void ship_build_joint_pointers(Moby *moby)
         if (count >= 8)
             break;
     } while ((s32)cursor < (s32)end);
-    qcopy(moby->position, &saved[0]);
+    qcopy(moby->position, saved);
     qcopy(moby->rot, &saved[1]);
     euler_rotation_basis(moby->rot_rows, moby->rot);
 }

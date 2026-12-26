@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 
 extern int g_game_l00_mode __attribute__((sda));
@@ -90,7 +91,7 @@ void level_spawn_glow_object_pal(char *arg0) {
     Hero *base = &g_hero;
     Moby *node;
 
-    base->items[2].item_id = 0x2F;
+    base->items[2].item_id = ITEM_MEGACORP_HELMET;
     if ((int)base->items[2].moby == 0) {
         node = CreateMoby(0x50A);
         if (node != 0) {

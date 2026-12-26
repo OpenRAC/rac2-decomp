@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "structs/vector.h"
 
 /* func_002B5828 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef int Quadword __attribute__((mode(TI)));
 extern void coll_find_ground_below_object(void *, void *, float);
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
@@ -47,7 +47,7 @@ void moby_update_ground_contact(Moby *self, MoveController *ctl, void *target, v
     }
     position = self->position;
     if (changed) {
-        *(Quadword *)position = *(Quadword *)newpos;
+        *(VecQuad *)position = *(VecQuad *)newpos;
         coll_find_ground_below_object(self, ctl, 0.0f);
     }
     if (self->position[2] <= ctl->ground_height) {

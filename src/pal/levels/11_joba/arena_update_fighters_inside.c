@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
@@ -33,7 +34,7 @@ extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
 extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
 extern void hero_record_play_counters(void);
-extern u8 g_music_state[];
+extern MusicStreamState g_music_state;
 
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the

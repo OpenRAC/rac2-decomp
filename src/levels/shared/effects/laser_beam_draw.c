@@ -3,14 +3,14 @@
 
 
 #include "common.h"
+#include "structs/vector.h"
 
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
-    TI128 corner[4];
+    VecQuad corner[4];
     s32 rgba[4];
     float uv[4][2];
     s64 d70;
@@ -149,7 +149,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     vec_scale_to_length(side, side, D_w);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
     FastVecAdd(base, obj->position, base);
-    FastVecAdd((float *)&q.corner[0], base, side);
+    FastVecAdd((float *)q.corner, base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd((float *)&q.corner[2], tip, side);
     FastVecSub((float *)&q.corner[3], tip, side);
@@ -159,7 +159,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.rgba[1] = q.rgba[3];
     q.rgba[3] = 0x801010;
     q.rgba[2] = 0x801010;
-    qcopy(&q.corner[0], &q.corner[2]);
+    qcopy(q.corner, &q.corner[2]);
     qcopy(&q.corner[1], &q.corner[3]);
     FastVecAdd((float *)&q.corner[2], (float *)&q.corner[2], axis);
     FastVecAdd((float *)&q.corner[3], (float *)&q.corner[3], axis);
@@ -201,7 +201,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     vec_scale_to_length(side, side, g_beam_l23_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
     FastVecAdd(base, obj->position, base);
-    FastVecAdd((float *)&q.corner[0], base, side);
+    FastVecAdd((float *)q.corner, base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -221,7 +221,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     vec_scale_to_length(side, side, g_beam_l23_side_length_b);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
     FastVecAdd(base, obj->position, base);
-    FastVecAdd((float *)&q.corner[0], base, side);
+    FastVecAdd((float *)q.corner, base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -241,7 +241,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     vec_scale_to_length(side, side, g_beam_l23_side_length_c);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
     FastVecAdd(base, obj->position, base);
-    FastVecAdd((float *)&q.corner[0], base, side);
+    FastVecAdd((float *)q.corner, base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
@@ -259,7 +259,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     vec_scale_to_length(side, side, g_beam_l23_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_b);
     FastVecAdd(base, obj->position, base);
-    FastVecAdd((float *)&q.corner[0], base, side);
+    FastVecAdd((float *)q.corner, base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
     FastVecAdd(tip, base, axis);

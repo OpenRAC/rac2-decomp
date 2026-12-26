@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/hit_info.h"
+#include "enums/item_id.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef struct { char pad[23]; unsigned char selected; } Selection;
-extern Selection g_item_slot_to_record;
-typedef struct { char pad[4]; unsigned char enabled; char body[111]; float scale; char tail[104]; } EffectConfig;
-extern EffectConfig g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern void gravity_get_up_direction(void *, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -24,17 +25,17 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
     char query[48];
     char *state = object->pvars;
     int i, effect, sign;
-    *(Quadword *)position = *(Quadword *)point;
-    if (g_weapon_l00_table[g_item_slot_to_record.selected].enabled) {
+    *(VecQuad *)position = *(VecQuad *)point;
+    if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
         gravity_get_up_direction(position, normal, 1);
         SpawnExplosionEffects_pal(object, normal, position, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         *(int *)(query + 20) = 0x810000;
         *(int *)(query + 32) = 1;
         *(char **)(query + 16) = object;
-        *(float *)(query + 28) = g_weapon_l00_table[g_item_slot_to_record.selected].scale;
-        *(Quadword *)query = *(Quadword *)state;
+        *(float *)(query + 28) = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
+        *(VecQuad *)query = *(VecQuad *)state;
         vec_scale_to_length(query, query, 1.0f);
-        *(float *)(query + 12) = 5627.925f;
+        *(float *)(query + 12) = HIT_PUSH_MARK;
         query[24] = 3;
         query[25] = 2;
         *(unsigned short *)(query + 26) = (u16)object->oclass;
@@ -43,7 +44,7 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
         int negative;
         char *spark;
         float *velocity;
-        *(Quadword *)normal = 0;
+        *(VecQuad *)normal = 0;
         negative = -1;
         spark = query;
         velocity = normal;

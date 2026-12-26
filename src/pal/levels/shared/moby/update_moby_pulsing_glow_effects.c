@@ -2,8 +2,7 @@
 
 #include "common.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
+#include "structs/vector.h"
 typedef struct {
     u8 pad0[0x18];
     float z;
@@ -34,13 +33,13 @@ extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern float math_fabs(float);
-extern void hero_queue_glow_point(Vector *, unsigned int, float, float);
+extern void hero_queue_glow_point(Vec4 *, unsigned int, float, float);
 extern float FastAddRotations(float, float);
 extern void AttachManipulator(GlowMoby *, unsigned int, GlowManipulator *);
 
 /* Animate the object's glow and bind the appropriate auxiliary joint record. */
 void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
-    Vector position;
+    Vec4 position;
     GlowManipulator *record;
     int red, green, blue, alpha;
     int color;

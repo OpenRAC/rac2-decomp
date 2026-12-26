@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword q; float f[4]; } Vector;
 extern float math_fabs(float);
 extern float math_closest_point_on_segment_2d(float *, const float *, const float *, const float *);
 extern float vec_distance_xy(const void *, const void *);
@@ -15,8 +14,8 @@ extern void FastVecAdd(void *, const void *, const void *);
 extern float vec_measure_distance_with_height(void *, void *, float);
 
 /* Return the distance to the segment and write the nearest projected point. */
-float ProjectPointOntoSegment(Vector *out, const Vector *point, const Vector *start, const Vector *end, float height) {
-    Vector direction, base, normal, pointCopy, outCopy;
+float ProjectPointOntoSegment(Vec4 *out, const Vec4 *point, const Vec4 *start, const Vec4 *end, float height) {
+    Vec4 direction, base, normal, pointCopy, outCopy;
     float distance, endpointDistance, negativeDot, baseDot, denominator;
     int axis;
     const float *a, *b;
@@ -26,13 +25,13 @@ float ProjectPointOntoSegment(Vector *out, const Vector *point, const Vector *st
         distance = math_closest_point_on_segment_2d(out->f, point->f, start->f, end->f);
         height = vec_distance_xy(start, out);
         height /= vec_distance_xy(start, end);
-        direction.q = start->q;
-        base.q = end->q;
+        direction.q = (VecQuad)start->q;
+        base.q = (VecQuad)end->q;
         LerpVector4(out, &direction, &base, height);
         return distance;
     }
     FastVecSub(&direction, end, start);
-    base.q = start->q;
+    base.q = (VecQuad)start->q;
     vec_scale_to_length(&direction, &direction, 1.0f);
     qcopy(&normal, &direction);
     negativeDot = -FastVecDot(point, &direction);
@@ -62,7 +61,7 @@ float ProjectPointOntoSegment(Vector *out, const Vector *point, const Vector *st
         if (endpointDistance < fast_vec_dist(out, end)) qcopy(out, start);
         else qcopy(out, end);
     }
-    pointCopy.q = point->q;
-    outCopy.q = out->q;
+    pointCopy.q = (VecQuad)point->q;
+    outCopy.q = (VecQuad)out->q;
     return vec_measure_distance_with_height(&pointCopy, &outCopy, 0.0f);
 }

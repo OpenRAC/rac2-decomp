@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "enums/item_id.h"
 
 /* func_PAL_L00_00371E28, the PAL copy of func_L00_0036F488: the same C, with a second gate before
  * the third call, a state test on three more paths and the times scaled for 50 Hz. */
@@ -121,7 +122,7 @@ void level_update_game_frame_input_pal(void)
             if (g_pad_hold_frame_count < 8)
                 goto normal;
             if (g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal()
-                && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == 10)) {
+                && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == ITEM_WRENCH)) {
                 if (!blocked || g_game_l00_mode)
                     goto second;
                 if (!request_begin_slot(3, 1, 1, 0, 0)) {

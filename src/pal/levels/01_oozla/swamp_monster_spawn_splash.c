@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int OozlaQuad __attribute__((mode(TI)));
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void STUB_printf(char *, int, int);
@@ -40,7 +40,7 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
         return;
     height = level_get_water_height_pal();
     if (splash) {
-        *(OozlaQuad *)velocity = *(OozlaQuad *)moby->position;
+        *(VecQuad *)velocity = *(VecQuad *)moby->position;
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 4.0f);
         if (effect)

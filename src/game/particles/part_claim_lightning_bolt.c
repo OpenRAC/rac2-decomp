@@ -1,9 +1,9 @@
+#include "common.h"
 #include "structs/lightning_bolt.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 #define HALF_TURN 3.14159274f
 
@@ -22,8 +22,8 @@ void part_claim_lightning_bolt(char *owner, void *target, int travel_time)
             continue;
         }
         piece->owner = owner;
-        *(Quad *)piece->start = *(Quad *)g_hero.motion.body_center;
-        *(Quad *)piece->target = *(Quad *)target;
+        *(VecQuad *)piece->start = *(VecQuad *)g_hero.motion.body_center;
+        *(VecQuad *)piece->target = *(VecQuad *)target;
         piece->start_angles[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
         piece->start_angles[1] = math_random_float_range(-HALF_TURN, HALF_TURN);
         piece->start_angles[2] = math_random_float_range(-HALF_TURN, HALF_TURN);

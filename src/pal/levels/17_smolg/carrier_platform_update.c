@@ -1,12 +1,12 @@
 #include "common.h"
+#include "structs/voice.h"
+#include "structs/vector.h"
 
 /* func_PAL_L17_003C8520, the PAL copy of func_L17_003C45A0: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6, the flash period 60/15 becomes 50/12, and the spin
    and sway rates grow by 6/5. The platform height is a local of its own rather than a reuse of
    bob: PAL's longer live ranges would otherwise put it in $f23 instead of $f21. */
 
-typedef unsigned int CarrierQuad __attribute__((mode(TI)));
-typedef union { CarrierQuad q; float f[4]; } CarrierVector;
 typedef struct {
     float bob_phase, bob_offset, sway_phase, tilt_phase;
     int platform, passenger, destination, timer, path, flags;
@@ -15,17 +15,15 @@ typedef struct {
     float base_z, min_rise, max_rise, min_wait, max_wait, spin;
     int sound, source, stopped, idle_sound;
 } CarrierVars;
-typedef struct { int count; int pad[3]; CarrierVector points[1]; } CarrierPath;
+typedef struct { int count; int pad[3]; Vec4 points[1]; } CarrierPath;
 typedef struct CarrierMoby {
-    char pad0[0x10]; CarrierVector position;
+    char pad0[0x10]; Vec4 position;
     unsigned char state; char pad21[0x47]; CarrierVars *vars;
     char pad6c[0xC]; int color; char pad7c[0x2E];
     short class_id; char padac[6]; short uid; char padb4[8];
     unsigned char hit; char padbd[3]; char matrix[0x30]; float rotation[4];
 } CarrierMoby;
-typedef struct { char bytes[0x70]; } CarrierSoundRecord;
-typedef struct { char pad0[0x74]; unsigned char active; char pad75[0x13]; CarrierMoby *owner; } CarrierVoice;
-extern CarrierSoundRecord g_sound_state[];
+extern SoundVoices g_sound_state;
 extern CarrierMoby *g_moby_l17_pool MACRO_ADDR;
 extern int g_flash_frame_counter[] __attribute__((sda));
 extern CarrierPath *g_path_l17_table[];
@@ -67,8 +65,8 @@ extern void gfx_add_draw_callback_first(void *,void *), STUB_printf(void *), vec
    the platform drops to the destination and back, with sounds (PAL: 50 Hz timings). */
 void carrier_platform_update_pal(CarrierMoby *moby)
 {
-    CarrierVector offset, target, rotation, result;
-    CarrierVector *rotation_ptr;
+    Vec4 offset, target, rotation, result;
+    Vec4 *rotation_ptr;
     CarrierVars *vars = moby->vars;
     CarrierMoby *platform, *destination, *passenger;
     CarrierVars *destination_vars;
@@ -157,7 +155,7 @@ void carrier_platform_update_pal(CarrierMoby *moby)
     qzero(&offset); offset.f[2]=g_carrier_height_offset_c;
     matrix_mul_vec3(&offset,&offset,moby->matrix);
     add_vectors(&target,&offset,&moby->position);
-    if (((CarrierVoice *)&g_sound_state[vars->idle_sound])->owner != moby || !((CarrierVoice *)&g_sound_state[vars->idle_sound])->active)
+    if ((CarrierMoby *)g_sound_state.voices[vars->idle_sound].moby != moby || !g_sound_state.voices[vars->idle_sound].state)
         vars->idle_sound=PlayMobySound(2,4,moby);
     if (vars->platform == -1 || g_moby_l17_pool[vars->platform].class_id != 0x93B) return;
     gfx_add_draw_callback_first(DrawIndexedRibbonSegments,moby);
@@ -171,14 +169,14 @@ void carrier_platform_update_pal(CarrierMoby *moby)
     platform->position.q=offset.q; platform->position.f[2]=height;
     switch (moby->state) {
     case 1:
-        if (vars->sound != -1 && ((CarrierVoice *)&g_sound_state[vars->sound])->owner==moby && ((CarrierVoice *)&g_sound_state[vars->sound])->active) snd_stop_voice(vars->sound);
+        if (vars->sound != -1 && (CarrierMoby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
         vars->sound=-1;
         if (passenger->hit) { moby_set_state(moby,2,-1); vars->timer=FloatToInt((g_carrier_hit_seconds*300.0f+2.0f)*0.16666667f); }
         platform->position.f[2]=height; vars->stopped=0; break;
     case 2:
         ratio=IntToFloat(vars->timer)/((g_carrier_hit_seconds*300.0f+2.0f)*0.16666667f);
         platform->position.f[2]=height-height_delta*FastSin((1.0f-ratio)*1.5707965f);
-        if (((CarrierVoice *)&g_sound_state[vars->sound])->owner!=moby || !((CarrierVoice *)&g_sound_state[vars->sound])->active) vars->sound=PlayMobySound(0,4,moby);
+        if ((CarrierMoby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(0,4,moby);
         STUB_printf(g_str_carrier_debug_a); vars->stopped=0;
         if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt((g_carrier_wait_seconds*300.0f+2.0f)*0.16666667f); }
         break;
@@ -186,23 +184,23 @@ void carrier_platform_update_pal(CarrierMoby *moby)
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,platform);
         platform->position.f[2]=height-height_delta; ready=0;
         if (platform_is_waiting(destination)) {
-            if (vars->sound != -1 && ((CarrierVoice *)&g_sound_state[vars->sound])->owner==moby && ((CarrierVoice *)&g_sound_state[vars->sound])->active) snd_stop_voice(vars->sound);
+            if (vars->sound != -1 && (CarrierMoby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
             vars->sound=-1;
-        } else if (((CarrierVoice *)&g_sound_state[vars->sound])->owner!=moby || !((CarrierVoice *)&g_sound_state[vars->sound])->active) vars->sound=PlayMobySound(1,4,moby);
+        } else if ((CarrierMoby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
         if (vars->destination && destination->class_id==0x935 && destination_vars) {
             if ((*(int *)((char *)destination_vars+0xAC)==2 || *(int *)((char *)destination_vars+0xA0)==-1) && *(int *)((char *)destination_vars+0xBC)!=3) {
                 ready=1; platform->position.q=target.q; vars->timer=0;
             } else if (*(int *)((char *)destination_vars+0xAC)==1 && fast_vec_dist(&platform->position,&target)<1.0f) { vars->timer=0; ready=1; }
         }
         if (!ready && fast_dec_word_timer(&vars->timer)) {
-            if (vars->sound != -1 && ((CarrierVoice *)&g_sound_state[vars->sound])->owner==moby && ((CarrierVoice *)&g_sound_state[vars->sound])->active) snd_stop_voice(vars->sound);
+            if (vars->sound != -1 && (CarrierMoby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
             vars->sound=-1; moby_set_state(moby,4,-1); snd_play_from_class_bank(1,0,moby,0x93B); vars->timer=FloatToInt((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
         } break;
     case 4:
         ratio=IntToFloat(vars->timer)/((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
         platform->position.f[2]=height-height_delta*FastSin(ratio*1.5707965f);
         passenger->hit=0;
-        if (((CarrierVoice *)&g_sound_state[vars->sound])->owner!=moby || !((CarrierVoice *)&g_sound_state[vars->sound])->active) vars->sound=PlayMobySound(1,4,moby);
+        if ((CarrierMoby *)g_sound_state.voices[vars->sound].moby!=moby || !g_sound_state.voices[vars->sound].state) vars->sound=PlayMobySound(1,4,moby);
         STUB_printf(g_str_carrier_debug_b);
         if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby,1,-1);
         break;
@@ -223,7 +221,7 @@ void carrier_platform_update_pal(CarrierMoby *moby)
         platform->rotation[1]=FastAddRotations(pitch,1.5707965f);
         moby->rotation[1]=FastAddRotations(moby->rotation[1],platform->rotation[1]);
         g_carrier_moby_state=moby->state; g_carrier_platform_state=platform->state;
-        if (vars->sound != -1 && ((CarrierVoice *)&g_sound_state[vars->sound])->owner==moby && ((CarrierVoice *)&g_sound_state[vars->sound])->active) snd_stop_voice(vars->sound);
+        if (vars->sound != -1 && (CarrierMoby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);
         vars->sound=-1;
     }
 }

@@ -14,6 +14,7 @@
  * The small-data names follow retail's $gp (0x1AEFF0): D_001AD3B0..D_001AD3C8.
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 typedef struct { int id, kind, spare[3], locked; } ItemRow;
 typedef struct { int frame, id, spare[2]; } AmmoRow;
 typedef struct {
@@ -25,10 +26,9 @@ typedef struct {
     char pad84[0xbc];
     union { ItemRow item[64]; AmmoRow ammo[96]; } rows;
 } ListState;
-typedef struct { char pad00[4]; unsigned char color; char pad05[0x37]; unsigned short icon; char pad3e[0xa2]; } IconInfo;
 extern ListState g_vendor_menu_state;
-extern unsigned char g_item_slot_to_record[];
-extern IconInfo g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
@@ -90,10 +90,10 @@ void DrawAmmoSelectList(void)
     do {
         index = i + g_vendor_menu_state.selected;
         if (index >= 0 && index < *(int *)((char *)&g_vendor_menu_state+0x740)) {
-            icon = GetIconFrame(((IconInfo *)((char *)g_weapon_table + g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id] * 224))->icon,0);
+            icon = GetIconFrame(g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id]].icon,0);
             overlay = GetIconFrame(0xeaa3,g_vendor_menu_state.rows.ammo[index].frame);
             special = 0;
-            kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id]].color;
+            kind = g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.rows.ammo[index].id]].level;
             switch (g_vendor_menu_state.rows.ammo[index].id) {
             case 12: case 14: case 17: case 18: case 53: special = 1; break;
             }

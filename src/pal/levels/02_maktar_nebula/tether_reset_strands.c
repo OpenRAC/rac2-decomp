@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L02_003ED450, the PAL copy of func_L02_003E9040: the same C, where the timer takes
    PAL's 50 Hz scale and is stored after the two zero stores. It is a unit of its own: it needs
@@ -7,7 +8,6 @@
    config/cflags.txt), which give retail's grouped `lq`/`sq` with register addresses and keep the
    instructions around the copy on their own side of it. */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_tether_strands_dirty __attribute__((sda));
 
@@ -61,7 +61,7 @@ void tether_reset_strands_pal(Moby *moby) {
         g_tether_l02_state_word = (g_tether_reset_value * 5 + 2) / 6;
         FastVecSub(strand_dir, state + 0x30, state + 0x20);
         vec_scale_to_length(strand_step, strand_dir, g_tether_strand_length * 0.05f);
-        *(TI128 *)g_tether_strand_points[0] = *(TI128 *)(state + 0x20);
+        *(VecQuad *)g_tether_strand_points[0] = *(VecQuad *)(state + 0x20);
         for (i = 1; i < 20; i++) {
             FastVecAdd(g_tether_strand_points[i], g_tether_strand_points[i - 1], strand_step);
             g_tether_strand_prev_heights[i] = 0;

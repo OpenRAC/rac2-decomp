@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern int g_current_map_index;
 typedef struct {
     double x;
@@ -24,14 +25,6 @@ typedef struct {
 } L07Mat;
 extern L07Mat g_followed_points_matrix;
 extern int g_followed_point_vec __attribute__((sda));
-typedef struct {
-    u8 pad00[0x24];
-    void *f24;
-    u8 pad28[0x04];
-    f32 f2C;
-    u8 pad30[0x28];
-    void *f58;
-} L07Obj;
 extern void vec_fast_to_int_helper(void *src, Vec2 *dst);
 extern void quaternion_to_rotation_basis(Vec2 *src, Vec2 *dst);
 extern void matrix_mul_vec3(Vec2 *out, Vec2 *in, Vec2 *rotation);
@@ -74,12 +67,12 @@ void moby_build_followed_points_pal(void) {
 
     points_matrix = &g_followed_points_matrix;
     g_followed_points_state.f50 = points_matrix;
-    point = &points_matrix->m[0];
+    point = points_matrix->m;
     base_point = (Vec2 *)&g_followed_point_vec;
 
-    vec_fast_to_int_helper((u8 *)((L07Obj *)followed_obj)->f58 + 0x10, quat);
+    vec_fast_to_int_helper((u8 *)((Moby *)followed_obj)->cur_frame_data + 0x10, quat);
     quaternion_to_rotation_basis(quat, rotation);
-    scale = ((L07Obj *)followed_obj)->f2C / *(f32 *)((u8 *)((L07Obj *)followed_obj)->f24 + 0x24);
+    scale = ((Moby *)followed_obj)->scale / *(f32 *)((u8 *)((void *)((Moby *)followed_obj)->pclass) + 0x24);
 
     for (i = 0; i < 4; i++) {
         matrix_mul_vec3(point, base_point, rotation);

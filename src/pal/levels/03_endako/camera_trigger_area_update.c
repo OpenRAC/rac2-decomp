@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
@@ -19,7 +20,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern s32  flag_is_third_pending_set(char *a0);
 extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
 extern u8  *g_moby_record_base;
-extern u8   g_sound_state[];
+extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 extern s32  g_camera_trigger_active __attribute__((sda));

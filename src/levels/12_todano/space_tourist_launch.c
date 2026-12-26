@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 extern u16 *g_moby_l12_group_lists[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-typedef unsigned int u128 __attribute__((mode(TI)));
 extern f32 fast_arc_tan(f32, f32);
 extern f32 math_random_float_range(f32, f32);
 extern void anim_start_blended(void *, s32, s32, s32);
@@ -15,8 +15,8 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
     u16 *list;
     s32 result = 0;
     list = g_moby_l12_group_lists[id];
-    *(u128 *)p = *(u128 *)pos;
-    *(u128 *)t = *(u128 *)target;
+    *(VecQuad *)p = *(VecQuad *)pos;
+    *(VecQuad *)t = *(VecQuad *)target;
     if (!list) return 0;
     do {
         u16 packed = *list;

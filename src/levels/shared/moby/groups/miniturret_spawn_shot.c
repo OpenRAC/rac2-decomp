@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword bits; float f[4]; } Vector4;
 
 extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
@@ -35,8 +34,8 @@ typedef struct {
 extern TrailEntry g_weapon_l00_table[];
 
 typedef struct {
-    Quadword velocity;
-    Quadword basis[3];
+    VecQuad velocity;
+    VecQuad basis[3];
     int f40, f44, handle;
     short f4C;
     signed char f4E;
@@ -53,7 +52,7 @@ typedef struct {
 
 typedef struct {
     char pad00[0x10];
-    Quadword position;
+    VecQuad position;
     unsigned char state;
     char pad21[0xB];
     float scale;
@@ -66,10 +65,10 @@ typedef struct {
 } TrailMoby;
 
 /* Creates a Miniturret shot at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
-char *miniturret_spawn_shot(Vector4 *position, Vector4 *velocity)
+char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
 {
-    Vector4 direction, forward, quaternion, axis;
-    Vector4 rotation[3];
+    Vec4 direction, forward, quaternion, axis;
+    Vec4 rotation[3];
     char *object = CreateMoby(MOBY_CLASS_MINITURRET);
     TrailWork *work;
     float angle;
@@ -99,8 +98,8 @@ char *miniturret_spawn_shot(Vector4 *position, Vector4 *velocity)
         work->f44 = 0;
         work->f4C = 1;
         work->f40 = g_miniturret_shot_value;
-        vec_clear_128(&work->basis[0]);
-        *(float *)&work->basis[0] = 1;
+        vec_clear_128(work->basis);
+        *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
         work->f58 = 0.026179943f;
@@ -118,10 +117,10 @@ char *miniturret_spawn_shot(Vector4 *position, Vector4 *velocity)
 }
 
 /* Creates a Megaturret shot at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
-char *megaturret_spawn_shot(void *owner, Vector4 *position, Vector4 *velocity)
+char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
 {
-    Vector4 direction, forward, quaternion, axis;
-    Vector4 rotation[3];
+    Vec4 direction, forward, quaternion, axis;
+    Vec4 rotation[3];
     char *object = CreateMoby(MOBY_CLASS_MEGATURRET);
     TrailWork *work;
     float angle;
@@ -149,8 +148,8 @@ char *megaturret_spawn_shot(void *owner, Vector4 *position, Vector4 *velocity)
         work->f60 = 10;
         work->f4C = 1;
         work->f40 = g_megaturret_shot_value;
-        vec_clear_128(&work->basis[0]);
-        *(float *)&work->basis[0] = 1;
+        vec_clear_128(work->basis);
+        *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
         work->basis[1] = work->basis[0];
         work->f58 = 0.026179943f;
@@ -189,7 +188,7 @@ extern float g_twin_guns_speed __attribute__((sda));
 extern float g_twin_guns_velocity_length __attribute__((sda));
 extern float g_twin_guns_step_rate __attribute__((sda));
 extern int g_goal_trail_flags[2] __attribute__((sda));
-extern Vector4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
+extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
 extern int g_frame_l00_counter;
 
 /* Measured input fields; other fields are not yet identified. */
@@ -204,8 +203,8 @@ typedef struct {
 extern PlayerControl g_pad_device_state, g_pad_state;
 
 typedef struct {
-    Vector4 basis[2];
-    Vector4 motion[2];
+    Vec4 basis[2];
+    Vec4 motion[2];
     int timers[2];
     char *objects[2];
 } AttachmentWork;
@@ -229,10 +228,10 @@ static inline int pad_buttons(int i)
 void twin_guns_update_and_fire(char *owner)
 {
     AttachmentWork *work = FIELD(AttachmentWork *, owner, 0x68);
-    Vector4 position, velocity;
+    Vec4 position, velocity;
     float scale, step, input, target, phase, period;
     int i, alpha;
-    Vector4 *source;
+    Vec4 *source;
 
     for (i = 0; i < 2; ++i) {
         matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_l00_position + 0x230);
@@ -286,7 +285,7 @@ void twin_guns_update_and_fire(char *owner)
             && FIELD(unsigned char, work->objects[i], 0x23) == 128
             && (pad_buttons(i) & 0xE0)) {
             work->timers[i] = 45;
-            position.bits = source->bits;
+            position.q = (VecQuad)source->q;
             if (!i)
                 position.f[1] -= 0.05f;
             matrix_mul_vec3(&position, &position, work->objects[i] + 0xC0);

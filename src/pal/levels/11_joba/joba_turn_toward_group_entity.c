@@ -1,7 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad00[0x10];
     float position[4];
@@ -13,16 +14,6 @@ typedef struct {
     u8 pad138[0x244 - 0x138];
     s32 group;
 } AimState;
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    u8 pad20[0x48];
-    AimState *state;
-    u8 pad6C[0xE0 - 0x6C];
-    float axis[4];
-    u8 padF0[8];
-    float heading;
-} AimObject;
 extern u16 *g_group_id_lists[];
 extern Entity *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit __attribute__((sda));
@@ -42,9 +33,9 @@ extern int moby_get_busy_flag(void *);
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
-s32 joba_turn_toward_group_entity_pal(AimObject *obj)
+s32 joba_turn_toward_group_entity_pal(Moby *obj)
 {
-    AimState *state = obj->state;
+    AimState *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *ids;
@@ -53,12 +44,12 @@ s32 joba_turn_toward_group_entity_pal(AimObject *obj)
     float angle;
     float turn;
 
-    *(TI128 *)vec = 0;
+    *(VecQuad *)vec = 0;
     vec[0] = obj->position[0];
     vec[1] = obj->position[1];
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
-    *(TI128 *)copy = *(TI128 *)vec;
+    *(VecQuad *)copy = *(VecQuad *)vec;
     if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
@@ -78,7 +69,7 @@ s32 joba_turn_toward_group_entity_pal(AimObject *obj)
 
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        if (!(FastDiffRots(obj->heading, angle) < g_joba_aim_cone_deg * 0.017453294f))
+        if (!(FastDiffRots(obj->rot[2], angle) < g_joba_aim_cone_deg * 0.017453294f))
             continue;
         if (ids == 0)
             return 0;
@@ -87,8 +78,8 @@ s32 joba_turn_toward_group_entity_pal(AimObject *obj)
         turn = g_joba_aim_turn_deg * 0.017453294f;
         angle = fast_arc_tan(entity->position[0] - obj->position[0],
                               entity->position[1] - obj->position[1]);
-        math_apply_axis_rotation_to_quat(vec, vec, obj->axis,
-                      fast_subtract_rotations(obj->heading, angle) >= 0.0f ? -turn : turn);
+        math_apply_axis_rotation_to_quat(vec, vec, obj->rot_rows[2],
+                      fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
         saved_turn_rate = state->turn_rate;

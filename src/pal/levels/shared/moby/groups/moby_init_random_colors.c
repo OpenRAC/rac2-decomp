@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 extern int math_random_int_below(int x);
 
@@ -37,7 +38,6 @@ void moby_init_random_colors_pal(Moby *moby)
     vars[18] = 2.46f;
 }
 
-typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char ref_L03_00425108_00[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
@@ -60,7 +60,7 @@ void gfx_draw_glow_ring_sprites_pal(Moby *moby)
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)moby->position;
+    *(VecQuad *)src = *(VecQuad *)moby->position;
     FastVecSub(point, ref_L03_00425108_00, src);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(randoms, point, 0.1f);

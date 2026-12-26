@@ -1,6 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } Packet __attribute__((aligned(16)));
 extern int g_frame_l02_counter;
 extern char *g_moby_l02_pool;
@@ -53,13 +53,13 @@ void DrawRotatingObjectGroupEffects(char *actor) {
     int draw;
     float *offsetAddress;
     unsigned int color;
-    *(Quad *)probe = 0;
+    *(VecQuad *)probe = 0;
     probe[0] = 30.0f;
     probe[3] = 1.0f;
-    *(Quad *)point = 0;
+    *(VecQuad *)point = 0;
     frame = IntToFloat(g_frame_l02_counter % 600);
     point[0] = (frame * 0.0016666667f + frame * 0.0016666667f) * 3.1415927f - 3.1415927f;
-    *(Quad *)angles = *(Quad *)point;
+    *(VecQuad *)angles = *(VecQuad *)point;
     euler_to_matrix(rotation, angles);
     entry = g_entity_group_lists[*(unsigned char *)(actor + 0x21)];
     while (count < 32) {
@@ -147,7 +147,7 @@ void DrawRotatingObjectGroupEffects(char *actor) {
             FastVecAdd(packet[0].vertex[vertex], packet[0].vertex[vertex], offset);
         }
         draw_world_quad(packet, identity, 0);
-        *(Quad *)offset = 0;
+        *(VecQuad *)offset = 0;
         offset[0] = 2.666f;
         offset[3] = 1.0f;
         transform_vector(offset, offsetAddress, matrices[objectIndex]);

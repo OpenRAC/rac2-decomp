@@ -1,9 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
+#include "enums/item_id.h"
 typedef struct {
     unsigned char pad_000[128];
     float position[4];
@@ -88,19 +91,15 @@ typedef union {
     struct { u32 held, pressed; } word;
     u64 both;
 } ButtonPair;
-typedef struct {
-    unsigned char prefix[0x1A0];
-    ButtonPair buttons;
-} InputState;
-extern InputState g_pad_state;
-extern unsigned char g_item_slot_to_record[];
+extern PadState g_pad_state;
+extern u8 g_item_slot_to_record[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
 typedef struct { char pad[12]; int first_frame, trigger_frame; char rest[24]; } AnimationRange;
 extern AnimationRange g_hero_l00_action_table[];
 typedef struct { char pad[20]; int sound; char rest[200]; } EffectDefinition;
-extern EffectDefinition g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int PadPressedWithin(u32, int, int *);
 extern int moby_is_class_71(unsigned char *);
 extern void hero_setup_attached_object_transform(void);
@@ -124,7 +123,7 @@ extern int fast_dec_word_timer(int *);
 int hero_select_context_action_us2(void)
 {
     struct {
-        Quadword point;
+        VecQuad point;
         int input_age, action_age, detach_age;
     } scratch;
     int previous_frame, state;
@@ -132,7 +131,7 @@ int hero_select_context_action_us2(void)
 
 
     if (g_hero.item_use_locked) {
-        if (g_hero.items[0].item_id != 10)
+        if (g_hero.items[0].item_id != ITEM_WRENCH)
             return 0;
         if (g_hero.magnet_mode != 1)
             return 0;
@@ -159,7 +158,7 @@ int hero_select_context_action_us2(void)
             if (!object) goto clear_action;
             if (!moby_is_class_71((unsigned char *)object) || *(unsigned char *)(object + 0x20))
                 goto clear_action;
-            if ((g_pad_state.buttons.word.held & 8) ||
+            if ((g_pad_state.held & PAD_R1) ||
                 ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 21)) {
                 if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 21)
                     hero_setup_attached_object_transform();
@@ -205,7 +204,7 @@ ranged_attack:
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 31) {
             if (g_hero.items[0].thrown) goto check_attack_delay;
             if (g_hero.anim_changing) goto clear_action;
-            if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.buttons.word.held & 8) &&
+            if ((float)range->trigger_frame <= g_hero.anim_frame && (g_pad_state.held & PAD_R1) &&
                 PadPressedWithin(mask, 15, 0)) {
                 hero_l00_set_move_state_us2(HERO_STATE_WRENCH_THROW, 1);
                 break;
@@ -220,7 +219,7 @@ check_attack_delay:
                 action = difference > 0 ? difference : 1;
                 action = action < 16 ? action : 15;
                 if (PadPressedWithin(mask, action, 0)) {
-                    if (g_pad_state.buttons.word.held & 8) {
+                    if (g_pad_state.held & PAD_R1) {
                         hero_l00_set_move_state_us2(HERO_STATE_WRENCH_THROW, 1);
                         goto clear_action;
                     }
@@ -241,13 +240,13 @@ clear_action:
           (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing))) break;
     if (g_hero.selected_item[0] && g_hero.selected_item[0] != 22 && g_hero.selected_item[0] != 65)
         break;
-    if (!(g_pad_state.buttons.word.held & 32) || g_hero.items[0].ready_frames < 23) break;
+    if (!(g_pad_state.held & PAD_CIRCLE) || g_hero.items[0].ready_frames < 23) break;
     if (get_ammo(state)) {
         hero_l00_set_move_state_us2(HERO_STATE_AIMED_ATTACK, 1);
         break;
     }
-    if (g_pad_state.buttons.word.pressed & 32) {
-        EffectDefinition *effect = &g_weapon_l00_table[g_item_slot_to_record[state]];
+    if (g_pad_state.pressed & PAD_CIRCLE) {
+        EffectDefinition *effect = (EffectDefinition *)&g_weapon_l00_table[g_item_slot_to_record[state]].is_weapon;
         snd_play_from_class_bank(0, 0, g_hero.moby, effect->sound);
     }
     break;
@@ -255,7 +254,7 @@ clear_action:
     case 46: {
     char *target;
     float direction;
-    if (!(g_pad_state.buttons.word.pressed & mask)) break;
+    if (!(g_pad_state.pressed & mask)) break;
     if (g_hero.lock_moby) {
         g_hero.lock_moby = 0;
         break;
@@ -287,7 +286,7 @@ clear_action:
     if (g_hero.state.current == HERO_STATE_GRIND_JUMP) action = 11;
     if (g_hero.state.current == HERO_STATE_GRIND && (g_hero.swing_target_in_sight || g_hero.grapple_target_in_sight)) {
         if (PadPressedWithin(mask, action, 0) ||
-            ((g_pad_state.buttons.word.held & mask) && g_hero.items[0].ready_frames >= 16)) {
+            ((g_pad_state.held & mask) && g_hero.items[0].ready_frames >= 16)) {
             hero_l00_set_move_state_us2(HERO_STATE_GRIND_JUMP, 1);
             break;
         }
@@ -297,7 +296,7 @@ clear_action:
           (g_hero.state.current == HERO_STATE_GRIND_JUMP && g_hero.state_timer >= 6) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON))
         break;
     if (!PadPressedWithin(mask, action, 0) &&
-        (!(g_pad_state.buttons.word.held & mask) || g_hero.items[0].ready_frames < 16)) break;
+        (!(g_pad_state.held & mask) || g_hero.items[0].ready_frames < 16)) break;
     if (g_hero.swing_target_in_sight) {
         if (g_hero.grapple_target_in_sight) {
             if (g_hero.swing_target_dist < g_hero.grapple_target_dist) g_hero.grapple_target_in_sight = 0;
@@ -333,7 +332,7 @@ clear_action:
     frame_window = g_hero.items[0].ready_frames;
     action = 7;
     if (frame_window < action) action = frame_window;
-    if (!PadPressedWithin(mask, action, &scratch.action_age) && !(g_pad_state.buttons.word.held & 32)) break;
+    if (!PadPressedWithin(mask, action, &scratch.action_age) && !(g_pad_state.held & PAD_CIRCLE)) break;
     if (frame_window < 23) break;
     if (get_ammo(-1)) {
         if (g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_IDLE || g_hero.state.current == HERO_STATE_STOP ||
@@ -342,7 +341,7 @@ clear_action:
             break;
         }
         start_equipped_item_animation();
-    } else if (g_hero.items[0].moby && (g_pad_state.buttons.word.pressed & 32))
+    } else if (g_hero.items[0].moby && (g_pad_state.pressed & PAD_CIRCLE))
         PlayMobySound(0, 0, g_hero.items[0].moby);
     break;
 
@@ -373,9 +372,9 @@ clear_action:
         if (g_button_hold_timer &&
             (((HeroActionState *)&g_hero)->state < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
              ((g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) && g_hero.grounded_frames)) &&
-            (g_pad_state.buttons.both & 0x800000008ULL) == 0x800000008ULL)
+            (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x800000008ULL) == 0x800000008ULL)
             hero_l00_set_move_state_us2(HERO_STATE_CHARGE_BOOTS, 1);
-        if (g_pad_state.buttons.word.pressed & 8) g_button_hold_timer = 30;
+        if (g_pad_state.pressed & PAD_R1) g_button_hold_timer = 30;
     }
     return g_hero.state_timer < previous_frame;
 }

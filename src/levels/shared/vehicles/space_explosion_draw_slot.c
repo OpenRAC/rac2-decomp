@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SpaceExplosionVars {
@@ -8,8 +9,6 @@ typedef struct SpaceExplosionVars {
     /* 0x08 */ s32 unk_08;
 } SpaceExplosionVars;
 
-typedef int BurstQuad __attribute__((mode(TI)));
-typedef union { BurstQuad q; float f[4]; } BurstVector;
 extern void part_reset_emitter_slot_effect(char *);
 extern float func_003067D8(void *,void *);
 extern void func_003719A8(int,int,void *,int);
@@ -31,7 +30,7 @@ extern float g_effect_scale_base __attribute__((sda));
    and every frame it queues its mesh and glow for drawing. */
 void space_explosion_draw_slot(Moby *moby)
 {
- BurstVector point,small,offset,particle_position,particle_velocity;
+ Vec4 point,small,offset,particle_position,particle_velocity;
  SpaceExplosionVars *pvars=moby->pvars;
  int *timers=g_effect_timers;
  int color1,color2,duration;

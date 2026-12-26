@@ -6,6 +6,7 @@
    of the value, not the one func_PAL_L06_004042F8 reads, so it has a name of its own. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxL06DrawRibbonEffectVars {
@@ -37,7 +38,6 @@ extern float ref_PAL_L06_003E8E68_00 __attribute__((sda));
 extern float g_ribbon_uv_init_table[7] __attribute__((sda));
 extern float g_texture_scroll_step;
 extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
-typedef unsigned int Quad57 __attribute__((mode(TI)));
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
 void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
@@ -79,7 +79,7 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
         for (n = 0; n < data->unk_04; n++) {
             euler_to_matrix(scratch + n * 0x40, moby->rot);
             multiply_matrix(scratch + n * 0x40, scratch + n * 0x40, buffers.rotation);
-            *(Quad57 *)(scratch + n * 0x40 + 0x30) = *(Quad57 *)moby->position;
+            *(VecQuad *)(scratch + n * 0x40 + 0x30) = *(VecQuad *)moby->position;
             *(float *)(scratch + n * 0x40 + 0x38) += IntToFloat(n + 1) * data->unk_08;
         }
     }

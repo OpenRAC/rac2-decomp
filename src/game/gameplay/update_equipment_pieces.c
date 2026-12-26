@@ -4,25 +4,10 @@
  */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
-typedef struct {
-    char header[0x10];
-    float position[4];
-    char pad20[4];
-    char *model;
-    char pad28[12];
-    unsigned short flags;
-    char pad36[0x32];
-    char *state;
-    char pad6c[0x2c];
-    int render;
-    char pad9c[0x20];
-    unsigned char blocked;
-    char padbd[3];
-    float basis[3][4];
-    float previous[4];
-} Object;
 
 typedef struct {
     float position[4];
@@ -31,9 +16,8 @@ typedef struct {
 } HeroPosition;
 
 
-typedef int Quad __attribute__((mode(TI)));
 
-extern Object *g_equipment_pieces[];
+extern Moby *g_equipment_pieces[];
 extern char g_moby_sway_params[], g_moby_sway_state[];
 extern int g_current_game_mode[] __attribute__((sda));
 extern int D_001A8BB0_gp SDATA(D_001A8BB0);
@@ -60,7 +44,7 @@ extern void matrix_mul_vec3(void *, void *, void *), mat_get_euler_angles(void *
 extern void mat_combine_and_store(void *, void *, void *, void *), moby_update_sway(void *, void *, void *);
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
-void UpdateEquipmentPieces(Object *object)
+void UpdateEquipmentPieces(Moby *object)
 {
     float p[4], old[4], matrix[16], previous[4], delta[4], offset[4];
     char *target;
@@ -87,7 +71,7 @@ void UpdateEquipmentPieces(Object *object)
         if (!D_001A8BB0_gp) {
             blocked = 0;
             if (vec_distance_xy(object->position, ((char *)(HeroPosition *)&g_hero.motion)) < 6.0f) {
-                if (object->blocked) {
+                if (object->unk_BC) {
                     qcopy(p, ((char *)(HeroPosition *)&g_hero.motion) + 0x60);
                     p[2] += 2.0f;
                     if (CollLine(((char *)(HeroPosition *)&g_hero.motion) + 0x60, p, 0, (int)g_hero.moby, 0))
@@ -105,8 +89,8 @@ void UpdateEquipmentPieces(Object *object)
                     blocked = CollLine(((char *)(HeroPosition *)&g_hero.motion) + 0x60, p, 0, *(int *)(((char *)(HeroPosition *)&g_hero.motion) + 0x2210), 0) != 0;
                 }
             }
-            object->blocked = blocked;
-            if (object->blocked)
+            object->unk_BC = blocked;
+            if (object->unk_BC)
                 math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height + 0.75f, 0.00055555557f, 0.00055555557f, 0.0166666675f);
             else
                 math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height, 0.00055555557f, 0.00055555557f, 0.0166666675f);
@@ -120,42 +104,42 @@ void UpdateEquipmentPieces(Object *object)
         else
             g_equipment_pieces[i]->flags &= 0xFFBE;
         {
-            Object *part = g_equipment_pieces[i];
+            Moby *part = g_equipment_pieces[i];
             qcopy(old, part->position);
-            qcopy(previous, part->previous);
+            qcopy(previous, part->rot);
             {
                 float *from = object->position;
                 qcopy(part->position, from);
             }
         }
         for (j = 0; j < 3; j++) {
-            g_equipment_pieces[i]->basis[j][0] = matrix[j * 4];
-            g_equipment_pieces[i]->basis[j][1] = matrix[j * 4 + 1];
-            g_equipment_pieces[i]->basis[j][2] = matrix[j * 4 + 2];
+            g_equipment_pieces[i]->rot_rows[j][0] = matrix[j * 4];
+            g_equipment_pieces[i]->rot_rows[j][1] = matrix[j * 4 + 1];
+            g_equipment_pieces[i]->rot_rows[j][2] = matrix[j * 4 + 2];
         }
         if (g_current_game_mode[0] == 2 && g_current_map_index[0] == 5) {
-            *(Quad *)offset = 0;
+            *(VecQuad *)offset = 0;
             offset[0] = -0.3372f;
             offset[1] = -0.5364f;
             offset[2] = -1.79489f;
-            matrix_mul_vec3(offset, offset, g_equipment_pieces[i]->basis);
+            matrix_mul_vec3(offset, offset, g_equipment_pieces[i]->rot_rows);
             FastVecAdd(delta, p, offset);
             qcopy(g_equipment_pieces[i]->position, delta);
         }
-        mat_get_euler_angles(g_equipment_pieces[i]->basis, g_equipment_pieces[i]->previous);
+        mat_get_euler_angles(g_equipment_pieces[i]->rot_rows, g_equipment_pieces[i]->rot);
         func_002A10E8(g_equipment_pieces[i]);
         {
-            char *state = g_equipment_pieces[i]->state;
+            char *state = g_equipment_pieces[i]->pvars;
             FastVecSub(delta, g_equipment_pieces[i]->position, old);
-            mat_combine_and_store(state + 0x20, delta, previous, g_equipment_pieces[i]->previous);
+            mat_combine_and_store(state + 0x20, delta, previous, g_equipment_pieces[i]->rot);
         }
         if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_equipment_pieces[i])
             target = ((char *)(HeroPosition *)&g_hero.motion);
         if (g_current_game_mode[0]) {
-            g_equipment_pieces[i]->render = 0;
-            object->render = 0;
-        } else if (object->render)
-            g_equipment_pieces[i]->render = *(int *)(g_equipment_pieces[i]->model + 0x10);
+            g_equipment_pieces[i]->collision = 0;
+            object->collision = 0;
+        } else if ((int)object->collision)
+            g_equipment_pieces[i]->collision = *(int *)(((char *)g_equipment_pieces[i]->pclass) + 0x10);
     }
     if (!g_current_game_mode[0])
         moby_update_sway(object, g_moby_sway_params, target);

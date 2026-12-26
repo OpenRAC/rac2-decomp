@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L16_002F7B18, the PAL copy of func_L16_002F60B8: the same C, where the frame numbers
    820, 822 and 870 and the particle lifetimes 20 and 30 go through the 50 Hz scale, the effect
@@ -8,7 +9,6 @@
    before the load, 4000 has the lifetime for loop's first pass, so it stays ahead of the giv init
    while 0x33 waits for the second pass. */
 
-typedef int Quadword __attribute__((mode(TI)));
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct SnivelakScene {
     unsigned char pad0[0x30];
@@ -51,7 +51,7 @@ extern void DeleteMoby(char *);
 /* Updates the Snivelak room scene: sets up the scene objects at start, then plays the effects on frames 685 and 725 (PAL). */
 void snivelak_room_scene_update_pal(void)
 {
-    union { Quadword q; float f[4]; } position;
+    union { VecQuad q; float f[4]; } position;
     float orientation[16], step[4], random_position[4];
     Moby *object;
     int i = 0;
@@ -116,7 +116,7 @@ void snivelak_room_scene_update_pal(void)
                 position.f[1] = 2.0f;
                 matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
                 FastVecAdd(&position, &position, g_camera_l16_position.position);
-                *(Quadword *)object->position = position.q;
+                *(VecQuad *)object->position = position.q;
                 part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 DeleteMoby(object);

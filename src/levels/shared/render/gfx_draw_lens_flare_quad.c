@@ -1,14 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* func_002820D0 (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
-typedef int VectorBits __attribute__((mode(TI)));
-typedef union { VectorBits bits; float f[4]; } LensVector;
 typedef struct { float u, v; } TexCoord;
 typedef struct {
-    LensVector vertex[4];
+    Vec4 vertex[4];
     u32 colors[4];
     TexCoord uv[4];
     s64 primitive, texture, mode, flags;
@@ -27,19 +26,19 @@ extern void gfx_world_to_screen_unit(s32, float *, float *);
 /* Draws a quad facing DIRECTION at POSITION, then redraws it textured, with the caller's four
    UV pairs or, without them, the projected corners pushed apart by SPREAD; UVs clamp to [0, 1]. */
 /* Draws a flat shiny quad facing a direction, first plain and then textured, for a lens flare. */
-void gfx_draw_lens_flare_quad(LensVector *position, LensVector *direction, s32 opacity, float **customUV,
+void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, float **customUV,
                        float size, float spread, float distance)
 {
     QuadPacket packet;
-    LensVector basis[4], offset;
+    Vec4 basis[4], offset;
     s32 i;
 
-    basis[3].bits = position->bits;
-    basis[0].bits = direction->bits;
-    FastVecCross(&basis[1], &basis[0], (g_hero.gravity_dir));
+    basis[3].q = (VecQuad)position->q;
+    basis[0].q = (VecQuad)direction->q;
+    FastVecCross(&basis[1], basis, (g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], 1.0f);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
-    FastVecScale(&offset, &basis[0], distance);
+    FastVecCross(&basis[2], &basis[1], basis);
+    FastVecScale(&offset, basis, distance);
     FastVecAdd(&basis[3], &basis[3], &offset);
     for (i = 3; i >= 0; i--) {
         int index = 3 - i;
@@ -59,7 +58,7 @@ void gfx_draw_lens_flare_quad(LensVector *position, LensVector *direction, s32 o
     packet.uv[3].v = 1.0f;
     draw_world_quad(&packet, 0, 0);
     gfx_init_quad_packet_state(&packet, -1, 6, 128);
-    FastVecScale(&offset, &basis[0], distance + 0.01f);
+    FastVecScale(&offset, basis, distance + 0.01f);
     if (customUV) {
         for (i = 3; i >= 0; i--) {
             int index = 3 - i;

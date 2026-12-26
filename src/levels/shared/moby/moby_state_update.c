@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 typedef struct {
     int tableIndex; u8 pad04[12]; float origin[4];
     float angle, angularSpeed; int counter, timer; u8 pad30[16];
     int flags, sound; float amount;
 } ObjectState;
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
 extern u8 g_moby_group_flags[];
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_hero_l16_block_flag MACRO_ADDR;
@@ -90,18 +89,18 @@ void moby_state_update(Moby *object)
         amount=moby_get_linked_float(g_moby_instance_table+(state->tableIndex<<8));
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
-            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(F(object,0x2C)/F(object->pclass,0x24)));
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(*(float *)((u8 *)object + 0x2C)/ *(float *)((u8 *)object->pclass + 0x24)));
             FastVecAdd(object->position,state->origin,point);
             if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
         }
         if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
-            u8 *playingSound=g_sound_state+state->sound*0x70;
-            if (*(u8 **)(playingSound+0x88)!=object || !playingSound[0x74]) state->sound=PlayMobySound(2,4,(char *)object);
+            VoicePoolRow *playingSound = VOICE_ROW(state->sound);
+            if ((u8 *)playingSound->voice.moby!=object || !playingSound->voice.state) state->sound=PlayMobySound(2,4,(char *)object);
         } else {
             int sound=state->sound;
             if (sound!=-1) {
-                u8 *stoppingSound=g_sound_state+sound*0x70;
-                if (*(u8 **)(stoppingSound+0x88)==object && stoppingSound[0x74]) snd_stop_voice(sound);
+                VoicePoolRow *stoppingSound = VOICE_ROW(sound);
+                if ((u8 *)stoppingSound->voice.moby==object && stoppingSound->voice.state) snd_stop_voice(sound);
             }
             state->sound=-1;
         }
@@ -146,7 +145,7 @@ void moby_state_update(Moby *object)
             state->counter=0;
             state->timer=180;
             state->flags=0;
-            I(object,0x98)=0;
+            *(int *)((u8 *)object + 0x98)=0;
             object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             count=moby_count_group_not_in_state(object->group,-1)-1;
             if (count!=0) {

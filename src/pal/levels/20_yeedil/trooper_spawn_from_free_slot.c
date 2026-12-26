@@ -1,17 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
-typedef struct YeedilObject {
-    char reserved00[0x20];
-    unsigned char state;
-    char reserved21[0xB8 - 0x21];
-    struct YeedilObject *parent;
-    char reservedBC[0x100 - 0xBC];
-} YeedilObject;
+#include "structs/vector.h"
+#include "structs/moby.h"
 extern unsigned short *g_group_l20_id_lists[];
 extern int g_group_count;
-extern YeedilObject *g_group_l20_member_table;
+extern Moby *g_group_l20_member_table;
 extern struct {
     char reserved00[0x80];
     float position[4];
@@ -21,10 +15,10 @@ extern float fast_arc_tan(float, float);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
-YeedilObject *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos) {
-    YeedilObject *found = 0;
+Moby *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos) {
+    Moby *found = 0;
     unsigned short *id_list = g_group_l20_id_lists[group];
-    YeedilObject *obj;
+    Moby *obj;
 
     if ((group & 0xFF) == 0xFF) {
         goto end;
@@ -66,7 +60,7 @@ YeedilObject *trooper_spawn_from_free_slot_pal(void *parent, int group, const fl
     }
 end:
     if (found != 0) {
-        TI128 buf;
+        VecQuad buf;
 
         qzero(&buf);
 

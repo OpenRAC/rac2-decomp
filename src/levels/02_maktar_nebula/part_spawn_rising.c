@@ -1,12 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/vector.h"
 
 /* func_L02_003DBA70 is a unit of its own: retail clears its velocity vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies the position with the grouped quadword copy and its scheduling barrier
    (-frac2-qcopy -frac2-qcopy-barrier; config/cflags.txt). */
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_rising_particle_jitter __attribute__((sda));
 extern float g_rising_particle_speed_min __attribute__((sda));
@@ -33,8 +32,8 @@ void part_spawn_rising(char *point, int count) {
     float tmp[4];
     int i;
 
-    *(TI128 *)vel = 0;
-    *(TI128 *)pos = *(TI128 *)point;
+    *(VecQuad *)vel = 0;
+    *(VecQuad *)pos = *(VecQuad *)point;
     pos[2] += g_rising_particle_height_offset;
     pos[3] = 0;
     FastVecSub(tmp, g_camera_l02_position, pos);

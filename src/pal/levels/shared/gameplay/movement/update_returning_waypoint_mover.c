@@ -3,6 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateReturningWaypointMoverVars {
@@ -33,7 +34,6 @@ extern int coll_test_point(void *, int, void *, float);
 extern void parts_turn_to_target_angles_pal(void *);
 extern void part_spawn_below_object_pal(void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-typedef int Quad __attribute__((mode(TI)));
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
 #define SLOT(i) (D_00188660 + (i)*0x70)
 #define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))
@@ -50,7 +50,7 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     qcopy(old_rotation, object->rot);
     switch (*(u8 *)((u8 *)object + 0x20)) {
     case 0:
-        *(Quad *)state->unk_80 = *(Quad *)object->position;
+        *(VecQuad *)state->unk_80 = *(VecQuad *)object->position;
         state->unk_64 *= 0.020000001f;
         *(float *)((u8 *)object + 0x2c) *= 1.75f;
         if (state->unk_60 == -1)

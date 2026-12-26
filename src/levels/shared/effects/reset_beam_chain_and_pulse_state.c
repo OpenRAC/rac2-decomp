@@ -6,7 +6,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Q128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 
 extern int g_sheepinator_l00_beam_reset[] MACRO_ADDR;
 extern float g_aim_target_range __attribute__((sda));
@@ -17,9 +17,9 @@ extern float g_ribbon_scroll_w __attribute__((sda));
 extern int g_lightning_spin_angle[] MACRO_ADDR;
 extern int g_lightning_spark_cooldown[] MACRO_ADDR;
 extern int g_lightning_spark_active[] MACRO_ADDR;
-extern Q128 g_lightning_spark_directions[] MACRO_ADDR;
-extern Q128 g_lightning_beam_points[];
-extern Q128 g_lightning_beam_offsets[];
+extern VecQuad g_lightning_spark_directions[] MACRO_ADDR;
+extern VecQuad g_lightning_beam_points[];
+extern VecQuad g_lightning_beam_offsets[];
 extern float IntToFloat(int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -40,7 +40,7 @@ void ResetBeamChainAndPulseState(Moby *owner)
     step = g_aim_target_range / IntToFloat(12);
     g_lightning_l00_segment_length_2 = step;
     FastVecScale(&shift, owner->rot_rows, -step);
-    qcopy(&g_lightning_beam_points[0], vars);
+    qcopy(g_lightning_beam_points, vars);
     for (i = 10; i >= 0; i--) {
         FastVecAdd(&g_lightning_beam_points[11 - i], &g_lightning_beam_offsets[11 - i], &shift);
     }

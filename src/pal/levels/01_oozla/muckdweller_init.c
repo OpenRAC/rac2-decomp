@@ -2,11 +2,11 @@
 /* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
 /* Raises the measured flag on every record of the table the object's selector names. */
 /* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
 
-typedef unsigned int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(void *,s32,s32);
 /* Tilting lift: initializes its height range, moves while the hero rides it,
@@ -52,7 +52,7 @@ void muckdweller_init_pal(u8 *obj) {
     *(u8 *)(p + 0x183) = 10;
     *(u8 *)(p + 0x29) = 1;
     *(f32 *)(p + 0x30) = 0.5f;
-    *(TI128 *)(p + 0x3A0) = *(TI128 *)(obj + 0x10);
+    *(VecQuad *)(p + 0x3A0) = *(VecQuad *)(obj + 0x10);
     *(s16 *)(p + 0x3D8) = 0;
     if (*(s32 *)(p + 0x3C0) != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(p + 0x3C0)]);

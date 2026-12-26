@@ -1,18 +1,8 @@
 #include "common.h"
-typedef int VectorBits __attribute__((mode(TI)));
+#include "structs/moby.h"
+#include "structs/vector.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
-typedef struct {
-    unsigned char pad00[0x34];
-    unsigned short flags;
-    unsigned char pad36[0x32];
-    char *state;
-    unsigned char pad6C[0x3E];
-    short class_id;
-    unsigned char padAC[0x14];
-    Vector velocity;
-    Vector offset;
-} Moby;
 
 typedef struct {
     unsigned char pad00[4];
@@ -67,12 +57,12 @@ void UpdateNotakSceneEffects(void)
     for (i = 0; i < g_scene_object_list.count; i++) {
         Moby *obj = g_scene_object_list.objects[i];
 
-        if (obj && obj->class_id == 0xE29 /* moby class 3625 */)
+        if (obj && obj->oclass == 0xE29 /* moby class 3625 */)
             obj->flags |= 0x800;
-        if (obj->class_id == 0xD54 /* moby class 3412 */)
+        if (obj->oclass == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(obj);
-        if (obj && obj->class_id == MOBY_CLASS_TV_SCREENS) {
-            char *state = obj->state;
+        if (obj && obj->oclass == MOBY_CLASS_TV_SCREENS) {
+            char *state = obj->pvars;
 
             if (state)
                 math_store_angle_update_result(obj, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545f);
@@ -83,13 +73,13 @@ void UpdateNotakSceneEffects(void)
         return;
 
     ship = g_scene_object_list.objects[2];
-    if (ship->class_id != 0xE29 /* moby class 3625 */)
+    if (ship->oclass != 0xE29 /* moby class 3625 */)
         return;
 
     moby_transform_joint_to_world(ship, 0, left);
     moby_transform_joint_to_world(ship, 1, right);
     rotation = math_random_int_below(16);
-    vec_scale_to_length(velocity, ship->velocity, 0.7333333492f);
+    vec_scale_to_length(velocity, ship->rot_rows[0], 0.7333333492f);
     if (math_random_int_below(2))
         rotation = -rotation;
     qcopy(position, left);
@@ -125,7 +115,7 @@ void UpdateNotakSceneEffects(void)
         tail->frame = first->f0A.byte;
     }
 
-    *(VectorBits *)shift = *(VectorBits *)ship->offset;
+    *(VecQuad *)shift = *(VecQuad *)ship->rot_rows[1];
     vec_scale_to_length(shift, shift, 0.3f);
     FastVecAdd(position, position, shift);
 

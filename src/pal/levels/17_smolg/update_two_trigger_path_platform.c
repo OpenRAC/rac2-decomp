@@ -2,15 +2,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int Q __attribute__((mode(TI)));
-typedef union { Q q; float f[4]; } Vec;
 
 
 /* The platform's per-object variables (object + 0x68). */
 typedef struct {
     char pad0[0x50];
-    Vec bounds;   /* 0x50 */
+    Vec4 bounds;   /* 0x50 */
     char pad60[0x30];
     int target;   /* 0x90: the byte at trigger + 0x20 that starts a controller */
     char pad94[8];
@@ -51,20 +50,20 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
  * second one a hold, a fall and a landing. */
 void update_two_trigger_path_platform_pal(Moby *object)
 {
-    Vec old, delta, lower, upper;
+    Vec4 old, delta, lower, upper;
     PlatformVars *state = (PlatformVars *)object->pvars;
     float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * 3.1415927f;
 
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
     object->glow_color = FastTweenColor(0x80464646, 0x80828282, (FastSin(angle) + 1.0f) * 0.5f);
-    old.q = *(Q *)object->position;
+    old.q = *(VecQuad *)object->position;
     if (object->state == 0) {
         object->state = 1;
         if (state->path1 != -1)
-            *(Q *)object->position = *(Q *)(g_path_l17_table[state->path1] + 16);
+            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path1] + 16);
         else if (state->path2 != -1)
-            *(Q *)object->position = *(Q *)(g_path_l17_table[state->path2] + 16);
+            *(VecQuad *)object->position = *(VecQuad *)(g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
         char *trigger = g_moby_l17_pool + state->trigger1 * 256;

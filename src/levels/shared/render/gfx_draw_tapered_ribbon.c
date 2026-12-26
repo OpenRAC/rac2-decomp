@@ -1,6 +1,5 @@
 #include "common.h"
-typedef int TrailQuad __attribute__((mode(TI)));
-typedef union { TrailQuad quad; float f[4]; } TrailVector;
+#include "structs/vector.h"
 extern void func_00281DE8_7(void *, int, int, int);
 extern int func_001163B0(void);
 extern void func_00282CF0_7(void *, void *, void *);
@@ -19,15 +18,15 @@ void gfx_draw_tapered_ribbon(float tex, float width, float step, void *start, ch
     char core_packet[144] __attribute__((aligned(16)));
     char outer_packet[144] __attribute__((aligned(16)));
     float matrix[16];
-    TrailVector offsets[2];
+    Vec4 offsets[2];
     int i;
     int core_color, outer_color;
     char *basis = origin;
     float tex_end, tex_start, last_start, last_end;
-    *(TrailQuad *)origin = *(TrailQuad *)start;
+    *(VecQuad *)origin = *(VecQuad *)start;
     func_00281DE8_7(core_packet,43,1,128);
     func_00281DE8_7(outer_packet,43,1,128);
-    offsets[0].quad=0; offsets[1].quad=0;
+    offsets[0].q=0; offsets[1].q=0;
     width *= .25f;
     *(int *)(core_packet+64)=*(int *)(core_packet+68)=color;
     *(int *)(outer_packet+64)=*(int *)(outer_packet+68)=color;

@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* func_PAL_L03_003E6CA8, the PAL copy of func_L03_003E26C8: the same C, where the starting timer
    is a word scaled to 50 Hz and set last, with the length cleared first. The function reads the
    starting timer through $gp, and its float tests branch to the label on the mtc1 hazard nop:
    a -G8 unit of its own with -frac2-hazard-labels. */
 
-typedef struct {
-    f32 x, y, z, w;
-} PuzzleNode;
 
 /* The path record at +0x68 of the puzzle object (the fields func_L03_003E21B0 and
    func_L03_003E2EC8 use from +0x50 on). */
@@ -32,7 +30,7 @@ typedef struct {
     s16 sound;
 } PuzzlePath;
 
-extern PuzzleNode g_puzzle_node_directions[14];
+extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_duration __attribute__((sda));
 extern f32 g_puzzle_rotation_quat[4] __attribute__((sda));
@@ -55,7 +53,7 @@ void path_puzzle_init_pal(Moby *moby) {
     PuzzlePath *path = moby->pvars;
     u8 *position;
     u8 *rotation;
-    PuzzleNode *node;
+    Vec4f *node;
     int k, row, col, i, j, n, m;
     f32 dot, threshold;
 

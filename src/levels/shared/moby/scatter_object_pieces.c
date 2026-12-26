@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef int Quadword __attribute__((mode(TI)));
-typedef union { float f[4]; Quadword q; } B1320Vec;
 
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -23,7 +22,7 @@ void ScatterObjectPieces(Moby *object, float *box, float *speed, float *spread,
                        int types, int event, int skip, int flags, int mask,
                        unsigned char selector, void *owner)
 {
-    B1320Vec scaled, delta, position, low, high;
+    Vec4 scaled, delta, position, low, high;
     struct { char *pieces[16]; } storage;
     char inverse[64] __attribute__((aligned(16)));
     int first, count, i;

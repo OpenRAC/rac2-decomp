@@ -24,10 +24,11 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "enums/snd_command.h"
 
-extern void snd_queue_command();
+extern void snd_SendIOPCommandNoWait();
 
-/* Sends sound command 24, which has no data. */
-void snd_send_cmd18(void) {
-    snd_queue_command(24, 0, 0, 0, 0);
+/* Stops every sound. */
+void snd_StopAllSounds(void) {
+    snd_SendIOPCommandNoWait(SND_CMD_STOP_ALL_SOUNDS, 0, 0, 0, 0);
 }

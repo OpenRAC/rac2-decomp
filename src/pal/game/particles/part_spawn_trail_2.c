@@ -1,21 +1,19 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union { U128 q; f32 f[4]; } SplitVector;
+#include "structs/vector.h"
 typedef struct {
     unsigned char b0, b1, b2, b3;
     int x4;
     unsigned char b8, b9;
     short hA;
     int xC;
-    SplitVector v10, v20, v30;
+    Vec4 v10, v20, v30;
 } Particle6DD8;
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int FloatToInt(float f);
-typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void *part_alloc(int);
@@ -27,10 +25,10 @@ extern void vec_scale_to_length(void *, void *, float);
 /* Spawns a spark trail particle from head_pos along direction, living for life frames. */
 char *part_spawn_trail_2_pal(void *head_pos, void *direction, int life, float width)
 {
-    Quadword trail_vec;
+    VecQuad trail_vec;
     Particle6DD8 *particle;
     int size_byte;
-    SplitVector *velocity_slot;
+    Vec4 *velocity_slot;
 
     particle = part_alloc(0x5A);
     if (particle != 0) {

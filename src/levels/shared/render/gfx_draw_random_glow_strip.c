@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw14Vars {
@@ -10,7 +11,6 @@ typedef struct GfxDraw14Vars {
     /* 0xC0 */ f32 unk_C0;
 } GfxDraw14Vars;
 
-typedef int Quad __attribute__((mode(TI)));
 extern s32 g_glow_strip_point_count __attribute__((sda));
 extern f32 g_glow_strip_jitter __attribute__((sda));
 extern f32 g_glow_strip_direction_min __attribute__((sda));
@@ -34,7 +34,7 @@ extern void ribbon_draw_two_layer(void *, s32, s32, s32, s32, f32, f32);
 void gfx_draw_random_glow_strip(Moby *self) {
     f32 control[10][4]; /* ten strip slots; only the first four control points are set here */
     s32 count = g_glow_strip_point_count;
-    Quad points[count];
+    VecQuad points[count];
     GfxDraw14Vars *state = self->pvars;
     s32 texture;
     f32 width, height;

@@ -4,10 +4,10 @@
    it (threshold 60 * life 3 < 183 insns); a second pass would hoist it into a saved register. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
-typedef struct { float x, y, z, w; } Vector;
 typedef struct {
-    Vector position, direction;
+    Vec4f position, direction;
     float unused20, scale, spinStart, spin, spinEnd, phase;
     float offsetStart, offset, offsetEnd, sizeStart, size, sizeEnd;
     int unused50, remaining, duration, initialCount, count;
@@ -30,7 +30,7 @@ extern int fast_dec_word_timer(void *);
 /* Ages the blast pool records that belong to one owner: it moves and fades them, and frees each one when its time runs out (PAL: 50 Hz counts). */
 void blast_update_pool_records_pal(char *owner)
 {
-    Vector displacement, velocity;
+    Vec4f displacement, velocity;
     Effect *record;
     Moby *object;
     char *data;

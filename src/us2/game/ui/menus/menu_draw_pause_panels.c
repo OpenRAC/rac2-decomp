@@ -2,6 +2,7 @@
  * Draws the pause-menu panels. -G8 sibling of 002CCAA0.c.
  */
 #include "common.h"
+#include "structs/pad.h"
 
 typedef struct PanelCCC18 PanelCCC18;
 struct PanelCCC18 {
@@ -36,8 +37,7 @@ extern long g_quad_texture __attribute__((sda));
 extern char g_menu_page_pause[], g_pause_page_d[], g_pause_page_c[], g_pause_page_b[], g_pause_page_a[];
 extern PanelCCC18 g_pause_panel;
 extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
-typedef struct { char pad[0x1A0]; int flags; char pad1A4[0x20]; int pressed; } PadCCC18;
-extern PadCCC18 g_pad_state;
+extern PadState g_pad_state;
 extern void (*g_pause_panels_draw_hook)(void) __attribute__((nosda));
 extern void gfx_append_draw_list_buffer_tag(int);
 extern void gfx_upload_image_to_gs_packets(void *, int, int);
@@ -98,7 +98,7 @@ void menu_draw_pause_panels_us2(int mode)
         panels = g_pause_menu_state.page->panels;
         panels = (PanelCCC18 **)((char *)panels + none);
     }
-    if ((g_pad_state.flags&15)==15 && (g_pad_state.pressed&15))
+    if ((g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_a);
     for (j=0;j<14;j++) {
         StateCCC18 *pause_state = &g_pause_menu_state;
@@ -113,7 +113,7 @@ void menu_draw_pause_panels_us2(int mode)
             }
         }
     }
-    if ((g_pad_state.flags&15)==15 && (g_pad_state.pressed&15))
+    if ((g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_b);
     for (pass=0;pass<2;pass++) {
         for (i=0;i<14;i++) {

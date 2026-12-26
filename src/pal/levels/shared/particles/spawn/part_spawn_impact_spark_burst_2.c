@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L00_00424EF0, the PAL copy of func_L00_0041FC20: the same C, where rename func_L00_0033E888 becomes func_PAL_L00_00340CA0. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef struct { float x,y,z,w; } ImpactVector;
 extern float g_camera_l00_position[];
 extern float g_default_vector[] MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float);
@@ -18,7 +18,7 @@ extern void *part_spawn_pulled_particle(float, void *, float, int, int, int, int
  * 0033E888 likewise replaces velocity W with its rotation value. */
 void part_l00_spawn_impact_spark_burst_2_pal(float *position, void *unused, int short_life)
 {
-    ImpactVector velocity, offset, point;
+    Vec4f velocity, offset, point;
     int i = 1;
     float pitch, yaw, life;
     do {

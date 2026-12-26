@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { int active; unsigned char kind; char pad05[0xDB]; } WeaponRecord;
 typedef struct { short count; short index[31]; } ProjectileList;
-extern unsigned char g_item_slot_to_record[];
-extern WeaponRecord g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
 extern s32 D_L00_001B1E9C_base __asm__("D_L00_001B1E9C") MACRO_ADDR;
 extern s16 D_L00_001B1FF0_list[] __asm__("D_L00_001B1FF0") MACRO_ADDR;
@@ -15,7 +16,7 @@ extern void RemoveMobyFromIndexList(int, unsigned short *), AddMobyToIndexList(i
 /* Separate predicates match the weapon pool's two active families. */
 static __inline__ int projectile_standard_weapon(void) {
     unsigned char *game = g_item_slot_to_record;
-    WeaponRecord *entry = g_weapon_l00_table + game[0x11];
+    WeaponRecord *entry = (WeaponRecord *)&g_weapon_l00_table[game[0x11]].is_weapon;
     int result;
     if (!entry->active) goto no;
     if (entry->kind == 2) goto yes;
@@ -32,7 +33,7 @@ done:
    form). */
 static __inline__ int projectile_upgraded_weapon(void) {
     unsigned char *slot_to_record = g_item_slot_to_record;
-    WeaponRecord *entry = g_weapon_l00_table + slot_to_record[0x11];
+    WeaponRecord *entry = (WeaponRecord *)&g_weapon_l00_table[slot_to_record[0x11]].is_weapon;
     int result = 0;
     if (entry->active) result = entry->kind == 3;
     return result;
@@ -40,7 +41,8 @@ static __inline__ int projectile_upgraded_weapon(void) {
 /* Creates a projectile and retires the oldest live entries when the shared list is full. */
 char *decoy_create_projectile(char *position, char *direction) {
     Moby *actor = CreateMoby(MOBY_CLASS_DECOY);
-    char *state, *hero, *oldest;
+    char *state, *hero;
+    Moby *oldest;
     int i, count, age, oldestAge;
     if (actor) {
         actor->update_dist = 0xFF;
@@ -85,9 +87,9 @@ char *decoy_create_projectile(char *position, char *direction) {
                 }
             }
             if (oldest) {
-                *(unsigned char *)(oldest + 0x20) = retired;
+                oldest->state = retired;
                 RemoveMobyFromIndexList((int)oldest, (unsigned short *)&g_decoy_moby_index_list);
-                *(int *)(*(char **)(oldest + 0x68) + 0x40) = 1;
+                *(int *)(oldest->pvars + 0x40) = 1;
             }
         }
         AddMobyToIndexList((int)actor, (short *)&g_decoy_moby_index_list, 31);

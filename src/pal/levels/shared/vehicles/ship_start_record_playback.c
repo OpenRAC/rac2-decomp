@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef unsigned int Quadword __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_crash_recovery_time __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
@@ -21,7 +21,7 @@ extern void mat_get_euler_angles(void *,void *);
 /* Starts the recorded-path transition for the ship: saves its position and orientation and sets the timer (PAL: 50 Hz). */
 void ship_start_record_playback_pal(char *obj)
 {
-    Quadword matrix[4];
+    VecQuad matrix[4];
     Entry *entry;
     float scale;
     if (g_ship_state != 6) {
@@ -45,7 +45,7 @@ void ship_start_record_playback_pal(char *obj)
         if (g_current_map_index == 20) scale = 2.0f;
         ship_update_record_transform(obj, scale);
         g_ship_transition_timer = ((s32)(g_ship_crash_recovery_time) * 5 + 2) / 6;
-        qcopy(&matrix[0], obj);
+        qcopy(matrix, obj);
         qcopy(&matrix[1], obj + 0x10);
         qcopy(&matrix[2], obj + 0x20);
         qzero(&matrix[3]);

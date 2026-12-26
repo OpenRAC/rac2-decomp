@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
 #include "common.h"
+#include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_boss.h"
@@ -11,7 +12,7 @@ extern float g_joba_boss_hero_damage_trigger __attribute__((sda));
 extern float g_joba_boss_low_health_fraction __attribute__((sda));
 extern s32 g_joba_boss_action_cooldown __attribute__((sda));
 extern s32 g_player_stats;
-extern char g_music_state[];
+extern MusicStreamState g_music_state;
 extern s32 fast_dec_word_timer(void *);
 extern s32 math_random_int_below(s32);
 extern int arena_queue_voice_line(char *, int);
@@ -20,7 +21,7 @@ extern int arena_queue_voice_line(char *, int);
    accumulated counters pass their limits (PAL copy of joba_boss_start_random_action). */
 void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amount_delta, float level) {
     JobaBossVars *state = object->pvars;
-    Moby *music = g_music_state;
+    MusicStreamState *music = &g_music_state;
     Hero *hero;
     Hero *hero2;
     s32 id23;
@@ -34,9 +35,9 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
     s32 count;
     float acc;
 
-    if ((s32)music->pvars != 0)
+    if (music->secondary.handle != 0)
         return;
-    if ((s32)music->pclass != -1)
+    if (music->queued_secondary_track != -1)
         return;
     if (state->unk_190 != 0)
         return;

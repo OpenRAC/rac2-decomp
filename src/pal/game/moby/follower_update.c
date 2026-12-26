@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/vector.h"
 extern char *moby_get_motion_data(char *);
 extern int func_001163B0(void);
 extern float math_random_float_range(float, float);
@@ -15,13 +16,12 @@ extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
 extern int fast_bsphere_check(void *, float), math_random_int_range(int, int);
 extern char *g_hero_l05_moby;
-typedef unsigned int U128_C160 __attribute__((mode(TI)));
 
 /* Update the movement state and target position of this object. */
 void follower_update_pal(char *obj)
 {
     float v[4], v1[4], v2[4], v3[4], v4[4];
-    U128_C160 axes[2];
+    VecQuad axes[2];
     float v7[4], v8[4], v9[4], probe[4], tmp[4];
     char *motion = moby_get_motion_data(obj);
     char *player, *parent;
@@ -29,7 +29,7 @@ void follower_update_pal(char *obj)
     if (!motion) return;
     axes[0] = 0;
     axes[1] = 0;
-    ((float *)&axes[0])[2] = 1.0f;
+    ((float *)axes)[2] = 1.0f;
     ((float *)&axes[1])[0] = 1.0f;
     qcopy(motion + 0xB0, obj + 0x10);
     if (follower_get_state(obj) != 8) FastVecAdd(obj + 0x10, motion + 0x90, obj + 0x10);
@@ -146,7 +146,7 @@ void follower_update_pal(char *obj)
     case 3:
         parent = *(char **)(motion + 0x10);
         qcopy(v2, parent + 0xC0);
-        FastVecCross(v3, v2, &axes[0]);
+        FastVecCross(v3, v2, axes);
         vec_scale_to_length(v3, v3, 1.0f);
         FastVecCross(v4, v3, v2);
         matrix_mul_vec3(v, motion, v2);

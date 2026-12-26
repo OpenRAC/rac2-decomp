@@ -1,13 +1,14 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
+#include "structs/vector.h"
 extern void cancel_hero_item_animation_pal(void);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern char g_action_table[];
+extern WeaponRow g_action_table[];
 extern float FastAddRotations(float f12, float f13);
-typedef int HeroQuad __attribute__((mode(TI)));
 extern char g_hero[];
-extern unsigned char g_item_slot_to_record[];
+extern u8 g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
 extern int get_ammo(int);
 extern int hero_slot_item_id(int);
@@ -43,7 +44,7 @@ typedef struct Moby {
     char pad40[0x58];
     int f98;
     char pad9C[0x24];
-    HeroQuad matrix[3];          
+    VecQuad matrix[3];          
     char padF0[0x10];
 } Moby;
 typedef struct WeaponInfo {
@@ -54,13 +55,13 @@ typedef struct WeaponInfo {
 } WeaponInfo;
 typedef struct HeroState {
     char pad00[0x90];
-    HeroQuad position;           
+    VecQuad position;           
     char padA0[0x730 - 0xA0];
-    HeroQuad matrix[3];          
+    VecQuad matrix[3];          
     float f760;
     char pad764[0xC];
     union {
-        HeroQuad quad;
+        VecQuad quad;
         float v[4];
     } f770;                      
     char pad780[0xE98 - 0x780];
@@ -91,7 +92,7 @@ void hero_update_attached_mobys_pal(void)
 {
     HeroState *hero;
     HeroState *state;
-    HeroQuad *matrix;
+    VecQuad *matrix;
     WeaponInfo *weapon;
     int weapon_id, animation;
     int i;
@@ -108,7 +109,7 @@ void hero_update_attached_mobys_pal(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weapon_id = hero_slot_item_id(0);
             if (weapon_id == player->weapon_id) {
-                weapon = &((WeaponInfo *)g_action_table)[g_item_slot_to_record[weapon_id]];
+                weapon = (WeaponInfo *)&g_action_table[g_item_slot_to_record[weapon_id]].is_weapon;
                 animation = weapon->animation;
                 if (player->state == 12)
                     animation = weapon->alt_animation;

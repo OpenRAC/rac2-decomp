@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
+#include "structs/vector.h"
 
 /* Quadword copies, the spelling -frac2-qcopy lowers to lq/sq through address registers. */
-typedef int TI128 __attribute__((mode(TI)));
 
 extern f32 fast_vec_dist(void *a, void *b);
 extern void ship_build_joint_pointers(u8 *a);
@@ -53,7 +53,7 @@ void ship_start_chain(Moby *moby)
     state->unk_E0 = 0;
     state->unk_1A4 = slow;
     state->unk_1A0 = fast;
-    *(TI128 *)((u8 *)state + 0x40) = *(TI128 *)moby->rot;
+    *(VecQuad *)((u8 *)state + 0x40) = *(VecQuad *)moby->rot;
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
@@ -75,7 +75,7 @@ void ship_start_chain(Moby *moby)
                     member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
                     *(u8 **)(member_vars + 8) = member_vars + 0x20;
                     *(s32 *)(member_vars + 0x5C) = 2;
-                    *(TI128 *)(member_vars + 0x40) = *(TI128 *)member->rot;
+                    *(VecQuad *)(member_vars + 0x40) = *(VecQuad *)member->rot;
                     ((SiberiusChain *)state)->times[i] =
                         ((SiberiusChain *)state)->times[i - 1] + g_ship_chain_time_offsets[i];
                     ((SiberiusChain *)state)->ents[i] = member;

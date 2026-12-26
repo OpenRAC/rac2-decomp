@@ -1,13 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 
 typedef struct { s16 vertex, texture; } SpriteIndex;
-typedef struct {
-    float points[4][4];
-    u32 colors[4];
-    float uv[4][2];
-    u64 primitive, texture, tag, blend;
-} SpritePacket;
 extern int g_current_map_index;
 extern unsigned char g_camera_l05_position[];
 extern float g_aim_crosshair_vertices[][4];
@@ -35,23 +30,23 @@ extern void draw_world_quad(void *, void *, int);
 void ship_draw_aim_crosshair(Moby *object)
 {
     unsigned char *state = object->pvars;
-    SpritePacket packet;
+    WorldQuad packet;
     float matrix[4][4];
     int i, j;
     u64 blend;
     if (g_current_map_index == 20)
-        packet.texture = GetEffectTextureDescriptor(65);
+        packet.tex0 = GetEffectTextureDescriptor(65);
     else
-        packet.texture = GetEffectTextureDescriptor(63);
-    packet.tag = 0xFF9000000260ULL;
+        packet.tex0 = GetEffectTextureDescriptor(63);
+    packet.tex1 = 0xFF9000000260ULL;
     blend = (u64)g_ship_crosshair_blend_a;
     blend |= (u64)g_ship_crosshair_blend_b << 2;
     blend |= (u64)g_ship_crosshair_blend_c << 4;
     blend |= (u64)g_ship_crosshair_blend_d << 6;
     blend |= (u64)g_ship_crosshair_blend_e << 32;
-    packet.blend = blend;
+    packet.alpha = blend;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ship_crosshair_color;
-    packet.primitive = 0;
+    packet.clamp = 0;
     qcopy(matrix[3], state + 0x20);
     FastVecSub(matrix[0], g_camera_l05_position, matrix[3]);
     vec_scale_to_length(matrix[0], matrix[0], 1.0f);
@@ -62,7 +57,7 @@ void ship_draw_aim_crosshair(Moby *object)
         for (j = 0; j < 4; j++) {
             int vertex = indices_gp[i][j].vertex;
             int texture = g_ship_crosshair_sprites[i][j].texture;
-            FastVecScale(packet.points[j], g_aim_crosshair_vertices[vertex], g_ship_crosshair_scale);
+            FastVecScale(packet.corners[j], g_aim_crosshair_vertices[vertex], g_ship_crosshair_scale);
             packet.uv[j][0] = g_aim_crosshair_uvs[texture][0];
             packet.uv[j][1] = g_aim_crosshair_uvs[texture][1];
         }

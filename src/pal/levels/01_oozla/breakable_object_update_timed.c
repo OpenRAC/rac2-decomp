@@ -17,7 +17,6 @@ extern void part_spawn_scaled_bolts_pal(char *, float, int);
 extern int PlayMobySound(int, int, char *);
 extern int flag_set_first_pending(char *);
 extern void DeleteMoby(char *);
-typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 
 /* Breakable object with a timed wind-down: waits for a hit, scatters debris and bolts, then hides and deletes itself after a short count (PAL copy). */
 void breakable_object_update_timed_pal(char *arg)
@@ -53,11 +52,11 @@ void breakable_object_update_timed_pal(char *arg)
         return;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            RetiringObject *retiring = (RetiringObject *)moby;
+            Moby *retiring = (Moby *)moby;
             unsigned int flags = retiring->flags;
             int count;
-            retiring->active = 0;
-            retiring->target = 0;
+            retiring->in_view = 0;
+            retiring->collision = 0;
             count = active_abs;
             retiring->flags = flags | 1;
             *(int *)(vars + 4) = 0x64;

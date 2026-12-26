@@ -7,9 +7,11 @@
  * normalize result is dead. Its own -G8 unit (default -O2 -G8 -ffunction-sections).
  */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 extern void vec_scale_to_length(void *, void *, float);
-typedef int Quadword __attribute__((mode(TI)));
 
 typedef struct {
     int model;
@@ -31,8 +33,8 @@ typedef struct {
     char pad24[0xC];
 } HitInfo;
 
-extern unsigned char g_item_slot_to_record[];
-extern ClassRecord g_weapon_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
 extern char g_active_camera[];
 extern short g_explosion_moby_index_list[] __attribute__((sda));
 extern int g_turret_target_moby;
@@ -62,7 +64,7 @@ extern void DeleteMoby(void *);
 /* The class slot table: D_00139568 maps a slot to its class record. */
 static inline int func_00333048_kind(int index)
 {
-    ClassRecord *record = &g_weapon_table[g_item_slot_to_record[index]];
+    ClassRecord *record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[index]].is_weapon;
     return record->model != 0 && record->kind == 3;
 }
 
@@ -82,7 +84,7 @@ void moby_explode_and_hurt_nearby_pal(char *object)
     int j;
     int k;
     int count;
-    char *camera;
+    CameraSystem *camera;
 
     PlayMobySound(3, 0, (int *)object);
     for (i = 0; i < 30; i++) {
@@ -98,8 +100,8 @@ void moby_explode_and_hurt_nearby_pal(char *object)
     }
     camera = g_active_camera;
     for (j = 0; j < 50; j++) {
-        angle = fast_arc_tan(*(float *)(camera + 0x140) - *(float *)(object + 0x10),
-                              *(float *)(camera + 0x144) - *(float *)(object + 0x14));
+        angle = fast_arc_tan(camera->pos[0] - *(float *)(object + 0x10),
+                              camera->pos[1] - *(float *)(object + 0x14));
         FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         direction[0] = *(float *)(object + 0x10) + math_random_signed_float_range(0.0f, 0.15f);
         direction[1] = *(float *)(object + 0x14) + math_random_signed_float_range(0.0f, 0.15f);
@@ -130,7 +132,7 @@ void moby_explode_and_hurt_nearby_pal(char *object)
                 if (func_00333048_kind(0x10))
                     radius = 55.0f;
                 make_hit_descriptor(hit.vector, object, 0x810000, direction, radius);
-                *(Quadword *)hit.vector = *(Quadword *)direction;
+                *(VecQuad *)hit.vector = *(VecQuad *)direction;
                 hit.vector[3] = 5627.9248f;
                 hit.source = 3;
                 hit.flag = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 /* func_PAL_002BBCC0: the PAL copy of func_002BB100 (src/game/effects/update_colliding_effect_particle.c), with its per-frame
    steps for 50 Hz: the colour, alpha, size and spin steps are each multiplied by 1.2f. */
@@ -6,7 +7,6 @@ extern float Fe617c30b_FUN_00283CE0(int);
 extern int FloatToInt(float);
 extern void part_kill(char *);
 extern void FastVecAdd(char *, char *, char *);
-typedef int Quad_BB100 __attribute__((mode(TI)));
 typedef struct ParticleConfig_BB100 {
     float force[4];
     float minimum[4];
@@ -41,9 +41,6 @@ extern void euler_to_matrix(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void clamp_vector_length(void *, void *, float);
 extern float g_coll_hit_normal[];
-#define PF(p,o) (*(float *)((char *)(p)+(o)))
-#define PI(p,o) (*(int *)((char *)(p)+(o)))
-#define PB(p,o) (*(u8 *)((char *)(p)+(o)))
 static __inline__ int frac_byte(float value, float scale)
 {
     float scaled = value * scale;
@@ -76,9 +73,9 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
         q->velocity[0]=temp[0]; q->velocity[1]=temp[1]; q->velocity[2]=temp[2];
         vec_scale_to_length(offset,g_coll_hit_normal,0.055f);
         FastVecAdd((char *)p->position,(char *)(g_coll_hit_normal-8),(char *)offset);
-    } else *(Quad_BB100 *)p->position=*(Quad_BB100 *)next;
+    } else *(VecQuad *)p->position=*(VecQuad *)next;
     if (cfg->flags&2) {
-        r=Fe617c30b_FUN_00283CE0((PB(p,4)<<8)|q->fractional[0])* (1.0f/65535.0f);
+        r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)p + 4)<<8)|q->fractional[0])* (1.0f/65535.0f);
         g=FloatToInt((float)((p->color&0xff00)|q->fractional[1]))*(1.0f/65535.0f);
         b=FloatToInt((float)(int)(((u32)p->color>>8 &0xff00)|q->fractional[2]))*(1.0f/65535.0f);
         if(q->direction&16) r-=cfg->colorStep[0]*1.2f; else r+=cfg->colorStep[0]*1.2f;
@@ -114,7 +111,7 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
         if(cfg->flags&0x8000) {
             euler_to_matrix(matrix,cfg->owner+0xf0);
             transform_vector(temp,cfg,matrix);
-        } else *(Quad_BB100 *)temp=*(Quad_BB100 *)cfg;
+        } else *(VecQuad *)temp=*(VecQuad *)cfg;
         FastVecAdd((char *)next,(char *)next,(char *)temp);
         clamp_vector_length(next,next,cfg->damping);
         q->velocity[0]=next[0];q->velocity[1]=next[1];q->velocity[2]=next[2];
@@ -125,6 +122,3 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
     q->spin+=cfg->spinStep*1.2f;
     if(q->alpha<=0.0f || FastDecTimer(&p->life) || p->position[0]<cfg->minimum[0] || p->position[1]<cfg->minimum[1] || p->position[2]<cfg->minimum[2] || p->position[0]>cfg->maximum[0] || p->position[1]>cfg->maximum[1] || p->position[2]>cfg->maximum[2]) part_kill((char *)p);
 }
-#undef PF
-#undef PI
-#undef PB

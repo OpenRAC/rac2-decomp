@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern f32 fast_vec_dist(void *a, void *b);
 extern void ship_build_joint_pointers(u8 *a);
 extern void group_walk_entities(u8 *a);
@@ -46,7 +46,7 @@ void ship_start_chain_pal(Moby *moby)
     vars->unk_E0 = 0;
     vars->unk_1A4 = slow;
     vars->unk_1A0 = fast;
-    *(TI128 *)((u8 *)vars + 0x40) = *(TI128 *)moby->rot;
+    *(VecQuad *)((u8 *)vars + 0x40) = *(VecQuad *)moby->rot;
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
@@ -68,7 +68,7 @@ void ship_start_chain_pal(Moby *moby)
                     member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
                     *(u8 **)(member_vars + 8) = member_vars + 0x20;
                     *(s32 *)(member_vars + 0x5C) = 2;
-                    *(TI128 *)(member_vars + 0x40) = *(TI128 *)member->rot;
+                    *(VecQuad *)(member_vars + 0x40) = *(VecQuad *)member->rot;
                     ((SiberiusChain *)vars)->times[i] =
                         ((SiberiusChain *)vars)->times[i - 1] + g_ship_chain_time_offsets[i];
                     ((SiberiusChain *)vars)->ents[i] = member;

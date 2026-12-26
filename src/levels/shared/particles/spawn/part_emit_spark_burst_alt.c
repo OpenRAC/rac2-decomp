@@ -1,8 +1,8 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
-typedef int Quad __attribute__((mode(TI)));
 
 extern void add_vectors(void *out, void *a, void *b);
 extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
@@ -42,7 +42,7 @@ void part_emit_spark_burst_alt(float *position, float *direction, int count)
         speed = math_random_float_range(g_spark_burst_alt_speed_min * 0.016666668f,
                                         g_spark_burst_alt_speed_max * 0.016666668f);
         vec_build_spherical_offset(velocity, speed, yaw, pitch);
-        *(Quad *)scaled = *(Quad *)direction;
+        *(VecQuad *)scaled = *(VecQuad *)direction;
         FastVecScale(scaled, direction, math_random_float_range(0.75f, 0.95f));
         /* BUG: nothing uses this sum, so direction has no effect. */
         add_vectors(total, velocity, scaled);

@@ -1,11 +1,11 @@
 /* Creates an owned effect with a scaled lifetime and an orientation from its velocity. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern void gravity_get_up_direction(void *,void *,int);
 extern void vec_scale_to_length(void *,void *,float);
 extern unsigned char g_seeker_weapon_index;
-typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } EffectTiming;
-extern EffectTiming g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern void get_moby_color(void *,int *,int *,int *);
@@ -27,7 +27,7 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  if(moby) {
  moby->update_dist=255; moby->draw_dist=255; moby->in_view=1; moby->state=0;
  vars=moby->pvars;
- speed_per_frame=((EffectTiming *)((char *)g_weapon_l00_table+g_seeker_weapon_index*sizeof(EffectTiming)))->speed*(1.0f/60.0f);
+ speed_per_frame=(&g_weapon_l00_table[g_seeker_weapon_index])->shot_speed*(1.0f/60.0f);
  flight_frames=40.0f/speed_per_frame;
  lifetime_ticks=FloatToInt(flight_frames);
  inverse=1.0f/flight_frames;

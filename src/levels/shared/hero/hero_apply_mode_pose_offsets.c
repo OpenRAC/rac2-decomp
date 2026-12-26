@@ -1,9 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } HeroView;
+typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 typedef struct { f32 f[0x300]; } Pose;
 
 extern char g_hero_item_attach_records[];
@@ -22,7 +22,7 @@ extern float FastCos(float);
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V_c;
 typedef struct { V_c r[4]; } M_c;
-typedef struct { TI128 q[4]; } QM_c;
+typedef struct { VecQuad q[4]; } QM_c;
 extern float FastVecDot(void *, void *);
 extern float square_root(float);
 extern float fast_arc_tan(float, float);
@@ -225,10 +225,10 @@ void hero_apply_reference_tilt_rotation(V_c *target_up, M_c *matrix, void *out_a
     {
         QM_c *d = (QM_c *)matrix;
         Hero *s = &g_hero;
-        d->q[0] = *(TI128 *)s->rot_matrix;
-        d->q[1] = *(TI128 *)&s->rot_matrix[4];
-        d->q[2] = *(TI128 *)&s->rot_matrix[8];
-        d->q[3] = *(TI128 *)&s->rot_matrix[12];
+        d->q[0] = *(VecQuad *)s->rot_matrix;
+        d->q[1] = *(VecQuad *)&s->rot_matrix[4];
+        d->q[2] = *(VecQuad *)&s->rot_matrix[8];
+        d->q[3] = *(VecQuad *)&s->rot_matrix[12];
     }
     d = FastVecDot(target_up, &matrix->r[2]);
     tilt_angle = fast_arc_tan(d, square_root(1.0f - d * d));

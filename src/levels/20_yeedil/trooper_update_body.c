@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_trooper.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilGroupRaiseVars {
@@ -10,12 +11,10 @@ typedef struct YeedilGroupRaiseVars {
     /* 0x08 */ f32 unk_08;
 } YeedilGroupRaiseVars;
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 q; float f[4]; } Vector;
 typedef struct { unsigned char pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef union {
     QuadPacket packet;
-    struct { Vector corners[4]; unsigned int colours[4]; float uv[8]; } geometry;
+    struct { Vec4 corners[4]; unsigned int colours[4]; float uv[8]; } geometry;
 } RenderQuad;
 
 extern void FastVecAdd(char *, char *, char *);

@@ -18,8 +18,10 @@ extern void printf(char *);
 extern char g_str_snd_rpc_poll[];
 extern char g_sound_rpc_client[] __attribute__((sda));
 
-/* Checks whether the sound server has finished the last request. Returns 1 when it is done and 0 when it is still busy. */
-int snd_poll_rpc_done(void) {
+/* Have the answers of the last batch arrived? True when none are awaited, or when the call is over and
+   the buffer starts and ends with -1; the mark at the end comes after snd_current_buffer_count answers. Complains when
+   the call is over without them. */
+int snd_GotReturns(void) {
     unsigned int *p;
 
     FlushCache(0);

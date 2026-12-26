@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -116,7 +117,7 @@ void level_record_moby_collected(Moby *moby)
     }
 }
 
-extern u8 g_sound_state[];
+extern SoundVoices g_sound_state;
 extern u8 g_water_l01_height[] MACRO_ADDR;
 /* The tails read the level number $gp-relative, case 0 through D_001A79F0's absolute address. */
 extern int D_001A79F0_gp SDATA(D_001A79F0);
@@ -164,7 +165,7 @@ void bursting_pod_update(Moby *moby)
 {
     HandlerState *state = moby->pvars;
     u8 *linked_moby;
-    u8 *entry;
+    VoicePoolRow *entry;
     int flag, hit, i, color, persist_id;
     float size;
     float position[4] __attribute__((aligned(16)));
@@ -376,8 +377,8 @@ delete_current:
         state->soundIndex = -1;
         for (i = 0; i < 52; i++) {
             state->soundIndex = -1;
-            entry = g_sound_state + i * 0x70;
-            if (*(u8 **)(entry + 0x88) == moby && entry[0x74]) {
+            entry = VOICE_ROW(i);
+            if ((u8 *)entry->voice.moby == moby && entry->voice.state) {
                 state->soundIndex = i;
                 break;
             }

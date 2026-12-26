@@ -14,7 +14,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
-typedef int Quad __attribute__((mode(TI)));
+#include "structs/vector.h"
 /* Two five-part windows share this ten-pointer table. */
 typedef struct { u8 prefix[0x358]; char *parts[10]; } PartState;
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -42,7 +42,7 @@ extern int math_random_int_below(int);
 
 /* Move through the encounter's damage phases, detaching pieces and spawning debris. */
 void boss_update_damage_phases_pal(Moby *object) {
-    struct { Quad velocity, matrix[4], random; } local;
+    struct { VecQuad velocity, matrix[4], random; } local;
     /* The encounter state becomes a cursor into its part table in each phase. */
     union { PartState *state; char **parts; } cursor;
     char *particle;

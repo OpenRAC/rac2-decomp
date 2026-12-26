@@ -1,12 +1,11 @@
 /* KEPT: built with -G8 for the $gp loads, and with -g for the two nops before the divide. */
 #include "common.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
-typedef union { TI128 bits; float f[4]; } Vector;
 
 /* WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 typedef struct {
-    Vector corners[4];
+    Vec4 corners[4];
     u32 colors[4];
     f32 uv[4][2];
     u64 clamp;
@@ -34,13 +33,13 @@ extern TexCoord D_001A89E0_gp[] SDATA(D_001A89E0);
 
 /* Draws the ribbon that a moving outline leaves behind it. Each quad joins a pair of the outline's points in one past
    pose to the same pair in the pose before; step_count poses are kept in a ring, the newest at newest. */
-void part_draw_trail_ribbon(Vector *points, int point_count, Vector *positions, Vector *rotations, int newest,
+void part_draw_trail_ribbon(Vec4 *points, int point_count, Vec4 *positions, Vec4 *rotations, int newest,
                             int step_count, int first_color, int last_color, float first_blend)
 {
     RibbonQuad quads[16]; /* one for each pair of points */
-    Vector matrix[4];
+    Vec4 matrix[4];
     int corner, step, next_step;
-    Vector *pose, *translation; /* KEPT: plain locals; as expressions they swap two stack slots. */
+    Vec4 *pose, *translation; /* KEPT: plain locals; as expressions they swap two stack slots. */
     int i, j, k, n, point, pose_index;
     float amount_step, amount;
     unsigned int color;
@@ -68,7 +67,7 @@ void part_draw_trail_ribbon(Vector *points, int point_count, Vector *positions, 
     }
     pose_index = newest;
     quaternion_to_matrix(&rotations[pose_index], pose);
-    translation->bits = positions[pose_index].bits;
+    translation->q = (VecQuad)positions[pose_index].q;
     matrix[3].f[3] = 1.0f;
     for (k = 0; k < point_count; k++) {
         transform_vector(&quads[k >> 1].corners[k & 1], points + k, pose);
@@ -78,7 +77,7 @@ void part_draw_trail_ribbon(Vector *points, int point_count, Vector *positions, 
 
         pose_index = (pose_index + step_count - 1) % step_count;
         quaternion_to_matrix(&rotations[pose_index], pose);
-        translation->bits = positions[pose_index].bits;
+        translation->q = (VecQuad)positions[pose_index].q;
         matrix[3].f[3] = 1.0f;
         step_color = FastTweenColor(first_color, last_color, amount);
         amount += amount_step;

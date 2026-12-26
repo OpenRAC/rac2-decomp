@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SlidingGateVars {
@@ -12,7 +13,6 @@ typedef struct SlidingGateVars {
     /* 0x22 */ s16 timer_22;
 } SlidingGateVars;
 
-typedef int Vector __attribute__((mode(TI)));
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
@@ -39,8 +39,8 @@ void sliding_l11_gate_update(Moby *self) {
     float position[4] __attribute__((aligned(16)));
     float transformed[4] __attribute__((aligned(16)));
     SlidingGateVars *state = self->pvars;
-    Vector *source;
-    Vector *destination;
+    VecQuad *source;
+    VecQuad *destination;
     int i;
     qcopy(offset, self->position);
     switch (self->state) {
@@ -68,8 +68,8 @@ void sliding_l11_gate_update(Moby *self) {
             func_002A0F48(child);
         }
         {
-            Vector *row = (Vector *)self->rot_rows;
-            Vector *out = (Vector *)(((char *)state->child) + 0xC0);
+            VecQuad *row = (VecQuad *)self->rot_rows;
+            VecQuad *out = (VecQuad *)(((char *)state->child) + 0xC0);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -145,8 +145,8 @@ void sliding_l11_gate_update(Moby *self) {
         }
         {
         char *childMatrix = state->child;
-        source = (Vector *)self->rot_rows;
-        destination = (Vector *)(childMatrix + 0xC0);
+        source = (VecQuad *)self->rot_rows;
+        destination = (VecQuad *)(childMatrix + 0xC0);
         for (i = 0; i < 3; i++) {
             *destination = *source;
             source++;

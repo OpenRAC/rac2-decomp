@@ -1,23 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/music.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef struct {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x21];
-    u8 primary, secondary;
-    u8 pad44[0x1c];
-    u8 flags;
-    u8 pad61[0x5b];
-    u8 counter;
-} AnimationMoby;
 typedef struct {
     u8 pad0[0x34];
     int state, reserved;
     u8 *buffer;
     int offset;
-    AnimationMoby *moby;
+    Moby *moby;
 } AnimationStream;
 typedef struct { u8 pad[0x48]; u8 *tables[4]; } AnimationClass;
 extern short g_sequence_active_flag;
@@ -25,22 +15,21 @@ extern u8 g_map_selection_flag;
 extern u8 g_streamed_anim_slot;
 extern AnimationClass *g_class_cache_objects[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-typedef struct { u8 pad[0x6c]; short count; u8 pad6e[4]; short phase; } Dialogue;
-extern Dialogue g_music_state;
+extern MusicStreamState g_music_state;
 extern int fast_decompress_pal(void *, void *);
 extern void relocate_asset_entry_pointers(AnimationClass *, int);
 extern int snd_resume_music_stream(void);
-extern void anim_start_blended_pal(AnimationMoby *, int, int, int);
+extern void anim_start_blended_pal(Moby *, int, int, int);
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */
 int update_streamed_moby_animation_pal(AnimationStream *stream)
 {
-    AnimationMoby *moby;
+    Moby *moby;
     u8 *header;
     AnimationClass **resource;
     int i, animation;
     u8 *table;
-    Dialogue *dialogue;
+    MusicStreamState *dialogue;
     switch (stream->state) {
     case 0:
         if (g_sequence_active_flag != 0) break;
@@ -60,42 +49,42 @@ int update_streamed_moby_animation_pal(AnimationStream *stream)
         stream->state = 2;
         if (g_extras_unlocked_flag[0] == 0) stream->moby->state = 0;
         else stream->moby->state = 4;
-        stream->moby->counter = 0;
+        stream->moby->unk_BC = 0;
         break;
     case 2:
         moby = stream->moby;
         switch (moby->state) {
         case 0: case 2: case 4:
             animation = moby->state >> 1;
-            moby->counter++;
-            if (moby->counter > 100) moby->counter = 100;
-            if (moby->counter < 100) return 0;
+            moby->unk_BC++;
+            if (moby->unk_BC > 100) moby->unk_BC = 100;
+            if (moby->unk_BC < 100) return 0;
             dialogue = &g_music_state;
-            if (dialogue->phase != 3) return 0;
-            if (dialogue->count >= 6000) return 0;
-            moby->counter = 0;
+            if (dialogue->secondary.state != STREAM_READY) return 0;
+            if (dialogue->secondary.track >= 6000) return 0;
+            moby->unk_BC = 0;
             moby->state++;
             anim_start_blended_pal(moby, animation + 1, 0, 20);
             break;
         case 1: case 3: case 5:
-            if (moby->counter == 0 && moby->primary == moby->secondary) {
+            if (moby->unk_BC == 0 && moby->seq == moby->next_seq) {
                 snd_resume_music_stream();
-                moby->counter = 1;
+                moby->unk_BC = 1;
             }
-            if (moby->flags & 2) {
+            if (moby->anim_flags & 2) {
                 if (moby->state == 1) moby->state = moby->state + 1;
                 else moby->state = 6;
-                moby->counter = 0;
+                moby->unk_BC = 0;
                 anim_start_blended_pal(moby, 0, 0, 20);
             }
             break;
         case 6:
-            moby->counter++;
-            if (moby->counter > 200) moby->counter = 200;
-            if (moby->counter < 200) return 0;
+            moby->unk_BC++;
+            if (moby->unk_BC > 200) moby->unk_BC = 200;
+            if (moby->unk_BC < 200) return 0;
             if (g_extras_unlocked_flag[0] == 0) moby->state = 0;
             else moby->state = 4;
-            moby->counter = 0;
+            moby->unk_BC = 0;
             break;
         }
         break;

@@ -9,6 +9,7 @@
  */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 prefix00[0x10];
@@ -19,29 +20,12 @@ typedef struct {
     void *frames[1];
 } InitialSequence;
 
-typedef struct {
-    u8 prefix00[6];
-    u8 hasOverlay;
-    u8 gap07[5];
-    u8 animationMode;
-    u8 gap0D;
-    u8 meshCount;
-    u8 hasJoints;
-    int renderData;
-    u8 gap14[0x10];
-    float radius;
-    u8 gap28[0x18];
-    void *animationData;
-    u16 flags;
-    u8 gap46[2];
-    InitialSequence *sequences[1];
-} InitialClass;
 
 typedef void (*MobyUpdate)(char *);
 typedef struct {
     u8 prefix00[0x21];
     u8 unknown21, classSlot, unknown23;
-    InitialClass *pClass;
+    MobyClass *pClass;
     u8 gap28[4];
     float radius;
     u8 gap30[4];
@@ -72,14 +56,14 @@ typedef struct {
  * cover every read by 29F390: cleared frame/sequence indices are all zero.
  * Class/sequence types are prefix views of resident resource allocations. */
 typedef char InitialMobyExtent[(sizeof(InitialMoby) == 0x100) ? 1 : -1];
-typedef char InitialClassPrefix[(sizeof(InitialClass) == 0x4C) ? 1 : -1];
+typedef char InitialClassPrefix[(sizeof(MobyClass) == 0x4C) ? 1 : -1];
 typedef char InitialSequencePrefix[(sizeof(InitialSequence) == 0x20) ? 1 : -1];
 
 extern u8 g_class_slot_lookup[];
 extern s16 g_class_cache_ids[];
 extern MobyUpdate g_moby_class_updates[];
 extern MobyUpdate g_moby_class_updates_second[];
-extern InitialClass *g_class_cache_objects[];
+extern MobyClass *g_class_cache_objects[];
 extern u8 *g_moby_pool_start __attribute__((sda));
 extern void FastMemSet(void *, int, int);
 extern void update_moby_animation_state(u8 *);
@@ -89,7 +73,7 @@ void moby_init_instance_pal(void *object, int classId)
     InitialMoby *m = object;
     u8 slot;
     int index;
-    InitialClass *resource;
+    MobyClass *resource;
 
     FastMemSet(m, 0, 0x100);
     slot = g_class_slot_lookup[classId];
@@ -125,36 +109,36 @@ void moby_init_instance_pal(void *object, int classId)
         m->flags |= 2;
     resource = g_class_cache_objects[m->classSlot];
     m->pClass = resource;
-    m->meshCount = resource->meshCount;
+    m->meshCount = resource->lod_dist;
     m->flags |= resource->flags;
-    m->renderData = resource->renderData;
-    m->radius = resource->radius;
+    m->renderData = (int)resource->collision;
+    m->radius = resource->scale;
     m->animationSpeed = 1.0f;
     m->animationScale = 1.0f;
-    if (resource->animationData != 0) {
+    if ((void *)resource->glow_color != 0) {
         m->flags |= 0x10;
-        m->animationData = resource->animationData;
+        m->animationData = (void *)resource->glow_color;
     }
-    if (m->pClass->hasJoints != 0) {
+    if (m->pClass->has_shadow != 0) {
         m->jointCount = 0x18;
         m->flags |= 0x400;
         m->jointFirst = 0;
         m->jointLast = 0;
         m->unknownBD = 0;
     }
-    if (m->pClass->hasOverlay != 0)
+    if (m->pClass->metal_part_count != 0)
         m->unknown63 = 0x18;
-    if (m->pClass->sequences[0] == 0)
+    if (m->pClass->seqs[0] == 0)
         return;
     update_moby_animation_state((u8 *)m);
-    if (m->pClass->sequences[0]->frameCount >= 2)
+    if (((InitialSequence *)m->pClass->seqs[0])->frameCount >= 2)
         m->flags &= 0xFFFD;
     {
-        InitialClass *p = m->pClass;
-        if (p->animationMode == 1) {
-            if (p->sequences[0]->frameCount < 2) {
+        MobyClass *p = m->pClass;
+        if (p->seq_count == 1) {
+            if (((InitialSequence *)p->seqs[0])->frameCount < 2) {
                 m->animationSpeed = 0.0f;
-                if (p->sequences[0]->flags < 0)
+                if (((InitialSequence *)p->seqs[0])->flags < 0)
                     m->flags |= 0x40;
             } else if (m->update == 0) {
                 m->animationSpeed = 0.8333334f;

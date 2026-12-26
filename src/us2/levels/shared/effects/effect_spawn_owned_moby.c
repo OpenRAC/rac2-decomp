@@ -1,11 +1,11 @@
 /* func_US2_L00_003AB8F8, the USA v2.00 copy of func_L00_003AA4C8: the 5 stored at 0x78 becomes a fifth argument, which its caller passes as 5. */
 #include "common.h"
+#include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern void gravity_get_up_direction(void *,void *,int);
 extern void vec_scale_to_length(void *,void *,float);
 extern unsigned char g_seeker_weapon_index;
-typedef struct { char pad[0x50]; float scale; char tail[0x8C]; } EffectTiming;
-extern EffectTiming g_weapon_l00_table[];
+extern WeaponRow g_weapon_l00_table[];
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern void get_moby_color(void *,int *,int *,int *);
@@ -24,7 +24,7 @@ char *effect_spawn_owned_moby_us2(void *position,void *velocity,void *unused,voi
  if(effect) {
  effect->update_dist=255; effect->draw_dist=255; effect->in_view=1; effect->state=0;
  vars=effect->pvars;
- denominator=((EffectTiming *)((char *)g_weapon_l00_table+g_seeker_weapon_index*sizeof(EffectTiming)))->scale*(1.0f/60.0f);
+ denominator=(&g_weapon_l00_table[g_seeker_weapon_index])->shot_speed*(1.0f/60.0f);
  duration=40.0f/denominator;
  ticks=FloatToInt(duration);
  inverse=1.0f/duration;

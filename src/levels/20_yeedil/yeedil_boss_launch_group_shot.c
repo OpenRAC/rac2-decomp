@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_yeedil_shot_speed __attribute__((sda));
 
@@ -14,14 +14,14 @@ extern char *homing_l20_shot_spawn(char *, char *, char *, char *, int, float, i
 
 extern void vec_scale_to_length(char *, char *, float);
 
-extern char *turret_spawn_from_group(char *, int, TI128 *, TI128 *);
+extern char *turret_spawn_from_group(char *, int, VecQuad *, VecQuad *);
 
 /* Launches the group shot from the enemy muzzle toward the hero. */
 char *yeedil_boss_launch_group_shot(Moby *moby) {
-    TI128 launchPos;
-    TI128 launchVelocity;
-    TI128 *pa = &launchPos;
-    TI128 *pb = &launchVelocity;
+    VecQuad launchPos;
+    VecQuad launchVelocity;
+    VecQuad *pa = &launchPos;
+    VecQuad *pb = &launchVelocity;
     YeedilBossVars *state;
     float aimAngle;
 
@@ -34,8 +34,8 @@ char *yeedil_boss_launch_group_shot(Moby *moby) {
 /* Launches a damaging shot from the enemy muzzle, scaled by its speed and damage settings. */
 void yeedil_boss_launch_damage_shot(Moby *moby) {
     YeedilBossVars *state = moby->pvars;
-    TI128 launchPos;
-    TI128 launchVelocity;
+    VecQuad launchPos;
+    VecQuad launchVelocity;
     float aimAngle;
 
     aimAngle = 0.78539824f;

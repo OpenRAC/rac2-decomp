@@ -2,7 +2,7 @@
 /* func_PAL_L00_003B14C8, the PAL copy of func_L00_003ADCD8: the same C, where expr 0.16666667f becomes 0.20000002f; wrap func_002A7878(ref_L00_003ADCD8_1*0.5f,ref_L00_003ADCD8_; rename func_1163B0 becomes func_001163B0. */
 /* func_PAL_L00_003B14C8 (456 bytes): own unit, -O2 -G8 -ffunction-sections (from the -g8 name). */
 #include "common.h"
-typedef int TI128 __attribute__((mode(TI)));
+#include "structs/vector.h"
 extern int g_moby_link_spark_count __attribute__((sda));
 extern float g_moby_link_spark_max_life __attribute__((sda));
 extern float g_moby_link_spark_scale __attribute__((sda));
@@ -35,11 +35,11 @@ void part_spawn_sparks_between_mobys_pal(char *from, char *to)
    if(func_001163B0()&1)
      swap16(&from, &to);
    i++;
-   *(TI128 *)position=*(TI128 *)(from+0x10);
+   *(VecQuad *)position=*(VecQuad *)(from+0x10);
    count=FloatToInt(((math_random_float_range(g_moby_link_spark_max_life*0.5f,g_moby_link_spark_max_life)) * 5.0f + 2.0f) * 0.16666667f);
    color=count;
    FastVecSub(delta,to+0x10,position);
-   *(TI128 *)offset=*(TI128 *)delta;
+   *(VecQuad *)offset=*(VecQuad *)delta;
    distance=FastVecLength(offset);
    FastVecScale(offset,offset,math_random_float_range(0,0.9f));
    add_vectors(delta,position,offset);

@@ -5,7 +5,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef int Vector128 __attribute__((mode(TI)));
+#include "structs/camera.h"
+#include "structs/vector.h"
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(char *, char *, int);
@@ -17,14 +18,6 @@ extern float FastArcSin(float);
 extern void part_spawn_explosion_burst_with_drift_pal(char *, char *, char *);
 extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
 extern char g_camera_l00_state[];
-typedef struct SpawnState {
-    short life;
-    short timer;
-    short delay;
-    short pad06;
-    float outer, inner, fade, size;
-    int flags, control, kind, red, green, blue, enabled, extra;
-} SpawnState;
 typedef struct ParentedSpawnState {
     short life;
     short timer;
@@ -34,35 +27,22 @@ typedef struct ParentedSpawnState {
     int flags, control, kind, red, green, blue, enabled, extra, extra2;
     char *parent;
 } ParentedSpawnState;
-typedef struct SpawnObject {
-    char pad00[0x10];
-    float position[4];
-    char status;
-    char pad21[0xf];
-    unsigned char alpha;
-    char pad31;
-    short color;
-    char pad34[0x34];
-    SpawnState *state;
-    char pad6c[0x54];
-    float forward[4], right[4], up[4];
-} SpawnObject;
 
 /* Creates an explosion effect (moby class 5020) that can be attached to a parent. It sets up the sizes and timers and shakes the camera when close (PAL: 50 Hz timings). */
 char *parented_explosion_spawn_pal(float size, char *position, int trigger, int kind, int red, int green,
                         int blue, int enabled, int flags, int extra, int control, int extra2,
                         char *parent)
 {
-    Vector128 direction[1], up[1], attachment[1], sphere[1], difference[1];
+    VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
     Moby *object = CreateMoby(0x139c /* moby class 5020 */);
     ParentedSpawnState *state;
-    SpawnObject *self;
+    Moby *self;
     if (object != 0) {
-        self = (SpawnObject *)object;
+        self = (Moby *)object;
         object->update_dist = 0xff;
         object->state = 0;
         object->draw_dist = 0xff;
-        state = (ParentedSpawnState *)self->state;
+        state = (ParentedSpawnState *)self->pvars;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
         FastVecSub(direction, g_camera_l00_state + 0x140, object->position);
@@ -72,7 +52,7 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
-        self->forward[3] = self->right[3] = self->up[3] = 0.0f;
+        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
         state->size = size;
         state->kind = kind;
         state->red = red;
@@ -97,10 +77,10 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
             state->delay = 8;
             state->fade = 0.125f;
             if (fast_vec_dist(position, g_camera_l00_state + 0x140) < 48.0f && trigger != 0) {
-                char *manager = g_camera_l00_state;
-                *(int *)(manager + 0x16c) = 0;
-                *(int *)(manager + 0x168) = 17;
-                *(float *)(manager + 0x160) = 0.075f;
+                CameraSystem *manager = g_camera_l00_state;
+                manager->shake[0].frames_max = 0;
+                manager->shake[0].frames = 17;
+                manager->shake[0].amplitude = 0.075f;
             }
             if (state->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00_state + 0x140);

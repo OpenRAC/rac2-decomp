@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
+#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetSeekerVars {
@@ -12,7 +14,6 @@ typedef struct TargetSeekerVars {
     /* 0x5E */ u8 unk_5E;
 } TargetSeekerVars;
 
-typedef struct { float x, y, z, w; } MarkerVector;
 typedef struct {
     unsigned char *target;
     int active;
@@ -25,11 +26,11 @@ typedef struct {
     float scale[16];
 } MarkerStateView;
 extern MarkerStateView g_marker_state;
-extern MarkerVector g_camera_eye_state;
+extern Vec4f g_camera_eye_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
-extern float fast_vec_dist(MarkerVector *, MarkerVector *);
+extern float fast_vec_dist(Vec4f *, Vec4f *);
 extern float IntToFloat(int);
-extern void gfx_project_world_point_to_screen(MarkerVector *, MarkerVector *);
+extern void gfx_project_world_point_to_screen(Vec4f *, Vec4f *);
 extern long GetEffectTextureDescriptor(int);
 extern float math_fabs(float);
 extern int FloatToInt(float);
@@ -695,14 +696,14 @@ extern void DeleteMoby(void *);
 /* Starts or stops an effect on an object depending on whether a value in the object is zero. */
 void moby_toggle_effect(char *p)
 {
-    char *base = g_camera_follow_state;
+    CameraFollow *base = g_camera_follow_state;
     if (*(short *)(p + 0x86) == 0) {
-        if (*(void **)(base + 0xC4) == 0)
-            *(void **)(base + 0xC4) = moby_place_fixed_id_object(base - 0x60);
+        if (base->hero_coll_moby == 0)
+            base->hero_coll_moby = moby_place_fixed_id_object((char *)base - 0x60);
     } else {
-        if (*(void **)(base + 0xC4) != 0) {
-            DeleteMoby(*(void **)(base + 0xC4));
-            *(void **)(base + 0xC4) = 0;
+        if (base->hero_coll_moby != 0) {
+            DeleteMoby(base->hero_coll_moby);
+            base->hero_coll_moby = 0;
         }
     }
 }
@@ -897,7 +898,7 @@ int cam_compute_direction_angles(float *angles)
    off or its timer has run out. */
 void DrawLensFlare(void)
 {
-    MarkerVector projected;
+    Vec4f projected;
     float centre[2], delta[2], scaled[2], point[2];
     float distance;
     int i;
@@ -907,10 +908,10 @@ void DrawLensFlare(void)
         return;
     }
     if (g_marker_state.timer <= 0.0f) return;
-    distance = fast_vec_dist(&g_camera_eye_state, (MarkerVector *)(g_marker_state.target + 0x10));
+    distance = fast_vec_dist(&g_camera_eye_state, (Vec4f *)(g_marker_state.target + 0x10));
     centre[0] = IntToFloat(g_reticle_screen_params[0]);
     centre[1] = IntToFloat(g_reticle_screen_params[1]);
-    gfx_project_world_point_to_screen(&projected, (MarkerVector *)(g_marker_state.target + 0x10));
+    gfx_project_world_point_to_screen(&projected, (Vec4f *)(g_marker_state.target + 0x10));
     projected.x = (projected.x - IntToFloat(g_reticle_screen_params[2])) * 0.0625f;
     projected.y = (projected.y - IntToFloat(g_reticle_screen_params[3])) * 0.0625f;
     delta[0] = centre[0] - projected.x;

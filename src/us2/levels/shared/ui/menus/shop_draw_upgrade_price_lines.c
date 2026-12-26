@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/weapon_row.h"
 typedef struct { int group; int pad[3]; } UpgradeGroup;
 typedef union {
     struct { char prefix[0x144]; UpgradeGroup rows[0];
@@ -13,9 +14,8 @@ typedef union {
 extern UpgradeModel g_purchase_menu_model;
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern int g_shop_upgrade_string_ids[] __attribute__((sda));
-extern unsigned char g_item_slot_to_record[];
-typedef struct { char prefix[8]; int name; char tail[0xE0-12]; } UpgradeInfo;
-extern UpgradeInfo g_weapon_l00_table[];
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l00_table[];
 extern char g_str_shop_price_format[10];
 extern char g_str_shop_price_line_format[9];
 extern char g_str_shop_upgrade_format[9];
@@ -50,7 +50,7 @@ void shop_draw_upgrade_price_lines_us2(void) {
     if (group != 0) {
         sprintf(first, g_str_shop_price_format,
             (unsigned char *)GetLocalizedString(g_shop_upgrade_string_ids[slot]),
-            (unsigned char *)GetLocalizedString(((UpgradeInfo *)((char *)g_weapon_l00_table + g_item_slot_to_record[g_purchase_menu_model.groups.rows[*(int *)(model + 0x80)].group] * 224))->name));
+            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_purchase_menu_model.groups.rows[*(int *)(model + 0x80)].group]])->name_text));
         text_draw_centered_medium(g_shop_price_second_x, (int)((float)g_shop_price_second_y * g_menu_slide_scale + 0.5f),
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }

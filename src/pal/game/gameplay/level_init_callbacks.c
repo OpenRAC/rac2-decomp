@@ -1,8 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/pad.h"
 
 extern char g_loader_memory[];
-extern int g_pad_state[];
+extern PadState g_pad_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char *g_resident_data_base __attribute__((sda));
@@ -23,18 +23,18 @@ void level_init_callbacks_pal(void)
     char *obj;
 
     memset(*(void **)(state + 0x80), 0xCD, 0x40000);
-    g_pad_state[104] = 0;
-    g_pad_state[105] = 0;
-    g_pad_state[106] = 0;
-    g_pad_state[107] = 0;
-    g_pad_state[108] = 0;
-    g_pad_state[109] = 0;
-    g_pad_state[110] = 0;
-    g_pad_state[111] = 0;
-    g_pad_state[112] = 0;
-    g_pad_state[113] = 0;
-    g_pad_state[114] = 0;
-    g_pad_state[115] = 0;
+    g_pad_state.held = 0;
+    g_pad_state.pressed = 0;
+    g_pad_state.released = 0;
+    g_pad_state.prev_held = 0;
+    g_pad_state.raw_held = 0;
+    g_pad_state.raw_pressed = 0;
+    g_pad_state.raw_released = 0;
+    g_pad_state.prev_raw_held = 0;
+    g_pad_state.held_unmasked = 0;
+    g_pad_state.pressed_unmasked = 0;
+    g_pad_state.released_unmasked = 0;
+    g_pad_state.mode = 0;
     menu_apply_pal_scale_mode(g_is_pal_video[0]);
     obj = menu_system_init_pal(ui_return_second_arg(0x3FBD0, *(int *)(state + 0x80)), 0x40000);
     g_resident_data_base = obj;

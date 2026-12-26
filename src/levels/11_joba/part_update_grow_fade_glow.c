@@ -22,22 +22,10 @@ extern s32 g_glow_fade_frames __attribute__((sda));
    and 2 are constant-offset macro loads that stay out of delay slots and assemble absolute. */
 extern s32 g_glow_colors[] __attribute__((sda));
 
-typedef struct {
-    u8 pad00[0x10];
-    f32 pos[4];
-    u8 pad20[3];
-    u8 alpha;
-    u8 pad24[0x31 - 0x24];
-    u8 drawn;
-    u8 pad32[2];
-    u16 modeBits;
-    u8 pad36[0xC0 - 0x36];
-    f32 points[1][4];
-} Target;
 
 typedef struct {
     f32 velocity[4];
-    Target *target;
+    Moby *target;
     s32 savedModeBits;
     f32 scale;
     f32 scaleStep;
@@ -60,28 +48,28 @@ void part_update_grow_fade_glow(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        vars->savedModeBits = vars->target->modeBits;
-        vars->target->modeBits |= 0x100;
-        vars->target->modeBits |= 8;
-        vars->target->modeBits |= 2;
+        vars->savedModeBits = vars->target->flags;
+        vars->target->flags |= 0x100;
+        vars->target->flags |= 8;
+        vars->target->flags |= 2;
         vars->curExtent = 0;
         part_spawn_particle_burst(moby);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (flag_set_first_pending(moby)) {
-            vec_scale_to_length(vars, vars->target->points[vars->point], vars->speed * 0.016666668f);
+            vec_scale_to_length(vars, vars->target->rot_rows[vars->point], vars->speed * 0.016666668f);
             {
                 f32 delta = g_glow_end_scale - g_glow_start_scale;
                 f32 step = delta / (f32)g_glow_grow_frames;
                 vars->scale = g_glow_start_scale;
                 vars->scaleStep = step;
             }
-            vars->target->modeBits &= 0xFFFE;
-            vars->target->drawn = 1;
+            vars->target->flags &= 0xFFFE;
+            vars->target->in_view = 1;
         }
-        FastVecAdd(vars->target->pos, vars->target->pos, vars);
-        vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], vars->scale);
+        FastVecAdd(vars->target->position, vars->target->position, vars);
+        vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], vars->scale);
         vars->scale += vars->scaleStep;
         progress = IntToFloat(moby->state_time) / (f32)g_glow_grow_frames;
         vars->target->alpha = FloatToInt(progress * 128.0f);
@@ -95,18 +83,18 @@ void part_update_grow_fade_glow(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             vars->scaleStep = (vars->scale - 1.0f) / (f32)g_glow_fade_frames;
             vars->target->alpha = 0x80;
-            vars->target->modeBits &= 0xFFF7;
+            vars->target->flags &= 0xFFF7;
         }
-        vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], vars->scale);
+        vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], vars->scale);
         vars->scale += vars->scaleStep;
         fade = IntToFloat(moby->state_time) / (f32)g_glow_fade_frames;
         vars->curExtent = vars->extent + -vars->extent * fade;
         vars->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
         if (moby->state_time > g_glow_fade_frames) {
-            vars->target->modeBits = vars->savedModeBits;
-            vars->target->modeBits &= 0xFFFE;
-            vars->target->drawn = 1;
-            vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], 1.0f);
+            vars->target->flags = vars->savedModeBits;
+            vars->target->flags &= 0xFFFE;
+            vars->target->in_view = 1;
+            vec_scale_to_length(vars->target->rot_rows[vars->point], vars->target->rot_rows[vars->point], 1.0f);
             DeleteMoby(moby);
             return;
         }
